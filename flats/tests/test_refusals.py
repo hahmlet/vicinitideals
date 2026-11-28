@@ -421,7 +421,16 @@ pytestmark = pytest.mark.unit
 # 163 -> 164 notes on 2026-11-28 (rel12 assembly): flats/step-setbacks (FOLLOWUPS 214) fetched
 # Gresham 9.0900 and moved the 9.0901 dangling-reference ruling into a READ AND NOT ENCODED note
 # (9.0901(B), projections above the maximum height).
-EXPECTED = {"notes": 164, "comments": 302, "tests": 18}
+# 164 -> 161 notes and 302 -> 307 comments on 2026-11-28 (rel12 second batch, counted on
+# the merged branch): +2 comments flats/credit-milwaukie-vegetation (R-MD/R-HD 40% front-yard
+# planting and the R-HD usable-recreation half, both NOT ENCODED); +3 comments
+# flats/credit-clack-1009 (ZDO 1009 SCMU recreation cap, the SHD/RCHDR recreation facility,
+# the townhouse relief); +1 comment flats/credit-west-linn-38030 (38.030 B, the TSP widths);
+# flats/credit-beaverton-cm's S8 tract comment +1, then -1 when rel12 held the tract form
+# (qualified_by cooper_mountain_open_space_tract); flats/credit-text-bugs -2 notes, -1 comment
+# (three stale "not encoded" lines removed); flats/credit-oregon-city-thimble -1 note (the
+# R-5 header no longer calls 17.10.070 not encoded); flats/credit-pdx-narrow-cm 4 in, 4 out.
+EXPECTED = {"notes": 161, "comments": 307, "tests": 18}
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,
 # Gladstone, Troutdale; Canby's floor-area minimum): Canby C-1 and Tualatin CO each gain a note
 # recording their townhouse path / greenway reduction as not encoded, and Gladstone R-5's note no

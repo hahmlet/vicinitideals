@@ -255,7 +255,12 @@ pytestmark = pytest.mark.unit
 # the all-other-districts row ticks it (zdo.1001.txt#L31-L32,L94,L99-L105, read by column
 # position). The quoted lines print section numbers, so numeric; a blank cell states nothing.
 # rel7 add-ons 2026-11-10: roof-ban (+4) and fg4-fixes 4a (+9) land together: 246 -> 259 numeric.
-EXPECTED = {"stated": 484, "numeric": 279, "marker": 0, "dash": 2, "silent": 7}
+# 2026-11-28 (rel12 second batch): stated 484 -> 487, flats/credit-gresham-far-buffer
+# 24d74e92 (via credit-gresham-buffers): LDR-5, LDR-7 and TR's Table 4.0130 row J max FAR
+# "All other uses: NA" exempts the townhouse path (4.0130.txt#L9,L106-L109); numeric
+# 279 -> 281, flats/credit-clack-1009: SHD and RCHDR hold the 1009.08(A) recreation area
+# exempt (not named in 1009.08(A)).
+EXPECTED = {"stated": 487, "numeric": 281, "marker": 0, "dash": 2, "silent": 7}
 # 272 -> 279 numeric on 2026-11-18 (flats/commercial-fixes, FOLLOWUPS 203): Gresham's seven
 # Downtown sub-districts (DCC, DTM, DMU, DEM, DCL, DRL-1, DRL-2) hold
 # ground_floor_commercial_min_pct exempt: true off the stretches GDC 4.1121(A) names "in the
