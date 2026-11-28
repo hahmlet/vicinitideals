@@ -296,6 +296,25 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "cooper_mountain_open_space_tract",
+        "site_fact",
+        "The site's Cooper Mountain open space can be set aside as the "
+        "TRACTS the code asks for. Beaverton Table 60.05.60.2 S8 asks 15 "
+        "percent of the gross site as open space through one or more of "
+        "three methods, each an open space tract (in the Parks Overlay, a "
+        "separate tract in the Resource Overlay, or tracts with 50 percent "
+        "tree canopy; 60.05/60.05.60.txt#L298,L302-L305), and Chapter 90 "
+        "defines a Tract as \"a non-buildable unit of land created by a "
+        "partition, subdivision, deed, or other instrument recorded with the "
+        "appropriate county recorder\" (bdc.90.definitions.txt#L2645-L2646). "
+        "A quadplex on one existing lot would have to record such a tract; "
+        "whether it can, and what the city accepts, is not read. Nothing "
+        "answers it, so every CM-RM lot is held out of GREEN on its open "
+        "space, named (coordinator 2026-11-28, rel12: cautious).",
+        evidence="none held: the site's recorded tracts and the city's acceptance of an open space tract on a single-lot quadplex (Beaverton planning)",
+        assume=None,
+    ),
+    ConditionDef(
         "near_named_street_200ft",
         "site_fact",
         "The taxlot lies within 200 feet of a street the code names. "

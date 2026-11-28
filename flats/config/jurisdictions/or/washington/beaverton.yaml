@@ -1631,13 +1631,21 @@ zones:
       # (bdc.40.21.middle-housing-design-review.txt#L27-L28), so it is the
       # Initial Development unless an earlier application on the site came
       # first -- a history we do not hold, so the standard is carried.
-      # NOT ENCODED: the methods (open space TRACTS in the Parks Overlay,
-      # the Resource Overlay, or with 50 percent canopy, 25 ft least
-      # dimension; L302-L312) -- the amount is checked, the form is not.
+      # The methods (open space TRACTS in the Parks Overlay, the Resource
+      # Overlay, or with 50 percent canopy, 25 ft least dimension;
+      # L302-L312): the amount is checked here, and the FORM -- a tract,
+      # "a non-buildable unit of land created by a partition, subdivision,
+      # deed, or other instrument recorded" (bdc.90.definitions.txt
+      # #L2645-L2646) -- holds every CM-RM lot out of GREEN through
+      # qualified_by below (coordinator 2026-11-28, rel12: cautious).
       value: 15
       cite: "Beaverton BDC Table 60.05.60.2 S8, at least 15 percent open space per gross site area at the time of Initial Development"
       quote: "or/washington/beaverton/60.05/60.05.60.txt#L290,L292-L295,L298"
       via: "or/washington/beaverton/60.05/60.05.60.txt#L6"
+      qualified_by:
+        fact: cooper_mountain_open_space_tract
+        cite: "Beaverton BDC Table 60.05.60.2 S8 methods a to c, the open space is provided as open space tracts; BDC Chapter 90, a Tract is a non-buildable unit of land created by a partition, subdivision, deed, or other instrument recorded with the county recorder"
+        quote: "or/washington/beaverton/60.05/60.05.60.txt#L298,L302-L305"
     open_space_pct_in_addition:
       # S8: "This open space requirement shall be met in addition to the
       # standards of Section 60.05.60.2.S4 through S6", so the 15 percent

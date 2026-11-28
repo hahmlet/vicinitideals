@@ -443,3 +443,67 @@ def test_cooper_mountain_rm_carries_s8_on_top_of_s4() -> None:
     # (60.05/60.05.60.txt#L6): no stacking there.
     for other in ("CM-MR", "CM-HDR"):
         assert "open_space_pct_in_addition" not in layer.zones[other].values
+
+
+# Coordinator 2026-11-28 (rel12): S8's open space is met only as open space
+# TRACTS (60.05/60.05.60.txt#L302-L305), and a tract is land "created by a
+# partition, subdivision, deed, or other instrument recorded" (bdc.90
+# .definitions.txt#L2645-L2646). Whether a quadplex on one existing lot can
+# record one is not read, so every CM-RM lot is held out of GREEN on it.
+TRACT = "cooper_mountain_open_space_tract"
+
+
+def test_cooper_mountain_rm_open_space_is_held_on_its_tract_form() -> None:
+    from flats.rules.conditions import CONDITIONS
+    from flats.rules.loader import load_rules
+    from flats.rules.resolver import RuleSet
+    from flats.score import flags as flag_plan
+    from flats.score.flags import fact_code
+
+    assert CONDITIONS[TRACT].kind == "site_fact" and CONDITIONS[TRACT].assume is None
+    assert fact_code(TRACT) in flag_plan.registry().types
+    corpus = load_rules()
+    held = corpus["or/washington/beaverton"].zones["CM-RM"].values["open_space_min_pct"]
+    assert held.qualified_by == TRACT
+    rs = RuleSet(corpus)
+    res = rs.resolve("or/washington/beaverton", "CM-RM")
+    assert res.get("open_space_min_pct") == 15
+    assert TRACT in res.unencoded
+    for other in ("RMA", "CM-MR", "CM-HDR"):
+        assert TRACT not in rs.resolve("or/washington/beaverton", other).unencoded
+
+
+def test_a_cooper_mountain_rm_lot_is_not_green_and_names_the_tract() -> None:
+    import json
+
+    import shapely
+    from shapely.geometry import box
+
+    from flats.encode.load import load_trusted
+    from flats.score import flags as flag_plan
+    from flats.score.flags import fact_code
+    from flats.tests.test_oregon_city_thimble_creek import _screen
+    from flats.tests.test_utility_easement import lot_row
+
+    corpus = load_trusted(strict=False).rules
+    x0, y0, w, d = 7_620_000.0, 650_000.0, 120.0, 200.0
+    edges = [
+        [x0, y0, x0 + w, y0, "F"],
+        [x0 + w, y0, x0 + w, y0 + d, "S"],
+        [x0 + w, y0 + d, x0, y0 + d, "R"],
+        [x0, y0 + d, x0, y0, "S"],
+    ]
+    codes = {}
+    for zone in ("CM-RM", "RMA"):
+        row = lot_row(
+            w, d, TLID="1S131XX00999", jurisdiction="beaverton", zone=zone,
+            edges_json=json.dumps(edges),
+            wkb=shapely.to_wkb(box(x0 + 10, y0 + 10, x0 + w - 5, y0 + d - 15)),
+            lot_wkb=shapely.to_wkb(box(x0, y0, x0 + w, y0 + d)),
+        )
+        _, s = _screen(corpus, row)
+        codes[zone] = (s.signed.colour, {f.code for f in s.signed.flags})
+    colour, flags = codes["CM-RM"]
+    assert colour is not flag_plan.Colour.green
+    assert fact_code(TRACT) in flags
+    assert fact_code(TRACT) not in codes["RMA"][1]
