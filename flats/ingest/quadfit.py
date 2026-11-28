@@ -1452,6 +1452,13 @@ def lot_edges(
     kinds = _street_kinds(row) or []
     if len(kinds) != len(raw):
         kinds = [None] * len(raw)
+    # Whether a front door may face a line only a private drive makes
+    # (:attr:`Edge.door_street`): where the lot's code counts the drive the
+    # lot abuts as a street for it; never one on other land or through the
+    # lot; and not where no code was read -- unless no public street serves
+    # the lot (below).
+    home = _home_layer(row, layers) if layers is not None else None
+    drives_face = home is not None and home.private_drives is not None and home.private_drives.faces_doors
     edges: list[Edge] = []
     for (x1, y1, x2, y2, letter), stretch, off_line, scenic_line, clear_line, rank, kind, faces in zip(
         raw, cover, off, scenic, clear, ranks, kinds, facing, strict=True
@@ -1487,8 +1494,27 @@ def lot_edges(
                 ),
                 across_zones=faces if letter == STREET_CLASS else None,
                 public_road=letter == STREET_CLASS and kind == "street",
+                door_street=not (
+                    letter == STREET_CLASS
+                    and kind in DRIVE_STREET_KINDS
+                    and (kind in DOUBTFUL_STREET_KINDS or not drives_face)
+                ),
             )
         )
+    # Where no public street serves the lot, the private drive it abuts is
+    # its street for the doors (Steph 2026-11-28, rulings
+    # 2026-11-28-private-drive-is-the-street-for-doors), the drive s4 doubts
+    # (:data:`DOUBTFUL_STREET_KINDS`) too: :func:`drive_reading` screens such
+    # a lot without those lines as well and keeps the worse, so the doubt
+    # still holds it out of GREEN (every such lot was yellow in run 134).
+    if not any(
+        letter == STREET_CLASS and kind not in DRIVE_STREET_KINDS
+        for (*_xy, letter), kind in zip(raw, kinds, strict=True)
+    ):
+        edges = [
+            dataclasses.replace(e, door_street=True) if kind in DRIVE_STREET_KINDS and not e.door_street else e
+            for e, kind in zip(edges, kinds, strict=True)
+        ]
     hull = geom.convex_hull.area if geom is not None else 0.0
     return LotEdges(
         tier=TIER.get(str(row.get("tier")), Tier.irregular),
@@ -2845,36 +2871,136 @@ DOOR_STREET_REACH_FT = 20.0
 DOOR_DRAWN_SLACK_DEG = 2.0
 
 
+def _door_streets(edges: "LotEdges") -> tuple[Edge, ...]:
+    """The street lot lines a front door may face: front or a corner's side
+    street, never an alley, never a line only a private drive makes where
+    the code does not count it (:attr:`Edge.door_street`)."""
+    return tuple(
+        e
+        for e in edges.edges
+        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley and e.door_street
+    )
+
+
+#: The most two touching short door-street pieces may turn at their joint
+#: and still be one curved frontage (:func:`_curved`). A judgement
+#: (coordinator 2026-11-28, fg5 Q2): a street corner turns 60 degrees or
+#: more; the bowed frontage of 1S123AB00100 turns at most 39.
+CURVE_TURN_MAX_DEG = 45.0
+#: Two pieces touch where their ends lie this close (s4 rounds to 0.01 ft).
+_TOUCH_FT = 0.5
+
+
+def _touch(a: Edge, b: Edge) -> bool:
+    return any(
+        math.hypot(p[0] - q[0], p[1] - q[1]) <= _TOUCH_FT
+        for p in ((a.x1, a.y1), (a.x2, a.y2))
+        for q in ((b.x1, b.y1), (b.x2, b.y2))
+    )
+
+
+def _curved(lines: Sequence[Edge]) -> frozenset[int]:
+    """The indexes of ``lines`` that are pieces of a curved frontage: runs of
+    two or more touching pieces, each shorter than :data:`DOOR_LINE_MIN_FT`,
+    each joint turning no more than :data:`CURVE_TURN_MAX_DEG`, together at
+    least :data:`DOOR_LINE_MIN_FT` long. Each piece's own direction is a
+    street direction: the street bends past it. A lone short piece -- a jog
+    where two plats meet, a corner stub -- is no run (coordinator
+    2026-11-28, fg5 Q2: 1S123AB00100 against 1S201DD04000)."""
+    short = [i for i, e in enumerate(lines) if e.length_ft < DOOR_LINE_MIN_FT]
+    group = {i: i for i in short}
+
+    def root(i: int) -> int:
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+
+    for n, i in enumerate(short):
+        for j in short[n + 1:]:
+            a, b = lines[i], lines[j]
+            if _touch(a, b) and bearing_delta(a.bearing_deg, b.bearing_deg) <= CURVE_TURN_MAX_DEG:
+                group[root(i)] = root(j)
+    runs: dict[int, list[int]] = {}
+    for i in short:
+        runs.setdefault(root(i), []).append(i)
+    return frozenset(
+        i
+        for run in runs.values()
+        if len(run) >= 2 and sum(lines[k].length_ft for k in run) >= DOOR_LINE_MIN_FT
+        for i in run
+    )
+
+
+def _direction_ft(bearing: float, lines: Sequence[Edge]) -> float:
+    """How much of ``lines`` runs within :data:`BEARING_CLUSTER_TOL_DEG` of
+    ``bearing``: the street line behind one street direction. A direction
+    one piece of a curved frontage runs (:func:`_curved`) has the whole
+    run behind it."""
+    tol = BEARING_CLUSTER_TOL_DEG
+    got = sum(e.length_ft for e in lines if bearing_delta(e.bearing_deg, bearing) <= tol)
+    curve = _curved(lines)
+    if any(bearing_delta(lines[i].bearing_deg, bearing) <= tol for i in curve):
+        got = max(got, DOOR_LINE_MIN_FT)
+    return got
+
+
+def street_directions(lot: "QuadfitLot", edges: "LotEdges | None" = None) -> tuple[float, ...]:
+    """``lot``'s front bearings that a front door may face: each with at
+    least :data:`DOOR_LINE_MIN_FT` of door street line running its way
+    (:func:`_door_streets`, :func:`_direction_ft`). s4 clusters the frontage
+    by length, but a lone short piece far off the rest -- a 2 ft jog where
+    two plats meet, an 8 ft corner stub -- starts its own cluster, and a
+    door turned 80 degrees off the street passed facing it (FOLLOWUPS 64
+    round 5, fg5 #35: 1S201DD04000). A frontage bowed into pieces none 20 ft
+    long keeps every direction it bends through (:func:`_curved`,
+    1S123AB00100). Where s4
+    traced no edges the front bearings stand as read."""
+    edges = lot.edges if edges is None else edges
+    if edges is None:
+        return tuple(float(b) for b in lot.front_bearings)
+    lines = _door_streets(edges)
+    got = tuple(float(b) for b in lot.front_bearings if _direction_ft(float(b), lines) >= DOOR_LINE_MIN_FT)
+    if got or not lines:
+        return got
+    # A lot whose whole street frontage is short (a flag lot's pole end) has
+    # no other street its doors could face: the short line is its street,
+    # no jog off another. A judgement (fg5 worker 2026-11-28, after the
+    # coordinator's Q2 call that only a jog is dropped); run 134 read it so.
+    return tuple(float(b) for b in lot.front_bearings if _direction_ft(float(b), lines) > 0.0)
+
+
 def door_bearings(lot: "QuadfitLot", edges: "LotEdges | None" = None) -> tuple[float, ...]:
     """The directions of the streets ``lot`` abuts, the ones its doors may
     face where the code makes them face a street
-    (:func:`flats.score.paper.door_limit`): its front bearings, and every
-    street lot line -- front or a corner's side street, never an alley --
-    at least :data:`DOOR_LINE_MIN_FT` long (rel4 move-read finding 2)."""
+    (:func:`flats.score.paper.door_limit`): its front bearings with a street
+    line behind them (:func:`street_directions`), and every street lot line
+    a door may face (:func:`_door_streets`) at least
+    :data:`DOOR_LINE_MIN_FT` long (rel4 move-read finding 2)."""
     edges = lot.edges if edges is None else edges
-    out = [float(b) for b in lot.front_bearings]
+    out = list(street_directions(lot, edges))
     if edges is not None:
-        for e in edges.edges:
-            if (
-                e.cls in (EdgeClass.front, EdgeClass.street_side)
-                and not e.alley
-                and e.length_ft >= DOOR_LINE_MIN_FT
-                and all(bearing_delta(e.bearing_deg, b) > 1e-6 for b in out)
-            ):
+        for e in _door_streets(edges):
+            if e.length_ft >= DOOR_LINE_MIN_FT and all(bearing_delta(e.bearing_deg, b) > 1e-6 for b in out):
                 out.append(float(e.bearing_deg))
     return tuple(out)
 
 
 def _door_lines(lot: "QuadfitLot") -> tuple[tuple[float, float, float, float], ...]:
-    """The street lot lines the doors may face, as drawn: every front and
-    side-street line not on an alley (:func:`door_bearings`)."""
+    """The street lot lines the doors may face, as drawn: every door street
+    line (:func:`_door_streets`) whose direction has
+    :data:`DOOR_LINE_MIN_FT` of such line behind it (:func:`_direction_ft`)
+    -- so a wall is credited only against the stretch of street it faces,
+    never a short stub of a line the rest of which is a drive or a side
+    lot line (FOLLOWUPS 64 round 5, fg5 #22)."""
     if lot.edges is None:
         return ()
-    return tuple(
-        (e.x1, e.y1, e.x2, e.y2)
-        for e in lot.edges.edges
-        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+    lines = _door_streets(lot.edges)
+    got = tuple(
+        (e.x1, e.y1, e.x2, e.y2) for e in lines if _direction_ft(e.bearing_deg, lines) >= DOOR_LINE_MIN_FT
     )
+    # A frontage short all along is still the street (:func:`street_directions`).
+    return got or tuple((e.x1, e.y1, e.x2, e.y2) for e in lines)
 
 
 def _doors_face_a_street(
@@ -2951,10 +3077,14 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
         return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit)
     if not entrance_unsettled(s.rules, s.design):
         return False
-    bearings = s.lot.front_bearings
     drawing = s.drawing if drawing is None else drawing
-    if not bearings or not drawing or not drawing.get("fits"):
+    if not s.lot.front_bearings or not drawing or not drawing.get("fits"):
         return False
+    # A front bearing with no street line behind it is no street the door
+    # faces (:func:`street_directions`); a lot left with none stands turned.
+    bearings = street_directions(s.lot)
+    if not bearings:
+        return True
     ring = drawing.get("building")
     if not ring or len(ring) < 4:
         return False
