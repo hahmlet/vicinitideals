@@ -155,6 +155,20 @@ What the print does not carry:
 Next test before printing a whole book: one hard chapter. For plumbing, Chapter 6 (water supply,
 big sizing tables) or Chapter 7 (drainage tables); for fire, Chapter 5 and Appendix D (figures).
 
+## Monthly watch (Steph 2026-11-28)
+
+`uv run python scripts/building_code_watch.py --read` runs on the 1st of each month, alongside
+the security pass and the zoning code-change check. The first run after the 2026-11-28 baseline
+is 2027-01-01.
+- **Free half.** Fetches the six state pages, the five state PDFs and the rulings list (through
+  a headless browser; 96 rows on 11-28), and re-downloads every held ruling PDF (117). Each is
+  compared with the last copy in `data/flats/books/building-codes/watch/`.
+- **Paid half.** Only if something moved, one credit worker (about $5 cap) reads old against new
+  and reports in plain words what changed and whether it bears on FLATS or the factory work.
+- **Not watched.** UpCodes, which is not a state site and whose prints carry no date. A new
+  edition shows up first on the state pages, which are watched.
+- **Output.** The report is in `watch/runs/<date>/report.md`.
+
 ## Where Steph drops printed chapters
 
 One PDF per chapter, same print settings as the samples, straight into the book's folder (not

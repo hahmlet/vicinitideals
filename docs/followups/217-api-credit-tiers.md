@@ -72,6 +72,9 @@
       Oswego 2). Fix: `fetch --all --check --pace 60 --retry-after 1800 --retries 3`
       (7b739466). `--paths-from` re-checks a refused list.
    3. Green spot-check: CUT. Do not run it.
+   3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
+       1st, with the security pass and the code-change check. Baseline taken 11-28, first
+       real run 2027-01-01. Free unless something changed; the read costs about $5.
    4. "Do we have everything?" covers ALL places, not a sample: all 30 layers (29 places +
       _state). Done 11-27: Portland, Washington uninc, Clackamas uninc, Beaverton, Gresham,
       Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's
