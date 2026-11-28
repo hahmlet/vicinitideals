@@ -916,9 +916,10 @@ siteplan:
     clackamas_unincorporated:
       approach_max_ft: 32
       parking_max_frontage_pct: 50
+      alley_access_required: true
       front_lot_line_corner: both
       corner_access_street: lowest_class
-      cite: Clackamas ZDO 845.02, driveway entries and parking between building and street
+      cite: Clackamas ZDO 845.02, driveway entries and parking between building and street; 845.02(C)(3) access only from an abutting improved alley
     # Chapter 48, fetched with 46 because 46 dimensions a court and never the
     # drive into it. 48.030(E): a multifamily access or service drive is 24 ft
     # two-way, 15 ft one-way. The lane this stage draws is two-way, so West

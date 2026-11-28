@@ -883,6 +883,20 @@ crossrefs:
   # "1003" and "703" stood here until 2026-11-18 (FOLLOWUPS 204), when both
   # chapters were fetched and read; their notes moved into the layer's notes,
   # under HELD 2026-11-18, beside what the two chapters now hold.
+  #
+  # 705 AND 707 BEYOND THESE NOTES (FOLLOWUPS 222, 2026-11-28). The 705 note
+  # below answers only 1012.05's density reference; Section 705 itself is NOT
+  # held (no zdo.705.txt), so whatever it asks of a new building near the
+  # river is unread, and no county greenway polygon is held (the state's
+  # OPRD layer is a polyline; overlays.yaml, Gladstone GW note). Section 707
+  # IS held: 707.06(D) makes new structures on a Historic Landmark site or in
+  # a Historic District or Corridor a Type II review on compatibility
+  # criteria (zdo.707.txt#L302-L307), and 707.03(B)(6) prohibits structural
+  # development in the Highest and Secondary Priority Barlow Road Historic
+  # Corridor (#L131). Neither reaches a lot here: the HL/HD/HC zoning
+  # overlay and the Barlow Road corridor (assessor maps, Comprehensive Plan
+  # Map 3-2, #L119) are not held. Only National Register landmarks reach a
+  # lot, through flats/config/historic (state lists).
   "705":
     outcome: narrows_only
     note: >-
@@ -1293,6 +1307,39 @@ defaults:
     url: https://www.clackamas.us/planning/zdo845
     retrieved: '2026-08-27'
     quote: "or/clackamas/_unincorporated/845/845.02.txt#L1,L27-L35"
+  # THE OTHER HALF OF 845.02(C)(3) (FOLLOWUPS 222, read 2026-11-28). The
+  # sentence after the lowest-classification one: "For lots abutting an
+  # improved alley that complies with Comprehensive Plan Figure 5-1e or
+  # 10-SV-6, access shall be taken only from the alley." (845.02.txt#L35).
+  # It is its own sentence, not gated on "more than one street frontage", so
+  # it reaches every lot that abuts an alley. Read on a lot only under
+  # `abuts_alley`; the site plan's mirror is `alley_access_required` on the
+  # clackamas_unincorporated row of footprints.yaml.
+  #
+  # "Improved ... complies with Comprehensive Plan Figure 5-1e or 10-SV-6":
+  # neither figure is held and no alley's paving is measured. Taken the
+  # conservative way under the truth rule (unread = the stricter answer): a
+  # lot on an alley is sent to it. If its alley is not an improved one the
+  # street rule governs instead and the lot may be better than the screen
+  # says. Wilsonville's identical question was ruled the same way for
+  # Wilsonville only (rulings.yaml 2026-09-13-wilsonville-alley-readings);
+  # no ruling reaches the county -- listed as an open question.
+  #
+  # The townhouse path (845.03) carries no alley-only sentence: 845.03(E)(3)
+  # (845.03.txt#L67) only EXEMPTS townhouses taking exclusive access from an
+  # improved alley from the consolidated-driveway rule. So false on
+  # `unit_lots`.
+  parking_alley_access_required:
+    value: true
+    cite: Clackamas ZDO 845.02(C)(3), for lots abutting an improved alley access shall be taken only from the alley
+    url: https://www.clackamas.us/planning/zdo845
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/_unincorporated/845/845.02.txt#L1,L27,L34-L35"
+    variants:
+      - value: false
+        when: [unit_lots]
+        cite: Clackamas ZDO 845.03(E), townhouse driveways; states no alley-only access, and (E)(3) only exempts alley-fed townhouses from consolidated access
+        quote: "or/clackamas/_unincorporated/845/845.03.txt#L46-L67"
   # 845.02, Garages and Off-Street Parking Areas: they "shall not be located
   # between a building and a public street (other than an improved alley...),
   # except in compliance with Subsections 845.02(1) and (2)", and (2) is "the
