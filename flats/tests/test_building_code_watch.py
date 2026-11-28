@@ -95,4 +95,5 @@ def test_brief_points_the_worker_at_the_run_folder(tmp_path: Path, monkeypatch) 
 
     assert (run / "bcd-residential.new.txt").exists()
     assert "1 changed" in (run / "report.md").read_text(encoding="utf-8")
-    assert "runs/2027-01-01" in reading_brief(report, run)
+    brief = reading_brief(report, run)
+    assert "bcd-residential" in brief and "<untrusted>" in brief

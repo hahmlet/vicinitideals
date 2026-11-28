@@ -40,6 +40,8 @@ def _get(url: str) -> bytes:
     r = httpx.get(url, follow_redirects=True, timeout=120,
                   headers={"User-Agent": "Mozilla/5.0 (building-code watch)"})
     r.raise_for_status()
+    if not (r.url.host == "oregon.gov" or r.url.host.endswith(".oregon.gov")):
+        raise ValueError(f"redirected off oregon.gov to {r.url.host}")
     return r.content
 
 
@@ -66,9 +68,11 @@ def main() -> int:
     if a.read and report.needs_reading:
         brief = run / "brief.md"
         brief.write_text(reading_brief(report, run), encoding="utf-8")
+        # Fetched text is untrusted: the reader gets Read/Grep/Glob only, inside the run folder.
         return subprocess.call([sys.executable, str(ROOT / "scripts" / "credit_worker.py"),
                                 "--name", f"bcode-watch-{day}", "--tier", "1",
-                                "--budget", str(a.budget), "--brief", str(brief), "--cwd", str(ROOT)])
+                                "--budget", str(a.budget), "--brief", str(brief), "--cwd", str(run),
+                                "--read-only"])
     return 0
 
 
