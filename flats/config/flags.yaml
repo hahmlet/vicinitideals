@@ -1190,7 +1190,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_LEVEE_REVIEW]
   MEASURE-LOT-LINE-BUFFER:
-    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml)"
+    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml), and a public or institutional lot across a line (the roll's public-owner list or the institutional reading) owes the buffer whatever its zone (coordinator 2026-11-28)"
     kind: categorical
     risk: possible
     severity: 4
@@ -2187,6 +2187,21 @@ types:
     scope: shared
     key: [jurisdiction, fact]
     path: "Street centrelines' end points and directions read against the lot's street lines (flats.geom.stub_end); answered where no street ends within 200 ft, on a cul-de-sac, or where the lines were read"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-COOPER-MOUNTAIN-OPEN-SPACE-TRACT:
+    description: "Whether the site's Cooper Mountain open space can be set aside as recorded tracts: Beaverton S8 asks 15 percent of the gross site as open space, and only in open space tracts (60.05.60.txt#L302-L305), a tract being a non-buildable piece of land recorded by a partition, subdivision or deed (bdc.90.definitions.txt#L2645-L2646). A quadplex on one existing CM-RM lot would have to record one; that is not read, so the lot is held for a closer look (coordinator 2026-11-28)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: external_inquiry
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Ask Beaverton planning whether a quadplex on one existing Cooper Mountain lot may meet S8 by recording an open space tract (and how large the remaining buildable lot must be), or plan the site as a partition"
     priority: later
     status: pending
     approved_by: null
