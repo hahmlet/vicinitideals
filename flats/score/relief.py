@@ -123,6 +123,13 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # no-openings line (ORSC Table R302.1; FOLLOWUPS 186): no zoning
         # adjustment opens a window there (Steph 2026-11-12, exclude).
         "wall_opening_gap_ft",
+        # A home within the South End's porch distance of the street, and the
+        # pod has no porch: 17.22.050.B's way out is a Type II review, and
+        # Steph ruled the miss RED (2026-11-28-oregon-city-south-end-porch-red).
+        "front_porch_gap_ft",
+        # Park Place's porch on every home (17.21.050.A): its way out is the
+        # director's exemption (B), discretionary; RED as the South End's.
+        "front_porch_sqft",
     }
 )
 

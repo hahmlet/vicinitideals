@@ -220,6 +220,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
+from flats.ingest import porch
 from flats.ingest.normalize import zone_for
 from flats.ingest.wall_openings import wall_openings_checked
 from flats.rules.conditions import (
@@ -7236,6 +7237,13 @@ def _screen_lot_once(
         # within 3 ft of a side or rear line (ORSC R302.1): stood elsewhere if
         # the drawn spot is that near and another is not (FOLLOWUPS 186).
         won = wall_openings_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # No home within the South End's porch distance of the street (OCMC
+        # 17.22.050.A; the pod has no porch): stood elsewhere if the drawn
+        # spot is that near and another is not.
+        won = porch.porch_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
