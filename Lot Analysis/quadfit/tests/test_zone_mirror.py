@@ -1102,7 +1102,13 @@ UNEXPRESSIBLE: dict[str, int] = {
     # OTR's garage setback NOT ENCODED (the OTR book measures it from the front building
     # line, which no field holds; 4.138(.04)A puts the book first).
     "setback_garage_entrance_ft": 125,
-    "min_landscaped_pct": 61,
+    # 61 -> 77 on 2026-11-28 (rel12): flats/credit-clack-1009 gives the ZDO 1009 districts a
+    # landscaping minimum and flats/credit-milwaukie-vegetation R-MD / R-HD a vegetation minimum.
+    "min_landscaped_pct": 77,
+    # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
+    "driveway_street_setback_barred": 4,
+    # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
+    "open_space_pct_in_addition": 1,
     # 105 -> 104 on 2026-11-08 (FOLLOWUPS 147, 33911e99): Beaverton MR's maximum
     # is exempt -- note 18 confines it to 60.05.15.6 frontage, which MR is not.
     # 104 -> 107 (rel6 2026-11-09, combining two lanes): +1 FOLLOWUPS 52

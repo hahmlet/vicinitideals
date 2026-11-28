@@ -389,6 +389,12 @@
       "front_lot_line_corner": [
         "utility_easement"
       ],
+      "front_porch_min_sqft": [
+        "protected_water_feature"
+      ],
+      "front_porch_within_ft": [
+        "protected_water_feature"
+      ],
       "parking_area_frontage_any_street": [
         "protected_water_feature",
         "utility_easement"
