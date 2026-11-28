@@ -40,6 +40,7 @@ import html.parser
 import logging
 import re
 import sys
+import time
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -1263,6 +1264,27 @@ def main(argv: Sequence[str] | None = None, *, get: Callable[[str], bytes | str]
         "moved to another publisher (typography, list labels and amendment "
         "notes differ); every review on the document is withdrawn",
     )
+    parser.add_argument(
+        "--pace",
+        type=float,
+        default=0.0,
+        help="seconds to wait between documents in a --layer/--all sweep; a host "
+        "such as ecode360 answers a fast sweep with HTTP 429 (FOLLOWUPS 218)",
+    )
+    parser.add_argument(
+        "--retry-after",
+        type=float,
+        default=0.0,
+        help="after the sweep, wait this many seconds and try every document that "
+        "needed attention again (paced), up to --retries times",
+    )
+    parser.add_argument("--retries", type=int, default=1, help="retry passes for --retry-after")
+    parser.add_argument(
+        "--paths-from",
+        type=Path,
+        default=None,
+        help="limit a --layer/--all sweep to the store paths listed in this file, one per line",
+    )
     parser.add_argument("--retrieved", default="", help="ISO date, defaults to today")
     parser.add_argument(
         "--allow-thin",
@@ -1321,8 +1343,35 @@ def _fetch_declared(args, *, store: ProvenanceStore, retrieved: date, get) -> in
         print(f"no documents declared under {scope} — add a `code:` block", file=sys.stderr)
         return 1
 
+    if args.paths_from:
+        wanted = {ln.strip() for ln in args.paths_from.read_text(encoding="utf-8").splitlines()}
+        targets = [t for t in targets if t[1] in wanted - {""}]
+
+    failed = _sweep(targets, args, store=store, retrieved=retrieved, get=get)
+    for attempt in range(args.retries if args.retry_after > 0 else 0):
+        if not failed:
+            break
+        print(f"\nretry {attempt + 1}: {len(failed)} document(s) after {args.retry_after:.0f}s")
+        _sleep(args.retry_after)
+        again = set(failed)
+        failed = _sweep([t for t in targets if t[1] in again], args, store=store,
+                        retrieved=retrieved, get=get)
+
+    print(f"\n{len(targets) - len(failed)}/{len(targets)} document(s) current")
+    for path in failed:
+        print(f"  needs attention: {path}")
+    return 1 if failed else 0
+
+
+#: Indirection so tests do not wait.
+_sleep = time.sleep
+
+
+def _sweep(targets, args, *, store: ProvenanceStore, retrieved: date, get) -> list[str]:
     failed = []
-    for _layer, path, doc in targets:
+    for i, (_layer, path, doc) in enumerate(targets):
+        if i and args.pace > 0:
+            _sleep(args.pace)
         code = fetch_one(
             path,
             doc.url,
@@ -1343,11 +1392,7 @@ def _fetch_declared(args, *, store: ProvenanceStore, retrieved: date, get) -> in
         )
         if code:
             failed.append(path)
-
-    print(f"\n{len(targets) - len(failed)}/{len(targets)} document(s) current")
-    for path in failed:
-        print(f"  needs attention: {path}")
-    return 1 if failed else 0
+    return failed
 
 
 if __name__ == "__main__":
