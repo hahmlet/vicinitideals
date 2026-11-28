@@ -52,7 +52,10 @@ ALLOWED = [
     "Bash(diff:*)", "Bash(mkdir:*)",
 ]
 # For briefs that carry fetched web text: the worker can read its cwd and nothing else.
-READ_ONLY = ["Read", "Grep", "Glob"]
+READ_ONLY = ["Read(./**)", "Grep(./**)", "Glob(./**)"]
+# Never readable by any worker, whatever its cwd.
+DENY_ALWAYS = ["Read(~/.anthropic-credit-key)", "Read(~/.ssh/**)", "Read(~/.claude/**)",
+               "Read(**/.env)", "Read(**/.env.*)"]
 # Only what a Windows process needs to start; no tokens, keys or agent sockets inherited.
 ENV_KEEP = ("PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "WINDIR", "TEMP", "TMP",
             "USERPROFILE", "HOME", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA",
@@ -130,9 +133,10 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: 
     cmd = [claude, "-p", "--bare", "--model", MODEL, "--max-budget-usd", str(budget),
            "--output-format", "json", "--permission-mode", "default",
            "--append-system-prompt-file", str(system),
-           "--allowedTools", *(READ_ONLY if read_only else ALLOWED)]
+           "--allowedTools", *(READ_ONLY if read_only else ALLOWED),
+           "--disallowedTools", *DENY_ALWAYS]
     if read_only:  # refuse, not merely leave unlisted, everything that writes or runs
-        cmd += ["--disallowedTools", "Edit", "Write", "Bash", "NotebookEdit", "WebFetch", "WebSearch"]
+        cmd += ["Edit", "Write", "Bash", "NotebookEdit", "WebFetch", "WebSearch"]
     started = time.time()
     proc = subprocess.run(cmd, input=brief.read_text(encoding="utf-8"), cwd=cwd, env=env,
                           capture_output=True, text=True, encoding="utf-8")
