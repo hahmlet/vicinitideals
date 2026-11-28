@@ -201,6 +201,12 @@ def use_density(rules: ZoneResolution) -> bool:
     return rules.get("min_density_conditions_use") is True
 
 
+def alley_read_as_street(rules: ZoneResolution) -> bool:
+    """Whether the code's "street" takes in the alley this lot abuts
+    (:data:`CLOSER_LOOK_ALLEY_STREET`)."""
+    return rules.get("alley_read_as_street") is True
+
+
 def ground_floor_commercial_owed(rules: ZoneResolution) -> float | None:
     """The ground-floor commercial share the code asks of this lot, percent;
     None where it asks none. The pod's ground floor is all homes."""
@@ -335,6 +341,12 @@ CLOSER_LOOK_DRIVEWAY_SIDEWALK = "CLOSER_LOOK_DRIVEWAY_SIDEWALK"
 #: out the screen cannot weigh (Gladstone PWDS 5.0070(D)(5), "unless a shared
 #: driveway is installed"): a closer look, never a fail.
 CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
+#: The drive lane stands nearer a side lot line than a floor another code
+#: states that may or may not reach the pod's drive
+#: (:func:`flats.ingest.quadfit.driveway_unsettled_checked`: Beaverton EDM
+#: 210.21.I, 10 ft for "parking lot driveways"; Steph 2026-11-28, rulings.yaml
+#: 2026-11-28-beaverton-parking-lot-driveway). A closer look, never a fail.
+CLOSER_LOOK_PARKING_LOT_DRIVEWAY = "CLOSER_LOOK_PARKING_LOT_DRIVEWAY"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
@@ -485,6 +497,16 @@ CLOSER_LOOK_HEIGHT_AS_MEASURED = "CLOSER_LOOK_HEIGHT_AS_MEASURED"
 #: ``2026-11-11-clackamas-pitched-roof-yellow``): YELLOW with flag ROOF-GARDEN,
 #: a design change to confirm -- never GREEN, not RED on this alone.
 CLOSER_LOOK_ROOF_GARDEN = "CLOSER_LOOK_ROOF_GARDEN"
+#: The code's word "street" includes an alley (Milwaukie MMC 19.201, Street:
+#: "includes the terms 'road,' 'highway,' 'lane,' 'place,' 'avenue,'
+#: 'alley'"), and Steph ruled it read literally (2026-11-28, rulings.yaml
+#: 2026-11-28-milwaukie-street-includes-alley): a lot on an alley may be a
+#: through lot or have a street side yard, and a court between the building
+#: and the alley may be parking "directly between the facade ... and an
+#: abutting street right-of-way" (19.505.3.D.4.a). The screen reads the alley
+#: as an alley, so a lot that abuts one is held YELLOW with ALLEY-AS-STREET
+#: (``alley_read_as_street``), never GREEN and never RED on this alone.
+CLOSER_LOOK_ALLEY_STREET = "CLOSER_LOOK_ALLEY_STREET"
 SIDE_YARD_PARKING_SILENT = (
     "The code neither allows nor forbids parking in the side yard; "
     "see rulings.yaml 2026-11-05-side-yard-parking-silent-codes."
@@ -769,6 +791,7 @@ CHECK_FIELD: dict[str, str] = {
     "front_setback_max_ft": "setback_front_max_ft",
     "side_setback_max_ft": "setback_side_max_ft",
     "wall_opening_gap_ft": "wall_opening_min_ft",
+    "front_porch_gap_ft": "front_porch_within_ft",
     "front_yard_vehicle_share": "parking_front_yard_max_pct",
     "side_street_yard_vehicle_share": "parking_side_street_yard_max_pct",
     "min_lot_width_ft": "min_lot_width_ft",
@@ -961,6 +984,21 @@ FRONT_MAX_DRAWN_TOL_FT = 1.0
 #: FOLLOWUPS 186.
 WALL_OPENINGS = "wall_opening_gap_ft"
 WALL_OPENINGS_DRAWN = "wall_openings_drawn"
+#: A home within a stated distance of the public sidewalk or the front
+#: property line must have a front porch (Oregon City OCMC 17.22.050.A, the
+#: South End Concept Plan area: 80 sq ft, no dimension under 6 ft, covered),
+#: and the pod has none (rulings.yaml 2026-11-08-no-porch-end-door). The
+#: check's name: the drawn building's nearest distance to a street line, less
+#: the road strip the lot gives up and any sidewalk easement it carries
+#: (:func:`flats.ingest.porch.porch_gap`), against that distance. Within it
+#: FAILS -- Steph 2026-11-28, "Red" (rulings.yaml
+#: 2026-11-28-oregon-city-south-end-porch-red). ``FRONT_PORCH_DRAWN``: looked,
+#: and nothing fitting was drawn to measure -- held out of GREEN.
+FRONT_PORCH = "front_porch_gap_ft"
+FRONT_PORCH_DRAWN = "front_porch_drawn"
+#: "Within twenty feet" takes in twenty feet itself: the building must stand
+#: past the printed figure, by this much, to owe no porch.
+FRONT_PORCH_PAST_FT = 0.01
 
 #: A lot that missed a lot standard and is let off it under a relief that also
 #: asks something the data does not hold (``lot_of_record_condition``): when
@@ -1260,6 +1298,16 @@ class LotFacts:
     #: neither set means nobody measured, and the check goes unrun.
     wall_opening_gap_ft: float | None = None
     wall_opening_tried: bool = False
+    #: The drawn building's nearest distance to a street line (front or
+    #: street side, never an alley), less the road strip the lot gives up
+    #: there and any sidewalk easement it carries
+    #: (:func:`flats.ingest.porch.porch_gap`). Measured by the bridge, on the
+    #: plan's final drawing, where the zone asks a front porch of a home that
+    #: near (``front_porch_within_ft``); ``front_porch_tried`` with nothing
+    #: here means it looked and had no fitting building -- held out of GREEN;
+    #: neither set means nobody measured, and the check goes unrun.
+    front_porch_gap_ft: float | None = None
+    front_porch_tried: bool = False
     #: The lot's named streets are two, and one unbroken run of lot line turns
     #: from one onto the other (:func:`flats.ingest.quadfit.front_max_corner`).
     #: A corner whatever the angle between them, where ``corner`` -- the
@@ -2675,6 +2723,11 @@ def _checks(
     # Glass on every non-street wall, and no wall that close to a side or
     # rear lot line (FOLLOWUPS 186).
     _wall_openings(rules, lot, check, unchecked, unmeasured)
+    # No home within the South End's porch distance of the street: the pod
+    # has no porch (rulings.yaml 2026-11-28-oregon-city-south-end-porch-red).
+    _front_porch(
+        rules, lot, check, unchecked, unmeasured, raster_ft=policy.tolerance_for("fit_ft", where)
+    )
 
     # The fall across the ground the plan stands on (Steph 2026-10-04). Over
     # the red line on the fine model is a miss; on the coarse model alone it
@@ -4354,6 +4407,8 @@ def screen(
         closer = (*closer, CLOSER_LOOK_HEIGHT_AS_MEASURED)
     if roof_garden_owed(rules, design) is not None:
         closer = (*closer, CLOSER_LOOK_ROOF_GARDEN)
+    if alley_read_as_street(rules):
+        closer = (*closer, CLOSER_LOOK_ALLEY_STREET)
     if parking_setback_doubt:
         closer = (*closer, PARKING_SETBACK_DOUBT)
     if stated_fit_fails:
@@ -4607,6 +4662,38 @@ def _wall_openings(
             unmeasured.add(WALL_OPENINGS_DRAWN)
         return
     check(WALL_OPENINGS, gap, floor, is_maximum=False)
+
+
+def _front_porch(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    check: Callable[..., None],
+    unchecked: list[str],
+    unmeasured: set[str],
+    *,
+    raster_ft: float | None = None,
+) -> None:
+    """The building stands farther from the street than the distance within
+    which the code asks a front porch (:data:`FRONT_PORCH`; Oregon City OCMC
+    17.22.050.A). A miss inside the drawing's raster (``raster_ft``) is
+    tolerated, held out of GREEN; nothing drawn to measure is held out of
+    GREEN, never passed."""
+    within = porch_within_ft(rules)
+    if within is None:
+        return
+    gap = lot.front_porch_gap_ft
+    if gap is None:
+        unchecked.append(FRONT_PORCH)
+        if lot.front_porch_tried:
+            unmeasured.add(FRONT_PORCH_DRAWN)
+        return
+    check(FRONT_PORCH, gap, within + FRONT_PORCH_PAST_FT, is_maximum=False, tolerance=raster_ft)
+
+
+def porch_within_ft(rules: Any) -> float | None:
+    """The distance from the street within which the zone asks a front porch
+    the pod does not have (``front_porch_within_ft``), else None."""
+    return _pct(rules, "front_porch_within_ft")
 
 
 #: The fields by which a zone puts glass on a wall other than the street wall
@@ -5117,6 +5204,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FRONT_MAX_STREET: "MEASURE-FRONT-MAX-STREET",
     SIDE_MAX_BOTH: "MEASURE-SIDE-MAX-BOTH",
     WALL_OPENINGS_DRAWN: "MEASURE-WALL-OPENINGS",
+    FRONT_PORCH_DRAWN: "MEASURE-FRONT-PORCH",
     ENTRANCE_TURNED: "ENTRANCE-TURNED",
     ENTRANCE_STREET: "ENTRANCE-STREET",
     ENTRANCE_DRAWN: "ENTRANCE-DRAWN",
@@ -5470,6 +5558,12 @@ def _account(
             CLOSER_LOOK_ROOF_GARDEN,
             source=_cite(rules, "flat_roof_outdoor_use_max_stories"),
         )
+    if alley_read_as_street(rules):
+        flag(
+            "ALLEY-AS-STREET",
+            CLOSER_LOOK_ALLEY_STREET,
+            source=_cite(rules, "alley_read_as_street"),
+        )
     missing = approaches_missing(rules, design)
     if missing:
         flag(
@@ -5624,7 +5718,11 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
+    "CLOSER_LOOK_PARKING_LOT_DRIVEWAY",
+    "CLOSER_LOOK_ALLEY_STREET",
     "DRIVEWAY_LOT_LINE",
+    "FRONT_PORCH",
+    "FRONT_PORCH_DRAWN",
     "CLOSER_LOOK_SECOND_APPROACH",
     "CLOSER_LOOK_ROOF_CORNICE",
     "CLOSER_LOOK_HEIGHT_AS_MEASURED",

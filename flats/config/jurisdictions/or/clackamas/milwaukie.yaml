@@ -1255,6 +1255,33 @@ defaults:
   # line is the rear. 19.505.3.D.4.a still bans parking "directly between the
   # facade of a primary building(s) and an abutting street right-of-way" on
   # that line -- a parking rule, `parking_front_prohibited`.
+  # "STREET" INCLUDES ALLEY (Steph 2026-11-28, "Read code literally,
+  # yellow": rulings.yaml 2026-11-28-milwaukie-street-includes-alley).
+  # 19.201, Street: "includes the terms 'road,' 'highway,' 'lane,' 'place,'
+  # 'avenue,' 'alley'" (L740). Read literally, every rule here that turns on
+  # "street" may reach an alley line: a lot with an alley opposite its front
+  # has "frontage on 2 streets" and is a through lot (L381); a lot with an
+  # alley along its side has "a yard adjacent to a street between the front
+  # and rear yards", a street side yard (L863); and a court between the
+  # building and the alley stands "directly between the facade of a primary
+  # building(s) and an abutting street right-of-way" (19.505.3.D.4.a, L161),
+  # which `parking_front_prohibited` bans. The corner lot alone is spared:
+  # its definition says "other than an alley" (L365), as the interior lot's
+  # front lot line does (L395). The screen reads an alley as an alley, so a
+  # lot that abuts one is held YELLOW with ALLEY-AS-STREET, never RED on
+  # this alone; a lot with no alley is untouched.
+  alley_read_as_street:
+    value: false
+    cite: MMC 19.201, Street, the term's own list; a lot with no alley has no line it reaches
+    url: https://ecode360.com/print/MI4969?guid=43860165
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/milwaukie/19/19.201.txt#L740"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: MMC 19.201, Street, "includes the terms 'road,' 'highway,' 'lane,' 'place,' 'avenue,' 'alley'"; Through lot, frontage on 2 streets; Street side yard, a yard adjacent to a street; MMC 19.505.3.D.4.a, no parking between a facade and an abutting street right-of-way
+        quote: "or/clackamas/milwaukie/19/19.201.txt#L740"
+        via: "or/clackamas/milwaukie/19/19.201.txt#L381,L863"
   front_lot_line_through:
     value: owner
     cite: MMC 19.201, Front lot line, on a through lot the street on which the contemplated development will face; the rear lot line is opposite and most distant

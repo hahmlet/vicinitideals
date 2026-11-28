@@ -4052,3 +4052,124 @@
     released.
   source: Steph 2026-11-27 (chat)
   encoded_in: [flats/fit/turning.py, flats/score/turns.py, flats/config/court_turns.json]
+- id: 2026-11-28-portland-visitability-ends
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland 33.110.265.E.3 asks that one unit of a triplex or fourplex be
+    visitable (a step-free entrance among other features), and Ord. 192241
+    deletes the rule on 2027-01-01. Does it hold lots until then?
+  ruling: >-
+    "Ignore, it ends Jan 1": the visitability rule is not screened.
+  effect: >-
+    No change. Nothing in the screen holds a lot on 33.110.265.E.3
+    (portland/33.110/33.110.265.txt#L62-L92; deletion at
+    portland/amended/ord192241.txt#L1553-L1557): the only mentions are the
+    bonus-option and quadplex-permission citations in
+    flats/config/jurisdictions/or/multnomah/portland.yaml (grep visitab /
+    265.E, 2026-11-28). Completeness review 2026-11 (FOLLOWUPS 222).
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
+- id: 2026-11-28-oregon-city-south-end-porch-red
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: clackamas
+    city: oregon-city
+    zones: [R-10, R-8, R-6, R-5, R-3.5, R-2]
+  question: >-
+    Oregon City's South End Concept Plan area asks "Residences within twenty
+    feet of the public sidewalk or front property line, whichever is closer,
+    shall contain a front porch" of at least eighty square feet, no dimension
+    under six feet, covered (OCMC 17.22.050.A,
+    oregon-city/17.zoning.txt#L6390-L6397; the chapter reaches every new
+    quadplex and townhouse in the area, 17.22.020, #L6339-L6345). The pod
+    has no porch (2026-11-08-no-porch-end-door). Is a lot where it applies
+    RED?
+  ruling: >-
+    "Red": within the South End Concept Plan area, a pod whose building
+    stands within 20 ft of the street fails. The Type II exemption
+    (17.22.050.B) is discretionary and not credited. This narrows
+    2026-10-14-unchecked-design-details (porch area does not block green)
+    for this standard and place only.
+  effect: >-
+    New field front_porch_within_ft (20, as printed) on Oregon City's
+    defaults, a variant on the traced South End area (oregon_city_south_end);
+    the bridge measures the drawn building's nearest distance to every street
+    line, less the road strip and any sidewalk easement
+    (flats/ingest/porch.py), tries another placement past 20 ft, and the
+    screen fails the check (front_porch_gap_ft) where none is found. No
+    zoning relief reaches it. A lot the traced boundary cuts is unanswered.
+    Park Place's 17.21.050.A (a porch on "each residence", no distance) is
+    not covered by this ruling and is not encoded. Not live until released.
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/oregon-city.yaml, flats/ingest/porch.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/score/relief.py, flats/rules/fields.py]
+- id: 2026-11-28-milwaukie-street-includes-alley
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: clackamas
+    city: milwaukie
+  question: >-
+    Milwaukie defines "Street" to include an alley (MMC 19.201,
+    milwaukie/19/19.201.txt#L740). Read literally, a lot with an alley
+    opposite its front has "frontage on 2 streets" and is a through lot
+    (#L381), a lot with an alley along its side has a street side yard
+    (#L863), and a rear court between the building and the alley may stand
+    "directly between the facade of a primary building(s) and an abutting
+    street right-of-way" (19.505.3.D.4.a,
+    milwaukie/19.505/19.505.3.txt#L161). How is it read?
+  ruling: >-
+    "Read code literally, yellow": the alley counts as a street wherever the
+    code says "street" (the corner lot's own "other than an alley", #L365,
+    and the interior front lot line's, #L395, still exclude it). A lot the
+    reading may fail is held YELLOW with a flag, never RED; a lot it does
+    not touch keeps its colour.
+  effect: >-
+    New field alley_read_as_street on Milwaukie's defaults, true on a lot
+    that abuts an alley (abuts_alley); the screen holds such a lot YELLOW
+    with ALLEY-AS-STREET (CLOSER_LOOK_ALLEY_STREET). On the 2026-11-28 splice
+    no non-red Milwaukie lot abuts an alley (6 do, all RED; 200 unmeasured,
+    all RED), so nothing moves now. Not live until released.
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml, flats/score/screen.py, flats/rules/fields.py, flats/config/flags.yaml]
+- id: 2026-11-28-beaverton-parking-lot-driveway
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton EDM 210.21.I.2: "Parking lot driveways shall be located not
+    closer than ten (10) feet to a side lot line, except that driveways
+    serving two adjacent properties may be provided at the common lot line"
+    (beaverton/edm.210.21.driveways.txt#L88-L89). Is the pod's shared drive
+    to its four-stall court a parking lot driveway?
+  ruling: >-
+    "Check the definition of 'parking lot'". Read 2026-11-28: BDC 90 defines
+    no "parking lot" (Drive Aisle, bdc.90.definitions.txt#L707, and Vehicle
+    Areas, #L2775, use the words undefined). The 2025 EDM's definitions do:
+    "Parking Lot: An area used for the parking of motor vehicles"
+    (data/flats/books/sight-manuals/beaverton/edm-2025-complete.txt#L630,
+    held outside the provenance store), which the court is, and BDC 60.30.15
+    holds it to the "off-street parking lots" stall and aisle standards
+    (bdc.60.30.parking.txt#L652-L654). But the same manual files "single
+    family and middle housing with 8 units or less" under H.1, "Standard
+    Residential Driveway Width" (edm-2025-complete.txt#L6229-L6231; 2019
+    text edm.210.21.driveways.txt#L69-L71), apart from I's parking lot
+    driveways, and states no side-line distance there. Which one the pod's
+    drive is stays unclear, so lots it would fail are held YELLOW, per the
+    brief, and the question goes to Steph.
+  effect: >-
+    flats/config/driveway_lot_line.yaml gains an `unsettled` floor for
+    Beaverton, 10 ft to side lot lines, every zone: the drawn lane, as drawn
+    or slid as the plan allows, under 10 ft is YELLOW with
+    ACCESS-PARKING-LOT-DRIVEWAY (CLOSER_LOOK_PARKING_LOT_DRIVEWAY), never RED;
+    the bridge first tries another placement that keeps 10 ft
+    (driveway_lot_line_placed). In RMA, RMB, RMC and CM-RM, BDC S12's 3 or 6
+    ft (60.05/60.05.60.txt#L397-L399) is checked as before. Not live until
+    released.
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
+  encoded_in: [flats/config/driveway_lot_line.yaml, flats/geom/driveway_lot_line.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/config/flags.yaml]

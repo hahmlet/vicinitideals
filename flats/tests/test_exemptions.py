@@ -255,7 +255,11 @@ pytestmark = pytest.mark.unit
 # the all-other-districts row ticks it (zdo.1001.txt#L31-L32,L94,L99-L105, read by column
 # position). The quoted lines print section numbers, so numeric; a blank cell states nothing.
 # rel7 add-ons 2026-11-10: roof-ban (+4) and fg4-fixes 4a (+9) land together: 246 -> 259 numeric.
-EXPECTED = {"stated": 484, "numeric": 279, "marker": 0, "dash": 2, "silent": 7}
+# 279 -> 280 numeric on 2026-11-28 (flats/rulings-1128): Oregon City defaults
+# front_porch_within_ft exempt: true outside the South End Concept Plan area (17.22.020,
+# 17.zoning.txt#L6339-L6345; the 20 ft porch distance sits in a variant under
+# oregon_city_south_end, rulings.yaml 2026-11-28-oregon-city-south-end-porch-red).
+EXPECTED = {"stated": 484, "numeric": 280, "marker": 0, "dash": 2, "silent": 7}
 # 272 -> 279 numeric on 2026-11-18 (flats/commercial-fixes, FOLLOWUPS 203): Gresham's seven
 # Downtown sub-districts (DCC, DTM, DMU, DEM, DCL, DRL-1, DRL-2) hold
 # ground_floor_commercial_min_pct exempt: true off the stretches GDC 4.1121(A) names "in the

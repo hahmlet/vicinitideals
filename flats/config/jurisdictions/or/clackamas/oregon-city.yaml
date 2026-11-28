@@ -467,6 +467,33 @@ code:
     # four defined terms this city never defined.
     definitions_at: L834-L3883
 defaults:
+  # SOUTH END FRONT PORCH (Steph 2026-11-28, "Red": rulings.yaml
+  # 2026-11-28-oregon-city-south-end-porch-red). OCMC 17.22.050.A:
+  # "Residences within twenty feet of the public sidewalk or front property
+  # line, whichever is closer, shall contain a front porch" -- at least eighty
+  # square feet, no dimension under six feet, covered. Chapter 17.22 reaches
+  # every new quadplex and townhouse "located within the South End Concept
+  # Plan area" (17.22.020). The pod has no porch (2026-11-08-no-porch-end-door),
+  # so on the mapped area its building must stand more than 20 ft from every
+  # street line (flats.ingest.porch); within it is RED. The exemption (B) is a
+  # Type II land use process, discretionary, and not credited. Elsewhere the
+  # chapter does not reach the pod, so the base is exempt; held as a variant
+  # so a lot the traced boundary cuts is unanswered rather than read as
+  # outside. Park Place's 17.21.050.A asks a porch of "each residence" with no
+  # distance (L6178-L6185); Steph's ruling names the South End only, so it is
+  # not encoded here (rulings-1128 hand-off).
+  front_porch_within_ft:
+    exempt: true
+    cite: OCMC 17.22.020, chapter 17.22 applies within the South End Concept Plan area only
+    url: https://api.municode.com/PublicationPdfDownload/1377
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/oregon-city/17.zoning.txt#L6339-L6345"
+    variants:
+      - value: 20
+        when: [oregon_city_south_end]
+        cite: OCMC 17.22.050.A, residences within twenty feet of the public sidewalk or front property line, whichever is closer, shall contain a front porch of at least eighty square feet, covered
+        quote: "or/clackamas/oregon-city/17.zoning.txt#L6390-L6397"
+        via: "or/clackamas/oregon-city/17.zoning.txt#L6341-L6345"
   entrance_faces_street:
     value: required
     cite: "Oregon City OCMC 17 middle housing entry orientation (townhouse L5230-L5243): main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"

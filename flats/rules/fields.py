@@ -99,6 +99,8 @@ _LABELS: dict[str, str] = {
     "max_building_width_ft": "max. building width",
     "roof_design_elements_min": "roof design elements on the front face, at least",
     "roof_style_book_unread": "roof form set by a style book not yet read",
+    "front_porch_within_ft": "front porch required on a home this near the street",
+    "alley_read_as_street": "the code's \"street\" includes an alley",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
@@ -775,6 +777,35 @@ _F: tuple[FieldDef, ...] = (
         "ROOF-STYLE-BOOK-UNREAD, never GREEN. A design that states a pitched "
         "roof owes nothing. Optional: absent means no such book binds.",
         False,
+    ),
+    FieldDef(
+        "front_porch_within_ft",
+        "length_ft",
+        "A home within this distance of the public sidewalk or the front "
+        "property line, whichever is closer, must have a front porch: Oregon "
+        "City OCMC 17.22.050.A in the South End Concept Plan area, \"within "
+        "twenty feet\", a porch of at least eighty square feet, no dimension "
+        "under six feet, covered. The pod has no porch (rulings.yaml "
+        "2026-11-08-no-porch-end-door), so the drawn building must stand "
+        "farther from every street line than this (flats.ingest.porch); "
+        "within it is RED (Steph 2026-11-28, rulings.yaml "
+        "2026-11-28-oregon-city-south-end-porch-red). Stored as printed; the "
+        "screen asks the building to stand past it. Optional: absent means "
+        "no such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "alley_read_as_street",
+        "bool",
+        "True where the code's own word \"street\" includes an alley, so the "
+        "rules that turn on \"street\" (through lot, street side yard, "
+        "parking kept from between the facade and an abutting street) may "
+        "reach the lot's alley line: Milwaukie MMC 19.201, Street, "
+        "\"includes the terms ... 'alley'\", read literally (Steph "
+        "2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley). "
+        "The screen reads an alley as an alley, so a lot on one is held "
+        "YELLOW with ALLEY-AS-STREET, never GREEN and never RED on this "
+        "alone. Optional: absent means the code's streets are streets.",
     ),
     FieldDef(
         "roof_design_elements_min",
@@ -2416,6 +2447,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "roof_design_elements_min",
         # A roof form set by a style book not held (Villebois).
         "roof_style_book_unread",
+        # The South End's porch distance (Oregon City 17.22.050.A) alone.
+        "front_porch_within_ft",
+        # A code whose "street" takes in an alley (Milwaukie 19.201) alone.
+        "alley_read_as_street",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
         # 3): a handful of districts state them and most zones state none.
         "max_mass_footprint_sqft",

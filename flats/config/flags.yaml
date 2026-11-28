@@ -872,6 +872,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-FRONT-PORCH:
+    description: "Oregon City's South End asks a front porch of any home within 20 ft of the public sidewalk or front property line (OCMC 17.22.050.A) and the pod has none; no fitting building was drawn to measure how far it stands from the street"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Measure the drawn building against every street line, less any road strip the lot gives up (OCMC 17.22.050.A; Steph 2026-11-28, rulings.yaml 2026-11-28-oregon-city-south-end-porch-red)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   FRONTAGE-MORE-BUILDINGS:
     description: "One pod cannot fill the building share of a street this long, but enough pods to fill it could stand side by side along it: the lot needs more than one building"
     kind: categorical
@@ -1249,6 +1264,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVEWAY_LOT_LINE]
+  ACCESS-PARKING-LOT-DRIVEWAY:
+    description: "The drive lane stands under 10 ft from a side lot line, with the plan slid as far as its building and court allow, and Beaverton's Engineering Design Manual keeps 'parking lot driveways' 10 ft off a side lot line (EDM 210.21.I; 'Parking Lot: An area used for the parking of motor vehicles'). The same manual files middle housing of 8 units or less under its residential driveways (210.21.H.1), which state no such distance, so whether the rule reaches the pod's drive is unsettled (Steph 2026-11-28, rulings.yaml 2026-11-28-beaverton-parking-lot-driveway); in RMA, RMB, RMC and CM-RM BDC S12's 3 or 6 ft may govern instead"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Settle with Beaverton's engineering staff whether a middle-housing drive to a four-stall court is a parking lot driveway (EDM 210.21.I, 10 ft from a side lot line) or a residential driveway (210.21.H.1); if it is a parking lot driveway, re-plan the drive 10 ft off the side line"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PARKING_LOT_DRIVEWAY]
+  ALLEY-AS-STREET:
+    description: "Milwaukie's code defines a street to include an alley (MMC 19.201, Street: 'includes the terms ... alley'), and Steph ruled it read literally (2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley): this lot's alley line may make it a through lot (19.201, frontage on 2 streets) or give it a street side yard (19.201), and a court between the building and the alley may be parking 'directly between the facade of a primary building(s) and an abutting street right-of-way' (19.505.3.D.4.a). The screen reads the alley as an alley"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Read the lot against every Milwaukie rule that turns on 'street' with the alley counted as one (front and rear lot lines, street side yard setback, parking between the facade and the alley), and re-plan the court if it stands between the building and the alley"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ALLEY_STREET]
   # --- Portland's overlays (flats/geom/pdx_overlays.py, FOLLOWUPS 109) ------
   PDX-MAIN-STREET-TRANSIT:
     description: "The townhouse form on a lot in Portland's Centers Main Street overlay (\"m\"): PCC 33.415.300.B bars \"Houses, attached houses, and duplexes\" within 100 ft of a transit street, and four homes each on its own lot are attached houses unless the lots come from a middle housing land division (33.910). No map of the city's transit streets is held, so every street is taken as one. The apartment form (a fourplex) is not barred."

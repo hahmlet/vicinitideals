@@ -98,6 +98,43 @@ def place_for(layer_id: str | None, zone: str | None) -> Place | None:
 
 
 @dataclass(frozen=True, slots=True)
+class Unsettled:
+    """A further floor on the lane's gap to a lot line that another code
+    states and that may or may not reach the pod's drive: a plan short of it
+    is YELLOW with ACCESS-PARKING-LOT-DRIVEWAY, never RED and never GREEN
+    (``unsettled:`` in ``flats/config/driveway_lot_line.yaml``; Beaverton EDM
+    210.21.I, rulings.yaml 2026-11-28-beaverton-parking-lot-driveway)."""
+
+    figure_ft: float
+    question: str
+    quote: str
+    lines: frozenset[str] = LINES
+
+
+@functools.lru_cache(maxsize=1)
+def load_unsettled(path: Path = CONFIG) -> dict[str, Unsettled]:
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out: dict[str, Unsettled] = {}
+    for place, body in (doc.get("unsettled") or {}).items():
+        lines = frozenset(str(x) for x in body.get("lines") or LINES)
+        if not lines <= LINES or not lines:
+            raise ValueError(f"{place}: lines must be among {sorted(LINES)}")
+        out[str(place)] = Unsettled(
+            figure_ft=float(body["figure_ft"]),
+            question=" ".join(str(body["question"]).split()),
+            quote=str(body["quote"]),
+            lines=lines,
+        )
+    return out
+
+
+def unsettled_for(layer_id: str | None) -> Unsettled | None:
+    """The unsettled floor that reaches a lot of ``layer_id`` (every zone),
+    or None."""
+    return load_unsettled().get(str(layer_id or ""))
+
+
+@dataclass(frozen=True, slots=True)
 class Gap:
     #: The drawn lane's gap to the nearest lot line that is not a street.
     drawn_ft: float
