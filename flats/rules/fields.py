@@ -100,6 +100,7 @@ _LABELS: dict[str, str] = {
     "roof_design_elements_min": "roof design elements on the front face, at least",
     "roof_style_book_unread": "roof form set by a style book not yet read",
     "front_porch_within_ft": "front porch required on a home this near the street",
+    "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
     "alley_read_as_street": "the code's \"street\" includes an alley",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
@@ -792,6 +793,19 @@ _F: tuple[FieldDef, ...] = (
         "2026-11-28-oregon-city-south-end-porch-red). Stored as printed; the "
         "screen asks the building to stand past it. Optional: absent means "
         "no such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "front_porch_min_sqft",
+        "area_sqft",
+        "The least area of the front porch every home must have, at any "
+        "distance from the street: Oregon City OCMC 17.21.050.A in the Park "
+        "Place Concept Plan area, \"Each residence shall contain a front "
+        "porch ... at least eighty square feet\". The pod has no porch "
+        "(rulings.yaml 2026-11-08-no-porch-end-door), so wherever it reaches "
+        "the check fails, RED (extended by the coordinator from Steph's "
+        "South End ruling, 2026-11-28-oregon-city-south-end-porch-red). "
+        "Optional: absent means no such rule was read.",
         False,
     ),
     FieldDef(
@@ -2449,6 +2463,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "roof_style_book_unread",
         # The South End's porch distance (Oregon City 17.22.050.A) alone.
         "front_porch_within_ft",
+        # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
+        "front_porch_min_sqft",
         # A code whose "street" takes in an alley (Milwaukie 19.201) alone.
         "alley_read_as_street",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk

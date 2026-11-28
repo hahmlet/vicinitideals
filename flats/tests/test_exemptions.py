@@ -259,7 +259,11 @@ pytestmark = pytest.mark.unit
 # front_porch_within_ft exempt: true outside the South End Concept Plan area (17.22.020,
 # 17.zoning.txt#L6339-L6345; the 20 ft porch distance sits in a variant under
 # oregon_city_south_end, rulings.yaml 2026-11-28-oregon-city-south-end-porch-red).
-EXPECTED = {"stated": 484, "numeric": 280, "marker": 0, "dash": 2, "silent": 7}
+# 280 -> 281 numeric on 2026-11-28 (flats/rulings-1128, Park Place extended by the
+# coordinator): front_porch_min_sqft exempt: true outside the Park Place Concept Plan
+# areas (17.21.020, 17.zoning.txt#L6129-L6134; the 80 sq ft sits in a variant under
+# oregon_city_park_place).
+EXPECTED = {"stated": 484, "numeric": 281, "marker": 0, "dash": 2, "silent": 7}
 # 272 -> 279 numeric on 2026-11-18 (flats/commercial-fixes, FOLLOWUPS 203): Gresham's seven
 # Downtown sub-districts (DCC, DTM, DMU, DEM, DCL, DRL-1, DRL-2) hold
 # ground_floor_commercial_min_pct exempt: true off the stretches GDC 4.1121(A) names "in the

@@ -127,6 +127,9 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # pod has no porch: 17.22.050.B's way out is a Type II review, and
         # Steph ruled the miss RED (2026-11-28-oregon-city-south-end-porch-red).
         "front_porch_gap_ft",
+        # Park Place's porch on every home (17.21.050.A): its way out is the
+        # director's exemption (B), discretionary; RED as the South End's.
+        "front_porch_sqft",
     }
 )
 

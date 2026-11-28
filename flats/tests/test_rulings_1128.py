@@ -6,9 +6,10 @@
 * Milwaukie (MMC 19.201): "street" includes an alley, read literally -- a lot
   on an alley is held YELLOW, never RED
   (``2026-11-28-milwaukie-street-includes-alley``).
-* Beaverton (EDM 210.21.I): whether the pod's drive is a "parking lot
-  driveway" kept 10 ft off a side lot line is unsettled -- a lane nearer is
-  YELLOW, never RED (``2026-11-28-beaverton-parking-lot-driveway``).
+* Oregon City Park Place (OCMC 17.21.050.A): a porch on every home -- RED,
+  extended by the coordinator by the same reasoning.
+* Beaverton (EDM 210.21.I): Steph chose "Home driveway, no 10 ft" -- nothing
+  encoded (``2026-11-28-beaverton-parking-lot-driveway``).
 * Portland's visitability rule (33.110.265.E.3) ends 2027-01-01 and is not
   screened (``2026-11-28-portland-visitability-ends``): nothing to test but
   that nothing holds a lot on it.
@@ -26,20 +27,17 @@ from shapely.geometry import box
 from flats.geom import driveway_lot_line as dll
 from flats.geom.edges import EdgeClass
 from flats.ingest import porch
-from flats.ingest.quadfit import PARKING_LOT_DRIVEWAY_FLAG, driveway_unsettled_checked
 from flats.score.flags import Colour
 from flats.score.relief import NO_ZONING_RELIEF
 from flats.score.screen import (
     CHECK_FIELD,
     CLOSER_LOOK_ALLEY_STREET,
-    CLOSER_LOOK_PARKING_LOT_DRIVEWAY,
     FRONT_PORCH,
+    FRONT_PORCH_AREA,
     FRONT_PORCH_DRAWN,
-    Triage,
     _MEASURED_FLAG,
 )
 from flats.score.slack import Verdict
-from flats.tests.test_driveway_lot_line import _beaverton
 from flats.tests.test_quadfit_bridge import (
     corpus,  # noqa: F401  (fixture)
     policies,  # noqa: F401  (fixture)
@@ -180,59 +178,35 @@ def test_a_lot_on_an_alley_is_held_yellow_never_red() -> None:
     assert got.colour is Colour.green and "ALLEY-AS-STREET" not in codes(got)
 
 
-# --- Beaverton: EDM 210.21.I parking lot driveways ------------------------------
+# --- Oregon City Park Place: a porch on every home (coordinator, 2026-11-28) -----
 
 
-def test_the_edm_floor_is_the_printed_10_ft_to_side_lines_in_every_zone() -> None:
-    got = dll.unsettled_for(BEAVERTON)
-    assert got is not None and got.figure_ft == 10 and got.lines == frozenset({"side"})
-    assert dll.unsettled_for("or/washington/hillsboro") is None
-    # Stored as printed: the cited line holds the figure.
-    path, _, lines = got.quote.partition("#L")
-    text = (ROOT / "flats" / "provenance" / "docs" / path).read_text(encoding="utf-8").splitlines()
-    first = int(lines.split("-")[0])
-    assert "ten (10) feet to a side lot" in text[first - 1]
+@pytest.mark.parametrize("zone", ["R-10", "R-8", "R-6", "R-5", "R-3.5", "R-2"])
+def test_park_place_asks_the_printed_80_sq_ft_porch_of_every_home(corpus, zone) -> None:  # noqa: F811
+    assert corpus.resolve(OREGON_CITY, zone, ("oregon_city_park_place",)).get("front_porch_min_sqft") == 80
+    assert corpus.resolve(OREGON_CITY, zone).get("front_porch_min_sqft") is None
+    assert corpus.resolve(OREGON_CITY, zone, ("oregon_city_south_end",)).get("front_porch_min_sqft") is None
 
 
-def _held(s) -> bool:
-    return (
-        CLOSER_LOOK_PARKING_LOT_DRIVEWAY in s.signed.reasons
-        and [f.code for f in s.signed.flags if f.code == PARKING_LOT_DRIVEWAY_FLAG] == [PARKING_LOT_DRIVEWAY_FLAG]
-    )
+def test_the_pod_s_missing_porch_fails_park_place_and_no_relief_reaches_it() -> None:
+    assert CHECK_FIELD[FRONT_PORCH_AREA] == "front_porch_min_sqft"
+    assert FRONT_PORCH_AREA in NO_ZONING_RELIEF
+    got = run(facts(), rules(front_porch_min_sqft=80))
+    assert check(got, FRONT_PORCH_AREA).verdict is Verdict.fails
+    assert got.colour is Colour.red
+    assert check(run(facts(), rules()), FRONT_PORCH_AREA) is None
 
 
-def test_a_lane_10_ft_off_the_side_line_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 81, zone="R5")  # 10 ft drawn off the east line
-    assert driveway_unsettled_checked(s) is s
+# --- Beaverton: home driveway, no 10 ft (Steph 2026-11-28) -------------------------
 
 
-def test_a_lane_nearer_is_yellow_never_red_in_any_zone(corpus, policies) -> None:  # noqa: F811
-    for zone in ("R5", "RMC"):
-        s = _beaverton(corpus, policies, 10, 90, zone=zone)  # 1 ft drawn, 5 ft room: 6
-        got = driveway_unsettled_checked(s)
-        assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
-        assert _held(got)
-        assert not [b for b in got.signed.binds if b.check == CLOSER_LOOK_PARKING_LOT_DRIVEWAY]
-
-
-def test_the_slide_is_credited(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 11, 87)  # 4 ft drawn, 6 ft room west: 10
-    assert driveway_unsettled_checked(s) is s
-
-
-def test_a_red_lot_is_left_red(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90)
-
-    def red(x):
-        return dataclasses.replace(x, triage=Triage.red)
-
-    s = dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
-    assert driveway_unsettled_checked(s) is s
-
-
-def test_other_places_are_not_asked(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90, layer="or/washington/hillsboro")
-    assert driveway_unsettled_checked(s) is s
+def test_beaverton_holds_no_parking_lot_driveway_distance() -> None:
+    text = (ROOT / "flats" / "config" / "driveway_lot_line.yaml").read_text(encoding="utf-8")
+    assert "unsettled:" not in text and "210.21.I" not in text
+    # S12's 3 / 6 ft stays as it was, in the plex zones only.
+    place = dll.place_for(BEAVERTON, "RMC")
+    assert place is not None and place.figures_ft == (3.0, 6.0)
+    assert dll.place_for(BEAVERTON, "R5") is None
 
 
 # --- every new reason has words --------------------------------------------------
@@ -242,10 +216,10 @@ def test_every_new_reason_and_flag_is_registered() -> None:
     from flats.score import flags as flag_plan
 
     known = flag_plan.registry()
-    for code in ("ALLEY-AS-STREET", PARKING_LOT_DRIVEWAY_FLAG, "MEASURE-FRONT-PORCH"):
+    for code in ("ALLEY-AS-STREET", "MEASURE-FRONT-PORCH"):
         assert code in known
     text = (ROOT / "app" / "api" / "routers" / "ui_flats.py").read_text(encoding="utf-8")
-    for reason in (FRONT_PORCH, CLOSER_LOOK_ALLEY_STREET, CLOSER_LOOK_PARKING_LOT_DRIVEWAY):
+    for reason in (FRONT_PORCH, FRONT_PORCH_AREA, CLOSER_LOOK_ALLEY_STREET):
         assert f'"{reason}":' in text
 
 

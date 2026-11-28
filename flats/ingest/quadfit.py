@@ -265,7 +265,6 @@ from flats.score.screen import (
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
-    CLOSER_LOOK_PARKING_LOT_DRIVEWAY,
     CLOSER_LOOK_PLAN_OFF_LOT,
     CLOSER_LOOK_PLAN_ON_CARVE,
     CLOSER_LOOK_STREET_THROUGH_LOT,
@@ -5226,18 +5225,6 @@ def _driveway_measured(
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
     if place is None:
         return None
-    got = _lane_gap(s, plan, place.lines)
-    if got is None:
-        return None
-    return (place, *got)
-
-
-def _lane_gap(
-    s: Screened, plan: Mapping[str, Any], lines: frozenset[str]
-) -> tuple[Any, float | None] | None:
-    """``(gap, reach)`` for the drive lane ``plan`` draws on ``s``'s lot,
-    measured to the lot lines of the classes ``lines`` names
-    (:func:`_driveway_measured`)."""
     edges = s.lot.edges
     lane_ring, building_ring = plan.get("lane"), plan.get("building")
     if edges is None or not lane_ring or len(lane_ring) < 4 or not building_ring or len(building_ring) < 4:
@@ -5264,28 +5251,11 @@ def _lane_gap(
         court,
         building_clear_ft=side_ft if side_ft is not None else 0.0,
         court_clear_ft=court_clear,
-        lines_of=lines,
+        lines_of=place.lines,
     )
     if gap is None:
         return None
-    return gap, gap.reach_ft if side_ft is not None else None
-
-
-def _unsettled_gap(
-    s: Screened, plan: Mapping[str, Any] | None
-) -> tuple[Any, Any, float | None] | None:
-    """``(unsettled, gap, reach)`` where an unsettled floor reaches ``s``'s
-    lot (:func:`flats.geom.driveway_lot_line.unsettled_for`) and a fitting
-    plan draws a lane to measure; else None."""
-    if not plan or not plan.get("fits"):
-        return None
-    unsettled = driveway_lot_line.unsettled_for(s.lot.layer_id)
-    if unsettled is None:
-        return None
-    got = _lane_gap(s, plan, unsettled.lines)
-    if got is None:
-        return None
-    return (unsettled, *got)
+    return place, gap, gap.reach_ft if side_ft is not None else None
 
 
 def driveway_lot_line_placed(
@@ -5322,47 +5292,22 @@ def driveway_lot_line_placed(
         return s
     if s.screening.colour is flag_plan.Colour.red and s.signed.colour is flag_plan.Colour.red:
         return s
-    # Each try: the place's floor and the unsettled one (EDM 210.21.I,
-    # :func:`driveway_unsettled_checked`) the new spot's drawn lane must keep;
-    # None asks nothing of that measure. Both first, then the place's alone.
-    floors: list[tuple[float | None, float | None]] = []
     got = _driveway_measured(s, s.drawing)
-    most = None
-    if got is not None:
-        place, gap, reach = got
-        least, most = place.figures_ft[0], place.figures_ft[-1]
-        best = max(gap.drawn_ft, reach if reach is not None else gap.drawn_ft)
-        if best + DRIVEWAY_GAP_TOL_FT < most:
-            floors.append((most, None))
-            if best + DRIVEWAY_GAP_TOL_FT < least:
-                floors.append((least, None))
-    unsettled = _unsettled_gap(s, s.drawing)
-    if unsettled is not None:
-        doubt, ugap, ureach = unsettled
-        ubest = max(ugap.drawn_ft, ureach if ureach is not None else ugap.drawn_ft)
-        if ubest + DRIVEWAY_GAP_TOL_FT < doubt.figure_ft:
-            floors.insert(0, (most, doubt.figure_ft))
-    if not floors:
+    if got is None:
+        return s
+    place, gap, reach = got
+    least, most = place.figures_ft[0], place.figures_ft[-1]
+    best = max(gap.drawn_ft, reach if reach is not None else gap.drawn_ft)
+    if best + DRIVEWAY_GAP_TOL_FT >= most:
         return s
     from flats.ingest.wall_openings import stood_elsewhere
 
-    for floor, doubt_ft in floors:
+    floors = (most, least) if best + DRIVEWAY_GAP_TOL_FT < least else (most,)
+    for floor in floors:
 
-        def keep(
-            at: Screened,
-            drawn: dict[str, Any],
-            floor: float | None = floor,
-            doubt_ft: float | None = doubt_ft,
-        ) -> bool:
-            if floor is not None:
-                there = _driveway_measured(at, drawn)
-                if there is None or there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT < floor:
-                    return False
-            if doubt_ft is not None:
-                there = _unsettled_gap(at, drawn)
-                if there is None or there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT < doubt_ft:
-                    return False
-            return True
+        def keep(at: Screened, drawn: dict[str, Any], floor: float = floor) -> bool:
+            there = _driveway_measured(at, drawn)
+            return there is not None and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor
 
         moved = stood_elsewhere(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
@@ -5464,64 +5409,6 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
-
-
-#: The drive lane stands nearer a side lot line than a floor another code
-#: states that may or may not reach the pod's drive (Beaverton EDM
-#: 210.21.I's 10 ft for "parking lot driveways", rulings.yaml
-#: 2026-11-28-beaverton-parking-lot-driveway): YELLOW, never RED.
-PARKING_LOT_DRIVEWAY_FLAG = "ACCESS-PARKING-LOT-DRIVEWAY"
-
-
-def driveway_unsettled_checked(s: Screened) -> Screened:
-    """``s`` held YELLOW where its drive lane, as drawn or slid away from the
-    line as far as its building's side setback and its court allow
-    (:func:`flats.geom.driveway_lot_line.measure`), stands nearer the lot
-    lines an unsettled floor names than its figure
-    (``unsettled:`` in ``flats/config/driveway_lot_line.yaml``).
-
-    Beaverton EDM 210.21.I: "Parking lot driveways shall be located not
-    closer than ten (10) feet to a side lot line"
-    (``beaverton/edm.210.21.driveways.txt#L88-L89``). The manual defines a
-    parking lot as "An area used for the parking of motor vehicles", which
-    the pod's court is, and also files middle housing of 8 units or less
-    under its residential driveways (H.1), which state no such distance:
-    whether the pod's drive is a parking lot driveway is unsettled (Steph
-    2026-11-28, "Check the definition of 'parking lot'"), so a plan short of
-    it is a closer look with ACCESS-PARKING-LOT-DRIVEWAY. Never RED, never
-    moves a lot toward GREEN, and a RED lot is left as it is. Where no side
-    setback is stated, the lane is read where drawn."""
-    plan = s.drawing
-    if not plan or not plan.get("fits") or s.signed.triage is Triage.red and s.screening.triage is Triage.red:
-        return s
-    got = _unsettled_gap(s, plan)
-    if got is None:
-        return s
-    doubt, gap, reach = got
-    best = max(gap.drawn_ft, reach if reach is not None else gap.drawn_ft)
-    if best + DRIVEWAY_GAP_TOL_FT >= doubt.figure_ft:
-        return s
-    said = (
-        f"drive lane drawn {gap.drawn_ft:.1f} ft from a side lot line"
-        + (f", at most {reach:.1f} ft with the plan slid away from it" if reach is not None else "")
-        + f"; {doubt.figure_ft:g} ft is asked if the drive is a parking lot driveway ({doubt.quote}):"
-        + f" unsettled, {doubt.question}"
-    )
-    flag = flag_plan.Flag(PARKING_LOT_DRIVEWAY_FLAG, flag_plan.LOT, CLOSER_LOOK_PARKING_LOT_DRIVEWAY, source=said)
-
-    def hold(x: Screening) -> Screening:
-        if x.triage is Triage.red:
-            return x
-        reasons = (
-            x.reasons
-            if CLOSER_LOOK_PARKING_LOT_DRIVEWAY in x.reasons
-            else (*x.reasons, CLOSER_LOOK_PARKING_LOT_DRIVEWAY)
-        )
-        triage = Triage.yellow if x.triage is Triage.green else x.triage
-        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
-        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
-
-    return dataclasses.replace(s, screening=hold(s.screening), signed=hold(s.signed))
 
 
 def _plan_shapes(drawing: Mapping[str, Any]) -> list[Any]:
@@ -6957,7 +6844,6 @@ def _screen_lot_once(
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))
         won = drive_touch_checked(won)
         won = driveway_lot_line_checked(won, policy)
-        won = driveway_unsettled_checked(won)
         won = road_standin_checked(won, lot)
         # The run's law day (fixed once in _init_worker), so a run that crosses
         # midnight on a dated provision's day screens every lot alike.

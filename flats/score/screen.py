@@ -341,12 +341,6 @@ CLOSER_LOOK_DRIVEWAY_SIDEWALK = "CLOSER_LOOK_DRIVEWAY_SIDEWALK"
 #: out the screen cannot weigh (Gladstone PWDS 5.0070(D)(5), "unless a shared
 #: driveway is installed"): a closer look, never a fail.
 CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
-#: The drive lane stands nearer a side lot line than a floor another code
-#: states that may or may not reach the pod's drive
-#: (:func:`flats.ingest.quadfit.driveway_unsettled_checked`: Beaverton EDM
-#: 210.21.I, 10 ft for "parking lot driveways"; Steph 2026-11-28, rulings.yaml
-#: 2026-11-28-beaverton-parking-lot-driveway). A closer look, never a fail.
-CLOSER_LOOK_PARKING_LOT_DRIVEWAY = "CLOSER_LOOK_PARKING_LOT_DRIVEWAY"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
@@ -792,6 +786,7 @@ CHECK_FIELD: dict[str, str] = {
     "side_setback_max_ft": "setback_side_max_ft",
     "wall_opening_gap_ft": "wall_opening_min_ft",
     "front_porch_gap_ft": "front_porch_within_ft",
+    "front_porch_sqft": "front_porch_min_sqft",
     "front_yard_vehicle_share": "parking_front_yard_max_pct",
     "side_street_yard_vehicle_share": "parking_side_street_yard_max_pct",
     "min_lot_width_ft": "min_lot_width_ft",
@@ -999,6 +994,17 @@ FRONT_PORCH_DRAWN = "front_porch_drawn"
 #: "Within twenty feet" takes in twenty feet itself: the building must stand
 #: past the printed figure, by this much, to owe no porch.
 FRONT_PORCH_PAST_FT = 0.01
+#: Every home must have a front porch of a printed least area (Oregon City
+#: OCMC 17.21.050.A, the Park Place Concept Plan area: "Each residence shall
+#: contain a front porch ... at least eighty square feet"), at any distance
+#: from the street. The check's name: the pod's porch area, none
+#: (:data:`POD_PORCH_SQFT`), against that floor -- it FAILS wherever the
+#: field reaches. Extended by the coordinator from Steph's South End "Red"
+#: by the same reasoning (rulings.yaml 2026-11-28-oregon-city-south-end-porch-red).
+FRONT_PORCH_AREA = "front_porch_sqft"
+#: The pod's porch, square feet: it has none (rulings.yaml
+#: 2026-11-08-no-porch-end-door); the design catalog holds no porch field.
+POD_PORCH_SQFT = 0.0
 
 #: A lot that missed a lot standard and is let off it under a relief that also
 #: asks something the data does not hold (``lot_of_record_condition``): when
@@ -2728,6 +2734,8 @@ def _checks(
     _front_porch(
         rules, lot, check, unchecked, unmeasured, raster_ft=policy.tolerance_for("fit_ft", where)
     )
+    # A porch on every home, at any distance (Park Place, 17.21.050.A).
+    _front_porch_area(rules, check)
 
     # The fall across the ground the plan stands on (Steph 2026-10-04). Over
     # the red line on the fine model is a miss; on the coarse model alone it
@@ -4690,6 +4698,15 @@ def _front_porch(
     check(FRONT_PORCH, gap, within + FRONT_PORCH_PAST_FT, is_maximum=False, tolerance=raster_ft)
 
 
+def _front_porch_area(rules: ZoneResolution, check: Callable[..., None]) -> None:
+    """The pod's porch against a porch every home must have
+    (:data:`FRONT_PORCH_AREA`; Oregon City OCMC 17.21.050.A)."""
+    least = _pct(rules, "front_porch_min_sqft")
+    if least is None or least <= 0:
+        return
+    check(FRONT_PORCH_AREA, POD_PORCH_SQFT, least, is_maximum=False)
+
+
 def porch_within_ft(rules: Any) -> float | None:
     """The distance from the street within which the zone asks a front porch
     the pod does not have (``front_porch_within_ft``), else None."""
@@ -5718,11 +5735,12 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
-    "CLOSER_LOOK_PARKING_LOT_DRIVEWAY",
     "CLOSER_LOOK_ALLEY_STREET",
     "DRIVEWAY_LOT_LINE",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
+    "FRONT_PORCH_AREA",
+    "POD_PORCH_SQFT",
     "CLOSER_LOOK_SECOND_APPROACH",
     "CLOSER_LOOK_ROOF_CORNICE",
     "CLOSER_LOOK_HEIGHT_AS_MEASURED",

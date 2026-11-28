@@ -4102,9 +4102,17 @@
     (flats/ingest/porch.py), tries another placement past 20 ft, and the
     screen fails the check (front_porch_gap_ft) where none is found. No
     zoning relief reaches it. A lot the traced boundary cuts is unanswered.
-    Park Place's 17.21.050.A (a porch on "each residence", no distance) is
-    not covered by this ruling and is not encoded. Not live until released.
-  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
+    Park Place, extended by the coordinator, same reasoning (2026-11-28):
+    17.21.050.A asks "Each residence shall contain a front porch ... at
+    least eighty square feet", at any distance
+    (oregon-city/17.zoning.txt#L6178-L6186; the chapter reaches every new
+    quadplex and townhouse in the Park Place Concept Plan areas, 17.21.020,
+    #L6129-L6134). New field front_porch_min_sqft (80, as printed) on the
+    traced Park Place area (oregon_city_park_place); the pod's porch is
+    none, so the check (front_porch_sqft) fails there, RED; the director's
+    exemption (17.21.050.B) is discretionary and not credited. Not live
+    until released.
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief); Park Place extended by the coordinator 2026-11-28
   encoded_in: [flats/config/jurisdictions/or/clackamas/oregon-city.yaml, flats/ingest/porch.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/score/relief.py, flats/rules/fields.py]
 - id: 2026-11-28-milwaukie-street-includes-alley
   kind: ruling
@@ -4146,30 +4154,26 @@
     closer than ten (10) feet to a side lot line, except that driveways
     serving two adjacent properties may be provided at the common lot line"
     (beaverton/edm.210.21.driveways.txt#L88-L89). Is the pod's shared drive
-    to its four-stall court a parking lot driveway?
-  ruling: >-
-    "Check the definition of 'parking lot'". Read 2026-11-28: BDC 90 defines
-    no "parking lot" (Drive Aisle, bdc.90.definitions.txt#L707, and Vehicle
-    Areas, #L2775, use the words undefined). The 2025 EDM's definitions do:
-    "Parking Lot: An area used for the parking of motor vehicles"
+    to its four-stall court a parking lot driveway, kept 10 ft off a side
+    lot line? Definitions read 2026-11-28: BDC 90 defines no "parking lot"
+    (Drive Aisle, bdc.90.definitions.txt#L707, and Vehicle Areas, #L2775,
+    use the words undefined). The 2025 EDM defines "Parking Lot: An area
+    used for the parking of motor vehicles"
     (data/flats/books/sight-manuals/beaverton/edm-2025-complete.txt#L630,
-    held outside the provenance store), which the court is, and BDC 60.30.15
-    holds it to the "off-street parking lots" stall and aisle standards
-    (bdc.60.30.parking.txt#L652-L654). But the same manual files "single
-    family and middle housing with 8 units or less" under H.1, "Standard
-    Residential Driveway Width" (edm-2025-complete.txt#L6229-L6231; 2019
-    text edm.210.21.driveways.txt#L69-L71), apart from I's parking lot
-    driveways, and states no side-line distance there. Which one the pod's
-    drive is stays unclear, so lots it would fail are held YELLOW, per the
-    brief, and the question goes to Steph.
+    held outside the provenance store), which the court is. But the same
+    manual files "single family and middle housing with 8 units or less"
+    under H.1, "Standard Residential Driveway Width"
+    (edm-2025-complete.txt#L6229-L6231; the 2019 text, a "residential
+    driveway serving four or more single-family residential units",
+    edm.210.21.driveways.txt#L69-L71), apart from I's parking lot driveways,
+    and H states no side-line distance.
+  ruling: >-
+    "Home driveway, no 10 ft": the middle-housing section (8 homes or fewer
+    under the residential driveways, H.1) is the more specific rule, so the
+    pod's drive is a residential driveway and EDM 210.21.I's 10 ft does not
+    reach it. Beaverton's plex zones (RMA, RMB, RMC, CM-RM) keep BDC S12's 3
+    or 6 ft (60.05/60.05.60.txt#L397-L399) as before (FOLLOWUPS 208).
   effect: >-
-    flats/config/driveway_lot_line.yaml gains an `unsettled` floor for
-    Beaverton, 10 ft to side lot lines, every zone: the drawn lane, as drawn
-    or slid as the plan allows, under 10 ft is YELLOW with
-    ACCESS-PARKING-LOT-DRIVEWAY (CLOSER_LOOK_PARKING_LOT_DRIVEWAY), never RED;
-    the bridge first tries another placement that keeps 10 ft
-    (driveway_lot_line_placed). In RMA, RMB, RMC and CM-RM, BDC S12's 3 or 6
-    ft (60.05/60.05.60.txt#L397-L399) is checked as before. Not live until
-    released.
-  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 brief)
-  encoded_in: [flats/config/driveway_lot_line.yaml, flats/geom/driveway_lot_line.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/config/flags.yaml]
+    No change to the screen: nothing holds a Beaverton lot on the 10 ft.
+    flats/config/driveway_lot_line.yaml keeps the S12 place only.
+  source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 answers)

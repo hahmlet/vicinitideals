@@ -480,8 +480,8 @@ defaults:
   # chapter does not reach the pod, so the base is exempt; held as a variant
   # so a lot the traced boundary cuts is unanswered rather than read as
   # outside. Park Place's 17.21.050.A asks a porch of "each residence" with no
-  # distance (L6178-L6185); Steph's ruling names the South End only, so it is
-  # not encoded here (rulings-1128 hand-off).
+  # distance (L6178-L6186): `front_porch_min_sqft` below, the same RED,
+  # extended by the coordinator by the same reasoning (2026-11-28).
   front_porch_within_ft:
     exempt: true
     cite: OCMC 17.22.020, chapter 17.22 applies within the South End Concept Plan area only
@@ -494,6 +494,29 @@ defaults:
         cite: OCMC 17.22.050.A, residences within twenty feet of the public sidewalk or front property line, whichever is closer, shall contain a front porch of at least eighty square feet, covered
         quote: "or/clackamas/oregon-city/17.zoning.txt#L6390-L6397"
         via: "or/clackamas/oregon-city/17.zoning.txt#L6341-L6345"
+  # PARK PLACE FRONT PORCH (extended by the coordinator 2026-11-28 from
+  # Steph's South End "Red", same reasoning: rulings.yaml
+  # 2026-11-28-oregon-city-south-end-porch-red). OCMC 17.21.050.A: "Each
+  # residence shall contain a front porch with a front door that faces the
+  # street ... at least eighty square feet with no dimension under six feet
+  # ... The front porch shall be covered" -- every home, at any distance.
+  # Chapter 17.21 reaches every new quadplex and townhouse "located within
+  # the Park Place Concept Plan areas" (17.21.020). The pod has none, so on
+  # the mapped area the check fails. The exemption (B) is the community
+  # development director's, discretionary, and not credited. Base exempt
+  # elsewhere; a variant, so a lot the traced boundary cuts is unanswered.
+  front_porch_min_sqft:
+    exempt: true
+    cite: OCMC 17.21.020, chapter 17.21 applies within the Park Place Concept Plan areas only
+    url: https://api.municode.com/PublicationPdfDownload/1377
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/oregon-city/17.zoning.txt#L6129-L6134"
+    variants:
+      - value: 80
+        when: [oregon_city_park_place]
+        cite: OCMC 17.21.050.A, each residence shall contain a covered front porch of at least eighty square feet with no dimension under six feet
+        quote: "or/clackamas/oregon-city/17.zoning.txt#L6178-L6186"
+        via: "or/clackamas/oregon-city/17.zoning.txt#L6130-L6133"
   entrance_faces_street:
     value: required
     cite: "Oregon City OCMC 17 middle housing entry orientation (townhouse L5230-L5243): main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
