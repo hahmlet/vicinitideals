@@ -1,8 +1,9 @@
 # 218. Code changes found by the 2026-11-27 sweep (item 217 tier 1b): Wilsonville amended, Gladstone moved to eCode360
 
 218. [Claude] [scan: maybe -- Wilsonville Village path looser (toward green); Gladstone unknown]
-   Free sweep `fetch --all --check` 11-27: 657/770 current, 9 changed, ~90 refused (429s,
-   mostly ecode360/Milwaukie -- re-run those later; free). Credit worker read the 9 ($2.77;
+   Free sweep `fetch --all --check` 11-27: 657/770 current, 9 changed, 89 refused (HTTP 429,
+   all ecode360). RE-CHECKED 11-28 with the paced sweep (7b739466, --pace 60): 89/89 unchanged,
+   0 refusals. Credit worker read the 9 ($2.77;
    full report data/flats/credit/out/t1b-code-changes.md, fresh copies in
    data/flats/credit/tmp/t1b/docs/ -- both gitignored, this PC only):
    (a) OAR 660-046-0010/-0020/-0220, OAR 340-071-0160, ORS 197A.420: em dash -> en dash in
