@@ -1311,6 +1311,11 @@ class QuadfitLot:
     #: The zones quadfit read across each line; None marks a street edge.
     #: Empty where no line-by-line zoning record was available.
     neighbour_lines: tuple[NeighbourLine | None, ...] = ()
+    #: The outlines of the public or institutional lots beside the lot
+    #: (:func:`with_public_beside`), an empty geometry where none is; None
+    #: where nothing measured them. :func:`flats.geom.lot_line_buffer.checked`
+    #: owes a buffer across such a lot's line whatever its zone.
+    public_beside: Any = None
     #: The same lot read without the street lines only a private drive
     #: makes (:func:`drive_reading`): :func:`screen_lot` screens both and
     #: keeps the worse answer -- the better where ``second_better``. None
@@ -2567,6 +2572,7 @@ def lot_from_row(
         lot_geom=lot_geom,
         edges=edges,
         neighbour_lines=_neighbour_lines(row, layers),
+        public_beside=_public_beside(row),
         carve=shapely.from_wkb(carve_wkb) if carve_wkb else None,
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         rear_runs=(
@@ -3365,6 +3371,62 @@ def _durham_apron_clearance_column(
 #: What :func:`flats.geom.roll.owner_hold` reads off a row, beside its
 #: county and parcel number.
 OWNER_HOLD_COLUMNS = ("PROP_CODE", "BLDGVAL", "BLDGSQFT", "ASSESSVAL")
+
+
+def _public_beside(row: Mapping[str, Any]) -> Any:
+    """The row's :data:`flats.geom.lot_line_buffer.PUBLIC_BESIDE_KEY` as a
+    geometry: empty where the bridge found none, None where it measured
+    nothing (:func:`with_public_beside`)."""
+    import shapely
+
+    raw = row.get(lot_line_buffer.PUBLIC_BESIDE_KEY)
+    if raw is None:
+        return None
+    return shapely.from_wkb(bytes(raw)) if len(raw) else shapely.Polygon()
+
+
+def with_public_beside(rows: list[dict[str, Any]], fabric: Path, skip: set[str]) -> int:
+    """Record, in place, on every row of a place that owes a lot-line buffer
+    (:func:`flats.geom.lot_line_buffer.places`), the outlines of the public
+    or institutional lots of the taxlot ``fabric`` within
+    :data:`~flats.geom.lot_line_buffer.PUBLIC_REACH_FT` of it, other than
+    itself (:data:`~flats.geom.lot_line_buffer.PUBLIC_BESIDE_KEY`; ``b""``
+    where none is), and say on how many rows one was found. Public or
+    institutional is the owner data the screen already uses: the roll's
+    public-owner list (any owner group) and ``skip``, the institutional
+    lots the bridge leaves out of the scan (coordinator 2026-11-28, rel12
+    (a): an LDR-5/LDR-7/TR/TLDR neighbour is houses unless it is public or
+    institutional). A row with no lot outline is left unmeasured: its lines
+    owe the buffer."""
+    import pandas as pd
+    import shapely
+
+    places = lot_line_buffer.places()
+    reached = [r for r in rows if _layer_id(r) in places and r.get("lot_wkb")]
+    if not reached:
+        return 0
+    rules = load_roll_rules()
+    public: set[str] = set()
+    for county in sorted({(_layer_id(r) or "").split("/")[1] for r in reached}):
+        public |= lot_line_buffer.public_tlids(rules, skip, county)
+    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
+    names = frame["TLID"].astype(str).str.rstrip()
+    keep = names.isin(public).to_numpy()
+    polys = shapely.from_wkb(frame.loc[keep, "wkb"].to_numpy())
+    held = names[keep].to_numpy()
+    tree = shapely.STRtree(polys)
+    found = 0
+    for row in reached:
+        lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+        own = str(row["TLID"]).rstrip()
+        near = [
+            polys[i]
+            for i in tree.query(lot, predicate="dwithin", distance=lot_line_buffer.PUBLIC_REACH_FT)
+            if held[i] != own
+        ]
+        row[lot_line_buffer.PUBLIC_BESIDE_KEY] = shapely.to_wkb(shapely.union_all(near)) if near else b""
+        found += bool(near)
+    return found
 
 
 def with_owner_hold(rows: list[dict[str, Any]]) -> int:
@@ -10962,6 +11024,8 @@ def run(
     if spaced:
         log(f"bridge: driveway spacing read on {spaced:,} lots")
     owned = with_owner_hold(rows)
+    beside = with_public_beside(rows, fabric, skip)
+    log(f"bridge: lot-line buffers: a public or institutional neighbour beside {beside:,} lots")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
     named = with_street_names(rows, sources)

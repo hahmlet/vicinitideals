@@ -74,5 +74,13 @@ places:
     # districts -- is read as owing the buffer: each permits a use the row
     # buffers, or was not read here. Vacant neighbours (9.0110(E), #L43-L59)
     # are not told apart: the full width is asked, never the half of E(1).
+    # Coordinator 2026-11-28 (rel12 (a)): those four zones count as houses
+    # UNLESS the lot across the line is public or institutional by the owner
+    # data the screen already uses (roll_red.yaml's public-owner list, and
+    # the institutional reading); then the buffer is owed. The bridge
+    # records such neighbours (flats.ingest.quadfit.with_public_beside); a
+    # lot it did not measure owes the buffer on every line. The alley line
+    # stays measured and the lane stays out of the side buffer (the same
+    # call, (b) and (c)).
     not_owed_beside: [LDR-5, LDR-7, TR, TLDR]
     not_owed_quote: "or/multnomah/gresham/4/4.0120.txt#L12,L20,L26-L48"

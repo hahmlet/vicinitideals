@@ -11,6 +11,10 @@ The contracts (:mod:`flats.geom.lot_line_buffer`):
   or with the court 10 ft off the owed line, is untouched;
 * a line whose neighbour was not read (split, unzoned, another city, no
   record) owes the buffer, so the plan is held;
+* a line across LDR-5/LDR-7/TR/TLDR owes the buffer where the lot across it
+  is public or institutional by the owner data the screen uses, or where
+  nobody measured the neighbours' owners (coordinator 2026-11-28, rel12 (a));
+  a public lot that meets the line only at its corner is not across it;
 * street lines are not measured; other places are untouched; nothing moves
   toward GREEN;
 * the config holds the printed figure, and its quotes print it.
@@ -60,12 +64,21 @@ NEAR_EAST = {
 }
 
 
-def _screened(corpus, policies, east, rear=LDR, west=LDR, *, jurisdiction="gresham", zone="CMF", drawing=NEAR_EAST):  # noqa: F811
+#: Measured, no public or institutional lot beside (``b""``); pass None to
+#: leave the neighbours' owners unmeasured.
+NO_PUBLIC = b""
+
+
+def _screened(
+    corpus, policies, east, rear=LDR, west=LDR, *, jurisdiction="gresham", zone="CMF", drawing=NEAR_EAST,  # noqa: F811
+    public=NO_PUBLIC,
+):
     e = east if isinstance(east, dict) else zoned(east)
     r = rear if isinstance(rear, dict) else zoned(rear)
     w = west if isinstance(west, dict) else zoned(west)
+    extra = {} if public is None else {llb.PUBLIC_BESIDE_KEY: public}
     lot = lot_from_row(
-        big_row(jurisdiction=jurisdiction, zone=zone, neighbour_zones_json=across(e, r, w)),
+        big_row(jurisdiction=jurisdiction, zone=zone, neighbour_zones_json=across(e, r, w), **extra),
         corpus.layers,
     )
     (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
@@ -149,6 +162,72 @@ def test_other_places_and_held_lots_are_untouched(corpus, policies) -> None:  # 
         signed=dataclasses.replace(s.signed, triage=Triage.red),
     )
     assert llb.checked(red, lot) is red
+
+
+#: A school lot east of the 100 x 150 fixture lot, sharing its east line.
+SCHOOL_EAST = shapely.box(X0 + 100.5, Y0 - 20, X0 + 300, Y0 + 170)
+#: A park lot that meets the fixture lot only at its north-east corner.
+PARK_CORNER = shapely.box(X0 + 100.5, Y0 + 150.5, X0 + 200, Y0 + 250)
+
+
+def test_a_public_lot_across_a_houses_line_owes_the_buffer(corpus, policies) -> None:  # noqa: F811
+    # East is LDR-7 by its zone, but the lot across it is public land.
+    lot, s = _screened(corpus, policies, LDR, public=shapely.to_wkb(SCHOOL_EAST))
+    out = llb.checked(s, lot)
+    assert _held(out)
+    (flag,) = [f for f in out.signed.flags if f.code == llb.FLAG]
+    assert "court 4.0 ft off a side line (beside public or institutional land)" in flag.source
+
+
+def test_unmeasured_owners_owe_the_buffer(corpus, policies) -> None:  # noqa: F811
+    lot, s = _screened(corpus, policies, LDR, public=None)
+    assert lot.public_beside is None
+    out = llb.checked(s, lot)
+    assert _held(out)
+    assert "neighbour's owner unread" in next(f for f in out.signed.flags if f.code == llb.FLAG).source
+
+
+def test_a_public_lot_at_the_corner_only_is_not_across_the_line(corpus, policies) -> None:  # noqa: F811
+    lot, s = _screened(corpus, policies, LDR, public=shapely.to_wkb(PARK_CORNER))
+    assert llb.checked(s, lot) is s
+
+
+def test_the_bridge_records_public_and_institutional_neighbours(tmp_path) -> None:
+    import pandas as pd
+
+    from flats.geom.roll import load_rules
+    from flats.ingest.quadfit import with_public_beside
+
+    tier = load_rules().tier("public_owner")
+    assert "multnomah" in tier.counties
+    owned = next(iter(tier.owners))
+    lot = shapely.box(X0, Y0, X0 + 100, Y0 + 150)
+    fabric = pd.DataFrame(
+        {
+            "TLID": ["OWN  00100", owned, "INST 00300", "HOUSE00400"],
+            "wkb": [
+                shapely.to_wkb(lot),
+                shapely.to_wkb(SCHOOL_EAST),  # on the public-owner list
+                shapely.to_wkb(shapely.box(X0 - 80, Y0, X0 - 0.5, Y0 + 150)),  # institutional
+                shapely.to_wkb(shapely.box(X0, Y0 + 150.5, X0 + 100, Y0 + 250)),  # a house
+            ],
+        }
+    )
+    path = tmp_path / "s1_lots.parquet"
+    fabric.to_parquet(path)
+    gresham = {"TLID": "OWN  00100", "jurisdiction": "gresham", "lot_wkb": shapely.to_wkb(lot)}
+    elsewhere = {"TLID": "OTHER", "jurisdiction": "portland", "lot_wkb": shapely.to_wkb(lot)}
+    rows = [gresham, elsewhere]
+    assert with_public_beside(rows, path, {"INST 00300"}) == 1
+    assert llb.PUBLIC_BESIDE_KEY not in elsewhere
+    got = shapely.from_wkb(gresham[llb.PUBLIC_BESIDE_KEY])
+    assert got.covers(SCHOOL_EAST) and got.intersects(shapely.box(X0 - 80, Y0, X0 - 1, Y0 + 150))
+    assert not got.intersects(shapely.box(X0 + 1, Y0 + 151, X0 + 99, Y0 + 249))
+    alone = [{"TLID": "OWN  00100", "jurisdiction": "gresham", "lot_wkb": shapely.to_wkb(lot)}]
+    assert with_public_beside(alone, path, set()) == 1  # the owner list alone
+    lonely = [{"TLID": "OWN  00100", "jurisdiction": "gresham", "lot_wkb": shapely.to_wkb(shapely.box(0, 0, 10, 10))}]
+    assert with_public_beside(lonely, path, set()) == 0
+    assert lonely[0][llb.PUBLIC_BESIDE_KEY] == b""
 
 
 def _quoted(quote: str) -> str:

@@ -19,6 +19,19 @@ MEASURE-LOT-LINE-BUFFER) where a drawn building, lane or court stands inside
 the width of such a line. It never moves a lot toward GREEN and never makes
 one RED: another placement may hold the plan clear, which this does not
 search. The figures live in ``flats/config/lot_line_buffers.yaml``.
+
+**Public or institutional neighbours** (coordinator 2026-11-28, rel12 (a)):
+a line read wholly across ``not_owed_beside`` zones is read as houses only
+where the lot across it is NOT public or institutional land by the owner
+data the screen already uses -- the public-owner list of
+``flats/config/roll_red.yaml`` (``public_owner``) and the institutional
+reading the bridge leaves out of the scan (:mod:`flats.geom.institutional`).
+Gresham's LDR-5, LDR-7, TR and TLDR let schools, parks and civic uses in by
+special use review (4.0120.txt#L32,L52-L57), uses the zoning layer cannot
+see but the owner can. The bridge records those neighbours' outlines on the
+row (:data:`PUBLIC_BESIDE_KEY`, :func:`flats.ingest.quadfit.with_public_beside`);
+a lot it did not measure owes the buffer on every line ("neighbour's owner
+unread"), the conservative answer.
 """
 
 from __future__ import annotations
@@ -42,6 +55,17 @@ PARTS = frozenset({"building", "lane", "court"})
 #: How far inside the buffer a drawn part may stand before it is in it, feet:
 #: the drawing rounds its rings to 0.1 ft.
 TOL_FT = 0.1
+#: The row column holding the outlines of the public or institutional lots
+#: within :data:`PUBLIC_REACH_FT` of the lot (WKB; ``b""`` where none is).
+#: Absent: not measured.
+PUBLIC_BESIDE_KEY = "public_beside_wkb"
+#: How near a public or institutional lot must come to the middle of a line
+#: to be read across it, feet: the taxlot fabric leaves slivers between
+#: lots that share a line.
+PUBLIC_REACH_FT = 3.0
+#: The share of each end of a line left out when asking what lies across
+#: it: a lot that meets the line only at its corner is not across it.
+END_TRIM = 0.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,13 +108,36 @@ def places(path: Path = CONFIG) -> dict[str, Place]:
     return {str(k): _place(str(k), v) for k, v in (raw.get("places") or {}).items()}
 
 
-def owed(place: Place, line: Any | None, jurisdiction: str) -> str | None:
+def public_across(edge: Edge, public: Any | None) -> bool | None:
+    """Whether a public or institutional lot lies across ``edge``: one of
+    ``public`` (their outlines, :data:`PUBLIC_BESIDE_KEY`) within
+    :data:`PUBLIC_REACH_FT` of the line's middle (its ends trimmed by
+    :data:`END_TRIM`). None where nothing measured the neighbours' owners."""
+    if public is None:
+        return None
+    if public.is_empty:
+        return False
+    from shapely.geometry import LineString
+    from shapely.ops import substring
+
+    seg = LineString(((edge.x1, edge.y1), (edge.x2, edge.y2)))
+    if seg.length <= 0:
+        return False
+    middle = substring(seg, END_TRIM * seg.length, (1.0 - END_TRIM) * seg.length)
+    return bool(public.distance(middle) < PUBLIC_REACH_FT)
+
+
+def owed(
+    place: Place, line: Any | None, jurisdiction: str, public: bool | None = None
+) -> str | None:
     """Why ``line`` owes the buffer, or None where it is read as owing none.
 
     ``line`` is s4's reading across it (:class:`flats.geom.neighbour.Line`),
     None where nothing read it. Only a line read wholly -- every sample on a
     zoned lot in the lot's own city, every code on ``not_owed_beside`` --
-    owes nothing."""
+    and with no public or institutional lot across it (``public`` False,
+    :func:`public_across`) owes nothing; ``public`` None (the owners were
+    not measured) owes."""
     if line is None:
         return "neighbour unread"
     if line.unresolved or not line.zones:
@@ -100,6 +147,10 @@ def owed(place: Place, line: Any | None, jurisdiction: str) -> str | None:
             return f"neighbour in {juris}"
         if code not in place.not_owed_beside:
             return f"beside {code}"
+    if public is None:
+        return "neighbour's owner unread"
+    if public:
+        return "beside public or institutional land"
     return None
 
 
@@ -126,9 +177,16 @@ def breaches(
     lines: Sequence[tuple[Edge, Any | None]],
     drawing: dict[str, Any] | None,
     jurisdiction: str,
+    public: Any | None = None,
 ) -> list[str]:
-    """What stands inside the buffer, in words; empty where nothing does."""
-    owing = [(e, why) for e, n in lines if (why := owed(place, n, jurisdiction)) is not None]
+    """What stands inside the buffer, in words; empty where nothing does.
+    ``public``: the public or institutional neighbours' outlines, None where
+    not measured (:func:`public_across`)."""
+    owing = [
+        (e, why)
+        for e, n in lines
+        if (why := owed(place, n, jurisdiction, public_across(e, public))) is not None
+    ]
     if not owing:
         return []
     if not drawing or not drawing.get("fits"):
@@ -169,7 +227,7 @@ def checked(s: Any, lot: Any) -> Any:
         found = ["no lot lines traced"]
     else:
         lines = measured_lines(lot.edges.edges, lot.neighbour_lines)
-        found = breaches(place, lines, s.drawing, lot.jurisdiction)
+        found = breaches(place, lines, s.drawing, lot.jurisdiction, getattr(lot, "public_beside", None))
     if not found:
         return s
     flag = flag_plan.Flag(
@@ -195,4 +253,31 @@ def checked(s: Any, lot: Any) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-__all__ = ["CONFIG", "FLAG", "Place", "breaches", "checked", "measured_lines", "owed", "places"]
+def public_tlids(roll_rules: Any, skip: set[str], county: str) -> set[str]:
+    """The lots of ``county`` read as public or institutional: the
+    ``public_owner`` list of ``roll_rules`` (:mod:`flats.geom.roll`, any
+    owner group) where it covers the county, and ``skip``, the institutional
+    reading's whole lots (:func:`flats.ingest.institutional.skip_tlids`).
+    Parcel numbers hold spaces: only their right end is stripped."""
+    out = {str(t).rstrip() for t in skip}
+    for tier in roll_rules.tiers:
+        if tier.key == "public_owner" and county in tier.counties:
+            out.update(str(t).rstrip() for t in tier.owners)
+    return out
+
+
+__all__ = [
+    "CONFIG",
+    "END_TRIM",
+    "FLAG",
+    "PUBLIC_BESIDE_KEY",
+    "PUBLIC_REACH_FT",
+    "Place",
+    "breaches",
+    "checked",
+    "measured_lines",
+    "owed",
+    "places",
+    "public_across",
+    "public_tlids",
+]
