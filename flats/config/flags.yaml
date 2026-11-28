@@ -2162,6 +2162,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-STREET-END-FRONTAGE-UNREAD:
+    description: "Whether any street line of the lot abuts the end of a street, read line by line (Hillsboro 12.50.110 D.4: frontage on a street end that is not a cul-de-sac does not count)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Street centrelines' end points and directions read against the lot's street lines (flats.geom.stub_end); answered where no street ends within 200 ft, on a cul-de-sac, or where the lines were read"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-NEAR-NAMED-STREET-200FT:
     description: "Whether the lot lies within 200 ft of a street the code names (Estacada NCR: Eagle Creek Rd or Hinman Rd, or a major collector)"
     kind: categorical

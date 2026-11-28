@@ -170,9 +170,14 @@ def test_the_rows_carry_each_lots_distance_to_a_street_end(tmp_path: Path) -> No
     assert got["far"]["street_end_ft"] > REACH_FT
     assert STREET_END_FACT not in observed_facts(got["end"])
     assert observed_facts(got["far"])[STREET_END_FACT] is False
+    # The same pass writes the ends near each lot, with the way each street
+    # runs into its end (Hillsboro D.4, flats.geom.stub_end).
+    assert json.loads(got["end"]["stub_ends_json"]) == [[500.0, 300.0, 0.0, 1.0, True]]
+    assert got["far"]["stub_ends_json"] == "[]"
     # Without the street file nothing is measured, and nothing is answered.
     plain = {r["TLID"]: r for r in iter_rows(s4, s5o)}
     assert "street_end_ft" not in plain["far"]
+    assert "stub_ends_json" not in plain["far"]
 
 
 def test_a_street_file_without_rlis_type_measures_nothing(tmp_path: Path) -> None:
@@ -187,3 +192,89 @@ def test_a_point_near_the_end_is_not_far() -> None:
     # The lot sits across the bulb from the end point: inside the reach.
     lot = Point(500, 300).buffer(REACH_FT - 1).difference(Point(500, 300).buffer(REACH_FT - 20))
     assert observed_street_end(end_distances([lot], [(500, 300)])[0]) == {}
+
+
+# --- Hillsboro 12.50.110 D.4: no lot frontage on a stub street end (FOLLOWUPS 222)
+
+HILLSBORO = "or/washington/hillsboro"
+D4 = "or/washington/hillsboro/12.50/12.50.110.txt#L35"
+# Since t3-hillsboro-stub2 the qualifier is the line-by-line fact
+# (flats.geom.stub_end), not at_street_end; see test_stub_end.py.
+D4_FACT = "street_end_frontage_unread"
+
+
+def test_hillsboros_d4_is_the_quoted_line() -> None:
+    from flats.provenance.store import ProvenanceStore
+
+    text = ProvenanceStore().quote(D4)
+    assert text.startswith("4. Property abutting the end of a public or private street")
+    assert "not ending in a cul-de-sac" in text
+    assert "shall not be considered as having lot frontage" in text
+
+
+def test_every_hillsboro_frontage_minimum_is_qualified_by_the_street_end() -> None:
+    from flats.rules.loader import load_rules
+
+    layer = load_rules()[HILLSBORO]
+    held, free = [], []
+    for zone, z in layer.zones.items():
+        v = z.values.get("min_frontage_ft")
+        if v is None:
+            continue
+        if v.exempt:
+            assert v.qualified_by is None, zone
+            free.append(zone)
+            continue
+        assert v.qualified_by == D4_FACT, zone
+        assert v.qualified_quote == D4, zone
+        assert "12.50.110 D.4" in v.qualified_cite, zone
+        held.append(zone)
+    assert len(held) == 17, held
+    assert sorted(free) == ["UC-AC", "UC-MU"]
+
+
+@pytest.mark.parametrize("zone", ["R-7", "SCR-MD", "MU-N", "UC-RM"])
+def test_hillsboro_holds_a_lot_near_a_street_end_open_and_lifts_it_far_away(corpus, zone: str) -> None:
+    pod = ("multi_story", "attached_wall")
+    res = corpus.resolve(HILLSBORO, zone, pod, lot={"lot_sqft": 10_000})
+    # The printed minimum stands; the fact moves it with no number, so a lot
+    # near an end (unknown) cannot be certified on it, and True never lifts.
+    assert res.get("min_frontage_ft") in (12, 18, 22, 25)
+    assert D4_FACT in res.unencoded
+    assert D4_FACT in res.levers
+
+
+def test_a_hillsboro_lot_near_a_street_end_is_not_green() -> None:
+    from flats.designs.model import load_catalog
+    from flats.encode.load import load_trusted
+    from flats.ingest.quadfit import lot_from_row, screen_lot
+    from flats.score import flags as flag_plan
+    from flats.score import relief, slack
+    from flats.score.flags import fact_code
+    from flats.tests.test_utility_easement import lot_row
+
+    rules = load_trusted(strict=False).rules
+    policy, rel = slack.load_policy(), relief.load_policy()
+    flag = fact_code(D4_FACT)
+
+    def screened(end_ft: float):
+        row = lot_row(TLID="1N231AA00100", jurisdiction="hillsboro", zone="R-7", street_end_ft=end_ft)
+        lot = lot_from_row(row, rules.layers)
+        (s,) = screen_lot(
+            lot, [load_catalog().latest("pod56x36")], rules=rules, policy=policy, relief=rel, step_deg=30.0
+        )
+        return lot, s
+
+    far_lot, far = screened(REACH_FT * 2)
+    assert far_lot.observed[D4_FACT] is False
+    assert flag not in {f.code for f in far.signed.flags}
+    # Near an end with the ends not read line by line (no stub_ends_json on
+    # the row): unmeasured, so the hold of 7ea92302 stands.
+    near_lot, near = screened(40.0)
+    assert D4_FACT not in near_lot.observed
+    # Near an end the flag stays at a severity that holds the lot out of
+    # GREEN: the bound cannot lower it, the qualifier stating no number.
+    reg, line = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
+    held = [f for f in near.signed.flags if f.code == flag]
+    assert held and all(flag_plan.severity_of(f, reg) >= line for f in held)
+    assert near.signed.colour is not flag_plan.Colour.green
