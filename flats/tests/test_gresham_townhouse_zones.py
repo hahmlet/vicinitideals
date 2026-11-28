@@ -267,7 +267,12 @@ def test_an_alley_backed_springwater_lot_keeps_its_path(corpus, policies) -> Non
     assert "FACT-NO-ALLEY-AT-REAR" not in {f.code for f in got.signed.flags}
     # The flag is the only thing between them: the alley lot is held by
     # nothing the no-alley lot is not also held by.
-    assert {f.code for f in got.signed.flags} <= {f.code for f in bare.signed.flags} | {"ACCESS-ALLEY"}
+    # rel12 (2026-11-28): the alley line is measured for Gresham's 9.0111(A) buffer
+    # (coordinator call (b)), and the fixture reads nothing across the alley, so the alley
+    # lot may also carry MEASURE-LOT-LINE-BUFFER.
+    assert {f.code for f in got.signed.flags} <= (
+        {f.code for f in bare.signed.flags} | {"ACCESS-ALLEY", "MEASURE-LOT-LINE-BUFFER"}
+    )
 
 
 # --- Rockwood's Stark frontage, read off the street network --------------------

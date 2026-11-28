@@ -309,7 +309,14 @@ def test_the_bridge_moves_the_pod_off_the_side_line_where_the_lot_allows(corpus)
     assert s.facts.wall_opening_tried
     assert s.facts.wall_opening_gap_ft is not None and s.facts.wall_opening_gap_ft >= 3.0
     assert check(s.signed, WALL_OPENINGS).verdict is Verdict.passes
-    assert s.signed.colour is Colour.green
+    # rel12 (2026-11-28): this Gresham fixture reads no neighbour across its lines, so
+    # Gresham's 9.0111(A) 10 ft buffer (flats.geom.lot_line_buffer) holds the slid pod --
+    # the only hold left; the wall openings no longer stand in the way.
+    from flats.score.screen import CLOSER_LOOK_LOT_LINE_BUFFER
+
+    assert s.signed.colour is Colour.green or (
+        s.signed.colour is Colour.yellow and set(s.signed.reasons) == {CLOSER_LOOK_LOT_LINE_BUFFER}
+    ), s.signed.reasons
 
 
 def test_the_bridge_reads_red_where_no_placement_clears_3_ft(corpus) -> None:

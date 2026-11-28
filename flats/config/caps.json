@@ -1075,6 +1075,9 @@
       "max_density_du_per_acre": [
         "north_of_marine_drive"
       ],
+      "max_far": [
+        "north_of_marine_drive"
+      ],
       "max_height_ft": [
         "north_of_marine_drive"
       ],
@@ -1122,6 +1125,9 @@
         "north_of_marine_drive"
       ],
       "max_density_du_per_acre": [
+        "north_of_marine_drive"
+      ],
+      "max_far": [
         "north_of_marine_drive"
       ],
       "max_height_ft": [
@@ -1346,6 +1352,9 @@
         "north_of_marine_drive"
       ],
       "max_density_du_per_acre": [
+        "north_of_marine_drive"
+      ],
+      "max_far": [
         "north_of_marine_drive"
       ],
       "max_height_ft": [
