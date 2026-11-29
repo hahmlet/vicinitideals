@@ -374,6 +374,10 @@ zones:
       per_dwelling: 2500
       cite: Estacada EMC 16.32.040 (A), duplex, triplex or fourplex 2,500 square feet per dwelling unit
       quote: "or/clackamas/estacada/16.32/16.32.040.txt#L8"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Estacada EMC 16.08.010, Lot area, the staff portion of a flag lot shall not be used in computing the size or area of the lot for zoning or building purposes; the staff is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L259-L260"
       variants:
         - value: 2500
           when: [unit_lots]
@@ -453,6 +457,10 @@ zones:
       per_dwelling: 2500
       cite: Estacada EMC 16.37.060 (A), triplex or fourplex 2,500 square feet per dwelling unit
       quote: "or/clackamas/estacada/16.37/16.37.060.txt#L8"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Estacada EMC 16.08.010, Lot area, the staff portion of a flag lot shall not be used in computing the size or area of the lot for zoning or building purposes; the staff is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L259-L260"
       variants:
         - value: 2500
           when: [unit_lots]
@@ -564,6 +572,10 @@ zones:
       per_dwelling: 2500
       cite: Estacada EMC 16.24.040 (A)(1), duplex, triplex or fourplex 2,500 square feet per dwelling unit
       quote: "or/clackamas/estacada/16.24/16.24.040.txt#L9"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Estacada EMC 16.08.010, Lot area, the staff portion of a flag lot shall not be used in computing the size or area of the lot for zoning or building purposes; the staff is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L259-L260"
       variants:
         - value: 2500
           when: [unit_lots]
@@ -690,6 +702,10 @@ zones:
       per_dwelling: 2500
       cite: Estacada EMC 16.25.050 (A), duplex, triplex or fourplex 2,500 square feet per dwelling unit
       quote: "or/clackamas/estacada/16.25/16.25.050.txt#L8"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Estacada EMC 16.08.010, Lot area, the staff portion of a flag lot shall not be used in computing the size or area of the lot for zoning or building purposes; the staff is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L259-L260"
       variants:
         - value: 2500
           when: [unit_lots]

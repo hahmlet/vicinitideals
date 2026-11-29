@@ -1309,11 +1309,14 @@ defaults:
   #
   # 19.201.3, Front lot line: on a corner lot "a line separating the lot from
   # the street on which the existing or contemplated development will face" --
-  # the plan decides, so `owner`. The chapter's own definition list at 19.200
-  # (#L310) says the same in the same words.
+  # the plan decides, but the front is the street the building faces. Read
+  # `owner` until 2026-11-29, when a plan could take one street's yards with
+  # its doors on the other; now `entrance`, each street tried as the front
+  # with the pod's doors facing it (FOLLOWUPS 233). The chapter's own
+  # definition list at 19.200 (#L310) says the same in the same words.
   front_lot_line_corner:
-    value: owner
-    cite: MMC 19.201.3, Front lot line, the street on which the contemplated development will face
+    value: entrance
+    cite: MMC 19.201.3, Front lot line, the street on which the contemplated development will face (each street tried as the front with the pod's doors facing it, FOLLOWUPS 233)
     url: https://ecode360.com/print/MI4969?guid=43860165
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19/19.201.txt#L395-L399"

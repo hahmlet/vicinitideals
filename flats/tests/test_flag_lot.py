@@ -181,10 +181,15 @@ def test_the_shape_is_read_in_every_zone_the_hold_reaches_and_no_other(trusted) 
     """A zone held on the fact with no reading of the shape would hold every
     lot in it. CI1 is held through RM1, whose standards its housing takes
     (33.150.200)."""
+    rules = load_rules()
     for layer_id, layer in trusted.rules.layers.items():
-        leaning = {z for z in layer.zones if FACT in trusted.rules.resolve(layer_id, z).levers}
-        read = set(load_rules()[layer_id].widths) if layer_id in load_rules() else set()
-        assert leaning == read, layer_id
+        # Each city's own fact (FOLLOWUPS 232): Portland's flag lot is
+        # `pdx_flag_lot`, the four cities' own definitions `flag_lot_by_code`.
+        for fact in flag_lot.FACTS:
+            leaning = {z for z in layer.zones if fact in trusted.rules.resolve(layer_id, z).levers}
+            mine = rules.get(layer_id)
+            read = set(mine.zones) if mine is not None and mine.fact == fact else set()
+            assert leaning == read, (layer_id, fact)
     assert set(load_rules()[PORTLAND].widths) == set(SINGLE + MULTI) | {"CI1"}
     assert set(load_rules()[COUNTY].widths) == set(POCKETS)
     assert trusted.rules.resolve(PORTLAND, "CI1").borrowed_from == ("RM1",)

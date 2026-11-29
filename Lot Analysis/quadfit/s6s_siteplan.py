@@ -1064,16 +1064,22 @@ def _candidate_fronts(bearings: list[float], front_edges: list[list[float]],
       the side, and a jogged frontage's perpendicular step (30 ft on
       1S2E15BB-02800) is no second street. Without the corners (a test) the
       front-edge sum stands in.
-    - `owner` / `entrance` / `both` -- Gladstone, Happy Valley, Milwaukie,
-      Gresham, Troutdale; Tualatin, Fairview; Clackamas ZDO 202: the
-      choice is the applicant's (or follows the door, which the applicant
-      places), so every street is tried and `layout_lot` chooses by Steph's
-      ruling of 2026-09-19.
+    - `owner` / `entrance` / `both` -- Gladstone, Happy Valley, Troutdale;
+      Milwaukie, Fairview; Clackamas ZDO 202: the choice is the applicant's
+      (or follows the door, which the applicant places), so every street is
+      tried and `layout_lot` chooses by Steph's ruling of 2026-09-19. Under
+      `entrance` FLATS also binds each plan's doors to the street it takes as
+      the front (FOLLOWUPS 233); this site plan does not, so it can only
+      offer a fit FLATS then refuses.
     - `depth` -- Gresham 3.0100: the front is the street that leaves the
       zone's minimum lot depth behind it, the applicant's choice where both
       do. Nothing here measures depth, so every street is tried and the
       FLATS screen's depth check (FOLLOWUPS 102) keeps only the fronts it
       allows -- trying more fronts can only offer a fit FLATS then refuses.
+    - `worse` -- Tualatin 31.060 against Table 40.300: every street is
+      tried. FLATS keeps the
+      WORSE; this site plan still chooses by the 2026-09-19 ruling, so it
+      can only offer a fit FLATS then refuses (FOLLOWUPS 232).
     - unread (None) -- the longest street, as before this rule was read.
 
     An edge farther than the cluster tolerance from every bearing (a curved
@@ -1102,7 +1108,7 @@ def _candidate_fronts(bearings: list[float], front_edges: list[list[float]],
             return _extent_along(lot_xy, g[0]) if lot_xy else g[2]
         groups.sort(key=line_len)
         keep = [g for g in groups if line_len(g) <= line_len(groups[0]) + 1.0]
-    elif rule in ("owner", "entrance", "both", "depth"):
+    elif rule in ("owner", "entrance", "both", "depth", "worse"):
         keep = groups
     else:
         keep = groups[:1]
@@ -2315,10 +2321,13 @@ def main() -> None:
         fr, ar = cells[j]["front_rule"], cells[j]["access_rule"]
         front = {"shortest": "the SHORTER street is the front",
                  "owner": "the owner picks the front, so both streets are tried",
-                 "entrance": "the entrance sets the front, so both streets are tried",
+                 "entrance": "the entrance sets the front, so both streets are tried "
+                             "(FLATS binds the doors to the front taken)",
                  "both": "both streets are fronts, so both are tried",
                  "depth": "the front is the street that leaves the minimum lot depth, "
                           "which FLATS checks, so both are tried",
+                 "worse": "the code names the front two ways or by what nothing "
+                          "here holds, so both are tried and FLATS keeps the worse",
                  None: "front rule unread: the longer street is the front"}[fr]
         lane = {"any": "the lane may come from either street",
                 "side": "the lane comes from the SIDE street only",

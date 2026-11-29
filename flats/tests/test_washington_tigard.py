@@ -215,7 +215,8 @@ def test_the_lot_table_reads_as_printed() -> None:
 def test_the_common_wall_and_the_alley_lift_the_yards(tigard: Layer) -> None:
     for zone in ("RES-A", "RES-B", "RES-C", "RES-D", "RES-E", "MUR"):
         held = tigard.zones[zone].values
-        (wall,) = held["setback_side_ft"].variants
+        # 2026-11-29 (FOLLOWUPS 232): the flag lot's 10 ft variants ride beside it.
+        (wall,) = [v for v in held["setback_side_ft"].variants if "flag_lot_by_code" not in v.when]
         assert (wall.value, wall.when) == (0, ("attached_wall",)), zone
         (alley,) = held["setback_rear_ft"].variants
         assert (alley.value, alley.when) == (0, ("alley_at_rear",)), zone

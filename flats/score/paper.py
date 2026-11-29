@@ -643,7 +643,8 @@ SIDE_STREET_ACCESS = frozenset({"any", "side", "lowest_class"})
 def front_lot_line_rule(rules: "ZoneResolution") -> str | None:
     """How this code names a corner lot's front (``front_lot_line_corner``).
 
-    ``shortest``, ``owner``, ``entrance`` or ``both``; None where unread.
+    ``shortest``, ``owner``, ``entrance``, ``both``, ``depth`` or ``worse``
+    (both streets tried, the worse kept; FOLLOWUPS 232); None where unread.
     :func:`flats.geom.corner.front_bearings` turns it into the streets a
     corner lot is screened as fronting.
     """

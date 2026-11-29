@@ -43,6 +43,9 @@ or/clackamas/tualatin:
     # The extract is cut at "Lot Types:", inside the definitions section;
     # its running header names it (TDC 31.060).
     31.definitions: "31.060"
+  # The four lot-line definitions of 31.060 (FOLLOWUPS 232, 2026-11-29),
+  # stored as their own twelve-line slice above "Lot Types:"; no heading in it.
+  uncut: [31.lot-lines]
   # The Municode footer "TDC40:4Supp. No. 12" (chapter:page, then the
   # supplement), the running header "TDC 40.220 TUALATIN DEVELOPMENT CODE",
   # and the chapter-title header the extraction glues to its number, "TDC

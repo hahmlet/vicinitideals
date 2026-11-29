@@ -448,11 +448,15 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 161, "comments": 312, "tests": 18}
+EXPECTED = {"notes": 161, "comments": 314, "tests": 18}
+# 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
 # 310 -> 311 comments on 2026-11-29 (rel14-a, FOLLOWUPS 232): Estacada's comment records the
 # high-sill side setback (16.32.040 and the zone chapters) as read and not encoded.
+# 310 -> 312 comments on 2026-11-29 (flats/rel14-c, FOLLOWUPS 232): Durham's 3.1.3
+# flag-lot NOT ENCODED note, and Tigard's 18.920 turnaround NOT ENCODED now its own
+# block.
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,
 # Gladstone, Troutdale; Canby's floor-area minimum): Canby C-1 and Tualatin CO each gain a note
 # recording their townhouse path / greenway reduction as not encoded, and Gladstone R-5's note no

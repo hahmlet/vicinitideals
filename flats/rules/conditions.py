@@ -1709,6 +1709,25 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "flag_lot_by_code",
+        "site_fact",
+        "The lot is a flag lot as its own city's code defines one, in a city "
+        "outside Portland that writes flag-lot rules of its own (FOLLOWUPS "
+        "232): the pole or access strip is left out of the lot area (Canby "
+        "16.04.300, Estacada 16.08.010, Tigard 18.40.080.A, Cornelius "
+        "18.20.050 and its twins), and Tigard asks at least 10 ft along every "
+        "side lot line (18.40.080.C). A pole's area is not a number anything "
+        "here holds, so a lot-area standard on a lot not shown to be ordinary "
+        "is held; a setback that becomes a stated number is a variant. "
+        "Assumed unknown; answered False only, where the outline or the "
+        "street frontage plainly makes an ordinary lot.",
+        evidence=(
+            "the lot's own ring of edges and its street frontage against the "
+            "city's definition (flats.geom.flag_lot, flats/config/flag_lot.yaml)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_special_building_setback",
         "site_fact",
         "The parcel is in Portland's Laurelhurst/Eastmoreland plan district, "

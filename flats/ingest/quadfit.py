@@ -121,9 +121,12 @@ from flats.geom.corridor import (
 )
 from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
+    ENTRANCE as CORNER_ENTRANCE,
     THROUGH_MIN_FT,
+    WORSE as CORNER_WORSE,
     _split_ends,
     corner_rear_plans,
+    entrance_doors,
     front_bearings as corner_fronts,
     is_corner,
     line_length,
@@ -570,6 +573,9 @@ OBSERVABLE: tuple[str, ...] = (
     NO_DWELLING_FACT,
     # Portland's flag-lot zones only, and only ever False (flats.geom.flag_lot).
     "pdx_flag_lot",
+    # The other cities' flag-lot zones (Canby, Cornelius, Estacada, Tigard),
+    # only ever False (FOLLOWUPS 232).
+    "flag_lot_by_code",
 )
 
 
@@ -732,6 +738,9 @@ def observed_facts(
       plainly an ordinary lot's (:func:`flats.geom.flag_lot.observed_flag_lot`),
       never True; any other lot there is unanswered and held out of GREEN
       on the fact (PCC 33.110.255, 33.120.284). Only with edges.
+    * ``flag_lot_by_code`` -- the same, on each other listed city's own
+      definition (Canby, Cornelius, Estacada, Tigard; FOLLOWUPS 232), with
+      the street frontage as a third test where the definition turns on it.
     * a fact the lot's own map code settles -- an alias ruling's
       ``observes`` (Fairview's ``FLX`` is the VC flex area, so
       ``inside_mapped_use_area``). True only, and only with ``layers``.
@@ -773,7 +782,15 @@ def observed_facts(
             )
         out.update(observed_street_types(edges, _layer_id(row), row.get("zone")))
         out.update(observed_first_floor_uses(edges, _layer_id(row), row.get("zone")))
-        out.update(observed_flag_lot(edges, _layer_id(row), row.get("zone")))
+        # The zone block the lot screens under: Canby's regional layer spells
+        # R-1.5 "R1.5" (an alias ruling), and the flag-lot zones are blocks.
+        out.update(
+            observed_flag_lot(
+                edges,
+                _layer_id(row),
+                screened_zone(row, layers) if layers is not None else row.get("zone"),
+            )
+        )
     out.update(observed_active_use(edges, _layer_id(row), row.get("lot_wkb")))
     out.update(
         observed_active_frontage(edges, _layer_id(row), row.get("lot_wkb"), row.get("TLID"))
@@ -3136,6 +3153,34 @@ def door_bearings(lot: "QuadfitLot", edges: "LotEdges | None" = None) -> tuple[f
     return tuple(out)
 
 
+def front_doors(
+    here: "QuadfitLot",
+    rules: "ZoneResolution",
+    design: Design,
+    front: float | None,
+    streets: "LotEdges | None" = None,
+) -> tuple[tuple[float, ...], float] | None:
+    """The directions and angle ``design``'s door face is bound to on the
+    plan that takes ``front`` as a corner lot's front, where the code makes
+    the front the street the building faces (``front_lot_line_corner:
+    entrance``; :func:`flats.geom.corner.entrance_doors`, FOLLOWUPS 233).
+    None where nothing ties the doors to the front: another rule, no front
+    named, a design whose door face is not stated (the screen keeps the
+    worse front for it instead), or the side-door search, whose doors face
+    a side yard and which is held out of GREEN already (:func:`side_doors`).
+    ``streets`` is the lot's edges as the streets lie (``here.edges`` where
+    not given)."""
+    if design.door_face != "width" or here.facts.entrance_side_fit is not None:
+        return None
+    return entrance_doors(
+        front_lot_line_rule(rules),
+        front,
+        door_bearings(here, streets),
+        here.front_bearings,
+        door_limit(rules, design),
+    )
+
+
 def _door_lines(lot: "QuadfitLot") -> tuple[tuple[float, float, float, float], ...]:
     """The street lot lines the doors may face, as drawn: every door street
     line (:func:`_door_streets`) whose direction has
@@ -3222,6 +3267,15 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
             return False
         ring = drawing.get("building")
         lines = _door_lines(s.lot)
+        if lines and front_doors(s.lot, s.rules, s.design, s.front_deg) is not None:
+            # The front is the street the building faces (FOLLOWUPS 233):
+            # only the front street's lines count.
+            lines = tuple(
+                ln for ln in lines
+                if bearing_delta(bearing_deg(*ln), float(s.front_deg)) <= BEARING_CLUSTER_TOL_DEG
+            )
+            if not lines:
+                return True
         if not ring or len(ring) < 4 or not lines:
             return False
         return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit)
@@ -4792,7 +4846,13 @@ def _screen_on(
         fitters[key] = Fitter(env.geom, angles, ground=env.ground)
     fitter = fitters[key]
     limit = door_limit(got, design)
-    if limit is not None:
+    tied = front_doors(here, got, design, front, streets)
+    if tied is not None:
+        # The front is the street the building faces (FOLLOWUPS 233): every
+        # fit on this plan stands the door face toward the street it took
+        # as the front, never the other.
+        fitter = fitter.facing(*tied)
+    elif limit is not None:
         # The code makes the doors face a street: every fit, here and in
         # the searches after it, stands the door face along a street the
         # lot abuts (rel4 move-read finding 2).
@@ -7166,8 +7226,11 @@ def _screen_lot_once(
 
         # WHICH STREET IS THE FRONT (FOLLOWUPS 4(e)): where the code names it
         # the lot is cut with that front; where it leaves it to the applicant
-        # each street is tried and the better answer kept. None: no front is
-        # named and every street edge is a front, as before 2026-09-26.
+        # each street is tried and the better answer kept; where it names it
+        # by what the screen does not hold (`worse`: Canby's facing, Tualatin's
+        # two sentences, FOLLOWUPS 232) each street is tried and the WORSE
+        # kept. None: no front is named and every street edge is a front, as
+        # before 2026-09-26.
         #
         # WHICH END OF A THROUGH LOT (FOLLOWUPS 6(i)): a lot with a street
         # at each end names its far line by `front_lot_line_through` --
@@ -7187,6 +7250,12 @@ def _screen_lot_once(
         worst = False
         guessed = False
         if fronts != (None,) and lot.edges is not None:
+            # Under `entrance` a design whose door face is not stated cannot
+            # bind its doors to the front (`front_doors`): the worse kept.
+            worst = len(fronts) > 1 and (
+                front_lot_line_rule(got) == CORNER_WORSE
+                or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
+            )
             # WHICH LINE IS THE REAR (FOLLOWUPS 222): where an official picks
             # it, each front is also tried with the other interior line the
             # rear, and the worse of a front's readings kept (`_worst_rear`).
