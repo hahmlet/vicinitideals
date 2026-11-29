@@ -58,8 +58,8 @@ def test_every_line_is_a_class_the_spec_ranks_or_undrawn() -> None:
     spec = ds.spec_of(KEY)
     feats = _traced()["features"]
     classes = Counter(f["properties"]["tsp_class"] for f in feats)
-    assert set(classes) <= {*spec.rank, "Undrawn"}
-    assert classes["Local"] > 300 and classes["Undrawn"] > 0
+    assert set(classes) <= {*spec.rank, "Undrawn", "Private"}
+    assert classes["Local"] > 300 and classes["Undrawn"] > 0 and classes["Private"] > 0
     # The source's own counts are the file's.
     assert dict(classes) == _traced()["source"]["counts"]
 
@@ -103,8 +103,57 @@ def test_estacada_reads_the_traced_map() -> None:
     assert est.class_of_rank(0, spec) == "local"
     assert est.class_of_rank(2, spec) == "collector"
     assert est.class_of_rank(3, spec) == "arterial"
-    # Undrawn ranks nothing: unread.
-    assert spec.rank.get("Undrawn") is None
+    # Undrawn and Private rank nothing: unread.
+    assert spec.rank.get("Undrawn") is None and spec.rank.get("Private") is None
+
+
+# --- the catch-all (#L118-L120) ----------------------------------------------
+
+CATCH_ALL = "or/clackamas/estacada/tsp.functional-class.txt#L118-L120"
+NOT_PUBLIC = {1600, 1700, 1800, 2000, 8224}
+
+
+def _props() -> list[dict]:
+    return [f["properties"] for f in _traced()["features"]]
+
+
+def test_an_undrawn_public_city_street_is_local_by_the_sentence() -> None:
+    assert "not designated as arterial streets or collector streets are local streets" in _text(CATCH_ALL)
+    read = [p for p in _props() if p.get("quote") == CATCH_ALL]
+    assert len(read) > 40
+    for p in read:
+        assert p["tsp_class"] == "Local" and p["drawn_as"].startswith("Undrawn;")
+        assert p["rlis_type"] in (1500, 1550, 1560)
+        assert "ESTA" in (p["lcity"], p["rcity"])
+    # A subdivision built after the figure's 2022 streets data.
+    assert {p["tsp_class"] for p in _props() if p["STREETNAME"] == "SALMONBERRY"} == {"Local"}
+
+
+def test_a_private_road_drawn_or_not_is_held() -> None:
+    private = [p for p in _props() if p["rlis_type"] in NOT_PUBLIC]
+    assert private
+    for p in private:
+        assert p["tsp_class"] != "Local" and p.get("quote") != CATCH_ALL
+    held = [p for p in private if p["tsp_class"] == "Private"]
+    assert {p["drawn_as"] for p in held} >= {"Local", "Undrawn"}
+    assert all(p["held"] for p in held)
+
+
+def test_an_undrawn_street_the_sentence_does_not_reach_is_held() -> None:
+    held = {p["rlis_localid"]: p["held"] for p in _props() if p["tsp_class"] == "Undrawn"}
+    # Where a classed street's drawn run stops short of it: maybe its extension.
+    assert "classed street's drawn run ends" in held[342929]  # NE Justus Ave
+    assert "classed street's drawn run ends" in held[342934]  # NE Currin Creek Dr
+    # Metro ranks SE Main St's undrawn stretch above local.
+    assert "above local" in held[319815]
+    # County roads outside the city on both sides.
+    assert "not a City street" in held[319675]
+
+
+def test_a_lot_on_a_catch_all_local_street_passes_and_a_private_one_is_held() -> None:
+    assert _read(400.0, "Local", "Local")[0] == ds.CLEAR
+    answer, why = _read(400.0, "Private", "Local")
+    assert answer == ds.UNREAD and "street class not read" in why
 
 
 # --- the screen --------------------------------------------------------------

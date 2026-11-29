@@ -815,10 +815,15 @@ jurisdictions:
     # true; its `source` says how). Both collector classes are the table's
     # collector rows, barred. A planned collector the figure dashes over an
     # existing street is taken as that collector (the stricter reading). A
-    # centreline no figure line runs along is "Undrawn" and ranks nothing:
-    # its frontage is unread and, as a cross street, the strictest class --
-    # never read local from the text's catch-all, since a missed trace would
-    # then pass a lot on a collector.
+    # centreline no figure line runs along (the figure's streets date from
+    # 2022) is read by the text's catch-all, #L118-L120, as written
+    # (coordinator call 2026-11-29): Local when Metro types it a public local
+    # street with the city on at least one side and no collector's or
+    # arterial's drawn run ends within 50 ft of it (it may be that street's
+    # extension). Any other undrawn line stays "Undrawn", and a private road
+    # or drive, drawn grey or not, is "Private" -- the sentence reaches City
+    # streets only. Neither ranks: the frontage is unread and, as a cross
+    # street, the strictest class. Each held line says why (`held`).
     map: street_class_estacada
     classes:
       Local: local
