@@ -96,6 +96,20 @@ def test_fairview_townhouse_overlay_coverage_binds_between_fifty_and_sixty(rule_
     assert check(under_rm, "coverage_pct").verdict is Verdict.passes
 
 
+@pytest.mark.parametrize("conditions", (frozenset(), frozenset({"unit_lots"})))
+def test_fairview_townhouse_overlay_never_certifies_on_rows_no_field_holds(
+    rule_set: RuleSet, conditions: frozenset[str]
+) -> None:
+    # Row 2's 4,500 sq ft ceiling and row 1.d's NA to a quadplex are stricter
+    # in the overlay and held by no field; the zone resolving unverified is
+    # what keeps either from being certified past.
+    toz = rule_set.resolve(FAIRVIEW, "RM/TOZ", conditions=conditions)
+    assert not toz.trusted
+    assert toz.reason == "RULE_UNVERIFIED"
+    row2 = _text("or/multnomah/fairview/19.30/19.30.030.txt#L76,L82-L83")
+    assert "Maximum Lot Size" in row2 and "4,500 4,500 for townhomes" in row2
+
+
 # --- Sherwood: the stall and the aisle -----------------------------------------
 
 

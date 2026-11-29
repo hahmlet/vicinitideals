@@ -448,7 +448,9 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 161, "comments": 311, "tests": 18}
+EXPECTED = {"notes": 161, "comments": 312, "tests": 18}
+# 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
+# 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
 # 310 -> 311 comments on 2026-11-29 (rel14-a, FOLLOWUPS 232): Estacada's comment records the
 # high-sill side setback (16.32.040 and the zone chapters) as read and not encoded.
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,

@@ -2355,6 +2355,35 @@ zones:
       url: https://ecode360.com/50509420
       retrieved: '2026-11-29'
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L219,L223"
+    # THE OVERLAY COLUMN AGAINST RM, every row of Table 19.30.030.A, read
+    # 2026-11-29 (FOLLOWUPS 232). Rows 6-13 print the same cell in both
+    # columns (or "None"/"See" in both); rows 14-17 are held above. The rest:
+    #
+    # NOT ENCODED, stricter in the overlay, no field holds it:
+    # - Row 2, Maximum Lot Size (#L76,L82-L83): the overlay prints "4,500"
+    #   for every housing type, RM "4,500 for townhomes". On the one-lot path
+    #   that is a 4,500 sq ft ceiling under RM's 10,000 sq ft quadplex floor
+    #   (row 1.d, #L48,L53) -- no lot meets both, which is the "overlay takes
+    #   the quadplex away" reading of the notes below. The registry has no
+    #   maximum-lot-size field, and existing lots of record are legal whatever
+    #   their size, so it is recorded rather than encoded. Nothing turns GREEN
+    #   on it: this zone resolves unverified, and an unverified zone never
+    #   certifies.
+    # - Row 1.d Quadplex (#L48,L52) and row 3.b/4.b (#L91,L95, #L116,L120):
+    #   the overlay prints NA where RM prints a lot size and densities; see
+    #   the notes, held the same way.
+    #
+    # Looser in the overlay (if the overlay governs, the RM figures carried
+    # here are stricter than the code -- a lot can only be held back, never
+    # certified wrongly):
+    # - Row 5, Minimum Lot Width (#L134,L141-L143): overlay 20 ft, RM 60 ft
+    #   (20 for townhouses). Lots 20-60 ft wide would pass width on the
+    #   one-lot path.
+    # - Row 3.c, Townhouse minimum net density (#L97,L101-L102): overlay 9.7,
+    #   RM 14. Large lots on the unit-lots path would meet a lower floor.
+    # - Row 1.e, Townhouse minimum lot size (#L54-L57) prints three cells for
+    #   five columns and cannot be aligned by position; it is not read either
+    #   way.
     like: RM
       # 19.163.030(C)(1), the citywide landscape area standard for residential
       # districts, read 2026-08-26. The chapter reaches "all developments
