@@ -902,7 +902,11 @@ crossrefs:
     note: >-
       Willamette River Greenway, named in ZDO 1012.05 only as an area subtracted before minimum
       density is computed ("4 The Willamette River and the required buffer area regulated by
-      Section 705"). Can only lower a floor.
+      Section 705"). Can only lower a floor. The chapter itself was stored and read whole on
+      2026-11-28 (FOLLOWUPS 222): inside the greenway every development needs a Type II WRG
+      permit on judgement criteria (zdo.705.txt#L27,L49,L55), which would make a lot RED, but the
+      section names no map and no lot-accurate county greenway line is held, so it reaches no
+      lot here; see the code-block note above zdo.705.
   "706":
     outcome: narrows_only
     note: >-
@@ -1258,6 +1262,89 @@ code:
   url: https://www.clackamas.us/planning/zdo1103
   title: Clackamas County ZDO Section 1103 - Open Space Review
   start: "1103.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+# Six sections FOLLOWUPS 222 fetched or declared (read whole 2026-11-28, lane
+# clack-zdo-overlays). Table 1001-1 ticks 1002, 1004, 1006 and 1007 for a
+# quadplex; 705 and 707 reach a lot through a map. What each does to the pod:
+#   707  Historic Landmarks and Districts. 707.06(C)(4) sends a new structure
+#        on a Landmark site or in a District to a Type II review on
+#        compatibility of "scale, style, height, and architectural detail,
+#        materials, and colors" (zdo.707.txt#L302-L306): RED, held by the
+#        clackamas_historic_landmark drawn area below. The Barlow Road
+#        Historic Corridor (707.03) is a 40 ft strip "as shown on the
+#        Clackamas County assessor maps" (#L121), whose Highest and Secondary
+#        Priority stretches bar structural development (#L131). The assessor
+#        maps are not held; the route as Oregon City's GIS holds it, laid on
+#        the County zoning layer, crosses only TBR, RRFF-5 and FU-10 -- no
+#        district that permits the pod -- and no pod-district polygon lies
+#        east of Oregon City along the old road (measured 2026-11-28). No
+#        polygon of the County layer carries HC.
+#   705  Willamette River Greenway. "All intensification, change of use, or
+#        development shall require a Willamette River Greenway (WRG) permit",
+#        Type II, on criteria that weigh "the maximum possible landscaped
+#        area" (zdo.705.txt#L49,L55): RED on a lot inside, as Milwaukie's and
+#        Oregon City's greenways are. The section names no map; the boundary
+#        is the Comprehensive Plan's (a county-scale sketch) and the County
+#        zoning layer carries no greenway code. NOT HELD -- see crossrefs
+#        "705".
+#   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
+#        more, coverage and grading held to 30 percent of that ground,
+#        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes
+#        ground over 15 percent off before the pod is placed (slope.yaml).
+#        1002.02 is crossrefs "1002.02"; 1002.03 "shall not preclude
+#        development"; 1002.04 is outside the UGB; 1002.05-.07 are rural;
+#        1002.08 reaches "developments of more than one duplex, triplex, or
+#        quadplex" (#L201), not one building. 1002.09 caps the disturbed area
+#        at 5,000 sq ft inside the VR-4/5 and VR-5/7 Resource Protection Areas
+#        of Map X-SV-1 (#L203-L207): not held; no VR lot is green today.
+#   1004 Historic and Cultural Resources. Refers to 707 (zdo.1004.txt#L7);
+#        beyond it, protection of a resource "on or near the site" by
+#        restrictions that "may include" setbacks and buffers, and the County
+#        "may attach additional conditions" (#L9,L17). On a Landmark site 707
+#        already makes the lot RED; "near" is not measured.
+#   1006 Utilities, Street Lights, Water Supply, Sewage Disposal, Surface
+#        Water. Service and feasibility statements; easements "as deemed
+#        necessary" (zdo.1006.txt#L9). No dimension of the pod.
+#   1007 Roads and Connectivity. Right-of-way dedications and improvements
+#        "consistent with ... the Clackamas County Roadway Standards"
+#        (zdo.1007.txt#L5) and sidewalks on a quadplex lot's street frontage
+#        (#L149,L155). The dedication depth is the Roadway Standards' cross
+#        sections, not stored here.
+- id: zdo.705
+  url: https://www.clackamas.us/planning/zdo705
+  title: Clackamas County ZDO Section 705 - Willamette River Greenway (WRG)
+  start: "705.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.707
+  url: https://www.clackamas.us/planning/zdo707
+  title: Clackamas County ZDO Section 707 - Historic Landmark, Historic District, and Historic Corridor (HL, HD, HC)
+  start: "707.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.1002
+  url: https://www.clackamas.us/planning/zdo1002
+  title: Clackamas County ZDO Section 1002 - Protection of Natural Features
+  start: "1002.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.1004
+  url: https://www.clackamas.us/planning/zdo1004
+  title: Clackamas County ZDO Section 1004 - Historic and Cultural Resources
+  start: "1004.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.1006
+  url: https://www.clackamas.us/planning/zdo1006
+  title: Clackamas County ZDO Section 1006 - Utilities, Street Lights, Water Supply, Sewage Disposal, Surface Water Management, and Erosion Control
+  start: "1006.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.1007
+  url: https://www.clackamas.us/planning/zdo1007
+  title: Clackamas County ZDO Section 1007 - Roads and Connectivity
+  start: "1007.01"
   end: "Return to the Zoning and Development Ordinance main page"
   allow_thin: true
 # Design review. 1102.01(A) puts development in HDR, MR-1, MR-2, PMD, VA and
@@ -1875,6 +1962,22 @@ zones:
       # listed dwelling types) and note 8 (Section 845 governs the design).
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -1967,6 +2070,22 @@ zones:
       # listed dwelling types) and note 8 (Section 845 governs the design).
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -2059,6 +2178,22 @@ zones:
       # listed dwelling types) and note 8 (Section 845 governs the design).
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -2335,6 +2470,22 @@ zones:
       # listed dwelling types) and note 8 (Section 845 governs the design).
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -3207,6 +3358,22 @@ zones:
       value: true
       cite: Clackamas ZDO Table 315-1, Quadplexes row, sixth column (P)
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -3953,6 +4120,22 @@ zones:
       value: true
       cite: Clackamas ZDO Table 315-1, Quadplexes row, eighth column (P)
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -5556,6 +5739,22 @@ zones:
       value: true
       cite: Clackamas ZDO Table 510-1, Quadplexes row, C-3 column (P[15])
       quote: "or/clackamas/_unincorporated/510/510.05.txt#L51,L249,L255"
+      variants:
+        # ZDO 707 (FOLLOWUPS 222, read whole 2026-11-28): on a Historic
+        # Landmark site or inside a Historic District -- the HL and HD overlay
+        # of the County zoning map, `drawn_areas` below -- a new structure is
+        # a Type II application approved only if its design "is compatible
+        # with the design of the landmark building(s) on the site or in the
+        # district ... considering scale, style, height, and architectural
+        # detail, materials, and colors" (707.06(C)(4)). One-off judgement in
+        # a historic area, the statute's own exception to ORS 197A.400, so
+        # RED (rulings 2026-10-14-review-tiers, 2026-10-15-clear-objective-
+        # green-flag), as Oregon City's historic overlay is.
+        - value: false
+          when: [clackamas_historic_landmark]
+          cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
+          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
+          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -5906,6 +6105,35 @@ private_drives:
 # turned into `abuts_lower_density_zone` by flats/geom/neighbour.py against
 # these lists. Only that condition is declared: `abuts_residential_zone` and
 # `abuts_nonresidential_zone` turn nothing in this layer.
+# Areas the County zoning map draws that the regional (Metro) zoning layer this
+# screen reads does not carry (FOLLOWUPS 222, 2026-11-28). See
+# flats/rules/model.py DrawnArea.
+drawn_areas:
+  historic_landmarks:
+    condition: clackamas_historic_landmark
+    zones: [R7, R8.5, R10, R30, MR1, HDR, C3]
+    file: or/clackamas/_unincorporated/zdo-707-historic-landmarks.geojson
+    source: >-
+      Clackamas County's own zoning layer (ArcGIS Online, Zoning FeatureServer
+      layer 0), whose ZOVER field carries the overlay zones of the County
+      zoning map: every unincorporated (JUR 5) polygon whose overlay names HL
+      or HD, 248 polygons (HL 240, HL/HD 5, LUZ/HL/HD 3), queried in EPSG:2913
+      on 2026-11-28 and saved with holes subtracted. No polygon carries HC.
+    quote: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65,L302-L306"
+    cite: Clackamas ZDO 707.02 and 707.06(C)(4)
+    note: >-
+      707.02 zones a site Historic Landmark when it is on the National Register
+      or rated significant, and puts Historic Districts "on the County zoning
+      and Comprehensive Plan maps"; the County's zoning layer is that map as
+      data, and Metro's regional layer drops the overlay. 707.06(C)(4) sends
+      any new structure on a Landmark site or in a District to a Type II
+      compatibility review, so a lot inside is RED. The zones listed are every
+      pod district whose polygons the outlines carry (R-10 18, R-7 16, MR-1 6,
+      R-30 3, C-3 3, R-8.5 2, HDR 1); the rest are rural. A Landmark polygon is
+      usually the whole tax lot, so most lots are in or out; one the outline
+      cuts through stays unanswered (UNKNOWN). The Barlow Road corridor is not
+      in the layer and reaches no pod district (code-block note above zdo.707).
+
 neighbours:
   abuts_lower_density_zone:
     true_for: [R2.5, R5, R7, R8.5, R10, R15, R20, R30, VR57, VR45]

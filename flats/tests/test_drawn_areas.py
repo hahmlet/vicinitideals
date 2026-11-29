@@ -50,6 +50,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "bethany_asc_1a",
         # Bethany ASC 3, Dogwood Park and Wildwood, the same Map 5 (FOLLOWUPS 134).
         "bethany_asc_3",
+        # Clackamas County ZDO 707 Historic Landmarks and Districts, the HL/HD overlay
+        # of the County zoning layer (FOLLOWUPS 222, 2026-11-28).
+        "clackamas_historic_landmark",
         # East Hillsboro's Reedville and TV Highway R-5 lots, Hillsboro's standards laid over (FOLLOWUPS 138).
         "east_hillsboro_city_standards",
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),

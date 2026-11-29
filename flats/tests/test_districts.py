@@ -212,6 +212,13 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
         "HD": "overlay: Historic District, ZDO 202 and Section 707.",
         "HC": "overlay: Historic Corridor, ZDO 202 and Section 707.",
+        # ZDO 1007 arrived in the store on 2026-11-28 (FOLLOWUPS 222,
+        # flats/clack-zdo-overlays) and brought one abbreviation with it.
+        "NCPRD": (
+            "not-a-zone: North Clackamas Parks and Recreation District, the "
+            "park district whose Park and Recreation Master Plan ZDO 1007.04 "
+            "names for bikeways and trails (zdo.1007.txt)."
+        ),
         # ZDO Section 703 arrived in the store on 2026-11-18 (FOLLOWUPS 204,
         # flats/clackamas-fixes) and brought three abbreviations with it.
         "FMD": (
