@@ -4509,3 +4509,22 @@
   source: Steph 2026-11-28 (rel13 brief); ../vicinitideals-worktrees/corner-court-223.handoff.md open question 1
   encoded_in:
     - flats/fit/draw.py
+- id: 2026-11-29-clackamas-unpaved-alley
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    ZDO 845.02 sends a lot's parking access to the alley where one exists.
+    Where the alley is unpaved or not built to county standard, may the
+    screen still use it?
+  ruling: >-
+    "Use the alley anyway": the alley is treated as usable, as Wilsonville
+    (2026-09-13), even where it is unpaved or below county standard.
+  effect: >-
+    An unincorporated Clackamas lot that abuts an alley parks off the alley
+    whatever its surface; GREENs gained this way are read one by one in the
+    rel13 move read.
+  source: Steph 2026-11-29 (chat)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
