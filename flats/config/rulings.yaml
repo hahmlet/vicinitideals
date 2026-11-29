@@ -4560,3 +4560,20 @@
     rel13 move read.
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
+- id: 2026-11-29-door-wall-no-window-gap
+  kind: ruling
+  date: 2026-11-29
+  scope: {}
+  question: >-
+    ORSC R302.1 bars openings in a wall under 3 ft from a side or rear lot
+    line. Can the factory design leave windows off the last few feet of the
+    front or back wall, so the check looks only where doors and windows sit
+    (about 5 Portland commercial lots)?
+  ruling: >-
+    "no": the design has no window-free variant. The whole door wall is
+    tested against the 3 ft line.
+  effect: >-
+    wall_opening_min_ft applies to the nearest point of each door wall in
+    every zone; no per-opening relief. FOLLOWUPS 226.
+  source: Steph 2026-11-29 (chat)
+  encoded_in: [flats/score/screen.py]

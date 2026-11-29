@@ -79,9 +79,22 @@ def test_nobody_measuring_leaves_the_check_unrun() -> None:
     assert "MEASURE-WALL-OPENINGS" not in codes(got)
 
 
-def test_a_zone_asking_no_glass_on_other_walls_is_not_read() -> None:
+def test_a_zone_asking_no_glass_still_holds_the_door_walls() -> None:
+    # FOLLOWUPS 226: the pod's door walls carry doors in every zone, so ORSC
+    # Table R302.1 (no opening under 3 ft, flats/provenance/docs/or/
+    # orsc.2021.significant-changes.txt#L40) is read with no glass rule too;
+    # the bridge measures only the door walls there (door_wall_ft).
+    near = run(facts(wall_opening_gap_ft=2.0, wall_opening_tried=True), rules(wall_opening_min_ft=3))
+    assert check(near, WALL_OPENINGS).verdict is Verdict.fails
+    assert near.colour is not Colour.green
+    clear = run(facts(wall_opening_gap_ft=3.5, wall_opening_tried=True), rules(wall_opening_min_ft=3))
+    assert check(clear, WALL_OPENINGS).verdict is Verdict.passes
+    assert clear.colour is Colour.green
+
+
+def test_a_zone_stating_no_distance_is_not_read() -> None:
     lot = facts(wall_opening_gap_ft=0.0, wall_opening_tried=True)
-    got = run(lot, rules(wall_opening_min_ft=3))
+    got = run(lot, rules())
     assert check(got, WALL_OPENINGS) is None
     assert WALL_OPENINGS not in got.unchecked
     assert got.colour is Colour.green
@@ -156,6 +169,49 @@ def test_nothing_drawn_measures_nothing_and_far_walls_read_the_reach() -> None:
     assert wall_opening_gap(s) is None
     wide = [(0, 0, 400, 0, F), (400, 0, 400, 400, S), (400, 400, 0, 400, R), (0, 400, 0, 0, S)]
     assert gap_ft(_ring(box(160, 0, 240, 30)), _edges(wide, [0.0]).edges) == RAY_REACH_FT
+
+
+# --- FOLLOWUPS 226: the door walls in every zone ---------------------------------
+
+POD = SimpleNamespace(door_face="width", footprint=SimpleNamespace(width_ft=80.0, depth_ft=25.0))
+
+
+def _plan(ring, rule_set, design=POD):
+    return SimpleNamespace(
+        drawing={"fits": True, "building": ring}, lot=SimpleNamespace(edges=_edges(LOT, [0.0])),
+        rules=rule_set, design=design,
+    )
+
+
+def test_only_the_door_walls_are_measured_outside_the_glass_zones() -> None:
+    from flats.ingest.wall_openings import door_wall_ft
+
+    # End wall flush with the side line, back wall 10 ft off the rear line.
+    flush_end = _ring(box(0, 105, 80, 130))
+    no_glass = rules(wall_opening_min_ft=3)
+    assert door_wall_ft(_plan(flush_end, no_glass)) == 80.0
+    assert wall_opening_gap(_plan(flush_end, no_glass)) == 10.0
+    # In a glass zone the end walls count too.
+    assert door_wall_ft(_plan(flush_end, rules(**GLASS))) is None
+    assert wall_opening_gap(_plan(flush_end, rules(**GLASS))) == 0.0
+    # A design that does not say where its doors are: every wall.
+    unstated = SimpleNamespace(door_face=None, footprint=POD.footprint)
+    assert wall_opening_gap(_plan(flush_end, no_glass, unstated)) == 0.0
+    # No drawn wall as long as the door face: every wall.
+    assert gap_ft(flush_end, _edges(LOT, [0.0]).edges, door_ft=60.0) == 0.0
+
+
+@pytest.mark.parametrize(("back_gap", "green"), [(2.0, False), (3.5, True)])
+def test_a_back_wall_near_the_rear_line_reads_on_a_zone_with_no_glass_rule(back_gap, green) -> None:
+    # The pod's back wall `back_gap` ft from the rear line (y = 140), its ends
+    # well off the side lines, in a zone with no glass rule.
+    ring = _ring(box(10, 140 - back_gap - 25, 90, 140 - back_gap))
+    no_glass = rules(wall_opening_min_ft=3)
+    gap = wall_opening_gap(_plan(ring, no_glass))
+    assert gap == pytest.approx(back_gap)
+    got = run(facts(wall_opening_gap_ft=gap, wall_opening_tried=True), no_glass)
+    assert (got.colour is Colour.green) is green
+    assert check(got, WALL_OPENINGS).verdict is (Verdict.passes if green else Verdict.fails)
 
 
 # --- the encoding -------------------------------------------------------------
@@ -329,6 +385,9 @@ def test_the_bridge_reads_red_where_no_placement_clears_3_ft(corpus) -> None:
 
 
 def test_a_zone_off_the_list_keeps_its_corner_placement(corpus) -> None:
+    # FOLLOWUPS 226: measured now, but on the door walls only -- the end wall
+    # on the side line carries no opening here, and the placement stands.
     s = _screened(corpus, 93.0, 140.0, "RTC")
-    assert not s.facts.wall_opening_tried
-    assert check(s.signed, WALL_OPENINGS) is None
+    assert s.facts.wall_opening_tried
+    assert s.facts.wall_opening_gap_ft is not None and s.facts.wall_opening_gap_ft >= 3.0
+    assert check(s.signed, WALL_OPENINGS).verdict is Verdict.passes

@@ -2899,7 +2899,7 @@ _CHECK_WORDS = {
     "fire_access_ft": "the fire hose cannot reach the far wall within 150 ft",
     "front_porch_sqft": "the Park Place plan wants a covered front porch of at least 80 sq ft on every home, and this building has none",
     "front_porch_gap_ft": "the South End plan wants a front porch on any home within 20 ft of the sidewalk or the front lot line, and this building has none and cannot stand farther back",
-    "wall_opening_gap_ft": "a wall the city wants windows in stands under 3 ft from a side or rear lot line, where the building code allows none",
+    "wall_opening_gap_ft": "a wall with the homes' doors, or one the city wants windows in, stands under 3 ft from a side or rear lot line, where the building code allows none",
     "steep_ground": "too steep: the building and its parking do not fit on the ground under 15% slope",
     "site_grade_pct": "too steep: the ground under the building and its parking falls more than 15%",
     "driveway_frontage_share": "driveway takes more of the frontage than allowed",
