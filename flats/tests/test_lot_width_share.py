@@ -425,6 +425,13 @@ def test_the_signature_is_over_the_share_and_changes_when_it_does() -> None:
 
 
 # --- Wilsonville, as encoded -------------------------------------------
+#
+# 2026-11-29 (FOLLOWUPS 232, rel14-b): the share left the corpus. 4.169(.01)
+# puts the FRONT yard setback on both streets of a corner lot, and 4.113(.02)
+# applies "unless otherwise provided for by the Code", so the street side now
+# holds the front figure -- 15, and 20 over 10,000 sq ft -- which is never
+# less than 20 percent of a width under 100. The form above stays tested on
+# rules written in this file; the corpus tests below pin what replaced it.
 
 
 @pytest.fixture(scope="module")
@@ -433,35 +440,34 @@ def rules() -> RuleSet:
 
 
 @pytest.mark.parametrize("zone", TAKES_4113)
-def test_every_zone_that_takes_its_setbacks_from_4113_charges_the_share(rules: RuleSet, zone: str) -> None:
-    wide = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 12000, "lot_width_ft": 78})
-    narrow = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 12000, "lot_width_ft": 40})
-    over = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 12000, "lot_width_ft": 120})
-    small = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 9000, "lot_width_ft": 78})
-    interior = rules.resolve(WV, zone, [], lot={"lot_sqft": 12000, "lot_width_ft": 78})
+def test_every_zone_that_takes_its_setbacks_from_4113_charges_the_front_on_the_side_street(
+    rules: RuleSet, zone: str
+) -> None:
+    def street_side(sqft: int, width: float | None) -> float:
+        lot = {"lot_sqft": sqft} if width is None else {"lot_sqft": sqft, "lot_width_ft": width}
+        return rules.resolve(WV, zone, ["corner_lot"], lot=lot).values["setback_street_side_ft"].value
 
-    assert wide.values["setback_street_side_ft"].value == 15.6
-    assert narrow.values["setback_street_side_ft"].value == 10
-    assert over.values["setback_street_side_ft"].value == 10
-    assert small.values["setback_street_side_ft"].value == 10
-    assert interior.values["setback_street_side_ft"].value == 10
+    # Over 10,000 sq ft the front is 20 at every width -- more than the
+    # share ever charged (15.6 on a 78 ft lot, 10 at 100 ft and wider).
+    assert street_side(12000, 78) == 20
+    assert street_side(12000, 40) == 20
+    assert street_side(12000, 120) == 20
+    # A width nobody measured no longer matters: nothing here turns on it.
+    assert street_side(12000, None) == 20
+    # Not over 10,000 sq ft the front is 15, where 4.113 alone said 10.
+    assert street_side(9000, 78) == 15
+    front = rules.resolve(WV, zone, [], lot={"lot_sqft": 9000}).values["setback_front_ft"].value
+    assert street_side(9000, 78) == front
 
 
 @pytest.mark.parametrize("zone", TAKES_4113)
-def test_and_refuses_a_corner_lot_in_the_band_whose_width_is_unmeasured(rules: RuleSet, zone: str) -> None:
-    got = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 12000})
-
-    assert got.verdict is Verdict.ambiguous
-    assert "setback_street_side_ft" in got.ambiguous
-
-
-def test_the_share_leans_on_corner_status_so_an_unknown_corner_cannot_go_green(rules: RuleSet) -> None:
-    """`corner_lot` is a site fact the registry refuses to assume. The
-    variant names it, so wherever it is unobserved the screen's FACT_UNOBSERVED
-    fires on this field -- the conservative reading, not the floor."""
-    got = rules.resolve(WV, "R", [], lot={"lot_sqft": 12000, "lot_width_ft": 78})
-
-    assert "corner_lot" in got.values["setback_street_side_ft"].levers
+def test_no_zone_holds_a_figure_under_the_share(rules: RuleSet, zone: str) -> None:
+    """The stricter reading, checked against the one it replaced: on every
+    corner lot over 10,000 sq ft and under 100 ft wide, what is held is at
+    least 20 percent of the width with a ten-foot floor."""
+    for width in (40.0, 60.0, 78.0, 99.0):
+        got = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": 12000, "lot_width_ft": width})
+        assert got.values["setback_street_side_ft"].value >= max(10.0, 0.2 * width)
 
 
 def test_the_zones_on_their_own_tables_do_not_hold_it(rules: RuleSet) -> None:
@@ -473,14 +479,24 @@ def test_the_zones_on_their_own_tables_do_not_hold_it(rules: RuleSet) -> None:
         assert not any(isinstance(v.value, LotWidthShare) for v in value.variants), zone
 
 
-def test_the_variant_cites_the_sentence_and_the_sentence_prints_the_share() -> None:
+def test_the_field_cites_4169_and_4169_says_corner_lots_meet_the_front() -> None:
     from flats.provenance.store import ProvenanceStore, parse_quote
 
     layer = load_rules()[WV]
     store = ProvenanceStore()
+
+    def said(quote: str) -> str:
+        ref = parse_quote(quote)
+        return " ".join(store.load(ref.path).lines(ref).splitlines())
+
     for zone in TAKES_4113:
-        (variant,) = layer.zones[zone].values["setback_street_side_ft"].variants
-        assert variant.prov.quote == "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
-        ref = parse_quote(variant.prov.quote)
-        text = " ".join(store.load(ref.path).lines(ref).splitlines())
-        assert "20 percent of the width of" in text and "not less than ten feet" in text
+        value = layer.zones[zone].values["setback_street_side_ft"]
+        assert not any(isinstance(v.value, LotWidthShare) for v in value.variants), zone
+        assert value.prov.via == "or/clackamas/wilsonville/4/4.169.txt#L2"
+        assert "15 feet" in said(value.prov.quote)
+        (variant,) = value.variants
+        assert variant.prov.via == "or/clackamas/wilsonville/4/4.169.txt#L2"
+        assert "20 feet" in said(variant.prov.quote)
+    text = said("or/clackamas/wilsonville/4/4.169.txt#L2")
+    assert "corner lots must meet the front yard setback" in text
+    assert "on both streets" in text

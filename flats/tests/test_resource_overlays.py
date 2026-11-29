@@ -889,6 +889,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert not any("open_space" in key for key in quadfit_specs if key.startswith("clackamas"))
     assert {t.key: t.red_ruling for t in TRACED} == {
         "clackamas_open_space": space, "pdx_flood_edge": "", "clackamas_greenway": "",
+        "wilsonville_greenway": "",
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
@@ -1186,6 +1187,93 @@ def test_a_county_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> N
     assert traced_permits_on(lot(far)) == ()
     facts = lot_from_row(on).facts
     assert facts.resource_permits == key and facts.open_space == ()
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
+WV_WRG_FILE = "or/clackamas/wilsonville/willamette-river-greenway.geojson"
+
+
+def test_wilsonville_greenway_is_the_city_layer_and_the_state_line_together() -> None:
+    """WDC 4.504: the greenway boundary is the state's, "defined on the City
+    of Wilsonville Zoning and Comprehensive Plan Maps" (FOLLOWUPS 232). The
+    file is the city's adopted layer (its one hole filled) unioned with the
+    faces where the state's 1976 line runs upland of it, EDGE_FT 0, and it
+    says so. No ruling makes it RED."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "wilsonville_greenway"]
+    assert area.jurisdiction == "wilsonville" and area.file == WV_WRG_FILE
+    assert area.red_ruling == ""
+    assert "4.508" in area.cite and "4.514(.04)" in area.cite
+    doc = json.loads((AREAS_ROOT / WV_WRG_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said
+    assert "Map___Landuse_Dataset/FeatureServer/2" in src["city"]
+    assert "AD_Willamette_River_Greenway" in src["line"]
+    feats = doc["features"]
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert sorted({f["properties"]["HOW"] for f in feats}) == ["city", "lens"]
+    city = [shape(f["geometry"]) for f in feats if f["properties"]["HOW"] == "city"]
+    assert len(city) == 2 and all(not g.interiors for g in city)
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    # the setback it rests on, and the conditional use, are printed where cited
+    store = ProvenanceStore()
+    assert "75 feet upland from the top of each bank" in " ".join(
+        store.quote("or/clackamas/wilsonville/4/4.514.txt#L6").split()
+    )
+    assert "subject to a Conditional Use Permit" in " ".join(
+        store.quote("or/clackamas/wilsonville/4/4.508.txt#L2-L3").split()
+    )
+
+
+def test_a_wilsonville_lot_in_the_greenway_is_a_closer_look_and_never_green() -> None:
+    """Inside the city's polygon, or inside the strip where the state's line
+    runs upland of it: YELLOW, never RED. Another city's lot, or a lot well
+    clear of it: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / WV_WRG_FILE).read_text(encoding="utf-8"))
+    key = ("wilsonville_greenway",)
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "wilsonville")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    def square_at(g) -> object:
+        p = g.representative_point()
+        return box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+
+    city = max((shape(f["geometry"]) for f in doc["features"] if f["properties"]["HOW"] == "city"),
+               key=lambda g: g.area)
+    lens = max((shape(f["geometry"]) for f in doc["features"] if f["properties"]["HOW"] == "lens"),
+               key=lambda g: g.area)
+    assert lens.area / 43560 > 18
+    for inside in (square_at(city), square_at(lens)):
+        on = lot(inside)
+        assert traced_permits_on(on) == key and open_space_on(on) == ()
+        assert traced_permits_on(lot(inside, jurisdiction="milwaukie")) == ()
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert not whole.intersects(far)
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(lot(square_at(city))).facts
+    assert facts.resource_permits == key
     got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert CLOSER_LOOK_RESOURCE in got.reasons

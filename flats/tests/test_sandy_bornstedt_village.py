@@ -108,3 +108,66 @@ def test_row_house_widths_bind_home_lots_inside_only(rules, zone, average) -> No
     # The overlay's looser yards are not taken: the zone's 20 ft front stands.
     assert inside.get("setback_front_ft") == out.get("setback_front_ft")
     assert "30 ft. row house" in _line(TABLE, 7) and "20 ft. row house" in _line(TABLE, 8)
+
+
+# --- the multi-family site coverage, buildings and paving (FOLLOWUPS 232) ----
+
+DEFS = "or/clackamas/sandy/17.10/17.10.30.txt"
+
+
+@pytest.mark.parametrize("zone", ["R-2", "R-3"])
+def test_multi_family_coverage_binds_the_pod_inside_only(rules, zone) -> None:
+    """17.54.80 Building Site Coverage: "Maximum--75 percent maximum for
+    multi-family" in R2 and R3, and 17.10.30 counts "all gravel and paved
+    surface areas and areas encompassed by buildings" -- max_impervious_pct.
+    The pod on one lot is multi-family (three units or more on a lot); on four
+    unit lots it is row houses, which are not (2026-10-22 ruling), and the
+    zone's own "no limit" stands. Outside the overlay nothing changes."""
+    inside = rules.resolve(SANDY, zone, (BVO,))
+    assert inside.get("max_impervious_pct") == 75
+    out = rules.resolve(SANDY, zone, ())
+    assert out.get("max_impervious_pct") is None and "max_impervious_pct" in out.exempted
+    rows = rules.resolve(SANDY, zone, (BVO, "unit_lots"))
+    assert rows.get("max_impervious_pct") is None and "max_impervious_pct" in rows.exempted
+    # building coverage alone keeps the zone's "no maximum"
+    assert inside.get("max_coverage_pct") is None
+
+
+def test_r1_prints_no_multi_family_cap(rules) -> None:
+    assert rules.resolve(SANDY, "R-1", (BVO,)).get("max_impervious_pct") is None
+    assert "80 percent maximum for manufactured dwelling parks" in _line(TABLE, 20)
+
+
+def test_the_cap_is_printed_where_cited() -> None:
+    row = _line(TABLE, 20)
+    assert row.startswith("Building Site Coverage")
+    assert row.count("75 percent maximum for multi-family") >= 2  # R2 and R3
+    assert "including all gravel and paved surface areas and areas encompassed by buildings" in _line(DEFS, 574)
+    assert _line(DEFS, 166).startswith("Multi-family dwelling: At least three dwelling units")
+
+
+def test_the_screen_refuses_a_pod_over_the_cap_inside(rules) -> None:
+    from flats.designs.model import load_catalog
+    from flats.fit.rectangle import Fit
+    from flats.score.screen import LotFacts, screen
+    from flats.score.slack import SlackPolicy, Verdict
+
+    design = load_catalog().latest("pod56x36")
+    best = 36.0 + design.parking.court_depth_ft + 4.0
+    fit = Fit(
+        fits=True, width_ft=56.0, depth_ft=36.0, best_depth_ft=best, slack_ft=best - 36.0,
+        across_ft=max(56.0 + design.parking.lane_width_ft, design.court_width_ft),
+    )
+    # a lot the building alone covers past 75 percent: broken whatever is paved
+    sqft = design.ground_sqft / 0.8
+    lot = LotFacts(lot_sqft=sqft, frontage_ft=60.0, lot_width_ft=60.0, lot_depth_ft=sqft / 60.0,
+                   driveway_spacing="clear")
+    policy = SlackPolicy(tolerance={"fit_ft": 0.5})
+
+    def impervious(conditions):
+        got = screen(rules.resolve(SANDY, "R-2", conditions, lot={"lot_sqft": sqft}), lot, design, fit,
+                     policy=policy)
+        return next((c for c in got.checks if c.check == "impervious_pct"), None)
+
+    assert impervious((BVO,)).verdict is Verdict.fails
+    assert impervious(()) is None
