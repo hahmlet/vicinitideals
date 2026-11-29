@@ -205,6 +205,7 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_named_ft": "right-of-way to centerline, by street",
     "row_to_centerline_other_ft": "right-of-way to centerline, other streets",
     "row_to_centerline_every_street_width_ft": "right-of-way width every street takes",
+    "row_to_centerline_every_street_width_by_class": "right-of-way width every street takes, by class",
     "row_to_centerline_class_by": "street classes for right-of-way, whose plan",
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
@@ -439,6 +440,21 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "row_to_centerline_every_street_width_by_class",
+        "street_table",
+        "The row_to_centerline_every_street_width_ft width BY STREET CLASS, "
+        "where the code prints it so: Milwaukie PWS 5.0030's full-width "
+        "right-of-way column (Arterial 89, Collector 74, Neighborhood 68, Local "
+        "68, Truck Route 89, Transit Route 89 ft, the top of each printed "
+        "range). Held as a list of [class as printed, whole width]; the class "
+        "is read off the row_to_centerline_class_by map and the route rows off "
+        "the city's modal maps (flats/geom/dedication.py WIDTH_ROWS). A line "
+        "whose class is unread, or that the code sends elsewhere (a downtown "
+        "zone), keeps row_to_centerline_every_street_width_ft. "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
         "row_to_centerline_stated_as_width",
         "bool",
         "True where the code states the WHOLE right-of-way width for each class, "
@@ -471,11 +487,12 @@ _F: tuple[FieldDef, ...] = (
         "Whose Transportation System Plan classifies the streets the "
         "row_to_centerline_*_ft classes are read against: the county's for "
         "Washington County's districts (and its pockets inside cities), the "
-        "city's own for Sherwood, Oregon City and Tigard. Picks the map "
+        "city's own for Sherwood, Oregon City, Tigard and Milwaukie (whose "
+        "class picks a row_to_centerline_every_street_width_by_class row). Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
-        choices=("washington_county", "sherwood", "oregon_city", "tigard"),
+        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie"),
     ),
     FieldDef(
         "min_lot_sqft_before_dedication",
@@ -2379,6 +2396,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_named_ft",
         "row_to_centerline_other_ft",
         "row_to_centerline_every_street_width_ft",
+        "row_to_centerline_every_street_width_by_class",
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",

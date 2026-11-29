@@ -195,7 +195,13 @@ def test_every_ranking_map_starts_local_at_zero_and_ranks_no_proposal() -> None:
 
     datasets = load_pipeline().datasets
     for key, spec in CLASS_MAPS.items():
-        assert key in datasets and datasets[key].serves, key
+        # A spec reading another's layer (street_row_milwaukie) names it.
+        source = spec.dataset or key
+        assert source in datasets and datasets[source].serves, key
+        if spec.every_line is not None:
+            # A route map: every line drawn ranks the same.
+            assert spec.every_line == 0 and not spec.rank, key
+            continue
         # A private street (Tigard's PRIVATE) sits below the public classes.
         public = [r for r in spec.rank.values() if r != PRIVATE_RANK]
         lowest = min([*public, *([] if spec.unlisted is None else [spec.unlisted])])
@@ -401,3 +407,20 @@ def test_the_bridge_carries_the_ranks_onto_the_lot_lines(monkeypatch, tmp_path) 
     # A row with no ranks (no map) ranks nothing.
     del row["street_ranks_json"]
     assert all(e.street_rank is None for e in bridge.lot_edges(row).edges)
+
+
+def test_milwaukie_dedication_reads_only_the_citys_own_streets() -> None:
+    """MMC 19.708.1.D.1 sends county and ODOT streets to their own standards
+    (not held), so the dedication's class map keeps JURISDIC MILWAUKIE lines
+    only, read off the same layer as street_class_milwaukie."""
+    from flats.geom.street_class import _kept, class_rank
+
+    spec = CLASS_MAPS["street_row_milwaukie"]
+    assert spec.dataset == "street_class_milwaukie" and not spec.access
+    assert _kept({"JURISDIC": "MILWAUKIE"}, spec)
+    assert not any(_kept({"JURISDIC": j}, spec) for j in ("COUNTY", "STATE", "JOINT", "Portland", None))
+    assert class_rank("Local Street", spec) == 0 and class_rank("Proposed Local", spec) is None
+    # A route map ranks every line it draws the same, whatever its class.
+    truck = CLASS_MAPS["street_route_milwaukie_truck"]
+    assert class_rank("Truck Access Street", truck) == class_rank(None, truck) == 0
+    assert _kept({}, truck)

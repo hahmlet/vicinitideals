@@ -1003,24 +1003,53 @@ defaults:
   # exemption in 19.702.4 reaches a new 4-unit building. Off the downtown
   # PAR streets, "Street right-of-way must be dedicated to the public for
   # street purposes in accordance with the Public Works Standards"
-  # (19.708.1.D.3), and 19.708.2 makes the default the "Full-Width
-  # Cross-Section," the sum of the maximum dimensions of every street
-  # element; the City Engineer may narrow it, a discretionary step this
-  # does not take. PWS 5.0030 prints that full-width right-of-way by class:
-  # arterial 54'-89', collector 40'-74', neighborhood route and local
-  # 20'-68', truck route 34'-89', transit route 30'-89'. FLATS holds no
-  # Milwaukie street-class map (TSP Figure 5-6), so every street is unranked
-  # and takes the widest, 89 feet (ruling 2026-10-14-road-dedication: an
-  # unranked street at its worst case). Half of it, 44.5 feet from the
-  # centre line, is what every street line reaches; the downtown zones' PAR
-  # streets go to the same Public Works Standards (19.708.1.C) and are
-  # unread past them, so they take it too.
+  # (19.708.1.D.3), streets are designed "according to their modal
+  # functional classifications in the TSP" (D.2), and 19.708.2 makes the
+  # default the "Full-Width Cross-Section," the sum of the maximum
+  # dimensions of every street element; the City Engineer may narrow it, a
+  # discretionary step this does not take. PWS 5.0030 prints that full-width
+  # right-of-way by class: arterial 54'-89', collector 40'-74', neighborhood
+  # route and local 20'-68', truck route 34'-89', transit route 30'-89'
+  # (each held at the top of its range, below).
+  #
+  # The class is read off the city's TSP roadway map (street_row_milwaukie:
+  # the city's own streets; D.1 sends county and ODOT streets to their own
+  # standards, not held) and the route rows off its freight and transit
+  # maps; a street on the bicycle map keeps the widest (item 3 widens a lane
+  # "where shared lanes or bicycle boulevards are planned" and prints no
+  # full width). A street whose class is unread, a county, state or joint
+  # street, a lot in a downtown zone (DMU, OS: 19.708.1.C sends them to the
+  # PWS downtown sections, Drawing 506A, not held) and a street line with a
+  # downtown zone across it (a stand-in for a PAR street section, which no
+  # map shows) or with its zones across unread keep the widest, 89 feet
+  # (ruling 2026-10-14-road-dedication: an unranked street at its worst
+  # case). flats/geom/dedication.py Rule.floor_for. Half of the width is
+  # what the street line reaches from the centre line, a street Table
+  # 19.501.2.A names included (the deeper governs).
   row_to_centerline_every_street_width_ft:
     value: 89
     cite: Milwaukie MMC 19.708.1.D.3 and 19.708.2, right-of-way dedicated per the Public Works Standards, default the full-width cross-section; PWS 5.0030, full-width right-of-way up to 89 ft (arterial, truck and transit routes), the sum of the widest dimension of every street element
     url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
     retrieved: '2026-11-28'
     quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L112-L130,L228-L230"
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Arterial (all subclassifications)", 89]
+      - ["Collector", 74]
+      - ["Neighborhood", 68]
+      - ["Local", 68]
+      - ["Truck Route", 89]
+      - ["Transit Route", 89]
+    cite: Milwaukie PWS 5.0030 Street Design Elements and Standards, Full-Width Right-of-Way Dimension by street classification (top of each range), the sum total of the widest dimension of all individual street elements; MMC 19.708.1.D.2 streets designed by their modal functional classifications in the TSP
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    retrieved: '2026-11-28'
+    quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L112-L130,L228-L230"
+  row_to_centerline_class_by:
+    value: milwaukie
+    cite: Milwaukie MMC 19.708.1.D.2, streets designed according to their modal functional classifications in the TSP (TSP roadway, freight, transit and bicycle classification maps)
+    url: https://ecode360.com/print/MI4969?guid=43863213
+    retrieved: '2026-11-28'
+    quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
   # LOT AREA AND THE STRIP (FOLLOWUPS 77). 19.501.2.A is a yard, and 19.708
   # (above) dedicates the right-of-way, so the screen takes the strip as
   # handed over: the lot area the coverage cap is measured on loses it.

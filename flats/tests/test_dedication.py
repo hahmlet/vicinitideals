@@ -17,6 +17,7 @@ coordinates (feet), where the bridge's lots do.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pytest
@@ -102,7 +103,7 @@ class _TableOnly:
         self._res = res
 
     def get(self, field, *args):
-        if field == dedication.EVERY_STREET_WIDTH_FIELD:
+        if field in (dedication.EVERY_STREET_WIDTH_FIELD, dedication.EVERY_STREET_BY_CLASS_FIELD):
             return None
         return self._res.get(field, *args)
 
@@ -622,6 +623,156 @@ def test_milwaukie_lists_all_twenty_nine_rows(rules) -> None:
     table = rules.resolve(MILWAUKIE, "R-MD").get(dedication.NAMED_FIELD)
     assert len(table) == 29
     assert sorted({ft for _, ft in table}) == [25, 30, 40]
+
+
+# --- Milwaukie by class (PWS 5.0030 full-width column, TSP maps) -----------
+#
+# The full width turns on the street's TSP class: Local and Neighborhood
+# 68 ft, Collector 74, Arterial 89; a truck or transit route 89; a street on
+# the bicycle map, a county or state street, a downtown street and an
+# unread one keep 89.
+
+ROW = "street_row_milwaukie"
+TRUCK = "street_route_milwaukie_truck"
+TRANSIT = "street_route_milwaukie_transit"
+BIKE = "street_route_milwaukie_bike"
+OFF_ROUTES = {TRUCK: "", TRANSIT: "", BIKE: ""}
+
+
+def _mil_rule(rules):
+    return dedication.rule_of(rules.resolve(MILWAUKIE, "R-MD"))
+
+
+@pytest.mark.parametrize(
+    ("cls", "half"),
+    [("local", 34.0), ("neighborhood_route", 34.0), ("collector", 37.0), ("arterial", 44.5), (None, 44.5)],
+)
+def test_milwaukie_takes_its_class_row(rules, cls, half) -> None:
+    rule = _mil_rule(rules)
+    classes = {ROW: cls, **OFF_ROUTES}
+    assert rule.floor_for(classes, "R-MD", ("R-MD",)) == half
+    # A street 19.501.2.A does not list: the class row alone.
+    assert rule.required(["WAVERLY CT"], classes, None, "R-MD", ("R-MD",)) == half
+    # A listed street takes the deeper of its row and the class row.
+    assert rule.required(["LOGUS RD"], classes, None, "R-MD", ("R-MD",)) == max(half, 25.0)
+
+
+@pytest.mark.parametrize(
+    "routes",
+    [
+        {TRUCK: "route", TRANSIT: "", BIKE: ""},
+        {TRUCK: "", TRANSIT: "route", BIKE: ""},
+        {TRUCK: "", TRANSIT: "", BIKE: "route"},
+        {TRUCK: None, TRANSIT: "", BIKE: ""},  # unread on a route map
+        {TRANSIT: "", BIKE: ""},  # a route map not measured
+        {TRUCK: "", TRANSIT: "", BIKE: None},
+    ],
+)
+def test_milwaukie_a_route_or_an_unread_route_keeps_the_widest(rules, routes) -> None:
+    assert _mil_rule(rules).floor_for({ROW: "local", **routes}, "R-MD", ("R-MD",)) == 44.5
+
+
+@pytest.mark.parametrize(
+    ("zone", "across"),
+    [("DMU", ("R-MD",)), ("OS", ("R-MD",)), ("R-MD", ("DMU",)), ("R-MD", ("R-MD", "OS")), ("R-MD", None), ("R-MD", ())],
+)
+def test_milwaukie_downtown_and_unread_across_keep_the_widest(rules, zone, across) -> None:
+    assert _mil_rule(rules).floor_for({ROW: "local", **OFF_ROUTES}, zone, across) == 44.5
+
+
+def test_milwaukie_every_zone_holds_the_class_rows(rules, layers) -> None:
+    for zone in layers[MILWAUKIE].zones:
+        rule = dedication.rule_of(rules.resolve(MILWAUKIE, zone))
+        assert rule is not None and rule.class_by == "milwaukie", zone
+        assert rule.floor == 44.5 and rule.deepest() == 44.5, zone
+        assert sorted(rule.floor_rows.values()) == [34.0, 34.0, 37.0, 44.5, 44.5, 44.5], zone
+
+
+def test_a_width_row_the_city_does_not_label_is_not_read() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.EVERY_STREET_WIDTH_FIELD: 89,
+            dedication.CLASS_BY_FIELD: "milwaukie",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [["Local", 68], ["Alley", 20]],
+        }
+    )
+    assert rule.floor_rows == {(ROW, "local"): 34.0}
+    # Without the every-street width the widest row is the fallback.
+    bare = dedication.rule_of(
+        {dedication.CLASS_BY_FIELD: "milwaukie", dedication.EVERY_STREET_BY_CLASS_FIELD: [["Local", 68]]}
+    )
+    assert bare.floor_for({ROW: None}, "R-MD", ("R-MD",)) == 34.0
+    assert bare.floor_for({ROW: "local", **OFF_ROUTES}, "R-MD", ("R-MD",)) == 34.0
+
+
+def test_milwaukie_the_strip_follows_the_class_through_the_envelope(rules) -> None:
+    lot = lot_from_row(row(25.0, None, names=["WAVERLY CT"], classes={ROW: "local", **OFF_ROUTES}))
+    res = rules.resolve(MILWAUKIE, "R-MD")
+
+    def front(across, zone="R-MD"):
+        edges = dataclasses.replace(
+            lot.edges,
+            edges=tuple(
+                dataclasses.replace(e, across_zones=across) if e.cls is EdgeClass.front else e
+                for e in lot.edges.edges
+            ),
+        )
+        (got,) = [e for e in dedicated(edges, res, zone).edges if e.cls is EdgeClass.front]
+        return got.dedication_ft
+
+    assert front(("R-MD",)) == pytest.approx(9.0)  # 34 - 25
+    assert front(("DMU",)) == pytest.approx(19.5)  # 44.5 - 25
+    assert front(None) == pytest.approx(19.5)
+    assert front(("R-MD",), zone="DMU") == pytest.approx(19.5)
+
+
+# Two parallel streets 400 ft apart at real Milwaukie coordinates; a lot
+# line 30 ft off the first.
+RX, RY = 7_652_000.0, 655_000.0
+FIRST = LineString([(RX - 1000, RY), (RX + 1000, RY)])
+SECOND = LineString([(RX - 1000, RY + 400), (RX + 1000, RY + 400)])
+LOT_LINE = [RX, RY + 30, RX + 50, RY + 30, "F"]
+
+
+def _route(lines) -> ClassMap:
+    return ClassMap(
+        serves=(MILWAUKIE,),
+        lines=Lines.build(list(lines), [""] * len(lines)),
+        kinds=("",) * len(lines),
+        streets=Lines.build([], []),
+        types=(),
+        ranks=(0,) * len(lines),
+        key=TRANSIT,
+    )
+
+
+def test_a_line_is_on_a_route_where_a_route_line_runs_along_its_street() -> None:
+    streets = _milwaukie_map([FIRST, SECOND], ["SE FIRST ST", "SE SECOND ST"])
+    # Drawn a few feet off Metro's centreline, as the transit map is.
+    assert dedication.on_route(LOT_LINE, streets, _route([LineString([(RX - 900, RY + 6), (RX + 900, RY + 6)])]))
+    # A route ending part way along the line still reaches it.
+    assert dedication.on_route(LOT_LINE, streets, _route([LineString([(RX + 40, RY), (RX + 900, RY)])]))
+    # A route on the next street over is not this street's.
+    assert dedication.on_route(LOT_LINE, streets, _route([SECOND])) is False
+    assert dedication.on_route(LOT_LINE, streets, _route([])) is False
+    # A line with no street beside it is unread, never off.
+    far = [RX, RY + 250, RX + 50, RY + 250, "F"]
+    assert dedication.on_route(far, streets, _route([])) is None
+
+
+def test_measure_reads_the_milwaukie_class_and_routes(rules) -> None:
+    streets = _milwaukie_map([FIRST, SECOND], ["SE FIRST ST", "SE SECOND ST"])
+    row_map = ClassMap(**{**streets.__dict__, "ranks": (0, 2), "key": ROW, "access": False})
+    transit = _route([FIRST])
+    truck = ClassMap(**{**_route([SECOND]).__dict__, "key": TRUCK})
+    bike = ClassMap(**{**_route([]).__dict__, "key": BIKE})
+    (got,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, transit, truck, bike])
+    assert got[7] == {ROW: "local", TRANSIT: "route", TRUCK: "", BIKE: ""}
+    rule = _mil_rule(rules)
+    assert rule.required(got[6], got[7], got[8], "R-MD", ("R-MD",)) == 44.5
+    (quiet,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, ClassMap(**{**transit.__dict__, "lines": Lines.build([], [])}), truck, bike])
+    assert quiet[7][TRANSIT] == ""
+    assert rule.required(quiet[6], quiet[7], quiet[8], "R-MD", ("R-MD",)) == 34.0
 
 
 # --- Hillsboro (12.50.130 J.2, Table 12.50.130-1; FOLLOWUPS 205) ----------
