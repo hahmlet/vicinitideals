@@ -71,6 +71,7 @@ from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
 from flats.score.configure import Configuration
+from flats.score.court_ban import PARKING_COURT, PARKING_COURT_FIELD, parking_court_check
 from flats.score.flags import LOT as _THIS_LOT, Bind, Colour, Flag, colour as _colour, fact_code
 from flats.score.flags import make as make_flag
 from flats.score.flags import registry as _registry
@@ -829,6 +830,7 @@ CHECK_FIELD: dict[str, str] = {
     "min_density_du_per_acre": "min_density_du_per_acre",
     "parking_stalls": "parking_min_per_unit",
     "parking_cap": "parking_max_per_unit",
+    PARKING_COURT: PARKING_COURT_FIELD,
     "covered_parking": "parking_covered_required",
     "open_space_pct": "open_space_min_pct",
     "open_space_sqft": "open_space_min_sqft",
@@ -2727,6 +2729,11 @@ def _checks(
     covered = covered_parking_check(rules, design, policy, where)
     if covered is not None:
         out.append(covered)
+
+    # A court the code admits only through a PUD (`flats.score.court_ban`).
+    court_ban = parking_court_check(rules, design, policy, where)
+    if court_ban is not None:
+        out.append(court_ban)
 
     # What the lot has left over for the open space and landscaping a code
     # asks of it: the lot less the building AND less the pavement its parking

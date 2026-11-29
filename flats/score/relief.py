@@ -130,6 +130,10 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # Park Place's porch on every home (17.21.050.A): its way out is the
         # director's exemption (B), discretionary; RED as the South End's.
         "front_porch_sqft",
+        # A parking court Hillsboro's South Hillsboro / Witch Hazel Village
+        # South districts admit only in a PUD (12.65.520.G, 12.68.520.E):
+        # Steph 2026-11-28, "Red" (flats.score.court_ban).
+        "parking_court",
     }
 )
 

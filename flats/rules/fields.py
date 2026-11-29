@@ -163,6 +163,7 @@ _LABELS: dict[str, str] = {
     "parking_alley_backout_ft": "room to back out into the alley",
     "parking_side_prohibited": "parking banned beside the building",
     "parking_required_yard_prohibited": "parking banned in required yards",
+    "parking_court_prohibited": "parking court allowed only through a PUD",
     "parking_covered_required": "covered parking required",
     "solar_shade_limit": "height capped by shade on the lot to the north",
     "alley_improved_required": "alley access only from an improved alley",
@@ -1604,6 +1605,24 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_court_prohibited",
+        "bool",
+        "True where the code lets a parking court in only through an "
+        "application this screen does not credit, so a plan that parks its "
+        "cars in a court -- behind the building, beside it, or as a column "
+        "along a side alley -- is refused. Hillsboro's South Hillsboro "
+        "12.65.520.G and Witch Hazel Village South 12.68.520.E: \"court "
+        "yards and parking courts, may be approved as part of a PUD "
+        "application\"; Steph ruled 2026-11-28 that a quadplex on an "
+        "ordinary lot there may not use one: \"Red\" (rulings.yaml "
+        "`2026-11-28-hillsboro-pud-parking-court-red`). The check is "
+        "`parking_court` and no adjustment or variance carries it "
+        "(`flats.score.relief.NO_ZONING_RELIEF`). A design that parks "
+        "nothing on the lot, or parks under the building, is untouched. "
+        "Absent means a court is allowed on the code's other terms.",
+        None,
+    ),
+    FieldDef(
         "parking_required_yard_prohibited",
         "bool",
         "True where the code keeps required parking out of every REQUIRED "
@@ -2615,6 +2634,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_alley_backout_ft",
         "parking_side_prohibited",
         "parking_required_yard_prohibited",
+        # Absent is the court allowed on the code's other terms: a plan
+        # district's PUD-only court is a sentence a code prints, not a row
+        # every zone owes (flats/score/court_ban.py).
+        "parking_court_prohibited",
         "parking_rear_yard_max_pct",
         "min_frontage_one_street",
         "min_frontage_line",
