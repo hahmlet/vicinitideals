@@ -273,10 +273,23 @@ def court_between(
     court: BaseGeometry,
     lines: Iterable[tuple[float, float, float, float]],
     tol: float = COURT_BETWEEN_TOL_FT,
+    *,
+    building_line: bool = False,
 ) -> bool:
     """Whether ``court`` stands between ``building`` and one of ``lines``
     (Steph 2026-11-08, rulings.yaml
     ``2026-11-08-no-front-yard-parking-silent-codes``).
+
+    ``building_line`` reads it as a code that keeps parking "entirely behind
+    the front and side street building lines" (PCC 33.266.120.C.1.a(1);
+    FOLLOWUPS 223). A building line runs parallel to the lot line at the
+    distance of the building's closest portion (PCC 33.910, Building Line),
+    so the building is read whole rather than over the stretch both face:
+    the court stands in front of that line wherever, over the stretch of the
+    lot line it faces, it comes nearer than the building's closest portion.
+    A court behind the building that reaches past the building's flank
+    toward a corner's side street stands in front of the side street
+    building line, though the two never face the same stretch of it.
 
     For each line the building and court are read in the line's own frame --
     along it, and out from it into the lot -- over the stretch of the line
@@ -305,12 +318,16 @@ def court_between(
         if b.centroid.y < 0:
             b = affinity.scale(b, 1.0, -1.0, origin=(0.0, 0.0))
             c = affinity.scale(c, 1.0, -1.0, origin=(0.0, 0.0))
-        lo = max(b.bounds[0], c.bounds[0], 0.0)
-        hi = min(b.bounds[2], c.bounds[2], length)
+        if building_line:
+            lo, hi = max(c.bounds[0], 0.0), min(c.bounds[2], length)
+        else:
+            lo = max(b.bounds[0], c.bounds[0], 0.0)
+            hi = min(b.bounds[2], c.bounds[2], length)
         if hi - lo <= tol:
             continue
         window = box(lo, -1e7, hi, 1e7)
-        bw, cw = b.intersection(window), c.intersection(window)
+        bw = b if building_line else b.intersection(window)
+        cw = c.intersection(window)
         if bw.is_empty or cw.is_empty:
             continue
         if cw.bounds[1] < bw.bounds[1] - tol:
@@ -362,9 +379,12 @@ def _between_boxes(
     court: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
     lines: np.ndarray,
     tol: float = COURT_BETWEEN_TOL_FT,
+    *,
+    building_line: bool = False,
 ) -> np.ndarray:
     """:func:`court_between` for many axis-aligned building and court boxes
-    at once, ``lines`` in the same frame (:func:`_lines_local`).
+    at once, ``lines`` in the same frame (:func:`_lines_local`);
+    ``building_line`` as there.
 
     A box seen from a line is a turned rectangle; how near it comes over a
     stretch of the line is its nearest edge, a convex function along the
@@ -391,15 +411,23 @@ def _between_boxes(
         side = np.where(bn.mean(axis=1) < 0, -1.0, 1.0)
         bn, cn = bn * side[:, None], cn * side[:, None]
         n = (-uy * side, ux * side)
-        lo = np.maximum(np.maximum(bu.min(axis=1), cu.min(axis=1)), 0.0)
-        hi = np.minimum(np.minimum(bu.max(axis=1), cu.max(axis=1)), length)
+        if building_line:
+            lo = np.maximum(cu.min(axis=1), 0.0)
+            hi = np.minimum(cu.max(axis=1), length)
+        else:
+            lo = np.maximum(np.maximum(bu.min(axis=1), cu.min(axis=1)), 0.0)
+            hi = np.minimum(np.minimum(bu.max(axis=1), cu.max(axis=1)), length)
         live = hi - lo > tol
         if not live.any():
             continue
         rows = np.arange(len(bx0))
-        b_at = np.clip(bu[rows, bn.argmin(axis=1)], lo, hi)
         c_at = np.clip(cu[rows, cn.argmin(axis=1)], lo, hi)
-        b_floor = _floor_at(bx0, by0, bx1, by1, b_at, (px, py), (ux, uy), n)
+        if building_line:
+            # The building line: the building's closest portion, read whole.
+            b_floor = bn.min(axis=1)
+        else:
+            b_at = np.clip(bu[rows, bn.argmin(axis=1)], lo, hi)
+            b_floor = _floor_at(bx0, by0, bx1, by1, b_at, (px, py), (ux, uy), n)
         c_floor = _floor_at(cx0, cy0, cx1, cy1, c_at, (px, py), (ux, uy), n)
         out |= live & (c_floor < b_floor - tol)
     return out
@@ -529,16 +557,24 @@ def _yard_bad(
     deep_b: float,
     court: _Court | None,
     yard: np.ndarray,
+    behind: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Which windows stand the court between the building and a yard line."""
-    if court is None or not len(yard):
+    """Which windows stand the court between the building and a yard line,
+    or in front of the building line of one of ``behind``
+    (:func:`court_between`'s ``building_line``)."""
+    if behind is None:
+        behind = np.empty((0, 4))
+    if court is None or not (len(yard) or len(behind)):
         return np.zeros(len(wx0), dtype=bool)
     got = _court_boxes(
         wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b, court=court
     )
     if got is None:
         return np.zeros(len(wx0), dtype=bool)
-    return _between_boxes(got[0], got[1], yard)
+    bad = _between_boxes(got[0], got[1], yard)
+    if len(behind):
+        bad |= _between_boxes(got[0], got[1], behind, building_line=True)
+    return bad
 
 
 #: How much shorter than the row the covered stretch behind a court may be
@@ -809,6 +845,7 @@ def _place(
     stretch: AlleyStretch | None = None,
     groups: Sequence[np.ndarray] = (),
     stairs: StairLot | None = None,
+    behind: Iterable[tuple[float, float, float, float]] = (),
 ) -> _Placed | None:
     """The window of this size, and the way round, that puts the building
     nearest the street.
@@ -848,6 +885,7 @@ def _place(
     across a side yard, along an alley) is not moved back from the street.
     """
     yard = tuple(yard)
+    behind = tuple(behind)
     bests: list[tuple[float, float, float, _Placed]] = []
     fallbacks: list[tuple[float, float, float, _Placed]] = []
     # Windows that keep the steps' room whatever their court does: where the
@@ -874,6 +912,7 @@ def _place(
         pts = _local(street, grid)
         gpts = [_local(g, grid) for g in groups]
         yard_local = _lines_local(yard, grid) if court is not None else np.empty((0, 4))
+        behind_local = _lines_local(behind, grid) if court is not None else np.empty((0, 4))
         segs = _lines_local(stretch.lines, grid) if stretch is not None else np.empty((0, 4))
         stair_lot = _lot_local(stairs, grid)
         res = grid.res
@@ -904,7 +943,7 @@ def _place(
                 )
                 bad = _yard_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=court, yard=yard_local,
+                    court=court, yard=yard_local, behind=behind_local,
                 ) | _stretch_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=court, stretch=stretch, segs=segs,
@@ -970,6 +1009,7 @@ def _options(
     stretch: AlleyStretch | None = None,
     groups: Sequence[np.ndarray] = (),
     stairs: StairLot | None = None,
+    behind: Iterable[tuple[float, float, float, float]] = (),
 ) -> list[_Placed]:
     """Every way the window can stand on the lot with the building toward
     the street and the court behind it, thinned to a lattice
@@ -993,6 +1033,7 @@ def _options(
     """
     out: list[_Placed] = []
     yard = tuple(yard)
+    behind = tuple(behind)
     spec = court
     fronts: list[tuple[float, float, _Placed]] = []
     if not len(street):
@@ -1000,6 +1041,7 @@ def _options(
     for grid in grids:
         masks = fitter.court_masks(grid, d_cells, w_cells, over_ft)
         yard_local = _lines_local(yard, grid) if spec is not None else np.empty((0, 4))
+        behind_local = _lines_local(behind, grid) if spec is not None else np.empty((0, 4))
         segs = _lines_local(stretch.lines, grid) if stretch is not None else np.empty((0, 4))
         stair_lot = _lot_local(stairs, grid)
         stair_ft = stairs.depth_ft if stairs is not None else 0.0
@@ -1033,7 +1075,7 @@ def _options(
                 building = _box_distance(bx0, by0, bx1, by1, pts)
                 ok = way & (building < court) & ~_yard_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=spec, yard=yard_local,
+                    court=spec, yard=yard_local, behind=behind_local,
                 ) & ~_stretch_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=spec, stretch=stretch, segs=segs,
@@ -1068,6 +1110,7 @@ def _options(
                         & ~_yard_bad(
                             wx0, wy0, wy1, low=low, left=left and not lane_outside,
                             across_b=across_b, deep_b=deep_b, court=spec, yard=yard_local,
+                            behind=behind_local,
                         )
                         & ~_stretch_bad(
                             wx0, wy0, wy1, low=low, left=left and not lane_outside,
@@ -1122,6 +1165,7 @@ def draw(
     yard_moves: bool = True,
     stretch: AlleyStretch | None = None,
     column_across_ft: float = 0.0,
+    behind: Iterable[tuple[float, float, float, float]] = (),
     alley_lines: Iterable[tuple[float, float, float, float]] = (),
     flank_gap_ft: float = 0.0,
     stair_lot: StairLot | None = None,
@@ -1173,6 +1217,10 @@ def draw(
     clear of them (:func:`_place`), else the nearest at all, which the
     caller reads with :func:`court_between`; a listing holds only clear
     windows (:func:`_options`). ``yard_moves`` is :func:`_place`'s.
+    ``behind`` is the lines whose BUILDING LINE the court must stand behind
+    (:func:`court_between`'s ``building_line``; :func:`flats.ingest.quadfit.
+    court_behind_lines`, Portland 33.266.120.C.1.a(1), FOLLOWUPS 223), kept
+    the same way.
 
     ``stretch`` is where a partial rear alley serves as the court's aisle
     (:class:`AlleyStretch`, FOLLOWUPS 3(c)): the court is drawn against the
@@ -1219,6 +1267,7 @@ def draw(
         over = max(0.0, court_depth_ft - max(court_beyond_ft, 0.0))
     lane_outside = lane_overlap_ft > 0 or court_overlap_ft > 0
     yard = tuple(yard)
+    behind = tuple(behind)
     spec = (
         _Court(
             across_ft=fit.across_ft,
@@ -1228,7 +1277,7 @@ def draw(
             beside_len_ft=beside_len_ft,
             flank_ft=flank_gap_ft,
         )
-        if yard or stretch is not None
+        if yard or behind or stretch is not None
         else None
     )
     if listing is not None:
@@ -1243,6 +1292,7 @@ def draw(
                 stretch=stretch,
                 groups=groups,
                 stairs=stair_lot,
+                behind=behind,
             )
         )
         return None
@@ -1266,6 +1316,7 @@ def draw(
         stretch=stretch,
         groups=groups,
         stairs=stair_lot,
+        behind=behind,
     )
     tight = False
     if placed is None and short_ft > 0:
@@ -1287,6 +1338,7 @@ def draw(
                 stretch=stretch,
                 groups=groups,
                 stairs=stair_lot,
+                behind=behind,
             )
             tight = placed is not None
     fits = placed is not None

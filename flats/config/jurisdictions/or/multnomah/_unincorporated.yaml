@@ -3403,6 +3403,16 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # C.1.a(1): the court entirely behind the front AND side street building
+    # lines, a building line running the lot line's length at the building's
+    # closest distance (Title 33's 33.910; FOLLOWUPS 223).
+    parking_behind_building_lines:
+      value: true
+      cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
@@ -3750,6 +3760,16 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # C.1.a(1): the court entirely behind the front AND side street building
+    # lines, a building line running the lot line's length at the building's
+    # closest distance (Title 33's 33.910; FOLLOWUPS 223).
+    parking_behind_building_lines:
+      value: true
+      cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
@@ -4037,6 +4057,16 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # C.1.a(1): the court entirely behind the front AND side street building
+    # lines, a building line running the lot line's length at the building's
+    # closest distance (Title 33's 33.910; FOLLOWUPS 223).
+    parking_behind_building_lines:
+      value: true
+      cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
@@ -4351,6 +4381,16 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # C.1.a(1): the court entirely behind the front AND side street building
+    # lines, a building line running the lot line's length at the building's
+    # closest distance (Title 33's 33.910; FOLLOWUPS 223).
+    parking_behind_building_lines:
+      value: true
+      cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
@@ -4748,6 +4788,16 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # C.1.a(1): the court entirely behind the front AND side street building
+    # lines, a building line running the lot line's length at the building's
+    # closest distance (Title 33's 33.910; FOLLOWUPS 223).
+    parking_behind_building_lines:
+      value: true
+      cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"

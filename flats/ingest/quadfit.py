@@ -2768,6 +2768,9 @@ def _street_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], .
 #: The field whose ``True`` bans parking between the building and ANY street
 #: (Portland 33.266.120.C.1.a, Milwaukie 19.505.3.D.4.a).
 PARKING_FRONT_BAN = "parking_front_prohibited"
+#: The field whose ``True`` keeps parking behind the BUILDING LINE of every
+#: street line (Portland 33.266.120.C.1.a(1), FOLLOWUPS 223).
+PARKING_BEHIND_LINES = "parking_behind_building_lines"
 
 
 
@@ -2825,11 +2828,50 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
     return tuple(lines)
 
 
+def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines whose BUILDING LINE this plan's parking court must
+    stand behind (FOLLOWUPS 223): every front and street-side line, the
+    corner's side street and a through lot's far end included, where
+    ``parking_behind_building_lines`` holds and is not waived; none
+    elsewhere.
+
+    Portland 33.266.120.C.1.a bars vehicle area "between the primary
+    structure and the street" except parking "located entirely behind the
+    front and side street building lines of a primary structure", and a
+    building line runs parallel to the lot line at the distance of the
+    building's closest portion (33.910, Building Line). :func:`court_yard_lines`
+    reads "between" over the stretch of a line the building and the court
+    both face, which a court behind the building reaching past its flank
+    toward the side street never does; these lines are read whole
+    (:func:`flats.fit.draw.court_between`'s ``building_line``). A lane on
+    the side street's flank of the building is kept out with the court, the
+    court standing the room's whole width, so what C.1.b's 20 percent still
+    measures in the side street yard is the drive in off the side street
+    (``parking_side_street_yard_max_pct``, :func:`flats.score.paper.
+    drive_in_side_street_yard`)."""
+    if s.rules.get(PARKING_BEHIND_LINES) is not True or PARKING_BEHIND_LINES in set(
+        s.rules.exempted
+    ):
+        return ()
+    lines: list[tuple[float, float, float, float]] = []
+    every = (EdgeClass.front, EdgeClass.street_side)
+    for edges in (s.lot.edges, getattr(s, "street_edges", None)):
+        if edges is None:
+            continue
+        for e in edges.edges:
+            line = (e.x1, e.y1, e.x2, e.y2)
+            if e.cls in every and not e.alley and line not in lines:
+                lines.append(line)
+    return tuple(lines)
+
+
 def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands its parking
-    court between its building and one of :func:`court_yard_lines`. False
-    where nothing fitting is drawn, or no court: a fit that fell short shows
-    its shortfall, not a place the court would stand."""
+    court between its building and one of :func:`court_yard_lines`, or in
+    front of the building line of one of :func:`court_behind_lines`
+    (FOLLOWUPS 223). False where nothing fitting is drawn, or no court: a
+    fit that fell short shows its shortfall, not a place the court would
+    stand."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
@@ -2841,6 +2883,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         return False
     building, parked = Polygon(ring), Polygon(court)
+    if court_between(building, parked, court_behind_lines(s), building_line=True):
+        return True
     lines = court_yard_lines(s)
     if not court_between(building, parked, lines):
         return False
@@ -10116,6 +10160,7 @@ def drawing_for(
     """
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = court_yard_lines(s)
+    behind = court_behind_lines(s)
     rear = s.envelope.rear_cut_ft if s.envelope else None
     # A partial rear alley as the aisle: the court against its stretch
     # wherever a window allows (FOLLOWUPS 3(c); :func:`court_off_stretch`).
@@ -10151,6 +10196,7 @@ def drawing_for(
             max_front_ft=max_front_ft,
             include_frontmost=include_frontmost,
             yard=yard,
+            behind=behind,
             yard_moves=False,
             flank_gap_ft=s.design.flank_reserve_ft,
             stair_lot=stair_lot_of(s),
@@ -10200,6 +10246,7 @@ def drawing_for(
         max_front_ft=max_front_ft,
         include_frontmost=include_frontmost,
         yard=yard,
+        behind=behind,
         yard_moves=_lane_in_from_street(s),
         stretch=stretch,
         flank_gap_ft=s.design.flank_reserve_ft,
