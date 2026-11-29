@@ -1,12 +1,13 @@
 """`front_lot_line_corner: worse` -- both streets tried, the WORSE kept.
 
-FOLLOWUPS 232 (2026-11-29). Tualatin 31.060 makes the front the shortest
-street line while Table 40.300 lets the front door set the secondary
-frontage, so each street is tried as the front and the worse answer kept --
-never better than any one reading, where an owner's choice keeps the better.
-Canby 16.04.320 read `worse` too until the drawing tied the doors to the
-front it takes (FOLLOWUPS 233, test_corner_entrance_doors.py); it reads
-`entrance` now, and its R-1.5 rules still serve the worse-front lot below.
+FOLLOWUPS 232 (2026-11-29). Where the code names the front by what the
+screen does not hold, each street is tried as the front and the worse
+answer kept -- never better than any one reading, where an owner's choice
+keeps the better. Tualatin (31.060 against Table 40.300) and Canby
+(16.04.320) read `worse` until Steph ruled both `shortest` on 2026-11-29
+(rulings.yaml 2026-11-29-tualatin-corner-front-shortest and
+-canby-corner-front-shortest); Canby's R-1.5 rules still serve the
+worse-front lot below, with the rule patched.
 """
 
 from __future__ import annotations
@@ -52,14 +53,16 @@ def test_worse_offers_both_streets_even_where_one_is_shorter() -> None:
     assert WORSE in FIELDS["front_lot_line_corner"].choices
 
 
-def test_tualatin_reads_worse_on_its_own_definition(corpus) -> None:
+def test_canby_and_tualatin_read_shortest_on_steph_ruling(corpus) -> None:
     canby = corpus.layers[CANBY].defaults["front_lot_line_corner"]
-    assert canby.value == "entrance"
+    assert canby.value == "shortest"
+    assert "2026-11-29-canby-corner-front-shortest" in canby.prov.cite
     text = _text(canby.prov.quote)
-    assert "which the principal use or structure is facing" in text
+    assert "If no such use or structure exists" in text
     assert "the street side having the shorter length" in text
     tualatin = corpus.layers[TUALATIN].defaults["front_lot_line_corner"]
-    assert tualatin.value == WORSE
+    assert tualatin.value == "shortest"
+    assert "2026-11-29-tualatin-corner-front-shortest" in tualatin.prov.cite
     assert "the shortest of the lot lines is the front lot line" in _text(tualatin.prov.quote)
 
 

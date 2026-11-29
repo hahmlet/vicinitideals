@@ -4,17 +4,25 @@ faces, so a plan's doors face the street it took as the front.
 FOLLOWUPS 233 (2026-11-29). Where the code makes a corner lot's front the
 street the building faces -- Fairview 19.13 (the main building entrance),
 Milwaukie 19.201.3 ("the street on which the existing or contemplated
-development will face"), Canby 16.04.320 ("which the principal use or
-structure is facing") -- the screen tried each street as the front but let
+development will face") -- the screen tried each street as the front but let
 the doors face ANY street the lot touches, so a plan could be judged on
 street A's yards with its doors on street B, which those codes then make
 the front. Each plan now binds the door face to the street it took as the
 front (:func:`flats.geom.corner.entrance_doors`). Where the owner designates
 the front free of the doors (Beaverton, Gladstone, Happy Valley, Sandy,
 Troutdale) nothing changes.
+
+Canby 16.04.320 ("which the principal use or structure is facing") read
+`entrance` until Steph ruled it `shortest` on 2026-11-29 (a new fourplex is a
+lot where "no such use or structure exists"). Its R-1.5 lot still serves the
+screen tests below, with its corner rule set back to `entrance` for the
+module (:func:`canby_reads_entrance`), so the door tie is proved on the same
+yards it was built against.
 """
 
 from __future__ import annotations
+
+import copy
 
 import pytest
 
@@ -97,7 +105,6 @@ def test_a_front_with_no_door_line_binds_the_face_to_nothing() -> None:
 # --- each city's own words ------------------------------------------------------
 
 TIED = {
-    "or/clackamas/canby": "which the principal use or structure is facing",
     "or/clackamas/milwaukie": "the street on which the existing or contemplated development will face",
     "or/multnomah/fairview": "is determined by the location of the main building entrance",
 }
@@ -125,6 +132,15 @@ def test_a_front_the_owner_designates_stays_owner(corpus, layer: str, words: str
 
 
 # --- the screen -----------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def canby_reads_entrance(corpus, monkeypatch):
+    """The screen tests' Canby lot, read as `entrance` (its pre-ruling value)."""
+    defaults = corpus.layers["or/clackamas/canby"].defaults
+    got = copy.copy(defaults["front_lot_line_corner"])
+    object.__setattr__(got, "value", ENTRANCE)
+    monkeypatch.setitem(defaults, "front_lot_line_corner", got)
 
 
 def _screened(corpus, policies, width: float, depth: float, design=POD):

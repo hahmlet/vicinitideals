@@ -113,18 +113,16 @@ DEPTH = "depth"
 #: ``front_lot_line_corner`` value where the code makes the front the street
 #: the building faces: where its main entrance is (Fairview 19.13), "the
 #: street on which the existing or contemplated development will face"
-#: (Milwaukie 19.201.3), the street "which the principal use or structure is
-#: facing" (Canby 16.04.320). Both streets are offered, as under ``owner``,
+#: (Milwaukie 19.201.3). Both streets are offered, as under ``owner``,
 #: but each plan binds the door face to the street it took as the front
 #: (:func:`entrance_doors`), so no plan is judged on one street's yards with
 #: its doors on the other (FOLLOWUPS 233).
 ENTRANCE = "entrance"
 #: ``front_lot_line_corner`` value where the code names the front by
-#: something the screen does not hold -- the way the building faces (Canby
-#: 16.04.320, "the street lot line ... which the principal use or structure
-#: is facing"), or two sentences that part (Tualatin 31.060's shortest line
-#: against Table 40.300's front door). Both streets are tried as the front
-#: and the WORSE answer kept, as an unread through lot is (FOLLOWUPS 232).
+#: something the screen does not hold, or by two sentences that part. Both
+#: streets are tried as the front and the WORSE answer kept, as an unread
+#: through lot is (FOLLOWUPS 232). Canby and Tualatin read it until Steph
+#: ruled both `shortest` (2026-11-29).
 WORSE = "worse"
 
 

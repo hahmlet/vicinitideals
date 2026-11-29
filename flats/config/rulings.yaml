@@ -4537,7 +4537,7 @@
     approval, 17.60.10 B). The FSH ground the city's zoning map adds is not
     held, so it is not carved. Needs the s5o stage re-run on 137 before a
     bound sees it.
-  source: coordinator 2026-11-29 by analogy to 2026-11-28 WashCo flood; Steph to confirm
+  source: "Steph 2026-11-29 (chat): Red (Recommended)"
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/config/jurisdictions/or/clackamas/sandy.yaml
@@ -4577,3 +4577,42 @@
     every zone; no per-opening relief. FOLLOWUPS 226.
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/score/screen.py]
+- id: 2026-11-29-tualatin-corner-front-shortest
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: clackamas
+    city: tualatin
+  question: >-
+    On a Tualatin corner lot, TDC 31.060 makes the shortest street lot line
+    the front, while Table 40.300 / 41.300 lets the front door pick the
+    secondary frontage. Which governs?
+  ruling: >-
+    "Shorter street is front": the 31.060 definition governs.
+  effect: >-
+    tualatin.yaml front_lot_line_corner is `shortest` (was the interim
+    `worse`, FOLLOWUPS 232); quadfit footprints.yaml mirrors it.
+  source: Steph 2026-11-29 (chat)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/tualatin.yaml
+    - Lot Analysis/quadfit/config/footprints.yaml
+- id: 2026-11-29-canby-corner-front-shortest
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    CMC 16.04.320 makes a corner lot's front the street the principal use or
+    structure faces, and the shorter street side if no such use or structure
+    exists. For an empty lot getting a new fourplex, which street is the
+    front?
+  ruling: >-
+    "Shorter street": the lot is treated as one where no such use or
+    structure exists.
+  effect: >-
+    canby.yaml front_lot_line_corner is `shortest` (replaces the door-tied
+    `entrance` reading of FOLLOWUPS 233; Milwaukie and Fairview keep
+    `entrance`).
+  source: Steph 2026-11-29 (chat)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]

@@ -7227,9 +7227,8 @@ def _screen_lot_once(
         # WHICH STREET IS THE FRONT (FOLLOWUPS 4(e)): where the code names it
         # the lot is cut with that front; where it leaves it to the applicant
         # each street is tried and the better answer kept; where it names it
-        # by what the screen does not hold (`worse`: Canby's facing, Tualatin's
-        # two sentences, FOLLOWUPS 232) each street is tried and the WORSE
-        # kept. None: no front is named and every street edge is a front, as
+        # by what the screen does not hold (`worse`, FOLLOWUPS 232) each
+        # street is tried and the WORSE kept. None: no front is named and every street edge is a front, as
         # before 2026-09-26.
         #
         # WHICH END OF A THROUGH LOT (FOLLOWUPS 6(i)): a lot with a street

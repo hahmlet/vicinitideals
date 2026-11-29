@@ -1093,13 +1093,15 @@ defaults:
   # the shortest street; the table lets the door choose which street gets
   # the 10 ft secondary yard. They agree where the door faces the shorter
   # street and part where it faces the longer, and nothing here says which
-  # governs. Until Steph rules, `worse`: both streets are tried as the front
-  # and the WORSE answer kept, which is no better than either reading.
+  # governs. Steph ruled 2026-11-29 (rulings.yaml
+  # 2026-11-29-tualatin-corner-front-shortest, "Shorter street is front"):
+  # the definition governs, so `shortest` (within 1 ft both streets are
+  # tried, the equal-length case). This replaces the interim `worse`.
   # (The earlier note said Chapter 31 held only the flag-lot sentence; the
   # stored slice began below the lot-line definitions.)
   front_lot_line_corner:
-    value: worse
-    cite: TDC 31.060 Front Lot Line, the shortest of the lot lines that abut a street is the front lot line, read with TDC 40.300 Table, Secondary Frontage on Corner Lot, determined by the front door; both streets tried and the worse kept
+    value: shortest
+    cite: TDC 31.060 Front Lot Line, if two or more lot lines abut a street the shortest of the lot lines is the front lot line; the definition governs over TDC 40.300 Table's front-door secondary frontage (Steph 2026-11-29, ruling 2026-11-29-tualatin-corner-front-shortest)
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-11-29'
     quote: "or/clackamas/tualatin/31.lot-lines.txt#L2-L6"
