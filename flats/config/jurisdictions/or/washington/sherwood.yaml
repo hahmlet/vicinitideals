@@ -442,6 +442,48 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/3865
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/16.94/16.94.020.txt#L17,L80,L86-L100,L115-L119"
+  # THE STALL AND THE AISLE, read 2026-11-29 (FOLLOWUPS 232, rank18 item 9).
+  # 16.94.020 B.1: "For the purpose of this Chapter, a 'parking space' means a
+  # stall nine (9) feet in width and twenty (20) feet in length", up to 25
+  # percent of required spaces 8 x 18 if signed compact (L275-L277). B.2: "All
+  # parking areas shall meet the minimum standards shown in the following
+  # table" -- Table 2 (one-way aisle) and Table 3 (two-way). Their columns are
+  # lettered A..J against a diagram the stored text does not hold; read off
+  # the rows themselves: A the angle, B the stall width (8.0 / 9.0, the two
+  # widths B.1 prints), C the stall depth (18.0 / 20.0 at 90 degrees, the two
+  # lengths B.1 prints), D the aisle, E the curb length (9.0 at 90 degrees,
+  # 10.4 at 60 = 9 / sin 60). The pod's court is 90 degrees and two-way
+  # (flats/designs/model.py, `parking_aisle_one_way_ft` is not read), so the
+  # governing row is 90 degrees, 9.0 wide: 20.0 deep and a 24.0 aisle, one-way
+  # or two-way. The standard stall is held, not the compact one: one of four
+  # stalls may be compact, the other three still need 20 ft, and a compact
+  # 8 ft stall at 90 degrees asks a 26 ft aisle. B.3.c lets 3 ft of the
+  # stall's paved length be landscape over a curb; the figure is held with no
+  # overhang (fields.py, `parking_stall_depth_ft`).
+  parking_stall_width_ft:
+    value: 9
+    cite: Sherwood SZCDC 16.94.020 B.1, a parking space is a stall nine feet in width and twenty feet in length
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/16.94/16.94.020.txt#L275-L276"
+  parking_stall_depth_ft:
+    value: 20
+    cite: Sherwood SZCDC 16.94.020 B.1, a parking space is a stall nine feet in width and twenty feet in length
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/16.94/16.94.020.txt#L275-L276"
+  parking_aisle_one_way_ft:
+    value: 24
+    cite: Sherwood SZCDC 16.94.020 B.2 Table 2, one-way driving aisle, 90 degrees, 9.0 ft stall, 24.0 ft aisle
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/16.94/16.94.020.txt#L281-L284,L291-L292"
+  parking_aisle_two_way_ft:
+    value: 24
+    cite: Sherwood SZCDC 16.94.020 B.2 Table 3, two-way driving aisle, 90 degrees, 9.0 ft stall, 24.0 ft aisle
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/16.94/16.94.020.txt#L281,L294-L296,L303-L305"
   # DRIVEWAY APPROACH. 16.14.030 A: "Each individual driveway approach must
   # not exceed 12 feet in width per dwelling served by the driveway" (A.1);
   # shared driveways, "a single driveway serving two units", are required

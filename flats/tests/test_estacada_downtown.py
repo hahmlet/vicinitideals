@@ -129,7 +129,13 @@ def policies():
     return slack.load_policy(), relief.load_policy()
 
 
-def _row(x0: float, y0: float, width: float, depth: float) -> dict:
+def _row(
+    x0: float, y0: float, width: float, depth: float, driveway_spacing: str | None = "clear"
+) -> dict:
+    # Estacada's access spacing (EMC 16.116.010 (C), FOLLOWUPS 232) is read
+    # off a street-class map no ruling has lent it yet: these lots are about
+    # the back-street area, so the spacing is stated cleared unless a test
+    # says otherwise.
     edges = [
         [x0, y0, x0 + width, y0, "F"],
         [x0 + width, y0, x0 + width, y0 + depth, "S"],
@@ -140,6 +146,7 @@ def _row(x0: float, y0: float, width: float, depth: float) -> dict:
         jurisdiction="estacada",
         zone="D",
         inside_ugb=True,
+        driveway_spacing=driveway_spacing,
         area_sqft=width * depth,
         frontage_ft=width,
         lot_width_ft=width,
@@ -161,8 +168,8 @@ def _built():
     return pod().model_copy(update={"structure_height_ft": 24.0})
 
 
-def _screen(rules, policies, x0: float, y0: float, width: float, depth: float):
-    lot = lot_from_row(_row(x0, y0, width, depth), rules.layers)
+def _screen(rules, policies, x0: float, y0: float, width: float, depth: float, spacing: str | None = "clear"):
+    lot = lot_from_row(_row(x0, y0, width, depth, spacing), rules.layers)
     (got,) = screen_lot(
         lot, [_built()], rules=rules, policy=policies[0], relief=policies[1], step_deg=30.0
     )
@@ -187,6 +194,14 @@ def test_a_back_street_lot_that_fits_is_green_with_the_review_flag(
     assert got.signed.colour is Colour.green
     assert got.signed.triage.value == "green"
     assert "CLEAR-OBJECTIVE" in {f.code for f in got.signed.flags}
+
+
+def test_the_same_lot_with_its_access_spacing_unread_is_yellow(rules, policies) -> None:
+    # EMC 16.116.010 (C): 50 ft from an intersection, street-class spacing
+    # beyond it; with no class map read the frontage is unread (FOLLOWUPS 232).
+    got = _screen(rules, policies, *_inside(100, 105), 100, 105, spacing=None)
+    assert got.signed.colour is Colour.yellow
+    assert "ACCESS-DRIVEWAY-SPACING-UNREAD" in {f.code for f in got.signed.flags}
 
 
 def test_the_same_lot_off_the_back_streets_is_red_on_the_use(rules, policies) -> None:

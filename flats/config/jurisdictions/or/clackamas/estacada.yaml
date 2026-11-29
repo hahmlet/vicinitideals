@@ -263,6 +263,43 @@ defaults:
     url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
     retrieved: '2026-10-07'
     quote: "or/clackamas/estacada/16.116/16.116.010.txt#L21-L23"
+  # THE FOUR-LOT DRIVE IS A PRIVATE ROAD, read 2026-11-29 (FOLLOWUPS 232,
+  # rank18 item 13). 16.08.010: "'Private road' means a private way created
+  # by deed or easement to provide vehicular ingress to, or egress from, three
+  # to six lots or parcels" (L452); "In no case shall a private street be less
+  # than twenty (20) feet in width" (L456); and "Road" takes in "access drive"
+  # (L439-L440). On the four-townhouse-lot path the pod's one drive to the
+  # rear court is the way in to all four lots, carried across them by
+  # easement: a private road, so 20 ft wide at the least. The one-lot
+  # fourplex's drive serves one lot and is not one. The road also needs the
+  # planning commission's approval "upon written findings that such roads are
+  # of adequate width, alignment, grade and length to afford the same degree
+  # of public safety as public roads and that extension of the public road
+  # system is impractical" (L454) -- judgement words, so `review_discretion:
+  # judgement` on that path: inside the UGB GREEN with CLEAR-OBJECTIVE (Steph
+  # 2026-10-15, ORS 197A.400); the 20 ft is a clear standard and stands. The
+  # recorded maintenance agreement (L458) is paperwork, not a measure.
+  driveway_min_width_two_way_ft:
+    value: 20
+    only_when: [unit_lots]
+    cite: Estacada EMC 16.08.010, Road (access drive) and Private road, a private way serving three to six lots; in no case shall a private street be less than twenty feet in width
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
+  driveway_min_width_one_way_ft:
+    value: 20
+    only_when: [unit_lots]
+    cite: Estacada EMC 16.08.010, Private road, in no case shall a private street be less than twenty feet in width (one figure, either direction)
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
+  review_discretion:
+    value: judgement
+    only_when: [unit_lots]
+    cite: Estacada EMC 16.08.010, Private road, private roads may serve development when approved by the planning commission upon written findings of adequate width, alignment, grade and length and that extension of the public road system is impractical
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L454"
 
 # CHECKED 2026-10-08 (Steph: "add those checks"):
 # - Minimum residential density (16.60.070): encoded for CMU only, 15 du per
@@ -296,6 +333,23 @@ defaults:
 #   easement exists there, L848): the width is on the plat, not on any county
 #   map, and flats/config/easements.yaml takes only street yards on Steph's
 #   rulings. HUMAN_TODO 30 asks for the number.
+#
+# NOT ENCODED, read 2026-11-29 (FOLLOWUPS 232, rank18 item 14):
+# - The high-sill side setback. C-2, R-3, CMU, NCR and the other residential
+#   chapters (16.32/16.32.040.txt#L32-L35, emc.16.zones.txt#L248, #L499, #L670,
+#   #L846): "Dwellings with a second story bedroom window that faces a side
+#   yard and is situated more than fifteen (15) feet above the ground level"
+#   take a side setback of the lower windowsill's height above the grade
+#   below it divided by three, and "The bedroom may instead be equipped with
+#   an automatic fire sprinkler system". The pod's upper floor stands 9 ft 10
+#   in over flat ground (8 in slab, 9 ft 2 in ground storey, flats/designs/
+#   model.py), so an egress-height sill (44 in at most) sits near 13 ft 6 in
+#   and the rule reaches only a high window or ground falling away under one.
+#   Where the windows go and whether a bedroom is sprinklered are the
+#   building's details, not the lot's, and the code itself offers the
+#   sprinkler instead: a measurable design detail the screen does not check,
+#   which does not hold a lot off GREEN (rulings.yaml
+#   2026-10-14-unchecked-design-details). The catalog states no sill height.
 #
 # NOT ENCODED, read 2026-10-07:
 # - The 20 ft garage-door front setback (C-2, R-3, CMU, NCR): the pod carries
