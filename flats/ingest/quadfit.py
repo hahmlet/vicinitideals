@@ -243,7 +243,7 @@ from flats.rules.definitions import Abuts, Definition, Side, decide
 from flats.rules.model import TRANSIT_MEASURES, Layer
 from flats.rules.net_area import MEASURED as NET_MEASURED, SLOPES as NET_SLOPES, measured_deductions
 from flats.rules.resolver import RuleSet, Verdict as RuleVerdict, ZoneResolution
-from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, TRACED, permits_on
+from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, RED_COLUMNS as RED_PERMIT_COLUMNS, TRACED, permits_on
 from flats.score.configure import Configuration, configure
 from flats.score import flags as flag_plan
 from flats.score import margins as margin_record
@@ -459,6 +459,12 @@ S5O_COLUMNS: tuple[str, ...] = (
     # Each deduction a city's net area may take off the lot, in square feet
     # (:data:`flats.rules.net_area.MEASURED`).
     *sorted({c for cols in NET_MEASURED.values() for c in cols}),
+    # The area of each measured RED-on-touch layer on the lot, so a sliver
+    # under 1 sq ft is no touch (:func:`flats.rules.resource_overlays.red_on`).
+    *sorted(
+        {f"{c}_sqft" for c in RED_PERMIT_COLUMNS}
+        - {c for cols in NET_MEASURED.values() for c in cols}
+    ),
 )
 
 #: The measured negation of ``alley_at_rear`` -- the trigger Springwater's

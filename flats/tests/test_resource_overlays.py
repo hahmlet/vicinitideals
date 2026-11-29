@@ -1043,6 +1043,9 @@ def test_a_sliver_of_gresham_open_space_is_no_touch() -> None:
     assert red_on({f"ovl_{key}": False, f"ovl_{key}_sqft": 340.0}) == ()
     got = lot_from_row(row(**{f"ovl_{key}": True, f"ovl_{key}_sqft": 0.4}))
     assert got.facts.open_space == () and key not in got.facts.resource_permits
+    from flats.ingest.quadfit import S5O_COLUMNS
+
+    assert f"ovl_{key}_sqft" in S5O_COLUMNS and len(set(S5O_COLUMNS)) == len(S5O_COLUMNS)
 
 
 def test_the_gresham_open_space_ruling_is_registered_and_cites_steph_s_words() -> None:

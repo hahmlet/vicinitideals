@@ -581,6 +581,9 @@ CLEARED: Mapping[str, str] = {
 
 #: s5o's columns the bridge reads for these.
 COLUMNS: tuple[str, ...] = tuple(p.column for p in PERMITS)
+#: The flag columns whose touch is RED outright (``Permit.red_ruling``); the
+#: bridge also reads each one's ``_sqft`` area for the sliver rule (:func:`red_on`).
+RED_COLUMNS: tuple[str, ...] = tuple(p.column for p in PERMITS if p.red_ruling)
 
 
 def permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
@@ -632,5 +635,5 @@ def _on(row: Mapping[str, Any], p: Permit) -> bool:
 
 
 __all__ = [
-    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "TRACED", "Traced", "permits_on", "red_on",
+    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "RED_COLUMNS", "TRACED", "Traced", "permits_on", "red_on",
 ]
