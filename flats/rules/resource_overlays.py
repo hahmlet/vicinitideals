@@ -568,6 +568,96 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="clackamas_unincorporated",
         file="or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson",
     ),
+    # Milwaukie's regulatory floodplain (FOLLOWUPS 202 and 222, Title 18 read
+    # whole 2026-11-28). MMC 18.08.010 defines it as "floodplain mapped as either:
+    # 1. The land area inundated by the base flood on the Flood Insurance Rate
+    # Map (FIRM), or 2. The land area inundated by the February 1996 flood on
+    # the Metro Water Quality and Flood Management Area maps"
+    # (18.flood-hazard.txt#L360-L368), and 18.12.020.B incorporates those
+    # Metro maps by reference (#L437). quadfit flags FEMA's line (fema_sfha)
+    # and nothing of the 1996 flood, so a Milwaukie lot in the 1996 area off
+    # FEMA's was GREEN. Metro's Title 3 layer (FLOOD96, with its own copy of
+    # the FEMA area beside it) is that adopted map; the file is the layer,
+    # EDGE_FT 0. The 0.5 ft rim alone missed 12E30AD04301, 0.3 ft off FEMA's
+    # AE line on ground below the base flood elevation; Metro's copy of the
+    # line reaches 97 sq ft past the rim. A permit with standards
+    # (18.16.030 floodplain development permit; 18.20.110 lowest floor; 18.24
+    # floodplain functions: undeveloped space, pervious surface and trees
+    # replaced in ratio), not a prohibition, so the closer look of ruling
+    # 2026-10-06-fema-fringe-stays-yellow: YELLOW, never RED.
+    Traced(
+        "milwaukie_flood_metro",
+        "Metro's flood map, which Milwaukie's flood rules adopt -- the 1996 flood and Metro's "
+        "copy of FEMA's 100-year flood area -- reaches this lot, so building on it needs the "
+        "city's floodplain permit (raised floors, flood storage and pervious ground replaced); "
+        "a survey settles where the line falls",
+        "MMC 18.08.010 regulatory floodplain (the base flood on the FIRM, or the February 1996 flood "
+        "on the Metro Water Quality and Flood Management Area maps); 18.12.020.B (the Metro maps "
+        "incorporated by reference); 18.16.030 (floodplain development permit); 18.20.110 "
+        "(residential construction); 18.24 (floodplain functions); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="milwaukie",
+        file="or/clackamas/milwaukie/title18-metro-flood.geojson",
+    ),
+    # West Linn's flood management area (FOLLOWUPS 202 and 222, CDC 27 read
+    # whole 2026-11-28). CDC 02.030: "All lands contained in the flood
+    # management area overlay zone, which include: areas inundated by the base
+    # flood ... as shown on the FEMA flood insurance map dated June 17, 2008;
+    # the area of inundation for the February 1996 flood; and lands which have
+    # documented evidence of flooding" (02/02.030.txt#L461); 27.020: "A flood
+    # management area permit is required for all development in the flood
+    # management area overlay zone" (27.flood-management.txt#L71). The city's
+    # FMA layer (west_linn_flood) misses 21E24BA00300 by 0.6 ft where Metro's
+    # 1996 map is on it by 373 sq ft, and touches 31E02AC01201, which Metro's
+    # FEMA copy covers whole, at 0 sq ft. Metro's Title 3 layer is the same
+    # two maps the definition names; a lot it reaches is the closer look the
+    # city layer is (27.040 prohibits only what the base zone does), YELLOW.
+    Traced(
+        "west_linn_flood_metro",
+        "Metro's map of the 100-year and 1996 floods, both of which West Linn's flood "
+        "management area includes, reaches this lot though the city's own layer stops short "
+        "of it, so building on it needs the city's flood management permit; a survey settles "
+        "where the line falls",
+        "WLCDC 02.030 flood management areas (the FEMA base flood of June 17, 2008 and the area "
+        "of inundation for the February 1996 flood); 27.020 (a flood management area permit for "
+        "all development in the overlay zone); 27.070 and 27.080 (general and riverine "
+        "standards); ruling 2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="west_linn",
+        file="or/clackamas/west-linn/ch27-metro-flood.geojson",
+    ),
+    # West Linn's WRA where it is wider than quadfit carves it (CDC 32 read
+    # 2026-11-28). quadfit carves the mapped streams at Table 32-2 row A's
+    # 65 ft and the riparian corridor streams at row D's 100 ft, and flags the
+    # lots those carves touch (west_linn_wra_*_site). The table goes wider:
+    # a bank over 25 percent runs "From water resource to top of slope (30-foot
+    # minimum), plus an additional 50 feet" (row B) or "200 feet" where no top
+    # of slope comes within 150 ft (row C), and a fish-bearing stream takes
+    # "100 feet when no greater than 25% slope" (row G)
+    # (32.water-resource-areas.txt#L365-L371, footnotes #L374-L380). 32.060(D)
+    # prohibits all development in that width (#L361), and Table 32-1 bars
+    # "Driveways/streets/bridges and parking lots: No, unless a WRA crossing is
+    # the only available route. No parking lots." (#L112-L113) -- the lane,
+    # court and drive as much as the building. The file is the wider area
+    # measured off the 1 m DEM (scripts/flats_west_linn_steep_banks.py; every
+    # stream taken as possibly fish-bearing, as no ODFW reach list is held).
+    # A lot it reaches is the closer look the narrower carves' own flags are
+    # (the 32.060 application on a property containing a WRA): YELLOW, never
+    # GREEN, wherever the plan is drawn.
+    Traced(
+        "west_linn_wra_wide",
+        "West Linn's water resource area runs wider than the stream buffer FLATS cuts -- up "
+        "to 200 ft from a stream with a steep bank, and 100 ft from one that may hold fish -- "
+        "and reaches this lot; nothing, the building, the parking court and the driveway "
+        "included, may be built in it, so the area's true width needs the city's slope "
+        "measurements and a closer look",
+        "WLCDC 32.060(D) (all development prohibited in the WRA as established in Table 32-2); "
+        "Table 32-2 rows B, C and G and footnotes 1-4 (WRA width on steep banks and "
+        "fish-bearing streams); Table 32-1 (driveways and parking lots: No, unless a WRA "
+        "crossing is the only available route; no parking lots); 32.060 (an application for "
+        "development on property containing a WRA)",
+        jurisdiction="west_linn",
+        file="or/clackamas/west-linn/ch32-wra-steep-banks.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.

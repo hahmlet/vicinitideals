@@ -693,6 +693,61 @@ datasets:
       planning commission recommended on 2026-01-28. Answers local_street,
       which carries MMC 12.16.040.E.3's driveway apron (12 ft on local or
       neighborhood streets, 16 on collector or arterial).
+      Also read, kept to JURISDIC MILWAUKIE, as street_row_milwaukie: the
+      class whose PWS 5.0030 full-width right-of-way MMC 19.708 dedicates.
+
+  # Milwaukie's TSP modal maps, for MMC 19.708 / PWS 5.0030 (the Truck Route
+  # and Transit Route rows, and item 3's shared lanes and bicycle boulevards).
+  # Each draws only the streets on a route, on Metro's centrelines (measured
+  # 2026-11-28: every on-street line within 15 ft of the roadway layer's).
+  street_route_milwaukie_truck:
+    kind: arcgis
+    label: Milwaukie TSP truck / freight classification
+    provides: streets
+    url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Truck_Freight_Classifications_Service/FeatureServer/0
+    geometry: polyline
+    fields: [Type, FreightClassification, WithinCity]
+    parts:
+      - url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Truck_Freight_Classifications_Service/FeatureServer/1
+        fields: [Type, FreightClassification, WithinCity]
+    serves: [or/clackamas/milwaukie]
+    notes: >-
+      Regional Truckway, Priority Truck Street, Truck Access Street and the
+      weight-restricted truck priority streets. Any line is a truck route
+      (PWS 5.0030 "Truck Route", full-width right-of-way 34'-89').
+
+  street_route_milwaukie_transit:
+    kind: arcgis
+    label: Milwaukie TSP transit classification
+    provides: streets
+    url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Transit_Classifications_Service/FeatureServer/1
+    geometry: polyline
+    fields: [Classification, TYPE, RTE_DESC]
+    parts:
+      - url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Transit_Classifications_Service/FeatureServer/2
+        fields: [Classification, TYPE, RTE_DESC]
+    serves: [or/clackamas/milwaukie]
+    notes: >-
+      Regional Transitway, Major Transit Priority Street, Transit Access
+      Street. Any line is a transit route (PWS 5.0030 "Transit Route",
+      full-width right-of-way 30'-89').
+
+  street_route_milwaukie_bike:
+    kind: arcgis
+    label: Milwaukie TSP bicycle classification
+    provides: streets
+    url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Bicycle_Classifications/FeatureServer/0
+    geometry: polyline
+    fields: [Classification, WithinCity]
+    parts:
+      - url: https://services6.arcgis.com/8e6aYcxt8yhvXvO9/arcgis/rest/services/TSP_Bicycle_Classifications/FeatureServer/1
+        fields: [Classification, WithinCity]
+    serves: [or/clackamas/milwaukie]
+    notes: >-
+      Major City Bikeway, City Bikeway, Neighborhood Bikeway. PWS 5.0030
+      item 3 widens a travel lane up to 6 ft "where shared lanes or bicycle
+      boulevards are planned" and prints no full width for it, so a street
+      on this map keeps the widest full-width right-of-way.
 
   street_class_wilsonville:
     kind: arcgis

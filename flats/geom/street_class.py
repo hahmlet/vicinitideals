@@ -143,6 +143,16 @@ class ClassSpec:
     #: matched to Metro's by NAME (:func:`_beside_named`); None (the PREFIX /
     #: STREETNAME / FTYPE layers) matches by where the line runs.
     name_field: str | None = None
+    #: The registry dataset the lines are read from, where it is another
+    #: spec's (one city layer read two ways); None reads the spec's own key.
+    dataset: str | None = None
+    #: Only the lines whose ``{field: values}`` match every entry are kept
+    #: (Milwaukie's city-owned streets for 19.708, ``JURISDIC``); empty keeps
+    #: every line. A line left out is a street the map does not draw: unread.
+    keep: Mapping[str, frozenset[str]] = dataclass_field(default_factory=dict)
+    #: The rank of EVERY line the map draws, whatever its value (a route
+    #: map, where being drawn is the reading); None ranks by ``rank``.
+    every_line: int | None = None
 
 
 #: The rank of a street a city's TSP map calls private (Tigard's PRIVATE):
@@ -367,6 +377,49 @@ CLASS_MAPS: dict[str, ClassSpec] = {
             "Freeway (ODOT)": 8,
         },
     ),
+    # Milwaukie MMC 19.708.1.D.3 dedicates a street "in accordance with the
+    # Public Works Standards", and D.2 designs it "according to their modal
+    # functional classifications in the TSP"; PWS 5.0030 prints the
+    # full-width right-of-way per class (flats/geom/dedication.py). The same
+    # TSP layer as street_class_milwaukie, kept to the city's own streets:
+    # D.1 sends "ODOT facilities" to State standards and "County facilities"
+    # to County ones, which are not held, so a county, state, joint or
+    # privately maintained street is not drawn here and stays unread (the
+    # widest). Proposed Local, Proposed Neighborhood Routes and a blank rank
+    # nothing. For the dedication only (``access``).
+    "street_row_milwaukie": ClassSpec(
+        field="RoadwayClassification",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Local Street": 0,
+            "Neighborhood Routes": 1,
+            "Collector": 2,
+            "Arterial": 3,
+            "Local Access Arterial": 3,
+            "Multimodal Travel Priority Arterial": 3,
+            "Through Movement Priority Arterial": 3,
+        },
+        access=False,
+        dataset="street_class_milwaukie",
+        keep={"JURISDIC": frozenset({"MILWAUKIE"})},
+    ),
+    # The TSP's modal maps, which draw only the streets on a route: the
+    # freight map (PWS 5.0030's "Truck Route" row), the transit map (its
+    # "Transit Route" row) and the bicycle map (where "shared lanes or
+    # bicycle boulevards are planned" a travel lane widens, 5.0030 item 3).
+    # Every line drawn is a route, whatever its class (``every_line``); a
+    # street is off one only where no line of it runs along the street
+    # (:func:`flats.geom.dedication.on_route`). For the dedication only.
+    "street_route_milwaukie_truck": ClassSpec(
+        field="Type", local=frozenset(), other=frozenset(), access=False, every_line=0,
+    ),
+    "street_route_milwaukie_transit": ClassSpec(
+        field="Classification", local=frozenset(), other=frozenset(), access=False, every_line=0,
+    ),
+    "street_route_milwaukie_bike": ClassSpec(
+        field="Classification", local=frozenset(), other=frozenset(), access=False, every_line=0,
+    ),
 }
 
 
@@ -414,7 +467,14 @@ def class_kind(value: object, spec: ClassSpec) -> str:
 
 def class_rank(value: object, spec: ClassSpec) -> int | None:
     """One TSP class value's rank, or None where the spec ranks it not."""
+    if spec.every_line is not None:
+        return spec.every_line
     return spec.rank.get(str(value or "").strip())
+
+
+def _kept(props: Mapping[str, Any], spec: ClassSpec) -> bool:
+    """Whether a line's ``props`` pass :attr:`ClassSpec.keep`."""
+    return all(str(props.get(f) or "").strip() in values for f, values in spec.keep.items())
 
 
 #: How a code or a map spells a street type, and how Metro's file does.
@@ -531,11 +591,14 @@ def load_class_maps(
     osm_classes: list[str] = []
     out: list[ClassMap] = []
     for key, spec in (CLASS_MAPS if specs is None else specs).items():
-        ds = pipeline.datasets.get(key)
-        path = _dataset_path(sources, manifest, key)
+        source = spec.dataset or key
+        ds = pipeline.datasets.get(source)
+        path = _dataset_path(sources, manifest, source)
         if ds is None or not path.is_file():
             continue
-        feats = [f for f in iter_features(path) if f.get("geometry")]
+        feats = [
+            f for f in iter_features(path) if f.get("geometry") and _kept(f.get("properties") or {}, spec)
+        ]
         geoms = [shape(f["geometry"]) for f in feats]
         props = [f.get("properties") or {} for f in feats]
         if not geoms:

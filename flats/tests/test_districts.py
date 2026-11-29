@@ -412,6 +412,41 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/clackamas/milwaukie": {
+        # 2026-11-28 (mil-wl-chapters, FOLLOWUPS 222): Title 18, 16.32 and
+        # 19.700 stored whole.
+        "MHHW": (
+            "not-a-zone: mean higher-high water, defined at MMC 18.08.010 "
+            "(18.flood-hazard.txt#L310), a tidal datum."
+        ),
+        "OHWM": (
+            "not-a-zone: the ordinary high water mark, defined at MMC "
+            "18.08.010 (18.flood-hazard.txt#L328), where the riparian buffer "
+            "zone is measured from."
+        ),
+        "RBZ": (
+            "not-a-zone: the riparian buffer zone of MMC 18.08.010 "
+            "(18.flood-hazard.txt#L373), a protection area inside the "
+            "regulatory floodplain, which milwaukie_flood_metro and fema_sfha "
+            "already hold as a closer look."
+        ),
+        "SFHA": (
+            "not-a-zone: the special flood hazard area, FEMA's base flood, "
+            "defined at MMC 18.08.010 (18.flood-hazard.txt#L382); fema_sfha "
+            "flags it."
+        ),
+        "RPZ": (
+            "not-a-zone: a tree's root protection zone, MMC 16.32.042.G "
+            "(16.32.tree-code.txt#L919)."
+        ),
+        "PAR": (
+            "not-a-zone: the Downtown and Riverfront Plan's Public Area "
+            "Requirements, the street designs MMC 19.708.1.C sends downtown "
+            "frontages to (19.700.public-facility-improvements.txt#L679)."
+        ),
+        "SDC": (
+            "not-a-zone: a system development charge, named in MMC 19.700 "
+            "(19.700.public-facility-improvements.txt#L1050), a fee."
+        ),
         # Seven rulings left here on 2026-09-20 -- OS, MUTSA and NME as
         # refusals read off Tables 19.304.2 and 19.312.2, and BI, M, C-CS and
         # C-G, which the ledger never printed at all -- because all seven are

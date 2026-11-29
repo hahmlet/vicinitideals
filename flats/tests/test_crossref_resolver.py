@@ -185,3 +185,22 @@ def test_a_figure_caption_is_not_the_figure(store) -> None:
     """
     held = _held(store, BEAVERTON)
     assert not held("70.20.10.6.2", "Figure 70.20.10.6.2")
+
+
+def test_a_pointer_to_a_sibling_chapter_is_not_a_heading() -> None:
+    """Milwaukie 19.300's pointer list prints "Section 19.700 Public Facility
+    Improvements" at the start of a line (19.300.base-zones.txt#L1348).
+    First-component ownership made it a heading of 19.300, so Chapter 19.700
+    reported as held while the store had none of it (FOLLOWUPS 222)."""
+    text = "Section 19.700 Public Facility Improvements\n19.303.6 Lot Coverage\n"
+    got = _headings(text, {"19"}, {"19.300"})
+    assert "19.700" not in got
+    assert "19.303.6" in got
+    # A section file holds only what is under it.
+    assert "19.700" not in _headings(text, {"19"}, {"19.303.6"})
+    # Gresham's 10.1700 holds 10.17xx; a whole title of one group holds all.
+    assert "10.1711" in _headings("10.1711 Applicability\n", {"10"}, {"10.1700"})
+    assert "10.0420" not in _headings("10.0420 Setbacks\n", {"10"}, {"10.1700"})
+    assert "33.245" in _headings("33.245 Inclusionary Housing\n", {"33"}, {"33"})
+    # Printed without its padding, the number is the document's own.
+    assert "16.46.30" in _headings("TABLE 16.46.30\n16.46.30 Uses\n", {"16"}, {"16.46.030"})

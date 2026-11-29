@@ -889,6 +889,9 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert not any("open_space" in key for key in quadfit_specs if key.startswith("clackamas"))
     assert {t.key: t.red_ruling for t in TRACED} == {
         "clackamas_open_space": space, "pdx_flood_edge": "", "clackamas_greenway": "",
+        "milwaukie_flood_metro": "",
+        "west_linn_flood_metro": "",
+        "west_linn_wra_wide": "",
     }
     import flats.score.screen as screened
 
@@ -1238,3 +1241,192 @@ def test_washington_county_s_landslide_ground_is_flagged_like_gladstone(quadfit_
         "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L351-L356"
     ).split())
     assert "engineering geology report" in report
+
+
+
+# --- Metro's flood map in Milwaukie and West Linn (FOLLOWUPS 202, 222) -------
+
+MIL_FLOOD = "or/clackamas/milwaukie/title18-metro-flood.geojson"
+WL_FLOOD = "or/clackamas/west-linn/ch27-metro-flood.geojson"
+
+#: The three lots pdx-flood-left found GREEN beside a flood line (Metro RLIS
+#: taxlots, EPSG:2913, to 0.1 ft): Milwaukie 9340 SE Stanley, 0.3 ft off
+#: FEMA's AE line; West Linn 1009 9th St, which Metro's FEMA copy covers and
+#: the city's FMA layer touches at 0 sq ft; West Linn 18880 Nixon Ave, which
+#: Metro's 1996 flood map reaches by 373 sq ft and the city layer misses.
+FLOOD_GREENS = {
+    "12E30AD04301": (
+        "milwaukie", MIL_FLOOD,
+        "POLYGON ((7662296 659120.3, 7662136.1 659125.4, 7662137.4 659190.4, 7662297.3 659185.3, 7662296 659120.3))",
+    ),
+    "31E02AC01201": (
+        "west_linn", WL_FLOOD,
+        "POLYGON ((7650282.6 617641.6, 7650219.7 617807.5, 7650318.5 617845, 7650417.3 617882.4, "
+        "7650462.4 617763, 7650282.6 617641.6))",
+    ),
+    "21E24BA00300": (
+        "west_linn", WL_FLOOD,
+        "POLYGON ((7654788.7 635181.5, 7654778.2 635201, 7654769.4 635221.4, 7654762.3 635242.4, "
+        "7654946 635291.7, 7654953.6 635225.7, 7654788.7 635181.5))",
+    ),
+}
+
+
+@pytest.mark.parametrize(("key", "file", "quote", "says"), [
+    (
+        "milwaukie_flood_metro", MIL_FLOOD, "or/clackamas/milwaukie/18.flood-hazard.txt#L437",
+        "The February 1996 flood inundation area identified by the Metro Water Quality and Flood "
+        "Management Area maps are incorporated by reference",
+    ),
+    (
+        "west_linn_flood_metro", WL_FLOOD, "or/clackamas/west-linn/02/02.030.txt#L461",
+        "the area of inundation for the February 1996 flood",
+    ),
+])
+def test_metro_s_flood_map_is_the_layer_the_code_adopts_and_says_so(key, file, quote, says) -> None:
+    """Milwaukie's regulatory floodplain is FEMA's base flood OR the February
+    1996 flood on Metro's maps (MMC 18.08.010, 18.12.020.B); West Linn's flood
+    management area includes both (CDC 02.030). quadfit measured FEMA's line
+    alone. Each file is Metro's Title 3 layer as published, EDGE_FT 0."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.file == file and area.red_ruling == ""  # a closer look, as FEMA's fringe is
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite
+    assert AREAS[key] is area and key not in BY_KEY
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"] and not doc.get("drawn")
+    src = doc["source"]
+    assert "Title_3_Land" in src["layer"] and src["where"] == "FEMA=1 OR FLOOD96=1"
+    store = ProvenanceStore()
+    assert says in " ".join(store.quote(quote).split())
+    feats = doc["features"]
+    assert {f["properties"]["FIELDS"] for f in feats} == {"FEMA", "FLOOD96", "FEMA+FLOOD96"}
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_milwaukie_defines_its_floodplain_by_both_maps() -> None:
+    said = " ".join(ProvenanceStore().quote("or/clackamas/milwaukie/18.flood-hazard.txt#L360-L368").split())
+    assert "The land area inundated by the base flood on the Flood Insurance Rate Map (FIRM), or" in said
+    assert "The land area inundated by the February 1996 flood on the Metro Water Quality and Flood Management Area maps" in said
+
+
+@pytest.mark.parametrize("tlid", sorted(FLOOD_GREENS))
+def test_the_three_flood_greens_are_a_closer_look(tlid) -> None:
+    """Each was GREEN; each is on Metro's flood map past the 0.5 ft rim, so
+    each is YELLOW, never RED. Another city's lot, or one with no shape:
+    nothing."""
+    import shapely
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+
+    city, file, wkt = FLOOD_GREENS[tlid]
+    [area] = [t for t in TRACED if t.file == file]
+    on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
+    # 21E24BA00300 is also inside West Linn's wider WRA (west_linn_wra_wide)
+    assert area.key in traced_permits_on(on) and open_space_on(on) == ()
+    other = "gladstone"
+    assert traced_permits_on({**on, "jurisdiction": other}) == ()
+    assert traced_permits_on(row(jurisdiction=city)) == ()
+    facts = lot_from_row(on).facts
+    assert area.key in facts.resource_permits
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+
+
+# --- West Linn's WRA past quadfit's 65 ft carve (CDC 32 Table 32-2) ---------
+
+WL_WIDE = "or/clackamas/west-linn/ch32-wra-steep-banks.geojson"
+
+#: 21E13CD03500 (West Linn R-10), GREEN in run 137: 97 ft from a mapped
+#: stream, past row A's 65 ft carve and inside row G's 100 ft (RLIS taxlot,
+#: EPSG:2913, to 0.1 ft).
+WL_WIDE_GREEN = (
+    "POLYGON ((7653659.1 635609.1, 7653622.6 635513.9, 7653553.5 635543, 7653552.6 635543.3, "
+    "7653613.8 635702.3, 7653693.7 635699, 7653659.1 635609.1))"
+)
+
+
+def _steep_banks():
+    import importlib.util
+
+    script = Path(__file__).resolve().parents[2] / "scripts" / "flats_west_linn_steep_banks.py"
+    spec = importlib.util.spec_from_file_location("flats_west_linn_steep_banks", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_wider_wra_is_the_table_s_widths_and_says_so() -> None:
+    """Table 32-2 widens the WRA past row A's 65 ft on a bank over 25
+    percent (rows B and C, at most 200 ft) and on a fish-bearing stream (row
+    G, 100 ft); Table 32-1 keeps driveways and parking lots out of it. The
+    file says where it came from and quotes both."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "west_linn_wra_wide"]
+    assert area.file == WL_WIDE and area.red_ruling == "" and area.jurisdiction == "west_linn"
+    assert AREAS["west_linn_wra_wide"] is area and "west_linn_wra_wide" not in BY_KEY
+    doc = json.loads((AREAS_ROOT / WL_WIDE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"] and not doc.get("drawn")
+    store = ProvenanceStore()
+    table = " ".join(store.quote(doc["source"]["quote"]).split())
+    assert "plus an additional 50 feet" in table and "200 feet" in table
+    assert "100 feet when no greater than 25% slope" in table
+    assert "The slope is the average slope in the first 50 feet" in table
+    parking = " ".join(store.quote("or/clackamas/west-linn/32.water-resource-areas.txt#L112-L113").split())
+    assert parking == (
+        "Driveways/streets/bridges and parking lots No, unless a WRA crossing is the only available "
+        "route. No parking lots."
+    )
+    [feat] = doc["features"]
+    props = feat["properties"]
+    assert props["EDGE_FT"] == 0.0 and props["PAD_FT"] == 10.0
+    assert props["profiles"] == sum(props[f"profiles_row_{k}"] for k in ("G", "B", "C", "unmeasured"))
+    g = shape(feat["geometry"])
+    assert g.is_valid and not g.is_empty and g.area >= props["area_sqft"]
+
+
+@pytest.mark.parametrize(("heights", "expected"), [
+    ([0.0] * 41, (100.0, "G")),  # gentle bank: row G, every stream possibly fish-bearing
+    ([2.5 * i for i in range(41)], (200.0, "C")),  # 50% all the way: no top of slope in 150 ft
+    ([2.5 * min(i, 10) for i in range(41)], (100.0, "B")),  # 50% for 50 ft, then flat: top at 50 + 50
+    ([float("nan")] + [0.0] * 40, (200.0, "unmeasured")),  # a hole in the first 50 ft
+])
+def test_the_bank_sets_the_width(heights, expected) -> None:
+    import numpy as np
+
+    assert _steep_banks()._bank_width(np.array(heights)) == expected
+
+
+def test_a_lot_past_the_65_ft_carve_but_in_the_wider_wra_is_a_closer_look() -> None:
+    """GREEN in run 137 beside the 65 ft carve; the wider WRA reaches it, and
+    Table 32-1 keeps its parking court and drive out of that as much as the
+    building, so it is YELLOW, never RED. Another city's lot, or the same
+    lot moved far from any stream: nothing."""
+    import shapely
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+
+    lot = shapely.from_wkt(WL_WIDE_GREEN)
+    on = row(lot_wkb=shapely.to_wkb(lot), jurisdiction="west_linn")
+    assert traced_permits_on(on) == ("west_linn_wra_wide",) and open_space_on(on) == ()
+    assert traced_permits_on({**on, "jurisdiction": "gladstone"}) == ()
+    far = shapely.affinity.translate(lot, xoff=200_000.0)
+    assert traced_permits_on({**on, "lot_wkb": shapely.to_wkb(far)}) == ()
+    facts = lot_from_row(on).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)

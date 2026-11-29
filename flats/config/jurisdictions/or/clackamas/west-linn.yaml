@@ -763,6 +763,19 @@ code:
   - id: "59.mu"
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC59.html
     title: "CDC Chapter 59 - Willamette Neighborhood Mixed Use Transitional Zone, MU"
+  # FOLLOWUPS 222 (fetched 2026-11-28).
+  - id: "27.flood-management"
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC27.html
+    title: "CDC Chapter 27 - Flood Management Areas"
+  - id: "32.water-resource-areas"
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC32.html
+    title: "CDC Chapter 32 - Water Resource Area Protection"
+  - id: "tsp.cross-sections"
+    url: https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5402/ord_1646_2016_transportation_system_plan.pdf
+    title: "Transportation System Plan (2016) - Roadway Cross Section Standards, Exhibits 6-9"
+    start: "ROADWAY CROSS SECTION STANDARDS"
+    end: "Chapter 8  Other Travel Modes"
+    extraction: plain
 defaults:
   entrance_faces_street:
     value: not_required

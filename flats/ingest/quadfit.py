@@ -1900,7 +1900,7 @@ def dedicated_sqft(lot: QuadfitLot, rules: ZoneResolution) -> float:
 def _line_need(rule: dedication.Rule, e: Edge, zone: str | None) -> tuple[float, float]:
     """The distance one street line must reach, and the distance it would
     without the zone stand-in (the same where none applies)."""
-    widest = rule.required(e.road_names, dict(e.road_classes), dict(e.road_stretches))
+    widest = rule.required(e.road_names, dict(e.road_classes), dict(e.road_stretches), zone, e.across_zones)
     alt = rule.standin(dict(e.road_classes), zone, e.across_zones)
     return (alt if alt is not None and alt < widest else widest), widest
 

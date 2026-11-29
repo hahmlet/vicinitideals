@@ -130,6 +130,7 @@ from flats.geom.street_class import (
     CLASS_MAPS,
     PRIVATE_RANK,
     ClassMap,
+    _coincides,
     _rank_at,
     _samples,
     edge_rank,
@@ -178,6 +179,26 @@ NAMED_FIELD = "row_to_centerline_named_ft"
 #: one (King City's "All other city streets").
 OTHER_FIELD = "row_to_centerline_other_ft"
 
+#: The WHOLE right-of-way width the code requires of every street by
+#: default, whatever its class or name, printed as a width (Milwaukie MMC
+#: 19.708.2: the default is the "Full-Width Cross-Section", the sum of the
+#: maximum dimensions of every street element, which Public Works Standards
+#: 5.0030 prints as a right-of-way of up to 89 feet). Half of it is a floor
+#: every street line reaches, a named one included: a yard listed by name is
+#: measured to the building, the dedication moves the lot line, and the
+#: deeper of the two governs.
+EVERY_STREET_WIDTH_FIELD = "row_to_centerline_every_street_width_ft"
+
+#: The every-street width BY CLASS, rows ``[class as the code prints it,
+#: whole width]`` (Milwaukie PWS 5.0030's "Full-Width Right-of-Way
+#: Dimension" column: Arterial 89, Collector 74, Neighborhood 68, Local 68,
+#: Truck Route 89, Transit Route 89, each the top of the printed range).
+#: Where held, a line whose class the map ``row_to_centerline_class_by``
+#: names is read takes its row (and the route rows it lies on) in place of
+#: :data:`EVERY_STREET_WIDTH_FIELD`, which an unread line keeps
+#: (:meth:`Rule.floor_for`).
+EVERY_STREET_BY_CLASS_FIELD = "row_to_centerline_every_street_width_by_class"
+
 #: Whose TSP map ranks the classes the code reads.
 CLASS_BY_FIELD = "row_to_centerline_class_by"
 
@@ -201,6 +222,7 @@ LOT_AREA_FIELD = "min_lot_sqft_before_dedication"
 #: Every field this module reads.
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
+    EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -233,7 +255,62 @@ CLASS_BY_MAP: dict[str, str] = {
     "sherwood": "street_class_sherwood",
     "oregon_city": "street_class_oregon_city",
     "tigard": "street_class_tigard",
+    "milwaukie": "street_row_milwaukie",
 }
+
+#: ``row_to_centerline_class_by`` -> each printed row of
+#: :data:`EVERY_STREET_BY_CLASS_FIELD` (lower case) -> the reading it is:
+#: ``(map key, class)``, the class a :data:`BUCKETS` name for the class map
+#: or :data:`ON_ROUTE` for a route map.
+#:
+#: Milwaukie PWS 5.0030 (pws.5-transportation.txt#L112-L130): "Arterial
+#: (all subclassifications)", "Collector", "Neighborhood" (the TSP's
+#: Neighborhood Routes), "Local", "Truck Route" (the freight map), "Transit
+#: Route" (the transit map).
+WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
+    "milwaukie": {
+        "arterial (all subclassifications)": ("street_row_milwaukie", "arterial"),
+        "collector": ("street_row_milwaukie", "collector"),
+        "neighborhood": ("street_row_milwaukie", "neighborhood_route"),
+        "local": ("street_row_milwaukie", "local"),
+        "truck route": ("street_route_milwaukie_truck", "route"),
+        "transit route": ("street_route_milwaukie_transit", "route"),
+    },
+}
+
+#: The class a route map reads on a line that lies on one of its routes
+#: (:func:`on_route`); ``""`` where it lies on none.
+ON_ROUTE = "route"
+
+#: Maps that draw only the streets on a route (:attr:`flats.geom.
+#: street_class.ClassSpec.every_line`), read by :func:`on_route`.
+ROUTE_MAPS: frozenset[str] = frozenset({
+    "street_route_milwaukie_truck",
+    "street_route_milwaukie_transit",
+    "street_route_milwaukie_bike",
+})
+
+#: ``row_to_centerline_class_by`` -> route maps no row prints a width for
+#: but on which the code widens the street past its class row, so a line on
+#: one (or unread on it) keeps :data:`EVERY_STREET_WIDTH_FIELD`. Milwaukie
+#: PWS 5.0030 item 3 (pws.5-transportation.txt#L140-L141): "Where shared
+#: lanes or bicycle boulevards are planned, up to an additional 6 ft of
+#: travel lane width will be provided" -- the bicycle map; no full width is
+#: printed for it.
+WIDENED_BY: dict[str, tuple[str, ...]] = {"milwaukie": ("street_route_milwaukie_bike",)}
+
+#: ``row_to_centerline_class_by`` -> the zones whose streets the class rows
+#: do not reach, so a line keeps :data:`EVERY_STREET_WIDTH_FIELD` where the
+#: lot is in one or one is across the street. Milwaukie 19.708.1.C: in "the
+#: downtown zones or on street sections shown in the PAR" the dedication
+#: follows the Public Works Standards' downtown sections (PWS 5.0190,
+#: Standard Drawing 506A, not held), and 19.708.1.D sends a non-downtown lot
+#: on a PAR street section there too (19.700.public-facility-improvements.
+#: txt#L677-L685). "The downtown zones are Downtown Mixed Use Zone DMU and
+#: Open Space Zone OS" (19.304/19.304.1.txt#L3). The PAR's street sections
+#: are not mapped; a street with a downtown zone across it stands in for
+#: one, and a line whose zones across are unread keeps the widest too.
+FULL_WIDTH_ZONES: dict[str, frozenset[str]] = {"milwaukie": frozenset({"DMU", "OS"})}
 
 #: Each map's rank (:attr:`flats.geom.street_class.ClassSpec.rank`) -> the
 #: class name its code's distance table uses. A rank left out (Oregon City's
@@ -261,6 +338,9 @@ BUCKETS: dict[str, dict[int, str]] = {
         3: "arterial",
         4: "principal_arterial",
     },
+    # PWS 5.0030 rows: Arterial (all subclassifications), Collector,
+    # Neighborhood, Local.
+    "street_row_milwaukie": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "arterial"},
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -283,6 +363,12 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_oregon_city": ("or/clackamas/oregon-city",),
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
+    # The Milwaukie R-MD lots the county roll still calls unincorporated
+    # (:data:`STREETS_FROM`) read the city's maps too.
+    **dict.fromkeys(
+        ("street_row_milwaukie", *sorted(ROUTE_MAPS)),
+        ("or/clackamas/milwaukie", "or/clackamas/_unincorporated"),
+    ),
 }
 
 #: A layer no class map serves whose lots a dedication reaches through a
@@ -759,6 +845,36 @@ def _nearest(
     return min(widths), public, tuple(sorted(names))
 
 
+def on_route(edge: Sequence[Any], streets: ClassMap, route: ClassMap) -> bool | None:
+    """Whether one street lot line lies on a route ``route`` draws (a
+    :data:`ROUTE_MAPS` map): True where at any sample point a route line runs
+    along the street the line abuts there (abreast of the point, within
+    :data:`~flats.geom.corridor.COINCIDE_FT` of the centreline's foot: the
+    modal maps are drawn on Metro's centrelines); False only where EVERY
+    point abuts a street (``streets``' centrelines, the whole city's) and no
+    route line runs along any of them; None -- read as on the route, the
+    wider -- where some point abuts no street.
+
+    A route only ever widens the street, so being on one at a single point
+    is enough, and being off one needs every point read."""
+    got = _samples(edge)
+    if got is None:
+        return None
+    points, own = got
+    off = True
+    for p in points:
+        s = _fronted(p, own, streets.streets)
+        if s is None:
+            off = False
+            continue
+        street = streets.streets.lines[s]
+        foot = street.interpolate(street.project(p))
+        for i in route.lines.near(p, CORRIDOR_REACH_FT):
+            if _coincides(route.lines.lines[i], p, foot, own):
+                return True
+    return False if off else None
+
+
 def _reads(cmap: ClassMap, layer_id: str | None) -> bool:
     places = READS.get(cmap.key, ())
     return bool(layer_id) and any(layer_id == s or layer_id.startswith(f"{s}/") for s in places)
@@ -799,7 +915,9 @@ def measure(
             _JOGGED.reset(token)
         if seen and jogs is not None:
             jogs.append(_line_key(*(float(v) for v in e[:4])))
-    ranks = {m.key: _lot_ranks(lines, [names for _, _, names in reads], m) for m in ranked}
+    ranks = {
+        m.key: _lot_ranks(lines, [names for _, _, names in reads], m) for m in ranked if m.key not in ROUTE_MAPS
+    }
     # A city map naming its private streets: Metro's "private" alone gives up
     # nothing only where that map agrees (:func:`_private_reading`).
     named = {m.key: m for m in ranked if m.by_name}
@@ -817,6 +935,10 @@ def measure(
     for i, (e, (width, public, names)) in enumerate(zip(lines, reads)):
         classes: dict[str, str | None] = {}
         for m in ranked:
+            if m.key in ROUTE_MAPS:
+                on = on_route(e, cmap, m)  # type: ignore[arg-type]
+                classes[m.key] = None if on is None else (ON_ROUTE if on else "")
+                continue
             rank = ranks[m.key][i]
             classes[m.key] = None if rank is None else BUCKETS.get(m.key, {}).get(rank)
         out.append(
@@ -1016,10 +1138,62 @@ class Rule:
     #: a row limited to one stretch (:func:`stretch_of`) holds unless the
     #: line is read off it.
     labels: tuple[str, ...] = ()
+    #: Half of :data:`EVERY_STREET_WIDTH_FIELD`: the distance every street
+    #: line reaches at the least, listed by name or not.
+    floor: float | None = None
+    #: Half of each :data:`EVERY_STREET_BY_CLASS_FIELD` row, keyed by the
+    #: reading it is (:data:`WIDTH_ROWS`): what :meth:`floor_for` narrows
+    #: :attr:`floor` to on a line whose class is read.
+    floor_rows: Mapping[tuple[str, str], float] = dataclasses.field(default_factory=dict)
+
+    def floor_for(
+        self,
+        classes: Mapping[str, str | None],
+        zone: str | None = None,
+        across: Sequence[str] | None = None,
+    ) -> float:
+        """The every-street distance one line reaches at the least.
+
+        :attr:`floor` (the widest) unless the code prints it by class
+        (:attr:`floor_rows`). Then a line takes its class row -- the class
+        read off the ``row_to_centerline_class_by`` map -- widened to each
+        route row it lies on, and keeps the widest where its class is
+        unread or has no row, where it is on (or unread on) a route map that
+        widens the street with no row (:data:`WIDENED_BY`), where a route
+        map with a row is unread or not measured, and where the lot's
+        ``zone`` or a zone ``across`` the street is one the rows do not
+        reach (:data:`FULL_WIDTH_ZONES`) or the zones across are unread."""
+        if not self.floor_rows:
+            return self.floor or 0.0
+        widest = self.floor if self.floor is not None else max(self.floor_rows.values())
+        by = self.class_by or ""
+        full = FULL_WIDTH_ZONES.get(by, frozenset())
+        if full and (zone in full or not across or any(z in full for z in across)):
+            return widest
+        base = CLASS_BY_MAP.get(by, "")
+        got = self.floor_rows.get((base, classes.get(base) or ""))
+        if got is None:
+            return widest
+        for (key, value), ft in self.floor_rows.items():
+            if key == base:
+                continue
+            on = classes.get(key)
+            if on is None or on == value:
+                got = max(got, ft)
+        for key in WIDENED_BY.get(by, ()):
+            if classes.get(key) != "":
+                return widest
+        return got
 
     def deepest(self) -> float:
         """The deepest distance the zone states: what an unread line takes."""
-        return max([*self.classes.values(), *(ft for _, ft in self.named), *([self.other] if self.other is not None else [])])
+        return max([
+            *self.classes.values(),
+            *(ft for _, ft in self.named),
+            *([self.other] if self.other is not None else []),
+            *([self.floor] if self.floor is not None else []),
+            *self.floor_rows.values(),
+        ])
 
     def _by_class(self, classes: Mapping[str, str | None]) -> float:
         bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
@@ -1032,6 +1206,8 @@ class Rule:
         names: Sequence[str] | None,
         classes: Mapping[str, str | None],
         on_stretch: Mapping[str, bool | None] | None = None,
+        zone: str | None = None,
+        across: Sequence[str] | None = None,
     ) -> float:
         """The distance one street line must reach.
 
@@ -1042,10 +1218,20 @@ class Rule:
         street takes its class's distance, or the unlisted distance, or none.
         An unread name, where names decide, and an unread class, where
         classes do, take :meth:`deepest` -- and so does a street the list
-        names without a figure (:attr:`unstated`).
+        names without a figure (:attr:`unstated`). Every line reaches the
+        every-street distance at the least (:meth:`floor_for`, read with the
+        lot's ``zone`` and the zones ``across`` the street).
         """
         if self.named and names is None:
             return self.deepest()
+        return max(self._required(names, classes, on_stretch), self.floor_for(classes, zone, across))
+
+    def _required(
+        self,
+        names: Sequence[str] | None,
+        classes: Mapping[str, str | None],
+        on_stretch: Mapping[str, bool | None] | None,
+    ) -> float:
         if not self.named:
             return self._by_class(classes) if self.classes else (self.other or 0.0)
         listed = dict(self._listed(on_stretch or {}))
@@ -1132,9 +1318,12 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     if rules.get(WIDTH_FIELD) is True:
         named = [(n, ft / 2.0) for n, ft in named]
     other = _number(rules.get(OTHER_FIELD))
-    if not classes and not named and other is None:
-        return None
+    every = _number(rules.get(EVERY_STREET_WIDTH_FIELD))
+    floor = every / 2.0 if every is not None else None
     by = rules.get(CLASS_BY_FIELD)
+    floor_rows = _width_rows(rules.get(EVERY_STREET_BY_CLASS_FIELD), by if isinstance(by, str) else None)
+    if not classes and not named and other is None and floor is None and not floor_rows:
+        return None
     rows = _designation_rows(rules.get(DESIGNATION_FIELD))
     if rules.get(WIDTH_FIELD) is True:
         rows = {c: {d: n / 2.0 for d, n in got.items()} for c, got in rows.items()}
@@ -1146,7 +1335,28 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         by_designation=rows,
         unstated=tuple(unstated),
         labels=tuple(labels),
+        floor=floor,
+        floor_rows=floor_rows,
     )
+
+
+def _width_rows(table: object, class_by: str | None) -> dict[tuple[str, str], float]:
+    """:data:`EVERY_STREET_BY_CLASS_FIELD` as ``{(map key, class): half
+    width}`` through :data:`WIDTH_ROWS`. A row the city's labels do not
+    know, or without a figure, is not read; so the line it would have
+    narrowed keeps the widest."""
+    labels = WIDTH_ROWS.get(class_by or "", {})
+    out: dict[tuple[str, str], float] = {}
+    if not isinstance(table, (list, tuple)):
+        return out
+    for entry in table:
+        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+            continue
+        ft = _number(entry[1])
+        reading = labels.get(" ".join(str(entry[0]).lower().split()))
+        if ft is not None and reading is not None:
+            out[reading] = ft / 2.0
+    return out
 
 
 def _designation_rows(table: object) -> dict[str, dict[str, float]]:
@@ -1216,12 +1426,19 @@ __all__ = [
     "MIN_MEASURED",
     "NAMED_FIELD",
     "OTHER_FIELD",
+    "EVERY_STREET_BY_CLASS_FIELD",
+    "EVERY_STREET_WIDTH_FIELD",
+    "FULL_WIDTH_ZONES",
+    "ON_ROUTE",
     "PRIVATE_TYPES",
     "READS",
+    "ROUTE_MAPS",
     "STREETS_FROM",
     "STRETCH_MARGIN_FT",
     "STRETCH_REACH_FT",
+    "WIDENED_BY",
     "WIDTH_FIELD",
+    "WIDTH_ROWS",
     "Rule",
     "Stretch",
     "applies",
@@ -1229,6 +1446,7 @@ __all__ = [
     "half_width_ft",
     "key",
     "measure",
+    "on_route",
     "read_line",
     "rule_of",
     "printed_direction",

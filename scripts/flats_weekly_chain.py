@@ -93,11 +93,24 @@ def dedication_keys() -> tuple[str, ...]:
     every street-class map a code's distance table is ranked by, the map whose
     streets reach a pocket, and the centrelines they are all matched to. A
     missing one is not an error to the bridge: every street line it would have
-    read takes the deepest distance, a whole city screened at the worst case."""
+    read takes the deepest distance, a whole city screened at the worst case.
+    The route maps a class row widens by (Milwaukie's freight, transit and
+    bicycle maps) are read too, and a map that reads another's layer
+    (street_row_milwaukie) names that dataset."""
     from flats.geom import dedication
-    from flats.geom.street_class import STREETS_KEY
+    from flats.geom.street_class import CLASS_MAPS, STREETS_KEY
 
-    return tuple(dict.fromkeys((*dedication.CLASS_BY_MAP.values(), *dedication.STREETS_FROM.values(), STREETS_KEY)))
+    def source(key: str) -> str:
+        spec = CLASS_MAPS.get(key)
+        return (spec.dataset or key) if spec is not None else key
+
+    keys = (
+        *dedication.CLASS_BY_MAP.values(),
+        *sorted(dedication.ROUTE_MAPS),
+        *dedication.STREETS_FROM.values(),
+        STREETS_KEY,
+    )
+    return tuple(dict.fromkeys(source(k) for k in keys))
 FEWEST_PROCESSES = 2
 #: The overlays quadfit's s5o writes an ``ovl_<key>`` column for, one per entry.
 OVERLAYS = REPO_ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"

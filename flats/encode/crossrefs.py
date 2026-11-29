@@ -395,7 +395,7 @@ def _headings(
         m = _HEADING.match(line)
         if m:
             num = m.group("num").rstrip(".")
-            if (owns is None or _owned(num, owns)) and (
+            if (owns is None or _owned(num, owns)) and _in_block(num, mine) and (
                 # A number under this document's own id is a heading whatever
                 # precedes it: 33.110.250 in 33.110.txt is not a wrap, and the
                 # sections of a held chapter resolve on nothing else.
@@ -421,6 +421,49 @@ def _headings(
         if any(num == o or num.startswith(f"{o}.") or num.startswith(f"{o}-") for o in mine)
     }
     return found | captions | anchored | _printed_in_full(clear, mine)
+
+
+def _in_block(num: str, mine: Sequence[str]) -> bool:
+    """Whether a printed number can be a heading of a document with these ids.
+
+    First-component ownership lets every Milwaukie file own "19", so the
+    pointer list in 19.300 ("Section 19.700 Public Facility Improvements" at
+    the start of a line) read as a heading and Chapter 19.700 -- never
+    fetched -- reported as held (FOLLOWUPS 222). A document named for a
+    numbered chapter holds that chapter's block and nothing beside it: 19.300
+    holds 19.3xx, Gresham's 10.1700 holds 10.17xx, a section file 19.303.6
+    holds what is under 19.303.6. An id of one group ("33", "17") is a whole
+    title and keeps first-component ownership, as do a document that claims
+    no id at all and one named for a span (Troutdale's 4.200-4.230). A number
+    printed without its padding (Canby's "TABLE 16.46.30" in 16.46.030) is
+    the same number.
+    """
+    if not mine:
+        return True
+    for own in mine:
+        if num == own or num.startswith((f"{own}.", f"{own}-")):
+            return True
+        groups = own.split(".")
+        if len(groups) < 2 or "-" in own:
+            return True
+        if _unpadded(num)[: len(groups)] == _unpadded(own):
+            return True
+        last = groups[-1]
+        stem = last.rstrip("0")
+        if not last.isdigit() or stem == last:
+            continue
+        head = num.split(".")
+        if len(head) < len(groups) or head[: len(groups) - 1] != groups[:-1]:
+            continue
+        here = re.match(r"\d+", head[len(groups) - 1])
+        if here and len(here.group()) == len(last) and here.group().startswith(stem):
+            return True
+    return False
+
+
+def _unpadded(num: str) -> tuple[str, ...]:
+    """The dotted groups with leading zeros dropped: 16.46.030 -> 16.46.30."""
+    return tuple(g.lstrip("0") or "0" for g in num.split("."))
 
 
 def _owned(num: str, owns: set[str]) -> bool:
