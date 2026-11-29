@@ -1,0 +1,49 @@
+# Where a code bars vehicle access through a street setback that it requires
+# only on some street lines (FOLLOWUPS 222, the 2026-11-27 green check: the
+# can't-tell on Portland CM2 / CE corner lots). Read by
+# flats.geom.access_setback; the screen step is its `checked`, run after the
+# drive-touch check in flats.ingest.quadfit.
+#
+# Stored as printed: the setback's depth and the zones it reaches. The line
+# test is the one the envelope already reads for the same setback
+# (Edge.across_clear, flats.geom.neighbour.street_lines_clear): a street line
+# is barred unless every ray across the street found a zone the sentence does
+# not name. The street's class (Local Service) and the exception on or within
+# 100 ft of a transit street are not read, so every street line that is not
+# clear is taken as one the setback reaches -- the tight side. Because those
+# two facts could each lift the bar, a drawn lane in such a setback holds the
+# lot YELLOW (ACCESS-STREET-SETBACK), never RED.
+#
+# `depth_ft`: the setback the lane may not run in. `zones`: the zones the
+# paragraph reaches. The bar is lifted where the facing street is "the only
+# frontage for the site"; site frontage is "The part of a site that abuts a
+# street" (33.910.030), so an alley is not a frontage, and a lot whose street
+# lines are all one street (flats.fit.frontage.street_chains) is exempt.
+
+places:
+  or/multnomah/portland:
+    # 33.130.215.B.1.b reaches the commercial/mixed use zones less two: "The
+    # setbacks do not apply in the CR or CM1 zones" (L20). The chapter's six
+    # are CR, CM1, CM2, CM3, CE and CX; EX is 33.140's, and no other stored
+    # Portland text prints the bar (whole-folder grep for "Vehicle access is
+    # not allowed through the setback", 2026-11-28: only 33.130.215.txt and
+    # the chapter copy 33.130.txt).
+    zones: [CM2, CM3, CE, CX]
+    # B.1.b(1): buildings entirely in residential use "must be set back 5
+    # feet from a street lot line facing an RF through RM2 or RMP zone" --
+    # the pod's row, and the same 5 these zones' setback_front_ft holds.
+    # (2)'s 10 ft is for all other buildings.
+    depth_ft: 5
+    cite: >-
+      PCC 33.130.215.B.1.b(1): "Vehicle access is not allowed through the
+      setback unless the local service street facing the residential zone is
+      the only frontage for the site." The setback "must be landscaped to at
+      least the L1 standard" and "Up to one third of the setback area can be
+      hard surfaced for pedestrian or bicycle access". 33.910.030: "Site
+      Frontage. The part of a site that abuts a street."
+    quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L24"
+    quote_also: "or/multnomah/portland/33.910/33.910.030.txt#L929"
+    unmeasured: >-
+      whether the street is a Local Service Traffic Street in the
+      Transportation System Plan, and whether the line is on or within 100 ft
+      of a transit street; either lifts the bar

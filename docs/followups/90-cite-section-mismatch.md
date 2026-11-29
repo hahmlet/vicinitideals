@@ -1,5 +1,0 @@
-# 90. Cites that name a section the cited lines do not sit in (found 2026-10-16, docs/ops/quote-mismatch-2026-10-16.md).
-
-90. [Claude] [scan: NO (citations move, answers must not)] **Cites that name a section the cited lines do not sit in** -- checker fixed 726bb7e1, live (367 -> 84 disagreements); NOT TO BUILD further: item 73's section tree retires the heading reader. The leftover list is 73's conversion checklist.
-   DONE (one line): 63 cites fixed 8775562a (b+c), Gresham NC-PV cite 751bc5d5, checker fixed 726bb7e1 2026-10-22.
-   LEFT, as 73's checklist (every one must land in the section its cite names, or be flagged): 68 to review = Sherwood 43 (16.12.030 heading missing from stored text, hand-checked), Gresham 24 (cite 7.0420 but lines in 7.0431 / Rockwood 7.0512 -- likely real, add the section to the cite), Beaverton 8 (cite names 20.x.16 only, quote also uses Table 20.x.15), Hillsboro 5 + King City 1 (lagging page header); plus 1,533 values that cite a section but the reader finds NO heading above the lines (Gresham 309, Beaverton 299, Happy Valley 219, Tualatin 122, Lake Oswego 120, Portland 104) -- agree unchecked.

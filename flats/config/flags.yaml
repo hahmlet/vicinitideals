@@ -1309,6 +1309,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_TOUCH]
+  ACCESS-STREET-SETBACK:
+    description: "The drawn drive lane runs through the 5 ft street setback Portland requires on a street line facing an RF-RM2 or RMP zone across a local service street, on a lot with more than one street frontage; 33.130.215.B.1.b(1) bars vehicle access through that setback unless that street is the site's only frontage (CM2, CM3, CE, CX; FOLLOWUPS 222). The street's TSP class and the exception on or within 100 ft of a transit street are not read, and either lifts the bar, so YELLOW, never RED"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Check the street's Transportation System Plan class and whether the line is within 100 ft of a transit street; if the bar holds, take the drive off the other street"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_STREET_SETBACK_ACCESS]
   ACCESS-DRIVEWAY-SIDEWALK-TYPE:
     description: "The drive lane clears the smaller of the code's two gaps to a lot line but not the larger, and the sidewalk type that picks one is not held (Beaverton BDC Table 60.05.60.2 S12: 3 or 6 ft by the EDM's sidewalk type; FOLLOWUPS 201 add-on G, 1S112CC06300. Gladstone PWDS 5.0070(D)(5) and Standard Drawings 503A/503B: the curb cut 5 ft off the line, its wings 3 ft with the sidewalk away from the curb or 6 ft with it adjacent, so 8 or 11 ft to the lane; FOLLOWUPS 205)"
     kind: categorical
