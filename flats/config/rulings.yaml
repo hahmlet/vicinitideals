@@ -4378,3 +4378,50 @@
     - flats/score/court_ban.py
     - flats/score/screen.py
     - flats/score/relief.py
+- id: 2026-11-28-clackamas-greenway-yellow-within-100ft
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    Clackamas County ZDO 705 makes all development within the Willamette
+    River Greenway a Type II WRG permit (zdo.705.txt#L27,L49), but the
+    section names no map and no lot-accurate county greenway boundary is
+    held; the state's 1976 greenway line is. Three county greens sit within
+    about 20-63 ft of that line (2510, 2381 and 2333 SE Mulberry Dr). Hold
+    lots near the line?
+  ruling: '"Yellow within 100 ft"'
+  effect: >-
+    An unincorporated Clackamas lot any part of which lies within 100 ft of
+    Oregon's 1976 Willamette River Greenway line (either side, after the
+    0.5 ft rim) is YELLOW for a look: RESOURCE-PERMIT clackamas_greenway,
+    CLOSER_LOOK_RESOURCE (flats/rules/resource_overlays.py TRACED; band file
+    flats/config/areas/or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson).
+    Never RED from this rule; a YELLOW or RED lot keeps its colour. A lot
+    wholly inside the line and more than 100 ft from it is not reached
+    (0 county greens inside the line, 2026-11-18 overlay check).
+  source: Steph 2026-11-28 (chat, via the coordinator's rel13 brief); ../vicinitideals-worktrees/clack-zdo-overlays.handoff.md open question 2
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson
+    - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml
+- id: 2026-11-28-clackamas-landmark-neighbours-leave-green
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    ZDO 1004 lets the county "attach conditions" to development near a
+    Historic Landmark, with no distance stated. Three county greens sit
+    within about 10 ft of a Landmark polygon (14310 SE Rupert Dr, 18530 SE
+    Abernethy Ln, 18511 SE Addie St). Hold a Landmark's neighbours?
+  ruling: '"Leave green"'
+  effect: >-
+    No change: a lot off a Historic Landmark or District polygon screens as
+    before. Only a lot on one is held (RED, 707.06(C)(4), drawn area
+    historic_landmarks; a lot the outline cuts is unanswered).
+  source: Steph 2026-11-28 (chat, via the coordinator's rel13 brief); ../vicinitideals-worktrees/clack-zdo-overlays.handoff.md open question 4
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml

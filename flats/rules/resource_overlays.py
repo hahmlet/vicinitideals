@@ -526,6 +526,29 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="portland",
         file="or/multnomah/portland/flood-edge-24-50-050.geojson",
     ),
+    # Clackamas County's Willamette River Greenway (ZDO 705, read whole
+    # 2026-11-28, lane clack-zdo-overlays): "Section 705 applies to
+    # development ... on lands and water within the Willamette River
+    # Greenway" and "All intensification, change of use, or development shall
+    # require a Willamette River Greenway (WRG) permit", Type II
+    # (zdo.705.txt#L27,L49). The section names no map and no lot-accurate
+    # county line is held; the state's 1976 greenway line is. Steph
+    # 2026-11-28 (rulings.yaml 2026-11-28-clackamas-greenway-yellow-within-100ft):
+    # "Yellow within 100 ft" -- a lot any part of which is within 100 ft of the
+    # state line, on either side, is a closer look. The file is that line
+    # buffered 100 ft (EDGE_FT 0: the band is the ruling's, not a tracing's).
+    Traced(
+        "clackamas_greenway",
+        "this lot is within 100 ft of Oregon's 1976 Willamette River Greenway line, so it may "
+        "lie in Clackamas County's greenway, where any new building needs a greenway permit; "
+        "the county's own boundary settles it (Steph 2026-11-28)",
+        "ZDO 705.02 (Section 705 applies to development within the Willamette River Greenway); "
+        "705.03 (all development requires a WRG permit, Type II under 1307; landscaped area or "
+        "vegetation up to 150 ft from the river, a 100-150 ft structure setback from mean low "
+        "water); ruling 2026-11-28-clackamas-greenway-yellow-within-100ft",
+        jurisdiction="clackamas_unincorporated",
+        file="or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.

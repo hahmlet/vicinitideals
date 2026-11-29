@@ -887,7 +887,9 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert slide in said and space in said
     # the open space is no quadfit overlay: the bridge reads it off the lot's shape
     assert not any("open_space" in key for key in quadfit_specs if key.startswith("clackamas"))
-    assert {t.key: t.red_ruling for t in TRACED} == {"clackamas_open_space": space, "pdx_flood_edge": ""}
+    assert {t.key: t.red_ruling for t in TRACED} == {
+        "clackamas_open_space": space, "pdx_flood_edge": "", "clackamas_greenway": "",
+    }
     import flats.score.screen as screened
 
     assert space in Path(screened.__file__).read_text(encoding="utf-8")
@@ -1103,3 +1105,84 @@ def test_gresham_s_minimum_density_takes_off_the_whole_hgro_and_maximum_the_hss(
     assert "less: [gresham_hcra, gresham_hillside]" not in held
     assert held.count("less: [gresham_hcra, gresham_hgro]") == 30
     assert "may_less: [gresham_hillside]" in held
+
+
+CLACK_WRG_FILE = "or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson"
+CLACK_WRG_RULING = "2026-11-28-clackamas-greenway-yellow-within-100ft"
+
+
+def test_clackamas_greenway_band_is_the_state_line_buffered_100_ft() -> None:
+    """ZDO 705 names no map; Steph 2026-11-28, "Yellow within 100 ft" of the
+    state's 1976 Willamette River Greenway line. The file is that line
+    buffered 100 ft, EDGE_FT 0, and says so."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "clackamas_greenway"]
+    assert area.jurisdiction == "clackamas_unincorporated" and area.file == CLACK_WRG_FILE
+    assert area.red_ruling == "" and CLACK_WRG_RULING in area.cite
+    doc = json.loads((AREAS_ROOT / CLACK_WRG_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    assert CLACK_WRG_RULING in src["ruling"] and "AD_Willamette_River_Greenway" in src["line"]
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said and "(WRG) permit" in said
+    feats = doc["features"]
+    assert len(feats) == 6
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert {f["properties"]["BUFFER_FT"] for f in feats} == {100.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    register = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8")
+    )
+    [entry] = [e for e in register if e["id"] == CLACK_WRG_RULING]
+    assert "Yellow within 100 ft" in entry["ruling"]
+
+
+def test_a_county_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> None:
+    """Within 100 ft of the line, on either side: YELLOW, never RED. 101 ft
+    off, another jurisdiction's lot, or a lot with no shape: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / CLACK_WRG_FILE).read_text(encoding="utf-8"))
+    band = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+    # the band's own outer edge: a point on it is 100 ft from the line
+    biggest = max((shape(f["geometry"]) for f in doc["features"]), key=lambda g: g.area)
+    outline = biggest.geoms[0] if hasattr(biggest, "geoms") else biggest
+    x, y = (float(v) for v in shapely.get_coordinates(outline.exterior)[0])
+    key = ("clackamas_greenway",)
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "clackamas_unincorporated")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    near = box(x - 3, y - 3, x + 3, y + 3)
+    assert band.intersection(near).area > 1
+    on = lot(near)
+    assert traced_permits_on(on) == key and open_space_on(on) == ()
+    assert traced_permits_on(lot(near, jurisdiction="milwaukie")) == ()
+    assert traced_permits_on(row(jurisdiction="clackamas_unincorporated")) == ()
+    # a lot standing clear of the band
+    far = box(x - 3, y - 3, x + 3, y + 3)
+    step = 0.0
+    while band.intersects(far.buffer(0.5)) and step < 5_000:
+        step += 25.0
+        far = box(x + step, y + step, x + step + 6, y + step + 6)
+    assert not band.intersects(far.buffer(0.5))
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(on).facts
+    assert facts.resource_permits == key and facts.open_space == ()
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons

@@ -884,19 +884,17 @@ crossrefs:
   # chapters were fetched and read; their notes moved into the layer's notes,
   # under HELD 2026-11-18, beside what the two chapters now hold.
   #
-  # 705 AND 707 BEYOND THESE NOTES (FOLLOWUPS 222, 2026-11-28). The 705 note
-  # below answers only 1012.05's density reference; Section 705 itself is NOT
-  # held (no zdo.705.txt), so whatever it asks of a new building near the
-  # river is unread, and no county greenway polygon is held (the state's
-  # OPRD layer is a polyline; overlays.yaml, Gladstone GW note). Section 707
-  # IS held: 707.06(D) makes new structures on a Historic Landmark site or in
-  # a Historic District or Corridor a Type II review on compatibility
-  # criteria (zdo.707.txt#L302-L307), and 707.03(B)(6) prohibits structural
-  # development in the Highest and Secondary Priority Barlow Road Historic
-  # Corridor (#L131). Neither reaches a lot here: the HL/HD/HC zoning
-  # overlay and the Barlow Road corridor (assessor maps, Comprehensive Plan
-  # Map 3-2, #L119) are not held. Only National Register landmarks reach a
-  # lot, through flats/config/historic (state lists).
+  # 705 AND 707 BEYOND THESE NOTES (FOLLOWUPS 222, 2026-11-28; updated in
+  # rel13 once flats/clack-zdo-overlays stored both). The 705 note below
+  # answers 1012.05's density reference; Section 705 itself is held and read
+  # (zdo.705.txt), and a lot within 100 ft of the state's 1976 greenway line
+  # is YELLOW (Steph 2026-11-28; see the code-block note above zdo.705).
+  # Section 707: the HL/HD overlay is held from the County zoning layer and
+  # a Landmark site is RED (drawn area historic_landmarks, below); the
+  # Barlow Road corridor (assessor maps, Comprehensive Plan Map 3-2, #L119)
+  # is not held and reaches no pod district. Neighbours of a Landmark stay as
+  # screened (Steph 2026-11-28, "Leave green"; ruling
+  # 2026-11-28-clackamas-landmark-neighbours-leave-green).
   "705":
     outcome: narrows_only
     note: >-
@@ -904,9 +902,10 @@ crossrefs:
       density is computed ("4 The Willamette River and the required buffer area regulated by
       Section 705"). Can only lower a floor. The chapter itself was stored and read whole on
       2026-11-28 (FOLLOWUPS 222): inside the greenway every development needs a Type II WRG
-      permit on judgement criteria (zdo.705.txt#L27,L49,L55), which would make a lot RED, but the
-      section names no map and no lot-accurate county greenway line is held, so it reaches no
-      lot here; see the code-block note above zdo.705.
+      permit on judgement criteria (zdo.705.txt#L27,L49,L55). The section names no map and no
+      lot-accurate county greenway line is held; Steph 2026-11-28 ("Yellow within 100 ft",
+      ruling 2026-11-28-clackamas-greenway-yellow-within-100ft) holds a lot within 100 ft of
+      the state's 1976 greenway line YELLOW (resource_overlays TRACED clackamas_greenway).
   "706":
     outcome: narrows_only
     note: >-
@@ -1283,11 +1282,14 @@ code:
 #   705  Willamette River Greenway. "All intensification, change of use, or
 #        development shall require a Willamette River Greenway (WRG) permit",
 #        Type II, on criteria that weigh "the maximum possible landscaped
-#        area" (zdo.705.txt#L49,L55): RED on a lot inside, as Milwaukie's and
-#        Oregon City's greenways are. The section names no map; the boundary
+#        area" (zdo.705.txt#L49,L55). The section names no map; the boundary
 #        is the Comprehensive Plan's (a county-scale sketch) and the County
-#        zoning layer carries no greenway code. NOT HELD -- see crossrefs
-#        "705".
+#        zoning layer carries no greenway code. Steph 2026-11-28: "Yellow
+#        within 100 ft" of the state's 1976 greenway line (ruling
+#        2026-11-28-clackamas-greenway-yellow-within-100ft; flats/rules/
+#        resource_overlays.py TRACED clackamas_greenway, RESOURCE-PERMIT). A
+#        lot wholly inside the line and more than 100 ft from it is not
+#        reached (0 county greens inside the line, 2026-11-18 check).
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes
