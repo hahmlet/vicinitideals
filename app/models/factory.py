@@ -17,6 +17,11 @@ no choice carries across versions (Steph 2026-11-28).
   item), ``suppliers``, ``settings`` (``main``), ``items`` (per-item edits,
   keyed by item code) and ``custom`` (items added by hand). The document body
   is JSONB in the old page's own field names, so a dated copy reads the same.
+* :class:`FactoryCostInputs` -- the running-cost inputs Factory-Sim published
+  for the Factory tab (the old Running Costs page's data: settings by case,
+  machines, base load, the plan in force and the calculator's own totals). One
+  row per key -- the Factory-Sim run config, ``default`` for the one in force --
+  replaced on each publish. The tab's what-ifs are never saved.
 """
 
 from __future__ import annotations
@@ -73,4 +78,19 @@ class FactoryMaterialDoc(Base):
     data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class FactoryCostInputs(Base):
+    """The running-cost inputs published for the Factory tab, under one key."""
+
+    __tablename__ = "cost_inputs"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    #: Where the inputs came from (a Factory-Sim commit, or the frozen page copy).
+    source: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+    published_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )

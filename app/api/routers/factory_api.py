@@ -15,6 +15,15 @@ Routes:
   GET /api/factory/plans/{design_key}/materials/list   the published list
   GET /api/factory/plans/{design_key}/materials/db     Steph's documents, by collection and id
   GET /api/factory/plans/{design_key}/materials/order  the order the page shows (mode, homes, tol)
+
+The Factory tab's running costs (pages-2), keyed by the Factory-Sim run config the inputs were
+built for (``default`` for the one in force) and dated on each publish:
+  PUT /api/factory/costs/{key}          publish the running-cost inputs (key only; refused when
+                                        the site's sums disagree with the calculator's totals)
+  GET /api/factory/costs                the keys published, with their dates
+  GET /api/factory/costs/{key}          the inputs as published
+  GET /api/factory/costs/{key}/totals   the plan in force worked out: every case's lines and
+                                        totals, and the fair range
 """
 
 from __future__ import annotations
@@ -26,7 +35,8 @@ from fastapi import APIRouter, Body, HTTPException, Query, Request
 
 from app.api.deps import DBSession
 from app.api.routers.ui_factory import _plan
-from app.factory import store
+from app.factory import costs as rc
+from app.factory import costs_store, store
 from app.factory.materials import MODES, Book, js_number
 
 router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=False)
@@ -136,4 +146,70 @@ def order_report(book: Book) -> dict[str, Any]:
         "priced": len(pick),
         "items": rows,
         "box": None if box is None else box.__dict__,
+    }
+
+
+# --- the Factory tab's running costs --------------------------------------------------------
+
+
+def _cost_key(key: str) -> str:
+    if not costs_store.COST_KEY.match(key):
+        raise HTTPException(status_code=400, detail="key must be lower-case letters, digits, '_', '-' or '.'")
+    return key
+
+
+@router.put("/costs/{key}")
+async def publish_costs(
+    request: Request, session: DBSession, key: str, payload: dict[str, Any] = Body(...)
+) -> dict[str, Any]:
+    """Publish the inputs ``factory_sim.costs.page.page_data`` builds; ``source`` may ride along."""
+    if getattr(request.state, "auth_via", None) != "api_key":
+        raise HTTPException(status_code=403, detail="publishing running-cost inputs takes the API key")
+    _cost_key(key)
+    data = dict(payload)
+    source = str(data.pop("source", "") or "")
+    errors = costs_store.check_inputs(data)
+    if errors:
+        raise HTTPException(status_code=422, detail=errors)
+    row = await costs_store.publish_inputs(session, key, data, source)
+    await session.commit()
+    plan = rc.all_cases(data, rc.plan_state(data))
+    return {
+        "key": key,
+        "published_at": row.published_at.isoformat(),
+        "people": len(data["plan"]["people"]),
+        "machines": len(data["machines"]),
+        "year": {c: plan["cases"][c]["totals"]["year"] for c in rc.CASES},
+    }
+
+
+@router.get("/costs")
+async def list_costs(session: DBSession) -> dict[str, Any]:
+    return {"keys": [{"key": k, "published_at": at.isoformat()} for k, at in await costs_store.list_keys(session)]}
+
+
+@router.get("/costs/{key}")
+async def read_costs(session: DBSession, key: str) -> dict[str, Any]:
+    row = await costs_store.get_inputs(session, _cost_key(key))
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"no running-cost inputs published under {key}")
+    return {"key": key, "source": row.source, "published_at": row.published_at.isoformat(), "data": row.data}
+
+
+@router.get("/costs/{key}/totals")
+async def read_cost_totals(session: DBSession, key: str) -> dict[str, Any]:
+    row = await costs_store.get_inputs(session, _cost_key(key))
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"no running-cost inputs published under {key}")
+    data = row.data
+    plan = rc.all_cases(data, rc.plan_state(data))
+    return {
+        "key": key,
+        "published_at": row.published_at.isoformat(),
+        "agrees_with_calculator": rc.check_failures(data, plan) == [],
+        "range": plan["range"],
+        "cases": {
+            c: {"headcount": r["headcount"], "totals": r["totals"], "lines": r["lines"]}
+            for c, r in plan["cases"].items()
+        },
     }

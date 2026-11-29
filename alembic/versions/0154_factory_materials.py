@@ -7,6 +7,11 @@ key, the list Factory-Sim publishes) and ``factory.material_docs`` (options,
 suppliers, settings, per-item edits and added items, one row per document,
 keyed by design key with its version so a new plan version starts empty).
 
+pages-2 (folded in while the branch is unreleased): ``factory.cost_inputs``, the
+running-cost inputs Factory-Sim publishes for the Factory tab, one row per key
+(the Factory-Sim run config they were built for, ``default`` for the one in
+force), replaced on each publish and dated. The tab's what-ifs are not saved.
+
 Follows 0153 (flats lot foundation). Another branch may add a migration before
 this merges; re-point ``down_revision`` at merge if it does.
 
@@ -58,9 +63,20 @@ def upgrade() -> None:
         ),
         schema=SCHEMA,
     )
+    op.create_table(
+        "cost_inputs",
+        sa.Column("key", sa.String(80), primary_key=True),
+        sa.Column("data", JSONB(), nullable=False),
+        sa.Column("source", sa.String(240), nullable=False),
+        sa.Column(
+            "published_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
+        schema=SCHEMA,
+    )
 
 
 def downgrade() -> None:
+    op.drop_table("cost_inputs", schema=SCHEMA)
     op.drop_table("material_docs", schema=SCHEMA)
     op.drop_table("material_lists", schema=SCHEMA)
     op.execute(f"DROP SCHEMA IF EXISTS {SCHEMA}")
