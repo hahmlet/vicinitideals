@@ -594,11 +594,34 @@ def permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(p.key for p in PERMITS if not p.red_ruling and _on(row, p))
 
 
+#: A touch thinner or smaller than the carve checks' own rounding is no touch
+#: (coordinator 2026-11-28, rel13): s5o already shrinks the lot by
+#: :data:`RED_TOUCH_MIN_FT` before it flags a touch (s5o_overlays.SHRINK_FT),
+#: and an overlap under :data:`RED_TOUCH_MIN_SQFT` of the whole lot is
+#: rounding, the thresholds of ``flats.ingest.quadfit.PLAN_ON_CARVE_FT`` /
+#: ``PLAN_ON_CARVE_MIN_SQFT``.
+RED_TOUCH_MIN_FT = 0.5
+RED_TOUCH_MIN_SQFT = 1.0
+
+
 def red_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     """The keys of every measured area this row touches where a standing
     ruling makes touching it RED outright (``Permit.red_ruling``); the bridge
-    carries them as :attr:`flats.score.screen.LotFacts.open_space`."""
-    return tuple(p.key for p in PERMITS if p.red_ruling and _on(row, p))
+    carries them as :attr:`flats.score.screen.LotFacts.open_space`.
+
+    A sliver is not a touch: s5o flags only an overlap deeper than the
+    0.5 ft rim, and here one whose measured area on the lot
+    (``ovl_<key>_sqft``) is under :data:`RED_TOUCH_MIN_SQFT` does not count
+    either. A row with no area measured keeps the flag's answer (unmeasured =
+    the conservative answer)."""
+    return tuple(p.key for p in PERMITS if p.red_ruling and _on(row, p) and not _sliver(row, p))
+
+
+def _sliver(row: Mapping[str, Any], p: Permit) -> bool:
+    value = row.get(f"{p.column}_sqft")
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)) or math.isnan(value):
+        return False
+    return value < RED_TOUCH_MIN_SQFT
 
 
 def _on(row: Mapping[str, Any], p: Permit) -> bool:

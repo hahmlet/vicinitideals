@@ -3679,7 +3679,11 @@
     0.5 ft rim) is RED outright, whatever would fit clear of it; a lot free of
     it carries nothing from this rule. Unlike Clackamas's traced Map 4-06 the
     layer is the city's own polygons, so there is no drawn-line band and no
-    YELLOW edge. Overlay inventory (run-128 greens): 0 greens touch it.
+    YELLOW edge. A sliver is no touch (coordinator 2026-11-28, rel13, the
+    carve checks' thresholds): an overlap no deeper than the 0.5 ft rim or
+    under 1 sq ft of the lot (ovl_gresham_open_space_site_sqft) carries
+    nothing (resource_overlays.red_on). Overlay inventory (run-128 greens):
+    0 greens touch it.
     FOLLOWUPS 222; not live until flats/gresham-art5 is released.
   source: coordinator 2026-11-28 (chat), quoting Steph 2026-11-18; ../vicinitideals-worktrees/gresham-art5.handoff.md
   encoded_in: [flats/rules/resource_overlays.py, flats/ingest/quadfit.py, Lot Analysis/quadfit/config/overlays.yaml]

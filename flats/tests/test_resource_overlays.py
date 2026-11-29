@@ -1028,6 +1028,23 @@ def test_a_lot_touching_gresham_s_open_space_is_red_outright() -> None:
     assert [p.key for p in PERMITS if p.red_ruling] == [key]
 
 
+def test_a_sliver_of_gresham_open_space_is_no_touch() -> None:
+    """The carve checks' tolerance (coordinator 2026-11-28, rel13): s5o flags
+    only an overlap deeper than its 0.5 ft rim, and one under 1 sq ft of the
+    lot does not count. An unmeasured area keeps the flag's RED."""
+    from flats.rules.resource_overlays import RED_TOUCH_MIN_FT, RED_TOUCH_MIN_SQFT
+
+    key = "gresham_open_space_site"
+    assert (RED_TOUCH_MIN_FT, RED_TOUCH_MIN_SQFT) == (0.5, 1.0)
+    assert red_on({f"ovl_{key}": True, f"ovl_{key}_sqft": 0.6}) == ()
+    assert red_on({f"ovl_{key}": True, f"ovl_{key}_sqft": 1.0}) == (key,)
+    assert red_on({f"ovl_{key}": True, f"ovl_{key}_sqft": 340.0}) == (key,)
+    assert red_on({f"ovl_{key}": True, f"ovl_{key}_sqft": float("nan")}) == (key,)
+    assert red_on({f"ovl_{key}": False, f"ovl_{key}_sqft": 340.0}) == ()
+    got = lot_from_row(row(**{f"ovl_{key}": True, f"ovl_{key}_sqft": 0.4}))
+    assert got.facts.open_space == () and key not in got.facts.resource_permits
+
+
 def test_the_gresham_open_space_ruling_is_registered_and_cites_steph_s_words() -> None:
     register = yaml.safe_load(
         (Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8")
