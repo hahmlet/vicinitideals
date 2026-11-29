@@ -23,7 +23,7 @@ import pytest
 import shapely
 
 from flats.encode.load import load_trusted
-from flats.fit.draw import _between_boxes, court_between, draw
+from flats.fit.draw import COURT_BUILDING_LINE_SLIVER_FT, _between_boxes, court_between, draw
 from flats.fit.rectangle import Fitter
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier
 from flats.ingest.quadfit import court_behind_lines, court_in_front_yard, court_yard_lines
@@ -57,6 +57,31 @@ def test_a_court_reaching_past_the_flank_is_in_front_of_the_side_street_building
     assert not court_between(building, court, (FRONT,), building_line=True)
     # Within the tolerance a court flush with the building's face is behind.
     assert not court_between(building, shapely.box(0, 55, 25.9, 90), (SIDE,), building_line=True)
+
+
+def test_a_sliver_under_3_ft_past_the_building_line_is_ignored() -> None:
+    """Steph 2026-11-28, "Ignore under 3 ft" (rulings.yaml
+    ``2026-11-28-corner-court-sliver-3ft``): the skew class of FOLLOWUPS 223,
+    a court whose far corner drifts a foot or two past the side street
+    building line, is behind it; past 3 ft it is not. The ordinary
+    front-yard reading keeps its 1 ft."""
+    building = shapely.box(0, 10, 25, 50)
+    assert COURT_BUILDING_LINE_SLIVER_FT == 3.0
+    # 2.9 ft past the side street building line: ignored.
+    assert not court_between(building, shapely.box(0, 55, 27.9, 90), (SIDE,), building_line=True)
+    # 3.5 ft past: in front of it.
+    assert court_between(building, shapely.box(0, 55, 28.5, 90), (SIDE,), building_line=True)
+    # The window test agrees.
+    for x1, want in ((27.9, False), (28.5, True)):
+        got = _between_boxes(
+            tuple(np.array([v]) for v in (0.0, 10.0, 25.0, 50.0)),
+            tuple(np.array([v]) for v in (0.0, 55.0, x1, 90.0)),
+            np.array([SIDE]),
+            building_line=True,
+        )[0]
+        assert bool(got) is want
+    # Between the building and the street, 2 ft nearer still counts.
+    assert court_between(building, shapely.box(0, 0, 25, 8), (FRONT,))
 
 
 def test_the_window_test_reads_the_building_line_as_the_drawing_test_does() -> None:

@@ -266,6 +266,13 @@ def _box_distance(
 #: between them (:func:`court_between`): drawings round to 0.1 ft, and a
 #: court beside the building starts at the building's own face.
 COURT_BETWEEN_TOL_FT = 1.0
+#: Feet a court may stand past a front or side street building line before
+#: it counts as in front of it (``building_line``; Steph 2026-11-28, rulings.yaml
+#: ``2026-11-28-corner-court-sliver-3ft``: "Ignore under 3 ft"). The skew class
+#: of FOLLOWUPS 223: a side street a degree or two off square drifts the far
+#: corner of a rectangle court a foot or two past the line, which a real plan
+#: trims.
+COURT_BUILDING_LINE_SLIVER_FT = 3.0
 
 
 def court_between(
@@ -289,7 +296,12 @@ def court_between(
     lot line it faces, it comes nearer than the building's closest portion.
     A court behind the building that reaches past the building's flank
     toward a corner's side street stands in front of the side street
-    building line, though the two never face the same stretch of it.
+    building line, though the two never face the same stretch of it. Read
+    so, the court counts only past the line by more than
+    ``COURT_BUILDING_LINE_SLIVER_FT`` (3 ft; Steph 2026-11-28 "Ignore under
+    3 ft", rulings.yaml ``2026-11-28-corner-court-sliver-3ft``), the sliver
+    a street a degree or two off square leaves at a rectangle court's far
+    corner, which a real plan trims.
 
     For each line the building and court are read in the line's own frame --
     along it, and out from it into the lot -- over the stretch of the line
@@ -330,7 +342,8 @@ def court_between(
         cw = c.intersection(window)
         if bw.is_empty or cw.is_empty:
             continue
-        if cw.bounds[1] < bw.bounds[1] - tol:
+        past = max(tol, COURT_BUILDING_LINE_SLIVER_FT) if building_line else tol
+        if cw.bounds[1] < bw.bounds[1] - past:
             return True
     return False
 
@@ -429,7 +442,8 @@ def _between_boxes(
             b_at = np.clip(bu[rows, bn.argmin(axis=1)], lo, hi)
             b_floor = _floor_at(bx0, by0, bx1, by1, b_at, (px, py), (ux, uy), n)
         c_floor = _floor_at(cx0, cy0, cx1, cy1, c_at, (px, py), (ux, uy), n)
-        out |= live & (c_floor < b_floor - tol)
+        past = max(tol, COURT_BUILDING_LINE_SLIVER_FT) if building_line else tol
+        out |= live & (c_floor < b_floor - past)
     return out
 
 

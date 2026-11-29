@@ -4486,3 +4486,26 @@
     - flats/rules/resource_overlays.py
     - flats/config/pipeline.yaml
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+- id: 2026-11-28-corner-court-sliver-3ft
+  kind: ruling
+  date: 2026-11-28
+  scope: {county: multnomah, city: portland}
+  question: >-
+    Portland keeps the parking court entirely behind the front and side
+    street building lines (PCC 33.266.120.C.1.a(1); FOLLOWUPS 223). Where the
+    side street runs a degree or two off square to the front, a rectangle
+    court's far corner drifts a foot or two past the side street building
+    line (about 86 run-137 corner GREENs at 1-3 ft). Ignore a sliver that
+    small?
+  ruling: '"Ignore under 3 ft"'
+  effect: >-
+    A court that stands past a front or side street building line by 3 ft or
+    less is held behind it (flats/fit/draw.py COURT_BUILDING_LINE_SLIVER_FT,
+    read only where parking_behind_building_lines holds: Portland and the
+    Title 33 pockets of unincorporated Multnomah, R5, R7, R10, R20, RF). More
+    than 3 ft still holds the lot out of GREEN (COURT_FRONT_YARD). The
+    ordinary front-yard reading (court between the building and the street
+    over the stretch both face, 1 ft) is unchanged.
+  source: Steph 2026-11-28 (rel13 brief); ../vicinitideals-worktrees/corner-court-223.handoff.md open question 1
+  encoded_in:
+    - flats/fit/draw.py
