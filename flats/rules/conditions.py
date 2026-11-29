@@ -1853,6 +1853,25 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "clackamas_historic_landmark",
+        "site_fact",
+        "The parcel is a Historic Landmark site or inside a Historic District "
+        "of unincorporated Clackamas County, as the County zoning map carries "
+        "the HL and HD overlay (ZDO 707.02). 707.06(C)(4) sends every new "
+        "structure there to a Type II review approved only if its design is "
+        "compatible with the landmark's scale, style, height, detail, "
+        "materials and colours -- a one-off judgement -- and a historic area "
+        "is one of the exceptions ORS 197A.400 leaves to the county "
+        "(rulings.yaml 2026-10-15-clear-objective-green-flag), so the lot is "
+        "RED. Held apart from `historic_resource`, the general question of a "
+        "listing. Assumed unknown: it decides the colour.",
+        evidence=(
+            "the HL and HD polygons of Clackamas County's own zoning layer "
+            "(ZOVER), saved as the unincorporated layer's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "no_existing_dwelling",
         "site_fact",
         "The lot holds no home today. Wilsonville's Village zone writes its "
@@ -2157,6 +2176,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "bethany_asc_1",
     "bethany_asc_1a",
     "bethany_asc_3",
+    "clackamas_historic_landmark",
     "east_hillsboro_city_standards",
     "fairview_outside_storefront_district",
     "gladstone_parking_exception_area",

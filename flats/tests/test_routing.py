@@ -311,6 +311,13 @@ OPEN = {
     "or/clackamas/_unincorporated 510.03 -> 510.04",
     "or/clackamas/_unincorporated 511.03 -> 511.04",
     "or/clackamas/_unincorporated 602.03 -> 602.04",
+    # 2026-11-28 (FOLLOWUPS 222, flats/clack-zdo-overlays): arrived when
+    # 707.06(C)(4) was quoted for the Historic Landmark refusal. The pointers
+    # in 707.06 to 707.04 (zdo.707.txt L209, L312) are the conditional uses of
+    # 707.04(B)(2) -- uses "not otherwise allowed in the underlying zoning
+    # district" -- and the floor-space cap on commercial ones. Read: the pod
+    # is allowed in the district, so it never takes that path.
+    "or/clackamas/_unincorporated 707.06 -> 707.04",
     # 2026-11-08 (FOLLOWUPS 105 round 3): Gladstone Chapter 17.76, Exceptions,
     # fetched with Steph's OK and read. Each dimensional table opens "Except as
     # provided in ... Chapter 17.76"; every subsection relaxes, so no value cites it.
