@@ -44,5 +44,15 @@
    - The coordinator triages the findings: fix it, file a FOLLOWUPS item, or ask Steph.
    A script cannot message a Claude session directly; a file plus the hook is the dependable path.
 
+   **Steph 11-28 follow-on: move the whole workspace (VS Code + Claude) to Proxmox and remote in?**
+   Measured 11-28. Proxmox host: i5-14600KF, 20 threads, 94 GB, load ~23 (saturated), ~12 GB
+   free. This PC: i7-11700F, 16 threads, 32 GB. Findings: (1) nothing here uses a GPU (Claude runs
+   at Anthropic; the scan is CPU geometry), so the 3080 vs 3070 doesn't matter. (2) The host has no
+   spare room for a coordinator plus test runs without slowing 137/138; it would need RAM/CPU
+   reclaimed from other boxes first. (3) Spare laptops as scan workers: not worth it now (copying the
+   data, keeping versions identical, merging and tracing results; laptops sleep). If scan wait
+   hurts again, try this PC as one extra worker first. Recommendation given: keep coordinating
+   on Windows, put only the small monthly runner on Proxmox. No decision from Steph yet.
+
    **Memory note:** credit workers already run with `--bare`. They get CLAUDE.md plus the rules
    file and none of Steph's memory folder, so moving them loses nothing they use today.
