@@ -23,6 +23,29 @@ So the three lines are held at their 6.15 form here, and nowhere else:
   size and the text matrix. 6.16.2 stops scaling it (py-pdf/pypdf#3987), so
   a line break from T* no longer registers where a superscript sits.
 
+pypdf 6.20 changed extraction again, and four more lines are held so pypdf
+6.21.4 (the release that clears the security alerts against 6.19) stores the
+same text 6.19 did. Checked 2026-11-28: every cached book under
+``data/flats/books``, each in the mode its documents declare, came out
+byte-identical under 6.19 and under 6.21.4 with this hold (FOLLOWUPS 224).
+
+- plain, ``crlf_space_check``: a fragment breaks the line when it moves more
+  than 0.8 of a line height from the fragment before it. 6.20 measures from
+  the range of baselines the line has collected (py-pdf/pypdf#4130), so a map
+  label set between two baselines joins the line ("AVE" then "SW 67TH AVE"
+  became "AVE SW 67TH AVE").
+- plain, ``get_text_operands``, and layout, ``TextStateParams.word_tx``: a
+  run's width is measured on its decoded characters. 6.20 measures a simple
+  font on the raw byte codes, which gives a remapped glyph (a bullet, an em
+  dash, a curly quote) another width and so adds or drops the space after it.
+- layout, ``TextStateManager.add_tm``: each Td/Tm stacks a new text matrix.
+  6.20 folds it into the one below; on Washington County's CDC chapter 106
+  that alone added one blank line (inside the notification-list fee text).
+
+Each held line is pypdf's own 6.19 rule written into the 6.21.4 function
+(origins cited at each entry of ``_HELD``); the rest of pypdf, the parser the
+security fixes touch included, runs unpatched.
+
 Each patch rewrites one line by exact text. If a later pypdf changes the
 line, the rewrite finds nothing and ``held_extraction`` raises rather than
 extract under a rule nobody chose. Re-verify the corpus against the new
@@ -39,15 +62,25 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from types import FunctionType
 
-#: (module, qualified name, the line pypdf ships, the line the corpus was
-#: read under, module globals the held line needs that pypdf no longer imports)
-_HELD: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
+_EXTRACTION = "pypdf._text_extraction"
+_EXTRACTOR = "pypdf._text_extraction._text_extractor"
+
+#: (module the function is defined in, qualified name, the line pypdf ships,
+#: the line the corpus was read under, module globals the held line needs that
+#: pypdf no longer imports, the module whose attribute is swapped -- the
+#: defining module unless another module imported the function by name).
+#: Every shipped line is pypdf 6.21.4's; every held line restores pypdf 6.19.0
+#: (the 6.15 rules plus the hold as it stood under 6.19).
+_HELD: tuple[tuple[str, str, str, str, tuple[str, ...], str], ...] = (
     (
+        # 6.16.2 rounds (py-pdf/pypdf#3992); 6.20.1 also scales the space width
+        # by the text matrix (``page_space_tx``). The held line uses neither.
         "pypdf._text_extraction._layout_mode._fixed_width_page",
         "recurse_to_target_op",
-        "spaces = round(excess_tx / _tj.space_tx) if excess_tx > 0 else 0",
+        "spaces = round(excess_tx / page_space_tx) if excess_tx > 0 and page_space_tx else 0",
         "spaces = int(excess_tx // _tj.space_tx) if _tj.space_tx else 0",
         (),
+        "",
     ),
     (
         "pypdf._text_extraction._layout_mode._text_state_params",
@@ -55,14 +88,79 @@ _HELD: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         "+ len(word) * self.Tc",
         "+ self.Tc",
         (),
+        "",
     ),
     (
-        "pypdf._text_extraction._text_extractor",
+        # Layout-mode run width. 6.20 measures a simple font's run on the raw
+        # byte codes (``_raw_chars``); pypdf 6.19.0
+        # _text_extraction/_layout_mode/_text_state_params.py
+        # TextStateParams.word_tx measured the decoded characters
+        # (``_decoded_value``), so an em dash or curly quote read as the
+        # default width and the gap after it as a space ("Note— See"). The
+        # held line decodes as 6.21.4 decodes the run's text; 6.19's
+        # utf-8 fallback for a byte the encoding lacks is not carried (no
+        # cached book has one: the texts agree character for character).
+        "pypdf._text_extraction._layout_mode._text_state_params",
+        "TextStateParams.word_tx",
+        "word = self._raw_chars",
+        "word = (\n"
+        "                \"\".join(self.font.encoding.get(x, chr(x)) for x in self.value)\n"
+        "                if isinstance(self.font.encoding, dict)\n"
+        "                else self._raw_chars\n"
+        "            )",
+        (),
+        "",
+    ),
+    (
+        # Layout-mode text matrices. 6.20 folds a Td/Tm into the text matrix
+        # below it instead of stacking it; pypdf 6.19.0
+        # _text_extraction/_layout_mode/_text_state_manager.py
+        # TextStateManager.add_tm always stacked it (the else branch).
+        "pypdf._text_extraction._layout_mode._text_state_manager",
+        "TextStateManager.add_tm",
+        'if top.get("is_text") and not top.get("is_render"):',
+        "if False:",
+        (),
+        "",
+    ),
+    (
+        _EXTRACTOR,
         "TextExtraction._handle_tl",
-        "self.TL = float(operands[0] if operands else 0.0)\n",
+        "self.TL = _get_number_operand(operands, 0, 0.0)\n",
         "scale_x = math.sqrt(self.tm_matrix[0] ** 2 + self.tm_matrix[2] ** 2)\n"
-        "    self.TL = float(operands[0] if operands else 0.0) * self.font_size * scale_x\n",
+        "    self.TL = _get_number_operand(operands, 0, 0.0) * self.font_size * scale_x\n",
         ("math",),
+        "",
+    ),
+    (
+        # Plain-mode line breaks. 6.20 (py-pdf/pypdf#4130) measures a fragment's
+        # vertical move against the baseline range of the line so far, so a
+        # label set between two baselines ("AVE" / "SW 67TH AVE") joins the
+        # line. pypdf 6.19.0 _text_extraction/__init__.py crlf_space_check
+        # measured it against the previous fragment only:
+        # ``if abs(moved_height) > 0.8 * min(...)``. The rest of the 6.21.4
+        # function then does what 6.19's did; the range it still tracks is
+        # never read.
+        _EXTRACTION,
+        "crlf_space_check",
+        "distance = 0.0 if lower <= axis <= upper else min(abs(axis - lower), abs(axis - upper))",
+        "distance = abs(moved_height)",
+        (),
+        _EXTRACTOR,
+    ),
+    (
+        # Plain-mode run width, which decides whether a gap is a space. 6.20
+        # measures a simple font's run on the raw byte codes; pypdf 6.19.0
+        # (_text_extraction/__init__.py get_display_str, and the str branch of
+        # _text_extractor.py TextExtraction._handle_tj) measured it on the
+        # decoded characters, so a glyph the encoding remaps (a bullet) read
+        # as another width: "•Concentrated" rather than "• Concentrated".
+        _EXTRACTION,
+        "get_text_operands",
+        "for char in (raw_characters or text):",
+        "for char in text:",
+        (),
+        _EXTRACTOR,
     ),
 )
 
@@ -71,26 +169,37 @@ _compiled: list[tuple[object, str, object, object]] | None = None
 
 
 def _rewrite(
-    module_name: str, qualname: str, shipped: str, held: str, needs: tuple[str, ...]
+    module_name: str,
+    qualname: str,
+    lines: list[tuple[str, str]],
+    needs: tuple[str, ...],
+    bound_in: str,
 ) -> tuple[object, str, object, object]:
     module = importlib.import_module(module_name)
-    owner: object = module
+    owner: object = importlib.import_module(bound_in) if bound_in else module
     *path, name = qualname.split(".")
     for part in path:
         owner = getattr(owner, part)
     original = getattr(owner, name)
-    source = textwrap.dedent(inspect.getsource(original))
-    if source.count(shipped) != 1:
+    if bound_in and original is not getattr(module, name):
         raise RuntimeError(
-            f"pypdf {qualname} no longer carries the line held by "
-            f"flats.provenance.pdf_hold ({shipped.strip()!r}); re-verify the "
-            "stored corpus against this pypdf before changing the hold"
+            f"pypdf {bound_in}.{name} is no longer {module_name}.{name}; "
+            "re-verify the stored corpus against this pypdf before changing the hold"
         )
+    source = textwrap.dedent(inspect.getsource(original))
+    for shipped, held in lines:
+        if source.count(shipped) != 1:
+            raise RuntimeError(
+                f"pypdf {qualname} no longer carries the line held by "
+                f"flats.provenance.pdf_hold ({shipped.strip()!r}); re-verify the "
+                "stored corpus against this pypdf before changing the hold"
+            )
+        source = source.replace(shipped, held)
     for needed in needs:
         module.__dict__.setdefault(needed, importlib.import_module(needed))
     namespace: dict[str, object] = {}
-    code = compile(source.replace(shipped, held), inspect.getsourcefile(original) or "", "exec")
-    # pypdf's own source with one line changed, run in pypdf's own module
+    code = compile(source, inspect.getsourcefile(original) or "", "exec")
+    # pypdf's own source with the held lines changed, run in pypdf's own module
     # namespace so every other name resolves exactly as it would unpatched.
     exec(code, module.__dict__, namespace)  # noqa: S102
     replacement = namespace[name]
@@ -102,7 +211,18 @@ def _rewrite(
 def _patches() -> list[tuple[object, str, object, object]]:
     global _compiled
     if _compiled is None:
-        _compiled = [_rewrite(*held) for held in _HELD]
+        # One rewrite per function: two held lines in the same function (word_tx
+        # holds two) must land in one copy of its source, not two copies that
+        # each undo the other.
+        grouped: dict[tuple[str, str, str], tuple[list[tuple[str, str]], set[str]]] = {}
+        for module_name, qualname, shipped, held, needs, bound_in in _HELD:
+            lines, wanted = grouped.setdefault((module_name, qualname, bound_in), ([], set()))
+            lines.append((shipped, held))
+            wanted.update(needs)
+        _compiled = [
+            _rewrite(module_name, qualname, lines, tuple(sorted(wanted)), bound_in)
+            for (module_name, qualname, bound_in), (lines, wanted) in grouped.items()
+        ]
     return _compiled
 
 
