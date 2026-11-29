@@ -629,17 +629,24 @@ code:
 #   and a certified engineering geology report on land in a High or
 #   Moderate susceptibility zone or within 250 ft of a lot in one
 #   (#L308-L313, L351-L362); no use is prohibited and no number is set. The
-#   county's adopted Landslide Study Area Maps are not held or published;
-#   ruling 2026-10-05-landslide-slopes-declined builds no landslide layer.
+#   county's adopted Landslide Study Area Maps are not held or published.
+#   Coordinator 2026-11-28 (rel13, ruling
+#   2026-11-28-washington-landslide-yellow-note), as Gladstone: a lot holding
+#   a DOGAMI SLIDO deposit or scarp is YELLOW with the geology-report note
+#   (quadfit washington_landslide / _scarp, flags only). SLIDO under-reaches
+#   the county's susceptibility zones and their 250 ft.
 #   421 Floodplain and Drainage Hazard Area. A "flood area" is a floodplain
 #   or a drainage hazard area (cdc.421.floodplain-drainage-hazard.txt#L93).
 #   In one the pod is not a listed use: Type II admits one detached dwelling
 #   or one middle housing duplex on a pre-1984 parcel short of ground
 #   outside it (#L318-L326, L405-L412), Type III a parking area for
 #   adjacent multi-dwelling development (#L413-L420). The FEMA floodplain is
-#   YELLOW on `fema_sfha` (ruling 2026-10-06-fema-fringe-stays-yellow) and
-#   the floodway carved; the current FEMA layer touches no green (overlay
-#   inventory, run 128). Drainage hazard areas are mapped only on the Army
+#   carved here (quadfit washington_flood_area), as Clackamas's is: Steph
+#   2026-11-28, "Red, like Clackamas" (ruling
+#   2026-11-28-washington-flood-area-red); a pod clear of it keeps
+#   `fema_sfha`'s YELLOW. The floodway is carved everywhere; the current FEMA
+#   layer touches no green (overlay inventory, run 128). Drainage hazard
+#   areas are mapped only on the Army
 #   Corps "Floodplain Series" of 1974-1983, "on file" at the county
 #   (#L36-L46): not held, not published. 421-3.1's engineer's delineation
 #   within 250 ft of a mapped boundary (#L189-L196) is paperwork. 421 also

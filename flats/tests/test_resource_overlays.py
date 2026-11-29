@@ -552,7 +552,7 @@ def test_clackamas_s_mapped_landslides_carve_the_ground_and_flag_the_lot(quadfit
     assert permits_on({f"ovl_{key}_core": True}) == ()
     held = load_pipeline().datasets[f"overlay_{key}"]
     assert held.url.endswith(layer) and held.bbox_4326 is not None
-    assert list(held.serves) == ["or/clackamas/_unincorporated", "or/clackamas/gladstone"]
+    assert list(held.serves) == ["or/clackamas/_unincorporated", "or/clackamas/gladstone", "or/washington/_unincorporated"]
 
 
 @pytest.mark.parametrize("key", ["gladstone_landslide", "gladstone_landslide_scarp"])
@@ -633,7 +633,7 @@ def test_clackamas_s_floodplain_district_is_carved_and_the_fringe_flag_stays(qua
     assert "fema_sfha" in BY_KEY and "clackamas_fmd" not in BY_KEY and "clackamas_fmd" not in CLEARED
     assert permits_on({"ovl_clackamas_fmd": True}) == ()
     others = [k for k, o in quadfit_specs.items() if o.get("source") == "fema_sfha" and o["action"] == "carve"]
-    assert others == ["clackamas_fmd"]
+    assert others == ["clackamas_fmd", "washington_flood_area"]  # rel13: Washington County, the same ban
     text = fmd["citation"]
     assert "845.01(3)" in text and "703.04" in text and "703.05(J)" in text
     store = ProvenanceStore()
@@ -1186,3 +1186,55 @@ def test_a_county_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> N
     got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
+WASHCO = "washington_unincorporated"
+WASHCO_FLOOD_RED = "2026-11-28-washington-flood-area-red"
+WASHCO_SLIDE = "2026-11-28-washington-landslide-yellow-note"
+
+
+def test_washington_county_s_flood_area_is_carved_like_clackamas(quadfit_specs) -> None:
+    """CDC 421: a flood area is a floodplain or drainage hazard area (421-2.4),
+    and in it only the listed uses are approved -- a house or a duplex on a
+    pre-1984 parcel (421-5.1, 421-5.21), a parking area for adjacent
+    multi-dwelling development (421-6.1); not the quadplex. Steph 2026-11-28,
+    "Red, like Clackamas": the fringe is carved in the unincorporated county,
+    and the lot keeps fema_sfha's closer look."""
+    carve, fringe = quadfit_specs["washington_flood_area"], quadfit_specs["fema_sfha"]
+    assert carve["action"] == "carve" and carve["source"] == "fema_sfha"
+    assert carve["jurisdictions"] == [WASHCO] and carve.get("buffer_ft", 0) == 0
+    assert fringe["action"] == "flag" and fringe["jurisdictions"] == "all"
+    assert "washington_flood_area" not in BY_KEY and "washington_flood_area" not in CLEARED
+    assert "421-2.4" in carve["citation"] and "421-5.21" in carve["citation"]
+    store = ProvenanceStore()
+    doc = "or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt"
+    assert "Flood area. A floodplain or drainage hazard area" in store.quote(f"{doc}#L93")
+    duplex = " ".join(store.quote(f"{doc}#L405-L409").split())
+    assert "One Middle Housing Duplex" in duplex
+    register = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8"))
+    [entry] = [e for e in register if e["id"] == WASHCO_FLOOD_RED]
+    assert "Red, like Clackamas" in entry["ruling"]
+
+
+@pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])
+def test_washington_county_s_landslide_ground_is_flagged_like_gladstone(quadfit_specs, key) -> None:
+    """CDC 410-4.1 B: an engineering geology report before the application on
+    landslide-susceptible ground; no bar. The county's maps are not published,
+    so the state's SLIDO layers stand in, as Gladstone's (coordinator
+    2026-11-28): YELLOW with the note, flagged only, never carved."""
+    site = quadfit_specs[key]
+    source = key.replace("washington", "clackamas")
+    assert site["action"] == "flag" and site["source"] == source
+    assert site["jurisdictions"] == [WASHCO]
+    assert "410-4.1 B" in site["citation"] and WASHCO_SLIDE in site["citation"]
+    assert f"{key}_core" not in quadfit_specs
+    area = BY_KEY[key]
+    assert "geology report" in area.words and area.column in S5O_COLUMNS and not area.red_ruling
+    inside = lot_from_row(row(jurisdiction=WASHCO, **{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=(key,)))
+    assert got.triage is Triage.yellow and CLOSER_LOOK_RESOURCE in got.reasons
+    report = " ".join(ProvenanceStore().quote(
+        "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L351-L356"
+    ).split())
+    assert "engineering geology report" in report

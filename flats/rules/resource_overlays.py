@@ -413,6 +413,25 @@ PERMITS: tuple[Permit, ...] = (
         "studies before issuing a building permit for ... construction ... involving soils with "
         "restrictive features such as instability'); ruling 2026-11-18-gladstone-landslide-yellow-note",
     ),
+    # Washington County asks the same of its landslide study ground, a geology
+    # report before the application (CDC 410-4.1 B); its own maps are not
+    # published, so the state's stands in, flagged only (coordinator
+    # 2026-11-28, ruling 2026-11-28-washington-landslide-yellow-note).
+    Permit(
+        "washington_landslide",
+        "a landslide deposit on the state's landslide map (Washington County requires an "
+        "engineering geology report before the development application)",
+        "CDC 410-4.1 B (an engineering geology report stamped by an Oregon certified engineering "
+        "geologist before the development application, on High or Moderate landslide "
+        "susceptibility ground or within 250 ft of it); ruling 2026-11-28-washington-landslide-yellow-note",
+    ),
+    Permit(
+        "washington_landslide_scarp",
+        "a landslide scarp on the state's landslide map (Washington County requires an "
+        "engineering geology report before the development application)",
+        "CDC 410-4.1 B (an engineering geology report before the development application on "
+        "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
+    ),
 )
 
 BY_KEY: Mapping[str, Permit] = {p.key: p for p in PERMITS}

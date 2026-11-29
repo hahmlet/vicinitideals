@@ -1382,7 +1382,7 @@ datasets:
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/11
     fields: [UNIQUE_ID, TYPE_MOVE, MOVE_CLASS, DEEP_SHAL, CONFIDENCE, AGE, REF_ID_COD]
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
-    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone]
+    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
   overlay_clackamas_landslide_scarp:
     kind: arcgis
     label: DOGAMI landslide inventory (SLIDO) scarp flanks
@@ -1390,7 +1390,7 @@ datasets:
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/3
     fields: [UNIQUE_ID, REF_ID_COD]
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
-    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone]
+    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
 
   overlay_tualatin_nrpo:
     kind: arcgis

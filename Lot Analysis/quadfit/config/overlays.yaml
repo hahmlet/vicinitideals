@@ -872,6 +872,37 @@ overlays:
     coverage:
       gladstone: {grade: B, note: "DOGAMI SLIDO 4.6 scarp flanks (SLIDO_Inventory layer 3), read as part of the landslide ground. Touch-only; none touched a Gladstone green in run 128"}
 
+  # Washington County (CDC 410-4, read whole 2026-11-28, lane
+  # wash-bvt-chapters). On "lands shown on adopted Landslide Study Area Maps"
+  # a pre-application conference is held and "An engineering geology report
+  # prepared and stamped by an Oregon certified engineering geologist shall be
+  # submitted" for High or Moderate susceptibility ground or land within 250
+  # ft of a lot in it (410-4.1 A-B); no use is barred and no number set. The
+  # county's maps are not published. Coordinator 2026-11-28 (rel13), as
+  # Gladstone (2026-11-18-gladstone-landslide-yellow-note): YELLOW with the
+  # geology-report note, the state's SLIDO deposits and scarp flanks standing
+  # in (rulings.yaml 2026-11-28-washington-landslide-yellow-note). Flagged
+  # only, never carved. SLIDO maps known landslides, not the county's
+  # susceptibility zones or their 250 ft reach, so it under-reaches them.
+  - key: washington_landslide
+    source: clackamas_landslide
+    name: "Washington County landslide study ground (CDC 410-4) -- the lot that holds any of a state-mapped landslide deposit"
+    action: flag
+    jurisdictions: [washington_unincorporated]
+    citation: "Washington County CDC 410-4: 'Lands shown on adopted Landslide Study Area Maps ... are subject to requirements of this Section'; 410-4.1 B: 'An engineering geology report prepared and stamped by an Oregon certified engineering geologist shall be submitted for review and approval by the Building Official prior to submittal of a development application' for land within a High or Moderate Susceptibility zone or within 250 feet of a lot or parcel in one; ruling 2026-11-28-washington-landslide-yellow-note (state-mapped landslide ground: yellow with a note). flats/provenance/docs/or/washington/_unincorporated/cdc.410.grading-drainage.txt#L309-L313,L341-L365"
+    confidence: verified
+    coverage:
+      washington_unincorporated: {grade: C, note: "DOGAMI SLIDO 4.6 landslide deposits (SLIDO_Inventory layer 11), the state's inventory standing in for the county's unpublished Landslide Study Area Maps: those map susceptibility zones and reach 250 ft beyond them, so this under-reaches them. The layer's bbox (-123.25..-122.20, 45.15..45.75) leaves out the far west and north rural county. Touch-only; flags only, so it never takes ground"}
+  - key: washington_landslide_scarp
+    source: clackamas_landslide_scarp
+    name: "Washington County landslide study ground (CDC 410-4) -- the lot that holds any of a state-mapped landslide scarp flank"
+    action: flag
+    jurisdictions: [washington_unincorporated]
+    citation: "Washington County CDC 410-4.1 B (an engineering geology report before the development application on landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note. flats/provenance/docs/or/washington/_unincorporated/cdc.410.grading-drainage.txt#L341-L365"
+    confidence: verified
+    coverage:
+      washington_unincorporated: {grade: C, note: "DOGAMI SLIDO 4.6 scarp flanks (SLIDO_Inventory layer 3), read as part of the landslide ground; drawn only where a lidar inventory exists. Touch-only"}
+
   # ZDO 845.01(3), the Floodplain Management District (FOLLOWUPS 204; Section
   # 703 read 2026-11-18): "Development of triplexes, quadplexes, townhouses,
   # and cottage clusters ... is prohibited in the Floodplain Management
@@ -904,6 +935,31 @@ overlays:
     confidence: verified
     coverage:
       clackamas_unincorporated: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; 703.04(B) leaves the exact boundary to the Planning Director"}
+
+  # Washington County's flood area (CDC 421, read whole 2026-11-28, lane
+  # wash-bvt-chapters). A "flood area" is "A floodplain or drainage hazard
+  # area" (421-2.4), the floodplain FEMA's 2018 FIRM and FIS (421-1.1 A), and
+  # in it development is approved only for the listed uses: Type II one
+  # detached dwelling or one middle housing duplex on a pre-1984 parcel
+  # short of ground outside it (421-5.1, 421-5.21), Type III a parking area
+  # for adjacent multi-dwelling development (421-6.1). The quadplex and the
+  # townhouse are not listed. Steph ruled it 2026-11-28, "Red, like
+  # Clackamas" (flats/config/rulings.yaml
+  # 2026-11-28-washington-flood-area-red): the fringe is carved in the
+  # unincorporated county as clackamas_fmd carves Clackamas's, so a lot whose
+  # pod cannot stand clear is RED and one whose pod fits clear keeps
+  # fema_sfha's flag. The drainage hazard areas (Army Corps "Floodplain
+  # Series" 1974-1983, on file at the county only) are not held.
+  - key: washington_flood_area
+    source: fema_sfha
+    name: "Washington County flood area (floodplain) -- the quadplex and townhouse are not listed uses in it (CDC 421-5, 421-6)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [washington_unincorporated]
+    citation: "Washington County CDC 421-2.4: 'Flood area. A floodplain or drainage hazard area'; 421-1.1 A: the 'Flood Insurance Rate Map, Washington County, Oregon,' effective October 19, 2018, and its Flood Insurance Study adopted by reference; 421-5.1 and 421-5.21: through a Type II procedure only one detached dwelling, or one middle housing duplex, on a parcel lawfully created prior to March 26, 1984 short of area outside the flood area; 421-6.1: Type III, a parking area for adjacent multi-dwelling development. flats/provenance/docs/or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L11-L21,L93,L318-L326,L405-L420"
+    confidence: verified
+    coverage:
+      washington_unincorporated: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The drainage hazard areas of 421-1.2 (Army Corps Floodplain Series 1974-1983, on file at the county) are not held or published, so they are not carved"}
 
   # ---------------- West Linn -----------------------------------------------
   # The most detailed environmental code in the corpus, and it answers cleanly.

@@ -4425,3 +4425,64 @@
   source: Steph 2026-11-28 (chat, via the coordinator's rel13 brief); ../vicinitideals-worktrees/clack-zdo-overlays.handoff.md open question 4
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml
+- id: 2026-11-28-washington-flood-area-red
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County's flood area (CDC 421-2.4, a floodplain or drainage
+    hazard area) admits only listed uses -- one detached dwelling or one
+    middle housing duplex on a pre-1984 parcel (421-5.1, 421-5.21), a
+    parking area for adjacent multi-dwelling development (421-6.1); the
+    quadplex and the townhouse are not listed. Clackamas's flood ban was made
+    RED (2026-11-18-clackamas-flood-ban-red). Keep Washington County YELLOW,
+    or make it RED too?
+  ruling: '"Red, like Clackamas"'
+  effect: >-
+    In unincorporated Washington County quadfit carves FEMA's special flood
+    hazard area out of the buildable ground (overlays.yaml
+    washington_flood_area, source fema_sfha), as clackamas_fmd does: a lot
+    where the building, court and drive cannot be fitted clear of it is RED,
+    one where they fit clear keeps fema_sfha's YELLOW. Narrows
+    2026-10-06-fema-fringe-stays-yellow for this county. The drainage hazard
+    areas (Army Corps Floodplain Series 1974-1983, on file at the county) are
+    not held, so they are not carved. Overlay inventory (run 128): the FEMA
+    layer touches no Washington County green. Needs the s5o stage re-run on
+    137 before a bound sees it.
+  source: Steph 2026-11-28 (chat, via the coordinator's rel13 brief); ../vicinitideals-worktrees/wash-bvt-chapters.handoff.md open question 1
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+- id: 2026-11-28-washington-landslide-yellow-note
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County CDC 410-4.1 B asks an engineering geology report before
+    the development application on landslide-susceptible ground (High or
+    Moderate susceptibility, or within 250 ft of a lot in it), as Gladstone
+    asks a study (2026-11-18-gladstone-landslide-yellow-note). The county's
+    Landslide Study Area Maps are not published. Hold those lots?
+  ruling: >-
+    Coordinator's call 2026-11-28, the same as Gladstone's: YELLOW with the
+    geology-report note, the state's landslide map standing in.
+  effect: >-
+    An unincorporated Washington County lot holding a DOGAMI SLIDO 4.6
+    landslide deposit or scarp flank (the layers Gladstone reads) is YELLOW
+    with RESOURCE-PERMIT washington_landslide / washington_landslide_scarp
+    (CLOSER_LOOK_RESOURCE); flagged only, never carved, never RED on this
+    ground alone. SLIDO maps known landslides, not the county's
+    susceptibility zones or their 250 ft reach, so lots on susceptible ground
+    with no mapped slide stay as screened. Narrows
+    2026-10-05-landslide-slopes-declined for this county. Needs the s5o stage
+    re-run on 137 before a bound sees it.
+  source: coordinator 2026-11-28 (rel13 brief); ../vicinitideals-worktrees/wash-bvt-chapters.handoff.md open question 2
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/pipeline.yaml
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
