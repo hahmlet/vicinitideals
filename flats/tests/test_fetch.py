@@ -380,6 +380,70 @@ def test_half_a_space_inside_a_word_is_not_a_space() -> None:
     assert pdf_to_text(_two_runs(1.2)).strip() == "regulatio ns"
 
 
+def _helvetica_page(stream: str) -> bytes:
+    """One page, Helvetica as /F1, the given content stream."""
+    from io import BytesIO
+
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=300, height=200)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
+    )
+    content = DecodedStreamObject()
+    content.set_data(stream.encode())
+    page[NameObject("/Contents")] = writer._add_object(content)
+    buf = BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def _unheld(data: bytes, **mode: str) -> str:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    return PdfReader(BytesIO(data)).pages[0].extract_text(**mode).strip()
+
+
+def test_character_spacing_moves_a_run_end_once_not_once_per_character() -> None:
+    # pypdf 6.16.1 adds Tc once per character of a run, not once per run; the
+    # end of "regulatio" then moves 8 Tc further right, and the gap to "ns"
+    # shrinks under a space. The store holds what 6.15 read (pdf_hold).
+    from flats.provenance.fetch import pdf_to_text
+
+    gap = 46.02 + 9 + 0.5 * 3.336
+    data = _helvetica_page(
+        f"BT /F1 12 Tf 1 Tc 10 100 Td (regulatio) Tj {gap:.3f} 0 Td (ns) Tj ET"
+    )
+
+    held = pdf_to_text(data).strip()
+    assert held == "regulatio  ns"
+    assert _unheld(data, extraction_mode="layout") != held
+
+
+def test_text_leading_is_scaled_by_the_font_size_so_a_superscript_stays_on_its_line() -> None:
+    # pypdf 6.16.2 stopped scaling TL by the font size and text matrix
+    # (py-pdf/pypdf#3987), so T* after a small TL no longer breaks the line:
+    # Gresham's "L/SUR" and its footnote "14" fused into "L/SUR14".
+    from flats.provenance.fetch import pdf_to_text
+
+    data = _helvetica_page("BT /F1 12 Tf 10 100 Td 1 TL (L/SUR) Tj T* (14) Tj ET")
+
+    held = pdf_to_text(data, extraction="plain").strip()
+    assert held == "L/SUR\n14"
+    assert _unheld(data) != held
+
+
 def test_the_hold_is_scoped_to_the_extraction() -> None:
     # The patches are module attributes of pypdf; outside the block pypdf is
     # its own shipped self, so nothing else in the process inherits the hold.
