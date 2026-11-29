@@ -40,6 +40,33 @@ notes: >-
   read as binding the pod. Density rounding (17.30.20 D) and the
   flood-and-slope density transfer (17.30.20 B) are not applied.
 
+  17.30.20 B.3 IS NOT ONLY A TRANSFER (FOLLOWUPS 232, recorded 2026-11-29).
+  The maximum is "the lesser of" NSA times the zone maximum and USA times the
+  zone maximum times 1.5 (sdc.17.30.txt#L77-L85), so on a site whose
+  restricted development area is more than a third of its net site area the
+  second formula is the tighter one. The restricted development areas
+  (slopes of 25 percent or more, protected water features and their 17.60.30
+  setbacks) are those "shown on the City of Sandy Zoning Map"
+  (sdc.17.60.txt#L141) and no tracing of them is held, so that tightening is
+  NOT MEASURED. It is a gap, not a reading: nothing here guesses the
+  restricted area.
+
+  THE FLOOD BAN IS READ AND CARVED RED (FOLLOWUPS 232, 2026-11-29). 17.60
+  permits "No new residential structures ... with the exception of
+  Subsection 17.60.40.B.3." in the Area of Special Flood Hazard
+  (sdc.17.60.txt#L660), the FSH district takes in FEMA's special flood
+  hazard areas (#L62), and B.3 is a single-family residence or duplex
+  (#L193, #L415). Single-family is single detached (17.10.30#L143-L144) and a
+  row house is its own type (#L162), so neither the pod on one lot nor on
+  four unit lots reaches the exception: in Sandy's flood area the pod is
+  barred. The coordinator made it RED 2026-11-29 by analogy to Steph's
+  Washington County ruling, Steph to confirm (rulings.yaml
+  2026-11-29-sandy-flood-area-red; the 10-06 fringe ruling covers fringe
+  development the code allows with standards, not an outright ban): quadfit
+  carves the fringe in Sandy (overlays.yaml sandy_flood_area), so a lot whose
+  pod cannot stand clear of it is RED, and one whose pod fits clear stays
+  YELLOW through the fema_sfha flag. None is GREEN.
+
 ingest:
   geoid: null
   juris_city_codes:
@@ -892,6 +919,23 @@ zones:
       exempt: true
       cite: Sandy SDC 17.38.30, the R-2 standards print no impervious surface limit
       quote: "or/clackamas/sandy/17.38/17.38.30.txt#L21"
+      variants:
+        # Bornstedt Village Overlay (FOLLOWUPS 232, 2026-11-29). 17.54.80's
+        # "Building Site Coverage" row prints for R2 "Maximum--75 percent
+        # maximum for multi-family", and 17.10.30 defines that coverage as
+        # "percent of a development site covered, including all gravel and
+        # paved surface areas and areas encompassed by buildings" -- buildings
+        # and paving together, which is this field. Multi-family is "At least
+        # three dwelling units ... on a lot" (17.10.30#L166): the pod on one
+        # lot. On four unit lots it is row houses, which are not multi-family
+        # (ruling 2026-10-22-sandy-row-houses-not-multi-family), so the row
+        # does not reach them and the base stands.
+        - value: 75
+          when: [sandy_bornstedt_village]
+          unless: [unit_lots]
+          cite: Sandy SDC 17.54.80, BVO building site coverage, R2 75 percent maximum for multi-family; 17.10.30 lot coverage includes all gravel and paved surface areas and buildings
+          quote: "or/clackamas/sandy/17.54/17.54.80.txt#L6,L20"
+          via: "or/clackamas/sandy/17.10/17.10.30.txt#L166,L574"
     min_landscaped_pct:
       value: 25
       cite: Sandy SDC 17.38.30, multi-family landscaping 25% minimum
@@ -1047,6 +1091,23 @@ zones:
       exempt: true
       cite: Sandy SDC 17.40.30, the R-3 standards print no impervious surface limit
       quote: "or/clackamas/sandy/17.40/17.40.30.txt#L19"
+      variants:
+        # Bornstedt Village Overlay (FOLLOWUPS 232, 2026-11-29). 17.54.80's
+        # "Building Site Coverage" row prints for R3 "Maximum--75 percent
+        # maximum for multi-family", and 17.10.30 defines that coverage as
+        # "percent of a development site covered, including all gravel and
+        # paved surface areas and areas encompassed by buildings" -- buildings
+        # and paving together, which is this field. Multi-family is "At least
+        # three dwelling units ... on a lot" (17.10.30#L166): the pod on one
+        # lot. On four unit lots it is row houses, which are not multi-family
+        # (ruling 2026-10-22-sandy-row-houses-not-multi-family), so the row
+        # does not reach them and the base stands.
+        - value: 75
+          when: [sandy_bornstedt_village]
+          unless: [unit_lots]
+          cite: Sandy SDC 17.54.80, BVO building site coverage, R3 75 percent maximum for multi-family; 17.10.30 lot coverage includes all gravel and paved surface areas and buildings
+          quote: "or/clackamas/sandy/17.54/17.54.80.txt#L6,L20"
+          via: "or/clackamas/sandy/17.10/17.10.30.txt#L166,L574"
     min_landscaped_pct:
       value: 25
       cite: Sandy SDC 17.40.30, landscaping 25% minimum

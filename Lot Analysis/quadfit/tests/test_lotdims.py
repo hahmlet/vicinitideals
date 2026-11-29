@@ -283,7 +283,7 @@ def test_on_a_rectangle_all_nine_forms_give_the_same_two_numbers():
     for m in sorted(WIDTH_MEASURES):
         o = dimensions(
             RECT, RECT_EDGES, [0.0], "A",
-            width_measure=m, front_setback_ft=20.0,
+            width_measure=m, front_setback_ft=20.0, rear_setback_ft=20.0,
         )
         assert o is not None and o.width_ft == 50.0, m
     for m in sorted(DEPTH_MEASURES):
@@ -1626,3 +1626,111 @@ def test_a_lot_line_a_thousandth_of_a_foot_out_of_square_is_still_100_ft_deep():
     got = dimensions(leaning, edges, [0.0], "A", depth_measure="average")
     assert got is not None
     assert got.depth_ft == pytest.approx(100.0, abs=0.05)
+
+
+def test_wilsonville_is_measured_at_the_building_line_not_the_mean():
+    """WDC 4.122, 4.123 and 4.124 print "Minimum lot width at building line",
+    and the coordinator ruled 2026-11-29 (flats rel14-b, FOLLOWUPS 232) that
+    the city is measured the way it defines it. On the wedge that is the
+    width 15 ft back from the street (R and PDR fronts under 10,000 sq ft),
+    36 ft, where the mean the city was measured with before read 50 -- a
+    lot that passed a 40 ft row on the mean and fails it at the line."""
+    from common import load_rules
+
+    wilsonville = load_rules().jurisdictions["wilsonville"]
+    assert wilsonville.lot_width_measure == "building_line"
+    for zone in ("R", "PDR3", "PDR4"):
+        rule = wilsonville.rule_for(zone)
+        setback = rule.effective_setback_front_ft(5000.0)
+        assert setback == 15.0, zone
+        at_line = dimensions(
+            WEDGE, WEDGE_EDGES, [0.0], "A",
+            width_measure=wilsonville.lot_width_measure, front_setback_ft=setback,
+        )
+        mean = dimensions(
+            WEDGE, WEDGE_EDGES, [0.0], "A",
+            width_measure="mean_width", front_setback_ft=setback,
+        )
+        assert at_line is not None and at_line.width_ft == 36.0, zone
+        assert mean is not None and mean.width_ft == 50.0
+        assert at_line.width_ft < 40.0 <= mean.width_ft
+
+
+# --- FOLLOWUPS 234: second widths, and the cities measured from 2026-11-29 ---
+
+
+def test_the_front_line_and_the_setback_lines_mean_on_the_wedge():
+    """West Linn's first row is taken AT the front lot line (30.2 ft half a
+    foot in, where the wedge is 30 ft at the street); Canby's is the mean of
+    the widths at the front and rear setback lines (36 at 15 ft, 62 at 80 ft:
+    49)."""
+    at_front = dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="front_line")
+    assert at_front is not None and at_front.width_ft == 30.2
+    canby = dimensions(
+        WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="setback_lines_mean",
+        front_setback_ft=15.0, rear_setback_ft=20.0,
+    )
+    assert canby is not None and canby.width_ft == 49.0
+    # Without the rear setback there is no rear setback line: refused, not guessed.
+    assert dimensions(
+        WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="setback_lines_mean",
+        front_setback_ft=15.0,
+    ) is None
+
+
+def test_a_second_width_is_taken_facing_the_same_front():
+    """Wilsonville: the building line in the city's own column, the 4.001
+    mean as the second width, both from the one front."""
+    o = dimensions(
+        WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="building_line",
+        front_setback_ft=15.0, front_rule="narrowest",
+        extra_width_measures=("mean_width",),
+    )
+    assert o is not None and o.width_ft == 36.0
+    assert dict(o.extra) == {"mean_width": 50.0}
+    with pytest.raises(ValueError):
+        dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", extra_width_measures=("nonsense",))
+
+
+def test_the_cities_measured_from_followups_234():
+    """Each measure read from the city's own definition or table heading;
+    Cornelius ("ordinarily measured parallel to the front lot line", no
+    place along the depth) and King City (no plain definition) name no line
+    and stay unmeasured, so FLATS holds their lots."""
+    from common import load_rules
+
+    juris = load_rules().jurisdictions
+    got = {
+        name: (juris[name].lot_width_measure, juris[name].front_lot_line_rule)
+        for name in (
+            "beaverton", "canby", "hillsboro", "sherwood", "tigard",
+            "washington_unincorporated", "cornelius", "king_city",
+        )
+    }
+    assert got == {
+        "beaverton": ("side_midpoints", "applicant_choice"),
+        "canby": ("setback_lines_mean", "narrowest"),
+        "hillsboro": ("building_line", None),
+        "sherwood": ("building_line", None),
+        "tigard": ("building_line", "narrowest"),
+        "washington_unincorporated": ("building_line", "narrowest"),
+        "cornelius": (None, "narrowest"),
+        "king_city": (None, None),
+    }
+    depth = {
+        name: juris[name].lot_depth_measure
+        for name in (
+            "beaverton", "cornelius", "hillsboro", "sherwood",
+            "washington_unincorporated", "king_city",
+        )
+    }
+    assert depth == {
+        "beaverton": "midpoints",
+        "cornelius": "midpoints",
+        "hillsboro": "midpoints",
+        "sherwood": "average",
+        "washington_unincorporated": "midpoints",
+        "king_city": None,
+    }
+    assert juris["west_linn"].extra_width_measures == ["front_line"]
+    assert juris["wilsonville"].extra_width_measures == ["mean_width"]

@@ -568,6 +568,33 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="clackamas_unincorporated",
         file="or/clackamas/_unincorporated/willamette-greenway-1976-100ft.geojson",
     ),
+    # Wilsonville's Willamette River Greenway (FOLLOWUPS 232, rel14-b,
+    # 4.500-4.514 read 2026-11-29). 4.504: the boundary is the state's,
+    # "defined on the City of Wilsonville Zoning and Comprehensive Plan Maps"
+    # (4/4.504.txt#L2). 4.506 lists no housing; 4.508 puts every other use of
+    # the underlying zone under a Greenway Conditional Use Permit from the
+    # Development Review Board (4.508.txt#L2-L3), on findings made "to the
+    # greatest extent possible" (4.510.txt#L2-L4). That path alone is
+    # judgement, which inside the UGB is GREEN with a flag
+    # (2026-10-15-clear-objective-green-flag) -- but 4.514(.04) also sets all
+    # development "back a minimum of 75 feet upland from the top of each
+    # bank" (4.514.txt#L6), a measured standard nothing here measures, so a
+    # lot the greenway touches is the closer look: YELLOW, never GREEN, and
+    # never RED (no ruling makes it so). The file is the city's adopted layer
+    # unioned with the faces where the state's 1976 line runs upland of it;
+    # it says how.
+    Traced(
+        "wilsonville_greenway",
+        "Wilsonville's Willamette River Greenway reaches this lot: building here needs the "
+        "city's greenway conditional use permit, and every building must stand at least 75 ft "
+        "upland from the top of the river bank, which nobody has measured for this lot",
+        "WDC 4.504 (the greenway boundary, the state's as defined on the city's zoning and "
+        "comprehensive plan maps); 4.506 (uses permitted outright, no housing); 4.508 "
+        "(all other underlying-zone uses by Greenway Conditional Use Permit); 4.510 (findings); "
+        "4.514(.04) (development set back at least 75 ft upland from the top of each bank)",
+        jurisdiction="wilsonville",
+        file="or/clackamas/wilsonville/willamette-river-greenway.geojson",
+    ),
     # Milwaukie's regulatory floodplain (FOLLOWUPS 202 and 222, Title 18 read
     # whole 2026-11-28). MMC 18.08.010 defines it as "floodplain mapped as either:
     # 1. The land area inundated by the base flood on the Flood Insurance Rate

@@ -4509,6 +4509,38 @@
   source: Steph 2026-11-28 (rel13 brief); ../vicinitideals-worktrees/corner-court-223.handoff.md open question 1
   encoded_in:
     - flats/fit/draw.py
+- id: 2026-11-29-sandy-flood-area-red
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: clackamas
+    city: sandy
+  question: >-
+    Sandy's FSH flood area (SDC 17.60) permits no new residential structure
+    in the Area of Special Flood Hazard but a single-family residence or
+    duplex on a legal lot (17.60.70 C, 17.60.40 B.3); the pod is neither.
+    Washington County's like ban was made RED (2026-11-28-washington-flood-area-red).
+    Keep Sandy YELLOW under 2026-10-06-fema-fringe-stays-yellow, or make it
+    RED too?
+  ruling: >-
+    RED, by the same reasoning as Washington County's "Red, like Clackamas":
+    the 10-06 fringe ruling covers fringe development the code allows with
+    standards, not an outright ban.
+  effect: >-
+    In Sandy quadfit carves FEMA's special flood hazard area out of the
+    buildable ground (overlays.yaml sandy_flood_area, source fema_sfha), as
+    washington_flood_area does: a lot where the building, court and drive
+    cannot be fitted clear of it is RED, one where they fit clear keeps
+    fema_sfha's YELLOW. Narrows 2026-10-06-fema-fringe-stays-yellow for Sandy.
+    The carve keeps the court and drive off the fringe too, which is
+    stricter than the structure ban reads (paving there needs the chapter's
+    approval, 17.60.10 B). The FSH ground the city's zoning map adds is not
+    held, so it is not carved. Needs the s5o stage re-run on 137 before a
+    bound sees it.
+  source: coordinator 2026-11-29 by analogy to 2026-11-28 WashCo flood; Steph to confirm
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/config/jurisdictions/or/clackamas/sandy.yaml
 - id: 2026-11-29-clackamas-unpaved-alley
   kind: ruling
   date: 2026-11-29

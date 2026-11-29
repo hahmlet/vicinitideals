@@ -1165,11 +1165,15 @@ def test_a_standard_the_code_simply_does_not_impose_is_not_a_gap() -> None:
     assert "far" in result.unchecked
 
 
-def test_an_unmeasurable_lot_width_does_not_block_green() -> None:
+def test_an_unmeasurable_lot_width_holds_the_lot() -> None:
+    # Until 2026-11-29 this lot went GREEN on a width nobody measured; a
+    # stated standard nobody applied is now held, never passed or failed
+    # (FOLLOWUPS 234).
     result = run(lot=LotFacts(lot_sqft=6000, frontage_ft=60))
 
-    assert result.triage is Triage.green
+    assert result.triage is not Triage.green and result.triage is not Triage.red
     assert "min_lot_width_ft" in result.unchecked
+    assert FACT_UNOBSERVED in result.reasons
 
 
 # --- geometry confidence ----------------------------------------------

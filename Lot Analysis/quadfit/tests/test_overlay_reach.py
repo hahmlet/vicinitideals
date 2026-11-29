@@ -53,14 +53,12 @@ UNSCREENED: dict[str, str] = {
         "flood and wetland layers reach it. Greens at stake: not measured "
         "until the first Canby bound, see FOLLOWUPS 53."
     ),
-    "sandy": (
-        "2026-10-07: Sandy's housing zones were encoded first; its Flood and "
-        "Slope Hazard (FSH), Bornstedt Village and Cultural/Historic Resource "
-        "overlays (SDC 17.54, 17.60, 17.62) are not yet read and no city map "
-        "is wired, so only the statewide flood and wetland layers reach it. "
-        "Greens at stake: not measured until the first Sandy bound, see "
-        "FOLLOWUPS 53."
-    ),
+    # "sandy" came off 2026-11-29 (flats rel14-b, FOLLOWUPS 232): 17.60's flood
+    # ban is wired (overlays.yaml sandy_flood_area) and Bornstedt Village (17.54)
+    # is encoded in flats. Still a debt, written here so it is not lost: the
+    # FSH district's slope-hazard ground and the city-map FSH additions
+    # (17.60.10 A), and the Cultural/Historic Resource overlay (17.62), are
+    # not wired; only the statewide layers reach them.
     "estacada": (
         "2026-10-08: Estacada's overlays were read. Wetlands (EMC 16.56) is the "
         "National Wetlands Inventory the statewide layer already applies; "

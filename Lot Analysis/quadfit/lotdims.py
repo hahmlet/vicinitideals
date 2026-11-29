@@ -77,6 +77,22 @@ Width forms
     measured within the lot boundaries." Wilsonville 4.planning. Not a line at
     all -- an average of every line.
 
+``front_line``
+    The width AT the front lot line: West Linn's first width row, "Minimum lot
+    width at front lot line" (CDC 08.070 and every residential chapter), with
+    lot width defined in CDC 02.030 as "the horizontal distance between side
+    lot lines, measured at right angles to the lot depth". It is
+    ``building_line`` with no setback -- the row the lot meets at the street,
+    not its frontage, which on a skewed front is the longer of the two. Taken
+    only as a second width (``extra_width_measures``, FOLLOWUPS 234): West
+    Linn's own column carries its average row.
+
+``setback_lines_mean``
+    "The average width of a lot when measured at the front and rear setback
+    lines for a principal use." Canby CMC 16.04.380. The mean of the width at
+    the front setback line and the width at the rear setback line, each read
+    across the lot square to the depth axis; refused without both setbacks.
+
 ``setback_rectangle``
     Portland 33.930.100.A, single-dwelling zones, and the only one of the six
     that is not a distance: "lot width is measured by placing a rectangle along
@@ -323,6 +339,7 @@ _EPS = 1e-6
 WIDTH_MEASURES = frozenset({
     "side_midpoints", "midway_front_rear", "center_parallel",
     "building_line", "mean_width", "setback_rectangle",
+    "front_line", "setback_lines_mean",
 })
 
 DEPTH_MEASURES = frozenset({"midpoints", "average", "mid_width"})
@@ -348,6 +365,12 @@ class Orientation:
     front_ft: float
     width_ft: float | None
     depth_ft: float | None
+    #: Widths under the city's OTHER measures (``extra_width_measures``), taken
+    #: facing the same front, as ``(measure, width)`` pairs. A second width row
+    #: on the same lot is a second line on the ground (West Linn's front line
+    #: beside its average, Wilsonville's mean beside its building line), and
+    #: it is read on the front the first one was judged on.
+    extra: tuple[tuple[str, float | None], ...] = ()
 
 
 # --- the frame ---------------------------------------------------------------
@@ -1255,6 +1278,31 @@ def mean_width_ft(rg, fy) -> float | None:
     return round(sum(widths) / len(widths), 2)
 
 
+def front_line_width_ft(rg, fy) -> float | None:
+    """West Linn's first row: the width at the front lot line itself.
+
+    Read half a foot inside the lot, because the line ON the front lot line is
+    the lot's own boundary and cuts it in a point or a sliver."""
+    _, _, _, maxy = rg.bounds
+    w = _row(rg, min(fy + 0.5, (fy + maxy) / 2.0))
+    return None if w is None else round(w, 2)
+
+
+def setback_lines_mean_width_ft(rg, fy, front_setback_ft, rear_setback_ft) -> float | None:
+    """Canby: the mean of the widths at the front and the rear setback lines."""
+    if front_setback_ft is None or rear_setback_ft is None:
+        return None
+    _, _, _, maxy = rg.bounds
+    front_y = fy + float(front_setback_ft)
+    rear_y = maxy - float(rear_setback_ft)
+    if rear_y <= front_y:
+        return None
+    a, b = _row(rg, front_y), _row(rg, rear_y)
+    if a is None or b is None:
+        return None
+    return round((a + b) / 2.0, 2)
+
+
 def setback_rectangle_width_ft(rg, fy, setback_ft) -> float | None:
     """Portland, single-dwelling zones: the widest rectangle that fits.
 
@@ -1400,6 +1448,8 @@ def orientations(
     width_measure: str | None = None,
     depth_measure: str | None = None,
     front_setback_ft: float | None = None,
+    rear_setback_ft: float | None = None,
+    extra_width_measures: tuple[str, ...] = (),
 ) -> tuple[Orientation, ...]:
     """Every front this lot could be built to face, and what it measures facing it.
 
@@ -1408,11 +1458,12 @@ def orientations(
     """
     if geom is None or geom.is_empty or tier not in MEASURABLE_TIERS:
         return ()
-    if width_measure is not None and width_measure not in WIDTH_MEASURES:
-        raise ValueError(f"unknown lot width measure: {width_measure!r}")
+    for m in (width_measure, *extra_width_measures):
+        if m is not None and m not in WIDTH_MEASURES:
+            raise ValueError(f"unknown lot width measure: {m!r}")
     if depth_measure is not None and depth_measure not in DEPTH_MEASURES:
         raise ValueError(f"unknown lot depth measure: {depth_measure!r}")
-    if width_measure is None and depth_measure is None:
+    if width_measure is None and depth_measure is None and not extra_width_measures:
         return ()
 
     out: list[Orientation] = []
@@ -1434,21 +1485,33 @@ def orientations(
         f = _frame(geom, members, bearing)
         if f is None:
             continue
-        w = d = None
-        if width_measure == "side_midpoints":
-            w = side_midpoints_width_ft(geom, edges, front=(members, f))
-        elif width_measure == "center_parallel":
-            w = center_parallel_width_ft(
-                geom, front_bearings if arc_bearing is None else [bearing]
-            )
-        elif width_measure == "midway_front_rear":
-            w = midway_front_rear_width_ft(f.rg, f.fy)
-        elif width_measure == "building_line":
-            w = building_line_width_ft(f.rg, f.fy, front_setback_ft)
-        elif width_measure == "mean_width":
-            w = mean_width_ft(f.rg, f.fy)
-        elif width_measure == "setback_rectangle":
-            w = setback_rectangle_width_ft(f.rg, f.fy, front_setback_ft)
+        d = None
+
+        def across(measure, f=f, members=members, bearing=bearing) -> float | None:
+            if measure == "side_midpoints":
+                return side_midpoints_width_ft(geom, edges, front=(members, f))
+            if measure == "center_parallel":
+                return center_parallel_width_ft(
+                    geom, front_bearings if arc_bearing is None else [bearing]
+                )
+            if measure == "midway_front_rear":
+                return midway_front_rear_width_ft(f.rg, f.fy)
+            if measure == "building_line":
+                return building_line_width_ft(f.rg, f.fy, front_setback_ft)
+            if measure == "mean_width":
+                return mean_width_ft(f.rg, f.fy)
+            if measure == "setback_rectangle":
+                return setback_rectangle_width_ft(f.rg, f.fy, front_setback_ft)
+            if measure == "front_line":
+                return front_line_width_ft(f.rg, f.fy)
+            if measure == "setback_lines_mean":
+                return setback_lines_mean_width_ft(
+                    f.rg, f.fy, front_setback_ft, rear_setback_ft
+                )
+            return None
+
+        w = across(width_measure)
+        extra = tuple((m, across(m)) for m in extra_width_measures)
 
         if depth_measure == "midpoints":
             d = midpoints_depth_ft(edges, f, members)
@@ -1457,7 +1520,7 @@ def orientations(
         elif depth_measure == "mid_width":
             d = mid_width_depth_ft(f.rg, f.fy, f.fx0, f.fx1, f.rise)
 
-        if w is None and d is None:
+        if w is None and d is None and all(v is None for _, v in extra):
             continue
         out.append(
             Orientation(
@@ -1465,6 +1528,7 @@ def orientations(
                 front_ft=round(sum(_length(e) for e in members), 2),
                 width_ft=w,
                 depth_ft=d,
+                extra=extra,
             )
         )
     return tuple(out)
@@ -1536,6 +1600,8 @@ def dimensions(
     depth_measure: str | None = None,
     front_rule: str | None = None,
     front_setback_ft: float | None = None,
+    rear_setback_ft: float | None = None,
+    extra_width_measures: tuple[str, ...] = (),
     min_width_ft: float | None = None,
     min_depth_ft: float | None = None,
 ) -> Orientation | None:
@@ -1551,6 +1617,8 @@ def dimensions(
             width_measure=width_measure,
             depth_measure=depth_measure,
             front_setback_ft=front_setback_ft,
+            rear_setback_ft=rear_setback_ft,
+            extra_width_measures=tuple(extra_width_measures),
         ),
         front_rule,
         min_width_ft=min_width_ft,

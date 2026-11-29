@@ -1233,7 +1233,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 20 -> 27 on 2026-11-29 (rel14-a, FOLLOWUPS 232): Fairview R-6, R-7.5, R-10, R/SFLD, RM,
     # RM/TOZ and VSF take Table 19.30.030.A row 16 (impervious area coverage).
     "max_impervious_pct": 27,
-    "min_average_lot_width_ft": 4,
+    # 4 -> 6 on 2026-11-29 (flats rel14-b, FOLLOWUPS 232): Wilsonville RN and V print
+    # plain "lot width", the 4.001 mean; quadfit measures the city at the building line.
+    "min_average_lot_width_ft": 6,
     "setback_street_off_corridor_ft": 6,
     "setback_street_across_nonresidential_ft": 4,
     #: The outdoor square (FOLLOWUPS 7(b)): quadfit charges the open-space
@@ -1507,6 +1509,11 @@ def test_the_inert_standards_are_inert_because_of_their_values() -> None:
 #: lot in the band the same, and no county verdict moves. The eight rows
 #: below say exactly that. If the front band ever drops under 20, or s5
 #: stops taking the max, this reason is gone with it and the rows come out.
+#:
+#: The seven came out 2026-11-29 (flats rel14-b, FOLLOWUPS 232): WDC
+#: 4.169(.01) puts the FRONT setback on both streets of a corner lot, so the
+#: street side is now the front figure in both files, 15 and [[10000, 20]],
+#: held as a band like the front itself.
 FLAT_BUT_BANDED: frozenset[str] = frozenset({
     "milwaukie/R-MD.min_lot_depth_ft",
     "milwaukie/R-MD.setback_rear_ft",
@@ -1517,13 +1524,6 @@ FLAT_BUT_BANDED: frozenset[str] = frozenset({
     "wilsonville/PDR5.setback_rear_ft",
     "wilsonville/PDR6.setback_rear_ft",
     "wilsonville/R.setback_rear_ft",
-    "wilsonville/PDR1.setback_street_side_ft",
-    "wilsonville/PDR2.setback_street_side_ft",
-    "wilsonville/PDR3.setback_street_side_ft",
-    "wilsonville/PDR4.setback_street_side_ft",
-    "wilsonville/PDR5.setback_street_side_ft",
-    "wilsonville/PDR6.setback_street_side_ft",
-    "wilsonville/R.setback_street_side_ft",
 })
 
 
@@ -1576,42 +1576,24 @@ def test_a_band_that_tightens_with_lot_size_is_carried_as_a_band() -> None:
     assert r.banded("min_lot_width_ft", None) == 30
 
 
-def test_wilsonvilles_corner_side_yard_share_never_exceeds_the_front_s5_charges() -> None:
-    """The reason the eight street-side FLAT rows are safe, pinned as a
-    mechanism rather than as a list.
-
-    WDC 4.113(.02)A.2 asks 20 percent of the lot width on a corner lot over
-    10,000 sq ft and under 100 ft wide -- at most 20 ft, just under. The
-    corpus holds that as a share (see `flats/tests/test_lot_width_share.py`);
-    rules.yaml holds the ten-foot floor. That is enough because s5 charges
-    every street edge of a corner lot (tier B) the LARGER of the front and
-    the street-side setback, and the over-10,000 front is 20 in each of these
-    zones. So the share is inside what the envelope already cuts, on every
-    lot the band reaches, and the two encodings grade the same lots. The
-    assertion below is the premise; if it fails, the FLAT rows above are no
-    longer safe and the share has to be carried here too.
-    """
+def test_wilsonvilles_corner_side_yard_is_the_front_in_both_bands() -> None:
+    """WDC 4.169(.01): "Buildings on double frontage lots (i.e., through
+    lots) and corner lots must meet the front yard setback for principal
+    buildings on both streets" (flats rel14-b, FOLLOWUPS 232, 2026-11-29).
+    Until then this pinned the reason the 4.113(.02)A.2 share could ride on
+    the ten-foot floor; the street side now IS the front, 15 and 20 over
+    10,000 sq ft, on the seven zones that take their yards from 4.113(.02),
+    and s5's corner edges charge it whether or not they take the larger."""
     from common import load_rules
     from s5_envelope import lot_setbacks
 
     wilsonville = load_rules().jurisdictions["wilsonville"]
-    zones = [
-        row.split("/")[1].split(".")[0]
-        for row in FLAT_BUT_BANDED
-        if row.startswith("wilsonville/") and row.endswith(".setback_street_side_ft")
-    ]
-    # 8 -> 7 on 2026-11-01: OTR takes the Old Town Design Book yards, one
-    # figure for every lot (4.138(.04)A), so it is no longer banded.
-    assert len(zones) == 7, zones
-    for zone in zones:
+    for zone in ("R", "PDR1", "PDR2", "PDR3", "PDR4", "PDR5", "PDR6"):
         r = wilsonville.rule_for(zone)
-        # The widest lot in the band is just under 100 ft; 20 percent of it
-        # is just under 20 ft.
-        share_at_most = 0.2 * 100
+        assert r.setback_street_side_ft == r.setback_front_ft == 15, zone
         for area in (10_001, 12_000, 20_000):
             corner = lot_setbacks(r, area, "B")
-            assert corner["F"] >= share_at_most, (zone, area, corner)
-        assert r.setback_street_side_ft == 10, zone
+            assert corner["F"] >= 20, (zone, area, corner)
 
 
 #: Zones where the corpus states a number, rules.yaml has a column for it, and

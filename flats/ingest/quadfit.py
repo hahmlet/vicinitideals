@@ -405,6 +405,48 @@ SCENIC_COLUMN = "ovl_pdx_scenic"
 #: layer turns on the fact, so no other lot is asked.
 DWELLING_ANSWERS: frozenset[str] = frozenset({"wilsonville"})
 
+#: Which s4 width answers which of the screen's two width rows, where a city
+#: prints two (FOLLOWUPS 234). ``lot_width_ft`` is s4's own column, taken on
+#: the city's ``lot_width_measure``; any other name is a measure s4 took as a
+#: second width (``extra_width_measures``, column ``lot_widths_json``).
+#: Everywhere else s4's column is :attr:`LotFacts.lot_width_ft` and the average
+#: is unmeasured -- which, where a zone states one, holds the lot
+#: (``LOT_WIDTH_LINE``), never passes it.
+#:
+#: * West Linn: s4's column is the "Average minimum lot width" row
+#:   (``side_midpoints``, CDC 02.030 "measured at the midpoints of opposite lot
+#:   lines", ``or/clackamas/west-linn/02/02.030.txt#L911-L912``), and the "Minimum lot width at front lot
+#:   line" row is taken at the front lot line. Until 2026-11-29 the average
+#:   was read against the front-line row and the average row went unchecked.
+#: * Wilsonville: s4's column is "at building line" (4.122-4.124); RN and V
+#:   print plain lot width, the 4.001 mean (``4.001.txt#L297``).
+WIDTH_LINES: dict[str, dict[str, str]] = {
+    "west_linn": {"lot_width_ft": "front_line", "avg_lot_width_ft": "lot_width_ft"},
+    "wilsonville": {"lot_width_ft": "lot_width_ft", "avg_lot_width_ft": "mean_width"},
+}
+
+
+def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
+    """``(lot_width_ft, avg_lot_width_ft)`` for the screen, each the width
+    taken on the line its row names, or None where s4 did not take it."""
+    lines = WIDTH_LINES.get(str(row.get("jurisdiction")))
+    own = _finite(row.get("lot_width_ft"))
+    if lines is None:
+        return own, None
+    raw = row.get("lot_widths_json")
+    try:
+        more = json.loads(raw) if raw else {}
+    except (TypeError, ValueError):
+        more = {}
+    if not isinstance(more, dict):
+        more = {}
+
+    def taken(name: str) -> float | None:
+        return own if name == "lot_width_ft" else _finite(more.get(name))
+
+    return taken(lines["lot_width_ft"]), taken(lines["avg_lot_width_ft"])
+
+
 #: The s4 columns the bridge reads, and the s5o ones. Columns a stage file
 #: written before they existed lacks are read as absent (see
 #: :func:`iter_rows`); the bridge then answers those facts the way the
@@ -418,6 +460,9 @@ S4_COLUMNS: tuple[str, ...] = (
     "frontage_ft",
     "lot_width_ft",
     "lot_depth_ft",
+    # s4's second widths ({measure: feet}), FOLLOWUPS 234: see
+    # :data:`WIDTH_LINES`.
+    "lot_widths_json",
     "edges_json",
     "front_bearings_json",
     "fronts_cul_de_sac",
@@ -2377,6 +2422,7 @@ def _sans_row(row: Mapping[str, Any], key: str) -> dict[str, Any] | None:
         "front_bearings_json": json.dumps(alt.get("front_bearings") or []),
         "frontage_ft": alt.get("frontage_ft"),
         "lot_width_ft": alt.get("lot_width_ft"),
+        "lot_widths_json": alt.get("lot_widths_json"),
         "lot_depth_ft": alt.get("lot_depth_ft"),
         "fronts_cul_de_sac": bool(alt.get("fronts_cul_de_sac")),
         "alley_cover_json": dumped(alt.get("alley_cover")),
@@ -2502,7 +2548,8 @@ def lot_from_row(
     facts = LotFacts(
         lot_sqft=_finite(row.get("area_sqft")) or 0.0,
         frontage_ft=frontage if frontage is not None else 0.0,
-        lot_width_ft=_finite(row.get("lot_width_ft")),
+        lot_width_ft=lot_widths(row)[0],
+        avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
         geometry=tier,
         # s5 recorded its cut under s4's own class letter, so the key is s4's

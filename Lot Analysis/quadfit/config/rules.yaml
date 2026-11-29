@@ -3043,6 +3043,11 @@ jurisdictions:
     # states only the first.
     #   or/clackamas/west-linn/02.definitions.txt#L652
     lot_width_measure: side_midpoints
+    # And the FIRST row, "Minimum lot width at front lot line", taken across
+    # the lot at the front lot line (FOLLOWUPS 234). FLATS holds that row as
+    # min_lot_width_ft and this column's average as min_average_lot_width_ft.
+    #   or/clackamas/west-linn/08/08.070.txt#L18
+    extra_width_measures: [front_line]
     zones:
       - zone: R-40
         quadplex_allowed: true
@@ -3385,11 +3390,18 @@ jurisdictions:
     #   or/clackamas/wilsonville/4.planning.txt#L804
     lot_depth_measure: average
     front_lot_line_rule: narrowest
-    # Lot width, WC 4.001: "the mean horizontal distance between the side
-    # lot lines of a lot measured within the lot boundaries." A mean, so it
-    # is sampled up the whole depth rather than taken on one line.
-    #   or/clackamas/wilsonville/4.planning.txt#L821
-    lot_width_measure: mean_width
+    # Lot width: the R, OTR and PDR tables print minimum lot width "at
+    # building line" (WC 4.122, 4.123, 4.124), so the city's rows are
+    # measured across the lot at the front setback line, as Gresham's are.
+    #   or/clackamas/wilsonville/4/4.124.txt#L92 ("at building line")
+    # RN and V print plain "lot width", which WC 4.001 makes a mean; FLATS
+    # holds those as min_average_lot_width_ft (unmeasured, so held).
+    # Coordinator 2026-11-29: measure width the way the city defines it.
+    lot_width_measure: building_line
+    # And the 4.001 mean RN and V print (FLATS min_average_lot_width_ft),
+    # taken too from FOLLOWUPS 234 so those rows are measured, not held.
+    #   or/clackamas/wilsonville/4/4.001.txt#L297
+    extra_width_measures: [mean_width]
     zones:
       - zone: R
         # WDC 4.113(.14) prints this zone's setbacks TWICE -- A for lots over
@@ -3404,7 +3416,9 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
         min_lot_depth_ft: 70
         # WC 4.122 R zone lot width.
@@ -3414,6 +3428,7 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
           max_coverage_pct: [[7000, 45], [8000, 40], [12000, 25], [20000, 20]]
         source: "Wilsonville Development Code 4.122 (R Zone) + 4.113(.02) setbacks; Ord. 841 (middle housing)"
@@ -3438,7 +3453,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 10
+        setback_street_side_ft: 15  # stricter of OTR's 10 and the 4.169 front (coordinator 2026-11-29)
         max_coverage_pct: 40
         min_lot_sqft: 7000
         min_frontage_ft: 35
@@ -3462,12 +3477,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 20000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 100
+        min_lot_width_ft: 80
         min_frontage_ft: 80
         max_coverage_pct: 20
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 (PDR Zones) Table 2 + 4.113(.02); Ord. 841"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3486,12 +3507,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 70
+        min_lot_width_ft: 60
         min_frontage_ft: 30
         max_coverage_pct: 45
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3510,8 +3537,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 40
         min_frontage_ft: 40
         # WDC 4.124 Table 2 note F, on the PDR-3 and PDR-4 cells only: "Lot
         # frontage may be reduced to 24 feet when the lot fronts a
@@ -3521,6 +3553,7 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3539,8 +3572,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 35
         min_frontage_ft: 35
         # WDC 4.124 Table 2 note F, as on PDR-3.
         #   or/clackamas/wilsonville/4.planning.txt#L4740
@@ -3548,6 +3586,7 @@ jurisdictions:
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3566,12 +3605,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 30
         min_frontage_ft: 30
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3590,12 +3635,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 30
         min_frontage_ft: 30
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3613,7 +3664,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 10
+        setback_street_side_ft: 20  # stricter of RN's 10 and the 4.169 front 20 (coordinator 2026-11-29)
         min_lot_sqft: 4000
         min_lot_depth_ft: 60
         # WC 4.127 Table 8A (Frog Pond West).
@@ -3639,7 +3690,7 @@ jurisdictions:
         setback_front_ft: 20
         setback_side_ft: 5
         setback_rear_ft: 5
-        setback_street_side_ft: 15
+        setback_street_side_ft: 20  # stricter of V's 15 and the 4.169 front 20 (coordinator 2026-11-29)
         min_lot_sqft: 7000
         min_lot_depth_ft: 50
         # WC 4.125 Table V-1, as applied to a quadplex by 4.125(.23)(B).
@@ -3707,6 +3758,26 @@ jurisdictions:
     zone_field: LUD
     require_inside_ugb: true
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # The two zones that state a width (R-5, R-24, East Hillsboro plan) take
+    # Hillsboro's rows, headed "Width (at front building plane)", so the width
+    # is taken at the front setback line, as Hillsboro's own:
+    #   or/washington/hillsboro/12.21/12.21.150.txt#L26
+    # (the county's own 106-121 "midway between the front and rear lot lines"
+    # is the plain term, which no width row here uses). Front lot line on a
+    # corner lot, 106-113.1: the narrowest frontage.
+    lot_width_measure: building_line
+    front_lot_line_rule: narrowest
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # 106-119: "The perpendicular distance measured from the midpoint of the
+    # front lot line to the midpoint of the opposite lot line" (R-5 and R-24
+    # take Hillsboro's depth rows, defined the same way; NMU/CCMU's "Lot
+    # Depth, Minimum Average", 392-8, has no definition of its own).
+    #   or/washington/_unincorporated/cdc.106.definitions.txt#L663-L664
+    lot_depth_measure: midpoints
     zones:
       - zone: "R-5"
         quadplex_allowed: true
@@ -4071,6 +4142,23 @@ jurisdictions:
     zoning_layer: zoning_hillsboro
     zone_field: DESCRIPTIO
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # Every table heads the row "Width (at front building plane)", which on a
+    # vacant lot is the front setback line (Gresham's reading):
+    #   or/washington/hillsboro/12.21/12.21.150.txt#L26
+    # 12.01.500 measures a corner lot from "1 of the front lot lines" (both
+    # streets are fronts), which names no one front, so no front rule is
+    # set: a corner lot stays unmeasured and held.
+    #   or/washington/hillsboro/12.01/12.01.500.txt#L344-L345
+    lot_width_measure: building_line
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # 12.01.500 Lot Depth: "from the midpoint of the front lot line to the
+    # midpoint of the rear lot line"; corner lots, as the width, unmeasured.
+    #   or/washington/hillsboro/12.01/12.01.500.txt#L341-L342
+    lot_depth_measure: midpoints
     zone_aliases:
       "SC-BP": "SCBP"
       "SID I-P": "I-P"
@@ -4476,6 +4564,28 @@ jurisdictions:
     zoning_layer: zoning_beaverton
     zone_field: ZONE_NAME
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # BDC 90, Lot Width: "The perpendicular distance measured between the
+    # mid-points of the two principal opposite side lot lines and at
+    # approximately right angles to the lot depth" (Oregon City's form); the
+    # tables print plain "Minimum Lot Width" (20.05.15 E).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1445-L1446
+    #   or/washington/beaverton/bdc.20.05.residential.txt#L63
+    # Front lot line on a corner lot: either street, "as determined by the
+    # applicant" (BDC 90, Lot Line, Front).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1420-L1422
+    lot_width_measure: side_midpoints
+    front_lot_line_rule: applicant_choice
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # BDC 90, Lot, Depth: "The perpendicular distance measured from the
+    # mid-point of the opposite, usually the rear, lot line" -- the stored
+    # text drops "from the mid-point of the front lot line to"; the form is
+    # the midpoint one (the sentence names the rear line's mid-point).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1416
+    lot_depth_measure: midpoints
     zones:
       - zone: "MR"
         quadplex_allowed: true
@@ -4756,6 +4866,23 @@ jurisdictions:
     zoning_layer: zoning_sherwood
     zone_field: CODE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # The residential table heads the row "Minimum Lot width at building
+    # line", which is the row FLATS holds, so the width is taken at the front
+    # setback line (the glossary's centre-of-lot form is the plain term):
+    #   or/washington/sherwood/sdc.16.12.residential.txt#L185-L186
+    # Both streets of a corner lot are fronts in FLATS's reading, so no front
+    # rule is set: a corner lot stays unmeasured and held.
+    lot_width_measure: building_line
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # SZCDC 16.10.020, Lot Depth: "The average horizontal distance between
+    # the front and rear lot lines measured in the direction of the side lot
+    # lines" (Milwaukie's form).
+    #   or/washington/sherwood/16.10/16.10.020.txt#L236
+    lot_depth_measure: average
     zones:
       - zone: "VLDR"
         quadplex_allowed: true
@@ -5202,6 +5329,17 @@ jurisdictions:
     zoning_layer: zoning_canby
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # CMC 16.04.380: "Lot width means the average width of a lot when
+    # measured at the front and rear setback lines for a principal use."
+    #   or/clackamas/canby/cmc.16.04.380.txt#L3
+    # Front lot line on a corner lot: the shortest street line (FLATS
+    # front_lot_line_corner: shortest).
+    lot_width_measure: setback_lines_mean
+    front_lot_line_rule: narrowest
     zone_aliases:
       "C1": "C-1"
       "C2": "C-2"
@@ -5552,6 +5690,20 @@ jurisdictions:
     zoning_layer: zoning_metro
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # TDC 18.30.020, "Lot width": "the horizontal distance between the side
+    # lot lines as measured at the minimum front setback point along each
+    # side lot line" -- the building line.
+    #   or/washington/tigard/18.30/18.30.020.txt#L542-L544
+    # Front lot line on a corner lot: "the shortest of the two property lines
+    # that abut the street" (the owner's choice only where both are 75 ft or
+    # more; the shortest is held).
+    #   or/washington/tigard/18.30/18.30.020.txt#L494-L495
+    lot_width_measure: building_line
+    front_lot_line_rule: narrowest
     zones:
       - zone: "RES-A"
         quadplex_allowed: true
@@ -5692,6 +5844,15 @@ jurisdictions:
     zoning_layer: zoning_metro
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (2026-11-29). Lot depth, CMC 18.195.120: "the horizontal
+    # distance from the midpoint of the front lot line to the midpoint of the
+    # rear lot line". Front lot line on a corner lot: the narrowest frontage
+    # (FLATS front_lot_line_corner: shortest, CMC 18.195.060). Lot WIDTH is
+    # not measured: "ordinarily measured parallel to the front lot line"
+    # (#L27) names no place along the depth, so FLATS holds it.
+    #   or/washington/cornelius/18.195/18.195.120.txt#L21
+    lot_depth_measure: midpoints
+    front_lot_line_rule: narrowest
     zone_aliases:
       "A2": "A-2"
       "C2": "C-2"

@@ -986,6 +986,27 @@ FRONTAGE_STREET_END = "min_frontage_street_end"
 #: reading clears it (FOLLOWUPS 191).
 CORNER_HOME_LOT = "corner_home_lot"
 
+#: A lot width a zone states, on a lot nobody measured on the line the code
+#: measures it on (the width at the front or building line, or the average).
+#: It holds the lot: a lot is never refused on a number nobody took, and never
+#: passed on one either. Until 2026-11-29 this held only in Wilsonville
+#: (coordinator, FOLLOWUPS 232: "hold YELLOW any Wilsonville lot whose average
+#: width passes but whose width at the front setback line does not (or cannot
+#: be measured). Never a false GREEN."); everywhere else an unmeasured width
+#: was skipped and the lot could read GREEN on it (FOLLOWUPS 234). Every city
+#: now: a lot s4 could not measure (tier C or D, a corner lot whose city names
+#: no one front, a city whose definition names no line) is held. Joins
+#: ``_checks``'s ``unmeasured``, so it reports as ``FACT_UNOBSERVED``: a
+#: question, never a pass, never a red.
+LOT_WIDTH_LINE = "lot_width_line"
+
+#: The same for a lot DEPTH a zone states (``min_lot_depth_ft``), or a
+#: depth-to-width ceiling (``max_lot_depth_ratio``), on a lot s4 did not
+#: measure: held, never passed or failed (FOLLOWUPS 234, coordinator
+#: 2026-11-29: "apply the same rule now"). Until then it was unchecked and
+#: held nothing.
+LOT_DEPTH_LINE = "lot_depth_line"
+
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
 #: share of the frontage (where one is asked, :func:`_building_frontage`
@@ -2435,13 +2456,15 @@ def _checks(
         lot_check("min_lot_width_ft", lot.lot_width_ft, min_width)
     else:
         unchecked.append("min_lot_width_ft")
+        if width_answered and min_width is not None:
+            unmeasured.add(LOT_WIDTH_LINE)
     # And the same axis measured at the midpoints, where a code states that
     # standard too. It is not a stricter reading of the row above: a lot can
     # clear the front-line figure and fail this one, or the reverse, and a
     # screen holding one number for both would be wrong in whichever direction
-    # the lot happens to taper. Unmeasured stays unchecked, so this can refuse
-    # a lot that was measured narrow across the middle and can never refuse one
-    # nobody measured.
+    # the lot happens to taper. Unmeasured stays unchecked and holds the lot
+    # (``LOT_WIDTH_LINE``), so this can refuse a lot that was measured narrow
+    # across the middle and can never refuse, or pass, one nobody measured.
     min_avg, avg_answered = lot_standard(
         rules, "min_average_lot_width_ft", per_unit=per_unit, lots=design.units
     )
@@ -2450,6 +2473,8 @@ def _checks(
         lot_check("min_average_lot_width_ft", lot.avg_lot_width_ft, min_avg)
     else:
         unchecked.append("min_average_lot_width_ft")
+        if avg_answered and min_avg is not None:
+            unmeasured.add(LOT_WIDTH_LINE)
     # The other axis. Thirty-eight zones state a minimum lot depth and nothing
     # had ever compared a lot against one, so every last one of them arrived
     # here as an unchecked standard -- encoded, cited, and never asked.
@@ -2460,6 +2485,8 @@ def _checks(
         lot_check("min_lot_depth_ft", lot.lot_depth_ft, min_depth)
     else:
         unchecked.append("min_lot_depth_ft")
+        if depth_answered and min_depth is not None:
+            unmeasured.add(LOT_DEPTH_LINE)
     # And a ceiling on the same number, stated as a multiple of the width
     # rather than in feet: Fairview 19.30 refuses a lot more than three times
     # deeper than it is wide. It needs BOTH measurements, so a lot holding one
@@ -5418,6 +5445,8 @@ _MEASURED_FLAG: dict[str, str] = {
     ENTRANCE_DRAWN: "ENTRANCE-DRAWN",
     STREET_DIRECTION: "MEASURE-STREET-DIRECTION",
     CORNER_HOME_LOT: "MEASURE-CORNER-HOME-LOT",
+    LOT_WIDTH_LINE: "MEASURE-LOT-WIDTH-LINE",
+    LOT_DEPTH_LINE: "MEASURE-LOT-DEPTH",
 }
 
 #: Screen reasons with no flag of their own: RELIEF_UNCONFIRMED is logged on
