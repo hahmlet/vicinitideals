@@ -44,6 +44,10 @@
    - The coordinator triages the findings: fix it, file a FOLLOWUPS item, or ask Steph.
    A script cannot message a Claude session directly; a file plus the hook is the dependable path.
 
+   **Stopgap offered 11-28, no answer yet:** until the runner exists nothing schedules the
+   1st-of-month jobs. Offered: a SessionStart hook line "Monthly credit jobs are due (217)" from
+   the 1st until that month's done marker exists (~10 min, free). Ask once more at most.
+
    **Steph 11-28 follow-on: move the whole workspace (VS Code + Claude) to Proxmox and remote in?**
    Measured 11-28. Proxmox host: i5-14600KF, 20 threads, 94 GB, load ~23 (saturated), ~12 GB
    free. This PC: i7-11700F, 16 threads, 32 GB. Findings: (1) nothing here uses a GPU (Claude runs
