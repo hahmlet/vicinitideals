@@ -194,12 +194,21 @@ or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/845/845.03.
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/845/845.04.txt,31,845.04,1,2 A minimum of 50 percent of dwellings within a cluster shall:
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/845/845.04.txt,96,845.04,1,2 The maximum width of each garage door is 20 feet.
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/roadway.220.txt,53,220.4,1,"If less than 100 feet of frontage, spacing from the intersection shall be maximized."
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,97,1007.02,1,10 Local access streets less than 200 feet in length which are not extendible; and
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,161,1007.04,1,2 The road is 350 feet or less in length and cannot be extended; or
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,188,1007.04,1,Local 5 feet 7 feet 5 feet
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,189,1007.04,1,Connector 5 feet 7 feet 5 feet
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,190,1007.04,1,Collector 5 feet 8 feet 5 feet
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1007.txt,191,1007.04,1,Arterial 6 feet 8 feet 6 feet
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1009.txt,170,1009.03,1,"3 In the GI District, the minimum width shall be 10 feet abutting a front lot line."
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1009.txt,220,1009.04,1,1 A landscaping strip with a minimum width of 15 feet and planted with:
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1011.txt,9,1011.01,1,3 Hillsides of more than 20 percent slope;
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1011.txt,37,1011.01,1,2 Land over 35 percent slope;
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.1011.txt,51,1011.01,1,1 Land greater than 20 percent slope and less than 35 percent slope;
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.703.txt,137,703.05,1,2. 400 square feet or less when measured at the largest horizontal projection;
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.705.txt,89,705.04,1,1 Private noncommercial docks shall not exceed 400 square feet.
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.705.txt,95,705.04,1,1 Private noncommercial docks shall not exceed 700 square feet.
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/zdo.705.txt,97,705.04,1,2 Private noncommercial boathouses shall not exceed 500 square feet.
 or/clackamas/_unincorporated,unread,setback_front_ft,or/clackamas/_unincorporated/1005/1005.02.txt,46,1005.02,1,"1 If the minimum front setback standard is less than 20 feet, the front setback may be increased to a maximum of 20 feet provided pedestrian amenities are developed within the front setback area."
 or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/1005/1005.03.txt,135,1005.03,1,1 Less than 12 feet in height;
 or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/1005/1005.04.txt,14,1005.04,1,"The height of pole-mounted fixtures shall not exceed 25 feet or the height of the tallest structure onsite, whichever is less; and"
@@ -306,6 +315,11 @@ or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/6
 or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/604/604.04.txt,185,604.04,1,"For example, if the building height is 49 feet, the minimum rear setback shall be 20 feet."
 or/clackamas/_unincorporated,unread,setback_rear_ft,or/clackamas/_unincorporated/845/845.04.txt,20,845.04,1,7 Minimum Setbacks: The minimum front and rear setbacks are 10 feet.
 or/clackamas/_unincorporated,unread,parking_min_per_unit,or/clackamas/_unincorporated/845/845.04.txt,89,845.04,1,"3 Off-street motor vehicle parking spaces shall not be located within 10 feet of rear or side lot lines, except a lot line that separates the lot from an improved alley that complies with Comprehensiv"
+or/clackamas/_unincorporated,unread,max_coverage_pct,or/clackamas/_unincorporated/zdo.1002.txt,7,1002.01,1,"2 Grading, stripping of vegetation, and lot coverage by structures and impervious surfaces shall be limited to no more than 30 percent of slopes 20 percent or greater. Variances to this standard may b"
+or/clackamas/_unincorporated,unread,open_space_min_pct,or/clackamas/_unincorporated/zdo.1002.txt,179,1002.06,1,"Development in areas shown as Resource Protection Open Space on Comprehensive Plan Maps X-MH-1 through X-MH-3, Resource Protection Open Space, proposed in or within 100 feet of natural wetlands shall "
+or/clackamas/_unincorporated,unread,max_units,or/clackamas/_unincorporated/zdo.1007.txt,11,1007.01,1,"2 For development on any portion of a contiguous site identified on Comprehensive Plan Map 5-6, Potentially Buildable Residential Sites > 5 Acres in UGB, the applicant shall provide a conceptual map o"
+or/clackamas/_unincorporated,unread,max_units,or/clackamas/_unincorporated/zdo.1007.txt,149,1007.04,1,"3 Requirements for Pedestrian and Bicycle Facility Construction: Within the Portland Metropolitan Urban Growth Boundary (UGB), except if the subject property is in the AG/F, EFU, FF-10, RA-1, RA-2, RC"
+or/clackamas/_unincorporated,unread,max_units,or/clackamas/_unincorporated/zdo.1007.txt,263,1007.06,1,"1 Within the Portland Metropolitan Urban Growth Boundary, except in the AG/F, EFU, FF-10, FU-10, RA-1, RA-2, RC, RI, RRFF-5, and TBR Districts, street trees are required on all road frontage—except fr"
 or/clackamas/_unincorporated,unread,open_space_min_pct,or/clackamas/_unincorporated/zdo.1009.txt,78,1009.02,1,"1 A maximum of 25 percent of the minimum landscaped area required by Table 1009-1 may be comprised of usable private outdoor space, except that the 25-percent cap does not apply to usable private open"
 or/clackamas/_unincorporated,unread,parking_min_per_unit,or/clackamas/_unincorporated/zdo.1009.txt,116,1009.03,1,"1 Twenty-five square feet of landscaping per parking space, excluding perimeter parking spaces, shall be provided, except that the standard shall be reduced to 20 square feet for each parking space de"
 or/clackamas/_unincorporated,unread,min_lot_sqft,or/clackamas/_unincorporated/zdo.1009.txt,190,1009.03,1,2 Tree canopy covering at least 40 percent of the new parking lot area at maturity but no more than 15 years after planting; or
@@ -315,6 +329,9 @@ or/clackamas/_unincorporated,unread,setback_front_ft,or/clackamas/_unincorporate
 or/clackamas/_unincorporated,unread,setback_front_ft,or/clackamas/_unincorporated/zdo.1009.txt,268,1009.07,1,"3 In the GI District, the minimum front setback for fences and walls is 10 feet."
 or/clackamas/_unincorporated,unread,open_space_min_pct,or/clackamas/_unincorporated/zdo.1011.txt,91,1011.02,1,"4 Satisfying the open space requirement in commercial or industrial zoning districts may count for up to 60 percent of the minimum landscaped area standard in Table 1009-1, Minimum Landscaped Area. Sa"
 or/clackamas/_unincorporated,unread,min_lot_sqft,or/clackamas/_unincorporated/zdo.703.txt,535,703.12,1,A. Approval Criteria: Certain non-residential structures — such as detached garages and storage sheds solely used for parking and limited storage that are no greater than 400 square feet in area and d
+or/clackamas/_unincorporated,unread,open_space_min_pct,or/clackamas/_unincorporated/zdo.705.txt,55,705.04,1,"3 The request will provide the maximum possible landscaped area, open space, or vegetation between the activity and the river. The depth of this area need not exceed 150 feet."
+or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/zdo.705.txt,71,705.04,1,"6 The maximum height of a dwelling or a structure accessory to a dwelling shall be 35 feet, except in the HDR District."
+or/clackamas/_unincorporated,unread,max_height_ft,or/clackamas/_unincorporated/zdo.705.txt,99,705.04,1,"3 Private noncommercial boathouses shall not exceed 12 feet in height, measured from the platform of the dock to the roof peak."
 or/clackamas/_unincorporated,unread,setback_front_ft,or/clackamas/_unincorporated/zdo.825.txt,7,825.01,1,2 Minimum Front Setback: The minimum front setback is 25 feet from front lot lines on the perimeter of the manufactured dwelling park.
 or/clackamas/_unincorporated,unread,setback_rear_ft,or/clackamas/_unincorporated/zdo.825.txt,9,825.01,1,"3 Minimum Rear Setback: In an MR-1 District, the minimum rear setback is 10 feet from rear lot lines on the perimeter of the manufactured dwelling park. In an Urban Low Density Residential District, t"
 or/clackamas/_unincorporated,unread,setback_side_ft,or/clackamas/_unincorporated/zdo.825.txt,11,825.01,1,"4 Minimum Side Setback: In an MR-1 District, the minimum side setback is 10 feet from side lot lines on the perimeter of the manufactured dwelling park. In an Urban Low Density Residential District, t"
@@ -1039,6 +1056,7 @@ or/clackamas/lake-oswego,unread,max_height_ft,or/clackamas/lake-oswego/50.04.dim
 or/clackamas/lake-oswego,unread,max_height_ft,or/clackamas/lake-oswego/50.04.dimensional.txt,2421,50.04.003-1,1,Aerials other than ham radio aerials are permitted to ten ft. over the building height maximum in a residential zone. Collocated telecommunication facilities in residential zones may exceed the height
 or/clackamas/lake-oswego,unread,max_height_ft,or/clackamas/lake-oswego/50.04.dimensional.txt,2526,50.04.003-2,1,"• Wall height: 10 ft., measured from Oswego Lake surface elevation, to eave"
 or/clackamas/lake-oswego,unread,min_lot_sqft,or/clackamas/lake-oswego/50.04.dimensional.txt,2858,50.04.004,1,"Physical conditions preclude development of the site in a manner that complies with LOC § 50.06.007.2.c due to such things as a lot size less than 3,000 sq. ft., unstable or wet soils, or a drainage w"
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/18.flood-hazard.txt,349,18.08.010,1,400 square feet (sq ft) or less when measured at the largest horizontal projection;
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.301/19.301.4.txt,92,19.301.4,1,1. Minimum yard requirements for primary structures (ft)
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.301/19.301.4.txt,195,19.301.4,1,"1 A townhouse is permitted on a corner lot up to 3,500 sq ft in area."
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.303/19.303.3.txt,58,19.303.3,1,3. Street setbacks (ft)
@@ -1141,11 +1159,19 @@ or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.609/19.609.4.txt,40,
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.609/19.609.4.txt,41,19.609.4,1,Stacked Spaces [2] - 1 ft 5 in - 8 ft -
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.609/19.609.4.txt,42,19.609.4,1,Larger Bicycle Space 8 ft 3 ft 3 ft 4 in 5 ft 3 ft
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.609/19.609.4.txt,57,19.609.4,1,Horizontal Diagonal (45-60 degree) Bicycle Parking
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.700.public-facility-improvements.txt,279,19.703.3,1,"For local streets, a minimum paved width of 16 ft along the site's frontage."
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.700.public-facility-improvements.txt,283,19.703.3,1,"For nonlocal streets, a minimum paved width of 20 ft along the site's frontage."
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/pws.5-transportation.txt,44,,2,(MPH) Factor (F) Centerline radius (ft)
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/pws.5-transportation.txt,149,,1,6. On-street parking in industrial zones will have a minimum width of 8 ft.
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/pws.5-transportation.txt,151,,1,7. On-street parking in commercial zones will have a minimum width of 7 ft.
+or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/pws.5-transportation.txt,153,,1,8. On-street parking in residential zones will have a minimum width of 6 ft.
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/12.16/12.16.040.txt,64,12.16.040,1,"At least forty-five (45) feet for single detached residential properties, plex development (i.e., a duplex, triplex, or quadplex), cottage clusters with four (4) or fewer units, and townhouses of four"
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/12.16/12.16.040.txt,69,12.16.040,1,"At least one hundred (100) feet for multi-unit residential properties, or cottage cluster developments of five (5) or more units and all other uses accessing local and neighborhood streets."
 or/clackamas/milwaukie,unread,min_frontage_ft,or/clackamas/milwaukie/12.16/12.16.040.txt,110,12.16.040,1,"For lots with one street frontage on a local street and/or neighborhood route, one additional accessway may be granted where the driveway approaches can be spaced fifty (50) feet apart, upon review an"
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/12.16/12.16.040.txt,189,12.16.040,1,Multi-unit residential or cottage cluster developments with between five (5) and eight (8) units must have a minimum driveway apron width of sixteen (16) feet on local or neighborhood streets and twen
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/12.16/12.16.040.txt,193,12.16.040,1,"Multi-unit residential or cottage cluster developments with more than eight (8) dwelling units, and off-street parking areas with sixteen (16) or more spaces, must have a minimum driveway apron width "
+or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/16.32.tree-code.txt,1521,16.32.044,1,"The tree is having an adverse effect on existing infrastructure or buildings that cannot be mitigated by pruning, reasonable alternative construction techniques, or accepted arboricultural practices o"
+or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/18.flood-hazard.txt,967,18.20.080,1,"If allowed by variance in accordance with the provisions of this title, new critical facilities constructed within the regulatory floodplain must have the lowest floor elevated at least 3 ft above the"
 or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/19.202/19.202.3.txt,7,19.202.3,1,"Existing trees are measured at a height 4.5 ft above the mean ground level at the base of the tree, also sometimes referred to as ""diameter at breast height."""
 or/clackamas/milwaukie,unread,min_density_du_per_acre,or/clackamas/milwaukie/19.202/19.202.4.txt,59,19.202.4,1,"The minimum number of dwelling units required is calculated by dividing the net area by 43,560 sq ft to convert the area to acres, then by multiplying the acreage by the minimum required dwelling unit"
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/19.202/19.202.4.txt,102,19.202.4,1,"The maximum number of dwelling units allowed is calculated by dividing the net area by 43,560 sq ft to convert the area to acres, then by multiplying the acreage by the maximum allowed dwelling unit d"
@@ -2082,6 +2108,12 @@ or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/25/25.040.txt,114,25.04
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/28.river-protection.txt,373,28.110,1,6. The width of each deck section shall be no more than 12 feet wide.
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/28.river-protection.txt,397,28.110,1,"1. For utility facility connections to utility facilities, no greater than 10 feet wide."
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/28.river-protection.txt,399,28.110,1,"2. For upgrade of existing utility facilities, no greater than 15 feet wide."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,103,32.030,1,New accessory structure under 120 sq. ft. and 10 ft. tall
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,365,32.060,1,A. Water Resource 0% - 25% OHW or delineated edge of wetland 65 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,368,32.060,1,D. Riparian Corridor Any OHW 100 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,369,32.060,1,E. Formerly Closed Drainage Channel Reopened Any OHW 15 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,538,32.080,1,Forest canopy within 50 to 150 feet of a fish bearing stream.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/32.water-resource-areas.txt,648,32.110,1,3. The minimum distance from a water resource shall be 15 feet.
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/42.clear-vision.txt,11,42.040,2,42.040 COMPUTATION; STREET AND ACCESSWAY 24 FEET OR MORE IN WIDTH
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/42.clear-vision.txt,13,42.050,2,42.050 COMPUTATION; ACCESSWAY LESS THAN 24 FEET IN WIDTH
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/42.clear-vision.txt,29,42.040,1,Clear vision area for corner lots and driveways 24 feet or more in width:
@@ -2108,6 +2140,42 @@ or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/54.landscaping.txt,157,
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.access-spacing.txt,12,,1,(Feet)1
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.access-spacing.txt,50,,1,Intersections (feet)
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.access-spacing.txt,53,,2,Driveways (feet)
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,27,,1,Minor Arterial 11 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,28,,1,Collector 10 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,29,,1,Neighborhood Route 10 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,30,,1,Local 10 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,33,,1,Collector Optional (8 feet typical width )
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,34,,1,Neighborhood Route Optional (8 feet typical width )
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,35,,1,Local Optional (8 feet typical width )
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,37,,1,Arterial 5 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,38,,1,Collector 5 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,39,,1,Neighborhood Route 5 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,41,,1,Minor Arterial (30 MPH or greater) 7 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,42,,1,Collector (30 MPH or greater) 7 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,44,,1,"Minor Arterial 6 feet, 10 -12 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,45,,1,"Collector 6 feet, 8 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,46,,1,"Along Cycle Track 6 feet, 10 -12 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,47,,1,Neighborhood Route/Local 6 feet (4 -5 feet in Willamette H istoric al
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,48,,1,"District), 8 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,74,,1,Vehicle Lane Widths 11 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,76,,1,Cycle Tracks 4 7 feet 2
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,77,,1,"Sidewalks 6 feet, 10 -12 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,78,,1,Landscape Strips 4 5-6 feet 2
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,79,,1,Median/Turn Lane Widths 14 feet 3
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,99,,3,Vehicle Lane Widths 10 -12 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,100,,1,On -Street Parking Optional (7 -8 feet )1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,101,,1,"Bike Lanes 5-6 feet 2,3"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,102,,1,"Sidewalks 6 feet, 8 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,103,,1,Landscape Strips 5-6 feet 3
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,104,,1,Median/Turn Lane Widths 10 -14 feet 4
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,126,,1,On -Street Parking Optional ( 7-8 feet )1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,127,,1,Bike Lanes 5 feet 2
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,128,,1,"Sidewalks 6 feet , 8 feet in commercial zones"
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,129,,1,Landscape Strips 6 feet 3
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,155,,1,On -Street Parking 7-8 feet 1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,157,,1,6 feet
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,158,,1,(4-5 feet in Willamette Historical District)
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/tsp.cross-sections.txt,159,,1,Landscape Strips 6 feet 2
 or/clackamas/west-linn,unread,max_units,or/clackamas/west-linn/02/02.030.txt,224,02.030,1,Dwelling units have a building footprint of less than 900 square feet per dwelling unit that includes a common courtyard with at least 150 square feet per cottage.
 or/clackamas/west-linn,unread,min_frontage_ft,or/clackamas/west-linn/02/02.030.txt,368,02.030,1,"Flag lot. A lot complying with all other provisions of the Community Development Code which does not meet the minimum street frontage requirement of 35 feet, and which gains access to the public right"
 or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/02/02.030.txt,947,02.030,1,"Minor modification. A change in the approved design that is equal to or less than a 10 percent increase in the length, width or height of the facility."
@@ -3870,6 +3938,51 @@ or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.1526.txt,4,4.1526,1,2. 
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.1565.txt,23,4.1565,1,"• For lots with 3,000 square feet or more of area, the cost to purchase and plant at least 2 inches of tree diameter per 1,000 square feet of site area; or"
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.1568.txt,10,4.1568,1,3. Install a “green” (vegetated) roof for at least 50 percent of the roof area. (2 points)
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.1568.txt,22,4.1568,1,14. Provide at least an average of one operable window and one lighting control zone per 200 square feet for all regularly occupied areas within 15 feet of the perimeter wall. (1 point)
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,102,5.0204,1,"2. Within 30 feet of a stream, as measured in horizontal feet from stream centerline, or"
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,143,5,1,"2. One time installation of impervious surface not exceeding 1,000 square feet per site."
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,218,5,1,"d. All trees 6 inches DBH or greater (numbered) within 50 feet of trees to be removed ,"
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,333,5.0208,1,(MEASURED 4.5 FEET ABOVE GROUND) REQUIRED
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,448,5.0209,1,required for ground disturbance exceeding 500 square feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,575,5.0211,1,b. No more than 30 percent of the total HSS on the site may be included within permanent
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,638,5.0212,1,and transitional street types in Section A5.501 by up to 50 percent.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,723,5.0214,1,"iii. Existing stormwater ponds unless in, or within 100 feet of, the HSS."
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,730,5.0214,1,than 200 feet away from a mapped stream.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,731,5.0214,1,d. Buffer resultant prioritized concentrations by 30 feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,732,5.0214,1,4. Butte tops – All lands 700 feet above sea level or higher.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,733,5,1,"5. Gaps – Resultant gaps of less than 55,000 square feet after combining the above lands."
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,746,5,1,2. Lands within 5 feet of areas identified in accordance with Subsection (1).
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0500.open-space-overlay.txt,72,5,1,7. Hazardous slopes greater than 35 percent.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,206,5.0703,1,when trees 24- inch DBH or greater in size will be removed within 50 feet of an RA.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,217,5.0703,1,iv. No more than 200 square feet of area of ground is disturbed and the disturbed area is
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,298,5,1,4 feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,402,5,1,ii. Any trees 24 inches or greater (DBH) located within 50 feet of the disturbance area.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,604,5,1,parking requirement of up to 25 percent of the standard minimum parking requirement. This
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,655,5.0712,1,disturbance area shall not exceed 12 feet at any point.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,658,5.0712,1,"every 200 feet of utility line, and shall not be located in an HVRA."
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,660,5.0712,1,600 feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,670,5,1,50 feet on either side of the proposed disturba nce area of the utility’s project.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,837,5.0712,1,plan has been approved and a Guarantee of Completion equal to 110 percent of the estimated
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,905,5,1,of 5 percent of the RA on the site.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,978,5.0710,1,Fire Defensible Spaces Zone 1 – Within 10 feet of a habitable structure
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,979,5.0710,1,Fire Defensible Spaces Zone 2 – Within 30 feet of a habitable structure
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1013,5,1,Invasive Plants Invasive Plant Coverage May Not Exceed 20% or 25 Square Feet of
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1035,5,1,○ Sample plots should cover at least 700 square feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1054,5,1,"within the RA in excess of 10,000 square feet."
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1294,5.0714,1,Streams 1 RA 50 feet 50 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1295,5.0714,1,HVRA 35 feet 35 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1296,5.0714,1,Streams Orders 1-5 2 RA 200 feet 100 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1297,5.0714,1,(Measured from HVRA 50 feet 50 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1298,5.0714,1,Centerline of Stream) 3 RA 200 feet 100 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1299,5.0714,3,HVRA 50 feet 50 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1300,5.0714,1,4 RA 200 feet 100 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1302,5,1,5 RA 200 feet 125 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1304,5,1,Wetlands RA 50 feet 50 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1305,5,1,(Measured from Delineated Edge) HVRA 35 feet 35 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1306,5,1,Other Waters RA 50 feet 50 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1307,5,1,(Measured from Ordinary high HVRA 35 feet 35 feet
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1361,5.0714,1,Standard and OAR 141-090- 0035 including a minimum required horizontal accuracy of 3 feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1372,5.0714,1,141-090-0035 including a minimum required horizontal accuracy of 3 feet.
+or/multnomah/gresham,unfielded,,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,1393,5.0714,1,will be internally buffered by 50 feet and only the resulting areas will be
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/7/7.0410.txt,13,7.0410,1,2. Dwellings shall be separated by a distance of at least 15 feet.
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/7/7.0410.txt,37,7.0410,1,"e. For measurement of average grade in (c) and (d), the average grade of the abutting right-of-way shall be measured within 5 feet of the subject property line, and the average grade of the perimeter "
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/7/7.0410.txt,45,7.0410,1,"Any such recreation area shall contain at least 2,500 square feet and have a minimum width dimension of 30 feet."
@@ -4349,6 +4462,10 @@ or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1596.txt,21,4
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1596.txt,22,4.1596,1,b. Ground-mounted. The height of ground-mounted wind energy systems shall not exceed 45 feet as measured from the grade at the base of the equipment to the top of the system.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1596.txt,24,4.1596,1,a. Roof-top. Wind energy system height shall not exceed a value equal to 45 feet above the roof top.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1596.txt,25,4.1596,1,b. Ground-mounted. Ground-mounted wind energy systems shall not exceed 110 feet in height.
+or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/5.0200.hillside-geologic-risk.txt,144,5,1,3. Construction of retaining walls not exceeding 4 feet in height.
+or/multnomah/gresham,unread,max_units,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,595,5,1,ii. A number of dwelling units equal to no more than 25 percent of the minimum density
+or/multnomah/gresham,unread,max_far,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,599,5,1,i. The floor area ratio in areas receiving FAR transfers shall not exceed 125 percent of the FAR for
+or/multnomah/gresham,unread,max_far,or/multnomah/gresham/5.0700.natural-resource-overlay.txt,602,5,1,"10,000 square feet floor area ratio (FAR) per acre of undisturbed land within the RA. For"
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0410.txt,32,7.0410,1,"Where the average grade of the abutting right-of-way is higher than that of the perimeter setback area, the height of the screen shall be increased by 1 foot for every 1 foot of additional right-of-wa"
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0410.txt,34,7.0410,1,"d. Within that portion of the perimeter setback and buffer area which abuts adjacent parcels, a sight-obscuring wooden fence or a decorative masonry wall at least 6 feet in height shall be installed t"
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0410.txt,35,7.0410,1,"Where the average grade of the abutting property is higher than that of the perimeter setback area, the height of the screen shall be increased by 1 foot for every 1 foot of additional height of the a"
@@ -5095,6 +5212,13 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.266/33.266.310.txt,38,
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.266/33.266.310.txt,39,33.266.310,1,10 ft. / L1 10 ft. / L1
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.266/33.266.310.txt,40,33.266.310,1,Lot line abutting an OS zone lot line 5 ft. / L3 10 ft. / L3
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.266/33.266.310.txt,41,33.266.310,1,Lot line abutting an R or IR zone lot line 5 ft. / L4 10 ft. / L4
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,35,33.410.040,1,"2. E and I zones. In the E and I zones, a 20 foot setback landscaped to at least the L3"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,38,33.410.040,1,the L3 standard. The setback may be reduced to 10 feet if the setback is landscaped to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,49,33.410,1,b. Fences. Fences up to 3-1/2 feet high are allowed in the buffer setback abutting a
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,50,33.410,1,"street lot line, and up to 8 feet high in other buffer setback areas."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,59,33.410,1,"setbacks, but may not be more than 6 feet wide."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,62,33.410,1,"maximum of 20 percent of the site frontage or 20 feet, whichever is less. As an"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.410.txt,63,33.410,1,"exception, a vehicle access at least 9 feet wide is allowed. The vehicle access may"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.415.txt,39,33.415.100,1,The following additional uses are prohibited within 100 feet of a transit street:
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.415.txt,67,33.415.300,1,The following development is prohibited within 100 feet of a transit street:
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.415.txt,96,33.415.330,1,"2. In the Eastern and Western Pattern areas, no more than 50 percent of any transit"
@@ -5253,6 +5377,25 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.420.txt,1342,33.420,1,
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.420.txt,1343,33.420,1,"2,000 square feet whichever is greater."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.420.txt,1349,33.420,1,least 90 percent of the roof area not covered by
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.420.txt,1459,33.420,1,revealed more than 3 feet above
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,164,33.440.210,1,1. Generally. The greenway setback extends from the top of the bank to a point 25 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,176,33.440.210,1,one extends from the top of the bank to a point 50 feet landward of the top of the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,177,33.440.210,1,"bank for sites with less than 25 percent slope, or to a point 200 feet landward for sites"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,178,33.440.210,1,with 25 percent or greater slope. See Figure 440-2 and Table 440-1.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,179,33.440.210,1,3. Wetlands in the River Water Quality overlay zone. The greenway setback is 50 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,190,33.440.210,1,< 25% 50 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,191,33.440.210,1,> 25% for 150 feet or more [2] 200 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,219,33.440.320,1,the area that is within the first 25 feet landward of the top of bank. See
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,251,33.440.230,1,1. A minimum of one tree for every 20 feet of river frontage.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,253,33.440.230,1,"greenway trail is proposed to be wider than 12 feet, the shrub calculations will be"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,254,33.440.230,1,based on a minimum of one shrub per 25 square feet of area within and riverward of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,384,33.440.320,1,3. Within 50 feet landward of the greenway setback; or
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,385,33.440.320,1,4. Within 50 feet of River Natural zoned land;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,411,33.440.320,1,"J. The placement of up to 4 single piles, or 2 multiple-pile dolphins for each 100 feet of"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,436,33.440.345,1,100 feet.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,439,33.440.345,1,slope less than 10 percent and at five foot vertical contours in areas of slope ten
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,445,33.440.345,1,"scale of the drawing must be between 1 inch = 50 feet, and 1 inch = 10 feet."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,460,33.440.345,1,contours in areas of slopes less than 10 percent and at five foot vertical contours
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.440.txt,564,33.440.350,1,D. Development on land within 50 feet of the River Natural zone. The applicant must show
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,233,33.445,4,(2) The sign and sign structure are no more than 3 square feet in area;
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,243,33.445,4,"m. Ground mounted mechanical equipment that is no more than 5 feet in width,"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,274,33.445,2,has a pitch of 1/12 or less or faces within 90 degrees of the rear lot line;
@@ -5304,6 +5447,131 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,1724,33.445.40
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,1729,33.445.400,1,"(2) No more than 1,000 square feet of net building area is occupied by a Retail"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,1791,33.445.510,1,B. Alterations affecting more than 50 percent of the area of any street-facing façade of a
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.445.txt,1796,33.445.510,1,within a Conservation District by 15 feet or more are not eligible to use the Community
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,162,33.465,1,(4) Trees that are within 10 feet of a building and structures attached to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,165,33.465,1,8. Development over existing paved surfaces that are over 50 feet from any identified
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,175,33.465,1,3. Utility service using a single utility pole or where no more than 100 square feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,192,33.465,1,20 percent;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,195,33.465,1,d. Trails must not be within 25 feet of a wetland or the top-of-bank of a
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,203,33.465,1,"at least 3,500 square feet with minimum dimensions of 40 feet by 40 feet."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,270,33.465.130,1,3. Location of any wetlands or water bodies on the site or within 50 feet of the site.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,277,33.465.130,1,than 10 percent and at 5-foot vertical contours in areas of slopes 10 percent
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,284,33.465.130,1,planted in the environmental zone showing that 90 percent vegetative cover will be
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,316,33.465.180,1,"Maximum Disturbance Area 5,000 sq. ft. (1) 3,500 sq. ft. (1)"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,319,33.465.180,1,B. The disturbance area must be set back at least 50 feet from the edge of any identified
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,326,33.465.180,1,D. The proposed development must be set back at least 50 feet from the edge of any
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,333,33.465.180,1,"a. Within 10 feet of any existing or proposed buildings and structures, attached to"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,335,33.465.180,1,b. Within 10 feet of proposed driveways or right-of way improvements; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,373,33.465.180,1,b. Install seven groundcover plants and two shrubs per 50 square feet.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,383,33.465.180,1,year which disturbs more than 500 square feet of ground requires wet weather measures
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,410,33.465.155,1,15 feet wide;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,458,33.465.165,1,"1. Each new lot must have at least 3,500 square feet of area outside of the Pleasant"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,466,33.465.165,1,"required setbacks, garage, a 12-foot wide driveway and an open area of 20 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,467,33.465.165,1,by 20 feet.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,501,33.465.175,1,B. Disturbance may not occur within 10 feet of native trees 6 or more inches in diameter;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,529,33.465.180,1,required to be planted for every 100 square feet of mitigation area. Plants must be native
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,533,33.465.180,1,"above standard, then no more than 50 percent of the trees, shrubs or groundcover plants"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,535,33.465.180,1,then no more than 25 percent of the plants may be of the same genus;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,903,33.465.430,2,50 square feet of planting area. Plants must be native and selected from the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,907,33.465.430,2,must be planted on the site for every 50 square feet disturbed;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,909,33.465.430,2,removed from the planting area and within 10 feet of the planting area;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,911,33.465.430,2,"madrone, or conifer, which may be 3- to 5-gallon size. No more than 10 percent"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.465.txt,997,33.465.430,1,"long, a notice is required for each 600 feet, or fraction thereof. Notices must be posted"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,128,33.475.050,1,"inch to 50 feet and 1 inch to 10 feet, and must show all property lines with dimensions, a"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,150,33.475,1,g. Topography shown by contour lines at 2 foot vertical contours in areas of slopes
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,151,33.475,1,less than 10 percent and at 5 foot vertical contours in areas of slopes 10 percent
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,194,33.475.200,1,"amount of Retail Sales and Service use does not exceed 1,500 square feet of net building"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,244,33.475,1,associated with the landmark can be increased up to a total of 10 percent within
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,251,33.475,1,may encroach up to 5 feet into the river setback provided that the setback is increased by
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,306,33.475.220,1,(2) Subarea 2 extends from the top of bank to a point 25 feet landward of the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,308,33.475.220,1,(3) Subarea 3 extends from a point 25 feet landward of the top of bank to a
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,309,33.475.220,1,point 50 feet landward of the top of bank of the Willamette River (top of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,335,33.475.220,1,percent or steeper (30 percent slope represents a rise over run ratio of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,336,33.475.220,1,1:3.3) and the area with an average slope of 30 percent or steeper is
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,364,33.475,1,ground cover plants per 100 square feet of required planting area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,367,33.475,1,in this calculation is 100 square feet. Calculations that are not a multiple
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,395,33.475,1,every 200 square feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,403,33.475,1,every 300 square feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,438,33.475,1,for every 300 square feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,505,33.475,1,"30 percent or steeper (30 percent slope represents a rise over run ratio of 1:3.3), and"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,510,33.475,2,40 percent plant material compost (by volume); or
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,562,33.475.225,1,200 square feet. Adjustments are prohibited; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,576,33.475.230,1,2. The top and sides of all exterior light fixtures must be shielded with 100 percent
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,585,33.475,1,permanent exterior lights located within 25 feet landward of the river setback. Exterior
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,598,33.475,1,3. Structures that support exterior light fixtures must be spaced at least 25 feet apart;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,612,33.475.235,1,façade when at least 75 percent of the façade is altered and the altered façade has 30
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,628,33.475.235,1,2. Windows and glazing located within the first 15 feet of the building above an adjacent
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,658,33.475.245,1,"a. For burials and villages, the horizontal distance is 100 feet from the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,661,33.475.245,1,"sites, the horizontal distance is 50 feet from the archaeological resource."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,721,33.475,1,"(1) Site plan. A site plan, at a scale of 1 inch = 50 feet or larger, showing the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,888,33.475.250,1,a. The thickness of the seawall may be increased up to 1 foot. The thickness is
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,942,33.475.405,1,4. Alteration or repair of more than 50 percent of the combined constituent systems of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,949,33.475.405,1,"a. Dredging and the removal of materials in waters that are 35 feet deep or deeper,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,960,33.475.405,1,"Willamette River, streams or drainageways, or more than 30 feet from a wetland;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,994,33.475.405,1,P. Installation of security cameras provided that no more than 100 square feet of ground
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1003,33.475,2,1. Three shrubs per 100 square feet; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1033,33.475,1,and trail grade does not exceed 20 percent except for the portion of the trail
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1037,33.475,1,4. No native trees 1.5 or more inches in diameter and no native shrubs larger than 5 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1044,33.475,1,6. The trail is at least 15 feet from the top of bank of all water bodies.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1106,33.475.440,1,occur within a corridor that is not more than 20 feet wide. No disturbance is allowed
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1110,33.475.440,1,"Willamette River, within the river channel, or within 30 feet of a wetland or the top of"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1119,33.475.440,1,"utility line, including utility trenching, must be no more than 15 feet wide;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1121,33.475.440,1,"top of bank of the Willamette River, within the river channel, or within 30 feet of a"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1133,33.475.440,1,outfall must not be more than 10 feet wide;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1135,33.475.440,1,between the stormwater source and the water body must not exceed 15 percent at
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1150,33.475,1,four new single piles or two new multiple-pile dolphins for each 100 feet of shoreline:
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1163,33.475,1,"2. The trail must be setback at least 10 feet, and disturbance associated with"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1164,33.475,1,"construction of the trail must be setback at least 5 feet, from the top of bank of the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1167,33.475,1,least 30 feet from a wetland or the top of bank of a water body;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1169,33.475,1,"a. On sites with the major public trail designation, one trail may be up to 16 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1170,33.475,1,wide and the disturbance area for the one trail may be up to 24 feet wide;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1171,33.475,1,"b. For all other trails, the total width of the trail must be no more than 4 feet and"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1172,33.475,1,the total width of disturbance area must be no more than 8 feet wide;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1184,33.475,1,2. The total disturbance area must be no more than 800 square feet in area;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1190,33.475,1,than 500 square feet in area;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1193,33.475,1,"body, and must not be located within 30 feet of a wetland;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1210,33.475,1,prior to grading and the slope is no greater than 20 percent (20 percent slope
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1232,33.475,1,1. No more than 100 square feet of disturbance area is allowed per test pit or monitoring
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1236,33.475,1,4. Temporary disturbance area must be planted with three shrubs per 100 square feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1241,33.475,1,"1. The total disturbance area must not be more than 2,200 square feet;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1243,33.475,1,"streams, or other water body, or located within 30 feet of a wetland. See Map 475-2"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1262,33.475,1,"equal to 10,000 square feet, all sections of wood more than 12 inches in"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1277,33.475,1,(1) Within a rail right-of-way or within 10 feet of the rail right-of-way;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1384,33.475,2,every 100 square feet:
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1396,33.475,2,every 200 square feet:
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1408,33.475,2,300 square feet:
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1419,33.475,1,"7. For planting areas over 600 square feet, at least two different tree species and sizes,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1427,33.475,1,"met. When the mitigation area is 1,000 square feet or greater, written proof that all"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1430,33.475,1,"apply when the mitigation area is less than 1,000 square feet. In this case, written"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1442,33.475,1,"River, streams, or other water body, or within 30 feet of a wetland;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1461,33.475,1,site and must not exceed 300 square feet of floor area;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1469,33.475,1,d. The structure must be at least 100 feet away from the riverbank. The 100 feet is
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1492,33.475,1,"5,000 sq. ft. [1] 2,500 sq. ft. [1] 50% of the base zone"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1527,33.205.040,1,"square feet, the minimum mitigation area will be 50 square feet."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1545,33.205.040,1,"subsection, “building site” means an area of any shape in which a square 40 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1546,33.205.040,1,by 40 feet will fit;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1592,33.205.040,1,"7. Streets, alleys, walkways, and stormwater facilities are not created within 50 feet of"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1606,33.205.040,1,OS and RF – R7 Through 35 feet 20 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1607,33.205.040,1,R5 Through 40 feet 20 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1608,33.205.040,1,"R2.5 – IR and C, E, I, and CI Through 40 feet 28 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1609,33.205.040,1,OS and RF – R5 Dead-end 35 feet 20 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1610,33.205.040,1,"R2.5 - IR and C, E, I, and CI Dead-end 40 feet 28 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1653,33.475.450,1,"Willamette River, in the riparian buffer area, or within 30 feet of a wetland"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1667,33.475.450,1,or within 30 feet of a wetland or the top of bank of a stream or other water
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1674,33.475.450,1,of the Willamette River or within 30 feet of a wetland or of the top of bank of a
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1680,33.475.450,1,the Willamette River or within 30 feet of a wetland or the top of bank of a stream
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1694,33.730.140,2,"(2) For planting areas over 600 square feet, at least two different tree species"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1700,33.730.140,2,removed from the planting area and within 10 feet of the planting area;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1707,33.475,2,No more than 10 percent of the trees may be oak or madrone. Trees must
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1745,33.475,1,"Planting, must be met. When the planting area exceeds 1,000 square feet,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1753,33.475,1,"planting area is less than 1,000 square feet. In this case, written proof that"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1814,33.475,1,setback standard which is to keep structures at least 50 feet away from the top of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1837,33.475,1,removed within the area to be replanted and within 10 feet of any
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1885,33.475,1,"(3) Plant diversity. For planting areas over 600 square feet, at least two"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1923,33.475,1,"Environmental overlay zone, within 50 feet of the River Environmental"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1924,33.475,1,"overlay zone, or within 50 feet of the top of bank of the Willamette River in"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1943,33.475,1,high water mark that is greater than 500 square feet or includes more than 50
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1975,33.475,1,every 400 square feet of altered area. All of the area that is not planted
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.475.txt,1987,33.248.090,1,b. When there is a minor alteration of less than 500 square feet or less than 50
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,73,33.480,1,• When exterior alterations to existing development are 35 percent or
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,125,33.480,1,c. Structure length. No more than 80 percent of the length of any site can be
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,132,33.480,1,orridor. This standard applies to all portions of buildings within 100 feet
@@ -5316,6 +5584,91 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,197,33.258.070
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,199,33.258.070,1,"stairs, and carports, or within 10 feet of a proposed driveway;"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,204,33.258.070,1,removal allowed under this provision is limited to a single 10 foot wide
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.480.txt,209,33.258.070,1,(7) The tree is within 20 feet of a Radio Frequency Transmission Facility
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,114,33.508.120,1,"(1) Generally, a single retail use may not occupy more than 60,000 square feet of"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,258,33.508.220,1,"1,115,000 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,260,33.508.220,1,"557,500 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,262,33.508.220,2,370 sq. ft. office to 1 hotel room
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,266,33.508.220,1,250 rooms 250 rooms 1 hotel room to 370 sq. ft. office
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,270,33.508.220,1,"None 1 facility to 72,000 sq. ft. office"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,275,33.508.220,1,"807,500 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,277,33.508.220,1,"403,750 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,278,33.508.220,1,900 sq. ft. retail to 700 sq. ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,280,33.508.220,2,470 sq. ft. retail to 1 hotel room
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,288,33.508.220,1,"304,000 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,290,33.508.220,1,"152,000 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,291,33.508.220,1,100 sq. ft. office to 400 sq. ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,301,33.508.220,1,1 hotel room to 370 sq. ft. office
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,302,33.508.220,1,"1 hotel room to 1,500 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,306,33.508.220,1,"30,000 sq. ft. 15,000 sq. ft. 900 sq. ft. retail to 700 sq. ft."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,325,33.508,1,"Industrial Uses 2,100,000 sq. ft. 1,050,000 sq."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,327,33.508,1,400 sq. ft. industrial to 100 sq. ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,329,33.508,1,"1,500 sq. ft. industrial to 1 hotel"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,362,33.508,1,"(such as trading 6 fueling positions to 36,000 sq. ft. of office) are not allowed."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,387,33.508.230,1,25 feet high;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,395,33.508.230,1,(2) Buildings at all other locations must be at least 18 feet high.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,405,33.508.230,1,facades on the ground level that are 50 feet or closer to the curb of a street.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,406,33.508.230,1,Windows must be at least 40 percent of the length and 20 percent of the ground
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,407,33.508.230,1,level wall area. Ground level walls include all exterior wall areas up to 9 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,413,33.508.230,1,bottom of the windows must be no more than 3 feet above the adjacent
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,416,33.508.230,1,private streets. The bottom of the windows must be no more than 3 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,426,33.508,1,"(2) Buildings with more than 60,000 square feet of net building area in a single"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,429,33.508,1,"(3) Street facing facades 50 feet or closer to the NE Mt. Hood Avenue ramp, NE"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,435,33.508,1,a. Cover at least 48 square feet;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,436,33.508,1,b. Be at least 6 feet back from the curb of a street; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,437,33.508,1,c. Project at least 6 feet out from the building face. If the sidewalk is too narrow to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,438,33.508,1,"allow 6 feet out from the building face and 6 feet back from the curb, then the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,439,33.508,1,awning or other projection must project to a line 6 feet back from the curb.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,452,33.508,1,first 75 feet from NE Cascades Parkway and the portion of NE Mt. St. Helens
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,457,33.508,1,than 62 feet long.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,463,33.508,1,(1) Minimum setback. The minimum building setback is 2 feet. The setback area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,466,33.508,1,"(2) Maximum setback. For at least 80 percent of the length of the street lot line,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,467,33.508,1,there must be a building wall or pedestrian amenity within 6 feet of the front
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,469,33.508,1,to 500 square feet or 20 feet deep may be used. Larger pedestrian amenities
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,478,33.508,1,parking is not allowed within 50 feet of the street lot line frontage on the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,503,33.508,1,(1) Required setback. Surface parking area must be set back at least 12 feet from
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,504,33.508,1,street lot lines. Parking lot landscaping may be located within 12 feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,510,33.508,1,"• No more than 62 feet of the frontage, measured along the street lot line,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,512,33.508,1,"• The 62 feet of frontage includes adjacent surface parking areas,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,529,33.508,1,"space, each tenant space that is in the portion of the building within 10 feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,534,33.508,1,"(2) Be at an angle of up to 45 degrees from the street lot line street, measured"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,580,33.508,2,3. Sidewalks. Sidewalks within 200 feet of the light rail platform must be at least 12
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,584,33.508,1,"However, if a building is set back at least 200 feet from NE Mt. St. Helens Avenue,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,587,33.508,1,a. Portions of a building that are within 200 feet from NE Mt. St. Helens Avenue
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,588,33.508,1,must have an entrance facing Mt. St. Helens Avenue or be within 45 degrees of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,612,33.508,1,"if a building is set back at least 200 feet from NE Cascades Parkway, parking is allowed"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,615,33.508,1,5. Entrances. Portions of a building that are within 200 feet from NE Cascades Parkway
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,616,33.508,1,must have an entrance facing NE Cascades Parkway or be within 45 degrees of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,630,33.508.240,1,1. Cover at least 48 square feet;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,631,33.508.240,1,2. Be at least 6 feet back from the curb; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,634,33.508.240,1,line 6 feet back from the curb.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,666,33.266,1,"60,000 square feet of floor area in a single story, adjustments to maximum"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,715,33.508.280,1,"least 350 feet apart, a connecting street may be built mid-block and must be at"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,716,33.508.280,1,least 100 feet from an existing Park Block intersection; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,717,33.508.280,1,b. Streets not connecting to NE Cascades Parkway must be located within 50 feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,719,33.508.280,1,"3. In Subarea 2, streets must be located within 150 feet of the locations shown in"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,724,33.508.280,1,more than 530 feet apart as measured from edge of street to edge of street;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,728,33.508.280,1,at least 100 feet from such an intersection.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,729,33.508.280,1,b. Streets not connecting to NE Cascades Parkway must be located within 150 feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,730,33.508.280,1,"the locations shown in Figure 508-8, and in no case closer than 100 feet to NE"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,733,33.508.280,1,a. Streets must be located within 150 feet of the locations shown in Figure
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,762,33.508,1,A 24-36 feet Both sides 12 feet if parallel to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,763,33.508,3,and within 50 feet of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,765,33.508,1,8 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,766,33.508,2,"Minimum 4 feet wide, on"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,773,33.508,1,B 24-36 feet Both sides 8 feet if parallel to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,776,33.508,2,6 feet
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,781,33.508,1,C 24-36 feet Both sides 15 feet if parallel to
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,791,33.508,1,"D 24-36 feet One side 6 feet Minimum 4 feet wide,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,794,33.508,1,E 20-32 feet One side 8 feet None required No Figure
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,818,33.508,1,standards on private streets and in the Park Blocks must be no taller than 20 feet. All
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,872,33.508,1,must be located in the outer 25 feet of the environmental zone. The trail
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,873,33.508,1,improvement must be at least 5 feet from the outer edge of the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,999,33.508.350,1,g. If the replacement trees are planted within 100 feet of the Columbia Slough main
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,1050,33.508,1,(1) Ten native shrubs for every 100 square feet of area and a native grass and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,1053,33.508,1,100 square feet. Trees may be clustered;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,1061,33.508,1,three native shrubs and four other native plants for every 100 square feet of area.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,1151,33.508.395,1,400 feet of the site. The posted notice of the application will contain at least the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.508.txt,1171,33.430.405,1,"within 400 feet of the site. When an e-mail address is not available, the notice will be"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.510.txt,161,33.510.115,1,"and Service uses on the site may be up to 2,500 square feet."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.510.txt,163,33.510.115,1,"Sales And Service uses on the site may be up to 10,000 square feet, or 5 percent"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.510.txt,175,33.510.115,1,"(3) Up to 15,000 square feet of Office."
@@ -5811,6 +6164,11 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.563.txt,181,33.563.220
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.563.txt,182,33.563.220,1,"R7 7,000 square feet"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.563.txt,183,33.563.220,1,"R5 5,000 square feet"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.563.txt,184,33.563.220,1,"R2.5 2,500 square feet"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.564.txt,130,33.564,1,"2. The pole must be at least 12 feet wide for its entire length. Until January 2, 2032,"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.564.txt,131,33.564,1,adjustments to reduce the pole width by up to 10 percent may be requested; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.564.txt,155,33.564.370,1,"1. Thirty percent of the proposed lots are larger than 7,500 square feet in area, and the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.564.txt,156,33.564.370,1,"remaining lots are less than 7,500 square feet in area;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.564.txt,180,33.564.380,1,"sufficient intervals, such as every 400 to 500 feet; or"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.567.txt,29,33.567.040,1,"B. Standards. The wall must be solid, continuous, a minimum of 8 feet high, and extend the"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.575.txt,39,33.575.100,1,"a. On the portion of a site within 25 feet of a site zoned RF through RM2, the"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.575.txt,41,33.575.100,1,b. On the portion of a site that is more than 25 feet but within 50 feet of a site
@@ -5841,6 +6199,66 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.595.txt,534,33.595.280
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.595.txt,557,33.595.290,1,"setback is less than 10 feet, the regulations apply to the first 10 feet from the line."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.595.txt,564,33.595.290,1,slope within the area regulated by B.1 is 50 percent or more.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.595.txt,573,33.595.290,1,shown in Figure 595-1. The 3 foot setback area must be landscaped to at least the L2
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,66,33.597.120,1,"A. Grocery stores are limited to 60,000 square feet of net building area per use; and"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,112,33.597.135,1,"a. Regulation. In subdistricts B and C, at least .5 square feet of floor area must be in a"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,116,33.597.135,1,more than 60 percent of the area median family income is exempt from the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,117,33.597.135,1,"nonresidential use requirement, and 50 percent of the total square footage of floor"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,144,33.597,1,"a. Regulation. In Subdistrict D, at least .5 square feet of floor area must be in a non-"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,148,33.597,1,0.25 square feet for each one square foot of site area when the property is
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,158,33.597,2,"use requirement, and 50 percent of the total square footage of floor area on the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,185,33.597,1,"a. Regulation. In Subdistricts E and F, at least .5 square feet of floor area must be in a"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,190,33.597,1,Office use counts as 2 square feet toward the total required nonresidential use
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,196,33.700.060,1,commercial space counts as 2 square feet toward the total required
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,303,33.597.230,1,"55 feet. Adjustments to this are prohibited, however modifications may be requested"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,359,33.245.040,2,affordable to those earning no more than 60 percent of the area median family income.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,406,33.597,1,85 ft. 65 ft. 65 ft. 85 ft. 85 ft. 75 ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,413,33.597,6,20 ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,423,33.597,1,10 ft.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,488,33.597.240,1,"use, a minimum of 1,000 square feet of affordable commercial space must be provided on the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,511,33.597.245,1,"or EG2, a 20 foot setback landscaped to at least the L1 standard is required along all"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,514,33.597.245,1,"b. Within the EX portion of split zoned lots that are split between EX and EG1, a 20 foot"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,527,33.597.245,1,"setbacks, but may not be more than 6 feet wide."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,529,33.597.245,1,"may not be more than 20 feet wide, and in total access is limited to more than 20% of the"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,551,33.597,1,The bottom of the windows of nonresidential spaces must be no more than 4 feet above the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,553,33.597,1,1. Ground level facades that are located within 100 feet of and face the main street shown
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,554,33.597,1,on Map 597-2 must have windows that cover at least 60 percent of the ground level wall
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,556,33.597,1,"area from 2 feet to 10 feet above the finished grade. Until January 1, 2029, the standard"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,559,33.597,1,accessible open area or right-of-way must have windows that cover at least 40 percent of
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,562,33.130.230,1,exterior wall area from 2 feet to 10 feet above the finished grade.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,566,33.130.230,1,qualifications. Buildings having more than 50 percent of their ground level space in
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,575,33.130.230,1,of 45 degrees or less from the street lot line of the main street shown on Map 597-2.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,580,33.130.230,1,12 feet. The bottom of the structure above includes supporting beams;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,581,33.130.230,1,"2. The area must be at least 25 feet deep, measured from the street-facing façade;"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,597,33.597.255,1,b. The lowest floor of the parking area is 9 feet or more above grade; or
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,598,33.597.255,1,c. The parking area is at least 25 feet from the street-facing façade on main street
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,613,33.597.260,1,1. Landscaped area. A minimum of 15 percent of a site area must be landscaped. Any
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,631,33.597,1,c. Up to 50 percent of the required landscaped area may be improved for pedestrian
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,660,33.597.265,1,"(1) Except in Subdistricts B and D, on sites that are up to 20,000 square feet in total"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,663,33.597.265,1,"(2) For sites that are more than 20,000 square feet in total area, and for all sites in"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,701,33.597.265,1,setbacks as long as the area is not closer than 5 feet to a lot line abutting an RF
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,705,33.597.265,1,area must be designed so that it is at least 500 square feet in area and must
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,706,33.597.265,1,measure at least 20 feet in all directions. The outdoor common area must be
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,707,33.597.265,1,located within 20 feet of a building entrance providing access to residential
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,722,33.597,1,"(1) The area must be at least 1,000 square feet in area and must measure at least"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,723,33.597,1,20 feet in all directions;
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,731,33.597,1,must be a least one small canopy tree for each 100 square feet of landscaping.
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,736,33.597,1,• One light fixture is required every 30 feet; and
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,777,33.597.270,1,"case of split zoned sites, the standard applies within 400 feet of the zoning line."
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,819,33.597,1,1 per 500 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,820,33.597,1,Restaurants and bars 1 per 250 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,826,33.597,1,1 per 330 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,829,33.597,1,Theaters 1 per 4 seats or 1 per 6 feet of bench area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,830,33.597,1,Office General office 1.5 per 1000 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,831,33.597,1,Medical/Dental office 1.5 per 1000 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,843,33.597,2,1 per 750 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,846,33.597,1,1 per 750 sq. ft. of net building area for the
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,847,33.597,1,"first 3,000 sq. ft. of net building area and then"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,848,33.597,1,"1 per 3,500 sq. ft. of net building area"
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,871,33.597,1,Community Service 1 per 500 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,877,33.597,1,Medical Centers 1 per 500 sq. ft. of net building area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,878,33.597,1,Colleges 1 per 600 sq. ft. of net building area exclusive
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,880,33.597,1,Religious Institutions 1 per 100 sq. ft. of main assembly area
+or/multnomah/portland,unfielded,,or/multnomah/portland/33.597.txt,881,33.597,1,Daycare 1 per 500 sq. ft. of net building area
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.610/33.610.200.txt,75,33.610.200,2,60 ft.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.610/33.610.200.txt,77,33.610.200,10,15 ft.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.610/33.610.200.txt,81,33.610.200,1,50 ft.
@@ -6173,11 +6591,17 @@ or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.420.txt,269,
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.420.txt,598,33.420,1,Trees planted must be a minimum of 5 feet in height
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.420.txt,711,33.420,1,New development on a site Provide an outdoor area of at least 500 square feet
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.420.txt,1151,33.420,1,directions. Up to 20 percent of the outdoor area may
+or/multnomah/portland,unread,max_far,or/multnomah/portland/33.440.txt,236,33.440.220,1,The maximum floor area ratio (FAR) is 2 to 1 for the first 200 feet inland measured from the ordinary
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.445.txt,252,33.445,4,feet from the edge of the roof for every 1 foot of equipment height above
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.445.txt,278,33.445,2,the edge of the rooftop for every 1 foot of vent height above the roof
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.445.txt,295,33.445,2,street 4 feet for each foot of solar energy system height.
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.445.txt,888,33.445,2,from the edge of the rooftop for every 1 foot of height above the roof
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.475.txt,1035,33.475,1,3. Plant trimming must not exceed a height of 8 feet and a width of 6 feet as shown in
+or/multnomah/portland,unread,parking_min_per_unit,or/multnomah/portland/33.475.txt,1516,33.205.040,1,"c. Parking spaces may be allowed within the first 10 feet from a front lot line, and"
+or/multnomah/portland,unread,max_coverage_pct,or/multnomah/portland/33.475.txt,1525,33.205.040,1,area equivalent in size to at least 50 percent of the increase in building coverage
 or/multnomah/portland,unread,setback_side_ft,or/multnomah/portland/33.480.txt,123,33.480,1,ed within the side building setbacks within the first 100 feet from the
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.508.txt,394,33.508.230,1,Parkway must be at least 25 feet height. See Figure 508-4;
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.508.txt,958,33.430,1,B. Mechanical removal of grasses and shrubs less than 3 feet in height;
 or/multnomah/portland,unread,max_units,or/multnomah/portland/33.510.txt,136,33.510,1,"minimum residential densities are one dwelling unit for each 2,000 square feet of site area."
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.510.txt,839,33.510,2,"(2) Size and dimensions. The open space must include at least 2,500 square feet"
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.510.txt,854,33.510,1,"dedicated, a bonus of 3 square feet of additional floor area is earned. Open space"
@@ -6286,6 +6710,7 @@ or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.562.txt,225,
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.562.txt,261,33.245,1,"underground, the building may be up to 120 feet in height and receives three additional"
 or/multnomah/portland,unread,max_density_du_per_acre,or/multnomah/portland/33.563.txt,58,33.563,1,"C. Maximum density. The density of the receiving site may not exceed 0.75 units per acre, except"
 or/multnomah/portland,unread,min_lot_sqft,or/multnomah/portland/33.563.txt,148,33.563.220,1,minimum lot area standards listed in A. through E. by up to 10 percent may be requested. Primary
+or/multnomah/portland,unread,max_density_du_per_acre,or/multnomah/portland/33.564.txt,68,33.564.070,1,4. Maximum density. The density of the receiving site may not exceed 150 percent of the
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.567.txt,37,33.248,1,"residential zone, a building with a height of no more than 10 feet may be integrated into"
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.575.txt,42,33.575.100,1,"zoned RF through RM2, the maximum building height is 45 feet."
 or/multnomah/portland,unread,min_density_du_per_acre,or/multnomah/portland/33.595.txt,154,33.595.200,1,"1. In the RM1 zone minimum density is 1 unit per 2,000 square feet of site area."
@@ -6305,6 +6730,23 @@ or/multnomah/portland,unread,max_units,or/multnomah/portland/33.595.txt,472,33.5
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.595.txt,480,33.595.275,1,d. Individual private open space of at least 48 square feet designed so that a 4-foot by
 or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.595.txt,524,33.595.280,1,area with no dimension less than 30 feet in all directions. At least half of this outdoor area
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.595.txt,570,33.595.290,1,"1. Retaining walls are limited to 4 feet in height measured from the bottom of the footing, as"
+or/multnomah/portland,unread,max_units,or/multnomah/portland/33.597.txt,115,33.597.135,1,100 percent of the dwelling units in the building are affordable to those earning no
+or/multnomah/portland,unread,max_far,or/multnomah/portland/33.597.txt,256,33.597.230,1,"C. Minimum floor area ratio. In Subdistricts C, D, E, and F, on the portion of a site within 100 feet"
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.597.txt,291,33.597.220,1,"B. EG zones. In the EG zones, the maximum height allowed is 65 feet. Additional height may be"
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.597.txt,300,33.597.230,1,"increase the base zone height by more than 20 percent, or by 10 feet, whichever is"
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.597.txt,302,33.597.230,1,"2. Within subdistricts B and F, the maximum height allowed within 20 feet of NW Vaughn is"
+or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.597.txt,320,33.597.230,1,"percent of the base zone height limit, or 10 feet, whichever is greater, are prohibited."
+or/multnomah/portland,unread,max_units,or/multnomah/portland/33.597.txt,358,33.245.040,1,1 when at least 15 percent of the total number of dwelling units in the new building are
+or/multnomah/portland,unread,max_units,or/multnomah/portland/33.597.txt,366,33.245.040,1,1 when at least 12 percent of the total number of dwelling units in the new building are
+or/multnomah/portland,unread,min_density_du_per_acre,or/multnomah/portland/33.597.txt,475,33.597.235,1,B. Minimum density. The minimum density requirement is 1 unit per 500 square feet of site area.
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,637,33.597,1,area with no dimension less than 30 feet in any direction. At least half of this outdoor area
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,661,33.597.265,1,"area, at least 36 square feet of outdoor area is required for each dwelling unit"
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,664,33.597.265,1,"Subdistricts B and D, at least 48 square feet of outdoor area is required for each"
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,667,33.597.265,1,"(1) In Subdistrict D, the outdoor area requirement is reduced to 24 square feet for"
+or/multnomah/portland,unread,setback_front_ft,or/multnomah/portland/33.597.txt,700,33.597.265,1,"5 feet into a required front setback, and may extend into required side and rear"
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,728,33.597,1,"(4) A maximum of 25 percent of the outdoor area may be covered by awnings,"
+or/multnomah/portland,unread,open_space_min_pct,or/multnomah/portland/33.597.txt,730,33.597,1,"(5) A minimum of 15 percent of the outdoor area must be landscaped, and there"
+or/multnomah/portland,unread,parking_min_per_unit,or/multnomah/portland/33.597.txt,799,33.597.290,1,3. Surface parking limitation. No more than 25 percent of the total number of parking spaces
 or/multnomah/portland,unread,min_lot_sqft,or/multnomah/portland/33.610/33.610.200.txt,121,33.610.200,1,"Until January 2, 2032, adjustments to reduce the minimum lot area standard by up to 10 percent may be requested."
 or/multnomah/portland,unread,min_lot_width_ft,or/multnomah/portland/33.610/33.610.200.txt,134,33.610.200,1,"Until January 2, 2032, adjustments to reduce the minimum lot width standard by up to 10 percent may be requested."
 or/multnomah/portland,unread,min_lot_width_ft,or/multnomah/portland/33.610/33.610.400.txt,33,33.610.400,1,2. The minimum lot width and minimum lot depth required for each flag lot is 40 feet.
@@ -6963,6 +7405,26 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.106.d
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.106.definitions.txt,941,106,1,"distance of 25 feet on either side of the channel. Where, in its existing"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.106.definitions.txt,992,106,1,places the bottom of the sign less than 2 feet from the ground.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.106.definitions.txt,997,106,1,exceed 72 square feet per façade. Integral signs may be illuminated externally
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,41,,1,"portions of properties adjacent to or within 1,000 feet of all District A sites except"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,72,379,1,Loss of not more than 30%t by weight;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,117,379,1,"6,000 square feet shall be subject to the provisions of Section 410,"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,131,379,1,"Such excavations greater than 6,000 square feet shall be subject to the"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,141,379,1,"Such exploratory excavations disturbing more than 6,000 square feet shall"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,261,379,1,"processing equipment, shall be 35 feet."
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,263,379,1,Maximum sign area shall not exceed 35 square feet per entrance.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,268,379,1,"existing noise sensitive use located within 1,000) feet of the site. The"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,305,379,1,"(1) There are no noise sensitive uses located within 1,000 feet of the"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,307,379,1,"(2) If noise sensitive uses are located within 1,000 feet of the mining site,"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,311,379,1,"noise sensitive uses within 1,000 feet by first class mail which is"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt,331,379,1,"a generalized notice to all owners of record within 250 feet of District ""B"""
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,24,,1,within 300 feet of the center point of the intersection closest to the major transit
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,35,,1,"A. All buildings shall be located within 20 feet of the bus stop, the street where"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,38,,1,B. If the applicant chooses to locate the building within 20 feet of the bus stop
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,41,,1,within 50 feet of the side of the building that faces the stop or street.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,42,,1,C. If the applicant chooses to locate the building within 20 feet of any other
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,45,,1,within 50 feet of the side of the building that faces the public street.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,75,,1,"(1) Total area shall be, at a minimum, 150 square feet."
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,87,,1,"a total area of, at a minimum, 300 square feet, and includes at a minimum,"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,49,,1,"additions up to 1,999 square feet, shall be required to landscape"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,52,,1,"(b) Structural additions of 2,000 to 4,999 square feet shall be"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,56,,1,"(c) Structural additions of 5,000 square feet or more shall be"
@@ -6996,6 +7458,75 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.409.p
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.409.private-streets.txt,273,409,1,A dead-end private street (includes alleys) exceeding 150 feet in length shall
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.409.private-streets.txt,338,409,1,the existing and proposed private driveways longer than 150 feet to meet the
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.409.private-streets.txt,341,409,1,(2) Turnouts for access roads longer than 400 feet;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,37,,1,"30, 40, 50, or 60 feet to the inch or multiples of ten of any one of these"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,45,,1,contour intervals not more than 2 feet; or
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,67,410,1,"grading, cut or fill is proposed, plus a minimum of 50 feet surrounding"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,82,410,1,existing or proposed on the site within 50 feet of the area that may be
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,147,410,1,"disturbance of more than 6,000 square feet of development"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,148,410,1,"area, or within 50 feet of any drainage hazard area or floodplain"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,172,410,1,(2) Have a maximum depth of no more than 2 feet as measured from the
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,276,410,1,"pounds to each 1,000 square feet of land area. Other revegetation"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,286,410,1,minimum radius of 5 feet to blend with the natural terrain. This section is not
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,360,410,2,(b) When the land is within 250 feet of a lot or parcel that is within a
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,369,410,1,250 feet from the perimeter of the property.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,373,410,1,least 500 feet from the perimeter of the property.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,409,410,1,(b) When the land is within 250 feet of: 1) A lot or parcel within a
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.410.grading-drainage.txt,414,410,1,(b) When the land is within 250 feet of: 1) a lot or parcel within a
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,140,421,1,B. 400 square feet or less when measured at the largest horizontal projection;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,192,421,1,development permit for lands within said areas and within 250 feet of the map
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,218,421,1,and within 50 feet of the delineation.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,221,421,1,"A. For slopes of 5% or less, contour intervals not more than 1 foot;"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,223,421,1,not more than 2 feet; and
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,224,421,1,"C. For slopes greater than 10%, contour intervals not more than 5 feet."
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,254,421,1,B. Have the lowest floor at least 1 foot above the flood surface elevation; and
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,275,421,1,(3) The length of the bank involved does not exceed 250 feet;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,288,421,1,(1) At least five plants shall be placed per 100 square feet of bank area;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,290,421,1,(2) At least 20 percent of the plants placed shall be trees.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,462,421,1,discharge more than 1 foot.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,472,421,1,occurrence of the base flood discharge more than 1 foot.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,474,421,1,"excess of 1 foot may be approved if the County, at the sole expense of the"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,566,421,1,1 foot above the delineated flood surface elevation; and
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,575,421,1,"have the lowest floor, including any basement, elevated to at least 1 foot"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,584,421,1,(3) Pilings greater than 6 feet high are reinforced;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,603,421,1,(2) The bottom of all openings shall be no higher than 1 foot above
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,623,421,1,locations. Manufactured dwellings less than 50 feet long require only one
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,627,421,1,than 50 feet long require only four additional ties per side;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,659,421,1,(2) Piling foundations are placed in stable soil not more than 10 feet
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,661,421,1,(3) Reinforcement is provided for pilings more than 6 feet above the
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,689,421,1,than 1 foot above grade;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,707,421,1,flood-proofed non-dwelling structures will be based on the rates that are 1 foot
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,709,421,1,level will be rated as 1 foot below) or as otherwise amended by FEMA.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,742,421,1,a minimum of 2 feet above Base Flood Elevation or fitted with covers designed
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt,827,421,1,"structure, with a ground elevation at least 1 foot above the flood surface"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,72,422,1,"which is 4.5 feet above ground. For multi-stemmed trees, the DBH is determined"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,155,422,1,A. The lot contains less than 500 square feet of Upland Wildlife Habitat;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,265,422,1,"A. Trees within a maximum disturbance area of 10,000 square feet provided"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,271,422,1,"Significant Habitat (Upland and Riparian) from 10,000 square feet"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,323,422,1,1. The minimum riparian buffer width is 50 feet for all Water Areas
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,325,422,1,of 125 feet. Riparian buffers shall be extended up to a maximum of
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,326,422,1,200 feet on development sites containing slopes greater than or
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,328,422,1,of the riparian buffer shall be 35 feet beyond the break in slope as
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,356,422,1,horizontally 50 feet from the edge of the Water Area as shown in
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,363,422,1,d. The break in slope shall be determined by measuring 50 feet
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,369,422,1,an additional 35 feet to mark the outside boundary of the
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,374,422,1,ii. 200 feet is reached (all slope measurements >25%) (see
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,382,422,1,"construction, will be at least 100 feet from the County-mapped Riparian"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,407,422,1,"5,000 square feet less the buildable area on the site (i.e., 5,000 SF -"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,508,422,1,• Within 100 feet of a verified Riparian Wildlife
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,584,422,1,% Tree is within 100 feet of a Riparian
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,598,422,2,Tree is within 100 feet of a Riparian
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,627,422,1,% Tree is within 100 feet of Riparian Wildlife
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,657,422,1,1. New native trees (Category A) shall be planted no closer than 8 feet
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,658,422,1,on-center from another tree and no closer than 10 feet from an
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,698,422,1,A. Abut. To adjoin or border for at least 20 feet.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,719,422,1,"in the table below or 500 square feet, whichever is greater. The TCPA"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,737,422,1,"be at least 10,000 square feet in size."
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,739,422,1,be at least 20 feet.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1177,422,1,b. A surrounding vegetation buffer of closely spaced (6 feet to 8
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1178,422,1,feet) trees and shrubs shall be included within the outer 25 feet
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1196,422,1,"g. Ponds shall have varying open water depth up to a least 3 feet,"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1200,422,1,"h. Islands are encouraged to be 2 feet above normal water level,"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1202,422,1,smaller than 450 square feet where possible.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,430,430-84.5,2,(a) Up to 200 square feet of an attached garage or carport;
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,437,430-84.5,1,is 25 feet.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,494,430-84.5,1,"(ii) Be within 10 feet from the common courtyard, measured"
@@ -7544,6 +8075,9 @@ or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.409.private-streets.txt,105,409,1,(9) 9 or more units 24 ft. (3) ****Yes ****Both
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.409.private-streets.txt,111,409,1,(10) 1-8 units 16 ft. (1) ***Yes None
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.409.private-streets.txt,112,409,1,(11) 9 or more units 16 ft. (2) ***Yes None
+or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,604,422,1,that are at least 5 feet in height 1 point
+or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,672,422,1,gallons and a minimum height of 5 feet. Category B native understory
+or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,674,422,1,a minimum height of 2 feet.
 or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.431.transit-design.txt,611,431,1,75% of the wall length within the first 10 feet of wall height. Required
 or/washington/_unincorporated,unread,parking_min_per_unit,or/washington/_unincorporated/cdc.431.transit-design.txt,762,431,1,(2) Garages and off-street parking areas shall be set back at least 5 feet
 or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.431.transit-design.txt,814,431,1,shall not exceed 16 feet in width nor exceed 8 feet in height.
@@ -7940,6 +8474,13 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,74
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,787,70.20.10,1,"2. Existing chain link fencing may be replaced on sites 10,000 square feet and smaller [ORD 4799, 01/08/2021; ORD 4822, 06/30/2022; ORD 4857, 10/03/2024]"
 or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.40.90.tree-plan.txt,34,40.90.10,1,7. Pruning of trees to maintain the minimum 8 foot clearance above a sidewalk.
 or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.40.90.tree-plan.txt,54,40.90.10,1,B. Trail widths must not exceed 30 inches and trail grade must not exceed 20 percent;
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,111,60.37.15,1,"Perennial Stream – Priority2 CWS Vegetated Corridor 300 feet from centerline,"
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,215,60.37.15.1,1,"percent, and at 5-foot vertical contours of slopes 15 percent or greater; and"
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,279,60.37.25,1,500 square feet or 50 cubic yards.
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,293,60.37.45.1,1,L. Pruning trees and shrubs within 10 feet of buildings.
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,312,60.37.30,1,shall place at least 80 percent of the Resource Overlay in protected easements.
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,413,60.61,2,shall be limited to 50 percent of the total area of Resource Overlay on the lot.
+or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.37.resource-overlay.txt,590,60.37.30,1,cover at least 700 square feet.
 or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt,123,60.60.25,1,be spaced a minimum of ten (10) feet apart.
 or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.90.definitions.txt,162,,1,Near a major transit stop means a parcel that is within 300 feet of a major transit stop.
 or/washington/beaverton,unfielded,,or/washington/beaverton/bdc.90.definitions.txt,581,,1,the light at a cutoff angle that is less than ninety (90) degrees.
