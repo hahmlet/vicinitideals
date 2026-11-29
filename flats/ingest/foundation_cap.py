@@ -489,6 +489,42 @@ def _held_on(x: Any) -> frozenset[str]:
     return frozenset({*x.reasons, *codes} - {STAIR_MOVED, STAIR_MOVED_FLAG})
 
 
+def _clean_green(x: Any) -> bool:
+    """Whether a view passes every check outright: GREEN on its triage (the
+    screen's own every-standard-cleared answer, :func:`flats.score.screen`)
+    and on its colour, with no bind, no reason and no flag at yellow or
+    above. The screen's GREEN is the bar, unlowered: the same view would
+    stand as it reads behind a GREEN first placement."""
+    from flats.score.screen import Triage
+
+    return (
+        x.triage is Triage.green
+        and x.colour is flag_plan.Colour.green
+        and not x.binds
+        and not x.reasons
+    )
+
+
+def _cleared_by_move(x: Any, before: Any) -> bool:
+    """Whether the first placement's YELLOW is left behind with the
+    placement the steps had no room at (FOLLOWUPS 221, fd8c F-B:
+    1S2E04BA  -15800, 1S2E09BA  -08500, 1N1E35DC  -04200, 1S1E12CA  -03600).
+
+    The first placement is not a plan that can be built -- its steps land on
+    the court, the lane or past the lot line -- so its colour is a reading of
+    a spot the plan does not stand on. Where the re-placed plan, screened the
+    whole way, passes every check outright (:func:`_clean_green`) and none of
+    what the first was held on (:func:`_held_on`) is still held at the new
+    spot, that YELLOW was the stair-blocked spot's alone and the new GREEN
+    stands. Anything less -- the new view yellow or red, any bind or
+    reason on it, a first view held on something the new one still
+    names, a first view RED -- keeps the hold, so the move never makes a
+    GREEN that the new plan does not earn by itself."""
+    if _red(before) or _rank(before) == 0 or not _clean_green(x):
+        return False
+    return not (_held_on(before) & _held_on(x))
+
+
 def reconciled(first: Any, alt: Any) -> Any:
     """The answer once ``alt`` -- ``first``'s plan stood again with room kept
     for the steps, through the whole screen -- is back.
@@ -504,6 +540,9 @@ def reconciled(first: Any, alt: Any) -> Any:
       yellow re-placements named nothing). A view of the same colour held on
       something else (:func:`_held_on`) carries it too, unless GREEN (fd8b
       move read F2). A view red on the first placement stays as it read.
+      A YELLOW first view whose re-placed view passes every check outright
+      is not held (:func:`_cleared_by_move`, FOLLOWUPS 221 F-B): its colour
+      was the stair-blocked spot's.
 
     ``first`` is the answer every search kept, capped once
     (:func:`flats.ingest.quadfit.foundation_checked`); ``alt`` is the whole
@@ -526,6 +565,8 @@ def reconciled(first: Any, alt: Any) -> Any:
         if _red(before):
             return before
         if any(f.code == STAIR_MOVED_FLAG for f in x.flags):
+            return x
+        if _cleared_by_move(x, before):
             return x
         same = _rank(x) == _rank(before)
         # Same colour on what it is held on: nothing to attribute. A GREEN on
@@ -554,7 +595,10 @@ def reconciled(first: Any, alt: Any) -> Any:
         kept = alt.design.stairs
         facts["stair_room"] = {**facts["stair_room"], "state": "moved",
                                "kept": None if kept is None else kept.model_dump(),
-                               "first_hits": stair_hits(first)}
+                               "first_hits": stair_hits(first),
+                               # What the stair-blocked spot read, kept where its
+                               # colour is left behind (FOLLOWUPS 221 F-B).
+                               "first_colour": first.signed.colour.value}
     return dataclasses.replace(alt, foundation=facts, screening=held(alt.screening, first.screening),
                                signed=held(alt.signed, first.signed))
 

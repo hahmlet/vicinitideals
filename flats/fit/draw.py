@@ -208,6 +208,27 @@ def _pick_near(held: list[tuple], res: float) -> tuple | None:
     return min(near, key=lambda k: k[1:-1])
 
 
+def _stood_back(
+    nearest: list[tuple], farthest: list[tuple], yardstick: tuple | None, res: float
+) -> tuple | None:
+    """The window :func:`_pick_near` takes from ``nearest`` -- unless the
+    steps' room moved it off the nearest window with the steps set aside
+    (``yardstick``) to one farther from some street direction (key ``[4]``,
+    :func:`_farthest`, more than a cell beyond the yardstick's) and
+    ``farthest`` holds the same windows ranked by that farthest distance (a
+    corner): then the one from ``farthest``. Sliding 43 ft along the door
+    street keeps the nearest street point at nought, so the nearest point
+    cannot tell the slide from a step back (fd8c F-A, 1S2E16CB  -04300). An
+    unmoved placement, or a lot with one street direction, is untouched
+    (FOLLOWUPS 221)."""
+    got = _pick_near(nearest, res)
+    if got is None or not farthest or yardstick is None:
+        return got
+    if got[4] <= yardstick[4] + res + 1e-9:
+        return got
+    return _pick_near(farthest, res) or got
+
+
 def _spread(
     x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray,
     groups: Sequence[np.ndarray],
@@ -219,6 +240,28 @@ def _spread(
         return out
     for g in groups:
         out += _box_distance(x0, y0, x1, y1, g)
+    return out
+
+
+def _farthest(
+    x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray,
+    groups: Sequence[np.ndarray],
+) -> np.ndarray | None:
+    """The boxes' distance to the FARTHEST street direction
+    (:func:`_street_groups`); ``None`` with fewer than two, where the
+    nearest street point is the only street there is.
+
+    A building the steps' room stands back (FOLLOWUPS 213 fd8-fix2) is
+    ranked by this, not by its nearest street point: a corner's maximum
+    front setback is read against each street (``_front_max`` in
+    :mod:`flats.score.screen`), so sliding 43 ft along the door street
+    away from the side street must not outrank stepping 4 ft back from it
+    (fd8c move read F-A, 1S2E16CB  -04300; FOLLOWUPS 221)."""
+    if len(groups) < 2:
+        return None
+    out = np.zeros(len(x0))
+    for g in groups:
+        out = np.maximum(out, _box_distance(x0, y0, x1, y1, g))
     return out
 
 
@@ -830,11 +873,19 @@ def _place(
     across a side yard, along an alley) is not moved back from the street.
     """
     yard = tuple(yard)
-    bests: list[tuple[float, float, float, _Placed]] = []
-    fallbacks: list[tuple[float, float, float, _Placed]] = []
+    # Keys: (rank distance, spread, -court distance, nearest street point,
+    # farthest street direction (:func:`_farthest`; the nearest point on one)).
+    bests: list[tuple[float, float, float, float, float, _Placed]] = []
+    fallbacks: list[tuple[float, float, float, float, float, _Placed]] = []
     # Windows that keep the steps' room whatever their court does: where the
     # plan may stand back from the street to keep it (FOLLOWUPS 213 fd8-fix2).
-    roomy: list[tuple[float, float, float, _Placed]] = []
+    roomy: list[tuple[float, float, float, float, float, _Placed]] = []
+    # The same two, ranked by the farthest street direction on a corner, and
+    # the nearest window the court allows with the steps set aside
+    # (FOLLOWUPS 221; :func:`_stood_back`).
+    bests_far: list[tuple[float, float, float, float, float, _Placed]] = []
+    roomy_far: list[tuple[float, float, float, float, float, _Placed]] = []
+    clear: list[tuple[float, float, float, float, float, _Placed]] = []
     for grid in grids:
         if fitter is not None:
             masks = fitter.court_masks(grid, d_cells, w_cells, over_ft)
@@ -874,38 +925,54 @@ def _place(
                 bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
                 building = np.where(way, _box_distance(bx0, by0, bx1, by1, pts), np.inf)
                 spread = _spread(bx0, by0, bx1, by1, gpts)
+                far = _farthest(bx0, by0, bx1, by1, gpts)
                 stair_bad = _stairs_bad(
                     bx0, by0, bx1, by1, lot=stair_lot,
                     depth_ft=stairs.depth_ft if stairs is not None else 0.0,
                 )
-                bad = _yard_bad(
+                court_bad = _yard_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=court, yard=yard_local,
                 ) | _stretch_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=court, stretch=stretch, segs=segs,
-                ) | stair_bad
-                kinds = [(bests, bad), (fallbacks, None)]
+                )
+                bad = court_bad | stair_bad
+                kinds = [(bests, bad, building), (fallbacks, None, building)]
                 if stair_lot is not None:
-                    kinds.append((roomy, stair_bad))
-                for into, skip in kinds:
-                    ranked = building if skip is None else np.where(skip, np.inf, building)
+                    kinds.append((roomy, stair_bad, building))
+                    # Where the steps push the plan back, the stand-back keeps
+                    # every street face near: on a corner it is ranked by the
+                    # farthest street direction, not the nearest street point
+                    # (FOLLOWUPS 221). ``clear`` is the nearest window the
+                    # court allows, steps aside: the yardstick for "pushed".
+                    if far is not None:
+                        standing = np.where(way, far, np.inf)
+                        kinds.append((bests_far, bad, standing))
+                        kinds.append((roomy_far, stair_bad, standing))
+                        kinds.append((clear, court_bad, building))
+                for into, skip, dist in kinds:
+                    ranked = dist if skip is None else np.where(skip, np.inf, dist)
                     ranked = _near_tie(ranked, res)
                     i = int(np.lexsort((-court_ft, spread, ranked))[0])
                     if not math.isfinite(float(ranked[i])):
                         continue
-                    key = (float(building[i]), float(spread[i]), -float(court_ft[i]))
+                    key = (float(dist[i]), float(spread[i]), -float(court_ft[i]))
                     hit = hits[i]
-                    got = (*key, _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
-                    into.append(got)
+                    placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
+                    far_i = float(building[i]) if far is None else float(far[i])
+                    into.append((*key, float(building[i]), far_i, placed))
     cell = max((g.res for g in grids), default=0.0)
-    best = _pick_near(bests, cell)
+    best = _stood_back(bests, bests_far, _pick_near(clear, cell), cell)
     # The nearest window at all -- or, where the steps' room is kept, the
     # nearest that keeps it: the steps stand on the building, so standing it
     # back to keep their room is a real move even where the court's drive is
     # not drawn (fd8b move read F1: 1N1E23BB  -19300 kept a window the steps
     # ran off the lot from while thousands kept them on it).
-    fallback = _pick_near(roomy, cell) or _pick_near(fallbacks, cell)
+    fallback = (
+        _stood_back(roomy, roomy_far, _pick_near(fallbacks, cell), cell)
+        or _pick_near(fallbacks, cell)
+    )
     if (
         # A court the partial alley feeds is reached from the alley: moving
         # the plan back toward it is how it reaches the stretch.
@@ -913,11 +980,11 @@ def _place(
         and stretch is None
         and best is not None
         and fallback is not None
-        and best[0] > fallback[0] + (grids[0].res if grids else 0.0)
+        and best[3] > fallback[3] + (grids[0].res if grids else 0.0)
     ):
         best = None
     held = best or fallback
-    return None if held is None else held[3]
+    return None if held is None else held[-1]
 
 
 #: At most this many windows are kept per grid when the alternatives are

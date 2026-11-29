@@ -256,8 +256,12 @@ def test_reconciled_never_makes_a_lot_greener(green) -> None:
     yellow_flag = flag_plan.Flag(fc.NEAR_FLAG, flag_plan.LOT, fc.NEAR_REASON, source="x")
     yellow = dataclasses.replace(green.signed, triage=Triage.yellow, flags=(yellow_flag,))
     first = _with_hits(dataclasses.replace(green, signed=yellow, screening=yellow))
+    # The kept-room plan reads no flag but is not certified (a reason, the
+    # triage unknown): it does not pass every check, so the hold stands.
+    uncertain = dataclasses.replace(green.signed, triage=Triage.unknown, reasons=("STANDARD_NOT_ENCODED",))
     alt = dataclasses.replace(green, design=green.design.reserving(StairRoom(court_ft=6.25, passes=1)),
-                              foundation={"state": "fits", "stair_room": {"hits": [], "need": NEED}})
+                              foundation={"state": "fits", "stair_room": {"hits": [], "need": NEED}},
+                              signed=uncertain, screening=uncertain)
     out = fc.reconciled(first, alt)
     assert out.signed.colour is Colour.yellow and fc.STAIR_MOVED in out.signed.reasons
     assert out.foundation["stair_room"]["state"] == "moved"
@@ -266,7 +270,8 @@ def test_reconciled_never_makes_a_lot_greener(green) -> None:
         next(f for f in out.signed.flags if f.code == fc.STAIR_MOVED_FLAG), flag_plan.registry()
     ) >= flag_plan.colour_rules().yellow_at_severity
     # A green first placement takes the kept-room plan as it reads.
-    plain = fc.reconciled(_with_hits(green), alt)
+    clean = dataclasses.replace(alt, signed=green.signed, screening=green.screening)
+    plain = fc.reconciled(_with_hits(green), clean)
     assert plain.signed.colour is Colour.green and fc.STAIR_MOVED not in plain.signed.reasons
     # A view red on the first placement stays red, whatever the second reads
     # (found on 137: 11E25AB04400 read red, then yellow kept-room).
@@ -342,15 +347,60 @@ def test_the_loop_screens_again_keeping_the_room(green, monkeypatch) -> None:
 
 
 def test_a_better_re_placement_is_held_with_the_flag(green, monkeypatch) -> None:
-    """11E25AA02800 (fd8 bound): first YELLOW, the plan with room kept GREEN
-    (the narrow-lane reading) -- held YELLOW, FOUNDATION-STAIR-MOVED."""
+    """11E25AA02800 (fd8 bound): first YELLOW, the plan with room kept reading
+    no flag but not certified (triage unknown on a reason) -- held YELLOW,
+    FOUNDATION-STAIR-MOVED."""
     from flats.score.flags import Colour
+    from flats.score.screen import Triage
 
-    out, seen = _loop(monkeypatch, _yellow(green), lambda d: green)
+    v = dataclasses.replace(green.signed, triage=Triage.unknown, reasons=("STANDARD_NOT_ENCODED",))
+    uncertain = dataclasses.replace(green, signed=v, screening=v)
+    out, seen = _loop(monkeypatch, _yellow(green), lambda d: uncertain)
     assert len(seen) == 1
     for x in (out.signed, out.screening):
         assert x.colour is Colour.yellow and fc.STAIR_MOVED in x.reasons
         assert any(f.code == fc.STAIR_MOVED_FLAG and "held" in f.source for f in x.flags)
+
+
+def test_a_clean_green_re_placement_leaves_the_stair_blocked_yellow_behind(green, monkeypatch) -> None:
+    """fd8c F-B (1S2E04BA  -15800, 1S2E09BA  -08500, 1N1E35DC  -04200,
+    1S1E12CA  -03600; FOLLOWUPS 221): the first placement, whose steps had no
+    room, read YELLOW; the plan stood again with room kept passes every check
+    outright. That YELLOW was the stair-blocked spot's: the GREEN stands, no
+    FOUNDATION-STAIR-MOVED, the first colour kept in the facts."""
+    from flats.score.flags import Colour
+
+    out, _ = _loop(monkeypatch, _yellow(green, code=fc.NEAR_FLAG), lambda d: green)
+    for x in (out.signed, out.screening):
+        assert x.colour is Colour.green and fc.STAIR_MOVED not in x.reasons
+        assert not any(f.code == fc.STAIR_MOVED_FLAG for f in x.flags)
+    assert out.design.stairs is not None  # the kept-room plan, not the first
+    assert out.foundation["stair_room"]["state"] == "moved"
+    assert out.foundation["stair_room"]["first_colour"] == "yellow"
+
+
+def test_a_re_placement_short_of_clean_green_keeps_the_hold(green, monkeypatch) -> None:
+    """The other way (never a false GREEN): the kept-room plan carries a bind
+    with a path round it (triage yellow) or a reason with its triage still
+    green -- either is short of passing every check, so the first YELLOW
+    holds with FOUNDATION-STAIR-MOVED."""
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+
+    reasoned = dataclasses.replace(green.signed, reasons=("STANDARD_NOT_ENCODED",))
+    alts = [dataclasses.replace(green, signed=reasoned, screening=reasoned)]
+    for alt in alts:
+        out, _ = _loop(monkeypatch, _yellow(green), lambda d, a=alt: a)
+        for x in (out.signed, out.screening):
+            assert x.colour is Colour.yellow and fc.STAIR_MOVED in x.reasons
+    # A first view RED stays red whatever the clean re-placement reads.
+    bind = flag_plan.Bind("fit_ft", 80.0, 90.0, 10.0)
+    from flats.score.screen import Triage
+
+    red = dataclasses.replace(green.signed, triage=Triage.red, binds=(bind,))
+    first = _with_hits(dataclasses.replace(green, signed=red, screening=_yellow(green).signed))
+    out = fc.reconciled(first, green)
+    assert out.signed is red and out.screening.colour is Colour.green
 
 
 def test_a_worse_re_placement_reads_worse_with_the_flag(green, monkeypatch) -> None:
@@ -510,3 +560,73 @@ def test_a_kept_room_plan_red_on_a_variance_miss_is_red_on_the_steps(green, monk
     # Through the loop too.
     out, _ = _loop(monkeypatch, green, lambda d: alt)
     assert out.signed.colour is Colour.red and fc.STAIR_ROOM in out.signed.reasons
+
+
+# --- the stand-back on a corner (FOLLOWUPS 221, fd8c F-A) -----------------------
+
+#: A corner: the door street along the south, the side street along the west,
+#: its line a foot farther off the envelope than the south one.
+CORNER_ENVELOPE = shapely.box(0, 0, 140, 120)
+CORNER_STREETS = ((0.0, -2.0, 140.0, -2.0), (-3.0, 0.0, -3.0, 120.0))
+#: The south lot line 2 ft off the envelope near the corner, 6 ft off it
+#: from x = 70 on: the steps (4 ft) fit off the south face only east of 70
+#: unless the plan stands back 2 ft.
+CORNER_LOT = shapely.Polygon([(-5, -2), (70, -2), (70, -6), (145, -6), (145, 125), (-5, 125)])
+
+
+def _corner_drawn(*, streets=CORNER_STREETS, lot=CORNER_LOT, stairs=4.0):
+    fitter = Fitter(CORNER_ENVELOPE, angles=(0.0,))
+    fit = fitter.fit(50.0, 25.0, allow_flip=False, placement=False, lane_ft=12.0)
+    return draw(fitter, fit, width_ft=50.0, depth_ft=25.0, lane_ft=12.0, court_depth_ft=30.0,
+                court_beyond_ft=10.0, street=streets,
+                stair_lot=None if stairs is None else StairLot(lot, stairs))
+
+
+def test_a_corner_stands_back_from_the_door_street_not_along_it() -> None:
+    """1S2E16CB  -04300: ranked by the nearest street point, the window that
+    slides along the door street (2 ft from it, ~70 ft from the side street)
+    beat the one stepped 2 ft back in the corner (4 ft and 3 ft), and the
+    side street's maximum front setback then failed. Ranked by the farthest
+    street direction the stand-back keeps both faces near."""
+    got = _corner_drawn()
+    assert got is not None and got.fits
+    assert not stairs_off_lot(got.building, StairLot(CORNER_LOT, 4.0))
+    x0, y0, _, _ = got.building.bounds
+    assert x0 == pytest.approx(0.0, abs=0.51)  # still against the side street
+    assert 2.0 - 0.06 <= y0 <= 2.0 + 1.0  # stood back only as far as the steps need
+
+
+def test_the_nearest_ranking_would_have_slid_off_the_side_street(monkeypatch) -> None:
+    """The same lot with the farthest-street ranking switched off slides the
+    plan east along the door street: the failure the new ranking closes."""
+    from flats.fit import draw as draw_mod
+
+    monkeypatch.setattr(draw_mod, "_farthest", lambda *a, **k: None)
+    got = _corner_drawn()
+    assert got is not None and got.fits
+    x0, y0, _, _ = got.building.bounds
+    assert x0 >= 60.0 and y0 == pytest.approx(0.0, abs=0.51)
+
+
+def test_one_street_direction_is_unchanged_by_the_corner_ranking(monkeypatch) -> None:
+    """An interior lot (the door street only) slides along it exactly as
+    before: with one street direction there is no farther street to keep."""
+    from flats.fit import draw as draw_mod
+
+    south = (CORNER_STREETS[0],)
+    got = _corner_drawn(streets=south)
+    monkeypatch.setattr(draw_mod, "_farthest", lambda *a, **k: None)
+    before = _corner_drawn(streets=south)
+    assert got.building.equals(before.building)
+    assert got.building.bounds[1] == pytest.approx(0.0, abs=0.51)
+
+
+def test_a_corner_the_steps_do_not_push_is_unchanged() -> None:
+    """Where the corner window keeps the steps' room, it is drawn where it
+    is drawn with nothing kept: flush with both streets."""
+    lot = shapely.box(-5, -10, 145, 125)
+    kept = _corner_drawn(lot=lot)
+    plain = _corner_drawn(stairs=None)
+    assert kept.building.equals(plain.building)
+    x0, y0, _, _ = kept.building.bounds
+    assert x0 == pytest.approx(0.0, abs=0.51) and y0 == pytest.approx(0.0, abs=0.51)
