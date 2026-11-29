@@ -31,3 +31,11 @@
   --autoscale min/max and remote pool_grow/pool_shrink map to low rate / spike), Ray second. Pixel 10 Pro XL idea: ARM +
   heavy thermal throttling + Android Linux VM memory cap + ARM-vs-x86 identical-answer proof -> not worth it now.
   Steph checking the micro PC and other machines.
+- 2026-11-29 Ray docs read (walkthrough, key concepts, fault tolerance, install): Ray covers things the home-grown board
+  would have to build -- runtime_env ships the exact code snapshot to each node (version match by construction), a
+  per-node memory monitor kills and retries a task before the machine runs out (our two PC crashes), automatic retry on
+  worker/node death, per-node CPU/memory accounting, a dashboard. Gaps: Windows multi-node "experimental and untested"
+  (main PC via WSL2), head node costs ~1-2 GB (put it on the micro PC, not the host), per-node CPU count is set at node
+  start (low/spike = restart the node or cap our own submissions), no speculative re-run of stragglers (small batches +
+  ray.wait), cluster ports LAN-only with token auth (default from 2.61). Revised lean: Ray first, Celery fallback;
+  decide on a one-batch trial across 137 + laptop.
