@@ -26,6 +26,12 @@ pytestmark = pytest.mark.e2e
 KEY = "pod80x25@3"
 
 
+def _settled(page: Page) -> None:
+    """Wait until HTMX has finished the last swap. A person does not type in the next field within
+    milliseconds of choosing a filter; the test would, and race the filter's reply."""
+    page.wait_for_function("!document.querySelector('.htmx-request, .htmx-swapping, .htmx-settling')")
+
+
 def _open(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}/flats/plans/{KEY}")
     link = page.locator("#plan-materials")
@@ -59,6 +65,7 @@ def test_materials_view_shows_the_order_and_swaps_in_place(logged_in_page: Page,
     page.select_option("#filter", "dormant")
     expect(page.locator("#items-view")).to_contain_text("Not needed now")
     page.select_option("#filter", "all")
+    _settled(page)
 
     # search keeps the typed text across the swap
     page.fill("#q", code.lower())
