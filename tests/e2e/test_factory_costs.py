@@ -23,6 +23,12 @@ from playwright.sync_api import Page, expect
 pytestmark = pytest.mark.e2e
 
 
+def _settled(page: Page) -> None:
+    """Wait until HTMX has finished swapping and settling the workspace. The new controls only
+    listen once settled (~20 ms); a person cannot act that fast, the test can."""
+    page.wait_for_function("!document.querySelector('.htmx-request, .htmx-swapping, .htmx-settling')")
+
+
 def _open(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}/flats/plans")
     link = page.locator("#nav-flats-factory")
@@ -47,6 +53,7 @@ def test_factory_tab_shows_the_running_costs_and_what_ifs(logged_in_page: Page, 
     # a more cautious view, then back
     page.click("#case-high")
     expect(page.locator("#case-high")).to_have_attribute("aria-pressed", "true")
+    _settled(page)
     expect(page.locator("#totals-notes")).to_contain_text("View: high")
     page.click("#case-likely")
     expect(page.locator("#total-year")).to_have_text(plan_year)
@@ -55,12 +62,15 @@ def test_factory_tab_shows_the_running_costs_and_what_ifs(logged_in_page: Page, 
     people = page.locator("#people .rc-person").count()
     page.click("#add-person")
     expect(page.locator("#people .rc-person")).to_have_count(people + 1)
+    _settled(page)
     expect(page.locator("#changes")).to_contain_text("Added New 1")
     switch = page.locator("#lines input[type=checkbox]").first
     switch.uncheck()
     expect(page.locator("#changes")).to_contain_text("left out")
+    _settled(page)
     page.select_option("#fork-fuel", "propane")
     expect(page.locator("#changes")).to_contain_text("Forklift propane")
+    _settled(page)
     expect(page.locator("#total-year")).not_to_have_text(plan_year)
 
     # back to the plan
