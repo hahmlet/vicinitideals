@@ -18,7 +18,7 @@
          value="{{ tol }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "tol"}) }}'></label>
   <label for="homes">Order for this many homes<input id="homes" name="value" type="number" min="1" step="1" style="width:90px"
          value="{{ homes }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "homes"}) }}'></label>
-  <p class="soft" id="modehelp" style="margin:0;max-width:52ch;font-size:13px">{{ help }}</p>
+  <p class="soft" id="modehelp" style="margin:0;max-width:80ch;font-size:15px">{{ help }}</p>
 </section>
 
 <section class="mat-stats" aria-label="Totals">
@@ -35,7 +35,7 @@
     <div class="stat-card {{ 'over' if s.over }}"><div class="stat-value">{{ s.value }}</div><div class="stat-sub">{{ s.label }}</div></div>
     {%- endfor %}{% endif %}
   </div>
-  <p class="soft" id="box-help" style="margin:0;font-size:13px;max-width:96ch">{{ box.help if box else "No site container data in this copy of the list." }}</p>
+  <p class="soft" id="box-help" style="margin:0;font-size:15px;max-width:96ch">{{ box.help if box else "No site container data in this copy of the list." }}</p>
 </section>
 
 <div class="mat-status {{ 'err' if status_err }}" id="status" role="status">{{ status }}</div>
@@ -49,7 +49,7 @@
   <button type="button" class="tab {{ 'active' if state.view == 'sup' }}" id="tab-sup" aria-selected="{{ 'true' if state.view == 'sup' else 'false' }}"
           hx-get="{{ urls.ws }}" hx-vals='{{ vals({"view": "sup"}) }}'>Suppliers</button>
   <span class="grow"></span>
-  <label for="q" class="soft" style="font-size:12px">Find</label>
+  <label for="q" class="soft" style="font-size:14px">Find</label>
   <input id="q" name="q" type="search" placeholder="number, name or code" style="width:200px" value="{{ state.q }}"
          hx-get="{{ urls.ws }}" hx-trigger="input changed delay:200ms, search" hx-sync="this:replace">
   <select id="filter" name="filter" aria-label="Show" hx-get="{{ urls.ws }}" hx-trigger="change">
@@ -62,7 +62,7 @@
 <main id="items-view">
 {%- if dormant is defined %}
   <section class="mat-cat"><div class="mat-cathead"><h3>Not needed now</h3><b class="mono">{{ dormant|length }}</b></div>
-    <p class="soft" style="font-size:13px;margin:4px 0 8px">No layout needs these today, so they are not ordered or counted in the totals. Each keeps its number and everything saved for it, and returns to its list by itself if a layout needs it again.</p>
+    <p class="soft" style="font-size:15px;margin:4px 0 8px">No layout needs these today, so they are not ordered or counted in the totals. Each keeps its number and everything saved for it, and returns to its list by itself if a layout needs it again.</p>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Item</th><th>Was in</th><th>Why it left</th><th class="num">Saved</th></tr></thead><tbody>
     {%- for it in dormant %}
       <tr class="item"><td class="n">{{ it.n }}</td><td class="what"><b>{{ it.item }}</b><small>{{ it.spec }}</small><small class="mono">{{ it.code }}</small></td><td>{{ it.cat }}</td><td>{{ it.left }}</td><td class="num">{{ it.saved }} saved option{{ '' if it.saved == 1 else 's' }}</td></tr>
@@ -126,7 +126,7 @@
         {%- endfor %}
         </tbody></table></div>
         {%- if can_write %}
-        <div><button type="button" class="btn btn-sm btn-primary" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addopt", "code": r.code}) }}'>Add a buying option</button> <span class="soft" style="font-size:12px">The BOM counts this item in {{ d.unit_note }}.</span></div>
+        <div><button type="button" class="btn btn-sm btn-primary" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addopt", "code": r.code}) }}'>Add a buying option</button> <span class="soft" style="font-size:14px">The BOM counts this item in {{ d.unit_note }}.</span></div>
         {%- endif %}
         <div class="logi">
           {%- for field, label in [("where", "Used in")] %}
@@ -174,7 +174,7 @@
     <label for="ns-win">Window starts<input id="ns-win" name="ns_win" type="time" value="07:00"></label>
     <button class="btn btn-sm btn-primary" type="submit">Add supplier</button>
   </form>
-  <p class="soft" style="font-size:13px">Every supplier takes the order call 7 days before delivery and brings exactly what was ordered (B-stock). The stock model will use these days and windows.</p>
+  <p class="soft" style="font-size:15px">Every supplier takes the order call 7 days before delivery and brings exactly what was ordered (B-stock). The stock model will use these days and windows.</p>
 </section>
 {%- endif %}
 
@@ -188,6 +188,6 @@
     <label for="ni-qty">Per home<input id="ni-qty" name="ni_qty" type="number" min="0" step="any" style="width:100px"></label>
     <button class="btn btn-sm btn-primary" type="submit">Add item</button>
   </form>
-  <p class="soft" style="font-size:13px;margin:0">New items take the next number. Numbers are never reused.</p>
+  <p class="soft" style="font-size:15px;margin:0">New items take the next number. Numbers are never reused.</p>
 </section>
 </div>
