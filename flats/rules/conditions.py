@@ -1609,6 +1609,21 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "whvs_plan_district",
+        "site_fact",
+        "The Hillsboro lot lies inside the Witch Hazel Village South Plan "
+        "District, whose standards 'apply only within the WHVS Plan District "
+        "boundary as shown on Figure 12.68.020-A' (12.68.020.A). 12.68.520.E "
+        "admits parking courts there only 'as part of a PUD application' "
+        "(Steph 2026-11-28: Red). A lot the boundary cuts is unanswered.",
+        evidence=(
+            "Metro RLIS UGB history, the 2018 Witch Hazel Village South "
+            "addition, with the figure's north-east square from the RLIS "
+            "taxlots -- held as Hillsboro's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_johnson_creek_impervious",
         "site_fact",
         "The site is one PCC 33.537 caps at 50 percent impervious surface: "
@@ -2257,6 +2272,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "washington_local_street_connectivity",
     "washington_plan_review",
     "washington_plan_rule_unmeasured",
+    "whvs_plan_district",
     "willamette_historic_district",
 )
 

@@ -1936,6 +1936,10 @@ class Value(BaseModel):
     #: the area, and the county district states no figure for the rest. That
     #: is silence outside, not an exemption: the county may simply not have
     #: been read for it, and an `exempt: true` base would claim it had.
+    #: Several names are ANY one of them, not all: one sentence printed in
+    #: two districts that never meet (Hillsboro 12.65.520.G and 12.68.520.E,
+    #: South Hillsboro and Witch Hazel Village South) is one value inside
+    #: either, each district's own citation carried by a variant.
     only_when: tuple[str, ...] = ()
     #: True where the zone was read and states no such standard at all --
     #: Portland's RX prints a front lot line and no lot area, and its parking

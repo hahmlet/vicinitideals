@@ -430,12 +430,16 @@ pytestmark = pytest.mark.unit
 # (qualified_by cooper_mountain_open_space_tract); flats/credit-text-bugs -2 notes, -1 comment
 # (three stale "not encoded" lines removed); flats/credit-oregon-city-thimble -1 note (the
 # R-5 header no longer calls 17.10.070 not encoded); flats/credit-pdx-narrow-cm 4 in, 4 out.
+# 303 -> 302 comments on 2026-11-28 (flats/hbo-whvs, FOLLOWUPS 222): Witch Hazel Village South
+# 12.68.520.E is now encoded too, its boundary (Figure 12.68.020-A) held as the drawn
+# whvs_plan_district, so the city yaml's "NOT ENCODED" WHVS comment is gone.
 # 302 -> 303 comments on 2026-11-28 (FOLLOWUPS 222, Hillsboro PUD-only parking court, Steph
 # "Red"): South Hillsboro 12.65.520.G is encoded, and the city yaml's plan-district comment
 # records Witch Hazel Village South 12.68.520.E, the same sentence, as NOT ENCODED because no
 # WHVS boundary (Figure 12.68.020-A) is held.
-# 307 -> 308 comments on 2026-11-28 (rel13 merge of flats/credit-washco-hbo-reads, the +1 above).
-EXPECTED = {"notes": 161, "comments": 308, "tests": 18}
+# 307 -> 308 -> 307 comments on 2026-11-28 (rel13): flats/credit-washco-hbo-reads +1, then
+# flats/hbo-whvs -1 (both above).
+EXPECTED = {"notes": 161, "comments": 307, "tests": 18}
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,
 # Gladstone, Troutdale; Canby's floor-area minimum): Canby C-1 and Tualatin CO each gain a note
 # recording their townhouse path / greenway reduction as not encoded, and Gladstone R-5's note no
