@@ -92,3 +92,4 @@
    - Critical total ~$20-30. Tier 2, rotating 3-5 places, ~$10-20.
    - That leaves ~$150 a month for build jobs, which actually cost $3-6 each against a $15
      cap.
+   11-29 (Steph: ~$100 expiring in ~50 h, prioritise spend): wave C launched, 11 jobs, 3 at a time (data/flats/credit/run-t3c.sh; worktrees credit-stair-corner, -pypdf-lift, -ledger-blindspots, -slip-tig-bvt (read-only), -pdx-130215, -back-door-wall, -milwaukie-19700, -oc-r2-rear, -glossary-beyond, -crossref-nonbinding-a/-b). $106.49 spent before it.
