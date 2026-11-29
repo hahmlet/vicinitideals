@@ -169,8 +169,17 @@ def _sections(lines: Sequence[str], owns: set[str]) -> list[str]:
     return out
 
 
-def uncited(layer: Layer, store: ProvenanceStore | None = None) -> list[Uncited]:
-    """Every measured statement in this layer's documents that nothing cites."""
+def uncited(
+    layer: Layer, store: ProvenanceStore | None = None, *, prose_only: bool = False
+) -> list[Uncited]:
+    """Every measured statement in this layer's documents that nothing cites.
+
+    ``prose_only`` turns the prose test round: only the lines it refuses (a
+    measure, no field, a long sentence) are returned. They are the blind spot
+    of this ledger -- West Linn's 38.030.C, "not be less than 25 feet plus the
+    yard required by the zone", is one -- and :mod:`flats.encode.prose_standards`
+    writes them to a ledger of their own (FOLLOWUPS 222).
+    """
     store = store or ProvenanceStore()
     # A layer owns the documents in its own directory, and no others. This read
     # ``p.startswith(f"{layer.layer}/")`` until 2026-09-04, which is true of
@@ -226,7 +235,8 @@ def uncited(layer: Layer, store: ProvenanceStore | None = None) -> list[Uncited]
                 # height 4.5 ft" is not an unread height standard.
                 continue
             field = _subject(text) or ""
-            if not field and _prose(text, wrapped[n - 1] if wrapped else None):
+            refused = not field and _prose(text, wrapped[n - 1] if wrapped else None)
+            if refused != prose_only:
                 continue
             seen[text] += 1
             first.setdefault(
