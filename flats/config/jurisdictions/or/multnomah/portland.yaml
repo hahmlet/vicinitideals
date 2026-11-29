@@ -2268,6 +2268,23 @@ defaults:
     url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L10-L14,L17-L19"
+  # The exception's own words, read as geometry (FOLLOWUPS 223, 2026-11-28):
+  # parking "located entirely behind the front and side street building
+  # lines" (C.1.a(1), L17), and a building line is "A line running parallel
+  # to a lot line, that is the same distance from the lot line as the closest
+  # portion of a building on the site" (33.910, L61). So the court must stand
+  # no nearer ANY street lot line than the building's closest portion, read
+  # along the whole line -- not only over the stretch the building faces,
+  # which is how `parking_front_prohibited` alone is drawn. A court behind
+  # the building that reaches past its flank toward a corner's side street
+  # breaks it. Stored as printed: the sentence, true.
+  parking_behind_building_lines:
+    value: true
+    cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines; building line per 33.910
+    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    retrieved: '2026-08-27'
+    quote: "or/multnomah/portland/33.266/33.266.120.txt#L13,L17-L18"
+    via: "or/multnomah/portland/33.910/33.910.030.txt#L61"
   # 33.266.120.C.1.b: "No more than 40 percent of the land area between the
   # front lot line and the front building line may be paved or used for
   # vehicle areas." The driveway allowed through by C.1.a is what this
@@ -2388,9 +2405,8 @@ defaults:
   # about a corner lot belongs to the drawing: the court must sit behind the
   # side-street building line as well as the front one, and C.1.b caps paving
   # between the side street lot line and that building line at 20 percent.
-  # `parking_front_prohibited` already carries the sentence; the site plan
-  # does not yet clip the court to the side-street building line on a corner
-  # lot (FOLLOWUPS 5).
+  # The drawing keeps the court behind both (`parking_behind_building_lines`,
+  # FOLLOWUPS 223); the 20 percent is `parking_side_street_yard_max_pct`.
   parking_side_prohibited:
     exempt: true
     cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open

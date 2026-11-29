@@ -154,6 +154,7 @@ _LABELS: dict[str, str] = {
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
     "wall_opening_min_ft": "min. distance from a side or rear lot line for a wall with windows",
     "parking_front_prohibited": "parking banned in front of building",
+    "parking_behind_building_lines": "parking kept behind every street's building line",
     "parking_front_share_allowed": "parking allowed in front of building within the frontage share",
     "parking_alley_access_required": "vehicle access must be from the alley",
     "parking_alley_backout_ft": "room to back out into the alley",
@@ -1434,6 +1435,19 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_behind_building_lines",
+        "bool",
+        "True where the code keeps parking \"entirely behind the front and "
+        "side street building lines\" (Portland 33.266.120.C.1.a(1)), a "
+        "building line running parallel to the lot line at the distance of "
+        "the building's closest portion (33.910). Read against every street "
+        "line whole, not only over the stretch the building faces: a court "
+        "behind the building that reaches past its flank toward a corner's "
+        "side street breaks it (FOLLOWUPS 223). Milwaukie's \"directly "
+        "between the facade ... and an abutting street\" is not this rule.",
+        None,
+    ),
+    FieldDef(
         "parking_front_share_allowed",
         "bool",
         "True where the code PERMITS a parking court between the building "
@@ -2494,6 +2508,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_front_yard_max_pct",
         "parking_side_street_yard_max_pct",
         "parking_front_prohibited",
+        "parking_behind_building_lines",
         "parking_front_share_allowed",
         "parking_alley_access_required",
         "parking_alley_backout_ft",
