@@ -2,25 +2,26 @@
 
 Free part: fetch every watched page and PDF, plus the state's rulings list and each
 held ruling PDF, and compare with the last copy. Paid part (``--read``): if anything
-moved, one credit worker reads old against new and reports what changed and whether
-it matters (FOLLOWUPS 210, 217)::
+moved, each changed item is read old against new in one cited batch (half price, every
+quote a pointer into the text; FOLLOWUPS 210, 217, 230)::
 
     uv run python scripts/building_code_watch.py            # free check, report only
     uv run python scripts/building_code_watch.py --read     # plus the credit read
 
-Report: data/flats/books/building-codes/watch/runs/<date>/report.md (gitignored).
+Report: data/flats/books/building-codes/watch/runs/<date>/report.md, and reading.md
+after --read (gitignored).
 """
 
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from flats.watch.building_codes import (  # noqa: E402
     WATCHED,
@@ -29,7 +30,8 @@ from flats.watch.building_codes import (  # noqa: E402
     check_rulings,
     load_inventory,
     read_state_list,
-    reading_brief,
+    reading_markdown,
+    reading_requests,
     write_run,
 )
 
@@ -47,8 +49,7 @@ def _get(url: str) -> bytes:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--read", action="store_true", help="send what changed to one credit worker")
-    p.add_argument("--budget", type=float, default=5.0, help="credit worker cap, USD")
+    p.add_argument("--read", action="store_true", help="read what changed, in one cited batch")
     p.add_argument("--no-rulings", action="store_true", help="skip the state list and ruling PDFs")
     a = p.parse_args()
     day = date.today().isoformat()
@@ -66,13 +67,14 @@ def main() -> int:
     print(f"report: {run / 'report.md'}")
 
     if a.read and report.needs_reading:
-        brief = run / "brief.md"
-        brief.write_text(reading_brief(report, run), encoding="utf-8")
-        # Fetched text is untrusted: the reader gets Read/Grep/Glob only, inside the run folder.
-        return subprocess.call([sys.executable, str(ROOT / "scripts" / "credit_worker.py"),
-                                "--name", f"bcode-watch-{day}", "--tier", "1",
-                                "--budget", str(a.budget), "--brief", str(brief), "--cwd", str(run),
-                                "--read-only"])
+        import cited_batch
+
+        sent = reading_requests(report)
+        answers = cited_batch.run(f"bcode-watch-{day}", [r for r, *_ in sent], run / "batch")
+        if answers is None:
+            return 3
+        (run / "reading.md").write_text(reading_markdown(day, sent, answers, report), encoding="utf-8")
+        print(f"reading: {run / 'reading.md'}")
     return 0
 
 

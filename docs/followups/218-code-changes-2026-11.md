@@ -20,6 +20,11 @@
        requirements" sentence in 4.421; residential SAP/PDP is now a Class II staff review
        against set standards -- looser for the building; value stays held on
        no_existing_dwelling; decide whether the note/route changes.
+       11-28 cited batch re-read (item 230, $0.12): all 4 values whose cited lines changed
+       (min_landscaped_pct; R, OTR, TC quadplex_allowed) are UNCHANGED, each cited into the
+       new text. Caveat for TC: the new definitions add "192. Multi-family housing" (3+ units,
+       naming townhouses), separate from "97. Dwelling Unit, Multiple-Family". Check which one
+       4.132 uses before re-signing TC.
    (c) Gladstone: codepublishing now serves only a "moved to eCode360
        (https://ecode360.com/GL4459)" stub for all 17 chapters. Re-point the `code:` URLs
        (gladstone.yaml#L584-L699) to ecode360 print/guid URLs like Milwaukie's, re-fetch,
