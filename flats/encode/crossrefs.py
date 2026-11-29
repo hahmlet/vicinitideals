@@ -204,6 +204,19 @@ _WRAPPED = re.compile(
     re.I,
 )
 
+#: A line that begins with a number is not a heading when the line before it
+#: is a bare list marker ("C.", "5.", "(b)"). That number is an item in a
+#: list, and a list in a code names other sections; it does not print them.
+#:
+#: Milwaukie is why (FOLLOWUPS 222). Every base-zone section closes with a
+#: list of "other applicable standards" -- "C." / "Section 19.700 Public
+#: Facility Improvements" -- and every Milwaukie file owns "19", so the item
+#: read as a heading. Chapter 19.700 -- dedication, frontage improvements,
+#: the chapter every residential zone says applies -- is not in the store,
+#: and the ledger listed no row for it at all. Milwaukie prints its real
+#: headings with a section symbol and never under a bare marker.
+_ENUMERATOR = re.compile(r"^\s*\(?(?:[A-Za-z]|\d{1,2}|[ivxIVX]{1,5})[.)]\s*$")
+
 
 #: A reference keyword whose number is not on its own line (FOLLOWUPS 222).
 #: Extraction ends a printed line at the column edge, so "See Section" closes
@@ -524,7 +537,10 @@ def _headings(
     captions: set[str] = set()
     prev = ""
     for line in text.splitlines():
-        wrapped = bool(prev and _WRAPPED.search(prev.rstrip()))
+        cut = bool(prev and _WRAPPED.search(prev.rstrip()))
+        # A list item is not a heading, but a table under a list item is still
+        # that table's caption, so only the heading test hears it.
+        wrapped = cut or bool(prev and _ENUMERATOR.match(prev))
         m = _HEADING.match(line)
         if m:
             num = m.group("num").rstrip(".")
@@ -536,10 +552,10 @@ def _headings(
                 or not wrapped
             ):
                 found.add(num)
-                if not wrapped:
+                if not cut:
                     clear.add(num)
         c = _CAPTION.match(line)
-        if c and not wrapped and (owns is None or _owned(c.group("tok"), owns)):
+        if c and not cut and (owns is None or _owned(c.group("tok"), owns)):
             captions.add(f"{c.group('kind').title()} {c.group('tok')}")
         if line.strip():
             prev = line
