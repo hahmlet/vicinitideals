@@ -518,8 +518,12 @@ def test_the_townhouse_form_faces_the_street_where_its_lots_are_townhouse_lots(c
     townhouse-lot standards (Tualatin RMH) or takes the building only as
     townhouses (Fairview VMU) -- and not on the apartment form, nor where
     the four lots would be a middle housing land division's, which reach
-    the street by easement (ORS 92.031(3)(c)(B)): Wilsonville PDR-4 states
-    nothing of townhouse lots beyond a density."""
+    the street by easement (ORS 92.031(3)(c)(B)): Beaverton R5 states nothing
+    of townhouse lots. Wilsonville PDR-4 was that example until 2026-11-29,
+    when rel14-b (9f4543a5) encoded 4.124 footnote E, "For townhouses the
+    minimum lot width at building line ... is 20 feet in all PDR zones"
+    (4.124.txt#L121): a townhouse-lot standard measured along the street, so
+    PDR-4's row of homes faces the street now."""
     from flats.score.paper import faces_the_street, townhouse_lots
 
     for layer, zone in [
@@ -527,14 +531,15 @@ def test_the_townhouse_form_faces_the_street_where_its_lots_are_townhouse_lots(c
         ("or/multnomah/fairview", "VMU"),
         ("or/multnomah/troutdale", "LDR-1"),
         ("or/clackamas/oregon-city", "R-10"),
+        ("or/clackamas/wilsonville", "PDR4"),
     ]:
         got = corpus.resolve(layer, zone, ("multi_story", "unit_lots"))
         assert townhouse_lots(got), (layer, zone)
         assert faces_the_street(got, SPLIT), (layer, zone)
         assert not faces_the_street(corpus.resolve(layer, zone, ("multi_story",)), pod())
-    pdr = corpus.resolve("or/clackamas/wilsonville", "PDR4", ("multi_story", "unit_lots"))
-    assert not townhouse_lots(pdr)
-    assert not faces_the_street(pdr, SPLIT)
+    division = corpus.resolve("or/washington/beaverton", "R5", ("multi_story", "unit_lots"))
+    assert not townhouse_lots(division)
+    assert not faces_the_street(division, SPLIT)
 
 
 def test_a_turned_row_of_townhouses_is_not_screened(corpus, policies) -> None:
