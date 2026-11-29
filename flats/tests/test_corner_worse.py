@@ -1,12 +1,12 @@
 """`front_lot_line_corner: worse` -- both streets tried, the WORSE kept.
 
-FOLLOWUPS 232 (2026-11-29). Canby 16.04.320 makes the front "the street lot
-line on a corner lot which the principal use or structure is facing", the
-shorter side only where nothing stands; Tualatin 31.060 makes it the shortest
+FOLLOWUPS 232 (2026-11-29). Tualatin 31.060 makes the front the shortest
 street line while Table 40.300 lets the front door set the secondary
-frontage. The screen does not tie the pod's door to a street, so each street
-is tried as the front and the worse answer kept -- never better than any one
-reading, where an owner's choice keeps the better.
+frontage, so each street is tried as the front and the worse answer kept --
+never better than any one reading, where an owner's choice keeps the better.
+Canby 16.04.320 read `worse` too until the drawing tied the doors to the
+front it takes (FOLLOWUPS 233, test_corner_entrance_doors.py); it reads
+`entrance` now, and its R-1.5 rules still serve the worse-front lot below.
 """
 
 from __future__ import annotations
@@ -52,9 +52,9 @@ def test_worse_offers_both_streets_even_where_one_is_shorter() -> None:
     assert WORSE in FIELDS["front_lot_line_corner"].choices
 
 
-def test_canby_and_tualatin_read_worse_on_their_own_definitions(corpus) -> None:
+def test_tualatin_reads_worse_on_its_own_definition(corpus) -> None:
     canby = corpus.layers[CANBY].defaults["front_lot_line_corner"]
-    assert canby.value == WORSE
+    assert canby.value == "entrance"
     text = _text(canby.prov.quote)
     assert "which the principal use or structure is facing" in text
     assert "the street side having the shorter length" in text
@@ -80,16 +80,16 @@ def _canby_corner(width: float, depth: float) -> dict[str, object]:
 
 def test_a_canby_corner_lot_keeps_the_worse_front(corpus, policies, monkeypatch) -> None:
     """A 100 x 180 R-1.5 corner lot: fronting the 100 ft south street it
-    fits; fronting the 180 ft west street it does not. The building may face
-    either, so the worse is kept where the owner's choice kept the better."""
+    fits; fronting the 180 ft west street it does not. Under `worse` the
+    worse is kept where the owner's choice kept the better."""
 
     def screened():
         lot = lot_from_row(_canby_corner(100.0, 180.0), corpus.layers)
         (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
         return s
 
+    monkeypatch.setattr(qf, "front_lot_line_rule", lambda got: WORSE)
     worse = screened()
-    assert worse.rules.get("front_lot_line_corner") == WORSE
     monkeypatch.setattr(qf, "front_lot_line_rule", lambda got: "owner")
     better = screened()
     assert {worse.front_deg, better.front_deg} == {0.0, 90.0}

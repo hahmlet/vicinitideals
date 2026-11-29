@@ -1237,8 +1237,9 @@ defaults:
   #
   # 19.13, Front Yard Orientation: "The front yard orientation on corner lots
   # is determined by the location of the main building entrance." The entrance
-  # goes where the plan puts it, so this is the owner's choice by another
-  # name: `entrance`.
+  # goes where the plan puts it, so each street is tried as the front, but
+  # the plan's doors must face the street it takes as the front: `entrance`
+  # (the door tie since 2026-11-29, FOLLOWUPS 233).
   front_lot_line_corner:
     value: entrance
     cite: FMC 19.13, Front Yard Orientation, determined on a corner lot by the location of the main building entrance

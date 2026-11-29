@@ -876,7 +876,7 @@ siteplan:
       parking_front_prohibited: true
       parking_front_yard_max_pct: 50
       open_space_sqft: 384
-      front_lot_line_corner: owner
+      front_lot_line_corner: entrance
       corner_access_street: lowest_class
       cite: MMC 12.16.040.E.3 driveway apron ceiling; 19.505.3.D.4.a; 19.607.1.D; Table 19.505.3.D.1 private open space
     # Declined for want of an aisle, carried because it was read.

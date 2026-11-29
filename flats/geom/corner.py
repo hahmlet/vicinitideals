@@ -20,7 +20,11 @@ and which is side."*
   and both are offered.
 * ``owner`` / ``entrance`` -- the applicant's choice (or the door's, which
   the applicant places): both streets are offered, and the screen keeps the
-  better answer (Steph's ruling of 2026-09-19, HUMAN_TODO 21).
+  better answer (Steph's ruling of 2026-09-19, HUMAN_TODO 21). Under
+  ``entrance`` the code makes the front the street the building faces, so a
+  plan must stand its door face toward the street it took as the front
+  (:func:`entrance_doors`, FOLLOWUPS 233); under ``owner`` the designation
+  is free of the doors.
 * ``depth`` (Gresham 3.0100, Front Lot Line) -- the street that gives the
   lot its minimum required depth is the front; where the depth is met both
   ways the applicant chooses, as under ``owner``. Steph's page check of
@@ -106,6 +110,15 @@ CHOICE = frozenset({"owner", "entrance"})
 #: minimum required depth, the applicant choosing where both do (Gresham
 #: 3.0100; Steph 2026-10-20, page check id 295).
 DEPTH = "depth"
+#: ``front_lot_line_corner`` value where the code makes the front the street
+#: the building faces: where its main entrance is (Fairview 19.13), "the
+#: street on which the existing or contemplated development will face"
+#: (Milwaukie 19.201.3), the street "which the principal use or structure is
+#: facing" (Canby 16.04.320). Both streets are offered, as under ``owner``,
+#: but each plan binds the door face to the street it took as the front
+#: (:func:`entrance_doors`), so no plan is judged on one street's yards with
+#: its doors on the other (FOLLOWUPS 233).
+ENTRANCE = "entrance"
 #: ``front_lot_line_corner`` value where the code names the front by
 #: something the screen does not hold -- the way the building faces (Canby
 #: 16.04.320, "the street lot line ... which the principal use or structure
@@ -113,6 +126,42 @@ DEPTH = "depth"
 #: against Table 40.300's front door). Both streets are tried as the front
 #: and the WORSE answer kept, as an unread through lot is (FOLLOWUPS 232).
 WORSE = "worse"
+
+
+def entrance_doors(
+    rule: object,
+    front: float | None,
+    doors: Sequence[float],
+    streets: Sequence[float],
+    limit_deg: float | None,
+) -> tuple[tuple[float, ...], float] | None:
+    """The street directions and the angle a plan's door face is bound to
+    where the front is the street the building faces (:data:`ENTRANCE`);
+    None under every other rule, or where no front is named.
+
+    ``front`` is the street the plan takes as the front, ``doors`` the
+    directions a door may face (:func:`flats.ingest.quadfit.door_bearings`),
+    ``streets`` the lot's street directions (s4's ``front_bearings``) and
+    ``limit_deg`` the code's main-entrance angle
+    (:func:`flats.score.paper.door_limit`). The door face is bound to the
+    door directions within :data:`~flats.geom.edges.BEARING_CLUSTER_TOL_DEG`
+    of ``front`` -- the front street's own lines -- at the code's angle
+    where an entrance standard binds the doors, and elsewhere at half the
+    angle to the nearest other street: a face nearer the front street than
+    the other faces the front (45 degrees on a square corner). A front with
+    no line a door may face binds the face to nothing, and that plan fits
+    nowhere.
+    """
+    if rule != ENTRANCE or front is None:
+        return None
+    mine = tuple(float(b) for b in doors if bearing_delta(float(b), float(front)) <= BEARING_CLUSTER_TOL_DEG)
+    apart = [
+        bearing_delta(float(front), float(b))
+        for b in streets
+        if bearing_delta(float(front), float(b)) >= CORNER_MIN_DEG
+    ]
+    nearer = min(apart) / 2.0 if apart else 90.0
+    return mine, (nearer if limit_deg is None else float(limit_deg))
 
 
 def two_streets(bearings: Sequence[float]) -> bool:

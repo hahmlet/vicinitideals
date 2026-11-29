@@ -1991,16 +1991,14 @@ definitions:
   # no such use or structure exists, it means the street side having the
   # shorter length. If the sides are of approximately equal length, the
   # City Planner may designate the lot front" (cmc.16.04.320.txt#L3). The
-  # facing governs wherever a building stands or is proposed, and the screen
-  # does not tie the pod's door to the front it cuts: the door search stands
-  # the door face along ANY street the lot abuts, as the streets lie before
-  # a plan renames them (flats/ingest/quadfit.py `door_bearings`, the
-  # `fitter.facing` call), so `owner` or `entrance` could pass a plan cut
-  # with one street as the front whose doors face the other -- which by
-  # 16.04.320 is then the front (checked 2026-11-29). So `front_lot_line_corner:
-  # worse` -- both streets tried as the front, the WORSE kept -- which is
-  # never better than the shorter-side branch either (FOLLOWUPS 232,
-  # 2026-11-29). (Until then this note said the code names none.) The yards
+  # facing governs wherever a building stands or is proposed. Until
+  # 2026-11-29 the screen did not tie the pod's door to the front it cut
+  # (the door search stood the door face along ANY street the lot abuts), so
+  # this read `worse` (FOLLOWUPS 232). The drawing now binds each plan's door
+  # face to the street it takes as the front (flats/geom/corner.py
+  # `entrance_doors`, FOLLOWUPS 233), which is this definition: so
+  # `front_lot_line_corner: entrance` -- each street tried as the front with
+  # the doors facing it, the better kept. The yards
   # speak of "twenty feet on side with driveway; fifteen feet for all other
   # street sides" (cmc.16.18.030.txt L39); both street sides are held at the
   # larger figure in every zone, whichever is the front.
@@ -2092,8 +2090,8 @@ defaults:
     retrieved: '2026-10-07'
     quote: "or/clackamas/canby/cmc.16.10.070.txt#L136-L138,L144-L146"
   front_lot_line_corner:
-    value: worse
-    cite: Canby CMC 16.04.320, lot front is the street lot line on a corner lot which the principal use or structure is facing, else the shorter street side; the facing is not held, so both streets are tried and the worse kept
+    value: entrance
+    cite: Canby CMC 16.04.320, lot front is the street lot line on a corner lot which the principal use or structure is facing, else the shorter street side; each street is tried as the front with the pod's doors facing it (FOLLOWUPS 233)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38523
     retrieved: '2026-11-29'
     quote: "or/clackamas/canby/cmc.16.04.320.txt#L3"
