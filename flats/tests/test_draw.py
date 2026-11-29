@@ -228,3 +228,19 @@ def test_a_side_alley_column_stands_along_the_alley(alley_x) -> None:
     plain = draw(fitter, fit, width_ft=36.0, depth_ft=40.0, lane_ft=12.0, court_depth_ft=40.0,
                  court_beyond_ft=10.0, street=SOUTH, column_across_ft=18.0)
     assert plain.court.bounds[2] - plain.court.bounds[0] == pytest.approx(fit.across_ft)
+
+
+def test_pick_near_never_orders_on_the_placement() -> None:
+    """A tie among short keys (distance, spread, placement) or long keys
+    (distance, spread, -court, ..., placement) goes to the first held: the
+    placement, which has no order, is never compared (rel14 bound smoke)."""
+    from flats.fit.draw import _pick_near
+
+    class Unordered:
+        pass
+
+    a, b = Unordered(), Unordered()
+    assert _pick_near([(1.0, 2.0, a), (1.0, 2.0, b)], 0.5)[2] is a
+    assert _pick_near([(1.0, 2.0, -3.0, 9.0, 4.0, a), (1.2, 2.0, -3.0, 1.0, 0.0, b)], 0.5)[-1] is a
+    assert _pick_near([(1.0, 2.0, -3.0, 0.0, a), (1.1, 2.0, -4.0, 0.0, b)], 0.5)[-1] is b
+    assert _pick_near([(1.0, 3.0, a), (1.1, 2.0, b)], 0.5)[-1] is b
