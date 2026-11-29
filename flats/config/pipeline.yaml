@@ -1062,9 +1062,41 @@ datasets:
 
   overlay_gresham_hillside:
     kind: arcgis
-    label: Gresham hillside
+    label: Gresham High Slope Subarea (hillside)
     provides: overlay
     url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/8
+    fields: [OBJECTID]
+    serves: [or/multnomah/gresham]
+
+  overlay_gresham_hgro:
+    kind: arcgis
+    label: Gresham Hillside and Geologic Risk Overlay
+    provides: overlay
+    url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/9
+    fields: [OBJECTID]
+    serves: [or/multnomah/gresham]
+
+  overlay_gresham_pra:
+    kind: arcgis
+    label: Gresham NRO Potential Resource Area
+    provides: overlay
+    url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/13
+    fields: [OBJECTID]
+    serves: [or/multnomah/gresham]
+
+  overlay_gresham_butte_scenic:
+    kind: arcgis
+    label: Gresham Butte Scenic View Overlay
+    provides: overlay
+    url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/6
+    fields: [OBJECTID]
+    serves: [or/multnomah/gresham]
+
+  overlay_gresham_open_space:
+    kind: arcgis
+    label: Gresham Open Space Overlay
+    provides: overlay
+    url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/4
     fields: [OBJECTID]
     serves: [or/multnomah/gresham]
 

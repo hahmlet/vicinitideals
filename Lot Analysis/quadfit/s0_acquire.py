@@ -229,8 +229,24 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_gresham_hcra": {
         "url": f"{_GRE}/Environmental/MapServer/12",
         "fields": ["OBJECTID"]},
+    # HGRO group (GDC 5.0200): 8 is the High Slope Subarea alone, 9 the whole
+    # Hillside and Geologic Risk Overlay (FOLLOWUPS 222, 2026-11-28).
     "overlay_gresham_hillside": {
         "url": f"{_GRE}/Environmental/MapServer/8",
+        "fields": ["OBJECTID"]},
+    "overlay_gresham_hgro": {
+        "url": f"{_GRE}/Environmental/MapServer/9",
+        "fields": ["OBJECTID"]},
+    # NRO Potential Resource Area (GDC 5.0703(B)), Gresham Butte Scenic View
+    # (5.0600) and Open Space (5.0500) overlay districts.
+    "overlay_gresham_pra": {
+        "url": f"{_GRE}/Environmental/MapServer/13",
+        "fields": ["OBJECTID"]},
+    "overlay_gresham_butte_scenic": {
+        "url": f"{_GRE}/Environmental/MapServer/6",
+        "fields": ["OBJECTID"]},
+    "overlay_gresham_open_space": {
+        "url": f"{_GRE}/Environmental/MapServer/4",
         "fields": ["OBJECTID"]},
     # Troutdale Title 3 vegetated corridor (city-hosted RLIS derivative)
     "overlay_troutdale_veco": {

@@ -1130,8 +1130,12 @@ def open_space_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     rulings.yaml 2026-11-18-clackamas-open-space-red): the area is on the
     lot by more than the width of its own drawn line
     (:func:`flats.geom.drawn.reaches_past_edge`). A thinner overlap is a
-    closer look (:func:`traced_permits_on`)."""
-    return _traced_on(row)[1]
+    closer look (:func:`traced_permits_on`). A measured layer whose touch a
+    ruling makes RED (``Permit.red_ruling``: Gresham's Open Space Overlay,
+    2026-11-28-gresham-open-space-red) is read off its s5o column."""
+    from flats.rules.resource_overlays import red_on
+
+    return _traced_on(row)[1] + red_on(row)
 
 
 def _own_ground(row: Mapping[str, Any], lot_geom: Any) -> Any:

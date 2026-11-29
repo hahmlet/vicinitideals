@@ -1873,6 +1873,29 @@ code:
     # (2026-10-15-clear-objective-green-flag). NOT ENCODED: no future-street map (Downtown
     # Plan, Appendix 39, the Manager's recorded index) is held, so no lot can be told it is
     # crossed. Run 124: 89 Gresham GREENs, 5 of them Downtown (DRL-1 1, DRL-2 4).
+  # Article 5 overlays (FOLLOWUPS 222, fetched 2026-11-28 under the standing
+  # download OK of 2026-11-09). quadfit's overlays.yaml had carved and flagged
+  # on these three chapters since 2026-07-27 citing text the store did not
+  # hold; the readings sit with the overlay keys (Lot Analysis/quadfit/config/
+  # overlays.yaml, gresham_*) and in flats/rules/resource_overlays.py.
+  - id: "5.0100.floodplain"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0100.pdf
+    title: "Section 5.0100 - Floodplain Overlay District"
+  - id: "5.0200.hillside-geologic-risk"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0200.pdf
+    title: "Section 5.0200 - Hillside and Geologic Risk Overlay District"
+  # The rest of Article 5, found on the same host while fetching the three
+  # (5.0400 is not published: HTTP 404, 2026-11-28; 5.0300 is stored apart,
+  # flats/config/historic/gresham.csv).
+  - id: "5.0500.open-space-overlay"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0500.pdf
+    title: "Section 5.0500 - Open Space Overlay District"
+  - id: "5.0600.gresham-butte-scenic-view"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0600.pdf
+    title: "Section 5.0600 - Gresham Butte Scenic View Overlay"
+  - id: "5.0700.natural-resource-overlay"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0700.pdf
+    title: "Section 5.0700 - Natural Resource Overlay District"
   # The chapter Table 4.0130's height cell points at. Every district column in
   # that table prints its maximum height with note 12 stuck to the number --
   # "35 ft.12" -- and note 12 sends a shoreline lot here. The footnote ledger
@@ -2656,7 +2679,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -2908,7 +2931,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -3129,7 +3152,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -3407,7 +3430,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -3642,7 +3665,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -3764,7 +3787,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for districts outside the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L190,L195-L196"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -3904,7 +3927,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for districts outside the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L190,L195-L196"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -4120,7 +4143,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -4264,7 +4287,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -4570,7 +4593,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -4857,7 +4880,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -5103,7 +5126,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list for districts outside the LDR group
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L190,L195-L196"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -5432,7 +5455,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -5580,7 +5603,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -5729,7 +5752,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -5859,7 +5882,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -6138,7 +6161,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -6588,7 +6611,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -7035,7 +7058,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -7466,7 +7489,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -7810,7 +7833,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -8154,7 +8177,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -8324,7 +8347,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -8729,7 +8752,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -8967,7 +8990,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -9201,7 +9224,7 @@ zones:
       # encumbered part of a non-standard lot.
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -9506,7 +9529,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -9678,7 +9701,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -9761,7 +9784,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"
@@ -9913,7 +9936,7 @@ zones:
         fact: net_developable_area
         cite: GDC 3.0100 "Density, Net"; the minimum-density subtraction list
         quote: "or/multnomah/gresham/3/3.0103.txt#L188-L192"
-        less: [gresham_hcra, gresham_hillside]
+        less: [gresham_hcra, gresham_hgro]
         may_less: [gresham_wetlands]
         assumed_none:
           - "areas encumbered by Natural Resource or Hillside Easements"

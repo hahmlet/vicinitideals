@@ -256,15 +256,126 @@ overlays:
     confidence: verified
     coverage:
       gresham: {grade: B, note: "the gresham_wetlands carve's own geometry (same layer, buffer and clip), so it touches exactly the lots the carve touches. The carve keeps the pod off the ground; this keeps the lot a closer look for the paperwork the cited sentence owes on the site that holds the area (FOLLOWUPS 50, read 2026-10-07)"}
+  # GDC Article 5 read end to end 2026-11-28 (FOLLOWUPS 222; stored at
+  # flats/provenance/docs/or/multnomah/gresham/5.0100-5.0700). Until then the hillside carve read
+  # GME/Environmental/MapServer/8, which is the High Slope Subarea alone,
+  # under a name saying "HGRO incl. HSS": the 68M sq ft of the Hillside and
+  # Geologic Risk Overlay outside HSS (layer 9) was neither carved nor flagged.
+  #
+  # HSS. 5.0211(A): "Triplex, Quadplex, Townhouses, and Cottage Clusters are
+  # prohibited in HSS" (flats/provenance/docs/or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L556), and
+  # 5.0210(A)(2) keeps every disturbance of a middle-housing lot "entirely
+  # outside the HSS" (#L479). The carve is exact; the HGRO flag below holds
+  # every lot touching HSS too (HSS lies inside HGRO, all but 1,681 sq ft).
   - key: gresham_hillside
-    name: "Gresham Hillside/Geologic Risk Overlay (HGRO incl. HSS)"
+    name: "Gresham High Slope Subarea (HSS) of the Hillside and Geologic Risk Overlay"
     action: carve
     buffer_ft: 0
     jurisdictions: [gresham]
-    citation: "GDC 5.0203-5.0211: HSS (>=35% subarea) prohibits quadplexes outright; HGRO treated as unbuildable where >=6,000 sf usable land exists outside it"
-    confidence: needs_verification
+    citation: "GDC 5.0211(A): 'Triplex, Quadplex, Townhouses, and Cottage Clusters are prohibited in HSS'; 5.0210(A)(2): 'The disturbance area must be entirely outside the HSS except as provided in Section 5.0212' (Alternative Review, discretionary). flats/provenance/docs/or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L479,L556"
+    confidence: verified
     coverage:
-      gresham: {grade: A, note: "city layer; HGRO vs HSS subareas not yet split — whole overlay carved (conservative)"}
+      gresham: {grade: A, note: "city HGRO group, sublayer High Slope Subarea (GME/Environmental/MapServer/8, 555 polygons 2026-11-28); mapped per 5.0214 within 5 ft of 35 percent slope concentrations"}
+  # HGRO. 5.0210(A)(1), for middle housing on a legal lot created before
+  # 2021-01-15 (#L468-L481): where 6,000 sq ft of contiguous land at least
+  # 40 ft deep and wide lies outside the HGRO, "all permanent and temporary
+  # disturbance must occur outside the HGRO"; where it does not, encroachment
+  # is "limited to the amount of area needed to make up for the deficit", and
+  # no more than 4,000 sq ft of the 6,000 may be permanent. The carve takes all
+  # of it: exact on the first branch, an over-carve on the second (false red,
+  # never false green). The flag: the chapter applies to development "within
+  # the boundaries" (5.0203(A), #L69-L71), but on a lot holding any HGRO a
+  # temporary disturbance -- staging, grading, the drive -- that strays into it
+  # breaks (A)(1), land outside a permanent disturbance area "shall be retained
+  # in a natural state" and "protected from damage during construction"
+  # (5.0208(A), #L292-L295), and the permit is the city's (Table 5.0206-1,
+  # Type I, #L156-L167, on a geotechnical certification 5.0207 asks for).
+  # Nothing here measures temporary disturbance, so the lot is a closer look.
+  - key: gresham_hgro
+    name: "Gresham Hillside and Geologic Risk Overlay (HGRO)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [gresham]
+    citation: "GDC 5.0210(A)(1): 'If there is 6,000 square feet of contiguous land with a minimum depth and width of at least 40 feet outside of the HGRO, all permanent and temporary disturbance must occur outside the HGRO. If there is not ... encroachment into HGRO shall be limited to the amount of area needed to make up for the deficit'; 5.0210(A)(3): 'no more than 4,000 square feet shall be permanent disturbance area'. flats/provenance/docs/or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L468-L481"
+    confidence: verified
+    coverage:
+      gresham: {grade: B, note: "city HGRO sublayer Hillside Geologic Risk Overlay (GME/Environmental/MapServer/9, 338 polygons 2026-11-28; contains layer 8). Over-carves the deficit branch of 5.0210(A)(1), where less than 6,000 sq ft of the lot lies outside"}
+  - key: gresham_hgro_site
+    source: gresham_hgro
+    name: "Gresham Hillside and Geologic Risk Overlay -- the lot that holds any of it"
+    action: flag
+    jurisdictions: [gresham]
+    citation: "GDC 5.0203(A): the chapter applies when development, vegetation clearing or 'Changing topography, grading, excavating, or filling' is proposed within the HGRO; 5.0210(A)(1): 'all permanent and temporary disturbance must occur outside the HGRO'; 5.0208(A): land in the HGRO outside a permanent disturbance area 'shall be retained in a natural state' and 'protected from damage during construction'; Table 5.0206-1 (Type I). flats/provenance/docs/or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L69-L78,L156-L167,L292-L295,L474-L476"
+    confidence: verified
+    coverage:
+      gresham: {grade: B, note: "the gresham_hgro carve's own geometry (same layer, buffer and clip), so it touches exactly the lots the carve touches. The carve keeps the pod off the ground; this keeps the lot a closer look for the temporary disturbance and construction protection nothing here measures (FOLLOWUPS 222, read 2026-11-28)"}
+  # NRO Potential Resource Areas (5.0703(A)(2)(b), (A)(4), (B); #L104-L111,
+  # L120-L164). A property containing PRA owes a Type I review "to determine
+  # whether Resource Areas (specifically wetlands) are present" over the
+  # disturbance and 100 ft around it; a wetland found becomes RA with its
+  # 50 ft buffer (Table 5.0714-1). Until then 5.0704(B) bars structures in
+  # the PRA without an NRO permit (#L170-L177). Not a carve: the review may
+  # find nothing ("then the requirements of NRO do not apply", #L110-L111).
+  - key: gresham_pra
+    name: "Gresham NRO Potential Resource Area (unreviewed potential wetland)"
+    action: flag
+    jurisdictions: [gresham]
+    citation: "GDC 5.0703(A)(4): 'Properties containing Potential Resource Areas are subject to Section 5.0703(B)'; 5.0703(B)(1): 'All applications for non-exempt uses and activities within areas designated as Potential Resource Areas on the map are subject to a review to determine whether Resource Areas (specifically wetlands) are present'; 5.0704(B) (no structures in an unreviewed PRA without an NRO permit); Table 5.0706-1 (PRA Review, Type I). flats/provenance/docs/or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L110-L111,L120-L128,L170-L177,L331"
+    confidence: verified
+    coverage:
+      gresham: {grade: A, note: "city NRO sublayer Potential Resource Area Overlay (GME/Environmental/MapServer/13, 58 polygons 2026-11-28). Touch-only, the chapter's own trigger ('Properties containing')"}
+  # Gresham Butte Scenic View overlay (5.0600). 5.0604(A) prohibits
+  # "Triplexes", "Quadplexes" and "Townhouses" in the GBSV District
+  # (flats/provenance/docs/or/multnomah/gresham/5.0600.gresham-butte-scenic-view.txt#L45-L58). Map 5.0610 is an
+  # image in the PDF (#L119); the city's own layer 6 is described as "The
+  # Gresham Butte Scenic View Overlay District". The carve keeps the pod out;
+  # the flag holds a lot only partly inside it, because whether a fourplex on
+  # a lot that straddles the line is a development "in the GBSV District" is
+  # not a question the sentence answers.
+  - key: gresham_butte_scenic
+    name: "Gresham Butte Scenic View Overlay District (GBSV)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [gresham]
+    citation: "GDC 5.0604(A): 'The following development types are restricted in the GBSV District as follows: A. The following uses are prohibited: ... 8. Triplexes 9. Quadplexes 10. Townhouses'. flats/provenance/docs/or/multnomah/gresham/5.0600.gresham-butte-scenic-view.txt#L45-L58"
+    confidence: verified
+    coverage:
+      gresham: {grade: A, note: "city layer Gresham Butte Overlay (GME/Environmental/MapServer/6, 1 polygon 2026-11-28), standing in for Map 5.0610 (an image only)"}
+  - key: gresham_butte_scenic_site
+    source: gresham_butte_scenic
+    name: "Gresham Butte Scenic View Overlay -- the lot that holds any of it"
+    action: flag
+    jurisdictions: [gresham]
+    citation: "GDC 5.0604(A) (quadplexes and townhouses prohibited 'in the GBSV District'); 5.0602: 'The boundaries of the GBSV Overlay District are shown on Map 5.0610'. flats/provenance/docs/or/multnomah/gresham/5.0600.gresham-butte-scenic-view.txt#L30,L45-L58"
+    confidence: verified
+    coverage:
+      gresham: {grade: B, note: "the gresham_butte_scenic carve's own geometry, so it touches exactly the lots the carve touches. A lot that straddles the district line is a closer look (FOLLOWUPS 222, read 2026-11-28)"}
+  # Open Space Overlay (5.0500). 5.0520(A) lists the uses permitted in it,
+  # and no dwelling is one but "Affordable housing development under Section
+  # 10.1700" (flats/provenance/docs/or/multnomah/gresham/5.0500.open-space-overlay.txt#L91-L110), which the screen
+  # answers as market rate. 5.0521 moves the density off the OS part onto the
+  # rest of the parcel (#L112-L127). Carve the ground; the site twin marks the
+  # lot that holds any of it, which FLATS reads as RED outright: Steph's
+  # 2026-11-18 open-space words, extended to Gresham by the coordinator
+  # (flats/config/rulings.yaml 2026-11-28-gresham-open-space-red).
+  - key: gresham_open_space
+    name: "Gresham Open Space Overlay District (OS)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [gresham]
+    citation: "GDC 5.0520(A): 'The following uses are permitted in the Open Space Overlay District' -- utilities, parks, schools, cemeteries, golf courses, 'Affordable housing development under Section 10.1700', and no other dwelling; 5.0501: 'Provisions of this section apply to all areas designated as Open Space Overlay District (OS)'. flats/provenance/docs/or/multnomah/gresham/5.0500.open-space-overlay.txt#L25-L26,L91-L110"
+    confidence: verified
+    coverage:
+      gresham: {grade: A, note: "city layer Open Space Planning Overlay (GME/Environmental/MapServer/4, 182 polygons 2026-11-28)"}
+  - key: gresham_open_space_site
+    source: gresham_open_space
+    name: "Gresham Open Space Overlay -- the lot that holds any of it"
+    action: flag
+    jurisdictions: [gresham]
+    citation: "GDC 5.0520(A) (no market-rate dwelling permitted in the OS district); 5.0521 (density transfer from the OS part of a parcel); 5.0532: development 'shall take place in such a manner as to limit to the maximum extent possible the intrusion of buildings, off-street parking areas, and driveways into natural areas'. flats/provenance/docs/or/multnomah/gresham/5.0500.open-space-overlay.txt#L91-L127,L144-L148"
+    confidence: verified
+    coverage:
+      gresham: {grade: B, note: "the gresham_open_space carve's own geometry, so it touches exactly the lots the carve touches (FOLLOWUPS 222, read 2026-11-28). FLATS reads a touch as RED (ruling 2026-11-28-gresham-open-space-red)"}
 
   # ---------------- Troutdale ----------------------------------------------
   - key: troutdale_veco
@@ -1431,7 +1542,7 @@ overlays:
     confidence: verified
     coverage:
       portland: {grade: B, note: "NFHL 2009 FIRM"}
-      gresham: {grade: B, note: "NFHL 2009 FIRM"}
+      gresham: {grade: B, note: "NFHL, the current effective FIRM. GDC 5.0101 adopts the 2009-12-18 FIRM north of NE Halsey and the 2019-02-01 FIRM south of it (flats/provenance/docs/or/multnomah/gresham/5.0100.floodplain.txt#L26-L39); 5.0121 prohibits new construction in the floodway (#L206-L209)"}
       troutdale: {grade: C, note: "NFHL 2009 FIRM predates modern lidar — Sandy River edges low-confidence"}
       fairview: {grade: B, note: "city flood services fragmented; NFHL used as source of record"}
       wood_village: {grade: B, note: ""}
@@ -1444,7 +1555,7 @@ overlays:
     confidence: verified
     coverage:
       portland: {grade: B, note: ""}
-      gresham: {grade: B, note: ""}
+      gresham: {grade: B, note: "GDC 5.0104(A)(1): a floodplain development permit, Type II (flats/provenance/docs/or/multnomah/gresham/5.0100.floodplain.txt#L62-L67); the 1996 flood is in Gresham's definitions only (3.0120 Flood Management Areas), never a district"}
       troutdale: {grade: C, note: "2009 FIRM"}
       fairview: {grade: B, note: "FMC 19.105 2025 amendments pending verification"}
       wood_village: {grade: B, note: ""}

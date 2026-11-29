@@ -708,6 +708,19 @@ RULINGS: dict[str, dict[str, str]] = {
             "not-a-zone: the United States Geological Survey, named in the "
             "3.0120 definition of Hydrologic Unit Codes."
         ),
+        # 2026-11-28, surfaced when Article 5 was stored (FOLLOWUPS 222).
+        # Both are overlay districts read off the city's own GIS layers in
+        # quadfit's overlays.yaml (gresham_butte_scenic, gresham_open_space).
+        "GBSV": (
+            "overlay: the Gresham Butte Scenic View Overlay District, GDC "
+            "5.0600; 5.0604(A) prohibits quadplexes and townhouses in it, "
+            "carved and flagged as gresham_butte_scenic."
+        ),
+        "OS": (
+            "overlay: the Open Space Overlay District, GDC 5.0500; 5.0520(A) "
+            "permits no market-rate dwelling in it, carved and flagged as "
+            "gresham_open_space."
+        ),
     },
     "or/multnomah/portland": {
         # 2026-11-28 (pdx-flood-left): PCC 24.50 stored whole.
