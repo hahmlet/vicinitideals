@@ -1558,6 +1558,299 @@ crossrefs:
       39.9610." One sentence under the MR-4 yard table, which is why it stands beside four
       encoded standards. A mobile home park is not the building this screen places.
 
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
+  # The Portland-code pockets cite Portland chapters; where Portland's text is held
+  # (flats/provenance/docs/or/multnomah/portland/) it was read there.
+  "33.705.020":
+    outcome: procedure
+    note: >-
+      Neighborhood contact steps, required only when development adds 10,000 to 25,000 square feet
+      (contact I) or more than 25,000 square feet (contact II) of net building area, and to be
+      completed before a building permit application (33.110.txt#L95-L114; 33.140.txt#L132-L160).
+      A notice-and-meeting step with no standard in it: no distance, width or area on the lot.
+  "33.258":
+    outcome: other_path
+    note: >-
+      Nonconforming Situations: "categories listed as prohibited may be subject to the regulations
+      of Chapter 33.258" and the 33.110.290 / 33.140 nonconforming-development pointers
+      (33.100.txt#L175, L241; 33.110.txt#L210, L1992; 33.140.txt#L436, L1462). It governs an
+      existing use or structure that no longer conforms. The pod is new development of a permitted
+      use.
+  "33.279":
+    outcome: other_building
+    note: >-
+      Recreational Fields for Organized Sports, cited from the Parks and Open Areas / Schools use
+      rows and the institutional standards (33.100.txt#L135, L199, L206; 33.110.txt#L175, L1766,
+      L1802, L1893). Not a dwelling.
+  "33.274":
+    outcome: other_building
+    note: >-
+      Radio Frequency Transmission Facilities, cited from the Basic Utilities rows of the use
+      tables (33.100.txt#L139; 33.110.txt#L200; 33.140.txt#L394-L407). Not a dwelling.
+  "32":
+    outcome: other_building
+    note: >-
+      Title 32, Signs: "Signs ... See Title 32, Signs and Related Regulations" and "The sign
+      regulations are stated in Title 32" (33.110.txt#L1875, L2006; 33.100.txt#L243;
+      33.140.txt#L1470). The pod places no sign.
+  "33.920":
+    outcome: read
+    note: >-
+      Descriptions of the Use Categories, "The use categories are described in Chapter 33.920"
+      (33.100.txt#L102; 33.110.txt#L273; 33.140.txt#L347, L381). Held in the Portland layer
+      (flats/provenance/docs/or/multnomah/portland/33.920.txt#L144-L150, 33.920.110 Household
+      Living: "the residential occupancy of a dwelling unit"). It sorts uses into categories; the
+      pod is Household Living, and the housing-type table this layer reads (33.110.200) is what
+      admits it. No distance, width or area.
+  "33.930":
+    outcome: read
+    note: >-
+      Measurements, "stated in Chapter 33.930, Measurements" (33.110.txt#L573, L653, L662;
+      33.140.txt#L659). Held and read in the Portland layer
+      (flats/provenance/docs/or/multnomah/portland/33.930.txt, fetched whole; see the 33.930
+      readings in or/multnomah/portland.yaml). It says how setbacks, heights and lot widths are
+      measured, the same text Portland's layer already reads; this layer's pockets are
+      administered under the same Title 33.
+  "33.930.100":
+    outcome: read
+    note: >-
+      Measuring Lot Widths, cited for cottage cluster lot width ("See 33.930.100",
+      33.110.txt#L1603). Held: flats/provenance/docs/or/multnomah/portland/33.930.txt#L350-L360
+      (a rectangle on the front setback line, as wide as the zone minimum, 40 ft deep or to the
+      rear line). The citing sentence is the cottage-cluster row, not the pod's; the measuring
+      rule is the 33.930 ruling above.
+  "24":
+    outcome: other_building
+    note: >-
+      Title 24, Building Regulations, cited only for barbed wire on fences (33.100.txt#L227;
+      33.110.txt#L1948; 33.140.txt#L1451). A fence material, not ground.
+  "26":
+    outcome: other_building
+    note: >-
+      Title 26, Electrical Regulations, cited only for electrified fences (33.100.txt#L226;
+      33.110.txt#L1947; 33.140.txt#L1450).
+  "33.237":
+    outcome: other_building
+    note: >-
+      Food Production and Distribution, cited from the Agriculture / Community Service rows of the
+      use tables (33.100.txt#L164; 33.110.txt#L183-L196; 33.140.txt#L414). Not a dwelling.
+  "33.270":
+    outcome: other_path
+    note: >-
+      Planned Developments, the same rows and the same ruling as the Portland layer: "Attached
+      Duplex -- Only in Planned Developments, See Chapter 33.270" and "Multi-dwelling Development --
+      Only in Planned Developments" in Table 110-2 (33.110.txt#L325-L326), and the 33.110.265 H
+      pointer (L1754). Neither row is the pod's; the fourplex row of the same table is the one read.
+  "33.445":
+    outcome: other_path
+    note: >-
+      Historic Resource Overlay, cited only for demolition: "Demolition of historic resources is
+      regulated by Chapter 33.445" (33.100.txt#L237; 33.110.txt#L1987; 33.140.txt#L1457). Held in
+      the Portland layer (flats/provenance/docs/or/multnomah/portland/33.445.txt). Demolition
+      review of a listed resource is a different branch from placing the pod on a lot.
+  "33.815":
+    outcome: other_path
+    note: >-
+      Conditional Uses: "Most Community Service uses are regulated by Chapter 33.815" and "The
+      conditional use review process and approval criteria are stated in Chapter 33.815"
+      (33.100.txt#L173; 33.110.txt#L161, L207-L208; 33.140.txt#L434). A review reached only from a
+      use-table "CU" cell; the pod's permission is the Household Living / housing-type rows this
+      layer reads, and wherever those say otherwise the zone block already holds the answer.
+  "33.815.040":
+    outcome: other_building
+    note: >-
+      Exemption from the maximum transit street setback for development "not subject to
+      conditional use review under Section 33.815.040", inside 33.110.270 Institutional Development
+      Standards (33.110.txt#L1756, L1792). Institutional uses only.
+  "33.120.220":
+    outcome: other_building
+    note: >-
+      "Buildings on a transit street or in a Pedestrian District must meet the provisions of
+      33.120.220.C" (33.110.txt#L1779-L1781), inside 33.110.270 Institutional Development Standards
+      (heading at L1756). Institutional uses only.
+  "33.120.255":
+    outcome: other_building
+    note: >-
+      Pedestrian Standards, cited at 33.110.txt#L1850 inside 33.110.270 Institutional Development
+      Standards (heading at L1756). Institutional uses only.
+  "33.120.280":
+    outcome: other_building
+    note: >-
+      Detached accessory structures on residential sites in the I zones (33.140.txt#L699-L700,
+      L1381). The pod is the primary building.
+  "33.245.040":
+    outcome: narrows_only
+    note: >-
+      Inclusionary housing, cited only as the price of a bonus floor area ratio (33.140.txt#L467-
+      L479). Same ruling as the Portland layer: binds at 20 or more units; for four it only buys
+      floor area, and this screen never grades against a bonus.
+  "33.245.050":
+    outcome: narrows_only
+    note: >-
+      The other half of the same bonus sentence (33.140.txt#L475). Ruled with 33.245.040.
+  "33.299":
+    outcome: other_building
+    note: >-
+      Wind Turbines (33.110.txt#L552, L1018; 33.140.txt#L574). Same ruling as the Portland layer.
+  "33.677.300":
+    outcome: other_path
+    note: >-
+      Property line adjustments: footnote [2] to Table 110-3, "In the R5 zone, the minimum size
+      requirements for adjusted lots and lot remnants approved through a property line adjustment
+      under 33.677.300.A.4. or 33.677.300.C. are 36 ft. wide and 1,600 sq. ft." (33.110.txt#L395-
+      L397). The figures are printed in the citing footnote; 33.677 is the procedure that makes
+      such a lot. The screen takes the lot as it stands.
+  "30":
+    outcome: other_path
+    note: >-
+      Title 30, Affordable Housing, cited for the affordability level that earns a bonus option
+      (33.110.txt#L500, L1513). A bonus this screen never grades against.
+  "16.60":
+    outcome: other_building
+    note: >-
+      Motor Vehicle Fuels, cited from a Vehicle Repair / fuel-sales use row (33.140.txt#L424). Not a
+      dwelling.
+  "17.107":
+    outcome: other_path
+    note: >-
+      Transportation demand management, required only when a building has more than 10 dwelling
+      units in the commercial/mixed use and multi-dwelling zones (33.266.txt#L1362-L1369). The pod
+      has four.
+  "29":
+    outcome: other_building
+    note: >-
+      Title 29, Property Maintenance, cited for storage of discarded vehicles (33.266.txt#L800).
+  "29.20.010":
+    outcome: other_building
+    note: >-
+      Same sentence as Title 29 above (33.266.txt#L800).
+  "33.262":
+    outcome: other_building
+    note: >-
+      Off-site impacts (noise, vibration, odour), cited at 33.266.txt#L815 as a condition on a
+      nonresidential parking use. Not a dwelling.
+  "33.284":
+    outcome: other_building
+    note: >-
+      Self-Service Storage (33.140.txt#L298). Not a dwelling.
+  "33.810":
+    outcome: other_path
+    note: >-
+      Comprehensive Plan Amendments, for changing land shown as open space (33.100.txt#L43). A
+      legislative path this screen never takes.
+  "33.910":
+    outcome: other_building
+    note: >-
+      Definitions, cited for "The truck categories are defined in Chapter 33.910"
+      (33.140.txt#L1210), an industrial truck-traffic standard. Held in the Portland layer
+      (flats/provenance/docs/or/multnomah/portland/33.910.definitions.txt).
+  "33.203":
+    outcome: other_building
+    note: >-
+      "specific regulations in Chapters 33.203, 33.205, and 33.207" (33.110.txt#L216): accessory
+      home occupations, ADUs and short-term rentals. Not the pod.
+  "39.9300":
+    outcome: procedure
+    note: >-
+      Property Line Adjustment: "MCC 39.9300, an adjustment of the common lot line between
+      contiguous Lots of Record may be authorized" in the rural and resource zones' lot-of-record
+      sections (39/39.4130.txt and five others). A process that moves a line; the screen takes the
+      lot as it stands.
+  "39.7710":
+    outcome: other_building
+    note: >-
+      Wireless communications facilities (39/39.4075.txt and four others). Not a dwelling.
+  "39.7765":
+    outcome: other_building
+    note: >-
+      The far end of the same wireless citation (39/39.4075.txt). Ruled with 39.7710.
+  "39.8925":
+    outcome: other_building
+    note: >-
+      "a single, one-day agri-tourism event subject to MCC 39.8925" (39/39.4220.txt,
+      39/39.4310.txt). Not a dwelling.
+  "39.8930":
+    outcome: other_building
+    note: >-
+      "agri-tourism events subject to MCC 39.8930" (39/39.4225.txt, 39/39.4315.txt).
+  "39.4037":
+    outcome: other_building
+    note: >-
+      "Adult bookstore or adult theater, when in compliance with MCC 39.4037" (39/39.4735.txt).
+  "39.4955":
+    outcome: other_building
+    note: >-
+      "Ambulance service substations ... approval criteria of MCC 39.4955" (39/39.4980.txt).
+  "39.8605":
+    outcome: other_building
+    note: >-
+      "A mobile home park subject to the approval criteria of MCC 39.8605 and the development
+      standards of MCC 39.8610" (39/39.4985.txt). Ruled with 39.8610.
+  "38.0080":
+    outcome: other_building
+    note: >-
+      "Signs, pursuant to the provisions of MCC 38.0080" (38/38.3095.txt). The pod places no sign.
+  "38.7385":
+    outcome: other_building
+    note: >-
+      "Boarding of horses or non-profit horse rescue facility ... subject to MCC 38.7385"
+      (38/38.3030.txt).
+  "38.7380":
+    outcome: other_building
+    note: >-
+      "Special uses in historic buildings, subject to MCC 38.7380" (38/38.3030.txt).
+  "38.7337":
+    outcome: other_building
+    note: >-
+      "Overnight accommodations in single family dwellings in GGR-5 and GGR-10 zones only,
+      pursuant to MCC 38.7337" (38/38.3025.txt).
+  "38.2025":
+    outcome: other_building
+    note: >-
+      "Forest practices, pursuant to the provisions of MCC 38.2025 (B)" (38/38.3025.txt).
+  "38.7045":
+    outcome: other_building
+    note: >-
+      "New cultivation, subject to compliance with MCC 38.7045" (38/38.3025.txt).
+  "38.7345":
+    outcome: other_building
+    note: >-
+      Watershed restoration projects, "fish ladders, sediment barriers ... closing and
+      re-vegetating unused roads" (38/38.3025.txt).
+  "38.7725":
+    outcome: other_path
+    note: >-
+      Gorge land divisions (38/38.3025.txt). GGR2 is refused (see the GGR2 block), and the screen
+      never divides a lot.
+  "38.7794":
+    outcome: other_path
+    note: >-
+      Gorge consolidation of parcels (38/38.3025.txt). GGR2 is refused.
+  "38.7797":
+    outcome: other_path
+    note: >-
+      Gorge replatting, the same row as 38.7794 (38/38.3025.txt). GGR2 is refused.
+  "38.0045":
+    outcome: other_path
+    note: >-
+      Gorge conditional uses on GGR land, "pursuant to the provisions of MCC 38.0045 and MCC
+      38.7300" (38/38.3030.txt). GGR2 is refused: its only residential entry is one single-family
+      dwelling per parcel.
+  "38.7300":
+    outcome: other_path
+    note: >-
+      The same Gorge conditional-use sentence as 38.0045 (38/38.3030.txt). GGR2 is refused.
+  "38.1010":
+    outcome: other_path
+    note: >-
+      "The uses listed in MCC 38.1010 may be allowed on land designated GGR and GSR"
+      (38/38.3023.txt). GGR2 is refused.
+  "38.4100":
+    outcome: other_path
+    note: >-
+      Gorge off-street parking, MCC 38.4100 through 38.4215 (38/38.3085.txt). GGR2 is refused, so
+      no pod is parked under it.
+
 code:
 - id: "39.3140.lot-of-record"
   url: https://multco.us/file/chapter_39_-_zoning_code/download

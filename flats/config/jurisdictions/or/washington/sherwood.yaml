@@ -24,6 +24,38 @@ ingest:
 # way that moves a figure the layer holds; the floodplain chapter is the
 # one that can take ground from a lot, and it only narrows.
 crossrefs:
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
+  "16.84":
+    outcome: other_path
+    note: >-
+      "The variance process is provided in Chapter 16.84 of the SZCDC." A relief the screen never
+      takes.
+  "16.72":
+    outcome: other_path
+    note: >-
+      "A PUD Preliminary Development Plan shall be submitted for the review and approval in
+      accordance with Chapter 16.72." Planned unit development; the pod is placed on a lot under
+      the base zone, not as a PUD.
+  "16.72.020":
+    outcome: procedure
+    note: >-
+      "The City shall provide notice of this interim zoning as per Section 16.72.020." Notice; no
+      standard.
+  "16.92.030":
+    outcome: other_building
+    note: >-
+      "Perimeter screening and buffering, as per Section 16.92.030, is not required for approved
+      home occupations." Cited from the home occupation standards; not the pod.
+  "16.120":
+    outcome: other_path
+    note: >-
+      "If the PUD involves the subdivision of land, the proposal must also include a preliminary
+      subdivision plat and meet all requirements of Chapter 16.120." Subdivision; never taken.
+  "16.90.20":
+    outcome: other_building
+    note: >-
+      "The development of hotels/motels in the Light Industrial zone shall use the urban design
+      standards in SZCDC Section 16.90.20.D.6". Not the pod.
   "16.134.090":
     outcome: narrows_only
     note: >-

@@ -1739,6 +1739,177 @@ crossrefs:
       dwelling unit on a site with a duplex" and B.2's two ADUs beside a house. The fourplex line
       of the same list (33.110.265.F) is the one the screen reads.
 
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
+  "33.705.020":
+    outcome: procedure
+    note: >-
+      Neighborhood contact steps, required only when development adds 10,000 to 25,000 square feet
+      (contact I) or more than 25,000 square feet (contact II) of net building area, to be
+      completed before a building permit application (33.110.txt#L95-L114; 33.120.txt#L163-L173).
+      A notice-and-meeting step with no standard in it: no distance, width or area on the lot.
+  "33.705":
+    outcome: procedure
+    note: >-
+      The neighborhood contact chapter, ruled with 33.705.020.
+  "32":
+    outcome: other_building
+    note: >-
+      Title 32, Signs: "The sign regulations are stated in Title 32, Signs and Related Regulations"
+      and the "Signs -- See Title 32" rows (33.100.txt#L243; 33.110.txt#L1875, L2006;
+      33.120.txt#L2000, L2561). The pod places no sign.
+  "33.279":
+    outcome: other_building
+    note: >-
+      Recreational Fields for Organized Sports, cited from park and school rows and the
+      institutional standards (33.100.txt#L135, L199; 33.110.txt#L175, L1766, L1802, L1893;
+      33.120.txt#L1929, L1949). Not a dwelling.
+  "30":
+    outcome: other_path
+    note: >-
+      Title 30, Affordable Housing, cited for the affordability level that earns a bonus floor
+      area or density option (33.110.txt#L500, L1513; 33.846.txt). A bonus this screen never
+      grades against.
+  "33.815":
+    outcome: other_path
+    note: >-
+      Conditional Uses: "Most Community Service uses are regulated by Chapter 33.815" and the
+      review process for any "CU" use-table cell (33.120/33.120.100.txt). The pod's permission is
+      the Household Living / housing-type rows the zone blocks read.
+  "33.237":
+    outcome: other_building
+    note: >-
+      Food Production and Distribution, cited from the Agriculture rows of the use tables
+      (33.110/33.110.100.txt). Not a dwelling.
+  "33.274":
+    outcome: other_building
+    note: >-
+      Radio Frequency Transmission Facilities, cited from the Basic Utilities rows
+      (33.100.txt#L139; 33.110.txt#L200; 33.140/33.140.100.txt). Not a dwelling.
+  "24":
+    outcome: other_building
+    note: >-
+      Title 24, Building Regulations, cited only for barbed wire on fences (33.100.txt#L227;
+      33.110.txt#L1948; 33.120.txt#L2546). A fence material, not ground.
+  "26":
+    outcome: other_building
+    note: >-
+      Title 26, Electrical Regulations, cited only for electrified fences (33.100.txt#L226;
+      33.110.txt#L1947; 33.120.txt#L2545).
+  "24.85":
+    outcome: other_path
+    note: >-
+      Interim seismic design requirements, cited for when a historic landmark may SEND unused floor
+      area to another site (33.120.txt#L612-L630; 33.130.txt#L431-L437; 33.510.txt#L957-L964,
+      L1829). A floor-area transfer this screen never makes.
+  "17.102.270":
+    outcome: later
+    note: >-
+      Businesses and Multifamily Complexes Required to Recycle, cited "for additional requirements
+      for recycling areas" (33.100.txt#L248; 33.110.txt#L1847, L2010; 33.120.txt#L1707). Not held,
+      so its threshold for a "multifamily complex" is unread. Parked: a recycling enclosure may take
+      a few square feet of the lot, a question for the site plan rather than the envelope.
+  "29.40.030":
+    outcome: other_path
+    note: >-
+      Property Maintenance, cited only as a ground on which demolition of a historic resource may
+      be approved (33.445.txt#L373, L620, L708, L1078, L1420, L1516, L1580). Demolition review of a
+      landmark is a different path from placing the pod.
+  "29.60.080":
+    outcome: other_path
+    note: >-
+      The same historic-demolition sentence: "The Hearings Officer requires demolition, as provided
+      for in Section 29.60.080" (33.445.txt#L376, L623, L711, L1081, L1427, L1518, L1582).
+  "29":
+    outcome: other_path
+    note: >-
+      Title 29, cited in the same 33.445 demolition sentences and for discarded-vehicle storage
+      (33.445.txt#L1078; 33.266). Ruled with 29.40.030.
+  "5.74":
+    outcome: other_building
+    note: >-
+      "Public Art as defined in Chapter 5.74", in the lists of items exempt from design or historic
+      review (33.420.txt#L200; 33.445.txt#L218, L482, L821, L1172). Not the pod.
+  "1113":
+    outcome: other_building
+    note: >-
+      Section 1113 of the Oregon Structural Specialty Code, cited in design and historic review
+      exemptions for accessibility alterations to an existing building (33.420.txt#L106;
+      33.445.txt#L469, L806, L1162). A building-code item, not ground.
+  "33.224":
+    outcome: other_building
+    note: >-
+      Drive-Through Facilities (33.130.txt#L1750, L1763, L1766; 33.140.txt#L1228;
+      33.536.txt#L128). Not a dwelling.
+  "33.224.050":
+    outcome: other_building
+    note: >-
+      Drive-through stacking lanes (33.536.txt#L137). Ruled with 33.224.
+  "33.258.038":
+    outcome: other_building
+    note: >-
+      Evidence for a nonconforming drive-through facility (33.130.txt#L1755, L1771). Not a dwelling.
+  "33.730.050":
+    outcome: procedure
+    note: >-
+      A design advice request, "described in 33.730.050.B" (33.420.txt#L102; 33.510.txt#L1169): a
+      pre-application meeting before design review. No standard in it.
+  "33.730.060":
+    outcome: procedure
+    note: >-
+      Application requirements, cited for what a Gateway master plan must contain
+      (33.526.txt#L609). A filing list, no standard.
+  "33.665":
+    outcome: other_path
+    note: >-
+      Planned Development Review, cited from the Johnson Creek Basin plan district for a planned
+      development (33.537.txt#L136, L151). The pod is not placed as a planned development (the
+      33.270 ruling above).
+  "33.815.105":
+    outcome: other_path
+    note: >-
+      The approval criteria "for other conditional uses in residential zones, found in
+      33.815.105" (33.515.txt#L135-L138). Reached only from a conditional-use cell.
+  "33.677.300":
+    outcome: other_path
+    note: >-
+      Property line adjustments: footnote [2] to Table 110-3 prints its own figures for an R5 lot
+      adjusted under 33.677.300 (36 ft wide, 1,600 sq ft; 33.110.txt#L395-L397). 33.677 is the
+      procedure that makes such a lot; the screen takes the lot as it stands.
+  "33.815.040":
+    outcome: other_building
+    note: >-
+      An exemption from the maximum transit street setback inside 33.110.270 Institutional
+      Development Standards (33.110.txt#L1792). Institutional uses only.
+  "17.107":
+    outcome: other_path
+    note: >-
+      Transportation demand management, required when a building has more than 10 dwelling units
+      (33.266 TDM standard). The pod has four.
+  "16.60":
+    outcome: other_building
+    note: >-
+      Motor Vehicle Fuels, cited from a fuel-sales use row. Not a dwelling.
+  "29.20.010":
+    outcome: other_building
+    note: >-
+      Storage of discarded vehicles (33.266). Not the pod.
+  "33.284":
+    outcome: other_building
+    note: >-
+      Self-Service Storage, cited from the industrial use tables. Not a dwelling.
+  "33.203":
+    outcome: other_building
+    note: >-
+      Accessory Home Occupations, cited with 33.205 ADUs and 33.207 short-term rentals. Not the pod.
+  "33.207":
+    outcome: other_building
+    note: >-
+      Accessory Short-Term Rentals. Not the pod's tenure question, and no ground in it.
+  "33.810":
+    outcome: other_path
+    note: >-
+      Comprehensive Plan Amendments (33.100.txt#L43). A legislative path this screen never takes.
+
 code:
   # Portland's HTML route for a chapter serves navigation furniture; the PDF is
   # the artifact. Whole-chapter, unsliced: this one is already the chapter.
