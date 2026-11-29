@@ -186,3 +186,55 @@ def reaches_past_edge(lot_geom: Any, file: str) -> bool:
         return True
     inner = lot.buffer(-edge)
     return bool(not inner.is_empty and load_area(file).intersects(inner))
+
+
+# --- a line the code measures from (``within_ft``) ----------------------
+#
+# Some codes reach a lot by its distance to one edge of an area, not by the
+# lot lying inside it: Oregon City's Thimble Creek southern perimeter
+# transition binds a lot "where any portion of a lot is within twenty feet of
+# the southern boundary" (OCMC 17.10.070.C.1-3). A share test cannot answer
+# that -- a lot whose last few feet reach the strip is mostly outside it --
+# so such an area is traced as the LINE the code measures from, and the
+# answer is whether any of the lot comes within the stated distance of it.
+
+
+@lru_cache(maxsize=None)
+def load_line(file: str) -> Any:
+    """The traced line in ``file`` (under ``flats/config/areas``) as one
+    shapely geometry in EPSG:2913, every feature unioned. Not buffered: a
+    polygon's ``buffer(0)`` would erase a line."""
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    return unary_union([shape(f["geometry"]) for f in data["features"]])
+
+
+@lru_cache(maxsize=None)
+def line_edge_ft(file: str) -> float:
+    """The widest ``EDGE_FT`` any feature of the traced line in ``file``
+    states: how far the tracing may sit from the true line on the ground
+    (the boundary layer against the taxlot fabric). It is added to the
+    code's distance, so a lot the error could put inside is held."""
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    return max(
+        (float((f.get("properties") or {}).get("EDGE_FT") or 0.0) for f in data["features"]),
+        default=0.0,
+    )
+
+
+def within_line(lot_geom: Any, line: Any, ft: float) -> bool | None:
+    """Whether ANY portion of the lot comes within ``ft`` feet of ``line``:
+    True or False, never a share. None for a lot with no shape -- nothing
+    was measured, and the lot screens UNKNOWN on the fact."""
+    if lot_geom is None or lot_geom.is_empty:
+        return None
+    lot = lot_geom if lot_geom.is_valid else lot_geom.buffer(0)
+    return bool(lot.distance(line) <= ft)
+
+
+def observed_within(lot_geom: Any, file: str, ft: float) -> bool | None:
+    """:func:`within_line` against the line traced in ``file``, the code's
+    ``ft`` widened by the tracing's own :func:`line_edge_ft`."""
+    return within_line(lot_geom, load_line(file), ft + line_edge_ft(file))

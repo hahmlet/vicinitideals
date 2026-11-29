@@ -134,7 +134,15 @@ from flats.geom.corner import (
 )
 from flats.geom import dedication
 from flats.geom.culdesac import CUL_DE_SAC_FACTS, observed_cul_de_sac
-from flats.geom.drawn import edge_piece, load_area, load_edged_area, observed_drawn, reaches_past_edge, touches_area
+from flats.geom.drawn import (
+    edge_piece,
+    load_area,
+    load_edged_area,
+    observed_drawn,
+    observed_within,
+    reaches_past_edge,
+    touches_area,
+)
 from flats.geom.edges import (
     BEARING_CLUSTER_TOL_DEG,
     Edge,
@@ -985,6 +993,10 @@ def drawn_edges(
     own = None
     out: list[DrawnEdge] = []
     for area in areas:
+        # A line measured from (``within_ft``) has no other side: the lot is
+        # answered on distance alone.
+        if area.within_ft is not None:
+            continue
         # The same ground :func:`_drawn_answers` asks the area about.
         if area.condition == "inside_mapped_use_area":
             own = _own_ground(row, lot_geom) if own is None else own
@@ -1038,7 +1050,12 @@ def _drawn_answers(
         # asked about that ground. An overlay drawn across districts (a
         # historic district) is asked about the whole lot, as before.
         ground = own if area.condition == "inside_mapped_use_area" else lot_geom
-        got = observed_drawn(ground, load_area(area.file))
+        if area.within_ft is not None:
+            # A line the code measures from (OCMC 17.10.070.C): any portion
+            # of the whole lot within the distance, never a share.
+            got = observed_within(lot_geom, area.file, area.within_ft)
+        else:
+            got = observed_drawn(ground, load_area(area.file))
         if got is not None:
             out[area.condition] = got
         else:

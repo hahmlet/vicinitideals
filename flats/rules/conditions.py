@@ -1540,15 +1540,19 @@ _C: tuple[ConditionDef, ...] = (
         "Beavercreek Road) Concept Plan area. In MUC-2 there, every "
         "residential use but live/work is held to upper stories over a "
         "ground floor of non-residential use (OCMC 17.29.080.E), which an "
-        "all-residential pod cannot be. In R-5 there, a lot within twenty "
-        "feet of the area's southern boundary sets every primary structure "
-        "forty feet back from that boundary (17.10.070.C.3), a distance "
-        "nothing here measures. Assumed unknown, because the answer decides "
-        "the colour and the zones do not carry it.",
+        "all-residential pod cannot be. For an R-5 lot the fact is narrower: "
+        "any portion of the lot within twenty feet of the area's southern "
+        "boundary between Beavercreek Road and the eastern-most point of Tax "
+        "Lot 00316 (17.10.070.C), where every primary structure stands forty "
+        "feet back from that boundary (C.3), a setback nothing here draws. "
+        "Assumed unknown, because the answer decides the colour and the "
+        "zones do not carry it.",
         evidence=(
             "Oregon City's own Thimble Creek / Beavercreek Road Concept Plan "
             "boundary -- held as Oregon City's drawn_areas, from the city's "
-            "LandUseAndPlanning MapServer layer 43"
+            "LandUseAndPlanning MapServer layer 43 (MUC-2); for R-5, its "
+            "southern edge traced as a line and measured to twenty feet "
+            "(drawn_areas thimble_creek_southern_boundary)"
         ),
         assume=None,
     ),
