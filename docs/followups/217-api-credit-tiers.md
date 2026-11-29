@@ -74,10 +74,14 @@
    3. Green spot-check: CUT. Do not run it.
    3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
        1st, with the security pass and the code-change check. Baseline taken 11-28, first
-       real run 2027-01-01. Free unless something changed; the read costs about $5.
-   RULE (11-28): a brief that carries fetched web text runs `credit_worker.py --read-only`
-   (Read/Grep/Glob only), with --cwd set to the folder holding that text. This covers the
-   code-change read and the building-code watch (696f9bb8).
+       real run 2027-01-01. Free unless something changed; the read costs well under $1.
+   HOW THE TWO READS RUN (item 230, 11-28): as one cited Message Batch each, not a worker.
+   Half price, no tools, and every quote is a pointer into the text that was sent.
+   - Code-change read: `uv run python scripts/code_change_read.py --log <sweep log>` after the
+     paced sweep. Report in data/flats/credit/reads/<date>-code-changes/.
+   - Building-code watch: `building_code_watch.py --read`, which writes watch/runs/<date>/reading.md.
+   RULE (11-28): any OTHER brief that carries fetched web text runs `credit_worker.py
+   --read-only` (Read/Grep/Glob only), with --cwd set to the folder holding that text.
    4. "Do we have everything?" covers ALL places, not a sample: all 30 layers (29 places +
       _state). Done 11-27: Portland, Washington uninc, Clackamas uninc, Beaverton, Gresham,
       Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's
@@ -92,3 +96,11 @@
    - Critical total ~$20-30. Tier 2, rotating 3-5 places, ~$10-20.
    - That leaves ~$150 a month for build jobs, which actually cost $3-6 each against a $15
      cap.
+   11-29 (Steph: ~$100 expiring in ~50 h, prioritise spend): wave C launched, 11 jobs, 3 at a time (data/flats/credit/run-t3c.sh; worktrees credit-stair-corner, -pypdf-lift, -ledger-blindspots, -slip-tig-bvt (read-only), -pdx-130215, -back-door-wall, -milwaukie-19700, -oc-r2-rear, -glossary-beyond, -crossref-nonbinding-a/-b). $106.49 spent before it.
+   11-29 wave C results (local branches flats/credit-*, HANDOFF.md in each worktree, reports data/flats/credit/out/):
+   stair-corner $2.98 (F-A/F-B/F-C built; coordinator: keep the general re-placement rule), pypdf-lift $2.08 (cap kept:
+   6.20+ changes plain-mode line breaks -> second pass t3-pypdf-lift2 carries 6.19's line-break logic into the hold, book
+   cache linked into the worktree), slip-tig-bvt $0.30, pdx-130215 $2.06 (coordinator: lot = site; lane in the landscaped
+   5 ft setback held), back-door-wall $1.39 (whole-wall test kept, conservative; 5 Portland lots), milwaukie-19700 $1.87
+   (ended early -- re-check), oc-r2-rear $0.59 (0 moves), glossary-beyond $1.72 (4 reading questions for a reading lane).
+   Running: ledger-blindspots, crossref-nonbinding-a/b. Then tier 2 on the 18 places not yet checked (run-t2b.sh).
