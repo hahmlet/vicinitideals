@@ -10401,6 +10401,7 @@ def _stair_setbacks(s: Screened, here: QuadfitLot, risers: Iterable[int]) -> tup
     fs = foundation_settings.load()
     k = step_projections.kept(
         s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
+        observed=here.observed,
     )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,

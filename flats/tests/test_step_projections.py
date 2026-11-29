@@ -33,6 +33,11 @@ def _kept(jurisdiction, zone, risers):
     return sp.kept(jurisdiction, zone, risers, riser_in=FS.riser_in, handrail_risers=FS.handrail_risers)
 
 
+def _kept_on(jurisdiction, zone, risers, observed):
+    return sp.kept(jurisdiction, zone, risers, riser_in=FS.riser_in, handrail_risers=FS.handrail_risers,
+                   observed=observed)
+
+
 # --- the printed figures -----------------------------------------------------------
 
 
@@ -61,6 +66,7 @@ def test_the_file_holds_the_cities_read() -> None:
         "or/washington/tigard", "or/washington/durham", "or/washington/king-city", "or/washington/sherwood",
         "or/clackamas/milwaukie", "or/clackamas/sandy", "or/clackamas/_unincorporated", "or/clackamas/canby",
         "or/clackamas/oregon-city", "or/clackamas/wilsonville", "or/clackamas/tualatin",
+        "or/clackamas/west-linn",
     }
     assert len({r.id for r in ROWS}) == len(ROWS)
     assert {r.raw.get("kind", sp.STEPS) for r in ROWS} <= set(sp.KINDS)
@@ -197,6 +203,72 @@ def test_the_specific_stairs_sentence_governs_the_side_yard() -> None:
         assert got.front_ft == pytest.approx(front) and got.side_ft == pytest.approx(5.0)
 
 
+def test_a_fact_the_row_turns_on_must_be_measured() -> None:
+    """West Linn 38.060 E and F stop at the Willamette Historic District; the
+    row holds only where the traced district is measured False. Inside it,
+    or where it is not measured, every setback stays whole."""
+    j, z = "or/clackamas/west-linn", "R-7"
+    sb = Setbacks(front_ft=20.0, side_ft=5.0, rear_ft=20.0)
+    for observed in (None, {}, {"willamette_historic_district": True}):
+        assert _kept_on(j, z, [2], observed).none
+    out = {"willamette_historic_district": False}
+    low = sp.setbacks_kept(sb, _kept_on(j, z, [2], out))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == pytest.approx((5.0, 3.0, 5.0))
+    # A railed unit reads over 30 inches: F alone, five feet into the front
+    # and rear; the side stays whole.
+    tall = sp.setbacks_kept(sb, _kept_on(j, z, [FS.handrail_risers], out))
+    assert (tall.front_ft, tall.side_ft, tall.rear_ft) == pytest.approx((15.0, 5.0, 15.0))
+
+
+def test_a_when_fact_opens_the_row_only_where_measured_true() -> None:
+    """South Hillsboro 12.65.130.B: 4 feet into the front and rear inside the
+    traced plan district; off it, or unmeasured, the railed unit keeps the
+    yard (12.50.130's 24 inches is its only other row)."""
+    j, z = "or/washington/hillsboro", "R-7"
+    tall = [FS.handrail_risers]
+    assert sp.setbacks_kept(SB, _kept_on(j, z, tall, {})).front_ft == pytest.approx(10.0)
+    assert sp.setbacks_kept(SB, _kept_on(j, z, tall, {"south_hillsboro_plan_district": False})) == SB
+    got = sp.setbacks_kept(SB, _kept_on(j, z, tall, {"south_hillsboro_plan_district": True}))
+    assert (got.front_ft, got.side_ft, got.rear_ft) == pytest.approx((6.0, 5.0, 11.0))
+    mu = sp.setbacks_kept(SB, _kept_on(j, "MU-N", tall, {}))
+    assert (mu.front_ft, mu.side_ft, mu.rear_ft) == pytest.approx((6.0, 5.0, 11.0))
+
+
+def test_portland_ex_keeps_the_landscape_buffer() -> None:
+    """33.140.215.B.4: low steps fully into the setback, a railed unit 20
+    percent, and neither nearer than Table 140-3's 5 ft buffer on a side or
+    rear line; a 0 setback stays 0."""
+    sb = Setbacks(front_ft=0.0, side_ft=10.0, rear_ft=10.0)
+    low = sp.setbacks_kept(sb, _kept("or/multnomah/portland", "EX", [2]))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == pytest.approx((0.0, 5.0, 5.0))
+    tall = sp.setbacks_kept(sb, _kept("or/multnomah/portland", "EX", [FS.handrail_risers]))
+    assert (tall.side_ft, tall.rear_ft) == pytest.approx((8.0, 8.0))
+    zero = Setbacks(front_ft=0.0, side_ft=0.0, rear_ft=0.0)
+    assert sp.setbacks_kept(zero, _kept("or/multnomah/portland", "EX", [2])) == zero
+
+
+def test_a_row_naming_an_unregistered_fact_is_refused() -> None:
+    with pytest.raises(KeyError):
+        sp._row("or/x", {"id": "x", "zones": "all", "when": ["no_such_fact"], "yards": {"front": {"into": "entire"}},
+                         "cite": "x#L1"})
+
+
+def test_a_figure_the_page_wrapped_reads_as_printed() -> None:
+    """33.140's "2-" / "1/2 feet" joins without a space."""
+    assert "no more than 2-1/2 feet above the ground" in sp.cited_text("or/multnomah/portland/33.140.txt#L692-L693")
+
+
+def test_the_stair_ground_reads_the_lot_s_facts(plain_lines) -> None:
+    """stair_yards_of passes the lot's measured facts to the rows."""
+    sb = Setbacks(front_ft=20.0, side_ft=5.0, rear_ft=20.0)
+    inside = plain_lines.stair_yards_of(_screened("or/clackamas/west-linn", "R-7", setbacks=sb,
+                                                  observed={"willamette_historic_district": True}))
+    outside = plain_lines.stair_yards_of(_screened("or/clackamas/west-linn", "R-7", setbacks=sb,
+                                                   observed={"willamette_historic_district": False}))
+    assert inside.rule == "none" and "wl-38.060.E" in outside.rule
+    assert outside.ground[2].area > inside.ground[2].area
+
+
 def test_a_silent_zone_takes_the_whole_setback() -> None:
     got = sp.setbacks_kept(SB, _kept("or/washington/tigard", "TMU", [1, 6]))
     assert (got.front_ft, got.side_ft, got.rear_ft) == (0.0, 0.0, 0.0)
@@ -305,10 +377,10 @@ def _square_edges(size=100.0):
                     convexity=1.0)
 
 
-def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None):
+def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None, observed=None):
     lot = shapely.box(0, 0, 100, 100)
     here = SimpleNamespace(lot_geom=lot, edges=_square_edges(), zone=zone, sidewalk_easement_ft=None,
-                           facts=SimpleNamespace(easement_street_ft=None))
+                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {})
     env = SimpleNamespace(geom=shapely.box(5, 10, 95, 85), setbacks=setbacks)
     return SimpleNamespace(envelope=env, rules=SimpleNamespace(jurisdiction=jurisdiction, zone=zone),
                            screened_on=None, lot=here, design=SimpleNamespace(stairs=stairs))
