@@ -248,6 +248,35 @@ PERMITS: tuple[Permit, ...] = (
         "a Gresham wetland or its 50 ft buffer on the site (the building is kept out of it)",
         _GRESHAM_NRO,
     ),
+    # GDC Article 5, read end to end 2026-11-28 (FOLLOWUPS 222); the ground
+    # each map holds is carved under its own key in quadfit's overlays.yaml.
+    Permit(
+        "gresham_hgro_site",
+        "Gresham's Hillside and Geologic Risk Overlay on the site (the building is kept out of it)",
+        "GDC 5.0210(A)(1) (on a lot with 6,000 sq ft outside the overlay, all permanent and "
+        "temporary disturbance outside it); 5.0208(A) (the rest retained in a natural state and "
+        "protected during construction); Table 5.0206-1 (Type I, on a geotechnical certification, "
+        "5.0207)",
+    ),
+    Permit(
+        "gresham_pra",
+        "a Gresham Potential Resource Area (an unreviewed potential wetland) on the site",
+        "GDC 5.0703(A)(4) and (B) (a Type I review for wetlands over the disturbance and 100 ft "
+        "around it; a wetland found becomes a Resource Area with its buffer); 5.0704(B)",
+    ),
+    Permit(
+        "gresham_butte_scenic_site",
+        "Gresham's Butte Scenic View Overlay on part of the lot (the building is kept out of it)",
+        "GDC 5.0604(A) (triplexes, quadplexes and townhouses prohibited in the GBSV District); "
+        "5.0602 (the boundary on Map 5.0610)",
+    ),
+    Permit(
+        "gresham_open_space_site",
+        "Gresham's Open Space Overlay on part of the lot (the building is kept out of it)",
+        "GDC 5.0520(A) (no market-rate dwelling among the uses permitted in the OS district); "
+        "5.0521 (density transfer off the OS part); 5.0532 (limit intrusion of buildings, parking "
+        "and driveways)",
+    ),
     Permit(
         "troutdale_veco_site",
         "Troutdale's vegetation corridor or steep slope district on the site (the building is kept out of it)",
@@ -478,9 +507,12 @@ EXEMPT: Mapping[str, str] = {
 #: out of the area, each with the sentence that confines it (FOLLOWUPS 50).
 #: The carve still takes the ground; nothing else is owed, so no flag.
 CLEARED: Mapping[str, str] = {
+    # The High Slope Subarea alone (GME/Environmental/MapServer/8). It lies
+    # inside the HGRO, whose own carve is flagged as gresham_hgro_site, so a
+    # lot holding HSS is already a closer look on that map (FOLLOWUPS 222).
     "gresham_hillside": (
-        "GDC 5.0203(A): the regulations apply 'when the following regulated activities are "
-        "proposed within the boundaries of the Hillside and Geologic Risk Overlay (HGRO)'"
+        "GDC 5.0211(A): 'Triplex, Quadplex, Townhouses, and Cottage Clusters are prohibited in "
+        "HSS'; 5.0210(A)(2): 'The disturbance area must be entirely outside the HSS'"
     ),
     "oregon_city_nrod": (
         "OCMC 17.49.030(1): 'This chapter applies to all development within the natural "

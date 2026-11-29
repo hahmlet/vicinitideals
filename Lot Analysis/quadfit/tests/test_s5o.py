@@ -549,3 +549,33 @@ def test_clackamas_floodplain_district_carves_the_flood_fringe_there_only():
     assert region[2] is None and region[3] is None
     flags, _ = overlay_columns(lots, fringe, sfha)
     assert list(flags) == [True, True, False, True]
+
+
+def test_gresham_s_hgro_is_carved_on_its_own_layer_beside_the_high_slope_subarea():
+    """GDC 5.0210(A)(1) and 5.0211(A) (FOLLOWUPS 222, 2026-11-28): layer 8 is
+    HSS alone, layer 9 the whole HGRO; each is carved on Gresham ground only."""
+    from shapely.geometry import box
+
+    from common import load_overlays
+    from s0_acquire import PHASE2_LAYERS
+    from s5o_overlays import carve_regions
+
+    specs = {o.key: o for o in load_overlays().overlays}
+    hgro, hss = specs["gresham_hgro"], specs["gresham_hillside"]
+    assert (hgro.action, hgro.layer, hgro.buffer_ft) == ("carve", "gresham_hgro", 0)
+    assert (hss.action, hss.layer) == ("carve", "gresham_hillside")
+    assert specs["gresham_hgro_site"].layer == "gresham_hgro"
+    assert specs["gresham_hgro_site"].action == "flag"
+    assert PHASE2_LAYERS["overlay_gresham_hgro"]["url"].endswith("/Environmental/MapServer/9")
+    assert PHASE2_LAYERS["overlay_gresham_hillside"]["url"].endswith("/Environmental/MapServer/8")
+    for key, n in (("gresham_pra", 13), ("gresham_butte_scenic", 6), ("gresham_open_space", 4)):
+        assert PHASE2_LAYERS[f"overlay_{key}"]["url"].endswith(f"/Environmental/MapServer/{n}")
+
+    lot = box(0, 0, 100, 100)
+    lots = _lots([
+        {"jurisdiction": "gresham", "lot_geom": lot},                          # half inside
+        {"jurisdiction": "portland", "lot_geom": lot},                         # inside, not Gresham
+    ])
+    region = carve_regions(lots, [hgro], {"gresham_hgro": [box(50, 0, 200, 100)]})
+    assert region[0].equals(box(50, 0, 100, 100))
+    assert region[1] is None

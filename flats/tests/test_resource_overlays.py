@@ -895,3 +895,83 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         Path(__file__).resolve().parents[1] / "config" / "jurisdictions" / "or" / "clackamas" / "_unincorporated.yaml"
     ).read_text(encoding="utf-8")
     assert slide in notes and flood in notes and space in notes
+
+
+# --- Gresham Development Code Article 5 (FOLLOWUPS 222, read 2026-11-28) ---
+
+GRESHAM_DOCS = Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "multnomah" / "gresham"
+
+#: Article 5's carves, each with the flag on the same map that holds a lot
+#: the pod clears: the HGRO (5.0210(A)(1): temporary disturbance outside it
+#: too), the Butte scenic view district and the open space district (a lot
+#: only partly inside a district that bars the fourplex).
+GRESHAM_ART5_TWINS = {
+    "gresham_hgro": ("gresham_hgro_site", "/Environmental/MapServer/9"),
+    "gresham_butte_scenic": ("gresham_butte_scenic_site", "/Environmental/MapServer/6"),
+    "gresham_open_space": ("gresham_open_space_site", "/Environmental/MapServer/4"),
+}
+
+
+@pytest.mark.parametrize("carve", sorted(GRESHAM_ART5_TWINS))
+def test_gresham_s_article_5_districts_carve_the_ground_and_flag_the_lot(quadfit_specs, carve) -> None:
+    twin, layer = GRESHAM_ART5_TWINS[carve]
+    c, t = quadfit_specs[carve], quadfit_specs[twin]
+    assert c["action"] == "carve" and t["action"] == "flag"
+    assert c["jurisdictions"] == t["jurisdictions"] == ["gresham"]
+    assert _layer(t) == carve
+    for field, default in _GEOMETRY.items():
+        assert c.get(field, default) == t.get(field, default), (carve, field)
+    assert twin in BY_KEY and carve not in BY_KEY and carve not in CLEARED
+    assert permits_on({f"ovl_{twin}": True}) == (twin,)
+    assert permits_on({f"ovl_{carve}": True}) == ()
+    held = load_pipeline().datasets[f"overlay_{carve}"]
+    assert held.url.endswith(layer)
+    got = run(lot=replace(LOT, resource_permits=(twin,)))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+
+
+def test_gresham_s_hillside_carve_is_the_high_slope_subarea_and_the_hgro_is_its_own(quadfit_specs) -> None:
+    """Layer 8 is HSS alone; until 2026-11-28 it stood for the whole HGRO."""
+    hss, hgro = quadfit_specs["gresham_hillside"], quadfit_specs["gresham_hgro"]
+    assert hss["action"] == hgro["action"] == "carve"
+    assert "5.0211(A)" in hss["citation"] and "5.0210(A)(1)" in hgro["citation"]
+    assert hss["confidence"] == hgro["confidence"] == "verified"
+    assert load_pipeline().datasets["overlay_gresham_hillside"].url.endswith("/Environmental/MapServer/8")
+    # HSS is cleared because the HGRO's own flag holds every lot that touches it
+    assert "prohibited in HSS" in CLEARED["gresham_hillside"]
+    assert "gresham_hgro_site" in BY_KEY
+
+
+def test_gresham_s_potential_resource_area_is_a_review_not_a_carve(quadfit_specs) -> None:
+    """5.0703(A)(4)/(B): a property holding PRA owes a Type I wetland review
+    that may find nothing, so the lot is a closer look and no ground is taken."""
+    spec = quadfit_specs["gresham_pra"]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == ["gresham"]
+    assert "5.0703(A)(4)" in spec["citation"]
+    assert not any(_layer(o) == "gresham_pra" and o["action"] == "carve" for o in quadfit_specs.values())
+    assert load_pipeline().datasets["overlay_gresham_pra"].url.endswith("/Environmental/MapServer/13")
+    assert permits_on({"ovl_gresham_pra": True}) == ("gresham_pra",)
+
+
+@pytest.mark.parametrize(
+    ("doc", "sentence"),
+    [
+        ("5.0200.hillside-geologic-risk.txt", "Triplex, Quadplex, Townhouses, and Cottage Clusters are prohibited in HSS."),
+        ("5.0200.hillside-geologic-risk.txt", "all permanent and temporary"),
+        ("5.0200.hillside-geologic-risk.txt", "Lands to be retained in a natural state shall be protected from damage during construction."),
+        ("5.0700.natural-resource-overlay.txt", "Properties containing Potential Resource Areas are subject to Section 5.0703(B)."),
+        ("5.0600.gresham-butte-scenic-view.txt", "Quadplexes"),
+        ("5.0500.open-space-overlay.txt", "Affordable housing development under Section"),
+    ],
+)
+def test_gresham_s_article_5_readings_rest_on_stored_text(doc, sentence) -> None:
+    assert sentence in " ".join(GRESHAM_DOCS.joinpath(doc).read_text(encoding="utf-8").split())
+
+
+def test_gresham_s_minimum_density_takes_off_the_whole_hgro_and_maximum_the_hss() -> None:
+    """GDC 3.0100 "Density, Net": minimum density subtracts the Hillside and
+    Geologic Risk Overlay, maximum density the High Slope Subarea."""
+    held = (Path(__file__).resolve().parents[1] / "config" / "jurisdictions" / "or" / "multnomah" / "gresham.yaml").read_text(encoding="utf-8")
+    assert "less: [gresham_hcra, gresham_hillside]" not in held
+    assert held.count("less: [gresham_hcra, gresham_hgro]") == 30
+    assert "may_less: [gresham_hillside]" in held
