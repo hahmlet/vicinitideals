@@ -256,6 +256,52 @@ def test_a_held_chapter_still_answers_for_its_own_sections() -> None:
 
     assert _numbers(_headings(text, {"33"}, {"33.110"})) == {"33.110.250"}
 
+
+def test_a_list_item_naming_another_section_is_not_a_heading() -> None:
+    """Milwaukie closes every base-zone section with a list of "other
+    applicable standards", one item per letter, and each item opens a line
+    with a section number every Milwaukie file owns. Read as a heading,
+    "C. / Section 19.700 Public Facility Improvements" said the store held
+    the chapter on dedication and frontage improvements, and the ledger had
+    no row for it at all (FOLLOWUPS 222). The list is
+    19.300.base-zones.txt#L1338-L1350 as stored.
+
+    A heading of the document's own still counts after a marker, and a
+    table caption under a list item is still a caption.
+    """
+    text = (
+        "B.\n\n"
+        "Section 19.600 Off-Street Parking and Loading\n\n"
+        "C.\n\n"
+        "Section 19.700 Public Facility Improvements\n\n"
+        "(b)\n"
+        "19.300.4 Own subsection\n"
+        "A.\n"
+        "Table 19.300.4 Standards\n"
+        "§ 19.301. Moderate Density Residential Zones\n"
+    )
+
+    found = _headings(text, {"19"}, {"19.300"})
+    assert _numbers(found) == {"19.300.4", "19.301"}
+    assert "Table 19.300.4" in found
+
+
+def test_milwaukie_chapter_19_700_is_listed_as_unfetched(
+    layers: dict[str, Layer]
+) -> None:
+    """The corpus side of the test above: a dozen documents point at Chapter
+    19.700, so the ledger lists it unless a document named for it is held.
+
+    No prediction about the store: a lane fetching the chapter was open when
+    this was written, and once its file lands the row must go, not stay.
+    """
+    store = ProvenanceStore()
+    claimed = _doc_ids(store.documents_of(MILWAUKIE))
+    refs = {d.ref for d in dangling(layers[MILWAUKIE], store)}
+
+    assert ("19.700" in refs) == ("19.700" not in claimed)
+
+
 def test_a_whole_title_answers_for_every_section_inside_it(
     layers: dict[str, Layer]
 ) -> None:
