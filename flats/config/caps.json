@@ -427,6 +427,9 @@
       ],
       "parking_side_yard_stated": [
         "protected_water_feature"
+      ],
+      "rear_lot_line_corner": [
+        "utility_easement"
       ]
     },
     "C": {

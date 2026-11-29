@@ -74,7 +74,12 @@ def _on_proof(cite: str, store: ProvenanceStore) -> str:
     return pinned[0] if len(pinned) == 1 else f"{proof}#L{held[0]}"
 
 
-PINNED = [KNOWN_TABLE_LEAD_IN, KNOWN_ORPHAN, KNOWN_LEAD_IN, KNOWN_MISPLACED]
+#: Washington County CDC 410-3 (grading permit application, stored 2026-11-28
+#: with the wash-bvt-chapters lane): "(3) Estimates of cut/fill volume in cubic
+#: yards; and" asks the applicant for a figure; it states none. Nothing was lost.
+KNOWN_ASKS_A_FIGURE = "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L95"
+
+PINNED = [KNOWN_TABLE_LEAD_IN, KNOWN_ORPHAN, KNOWN_LEAD_IN, KNOWN_MISPLACED, KNOWN_ASKS_A_FIGURE]
 
 
 def test_exactly_one_stored_sentence_lost_its_number() -> None:

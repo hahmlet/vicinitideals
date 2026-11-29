@@ -112,6 +112,16 @@ SILENTLY_UNREAD = frozenset(
         # as its code does (`paper.front_lot_line_rule`,
         # `flats.geom.corner`) and takes the driveway off the side street
         # where the code allows (`paper.side_street_fed`).
+        # rel13 2026-11-28: two ARRIVED that the bridge reads, not a score
+        # module, as `parking_alley_access_required` was: Portland's
+        # `parking_behind_building_lines` (FOLLOWUPS 223; the drawing keeps the
+        # court behind every street's building line, `quadfit.court_behind_lines`)
+        # and Oregon City's `rear_lot_line_corner` (17.04.1000; the corner is
+        # screened with each interior line as the rear and the worse kept,
+        # `quadfit.corner_rear_plans`). Read where the plan is drawn; listed
+        # here because no flats/score module names them.
+        "parking_behind_building_lines",
+        "rear_lot_line_corner",
     }
 )
 

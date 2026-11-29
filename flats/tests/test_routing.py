@@ -303,7 +303,9 @@ OPEN = {
     # landscaping is brought up to standard. Alterations to a site that keeps
     # its use; the pod is new development, which provides the landscaping "at
     # the time of development" (L155-L156). Nothing is quoted from 33.258.
-    "or/multnomah/portland 33.480.040 -> 33.258.070",
+    # rel13 2026-11-28: the row left this set (mil-wl-chapters' crossrefs `_in_block` fix:
+    # a chapter file holds only its own block, so 33.258.070 now reads as unheld and is a
+    # dangling crossref row, not a redirect). The reading above stands.
     "or/multnomah/portland 33.537.150 -> 33.537.125",
     "or/clackamas/_unincorporated 401.04 -> 401.07",
     "or/clackamas/_unincorporated 406.04 -> 406.07",
@@ -318,6 +320,19 @@ OPEN = {
     # district" -- and the floor-space cap on commercial ones. Read: the pod
     # is allowed in the district, so it never takes that path.
     "or/clackamas/_unincorporated 707.06 -> 707.04",
+    # rel13 2026-11-28 (mil-wl-chapters, 19.708 read): 19.708.1.C (19.700 L679)
+    # "the standards in Section 19.708 do not apply to development located in
+    # the downtown zones or on street sections shown in the PAR per Subsection
+    # 19.304.6". The PAR is unread; the lane keeps the widest strip (89 ft) for a
+    # lot in or across from a downtown (DMU) or OS zone, so the pointer can only
+    # narrow what is held.
+    "or/clackamas/milwaukie 19.708.1 -> 19.304.6",
+    # rel13 2026-11-28 (wash-bvt-chapters store of 501-8): 501-8.1 B(5) (L39)
+    # "The remainder of Section 501-8.1 B does not apply to housing as described
+    # under 501-8.1 B (1)(a) through (d)" -- middle housing on an existing lot
+    # takes only (2)-(4), the right-of-way minimums the layer already reads. A
+    # relief; it lifts requirements, never adds one.
+    "or/washington/_unincorporated 501-8 -> 501-8.1",
     # 2026-11-08 (FOLLOWUPS 105 round 3): Gladstone Chapter 17.76, Exceptions,
     # fetched with Steph's OK and read. Each dimensional table opens "Except as
     # provided in ... Chapter 17.76"; every subsection relaxes, so no value cites it.
@@ -427,7 +442,9 @@ OPEN = {
     # as such at L1193, L1464, L1631; the section itself is not stored). It
     # lets an existing lot stand under the 80-acre minimum, a relaxation, and
     # EFU is now refused outright, so no lot reaches it.
-    "or/multnomah/_unincorporated 39.4245 -> 39.3070",
+    # rel13 2026-11-28: the row left this set (mil-wl-chapters' crossrefs `_in_block` fix:
+    # a chapter file holds only its own block, so 39.3070 now reads as unheld and is a
+    # dangling crossref row, not a redirect). The reading above stands.
     "or/multnomah/_unincorporated 38.3060 -> 38.3030",
     "or/multnomah/_unincorporated 39.4751 -> 39.4753",
     "or/multnomah/fairview 19.162.020 -> 19.65.050",
@@ -491,7 +508,9 @@ OPEN = {
     # It is the Retail Sales row of the CR use table ("All uses are subject to
     # TDC 52.120(3)"; there is no 52.120 -- likely 52.210(3)). A shop rule,
     # nothing the pod is measured by.
-    "or/clackamas/tualatin 52.200 -> 52.120",
+    # rel13 2026-11-28: the row left this set (mil-wl-chapters' crossrefs `_in_block` fix:
+    # a chapter file holds only its own block, so 52.120 now reads as unheld and is a
+    # dangling crossref row, not a redirect). The reading above stands.
     # 2026-10-01, Cornelius (a worktree draft). Nine rows, all open, none on
     # a figure the pod needs (a tenth, 18.75.065 -> 18.75.050, closed the
     # same day; see FOLLOWED):
