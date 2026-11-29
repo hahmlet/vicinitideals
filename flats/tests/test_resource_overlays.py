@@ -31,9 +31,9 @@ from flats.provenance.store import ProvenanceStore
 from flats.rules.conditions import CONDITIONS
 from flats.rules.loader import load_rules
 from flats.rules.resolver import RuleSet
-from flats.rules.resource_overlays import AREAS, BY_KEY, CLEARED, COLUMNS, EXEMPT, PERMITS, TRACED, permits_on
+from flats.rules.resource_overlays import AREAS, BY_KEY, CLEARED, COLUMNS, EXEMPT, PERMITS, TRACED, permits_on, red_on
 from flats.score import flags as flag_plan
-from flats.score.screen import CLOSER_LOOK_RESOURCE, Triage
+from flats.score.screen import CLOSER_LOOK_RESOURCE, MAPPED_OPEN_SPACE, Triage
 from flats.tests.test_quadfit_bridge import row
 from flats.tests.test_screen import LOT, run
 
@@ -903,17 +903,17 @@ GRESHAM_DOCS = Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or
 
 #: Article 5's carves, each with the flag on the same map that holds a lot
 #: the pod clears: the HGRO (5.0210(A)(1): temporary disturbance outside it
-#: too), the Butte scenic view district and the open space district (a lot
-#: only partly inside a district that bars the fourplex).
+#: too), the Butte scenic view district and the open space district.
 GRESHAM_ART5_TWINS = {
     "gresham_hgro": ("gresham_hgro_site", "/Environmental/MapServer/9"),
     "gresham_butte_scenic": ("gresham_butte_scenic_site", "/Environmental/MapServer/6"),
     "gresham_open_space": ("gresham_open_space_site", "/Environmental/MapServer/4"),
 }
+GRESHAM_OPEN_SPACE_RED = "2026-11-28-gresham-open-space-red"
 
 
 @pytest.mark.parametrize("carve", sorted(GRESHAM_ART5_TWINS))
-def test_gresham_s_article_5_districts_carve_the_ground_and_flag_the_lot(quadfit_specs, carve) -> None:
+def test_gresham_s_article_5_districts_carve_the_ground_and_mark_the_lot(quadfit_specs, carve) -> None:
     twin, layer = GRESHAM_ART5_TWINS[carve]
     c, t = quadfit_specs[carve], quadfit_specs[twin]
     assert c["action"] == "carve" and t["action"] == "flag"
@@ -922,12 +922,45 @@ def test_gresham_s_article_5_districts_carve_the_ground_and_flag_the_lot(quadfit
     for field, default in _GEOMETRY.items():
         assert c.get(field, default) == t.get(field, default), (carve, field)
     assert twin in BY_KEY and carve not in BY_KEY and carve not in CLEARED
-    assert permits_on({f"ovl_{twin}": True}) == (twin,)
     assert permits_on({f"ovl_{carve}": True}) == ()
     held = load_pipeline().datasets[f"overlay_{carve}"]
     assert held.url.endswith(layer)
+
+
+@pytest.mark.parametrize("twin", ["gresham_hgro_site", "gresham_butte_scenic_site"])
+def test_a_lot_holding_gresham_s_hillside_or_butte_district_is_a_closer_look(twin) -> None:
+    assert permits_on({f"ovl_{twin}": True}) == (twin,)
+    assert red_on({f"ovl_{twin}": True}) == ()
     got = run(lot=replace(LOT, resource_permits=(twin,)))
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+
+
+def test_a_lot_touching_gresham_s_open_space_is_red_outright() -> None:
+    """Steph 2026-11-18, "If it's touching open space, it's a red", extended to
+    Gresham's Open Space Overlay by the coordinator 2026-11-28: no closer look,
+    and RED whatever would fit clear of it."""
+    key = "gresham_open_space_site"
+    assert BY_KEY[key].red_ruling == GRESHAM_OPEN_SPACE_RED
+    on = {f"ovl_{key}": True}
+    assert permits_on(on) == () and red_on(on) == (key,)
+    assert red_on({f"ovl_{key}": False}) == () and red_on({f"ovl_{key}": float("nan")}) == ()
+    got = lot_from_row(row(**on))
+    assert got.facts.open_space == (key,) and key not in got.facts.resource_permits
+    assert lot_from_row(row()).facts.open_space == ()
+    screened = run(lot=replace(LOT, open_space=(key,)))
+    assert screened.triage is Triage.red and screened.reasons == (MAPPED_OPEN_SPACE,)
+    # every other measured permit stays a closer look
+    assert [p.key for p in PERMITS if p.red_ruling] == [key]
+
+
+def test_the_gresham_open_space_ruling_is_registered_and_cites_steph_s_words() -> None:
+    register = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8")
+    )
+    [entry] = [e for e in register if e["id"] == GRESHAM_OPEN_SPACE_RED]
+    assert entry["scope"] == {"county": "multnomah", "city": "gresham"}
+    assert "If it's touching open space, it's a red" in entry["ruling"]
+    assert "extended by the coordinator" in entry["ruling"].lower()
 
 
 def test_gresham_s_hillside_carve_is_the_high_slope_subarea_and_the_hgro_is_its_own(quadfit_specs) -> None:

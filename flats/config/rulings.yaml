@@ -3661,6 +3661,28 @@
     near it. Built on flats/clackamas-fixes (FOLLOWUPS 204); not live until
     that branch is released.
   source: Steph 2026-11-18 (chat, two messages), ../vicinitideals-worktrees/clackamas-fixes.handoff.md
+- id: 2026-11-28-gresham-open-space-red
+  kind: ruling
+  date: 2026-11-28
+  scope: {county: multnomah, city: gresham}
+  question: >-
+    Gresham's Open Space Overlay District (GDC 5.0500, the city's layer
+    GME/Environmental/MapServer/4) permits no market-rate dwelling (5.0520(A)).
+    Is a lot that touches it RED, as Clackamas's mapped open space is
+    (2026-11-18-clackamas-open-space-red), or a closer look?
+  ruling: >-
+    Extended by the coordinator, same words: "If it's touching open space,
+    it's a red. We aren't fighting on developing open space." (Steph
+    2026-11-18).
+  effect: >-
+    A Gresham lot the Open Space Overlay touches (s5o's any-touch, after the
+    0.5 ft rim) is RED outright, whatever would fit clear of it; a lot free of
+    it carries nothing from this rule. Unlike Clackamas's traced Map 4-06 the
+    layer is the city's own polygons, so there is no drawn-line band and no
+    YELLOW edge. Overlay inventory (run-128 greens): 0 greens touch it.
+    FOLLOWUPS 222; not live until flats/gresham-art5 is released.
+  source: coordinator 2026-11-28 (chat), quoting Steph 2026-11-18; ../vicinitideals-worktrees/gresham-art5.handoff.md
+  encoded_in: [flats/rules/resource_overlays.py, flats/ingest/quadfit.py, Lot Analysis/quadfit/config/overlays.yaml]
 - id: 2026-11-18-housing-authority-land-yellow
   kind: ruling
   date: 2026-11-18

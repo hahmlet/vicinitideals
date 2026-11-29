@@ -354,9 +354,10 @@ overlays:
   # and no dwelling is one but "Affordable housing development under Section
   # 10.1700" (flats/provenance/docs/or/multnomah/gresham/5.0500.open-space-overlay.txt#L91-L110), which the screen
   # answers as market rate. 5.0521 moves the density off the OS part onto the
-  # rest of the parcel (#L112-L127). Carve the ground; flag the lot that holds
-  # any of it. The 2026-11-18 open-space RED ruling is scoped to Clackamas
-  # County and is not extended here.
+  # rest of the parcel (#L112-L127). Carve the ground; the site twin marks the
+  # lot that holds any of it, which FLATS reads as RED outright: Steph's
+  # 2026-11-18 open-space words, extended to Gresham by the coordinator
+  # (flats/config/rulings.yaml 2026-11-28-gresham-open-space-red).
   - key: gresham_open_space
     name: "Gresham Open Space Overlay District (OS)"
     action: carve
@@ -374,7 +375,7 @@ overlays:
     citation: "GDC 5.0520(A) (no market-rate dwelling permitted in the OS district); 5.0521 (density transfer from the OS part of a parcel); 5.0532: development 'shall take place in such a manner as to limit to the maximum extent possible the intrusion of buildings, off-street parking areas, and driveways into natural areas'. flats/provenance/docs/or/multnomah/gresham/5.0500.open-space-overlay.txt#L91-L127,L144-L148"
     confidence: verified
     coverage:
-      gresham: {grade: B, note: "the gresham_open_space carve's own geometry, so it touches exactly the lots the carve touches (FOLLOWUPS 222, read 2026-11-28)"}
+      gresham: {grade: B, note: "the gresham_open_space carve's own geometry, so it touches exactly the lots the carve touches (FOLLOWUPS 222, read 2026-11-28). FLATS reads a touch as RED (ruling 2026-11-28-gresham-open-space-red)"}
 
   # ---------------- Troutdale ----------------------------------------------
   - key: troutdale_veco

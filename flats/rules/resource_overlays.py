@@ -78,6 +78,11 @@ class Permit:
     words: str
     #: Where the code says so, as quadfit's overlays.yaml read it.
     cite: str
+    #: The standing ruling (its id in ``flats/config/rulings.yaml``) under
+    #: which a lot touching the area is RED outright, whatever would fit
+    #: beside it (:func:`red_on`, read as :attr:`LotFacts.open_space`); ''
+    #: where touching is a closer look (:func:`permits_on`).
+    red_ruling: str = ""
 
     @property
     def column(self) -> str:
@@ -270,12 +275,16 @@ PERMITS: tuple[Permit, ...] = (
         "GDC 5.0604(A) (triplexes, quadplexes and townhouses prohibited in the GBSV District); "
         "5.0602 (the boundary on Map 5.0610)",
     ),
+    # Touching it is RED, not a closer look: Steph's 2026-11-18 open-space
+    # words, extended to Gresham by the coordinator (rulings.yaml 2026-11-28-gresham-open-space-red).
     Permit(
         "gresham_open_space_site",
-        "Gresham's Open Space Overlay on part of the lot (the building is kept out of it)",
+        "Gresham's Open Space Overlay District reaches this lot; a lot touching mapped open "
+        "space is red (Steph 2026-11-18, extended to Gresham 2026-11-28)",
         "GDC 5.0520(A) (no market-rate dwelling among the uses permitted in the OS district); "
         "5.0521 (density transfer off the OS part); 5.0532 (limit intrusion of buildings, parking "
-        "and driveways)",
+        "and driveways); ruling 2026-11-28-gresham-open-space-red",
+        red_ruling="2026-11-28-gresham-open-space-red",
     ),
     Permit(
         "troutdale_veco_site",
@@ -553,16 +562,23 @@ def permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     outside the overlay's jurisdictions), so a run on a current s5o never
     meets one.
     """
-    out = []
-    for p in PERMITS:
-        value = row.get(p.column)
-        if value is None or isinstance(value, float) and math.isnan(value):
-            continue
-        if bool(value):
-            out.append(p.key)
-    return tuple(out)
+    return tuple(p.key for p in PERMITS if not p.red_ruling and _on(row, p))
+
+
+def red_on(row: Mapping[str, Any]) -> tuple[str, ...]:
+    """The keys of every measured area this row touches where a standing
+    ruling makes touching it RED outright (``Permit.red_ruling``); the bridge
+    carries them as :attr:`flats.score.screen.LotFacts.open_space`."""
+    return tuple(p.key for p in PERMITS if p.red_ruling and _on(row, p))
+
+
+def _on(row: Mapping[str, Any], p: Permit) -> bool:
+    value = row.get(p.column)
+    if value is None or isinstance(value, float) and math.isnan(value):
+        return False
+    return bool(value)
 
 
 __all__ = [
-    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "TRACED", "Traced", "permits_on",
+    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "TRACED", "Traced", "permits_on", "red_on",
 ]
