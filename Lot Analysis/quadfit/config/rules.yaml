@@ -1365,7 +1365,7 @@ jurisdictions:
         # FMC 19.30.030 Table A (2023-41-TA amendments).
         #   or/multnomah/fairview/19.30.txt#L343-L350
         min_lot_width_ft: 60
-        max_coverage_pct: 60
+        max_coverage_pct: 50  # Table 19.30.030.A row 15, Townhouse Overlay column (or/multnomah/fairview/19.30/19.30.030.txt#L219,L223)
         min_density_du_per_acre: 14  # per NET developable area; the lot's gross area bounds it
         source: "FMC 19.30.030 Table A (RM + Townhouse Overlay columns)"
         source_url: "https://www.codepublishing.com/OR/Fairview/html/Fairview19/Fairview1930.html"
