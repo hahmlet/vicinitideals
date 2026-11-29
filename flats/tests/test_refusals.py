@@ -439,7 +439,12 @@ pytestmark = pytest.mark.unit
 # WHVS boundary (Figure 12.68.020-A) is held.
 # 307 -> 308 -> 307 comments on 2026-11-28 (rel13): flats/credit-washco-hbo-reads +1, then
 # flats/hbo-whvs -1 (both above).
-EXPECTED = {"notes": 161, "comments": 307, "tests": 18}
+# 302 -> 304 comments on 2026-11-28 (flats/wash-bvt-chapters, FOLLOWUPS 222): the two reading
+# blocks for the newly held chapters -- Washington County CDC 379's District B quarry review (no
+# District A/B map held or published) and Beaverton BDC 60.37's Cooper Mountain Resource Overlay
+# standards (the overlay touches no green; the Title 13 stand-in flags what it covers).
+# 307 -> 309 comments on 2026-11-28 (rel13 merge of flats/wash-bvt-chapters, the +2 above).
+EXPECTED = {"notes": 161, "comments": 309, "tests": 18}
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,
 # Gladstone, Troutdale; Canby's floor-area minimum): Canby C-1 and Tualatin CO each gain a note
 # recording their townhouse path / greenway reduction as not encoded, and Gladstone R-5's note no
