@@ -501,11 +501,14 @@ class RuleSet:
                     # answer a question this rule never asked.
                     gates[name] = gates.get(name, frozenset()) | gate
                     continue
-                if val.only_when and not set(val.only_when) <= set(held):
+                if val.only_when and set(val.only_when).isdisjoint(held):
                     # A standard stated only inside an area (or for a
                     # configuration) this lot is not: silence, as above. The
                     # gate is kept: where the fact is unanswered (a lot the
                     # district's line cuts) the silence is not an answer.
+                    # Several names are any one of them: Hillsboro's PUD-only
+                    # parking court is one sentence in two plan districts
+                    # that never meet (12.65.520.G, 12.68.520.E).
                     gates[name] = gates.get(name, frozenset()) | gate
                     continue
                 if name in locked or name in locked_exempt:

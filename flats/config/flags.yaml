@@ -2929,6 +2929,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WHVS-PLAN-DISTRICT:
+    description: "Plan district edge unconfirmed: whether the lot lies inside the Witch Hazel Village South Plan District (CDC 12.68.020.A, Figure 12.68.020-A; the 2018 UGB addition stands in for it, with the figure's north-east square added), where 12.68.520.E allows a parking court only as part of a PUD (Steph 2026-11-28, Red)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Lay the lot over Figure 12.68.020-A (CDC 12.68.020.A, PDF page 958) by hand and read which side of the red line it falls"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-HILLSBORO-FAR-RESIDENTIAL-UNCOUNTED:
     description: "Whether the pod's floor area counts toward the MU-VTC minimum floor area ratio (0.4 outside a Center Core, 0.5 inside): 12.65.150.A counts free-standing residential buildings 'within an approved PUD', and neither the PUD nor the reading is held"
     kind: categorical

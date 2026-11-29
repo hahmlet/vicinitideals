@@ -418,7 +418,10 @@ pytestmark = pytest.mark.unit
 # +2 flats/gladstone-fixes (FOLLOWUPS 204 / 205): the two 2026-11-18 Gladstone reading blocks (17.58, 17.50).
 # The 2026-08 narrative above that ZDO 845.01(3) "stays unencoded" is history: it is held since
 # flats/clackamas-fixes (quadfit clackamas_fmd carve, ruling 2026-11-18-clackamas-flood-ban-red).
-EXPECTED = {"notes": 163, "comments": 303, "tests": 18}
+EXPECTED = {"notes": 163, "comments": 302, "tests": 18}
+# 303 -> 302 comments on 2026-11-28 (flats/hbo-whvs, FOLLOWUPS 222): Witch Hazel Village South
+# 12.68.520.E is now encoded too, its boundary (Figure 12.68.020-A) held as the drawn
+# whvs_plan_district, so the city yaml's "NOT ENCODED" WHVS comment is gone.
 # 302 -> 303 comments on 2026-11-28 (FOLLOWUPS 222, Hillsboro PUD-only parking court, Steph
 # "Red"): South Hillsboro 12.65.520.G is encoded, and the city yaml's plan-district comment
 # records Witch Hazel Village South 12.68.520.E, the same sentence, as NOT ENCODED because no
