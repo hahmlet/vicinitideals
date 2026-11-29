@@ -1,0 +1,921 @@
+421 FLOODPLAIN AND DRAINAGE HAZARD AREA DEVELOPMENT
+
+The County administers and enforces the State of Oregon Specialty Codes
+pursuant to the requirement established in ORS 455. The Oregon Specialty
+Codes contain certain provisions that apply to the design and construction of
+ 421DEVELOPMENT STANDARDS
+IV:137Supp. No. 1
+buildings and structures located in Special Flood Hazard Areas. Therefore, this
+Section is intended to be administered and enforced in conjunction with the
+Oregon Specialty Codes.
+421-1 Lands Subject to Floodplain and Drainage Hazard Area Standards
+421-1.1 Floodplain
+The following data sources shall be referenced for purposes of determining
+lands subject to floodplain standards. In any event, the most restrictive flood
+boundary information shall be utilized. The maps referenced herein are on file at
+the offices of the Washington County Department of Land Use & Transportation.
+A. The following maps are adopted by reference:
+(1) "Flood Insurance Rate Map, Washington County, Oregon," effective
+date October 19, 2018 with amendments; and
+(2) "Flood Insurance Study for Washington County, Oregon and
+Incorporated Areas," dated October 19, 2018 with amendments.
+B. Where base flood elevation data has not been provided (approximate A
+Zone):
+(1) "Floodplain Series, Washington County, Oregon, revision 5/01/1974,
+1/03/1978, 1/1981, 5/25/1983 and 12/12/1983" based upon data
+from the U.S. Army Corps of Engineers.
+(2) In addition, the Director shall obtain, review and reasonably utilize
+any base flood elevation data available from a federal or state
+source, or hydrologic and hydraulic analysis performed in accordance
+with standard engineering practice by a licensed professio nal
+engineer, in order to administer this Section.
+C. In addition to the information sources identified in A. and B. above, the
+Director may also utilize any other available authoritative flood data,
+including but not limited to high water marks, photographs of past flooding
+or historical flood data.
+421-1.2 Drainage Hazard Areas
+The following data sources shall be referenced for purposes of determining
+lands subject to drainage hazard area standards. In any event, the most
+restrictive flood boundary information shall be utilized. The maps referenced
+herein are on file at the offices of the Washington County Department of Land
+Use & Transportation.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:138Supp. No. 1
+A. "Floodplain Series, Washington County, Oregon, revision 5/01/1974,
+1/03/1978, 1/1981, 5/25/1983 and 12/12/1983" based upon data from the
+U.S. Army Corps of Engineers.
+B. In addition, the Director shall obtain, review and reasonably utilize any
+flood elevation data available from a federal or state source, or hydrologic
+and hydraulic analysis performed in accordance with standard engineering
+practice by a licensed professional engineer, in order to administer this
+Section.
+C. In addition to the information sources identified in A. and B. above, the
+Director may also utilize any other available authoritative flood data,
+including but not limited to high water marks, photographs of past flooding
+or historical flood data.
+421-1.3 Persons seeking to develop within a floodplain or drainage hazard area must do
+so with the understanding that they and their successors assume the risks and
+that the risks cannot be eliminated, even with strict compliance with the
+standards adopted herein. This Section does not imply that lands outside of
+floodplain or drainage hazard areas, or development permitted within, will be
+free from flooding or flood damage.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 828, § 2.C.(Exh. 1, § 10),
+9-26-17, eff. 11-24-17; Ord. No. 840, § 2.B.(Exh. 2, § 1), 9-18-18, eff. 10-18-18; Ord. No.
+845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+421-2 Definitions
+As used in this section, the words listed below have the following meaning:
+421-2.1 Basement. Any area of the building having its floor subgrade (below ground
+level) on all sides.
+421-2.2 Development. Any man-made change to improved or unimproved real estate,
+including but not limited to buildings or other structures, mining, dredging, filling,
+grading, paving, excavation or drilling operations or storage of equipment or
+materials.
+421-2.3 Flood or Flooding.
+A. A general and temporary condition of partial or complete inundation of
+normally dry land areas from:
+(1) The overflow of inland waters.
+(2) The unusual and rapid accumulation of runoff of surface waters from
+any source.
+ 421DEVELOPMENT STANDARDS
+IV:139
+(3) Mudslides (i.e., mudflows) which are proximately caused by flooding
+as defined in paragraph A.(2) of this definition and are akin to a river
+of liquid and flowing mud on the surfaces of normally dry land areas,
+as when earth is carried by a current of water and deposited along the
+path of the current.
+B. The collapse or subsidence of land along the shore of a lake or other body
+of water as a result of erosion or undermining caused by currents of water
+exceeding anticipated cyclical levels or suddenly caused by an unusually
+high water level in a natural body of water, accompanied by a severe
+storm, or by an unanticipated force of nature, such as flash flood or by
+some similarly unusual and unforeseeable event which results in flooding
+as defined in paragraph A.(1) of this definition.
+421-2.4 Flood area. A floodplain or drainage hazard area.
+421-2.5 Flood Insurance Rate Map (FIRM). An official map of a community on which
+the Federal Insurance Administrator has delineated both the special flood
+hazard areas and the risk premium zones applicable to the community.
+421-2.6 Flood Insurance Study (FIS). An examination, evaluation and determination of
+flood hazards and, if appropriate, corresponding water surface elevations, or an
+examination, evaluation and determination of mudslide (i.e., mudflow) and/or
+flood-related erosion hazards.
+421-2.7 Flood surface elevation. Elevation of the surface water of a floodplain or
+drainage hazard area.
+421-2.8 Historic structure. Any structure that is:
+A. Listed individually in the National Register of Historic Places (a listing
+maintained by the Department of Interior) or preliminarily determined by
+the Secretary of the Interior as meeting the requirements for individual
+listing on the National Register;
+B. Certified or preliminarily determined by the Secretary of the Interior as
+contributing to the historical significance of a registered historic district or
+a district preliminarily determined by the Secretary to qualify as a registered
+historic district;
+C. Individually listed on a state inventory of historic places in states with
+historic preservation programs which have been approved by the Secretary
+of the Interior; or
+D. Individually listed on a local inventory of historic places in communities
+with historic preservation programs that have been certified either:
+(1) By an approved state program as determined by the Secretary of the
+Interior, or
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:140
+(2) Directly by the Secretary of the Interior in states without approved
+programs.
+421-2.9 Lowest floor. The lowest floor of the lowest enclosed area (including basement).
+An unfinished or flood resistant enclosure, usable solely for parking of vehicles,
+building access or storage in an area other than a basement area is not
+considered a building's lowest floor; provided, that such enclosure is not built so
+as to render the structure in violation of the applicable nonelevation design
+requirements of this Section.
+421-2.10 Manufactured dwelling. A structure, transportable in one or more sections,
+which is built on a permanent chassis and is designed for use with or without a
+permanent foundation when attached to the required utiliti es. The term
+"manufactured dwelling" does not include a "recreational vehicle."
+421-2.11 Manufactured dwelling park or subdivision. A parcel (or contiguous parcels)
+of land divided into two or more manufactured dwelling lots for rent or sale.
+421-2.12 New construction. Structures for which the "start of construction" commenced
+on or after October 19, 2018 and includes any subsequent improvements to
+such structures.
+421-2.13 Recreational vehicle. A vehicle which is:
+A. Built on a single chassis;
+B. 400 square feet or less when measured at the largest horizontal projection;
+C. Designed to be self-propelled or permanently towable by a light duty truck;
+and
+D. Designed primarily not for use as a permanent dwelling but as temporary
+living quarters for recreational, camping, travel, or seasonal use.
+421-2.14 Start of construction. Includes substantial improvement, and means the date
+the building permit was issued, provided the actual start of construction, repair,
+reconstruction, rehabilitation, addition placement, or other improvement was
+within 180 days of the permit date.
+The actual start means either the first placement of permanent construction of a
+structure on a site, such as the pouring of slab or footings, the installation of
+piles, the construction of columns, or any work beyond the stage of excavation;
+or the placement of a manufactured dwelling on a foundation.
+Permanent construction does not include land preparation, such as clearing,
+grading and filling; nor does it include the installation of streets and/or walkways;
+nor does it include excavation for a basement, footings, piers, or foundations or
+the erection of temporary forms; nor does it include the installation on the
+ 421DEVELOPMENT STANDARDS
+IV:141
+property of accessory buildings, such as garages or sheds not occupied as
+dwelling units or not part of the main structure. For a substantial improvement,
+the actual start of construction means the first alteration of any wall, ceiling,
+floor, or other structural part of a building, whether or not that alteration affects
+the external dimensions of the building.
+421-2.15 Structure. A walled and roofed building, including a storage tank (gas or liquid)
+or silo, that is principally above ground. Structure does not include such things
+as pipes, culverts, roads, bridges and other transportation facilities.
+421-2.16 Substantial damage. Damage of any origin sustained by a structure whereby
+the cost of restoring the structure to its before damaged condition would equal
+or exceed 50% of the market value of the structure before the damage occurred.
+421-2.17 Substantial improvement. Any reconstruction, rehabilitation, addition, or
+improvement of a structure, the cost of which equals or exceeds 50% of the
+market value of the structure before the "start of construction" of the improvement.
+This term includes structures which have incurred "substan tial damage,"
+regardless of the actual repair work performed. The term does not, however,
+include either:
+A. Any project for improvement of a structure to correct existing violations of
+state or local health, sanitary, or safety code specifications which have
+been identified by the local code enforcement official and which are the
+minimum necessary to assure safe living conditions; or
+B. Any alteration of an "historic structure," provided that the alteration will not
+preclude the structure's continued designation as an "historic structure."
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+421-3 Submittal Requirements
+In addition to the requirements of Sections 203-4 and 410, an application for a
+floodplain or drainage hazard area alteration shall contai n the following
+information for the area proposed to be disturbed. This information shall be
+prepared by a licensed professional engineer and may be submitted with or be
+made part of a site plan or grading plan for the proposed development.
+421-3.1 Recognizing that the scale may be such that the true and accurate floodplain or
+drainage hazard area boundaries cannot be determined from t he maps
+referenced in Sections 421-1.1 and -1.2 alone, all persons s eeking a
+development permit for lands within said areas and within 250 feet of the map
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:142
+boundary of a floodplain or drainage hazard area identified in Sections 421-1.1
+and -1.2, except as noted below for Land Divisions and property line adjustments,
+shall submit with the development permit application:
+A. A delineation of the floodplain and the floodway boundaries, established
+by a registered engineer or a registered surveyor from the su rface
+elevations for the floodplain based upon maps or other data sources
+referenced in Section 421-1.1; and
+B. A delineation of the drainage hazard area and the drainageway, established
+by a registered engineer or a registered surveyor from surface elevations
+for the drainage hazard area based upon maps or other data sources
+referenced in Section 421-1.2. Such delineation shall be based on mean
+sea level datum and be field located from recognized landmarks.
+C. Standard Land Divisions and property line adjustments outside the UGB
+may provide only generalized floodplain information, such as contour
+maps and aerial photos, which need not be prepared by an engineer.
+Notwithstanding this provision, for the purpose of impleme nting the
+requirements of Section 421-14.7, applicants may be required to submit
+detailed delineations as specified in 421-3.1 A. and B. above.
+D. For each of the above, submitted plans shall be accurately drawn and at an
+appropriate scale that will enable ready identification and understanding of
+the submitted information. The plans shall include the locations of any
+existing or proposed property lines, buildings, structures, parking areas,
+streets, accessways, or other relevant information on the subject property,
+and within 50 feet of the delineation.
+421-3.2 Existing and proposed topography within the boundaries of the flood area using
+the following contour intervals:
+A. For slopes of 5% or less, contour intervals not more than 1 foot;
+B. For slopes greater than 5% and up to and including 10%, contour intervals
+not more than 2 feet; and
+C. For slopes greater than 10%, contour intervals not more than 5 feet.
+421-3.3 For applications for Type II and III floodplain or drainage hazard area alterations,
+documentation which demonstrates compliance with the applicable review
+standards of Sections 421-7 through 421-14.
+421-3.4 Upon demonstration by the Director of no other alternative, applicants shall
+obtain a Conditional Letter of Map Revision (CLOMR) from FEMA before an
+encroachment, including fill, new construction, substantial improvement, fences
+ 421DEVELOPMENT STANDARDS
+IV:143
+or other development, in the regulatory floodway is permitted that will cause any
+increase in the base flood elevation. The CLOMR shall be submitted prior to the
+application being deemed complete.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 845, § 2.A.(Exh. 1, § 3),
+4-2-19, eff. 5-2-19; Ord. No. 890A, § 2.A.(Exh. 1, § 1.), 2-7-23, eff. 3-9-23)
+421-4 Uses and Activities Permitted Through a Type I Procedure
+Unless specifically prohibited in the applicable Communit y Plan, the
+Rural/Natural Resource Plan, CDC Section 422, or Clean Water Services
+Design and Construction Standards for sanitary sewer and surface water
+management, a development permit may be approved in a flood area through a
+Type I procedure for the following:
+421-4.1 Recreation or nature trails and removal of vegetation down to duff or bare soil
+provided:
+A. The area of disturbance is not designated as a Significant Natural Resource
+in the applicable Community Plan or the Rural/Natural Resource Plan; and
+B. The applicant obtains a permit for erosion control.
+421-4.2 Property line adjustments.
+421-4.3 Wildlife viewing areas, including interpretive signs, and off-street parking which
+requires no grading, and viewing platforms or structures, provided that all
+viewing platforms or structures:
+A. Are elevated by pilings;
+B. Have the lowest floor at least 1 foot above the flood surface elevation; and
+C. A building permit is obtained for the proposed platform or structure.
+421-4.4 Maintenance, preservation and repair of local public streets and private streets
+except as provided for by Section 421-16.7, including paving and grading of
+existing road surfaces, and grading and shaping of roadside ditches.
+421-4.5 Above ground electrical, communication and signal transm ission and distribution
+lines on a single-pole system. For the purposes of this section, a single-pole
+system is defined as above ground electrical, communication or signal lines and
+their supporting concrete, wood or metal poles, excluding self-supporting steel
+lattice-type structures.
+421-4.6 Restoration and stabilization of the bank of a river or other watercourse or body
+of water for erosion control provided:
+A. The application includes a licensed professional engineer's certification
+that:
+(1) The project is in response to a demonstrated bank failure that
+resulted from a specific flood event or which has occurred within the
+last 2 years;
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:144
+(2) The project only restores and stabilizes the bank to its original
+location before the demonstrated bank failure;
+(3) The length of the bank involved does not exceed 250 feet;
+(4) The project is located outside an urban growth boundary; and
+(5) If riprap is used, it will be keyed in to the bed and bank of the body of
+water as specified in OAR 141-089-0005.
+B. Whether or not riprap is used, the length of bank within the project
+boundary, from the ordinary high water level to the top of the bank, shall be
+planted with vegetation that grows roots which will stabilize the bank. Plant
+species used shall be those in the 1987 or most current list entitled
+"Shrubs, Trees and Aquatic Plants for Wildlife Plantings" prepared by the
+Oregon Department of Fish and Wildlife. The plantings shall meet the
+following requirements, unless different requirements are established for
+the project by the Oregon Division of State Lands through their permitting
+process:
+(1) At least five plants shall be placed per 100 square feet of bank area;
+and
+(2) At least 20 percent of the plants placed shall be trees.
+C. Upon completion of the project, a licensed professional engineer shall
+submit a statement certifying that the project was completed in compliance
+with the provisions of this Section.
+421-4.7 Maintenance, preservation or repair of off-right-of-way drainage facilities.
+421-4.8 Vehicular access to a single-family residence or for farm or forest uses;
+including culverting for driveway crossings provided the application includes a
+registered civil engineer's certification that the project complies with Sections
+421-7.1 through 421-7.12.
+421-4.9 Authorized airport related activities within the Public U se Airport Overlay District,
+as identified in section 387-4.
+421-4.10 Maintenance, preservation or repair of sanitary sewer facilities provided that:
+A. Work is located within the right-of-way or an existing easement;
+B. The sanitary sewer facilities are not being upsized; and
+C. The submittal includes the following:
+(1) An existing conditions site plan and proposed grading and restoration
+plan demonstrating that the ground and vegetation will be restored to
+the same or better condition that existed at the time of original
+construction;
+ 421DEVELOPMENT STANDARDS
+IV:145
+(2) Documentation of compliance with CWS Design and Construction
+standards; and
+(3) Copies of applicable U.S. Army Corps of Engineers and Oregon
+Department of State Lands permit applications or documentation that
+permits are not required.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 833, § 2.A.(Exh. 1, § 5),
+8-7-18, eff. 9-6-18; Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+421-5 Uses and Activities Allowed Through a Type II Procedure
+Unless specifically prohibited in the applicable Communit y Plan, the
+Rural/Natural Resource Plan, CDC Section 422, or Clean Water Services
+Design and Construction Standards for sanitary sewer and surface water
+management, a development permit may be approved in a flood area through a
+Type II procedure for the following:
+421-5.1 One detached dwelling (including a manufactured dwelling) together with no
+more than two accessory structures and off-street parking on a parcel lawfully
+created prior to March 26, 1984, when the lot or parcel contains insufficient area
+outside of the flood area upon which to locate the dwelling, and/or accessory
+structures.
+421-5.2 Substantial improvements to lawfully established structures that have not been
+abandoned. Applications for substantial improvements to structures shall comply
+with all applicable requirements of Sections 421-7, 421-8, 421-9 and 421-10.
+421-5.3 Improvements to a lawfully established structure when the cost of the
+improvement is less than 50% of the market value of the structure and there is
+compliance with Section 421-7. For the purpose of this subsection, improvement
+means any repair, reconstruction, addition or improvement of a structure except
+as follows:
+A. Any project for improvement of a structure to comply with existing state or
+local health, sanitary or safety code specifications which is solely necessary
+to assure safe living conditions; or
+B. Any alteration of a structure listed on the National Register of Historic
+Places or a state or local inventory of historic plans.
+421-5.4 Accessory structure customarily provided in conjunction with the use set forth in
+the applicable primary District.
+421-5.5 Subdivisions and Partitions.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:146
+421-5.6 Water quality or quantity improvement facilities, or a required wetland mitigation
+project when:
+A. Mandated by a local, state or federal regulatory agency;
+B. In conjunction with an adopted Drainage Master Plan as defined by
+Subsection 106-64; or
+C. In conjunction with any other master plan for water or wetla nds
+management improvements approved by Ordinance or Resolution and
+Order of the Board.
+Sites that are designated as a Significant Natural Resource are subject to
+the requirements of Section 422.
+421-5.7 Dams, weirs, ponds and similar water impoundment devices and mitigation and
+enhancement improvements, not authorized by Subsection 421-5.6 when in
+conjunction with an enhancement plan approved through Subsection 422-3.4.
+421-5.8 Dams, weirs, ponds and similar water impoundment devices, and mitigation
+and enhancement improvements for farm or forest purposes when in conjunction
+with farm use as defined in ORS 215 or forest uses as defined by the Forest
+Practices Act.
+421-5.9 Operations for the exploration for and production of geothermal resources, oil
+and gas.
+421-5.10 Vehicular access to permitted uses, including driveway crossings, except as
+permitted by Section 421-4.8.
+421-5.11 Construction or major improvement or alteration of underground pipes and
+conduits, including sewer, water and gas lines, transmission and distribution
+lines for geothermal resources, gas and oil, underground electrical, telephone
+and television transmission and distribution lines, including necessary accessory
+structures and drainage systems.
+421-5.12 Removal of vegetation down to duff or bare soil in an area designated as a
+Significant Natural Resource in the applicable Community P lan or the
+Rural/Natural Resource Plan.
+421-5.13 Above ground electrical, communication and signal transmission lines, except
+as provided by Section 421-4.5.
+421-5.14 Parks, golf courses and other recreational uses and associated off-street
+parking which require grading, excluding structures.
+421-5.15 Recreation or nature trails and associated off-street parking, when grading,
+piping, culverting or bridges are required.
+ 421DEVELOPMENT STANDARDS
+IV:147
+421-5.16 Creation or restoration of wetlands, including wetland mitigation, creation,
+enhancement and restoration within public use airport approach surface areas
+and airport direct impact boundaries, pursuant to Section 388-9.
+421-5.17 Culverting and piping to implement an approved development, other than
+crossings for public and private streets and other public transportation facilities,
+in an area that is not designated as a Significant Natural Resource in the
+applicable Community Plan or the Rural/Natural Resource Plan when the pipe
+or culvert connects to an existing pipe, culvert or drainageway. Culverting and
+piping in a flood area may be subject to local, state and federal agencies.
+421-5.18 Construction or major improvement or alteration of public local streets and
+private streets within the UGB, or approved as part of a Land Division, including
+culverting and piping, accessory drainage systems such as catch basins, and
+necessary accessory structures.
+421-5.19 Bank maintenance, restoration or stabilization, including riprapping for erosion
+control, of a river or other watercourse or body of water inside an urban growth
+boundary or not otherwise permitted by Section 421-4.6.
+421-5.20 Replacement of a nonconforming recreational vehicle that does not meet the
+exemption criteria of Section 421-16.8. The applicant shal l demonstrate
+compliance with all applicable requirements of Section 421, including the
+elevation and anchoring requirements for manufactured dwellings in Section
+421-9.
+421-5.21 One Middle Housing Duplex (Section 430-84), together with no more than two
+accessory structures (total, not per dwelling) and off-street parking on a parcel
+lawfully created prior to March 26, 1984, when the lot or parcel contains
+insufficient area outside of the flood area upon which to locate the dwelling
+units, and/or accessory structures.
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19; Ord. No. 866, § 2.C.(Exh. 3, § 21),
+9-1-20, eff. 10-1-20; Ord. No. 885A, § 2.1.(Exh. 1, § 23.), 6-28-22, eff. 7-28-22; Ord. No.
+890A, § 2.A.(Exh. 1, § 1.), 2-7-23, eff. 3-9-23)
+421-6 Uses Allowed Through A Type III Procedure
+Unless specifically prohibited by the applicable Communit y Plan, the
+Rural/Natural Resource Plan, Section 422, or Clean Water Services Design and
+Construction Standards for sanitary sewer and surface water management, a
+development permit for the following may be approved through the Type III
+procedure:
+421-6.1 Parking area for adjacent multi-dwelling, institutional, commercial or industrial
+development;
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:148
+421-6.2 In any area designated as a Significant Natural Resource by the applicable
+Community Plan, culverting or piping of a flood area that is designed to improve
+the overall drainage system to facilitate private development. Such requests
+shall be processed as a Type III Planned Development. Culverting or piping that
+is permitted by Section 421-5 is not intended to be addressed by this subsection;
+and
+421-6.3 Low head hydroelectric power generation facilities.
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19; Ord. No. 885A, § 2.1.(Exh. 1),
+6-28-22, eff. 7-28-22)
+421-7 Development Standards for all Type II and Type III Floodpla in and Drainage
+Hazard Area Uses or Activities
+The applicant for a proposed floodplain or drainage hazard area development
+shall demonstrate compliance with the following applicable standards as required
+by Section 421-3 above:
+421-7.1 Development proposed to encroach into a regulatory floodway adopted and
+designated pursuant to FEMA regulations shall:
+A. Demonstrate through hydrologic and hydraulic analysis, performed in
+accordance with standard engineering practice by a licensed professional
+engineer, that the cumulative effect of the proposal, when combined with
+all other existing and anticipated development within the basin based upon
+full development of the basin as envisioned in the applicable Community
+Plan or the Rural/Natural Resource Plan, will not result in any increase in
+flood levels during the occurrence of the base flood discharge; and
+B. Comply with all applicable flood hazard reduction provisions of Section
+421.
+421-7.2 Notwithstanding Section 421-7.1, development that would result in an increase
+in flood levels may be approved if the County, at the sole expense of the
+applicant, first obtains FEMA approval in accordance with 44 CFR Ch. 1, Part 65
+(October 1, 1990 edition, or its successor).
+421-7.3 Development proposed on a floodplain site where the development does not
+encroach into an adopted FEMA regulatory floodway shall demonstrate through
+hydrologic and hydraulic analysis, performed in accordance with standard
+engineering practice by a licensed professional engineer, that the cumulative
+effect of the proposal, when combined with all other existing and anticipated
+development within the basin based upon full development of the basin as
+ 421DEVELOPMENT STANDARDS
+IV:149
+envisioned in the applicable Community Plan or the Rural/Natural Resource
+Plan, will not increase flood levels during the occurrence of the base flood
+discharge more than 1 foot.
+421-7.4 In areas where a regulatory floodway has not been designated, no new
+construction, substantial improvements, or other development (including fill)
+shall be permitted within flood areas on the Flood Insurance Rate Map (FIRM),
+unless it is demonstrated through hydrologic and hydraulic analysis, performed
+in accordance with standard engineering practice by a licensed professional
+engineer, that the cumulative effect of the proposal, when combined with all
+other existing and anticipated development within the basin based upon full
+development of the basin as envisioned in the applicable Community Plan or
+the Rural/Natural Resource Plan, will not increase flood levels during the
+occurrence of the base flood discharge more than 1 foot.
+421-7.5 Notwithstanding Sections 421-7.3 and 421-7.4, an increase in flood levels in
+excess of 1 foot may be approved if the County, at the sole expense of the
+applicant, first obtains FEMA approval in accordance with 44 CFR Ch. 1, Part 65
+(October 1, 1990 edition, or its successor).
+421-7.6 Development proposed on a drainage hazard area site shall demonstrate
+through hydrologic and hydraulic analysis, performed in ac cordance with
+standard engineering practice by a licensed professional engineer, that the
+cumulative effect of the proposal, when combined with all other existing and
+anticipated development within the basin based upon full development of the
+basin as envisioned in the applicable Community Plan or the Rural/Natural
+Resource Plan, will not result in any increase to the drainage hazard area
+elevation at any point in the community.
+Notwithstanding this provision, an increase may be approved if the area in
+which the rise will occur contains no structures and the owner of such property
+signs a written acceptance of any increase in the drainage hazard area
+elevation.
+421-7.7 Encroachments into a floodway allowed under Section 421-7 .1 shall be designed
+so as to minimize the risk that the encroachment will catch substantial debris or
+otherwise significantly impede floodwater flows. Designs may include, but are
+not limited to, adequate sizing of openings, secured breakaway bridges, diverters
+or spacing of supports.
+421-7.8 The proposal will not increase the existing velocity of flood flows so as to exceed
+the erosive velocity limits of soils in the flood area. Energy dissipation devices or
+other measures to control the mean velocity so as not to cause erosion of the
+flood area may be used to meet this standard. "Open Channel Hydraulics" by V.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:150
+T. Chow, McGraw-Hill Book Company, Inc., 1988, is presumed to be the best
+available reference for maximum permissible velocity. "Hydraulic Engineering
+Circular No. 14," Hydraulic Design of Energy Dissipators for Culverts and
+Channels, published by the Federal Highway Administration, September 1983,
+is presumed to be the best available reference for the design of energy
+dissipators.
+421-7.9 All cut and fill shall be structurally sound and designed to minimize erosion. All
+fill below the flood surface elevation shall be accompanied by an equal amount
+of cut or storage within the boundary of the development site unless:
+A. The proposed cut and fill is found to be in compliance with an adopted
+Drainage Master Plan; or
+B. Off-site excavation will be utilized to balance a fill, provided:
+(1) The off-site excavation area will be part of the application for the
+development proposing to place the fill;
+(2) The off-site excavation area will be located in the same drainage
+basin as the proposed fill area;
+(3) The off-site excavation area will be located within points of constriction
+on the drainage system, if any, and as close to the fill site as
+practicable. The applicant's licensed professional engineer shall
+conduct a storage routing analysis to determine the location of the fill;
+(4) The off-site excavation area will be constructed as part of the
+development placing the fill;
+(5) Any use or future development of the excavated area shall comply
+with the standards of Section 421 and Section 422 if the area is
+designated as a Significant Natural Resource; and
+(6) Ownership of the excavated area shall be by one of the following
+mechanisms:
+(a) Dedication of the area to an appropriate public agency when a
+public agency is willing to accept the dedication;
+(b) Ownership of the area by the applicant of the proposed
+development;
+(c) Dedication of the development rights of the area to an
+appropriate public agency with ownership remaining with the
+property owner. Maintenance of the area shall be the
+responsibility of the applicant or property owner; and
+(d) Deed or easement-restricted private ownership which prevents
+any use or future development of the area as specified by
+ 421DEVELOPMENT STANDARDS
+IV:151Supp. No. 1
+Section 421-7.9 B.(5). Maintenance of the area shall be the
+responsibility of the applicant or property owner. A contract for
+conditions shall be required as specified by Section 207-5.3.
+The contract for conditions shall be recorded in the Department
+of Assessment & Taxation, Recording Division.
+421-7.10 There is adequate storm drainage behind a dike such as a lift pump or flap gate
+to drain the floodplain or drainage hazard area behind the dike.
+421-7.11 The standards of Section 422 have been met, if applicable.
+421-7.12 Drainage systems shall be designed and constructed according to the adopted
+Drainage Master Plan for the area, if one exists.
+421-7.13 Proposed Partitions and Subdivisions shall minimize flooding by complying with
+the applicable standards of Sections 410, 421, 426, 605-3.2 and 610-3.1, and
+Clean Water Services Design and Construction Standards for sanitary sewer
+and surface water management.
+421-7.14 Public utilities and facilities in proposed Partitions and Subdivisions shall be
+located and constructed in a manner that will minimize flood damage.
+421-7.15 Proposed Partitions and Subdivisions shall provide adequate drainage to
+reduce exposure to flood damage by complying with the standards of Section
+410 and applicable standards of Section 605-3.2 or 610-3.1, whichever is
+applicable.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 845, § 2.A.(Exh. 1, § 3),
+4-2-19, eff. 5-2-19; Ord. No. 890A, § 2.A.(Exh. 1, § 1.), 2-7-23, eff. 3-9-23; Ord. No. 902A,
+§ 2.B.(Exh. 2, § 36.), 11-5-24, eff. 12-5-24)
+421-8 Criteria for Dwellings
+421-8.1 No new dwelling shall be constructed in a flood area if:
+A. The lot or parcel contains sufficient, suitable, existing buildable land area
+that is located outside the flood area so as to permit construction at least
+1 foot above the delineated flood surface elevation; and
+B. The buildable land area shall be deemed suitable if it includes a minimum
+10-foot perimeter setback around the proposed dwelling that is outside the
+delineated flood area.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:152Supp. No. 1
+421-8.2 Construction standards for new dwellings and substantial improvements to
+existing dwellings in flood areas:
+A. All new dwellings and substantial improvements to existing dwellings shall
+have the lowest floor, including any basement, elevated to at least 1 foot
+above the flood surface elevation and shall be anchored so as to prevent
+flotation, collapse or lateral movement;
+B. New dwellings and substantial improvements to existing dwellings may be
+placed on pressure treated pilings when:
+(1) Certified by a registered engineer as sufficient to prevent collapse or
+movement during a 100-year flood.
+(2) Pilings are placed on stable compacted fill on no greater than 10-foot
+centers; and
+(3) Pilings greater than 6 feet high are reinforced;
+C. New dwellings and substantial improvements to existing dwellings may be
+placed on approved fill providing the building site, which includes the
+ground under the structure plus a 10-foot setback around all sides of the
+structure, is above the flood surface elevation.
+D. All new construction and improvements to existing structures shall be
+done with approved materials and utility equipment resistant to flood
+damage, using approved construction methods and practices that minimize
+such damage. All new construction and improvements to existing structures
+shall be anchored to prevent flotation, collapse or lateral movement;
+E. Fully enclosed areas below the lowest floor that are subject to flooding
+shall be designed to automatically equalize hydrostatic flood forces on
+exterior walls by allowing for the entry and exit of floodwaters. Designs for
+meeting the above requirement must either be certified by a registered
+professional engineer, or must meet or exceed the following minimum
+criteria:
+(1) A minimum of two openings having a total net area of not less than 1
+square inch for every square foot of enclosed area subject to flooding
+shall be provided;
+(2) The bottom of all openings shall be no higher than 1 foot above
+grade; and
+(3) Openings may be equipped with screens, louvers, or other coverings
+or devices provided that they permit the automatic entry and exit of
+floodwaters without manual intervention.
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+ 421DEVELOPMENT STANDARDS
+IV:153
+421-9 Criteria for Manufactured Dwellings and Manufactured Dwelling Parks
+and Subdivisions
+In addition to the criteria set forth in Sections 430-75, 430-77 and 430-79,
+manufactured dwellings and manufactured dwelling parks and subdivisions
+located in a flood area shall comply with the following standards:
+421-9.1 Manufactured dwellings shall not be located within the floodway except in a
+manufactured dwelling park or subdivision existing on March 26, 1984;
+421-9.2 Manufactured dwellings shall be anchored to resist flotation, collapse or lateral
+movement, by providing over-the-top and frame ties to ground anchors in
+accordance with the following:
+A. Require that over-the-top ties be provided at each of the four corners of the
+manufactured dwelling, with two additional ties per side at intermediate
+locations. Manufactured dwellings less than 50 feet long require only one
+additional tie per side;
+B. Require that frame ties be provided at each corner of the dwelling with five
+additional ties per side at intermediate points. Manufactured dwellings less
+than 50 feet long require only four additional ties per side;
+C. Notwithstanding Section 421-9.2 B. above, allow a manufactured dwelling
+to utilize only frame ties if:
+(1) The dwelling was constructed in compliance with the Oregon Mobile
+Code in effect between 1972 and 1976 and bears a label to that
+effect;
+(2) The dwelling was constructed in compliance with the "National
+Manufactured Housing Construction and Safety Standards Act;"
+(3) The dwelling is multi-sectional (double-wide or greater); or
+(4) The ground upon which the dwelling is located is at an elevation
+above the base flood level.
+D. All components of the anchoring system be capable of carrying a force of
+4,800 pounds; and
+E. Any additions to the manufactured dwelling be similarly anchored.
+421-9.3 In new manufactured dwelling parks and subdivisions, or in expansions to
+existing manufactured dwelling parks and subdivisions, or where the repair,
+reconstruction or improvement of the streets, utilities and pads equals or
+exceeds 50% of value of the streets, utilities and pads before the repair,
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:154
+reconstruction or improvement has commenced; and for manufactured dwellings
+not placed in a manufactured dwelling park or subdivision, the following shall be
+required:
+A. Stands or lots shall be elevated on compacted fill or on pilings so that the
+bottom of the longitudinal chassis frame beam is elevated to be at or above
+the base flood elevation. The Oregon Manufactured Dwelling Specialty
+Code also requires that all electrical crossover connections shall be a
+minimum of 12 inches above the base flood elevation. The more restrictive
+requirement shall prevail.
+B. Adequate surface drainage and access for a hauler are provided; and
+C. In the instance of elevation on pilings, that:
+(1) Lots are large enough to permit steps;
+(2) Piling foundations are placed in stable soil not more than 10 feet
+apart; and
+(3) Reinforcement is provided for pilings more than 6 feet above the
+ground level.
+D. Manufactured dwellings supported on solid foundation walls shall be
+constructed with flood openings that comply with Section 421-8.2 E.
+421-9.4 Placement of, or substantial improvements to, manufactured dwellings on sites
+outside of a manufactured dwelling park or subdivision, or in a new or existing
+manufactured dwelling park or subdivision, or in an expansion to an existing
+manufactured dwelling park or subdivision, shall be elevated on compacted fill
+or on pilings so that the bottom of the longitudinal chassis frame beam is
+elevated to be at or above the base flood elevation. Elevation on pilings shall
+meet the requirements of Section 421-9.3 C. The Oregon Manufactured Dwelling
+Specialty Code also requires that all electrical crossover connections shall be a
+minimum of 12 inches above the base flood elevation.
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+421-10 Criteria for Non-Dwelling Structures
+421-10.1 New construction or substantial improvement of nondwelling structures shall:
+A. Ensure the lowest floor, including any basement, is elevated to or above
+the flood surface elevation; or
+B. Ensure that all fully enclosed areas below the lowest floor that are subject
+to flooding are designed to automatically equalize hydrostatic flood forces
+on exterior walls by allowing for the entry and exit of floodwaters. At a
+minimum, designs for meeting this requirement shall:
+(1) Contain a minimum of two openings with a total net area of not less
+than 1 square inch for every square foot of enclosed area subject to
+flooding;
+ 421DEVELOPMENT STANDARDS
+IV:155
+(2) Contain openings where the bottom of each opening is no higher
+than 1 foot above grade;
+(3) Contain openings equipped with screens, louvers, or other coverings
+or devices provided that they permit the automatic entry and exit of
+floodwaters without manual intervention;
+(4) Be constructed with approved materials and utility equipment resistant
+to flood damage, using approved construction methods and practices
+that minimize such damage;
+(5) Show how the structure is anchored to prevent flotation, collapse or
+lateral movement; and
+(6) Have structural components capable of resisting hydrostatic and
+hydrodynamic loads and effects of buoyancy.
+C. A licensed professional engineer or architect shall certify that the proposed
+design and methods of construction comply with the criteria described in
+Section 421-10.1 B.
+421-10.2 Structural support poles for unenclosed agricultural buildings in the 100-year
+floodplain shall be composed of waterproof material resistant to flood damage,
+using approved construction methods and practices that minimize such damage.
+421-10.3 In accordance with FEMA regulations, the flood insurance p remiums for
+flood-proofed non-dwelling structures will be based on the rates that are 1 foot
+below the flood-proofed level (e.g., a building flood-proofed to the base flood
+level will be rated as 1 foot below) or as otherwise amended by FEMA.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 845, § 2.A.(Exh. 1, § 3),
+4-2-19, eff. 5-2-19)
+421-11 Criteria for Utilities and Tanks
+421-11.1 New and replacement water supply systems shall be designed to minimize or
+eliminate infiltration of flood waters into the system. The applicant shall obtain all
+applicable local, state or federal permits.
+421-11.2 New and replacement sanitary sewage systems shall be designed to minimize
+or eliminate infiltration of flood waters into, or discharge from, the system. The
+applicant shall obtain all applicable local, state and federal permits.
+421-11.3 On-site disposal systems shall be permitted only if located and designed to
+avoid impairment and eliminate contamination of flood waters. The applicant
+shall obtain all applicable local, state and federal permits.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:156
+421-11.4 Above ground electrical, communication and signal transmission and distribution
+lines and related accessory structures other than poles or towers shall be
+constructed at or above the flood surface elevation. Poles and towers shall be
+constructed and placed to minimize risk of damage.
+421-11.5 Electrical, heating, ventilation, plumbing, and air-conditioning equipment and
+other service facilities shall be designed and/or otherwise elevated or located so
+as to prevent water from entering or accumulating within the components during
+conditions of flooding.
+421-11.6 Construction of utilities shall be done in a way which minimizes the impact on
+the flood area. The site shall be restored, as far as practicable, to its original
+state.
+421-11.7 New and replacement tanks in flood hazard areas shall either be elevated
+above the base blood elevation on a supporting structure designed to prevent
+flotation, collapse or lateral movement during conditions of the base flood, or be
+anchored to prevent flotation, collapse or lateral movement resulting from
+hydrostatic loads, including the effects of buoyancy assuming the tank is empty,
+during conditions of the design flood.
+421-11.8 New and replacement tank inlets, fill openings, outlets and vents shall be placed
+a minimum of 2 feet above Base Flood Elevation or fitted with covers designed
+to prevent the inflow of floodwater or outflow of the contents of the tank during
+conditions of the design flood.
+421-12 Criteria for Piping, Culverting and Man-Made Creek Beds, Except as
+Permitted in Section 421-5
+Piping or the use of culverts or man-made creek beds to drain or alter the water
+flow of a flood area shall be approved in conjunction with a Planned Development
+processed as a Type III action. The proposed development shall meet the
+following:
+421-12.1 Include provisions for open space as required by Section 404-4;
+421-12.2 Improve the drainage system or flood protection of all or a substantial portion of
+the land within the boundaries of the Planned Development application; and
+421-12.3 The application, if located within the Tualatin Hills Park and Recreation District
+(THPRD) boundary, shall demonstrate that the applicant has worked with the
+park district or other appropriate service provider to coordinate any plans for
+parks, open space or other use of the flood area. For applications outside of the
+boundary of THPRD, the application shall demonstrate that the applicant has
+ 421DEVELOPMENT STANDARDS
+IV:157
+worked with the appropriate recreation service provider or other appropriate
+service provider to coordinate any plans for parks, open space or other use of
+the flood area.
+421-12.4 These standards do not apply to piping or the use of culverting or man-made
+creek beds for:
+A. Uses and activities permitted by Section 421-5;
+B. Improvements necessary to provide access to an approved commercial,
+industrial, institutional or multi-dwelling parking area; or
+C. Improvements which are in compliance with an adopted Drainage Master
+Plan.
+(Ord. No. 885A, § 2.1.(Exh. 1), 6-28-22, eff. 7-28-22)
+421-13 Criteria for Parking for Multi-Dwelling, Institutional, Commercial and
+Industrial Developments
+421-13.1 Land within the flood area may be used for parking by Multi-Dwelling, Institutional,
+Industrial or Commercial developments, regardless of whether located on the
+same lot or parcel, if an approval for parking is obtained through the Type III
+procedure. The parking shall be approved only upon findings that:
+A. The parcel or lot could not develop at the planned density, including any
+density transfers or bonuses, due to lack of land area to provide ground
+level parking areas on the same lot or parcel outside the floodplain or
+drainage hazard area;
+B. Adequate drainage can be provided to minimize the off-site impact of
+changes in water flow, direction or velocity caused by creation of the
+parking area;
+C. The applicant will minimize to the extent practicable or as outlined in the
+appropriate Community Plan or Rural/Natural Resource Plan, any adverse
+impacts on the natural integrity of the flood area, including wildlife and
+riparian vegetation. Significant features such as natural ponds, large trees
+and endangered vegetation shall be preserved to the extent possible. The
+application for the development, if located in the THPRD boundary, shall
+demonstrate that the applicant has worked with THPRD to coordinate any
+plans for parks, open space or other use of the flood area;
+D. The parking area shall be posted to warn users that the area is within the
+flood area and shall not be used during periods of flood warning; and,
+E. Vehicular access will be provided on a roadway no portion of which is
+below the flood surface elevation. The parking area shall be located and
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:158
+oriented to minimize to the extent practicable the need to fill to provide
+such access. All fill shall be structurally sound and designed to avoid
+erosion.
+(Ord. No. 885A, § 2.1.(Exh. 1), 6-28-22, eff. 7-28-22)
+421-14 General Requirements and Prohibitions
+421-14.1 Property owners shall maintain the flood area in such a manner as to prevent
+reduction of the natural carrying capacity. Maintenance outside of the public
+right-of-way shall be done by means of hand implements unless a development
+permit for an alteration is first obtained (lawn mowers are considered hand
+implements).
+421-14.2 Storage of petroleum products, explosives, herbicides, pesticides, insecticides,
+poisons, defoliants, fungicides, desiccants, nematocides and rodenticide is
+prohibited.
+421-14.3 Dumping of solid waste in the flood area is prohibited.
+421-14.4 Section 421 is in addition to any and all Federal, State or special district laws
+and regulations in force at the time of approval of the development permit. Any
+permits required from a local, state or federal agency shall be obtained prior to
+any development within the flood area.
+421-14.5 The standards and criteria of this Section are cumulative and in addition to any
+other requirements of this Code. Any more stringent provisions of an applicable
+Community Plan or the Rural/Natural Resource Plan shall control.
+421-14.6 The Review Authority may condition any Type II or III development permit to the
+extent necessary to avoid any specifically identified deleterious impacts on the
+natural integrity of the flood area or to wildlife and vegetation within the flood
+area.
+421-14.7 In the case of the partitioning or subdivision of land for the location of structures
+for human occupancy, such site shall provide a building site, which includes the
+ground under the structure plus a 10-foot setback around all sides of the
+structure, with a ground elevation at least 1 foot above the flood surface
+elevation. No Partition or Subdivision shall create a lot whose dimensions do not
+meet this standard.
+421-14.8 There shall be no dumping of fill in a flood area without a floodplain or drainage
+hazard area alteration permit.
+421-14.9 The applicant shall submit to the Director technical data as set forth in Section
+421-14.10 prior to any watercourse alteration that will result in the expansion,
+relocation or elimination of the special flood hazard area.
+ 421DEVELOPMENT STANDARDS
+IV:159
+421-14.10 Within 6 months of project completion, an applicant who obtains a CLOMR from
+FEMA, or whose development alters a watercourse, modifies f loodplain
+boundaries, or Base Flood Elevations shall obtain from FEMA a Letter of Map
+Revision (LOMR) reflecting the as-built changes to the Flood Insurance Study
+(FIS) and/or Flood Insurance Rate Map (FIRM).
+421-15 Duties of the County
+421-15.1 The Director shall obtain and maintain the following information. Such information
+shall be public record.
+A. Where base flood elevation data is provided through the Flood Insurance
+Study, FIRM, or as provided in Section 421-1.1, the County shall obtain
+and record the actual elevation (in relation to mean sea level) of the lowest
+floor (including basement) of all new or substantially improved structures
+located within the flood area and whether or not such structures contain a
+basement.
+B. For all new or substantially improved floodproofed structures where base
+flood elevation data is provided through the Flood Insurance Study, FIRM,
+or as provided in Section 421-1.1:
+(1) Verify and record the actual elevation (in relation to mean sea level)
+of the lowest floor (including basement);
+(2) Obtain and maintain the certification required in Section 421-10.1 C.;
+and
+(3) Obtain and maintain certification by a licensed surveyor of the
+elevation to which the structure was floodproofed.
+421-15.2 For alteration of watercourses, the Director shall:
+A. Notify adjacent communities, Oregon Department of Land Conservation
+and Development, and other relevant State agencies of any approval prior
+to alteration of a watercourse;
+B. Submit evidence of said notification to the Federal Insurance Administration;
+and
+C. Require that maintenance is provided within the altered or relocated
+portion of said watercourse so that the flood carrying capacity is not
+diminished.
+421-15.3 The Director shall review all development proposed in flood areas, including
+drainage hazard areas, for compliance with the provisions of Section 421.
+421 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:160
+421-15.4 The Director shall review all development permits to determine if the proposed
+development is located in the floodway. If located in the floodway the Director
+shall assure that the encroachment provisions of Section 421-7 are met.
+(Ord. No. 845, § 2.A.(Exh. 1, § 3), 4-2-19, eff. 5-2-19)
+421-16 Exemptions
+Unless specifically prohibited in the applicable Community Plan, Rural/ Natural
+Resource Plan, or Clean Water Service's Design and Construction Standards
+for sanitary sewer and surface water management, the following are exempt
+from the requirement of obtaining a development permit for a floodplain or
+drainage hazard area alteration:
+421-16.1 Farming or raising of livestock not utilizing a structure;
+421-16.2 Propagation or harvesting of timber for personal consumption, provided that the
+use of a caterpillar tractor, yarder, backhoe, grader or similar heavy mechanized
+equipment is prohibited;
+421-16.3 A wire boundary fence designed to impede as little as practicable the movement
+of water or water borne materials;
+421-16.4 Accessory residential or institutional uses such as lawns, gardens and play
+areas, provided that no structure is permitted;
+421-16.5 Recreational and accessory recreational uses such as parks or game fields,
+provided that no grading or structures are permitted;
+421-16.6 Commercial forestry activities when in compliance with the Oregon Forest
+Practices Act and Oregon Administrative Rules;
+421-16.7 Maintenance, preservation or repair of public or private streets and other public
+transportation facilities, including culverting and piping, accessory drainage
+structures and necessary accessory structures that does no t constitute
+development as defined in Section 421-2.2, provided that the work shall comply
+with local, state and federal regulatory requirements.
+421-16.8 A recreational vehicle which meets the following criteria:
+A. On-site for fewer than 180 days; and
+B. Fully licensed and ready for highway use, on its wheels or jacking system
+attached to the site only by quick disconnect type utilities and security
+devices, and having no permanently attached additions;
+421-16.9 An emergency measure necessary for immediate safety of persons or protection
+of property, such as riprapping for erosion control, provided however, that an
+application for a development permit shall be filed within 90 days of water
+ 421DEVELOPMENT STANDARDS
+IV:161Supp. No. 1
+receding if the measure otherwise would require such a permit but for the
+emergency, and that the work shall comply with local, state and federal regulatory
+requirements;
+421-16.10 Line borings for installation of utilities when certified by a licensed professional
+engineer: that the line is located at least 36 inches below ground surface in
+floodways, floodplains, and drainage hazard areas; that the land disturbance
+will not alter flood storage capacity or water velocities; that all construction will
+take place outside the delineated floodplain or drainage hazard area; and that
+all spoils will be removed from the flood area and placed in an appropriate
+disposal site.
+(Ord. No. 811, § 2.A.(Exh. 1, § 2), 10-4-16, eff. 11-3-16; Ord. No. 845, § 2.A.(Exh. 1, § 3),
+4-2-19, eff. 5-2-19)

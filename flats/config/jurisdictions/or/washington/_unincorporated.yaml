@@ -96,27 +96,9 @@ crossrefs:
     note: >-
       Application of Section 431 to a house or duplex outside a land division, reviewed Type III
       if it misses 431's design principles. Not the pod's path; middle housing takes 430-84.
-  "421":
-    outcome: narrows_only
-    note: >-
-      Floodplain and Drainage Hazard Area Development. Cited from density arithmetic and 430-84's
-      list, it subtracts floodplain from the area density is computed on -- middle housing density
-      is exempt, so it can only lower a floor. The floodplain itself is screened on its mapped
-      layer on every zone that permits the pod.
-  "422-7":
-    outcome: other_building
-    note: >-
-      Tree removal in Significant Habitat is a listed use ("Tree removal in areas identified ...
-      as Significant Habitat, subject to Section 422-7"). The habitat itself is screened on its
-      mapped layer.
-  "422-9":
-    outcome: other_building
-    note: >-
-      Tree removal in Significant Habitat as a listed Type II use (see 422-7).
-  "422-11":
-    outcome: other_building
-    note: >-
-      Tree removal in Significant Habitat as a listed Type III use (see 422-7).
+  # 421, 422-7, 422-9 and 422-11 were ruled here before the chapters were held;
+  # both are in the store since 2026-11-28 and read in the note above
+  # cdc.379 under `code:` (FOLLOWUPS 222).
   "427-4":
     outcome: other_building
     note: >-
@@ -623,6 +605,78 @@ code:
   # this code's section numbers: the CDC writes "377-4.3", and
   # fetch._SECTION_NO counts only dotted forms like "19.30.010".
   allow_thin: true
+# FOLLOWUPS 222 (wash-bvt-chapters, 2026-11-28): 379, 380, 410, 421 and 422,
+# read end to end with their cross-references. What each does to the pod on
+# an existing lot inside the UGB:
+#   379 Mineral and Aggregate Overlay. District A is applied to the
+#   significant sites themselves; District B to land within 1,000 ft of
+#   one, or all urban land within half a mile of a site in or near the UGB
+#   (cdc.379.mineral-aggregate-overlay.txt#L39-L44). There a dwelling is a
+#   noise-sensitive use on a Type II review (#L200-L204) whose standards are
+#   setbacks and noise measures the Review Authority "may" impose and a
+#   recorded waiver of remonstrance (#L367-L392): a review that may add
+#   conditions, so GREEN with CLEAR-OBJECTIVE inside the UGB (ruling
+#   2026-10-15-clear-objective-green-flag), as the community plans'
+#   quarry-noise review below. Not encoded: no District A or B map is held
+#   or published as a layer; the flag is missing, the colour is not wrong.
+#   380 Convenient Access to Transit. Applies to "all retail, office and
+#   institutional buildings" (cdc.380.convenient-access-transit.txt#L26):
+#   a different building.
+#   410 Grading and Drainage. A grading permit on engineered plans
+#   (cdc.410.grading-drainage.txt#L198) and, for middle housing other than a
+#   duplex, a CWS "Sufficient Infrastructure" storm statement (#L113-L126):
+#   paperwork. 410-4, Landslide Study Areas: a pre-application conference
+#   and a certified engineering geology report on land in a High or
+#   Moderate susceptibility zone or within 250 ft of a lot in one
+#   (#L308-L313, L351-L362); no use is prohibited and no number is set. The
+#   county's adopted Landslide Study Area Maps are not held or published;
+#   ruling 2026-10-05-landslide-slopes-declined builds no landslide layer.
+#   421 Floodplain and Drainage Hazard Area. A "flood area" is a floodplain
+#   or a drainage hazard area (cdc.421.floodplain-drainage-hazard.txt#L93).
+#   In one the pod is not a listed use: Type II admits one detached dwelling
+#   or one middle housing duplex on a pre-1984 parcel short of ground
+#   outside it (#L318-L326, L405-L412), Type III a parking area for
+#   adjacent multi-dwelling development (#L413-L420). The FEMA floodplain is
+#   YELLOW on `fema_sfha` (ruling 2026-10-06-fema-fringe-stays-yellow) and
+#   the floodway carved; the current FEMA layer touches no green (overlay
+#   inventory, run 128). Drainage hazard areas are mapped only on the Army
+#   Corps "Floodplain Series" of 1974-1983, "on file" at the county
+#   (#L36-L46): not held, not published. 421-3.1's engineer's delineation
+#   within 250 ft of a mapped boundary (#L189-L196) is paperwork. 421 also
+#   lowers density's base area, which can only narrow (middle housing
+#   density is exempt).
+#   422 Significant Natural Resources (Ord. 902A, eff. 12-5-24). Riparian
+#   Wildlife Habitat admits only listed uses, a detached dwelling or duplex
+#   among them and not the pod (cdc.422.significant-natural-resources.txt
+#   #L384-L409); its boundary is the CWS vegetated corridor's
+#   (#L309-L317), carved by `washington_cws_corridor_core`, and the 2024
+#   adopted SNR map touches no green. Upland Wildlife Habitat is tree
+#   retention on a Type II or a Detailed Environmental Report on a Type III
+#   (#L533-L562, L689, L776), exempt on lots of half an acre or less
+#   created by 11-5-24 (#L153-L159): `washington_habitat` flags it. 422-7, 9
+#   and 11, ruled here before as tree-removal uses, are those same upland
+#   provisions. 422-13.2: development in a Significant Natural Area on the
+#   SNR Maps keeps 20 ft from the features and screens per 411-6.3
+#   (#L1011-L1017). The held SNR layers draw riparian, upland, water and
+#   open-space classes only; of the community plans, Sherwood's alone names
+#   mapped Significant Natural Areas (community-plan.sherwood.txt#L766-L768)
+#   and its map is not held. 422-20 onward is outside the UGB.
+- id: "cdc.379.mineral-aggregate-overlay"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 379 - Mineral and Aggregate Overlay District"
+  start: "379-1 Intent and Purpose"
+  end: "380 CONVENIENT ACCESS TO TRANSIT OVERLAY DISTRICT"
+  extraction: plain
+  # The CDC writes "379-4.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
+- id: "cdc.380.convenient-access-transit"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 380 - Convenient Access to Transit Overlay District"
+  start: "380-1 Intent and Purpose"
+  end: "381 INTERIM LIGHT RAIL STATION AREA OVERLAY DISTRICT"
+  extraction: plain
+  # The CDC writes "380-3.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
 - id: "cdc.390.north-bethany"
   url: https://api.municode.com/PublicationPdfDownload/3090
   title: "CDC Section 390 - North Bethany Subarea Overlay District"
@@ -669,6 +723,14 @@ code:
   extraction: plain
   # The CDC writes "409-3.3", which fetch._SECTION_NO does not count.
   allow_thin: true
+- id: "cdc.410.grading-drainage"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 410 - Grading and Drainage"
+  start: "410-1 General Provisions"
+  end: "411 SCREENING AND BUFFERING"
+  extraction: plain
+  # The CDC writes "410-4.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
 - id: "cdc.411.screening-buffering"
   url: https://api.municode.com/PublicationPdfDownload/3090
   title: "CDC Section 411 - Screening and Buffering"
@@ -689,6 +751,24 @@ code:
   start: "418-1 Obstruction in Required Yards"
   end: "420-1 Placement of the dwelling units"
   extraction: plain
+- id: "cdc.421.floodplain-drainage-hazard"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 421 - Floodplain and Drainage Hazard Area Development"
+  start: "421 FLOODPLAIN AND DRAINAGE HAZARD AREA DEVELOPMENT"
+  nth: 2
+  end: "422 SIGNIFICANT NATURAL RESOURCES"
+  extraction: plain
+  # The CDC writes "421-2.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
+- id: "cdc.422.significant-natural-resources"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 422 - Significant Natural Resources"
+  start: "422 SIGNIFICANT NATURAL RESOURCES"
+  nth: 2
+  end: "423 ENVIRONMENTAL PERFORMANCE STANDARDS"
+  extraction: plain
+  # The CDC writes "422-3.3", which fetch._SECTION_NO does not count.
+  allow_thin: true
 - id: "cdc.430-84.middle-housing"
   url: https://api.municode.com/PublicationPdfDownload/3090
   title: "CDC Section 430-84 - Middle Housing"

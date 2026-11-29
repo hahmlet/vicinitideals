@@ -280,6 +280,62 @@ code:
   nth: 2
   end: "40.91. Tree Applications"
   extraction: plain
+# FOLLOWUPS 222 (wash-bvt-chapters, 2026-11-28): 60.10, 60.37 and 60.67, read
+# end to end with their cross-references. What each does to the pod on an
+# existing lot, and why none of it moves a lot:
+#   60.10 Floodplain. Development in the floodway is prohibited except as
+#   listed (bdc.60.10.floodplain.txt#L82-L96): carved by `fema_floodway`. In
+#   the floodway fringe a detached or duplex dwelling is prohibited on a lot
+#   under five acres, and "All other residential uses ... are allowed only as
+#   Conditional Uses" (#L114-L130), a Type 3 review with judgement findings:
+#   YELLOW, which `fema_sfha` already gives (ruling
+#   2026-10-06-fema-fringe-stays-yellow). The city floodplain layers touch
+#   no green (overlay inventory, run 128).
+#   60.37 Resource Overlay. Cooper Mountain only, Figure 60.37.10.1
+#   (bdc.60.37.resource-overlay.txt#L27-L31). Structures inside the overlay
+#   are prohibited unless exempt or approved (#L240-L247); anything more than
+#   25 ft from it is exempt (#L260-L261). Middle housing on an existing lot
+#   may encroach only by the deficit below 6,000 sq ft of contiguous land
+#   outside it, with at most 4,000 sq ft of permanent disturbance and
+#   mitigation (#L390-L407); the Resource Overlay - Development application
+#   is Type 1 against those standards (bdc.txt 40.70.15.1, held in the
+#   downloaded code). Not encoded: the overlay layer touches no green
+#   (inventory, run 128), and the Metro Title 13 stand-in
+#   `washington_habitat` already flags what it covers. Alternative Review
+#   (#L607-L612) is the judgement path, never taken.
+#   60.67 Significant Natural Resources. Two checks before a permit (the
+#   Local Wetland Inventory map, the riparian corridor list) that send the
+#   site to "relevant procedures ... in CHAPTER 50" and notify DSL
+#   (bdc.60.67.significant-natural-resources.txt#L5-L23). Chapter 50 names
+#   no wetland or riparian procedure (whole-chapter grep, 2026-11-28): the
+#   reference ends there. The wetlands themselves are screened on the DSL
+#   layers and the riparian corridors on the CWS vegetated-corridor layers;
+#   the city's LWI layers touch no green (inventory, run 128).
+- id: "bdc.60.10.floodplain"
+  url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+  title: "BDC 60.10 - Floodplain Regulations"
+  start: "60.10. Floodplain Regulations"
+  nth: 2
+  end: "60.11. Food Cart Pod Regulations"
+  extraction: plain
+- id: "bdc.60.37.resource-overlay"
+  url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+  title: "BDC 60.37 - Resource Overlay"
+  start: "60.37. Resource Overlay"
+  nth: 2
+  end: "60.40. Sign Regulations"
+  extraction: plain
+- id: "bdc.60.67.significant-natural-resources"
+  url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+  title: "BDC 60.67 - Significant Natural Resources"
+  start: "60.67. Significant Natural Resources"
+  nth: 2
+  end: "60.70. Wireless Communications Facilities"
+  extraction: plain
+  # Two short subsections (60.67.05, 60.67.10) that send the reader to the
+  # Local Wetland Inventory map, the riparian corridor list and Chapter 50;
+  # read whole 2026-11-28 before allowing it thin.
+  allow_thin: true
 - id: "bdc.60.60.trees-and-vegetation"
   url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
   title: "BDC 60.60 - Trees and Vegetation"
@@ -372,6 +428,22 @@ code:
   end: "210.22 Curbs, Shoulders, and Grading"
   extraction: plain
   # One section of a manual.
+  allow_thin: true
+# EDM Standard Drawing 211, Standard Residential Driveway, the drawing EDM
+# 210.21.H.1 sends a residential driveway's width to ("as shown in the
+# Standard Drawings", edm.210.21.driveways.txt#L60-L71; the 2025 EDM says
+# "per Standard Plan" for middle housing of 8 units or less). The city's
+# "Engineering Design Manual: Standard Drawings" set on its CivicPlus asset
+# host, read whole for the driveway sheets 2026-11-28 (wash-bvt-chapters,
+# FOLLOWUPS 222). The sheet's notes print before its title block in the
+# extracted text, so the window runs from its first note to its title.
+- id: "edm.sd.211.residential-driveway"
+  url: https://content.civicplus.com/api/assets/c3c24a4c-9f32-43c9-baeb-a400f9ea4df8
+  title: "Beaverton EDM Standard Drawing 211, Standard Residential Driveway"
+  start: "1.  Section A-A may be used for curb-tight sidewalk driveway aprons if sidewalks width"
+  end: "SIDEWALK WITH SIDEWALK"
+  extraction: plain
+  # One drawing sheet of a drawing set.
   allow_thin: true
 definitions:
   # Read 2026-09-29 from BDC Chapter 90, which is on disk whole.
@@ -556,6 +628,21 @@ defaults:
     url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L18-L21"
+  # APPROACH MINIMUM. EDM 210.21.H.1 sends a residential driveway's width to
+  # the Standard Drawings (edm.210.21.driveways.txt#L60-L71); Drawing 211,
+  # Standard Residential Driveway, prints "30' MAX / 12' MIN" across the
+  # approach (FOLLOWUPS 222, 2026-11-28). The approach is in the right of way
+  # and takes no lot ground (flats.score.paper). The 30 ft caps one
+  # driveway's cut and admits the pod's one drive, as the per-frontage 32 ft
+  # each zone holds (S13.a) does, so only the minimum is new. The fit does
+  # not place the approach, so no lot moves.
+  driveway_approach_min_width_ft:
+    value: 12
+    cite: Beaverton EDM Standard Drawing 211, Standard Residential Driveway, approach width 12 ft minimum
+    url: https://content.civicplus.com/api/assets/c3c24a4c-9f32-43c9-baeb-a400f9ea4df8
+    retrieved: '2026-11-28'
+    quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L60"
+    via: "or/washington/beaverton/edm.210.21.driveways.txt#L60-L71"
   front_lot_line_corner:
     value: owner
     cite: Beaverton BDC Chapter 90, Lot Line, Front (corner lot, either street, as determined by the applicant)

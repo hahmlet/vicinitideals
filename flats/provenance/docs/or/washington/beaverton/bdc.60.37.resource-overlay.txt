@@ -1,0 +1,684 @@
+60.37. Resource Overlay
+
+[ORD 4859, 01/02/2025]
+60.37.05. Purpose.
+
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-204
+[ORD 4859; January 2025]
+1. The Resource Overlay regulations provide a framework for protection of Metro Title 13 lands and Statewide
+Planning Goal 5 natural resources within the City of Beaverton. The Resource Overlay is established for the
+following purposes:
+A. Protect streams and riparian areas for their ecological function and as an amenity for the community.
+B. Protect floodplains and wetlands to promote improved hydrology, flood protection, aquifer recharge, and
+habitat functions.
+C. Protect upland habitats and enhance connections between the upland and riparian areas.
+D. Maintain and enhance water quality and control erosion and sedimentation by placing limits on construction,
+impervious surfaces, and pollutant discharge in Resource Overlay areas, as defined in 60.37.10.
+E. Conserve scenic, recreational, and educational values of significant natural resources.
+F. Provide mitigation standards for the replacement of ecological functions and values lost through
+development of resource areas.
+G. Balance conservation and economic use by allowing reasonable economic use of property where adverse
+impacts to the resources can be mitigated.
+H. Provide clear and objective standards and a discretionary review process, applicable to development in
+Resource Overlay areas, consistent with Statewide Land Use Planning Goal 5.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.10. Applicability.
+
+[ORD 4859; January 2025]
+1. The requirements of this Section apply to properties within the Cooper Mountain Community Plan area that
+contain the Resource Overlay, as shown in Figure 60.37.10.1. The boundary of the Resource Overlay on each
+property shall be defined in Section 60.37.15.
+2. The Resource Overlay includes wetlands and significant fish and wildlife habitat areas that the City of Beaverton has
+determined require a higher degree of regulation to protect and conserve natural resources in accordance with
+Metro Title 13 and Statewide Planning Goal 5.
+3. The natural resources evaluation is based on the conditions of the property on the effective date of the ordinance
+adopted by the Metro Council to bring the subject property within the Metro Urban Growth Boundary (UGB). For
+the Cooper Mountain Community Plan area, the effective date is December 13, 2018.
+4. For the purposes of this section, the term “land division” does not include Middle Housing Land Divisions, pursuant
+to Section 40.45.15.10, and the term “lot” does not include Middle Housing Child Lots.
+5. The requirements of this section are in addition to the standards of the underlying base zone and to any other
+standards in the Development Code. Where conflicts may occur among standards, the more restrictive shall govern.
+6. Development in or near wetlands, streams, and riparian areas may require a service provider letter from Clean
+Water Services (CWS) and permits from the Oregon Department of State Lands (DSL) and the U.S. Army Corps of
+Engineers (the Corps). If a state or federal permit is required, a water quality certification from the Oregon
+Department of Environmental Quality may also be required. Because these agencies may have more restrictive
+regulations than the City, applicants are encouraged to coordinate with regional, state, and federal agencies before
+they prepare their development plans.
+7. For the purposes of this section, the following are approved plant lists:
+A. City of Beaverton Tree List
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-205
+B. Clean Water Services’ Design and Construction Standards, Appendix A (2019)
+C. Metro Native Plants for Willamette Valley Yards Booklet (2020)
+D. Portland Plant List (2016)
+8. For the purpose of this section, “Forest Canopy” means areas that are part of a contiguous grove of trees of one
+acre or larger in an area with 60 percent or greater Tree Canopy. Forest canopy is evaluated at the date of the
+ordinance adopted by the Metro Council to bring the subject property within the Metro UGB. Forest canopy does
+not include planted timber or tree farms.
+Figure 60.37.10.1: Resource Overlay Boundary
+Disclaimer: The above map is intended for informational purposes only. It is not intended for legal, engineering, or surveying purposes. Please
+consult with Beaverton Planning staff for interpretation.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.15. Boundary Mapping and Correction.
+
+[ORD 4859; January 2025]
+1. The boundaries of the Resource Overlay are based on a GIS-supported application of the following mapping
+protocols.
+
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-206
+A. The location of the Resource Overlay is based on analyses that have been carried out within specific areas of
+the City. The attributes and values for the different types of resource sites that are regulated by the Resource
+Overlay are described in the inventory section of each of the following natural resource reports adopted as
+part of the city’s Comprehensive Plan:
+1. Cooper Mountain Community Plan Natural Resources Report
+2. Cooper Mountain Local Wetlands Inventory
+B. In the Cooper Mountain Community Plan area, the Resource Overlay shall include the following areas
+consistent with the descriptions below and Table 60.37.15.1:
+1. Riparian Habitat: Areas of Class I and Class II riparian habitat, associated with wetlands, rivers, streams,
+springs, or other regulated waters. Riparian Habitat areas include regulated wetlands shown on National
+Wetland Inventory mapping, Local Wetland Inventory mapping, and protected wetlands identified in
+DSL-concurred, site-specific studies.
+2. Riparian Upland Habitat: Areas of Class A and B upland habitat associated with wetlands, rivers, streams,
+springs, or other waters, defined based on the protected feature, consistent with Table 60.37.15.1.
+3. Upland Forest Habitat: Areas of Class A and B upland wildlife habitat, mapped by Metro as part of the
+Title 13 adoption process. If the area contained forest canopy on the effective date of the ordinance
+adopted by the Metro Council to bring the subject property within the Metro UGB, the area is included
+in the Resource Overlay. Upland Forest Habitat includes the entire Cooper Mountain Nature Park.
+
+Table 60.37.15.1: Resource Overlay Areas
+
+Protected Feature Riparian Habitat
+Areas
+Riparian Upland
+Habitat Areas Upland Forest Habitat Areas
+Wetlands (existing or
+created)
+Clean Water Services
+(CWS) Vegetated
+Corridor
+Forest canopy1 within 300
+feet of water feature
+N/A
+Natural lakes, ponds, and in-
+stream impoundments
+CWS Vegetated Corridor Forest canopy1 within 300
+feet of water feature
+N/A
+Perennial Stream – Priority2 CWS Vegetated Corridor 300 feet from centerline,
+regardless of vegetation
+N/A
+Perennial Stream – All
+Others
+CWS Vegetated Corridor Forest canopy1 within 300
+feet of stream centerline
+N/A
+Intermittent Streams and
+Springs
+CWS Vegetated Corridor None N/A
+Forest Canopy1 None N/A Forest Canopy1 area, regardless of
+proximity to other protected
+features
+Cooper Mountain Nature
+Park
+CWS Vegetated
+Corridors
+N/A All area within the limits of the
+Cooper Mountain Nature Park
+Footnotes:
+1. For the purpose of this section, “Forest Canopy” means areas that are part of a contiguous grove of trees of one
+acre or larger in an area with 60 percent or greater tree canopy. Forest canopy is evaluated at the date of the
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-207
+ordinance adopted by the Metro Council to bring the subject property within the Metro UGB. Forest canopy
+does not include planted timber or tree farms.
+2. Perennial Streams – Priority are identified in the applicable Natural Resources report, adopted as part of
+Volume III of the city’s Comprehensive Plan. The reports are also listed in 60.37.15.1.A.
+
+2.Basic Boundary Correction. An applicant seeking a Resource Overlay map adjustment to address issues in Table
+60.37.15.2 shall submit a Resource Overlay – Boundary Correction Type 1 application pursuant to Section 40.70.15.
+The applicant shall refer to the applicable natural resources report from 60.37.15.1.A to identify the types(s) of
+resources on the property and shall submit the applicable map correction materials described in Table 60.37.15.2
+below.
+Table 60.37.15.2: Map Correction Issues And Methodologies
+
+Map Correction Issue Basic Map Correction Documentation
+(a) Resource Overlay map is inaccurate based on a clear
+misalignment of the GIS layers
+The applicant shall provide documentation demonstrating
+the misalignment between the GIS data depicting the
+Resource Overlay and the property’s surveyed lot lines.
+The applicant shall provide a map of the corrected
+boundary of the Resource Overlay, following the mapping
+protocols in Section 60.37.15.1.
+(b) Location of wetland, stream, spring, or other water
+feature has been incorrectly identified or stream
+classification is inaccurate
+The applicant shall provide an accurate delineation of the
+wetland or water feature boundary, which has
+concurrence from the Oregon Department of State Lands
+(DSL). Where applicable, the applicant shall provide
+documentation of the stream classification, with
+concurrence from DSL.
+The applicant shall provide documentation to correct the
+location of the Riparian Habitat and Riparian Upland
+Habitat areas associated with the corrected location of the
+wetland or water feature, in accordance with Table
+60.37.15.1. Corrections to the location or classification of
+wetlands, streams, springs, or other waters shall not
+change the mapping of the Upland Forest Habitat areas.
+The applicant shall provide a map of the corrected
+boundary of the Resource Overlay, following the mapping
+protocols in Section 60.37.15.1.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-208
+Map Correction Issue Basic Map Correction Documentation
+(c) Forest Canopy mapping does not accurately reflect the
+site conditions that were present on the effective date
+of the ordinance adopted by the Metro Council to
+bring the subject property within the Metro UGB
+The applicant shall provide evidence demonstrating that
+some or all of the forest canopy on the property was no
+longer in existence on the effective date of the ordinance
+adopted by the Metro Council to bring the subject
+property within the Metro UGB, such as:
+●Approved building permits or other development
+plans and drawings;
+●For tree removal associated with forest practices,
+evidence that the Oregon Department of Forestry was
+notified of forest practices as required and trees were
+removed as proposed; and/or
+●Aerial photographs that clearly show that the site was
+developed and the extent of that development on or
+before the effective date of the ordinance adopted by
+the Metro Council to bring the subject property
+within the Metro UGB.
+The applicant shall provide documentation to correct the
+location of the Riparian Upland Habitat area and Upland
+Forest Habitat area, in accordance with Table 60.37.15.1.
+The applicant shall provide a map of the corrected
+boundary of the Resource Overlay, following the mapping
+protocols in Section 60.37.15.1.
+4.Detailed Boundary Correction.
+A. An applicant seeking a Resource Overlay map adjustment for a reason not listed in Table 60.37.15.2 shall
+submit a Resource Overlay – Boundary Amendment Type 3 application pursuant to Section 40.70.15 to
+request a detailed boundary correction.
+B. The applicant shall submit a report prepared and signed by either 1) a qualified professional, such as a
+professional wetland scientist, wildlife biologist, botanist, or hydrologist, or 2) a civil or environmental
+engineer registered in Oregon. The report shall include:
+1. The information described in Table 60.37.15.1, relevant to the verification of habitat location on the
+subject property;
+2. A map showing the topography of the property shown by 2-foot contours in areas of slopes less than 15
+percent, and at 5-foot vertical contours of slopes 15 percent or greater; and
+3. Additional information necessary to demonstrate that the location and/or attributes of the inventoried
+natural resources on the site as described in the applicable Natural Resources Report is inaccurate and
+that natural resources meeting the criteria for inclusion in the Natural Resources Inventory were not
+present on the effective date of the ordinance adopted by the Metro Council to bring the subject
+property within the Metro UGB. If such information includes aerial photographs, the report shall include
+documentation of the date and process used to take the photographs and an expert’s interpretation of
+the additional information they provide.
+5.Map Administration.
+A. The City shall incorporate Resource Overlay map updates associated with approved Resource Overlay –
+Boundary Correction Type 1 and Type 3 applications after the land use decision is final.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-209
+B. The City shall update the Resource Overlay map to add a newly identified wetland, stream, or water feature
+when the City receives a delineation that has concurrence from the Oregon Department of State Lands. The
+City shall correct the location of the Resource Overlay to reflect the Riparian Habitat and Riparian Upland
+Habitat areas associated with the newly identified wetland or water feature, in accordance with Table
+60.37.15.1.
+C. Corrections to the boundary of the Resource Overlay shall not be considered Comprehensive Plan map
+amendments.
+[ORD 4859, 01/02/2025]
+Effective on: 8/10/2026
+60.37.20. Prohibitions.
+
+[ORD 4859; January 2025]
+1. The following uses and activities are prohibited in the Resource Overlay.
+A. New or expanded outdoor storage of materials and equipment.
+B. Dumping of yard debris or trash.
+C. Uncontained areas of materials defined as hazardous by the Department of Environmental Quality.
+D. Grading, placement of fill, or the removal of vegetation, other than those exempted under 60.37.25 or
+allowed as part of a regulated use that is approved with a Resource Overlay application.
+E. Any new gardens, lawns, structures, or development, other than those exempted under 60.37.25 or allowed
+as part of a regulated use that is approved with a Resource Overlay application.
+F. Planting any vegetation listed as a nuisance or prohibited species on the approved plant lists in Section
+60.37.10.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.25. Exemptions.
+
+[ORD 4859; January 2025]
+1. The following uses and activities are exempt from the requirements of this section. Where an exemption specifies
+an allowance of area for disturbance or improvement, that area represents the total cumulative amount allowed on
+a site pursuant to that exemption. The amount of disturbance area or improvement permitted by each exemption
+shall be calculated independently.
+A. Change of ownership.
+B. New site improvements, disturbance, structures, or other development that are more than 25 feet from the
+Resource Overlay.
+C. Previously approved development as follows:
+1. A building permit for a phased development project for which the current or previous applicant has
+already met the application requirements, provided that the disturbance area was identified on the
+original permit and no new portion of the Resource Overlay will be disturbed.
+2. On the individual lots where the location of the proposed improvements (disturbance area) was
+identified in the land division decision and mitigation was completed as part of the land division for the
+entirety of the proposed disturbance area, in accordance with Section 60.37.45.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-210
+D. Emergency procedures necessary for the immediate safety or protection of life or property, including
+removing hazardous trees, flood control, sanitary sewer overflow repair, and stream bank stabilization.
+E. Agricultural/Farming practices such as grazing, plowing, planting, cultivating, and harvesting, that existed on
+the property prior to January 2, 2025 and do not include new or expanded structures, roads, or other
+constructed facilities.
+F. Removal of plants identified as nuisance on the approved plant lists in Section 60.37.10 by hand, using low
+impact methods which do not create a permanent ground disturbance.
+G. Enhancement and natural resource restoration activities that do not include clearing or grading of more than
+500 square feet or 50 cubic yards.
+H. Temporary and minor clearing of shrubs and brush, not to exceed 200 square feet within the Resource
+Overlay, for the purpose of site investigations, provided that such areas are restored to their original
+condition or replanted with vegetation that meets the quantity and species variety standards in Section
+60.37.45.1 when the investigation is complete.
+I. Residential development activities, such as construction of home additions, decks, driveways, patios, sheds,
+gardens, and landscaping, provided that the new disturbance of the Resource Overlay does not exceed 500
+square feet.
+J. Maintenance, repair, and replacement of existing public and private structures, public and private roads,
+public trails, public rest points, public viewing areas, public interpretative facilities, and utilities, provided the
+activity does not expand the footprint of the existing structure or facility within the Resource Overlay.
+K. Continued maintenance of existing gardens, pastures, lawns, and other planted areas, including the
+installation of new irrigation and drainage facilities, new erosion control features, and the installation of
+plants except those identified as nuisance on the approved plant lists in Section 60.37.10.
+L. Pruning trees and shrubs within 10 feet of buildings.
+M. Low impact outdoor facilities for public or private use, including but not limited to accessways, trails, picnic
+areas, overlooks, interpretive and educational displays, benches, and outdoor furniture, provided that the
+facility does not exceed 500 square feet of disturbance area to the Resource Overlay or result in more than
+50 cubic yards of grading.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.30. Standards for Land Divisions and Property Line Adjustments.
+
+[ORD 4859; January 2025]
+1.Land divisions. Applicants who propose a land division of a property that contains the Resource Overlay shall
+comply with the following requirements:
+A. Verify the location of the Resource Overlay, in accordance with Section 60.37.15.
+B. Except as allowed pursuant to Subsection 60.37.30.1.C, when a property containing any Resource Overlay is
+divided, the applicant must place at least 80 percent of the Resource Overlay in one or more protected tracts.
+Any area of the Resource Overlay that is proposed to be preserved shall be placed in a separate tract, which
+shall not be part of any lot used for construction of a dwelling unit or any other development. The separate
+tract(s) shall be shown on the preliminary plat.
+C. If the parent parcel is less than 22,000 square feet, a separate tract is not required. However, the applicant
+shall place at least 80 percent of the Resource Overlay in protected easements.
+D. Prior to final plat approval, ownership of the Resource Overlay tract(s) shall be identified to distinguish it
+from lots intended for sale. The tract(s) may be identified as any of the following:
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-211
+1. Private natural area held by the owner or homeowners’ association by a restrictive covenant.
+2. A public natural area where the tract has been dedicated to the City, Tualatin Hills Park & Recreation
+District (THPRD), Metro, or other conservation group.
+3. Private tract for stormwater management, where an easement conveying inspection access has been
+granted to the City.
+4. A public tract for stormwater management, where the tract has been dedicated to the City, CWS, or
+other public agency for stormwater facility ownership, operation, and maintenance.
+E. All documents in Section 60.37.30.1.D shall be submitted to the City for review with the Final Land Division
+application and recorded with Washington County.
+F. When driveways of single-detached or middle housing dwellings are proposed within the Resource Overlay,
+the driveways shall be shared by at least two dwellings.
+G. Mitigation
+1. Applicants may complete the mitigation requirements in accordance with Section 60.37.45 for all areas
+of the Resource Overlay that are not placed in a protected tract and thereby exempt all subsequent
+development on lots or parcels containing the Resource Overlay from the standards for specific
+development types in Section 60.37.40. Building permits may be issued once the mitigation plan has
+been approved and a Guarantee of Completion equal to 110 percent of the estimated cost of the
+mitigation implementation and maintenance is filed with the City. The Guarantee of Completion shall
+ensure site preparation and initial planting within one year of final plat approval.
+2. If mitigation is not completed in accordance with Section 60.37.45 for all areas of the Resource Overlay
+that are not placed in a protected tract, all subsequent land divisions shall be subject to further review
+under this section.
+3. If mitigation is not completed in accordance with Section 60.37.45 for all areas of the Resource Overlay
+that are not placed in a protected tract, development activity for the specific development types in
+Section 60.37.40 shall be subject to further review for compliance with the requirements of Section
+60.37.40.
+2.Property line adjustments. Applicants who propose a property line adjustment when either property contains the
+Resource Overlay shall comply with the following requirements:
+A. Except as specified below, a property line adjustment shall result in each lot having at least one building
+envelope outside the Resource Overlay that is at least 2,000 square feet and has minimum dimensions of 16
+feet.
+B. This standard does not apply in the following situations:
+1. Prior to the property line adjustment, both lots were entirely in the Resource Overlay.
+2. Prior to the property line adjustment, both lots did not have building envelopes outside the Resource
+Overlay of at least 2,000 square feet and with minimum dimensions of 16 feet, provided that the
+property line adjustment does not cause either lot to move further out of conformance.
+3. Following the property line adjustment, lots with less than the minimum building envelope will be
+dedicated or limited by deed restriction to the uses allowed in the overlay.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.35. General Development Standards.
+
+[ORD 4859; January 2025]
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-212
+1.General Development Standards. The following standards apply to all regulated development on properties that
+contain the Resource Overlay.
+A. Site development shall meet the requirements of Beaverton Code 9.05.
+B. Site development shall meet the requirements of the City Engineering Design Manual and Standard Drawings.
+C. Development activities within riparian areas shall meet the requirements of the Clean Water Services District
+Design and Construction Standards Manual. The City shall not issue a site development permit or building
+permit until the applicant has obtained a service provider letter from CWS.
+D. All vegetation planted in the Resource Overlay shall be plants from the approved plant lists in Section
+60.37.10.
+E. Within the Resource Overlay, fences shall be allowed only within an approved disturbance area.
+F. Lighting within 25 feet of the Resource Overlay and within 100 feet from the property line of Cooper
+Mountain Nature Park shall comply with the Special Design Standards within or abutting Natural Areas in the
+Technical Lighting Standards of Table 60.05-1.I.
+G. Temporary disturbance areas shall be fully restored with vegetation that meets the quantity and species
+variety standards in Section 60.37.45.1.
+H. During construction, the following standards apply:
+1. Trees in the Resource Overlay shall not be used as anchors for stabilizing construction equipment.
+2. Erosion control measures shall be in place prior to and maintained throughout the construction.
+3. No stockpiling of soil or debris shall be allowed within the Resource Overlay, except within an approved
+permanent or temporary disturbance area.
+4. Prior to construction, the Resource Overlay that is to remain undisturbed shall be flagged, fenced, or
+otherwise marked and shall remain undisturbed.
+5. Tree protection standards shall comply with Section 60.61.30.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.40. Standards for Specific Development Types.
+
+[ORD 4859; January 2025]
+1.Single-detached, middle housing, and five- and six-unit multi-dwellings. In addition to the general standards in
+Section 60.37.35, the following standards apply to the development of single-detached dwellings, middle housing,
+five- and six-unit multi-dwellings, small-scale commercial structures pursuant to 20.22.35, and related accessory
+structures and dwellings on existing legal lots of record.
+A. If there is not at least 6,000 square feet of contiguous land outside of the Resource Overlay, encroachment
+into the Resource Overlay shall be allowed but limited to the amount of area needed to make up for the
+deficit in square footage.
+B. No more than 4,000 square feet within the Resource Overlay shall be permanent disturbance area. Any
+portion of the disturbance area that is replanted with vegetation that meets the quantity and species variety
+standards in Section 60.37.45.1 shall be considered as a temporary disturbance area.
+C. When driveways for multiple properties with single-detached dwellings are proposed within the Resource
+Overlay, the driveways shall be shared by at least two properties.
+D. Trees shall be removed within the permanent and temporary disturbance areas in accordance with Section
+60.61.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-213
+E. If mitigation has not been provided during a land division per Section 60.37.30, then mitigation must be
+provided for the permanent disturbance area, in accordance with Section 60.37.45.
+2.Commercial development and multi-dwellings of seven or more units. Unless the property has been reviewed and
+approved through the standards in Section 60.37.30, the following standards apply, in addition to the general
+standards in Section 60.37.35, to the development of commercial uses and multi-dwellings of seven units or more
+on existing legal lots of record.
+A. The maximum disturbance area (permanent and temporary) allowed within the Resource Overlay on a lot
+shall be limited to 50 percent of the total area of Resource Overlay on the lot.
+B. Any portion of the disturbance area that is replanted with vegetation that meets the quantity and species
+variety standards in Section 60.37.45.1 shall be considered as a temporary disturbance area.
+C. Trees shall be removed within the permanent and temporary disturbance areas in accordance with Section
+60.61.
+D. If mitigation has not been provided during a land division per Section 60.37.30, then mitigation must be
+provided for the permanent disturbance area, in accordance with Section 60.37.45.
+3.Surface stormwater management facilities. In addition to the general standards in Section 60.37.35, the following
+standards apply to surface stormwater management facilities. These include publicly or privately owned and
+maintained facilities such as ponds, constructed wetlands, swales, vegetated basins, rain gardens, filter strips, and
+planters where stormwater runoff is collected or retained on the surface. Surface stormwater management
+facilities may be built, expanded, repaired, maintained, or replaced within the Resource Overlay provided that:
+A. The facility shall provide stormwater management from the public right of way or more than one lot of
+record.
+B. The facility shall not contain an underground vault, tank, or structure for stormwater storage, retention, or
+treatment. Catch basin and manhole structures to collect, convey, and control the discharge of stormwater
+are allowed within the Resource Overlay.
+C. The facility shall be planted with native vegetation from Clean Water Services’ Design and Construction
+Standards, Appendix A.
+D. Trees shall not be removed within the disturbance area for a surface stormwater management facility, except
+trees under 6-inch DBH, Hazardous Trees, Dead Trees, Dying Trees, and Nuisance Trees identified in the
+approved plant lists in Section 60.37.10.
+E. Any portion of the facility that is planted with native shrubs and groundcover that meet the quantity and
+species variety standards in Section 60.37.45.1 shall be considered as a temporary disturbance area and
+mitigated in place.
+F. Mitigation shall be provided for permanent disturbance areas that exceed 500 square feet in accordance with
+Section 60.37.45.
+4.Linear Utility Facilities. In addition to the general standards in Section 60.37.35, the following standards apply to
+linear utility facilities (including private connections to existing or new utility lines, and new utilities or upgrades of
+existing utility lines) that are proposed as a standalone project. Linear utilities being proposed in conjunction with
+other development shall be subject to the Resource Overlay standards applicable to that development type rather
+than this section.
+A. The permanent disturbance area of the utility corridor shall be no greater than 20 feet wide.
+B. The temporary disturbance area of the construction/access corridor shall be no greater than 50 feet wide.
+C. Native trees greater than 24-inch DBH shall not be removed.
+D. A utility corridor shall be considered temporary if the disturbance area is mitigated and revegetated in
+accordance with Section 60.37.45.1.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-214
+E. Placement of manholes, or other minor permanent disturbance areas associated with the utility construction,
+shall be allowed without replacement mitigation.
+F. Individual permanent disturbance areas greater than 500 square feet shall be mitigated in accordance with
+Section 60.37.45.
+5.Non-Linear Utility Facilities. The following standards apply to non-linear municipal facilities associated with potable
+water, non-potable water, wastewater, and stormwater utilities. These facilities include, but are not limited to,
+diversion structures, lift stations, pump stations, wells, small water treatment facilities, and outfall devices. In
+addition to the general standards in Section 60.37.35, non-linear municipal utility facilities may be built, expanded,
+repaired, maintained, or replaced within the Resource Overlay, provided that:
+A. A disturbance area shall be considered temporary if the disturbance area is mitigated and revegetated in
+accordance with Section 60.37.45.1.
+B. If the permanent disturbance area exceeds 6,000 square feet in the Resource Overlay, the portion of the
+disturbance area that exceeds 6,000 square feet shall be mitigated in accordance with Section 60.37.40.
+C. Trees shall be removed within the permanent and temporary disturbance area in accordance with Section
+60.61.
+6.Public Accessways. In addition to the general standards in Section 60.37.35, public accessways may be built,
+expanded, repaired, maintained, or replaced within the Resource Overlay, provided that:
+A. The proposed accessway shall be associated with previously developed park infrastructure or identified on
+the Transportation System Plan, Active Transportation Plan, or an accessway associated with a park or public
+trail network to be owned by a public agency and associated with a park or public trail network.
+B. The accessway shall be on public property or within a public easement.
+C. No trees greater than 24-inch DBH shall be removed within the disturbance area.
+D. Stream crossings shall comply with Clean Water Services requirements and the Engineering Design Manual.
+E. The temporary disturbance area of the construction/access corridor shall be no greater than 50 feet wide.
+F. A disturbance area shall be considered temporary if the disturbance area is mitigated and revegetated in
+accordance with Section 60.37.45.1.
+G. Any permanent disturbance area that exceeds 15 feet wide shall be mitigated in accordance with Section
+60.37.45.
+H. Low impact public viewing areas, such as picnic areas, overlooks, interpretive and educational displays,
+benches, or outdoor furniture shall be allowed adjacent to public accessways. If the permanent disturbance
+area of the public viewing area exceeds 500 square feet in the Resource Overlay, the area shall be mitigated
+in accordance with Section 60.37.45.
+7.Rights of way and public access easements. In addition to the general standards in Section 60.37.35, the following
+standards apply to public rights of way (ROW) and Public Access Easements, including roads and bridges (stream
+crossings).
+A. Within the Resource Overlay, standard ROW cross-section-width dedication shall be required, although the
+width of the street section improvements shall be reduced by eliminating medians, planter strips, and
+parking lanes.
+B. Stream crossings shall be designed by an Engineer to comply with the Engineering Design Manual and Clean
+Water Services District Design and Construction Standards.
+C. Stream crossing structures shall be designed to provide passage for large mammals, including deer. The
+minimum dimensions for stream crossing structures shall be 8-foot rise and 20-foot span or 10-foot rise and
+10-foot span.
+D. Trees shall be removed within the right-of-way in accordance with the removal standards in Section 60.61.40
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-215
+E. A disturbance area shall be considered temporary if the disturbance area is mitigated and revegetated in
+accordance with Section 60.37.45.1.
+F. Mitigation shall be provided for the permanent disturbance area in accordance with Section 60.37.45.
+8.Parks. In addition to the general standards in Section 60.37.35, the following standards apply to the development
+of public and private parks.
+A. The maximum disturbance area (permanent and temporary) allowed within the Resource Overlay on a lot
+shall be limited to 50 percent of the total area of Resource Overlay on the lot.
+B. Trees shall be removed within the permanent and temporary disturbance areas in accordance with Section
+60.61.
+C. A disturbance area shall be considered temporary if the disturbance area is mitigated and revegetated in
+accordance with Section 60.37.45.1.
+D. Mitigation shall be provided for the permanent disturbance area in accordance with Section 60.37.45.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.45. Mitigation.
+
+[ORD 4859; January 2025]
+1. Mitigation shall be provided for disturbances within the Resource Overlay according to the following standards:
+A. All mitigation shall occur within the same stream basin as the disturbance area.
+B. The mitigation area(s) may be located within the Resource Overlay or in an adjacent area outside the
+Resource Overlay. If the mitigation area is located outside the Resource Overlay, then the applicant shall
+preserve the mitigation area by placing it in a protected tract or easement in accordance with Section
+60.37.30 or executing a deed restriction, such as a restrictive covenant.
+C. All vegetation planted within a revegetation or mitigation area shall be native plants from the approved plant
+lists in Section 60.37.10.
+D. Nuisance Plants shall not be planted in the mitigation area.
+E. Invasive non-native plants growing in the revegetation area shall be removed prior to planting. Vegetation
+removal shall be conducted by hand or mechanically with small equipment that minimizes damage to existing
+native vegetation.
+F. Plant Quantity. Plants shall be planted according to the following quantities:
+1. Trees at least 1.5-inch DBH shall be planted at a quantity of at least 10 per 1,000 square feet of
+disturbed area.
+2. Shrubs shall be planted at a quantity of at least 50 per 1,000 square feet of disturbed area.
+3. Live ground cover consisting of low-height plants, shrubs, or grass shall be planted in the portion of the
+landscaped area not occupied by trees or shrubs. Bare gravel, rock, bark, or other similar materials may
+be used but are not a substitute for ground-cover plantings and shall be limited to no more than 25
+percent of the required landscape area.
+4. Trees and shrubs planted to satisfy tree canopy requirements, vegetated corridor enhancement
+requirements from Clean Water Services, or other natural resource mitigation actions required by
+another government agency may be counted toward the total number of plantings required.
+G. Plant Diversity.
+1. If there are 17 or fewer required trees, they may all be the same species. If there are at least 18 but
+fewer than 54 required trees, no more than 33 percent shall be of one species. If there are more than 54
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-216
+required trees, no more than 25 percent shall be of one species. This standard applies only to the trees
+being planted, not to existing trees that are preserved.
+2. If there are more than 24 required shrubs, no more than 75 percent of shall be of one species.
+2.Mitigation Plan. A mitigation plan shall be prepared and signed by professional wetland scientist, wildlife biologist,
+botanist, or hydrologist, or by a civil or environmental engineer registered in Oregon. The Mitigation plan shall
+include the following elements:
+A. A map showing the location and size of the proposed disturbance area in the Resource Overlay;
+B. A map showing the location of the proposed mitigation area(s);
+C. Existing conditions and existing vegetation in the proposed mitigation area(s);
+D. A detailed planting plan of the proposed mitigation area(s) with species and plant quantities in accordance
+with Section 60.37.45.1; and
+E. A proposed monitoring plan in accordance with Section 60.37.45.5.
+3.Requirements From Other Agencies. When mitigation is also required by DSL, the Corps, and/or CWS, a copy of the
+mitigation plan prepared for those agencies shall be submitted to the City. The City shall not issue a site
+development permit or building permit until all applicable local, Regional, State, and Federal permit approvals have
+been granted.
+4.Irrigation. Irrigation shall be provided to ensure all site plantings will survive their establishment period.
+Establishment period irrigation shall be provided through one of the following options or a combination of options:
+A. A permanent, in-ground irrigation system with an automatic controller.
+B. An irrigation system designed and certified by a licensed landscape architect as part of a landscape plan that
+provides sufficient water to ensure that the plants will become established. The system does not have to be
+permanent if a licensed landscape architect certifies that the plants chosen can be adequately served by the
+proposed irrigation system.
+C. Irrigation by hand. New plantings shall be manually watered regularly during the first growing season. During
+later seasons, watering shall be done as needed to ensure survival of the plants. The intent of this standard is
+to ensure that plants will survive the critical establishment period when they are most vulnerable due to lack
+of watering.
+5.Monitoring. The applicant is responsible for monitoring and maintaining vegetation in the mitigation site for two
+years following planting. The applicant shall submit an annual monitoring report to the City during the monitoring
+period, demonstrating that the minimum thresholds for plant survival and invasive species eradication on the site
+are being met.
+A. On mitigation sites less than or equal to 0.25 acres in size, the monitoring report shall include:
+1. Photographs from fixed locations.
+2. Monitoring plan showing the location of plantings and photograph points.
+3. A complete census of installed tree and shrub plantings.
+4. An estimate of the cover and species diversity of herbaceous plants.
+5. A visual estimate of invasive plant coverage.
+6. Areas of invasive species removed and proposed trees and shrubs to be replanted to meet the plant
+survival thresholds.
+B. On mitigation sites greater than 0.25 acres in size, the monitoring report shall include:
+1. Photographs from fixed locations.
+2. Monitoring plan showing the location of plantings and photograph points and monitoring plots.
+3. Sampling data from permanent plots to estimate tree, shrub, herbaceous, and invasive plant species
+coverage. A minimum of 5 sample plots shall be used for mitigation areas of two acres or less. An
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-217
+additional two sample plots shall be used for each additional acre of mitigation. Each sample plot shall
+cover at least 700 square feet.
+4. Areas of invasive species removed and proposed trees and shrubs to be replanted to meet the plant
+survival thresholds.
+C. Plant Survival. During the monitoring period, if survival of trees or shrubs drops below 80 percent of the
+initial required planting quantities, replacement plants shall be added to maintain 80 percent or greater
+survival of plantings. Prior to re-planting, the cause of plant mortality shall be determined and documented
+with a description of how the problem will be corrected.
+D. Invasive Species. Invasive plant coverage shall not exceed 20 percent of the mitigation area or cover 25
+square feet of contiguous area within the mitigation area. Invasive species that exceed these thresholds shall
+be removed prior to the submittal of the annual monitoring report.
+6. Financial guarantee, in the form of an instrument approved by the City, shall be submitted to the City before
+building permits are issued or, when no building permit is required, before development within the Resource
+Overlay commences. The guarantee shall be in an amount adequate to cover 110 percent of the cost of performing
+the mitigation. The City will release the guarantee at the end of the two-year monitoring period or earlier if the City
+determines that the trees and shrubs have been successfully established.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025
+60.37.50. Alternative Review
+
+[ORD 4859; January 2025]
+1. Applicants who cannot or choose not to comply with the standards of Sections 60.37.30, 60.37.35, 60.37.40, or
+60.37.45 may submit a Resource Overlay – Alternative Review application pursuant to Section 40.70.15.4. The
+Alternative Review application shall include the information described in Sections 60.37.50.1.A through C and any
+additional information needed to demonstrate compliance with the approval criteria.
+A. Alternatives Analysis and Impact Evaluation. An alternatives analysis and impact evaluation shall be required
+to determine compliance with the approval criteria and to evaluate development alternatives for a particular
+property. For utility projects undertaken by public utilities on property that is not owned by the utility, the
+utility is not required to map or provide any information about the property except for the area within 100
+feet of the location of the proposed disturbance area of the utility’s project. The alternatives analysis and
+impact evaluation shall include all of the following items:
+1. Identification and assessment of the ecological functions provided by the habitat areas within the
+Resource Overlay on the project site, including:
+a. Hydrologic Function (water storage and delay)
+b. Water Quality Function (sediment stabilization and retention, phosphorous retention, and nitrate
+removal and retention)
+c. Aquatic Habitat Support Function (for anadromous and/or resident species)
+d. Terrestrial Habitat (for invertebrates, native plant diversity, pollinators, birds, reptiles, amphibians,
+and mammals)
+e. Stream Temperature Moderation
+2. Documentation of the site conditions or circumstances that make it physically difficult or impossible to
+develop an otherwise acceptable proposal without disturbing an area of the Resource Overlay that
+exceeds the disturbance limits in Sections 60.37.30 and 60.37.40.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-218
+3. Evaluation of at least three practicable alternative designs or methods of development, with an analysis
+of the total disturbance area of each alternative and the resulting impacts on the ecological functions
+provided by the habitat areas within the Resource Overlay. The evaluation shall include an explanation
+of the rationale behind choosing the preferred alternative and list measures that will be taken to avoid,
+minimize, and mitigate for adverse impacts to ecological functions.
+4. With the exception of the standard(s) subject to the alternative review, documentation that all other
+applicable Resource Overlay standards are met.
+5. The Alternatives Analysis and Impact Evaluation shall be prepared and signed by a knowledgeable and
+qualified professional, such as a professional wetland scientist, wildlife biologist, botanist, or other
+appropriate and knowledgeable discipline.
+B. Mitigation Plan for Alternative Review. The purpose of a mitigation plan is to compensate for impacts that
+result from the chosen development alternative as identified in the impact evaluation. The mitigation plan
+shall either demonstrate compliance with the requirements of Section 60.37.45 or present an alternative
+mitigation plan that includes the following:
+1. An explanation of how the proposed mitigation will compensate for the impacts to ecological functions
+described in the impact evaluation. The mitigation that would be required under Section 60.37.45 is
+assumed to be the baseline mitigation required to compensate for an average level of ecological
+functions resulting from impacts to the Resource Overlay.
+2. Documentation of permits or concurrence from Army Corps, DSL, and DEQ, if applicable.
+3. A list of all parties responsible for implementing and monitoring the mitigation plan and, if mitigation
+will occur off-site, the names of the owners of property where mitigation plantings will occur and
+documentation of a deed restriction.
+4. The mitigation site monitoring, success criteria, and reporting plan.
+5. A complete list of proposed mitigation plantings and locations.
+6. If mitigation is proposed outside the Cooper Mountain Plan area, a narrative description of why
+mitigation cannot be completed within the plan area.
+7. The Alternative Mitigation Plan shall be prepared and signed by a knowledgeable and qualified natural
+resource professional, such as a professional wetland scientist, wildlife biologist, botanist, or other
+appropriate and knowledgeable discipline.
+C. Development Guidelines for Alternative Review.
+1. Avoid intrusion. The Alternatives Analysis shall document the site conditions or circumstances that make
+it physically difficult or impossible to develop an otherwise acceptable proposal without disturbing an
+area of the Resource Overlay that exceeds the disturbance limits in Sections 60.37.30 and 60.37.40.
+2. Minimize impacts. If there is no practicable alternative that will avoid disturbance of the Resource
+Overlay beyond the allowable limits of this section, the proposal shall minimize the total disturbance
+area and minimize impacts to ecological functions of the disturbed habitat areas within the Resource
+Overlay to the extent practicable. The proposed development shall be located, designed, and
+constructed to minimize grading, removal of native vegetation, disturbance and removal of native soils,
+adverse hydrological impacts on water resources, and impacts on wildlife corridors and fish passage.
+3. Mitigate impacts. The development shall mitigate for impacts in accordance with Section 60.37.45 or in
+an alternative mitigation plan that provides the equivalent quantity and of plantings and compensates
+for the impacts to ecological functions of disturbed habitat areas.
+2. Financial guarantee, in the form of an instrument approved by the City, shall be submitted to the City before
+building permits are issued, or when no building permit is required, before development within the Resource
+Overlay commences. It shall be in an amount adequate to cover 110 percent of the cost of performing the
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-219
+mitigation. The City will release the guarantee at the end of the two-year monitoring period, or before, if it
+determines that the trees and shrubs have been successfully established.
+[ORD 4859, 01/02/2025]
+Effective on: 1/2/2025

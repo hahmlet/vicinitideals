@@ -782,6 +782,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # for its dead-end length (FOLLOWUPS 168): a fire district's guide,
         # numbered by the fire code it applies, not by any Canby section.
         "or/clackamas/canby/cfd.conditions-of-construction.txt",
+        # Beaverton EDM Standard Drawing 211, stored 2026-11-28 (FOLLOWUPS 222)
+        # for the residential driveway approach width EDM 210.21.H.1 sends to
+        # it: a drawing sheet, as P100 and P200, answering for no section.
+        "or/washington/beaverton/edm.sd.211.residential-driveway.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 
