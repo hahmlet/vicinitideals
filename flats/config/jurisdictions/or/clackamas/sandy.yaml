@@ -343,6 +343,36 @@ code:
   allow_thin: true
 
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
+  # (the target is not held).
+  "15.30":
+    outcome: design
+    note: >-
+      Chapter 15.30, Dark Sky Ordinance: street, streetscape and parking lot lighting "shall
+      conform to" it (17.84/17.84.80.txt#L55, 17.90/17.90.120.txt#L552, 17.96/17.96.60.txt#L36,
+      17.98/17.98.150.txt#L5). Fixture and illumination standards; takes no ground.
+  "15.32":
+    outcome: other_building
+    note: >-
+      "The sign shall be subject to the requirements of SMC 15.32." (17.62/17.62.40.txt#L35,
+      17.62/17.62.80.txt#L47). Signs.
+  "15":
+    outcome: procedure
+    note: >-
+      Title 15 building permits: fences over seven feet and walls over 30 inches "require a
+      building permit in accordance with Title 15" (17.74/17.74.40.txt#L103,
+      17.74/17.74.50.txt#L10). A permit, not a siting standard.
+  "12":
+    outcome: design
+    note: >-
+      Title 12 street and sidewalk construction standards and reimbursement agreements
+      (17.84/17.84.30.txt#L63, 17.100/17.100.100.txt#L5, 17.84/17.84.50.txt#L157). How public
+      improvements are built and paid for; their widths are set in 17.84 and the TSP, not here.
+  "92":
+    outcome: other_path
+    note: >-
+      "The final map shall include a boundary survey, which complies with ORS Chapters 92 and
+      209." (17.100/17.100.30.txt#L90). A plat; no pod declares plat: unit_lots.
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "197.360":
     outcome: other_path

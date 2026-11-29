@@ -496,6 +496,77 @@ definitions:
 #   The 28.040 crossref ruling (an exemption list inside Chapter 2's definition of Development,
 #   which can only narrow what counts as development) went with it: the chapter now resolves it.
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
+  # (the target chapter is not held; each note says what the sentence settles).
+  "44":
+    outcome: other_building
+    note: >-
+      "6. Chapter 44 CDC, Fences." in each zone's list of other applicable standards
+      (08/08.090.txt#L15, and fifteen more). The pod builds no fence; a fence chapter limits a
+      fence somebody chooses to put up, and none is needed for the building, its parking or its
+      drive.
+  "65":
+    outcome: other_path
+    note: >-
+      "1. Chapter 65 CDC, Non-conforming Uses Involving a Structure." under "may be applicable
+      in certain situations" (08/08.020.txt#L16-L18). Continuing an existing non-conforming use;
+      the pod is a new conforming use.
+  "67":
+    outcome: other_path
+    note: >-
+      "3. Chapter 67 CDC, Non-conforming Uses of Land." under "may be applicable in certain
+      situations" (08/08.020.txt#L16-L22). Continuing an existing non-conforming use; the pod is
+      a new conforming use.
+  "5.400":
+    outcome: other_building
+    note: >-
+      "These uses are subject to the nuisance provisions found in Section 5.400 et seq." closes
+      the agricultural and horticultural use, poultry and livestock (08/08.050.txt#L11-L12).
+      Not a dwelling.
+  "36":
+    outcome: other_building
+    note: >-
+      "Manufactured dwelling park, subject to the provisions of Chapters 36 and 55 CDC"
+      (13/13.050.txt#L5) and "Manufactured home subdivision subject to ... Chapter 36 CDC"
+      (13/13.060.txt#L11); 59/59.100.txt#L7 "Chapter 36 CDC, Manufactured Homes". Not the
+      factory-built attached townhome this screen places.
+  "52.109":
+    outcome: other_building
+    note: >-
+      Temporary and Sunday signs in the public right-of-way "in accordance with a resolution
+      adopted pursuant to CDC 52.109(D)" / "(E)" (02/02.030.txt#L1233, #L1322). Signs.
+  "99":
+    outcome: procedure
+    note: >-
+      Chapter 99 CDC, Procedures for Decision-Making: a protection area permit "shall be
+      processed pursuant to the provisions of Chapter 99 CDC ... Quasi-Judicial"
+      (28.river-protection.txt#L175), notice and appeals (L185, L189), and the definition of a
+      review (02/02.030.txt#L1169). Process only; the Chapter 28 area itself is the open item in
+      FOLLOWUPS 105 (needs a quadfit overlay).
+  "24":
+    outcome: other_path
+    note: >-
+      Planned unit development: zone standards "may be modified for developments under the
+      planned unit development provisions of Chapter 24 CDC" (18/18.070.txt#L22,
+      19/19.070.txt#L21), an applicant's election the screen does not make. The one place a PUD
+      "may be required" is HCA-dominated land under Chapter 28 (28.river-protection.txt#L349),
+      which is the open Chapter 28 item, not this row.
+  "85.200":
+    outcome: other_path
+    note: >-
+      Land division standards. In R-2.1 "Single-family detached residential units, subject to
+      the provisions of CDC 85.200(J)(8)" with detached duplex/triplex/quadplex units, and
+      manufactured homes (16/16.050.txt#L15-L23) -- detached units, not the attached pod; the
+      other mentions are block length and subdivision paths (48/48.025.txt#L66, #L71;
+      48/48.080.txt#L7), a plat no pod declares.
+  "32":
+    outcome: fetch
+    note: >-
+      Chapter 32 CDC, Water Resource Area Protection: "Any water resource or riparian area
+      identified in the West Linn WRA Map and the adjacent area of varying widths, established
+      pursuant to Chapter 32 CDC, in which development activities are restricted"
+      (02/02.030.txt#L1519; 59/59.100.txt#L9). A mapped area with a width on the lot; neither
+      the chapter nor the WRA map is held. Same shape as Chapter 28.
   "34": >-
     Accessory Structures, Accessory Dwelling Units, and Accessory Uses, and the twenty-two mentions
     are two sentences. Every zone chapter says "Accessory uses are allowed in this zone as provided by

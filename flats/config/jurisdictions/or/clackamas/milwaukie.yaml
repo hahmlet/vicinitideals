@@ -726,6 +726,99 @@ readings:
       building, and a maximum in any case.
     fingerprint: 7986e09682f5f655
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
+  # (the target is not held).
+  "16.32":
+    outcome: other_path
+    note: >-
+      Chapter 16.32 Tree Code: "The regulations in Chapter 16.32 Tree Code apply in addition to
+      the regulations in this chapter" (19.401/19.401.8.txt#L32; 19.402/19.402.2.txt#L5 and
+      thirteen more). No tree limit holds a lot anywhere (rulings.yaml
+      2026-11-01-trees-ignored-entered-per-lot); a teammate marks a lot with trees YELLOW.
+  "16.32.042":
+    outcome: other_path
+    note: >-
+      Tree Planting Standards and tree removal in the Tree Code (19.402/19.402.11.txt#L94-L95,
+      19.402/19.402.6.txt#L142, 19/19.201.txt#L415). Trees: rulings.yaml
+      2026-11-01-trees-ignored-entered-per-lot.
+  "16.32.044":
+    outcome: other_path
+    note: >-
+      The Type B tree permit process and its mitigation fees (19.402/19.402.6.txt#L60, #L87;
+      19.402/19.402.4.txt#L43). Trees: rulings.yaml 2026-11-01-trees-ignored-entered-per-lot.
+  "19.1004":
+    outcome: procedure
+    note: >-
+      Type I review procedure: "subject to Type I review per Section 19.1004"
+      (19.402/19.402.6.txt#L3, 19.402/19.402.15.txt#L45, 19.311/19.311.15.txt#L23). Process only;
+      the review tiers are rulings.yaml 2026-10-14-review-tiers.
+  "19.1005":
+    outcome: procedure
+    note: >-
+      Type II review procedure: variances, fence-top barbed wire, WQR/HCA activities "subject to
+      Type II review ... per Section 19.1005" (19/19.511.txt#L62, #L123; 19.402/19.402.7.txt#L3).
+      Process only.
+  "19.1006":
+    outcome: procedure
+    note: >-
+      Type III review procedure (19.308/19.308.3.txt#L23, 19.402/19.402.8.txt#L3,
+      19.311/19.311.15.txt#L27). Process only.
+  "19.1007":
+    outcome: procedure
+    note: >-
+      Notice and public hearing for planned developments (19.311/19.311.10.txt#L5,
+      19.311/19.311.11.txt#L5, 19.311/19.311.16.txt#L4). Process only.
+  "19.902":
+    outcome: procedure
+    note: >-
+      Amendments to the code, Comprehensive Plan and Zoning Map "subject to the provisions of
+      Section 19.902" (19/19.101.txt#L5, 19/19.102.txt#L4, 19.107/19.107.3.txt#L3). A
+      legislative or quasi-judicial change, not a standard.
+  "19.911.3":
+    outcome: other_path
+    note: >-
+      Type II variance to the detailed design standards of 19.505.1 ("An applicant may request a
+      variance ... pursuant to Subsection 19.911.3.B", 19.505/19.505.1.txt#L148, and in
+      19.505.4, .5 and .7). A relief the applicant may ask for; the screen never assumes a
+      variance.
+  "19.911.4":
+    outcome: other_path
+    note: >-
+      Type II variance criteria; the lot-coverage rows say such a variance "is prohibited"
+      (19.301/19.301.5.txt#L32, 19.302/19.302.5.txt#L43; 19/19.511.txt#L187). A relief the screen
+      never assumes.
+  "14":
+    outcome: other_building
+    note: >-
+      Title 14 Signs: "In addition to signage permitted in Title 14 Signs" and "All signs must
+      comply with Title 14 Signs" (19.312/19.312.6.txt#L138, #L140). Signs.
+  "8.08":
+    outcome: other_building
+    note: >-
+      Noise control standards for commercial and industrial uses ("must not produce off-site
+      impacts that create nuisances ... or the noise control standards established in Chapter
+      8.08", 19.309/19.309.4.txt#L41, 19.310/19.310.5.txt#L34, 19.312/19.312.6.txt#L78). An
+      operating limit, takes no ground.
+  "17":
+    outcome: other_path
+    note: >-
+      Title 17 Land Division (19.311/19.311.9.txt#L44, 19.402/19.402.13.txt#L4,
+      19.402/19.402.14.txt#L34). A plat; no pod declares plat: unit_lots.
+  "17.08":
+    outcome: other_path
+    note: >-
+      Land division and lot consolidation definitions (19.402/19.402.13.txt#L3, #L5). A plat; no
+      pod declares plat: unit_lots.
+  "19.1100":
+    outcome: procedure
+    note: >-
+      "Annexations shall be adopted by ordinance pursuant to Chapter 19.1100"
+      (19.107/19.107.6.txt#L4, 19.108/19.108.3.txt#L4). Annexation.
+  "5401":
+    outcome: other_building
+    note: >-
+      42 USC 5401, the federal manufactured housing construction standards, in the definition of
+      a manufactured home (19/19.201.txt#L598). Not this building.
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "329A":
     outcome: other_building
