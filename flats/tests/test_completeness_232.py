@@ -23,7 +23,7 @@ from flats.rules.loader import load_rules
 from flats.rules.resolver import RuleSet
 from flats.score.paper import court_depth, drive_width
 from flats.score.slack import Verdict
-from flats.score.screen import Triage
+from flats.score.screen import LotFacts, Triage
 from flats.tests.test_open_space_leftover import COVERED_SQFT, NO_RELIEF, check, rules, run
 
 pytestmark = pytest.mark.unit
@@ -71,6 +71,29 @@ def test_fairview_impervious_cap_binds_where_building_coverage_passes(rule_set: 
     assert short.triage is Triage.red
     ok = run(rules(max_impervious_pct=rm))
     assert check(ok, "impervious_pct").verdict is Verdict.passes
+
+
+def test_fairview_townhouse_overlay_building_coverage_is_its_own_cell(rule_set: RuleSet) -> None:
+    # Row 15 prints 50 in the Townhouse Overlay column and 60 in RM; the
+    # zone used to inherit RM's 60 through `like: RM`.
+    toz = rule_set.resolve(FAIRVIEW, "RM/TOZ").values["max_coverage_pct"]
+    rm = rule_set.resolve(FAIRVIEW, "RM").values["max_coverage_pct"]
+    assert (toz.value, rm.value) == (50, 60)
+    text = _text(toz.prov.quote)
+    assert "Maximum Building Coverage" in text and quotes_the_number(text, 50)
+    assert toz.prov.quote.endswith("#L219,L223")
+
+
+def test_fairview_townhouse_overlay_coverage_binds_between_fifty_and_sixty(rule_set: RuleSet) -> None:
+    toz = rule_set.resolve(FAIRVIEW, "RM/TOZ").values["max_coverage_pct"].value
+    rm = rule_set.resolve(FAIRVIEW, "RM").values["max_coverage_pct"].value
+    # 2,016 sq ft of building on 3,800 sq ft: 53 percent.
+    lot = LotFacts(lot_sqft=3800, frontage_ft=60, lot_width_ft=60)
+    under_toz = run(rules(max_coverage_pct=toz), lot=lot, relief=NO_RELIEF)
+    assert check(under_toz, "coverage_pct").verdict is Verdict.fails
+    assert under_toz.triage is Triage.red
+    under_rm = run(rules(max_coverage_pct=rm), lot=lot, relief=NO_RELIEF)
+    assert check(under_rm, "coverage_pct").verdict is Verdict.passes
 
 
 # --- Sherwood: the stall and the aisle -----------------------------------------

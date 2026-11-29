@@ -2342,6 +2342,19 @@ zones:
       url: https://ecode360.com/50509420
       retrieved: '2026-11-29'
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L229"
+    # Table 19.30.030.A row 15, "Maximum Building Coverage", read 2026-11-29
+    # (FOLLOWUPS 232). Five cells for five columns, 50 / 50 / 50 / 50 / 60:
+    # the Townhouse Overlay column prints 50 where the RM base prints 60, and
+    # until now this zone inherited RM's 60 through `like: RM` -- ten points
+    # of building coverage the overlay does not allow. Held here as a local
+    # value, the stricter cell, as with the height and impervious rows; it
+    # settles this one row only.
+    max_coverage_pct:
+      value: 50
+      cite: FMC Table 19.30.030.A, row 15, Townhouse Overlay column
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L219,L223"
     like: RM
       # 19.163.030(C)(1), the citywide landscape area standard for residential
       # districts, read 2026-08-26. The chapter reaches "all developments

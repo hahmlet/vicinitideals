@@ -1230,7 +1230,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 9 -> 13 on 2026-11-09 (rel6: pagecheck-findings 4 -> 9 plus multco-pockets +4).
     # 13 -> 14 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "corner_access_street": 14,
-    "max_impervious_pct": 20,
+    # 20 -> 27 on 2026-11-29 (rel14-a, FOLLOWUPS 232): Fairview R-6, R-7.5, R-10, R/SFLD, RM,
+    # RM/TOZ and VSF take Table 19.30.030.A row 16 (impervious area coverage).
+    "max_impervious_pct": 27,
     "min_average_lot_width_ft": 4,
     "setback_street_off_corridor_ft": 6,
     "setback_street_across_nonresidential_ft": 4,
