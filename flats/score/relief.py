@@ -123,6 +123,10 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # no-openings line (ORSC Table R302.1; FOLLOWUPS 186): no zoning
         # adjustment opens a window there (Steph 2026-11-12, exclude).
         "wall_opening_gap_ft",
+        # A parking court Hillsboro's South Hillsboro / Witch Hazel Village
+        # South districts admit only in a PUD (12.65.520.G, 12.68.520.E):
+        # Steph 2026-11-28, "Red" (flats.score.court_ban).
+        "parking_court",
     }
 )
 

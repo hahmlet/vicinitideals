@@ -286,7 +286,10 @@ def _screen(**lot_facts: object):
     lot = facts(street_lines_ft=(80.0,), lot_sqft=9000, inside_ugb=True, driveway_spacing="clear", **lot_facts)
     cfg = configure(lot, DESIGN, observed={**PLAIN, CORE: False, FAR: False})
     got = rules.resolve(HILLSBORO, "MU-VTC", cfg.conditions)
-    got = dataclasses.replace(got, verdict=Verdict.trusted, untrusted=())
+    # South Hillsboro's PUD-only parking court (Steph 2026-11-28, RED) is
+    # taken out so the fixture stays the GREEN lot this test holds back.
+    values = {k: v for k, v in got.values.items() if k != "parking_court_prohibited"}
+    got = dataclasses.replace(got, values=values, verdict=Verdict.trusted, untrusted=())
     return screen(
         got, lot, DESIGN, fit(), policy=slack.SlackPolicy(tolerance={"fit_ft": 0.5}),
         relief=relief.load_policy(), config=cfg,

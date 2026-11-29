@@ -2890,6 +2890,7 @@ _CHECK_WORDS = {
     "min_density_du_per_acre": "fewer homes per acre than required",
     "parking_stalls": "fewer parking spaces than required",
     "parking_cap": "more parking spaces than allowed",
+    "parking_court": "the plan parks in a shared parking court, which this plan district allows only as part of a planned unit development (PUD), not on an ordinary lot",
     "covered_parking": "covered parking required",
     "open_space_pct": "less open space than required",
     "open_space_sqft": "less open space than required",

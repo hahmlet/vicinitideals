@@ -642,9 +642,16 @@ defaults:
 #   feet wide (L815-L817), and applies 12.50.715 C to plexes unless it
 #   conflicts with 12.65.710 (L1302-L1304). Its alley-access rule is for
 #   single detached, townhouse and duplex developments (L1051-L1053).
+#   Its parking-court sentence (12.65.520.G, 12.65.520.txt#L30-L31: courts
+#   only "as part of a PUD application") IS encoded, per zone, as
+#   parking_court_prohibited (Steph 2026-11-28, "Red").
 # - Witch Hazel Village South (12.68): applies 12.50.715 as written
 #   (12.68.715.txt#L1-L2); its alley rule is
-#   the same three types (L606-L608).
+#   the same three types (L606-L608). Its parking-court sentence
+#   (12.68.520.E, 12.68.520.txt#L23-L24) is the same as South Hillsboro's
+#   and falls under the same ruling, but is NOT encoded: no WHVS boundary is
+#   held (Figure 12.68.020-A, 12.68.020.txt#L3; community-plan-areas.geojson
+#   holds "Witch Hazel Village Plan Area", which is 12.67, not 12.68).
 # - Hawthorn Farm (12.63), North Hillsboro Industrial (12.66) and Witch
 #   Hazel Village (12.67): no hit for "quadplex", "plex" or "middle
 #   housing".
@@ -700,6 +707,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -819,6 +838,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -962,6 +993,18 @@ zones:
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
       cite: Hillsboro CDC Table 12.21.320-1, Housing Types in the R-7 Zone (Quadplex P)
@@ -1076,6 +1119,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -1204,6 +1259,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -1903,6 +1970,18 @@ zones:
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
       cite: Hillsboro CDC Table 12.22.120-1, Housing Types Permitted in the MR-1 Zone (Quadplex P)
@@ -2094,6 +2173,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -2306,6 +2397,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       value: true
@@ -3610,6 +3713,18 @@ zones:
       value: 8
       cite: Hillsboro CDC 12.65.710.D.2.b, South Hillsboro side elevations, individual side windows a minimum of 8 percent of the total area of the side elevations
       quote: "or/washington/hillsboro/12.65/12.65.710.txt#L3,L5,L20,L27-L28"
+      via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
+    parking_court_prohibited:
+      # FOLLOWUPS 222. South Hillsboro Plan District only (12.65.020.A):
+      # 12.65.520.G admits "court yards and parking courts" as alternative
+      # access only "as part of a PUD application". Steph 2026-11-28, a
+      # quadplex on an ordinary lot there: "Red" (rulings.yaml
+      # 2026-11-28-hillsboro-pud-parking-court-red). Check parking_court,
+      # no relief (flats/score/court_ban.py).
+      only_when: [south_hillsboro_plan_district]
+      value: true
+      cite: Hillsboro CDC 12.65.520.G, alternative access such as parking courts only as part of a PUD application (Steph 2026-11-28, Red)
+      quote: "or/washington/hillsboro/12.65/12.65.520.txt#L30-L31"
       via: "or/washington/hillsboro/12.65/12.65.020.txt#L2-L3"
     quadplex_allowed:
       # The South Hillsboro Plan District: "flag lots are prohibited within

@@ -144,7 +144,7 @@ PLAIN = {
 }
 
 
-def _screen(corpus: RuleSet, observed: dict):
+def _screen(corpus: RuleSet, observed: dict, *, court_ban: bool = False):
     # The driveway is read clear of Hillsboro's spacing standards (FOLLOWUPS
     # 205); unread, that alone holds the lot YELLOW.
     lot = facts(street_lines_ft=(80.0,), lot_sqft=9000, inside_ugb=True, driveway_spacing="clear")
@@ -153,6 +153,13 @@ def _screen(corpus: RuleSet, observed: dict):
     # The colour once the corpus is signed, as the bridge reports it
     # (flats.ingest.quadfit._if_signed).
     got = dataclasses.replace(got, verdict=Verdict.trusted, untrusted=())
+    if not court_ban:
+        # Every MU-VTC lot is in the South Hillsboro plan district, where a
+        # parking court is RED (12.65.520.G; Steph 2026-11-28). These tests
+        # are about the cores, so the court ban is taken out of the way here
+        # and proved separately (test_the_court_ban_reds_every_core_answer).
+        values = {k: v for k, v in got.values.items() if k != "parking_court_prohibited"}
+        got = dataclasses.replace(got, values=values)
     return screen(
         got, lot, DESIGN, fit(), policy=slack.SlackPolicy(tolerance={"fit_ft": 0.5}),
         relief=relief.load_policy(), config=cfg,
@@ -185,6 +192,13 @@ def test_a_lot_inside_a_core_is_red_with_the_flag(corpus: RuleSet) -> None:
         assert check(got, "min_stories").verdict is slack.Verdict.fails
         assert got.colour is Colour.red
         assert _flagged(got)
+
+
+def test_the_court_ban_reds_every_core_answer(corpus: RuleSet) -> None:
+    for answered in ({CORE: False, FAR: False}, {CORE: False}, {CORE: True}, {}):
+        got = _screen(corpus, answered, court_ban=True)
+        assert check(got, "parking_court").verdict is slack.Verdict.fails
+        assert got.colour is Colour.red
 
 
 def test_a_lot_the_core_line_cuts_is_yellow_never_green(corpus: RuleSet) -> None:
