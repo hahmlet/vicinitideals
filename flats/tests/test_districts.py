@@ -719,6 +719,13 @@ RULINGS: dict[str, dict[str, str]] = {
         # declared the last plan district chapters.
         "FAR": "not-a-zone: floor area ratio, a measure (33.562.txt#L195, 'an FAR of 1:1').",
         "NORTH": "not-a-zone: a map's north arrow, 33.515.txt#L1555 ('A NORTH').",
+        # Surfaced 2026-11-28 when FOLLOWUPS 222 (flats/pdx-overlay-chapters)
+        # declared the Cascade Station chapter.
+        "CS/PIC": (
+            "not-a-zone: the abbreviated name of the Cascade Station/Portland "
+            "International Center plan district (33.508.txt#L47), a plan "
+            "district, not a base zone."
+        ),
     },
     "or/washington/_unincorporated": {
         # Twelve tokens surfaced 2026-10-31 when FOLLOWUPS 73 batch 8 cut the

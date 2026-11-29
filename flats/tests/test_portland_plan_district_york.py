@@ -1,17 +1,21 @@
 """Portland's York plan district (33.597), FOLLOWUPS 222 (2026-11-28).
 
-The completeness check found York never read. Only RICAP 11's amendment
-exhibit of 33.597.135 is stored: "The nonresidential use requirement applies
-on sites in the EX zone", and in Subdistricts B and C at least .5 sq ft of
-floor area must be non-residential for each sq ft of site area. Four homes
-have none. The rest of the chapter (D.2-3 included) is not stored and no
-zoning layer is held to cut the outline to EX, so the whole York outline
-joins the ``pdx_plan_district_unmeasured`` tracing: a held lot, never a
-GREEN and never a RED on this alone.
+The completeness check found York never read. The full chapter is now stored
+(or/multnomah/portland/33.597.txt) and read end to end: "The nonresidential
+use requirement applies on sites in the EX zone" (33.597.135.A), and in
+Subdistricts B and C, D, and E and F alike at least .5 sq ft of floor area
+must be in a non-residential use for each sq ft of site area, adjustments
+prohibited. Four homes have none. The hold first took the whole outline;
+it is cut to the EX land the rule reaches, Subdistricts B, D, E and F
+(plan-subdistricts.geojson): A and C are EG1 on the city's zoning map.
+Held, never a GREEN and never a RED on this alone (a covenant may move the
+requirement to another building, 135.D.1.c).
 
-What is guarded: the quoted lines say what the hold claims; the York outline
-is in the tracing; a lot drawn inside York reads the hold true and the same
-lot, unheld, is GREEN where held it is YELLOW; and the cite names 33.597.
+What is guarded: the quoted lines say what the hold claims; Subdistricts B,
+D, E and F are in the tracing and A is not; a lot drawn inside Subdistrict D
+reads the hold true, and the same lot, unheld, is GREEN where held it is
+YELLOW; a lot inside Subdistrict A does not read it; and the cites name
+135's D.2.a and D.3.a.
 """
 
 from __future__ import annotations
@@ -38,7 +42,7 @@ pytestmark = pytest.mark.unit
 PORTLAND = "or/multnomah/portland"
 HOLD = "pdx_plan_district_unmeasured"
 TRACING = f"{PORTLAND}/plan-district-unmeasured-lots.geojson"
-QUOTE = "or/multnomah/portland/amended/ricap11.txt#L3759-L3760,L3805-L3806"
+QUOTE = "or/multnomah/portland/33.597.txt#L87-L88,L109,L111-L113,L144-L145,L185-L186"
 
 
 @pytest.fixture(scope="module")
@@ -53,33 +57,50 @@ def _york():
     return unary_union([shape(f["geometry"]) for f in data["features"] if f["properties"]["PLDIST"] == "YO"])
 
 
-def test_the_quote_says_ex_and_half_a_square_foot() -> None:
+def _sub(letter: str):
+    data = json.loads((loader.AREAS_ROOT / f"{PORTLAND}/plan-subdistricts.geojson").read_text(encoding="utf-8"))
+    (g,) = [
+        shape(f["geometry"])
+        for f in data["features"]
+        if f["properties"]["PLDIST"] == "YO" and f["properties"]["SUBDIST"] == f"SUBDISTRICT {letter}"
+    ]
+    return g
+
+
+def test_the_quote_says_ex_half_a_square_foot_and_no_adjustments() -> None:
     text = " ".join(ProvenanceStore().quote(QUOTE).split())
     assert "applies on sites in the EX zone" in text
-    assert "at least .5 square feet of floor area must be in a non-residential use" in text
-    assert "subdistricts B and C" in text
+    assert "In subdistricts B and C, at least .5 square feet of floor area must be in a" in text
+    assert "In Subdistrict D, at least .5 square feet" in text
+    assert "In Subdistricts E and F, at least .5 square feet" in text
+    assert "Adjustments to the regulation in the section are prohibited" in text
 
 
-def test_the_whole_york_outline_is_in_the_tracing() -> None:
-    york = _york()
-    assert york.area > 40 * 43_560
-    assert load_area(TRACING).buffer(1.0).contains(york)
+def test_the_ex_subdistricts_are_in_the_tracing_and_a_is_not() -> None:
+    york, traced = _york(), load_area(TRACING)
+    bdef = unary_union([_sub(k) for k in "BDEF"]).intersection(york)
+    assert bdef.area > 40 * 43_560
+    assert traced.buffer(1.0).contains(bdef)
+    a = _sub("A")
+    assert traced.intersection(a).area < 0.01 * a.area
+    assert traced.intersection(york).area < bdef.area + 43_560
 
 
 def test_the_tracing_and_the_cites_name_york() -> None:
     src = json.loads((loader.AREAS_ROOT / TRACING).read_text(encoding="utf-8"))["source"]
-    assert "York (33.597)" in src["map"] and "york" in src["inputs"]
+    assert "York (33.597), Subdistricts B, D, E and F" in src["map"] and "york" in src["inputs"]
     portland = loader.load_rules()[PORTLAND]
     (area,) = [a for a in portland.drawn_areas.values() if a.condition == HOLD]
-    assert "33.597.135" in (area.cite or "") and "EX" in area.zones
+    assert "33.597.135.A, C, D.1.a, D.2.a, D.3.a" in (area.cite or "") and "EX" in area.zones
+    assert "EG1" not in area.zones
     import yaml
 
     raw = yaml.safe_load((loader.CONFIG_ROOT / f"{PORTLAND}.yaml").read_text(encoding="utf-8"))
-    assert "33.597.135" in raw["zones"]["EX"]["quadplex_allowed"]["qualified_by"]["cite"]
+    assert "33.597.135.A, D.1.a, D.2.a and D.3.a" in raw["zones"]["EX"]["quadplex_allowed"]["qualified_by"]["cite"]
 
 
-def _york_lot(corpus, w: float = 100.0, d: float = 200.0, zone: str = "EX"):
-    pt = _york().representative_point()
+def _york_lot(corpus, w: float = 100.0, d: float = 200.0, zone: str = "EX", sub: str = "D"):
+    pt = _sub(sub).representative_point()
     x0, y0 = pt.x - w / 2, pt.y - d / 2
     edges = [
         [x0, y0, x0 + w, y0, "F"],
@@ -123,10 +144,19 @@ def _screen(corpus, lot):
 
 
 def test_an_ex_lot_in_york_reads_the_hold(corpus) -> None:
-    york = _york()
-    pt = york.representative_point()
-    assert york.contains(box(pt.x - 50, pt.y - 100, pt.x + 50, pt.y + 100))
-    assert _york_lot(corpus).observed.get(HOLD) is True
+    for sub in "BDEF":
+        lot_area = _sub(sub)
+        pt = lot_area.representative_point()
+        if lot_area.contains(box(pt.x - 50, pt.y - 100, pt.x + 50, pt.y + 100)):
+            assert _york_lot(corpus, sub=sub).observed.get(HOLD) is True, sub
+
+
+def test_a_lot_in_subdistrict_a_is_not_held(corpus) -> None:
+    # Subdistrict A is EG1 land; 33.597.135 reaches EX sites only.
+    a = _sub("A")
+    pt = a.representative_point()
+    assert a.contains(box(pt.x - 30, pt.y - 60, pt.x + 30, pt.y + 60))
+    assert _york_lot(corpus, w=60.0, d=120.0, sub="A").observed.get(HOLD) is not True
 
 
 def _york_pair(corpus, zone: str):
@@ -142,8 +172,8 @@ def _york_pair(corpus, zone: str):
 
 @pytest.mark.parametrize("zone", ["CM3", "RM2", "CX"])
 def test_a_york_lot_green_without_the_hold_is_yellow_with_it(corpus, zone: str) -> None:
-    # The outline is held whole (33.597 is not stored beyond 135), so a
-    # York lot of any held zone that would open is YELLOW and names the hold.
+    # A lot in Subdistrict D of any held zone that would open is YELLOW and
+    # names the hold (the zones are hypothetical: D is EX on the city's map).
     clear, held = _york_pair(corpus, zone)
     assert clear.colour is flag_plan.Colour.green, zone
     assert held.colour is flag_plan.Colour.yellow, zone
