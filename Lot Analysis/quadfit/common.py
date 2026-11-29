@@ -494,6 +494,14 @@ class JurisdictionRules(BaseModel):
     #: retired it.
     lot_width_measure: str | None = None
 
+    #: Further width measures, for a city whose tables print a SECOND width
+    #: row taken on another line (FOLLOWUPS 234): West Linn's "at front lot
+    #: line" (`front_line`) beside the average its own column carries,
+    #: Wilsonville's 4.001 mean (`mean_width`) beside the building line. s4
+    #: takes each facing the same front into `lot_widths_json`; s7 does not
+    #: judge them (FLATS's screen does, on the row each one answers).
+    extra_width_measures: list[str] = []
+
     #: How this city's code says to measure a lot's DEPTH, when it says. Ten
     #: of the thirteen cities that state a width or a depth define this, in
     #: three distinct forms -- `midpoints` (front lot line's midpoint to the

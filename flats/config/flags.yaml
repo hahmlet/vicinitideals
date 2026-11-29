@@ -753,7 +753,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-LOT-WIDTH-LINE:
-    description: "The zone states a lot width on a line the data did not measure on this lot: the width at the building line (the front setback line), or, where the table prints plain lot width, the mean width between the side lot lines"
+    description: "The zone states a minimum lot width and the data did not measure this lot's width on the line the code measures it on (at the front or building line, across the middle, or the average), so the lot is held, never passed on it"
     kind: categorical
     risk: possible
     severity: 6
@@ -761,7 +761,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot, design]
-    path: "Measure the lot width on the line the code names (Wilsonville 4.122, 4.123, 4.124 'at building line'; 4.001 the mean for RN and V); coordinator 2026-11-29, FOLLOWUPS 232"
+    path: "Measure the lot width on the line the code names (quadfit lot_width_measure / extra_width_measures, s4 lotdims); an irregular or flag lot, or a corner lot whose city names no one front, is measured by hand. Wilsonville coordinator 2026-11-29 (FOLLOWUPS 232), every city FOLLOWUPS 234"
     priority: next
     status: pending
     approved_by: null

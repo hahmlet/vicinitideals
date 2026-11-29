@@ -2947,7 +2947,7 @@ zones:
       # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
       # building line, the line the R, OTR and PDR tables name, so the mean is
       # held here as its own row beside it. Nothing measures it yet, so it
-      # holds the lot (screen LOT_WIDTH_HELD_WHERE, flag MEASURE-LOT-WIDTH-LINE,
+      # holds the lot (screen LOT_WIDTH_LINE, flag MEASURE-LOT-WIDTH-LINE,
       # coordinator 2026-11-29): never a pass, never a red.
       value: 40
       quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
@@ -3228,7 +3228,7 @@ zones:
       # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
       # building line, the line the R, OTR and PDR tables name, so the mean is
       # held here as its own row beside it. Nothing measures it yet, so it
-      # holds the lot (screen LOT_WIDTH_HELD_WHERE, flag MEASURE-LOT-WIDTH-LINE,
+      # holds the lot (screen LOT_WIDTH_LINE, flag MEASURE-LOT-WIDTH-LINE,
       # coordinator 2026-11-29): never a pass, never a red.
       value: 35
       quote: "or/clackamas/wilsonville/4/4.125.txt#L141-L145,L180"

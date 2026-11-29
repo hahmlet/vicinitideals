@@ -9,9 +9,10 @@ plain "lot width", which 4.001 defines as a mean; that is held as
 
 The coordinator's call (2026-11-29): "hold YELLOW any Wilsonville lot whose
 average width passes but whose width at the front setback line does not (or
-cannot be measured). Never a false GREEN. Test both." Elsewhere an unmeasured
-width stays unchecked and does not hold a lot; in Wilsonville it does
-(screen ``LOT_WIDTH_HELD_WHERE``, flag MEASURE-LOT-WIDTH-LINE).
+cannot be measured). Never a false GREEN. Test both." From FOLLOWUPS 234
+(rel14-e) the hold is every city's (screen ``LOT_WIDTH_LINE``, flag
+MEASURE-LOT-WIDTH-LINE), and s4 takes the mean as a second width
+(``extra_width_measures: [mean_width]``) so RN and V are measured, not held.
 """
 
 from __future__ import annotations
@@ -26,7 +27,6 @@ from flats.rules.loader import load_rules  # noqa: E402
 from flats.rules.resolver import RuleSet  # noqa: E402
 from flats.score.screen import (  # noqa: E402
     FACT_UNOBSERVED,
-    LOT_WIDTH_HELD_WHERE,
     LotFacts,
     Triage,
 )
@@ -54,10 +54,6 @@ def parcel(*, at_line: float | None, mean: float | None) -> LotFacts:
     )
 
 
-def test_only_wilsonville_holds_an_unmeasured_width() -> None:
-    assert LOT_WIDTH_HELD_WHERE == frozenset({WV})
-
-
 def test_a_wilsonville_lot_measured_wide_at_the_building_line_is_green() -> None:
     """The control: the same zone, the width measured, nothing held."""
     result = run(wilsonville(min_lot_width_ft=40), parcel(at_line=60.0, mean=None))
@@ -72,10 +68,12 @@ def test_a_wilsonville_lot_nobody_measured_at_the_building_line_is_held() -> Non
     assert held.triage is not Triage.green and held.triage is not Triage.red
     assert FACT_UNOBSERVED in held.reasons
     assert any(f.code == "MEASURE-LOT-WIDTH-LINE" for f in held.flags)
-    # The same lot anywhere else is still only unchecked (the corpus rule).
+    # The same lot anywhere else is held too (FOLLOWUPS 234): until
+    # 2026-11-29 it was only unchecked there, and could read GREEN.
     elsewhere = run(rules(min_lot_width_ft=40), parcel(at_line=None, mean=None))
     assert "min_lot_width_ft" in elsewhere.unchecked
-    assert elsewhere.triage is Triage.green
+    assert elsewhere.triage is not Triage.green and elsewhere.triage is not Triage.red
+    assert any(f.code == "MEASURE-LOT-WIDTH-LINE" for f in elsewhere.flags)
 
 
 def test_a_wide_mean_does_not_rescue_a_narrow_building_line() -> None:
@@ -89,8 +87,8 @@ def test_a_wide_mean_does_not_rescue_a_narrow_building_line() -> None:
 
 
 def test_a_wilsonville_mean_nobody_measured_holds_the_lot() -> None:
-    """RN and V print the mean. The bridge never measures it, so a lot that
-    clears the building line is still held on the row it could not read."""
+    """RN and V print the mean. Where s4 did not take it, a lot that clears
+    the building line is still held on the row it could not read."""
     result = run(wilsonville(min_lot_width_ft=40, **{FIELD: 40}), parcel(at_line=60.0, mean=None))
 
     assert FIELD in result.unchecked

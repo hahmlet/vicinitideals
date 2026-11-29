@@ -403,6 +403,8 @@ def test_every_declared_lot_measure_is_one_the_module_can_take():
     for name, j in rules.jurisdictions.items():
         if j.lot_width_measure is not None:
             assert j.lot_width_measure in WIDTH_MEASURES, name
+        for m in j.extra_width_measures:
+            assert m in WIDTH_MEASURES, (name, m)
         if j.lot_depth_measure is not None:
             assert j.lot_depth_measure in DEPTH_MEASURES, name
         if j.front_lot_line_rule is not None:

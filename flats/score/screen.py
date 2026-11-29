@@ -986,19 +986,19 @@ FRONTAGE_STREET_END = "min_frontage_street_end"
 #: reading clears it (FOLLOWUPS 191).
 CORNER_HOME_LOT = "corner_home_lot"
 
-#: A lot width a city states, on a lot nobody measured on the line the city
-#: measures it on. Elsewhere an unmeasured width is simply unchecked (a lot is
-#: never refused on a number nobody took); in these places it holds the lot
-#: instead, because the bridge's one width there is taken AT THE BUILDING LINE
-#: (quadfit ``lot_width_measure: building_line``) while two of the city's
-#: tables print the mean (``min_average_lot_width_ft``), which nothing
-#: measures. Wilsonville, coordinator 2026-11-29 (FOLLOWUPS 232): "hold
-#: YELLOW any Wilsonville lot whose average width passes but whose width at
-#: the front setback line does not (or cannot be measured). Never a false
-#: GREEN." Joins ``_checks``'s ``unmeasured``, so it reports as
-#: ``FACT_UNOBSERVED``: a question, never a pass, never a red.
+#: A lot width a zone states, on a lot nobody measured on the line the code
+#: measures it on (the width at the front or building line, or the average).
+#: It holds the lot: a lot is never refused on a number nobody took, and never
+#: passed on one either. Until 2026-11-29 this held only in Wilsonville
+#: (coordinator, FOLLOWUPS 232: "hold YELLOW any Wilsonville lot whose average
+#: width passes but whose width at the front setback line does not (or cannot
+#: be measured). Never a false GREEN."); everywhere else an unmeasured width
+#: was skipped and the lot could read GREEN on it (FOLLOWUPS 234). Every city
+#: now: a lot s4 could not measure (tier C or D, a corner lot whose city names
+#: no one front, a city whose definition names no line) is held. Joins
+#: ``_checks``'s ``unmeasured``, so it reports as ``FACT_UNOBSERVED``: a
+#: question, never a pass, never a red.
 LOT_WIDTH_LINE = "lot_width_line"
-LOT_WIDTH_HELD_WHERE: frozenset[str] = frozenset({"or/clackamas/wilsonville"})
 
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
@@ -2449,15 +2449,15 @@ def _checks(
         lot_check("min_lot_width_ft", lot.lot_width_ft, min_width)
     else:
         unchecked.append("min_lot_width_ft")
-        if width_answered and min_width is not None and rules.jurisdiction in LOT_WIDTH_HELD_WHERE:
+        if width_answered and min_width is not None:
             unmeasured.add(LOT_WIDTH_LINE)
     # And the same axis measured at the midpoints, where a code states that
     # standard too. It is not a stricter reading of the row above: a lot can
     # clear the front-line figure and fail this one, or the reverse, and a
     # screen holding one number for both would be wrong in whichever direction
-    # the lot happens to taper. Unmeasured stays unchecked, so this can refuse
-    # a lot that was measured narrow across the middle and can never refuse one
-    # nobody measured.
+    # the lot happens to taper. Unmeasured stays unchecked and holds the lot
+    # (``LOT_WIDTH_LINE``), so this can refuse a lot that was measured narrow
+    # across the middle and can never refuse, or pass, one nobody measured.
     min_avg, avg_answered = lot_standard(
         rules, "min_average_lot_width_ft", per_unit=per_unit, lots=design.units
     )
@@ -2466,7 +2466,7 @@ def _checks(
         lot_check("min_average_lot_width_ft", lot.avg_lot_width_ft, min_avg)
     else:
         unchecked.append("min_average_lot_width_ft")
-        if avg_answered and min_avg is not None and rules.jurisdiction in LOT_WIDTH_HELD_WHERE:
+        if avg_answered and min_avg is not None:
             unmeasured.add(LOT_WIDTH_LINE)
     # The other axis. Thirty-eight zones state a minimum lot depth and nothing
     # had ever compared a lot against one, so every last one of them arrived

@@ -3043,6 +3043,11 @@ jurisdictions:
     # states only the first.
     #   or/clackamas/west-linn/02.definitions.txt#L652
     lot_width_measure: side_midpoints
+    # And the FIRST row, "Minimum lot width at front lot line", taken across
+    # the lot at the front lot line (FOLLOWUPS 234). FLATS holds that row as
+    # min_lot_width_ft and this column's average as min_average_lot_width_ft.
+    #   or/clackamas/west-linn/08/08.070.txt#L18
+    extra_width_measures: [front_line]
     zones:
       - zone: R-40
         quadplex_allowed: true
@@ -3393,6 +3398,10 @@ jurisdictions:
     # holds those as min_average_lot_width_ft (unmeasured, so held).
     # Coordinator 2026-11-29: measure width the way the city defines it.
     lot_width_measure: building_line
+    # And the 4.001 mean RN and V print (FLATS min_average_lot_width_ft),
+    # taken too from FOLLOWUPS 234 so those rows are measured, not held.
+    #   or/clackamas/wilsonville/4/4.001.txt#L297
+    extra_width_measures: [mean_width]
     zones:
       - zone: R
         # WDC 4.113(.14) prints this zone's setbacks TWICE -- A for lots over
@@ -3749,6 +3758,19 @@ jurisdictions:
     zone_field: LUD
     require_inside_ugb: true
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # The two zones that state a width (R-5, R-24, East Hillsboro plan) take
+    # Hillsboro's rows, headed "Width (at front building plane)", so the width
+    # is taken at the front setback line, as Hillsboro's own:
+    #   or/washington/hillsboro/12.21/12.21.150.txt#L26
+    # (the county's own 106-121 "midway between the front and rear lot lines"
+    # is the plain term, which no width row here uses). Front lot line on a
+    # corner lot, 106-113.1: the narrowest frontage.
+    lot_width_measure: building_line
+    front_lot_line_rule: narrowest
     zones:
       - zone: "R-5"
         quadplex_allowed: true
@@ -4113,6 +4135,18 @@ jurisdictions:
     zoning_layer: zoning_hillsboro
     zone_field: DESCRIPTIO
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # Every table heads the row "Width (at front building plane)", which on a
+    # vacant lot is the front setback line (Gresham's reading):
+    #   or/washington/hillsboro/12.21/12.21.150.txt#L26
+    # 12.01.500 measures a corner lot from "1 of the front lot lines" (both
+    # streets are fronts), which names no one front, so no front rule is
+    # set: a corner lot stays unmeasured and held.
+    #   or/washington/hillsboro/12.01/12.01.500.txt#L344-L345
+    lot_width_measure: building_line
     zone_aliases:
       "SC-BP": "SCBP"
       "SID I-P": "I-P"
@@ -4518,6 +4552,21 @@ jurisdictions:
     zoning_layer: zoning_beaverton
     zone_field: ZONE_NAME
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # BDC 90, Lot Width: "The perpendicular distance measured between the
+    # mid-points of the two principal opposite side lot lines and at
+    # approximately right angles to the lot depth" (Oregon City's form); the
+    # tables print plain "Minimum Lot Width" (20.05.15 E).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1445-L1446
+    #   or/washington/beaverton/bdc.20.05.residential.txt#L63
+    # Front lot line on a corner lot: either street, "as determined by the
+    # applicant" (BDC 90, Lot Line, Front).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1420-L1422
+    lot_width_measure: side_midpoints
+    front_lot_line_rule: applicant_choice
     zones:
       - zone: "MR"
         quadplex_allowed: true
@@ -4798,6 +4847,17 @@ jurisdictions:
     zoning_layer: zoning_sherwood
     zone_field: CODE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # The residential table heads the row "Minimum Lot width at building
+    # line", which is the row FLATS holds, so the width is taken at the front
+    # setback line (the glossary's centre-of-lot form is the plain term):
+    #   or/washington/sherwood/sdc.16.12.residential.txt#L185-L186
+    # Both streets of a corner lot are fronts in FLATS's reading, so no front
+    # rule is set: a corner lot stays unmeasured and held.
+    lot_width_measure: building_line
     zones:
       - zone: "VLDR"
         quadplex_allowed: true
@@ -5244,6 +5304,17 @@ jurisdictions:
     zoning_layer: zoning_canby
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # CMC 16.04.380: "Lot width means the average width of a lot when
+    # measured at the front and rear setback lines for a principal use."
+    #   or/clackamas/canby/cmc.16.04.380.txt#L3
+    # Front lot line on a corner lot: the shortest street line (FLATS
+    # front_lot_line_corner: shortest).
+    lot_width_measure: setback_lines_mean
+    front_lot_line_rule: narrowest
     zone_aliases:
       "C1": "C-1"
       "C2": "C-2"
@@ -5594,6 +5665,20 @@ jurisdictions:
     zoning_layer: zoning_metro
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (rel14-e, 2026-11-29): a width the zone states and s4 never
+    # took held nothing, so the lot could go GREEN unmeasured. Measured now
+    # the way the city says; a lot this declines (tier C/D, a corner with no
+    # front rule) is held YELLOW by FLATS, never passed.
+    # TDC 18.30.020, "Lot width": "the horizontal distance between the side
+    # lot lines as measured at the minimum front setback point along each
+    # side lot line" -- the building line.
+    #   or/washington/tigard/18.30/18.30.020.txt#L542-L544
+    # Front lot line on a corner lot: "the shortest of the two property lines
+    # that abut the street" (the owner's choice only where both are 75 ft or
+    # more; the shortest is held).
+    #   or/washington/tigard/18.30/18.30.020.txt#L494-L495
+    lot_width_measure: building_line
+    front_lot_line_rule: narrowest
     zones:
       - zone: "RES-A"
         quadplex_allowed: true

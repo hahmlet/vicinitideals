@@ -1621,6 +1621,28 @@ def drive_readings(results: list, kinds: list) -> list:
     return out
 
 
+def _dimension_terms(j, rule, area_sqft) -> dict:
+    """What :func:`lotdims.dimensions` needs of one city and one zone."""
+    return dict(
+        width_measure=j.lot_width_measure,
+        depth_measure=j.lot_depth_measure,
+        front_rule=j.front_lot_line_rule,
+        front_setback_ft=None if rule is None else rule.effective_setback_front_ft(area_sqft),
+        rear_setback_ft=None if rule is None else rule.banded("setback_rear_ft", area_sqft),
+        extra_width_measures=tuple(j.extra_width_measures),
+        min_width_ft=None if rule is None else rule.banded("min_lot_width_ft", area_sqft),
+        min_depth_ft=None if rule is None else rule.min_lot_depth_ft,
+    )
+
+
+def _extra_json(o, j) -> str | None:
+    """The second widths, as `lot_widths_json`; None where the city takes none."""
+    if not j.extra_width_measures:
+        return None
+    got = {} if o is None else {m: v for m, v in o.extra}
+    return json.dumps({m: got.get(m) for m in j.extra_width_measures})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.parse_args()
@@ -1874,30 +1896,29 @@ def main() -> None:
     # and no setback, which refused Milwaukie's and Gresham's form outright
     # and, under `applicant_choice`, reported the most generous depth rather
     # than the depth of the front the lot would actually be built to face.
-    widths, depths = [], []
+    #
+    # A city whose code prints a SECOND width row on another line
+    # (`extra_width_measures`: West Linn's front lot line beside its average,
+    # Wilsonville's mean beside its building line, FOLLOWUPS 234) has that
+    # width taken too, facing the same front, into `lot_widths_json`
+    # ({measure: feet}). FLATS's bridge says which of its rows each line
+    # answers; a width nobody took holds the lot there, never passes it.
+    widths, depths, more = [], [], []
     for juris, zraw, area, geom, r in zip(
         lots["jurisdiction"], lots["zone_raw"], lots["area_sqft"],
         lots["geom"], results,
     ):
         j = rules.jurisdictions.get(juris)
-        if j is None or not (j.lot_width_measure or j.lot_depth_measure):
+        if j is None or not (j.lot_width_measure or j.lot_depth_measure or j.extra_width_measures):
             widths.append(float("nan"))
             depths.append(float("nan"))
+            more.append(None)
             continue
         rule = j.rule_for(zraw)
         a = None if area is None else float(area)
         o = dimensions(
             geom, r["edges"], r["front_bearings"], r["tier"],
-            width_measure=j.lot_width_measure,
-            depth_measure=j.lot_depth_measure,
-            front_rule=j.front_lot_line_rule,
-            front_setback_ft=(
-                None if rule is None else rule.effective_setback_front_ft(a)
-            ),
-            min_width_ft=(
-                None if rule is None else rule.banded("min_lot_width_ft", a)
-            ),
-            min_depth_ft=None if rule is None else rule.min_lot_depth_ft,
+            **_dimension_terms(j, rule, a),
         )
         widths.append(
             float("nan") if o is None or o.width_ft is None else o.width_ft
@@ -1905,8 +1926,10 @@ def main() -> None:
         depths.append(
             float("nan") if o is None or o.depth_ft is None else o.depth_ft
         )
+        more.append(_extra_json(o, j))
     lots["lot_width_ft"] = widths
     lots["lot_depth_ft"] = depths
+    lots["lot_widths_json"] = more
     measured = int(np.isfinite(np.array(widths, dtype=float)).sum())
     print(f"s4 lot width measured on {measured:,} lots")
     deep = int(np.isfinite(np.array(depths, dtype=float)).sum())
@@ -1933,20 +1956,19 @@ def main() -> None:
         for (li, key, alt), zacross, parks in zip(flat, alt_across, alt_parks):
             w = d = None
             j = rules.jurisdictions.get(juris_l[li])
-            if alt["tier"] != "D" and j is not None and (j.lot_width_measure or j.lot_depth_measure):
+            widths_more = None
+            if alt["tier"] != "D" and j is not None and (
+                j.lot_width_measure or j.lot_depth_measure or j.extra_width_measures
+            ):
                 rule = j.rule_for(zone_l[li])
                 a = None if area_l[li] is None else float(area_l[li])
                 o = dimensions(
                     geoms[li], alt["edges"], alt["front_bearings"], alt["tier"],
-                    width_measure=j.lot_width_measure,
-                    depth_measure=j.lot_depth_measure,
-                    front_rule=j.front_lot_line_rule,
-                    front_setback_ft=None if rule is None else rule.effective_setback_front_ft(a),
-                    min_width_ft=None if rule is None else rule.banded("min_lot_width_ft", a),
-                    min_depth_ft=None if rule is None else rule.min_lot_depth_ft,
+                    **_dimension_terms(j, rule, a),
                 )
                 if o is not None:
                     w, d = o.width_ft, o.depth_ft
+                widths_more = _extra_json(o, j)
             if sans[li] is None:
                 sans[li] = {}
             sans[li][key] = {
@@ -1958,6 +1980,7 @@ def main() -> None:
                 "alley_width_ft": alt["alley_width_ft"],
                 "lot_width_ft": w,
                 "lot_depth_ft": d,
+                "lot_widths_json": widths_more,
                 "fronts_cul_de_sac": bool(fronts_cul_de_sac(alt["edges"], tree_dead, dead_points))
                 if alt["edges"] else False,
                 "neighbour_zones": zacross,

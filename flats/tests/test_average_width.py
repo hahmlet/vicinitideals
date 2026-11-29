@@ -26,7 +26,7 @@ Two conventions from ``test_min_height.py``, for the same reasons:
 
 The measurement rules BOTH ways or it is an amnesty. A lot measured narrow
 across the middle is refused here; a lot nothing measured is left unchecked,
-never refused. Both halves are pinned below, because a second width standard
+never refused -- and, from 2026-11-29 (FOLLOWUPS 234), held, never passed. Both halves are pinned below, because a second width standard
 that could only ever rescue a lot would not be a measurement.
 """
 
@@ -205,7 +205,7 @@ def test_a_lot_can_clear_the_front_line_and_fail_the_average() -> None:
     assert check(result, FIELD).verdict is not Verdict.passes
 
 
-# --- an unmeasured width is unchecked, never failed -------------------
+# --- an unmeasured width is unchecked and held, never failed or passed -
 
 
 def test_a_lot_nobody_measured_across_the_middle_is_not_refused() -> None:
@@ -217,6 +217,10 @@ def test_a_lot_nobody_measured_across_the_middle_is_not_refused() -> None:
 
     assert check(result, FIELD) is None
     assert FIELD in result.unchecked
+    # Nor passed (FOLLOWUPS 234, 2026-11-29): a stated width nobody measured
+    # holds the lot YELLOW, in every city.
+    assert result.triage is not Triage.green and result.triage is not Triage.red
+    assert any(f.code == "MEASURE-LOT-WIDTH-LINE" for f in result.flags)
 
 
 def test_a_zone_that_states_no_average_width_is_still_green() -> None:
