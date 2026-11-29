@@ -385,3 +385,59 @@ def name_front(edges: LotEdges, front: float) -> LotEdges:
         return edge
 
     return dataclasses.replace(edges, edges=tuple(renamed(e) for e in edges.edges))
+
+
+#: ``rear_lot_line_corner`` value where the code leaves a corner lot's rear
+#: line to an official (Oregon City 17.04.1000: "In the case of a corner lot,
+#: the community development director shall determine the rear lot line").
+#: Nothing says which line the official will pick, so each interior line is
+#: tried as the rear and the WORSE answer kept (:func:`corner_rear_plans`).
+REAR_DIRECTOR = "director"
+
+
+def rear_beside_front(edges: LotEdges, front: float) -> LotEdges:
+    """``edges`` (unnamed) with ``front`` named the front, as
+    :func:`name_front`, but with the OTHER interior line the rear: the
+    interior lines that run with the second street -- opposite the street
+    side -- keep the rear class, and the interior lines opposite the front
+    become sides. The street edges are named as :func:`name_front` names
+    them. Unchanged where the lot has no second street direction."""
+    named = name_front(edges, front)
+    other = next(
+        (float(b) for b in edges.front_bearings if bearing_delta(float(b), front) >= CORNER_MIN_DEG),
+        None,
+    )
+    if other is None:
+        return named
+
+    def swapped(raw: Edge, edge: Edge) -> Edge:
+        if raw.cls is not EdgeClass.rear or raw.alley:
+            return edge
+        if bearing_delta(raw.bearing_deg, other) <= PARALLEL_TOL_DEG:
+            return dataclasses.replace(edge, cls=EdgeClass.rear)
+        if bearing_delta(raw.bearing_deg, front) <= PARALLEL_TOL_DEG:
+            return dataclasses.replace(edge, cls=EdgeClass.side)
+        return edge
+
+    return dataclasses.replace(
+        named, edges=tuple(swapped(r, e) for r, e in zip(edges.edges, named.edges))
+    )
+
+
+def corner_rear_plans(edges: LotEdges, front: float, rule: object) -> tuple[LotEdges, ...]:
+    """The readings of a corner lot's rear line for the named ``front``.
+
+    One reading (:func:`name_front`, the interior line opposite the front the
+    rear) unless the code leaves the rear to an official
+    (:data:`REAR_DIRECTOR`); then also :func:`rear_beside_front`, and the
+    screen keeps the WORSE of the two -- the official may pick either line,
+    and a green must stand whichever is picked (FOLLOWUPS 222). The second
+    reading is dropped where it names no line differently.
+    """
+    named = name_front(edges, front)
+    if rule != REAR_DIRECTOR:
+        return (named,)
+    other = rear_beside_front(edges, front)
+    if [e.cls for e in other.edges] == [e.cls for e in named.edges]:
+        return (named,)
+    return (named, other)

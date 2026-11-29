@@ -961,6 +961,19 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1377
     retrieved: '2026-08-27'
     quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704"
+  # WHICH LINE IS THE REAR on a corner lot (FOLLOWUPS 222). 17.04.1000: "Rear
+  # lot line" means a lot line that is opposite to and more distant from the
+  # front lot line. In the case of a corner lot, the community development
+  # director shall determine the rear lot line." The front is fixed (above),
+  # the rear is not: the director may pick the line opposite the front or
+  # the one opposite the side street, so the screen tries both and keeps the
+  # worse. The rear yard (17.04.1520) is measured from whichever is picked.
+  rear_lot_line_corner:
+    value: director
+    cite: OCMC 17.04.1000, Rear lot line, the community development director determines the rear lot line of a corner lot
+    url: https://api.municode.com/PublicationPdfDownload/1377
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/oregon-city/17.zoning.txt#L2818-L2822"
   # WHICH STREET IS THE FRONT on a THROUGH lot -- streets along two opposite
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.

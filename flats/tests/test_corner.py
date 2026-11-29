@@ -17,7 +17,10 @@ import pytest
 
 from flats.designs.model import load_catalog
 from flats.geom.corner import (
+    REAR_DIRECTOR,
+    corner_rear_plans,
     depth_from,
+    rear_beside_front,
     front_bearings,
     is_corner,
     line_length,
@@ -200,6 +203,56 @@ def test_naming_the_front_makes_the_other_street_a_street_side_and_its_neighbour
     assert east is EdgeClass.side
     # North is opposite the front: still the rear.
     assert north is EdgeClass.rear
+
+
+def test_the_directors_rear_offers_the_line_beside_the_front_too() -> None:
+    # OCMC 17.04.1000 (FOLLOWUPS 222): on a corner lot the director picks
+    # the rear line, so the east line -- opposite the side street -- is
+    # offered as the rear as well, the north line then a side.
+    plain, other = corner_rear_plans(corner_lot(), 0.0, REAR_DIRECTOR)
+    assert plain == name_front(corner_lot(), 0.0)
+    south, east, north, west = (e.cls for e in other.edges)
+    assert (south, west) == (EdgeClass.front, EdgeClass.street_side)
+    assert east is EdgeClass.rear
+    assert north is EdgeClass.side
+    assert rear_beside_front(corner_lot(), 0.0) == other
+
+
+def test_a_code_that_does_not_hand_the_rear_to_an_official_keeps_one_reading() -> None:
+    for rule in (None, "opposite", "owner"):
+        assert corner_rear_plans(corner_lot(), 0.0, rule) == (name_front(corner_lot(), 0.0),)
+
+
+def test_the_worse_rear_is_kept_per_front_and_a_lot_passing_both_is_unchanged() -> None:
+    from types import SimpleNamespace
+
+    from flats.ingest.quadfit import _worst_rear
+    from flats.score.flags import Colour
+
+    def shot(colour: str, slack: float) -> tuple[object, object]:
+        s = SimpleNamespace(
+            signed=SimpleNamespace(colour=Colour(colour), triage=SimpleNamespace(value=colour)),
+            screening=SimpleNamespace(
+                triage=SimpleNamespace(value=colour), parking_band=None, fit_slack_ft=slack
+            ),
+            envelope=None,
+        )
+        return s, None
+
+    plans = [(0.0, None, 0.0), (("rear", 0.0), None, 0.0)]
+    # Passes with the rear opposite the front, fails with the other: red.
+    green, red = shot("green", 4.0), shot("red", -3.0)
+    tried, unranked, log = _worst_rear(plans, [green, red], [False, True], [{"a": 1}, {"a": 2}])
+    assert tried == [red] and unranked == [True] and log == [{"a": 2}]
+    # Passes both: the green stands (the tighter of the two, as the
+    # through lot's unnamed end).
+    roomy, tight = shot("green", 6.0), shot("green", 2.0)
+    tried, _, _ = _worst_rear(plans, [roomy, tight], [False, False], [])
+    assert [t[0].signed.colour for t in tried] == [Colour.green]
+    # Two fronts the applicant chooses between: one worst per front, both kept.
+    four = plans + [(90.0, None, 90.0), (("rear", 90.0), None, 90.0)]
+    tried, _, _ = _worst_rear(four, [green, red, roomy, tight], [False] * 4, [])
+    assert tried == [red, tight]
 
 
 # --- the envelope ---------------------------------------------------------------

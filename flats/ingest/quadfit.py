@@ -123,6 +123,7 @@ from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
     THROUGH_MIN_FT,
     _split_ends,
+    corner_rear_plans,
     front_bearings as corner_fronts,
     is_corner,
     line_length,
@@ -6845,7 +6846,9 @@ def _chose(lot: QuadfitLot, s: Screened) -> bool:
         lot.edges, front_lot_line_rule(s.rules), min_depth_ft=front_min_depth_ft(s.rules, s.design)
     )
     if fronts and fronts != (None,):
-        many = len(fronts) > 1
+        many = len(fronts) > 1 or len(
+            corner_rear_plans(lot.edges, fronts[0], s.rules.get("rear_lot_line_corner"))
+        ) > 1
     else:
         many = len(through_plans(lot.edges, front_lot_line_through_rule(s.rules))[0]) > 1
     return many or part_rear_alley(lot)
@@ -7083,7 +7086,16 @@ def _screen_lot_once(
         worst = False
         guessed = False
         if fronts != (None,) and lot.edges is not None:
-            plans = [(f, name_front(lot.edges, f), f) for f in fronts]
+            # WHICH LINE IS THE REAR (FOLLOWUPS 222): where an official picks
+            # it, each front is also tried with the other interior line the
+            # rear, and the worse of a front's readings kept (`_worst_rear`).
+            plans = [
+                (f if k == 0 else ("rear", f), e, f)
+                for f in fronts
+                for k, e in enumerate(
+                    corner_rear_plans(lot.edges, f, got.get("rear_lot_line_corner"))
+                )
+            ]
         else:
             through_rule = front_lot_line_through_rule(got)
             readings, worst = through_plans(lot.edges, through_rule)
@@ -7209,6 +7221,8 @@ def _screen_lot_once(
             if front is not None:
                 access_log.append(access_record(got, used, plan_edges, front))
             tried.append(shot)
+        if any(_is_rear_reading(p[0]) for p in plans):
+            tried, unranked, access_log = _worst_rear(plans, tried, unranked, access_log)
         # Drawn for the winner only: one more window search per design.
         first: dict[str, Any] | None = None
         if worst:
@@ -10294,6 +10308,39 @@ _BAND_RANK: dict[str | None, int] = {"preferred": 0, "target": 1, "minimum": 2}
 
 def _env_sqft(s: Screened) -> float:
     return s.envelope.sqft if s.envelope is not None else 0.0
+
+
+def _is_rear_reading(plan_key: Any) -> bool:
+    """Whether ``plan_key`` is a corner lot's second rear-line reading
+    (:func:`flats.geom.corner.corner_rear_plans`)."""
+    return isinstance(plan_key, tuple) and len(plan_key) == 2 and plan_key[0] == "rear"
+
+
+def _worst_rear(
+    plans: Sequence[tuple[Any, Any, float | None]],
+    tried: list[tuple[Screened, Fitter]],
+    unranked: list[bool],
+    access_log: list[dict[str, Any]],
+) -> tuple[list[tuple[Screened, Fitter]], list[bool], list[dict[str, Any]]]:
+    """One plan per named front: the WORSE of its rear-line readings.
+
+    Where an official picks a corner lot's rear line (``rear_lot_line_corner:
+    director``, Oregon City 17.04.1000) each front is screened with each
+    interior line the rear; a green must stand whichever the official picks,
+    so a front keeps its worse reading -- the lower colour, the tighter fit,
+    on a tie the smaller envelope, as a through lot's unnamed end
+    (FOLLOWUPS 222). The fronts are then chosen between as before. The three
+    lists stay aligned, ``access_log`` only where it was (one record a plan).
+    """
+    groups: dict[Any, list[int]] = {}
+    for i, (_, _, front) in enumerate(plans):
+        groups.setdefault(front, []).append(i)
+    keep = [
+        max(idx, key=lambda i: (*_front_rank(tried[i][0]), -_env_sqft(tried[i][0])))
+        for idx in groups.values()
+    ]
+    log = [access_log[i] for i in keep] if len(access_log) == len(tried) else access_log
+    return [tried[i] for i in keep], [unranked[i] for i in keep], log
 
 
 def _access_won(
