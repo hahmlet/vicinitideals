@@ -33,5 +33,16 @@
      pass and the sweep only. More rebuild.
    Recommendation: (b).
 
+   **Hand-off to the coordinator (proposed 11-28, for option b):** one direction only; the
+   container never gets write access to GitHub, the PC or 114.
+   - The runner writes `summary.md` (what ran, cost, findings, a "needs you" list) plus each
+     job's full report into `runs/<date>/` on the container.
+   - Code changes (the security bumps) are commits on a local branch there. The PC fetches that
+     branch over ssh, then the coordinator reviews, runs ci_local, merges and deploys as now.
+   - A SessionStart hook (like the daily CI line) prints "Monthly run <date>: done, $X, N to look
+     at", so the next session sees it without being told. Optionally, a phone notification.
+   - The coordinator triages the findings: fix it, file a FOLLOWUPS item, or ask Steph.
+   A script cannot message a Claude session directly; a file plus the hook is the dependable path.
+
    **Memory note:** credit workers already run with `--bare`. They get CLAUDE.md plus the rules
    file and none of Steph's memory folder, so moving them loses nothing they use today.
