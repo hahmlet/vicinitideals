@@ -188,6 +188,7 @@ _DSL = "https://maps.dsl.state.or.us/arcgis/rest/services"
 DSL_BBOX_4326 = (-123.25, 45.15, -122.20, 45.75)
 _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwaukie_Zoning/FeatureServer"
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
+_MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
 
 PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # Portland environmental zone GEOMETRY (not the OVRLY letters on zoning)
@@ -678,6 +679,39 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "util_sewer_district_clackamas": {
         "url": "https://services3.arcgis.com/I2eWXOndpF9m8oKC/ArcGIS/rest/services/Sewer_Districts/FeatureServer/0",
         "fields": ["SEWER_DIST", "DISTRICT"], "gtype": "polygon"},
+    # Multnomah County's own overlay maps, MCC Chapter 39 Part 5 (FOLLOWUPS 232,
+    # 2026-11-29). The county publishes them; overlays.yaml once said it did not.
+    # multco_zoning is the county-administered zoning (BaseZoning layer 0: the
+    # rural plan areas and the Interlachen, Gresham and Pleasant Valley urban
+    # plan areas, no Portland-administered pocket), and is the clip the county's
+    # own overlays are read inside: the pockets take Title 33's overlays, not
+    # Part 5's, under the 2002 IGA (_unincorporated.yaml notes).
+    "overlay_multco_zoning": {
+        "url": f"{_MULTCO}/BaseZoning/MapServer/0",
+        "fields": ["Zone", "PlanName"]},
+    # MCC 39.5005: the February 1996 inundation within the Metro boundary is an
+    # Area of Special Flood Hazard beside the FIRM areas.
+    "overlay_multco_flood_1996": {
+        "url": f"{_MULTCO}/AdditionalRegulatoryOverlays/MapServer/8",
+        "fields": ["OBJECTID"]},
+    "overlay_multco_sec": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/0",
+        "fields": ["LayerName"]},
+    "overlay_multco_sec_s": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/1",
+        "fields": ["Name"]},
+    "overlay_multco_sec_h": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/2",
+        "fields": ["Name"]},
+    "overlay_multco_sec_wr": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/5",
+        "fields": ["Name"]},
+    "overlay_multco_willamette_greenway": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/8",
+        "fields": ["LayerName"]},
+    "overlay_multco_geologic_hazard": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/15",
+        "fields": ["Layer"]},
 }
 
 # USGS 3DEP 1 m DEM tiles for per-lot slope (urban Multnomah + Clackamas bbox,

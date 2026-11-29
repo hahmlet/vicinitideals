@@ -447,11 +447,17 @@ overlays:
     action: carve
     buffer_ft: 0
     jurisdictions: [wood_village, multnomah_unincorporated]
-    citation: "WVDC 430.170.A: prohibited 'within a WQR and an HCA ... New structures, development or landscaping activity other than those allowed by Subsection 430.150 and 430.160' (430.160: encroachments 'not to exceed 500 sq ft'); 430.130.C: 'The WQRA is the vegetated corridor and the Protected Water Feature' (Table 1: 50 ft on a primary feature under 25% slope, 15 ft on a secondary); WVDC 430.140.C adopts the WQ Map by reference. MultCo: proxy for unmapped SEC-w"
+    citation: "WVDC 430.170.A: prohibited 'within a WQR and an HCA ... New structures, development or landscaping activity other than those allowed by Subsection 430.150 and 430.160' (430.160: encroachments 'not to exceed 500 sq ft'); 430.130.C: 'The WQRA is the vegetated corridor and the Protected Water Feature' (Table 1: 50 ft on a primary feature under 25% slope, 15 ft on a secondary); WVDC 430.140.C adopts the WQ Map by reference. MultCo: kept as a proxy for SEC-w (MCC 39.5580), whose county layer holds no polygon in the urban plan areas"
     confidence: needs_verification
     coverage:
       wood_village: {grade: B, note: "no local env GIS at all; Metro's Title 3 riparian and wetland-buffer polygons stand in for the city's WQ Map, whose corridor widths are the same Title 3 table"}
-      multnomah_unincorporated: {grade: C, note: "proxy: county SEC overlay maps not publicly downloadable"}
+      # Corrected 2026-11-29 (FOLLOWUPS 232): this note said the county's SEC
+      # maps could not be downloaded. They are published (www3.multco.us
+      # gisagspublic LandUsePlanning/EnvZoning) and were downloaded 2026-11-18;
+      # SEC, SEC-s, SEC-h and SEC-wr are now their own multco_* flag rows. The
+      # county's SEC-w layer (EnvZoning 6) returned no polygon inside the
+      # county's urban plan areas, so this carve stays as the stand-in for it.
+      multnomah_unincorporated: {grade: C, note: "proxy for SEC-w only: the county's own SEC-w layer holds no polygon in the urban plan areas; the county's SEC, SEC-s, SEC-h and SEC-wr maps are read directly (multco_* rows)"}
   - key: metro_title13
     keep_where: {HCA_VALUE: [HIGH, MODERATE, LOW]}
     name: "Metro Title 13 habitat (HCA)"
@@ -1621,7 +1627,7 @@ overlays:
     # improvements, and other development within the adopted regulatory floodway"
     # unless a no-rise certification or a CLOMR issues. One of the five limbs of
     # this citation now rests on stored text instead of a chapter title.
-    citation: "GDC 5.0121 / TDC Ch 14 / FMC 19.105.070(B)(5)(a) / WVDC 425 / MCC 39.5035 — new construction prohibited; Portland floodway is a z trigger (already killed)"
+    citation: "GDC 5.0121 / Troutdale TDC 4.500 Flood Management Area (named at TDC 1.016; the section itself is not held) / FMC 19.105.070(B)(5)(a) / WVDC 425 / MCC 39.5035 — new construction prohibited; Portland floodway is a z trigger (already killed)"
     confidence: verified
     coverage:
       portland: {grade: B, note: "NFHL 2009 FIRM"}
@@ -1634,7 +1640,7 @@ overlays:
     name: "FEMA 100-yr flood fringe (SFHA excl. floodway)"
     action: flag
     jurisdictions: all
-    citation: "fringe development stays by-right with elevation/fill standards: Gresham BFE+1 (GDC 5.0120), Troutdale BFE+2 (TDC Ch 14), MultCo BFE+1 (MCC 39.5030), Portland PCC 24.50 PICM (cost)"
+    citation: "fringe development stays by-right with elevation/fill standards: Gresham BFE+1 (GDC 5.0120), Troutdale TDC 4.500 Flood Management Area (not held; its freeboard is unread), MultCo BFE+1 (MCC 39.5030), Portland PCC 24.50 PICM (cost)"
     confidence: verified
     coverage:
       portland: {grade: B, note: ""}
@@ -1673,6 +1679,95 @@ overlays:
     confidence: verified
     coverage:
       portland: {grade: B, note: "Portland Maps Hazard layer 30 (180 polygons, no edition date on the service)"}
+
+  # ---------------- Unincorporated Multnomah: the county's own Part 5 maps ----
+  # FOLLOWUPS 232, read 2026-11-29. MCC Part 5 is stored whole, article by
+  # article, under flats/provenance/docs/or/multnomah/_unincorporated/
+  # (39.flood-hazard, 39.geologic-hazards, 39.sec, 39.willamette-greenway, ...).
+  # The county publishes every overlay map that Part 5 adopts on
+  # www3.multco.us/gisagspublic LandUsePlanning (s0 overlay_multco_*). Every
+  # row here is a FLAG: each overlay asks for a permit whose criteria nothing
+  # here measures, so a lot it touches is a closer look (YELLOW), never GREEN
+  # and never RED on a map alone.
+  #
+  # `within: multco_zoning` clips a row to the county's own zoning layer, which
+  # holds only the land the county administers (the Interlachen, Gresham and
+  # Pleasant Valley urban plan areas and the rural plan areas). The R5/R7/R10/
+  # R20/RF pockets are Portland's under the 2002 IGA and take Title 33's
+  # overlays, so the county's SEC, WRG and GH maps do not reach them. The 1996
+  # flood row is NOT clipped: 39.5030 reaches "all portions of unincorporated
+  # Multnomah County" (39.flood-hazard.txt#L646-L648), so a pocket lot on it
+  # is flagged too -- the conservative reading.
+  #
+  # Left out, and why: SEC-v, SEC-sw and SEC-w (EnvZoning 3, 4, 6) hold no
+  # polygon in the urban plan areas (SEC-w keeps the metro_title3 stand-in
+  # above); the county's FEMA 100-year layer duplicates NFHL (fema_sfha);
+  # the Airport Landing Field overlay (39.airport-landing-field) and the
+  # Noise Impact overlay (39.noise-impact) are not published as layers, and
+  # neither states a standard a two-storey townhome meets or misses; Historic
+  # Preservation and Protected Aggregate reach no lot FLATS screens.
+  - key: multco_flood_1996
+    name: "Multnomah County February 1996 flood inundation area (MCC 39.5005, 39.5010)"
+    action: flag
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5005 'Areas of Special Flood Hazard' includes 'the area of inundation for the February, 1996 flood when located outside of the flood areas identified on the Flood Insurance Rate Maps within the Metro Jurisdictional Boundary' (39.flood-hazard.txt#L21-L28); 39.5010 Part 5.A applies to all areas of special flood hazard (#L505-L508); 39.5015(A) a flood permit before any dwelling is erected (#L527-L532); 39.5030 development standards 'within all portions of unincorporated Multnomah County' (#L646-L648)"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county LandUsePlanning AdditionalRegulatoryOverlays layer 8 (the 1996 flood); no edition date on the service. Touch-only like fema_sfha"}
+  - key: multco_sec
+    name: "Multnomah County Significant Environmental Concern overlay (SEC)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5505(A) the SEC overlays apply to land designated SEC on the zoning map (39.sec.txt#L21-L29); 39.5510(A)(1) an SEC permit for 'All development' (#L62-L68); 39.5530(A)(1) the criteria of 39.5530(B)-(C), Type II review (#L636-L646), among them 'balance functional' and 'compatible with the character' (#L748, #L795) -- judgement, not measured"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 0, clipped to the county-administered zoning layer"}
+  - key: multco_sec_s
+    name: "Multnomah County SEC overlay, Significant Streams (SEC-s)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5505(A) SEC-s on the zoning map (39.sec.txt#L21-L30); 39.5510(A)(1) an SEC permit for 'All development' (#L62-L68); 39.5550 and 39.5590 the SEC-s permit criteria (#L1219, #L1850-L1880)"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 1, clipped to the county-administered zoning layer"}
+  - key: multco_sec_h
+    name: "Multnomah County SEC overlay, Significant Wildlife Habitat (SEC-h)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5505(A) SEC-h on the zoning map (39.sec.txt#L21-L29); 39.5510(A)(1) an SEC permit for 'All development' (#L62-L68); 39.5540 the SEC-h permit criteria (#L813)"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 2, clipped to the county-administered zoning layer"}
+  - key: multco_sec_wr
+    name: "Multnomah County SEC overlay, Significant Water Resources (SEC-wr)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5505(A) SEC-wr on the zoning map (39.sec.txt#L21-L34); 39.5510(A)(1) an SEC permit for 'All development' (#L62-L68); 39.5590 the SEC-wr permit criteria (#L1850-L1880)"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 5, clipped to the county-administered zoning layer"}
+  - key: multco_willamette_greenway
+    name: "Multnomah County Willamette River Greenway overlay (WRG)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5905 the WRG applies to land designated WRG on the zoning map (39.willamette-greenway.txt#L16-L17); 39.5910 uses allowed in the base zone are allowed 'when found to satisfy the applicable' approval criteria, a Greenway Permit (#L19-L22); 39.5930 the permit rests on 'findings of compatibility with the elements of the Greenway Design plan' (#L234-L237) -- judgement, not measured"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 8, clipped to the county-administered zoning layer"}
+  - key: multco_geologic_hazard
+    name: "Multnomah County Geologic Hazards overlay (GH)"
+    action: flag
+    within: multco_zoning
+    jurisdictions: [multnomah_unincorporated]
+    citation: "MCC 39.5075: 'no development, or ground disturbing activity shall occur: (1) on land located in hazard areas as identified on the Geologic Hazards Overlay map ... except pursuant to a Geological Hazards permit (GH)' (39.geologic-hazards.txt#L125-L133); 39.5090 the GH permit standards (#L437-L440). Limb (2), average slope of 25 percent or more, is the slope screen's (above 15 percent is not GREEN)"
+    confidence: verified
+    coverage:
+      multnomah_unincorporated: {grade: B, note: "county EnvZoning layer 15, clipped to the county-administered zoning layer"}
 
   # PCC 33.480, the Scenic Resource overlay zone, map letter "s" (FOLLOWUPS
   # 204 item 1, chapter read whole 2026-11-18). A FLAG, not a carve: the one

@@ -856,11 +856,15 @@ readings:
       landscaped areas totalling at least 25 square feet per space; a landscaped strip at least 10
       feet wide separating parking from any street lot line and at least 5 feet from any other lot
       line; street trees not more than 50 feet apart on average and low shrubs under three feet at
-      5-foot spacing; and no parking landscape area narrower than 5 feet. Two things settle it.
-      The reach is narrow -- 39.8020(A) applies design review to "all conditional and community
-      service uses, and to specified uses", and MR-4 is the one zone in this layer where the pod
-      is permitted OUTRIGHT, by 39.4975(B)'s single line, with no conditional use and no hearing.
-      And the standards themselves are landscaping internals: the ten-foot street strip is already
+      5-foot spacing; and no parking landscape area narrower than 5 feet. The reach: 39.8020(A)
+      applies design review to "all conditional and community service uses, and to specified
+      uses", which takes in LR-5 and LR-7 (a conditional multiplex) and, since FOLLOWUPS 232 read
+      MR-4's general provisions on 2026-11-29, MR-4 too: 39.4960 specifies every permitted use there
+      but single-family and two-unit dwellings (39.urban-mdr-general.txt#L275-L281). This card
+      used to say MR-4 escaped because the pod is permitted outright; it does not. Its measured
+      limbs that are not internals are encoded on those three zones: (A)'s outdoor recreation
+      space as open_space_min_sqft and (C)(1)'s 15 percent as min_landscaped_pct. The rest are
+      landscaping internals: the ten-foot street strip is already
       carried in this file by parking_street_setback_ft, which resolves `same_as` the front
       setback and is TWENTY feet in MR-4, so the encoded figure is the stricter of the two; the
       five-foot strip on the other lot lines sits inside a five-foot side yard and a fifteen-foot
@@ -2022,6 +2026,70 @@ code:
   end: "§ 39.4748 UF-20 ZONE."
   extraction: plain
   allow_thin: true
+# FOLLOWUPS 232 (2026-11-29): Part 5, the overlays, one document per article.
+# Nothing of Part 5 but the PD article (39.pd, above) was held, and the county
+# publishes its overlay maps (EnvZoning and AdditionalRegulatoryOverlays on
+# www3.multco.us/gisagspublic), so quadfit now lays them over the lots
+# (Lot Analysis/quadfit/config/overlays.yaml, the multco_* rows). The body's
+# article headings print "5.A –" where the contents print "PART 5.A –", so
+# the C and D headings, which the contents also carry as a substring, take the
+# second occurrence.
+- id: "39.flood-hazard"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5000-39.5055 Flood Hazard Overlay (FH)
+  start: "5.A – FLOOD HAZARD OVERLAY (FH)"
+  end: "5.B – GEOLOGIC HAZARDS (GH)"
+  extraction: plain
+  # Long, but mostly definitions and submittal lists; read 2026-11-29.
+  allow_thin: true
+- id: "39.geologic-hazards"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5070-39.5090 Geologic Hazards Overlay (GH)
+  start: "5.B – GEOLOGIC HAZARDS (GH)"
+  end: "5.C – HERITAGE AND HISTORIC"
+  extraction: plain
+  # Long, but mostly definitions and submittal lists; read 2026-11-29.
+  allow_thin: true
+- id: "39.historic-preservation"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5100-39.5170 Heritage and Historic Preservation Overlays (HP, HP-1)
+  start: "5.C – HERITAGE AND HISTORIC"
+  nth: 2
+  end: "5.D – AIRPORT LANDING FIELD"
+  extraction: plain
+- id: "39.airport-landing-field"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5180-39.5190 Airport Landing Field Overlay
+  start: "5.D – AIRPORT LANDING FIELD"
+  nth: 2
+  end: "5.E – NOISE IMPACT OVERLAY (NI)"
+  extraction: plain
+  allow_thin: true
+- id: "39.noise-impact"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5200-39.5235 Noise Impact Overlay (NI)
+  start: "5.E – NOISE IMPACT OVERLAY (NI)"
+  end: "5.F – PLANNED DEVELOPMENT (PD)"
+  extraction: plain
+  allow_thin: true
+- id: "39.protected-aggregate"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5400-39.5445 Protected Aggregate and Mineral Resources Overlay (PAM)
+  start: "5.G – PROTECTED AGGREGATE AND"
+  end: "5.H – SIGNIFICANT ENVIRONMENTAL"
+  extraction: plain
+- id: "39.sec"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5500-39.5590 Significant Environmental Concern Overlays (SEC)
+  start: "5.H – SIGNIFICANT ENVIRONMENTAL"
+  end: "5.I – WILLAMETTE RIVER GREENWAY"
+  extraction: plain
+- id: "39.willamette-greenway"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5900-39.5940 Willamette River Greenway Overlay (WRG)
+  start: "5.I – WILLAMETTE RIVER GREENWAY"
+  end: "PART 6 – COMMON DEVELOPMENT"
+  extraction: plain
 - id: "39.lr-5"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4818-39.4830 Urban Low Density Residential - 5 (LR-5)
@@ -2779,8 +2847,68 @@ zones:
       #
       # 39.4970 is quoted with it for the usual reason: the permission is only
       # readable as a permission because the article closes its list.
+      #
+      # Permitted, but not free of review (FOLLOWUPS 232, 2026-11-29): see
+      # `review_discretion` below. The use is by right; the plan is reviewed.
       value: true
       quote: "or/multnomah/_unincorporated/39.mr-4.txt#L12-L21"
+    # DESIGN REVIEW REACHES THE POD HERE, which this file said it did not until
+    # FOLLOWUPS 232 (2026-11-29) read the article MR-4 opens by importing. 39.4968:
+    # "For purposes of this base zone, the Urban Medium and High Density
+    # Residential Base zones General Provisions apply" (39.mr-4.txt#L5-L7); those
+    # provisions are MCC 39.4900-39.4965, held since 2026-11-27 as
+    # `39.urban-mdr-general` and until now read only for step projections. 39.4960:
+    # "Uses permitted in the Urban Medium Density Residential Base zone, except
+    # single-family or two-unit dwellings, mobile homes on individual lots and
+    # accessory buildings thereto, shall be subject to design review approval
+    # under MCC 39.8000 through 39.8050." A multiplex is none of the exceptions,
+    # so it is one of the "specified uses" 39.8020(A) reaches. It needs six
+    # spaces under 39.6590(A)(3) (four after the state cap, still not "fewer than
+    # four"), so 39.8020(C) applies all of 39.8040 and 39.8045, and 39.8010 holds
+    # every permit until a final plan is approved.
+    #
+    # 39.8040's criteria mix the measurable with words no measurement settles:
+    # "relate harmoniously to the natural environment and existing buildings"
+    # (A)(1)(a), "effectively, efficiently, and attractively serve its function"
+    # (A)(1)(c), "harmonious with proposed and neighboring buildings" (A)(5). That
+    # is the `judgement` tier of Steph's 2026-10-14 review tiers; MR-4 is urban
+    # land inside the Metro UGB, where ORS 197A.400 reaches it
+    # (2026-10-15-clear-objective-green-flag), so the lot is judged on its
+    # measured standards and carries CLEAR-OBJECTIVE rather than going yellow.
+    # 39.8045's measured standards are encoded below.
+    review_discretion:
+      value: judgement
+      cite: "MCC 39.4960 (design review for every permitted use but single-family and two-unit dwellings), 39.8020(A) and (C), 39.8010; 39.8040(A)(1)(a) 'relate harmoniously', (A)(1)(c) 'attractively serve its function', (A)(5) 'harmonious with proposed and neighboring buildings' (39/39.8040.txt#L5,L7,L15)"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-11-27'
+      quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+      via: "or/multnomah/_unincorporated/39.mr-4.txt#L5-L7"
+    # 39.8045(A): each ground-level unit "an accessible outdoor private space of
+    # not less than 48 square feet" (1), and shared outdoor recreation space "in
+    # any apartment residential development" (2), 200 sq ft a unit for one or two
+    # bedrooms, 300 for three or more. An Apartment is three or more dwelling
+    # units (39.2000). 300 a unit, as LR-7 holds it and for the same reason: the
+    # strict band is the base where the bedroom count is not a screened fact. It
+    # also covers the private 48: 200 shared plus 48 private is 248 a unit, under
+    # the 300 the check asks, so the one area field holds both limbs.
+    open_space_min_sqft:
+      per_dwelling: 300
+      cite: MCC 39.8045(A)(1) and (A)(2)(b) via 39.4960 and 39.8020(A), (C), private and shared outdoor recreation space
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L5,L8-L11"
+      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+    # 39.8045(C)(1): "A minimum of 15% of the development area shall be
+    # landscaped", for "developments subject to design review plan approval"
+    # (C). The parking-strip landscaping of (C)(3) is already charged in
+    # `defaults` through 39.6585(A).
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.4960 and 39.8020(A), (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
+      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
     min_lot_sqft:
       # 39.4990(C): 4,000 square feet for EACH dwelling unit in a multiplex
       # dwelling structure, so 16,000 for the pod. The lowest per-unit figure
@@ -2904,6 +3032,33 @@ zones:
       Two lots carry this label. It is encoded in full anyway, because it is
       the one county zone where the answer can come out GREEN, and a zone that
       can say yes is worth more attention than a zone that says no.
+
+
+      THE GENERAL PROVISIONS, MCC 39.4900-39.4965, READ WHOLE 2026-11-29
+      (FOLLOWUPS 232; 39.urban-mdr-general.txt, all 338 lines). One section
+      binds and is encoded: 39.4960, design review (`review_discretion`,
+      `open_space_min_sqft`, `min_landscaped_pct` above). 39.4905 asks the lot
+      to abut a public street, which the screen's frontage tests already ask.
+      39.4910 is the low-density article's 39.4782 again, letter for letter:
+      (A) and (B) are future-street-plan and land-division matters, (C) a
+      pre-existing structure, (D), (E), (G) and (H) projections, fences and
+      chimneys that can only help, (I) attached units on adjoining lots (a
+      different building), (J) a density credit. 39.4915 sends parking to
+      39.6500-39.6600, already held. 39.4925, 39.4930, 39.4935-39.4955 are
+      conditional uses, single-family approval, offices and an ambulance
+      substation. 39.4965 is a site plan for unsewered land, upstream of this
+      screen at the sewer gate.
+
+
+      NOT ENCODED, the same gap as LR's 39.4782(E): 39.4910(F), "The minimum
+      yard requirement shall be increased to provide for street widening in the
+      event a yard abuts a street having a width less than that specified for
+      the functional classification in the Multnomah County Transportation
+      System Plan" (39.urban-mdr-general.txt#L81-L86). The engine has the form
+      for it (flats/geom/dedication.py, row_to_centerline_*), but the county
+      TSP's right-of-way widths by class are not held and the sentence states
+      no figure of its own. It tightens; the LR layer carries the same refusal
+      at `39.urban-ldr-general.txt#39.4782`.
   UF20:
     section: ["39.uf-20"]
     cite_default:
@@ -3065,6 +3220,27 @@ zones:
       cite: MCC 39.4830(G)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L12"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+    # DESIGN REVIEW, LR-7's chain exactly (FOLLOWUPS 232, 2026-11-29; it was
+    # carried on LR-7 alone). 39.4826(C) makes the multiplex a conditional use;
+    # 39.8020(A) applies design review "to all conditional and community service
+    # uses ... in any base zone"; six spaces under 39.6590 puts it under
+    # 39.8020(C) and all of 39.8045. 300 a home as LR-7 holds it (the strict
+    # bedroom band, which also covers (A)(1)'s private 48), and (C)(1)'s 15
+    # percent landscaped.
+    open_space_min_sqft:
+      per_dwelling: 300
+      cite: MCC 39.8045(A)(1) and (A)(2)(b) via 39.4826(C) and 39.8020(A), (C), private and shared outdoor recreation space
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L5,L8-L11"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.4826(C) and 39.8020(A), (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
     min_lot_width_ft:
       # 45 for an interior lot and 50 for a corner lot, and the pod's only
       # unconditional door into this zone is the corner lot -- so the variant
@@ -5348,15 +5524,30 @@ zones:
     # reserve encoded too small is a lot passed that should have failed. The day
     # the catalog states a bedroom count this becomes a variant.
     #
-    # 1,200 square feet, and no other zone in this layer owes it: MR-4 permits
-    # the pod outright so design review never starts, and R20/R10/R7/R5/RF are
-    # Portland-administered, where PCC governs and Table 110-4 asks 250.
+    # 1,200 square feet. R20/R10/R7/R5/RF are Portland-administered, where PCC
+    # governs and Table 110-4 asks 250. This comment used to say MR-4 owes none
+    # of it because the pod is permitted there outright; FOLLOWUPS 232
+    # (2026-11-29) read MR-4's general provisions and 39.4960 sends every
+    # permitted use but single-family and two-unit dwellings to design review,
+    # so MR-4 owes the same 300 a home, and LR-5 (a conditional use, like this
+    # zone) owes it too. 300 also covers 39.8045(A)(1)'s private 48 a home: 200
+    # shared plus 48 private is 248.
     open_space_min_sqft:
       per_dwelling: 300
       cite: MCC 39.8045(A)(2)(b) via 39.8020(A) and (C), shared outdoor recreation space
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-08-30'
       quote: "or/multnomah/_unincorporated/39/39.8045.txt#L1-L2,L8,L10-L11"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
+    # 39.8045(C)(1), the other measured limb of the same design review: "A
+    # minimum of 15% of the development area shall be landscaped" (FOLLOWUPS
+    # 232, 2026-11-29; read beside the open space and missed then).
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.8020(A) and (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
       via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
     setback_side_ft:
       value: 5
