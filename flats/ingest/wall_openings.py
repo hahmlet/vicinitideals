@@ -22,6 +22,14 @@ flatter-spot search uses (:mod:`flats.ingest.flatter`). A plan with no such
 placement keeps its drawing and fails the check: RED, the exclusion Steph
 ruled ("fine to exclude").
 
+The pod's front and back walls carry its doors in every zone, so the same
+R302.1 distance holds those two walls everywhere (FOLLOWUPS 226): outside the
+glass zones only the door walls are measured (:func:`door_wall_ft`), and a
+door wall under 3 ft from a side or rear line is stood elsewhere or RED the
+same way. A design that does not say which face carries its doors, or a
+drawing whose walls match no door face, is measured on every wall -- the
+conservative answer.
+
 Measured with the lot's edges, never its polygon: s4's outline and its edges
 can differ by a fraction of a foot along a street, and only the edges know
 which line is which.
@@ -107,19 +115,42 @@ def _walls(ring: list[list[float]]) -> Iterable[tuple[float, float, float, float
         yield x1, y1, x2, y2, nx, ny
 
 
+#: A drawn wall within this many feet of the design's door-face length is a
+#: door wall (:func:`door_wall_ft`); the drawing is the footprint to a
+#: fraction of a foot.
+DOOR_WALL_TOL_FT = 1.0
+
+
+def _door_walls(
+    ring: list[list[float]], door_ft: float | None
+) -> list[tuple[float, float, float, float, float, float]]:
+    """The walls of ``ring`` measured: those as long as ``door_ft`` (the door
+    walls), or every wall where ``door_ft`` is None or no wall matches it."""
+    walls = list(_walls(ring))
+    if door_ft is None:
+        return walls
+    doors = [
+        w for w in walls
+        if abs(math.hypot(w[2] - w[0], w[3] - w[1]) - door_ft) <= DOOR_WALL_TOL_FT
+    ]
+    return doors or walls
+
+
 def gap_ft(
     ring: list[list[float]],
     edges: Iterable[Edge],
     streets: Iterable[Edge] = (),
+    door_ft: float | None = None,
 ) -> float:
-    """The nearest distance, square out of any wall of the building ``ring``,
-    to a side or rear lot line that ray meets first; :data:`RAY_REACH_FT`
-    where no such line is that near."""
+    """The nearest distance, square out of any wall of the building ``ring``
+    (only the walls ``door_ft`` long, where given: :func:`_door_walls`), to a
+    side or rear lot line that ray meets first; :data:`RAY_REACH_FT` where no
+    such line is that near."""
     edges = tuple(edges)
     street_keys = frozenset((e.x1, e.y1, e.x2, e.y2) for e in streets)
     interior = [_interior(e, street_keys) for e in edges]
     best = RAY_REACH_FT
-    for x1, y1, x2, y2, nx, ny in _walls(ring):
+    for x1, y1, x2, y2, nx, ny in _door_walls(ring, door_ft):
         length = math.hypot(x2 - x1, y2 - y1)
         n = max(1, math.ceil(length / RAY_STEP_FT))
         for k in range(n + 1):
@@ -152,16 +183,33 @@ def wall_opening_gap(s: Any) -> float | None:
     edges = getattr(s.lot, "edges", None)
     if not (drawing.get("fits") and ring and len(ring) >= 4) or edges is None:
         return None
-    return gap_ft(ring, edges.edges, _street_edges(s))
+    return gap_ft(ring, edges.edges, _street_edges(s), door_wall_ft(s))
+
+
+def door_wall_ft(s: Any) -> float | None:
+    """The length of the walls measured where only the door walls are held
+    (FOLLOWUPS 226): the design's door face (``door_face: width``, the
+    footprint's ``width_ft``) outside the zones that ask for glass on every
+    non-street wall; None -- every wall -- in those zones, or where the design
+    does not say which face carries its doors."""
+    from flats.score.screen import wall_glass_floor
+
+    if wall_glass_floor(s.rules) is not None:
+        return None
+    design = getattr(s, "design", None)
+    if design is None or getattr(design, "door_face", None) != "width":
+        return None
+    return float(design.footprint.width_ft)
 
 
 def _applies(s: Any) -> float | None:
-    """The no-openings floor where this plan's zone asks for glass on the
-    pod's non-street walls (:data:`flats.score.screen.WALL_GLASS_FIELDS`),
-    else None."""
-    from flats.score.screen import wall_glass_floor
+    """The no-openings floor this plan's walls are held to: every zone that
+    states it, for the door walls (FOLLOWUPS 226), and all walls where the
+    zone asks for glass on the pod's non-street walls
+    (:data:`flats.score.screen.WALL_GLASS_FIELDS`); else None."""
+    from flats.score.screen import wall_opening_floor
 
-    return wall_glass_floor(s.rules)
+    return wall_opening_floor(s.rules)
 
 
 def _screened(s: Any, gap: float | None, *, policy: Any, relief: Any) -> Any:
@@ -200,10 +248,11 @@ def _elsewhere(
     placement is found (:func:`stood_elsewhere`)."""
     edges = s.lot.edges.edges
     streets = _street_edges(s)
+    door_ft = door_wall_ft(s)
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
         ring = drawn.get("building")
-        return bool(ring) and gap_ft(ring, edges, streets) >= floor
+        return bool(ring) and gap_ft(ring, edges, streets, door_ft) >= floor
 
     return stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
@@ -327,7 +376,8 @@ def wall_openings_checked(
     roads: Any,
 ) -> Any:
     """``s`` re-screened on how near its walls stand to a side or rear lot
-    line, where the zone asks for glass on every non-street facade; stood
+    line -- the door walls in every zone, every wall where the zone asks for
+    glass on every non-street facade (FOLLOWUPS 226); stood
     elsewhere first where the drawn spot is too near and another spot is not
     (module docstring). Called after the fire route and the flatter spot have
     stood the building, before its distance from the street is measured

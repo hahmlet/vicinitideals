@@ -954,7 +954,9 @@ FRONT_MAX_DRAWN_TOL_FT = 1.0
 #: (ORSC Table R302.1, 3 ft) from a side or rear lot line. The check's name:
 #: the drawn building's nearest wall-to-line distance, measured at right
 #: angles (:func:`flats.ingest.quadfit.wall_opening_gap`), against that
-#: floor. Short of it FAILS -- a wall that must have windows and may have none
+#: floor. The pod's two door walls carry doors in every zone, so they are
+#: held to the same floor everywhere (FOLLOWUPS 226).
+#: Short of it FAILS -- a wall that must have openings and may have none
 #: -- and no zoning relief reaches a building-code line
 #: (:data:`flats.score.relief.NO_ZONING_RELIEF`). ``WALL_OPENINGS_DRAWN``:
 #: looked, and nothing fitting was drawn to measure -- held out of GREEN.
@@ -1251,11 +1253,13 @@ class LotFacts:
     side_max_gaps: tuple[float, ...] | None = None
     side_max_tried: bool = False
     #: The drawn building's nearest distance, at right angles from any of its
-    #: outside walls, to a side or rear lot line (:func:`flats.ingest.quadfit.
-    #: wall_opening_gap`, FOLLOWUPS 186): street and alley lines are measured
-    #: to their centre line by the building code and never count. Measured by
-    #: the bridge, on the plan's final drawing, where the zone asks for glass
-    #: on every non-street facade; ``wall_opening_tried`` with nothing here
+    #: outside walls that carry openings, to a side or rear lot line
+    #: (:func:`flats.ingest.quadfit.wall_opening_gap`, FOLLOWUPS 186, 226):
+    #: street and alley lines are measured to their centre line by the
+    #: building code and never count. Measured by the bridge, on the plan's
+    #: final drawing: every wall where the zone asks for glass on every
+    #: non-street facade, the two door walls everywhere else (FOLLOWUPS 226);
+    #: ``wall_opening_tried`` with nothing here
     #: means it looked and had no fitting building -- held out of GREEN;
     #: neither set means nobody measured, and the check goes unrun.
     wall_opening_gap_ft: float | None = None
@@ -4592,12 +4596,15 @@ def _wall_openings(
     unchecked: list[str],
     unmeasured: set[str],
 ) -> None:
-    """Every outside wall that must carry glass stands where a wall may have
-    windows (:data:`WALL_OPENINGS`; Gresham 7.0420(I)(2), ORSC Table R302.1;
-    Steph 2026-11-12, "fine to exclude"). Read only where the zone asks for
-    glass on the pod's non-street walls (:data:`WALL_GLASS_FIELDS`, FOLLOWUPS
-    187); nothing drawn to measure is held out of GREEN, never passed."""
-    floor = wall_glass_floor(rules)
+    """Every outside wall that must carry openings stands where a wall may
+    have them (:data:`WALL_OPENINGS`; ORSC Table R302.1; Gresham 7.0420(I)(2);
+    Steph 2026-11-12, "fine to exclude"). The pod's two door walls always
+    carry doors, so this is read in every zone that states the building
+    code's distance (FOLLOWUPS 226); the end walls are added where the zone
+    asks for glass on the pod's non-street walls (:data:`WALL_GLASS_FIELDS`,
+    FOLLOWUPS 187) -- which walls is the bridge's measure. Nothing drawn to
+    measure is held out of GREEN, never passed."""
+    floor = wall_opening_floor(rules)
     if floor is None:
         return
     gap = lot.wall_opening_gap_ft
@@ -4621,6 +4628,13 @@ def wall_glass_floor(rules: Any) -> float | None:
     for glass on the pod's non-street walls, else None."""
     if not any(_pct(rules, name) for name in WALL_GLASS_FIELDS):
         return None
+    return _pct(rules, "wall_opening_min_ft")
+
+
+def wall_opening_floor(rules: Any) -> float | None:
+    """The no-openings distance (`wall_opening_min_ft`, ORSC Table R302.1) the
+    pod's door walls are held to in every zone (FOLLOWUPS 226); None where the
+    zone's resolution does not state it."""
     return _pct(rules, "wall_opening_min_ft")
 
 
