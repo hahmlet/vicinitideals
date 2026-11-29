@@ -402,3 +402,50 @@ def test_the_audit_reports_all_three_sets(bench: dict, capsys) -> None:
     out = capsys.readouterr().out
     assert "1 declared, 0 stored, 0 cited" in out
     assert "UNFETCHED" in out
+
+
+# --- a polite sweep (FOLLOWUPS 218: ecode360 answered a fast sweep with HTTP 429) ---
+
+
+def test_a_paced_sweep_waits_between_documents(bench: dict, monkeypatch) -> None:
+    import flats.provenance.fetch as fetch
+
+    waits: list[float] = []
+    monkeypatch.setattr(fetch, "_sleep", waits.append)
+    declaring(bench["root"], PORTLAND, ONE_DOC)
+    declaring(bench["root"], FAIRVIEW, ONE_DOC.replace("33.110", "19.115"))
+
+    assert run(bench, "--all", "--pace", "30") == 0
+    assert waits == [30.0], "one wait between two documents, none before the first"
+
+
+def test_a_refused_document_is_tried_again_after_the_wait(bench: dict, monkeypatch, capsys) -> None:
+    import flats.provenance.fetch as fetch
+
+    waits: list[float] = []
+    monkeypatch.setattr(fetch, "_sleep", waits.append)
+    declaring(bench["root"], PORTLAND, ONE_DOC)
+    declaring(bench["root"], FAIRVIEW, ONE_DOC.replace("33.110", "19.115"))
+    served: dict[str, int] = {}
+
+    def get(url: str) -> str:  # the host refuses 19.115 once, then serves it
+        served[url] = served.get(url, 0) + 1
+        return "" if "19.115" in url and served[url] == 1 else CHAPTER
+
+    assert run(bench, "--all", "--retry-after", "600", get=get) == 0
+    out = capsys.readouterr().out
+    assert "retry 1: 1 document(s)" in out
+    assert "2/2 document(s) current" in out
+    assert 600.0 in waits
+    assert served["https://www.portland.gov/code/33.110.pdf"] == 1, "a good document is not re-asked"
+
+
+def test_a_sweep_can_be_limited_to_a_list_of_paths(bench: dict, tmp_path: Path, capsys) -> None:
+    declaring(bench["root"], PORTLAND, ONE_DOC)
+    declaring(bench["root"], FAIRVIEW, ONE_DOC.replace("33.110", "19.115"))
+    only = tmp_path / "only.txt"
+    only.write_text(f"{FAIRVIEW}/19.115.txt\n\n", encoding="utf-8")
+
+    assert run(bench, "--all", "--paths-from", str(only)) == 0
+    assert "1/1 document(s) current" in capsys.readouterr().out
+    assert not ProvenanceStore(bench["docs"]).exists(f"{PORTLAND}/33.110.txt")

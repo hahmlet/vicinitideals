@@ -569,6 +569,9 @@ def test_four_cities_send_the_driveway_to_the_alley_in_the_corpus(layers) -> Non
         layer_id_for("portland"), layer_id_for("gresham"),
         layer_id_for("wilsonville"), layer_id_for("west_linn"),
         "or/washington/hillsboro", "or/washington/sherwood",
+        # A seventh 2026-11-28 (FOLLOWUPS 222): unincorporated Clackamas,
+        # ZDO 845.02(C)(3)'s second sentence.
+        layer_id_for("clackamas_unincorporated"),
     }
     # Milwaukie's alley sentence places a stall; it does not route the drive.
     assert layers[layer_id_for("milwaukie")].defaults.get("parking_alley_access_required") is None
@@ -648,3 +651,33 @@ def test_the_portland_side_alley_ruling_quotes_lines_that_say_what_it_says() -> 
     # 33.130.txt#L552-L556 until the cut (FOLLOWUPS 123); 33.130.210.txt#L35-L39
     # until the 11/1/26 reprint (2026-11-10 (a)).
     assert "33.130.210.txt#L30-L33" in yaml_text
+
+
+@pytest.mark.parametrize("zone", ["R10", "R7", "MR1"])
+def test_a_county_lot_on_an_alley_takes_its_access_from_it(layers, zone) -> None:
+    """ZDO 845.02(C)(3)'s second sentence (FOLLOWUPS 222): "For lots abutting
+    an improved alley that complies with Comprehensive Plan Figure 5-1e or
+    10-SV-6, access shall be taken only from the alley." (845.02.txt#L35).
+    Until 2026-11-28 only the lowest-classification half was held and a
+    county lot on an alley kept its street driveway."""
+    from flats.score.paper import Alley, alley_fed
+
+    county = layer_id_for("clackamas_unincorporated")
+    res = RuleSet(layers).resolve(county, zone, conditions=("abuts_alley",))
+    held = res.values["parking_alley_access_required"]
+    assert held.value is True
+    assert "845.02.txt" in held.prov.quote
+    assert alley_fed(res, Alley(at_rear=True, width_ft=20.0))
+
+
+def test_the_county_townhouse_path_states_no_alley_only_rule(layers) -> None:
+    """845.03(E) has no alley-only sentence; (E)(3) only exempts alley-fed
+    townhouses from consolidated access (845.03.txt#L67)."""
+    from flats.score.paper import Alley, alley_fed
+
+    county = layer_id_for("clackamas_unincorporated")
+    res = RuleSet(layers).resolve(county, "R10", conditions=("abuts_alley", "unit_lots"))
+    held = res.values["parking_alley_access_required"]
+    assert held.value is False
+    assert "845.03.txt" in held.prov.quote
+    assert not alley_fed(res, Alley(at_rear=True, width_ft=20.0))

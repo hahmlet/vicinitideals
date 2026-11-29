@@ -51,6 +51,11 @@ ALLOWED = [
     "Bash(grep:*)", "Bash(rg:*)", "Bash(ls:*)", "Bash(wc:*)", "Bash(head:*)", "Bash(sed -n:*)",
     "Bash(diff:*)", "Bash(mkdir:*)",
 ]
+# For briefs that carry fetched web text: the worker can read its cwd and nothing else.
+READ_ONLY = ["Read(./**)", "Grep(./**)", "Glob(./**)"]
+# Never readable by any worker, whatever its cwd.
+DENY_ALWAYS = ["Read(~/.anthropic-credit-key)", "Read(~/.ssh/**)", "Read(~/.claude/**)",
+               "Read(**/.env)", "Read(**/.env.*)"]
 # Only what a Windows process needs to start; no tokens, keys or agent sockets inherited.
 ENV_KEEP = ("PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "WINDIR", "TEMP", "TMP",
             "USERPROFILE", "HOME", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA",
@@ -104,7 +109,7 @@ def status() -> None:
             print(f"  t{r.get('tier', '?')} {r['name']}: ${r['cost_usd']:.2f} (spend row)")
 
 
-def run(name: str, tier: int, budget: float, brief: Path, cwd: Path) -> int:
+def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: bool = False) -> int:
     hold = CREDIT_DIR / "HOLD"  # one worker name per line: refused until the line is removed
     if hold.exists() and name in hold.read_text(encoding="utf-8").split():
         print(f"HELD {name}: listed in {hold}")
@@ -128,7 +133,10 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path) -> int:
     cmd = [claude, "-p", "--bare", "--model", MODEL, "--max-budget-usd", str(budget),
            "--output-format", "json", "--permission-mode", "default",
            "--append-system-prompt-file", str(system),
-           "--allowedTools", *ALLOWED]
+           "--allowedTools", *(READ_ONLY if read_only else ALLOWED),
+           "--disallowedTools", *DENY_ALWAYS]
+    if read_only:  # refuse, not merely leave unlisted, everything that writes or runs
+        cmd += ["Edit", "Write", "Bash", "NotebookEdit", "WebFetch", "WebSearch"]
     started = time.time()
     proc = subprocess.run(cmd, input=brief.read_text(encoding="utf-8"), cwd=cwd, env=env,
                           capture_output=True, text=True, encoding="utf-8")
@@ -156,13 +164,15 @@ def main() -> int:
     p.add_argument("--budget", type=float, help="USD cap for this worker (--max-budget-usd)")
     p.add_argument("--brief", type=Path)
     p.add_argument("--cwd", type=Path, default=ROOT)
+    p.add_argument("--read-only", action="store_true",
+                   help="Read/Grep/Glob only -- required for any brief carrying fetched web text")
     a = p.parse_args()
     if a.status:
         status()
         return 0
     if not (a.name and a.budget and a.brief):
         p.error("--name, --budget and --brief are required")
-    return run(a.name, a.tier, a.budget, a.brief.resolve(), a.cwd.resolve())
+    return run(a.name, a.tier, a.budget, a.brief.resolve(), a.cwd.resolve(), a.read_only)
 
 
 if __name__ == "__main__":

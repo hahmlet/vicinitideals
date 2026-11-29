@@ -64,3 +64,31 @@
    - Deny Write/Edit outside the worktree and to .git/, scripts/, conftest.py.
    - Best: run workers in a container or VM with egress to api.anthropic.com only.
    Not done this month: 2 days left, and only repo-internal briefs remain.
+   **STANDING ORDERS (Steph 2026-11-28; these replace the tier list above):**
+   1. Security pass and code-change check: SKIP December. From January they run once, on
+      the 1st of each month, and not again that month.
+   2. The code-change check must read EVERY document. Nov: 89 ecode360 documents refused
+      (HTTP 429; Cornelius 26, Tigard 23, Fairview 20, Happy Valley 11, Milwaukie 7, Lake
+      Oswego 2). Fix: `fetch --all --check --pace 60 --retry-after 1800 --retries 3`
+      (7b739466). `--paths-from` re-checks a refused list.
+   3. Green spot-check: CUT. Do not run it.
+   3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
+       1st, with the security pass and the code-change check. Baseline taken 11-28, first
+       real run 2027-01-01. Free unless something changed; the read costs about $5.
+   RULE (11-28): a brief that carries fetched web text runs `credit_worker.py --read-only`
+   (Read/Grep/Glob only), with --cwd set to the folder holding that text. This covers the
+   code-change read and the building-code watch (696f9bb8).
+   4. "Do we have everything?" covers ALL places, not a sample: all 30 layers (29 places +
+      _state). Done 11-27: Portland, Washington uninc, Clackamas uninc, Beaverton, Gresham,
+      Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's
+      ~$3.50 a place; Lake Oswego included though switched off). From January: all 30
+      each month (~$100) unless Steph trims it.
+   The rest of each month's credit goes to build jobs handed out by the FLATS Primary
+   Development Agent.
+   **Monthly cost estimate (from Nov actuals; green check since cut):**
+   - Security ~$5-10 (Nov $7.82 cleared a 4-month backlog).
+   - Code-change check ~$5 (Nov $2.77, but ~90 documents hit 429 and went unread).
+   - Green check ~$7-15 (30-60 lots).
+   - Critical total ~$20-30. Tier 2, rotating 3-5 places, ~$10-20.
+   - That leaves ~$150 a month for build jobs, which actually cost $3-6 each against a $15
+     cap.
