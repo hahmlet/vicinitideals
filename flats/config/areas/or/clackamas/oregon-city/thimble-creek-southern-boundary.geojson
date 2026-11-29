@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "name": "oregon_city_thimble_creek_southern_boundary",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::2913"
+    }
+  },
+  "source": {
+    "map": "OCMC 17.10.070.C draws the line in words: \"Along the southern boundary of the Thimble Creek Concept Plan area between Beavercreek Road and the eastern-most point of Tax Lot 00316, located on Clackamas County Map #32El5A\" (the stored text's \"El5A\" is the scan's reading of 32E15A, the map the taxlot ID carries). The line is that stretch of the city's own concept plan boundary (thimble-creek-beavercreek-concept-plan.geojson, LandUseAndPlanning_PUBLIC MapServer layer 43, fetched 2026-10-22), cut at its two named ends.",
+    "quote": "or/clackamas/oregon-city/17.zoning.txt#L4412-L4416",
+    "inputs": {
+      "boundary": "flats/config/areas/or/clackamas/oregon-city/thimble-creek-beavercreek-concept-plan.geojson: the bottom (southern) edge, vertex 19 (7674854.94, 606981.26) to vertex 18 (7676573.67, 606940.00), 1,719.2 ft",
+      "taxlots": "Metro RLIS taxlots (RLIS Open Data quarterly zip, https://drcmetro.maps.arcgis.com/sharing/rest/content/items/3949bc39e980444384312a8c4d7bdb08/data, member TAXLOTS/taxlots_public.shp, retrieved 2026-10-01T00:10:26Z, sha256 5c62f213...4791f; held on LXC 137 at data/flats/sources/2026-11-10/rlis_taxlots.geojson): TLID '32E15A 00316', 15688 S Old Acres Ln, 4.63 acres, unincorporated",
+      "streets": "Metro RLIS street centerlines (same zip, member STREETS/streets.shp, retrieved 2026-10-01T00:10:33Z, sha256 41205e9a...059b0): S BEAVERCREEK RD, LOCALID 317905, 335592 and 317739"
+    },
+    "traced_by": "Claude (FOLLOWUPS 222 thimble-edge worker)",
+    "traced_on": "2026-11-28",
+    "drawn": true,
+    "how": "West end: vertex 19 of the boundary, where its bottom edge meets Beavercreek Road. The RLIS centreline passes 37.5 ft west of that vertex (half a road width), and the boundary's next edge runs north-west along the road, 5 to 37 ft from the centreline, so from vertex 19 west and north the boundary is the road, not the southern boundary. East end: Tax Lot 32E15A 00316 lies outside the area, directly south of its bottom edge; its eastern-most point is (7676217.80, 606948.19), 0.36 ft south of that edge, and the line ends at the point of the edge nearest it, (7676217.81, 606948.54). The line is the straight bottom edge between the two, 1,363.3 ft, on the boundary layer's own coordinates. Measured against the taxlot fabric: the two northern corners of Tax Lot 00316 lie 0.30 and 0.36 ft from the edge, so EDGE_FT is 1 ft, added to the code's twenty feet.",
+    "counts": {
+      "line_ft": 1363.26,
+      "edge_ft_measured": {
+        "tax_lot_00316_ne_corner": 0.36,
+        "tax_lot_00316_nw_corner": 0.3
+      },
+      "oregon_city_lots_in_area_live_run_122": {
+        "R-5": 5,
+        "MUC-2": 5,
+        "R-2": 3
+      },
+      "r5_lots_within_20_ft": {
+        "32E15A 00290": 0.0
+      }
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Thimble Creek Concept Plan southern boundary, Beavercreek Road to the eastern-most point of Tax Lot 00316 (Map 32E15A)",
+        "EDGE_FT": 1.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7674854.94,
+            606981.26
+          ],
+          [
+            7676217.807471045,
+            606948.5428705758
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1780,9 +1780,11 @@ zones:
       # twenty feet of the southern boundary" between Beavercreek Road and
       # the eastern-most point of Tax Lot 00316, and C.3 sets "all primary
       # structures ... a minimum of forty feet from the southern boundary".
-      # The 40 ft runs from the area's edge, not from a lot line, and nothing
-      # here measures a lot's distance to one edge of a drawn area, so the
-      # whole area is held: any R-5 lot inside it stays out of GREEN, named.
+      # The fact is measured off that southern boundary, traced as a line
+      # (drawn_areas thimble_creek_southern_boundary, within_ft 20): True
+      # where any portion of the lot is within twenty feet of it. The 40 ft
+      # runs from the boundary, not from a lot line, and is not drawn, so a
+      # True lot stays out of GREEN, named; a False lot keeps this 20 ft.
       # Held on the rear yard because that is where a lot backing onto the
       # boundary meets it; the hold is on the lot, not on that one line.
       # C.1 (residential uses only) and C.2 (7,000 sq ft for a quadplex,
@@ -3554,7 +3556,7 @@ drawn_areas:
       whatever their zone.
   thimble_creek_concept_plan:
     condition: oregon_city_thimble_creek
-    zones: [R-5, MUC-2]
+    zones: [MUC-2]
     file: or/clackamas/oregon-city/thimble-creek-beavercreek-concept-plan.geojson
     source: >-
       City of Oregon City GIS, LandUseAndPlanning_PUBLIC MapServer layer 43,
@@ -3569,12 +3571,45 @@ drawn_areas:
       name is the area the code means. 17.10.070 reaches "all development in
       the R-5 district" there and 17.29.080 "all development in the MUC-2
       district" there; each supersedes its zone. In MUC-2 the fact closes the
-      use (17.29.080.E, residential upper stories only); in R-5 it holds the
-      lot out of GREEN for the southern perimeter setback (17.10.070.C.3),
-      which runs from one edge of this area and is not measured. The NC, R-2
-      and CI sections for the same area (17.24.050, 17.12.060, 17.37.060) are
-      not asked here: NC and CI are already closed to the pod, and 17.12.060 only
-      adds uses and a density bonus.
+      use (17.29.080.E, residential upper stories only). R-5 is not asked
+      about the area: the one R-5 standard that tightens the pod there, the
+      southern perimeter setback (17.10.070.C.3), reaches only a lot near one
+      edge of it and is answered off that edge (thimble_creek_southern_boundary).
+      The NC, R-2 and CI sections for the same area (17.24.050, 17.12.060,
+      17.37.060) are not asked here: NC and CI are already closed to the pod,
+      and 17.12.060 only adds uses and a density bonus.
+  thimble_creek_southern_boundary:
+    condition: oregon_city_thimble_creek
+    zones: [R-5]
+    file: or/clackamas/oregon-city/thimble-creek-southern-boundary.geojson
+    within_ft: 20
+    source: >-
+      The bottom edge of the city's Thimble Creek boundary layer (the file
+      above), cut from Beavercreek Road (its vertex where the RLIS S
+      Beavercreek Rd centreline turns the boundary north-west) east to the
+      point nearest the eastern-most corner of Metro RLIS Tax Lot 32E15A
+      00316 (RLIS quarterly taxlots and street centerlines, retrieved
+      2026-10-01), 1,363 ft; traced 2026-11-28 (FOLLOWUPS 222). The file
+      states its inputs, its ends and the 1 ft EDGE_FT measured against the
+      taxlot fabric.
+    quote: "or/clackamas/oregon-city/17.zoning.txt#L4412-L4430"
+    cite: OCMC 17.10.070.C, C.3
+    note: >-
+      17.10.070.C reaches a lot "along the southern boundary of the Thimble
+      Creek Concept Plan area between Beavercreek Road and the eastern-most
+      point of Tax Lot 00316", and each of C.1 to C.3 applies "where any
+      portion of a lot is within twenty feet of the southern boundary"; C.3
+      then sets every primary structure forty feet back from that boundary.
+      So the fact for an R-5 lot is distance, not membership: True where any
+      of the lot is within twenty feet of this line (plus the line's 1 ft
+      edge), False where none of it is. A True lot stays held out of GREEN
+      on the rear yard (setback_rear_ft qualified_by), because the forty feet
+      run from the boundary, not from a lot line, and nothing here draws
+      them yet. A False lot owes only the base R-5 setbacks: 17.10.070 adds
+      nothing else that tightens the pod (C.1 and C.2 restate what R-5
+      carries, C.4 and C.5 sit inside the forty feet). A lot south of the
+      line, outside the area, is not reached by the section; one within
+      twenty feet of it is held all the same, which can only cost GREEN.
   historic_overlay:
     condition: oregon_city_historic_overlay
     zones: [R-10, R-8, R-6, R-3.5, R-2, MUC-1, MUD]

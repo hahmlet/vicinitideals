@@ -2463,7 +2463,7 @@ def _parse_drawn_areas(
         if not isinstance(body, dict):
             problems.append(f"{at}: expected condition, zones, file, source, quote and note")
             continue
-        extra = set(body) - {"condition", "zones", "file", "source", "quote", "cite", "note"}
+        extra = set(body) - {"condition", "zones", "file", "source", "quote", "cite", "note", "within_ft"}
         if extra:
             problems.append(f"{at}: unexpected {', '.join(sorted(str(e) for e in extra))}")
             continue
@@ -2492,6 +2492,12 @@ def _parse_drawn_areas(
         if problem:
             problems.append(f"{at}.file: {problem}")
             continue
+        within = body.get("within_ft")
+        if within is not None:
+            problem = _line_area_problem(within, file)
+            if problem:
+                problems.append(f"{at}.within_ft: {problem}")
+                continue
         texts = {k: body.get(k) for k in ("source", "quote")}
         blank = [k for k, v in texts.items() if not isinstance(v, str) or not v.strip()]
         if blank:
@@ -2513,8 +2519,22 @@ def _parse_drawn_areas(
             quote=str(texts["quote"]).strip(),
             cite=None if cite is None else str(cite).strip(),
             note=" ".join(note.split()),
+            within_ft=None if within is None else float(within),
         )
     return out
+
+
+def _line_area_problem(within: object, file: str) -> str | None:
+    """Why a ``within_ft`` area is not one this loader accepts, or None: the
+    distance is a positive number of feet, and every feature of ``file`` is a
+    line (a polygon there would be measured from its whole outline)."""
+    if isinstance(within, bool) or not isinstance(within, (int, float)) or within <= 0:
+        return "a positive distance in feet"
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    kinds = {str((f.get("geometry") or {}).get("type")) for f in data["features"]}
+    if not kinds <= {"LineString", "MultiLineString"}:
+        return f"the file must hold lines only, not {', '.join(sorted(kinds))}"
+    return None
 
 
 def _parse_lot_zones(

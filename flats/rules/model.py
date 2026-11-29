@@ -665,6 +665,14 @@ class DrawnArea(BaseModel):
 
     ``quote`` points at the code's own words naming the area; ``note`` is the
     argument. Declared per layer and never inherited.
+
+    ``within_ft`` makes it a LINE the code measures from rather than an area
+    a lot lies in (FOLLOWUPS 222): ``file`` holds line features, and the fact
+    is True where any portion of the lot comes within that many feet of the
+    line (:func:`flats.geom.drawn.observed_within`) -- Oregon City's "where
+    any portion of a lot is within twenty feet of the southern boundary"
+    (OCMC 17.10.070.C). No share and no cut: either some of the lot is that
+    near or none of it is.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -677,6 +685,7 @@ class DrawnArea(BaseModel):
     quote: str
     cite: str | None = None
     note: str
+    within_ft: float | None = None
 
 
 class LotZone(BaseModel):
