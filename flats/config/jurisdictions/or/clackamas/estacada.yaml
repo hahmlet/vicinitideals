@@ -87,6 +87,20 @@ code:
   nth: 2
   end: "Chapter 16.136 ENFORCEMENT"
   allow_thin: true
+# The 2024 Transportation System Plan, Section Five's street functional
+# classification (Figure 12 and Table 1), adopted with Ord. 2023-007 on
+# 2024-01-08, in effect 2024-02-08 (the city's TSP page, ?p=39028, read
+# 2026-11-29). EMC 16.116.010(C)(1) spaces a driveway "for the street
+# classification specified in EMC 16.116.030"; this is where the class is.
+# Stored 2026-11-29 for the driveway spacing check (Steph 2026-11-29: the TSP
+# is the source; flats/config/driveway_spacing.yaml).
+- id: "tsp.functional-class"
+  url: https://www.cityofestacada.org/wp-content/uploads/2024-TSP.pdf
+  title: "Transportation System Plan (2024) - Street Functional Classification, Figure 12 and Table 1"
+  start: "STREET FUNCTIONAL CLASSIFICATION"
+  end: "TYPICAL STREET AND PATH CROSS SECTION STANDARDS"
+  extraction: plain
+  allow_thin: true
 
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence.

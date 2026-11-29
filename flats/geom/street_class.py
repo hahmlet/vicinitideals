@@ -153,6 +153,14 @@ class ClassSpec:
     #: The rank of EVERY line the map draws, whatever its value (a route
     #: map, where being drawn is the reading); None ranks by ``rank``.
     every_line: int | None = None
+    #: A map a city publishes only as a picture, traced into a file under
+    #: ``flats/config/areas`` (``drawn: true`` provenance in its ``source``)
+    #: rather than read from the acquire snapshot; "" reads the registry.
+    #: Its lines are Metro's own centrelines, each typed as the picture
+    #: draws it, and ``serves`` names the places it serves (a traced map has
+    #: no registry entry to say so).
+    traced: str = ""
+    serves: tuple[str, ...] = ()
 
 
 #: The rank of a street a city's TSP map calls private (Tigard's PRIVATE):
@@ -591,10 +599,18 @@ def load_class_maps(
     osm_classes: list[str] = []
     out: list[ClassMap] = []
     for key, spec in (CLASS_MAPS if specs is None else specs).items():
-        source = spec.dataset or key
-        ds = pipeline.datasets.get(source)
-        path = _dataset_path(sources, manifest, source)
-        if ds is None or not path.is_file():
+        if spec.traced:
+            from flats.rules.loader import AREAS_ROOT
+
+            path, serves = AREAS_ROOT / spec.traced, spec.serves
+        else:
+            source = spec.dataset or key
+            ds = pipeline.datasets.get(source)
+            path = _dataset_path(sources, manifest, source)
+            if ds is None:
+                continue
+            serves = ds.serves
+        if not path.is_file():
             continue
         feats = [
             f for f in iter_features(path) if f.get("geometry") and _kept(f.get("properties") or {}, spec)
@@ -628,7 +644,7 @@ def load_class_maps(
                         osm_classes.append(str((f.get("properties") or {}).get("fclass") or ""))
         out.append(
             build(
-                ds.serves,
+                serves,
                 geoms,
                 [class_kind(p.get(spec.field), spec) for p in props],
                 [street_key(p.get(spec.name_field)) if spec.name_field else _street_label(p) for p in props],

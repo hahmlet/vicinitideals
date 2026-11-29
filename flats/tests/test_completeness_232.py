@@ -141,18 +141,19 @@ def test_sherwood_twenty_foot_stall_deepens_the_court(rule_set: RuleSet) -> None
 # --- Estacada: the access spacing ----------------------------------------------
 
 
-def test_estacada_spacing_is_printed_and_held_unread_without_a_map() -> None:
+def test_estacada_spacing_is_printed_and_an_unread_street_is_held() -> None:
     est = ds.rules_for(ESTACADA)
     assert est is not None
-    # No street-class map serves Estacada and no ruling lends it the county's.
-    assert est.map is None and est.map_ruling is None and not est.classes
+    # Its own TSP's Figure 12, traced (2026-11-29; flats/tests/test_estacada_tsp.py),
+    # not a map lent by ruling.
+    assert est.map == "street_class_estacada" and est.map_ruling is None
     assert est.frontage["collector"].figure_ft == 100
     assert "arterial" in est.unread
     (rule,) = est.intersections
     assert (rule.figure_ft, rule.basis, set(rule.on)) == (50, "curb_return", {"local"})
     assert set(rule.cross) == {"local", "collector", "arterial"}
     assert "within fifty (50) feet of an intersection" in _text(rule.quote)
-    # Every frontage reads unread: YELLOW, never GREEN, on this check.
+    # A frontage whose class nothing reads is unread: YELLOW, never GREEN.
     from flats.tests.test_driveway_spacing import _midblock
 
     edges, bearings = _midblock(120.0)

@@ -54,8 +54,9 @@ def test_every_city_has_an_entry_on_its_own_map() -> None:
 def test_every_unread_class_and_cross_is_a_named_class() -> None:
     for layer, rules in ds.load_rules().items():
         if rules.map is None:
-            # No map yet (Estacada, FOLLOWUPS 232): every frontage reads
-            # unread whatever the classes say; named once a map is lent.
+            # No map: every frontage reads unread whatever the classes say
+            # (Estacada was the case until its TSP figure was traced,
+            # 2026-11-29); named once a map is lent.
             assert not rules.classes, layer
             continue
         named = {*rules.classes.values(), *([rules.unlisted] if rules.unlisted else [])}

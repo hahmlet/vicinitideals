@@ -803,15 +803,28 @@ jurisdictions:
     # GREEN. NOT HELD: (C)(6), no backing onto a public street except for
     # single-family dwellings -- the pod's court turns on the lot.
     #
-    # NO MAP. Estacada publishes no street-class map the corpus holds (its
-    # TSP is not held), and the county road inventory serves it only under a
-    # ruling, as for Cornelius, Canby, Gladstone and Hillsboro; none has been
-    # made for Estacada. Until one is, every frontage is unread and every
-    # Estacada lot reads YELLOW on this check (never a false GREEN). Under a
-    # "yes", add: map: street_class_clackamas; map_ruling: <the ruling id>;
-    # classes: {LOCAL: local, COLLECTOR: collector, MINOR ARTERIAL: arterial,
-    # MAJOR ARTERIAL: arterial}; unlisted: local.
-    map: null
+    # THE MAP (2026-11-29, Steph: the TSP is the source). The city's 2024
+    # Transportation System Plan, adopted with Ord. 2023-007 on 2024-01-08
+    # and in effect 2024-02-08, classes every roadway in the city on its
+    # Figure 12 (tsp.functional-class.txt#L14-L17): Arterial (Highways 211
+    # and 224 only, #L45-L46), Major Collector, Minor Collector, Local
+    # (legend #L202-L205); "All City streets that are not designated as
+    # arterial streets or collector streets are local streets" (#L118-L120).
+    # The figure is a picture only, so it is traced onto Metro's centrelines
+    # (flats/config/areas/or/clackamas/estacada/street-class.geojson, drawn:
+    # true; its `source` says how). Both collector classes are the table's
+    # collector rows, barred. A planned collector the figure dashes over an
+    # existing street is taken as that collector (the stricter reading). A
+    # centreline no figure line runs along is "Undrawn" and ranks nothing:
+    # its frontage is unread and, as a cross street, the strictest class --
+    # never read local from the text's catch-all, since a missed trace would
+    # then pass a lot on a collector.
+    map: street_class_estacada
+    classes:
+      Local: local
+      Minor Collector: collector
+      Major Collector: collector
+      Arterial: arterial
     frontage:
       collector:
         figure_ft: 100

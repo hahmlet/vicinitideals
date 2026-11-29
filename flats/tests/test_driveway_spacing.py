@@ -45,11 +45,20 @@ def test_every_map_is_registered_and_every_class_is_on_it() -> None:
         if rules.map is None:
             assert not rules.classes, layer
             continue
-        assert rules.map in datasets, rules.map
-        # A map borrowed from another place only under a ruling.
-        assert layer in datasets[rules.map].serves or rules.map_ruling, (layer, rules.map)
         spec = ds.spec_of(rules.map)
         assert spec is not None, rules.map
+        if spec.traced:
+            # A map published only as a picture, traced into the repository
+            # (Estacada's TSP Figure 12): it names the places it serves.
+            from flats.rules.loader import AREAS_ROOT
+
+            assert (AREAS_ROOT / spec.traced).is_file(), spec.traced
+            serves = spec.serves
+        else:
+            assert rules.map in datasets, rules.map
+            serves = datasets[rules.map].serves
+        # A map borrowed from another place only under a ruling.
+        assert layer in serves or rules.map_ruling, (layer, rules.map)
         assert set(rules.classes) <= set(spec.rank), layer
         named = {*rules.classes.values(), *([rules.unlisted] if rules.unlisted else [])}
         for word in rules.frontage:

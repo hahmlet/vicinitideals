@@ -90,6 +90,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # sends access spacing to (FOLLOWUPS 169).
         "corneliusor.gov",
         "ci.gladstone.or.us",
+        # Estacada's own site: its 2024 TSP (Ord. 2023-007), whose Figure 12
+        # classes the streets EMC 16.116.030 spaces driveways by.
+        "cityofestacada.org",
         # Not rivergroveoregon.gov, which was guessed here and resolves
         # nowhere. Thirty Rivergrove and Wood Village values were reading as
         # unknown-authority for that reason alone — a typo in this set is

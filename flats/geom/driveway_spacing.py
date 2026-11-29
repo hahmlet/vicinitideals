@@ -418,6 +418,21 @@ SPACING_MAPS: dict[str, ClassSpec] = {
         unlisted=0,
         access=False,
     ),
+    # Estacada's 2024 TSP Figure 12 (Ord. 2023-007), published only as a
+    # picture and traced onto Metro's centrelines (``traced``; the file's
+    # ``source`` says how). Every centreline in the city is typed: the four
+    # classes the map draws, a planned collector the map dashes over an
+    # existing street taken as that collector, and "Undrawn" where no map
+    # line runs along it, which ranks nothing -- unread, never local.
+    "street_class_estacada": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Minor Collector": 2, "Major Collector": 2, "Arterial": 3},
+        access=False,
+        traced="or/clackamas/estacada/street-class.geojson",
+        serves=("or/clackamas/estacada",),
+    ),
 }
 
 
@@ -468,7 +483,9 @@ def missing(sources: Path) -> tuple[str, ...]:
 
     manifest_path = sources / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    wanted = set(wanted_maps()) | {r.industrial.zoning for r in load_rules().values() if r.industrial}
+    # A traced map is held in the repository, not the snapshot.
+    wanted = {k for k in wanted_maps() if not getattr(spec_of(k), "traced", "")}
+    wanted |= {r.industrial.zoning for r in load_rules().values() if r.industrial}
     return tuple(k for k in sorted(wanted) if not _dataset_path(sources, manifest, k).is_file())
 
 
