@@ -24,3 +24,10 @@
   every part stamped with machine, code sha and data-snapshot hash, refused on mismatch; a chunk not back in time
   returns to 137; proof run identical to 137 per machine. Micro PC may instead take over the ci-runner (138) job to
   free the host. Memory upgrades declined (RAM ~$500/32 GB). Waits on Steph: go, Linux installs.
+- Steph 2026-11-29 (2): compute mode OFF drops to a low rate, never to zero -> design for stragglers: small batches, and
+  the boss re-hands a slow machine's unstarted batches to faster ones. Tools asked about: Ray Core (Python-native tasks,
+  retries, nodes join/leave; Windows weak -> run in WSL2/Linux), Nomad (general job scheduler, node drain/eligibility
+  fits a toggle, but coarse jobs). Coordinator lean: Celery workers on the existing Redis (already in the stack;
+  --autoscale min/max and remote pool_grow/pool_shrink map to low rate / spike), Ray second. Pixel 10 Pro XL idea: ARM +
+  heavy thermal throttling + Android Linux VM memory cap + ARM-vs-x86 identical-answer proof -> not worth it now.
+  Steph checking the micro PC and other machines.
