@@ -1714,8 +1714,23 @@ def test_the_cities_measured_from_followups_234():
         "sherwood": ("building_line", None),
         "tigard": ("building_line", "narrowest"),
         "washington_unincorporated": ("building_line", "narrowest"),
-        "cornelius": (None, None),
+        "cornelius": (None, "narrowest"),
         "king_city": (None, None),
+    }
+    depth = {
+        name: juris[name].lot_depth_measure
+        for name in (
+            "beaverton", "cornelius", "hillsboro", "sherwood",
+            "washington_unincorporated", "king_city",
+        )
+    }
+    assert depth == {
+        "beaverton": "midpoints",
+        "cornelius": "midpoints",
+        "hillsboro": "midpoints",
+        "sherwood": "average",
+        "washington_unincorporated": "midpoints",
+        "king_city": None,
     }
     assert juris["west_linn"].extra_width_measures == ["front_line"]
     assert juris["wilsonville"].extra_width_measures == ["mean_width"]

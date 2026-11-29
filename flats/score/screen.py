@@ -1000,6 +1000,13 @@ CORNER_HOME_LOT = "corner_home_lot"
 #: question, never a pass, never a red.
 LOT_WIDTH_LINE = "lot_width_line"
 
+#: The same for a lot DEPTH a zone states (``min_lot_depth_ft``), or a
+#: depth-to-width ceiling (``max_lot_depth_ratio``), on a lot s4 did not
+#: measure: held, never passed or failed (FOLLOWUPS 234, coordinator
+#: 2026-11-29: "apply the same rule now"). Until then it was unchecked and
+#: held nothing.
+LOT_DEPTH_LINE = "lot_depth_line"
+
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
 #: share of the frontage (where one is asked, :func:`_building_frontage`
@@ -2478,6 +2485,8 @@ def _checks(
         lot_check("min_lot_depth_ft", lot.lot_depth_ft, min_depth)
     else:
         unchecked.append("min_lot_depth_ft")
+        if depth_answered and min_depth is not None:
+            unmeasured.add(LOT_DEPTH_LINE)
     # And a ceiling on the same number, stated as a multiple of the width
     # rather than in feet: Fairview 19.30 refuses a lot more than three times
     # deeper than it is wide. It needs BOTH measurements, so a lot holding one
@@ -5437,6 +5446,7 @@ _MEASURED_FLAG: dict[str, str] = {
     STREET_DIRECTION: "MEASURE-STREET-DIRECTION",
     CORNER_HOME_LOT: "MEASURE-CORNER-HOME-LOT",
     LOT_WIDTH_LINE: "MEASURE-LOT-WIDTH-LINE",
+    LOT_DEPTH_LINE: "MEASURE-LOT-DEPTH",
 }
 
 #: Screen reasons with no flag of their own: RELIEF_UNCONFIRMED is logged on

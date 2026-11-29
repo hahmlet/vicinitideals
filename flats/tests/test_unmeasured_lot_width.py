@@ -1,4 +1,4 @@
-"""A stated lot width nobody measured holds the lot, in every city (FOLLOWUPS 234).
+"""A stated lot width (or depth) nobody measured holds the lot, in every city (FOLLOWUPS 234).
 
 Until 2026-11-29 a zone's minimum lot width (``min_lot_width_ft``) or
 average width (``min_average_lot_width_ft``) on a lot s4 had not measured was
@@ -145,3 +145,36 @@ def test_every_second_width_the_bridge_reads_is_one_s4_takes() -> None:
                 assert j.get("lot_width_measure"), city
             else:
                 assert name in (j.get("extra_width_measures") or []), (city, name)
+
+
+# --- lot depth: the same rule (coordinator 2026-11-29) ---------------------
+
+
+def deep(depth: float | None) -> LotFacts:
+    return dataclasses.replace(parcel(width=60.0), lot_depth_ft=depth)
+
+
+def test_a_stated_depth_nobody_measured_is_held() -> None:
+    held = run(placed(HILLSBORO, min_lot_depth_ft=90), deep(None))
+
+    assert "min_lot_depth_ft" in held.unchecked
+    assert held.triage is not Triage.green and held.triage is not Triage.red
+    assert FACT_UNOBSERVED in held.reasons
+    assert any(f.code == "MEASURE-LOT-DEPTH" for f in held.flags)
+
+
+def test_a_measured_depth_is_unchanged() -> None:
+    ok = run(placed(HILLSBORO, min_lot_depth_ft=90), deep(120.0))
+    assert check(ok, "min_lot_depth_ft").verdict is Verdict.passes
+    assert ok.triage is Triage.green
+    short = run(placed(HILLSBORO, min_lot_depth_ft=90), deep(70.0))
+    assert check(short, "min_lot_depth_ft").verdict is not Verdict.passes
+    assert short.triage is not Triage.green
+    assert not any(f.code == "MEASURE-LOT-DEPTH" for f in short.flags)
+
+
+def test_a_zone_that_states_no_depth_holds_nothing_on_it() -> None:
+    result = run(placed(HILLSBORO), deep(None))
+
+    assert result.triage is Triage.green
+    assert not any(f.code == "MEASURE-LOT-DEPTH" for f in result.flags)

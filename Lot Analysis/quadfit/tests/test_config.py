@@ -428,7 +428,11 @@ def test_a_city_measured_on_two_axes_says_which_edge_is_the_front():
         for name, j in rules.jurisdictions.items()
         if j.lot_depth_measure and not j.front_lot_line_rule
     }
-    assert unstated == set(), (
+    # Hillsboro and Sherwood (FOLLOWUPS 234): both streets of a corner lot
+    # are fronts there ("1 of the front lot lines", 12.01.500), naming no one
+    # front, so their corner lots are left unmeasured on purpose and FLATS
+    # holds them.
+    assert unstated == {"hillsboro", "sherwood"}, (
         "these cities have a depth measure and no front lot line rule, so their "
         f"corner lots go unmeasured: {sorted(unstated)}"
     )

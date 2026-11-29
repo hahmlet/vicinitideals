@@ -767,6 +767,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-LOT-DEPTH:
+    description: "The zone states a minimum lot depth, or a most the lot may be deep for its width, and the data did not measure this lot's depth on the line the code measures it on, so the lot is held, never passed on it"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Measure the lot depth the way the code defines it (quadfit lot_depth_measure, s4 lotdims); an irregular or flag lot, or a corner lot whose city names no one front, is measured by hand. FOLLOWUPS 234 (coordinator 2026-11-29)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-LOT-OF-RECORD:
     description: "The lot misses a lot standard the code lifts for an existing lot only on a condition the data does not hold: when the lot was created, who has owned the land beside it, or whether the lift reaches an area stated per dwelling"
     kind: categorical

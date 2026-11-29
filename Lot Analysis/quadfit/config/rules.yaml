@@ -3771,6 +3771,13 @@ jurisdictions:
     # corner lot, 106-113.1: the narrowest frontage.
     lot_width_measure: building_line
     front_lot_line_rule: narrowest
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # 106-119: "The perpendicular distance measured from the midpoint of the
+    # front lot line to the midpoint of the opposite lot line" (R-5 and R-24
+    # take Hillsboro's depth rows, defined the same way; NMU/CCMU's "Lot
+    # Depth, Minimum Average", 392-8, has no definition of its own).
+    #   or/washington/_unincorporated/cdc.106.definitions.txt#L663-L664
+    lot_depth_measure: midpoints
     zones:
       - zone: "R-5"
         quadplex_allowed: true
@@ -4147,6 +4154,11 @@ jurisdictions:
     # set: a corner lot stays unmeasured and held.
     #   or/washington/hillsboro/12.01/12.01.500.txt#L344-L345
     lot_width_measure: building_line
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # 12.01.500 Lot Depth: "from the midpoint of the front lot line to the
+    # midpoint of the rear lot line"; corner lots, as the width, unmeasured.
+    #   or/washington/hillsboro/12.01/12.01.500.txt#L341-L342
+    lot_depth_measure: midpoints
     zone_aliases:
       "SC-BP": "SCBP"
       "SID I-P": "I-P"
@@ -4567,6 +4579,13 @@ jurisdictions:
     #   or/washington/beaverton/bdc.90.definitions.txt#L1420-L1422
     lot_width_measure: side_midpoints
     front_lot_line_rule: applicant_choice
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # BDC 90, Lot, Depth: "The perpendicular distance measured from the
+    # mid-point of the opposite, usually the rear, lot line" -- the stored
+    # text drops "from the mid-point of the front lot line to"; the form is
+    # the midpoint one (the sentence names the rear line's mid-point).
+    #   or/washington/beaverton/bdc.90.definitions.txt#L1416
+    lot_depth_measure: midpoints
     zones:
       - zone: "MR"
         quadplex_allowed: true
@@ -4858,6 +4877,12 @@ jurisdictions:
     # Both streets of a corner lot are fronts in FLATS's reading, so no front
     # rule is set: a corner lot stays unmeasured and held.
     lot_width_measure: building_line
+    # Lot depth, FOLLOWUPS 234 (2026-11-29): unmeasured depth held nothing.
+    # SZCDC 16.10.020, Lot Depth: "The average horizontal distance between
+    # the front and rear lot lines measured in the direction of the side lot
+    # lines" (Milwaukie's form).
+    #   or/washington/sherwood/16.10/16.10.020.txt#L236
+    lot_depth_measure: average
     zones:
       - zone: "VLDR"
         quadplex_allowed: true
@@ -5819,6 +5844,15 @@ jurisdictions:
     zoning_layer: zoning_metro
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # FOLLOWUPS 234 (2026-11-29). Lot depth, CMC 18.195.120: "the horizontal
+    # distance from the midpoint of the front lot line to the midpoint of the
+    # rear lot line". Front lot line on a corner lot: the narrowest frontage
+    # (FLATS front_lot_line_corner: shortest, CMC 18.195.060). Lot WIDTH is
+    # not measured: "ordinarily measured parallel to the front lot line"
+    # (#L27) names no place along the depth, so FLATS holds it.
+    #   or/washington/cornelius/18.195/18.195.120.txt#L21
+    lot_depth_measure: midpoints
+    front_lot_line_rule: narrowest
     zone_aliases:
       "A2": "A-2"
       "C2": "C-2"
