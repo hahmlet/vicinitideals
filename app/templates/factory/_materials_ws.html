@@ -1,0 +1,193 @@
+{#- The Materials workspace: one HTMX partial, swapped whole. Viewing changes GET urls.ws, edits POST it;
+    every request carries #mat-state (view, filter, search, open items and their option order). -#}
+{%- set ro = "" if can_write else "disabled" -%}
+{%- macro vals(d) -%}{{ d|tojson }}{%- endmacro -%}
+<div id="mat-ws" class="mat" hx-target="#mat-ws" hx-swap="outerHTML" hx-include="#mat-state"
+     {% if focus %}data-focus="{{ focus }}"{% endif %} data-can-write="{{ 'yes' if can_write else 'no' }}">
+
+<section class="mat-controls" aria-label="Order settings">
+  <label>How suppliers are chosen
+    <span class="mat-modes" role="group" aria-label="Supplier mode">
+      {%- for m, t in [("cheapest", "Cheapest"), ("preferred", "Preferred"), ("simple", "Fewest suppliers")] %}
+      <button type="button" id="m-{{ m }}" aria-pressed="{{ 'true' if mode == m else 'false' }}"
+              hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "mode", "mode": m}) }}'>{{ t }}</button>
+      {%- endfor %}
+    </span>
+  </label>
+  <label for="tol">Preferred wins within (%)<input id="tol" name="value" type="number" min="0" step="0.5" style="width:90px"
+         value="{{ tol }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "tol"}) }}'></label>
+  <label for="homes">Order for this many homes<input id="homes" name="value" type="number" min="1" step="1" style="width:90px"
+         value="{{ homes }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "homes"}) }}'></label>
+  <p class="soft" id="modehelp" style="margin:0;max-width:52ch;font-size:13px">{{ help }}</p>
+</section>
+
+<section class="mat-stats" aria-label="Totals">
+  <div class="stat-card"><div class="stat-value" id="s-total">{{ total }}</div><div class="stat-sub" id="s-total-l">{{ total_label }}</div></div>
+  <div class="stat-card"><div class="stat-value" id="s-home">{{ per_home }}</div><div class="stat-sub">Per home</div></div>
+  <div class="stat-card"><div class="stat-value" id="s-priced">{{ priced }}</div><div class="stat-sub">Items with a buying option</div></div>
+  <div class="stat-card"><div class="stat-value" id="s-sup">{{ n_sup }}</div><div class="stat-sub">Suppliers in this order</div></div>
+</section>
+
+<section aria-label="Site container" style="display:grid;gap:6px">
+  <h2 class="sec">Site container at the site stock levels shown</h2>
+  <div class="mat-stats" id="box-stats">
+    {%- if box %}{% for s in box.stats %}
+    <div class="stat-card {{ 'over' if s.over }}"><div class="stat-value">{{ s.value }}</div><div class="stat-sub">{{ s.label }}</div></div>
+    {%- endfor %}{% endif %}
+  </div>
+  <p class="soft" id="box-help" style="margin:0;font-size:13px;max-width:96ch">{{ box.help if box else "No site container data in this copy of the list." }}</p>
+</section>
+
+<div class="mat-status {{ 'err' if status_err }}" id="status" role="status">{{ status }}</div>
+
+<form id="mat-state" class="mat-nav" aria-label="Views" onsubmit="return false">
+  <input type="hidden" name="view" value="{{ state.view }}">
+  <input type="hidden" name="open" value="{{ state_json.open }}">
+  <input type="hidden" name="order" value="{{ state_json.order }}">
+  <button type="button" class="tab {{ 'active' if state.view == 'items' }}" id="tab-items" aria-selected="{{ 'true' if state.view == 'items' else 'false' }}"
+          hx-get="{{ urls.ws }}" hx-vals='{{ vals({"view": "items"}) }}'>Items</button>
+  <button type="button" class="tab {{ 'active' if state.view == 'sup' }}" id="tab-sup" aria-selected="{{ 'true' if state.view == 'sup' else 'false' }}"
+          hx-get="{{ urls.ws }}" hx-vals='{{ vals({"view": "sup"}) }}'>Suppliers</button>
+  <span class="grow"></span>
+  <label for="q" class="soft" style="font-size:12px">Find</label>
+  <input id="q" name="q" type="search" placeholder="number, name or code" style="width:200px" value="{{ state.q }}"
+         hx-get="{{ urls.ws }}" hx-trigger="input changed delay:200ms, search" hx-sync="this:replace">
+  <select id="filter" name="filter" aria-label="Show" hx-get="{{ urls.ws }}" hx-trigger="change">
+    {%- for k, t in filters %}<option value="{{ k }}" {{ 'selected' if state.filter == k }}>{{ t }}</option>{% endfor -%}
+  </select>
+  <a class="btn btn-sm btn-secondary" id="csv" href="{{ urls.csv }}" download>CSV</a>
+</form>
+
+{%- if state.view == "items" %}
+<main id="items-view">
+{%- if dormant is defined %}
+  <section class="mat-cat"><div class="mat-cathead"><h3>Not needed now</h3><b class="mono">{{ dormant|length }}</b></div>
+    <p class="soft" style="font-size:13px;margin:4px 0 8px">No layout needs these today, so they are not ordered or counted in the totals. Each keeps its number and everything saved for it, and returns to its list by itself if a layout needs it again.</p>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Item</th><th>Was in</th><th>Why it left</th><th class="num">Saved</th></tr></thead><tbody>
+    {%- for it in dormant %}
+      <tr class="item"><td class="n">{{ it.n }}</td><td class="what"><b>{{ it.item }}</b><small>{{ it.spec }}</small><small class="mono">{{ it.code }}</small></td><td>{{ it.cat }}</td><td>{{ it.left }}</td><td class="num">{{ it.saved }} saved option{{ '' if it.saved == 1 else 's' }}</td></tr>
+    {%- endfor %}
+    </tbody></table></div></section>
+  {%- if not dormant %}<p class="empty">No items match.</p>{% endif %}
+{%- else %}
+  {%- for g in groups %}
+  <section class="mat-cat"><div class="mat-cathead"><h3>{{ g.cat }}</h3><b class="mono">{{ g.sub }}</b></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Item</th><th>Used</th><th class="num">Need, this order</th><th>Buy</th><th class="num">Cost</th><th class="num" title="Kept on the site container's shelf for a breakage or an accidental cut, per site (4 homes), in the item's single unit">Site stock</th><th></th></tr></thead><tbody>
+    {%- for r in g.rows %}
+      <tr class="item" data-code="{{ r.code }}"><td class="n">{{ r.n }}</td>
+        <td class="what"><b>{{ r.item }}</b><small>{{ r.spec }}</small><small class="mono">{{ r.code }}</small></td>
+        <td><span class="chip">{{ r.where }}</span>{% if r.stage %}<span class="chip">{{ r.stage }}</span>{% endif %}</td>
+        <td class="num">{{ r.need }}</td>
+        <td>{% if r.buy %}{{ r.buy.sup }}<br><small class="soft mono">{{ r.buy.how }}</small>{% else %}<span class="chip warn">no option yet</span>{% endif %}</td>
+        <td class="num">{{ r.cost }}</td>
+        {%- if r.site %}
+        <td class="num site"><input id="ss-{{ r.code }}" class="{{ '' if r.site.mine is none else 'mine' }}" type="number" min="0" step="any" name="value"
+            value="{{ r.site.value }}" placeholder="{{ r.site.suggest }}" {{ ro }}
+            aria-label="Site stock of {{ r.item }} in {{ r.it.base }}; blank uses the suggestion {{ r.site.suggest }}" title="{{ r.site.why }}"
+            hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "site", "code": r.code}) }}'><small>{{ "suggested" if r.site.mine is none else "yours; suggested " ~ r.site.suggest }} {{ r.it.base }}, {{ r.site.where }}</small></td>
+        {%- else %}
+        <td class="num site"><small>not sent to a site</small></td>
+        {%- endif %}
+        <td><button type="button" class="toggle" id="t-{{ r.code }}" aria-expanded="{{ 'true' if r.open else 'false' }}"
+              hx-get="{{ urls.ws }}" hx-vals='{{ vals({"toggle": r.code}) }}'>{{ r.n_opts }} option{{ '' if r.n_opts == 1 else 's' }} {{ "▴" if r.open else "▾" }}</button>
+          {%- if can_write %}<button type="button" class="toggle addbtn" aria-label="Add a buying option for {{ r.item }}"
+              hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addopt", "code": r.code}) }}'>+ Add option</button>{% endif %}</td></tr>
+      {%- if r.detail %}{% set d = r.detail %}{% set it = r.it %}
+      <tr class="detail"><td colspan="8"><div class="detail-grid">
+        <div class="table-wrap"><table class="data-table opts"><thead><tr><th>Supplier</th><th>Sold as</th><th title="Pack, roll or sheet: how many {{ it.base }} in one (a 4x12 sheet is 48 sq ft)">Pack size ({{ it.base }})</th><th title="Price for one single, one pack, or one {{ it.base }}. A bulk price is the price of each once you buy at least that many">Price</th><th class="num">Per {{ it.base }}</th><th class="num">This order</th><th>Their item no. or link</th><th>Notes</th><th></th></tr></thead><tbody>
+        {%- for o in d.rows %}
+          {%- if not o.bulk %}
+          <tr class="{{ 'best' if o.best }}" data-opt="{{ o.id }}">
+            <td><select id="o-{{ o.id }}-supplier" name="value" {{ ro }} aria-label="Supplier" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "supplier"}) }}'>
+              <option value="">No supplier</option>{% for sid, sname in suppliers %}<option value="{{ sid }}" {{ 'selected' if sid == o.supplier }}>{{ sname }}</option>{% endfor %}</select></td>
+            <td><select id="o-{{ o.id }}-kind" name="value" {{ ro }} aria-label="How it is sold" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "kind"}) }}'>
+              {%- for v, t in sold %}<option value="{{ v }}" {{ 'selected' if o.kind == v }}>{{ t }}</option>{% endfor %}</select></td>
+            <td><input class="w-s" id="o-{{ o.id }}-pack" type="number" min="0" step="any" name="value" value="{{ o.pack }}" {{ '' if o.kind == 'pack' else 'disabled' }} {{ ro }} aria-label="Pack size in {{ it.base }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "pack"}) }}'></td>
+            <td><input class="w-s" id="o-{{ o.id }}-price" type="number" min="0" step="any" name="value" value="{{ o.price }}" {{ ro }} aria-label="Price" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "price"}) }}'></td>
+            <td class="num">{{ o.per }}{% if o.per_bulk %} <span class="chip">bulk</span>{% endif %}</td>
+            <td class="num">{{ o.cost }}</td>
+            <td><div class="skucell"><input id="o-{{ o.id }}-sku" name="value" value="{{ o.sku }}" {{ ro }} aria-label="Supplier's item number or link" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "sku"}) }}'>{% if o.link %}<a href="{{ o.link }}" target="_blank" rel="noopener noreferrer" title="Open the link in a new window" aria-label="Open the supplier's page in a new window">Open ↗</a>{% endif %}</div></td>
+            <td><input id="o-{{ o.id }}-notes" name="value" value="{{ o.notes }}" {{ ro }} aria-label="Notes" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "notes"}) }}'></td>
+            <td class="acts">{% if can_write %}<button type="button" class="btn btn-sm btn-ghost" title="Add a lower price that starts when you buy enough of this line" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addbulk", "id": o.id}) }}'>+ Bulk price</button><button type="button" class="btn btn-sm btn-ghost" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "delopt", "id": o.id}) }}'>Remove</button>{% endif %}</td></tr>
+          {%- else %}
+          <tr class="bulkrow {{ 'best' if o.best }}" data-opt="{{ o.id }}">
+            <td class="bulklabel">↳ Bulk price</td>
+            <td><small class="soft">for the line above</small></td>
+            <td><span class="bulkq">at least <input class="w-s {{ 'needs' if o.no_qty }}" id="o-{{ o.id }}-bulkQty" type="number" min="1" step="1" name="value" value="{{ o.qty }}" placeholder="how many?" {{ ro }} aria-label="Bulk price when buying at least this many {{ o.unit }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "bulkQty"}) }}'></span><small class="soft unitnote">{{ o.unit }}</small></td>
+            <td><input class="w-s {{ 'needs' if o.no_price }}" id="o-{{ o.id }}-price" type="number" min="0" step="any" name="value" value="{{ o.price }}" {{ ro }} aria-label="Bulk price for each {{ o.one }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "price"}) }}'><small class="soft unitnote">each {{ o.one }}</small></td>
+            <td class="num">{{ o.each }}</td>
+            <td class="num">{% if o.status[0] == 'warn' %}<span class="chip warn">{{ o.status[1] }}</span>{% elif o.status[0] == 'on' %}{{ o.status[1] }} <span class="chip">applied</span>{% elif o.status[0] == 'soft' %}<small class="soft">{{ o.status[1] }}</small>{% else %}{{ o.status[1] }}{% endif %}</td>
+            <td></td>
+            <td><input id="o-{{ o.id }}-notes" name="value" value="{{ o.notes }}" {{ ro }} aria-label="Notes" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "opt", "id": o.id, "f": "notes"}) }}'></td>
+            <td>{% if can_write %}<button type="button" class="btn btn-sm btn-ghost" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "delopt", "id": o.id}) }}'>Remove</button>{% endif %}</td></tr>
+          {%- endif %}
+        {%- else %}
+          <tr><td colspan="9" class="empty">No buying options yet. Add the first one below.</td></tr>
+        {%- endfor %}
+        </tbody></table></div>
+        {%- if can_write %}
+        <div><button type="button" class="btn btn-sm btn-primary" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addopt", "code": r.code}) }}'>Add a buying option</button> <span class="soft" style="font-size:12px">The BOM counts this item in {{ d.unit_note }}.</span></div>
+        {%- endif %}
+        <div class="logi">
+          {%- for field, label in [("where", "Used in")] %}
+          <label>{{ label }} <select id="l-{{ r.code }}-{{ field }}" name="value" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "item", "code": r.code, "f": field}) }}'>{% for v, on in d[field] %}<option {{ 'selected' if on }}>{{ v }}</option>{% endfor %}</select></label>
+          {%- endfor %}
+          <label>Site stage <input id="l-{{ r.code }}-stage" name="value" value="{{ d.stage }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "item", "code": r.code, "f": "stage"}) }}'></label>
+          <label>Stops work if missing <input id="l-{{ r.code }}-stops" name="value" value="{{ d.stops }}" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "item", "code": r.code, "f": "stops"}) }}'></label>
+          {%- for field, label in [("extras", "Extras"), ("route", "Route")] %}
+          <label>{{ label }} <select id="l-{{ r.code }}-{{ field }}" name="value" {{ ro }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "item", "code": r.code, "f": field}) }}'>{% for v, on in d[field] %}<option {{ 'selected' if on }}>{{ v }}</option>{% endfor %}</select></label>
+          {%- endfor %}
+        </div>
+        <details class="how"><summary>How the quantity is counted · {{ d.src }}</summary><p>{{ d.how }}</p><p>Exact count: {{ d.exact_pod }} {{ it.base }} a pod; {{ d.exact_order }} for this order, ordered as {{ d.ordered }} (any fraction rounds up{{ "; whole packs for each pod, shared by its homes, never between pods" if d.per_pod }}).</p></details>
+      </div></td></tr>
+      {%- endif %}
+    {%- endfor %}
+    </tbody></table></div></section>
+  {%- else %}
+  <p class="empty">No items match. Clear the search or pick "All items".</p>
+  {%- endfor %}
+{%- endif %}
+</main>
+{%- else %}
+<section id="sup-view">
+  <div class="table-wrap"><table class="data-table" style="min-width:760px"><thead><tr><th>Supplier</th><th title="1 is most preferred; blank means not on the preferred list">Preferred rank</th><th>Delivery day</th><th title="Deliveries arrive in a 4 hour window from this time">Window starts</th><th>Notes</th><th class="num">Items offered</th><th class="num">In this order</th><th></th></tr></thead><tbody id="sup-body">
+  {%- for s in sup.rows %}
+    <tr data-sup="{{ s.id }}"><td><input id="s-{{ s.id }}-name" name="value" value="{{ s.name }}" {{ ro }} aria-label="Name" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "name"}) }}'></td>
+      <td><input id="s-{{ s.id }}-rank" type="number" min="1" step="1" style="width:80px" name="value" value="{{ s.rank }}" {{ ro }} aria-label="Preferred rank" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "rank"}) }}'></td>
+      <td><select id="s-{{ s.id }}-day" name="value" {{ ro }} aria-label="Delivery day" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "day"}) }}'><option value="">—</option>{% for d in days %}<option {{ 'selected' if d == s.day }}>{{ d }}</option>{% endfor %}</select></td>
+      <td><input id="s-{{ s.id }}-win" type="time" name="value" value="{{ s.win }}" {{ ro }} aria-label="Window starts" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "win"}) }}'></td>
+      <td><input id="s-{{ s.id }}-notes" name="value" value="{{ s.notes }}" {{ ro }} aria-label="Notes" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "notes"}) }}'></td>
+      <td class="num">{{ s.offered }}</td><td class="num">{{ s.in_order }}</td>
+      <td>{% if can_write %}<button type="button" class="btn btn-sm btn-ghost" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "delsup", "id": s.id}) }}'>Remove</button>{% endif %}</td></tr>
+  {%- endfor %}
+  {%- if sup.none %}
+    <tr><td><i>No supplier</i></td><td colspan="4" class="soft">Options not yet tied to a supplier</td><td class="num">{{ sup.none.offered }}</td><td class="num">{{ sup.none.in_order }}</td><td></td></tr>
+  {%- endif %}
+  {%- if not sup.rows and not sup.none %}
+    <tr><td colspan="8" class="empty">No suppliers yet. Add the first one below.</td></tr>
+  {%- endif %}
+  </tbody></table></div>
+  <form class="add" id="sup-add" style="margin-top:12px" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addsup"}) }}'>
+    <label for="ns-name">New supplier<input id="ns-name" name="ns_name" required placeholder="name"></label>
+    <label for="ns-rank">Preferred rank<input id="ns-rank" name="ns_rank" type="number" min="1" step="1" style="width:90px"></label>
+    <label for="ns-day">Delivery day<select id="ns-day" name="ns_day"><option value="">—</option>{% for d in days %}<option>{{ d }}</option>{% endfor %}</select></label>
+    <label for="ns-win">Window starts<input id="ns-win" name="ns_win" type="time" value="07:00"></label>
+    <button class="btn btn-sm btn-primary" type="submit">Add supplier</button>
+  </form>
+  <p class="soft" style="font-size:13px">Every supplier takes the order call 7 days before delivery and brings exactly what was ordered (B-stock). The stock model will use these days and windows.</p>
+</section>
+{%- endif %}
+
+<section aria-label="Add an item" style="display:grid;gap:8px">
+  <h2 class="sec">Add an item not on the list</h2>
+  <form class="add" id="item-add" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "additem"}) }}'>
+    <label for="ni-cat">Category<input id="ni-cat" name="ni_cat" required placeholder="e.g. electrical"></label>
+    <label for="ni-item">Item<input id="ni-item" name="ni_item" required></label>
+    <label for="ni-spec">Spec<input id="ni-spec" name="ni_spec"></label>
+    <label for="ni-base">Single unit<input id="ni-base" name="ni_base" placeholder="each, ft, sq ft" style="width:110px"></label>
+    <label for="ni-qty">Per home<input id="ni-qty" name="ni_qty" type="number" min="0" step="any" style="width:100px"></label>
+    <button class="btn btn-sm btn-primary" type="submit">Add item</button>
+  </form>
+  <p class="soft" style="font-size:13px;margin:0">New items take the next number. Numbers are never reused.</p>
+</section>
+</div>

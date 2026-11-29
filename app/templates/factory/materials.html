@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Materials — {{ plan.label if plan else design_key }} — Viciniti Deals{% endblock %}
+
+{% block head %}
+<style>
+/* Materials view (Factory-Sim, DECISIONS O-pages): a working ledger. Order settings and totals on top,
+   then items by category; each item opens to its purchase options. */
+.mat { display: grid; gap: 16px; }
+.mat .soft { color: var(--text-muted); }
+.mat .mono, .mat .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.mat .num { text-align: right; white-space: nowrap; }
+.mat-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.mat-controls label { display: grid; gap: 3px; font-size: 12px; color: var(--text-muted); }
+.mat input, .mat select { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 6px; }
+.mat input:disabled, .mat select:disabled { background: var(--surface-alt); color: var(--text-secondary); }
+.mat-modes { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.mat-modes button { border: 0; border-radius: 0; padding: 6px 12px; background: var(--surface); cursor: pointer; font: inherit; font-size: 13px; }
+.mat-modes button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.mat-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.mat-stats .stat-card { padding: 12px 14px; }
+.mat-stats .stat-value { font-size: 20px; font-variant-numeric: tabular-nums; }
+.mat-stats .stat-card.over .stat-value { color: var(--warning); }
+.mat-status { min-height: 1.4em; font-size: 13px; color: var(--text-muted); }
+.mat-status.err { color: var(--danger); }
+.mat-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+.mat-nav .tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -10px; cursor: pointer; font: inherit; }
+.mat-nav .grow { flex: 1; }
+.mat-cat { display: grid; gap: 6px; }
+.mat-cathead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.mat-cathead h3 { margin: 0; font-size: 15px; text-transform: capitalize; }
+.mat .table-wrap { overflow-x: auto; }
+.mat table.data-table { min-width: 860px; }
+.mat .data-table td { padding: 6px 10px; vertical-align: top; }
+.mat .data-table th { padding: 6px 10px; }
+.mat td.n { color: var(--text-muted); width: 40px; font-family: ui-monospace, monospace; }
+.mat td.what b { display: block; }
+.mat td.what small { color: var(--text-muted); display: block; max-width: 46ch; }
+.mat .chip { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--accent-light); color: var(--text); margin: 1px 3px 1px 0; white-space: nowrap; }
+.mat .chip.warn { background: var(--warning-light); color: var(--warning); }
+.mat input.needs { border-color: var(--warning); background: var(--warning-light); }
+.mat .toggle { background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px 8px; font-size: 12px; white-space: nowrap; display: block; width: 100%; text-align: left; cursor: pointer; }
+.mat .toggle.addbtn { margin-top: 4px; color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.mat tr.detail > td { background: var(--surface-alt); padding: 12px; }
+.mat .detail-grid { display: grid; gap: 14px; }
+.mat table.opts { min-width: 760px; }
+.mat .opts td, .mat .opts th { padding: 4px 6px; }
+.mat .opts tr.best td { background: var(--success-light); }
+.mat .opts input, .mat .opts select { width: 100%; min-width: 70px; }
+.mat .opts input.w-s { min-width: 64px; }
+.mat td.bulklabel { padding-left: 20px; font-weight: 600; white-space: nowrap; }
+.mat .bulkq { white-space: nowrap; } .mat td.acts { white-space: nowrap; }
+.mat .unitnote { display: block; font-size: 11px; margin-top: 2px; }
+.mat tr.bulkrow td { background: var(--accent-faint); }
+.mat .skucell { display: flex; gap: 6px; align-items: center; } .mat .skucell a { white-space: nowrap; font-size: 12px; }
+.mat .logi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.mat .logi label { display: grid; gap: 2px; font-size: 12px; color: var(--text-muted); }
+.mat details.how p { margin: 6px 0 0; max-width: 80ch; color: var(--text-muted); }
+.mat .empty { padding: 14px; color: var(--text-muted); }
+.mat .add { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.mat .add label { display: grid; gap: 2px; font-size: 12px; color: var(--text-muted); }
+.mat td.site { white-space: nowrap; } .mat td.site input { width: 78px; text-align: right; }
+.mat td.site small { display: block; color: var(--text-muted); font-size: 11px; max-width: 18ch; white-space: normal; margin-left: auto; }
+.mat td.site input.mine { border-color: var(--accent); font-weight: 600; }
+.mat h2.sec { font-size: 15px; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-breadcrumb"><a href="/flats/plans">Plans</a> / <a href="{{ urls.plan }}">{{ plan.label if plan else design_key }}</a> / Materials</div>
+</div>
+<div class="content">
+  <div class="mat">
+    <header style="display:grid;gap:6px">
+      <h2 style="margin:0">Materials &amp; Suppliers</h2>
+      <div class="soft" style="font-size:12px">{{ design_key }}{% if plan and plan.status not in ('active', 'unknown') %} · <strong>{{ plan.status }}</strong>{% endif %}{% if published %} · list published {{ published.published_at.strftime('%Y-%m-%d') }}{% endif %}</div>
+      {% if ws %}
+      <p class="soft" style="margin:0;max-width:96ch">Every item on the pod's bill of materials, numbered for good. Add the ways each item can be bought, then pick how orders choose between suppliers. Quantities are in each item's single unit (feet, pieces), since packs are broken down.</p>
+      {% endif %}
+    </header>
+    {% if not plan %}
+      <div class="empty-state" id="mat-none">There is no plan called {{ design_key }}. <a href="/flats/plans">All plans</a></div>
+    {% elif not ws %}
+      <div class="empty-state" id="mat-none">Nothing to adjust: no materials have been worked out for this plan yet.</div>
+    {% else %}
+      {% include "factory/_materials_ws.html" %}
+    {% endif %}
+  </div>
+</div>
+{% if ws %}
+<script>
+// Keep the cursor where it is across swaps of the workspace (Tab moves to the next cell, typing is
+// not lost), and put it in the field a new option or bulk price asks for.
+(function () {
+  var saved = null;
+  document.body.addEventListener('htmx:beforeSwap', function (e) {
+    if (!e.detail.target || e.detail.target.id !== 'mat-ws') return;
+    var el = document.activeElement; saved = null;
+    if (!el || !el.id || el === document.body) return;
+    saved = {id: el.id};
+    if (el.tagName === 'INPUT') { saved.value = el.value; try { saved.a = el.selectionStart; saved.b = el.selectionEnd; } catch (_) {} }
+  });
+  document.body.addEventListener('htmx:afterSettle', function () {
+    var ws = document.getElementById('mat-ws'); if (!ws) return;
+    var want = ws.getAttribute('data-focus');
+    if (want) { var p = document.getElementById(want); ws.removeAttribute('data-focus'); if (p) { p.focus(); saved = null; return; } }
+    var s = saved; saved = null; if (!s) return;
+    var el = document.getElementById(s.id); if (!el || el === document.activeElement) return;
+    if (s.value !== undefined) el.value = s.value;
+    el.focus(); if (s.a != null) { try { el.setSelectionRange(s.a, s.b); } catch (_) {} }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

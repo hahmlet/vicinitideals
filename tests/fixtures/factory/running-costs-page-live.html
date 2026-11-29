@@ -1,0 +1,797 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Factory Running Costs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: a costing sheet. Totals stay in view on top; the factory you can change on the left,
+   what it costs on the right; one column on a phone. */
+:root {
+  --bg: #f3f6f7; --surface: #ffffff; --sunk: #e9eef0;
+  --ink: #17232b; --muted: #556672; --line: #d3dce1;
+  --accent: #0e6f73; --accent-ink: #ffffff; --bar: #0086b3;
+  --changed: #a35400; --changed-bg: #fdf1e0;
+  --less: #156f43; --more: #a8261c; --warn-bg: #fbe9e7;
+  --text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --label: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161a; --surface: #172026; --sunk: #1f2a31;
+    --ink: #e5edf1; --muted: #9aabb6; --line: #2c3a43;
+    --accent: #4cc2c4; --accent-ink: #0b1a1c; --bar: #1f93c4;
+    --changed: #f0a94a; --changed-bg: #33270f;
+    --less: #63cf93; --more: #ff8e84; --warn-bg: #3a1c19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161a; --surface: #172026; --sunk: #1f2a31;
+  --ink: #e5edf1; --muted: #9aabb6; --line: #2c3a43;
+  --accent: #4cc2c4; --accent-ink: #0b1a1c; --bar: #1f93c4;
+  --changed: #f0a94a; --changed-bg: #33270f;
+  --less: #63cf93; --more: #ff8e84; --warn-bg: #3a1c19;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 15px;
+  line-height: 1.45; font-variant-numeric: tabular-nums; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg); }
+.page { max-width: 1280px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { font-family: var(--label); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: 28px; letter-spacing: 0.01em; }
+h2 { font-size: 19px; }
+h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 68ch; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.banner { background: var(--warn-bg); border: 1px solid var(--more); color: var(--ink);
+  padding: 10px 14px; border-radius: 6px; font-weight: 500; }
+
+.totals { position: static; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 760px) {
+  .totals { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    box-shadow: 0 6px 14px -12px var(--ink); }
+}
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 22px; }
+@media (max-width: 620px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.figure { display: flex; flex-direction: column; min-width: 0; }
+.figure .what { font-family: var(--label); font-size: 13px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); }
+.figure .amount { font-family: var(--label); font-weight: 600; font-size: 30px; line-height: 1.15; }
+.figure.lead .amount { color: var(--accent); }
+.figure .delta { font-size: 13px; min-height: 19px; }
+.delta.more { color: var(--more); } .delta.less { color: var(--less); }
+.totals-notes { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 13px; color: var(--muted); }
+.changes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.chip { background: var(--changed-bg); color: var(--changed); border-radius: 999px;
+  padding: 2px 10px; font-weight: 500; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px;
+  align-items: start; }
+@media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.column { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+  justify-content: space-between; }
+
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.btn { background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 12px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.quiet { border-color: transparent; color: var(--muted); padding: 3px 8px; }
+.btn.quiet:hover { color: var(--more); border-color: var(--line); }
+select, input[type="number"] { background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; }
+input[type="number"] { width: 5.2em; text-align: right; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 14px; font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.step { display: inline-flex; align-items: center; gap: 4px; }
+.step button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); font-weight: 600; line-height: 1; }
+.step output { min-width: 2ch; text-align: center; font-weight: 600; }
+label.tick { display: inline-flex; align-items: center; gap: 6px; }
+
+.people { display: flex; flex-direction: column; }
+.person { display: flex; flex-direction: column; gap: 6px; padding: 10px 0;
+  border-top: 1px solid var(--line); }
+.person.changed { box-shadow: inset 3px 0 0 var(--changed); padding-left: 10px; }
+.person-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.person-top .name { font-weight: 600; }
+.person-top .cost { margin-left: auto; text-align: right; }
+.person-set { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; }
+.add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  border-top: 1px solid var(--line); padding-top: 12px; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-top: 1px solid var(--line);
+  vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-top: 0; font-family: var(--label); font-size: 13px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.group td { background: var(--sunk); font-weight: 600; padding-left: 8px; }
+tr.group td:last-child { padding-right: 8px; }
+tr.line td:first-child { padding-left: 8px; }
+tr.line.off td { color: var(--muted); }
+.tag { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.note { font-size: 13px; color: var(--muted); }
+.was { font-size: 12px; display: block; }
+
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px;
+  align-items: center; }
+.bars .track { height: 14px; position: relative; }
+.bars .fill { position: absolute; inset: 0 auto 0 0; min-width: 2px; background: var(--bar);
+  border-radius: 0 4px 4px 0; }
+.bars .row { display: contents; }
+.bars .value { text-align: right; white-space: nowrap; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg);
+  border-radius: 6px; padding: 6px 10px; font-size: 13px; max-width: 260px; }
+.pods { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.legend { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px;
+  font-size: 13px; }
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+
+<div class="page">
+  <header class="head">
+    <h1>Factory Running Costs</h1>
+    <p class="lede">What it costs to keep the factory running, worked from the crew and the equipment
+      in the plan. Production only: rent, machine financing, building materials, delivery and site
+      work are left out.</p>
+    <p class="lede small">Most figures are estimates; each line says what it rests on. Anything you
+      change here is a what-if on this page only. To make a change part of the plan, tell Claude.</p>
+  </header>
+  <div id="selfcheck" class="banner" hidden></div>
+
+  <section class="totals" aria-label="Totals">
+    <div class="figures" id="figures"></div>
+    <div class="totals-notes" id="totals-notes"></div>
+    <div class="changes" id="changes"></div>
+  </section>
+
+  <div class="layout">
+    <div class="column">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>How cautious a view</h2>
+          <div class="seg" id="case" role="group" aria-label="Case"></div>
+        </div>
+        <p class="note">Likely uses the middle figure for every line. Low and high set every line to
+          its low or high figure at once, which overstates the spread; the range under the totals is
+          the fairer one.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Crew</h2>
+          <span class="muted small" id="crew-count"></span>
+        </div>
+        <p class="note">Hourly, 40 hours a week, no overtime. The cost a year is pay plus payroll
+          taxes, the company's 75% of the health plan and workers' compensation.</p>
+        <div class="people" id="people"></div>
+        <div class="add-row">
+          <label for="add-grade">Add a person as</label>
+          <select id="add-grade"></select>
+          <button class="btn primary" id="add-person" type="button">Add</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Forklift</h2>
+        <div class="person-set" id="forklift"></div>
+        <p class="note" id="forklift-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Machines</h2>
+        <p class="note">Running hours are estimates until the simulated week feeds them in. Upkeep
+          and equipment tax follow the equipment budget, not the counts here.</p>
+        <div class="scroll"><table id="machines"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Pods a week</h2>
+        <div class="pods" id="pods"></div>
+        <p class="note">The cost of a pod is the week's cost over the pods the factory really
+          lands. A pod is 24 cassettes; a week that lands 22 is 0.92 of a pod.</p>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="panel">
+        <h2>Where the money goes</h2>
+        <div class="bars" id="bars" role="img" aria-label="Cost a year by group; the table below gives every figure"></div>
+        <div class="scroll"><table id="lines"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Forklift: electric against propane</h2>
+        <p class="note">Running cost of one machine a year, without its purchase price. The battery
+          set-aside spreads a replacement battery over its life.</p>
+        <div class="scroll"><table id="fork-compare"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Trust these least</h2>
+        <ul class="plain small">
+          <li>The assembler pay grade, which most of the crew is on, was read through a third-party
+            site and is not yet checked against the wage survey itself.</li>
+          <li>Whether assemblers may fit the cable and PEX, or licensed trades must. That is with
+            the code agent; licensed trades would cost more an hour.</li>
+          <li>The health plan premium, the workers' compensation class for a panel plant, and
+            business insurance, which is a plain estimate.</li>
+          <li>Electricity and gas prices beyond the published base rates, and every machine's
+            running hours.</li>
+        </ul>
+        <h3>What the tags mean</h3>
+        <div class="legend">
+          <span class="tag">[agency]</span><span>A public body's published figure.</span>
+          <span class="tag">[vendor]</span><span>A published price list, tariff or spec sheet.</span>
+          <span class="tag">[code]</span><span>Law or rule.</span>
+          <span class="tag">[Steph]</span><span>Your decision.</span>
+          <span class="tag">[calc]</span><span>Worked from the others.</span>
+          <span class="tag">[est]</span><span>An estimate.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>// The Running Costs page's sums (DECISIONS P-opex). This mirrors factory_sim/costs/calc.py line
+// for line so the page can re-work the costs when the crew or the equipment is changed on it.
+// It holds no figure: every number comes from the data page.py embeds (config/costs.yaml and the
+// sim's config). tests/costs/test_page.py runs this file under node against the Python
+// calculator; the page also checks itself against the calculator's own totals when it opens.
+(function (root) {
+  "use strict";
+
+  const WAGE_BLOCK = [
+    "floor_wages", "staff_pay", "ss_medicare", "oregon_ui", "trimet", "futa_wbf", "paid_leave",
+  ];
+  const LINE_ORDER = [
+    ...WAGE_BLOCK, "health", "workers_comp", "business_insurance", "electricity",
+    "forklift_fuel", "forklift_upkeep", "forklift_battery", "forklift_loan", "saw_loan", "van_loan", "van_fuel",
+    "van_running", "heating", "water", "trash",
+    "internet", "cleaning", "supplies", "upkeep", "safety", "equipment_tax", "office_services",
+    "people_extras",
+  ];
+
+  // One person's wage and every cost on it, a year (calc.pay_cost).
+  function payCost(k, perHour, paidShare, wcRate, headcount) {
+    const t = k.taxes;
+    const hours = k.hours.paid * paidShare;
+    const wage = perHour * hours;
+    const lines = {
+      social_security: t.ss_rate * Math.min(wage, t.ss_base),
+      medicare: t.medicare_rate * wage,
+      federal_unemployment: t.futa_rate * Math.min(wage, t.futa_base),
+      oregon_unemployment: t.ui_rate * Math.min(wage, t.ui_base),
+      workers_benefit_fund: t.wbf_per_hour * hours,
+      paid_leave_oregon: headcount >= t.paid_leave_from ? t.paid_leave_rate * wage : 0,
+      trimet: t.trimet_rate * wage,
+      health: k.health_person_year,
+      workers_comp: wage * wcRate,
+    };
+    const allIn = wage + Object.values(lines).reduce((a, b) => a + b, 0);
+    const worked = hours - k.hours.time_off * paidShare;
+    return {
+      per_hour: perHour, paid_hours: hours, wage, ...lines, all_in: allIn,
+      per_paid_hour: allIn / hours, per_hour_worked: allIn / worked,
+    };
+  }
+
+  // A floor person's hourly rate: grade, plus the steps they hold (calc.floor_rows). With the
+  // pay in force (F-crew7) it is that pay for the grade, the steps inside it.
+  function floorRate(k, person) {
+    if (k.pay) return k.pay[person.grade] + (Number(person.extra) || 0);
+    let rate = k.grades[person.grade];
+    if (person.cert && person.grade === k.steps.gantry_grade) rate += k.steps.gantry;
+    if (person.lead) rate += k.steps.lead;
+    return rate + (Number(person.extra) || 0);
+  }
+
+  // One forklift's running cost a year at the given running hours (calc.forklift_year).
+  function forkliftYear(k, hoursYear, fuel) {
+    const f = k.forklift;
+    let energy, upkeep, battery = 0, kwh = 0;
+    if (fuel === "propane") {
+      energy = hoursYear * f.propane.gallons_per_hour * f.propane.price_gallon;
+      upkeep = hoursYear * f.propane.upkeep_per_hour;
+    } else {
+      kwh = hoursYear * f.electric.kwh_per_running_hour / f.electric.charge_efficiency;
+      energy = kwh * k.price_kwh;
+      upkeep = hoursYear * f.electric.upkeep_per_hour;
+      battery = f.electric.battery_price / f.electric.battery_years;
+    }
+    return { fuel, hours_year: hoursYear, kwh, energy, upkeep, battery_set_aside: battery,
+      total: energy + upkeep + battery };
+  }
+
+  // The running costs for one case and one state of the factory (calc.running_costs).
+  function runningCosts(data, state, caseName) {
+    const k = data.cases[caseName];
+    const weeks = k.hours.weeks;
+    const staffOn = k.staff.filter((s) => state.staff[s.key] !== false);
+    const headcount = state.people.length + staffOn.length;
+
+    const people = state.people.map((p) => ({
+      ...p, ...payCost(k, floorRate(k, p), 1, k.wc_floor, headcount),
+    }));
+    const staff = staffOn.map((s) => ({
+      ...s, name: s.title, ...payCost(k, s.per_hour, s.paid_share, s.wc_rate, headcount),
+    }));
+    const payroll = [...people, ...staff];
+    const total = (field, rows) => (rows || payroll).reduce((a, r) => a + r[field], 0);
+
+    const machines = data.machines.map((m) => {
+      const mine = state.machines[m.key];
+      const each = m.hours_per === "each";
+      let kwhWeek = (each ? mine.count : 1) * m.kw * mine.hours * k.use_factor;
+      if (!each && mine.count === 0) kwhWeek = 0;
+      return { key: m.key, label: m.label, count: mine.count, hours_week: mine.hours,
+        kwh_week: kwhWeek, dollars_year: kwhWeek * weeks * k.price_kwh };
+    });
+    const b = data.building_kwh;
+    const loads = {
+      lighting: b.lighting_week * k.use_factor,
+      break_room: b.break_room_year / weeks * k.use_factor,
+      office: b.office_year / weeks * k.use_factor,
+      water_heater: b.water_heater_week * k.use_factor,
+    };
+    const before = machines.reduce((a, m) => a + m.kwh_week, 0)
+      + Object.values(loads).reduce((a, v) => a + v, 0);
+    loads.other = b.other_share * before;
+    const buildingKwhWeek = Object.values(loads).reduce((a, v) => a + v, 0);
+
+    const fork = state.forklift;
+    const each = data.forklift_hours_per === "each";
+    const forkHours = (each ? fork.count : 1) * fork.hours * weeks;
+    const forkCost = forkliftYear(k, forkHours, fork.fuel);
+    const sw = state.switches;
+    const on = (name, amount) => (sw[name] ? amount : 0);
+
+    const lines = {
+      floor_wages: total("wage", people),
+      staff_pay: total("wage", staff),
+      ss_medicare: total("social_security") + total("medicare"),
+      oregon_ui: total("oregon_unemployment"),
+      trimet: total("trimet"),
+      futa_wbf: total("federal_unemployment") + total("workers_benefit_fund"),
+      paid_leave: total("paid_leave_oregon"),
+      health: total("health"),
+      workers_comp: total("workers_comp"),
+      business_insurance: k.business_insurance,
+      electricity: machines.reduce((a, m) => a + m.dollars_year, 0)
+        + buildingKwhWeek * weeks * k.price_kwh + k.electricity_fixed_year
+        + (fork.fuel === "electric" ? forkCost.energy : 0),
+      forklift_fuel: fork.fuel === "propane" ? forkCost.energy : 0,
+      forklift_upkeep: on("forklift_upkeep", forkCost.upkeep),
+      forklift_battery: on("forklift_battery", forkCost.battery_set_aside),
+      forklift_loan: on("forklift_loan", fork.count * (k.loans.forklift || 0)),
+      saw_loan: on("component_saw_loan",
+        state.machines.component_saw.count * (k.loans.component_saw || 0)),
+      van_loan: on("van", k.van.loan),
+      van_fuel: on("van", k.van.fuel),
+      van_running: on("van", k.van.running),
+      heating: k.heating_year,
+      water: k.water_fixed_year + k.water_person_year * headcount,
+      trash: k.trash_year,
+      internet: k.internet_year,
+      cleaning: k.cleaning_year,
+      supplies: k.supplies_person_week * headcount * weeks + k.supplies_office_year,
+      upkeep: on("upkeep", k.upkeep_year),
+      safety: on("safety", k.safety_person_week * headcount * weeks),
+      equipment_tax: on("equipment_tax", k.equipment_tax_year),
+      office_services: on("office_services",
+        k.office_fixed_year + k.office_person_year * headcount),
+      people_extras: on("people_extras", k.people_extras_person_year * headcount),
+    };
+    const year = LINE_ORDER.reduce((a, key) => a + lines[key], 0);
+    const pods = Number(state.pods) > 0 ? Number(state.pods) : 1;
+    const wages = total("wage");
+    const peopleCost = total("all_in");
+    return {
+      case: caseName, headcount, people, staff, machines, forklift: forkCost, lines,
+      totals: { year, month: year / 12, week: year / weeks, pods_a_week: pods,
+        pod: year / weeks / pods, wages, people: peopleCost, labour_share: peopleCost / year,
+        add_on_share_of_wages: (peopleCost - wages) / wages },
+    };
+  }
+
+  // A narrower range than all-low and all-high (calc.likely_range): wages and their taxes move
+  // together, the other lines vary on their own, so their gaps add as a root of squares.
+  function likelyRange(byCase) {
+    const blocks = (r) => [
+      WAGE_BLOCK.reduce((a, key) => a + r.lines[key], 0),
+      ...LINE_ORDER.filter((key) => !WAGE_BLOCK.includes(key)).map((key) => r.lines[key]),
+    ];
+    const [low, likely, high] = ["low", "likely", "high"].map((c) => blocks(byCase[c]));
+    const year = likely.reduce((a, v) => a + v, 0);
+    const gap = (from, to) => Math.sqrt(from.reduce((a, v, i) => a + (to[i] - v) ** 2, 0));
+    return { low: year - gap(low, likely), likely: year, high: year + gap(likely, high) };
+  }
+
+  function allCases(data, state) {
+    const cases = {};
+    for (const c of ["low", "likely", "high"]) cases[c] = runningCosts(data, state, c);
+    return { cases, range: likelyRange(cases) };
+  }
+
+  // The plan in force as a state the page can change: a deep copy, so the plan stays intact.
+  function planState(data) {
+    return JSON.parse(JSON.stringify(data.plan));
+  }
+
+  const api = { LINE_ORDER, WAGE_BLOCK, payCost, floorRate, forkliftYear, runningCosts,
+    likelyRange, allCases, planState };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.RunningCosts = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function () {
+  "use strict";
+  const DATA = {"run_config":null,"grade_labels":{"assembler":"Assembler","saw_operator":"Saw operator","sheet_cutter":"Sheet cutter","qc":"Quality checker","loader":"Loader, forklift"},"cases":{"low":{"hours":{"paid":2080,"weeks":52,"time_off":176},"grades":{"assembler":19.43,"saw_operator":22.39,"sheet_cutter":22.07,"qc":22.79,"loader":22.91},"pay":{"assembler":27.0,"loader":30.0,"qc":45.0,"saw_operator":30.0,"sheet_cutter":30.0},"loans":{"forklift":9504.575299367747,"component_saw":20910.06565860904},"van":{"miles_year":12650,"loan":5322.562167645939,"fuel":2827.6470588235293,"running":2932.0},"steps":{"gantry":1.0,"gantry_grade":"assembler","lead":2.0},"taxes":{"ss_rate":0.062,"ss_base":184500,"medicare_rate":0.0145,"futa_rate":0.006,"futa_base":7000,"ui_rate":0.024,"ui_base":56700,"wbf_per_hour":0.009,"paid_leave_rate":0.004,"paid_leave_from":25,"trimet_rate":0.008237},"health_person_year":4050.0,"wc_floor":0.0241572078,"staff":[{"key":"plant_manager","title":"Plant manager","per_hour":36.79,"paid_share":1.0,"wc_rate":0.0241572078},{"key":"swing","title":"Swing person","per_hour":30.0,"paid_share":1.0,"wc_rate":0.0241572078}],"business_insurance":6000,"price_kwh":0.13,"electricity_fixed_year":396,"use_factor":0.8,"forklift":{"propane":{"gallons_per_hour":0.7,"price_gallon":3.0,"upkeep_per_hour":1.7},"electric":{"kwh_per_running_hour":5,"charge_efficiency":0.75,"upkeep_per_hour":1.0,"battery_price":15000,"battery_years":8},"comparison_hours_year":1500},"heating_year":3672.0000000000005,"water_fixed_year":1500,"water_person_year":70,"trash_year":3600,"internet_year":1200,"cleaning_year":3000,"supplies_person_week":5,"supplies_office_year":600,"upkeep_year":4170.0,"safety_person_week":2.5,"equipment_tax_year":2460.0,"office_fixed_year":4500,"office_person_year":72,"people_extras_person_year":195.0},"likely":{"hours":{"paid":2080,"weeks":52,"time_off":176},"grades":{"assembler":22.69,"saw_operator":23.91,"sheet_cutter":23.97,"qc":28.1,"loader":25.06},"pay":{"assembler":27.0,"loader":30.0,"qc":45.0,"saw_operator":30.0,"sheet_cutter":30.0},"loans":{"forklift":12953.213661244816,"component_saw":21920.823119029686},"van":{"miles_year":12650,"loan":6376.966725535909,"fuel":3710.666666666667,"running":4568.0},"steps":{"gantry":1.0,"gantry_grade":"assembler","lead":3.0},"taxes":{"ss_rate":0.062,"ss_base":184500,"medicare_rate":0.0145,"futa_rate":0.006,"futa_base":7000,"ui_rate":0.024,"ui_base":56700,"wbf_per_hour":0.009,"paid_leave_rate":0.004,"paid_leave_from":25,"trimet_rate":0.008237},"health_person_year":5850.0,"wc_floor":0.027043245900000002,"staff":[{"key":"plant_manager","title":"Plant manager","per_hour":49.115,"paid_share":1.0,"wc_rate":0.027043245900000002},{"key":"swing","title":"Swing person","per_hour":30.0,"paid_share":1.0,"wc_rate":0.027043245900000002}],"business_insurance":14000,"price_kwh":0.16,"electricity_fixed_year":396,"use_factor":1.0,"forklift":{"propane":{"gallons_per_hour":1.0,"price_gallon":3.5,"upkeep_per_hour":1.7},"electric":{"kwh_per_running_hour":5,"charge_efficiency":0.75,"upkeep_per_hour":1.0,"battery_price":15000,"battery_years":8},"comparison_hours_year":1500},"heating_year":7000.0,"water_fixed_year":2625,"water_person_year":98,"trash_year":6000,"internet_year":2400,"cleaning_year":6000,"supplies_person_week":8,"supplies_office_year":1200,"upkeep_year":9375.0,"safety_person_week":4,"equipment_tax_year":5544.0,"office_fixed_year":9960,"office_person_year":96,"people_extras_person_year":525.0},"high":{"hours":{"paid":2080,"weeks":52,"time_off":176},"grades":{"assembler":25.51,"saw_operator":29.08,"sheet_cutter":27.88,"qc":35.1,"loader":29.91},"pay":{"assembler":27.0,"loader":30.0,"qc":45.0,"saw_operator":30.0,"sheet_cutter":30.0},"loans":{"forklift":21842.95012245518,"component_saw":24027.245134700697},"van":{"miles_year":12650,"loan":8737.18004898207,"fuel":4768.076923076924,"running":7027.0},"steps":{"gantry":1.0,"gantry_grade":"assembler","lead":4.0},"taxes":{"ss_rate":0.062,"ss_base":184500,"medicare_rate":0.0145,"futa_rate":0.006,"futa_base":7000,"ui_rate":0.024,"ui_base":56700,"wbf_per_hour":0.009,"paid_leave_rate":0.004,"paid_leave_from":25,"trimet_rate":0.008237},"health_person_year":7200.0,"wc_floor":0.0390437271,"staff":[{"key":"plant_manager","title":"Plant manager","per_hour":61.44,"paid_share":1.0,"wc_rate":0.0390437271},{"key":"swing","title":"Swing person","per_hour":30.0,"paid_share":1.0,"wc_rate":0.0390437271}],"business_insurance":30000,"price_kwh":0.19,"electricity_fixed_year":396,"use_factor":1.5,"forklift":{"propane":{"gallons_per_hour":1.4,"price_gallon":4.5,"upkeep_per_hour":1.7},"electric":{"kwh_per_running_hour":5,"charge_efficiency":0.75,"upkeep_per_hour":1.0,"battery_price":15000,"battery_years":8},"comparison_hours_year":1500},"heating_year":14700.0,"water_fixed_year":4000,"water_person_year":140,"trash_year":10800,"internet_year":3000,"cleaning_year":9600,"supplies_person_week":12,"supplies_office_year":1800,"upkeep_year":20360.0,"safety_person_week":6,"equipment_tax_year":10718.4,"office_fixed_year":18600,"office_person_year":144,"people_extras_person_year":1500.0}},"machines":[{"key":"component_saw","label":"Component saw","kw":4,"hours_per":"each","follows":null},{"key":"drilling_unit","label":"Drilling unit on the saw","kw":1.5,"hours_per":"each","follows":null},{"key":"saw_dust_collector","label":"Dust collector, component saw","kw":2.2,"hours_per":"each","follows":"component_saw"},{"key":"sheet_saw","label":"Sheet saw","kw":2.5,"hours_per":"each","follows":null},{"key":"sheet_dust_collector","label":"Dust collector, sheet saw","kw":1.5,"hours_per":"each","follows":"sheet_saw"},{"key":"compressor","label":"Compressors","kw":1.5,"hours_per":"each","follows":null},{"key":"gantry","label":"Gantries","kw":2,"hours_per":"all","follows":null},{"key":"battery_charger","label":"Tool battery chargers","kw":0.24,"hours_per":"each","follows":null}],"forklift_hours_per":"each","building_kwh":{"lighting_week":283.5,"break_room_year":1742,"office_year":1066,"water_heater_week":29,"other_share":0.1},"plan":{"people":[{"name":"W1","where":"Wall table","grade":"assembler","cert":false,"lead":false,"extra":0},{"name":"E1","where":"Wall table","grade":"assembler","cert":true,"lead":false,"extra":0},{"name":"Q1","where":"Quality checks and trailers","grade":"qc","cert":false,"lead":true,"extra":0},{"name":"C1","where":"Cassette rig","grade":"assembler","cert":true,"lead":false,"extra":0},{"name":"C2","where":"Cassette rig","grade":"assembler","cert":false,"lead":false,"extra":0},{"name":"F1","where":"Loading and forklift","grade":"loader","cert":true,"lead":false,"extra":0},{"name":"F2","where":"Loading and forklift","grade":"loader","cert":true,"lead":false,"extra":0}],"staff":{"plant_manager":true,"swing":true},"machines":{"component_saw":{"count":1,"hours":10},"drilling_unit":{"count":1,"hours":5},"saw_dust_collector":{"count":1,"hours":10},"sheet_saw":{"count":1,"hours":5},"sheet_dust_collector":{"count":1,"hours":5},"compressor":{"count":3,"hours":10},"gantry":{"count":2,"hours":6.7},"battery_charger":{"count":8,"hours":15}},"forklift":{"count":1,"fuel":"electric","hours":15},"switches":{"forklift_upkeep":true,"forklift_battery":true,"upkeep":true,"safety":true,"equipment_tax":true,"office_services":true,"people_extras":true,"van":true,"forklift_loan":true,"component_saw_loan":true},"pods":1},"check":{"lines":{"low":{"floor_wages":443040.0,"staff_pay":138923.2,"ss_medicare":44520.1848,"oregon_ui":12195.359999999999,"trimet":4793.630878399999,"futa_wbf":546.48,"paid_leave":0.0,"health":36450.0,"workers_comp":14058.60595435296,"business_insurance":6000,"electricity":4303.38816,"forklift_fuel":0.0,"forklift_upkeep":780.0,"forklift_battery":1875.0,"forklift_loan":9504.575299367747,"saw_loan":20910.06565860904,"van_loan":5322.562167645939,"van_fuel":2827.6470588235293,"van_running":2932.0,"heating":3672.0000000000005,"water":2130,"trash":3600,"internet":1200,"cleaning":3000,"supplies":2940,"upkeep":4170.0,"safety":1170.0,"equipment_tax":2460.0,"office_services":5148.0,"people_extras":1755.0},"likely":{"floor_wages":443040.0,"staff_pay":164559.2,"ss_medicare":46481.3388,"oregon_ui":12195.359999999999,"trimet":5004.794610399999,"futa_wbf":546.48,"paid_leave":0.0,"health":52650.0,"workers_comp":16431.454574243282,"business_insurance":14000,"electricity":6199.366400000001,"forklift_fuel":0.0,"forklift_upkeep":780.0,"forklift_battery":1875.0,"forklift_loan":12953.213661244816,"saw_loan":21920.823119029686,"van_loan":6376.966725535909,"van_fuel":3710.666666666667,"van_running":4568.0,"heating":7000.0,"water":3507,"trash":6000,"internet":2400,"cleaning":6000,"supplies":4944,"upkeep":9375.0,"safety":1872.0,"equipment_tax":5544.0,"office_services":10824.0,"people_extras":4725.0},"high":{"floor_wages":443040.0,"staff_pay":190195.2,"ss_medicare":48442.4928,"oregon_ui":12195.359999999999,"trimet":5215.958342399999,"futa_wbf":546.48,"paid_leave":0.0,"health":64800.0,"workers_comp":24723.86233891392,"business_insurance":30000,"electricity":10239.2464,"forklift_fuel":0.0,"forklift_upkeep":780.0,"forklift_battery":1875.0,"forklift_loan":21842.95012245518,"saw_loan":24027.245134700697,"van_loan":8737.18004898207,"van_fuel":4768.076923076924,"van_running":7027.0,"heating":14700.0,"water":5260,"trash":10800,"internet":3000,"cleaning":9600,"supplies":7416,"upkeep":20360.0,"safety":2808.0,"equipment_tax":10718.4,"office_services":19896.0,"people_extras":13500.0}},"year":{"low":780227.6999771992,"likely":875483.6645571203,"high":1016514.4521105288},"range":{"low":840301.6820243285,"likely":875483.6645571204,"high":917562.9452405428}}};
+  const RC = window.RunningCosts;
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const usd = (v) => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const usd2 = (v) => "$" + v.toFixed(2);
+  const pct = (v) => (v * 100).toFixed(v < 0.1 ? 1 : 0) + "%";
+  const CASE_LABELS = { low: "Low", likely: "Likely", high: "High" };
+
+  const GROUPS = [
+    ["people", "People: pay, payroll taxes, health plan, workers' compensation"],
+    ["insurance", "Business insurance"],
+    ["energy", "Energy and fuel"],
+    ["building", "Building bills"],
+    ["equipment", "Equipment upkeep and tax"],
+    ["services", "Supplies and services"],
+  ];
+  const GROUP_SHORT = { people: "People", insurance: "Insurance", energy: "Energy and fuel",
+    building: "Building bills", equipment: "Equipment", services: "Supplies, services" };
+  const LINES = {
+    floor_wages: ["people", "Floor wages", "[Steph]", "Your pay: builders $27, loader-operators $30, QC and working lead $45 an hour, about 20% over the Portland median."],
+    staff_pay: ["people", "Plant manager and swing person pay", "[agency] [est] [Steph]", "Plant manager between a production supervisor's and a production manager's published pay; the swing person at $30."],
+    ss_medicare: ["people", "Social Security and Medicare", "[code]", "The employer's share."],
+    oregon_ui: ["people", "Oregon unemployment tax", "[agency]", "The new-employer rate, on each person's pay up to the state's limit."],
+    trimet: ["people", "TriMet payroll tax", "[agency]", "Applies if the factory is inside the TriMet district."],
+    futa_wbf: ["people", "Federal unemployment and Workers' Benefit Fund", "[agency]", ""],
+    paid_leave: ["people", "Paid Leave Oregon", "[agency]", "Nothing under 25 people on the payroll; a share of pay from 25."],
+    health: ["people", "Health plan, the company's 75%", "[Steph] [est]", "Your 75% share; the premium is an estimate, and everyone is taken to enrol."],
+    workers_comp: ["people", "Workers' compensation", "[agency] [est]", "Published Oregon rates; which class a panel plant falls in is not confirmed."],
+    business_insurance: ["insurance", "Liability, equipment cover, umbrella", "[est]", "The weakest line: no published figure for a plant like this."],
+    electricity: ["energy", "Electricity: machines, lights, base load", "[vendor] [est]", "The utility's published rate; running hours and add-on charges are estimates."],
+    forklift_fuel: ["energy", "Forklift propane", "[est]", "Zero when the forklift is electric; its charging is in the electricity line."],
+    forklift_loan: ["equipment", "Forklift loan payment", "[vendor] [Steph] [est]", "An electric side-loader, used, 20% down over five years, as the van; one payment for each forklift.", "forklift_loan"],
+    saw_loan: ["equipment", "Component saw loan payment", "[Steph]", "20% down over five years; the MatchPoint Blade II at $110,000, your figure.", "component_saw_loan"],
+    van_loan: ["equipment", "Van loan payment", "[vendor] [est]", "A recent used gas panel van, 20% down; the payment runs for the five-year loan only.", "van"],
+    van_fuel: ["energy", "Van gas", "[Steph] [est]", "About 50 miles a working day.", "van"],
+    van_running: ["equipment", "Van insurance, registration, upkeep", "[survey] [est]", "Commercial van insurance, Oregon plates, tyres and servicing.", "van"],
+    heating: ["energy", "Heating, gas", "[est]", "A tall building whose doors open for every trailer."],
+    water: ["building", "Water and sewer", "[calc]", "A fixed part plus a part for each person."],
+    trash: ["building", "Trash", "[est]", "Offcut and sawdust volume is not sized yet."],
+    internet: ["building", "Internet", "[vendor]", ""],
+    cleaning: ["building", "Break-room cleaning service", "[est]", "Break room and restrooms; the crew cleans the floor and machines in paid time."],
+    forklift_upkeep: ["equipment", "Forklift upkeep", "[vendor]", "By the running hour.", "forklift_upkeep"],
+    forklift_battery: ["equipment", "Forklift battery set-aside", "[est]", "Electric only: a replacement battery spread over its life.", "forklift_battery"],
+    upkeep: ["equipment", "Upkeep and wear parts", "[est]", "Blades, nailer and compressor service, gantry and sling inspections, repairs.", "upkeep"],
+    equipment_tax: ["equipment", "Tax on business equipment", "[est]", "The county's tax on equipment; the rule and rate are not yet read.", "equipment_tax"],
+    supplies: ["services", "Break-room and office supplies", "[est]", "So much a person a week, plus the office."],
+    safety: ["services", "Safety supplies", "[est]", "Gloves, ear plugs, dust masks, glasses.", "safety"],
+    office_services: ["services", "Payroll, bookkeeping, phones, software", "[est]", "", "office_services"],
+    people_extras: ["services", "Training, certificates, hiring", "[est]", "Certificates and renewals, and replacing a share of the crew each year.", "people_extras"],
+  };
+
+  let state = RC.planState(DATA);
+  let view = "likely";
+  let added = 0;
+  const plan = RC.allCases(DATA, RC.planState(DATA));
+
+  function selfCheck() {
+    const bad = ["low", "likely", "high"].filter(
+      (c) => Math.abs(plan.cases[c].totals.year - DATA.check.year[c]) > 1);
+    if (bad.length) {
+      $("selfcheck").hidden = false;
+      $("selfcheck").textContent = "The sums on this page disagree with the factory's calculator ("
+        + bad.join(", ") + " case). Do not use these figures; tell Claude.";
+    }
+  }
+
+  function changesList() {
+    const out = [];
+    const before = new Map(DATA.plan.people.map((p) => [p.name, p]));
+    const now = new Map(state.people.map((p) => [p.name, p]));
+    for (const [name] of before) if (!now.has(name)) out.push("Removed " + name);
+    for (const [name, p] of now) {
+      const was = before.get(name);
+      if (!was) { out.push("Added " + name + ", " + DATA.grade_labels[p.grade].toLowerCase()); continue; }
+      if (was.grade !== p.grade) out.push(name + " now " + DATA.grade_labels[p.grade].toLowerCase());
+      if (was.lead !== p.lead) out.push(name + (p.lead ? " made working lead" : " no longer lead"));
+      if (was.cert !== p.cert) out.push(name + (p.cert ? " gains" : " loses") + " the gantry certificate");
+      if (Number(was.extra) !== Number(p.extra)) out.push(name + " extra " + usd2(Number(p.extra) || 0) + " an hour");
+    }
+    for (const key of Object.keys(DATA.plan.staff)) {
+      if (state.staff[key] === false) out.push("No " + DATA.cases.likely.staff.find((s) => s.key === key).title.toLowerCase());
+    }
+    const f = state.forklift, f0 = DATA.plan.forklift;
+    if (f.count !== f0.count) out.push("Forklifts " + f0.count + " to " + f.count);
+    if (f.fuel !== f0.fuel) out.push("Forklift " + f.fuel);
+    if (f.hours !== f0.hours) out.push("Forklift " + f.hours + " hours a week");
+    for (const m of DATA.machines) {
+      const a = state.machines[m.key], b = DATA.plan.machines[m.key];
+      if (a.count !== b.count) out.push(m.label + " " + b.count + " to " + a.count);
+      if (a.hours !== b.hours && !m.follows) out.push(m.label + " " + a.hours + " hours a week");
+    }
+    for (const [key, on] of Object.entries(state.switches)) {
+      if (on !== DATA.plan.switches[key]) {
+        const label = key === "van" ? "The van" : key === "forklift_loan" ? "The forklift loan" : key === "component_saw_loan" ? "The saw loan" : Object.values(LINES).find((l) => l[4] === key)[1];
+        out.push(label + (on ? " counted" : " left out"));
+      }
+    }
+    return out;
+  }
+
+  function deltaHtml(now, was, unit) {
+    const d = now - was;
+    if (Math.abs(d) < 0.5) return '<span class="delta"></span>';
+    return '<span class="delta ' + (d > 0 ? "more" : "less") + '">' + (d > 0 ? "+" : "") + usd(d).replace("-$", "−$")
+      + " against the plan" + (unit || "") + "</span>";
+  }
+
+  function renderTotals(all) {
+    const r = all.cases[view], p = plan.cases[view];
+    const podsChanged = Number(state.pods) !== Number(DATA.plan.pods);
+    const figures = [
+      ["A week", r.totals.week, p.totals.week, true],
+      ["A pod, at " + (+Number(r.totals.pods_a_week).toFixed(2)) + " a week", r.totals.pod, p.totals.pod, false],
+      ["A month", r.totals.month, p.totals.month, false],
+      ["A year", r.totals.year, p.totals.year, false],
+    ];
+    $("figures").innerHTML = figures.map(([what, now, was, lead]) =>
+      '<div class="figure' + (lead ? " lead" : "") + '"><span class="what">' + esc(what) + '</span>'
+      + '<span class="amount">' + usd(now) + "</span>" + deltaHtml(now, was) + "</div>").join("");
+    const notes = [
+      "View: " + CASE_LABELS[view].toLowerCase(),
+      "Fair range a year: " + usd(all.range.low) + " to " + usd(all.range.high),
+      r.headcount + " on the payroll; people are " + pct(r.totals.labour_share) + " of the cost",
+      "Costs on top of pay: " + pct(r.totals.add_on_share_of_wages) + " of wages",
+    ];
+    $("totals-notes").innerHTML = notes.map((n) => "<span>" + esc(n) + "</span>").join("");
+    const changes = changesList();
+    if (podsChanged) changes.push("Pods a week " + DATA.plan.pods + " to " + (+Number(state.pods).toFixed(2)));
+    $("changes").innerHTML = changes.length
+      ? '<span class="muted">What-if:</span>' + changes.map((c) => '<span class="chip">' + esc(c) + "</span>").join("")
+        + '<button class="btn" id="reset" type="button">Back to the plan</button>'
+      : '<span class="muted">This is the plan in force: nothing changed on this page.</span>';
+  }
+
+  function renderCase() {
+    $("case").innerHTML = ["low", "likely", "high"].map((c) =>
+      '<button type="button" id="case-' + c + '" data-case="' + c + '" aria-pressed="' + (view === c) + '">'
+      + CASE_LABELS[c] + "</button>").join("");
+  }
+
+  function renderPeople(r) {
+    const k = DATA.cases[view];
+    const before = new Map(DATA.plan.people.map((p) => [p.name, p]));
+    const grades = (chosen) => Object.entries(DATA.grade_labels).map(([g, label]) =>
+      '<option value="' + g + '"' + (g === chosen ? " selected" : "") + ">" + esc(label) + " " + usd2(k.pay ? k.pay[g] : k.grades[g]) + "</option>").join("");
+    const rows = r.people.map((p, i) => {
+      const was = before.get(p.name);
+      const changed = !was || was.grade !== p.grade || was.lead !== p.lead || was.cert !== p.cert
+        || Number(was.extra) !== Number(p.extra);
+      const certWorks = p.grade === k.steps.gantry_grade;
+      return '<div class="person' + (changed ? " changed" : "") + '">'
+        + '<div class="person-top"><span class="name">' + esc(p.name) + '</span><span class="muted">' + esc(p.where) + "</span>"
+        + '<span class="cost"><strong>' + usd(p.all_in) + '</strong> a year <span class="muted">· ' + usd2(p.per_hour)
+        + " an hour paid, " + usd2(p.per_hour_worked) + " all-in per hour worked</span></span></div>"
+        + '<div class="person-set">'
+        + '<select id="grade-' + i + '" data-person="' + i + '" data-field="grade" aria-label="Pay grade of ' + esc(p.name) + '">' + grades(p.grade) + "</select>"
+        + '<label class="tick"><input type="checkbox" id="cert-' + i + '" data-person="' + i + '" data-field="cert"' + (p.cert ? " checked" : "") + ">Gantry certificate"
+        + (k.pay ? ' <span class="muted">(inside your pay)</span>' : certWorks ? " +" + usd2(k.steps.gantry) : ' <span class="muted">(no step in this grade)</span>') + "</label>"
+        + '<label class="tick"><input type="checkbox" id="lead-' + i + '" data-person="' + i + '" data-field="lead"' + (p.lead ? " checked" : "") + ">Working lead" + (k.pay ? ' <span class="muted">(inside the $45)</span>' : " +" + usd2(k.steps.lead)) + "</label>"
+        + '<label class="tick">Extra an hour <input type="number" id="extra-' + i + '" data-person="' + i + '" data-field="extra" step="0.25" value="' + (Number(p.extra) || 0) + '"></label>'
+        + '<button class="btn quiet" type="button" id="remove-' + i + '" data-remove="' + i + '">Remove</button>'
+        + "</div></div>";
+    });
+    const staff = DATA.cases[view].staff.map((s) => {
+      const on = state.staff[s.key] !== false;
+      const row = r.staff.find((x) => x.key === s.key);
+      return '<div class="person' + (on ? "" : " changed") + '"><div class="person-top"><span class="name">' + esc(s.title)
+        + '</span><span class="muted">Salaried, not on a station</span><span class="cost">'
+        + (on ? "<strong>" + usd(row.all_in) + '</strong> a year <span class="muted">· equal to ' + usd2(row.per_hour) + " an hour</span>" : '<span class="muted">not counted</span>')
+        + '</span></div><div class="person-set"><label class="tick"><input type="checkbox" id="staff-' + s.key + '" data-staff="' + s.key + '"' + (on ? " checked" : "") + ">On the payroll</label></div></div>";
+    });
+    $("people").innerHTML = rows.join("") + staff.join("");
+    $("crew-count").textContent = r.people.length + " on the floor, " + r.headcount + " on the payroll (plan: "
+      + DATA.plan.people.length + " on the floor)";
+    const pick = $("add-grade");
+    const keep = pick.value;
+    pick.innerHTML = grades(keep || "assembler");
+  }
+
+  function stepper(id, value, attrs) {
+    return '<span class="step"><button type="button" id="' + id + '-less" ' + attrs + ' data-by="-1" aria-label="One fewer">−</button>'
+      + "<output>" + value + '</output><button type="button" id="' + id + '-more" ' + attrs + ' data-by="1" aria-label="One more">+</button></span>';
+  }
+
+  function renderForklift(r) {
+    const f = state.forklift;
+    $("forklift").innerHTML = "<span>How many</span>" + stepper("fork-count", f.count, 'data-fork="count"')
+      + '<label class="tick">Fuel <select id="fork-fuel" data-fork="fuel"><option value="propane"' + (f.fuel === "propane" ? " selected" : "")
+      + '>Propane</option><option value="electric"' + (f.fuel === "electric" ? " selected" : "") + ">Electric</option></select></label>"
+      + '<label class="tick">Running hours a week, each <input type="number" id="fork-hours" data-fork="hours" min="0" step="1" value="' + f.hours + '"></label>';
+    const c = r.forklift;
+    $("forklift-note").textContent = f.count === 0 ? "No forklift: nothing counted."
+      : "In all a year: " + (f.fuel === "propane" ? "propane " : "charging ") + usd(c.energy) + ", upkeep " + usd(c.upkeep)
+        + (f.fuel === "electric" ? ", battery set-aside " + usd(c.battery_set_aside) + (state.switches.forklift_battery ? "" : " (not in the total; switch it on in the table)") : "")
+        + ". The hours are an estimate until the simulated week feeds them in.";
+  }
+
+  function renderMachines(r) {
+    const rows = r.machines.map((m, i) => {
+      const meta = DATA.machines[i];
+      const hours = meta.follows
+        ? '<span class="muted">' + m.hours_week + ", with the " + esc(DATA.machines.find((x) => x.key === meta.follows).label.toLowerCase()) + "</span>"
+        : '<input type="number" id="hours-' + m.key + '" data-machine="' + m.key + '" min="0" step="0.5" value="' + m.hours_week + '" aria-label="Hours a week, ' + esc(m.label) + '">'
+          + (meta.hours_per === "all" ? ' <span class="muted small">shared</span>' : "");
+      return "<tr><td>" + esc(m.label) + "</td><td>" + stepper("count-" + m.key, m.count, 'data-count="' + m.key + '"')
+        + '</td><td class="num">' + hours + '</td><td class="num">' + usd(m.dollars_year) + "</td></tr>";
+    });
+    $("machines").innerHTML = '<thead><tr><th>Machine</th><th>How many</th><th class="num">Hours a week</th><th class="num">Power a year</th></tr></thead><tbody>'
+      + rows.join("") + "</tbody>";
+  }
+
+  function renderPods() {
+    const chips = [24, 22, 20, 18].map((n) =>
+      '<button class="btn" type="button" id="pods-' + n + '" data-pods="' + (n / 24) + '">' + n + " of 24 cassettes</button>").join("");
+    $("pods").innerHTML = '<label class="tick">Pods a week <input type="number" id="pods-input" min="0.1" step="0.05" value="'
+      + (+Number(state.pods).toFixed(3)) + '"></label>' + chips;
+  }
+
+  function renderLines(r) {
+    const p = plan.cases[view];
+    const groupTotal = (res, g) => RC.LINE_ORDER.filter((key) => LINES[key][0] === g).reduce((a, key) => a + res.lines[key], 0);
+    const weeks = DATA.cases[view].hours.weeks;
+    const top = Math.max(...GROUPS.map(([g]) => groupTotal(r, g)));
+    $("bars").innerHTML = GROUPS.map(([g]) => {
+      const v = groupTotal(r, g);
+      const tip = GROUP_SHORT[g] + ": " + usd(v) + " a year, " + usd(v / weeks) + " a week, " + pct(v / r.totals.year) + " of the total";
+      return '<div class="row" data-tip="' + esc(tip) + '"><span>' + esc(GROUP_SHORT[g]) + '</span><span class="track"><span class="fill" style="width:'
+        + (v / top * 100).toFixed(2) + '%"></span></span><span class="value">' + usd(v) + ' <span class="muted">' + pct(v / r.totals.year) + "</span></span></div>";
+    }).join("");
+    let body = "";
+    for (const [g, title] of GROUPS) {
+      const now = groupTotal(r, g);
+      body += '<tr class="group"><td>' + esc(title) + '</td><td class="num">' + usd(now) + '</td><td class="num">' + usd(now / weeks) + "</td></tr>";
+      for (const key of RC.LINE_ORDER.filter((x) => LINES[x][0] === g)) {
+        const [, named, tag, note, sw] = LINES[key];
+        const label = key === "staff_pay" ? (r.staff.length === 1 ? r.staff[0].title + " pay" : named) : named;
+        const v = r.lines[key], was = p.lines[key];
+        if (key === "forklift_battery" && state.forklift.fuel !== "electric" && !sw_on("forklift_battery")) continue;
+        const off = sw && !state.switches[sw];
+        const change = Math.abs(v - was) >= 0.5
+          ? '<span class="was delta ' + (v > was ? "more" : "less") + '">' + (v > was ? "+" : "−") + usd(Math.abs(v - was)) + "</span>" : "";
+        const toggle = sw ? '<label class="tick small"><input type="checkbox" id="switch-' + key + '" data-switch="' + sw + '"' + (state.switches[sw] ? " checked" : "") + ">Counted in the total</label>" : "";
+        body += '<tr class="line' + (off ? " off" : "") + '"><td>' + esc(label) + ' <span class="tag">' + esc(tag) + "</span>"
+          + (note ? '<div class="note">' + esc(note) + "</div>" : "") + toggle + '</td><td class="num">' + usd(v) + change
+          + '</td><td class="num">' + usd(v / weeks) + "</td></tr>";
+      }
+    }
+    body += '<tr class="group"><td>Total</td><td class="num">' + usd(r.totals.year) + '</td><td class="num">' + usd(r.totals.week) + "</td></tr>";
+    $("lines").innerHTML = '<thead><tr><th>Line, and what it rests on</th><th class="num">A year</th><th class="num">A week</th></tr></thead><tbody>' + body + "</tbody>";
+  }
+  function sw_on(name) { return !!state.switches[name]; }
+
+  function renderForkCompare() {
+    const k = DATA.cases[view];
+    const weeks = k.hours.weeks;
+    const mine = state.forklift.hours * weeks;
+    const sets = [[mine, "At this page's hours"], [k.forklift.comparison_hours_year, "If it ran more"]];
+    let body = "";
+    for (const [hours, title] of sets) {
+      const e = RC.forkliftYear(k, hours, "electric"), p = RC.forkliftYear(k, hours, "propane");
+      const top = Math.max(e.total, p.total) || 1;
+      body += '<tr class="group"><td colspan="5">' + esc(title) + ": " + Math.round(hours).toLocaleString("en-US") + " running hours a year</td></tr>";
+      for (const [name, c] of [["Electric", e], ["Propane", p]]) {
+        body += '<tr class="line"><td>' + name + '<div class="bars" style="grid-template-columns:minmax(0,1fr)"><span class="track"><span class="fill" style="width:'
+          + (c.total / top * 100).toFixed(2) + '%"></span></span></div></td><td class="num">' + usd(c.energy) + '</td><td class="num">' + usd(c.upkeep)
+          + '</td><td class="num">' + (c.battery_set_aside ? usd(c.battery_set_aside) : "–") + '</td><td class="num"><strong>' + usd(c.total) + "</strong></td></tr>";
+      }
+    }
+    $("fork-compare").innerHTML = '<thead><tr><th>One machine</th><th class="num">Charging or fuel</th><th class="num">Upkeep</th><th class="num">Battery set-aside</th><th class="num">A year</th></tr></thead><tbody>'
+      + body + "</tbody>";
+  }
+
+  function render() {
+    const focus = document.activeElement && document.activeElement.id;
+    const all = RC.allCases(DATA, state);
+    const r = all.cases[view];
+    renderTotals(all); renderCase(); renderPeople(r); renderForklift(r); renderMachines(r);
+    renderPods(); renderLines(r); renderForkCompare();
+    if (focus && $(focus)) $(focus).focus({ preventScroll: true });
+  }
+
+  function number(el, floor) {
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? Math.max(floor, v) : null;
+  }
+
+  document.addEventListener("change", (ev) => {
+    const el = ev.target, d = el.dataset;
+    if (d.person !== undefined) {
+      const p = state.people[+d.person];
+      if (d.field === "grade") p.grade = el.value;
+      else if (d.field === "extra") p.extra = parseFloat(el.value) || 0;
+      else p[d.field] = el.checked;
+    } else if (d.staff) state.staff[d.staff] = el.checked;
+    else if (d.fork === "fuel") state.forklift.fuel = el.value;
+    else if (d.fork === "hours") { const v = number(el, 0); if (v !== null) state.forklift.hours = v; }
+    else if (d.machine) {
+      const v = number(el, 0);
+      if (v !== null) {
+        state.machines[d.machine].hours = v;
+        for (const m of DATA.machines) if (m.follows === d.machine) state.machines[m.key].hours = v;
+      }
+    } else if (d.switch) state.switches[d.switch] = el.checked;
+    else if (el.id === "pods-input") { const v = number(el, 0.1); if (v !== null) state.pods = v; }
+    else return;
+    render();
+  });
+
+  document.addEventListener("click", (ev) => {
+    const el = ev.target.closest("button");
+    if (!el) return;
+    const d = el.dataset;
+    if (d.case) view = d.case;
+    else if (d.remove !== undefined) state.people.splice(+d.remove, 1);
+    else if (el.id === "add-person") {
+      added += 1;
+      state.people.push({ name: "New " + added, where: "Added on this page", grade: $("add-grade").value,
+        cert: false, lead: false, extra: 0 });
+    } else if (d.fork === "count") state.forklift.count = Math.max(0, state.forklift.count + +d.by);
+    else if (d.count) state.machines[d.count].count = Math.max(0, state.machines[d.count].count + +d.by);
+    else if (d.pods) state.pods = +d.pods;
+    else if (el.id === "reset") { state = RC.planState(DATA); added = 0; }
+    else return;
+    render();
+  });
+
+  const tip = $("tip");
+  document.addEventListener("pointermove", (ev) => {
+    const host = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+    if (!host) { tip.hidden = true; return; }
+    tip.textContent = host.dataset.tip;
+    tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(ev.clientX + 14, window.innerWidth - 280)) + "px";
+    tip.style.top = (ev.clientY + 16) + "px";
+  });
+
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ state, view, added }));
+  function start(saved) {
+    if (saved && saved.state && saved.state.people) { state = saved.state; view = saved.view || "likely"; added = saved.added || 0; }
+    selfCheck();
+    render();
+  }
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+
+</body></html>

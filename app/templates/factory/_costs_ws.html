@@ -1,0 +1,194 @@
+{#- The Running Costs workspace: one HTMX partial, swapped whole. Every change POSTs urls.ws with
+    #rc-state (the what-if as JSON, the case on view, how many people were added, the grade picked to
+    add); the server applies it and draws the page again. Nothing is saved. -#}
+{%- macro vals(d) -%}{{ d|tojson }}{%- endmacro -%}
+{%- macro stepper(id, value, act, key=None) -%}
+<span class="rc-step"><button type="button" id="{{ id }}-less" aria-label="One fewer" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": act, "key": key, "by": "-1"} if key else {"act": act, "by": "-1"}) }}'>−</button><output>{{ value }}</output><button type="button" id="{{ id }}-more" aria-label="One more" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": act, "key": key, "by": "1"} if key else {"act": act, "by": "1"}) }}'>+</button></span>
+{%- endmacro -%}
+<div id="rc-ws" class="rc" hx-target="#rc-ws" hx-swap="outerHTML" hx-include="#rc-state">
+
+{% if selfcheck %}<div id="selfcheck" class="rc-banner" role="alert">{{ selfcheck }}</div>{% endif %}
+
+<section class="rc-totals" aria-label="Totals" style="display:grid;gap:8px">
+  <div class="rc-figures" id="figures">
+    {%- for f in figures %}
+    <div class="stat-card {{ 'lead' if f.lead }}"><div class="stat-sub">{{ f.what }}</div><div class="stat-value">{{ f.amount }}</div>
+      <span class="delta {{ f.delta.cls if f.delta }}">{{ f.delta.text if f.delta }}</span></div>
+    {%- endfor %}
+  </div>
+  <div class="rc-notes" id="totals-notes">{% for n in notes %}<span>{{ n }}</span>{% endfor %}</div>
+  <div class="rc-changes" id="changes">
+    {%- if changes %}<span class="muted">What-if:</span>{% for c in changes %}<span class="chip">{{ c }}</span>{% endfor %}
+    <button class="btn btn-sm btn-secondary" id="reset" type="button" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "reset"}) }}'>Back to the plan</button>
+    {%- else %}<span class="muted">This is the plan in force: nothing changed on this page.</span>{% endif %}
+  </div>
+</section>
+
+<div class="rc-layout">
+  <div class="rc-col">
+    <section class="rc-panel">
+      <div class="rc-head">
+        <h3>How cautious a view</h3>
+        <div class="rc-seg" id="case" role="group" aria-label="Case">
+          {%- for c, label in cases %}<button type="button" id="case-{{ c }}" aria-pressed="{{ 'true' if view == c else 'false' }}" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "case", "case": c}) }}'>{{ label }}</button>{% endfor -%}
+        </div>
+      </div>
+      <p class="note">Likely uses the middle figure for every line. Low and high set every line to
+        its low or high figure at once, which overstates the spread; the range under the totals is
+        the fairer one.</p>
+    </section>
+
+    <section class="rc-panel">
+      <div class="rc-head">
+        <h3>Crew</h3>
+        <span class="muted small" id="crew-count">{{ crew_count }}</span>
+      </div>
+      <p class="note">Hourly, 40 hours a week, no overtime. The cost a year is pay plus payroll
+        taxes, the company's 75% of the health plan and workers' compensation.</p>
+      <div class="rc-people" id="people">
+        {%- for p in people %}
+        <div class="rc-person {{ 'changed' if p.changed }}">
+          <div class="rc-person-top"><span class="name">{{ p.name }}</span><span class="muted">{{ p.where }}</span>
+            <span class="cost"><strong>{{ p.all_in }}</strong> a year <span class="muted">· {{ p.per_hour }} an hour paid, {{ p.per_hour_worked }} all-in per hour worked</span></span></div>
+          <div class="rc-set">
+            <select id="grade-{{ p.i }}" name="value" aria-label="Pay grade of {{ p.name }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "person", "i": p.i, "field": "grade"}) }}'>
+              {%- for g in p.grades %}<option value="{{ g.value }}" {{ 'selected' if g.selected }}>{{ g.label }}</option>{% endfor -%}
+            </select>
+            <label class="tick"><input type="checkbox" id="cert-{{ p.i }}" name="value" value="on" {{ 'checked' if p.cert }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "person", "i": p.i, "field": "cert"}) }}'>Gantry certificate
+              {% if p.cert_muted %}<span class="muted">{{ p.cert_note }}</span>{% else %}{{ p.cert_note }}{% endif %}</label>
+            <label class="tick"><input type="checkbox" id="lead-{{ p.i }}" name="value" value="on" {{ 'checked' if p.lead }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "person", "i": p.i, "field": "lead"}) }}'>Working lead
+              {% if p.lead_muted %}<span class="muted">{{ p.lead_note }}</span>{% else %}{{ p.lead_note }}{% endif %}</label>
+            <label class="tick">Extra an hour <input type="number" id="extra-{{ p.i }}" name="value" step="0.25" value="{{ p.extra }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "person", "i": p.i, "field": "extra"}) }}'></label>
+            <button class="btn btn-sm btn-ghost" type="button" id="remove-{{ p.i }}" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "remove", "i": p.i}) }}'>Remove</button>
+          </div>
+        </div>
+        {%- endfor %}
+        {%- for s in staff %}
+        <div class="rc-person {{ '' if s.on else 'changed' }}">
+          <div class="rc-person-top"><span class="name">{{ s.title }}</span><span class="muted">Salaried, not on a station</span><span class="cost">
+            {%- if s.on %}<strong>{{ s.all_in }}</strong> a year <span class="muted">· equal to {{ s.per_hour }} an hour</span>{% else %}<span class="muted">not counted</span>{% endif -%}
+          </span></div>
+          <div class="rc-set"><label class="tick"><input type="checkbox" id="staff-{{ s.key }}" name="value" value="on" {{ 'checked' if s.on }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "staff", "key": s.key}) }}'>On the payroll</label></div>
+        </div>
+        {%- endfor %}
+      </div>
+      <form id="rc-state" class="rc-add" onsubmit="return false">
+        <input type="hidden" name="inputs" value="{{ key }}">
+        <input type="hidden" name="state" value="{{ state_json }}">
+        <input type="hidden" name="view" value="{{ view }}">
+        <input type="hidden" name="added" value="{{ added }}">
+        <label for="add-grade">Add a person as</label>
+        <select id="add-grade" name="add_grade">
+          {%- for g in add_grades %}<option value="{{ g.value }}" {{ 'selected' if g.selected }}>{{ g.label }}</option>{% endfor -%}
+        </select>
+        <button class="btn btn-primary btn-sm" id="add-person" type="button" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "add"}) }}'>Add</button>
+      </form>
+    </section>
+
+    <section class="rc-panel">
+      <h3>Forklift</h3>
+      <div class="rc-set" id="forklift">
+        <span>How many</span>{{ stepper("fork-count", fork.count, "fork_count") }}
+        <label class="tick">Fuel <select id="fork-fuel" name="value" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "fork_fuel"}) }}'>
+          <option value="propane" {{ 'selected' if fork.fuel == 'propane' }}>Propane</option>
+          <option value="electric" {{ 'selected' if fork.fuel == 'electric' }}>Electric</option></select></label>
+        <label class="tick">Running hours a week, each <input type="number" id="fork-hours" name="value" min="0" step="1" value="{{ fork.hours }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "fork_hours"}) }}'></label>
+      </div>
+      <p class="note" id="forklift-note">{{ fork_note }}</p>
+    </section>
+
+    <section class="rc-panel">
+      <h3>Machines</h3>
+      <p class="note">Running hours are estimates until the simulated week feeds them in. Upkeep
+        and equipment tax follow the equipment budget, not the counts here.</p>
+      <div class="table-wrap"><table class="data-table" id="machines">
+        <thead><tr><th>Machine</th><th>How many</th><th class="num">Hours a week</th><th class="num">Power a year</th></tr></thead>
+        <tbody>
+        {%- for m in machines %}
+          <tr><td>{{ m.label }}</td><td>{{ stepper("count-" ~ m.key, m.count, "count", m.key) }}</td>
+            <td class="num">{% if m.follows %}<span class="muted">{{ m.hours }}, with the {{ m.follows }}</span>{% else %}<input type="number" id="hours-{{ m.key }}" name="value" min="0" step="0.5" value="{{ m.hours }}" aria-label="Hours a week, {{ m.label }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "machine_hours", "key": m.key}) }}'>{% if m.shared %} <span class="muted small">shared</span>{% endif %}{% endif %}</td>
+            <td class="num">{{ m.dollars }}</td></tr>
+        {%- endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="rc-panel">
+      <h3>Pods a week</h3>
+      <div class="rc-pods" id="pods">
+        <label class="tick">Pods a week <input type="number" id="pods-input" name="value" min="0.1" step="0.05" value="{{ pods }}" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "pods"}) }}'></label>
+        {%- for n in pod_chips %}<button class="btn btn-sm btn-secondary" type="button" id="pods-{{ n }}" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "pods_chip", "n": n}) }}'>{{ n }} of 24 cassettes</button>{% endfor -%}
+      </div>
+      <p class="note">The cost of a pod is the week's cost over the pods the factory really
+        lands. A pod is 24 cassettes; a week that lands 22 is 0.92 of a pod.</p>
+    </section>
+  </div>
+
+  <div class="rc-col">
+    <section class="rc-panel">
+      <h3>Where the money goes</h3>
+      <div class="rc-bars" id="bars" role="img" aria-label="Cost a year by group; the table below gives every figure">
+        {%- for b in bars %}
+        <div class="row" title="{{ b.tip }}"><span>{{ b.label }}</span><span class="track"><span class="fill" style="width:{{ b.width }}%"></span></span><span class="value">{{ b.value }} <span class="muted">{{ b.share }}</span></span></div>
+        {%- endfor %}
+      </div>
+      <div class="table-wrap"><table class="data-table" id="lines">
+        <thead><tr><th>Line, and what it rests on</th><th class="num">A year</th><th class="num">A week</th></tr></thead>
+        <tbody>
+        {%- for g in groups %}
+          <tr class="group"><td>{{ g.title }}</td><td class="num">{{ g.year }}</td><td class="num">{{ g.week }}</td></tr>
+          {%- for l in g.rows %}
+          <tr class="line {{ 'off' if l.off }}" data-line="{{ l.key }}"><td>{{ l.label }} <span class="tag">{{ l.tag }}</span>
+            {%- if l.note %}<div class="note">{{ l.note }}</div>{% endif %}
+            {%- if l.switch %}<label class="tick small"><input type="checkbox" id="switch-{{ l.key }}" name="value" value="on" {{ 'checked' if l.on }} hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "switch", "key": l.switch}) }}'>Counted in the total</label>{% endif %}</td>
+            <td class="num">{{ l.year }}{% if l.change %}<span class="was delta {{ l.change.cls }}">{{ l.change.text }}</span>{% endif %}</td><td class="num">{{ l.week }}</td></tr>
+          {%- endfor %}
+        {%- endfor %}
+          <tr class="group"><td>Total</td><td class="num" id="total-year">{{ total_year }}</td><td class="num">{{ total_week }}</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="rc-panel">
+      <h3>Forklift: electric against propane</h3>
+      <p class="note">Running cost of one machine a year, without its purchase price. The battery
+        set-aside spreads a replacement battery over its life.</p>
+      <div class="table-wrap"><table class="data-table" id="fork-compare">
+        <thead><tr><th>One machine</th><th class="num">Charging or fuel</th><th class="num">Upkeep</th><th class="num">Battery set-aside</th><th class="num">A year</th></tr></thead>
+        <tbody>
+        {%- for set in compare %}
+          <tr class="group"><td colspan="5">{{ set.title }}</td></tr>
+          {%- for c in set.rows %}
+          <tr class="line"><td>{{ c.name }}<div class="rc-bars" style="grid-template-columns:minmax(0,1fr)"><span class="track"><span class="fill" style="width:{{ c.width }}%"></span></span></div></td>
+            <td class="num">{{ c.energy }}</td><td class="num">{{ c.upkeep }}</td><td class="num">{{ c.battery }}</td><td class="num"><strong>{{ c.total }}</strong></td></tr>
+          {%- endfor %}
+        {%- endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="rc-panel">
+      <h3>Trust these least</h3>
+      <ul class="plain">
+        <li>The assembler pay grade, which most of the crew is on, was read through a third-party
+          site and is not yet checked against the wage survey itself.</li>
+        <li>Whether assemblers may fit the cable and PEX, or licensed trades must. That is with
+          the code agent; licensed trades would cost more an hour.</li>
+        <li>The health plan premium, the workers' compensation class for a panel plant, and
+          business insurance, which is a plain estimate.</li>
+        <li>Electricity and gas prices beyond the published base rates, and every machine's
+          running hours.</li>
+      </ul>
+      <h4>What the tags mean</h4>
+      <div class="rc-legend">
+        <span class="tag">[agency]</span><span>A public body's published figure.</span>
+        <span class="tag">[vendor]</span><span>A published price list, tariff or spec sheet.</span>
+        <span class="tag">[code]</span><span>Law or rule.</span>
+        <span class="tag">[Steph]</span><span>Your decision.</span>
+        <span class="tag">[calc]</span><span>Worked from the others.</span>
+        <span class="tag">[est]</span><span>An estimate.</span>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
