@@ -1623,3 +1623,208 @@ notes:
       per lot (ruling 2026-11-01-trees-ignored-entered-per-lot), and the lot
       is in review on the pdx_scenic flag, which cites the tree standard
       (33.480.040.B.2.h)
+
+  # --- FOLLOWUPS 222 (flats/pdx-overlay-chapters, read 2026-11-28) ---
+  #
+  # The notes of the overlay and plan-district chapters fetched for the
+  # completeness check: 33.440 (Greenway), 33.475 (River overlays) and 33.508
+  # (Cascade Station). 33.400, 33.405, 33.410, 33.465, 33.564, 33.597 and
+  # 17.28.110 carry none.
+  - quote: "or/multnomah/portland/33.440.txt#L192"
+    digest: "c3be9f0d8260"
+    state: dismissed
+    reason: >-
+      note [1] under Table 440-1, how the vegetated corridor's width is measured
+      on a slope. The greenway overlay applies in the North reach and on
+      industrial sites of the Central reach (33.440.030.B.1, #L82-L87), where
+      development needs greenway review (33.440.310), discretionary; no lot the
+      screen holds outside RED carries a greenway letter (2026-11-28 splice).
+      Nothing here reaches a fourplex by right
+  - quote: "or/multnomah/portland/33.440.txt#L195"
+    digest: "cbdb819afb86"
+    state: dismissed
+    reason: >-
+      note [2] under Table 440-1, steep-slope corridors past 50 ft apply uphill
+      only. Same table and reach as note [1]: greenway review is discretionary and
+      no lot outside RED carries a greenway letter (2026-11-28 splice)
+  - quote: "or/multnomah/portland/33.475.txt#L489"
+    digest: "f8d88120586e"
+    state: dismissed
+    reason: >-
+      note [1] under Table 475-1, the river setback planting table: tree size read
+      from Title 11's canopy sizes. A planting list; trees are out of the screen
+      and entered per lot (ruling 2026-11-01-trees-ignored-entered-per-lot). The
+      g* and r* river setback it plants touches YELLOW lots only (2026-11-28
+      splice)
+  - quote: "or/multnomah/portland/33.475.txt#L1418"
+    digest: "f8d88120586e"
+    state: dismissed
+    reason: >-
+      note [1] under Table 475-3, River Environmental planting density: tree size
+      from Title 11. The e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e), so the pod never stands where it is planted; trees are entered
+      per lot (ruling 2026-11-01-trees-ignored-entered-per-lot)
+  - quote: "or/multnomah/portland/33.475.txt#L1419"
+    digest: "14ada3c7df8f"
+    state: dismissed
+    reason: >-
+      note [7] under Table 475-3, plant diversity over 600 sq ft. A River
+      Environmental planting rule; the e overlay is carved whole (quadfit
+      overlays.yaml pdx_river_e), and planting is out of the screen
+  - quote: "or/multnomah/portland/33.475.txt#L1422"
+    digest: "49eb103dc24a"
+    state: dismissed
+    reason: >-
+      note [8] under Table 475-3, plant sizes. A River Environmental planting
+      rule; the e overlay is carved whole (quadfit overlays.yaml pdx_river_e), and
+      planting is out of the screen
+  - quote: "or/multnomah/portland/33.475.txt#L1426"
+    digest: "99fea42d0f07"
+    state: dismissed
+    reason: >-
+      note [9] under Table 475-3, 33.248.090 mitigation planting and its proof. A
+      River Environmental planting rule; the e overlay is carved whole (quadfit
+      overlays.yaml pdx_river_e), and planting is out of the screen
+  - quote: "or/multnomah/portland/33.475.txt#L1494"
+    digest: "023be733225c"
+    state: dismissed
+    reason: >-
+      note [1] under Table 475-4, the residential disturbance cap: subtract the
+      site outside the e overlay from the figure. This is the sentence the
+      pdx_river_e carve cites (33.475.440.O.1); the carve takes the whole overlay,
+      which over-carves the allowance and never under-carves it
+  - quote: "or/multnomah/portland/33.475.txt#L1496"
+    digest: "daf248d755de"
+    state: dismissed
+    reason: >-
+      note [2] under Table 475-4: the disturbance area lies outside the riparian
+      buffer, 5 ft landward of the river setback and 30 ft from a wetland or top
+      of bank. It places disturbance inside the e overlay; the e overlay is carved
+      whole (quadfit overlays.yaml pdx_river_e), so the pod never uses the ground
+      these lines govern
+  - quote: "or/multnomah/portland/33.475.txt#L1501"
+    digest: "015c676d27f8"
+    state: dismissed
+    reason: >-
+      note [3] under Table 475-4, vegetation removal as Subsection K allows.
+      Inside the e overlay; the e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1502"
+    digest: "4b82246b7b94"
+    state: dismissed
+    reason: >-
+      note [4] under Table 475-4: base zone front, street and garage setbacks may
+      be reduced, and side setbacks with them, to keep disturbance out of the
+      overlay. A loosening the screen does not take (conservative); the e overlay
+      is carved whole (quadfit overlays.yaml pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1587"
+    digest: "498e40a265f2"
+    state: dismissed
+    reason: >-
+      note [1] under Table 475-5, land divisions in the River Environmental
+      overlay: disturbance includes utility construction. A land division table;
+      the screen places one building on an existing lot, and the e overlay is
+      carved whole (quadfit overlays.yaml pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1588"
+    digest: "648d4a9abfe3"
+    state: dismissed
+    reason: >-
+      note [6] under Table 475-5: environmental resource tracts in a land
+      division. Not an existing lot; the e overlay is carved whole (quadfit
+      overlays.yaml pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1592"
+    digest: "6e00c8981f35"
+    state: dismissed
+    reason: >-
+      note [7] under Table 475-5: no new streets, alleys, walkways or stormwater
+      facilities within 50 ft of a wetland or water body in a land division. Not
+      an existing lot; the e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1594"
+    digest: "45937ae78d42"
+    state: dismissed
+    reason: >-
+      note [8] under Table 475-5: new right-of-way widths within Table 475-6. A
+      land division standard; the screen makes no right-of-way
+  - quote: "or/multnomah/portland/33.475.txt#L1596"
+    digest: "77e60f53b652"
+    state: dismissed
+    reason: >-
+      note [9] under Table 475-5: utility construction per Subsection B. A land
+      division standard; the e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1600"
+    digest: "15efdc045602"
+    state: dismissed
+    reason: >-
+      note [10] under Table 475-5: stormwater outfalls per Subsection C. A land
+      division standard; the e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1601"
+    digest: "6967d3897709"
+    state: dismissed
+    reason: >-
+      note [11] under Table 475-5: vegetation removal per Subsection K. A land
+      division standard; the e overlay is carved whole (quadfit overlays.yaml
+      pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1602"
+    digest: "18a62f4552af"
+    state: dismissed
+    reason: >-
+      note [12] under Table 475-5: mitigation per Subsection L. A land division
+      standard; the e overlay is carved whole (quadfit overlays.yaml pdx_river_e)
+  - quote: "or/multnomah/portland/33.475.txt#L1884"
+    digest: "f8d88120586e"
+    state: dismissed
+    reason: >-
+      note [1] under Table 475-8, planting after removal or remediation of
+      hazardous substances (33.475.500): tree size from Title 11. Remediation, not
+      a house; planting is out of the screen (ruling
+      2026-11-01-trees-ignored-entered-per-lot)
+  - quote: "or/multnomah/portland/33.475.txt#L1885"
+    digest: "231bf1dbd8d8"
+    state: dismissed
+    reason: >-
+      note [3] under Table 475-8, plant diversity for hazardous-substance
+      remediation (33.475.500). Not a house; planting is out of the screen
+  - quote: "or/multnomah/portland/33.475.txt#L1888"
+    digest: "771e581c46fe"
+    state: dismissed
+    reason: >-
+      note [4] under Table 475-8, plant sizes for hazardous-substance remediation
+      (33.475.500). Not a house; planting is out of the screen
+  - quote: "or/multnomah/portland/33.475.txt#L1893"
+    digest: "c379b4f6206f"
+    state: dismissed
+    reason: >-
+      note [5] under Table 475-8, mitigation planting and Table 475-9 tree
+      replacement for remediation (33.475.500). Not a house; trees are entered per
+      lot (ruling 2026-11-01-trees-ignored-entered-per-lot)
+  - quote: "or/multnomah/portland/33.508.txt#L348"
+    digest: "cf73fbd0e013"
+    state: dismissed
+    reason: >-
+      note [1] under Table 508-1, Cascade Station's use allocations: conference
+      facilities count as Major Event Entertainment, allowed only with a hotel. A
+      non-residential use; the district bans Household Living until 2027-01-01
+      (33.508.130.A.1), and the district is EG2 and IG2 land, RED on the base zone
+  - quote: "or/multnomah/portland/33.508.txt#L354"
+    digest: "33fd60df9fb2"
+    state: dismissed
+    reason: >-
+      note [2] under Table 508-1: what a fueling position is. A non-residential
+      allocation; the district is EG2 and IG2 land, RED on the base zone
+  - quote: "or/multnomah/portland/33.508.txt#L357"
+    digest: "f945e946bcac"
+    state: dismissed
+    reason: >-
+      note [3] under Table 508-1: floor area trades read left to right. Retail and
+      office allocations with no residential row; the district is EG2 and IG2
+      land, RED on the base zone
+  - quote: "or/multnomah/portland/33.508.txt#L361"
+    digest: "333790251dbe"
+    state: dismissed
+    reason: >-
+      note [4] under Table 508-1: Quick Vehicle Service is not divisible. A
+      non-residential allocation; the district is EG2 and IG2 land, RED on the
+      base zone

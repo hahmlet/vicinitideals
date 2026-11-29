@@ -255,7 +255,10 @@ def test_every_portland_use_table_limitation_is_ruled_and_none_blocks() -> None:
     ruled = list(dispositions(PORTLAND))
     # 2026-11-18 (FOLLOWUPS 204): 144 with Chapter 33.480's two, Table 480-1
     # note [1] (encoded) and Table 480-2 note [1] (dismissed).
-    assert len(ruled) == 144
+    # 2026-11-28 (FOLLOWUPS 222, flats/pdx-overlay-chapters): 171 with 27 more,
+    # all dismissed: 33.440 Table 440-1 (2), 33.475 Tables 475-1, -3, -4, -5
+    # and -8 (21), 33.508 Table 508-1 (4).
+    assert len(ruled) == 171
     assert [row for row in ruled if row.state == "unread"] == []
     assert not [row for row in qualified() if row.blocking]
 

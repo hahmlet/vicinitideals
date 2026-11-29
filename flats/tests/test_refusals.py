@@ -444,7 +444,11 @@ pytestmark = pytest.mark.unit
 # District A/B map held or published) and Beaverton BDC 60.37's Cooper Mountain Resource Overlay
 # standards (the overlay touches no green; the Title 13 stand-in flags what it covers).
 # 307 -> 309 comments on 2026-11-28 (rel13 merge of flats/wash-bvt-chapters, the +2 above).
-EXPECTED = {"notes": 161, "comments": 309, "tests": 18}
+# 302 -> 303 comments on 2026-11-28 (flats/pdx-overlay-chapters, FOLLOWUPS 222): Portland 33.475's
+# 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
+# YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
+# 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
+EXPECTED = {"notes": 161, "comments": 310, "tests": 18}
 # 164 -> 165 notes and 286 -> 287 comments on 2026-10-29 (chunk 5, Steph's go on Tualatin,
 # Gladstone, Troutdale; Canby's floor-area minimum): Canby C-1 and Tualatin CO each gain a note
 # recording their townhouse path / greenway reduction as not encoded, and Gladstone R-5's note no
