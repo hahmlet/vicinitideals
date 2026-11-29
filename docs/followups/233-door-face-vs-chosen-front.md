@@ -9,3 +9,5 @@ while the doors face street B -- and in codes where the front is the street the 
 lot can pass on the wrong yards. Fix: a plan in those places passes only if its drawn door face is on the street taken
 as the front (else try the other front, else the worse answer). Verify the claim first (corner.py / draw.py door search).
 Lane rel14-d; Canby can then move from `worse` to the owner reading.
+
+BUILT 11-29 flats/rel14-d ff3d9ce4 (on rel14-c): claim confirmed. Door-tied reading in Milwaukie (was owner), Fairview, Canby (was worse); Beaverton/Gladstone/Happy Valley/Sandy/Troutdale codes let the owner name the front -- unchanged. Bound: corner lots in Canby, Milwaukie, Fairview. Steph question (batch): Canby 'no building exists -> shorter street' -- does it cover a vacant lot getting a new building? Built as no.
