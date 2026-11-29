@@ -5379,7 +5379,7 @@ jurisdictions:
       - zone: "C-R"
         quadplex_allowed: true
         setback_front_ft: 20
-        setback_side_ft: 7
+        setback_side_ft: 10
         setback_rear_ft: 20
         setback_street_side_ft: 20
         min_lot_sqft: 5000
@@ -5708,7 +5708,7 @@ jurisdictions:
       - zone: "RES-A"
         quadplex_allowed: true
         setback_front_ft: 20
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 25
         setback_street_side_ft: 20
         min_lot_sqft: 6000
@@ -5721,7 +5721,7 @@ jurisdictions:
       - zone: "RES-B"
         quadplex_allowed: true
         setback_front_ft: 20
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 25
         setback_street_side_ft: 20
         min_lot_sqft: 6000
@@ -5734,7 +5734,7 @@ jurisdictions:
       - zone: "RES-C"
         quadplex_allowed: true
         setback_front_ft: 15
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 15
         setback_street_side_ft: 15
         min_lot_sqft: 5000
@@ -5747,7 +5747,7 @@ jurisdictions:
       - zone: "RES-D"
         quadplex_allowed: true
         setback_front_ft: 15
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 15
         setback_street_side_ft: 15
         min_lot_sqft: 3000
@@ -5759,7 +5759,7 @@ jurisdictions:
       - zone: "RES-E"
         quadplex_allowed: true
         setback_front_ft: 15
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 15
         setback_street_side_ft: 10
         min_frontage_ft: 15
@@ -5771,7 +5771,7 @@ jurisdictions:
       - zone: "MUR"
         quadplex_allowed: true
         setback_front_ft: 10
-        setback_side_ft: 5
+        setback_side_ft: 10
         setback_rear_ft: 15
         setback_street_side_ft: 10
         min_frontage_ft: 15
@@ -5785,7 +5785,7 @@ jurisdictions:
         min_frontage_ft: 15
         min_density_du_per_acre: 25
         setback_front_ft: 0
-        setback_side_ft: 0
+        setback_side_ft: 10
         setback_rear_ft: 0
         source: "Tigard CDC 18.120.020 (zone list), 18.120.030 Table 18.120.1, Residential Use A in MUC, 18.120.040 Table 18.120.2, Rowhouses Y in MUC, and 18.280.020.A"
         source_url: "https://ecode360.com/print/TI5024?guid=43705535"
@@ -5794,7 +5794,7 @@ jurisdictions:
       - zone: "MU-CBD"
         quadplex_allowed: true
         setback_front_ft: 5
-        setback_side_ft: 0
+        setback_side_ft: 10
         setback_rear_ft: 5
         setback_street_side_ft: 0
         min_density_du_per_acre: 25
@@ -5805,7 +5805,7 @@ jurisdictions:
       - zone: "TMU"
         quadplex_allowed: true
         setback_front_ft: 1
-        setback_side_ft: 0
+        setback_side_ft: 10
         setback_rear_ft: 0
         setback_street_side_ft: 1
         source: "Tigard CDC Table 18.660.4, Residential Use A in TMU, and 18.660.030.A (the chapter applies in lieu of other provisions)"
