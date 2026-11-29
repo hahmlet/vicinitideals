@@ -1049,9 +1049,12 @@ class DrivewayRules(BaseModel):
     #: `owner`: the applicant designates it (Gladstone, Happy Valley,
     #: Milwaukie "the street the development will face", Troutdale "may face
     #: either street", Gresham where lot depth is met both ways). `entrance`:
-    #: set by the main entrance (Fairview, Tualatin) -- the owner's choice by
-    #: another name. `both`: every street line is a front line (Clackamas ZDO
-    #: 202). s4 takes the LONGEST street cluster as the front today
+    #: set by the main entrance (Fairview) -- the owner's choice by another
+    #: name. `worse`: named by something no stage holds (Canby, the street
+    #: the building faces; Tualatin, a shortest-line definition against a
+    #: front-door table), so both are tried and FLATS keeps the worse
+    #: (FOLLOWUPS 232). `both`: every street line is a front line (Clackamas
+    #: ZDO 202). s4 takes the LONGEST street cluster as the front today
     #: (`cluster_bearings` sorts by total length); only `shortest` takes the
     #: choice away from the drawing, and where the code leaves it Steph's
     #: ruling of 2026-09-19 (HUMAN_TODO 21) picks: green, then the preferred

@@ -3233,6 +3233,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-FLAG-LOT-BY-CODE:
+    description: "Whether the lot is a flag lot under its own city's code (Canby 16.04.318, Cornelius 18.195, Estacada 16.08.010, Tigard 18.30.020), which leaves the pole out of the lot area (and in Tigard asks 10 ft along every side lot line, 18.40.080); the lot's shape and frontage do not show it to be an ordinary lot"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, fact]
+    path: "Our own measure of the lot's shape: the flag and the pole drawn apart, and the flag-lot standards held as numbers"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SPECIAL-BUILDING-SETBACK:
     description: "Whether the lot lies in Portland's Laurelhurst or Eastmoreland plan district, whose building setbacks are only on the Special Building Setbacks maps held at the Development Services Center (PCC 33.540.030); the setback that governs is unread"
     kind: categorical

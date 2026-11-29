@@ -401,8 +401,11 @@ defaults:
   # NOT ENCODED: front_lot_line_through. 18.30: "in the case of a through lot,
   # the property line that abuts the street with the lowest classification"
   # (L1245). The field holds both, both_unless_no_access and owner; none of
-  # them is "the street of lowest class", and nothing measures street class.
-  # Left unread, which the screen takes as the worst reading.
+  # them is "the street of lowest class". The city's street class is mapped
+  # now (street_class_tigard, read by driveway spacing and clear vision), but
+  # no through-lot value reads it (2026-11-29, FOLLOWUPS 232). Left unread,
+  # which the screen takes as the worst reading -- never better than the
+  # lowest-class front.
   #
   # SIDE-YARD PARKING, ROUND 3 (FOLLOWUPS 146, read 2026-11-05). The pod is a rowhouse here.
   # 18.280.040.D sends parking to 18.410, which exempts rowhouse parking
@@ -553,16 +556,18 @@ defaults:
 # front yard only as far as 18.210.030.B.5 lets an unroofed porch project
 # (3 ft).
 #
-# NOT ENCODED: vision clearance (18.930): a 30 ft triangle where a street
-# or driveway 24 ft or wider meets a non-arterial street, 35 ft on
-# arterials (18.930.040.txt L5-L22). Obstructions above
-# a height; it can push a corner building back, and nothing draws it. TMU
-# is exempt (18.660.070.B.3).
+# VISION CLEARANCE (18.930) is encoded in `clear_vision` below: 30 ft
+# along the lines, 35 ft on an arterial, read from street_class_tigard,
+# except within MU-CBD (tdc.18.930.vision-clearance.txt#L37,L53). TMU's
+# 18.660.070.B.3 exemption is not taken. (Until 2026-11-29 this note said
+# NOT ENCODED; FOLLOWUPS 232.)
 #
-# NOT ENCODED: 18.920.030 driveway spacing, 150 ft from a collector or
-# arterial intersection (18.920.030.txt L86-L91), and the 150 ft
-# access drive turnaround (L156-L168). Nothing measures street class; the
-# pod's drive is far shorter than 150 ft.
+# DRIVEWAY SPACING (18.920.030.I): encoded in flats/config/driveway_spacing.yaml
+# (150 ft from a collector or arterial intersection, 200 / 600 ft between
+# drives), read from street_class_tigard. NOT ENCODED: the 150 ft access
+# drive turnaround (L156-L168); the pod's drive is far shorter than 150 ft.
+# (Until 2026-11-29 this note said the spacing was NOT ENCODED and nothing
+# measured street class; FOLLOWUPS 232.)
 #
 # NOT ENCODED: River Terrace (18.640). The plan district applies in
 # addition to the base zones. Its funding gate (18.640.030.B,
@@ -651,6 +656,10 @@ zones:
       per_dwelling: 1500
       cite: Tigard CDC Table 18.805.1, Rowhouse minimum lot size 1,500 sq ft in the RES-A column, applied per rowhouse through 18.40.130.B and 18.280.040.B
       quote: "or/washington/tigard/18.805/18.805.030.txt#L5,L25-L33,L67-L68"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -688,6 +697,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 25
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 25 ft (RES-A and RES-B)
@@ -812,6 +829,10 @@ zones:
       per_dwelling: 1500
       cite: Tigard CDC Table 18.805.1, Rowhouse minimum lot size 1,500 sq ft in the RES-B column, applied per rowhouse through 18.40.130.B and 18.280.040.B
       quote: "or/washington/tigard/18.805/18.805.030.txt#L5,L25-L33,L67,L69"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -849,6 +870,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 25
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 25 ft (RES-A and RES-B)
@@ -973,6 +1002,10 @@ zones:
       per_dwelling: 1250
       cite: Tigard CDC Table 18.805.1, Rowhouse minimum lot size 1,250 sq ft in the RES-C column, applied per rowhouse through 18.40.130.B and 18.280.040.B
       quote: "or/washington/tigard/18.805/18.805.030.txt#L5,L25-L33,L67,L70"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
       variants:
         - value: 1250
           when: [unit_lots]
@@ -1010,6 +1043,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 15
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 15 ft (RES-C and RES-D)
@@ -1134,6 +1175,10 @@ zones:
       per_dwelling: 750
       cite: Tigard CDC Table 18.805.1, Rowhouse minimum lot size 750 sq ft in the RES-D column, applied per rowhouse through 18.40.130.B and 18.280.040.B
       quote: "or/washington/tigard/18.805/18.805.030.txt#L5,L25-L33,L67,L71"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
       variants:
         - value: 750
           when: [unit_lots]
@@ -1171,6 +1216,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 15
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 15 ft (RES-C and RES-D)
@@ -1315,6 +1368,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 15
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 15 ft (RES-E)
@@ -1341,6 +1402,10 @@ zones:
       value: 80
       cite: Tigard CDC Table 18.280.1, rowhouse maximum lot coverage 80% (RES-E); lot coverage counts structures, buildings and other impervious surfaces (18.30)
       quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L29"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
     min_landscaped_pct:
       value: 20
       cite: Tigard CDC Table 18.280.1, rowhouse minimum landscape area 20% (RES-E)
@@ -1487,6 +1552,14 @@ zones:
           when: [attached_wall]
           cite: Tigard CDC Table 18.280.1 note [1], the side setback does not apply to a common wall lot line where the dwelling units are attached
           quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L23,L32-L33"
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet (a common wall on a flag lot is held to the 10 ft too, the sentence naming no exception)
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 15
       cite: Tigard CDC Table 18.280.1, rowhouse minimum rear setback 15 ft (MUR-1 and MUR-2)
@@ -1513,6 +1586,10 @@ zones:
       value: 80
       cite: Tigard CDC Table 18.280.1, rowhouse maximum lot coverage 80% (MUR-1 and MUR-2); lot coverage counts structures, buildings and other impervious surfaces (18.30)
       quote: "or/washington/tigard/18.280/18.280.040.txt#L18-L20,L29"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
     min_landscaped_pct:
       value: 20
       cite: Tigard CDC Table 18.280.1, rowhouse minimum landscape area 20% (MUR-1 and MUR-2)
@@ -1664,6 +1741,11 @@ zones:
       exempt: true
       cite: Tigard CDC Table 18.280.1, minimum side setback, which prints no MUC column; Steph's ruling 2026-10-01 that an empty cell means no limit (18.280.020.A applies the chapter in MUC)
       quote: "or/washington/tigard/tdc.18.280.rowhouses.txt#L41,L73-L75,L78"
+      variants:
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       exempt: true
       cite: Tigard CDC Table 18.280.1, minimum rear setback, which prints no MUC column; Steph's ruling 2026-10-01 that an empty cell means no limit (18.280.020.A applies the chapter in MUC)
@@ -1882,6 +1964,11 @@ zones:
       value: 0
       cite: Tigard CDC Table 18.650.3, minimum side setback 0 ft in all four subareas
       quote: "or/washington/tigard/18.650/18.650.070.txt#L7-L9,L12,L15"
+      variants:
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 5
       cite: Tigard CDC Table 18.650.3, minimum rear setback 0 ft (MS) or 5 ft (99H, SC, FB); the strictest held
@@ -1915,6 +2002,10 @@ zones:
       value: 80
       cite: Tigard CDC Table 18.650.3, maximum lot coverage 100% (MS), 90% (99H, SC), 80% (FB); the strictest held, as coverage of buildings and other impervious surfaces (18.30)
       quote: "or/washington/tigard/18.650/18.650.070.txt#L7-L9,L24"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Tigard CDC 18.40.080.A (flag lots, a measurement rule that reaches an existing lot), the lot area of a flag lot must be provided entirely within the building site area exclusive of any access; the access is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/tigard/18.40/18.40.080.txt#L5"
     min_landscaped_pct:
       value: 20
       cite: Tigard CDC Table 18.650.3, minimum landscape area 0% (MS), 10% (99H, SC), 20% (FB); the strictest held
@@ -2082,6 +2173,11 @@ zones:
       value: 0
       cite: Tigard CDC 18.660.070.B.2, no minimum or maximum building setback standard for interior property lines
       quote: "or/washington/tigard/18.660/18.660.070.txt#L48"
+      variants:
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: Tigard CDC 18.40.080.C, the owner or developer of a flag lot may determine the location of the front setback, provided no side setback area is less than 10 feet
+          quote: "or/washington/tigard/18.40/18.40.080.txt#L20-L21"
     setback_rear_ft:
       value: 0
       cite: Tigard CDC 18.660.070.B.2, no minimum or maximum building setback standard for interior property lines

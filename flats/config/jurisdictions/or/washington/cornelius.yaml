@@ -705,8 +705,10 @@ zones:
   #   held at 20 as printed, which reads it on the larger acre and is a
   #   quarter stricter than the code. It reaches only a townhouse plat.
   # - LOT SIZE. Quadplex 7,000, townhouse 1,500 (L157-L160). The flag
-  #   pole does not count toward area (L164); NOT ENCODED, nothing measures
-  #   a pole.
+  #   pole does not count toward area (L164). No pole is measured, so the
+  #   area is held by `qualified_by: flag_lot_by_code` in R-7, R-10, A-2
+  #   and CR: a lot flats/geom/flag_lot.py cannot show to be ordinary is
+  #   YELLOW (FOLLOWUPS 232, 2026-11-29; until then NOT ENCODED).
   # - HEIGHT 35 (L172).
   # - FRONT 10 "as measured from the furthest extension of the home,
   #   including porch or decks"; garages and carports 20 (L188).
@@ -731,6 +733,10 @@ zones:
       value: 7000
       cite: Cornelius CMC 18.20.050 (A)(1), minimum lot size, quadplex and cottage cluster
       quote: "or/washington/cornelius/18.20/18.20.050.txt#L13,L15"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Cornelius CMC 18.20, in the case of flag lots the pole portion of the lot shall not count towards the required lot area; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/cornelius/18.20/18.20.050.txt#L20"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -894,6 +900,10 @@ zones:
       value: 10000
       cite: Cornelius CMC 18.25.050 (A)(1), minimum lot size, detached single-unit dwelling through quadplex and cottage cluster
       quote: "or/washington/cornelius/18.25/18.25.050.txt#L12-L13"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Cornelius CMC 18.25, in the case of flag lots the pole portion of the lot shall not count towards the required lot area; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/cornelius/18.25/18.25.050.txt#L18"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -1071,6 +1081,10 @@ zones:
       value: 7000
       cite: Cornelius CMC 18.35.050 (A)(1), minimum lot size, quadplex and cottage cluster
       quote: "or/washington/cornelius/18.35/18.35.050.txt#L15,L18"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Cornelius CMC 18.35, in the case of flag lots the pole portion of the lot shall not count towards the required lot area; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/cornelius/18.35/18.35.050.txt#L24"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -1222,6 +1236,10 @@ zones:
       value: 7000
       cite: Cornelius CMC 18.70.050 (A), minimum lot size, quadplex and cottage cluster
       quote: "or/washington/cornelius/18.70/18.70.050.txt#L9,L12"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Cornelius CMC 18.70, in the case of flag lots the pole portion of the lot shall not count towards the required lot area; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/cornelius/18.70/18.70.050.txt#L18"
       variants:
         - value: 1500
           when: [unit_lots]

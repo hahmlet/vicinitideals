@@ -122,6 +122,7 @@ from flats.geom.corridor import (
 from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
     THROUGH_MIN_FT,
+    WORSE as CORNER_WORSE,
     _split_ends,
     corner_rear_plans,
     front_bearings as corner_fronts,
@@ -525,6 +526,9 @@ OBSERVABLE: tuple[str, ...] = (
     NO_DWELLING_FACT,
     # Portland's flag-lot zones only, and only ever False (flats.geom.flag_lot).
     "pdx_flag_lot",
+    # The other cities' flag-lot zones (Canby, Cornelius, Estacada, Tigard),
+    # only ever False (FOLLOWUPS 232).
+    "flag_lot_by_code",
 )
 
 
@@ -687,6 +691,9 @@ def observed_facts(
       plainly an ordinary lot's (:func:`flats.geom.flag_lot.observed_flag_lot`),
       never True; any other lot there is unanswered and held out of GREEN
       on the fact (PCC 33.110.255, 33.120.284). Only with edges.
+    * ``flag_lot_by_code`` -- the same, on each other listed city's own
+      definition (Canby, Cornelius, Estacada, Tigard; FOLLOWUPS 232), with
+      the street frontage as a third test where the definition turns on it.
     * a fact the lot's own map code settles -- an alias ruling's
       ``observes`` (Fairview's ``FLX`` is the VC flex area, so
       ``inside_mapped_use_area``). True only, and only with ``layers``.
@@ -728,7 +735,15 @@ def observed_facts(
             )
         out.update(observed_street_types(edges, _layer_id(row), row.get("zone")))
         out.update(observed_first_floor_uses(edges, _layer_id(row), row.get("zone")))
-        out.update(observed_flag_lot(edges, _layer_id(row), row.get("zone")))
+        # The zone block the lot screens under: Canby's regional layer spells
+        # R-1.5 "R1.5" (an alias ruling), and the flag-lot zones are blocks.
+        out.update(
+            observed_flag_lot(
+                edges,
+                _layer_id(row),
+                screened_zone(row, layers) if layers is not None else row.get("zone"),
+            )
+        )
     out.update(observed_active_use(edges, _layer_id(row), row.get("lot_wkb")))
     out.update(
         observed_active_frontage(edges, _layer_id(row), row.get("lot_wkb"), row.get("TLID"))
@@ -7119,8 +7134,11 @@ def _screen_lot_once(
 
         # WHICH STREET IS THE FRONT (FOLLOWUPS 4(e)): where the code names it
         # the lot is cut with that front; where it leaves it to the applicant
-        # each street is tried and the better answer kept. None: no front is
-        # named and every street edge is a front, as before 2026-09-26.
+        # each street is tried and the better answer kept; where it names it
+        # by what the screen does not hold (`worse`: Canby's facing, Tualatin's
+        # two sentences, FOLLOWUPS 232) each street is tried and the WORSE
+        # kept. None: no front is named and every street edge is a front, as
+        # before 2026-09-26.
         #
         # WHICH END OF A THROUGH LOT (FOLLOWUPS 6(i)): a lot with a street
         # at each end names its far line by `front_lot_line_through` --
@@ -7140,6 +7158,7 @@ def _screen_lot_once(
         worst = False
         guessed = False
         if fronts != (None,) and lot.edges is not None:
+            worst = front_lot_line_rule(got) == CORNER_WORSE and len(fronts) > 1
             # WHICH LINE IS THE REAR (FOLLOWUPS 222): where an official picks
             # it, each front is also tried with the other interior line the
             # rear, and the worse of a front's readings kept (`_worst_rear`).

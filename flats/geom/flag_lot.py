@@ -20,6 +20,15 @@ side yard is ``qualified_by`` it, so no worst reading is tried
 (:func:`flats.ingest.quadfit._bounded` skips an unencoded fact). ``True`` is
 never answered. A lot of a city or zone the file does not list is not read.
 
+Other cities (FOLLOWUPS 232, 2026-11-29) write their own flag-lot rules -- the
+pole left out of the lot area (Canby 16.04.300, Estacada 16.08.010, Tigard
+18.40.080.A, Cornelius 18.20.050 and its twins), Tigard's 10 ft side setback
+(18.40.080.C) -- on their own definitions of a flag lot. Their fact is
+``flag_lot_by_code`` (one name for every city's own definition), and their
+entries add a third way a lot is plainly ordinary: its street frontage meets
+the figure the definition itself turns on (Tigard's flag lot has "25 feet or
+less of frontage"; Canby's "does not meet minimum frontage requirements").
+
 The outline is the lot's own ring of edges (s4's ``edges_json``), the ring
 the street classes are written on; a ring that does not close is unanswered.
 """
@@ -27,6 +36,7 @@ the street classes are written on; a ring that does not close is unanswered.
 from __future__ import annotations
 
 from collections.abc import Sequence
+import dataclasses
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -36,8 +46,12 @@ import yaml
 from shapely.geometry import LineString, Polygon
 from shapely.ops import polygonize, unary_union
 
-#: The registry's fact (:mod:`flats.rules.conditions`).
+#: The registry's fact (:mod:`flats.rules.conditions`): Portland's own.
 FACT = "pdx_flag_lot"
+#: The fact every other listed city's definition answers (FOLLOWUPS 232).
+CODE_FACT = "flag_lot_by_code"
+#: Every fact this module answers.
+FACTS = (FACT, CODE_FACT)
 
 #: s4's class for a lot line on a street.
 STREET_CLASS = "F"
@@ -58,6 +72,15 @@ class FlagLotRules:
     notch_sqft: float
     #: Taken off the width for the digitised line.
     tolerance_ft: float
+    #: The fact the city's definition answers.
+    fact: str = FACT
+    #: The street frontage a lot of the zone may have and still be a flag
+    #: lot, by the city's own definition: a lot with more than this (by the
+    #: tolerance) is not one.
+    frontage: dict[str, float] = dataclasses.field(default_factory=dict)
+    #: Every zone the city's flag-lot rules reach (the widths' and the
+    #: frontages' zones, and those read by the outline alone).
+    zones: frozenset[str] = frozenset()
 
 
 @lru_cache(maxsize=4)
@@ -70,12 +93,22 @@ def load_rules(path: Path = CONFIG_PATH) -> dict[str, FlagLotRules]:
         for block in body.get("min_lot_width_ft") or []:
             for zone, ft in (block.get("zones") or {}).items():
                 widths[str(zone)] = float(ft)
+        frontage: dict[str, float] = {}
+        for block in body.get("frontage_ft") or []:
+            for zone, ft in (block.get("zones") or {}).items():
+                frontage[str(zone)] = float(ft)
+        fact = str(body.get("fact") or FACT)
+        if fact not in FACTS:
+            raise ValueError(f"{layer}: flag-lot fact {fact!r} is not one of {FACTS}")
         out[layer] = FlagLotRules(
             layer=layer,
             widths=widths,
             reach_ft=float(body["reach_ft"]),
             notch_sqft=float(body["notch_sqft"]),
             tolerance_ft=float(body["tolerance_ft"]),
+            fact=fact,
+            frontage=frontage,
+            zones=frozenset(widths) | frozenset(frontage) | frozenset(str(z) for z in body.get("zones") or ()),
         )
     return out
 
@@ -126,13 +159,17 @@ def notch_sqft(lot: Polygon) -> float:
 
 def plainly_ordinary(edges: Sequence[Sequence[Any]], zone: str | None, rules: FlagLotRules) -> bool:
     """Whether the outline is plainly an ordinary lot's (the module docstring's
-    two tests). False is NOT "a flag lot": it is "not shown to be ordinary"."""
-    width = rules.widths.get(str(zone))
+    tests). False is NOT "a flag lot": it is "not shown to be ordinary"."""
+    zone = str(zone)
     lot = outline(edges)
     street = street_lines(edges)
-    if width is None or lot is None or not street:
+    if zone not in rules.zones or lot is None or not street:
         return False
-    if wide_at_street(lot, street, width - rules.tolerance_ft, rules.reach_ft):
+    width = rules.widths.get(zone)
+    if width is not None and wide_at_street(lot, street, width - rules.tolerance_ft, rules.reach_ft):
+        return True
+    most = rules.frontage.get(zone)
+    if most is not None and sum(s.length for s in street) >= most + rules.tolerance_ft:
         return True
     return notch_sqft(lot) < rules.notch_sqft
 
@@ -140,9 +177,9 @@ def plainly_ordinary(edges: Sequence[Sequence[Any]], zone: str | None, rules: Fl
 def observed_flag_lot(
     edges: Sequence[Sequence[Any]], layer_id: str | None, zone: str | None
 ) -> dict[str, bool]:
-    """``{"pdx_flag_lot": False}`` on a plainly ordinary lot of a listed zone,
-    else nothing: the fact is left unanswered, never answered True."""
+    """``{<the city's fact>: False}`` on a plainly ordinary lot of a listed
+    zone, else nothing: the fact is left unanswered, never answered True."""
     rules = load_rules().get(layer_id or "")
-    if rules is None or str(zone) not in rules.widths:
+    if rules is None or str(zone) not in rules.zones:
         return {}
-    return {FACT: False} if plainly_ordinary(edges, zone, rules) else {}
+    return {rules.fact: False} if plainly_ordinary(edges, zone, rules) else {}

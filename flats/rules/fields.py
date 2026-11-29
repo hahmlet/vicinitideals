@@ -2206,12 +2206,17 @@ _F: tuple[FieldDef, ...] = (
         "another name, since the entrance goes where the plan puts it. "
         "`both`: every street line is a front line and gets the front "
         "setback (unincorporated Clackamas ZDO 202) -- for placing the "
-        "building, again the owner's choice. A site plan reads this to "
+        "building, again the owner's choice. `worse`: the code names the "
+        "front by something the screen does not hold -- the street the "
+        "building faces (Canby 16.04.320) -- or two sentences part (Tualatin "
+        "31.060's shortest line against Table 40.300's front door): both "
+        "streets are tried and the WORSE answer kept (FOLLOWUPS 232). A site "
+        "plan reads this to "
         "decide whether it may try each street as the front: only `shortest` "
         "and `depth` take the choice away. Steph's ruling of 2026-09-19 "
         "(HUMAN_TODO 21) says how to choose where the code leaves it to us.",
         None,
-        choices=("shortest", "owner", "entrance", "both", "depth"),
+        choices=("shortest", "owner", "entrance", "both", "depth", "worse"),
     ),
     FieldDef(
         "front_lot_line_through",

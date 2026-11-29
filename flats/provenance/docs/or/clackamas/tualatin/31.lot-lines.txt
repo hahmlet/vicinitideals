@@ -1,0 +1,12 @@
+Lot Line. The property line bounding a lot. (Also known as a property line).
+Front Lot Line. A lot line that abuts a street. If two or more lot lines abut a street, the shortest of
+the lot lines is the front lot line; if two or more lot lines of equal length abut a street, the front line
+is the lot line that abuts the street of the lower functional classification; and if two or more lot
+lines are of equal length and abut streets of the same functional classification, any of the lot
+lines that abut a street can be designated the front lot line.
+Rear Lot Line. A lot line which is opposite and most distant from the front lot line. In the case of
+an irregular or other-shaped lot, the rear lot line is the lot line or lines most distant from the front
+lot line. For triangular-shaped lots, the rear lot line is a line ten feet in length within the lot,
+perpendicular to the side lots, and that is parallel to and at a maximum distance from the front
+lot line.
+Side Lot Line. Any lot line that is not a front line or rear lot line.

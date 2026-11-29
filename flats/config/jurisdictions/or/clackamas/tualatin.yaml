@@ -612,6 +612,16 @@ code:
     # Read 2026-08-18: the slice opens on the lot types and states corner,
     # double frontage and flag lot.
     allow_thin: true
+  - id: "31.lot-lines"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC 31.060 Definitions - Lot Line, Front, Rear and Side Lot Line"
+    start: "Lot Line. The property line"
+    end: "Lot Line Adjustment."
+    extraction: plain
+    # FOLLOWUPS 232 (2026-11-29): the definitions above "Lot Types:", which
+    # the 31.definitions slice opens on, so it never held them. Prose about
+    # words; one number (the ten-foot triangular rear line).
+    allow_thin: true
   - id: "40-41.residential"
     url: https://api.municode.com/PublicationPdfDownload/1818
     title: "Chapters 40-41 - Low and Medium Low Density Residential (RL, RML)"
@@ -1072,31 +1082,43 @@ defaults:
   # the preferred stall band, then the court least exposed to a street) says
   # how to choose.
   #
-  # Table 40.300 / 41.300, Secondary Frontage on Corner Lot: "The secondary
+  # TWO SENTENCES SPEAK (FOLLOWUPS 232, 2026-11-29). TDC 31.060, Front Lot
+  # Line: "If two or more lot lines abut a street, the shortest of the lot
+  # lines is the front lot line; if two or more lot lines of equal length
+  # abut a street, the front line is the lot line that abuts the street of
+  # the lower functional classification" (31.lot-lines.txt#L2-L6). Table
+  # 40.300 / 41.300, Secondary Frontage on Corner Lot: "The secondary
   # frontage is determined by the orientation of the structure, based on the
-  # location of the front door." Chapter 31's flag-lot sentence is the only
-  # front-lot-line definition and does not reach a corner lot. `entrance`.
+  # location of the front door" (40/40.300.txt#L72-L74). The definition fixes
+  # the shortest street; the table lets the door choose which street gets
+  # the 10 ft secondary yard. They agree where the door faces the shorter
+  # street and part where it faces the longer, and nothing here says which
+  # governs. Until Steph rules, `worse`: both streets are tried as the front
+  # and the WORSE answer kept, which is no better than either reading.
+  # (The earlier note said Chapter 31 held only the flag-lot sentence; the
+  # stored slice began below the lot-line definitions.)
   front_lot_line_corner:
-    value: entrance
-    cite: TDC 40.300 Table, Secondary Frontage on Corner Lot, determined by the orientation of the structure based on the front door
+    value: worse
+    cite: TDC 31.060 Front Lot Line, the shortest of the lot lines that abut a street is the front lot line, read with TDC 40.300 Table, Secondary Frontage on Corner Lot, determined by the front door; both streets tried and the worse kept
     url: https://api.municode.com/PublicationPdfDownload/1818
-    retrieved: '2026-08-27'
-    quote: "or/clackamas/tualatin/40/40.300.txt#L72-L74"
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/tualatin/31.lot-lines.txt#L2-L6"
   # WHICH STREET IS THE FRONT on a THROUGH lot -- streets along two opposite
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
   #
-  # NOT ENCODED: `front_lot_line_through`, because the stored code does not
-  # say. TDC 31.060 defines a Through Lot and a Double Frontage Lot
-  # (31.060.txt#L3,L9) but the stored extract carries no
-  # front-lot-line definition, and a grep of all 16 stored files for "front
-  # lot line", "through lot", "double frontage", "each street" and "both
-  # street" finds only the flag-lot designation, lot width and 36.400(1)(b)
-  # ("Vehicular access on double frontage lots must be oriented towards the
-  # lowest classification street") -- access, not yards. Unread is screened
-  # as the worst of both fronts and either end rear
-  # (`flats.geom.corner.through_plans`); no zone here states a rear above
-  # its front, so today that is the same envelope.
+  # NOT ENCODED: `front_lot_line_through`. TDC 31.060 defines a Through Lot
+  # and a Double Frontage Lot (31.060.txt#L3,L9), and its Front Lot Line
+  # definition (31.lot-lines.txt#L2-L6, stored 2026-11-29, FOLLOWUPS 232)
+  # makes the SHORTEST street line the front and the line "opposite and
+  # most distant" the rear (#L7). No `front_lot_line_through` value names
+  # "the shorter end is the front, the other end the rear", so the field
+  # stays unread, which is screened as the worst of both fronts and either
+  # end rear (`flats.geom.corner.through_plans`) -- never better than the
+  # definition. 36.400(1)(b) ("Vehicular access on double frontage lots
+  # must be oriented towards the lowest classification street") is access,
+  # not yards. No zone here states a rear above its front, so today that is
+  # the same envelope.
   #
   # THE FIVE-FOOT PERIMETER, encoded 2026-10-02. 73C.210(3) requires
   # landscaping a "Minimum five feet in width in all off-street parking and
@@ -2657,5 +2679,5 @@ clear_vision:
     source: data/flats/books/sight-manuals/tualatin/tdc.txt#L20887-L20898
     cite: TDC 75.020(8)
     note: Local street and driveway 10 ft; at a collector/arterial 25 ft along the right of way and 10
-      ft along the driveway. The 25 ft is drawn both ways (never RED). The 200 ft Table 75-1 spacing is
-      not checked.
+      ft along the driveway. The 25 ft is drawn both ways (never RED). The Table 75-1 access spacing (200 ft
+      and up) is checked in flats/config/driveway_spacing.yaml, not here.

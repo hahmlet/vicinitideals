@@ -1074,6 +1074,10 @@ def _candidate_fronts(bearings: list[float], front_edges: list[list[float]],
       do. Nothing here measures depth, so every street is tried and the
       FLATS screen's depth check (FOLLOWUPS 102) keeps only the fronts it
       allows -- trying more fronts can only offer a fit FLATS then refuses.
+    - `worse` -- Canby 16.04.320 (the street the building faces), Tualatin
+      31.060 against Table 40.300: every street is tried. FLATS keeps the
+      WORSE; this site plan still chooses by the 2026-09-19 ruling, so it
+      can only offer a fit FLATS then refuses (FOLLOWUPS 232).
     - unread (None) -- the longest street, as before this rule was read.
 
     An edge farther than the cluster tolerance from every bearing (a curved
@@ -1102,7 +1106,7 @@ def _candidate_fronts(bearings: list[float], front_edges: list[list[float]],
             return _extent_along(lot_xy, g[0]) if lot_xy else g[2]
         groups.sort(key=line_len)
         keep = [g for g in groups if line_len(g) <= line_len(groups[0]) + 1.0]
-    elif rule in ("owner", "entrance", "both", "depth"):
+    elif rule in ("owner", "entrance", "both", "depth", "worse"):
         keep = groups
     else:
         keep = groups[:1]
@@ -2319,6 +2323,8 @@ def main() -> None:
                  "both": "both streets are fronts, so both are tried",
                  "depth": "the front is the street that leaves the minimum lot depth, "
                           "which FLATS checks, so both are tried",
+                 "worse": "the front is the street the building faces, which nothing "
+                          "here holds, so both are tried and FLATS keeps the worse",
                  None: "front rule unread: the longer street is the front"}[fr]
         lane = {"any": "the lane may come from either street",
                 "side": "the lane comes from the SIDE street only",

@@ -733,9 +733,11 @@ defaults:
   # The pod is middle housing here without argument. 17.06.149: "'Middle
   # housing' means duplex, triplex, quadplex, cottage cluster, or townhouse in
   # the R-5 or R-7.2 zone", and 17.06.145 defines a quadplex as "four attached
-  # or detached dwelling units on a single lot in any configuration". Both zones
-  # this layer holds are named in the definition, so the bridge in 17.48.020
-  # reaches this building and Table 1 names it again in its own row.
+  # or detached dwelling units on a single lot in any configuration". R-5 and
+  # R-7.2 are named in the definition, so the bridge in 17.48.020 reaches this
+  # building there and Table 1 names it again in its own row. MR, held since,
+  # is not named in 17.06.149; its middle housing rests on 17.14.020 (see the
+  # MR block; FOLLOWUPS 232, 2026-11-29).
   # (or/clackamas/gladstone/17.06.definitions.txt#L587,L589,L611,L613)
   #
   # NOT ENCODED: the parking mandate exception's McLoughlin half. 17.48.010(1)
@@ -1577,9 +1579,15 @@ zones:
       retrieved: '2026-10-08'
     quadplex_allowed:
       # 17.14.020, "Uses allowed outright": "(1) Middle housing. (2)
-      # Multi-household dwellings." Middle housing is the statutory class and a
-      # quadplex is in it; the city states no list of its own. 17.14.040
-      # (conditional uses) is not reached.
+      # Multi-household dwellings." The city does state its own list: 17.06.149,
+      # "'Middle housing' means duplex, triplex, quadplex, cottage cluster, or
+      # townhouse in the R-5 or R-7.2 zone" (17.06.definitions.txt#L611,L613),
+      # which names other zones; Ord 1545's MR table lists "Duplex, triplex,
+      # quadplex, cottage cluster" (amended/ord1545.txt#L667-L670). Held true on
+      # 17.14.020 and the ordinance's table; whether 17.06.149's zone phrase
+      # limits the term is an open question for Steph (FOLLOWUPS 232,
+      # 2026-11-29; until then this note said the city states no list).
+      # 17.14.040 (conditional uses) is not reached.
       value: true
       quote: "or/clackamas/gladstone/17.14/17.14.020.txt#L3-L7"
     setback_front_ft:

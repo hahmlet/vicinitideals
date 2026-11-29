@@ -106,6 +106,13 @@ CHOICE = frozenset({"owner", "entrance"})
 #: minimum required depth, the applicant choosing where both do (Gresham
 #: 3.0100; Steph 2026-10-20, page check id 295).
 DEPTH = "depth"
+#: ``front_lot_line_corner`` value where the code names the front by
+#: something the screen does not hold -- the way the building faces (Canby
+#: 16.04.320, "the street lot line ... which the principal use or structure
+#: is facing"), or two sentences that part (Tualatin 31.060's shortest line
+#: against Table 40.300's front door). Both streets are tried as the front
+#: and the WORSE answer kept, as an unread through lot is (FOLLOWUPS 232).
+WORSE = "worse"
 
 
 def two_streets(bearings: Sequence[float]) -> bool:
@@ -331,6 +338,8 @@ def front_bearings(
 
     Empty where no front is to be named: not a corner, a street that bends,
     a lot on an alley, or a rule that names none (``both``, unread).
+    ``worse`` offers both streets, as a choice does; the caller keeps the
+    worse of them (:data:`WORSE`).
 
     ``min_depth_ft`` is the zone's minimum lot depth, read only under
     ``depth``: the streets from which the lot is at least that deep are
@@ -338,13 +347,13 @@ def front_bearings(
     where neither is (the depth check answers that lot, and the code sends
     a disputed front to the Manager).
     """
-    if not is_corner(edges) or rule not in CHOICE | {"shortest", DEPTH}:
+    if not is_corner(edges) or rule not in CHOICE | {"shortest", DEPTH, WORSE}:
         return ()
     assert edges is not None
     if any(e.alley for e in edges.edges):
         return ()
     streets = tuple(float(b) for b in edges.front_bearings[:2])
-    if rule in CHOICE:
+    if rule in CHOICE or rule == WORSE:
         return streets
     if rule == DEPTH:
         if not min_depth_ft:

@@ -205,7 +205,9 @@ def test_an_r7_lot_clearing_everything_else_is_green_with_the_sun_warning() -> N
     lot = LotFacts(
         lot_sqft=12000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=120, driveway_spacing="clear"
     )
-    config = configure(lot, design)
+    # A plain rectangle is no flag lot: the shape answers the fact False
+    # (flats/geom/flag_lot.py; FOLLOWUPS 232, 2026-11-29).
+    config = configure(lot, design, observed={"flag_lot_by_code": False})
     draft = rules.resolve(CORNELIUS, "R-7", config.conditions, lot=config.measures)
     assert draft.verdict is RuleVerdict.unverified
     signed = dataclasses.replace(draft, verdict=RuleVerdict.trusted, untrusted=())

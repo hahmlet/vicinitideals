@@ -1916,7 +1916,9 @@ def frontage_readings(rules: ZoneResolution, lot: LotFacts) -> tuple[float | Non
         return lot.frontage_ft, lot.frontage_ft
     least, most = min(streets), max(streets)
     if line in ("front", "radius_end"):
-        if lot.corner and rules.get("front_lot_line_corner") == "shortest":
+        # `worse` (FOLLOWUPS 232): either street may be the front, and the
+        # worse reading is the shorter one.
+        if lot.corner and rules.get("front_lot_line_corner") in ("shortest", "worse"):
             return least, least
         return least, most
     return least, max(most, lot.frontage_ft)

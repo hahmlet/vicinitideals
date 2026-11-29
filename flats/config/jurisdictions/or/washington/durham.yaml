@@ -328,6 +328,13 @@ defaults:
 # dwelling units per net buildable acre" (3.1.txt#L2-L3). A
 # city-wide average the city keeps, not a standard on a lot.
 #
+# NOT ENCODED: 3.1.3's flag-lot sentence, "Detached residential structures
+# on flag lots shall be set back at least 10 feet from all property lines"
+# (3.1.txt#L14). Nothing to tighten: the pod is attached, and SDR's own
+# yards (front 20, side 10, rear 20 / 15) already meet 10 ft on every line.
+# Durham's code states no pole exclusion from lot area (FOLLOWUPS 232,
+# checked 2026-11-29 against its completeness report).
+#
 # NOT ENCODED: 3.1.6, projections up to 5 feet into every yard (L27-L29).
 # An allowance; the pod carries no projection in the catalog.
 #
