@@ -1992,7 +1992,12 @@ definitions:
   # shorter length. If the sides are of approximately equal length, the
   # City Planner may designate the lot front" (cmc.16.04.320.txt#L3). The
   # facing governs wherever a building stands or is proposed, and the screen
-  # does not tie the pod's door to a street, so `front_lot_line_corner:
+  # does not tie the pod's door to the front it cuts: the door search stands
+  # the door face along ANY street the lot abuts, as the streets lie before
+  # a plan renames them (flats/ingest/quadfit.py `door_bearings`, the
+  # `fitter.facing` call), so `owner` or `entrance` could pass a plan cut
+  # with one street as the front whose doors face the other -- which by
+  # 16.04.320 is then the front (checked 2026-11-29). So `front_lot_line_corner:
   # worse` -- both streets tried as the front, the WORSE kept -- which is
   # never better than the shorter-side branch either (FOLLOWUPS 232,
   # 2026-11-29). (Until then this note said the code names none.) The yards

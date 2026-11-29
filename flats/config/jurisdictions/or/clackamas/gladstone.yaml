@@ -1584,9 +1584,11 @@ zones:
       # townhouse in the R-5 or R-7.2 zone" (17.06.definitions.txt#L611,L613),
       # which names other zones; Ord 1545's MR table lists "Duplex, triplex,
       # quadplex, cottage cluster" (amended/ord1545.txt#L667-L670). Held true on
-      # 17.14.020 and the ordinance's table; whether 17.06.149's zone phrase
-      # limits the term is an open question for Steph (FOLLOWUPS 232,
-      # 2026-11-29; until then this note said the city states no list).
+      # 17.14.020 and the ordinance's table: the coordinator's reading of
+      # 2026-11-29 (FOLLOWUPS 232) takes 17.06.149's zone names as
+      # descriptive, since MR's own use table lists the quadplex, so
+      # quadplexes stay allowed here. (Until then this note said the city
+      # states no list.)
       # 17.14.040 (conditional uses) is not reached.
       value: true
       quote: "or/clackamas/gladstone/17.14/17.14.020.txt#L3-L7"
