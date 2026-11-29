@@ -197,7 +197,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot
 from flats.geom import sewer
 from flats.ingest import foundation_cap
@@ -6835,6 +6835,9 @@ def _screen_lot_once(
         # A street drawn through the lot, near the plan (rel11 G2).
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))
         won = drive_touch_checked(won)
+        # A lane through a street setback the code bars access through
+        # (Portland 33.130.215.B.1.b; FOLLOWUPS 222).
+        won = access_setback.checked(won)
         won = driveway_lot_line_checked(won, policy)
         won = road_standin_checked(won, lot)
         # The run's law day (fixed once in _init_worker), so a run that crosses
