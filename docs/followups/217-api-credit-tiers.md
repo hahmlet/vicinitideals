@@ -97,3 +97,10 @@
    - That leaves ~$150 a month for build jobs, which actually cost $3-6 each against a $15
      cap.
    11-29 (Steph: ~$100 expiring in ~50 h, prioritise spend): wave C launched, 11 jobs, 3 at a time (data/flats/credit/run-t3c.sh; worktrees credit-stair-corner, -pypdf-lift, -ledger-blindspots, -slip-tig-bvt (read-only), -pdx-130215, -back-door-wall, -milwaukie-19700, -oc-r2-rear, -glossary-beyond, -crossref-nonbinding-a/-b). $106.49 spent before it.
+   11-29 wave C results (local branches flats/credit-*, HANDOFF.md in each worktree, reports data/flats/credit/out/):
+   stair-corner $2.98 (F-A/F-B/F-C built; coordinator: keep the general re-placement rule), pypdf-lift $2.08 (cap kept:
+   6.20+ changes plain-mode line breaks -> second pass t3-pypdf-lift2 carries 6.19's line-break logic into the hold, book
+   cache linked into the worktree), slip-tig-bvt $0.30, pdx-130215 $2.06 (coordinator: lot = site; lane in the landscaped
+   5 ft setback held), back-door-wall $1.39 (whole-wall test kept, conservative; 5 Portland lots), milwaukie-19700 $1.87
+   (ended early -- re-check), oc-r2-rear $0.59 (0 moves), glossary-beyond $1.72 (4 reading questions for a reading lane).
+   Running: ledger-blindspots, crossref-nonbinding-a/b. Then tier 2 on the 18 places not yet checked (run-t2b.sh).
