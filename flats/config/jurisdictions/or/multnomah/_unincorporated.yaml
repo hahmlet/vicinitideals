@@ -1777,10 +1777,10 @@ crossrefs:
     outcome: other_building
     note: >-
       "Adult bookstore or adult theater, when in compliance with MCC 39.4037" (39/39.4735.txt).
-  "39.4955":
-    outcome: other_building
-    note: >-
-      "Ambulance service substations ... approval criteria of MCC 39.4955" (39/39.4980.txt).
+  # 39.4955: ruling retired 2026-11-29 (rel14 pack) -- the crossrefs reader no longer lists it, so the row no
+  #   longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_building "Ambulance service substations
+  #   ... approval criteria of MCC 39.4955" (39/39.4980.txt).
   "39.8605":
     outcome: other_building
     note: >-

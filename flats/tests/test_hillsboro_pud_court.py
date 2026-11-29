@@ -209,7 +209,10 @@ PLAIN = {
 
 
 def _screen(corpus, observed: dict, zone: str = "MR-2"):
-    lot = facts(street_lines_ft=(80.0,), lot_sqft=9000, inside_ugb=True, driveway_spacing="clear")
+    # A measured depth (112.5 ft = 9,000 sq ft over the 80 ft frontage): since rel14-e
+    # (FOLLOWUPS 234) an unmeasured depth the zone states holds the lot YELLOW.
+    lot = facts(street_lines_ft=(80.0,), lot_sqft=9000, inside_ugb=True, driveway_spacing="clear",
+                lot_depth_ft=112.5)
     cfg = configure(lot, DESIGN, observed={**PLAIN, **observed})
     got = corpus.resolve(HILLSBORO, zone, cfg.conditions)
     # The colour once the corpus is signed (flats.ingest.quadfit._if_signed).

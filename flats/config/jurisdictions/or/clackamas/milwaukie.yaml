@@ -728,24 +728,22 @@ readings:
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).
-  "16.32":
-    outcome: other_path
-    note: >-
-      Chapter 16.32 Tree Code: "The regulations in Chapter 16.32 Tree Code apply in addition to
-      the regulations in this chapter" (19.401/19.401.8.txt#L32; 19.402/19.402.2.txt#L5 and
-      thirteen more). No tree limit holds a lot anywhere (rulings.yaml
-      2026-11-01-trees-ignored-entered-per-lot); a teammate marks a lot with trees YELLOW.
-  "16.32.042":
-    outcome: other_path
-    note: >-
-      Tree Planting Standards and tree removal in the Tree Code (19.402/19.402.11.txt#L94-L95,
-      19.402/19.402.6.txt#L142, 19/19.201.txt#L415). Trees: rulings.yaml
-      2026-11-01-trees-ignored-entered-per-lot.
-  "16.32.044":
-    outcome: other_path
-    note: >-
-      The Type B tree permit process and its mitigation fees (19.402/19.402.6.txt#L60, #L87;
-      19.402/19.402.4.txt#L43). Trees: rulings.yaml 2026-11-01-trees-ignored-entered-per-lot.
+  # 16.32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 16.32 is now held (16.32.tree-code.txt), so the row
+  #   no longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_path Chapter 16.32 Tree Code: "The
+  #   regulations in Chapter 16.32 Tree Code apply in addition to the regulations in this chapter"
+  #   (19.401/19.401.8.txt#L32; 19.402/19.402.2.txt#L5 and thirteen more). No tree limit holds a lot anywhere
+  #   (rulings.yaml 2026-11-01-trees-ignored-entered-per-lot); a teammate marks a lot with trees YELLOW.
+  # 16.32.042: ruling retired 2026-11-29 (rel14 pack) -- Chapter 16.32 is now held (16.32.tree-code.txt), so the
+  #   row no longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_path Tree Planting Standards and tree
+  #   removal in the Tree Code (19.402/19.402.11.txt#L94-L95, 19.402/19.402.6.txt#L142, 19/19.201.txt#L415).
+  #   Trees: rulings.yaml 2026-11-01-trees-ignored-entered-per-lot.
+  # 16.32.044: ruling retired 2026-11-29 (rel14 pack) -- Chapter 16.32 is now held (16.32.tree-code.txt), so the
+  #   row no longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_path The Type B tree permit process and
+  #   its mitigation fees (19.402/19.402.6.txt#L60, #L87; 19.402/19.402.4.txt#L43). Trees: rulings.yaml
+  #   2026-11-01-trees-ignored-entered-per-lot.
   "19.1004":
     outcome: procedure
     note: >-
@@ -787,11 +785,10 @@ crossrefs:
       Type II variance criteria; the lot-coverage rows say such a variance "is prohibited"
       (19.301/19.301.5.txt#L32, 19.302/19.302.5.txt#L43; 19/19.511.txt#L187). A relief the screen
       never assumes.
-  "14":
-    outcome: other_building
-    note: >-
-      Title 14 Signs: "In addition to signage permitted in Title 14 Signs" and "All signs must
-      comply with Title 14 Signs" (19.312/19.312.6.txt#L138, #L140). Signs.
+  # 14: ruling retired 2026-11-29 (rel14 pack) -- the crossrefs reader no longer lists it, so the row no longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_building Title 14 Signs: "In addition to
+  #   signage permitted in Title 14 Signs" and "All signs must comply with Title 14 Signs"
+  #   (19.312/19.312.6.txt#L138, #L140). Signs.
   "8.08":
     outcome: other_building
     note: >-

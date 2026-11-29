@@ -222,9 +222,14 @@ def test_the_townhouse_overlay_takes_the_stricter_of_its_two_columns(
     """
     assert rules.resolve(FAIRVIEW, "RM/TOZ").get("max_height_ft") == 35
     assert rules.resolve(FAIRVIEW, "RM").get("max_height_ft") == 45
-    assert rules.resolve(FAIRVIEW, "RM/TOZ").get("max_coverage_pct") == rules.resolve(
+    # Coverage is no longer borrowed: rel14-a (FOLLOWUPS 232, 2026-11-29) read row 15
+    # and holds the overlay's own 50% locally, against RM's 60%.
+    assert rules.resolve(FAIRVIEW, "RM/TOZ").get("max_coverage_pct") == 50
+    assert rules.resolve(FAIRVIEW, "RM").get("max_coverage_pct") == 60
+    # Something no row of the overlay column moves still resolves through RM.
+    assert rules.resolve(FAIRVIEW, "RM/TOZ").get("setback_front_ft") == rules.resolve(
         FAIRVIEW, "RM"
-    ).get("max_coverage_pct")
+    ).get("setback_front_ft")
 
 
 def test_the_manufactured_home_park_states_no_height_at_all(rules: RuleSet) -> None:

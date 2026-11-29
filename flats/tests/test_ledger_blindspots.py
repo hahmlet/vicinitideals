@@ -89,10 +89,16 @@ def test_a_ratio_read_down_a_cell_is_not_a_section():
     assert list(mentions_in("Maximum FAR\n1.4 to 1", [cell])) == []
 
 
-def test_west_linn_38030_prose_setback_is_in_the_prose_ledger():
-    """CDC 38.030.C, 25 ft plus the zone yard from the street centreline."""
+def test_west_linn_38030_prose_setback_leaves_the_prose_ledger_once_cited():
+    """CDC 38.030.C, 25 ft plus the zone yard from the street centreline. The
+    ledger listed it while nothing cited it; rel13 encoded it (8c505258, cited
+    38.yards.txt#L27), so it is off the ledger now, and the line it is
+    still holds the words (rel14 pack, 2026-11-29)."""
+    from flats.provenance.store import ProvenanceStore
+
     layer = load_rules()["or/clackamas/west-linn"]
     rows = prose_standards(layer)
-    hit = [r for r in rows if r.path.endswith("38.yards.txt") and r.line == 27]
-    assert hit, "38.030.C should be listed"
-    assert "25 feet plus the yard required by the zone" in hit[0].text
+    assert not [r for r in rows if r.path.endswith("38.yards.txt") and r.line == 27]
+    line = ProvenanceStore().text_path("or/clackamas/west-linn/38.yards.txt").read_text(
+        encoding="utf-8").splitlines()[26]
+    assert "25 feet plus the yard required by the zone" in line

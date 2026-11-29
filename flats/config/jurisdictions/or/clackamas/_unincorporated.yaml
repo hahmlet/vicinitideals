@@ -665,12 +665,10 @@ crossrefs:
       Application submittal requirements: "In addition to the submittal requirements identified
       in Subsection 1307.07(C), an application for design review shall include:"
       (1102/1102.02.txt#L3; zdo.1103.txt, zdo.703.txt, zdo.707.txt). Paperwork, no standard.
-  "1002":
-    outcome: procedure
-    note: >-
-      "An engineering geologic study, if required pursuant to Section 1002, Protection of
-      Natural Features, or 1003, Hazards to Safety" in the design review submittal list
-      (1102/1102.02.txt#L7). A study to file; 1002.02's own reach is ruled below.
+  # 1002: ruling retired 2026-11-29 (rel14 pack) -- ZDO 1002 is now held (zdo.1002.txt), so the row no longer
+  # dangles and a ruling on it would be stale. It read: outcome: procedure "An engineering geologic study, if
+  #   required pursuant to Section 1002, Protection of Natural Features, or 1003, Hazards to Safety" in the
+  #   design review submittal list (1102/1102.02.txt#L7). A study to file; 1002.02's own reach is ruled below.
   # --- eight references standing beside a standard, ruled 2026-08-27 -------
   # They were the last eight at the time. Section 316 added four more on
   # 2026-09-08; those are grouped separately below rather than merged in,

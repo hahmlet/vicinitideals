@@ -36,7 +36,7 @@ RULED = (
     ("or/clackamas/west-linn", "44", "other_building"),
     ("or/clackamas/west-linn", "99", "procedure"),
     ("or/clackamas/west-linn", "85.200", "other_path"),
-    ("or/clackamas/milwaukie", "16.32", "other_path"),
+    # milwaukie 16.32 retired 2026-11-29 (rel14 pack): rel13 holds Chapter 16.32, so the row no longer dangles.
     ("or/clackamas/milwaukie", "19.1005", "procedure"),
     ("or/clackamas/_unincorporated", "819", "other_building"),
     ("or/clackamas/_unincorporated", "1307.07", "procedure"),
@@ -67,7 +67,9 @@ def test_each_reference_is_ruled_with_its_shape(layers, layer: str, ref: str, ou
 
 
 def test_ground_bearing_rows_stay_open(layers) -> None:
-    for layer, ref in (("or/clackamas/west-linn", "32"), ("or/clackamas/oregon-city", "10.32")):
+    # West Linn 32 left the list 2026-11-29 (rel14 pack): rel13 holds Chapter 32, so it no longer
+    # dangles; its reading is still to do (rel14 hand-off).
+    for layer, ref in (("or/clackamas/oregon-city", "10.32"),):
         ruling = layers[layer].crossrefs[ref]
         assert ruling.outcome == "fetch"
         assert not ruling.closed

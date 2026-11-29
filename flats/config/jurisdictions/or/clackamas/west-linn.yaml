@@ -559,14 +559,13 @@ crossrefs:
       manufactured homes (16/16.050.txt#L15-L23) -- detached units, not the attached pod; the
       other mentions are block length and subdivision paths (48/48.025.txt#L66, #L71;
       48/48.080.txt#L7), a plat no pod declares.
-  "32":
-    outcome: fetch
-    note: >-
-      Chapter 32 CDC, Water Resource Area Protection: "Any water resource or riparian area
-      identified in the West Linn WRA Map and the adjacent area of varying widths, established
-      pursuant to Chapter 32 CDC, in which development activities are restricted"
-      (02/02.030.txt#L1519; 59/59.100.txt#L9). A mapped area with a width on the lot; neither
-      the chapter nor the WRA map is held. Same shape as Chapter 28.
+  # 32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 32 is now held (32.water-resource-areas.txt); its
+  #   reading is still to do, so the row no longer
+  # dangles and a ruling on it would be stale. It read: outcome: fetch Chapter 32 CDC, Water Resource Area
+  #   Protection: "Any water resource or riparian area identified in the West Linn WRA Map and the adjacent
+  #   area of varying widths, established pursuant to Chapter 32 CDC, in which development activities are
+  #   restricted" (02/02.030.txt#L1519; 59/59.100.txt#L9). A mapped area with a width on the lot; neither the
+  #   chapter nor the WRA map is held. Same shape as Chapter 28.
   "34": >-
     Accessory Structures, Accessory Dwelling Units, and Accessory Uses, and the twenty-two mentions
     are two sentences. Every zone chapter says "Accessory uses are allowed in this zone as provided by

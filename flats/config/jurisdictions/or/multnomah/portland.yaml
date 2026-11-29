@@ -1785,11 +1785,11 @@ crossrefs:
     note: >-
       Radio Frequency Transmission Facilities, cited from the Basic Utilities rows
       (33.100.txt#L139; 33.110.txt#L200; 33.140/33.140.100.txt). Not a dwelling.
-  "24":
-    outcome: other_building
-    note: >-
-      Title 24, Building Regulations, cited only for barbed wire on fences (33.100.txt#L227;
-      33.110.txt#L1948; 33.120.txt#L2546). A fence material, not ground.
+  # 24: ruling retired 2026-11-29 (rel14 pack) -- Title 24 is now held (24.50.txt, 24.70.txt), so the row no
+  #   longer
+  # dangles and a ruling on it would be stale. It read: outcome: other_building Title 24, Building Regulations,
+  #   cited only for barbed wire on fences (33.100.txt#L227; 33.110.txt#L1948; 33.120.txt#L2546). A fence
+  #   material, not ground.
   "26":
     outcome: other_building
     note: >-

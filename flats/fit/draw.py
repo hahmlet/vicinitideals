@@ -205,7 +205,11 @@ def _pick_near(held: list[tuple], res: float) -> tuple | None:
         return None
     m = min(k[0] for k in held)
     near = [k for k in held if k[0] <= m + res + 1e-9]
-    return min(near, key=lambda k: k[1:-1])
+    # (spread, -court distance) only: the keys' later fields (nearest street
+    # point, farthest street direction; FOLLOWUPS 221) are not tie-breaks, so
+    # a tie still goes to the first held, as before they were added (rel14
+    # pack: ranking on them moved a one-street Portland R5 plan 1.5 ft).
+    return min(near, key=lambda k: k[1:3])
 
 
 def _stood_back(

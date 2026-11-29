@@ -996,6 +996,10 @@
         "access_easement",
         "sidewalk_easement"
       ],
+      "min_average_lot_width_ft": [
+        "access_easement",
+        "sidewalk_easement"
+      ],
       "min_frontage_ft": [
         "access_easement",
         "sidewalk_easement"
@@ -1021,6 +1025,10 @@
         "sidewalk_easement"
       ],
       "setback_rear_ft": [
+        "access_easement",
+        "sidewalk_easement"
+      ],
+      "setback_street_side_ft": [
         "access_easement",
         "sidewalk_easement"
       ]
