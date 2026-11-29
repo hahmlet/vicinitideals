@@ -516,6 +516,39 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch27-metro-flood.geojson",
     ),
+    # West Linn's WRA where it is wider than quadfit carves it (CDC 32 read
+    # 2026-11-28). quadfit carves the mapped streams at Table 32-2 row A's
+    # 65 ft and the riparian corridor streams at row D's 100 ft, and flags the
+    # lots those carves touch (west_linn_wra_*_site). The table goes wider:
+    # a bank over 25 percent runs "From water resource to top of slope (30-foot
+    # minimum), plus an additional 50 feet" (row B) or "200 feet" where no top
+    # of slope comes within 150 ft (row C), and a fish-bearing stream takes
+    # "100 feet when no greater than 25% slope" (row G)
+    # (32.water-resource-areas.txt#L365-L371, footnotes #L374-L380). 32.060(D)
+    # prohibits all development in that width (#L361), and Table 32-1 bars
+    # "Driveways/streets/bridges and parking lots: No, unless a WRA crossing is
+    # the only available route. No parking lots." (#L112-L113) -- the lane,
+    # court and drive as much as the building. The file is the wider area
+    # measured off the 1 m DEM (scripts/flats_west_linn_steep_banks.py; every
+    # stream taken as possibly fish-bearing, as no ODFW reach list is held).
+    # A lot it reaches is the closer look the narrower carves' own flags are
+    # (the 32.060 application on a property containing a WRA): YELLOW, never
+    # GREEN, wherever the plan is drawn.
+    Traced(
+        "west_linn_wra_wide",
+        "West Linn's water resource area runs wider than the stream buffer FLATS cuts -- up "
+        "to 200 ft from a stream with a steep bank, and 100 ft from one that may hold fish -- "
+        "and reaches this lot; nothing, the building, the parking court and the driveway "
+        "included, may be built in it, so the area's true width needs the city's slope "
+        "measurements and a closer look",
+        "WLCDC 32.060(D) (all development prohibited in the WRA as established in Table 32-2); "
+        "Table 32-2 rows B, C and G and footnotes 1-4 (WRA width on steep banks and "
+        "fish-bearing streams); Table 32-1 (driveways and parking lots: No, unless a WRA "
+        "crossing is the only available route; no parking lots); 32.060 (an application for "
+        "development on property containing a WRA)",
+        jurisdiction="west_linn",
+        file="or/clackamas/west-linn/ch32-wra-steep-banks.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.
