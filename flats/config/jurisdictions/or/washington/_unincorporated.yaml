@@ -417,6 +417,356 @@ crossrefs:
     note: >-
       Forest structure siting and fire safety standards in the forest districts. A use-list entry
       named in the citing sentence; the pod is four attached dwelling units under 430-84.
+
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
+  # The 430 special-use rows: each is a district use-list line of the form
+  # "<district>-4.n <Use> - Section 430-xx." naming another use (e.g. 302/302-4.txt:
+  # "302-4.11 Public Utility - Section 430-105.", "302-4.14 Special Recreation Use -
+  # Section 430-131.", "302-4.16 Religious Institution - Section 430-116.").
+  "430-105":
+    outcome: other_building
+    note: >-
+      Public Utility ("302-4.11 Public Utility - Section 430-105", 302/302-4.txt, and sixteen
+      other district lists). A use-list entry named in the citing sentence; the pod is four
+      attached dwelling units under 430-84.
+  "430-105.3":
+    outcome: other_building
+    note: >-
+      Public utility standards, "Public Utility ... Section 430-105.3 through 430-105.7"
+      (346/346-3.txt; 340/340-4.txt "For required standards, see Sections 430-105.3 through
+      430-105.7"). A utility facility, not the pod.
+  "430-105.7":
+    outcome: other_building
+    note: >-
+      The far end of the public utility range (sewer line connections), ruled with 430-105.3.
+  "430-116":
+    outcome: other_building
+    note: >-
+      Religious Institution ("302-4.16 Religious Institution - Section 430-116", 302/302-4.txt).
+      A use-list entry; the pod is four attached dwelling units under 430-84.
+  "430-131":
+    outcome: other_building
+    note: >-
+      Special Recreation Use ("302-4.14 Special Recreation Use - Section 430-131",
+      302/302-4.txt). A use-list entry; not the pod.
+  "430-27":
+    outcome: other_building
+    note: >-
+      Cemetery ("302-4.4 Cemetery - Section 430-27"). A use-list entry; not the pod.
+  "430.27":
+    outcome: other_building
+    note: >-
+      Cemetery, written with a dot ("309-4.1 Cemetery - Section 430.27", 309/309-4.txt).
+  "430-73":
+    outcome: other_building
+    note: >-
+      Kennel ("302-4.9 Kennel - Section 430-73", 302/302-4.txt). A use-list entry; not the pod.
+  "430-25":
+    outcome: other_building
+    note: >-
+      Campground ("302-4.3 Campground - Section 430-25"). A use-list entry; not the pod.
+  "430-7":
+    outcome: other_building
+    note: >-
+      Airport ("320-3.3 Airport - Section 430-7", 320/320-3.txt). A use-list entry; not the pod.
+  "430-89":
+    outcome: other_building
+    note: >-
+      Park and Ride Facility ("307-4.5 Park and Ride Facility - Section 430-89"). Not the pod.
+  "430-89.4":
+    outcome: other_building
+    note: >-
+      "Park and Ride Facility in an existing parking lot - Section 430-89.4". Not the pod.
+  "430-123":
+    outcome: other_building
+    note: >-
+      Service Station ("311-3.15 Service Station - Section 430-123"). Not the pod.
+  "430-137":
+    outcome: other_building
+    note: >-
+      Transit Center ("307-4.11 Transit Center - Section 430-137"). Not the pod.
+  "430-63":
+    outcome: other_building
+    note: >-
+      Home Occupation ("F. Home Occupation - Section 430-63", 340/340-4.txt). Not the pod.
+  "430-63.3":
+    outcome: other_building
+    note: >-
+      Home Occupation ("W. Home Occupation - Section 430-63.3", 346/346-4.txt). Not the pod.
+  "430-129":
+    outcome: other_building
+    note: >-
+      Solid Waste Transfer Station ("314-4.5 ... Section 430-129"). Not the pod.
+  "430-132":
+    outcome: other_building
+    note: >-
+      "Stockpiling of aggregate, sand and gravel for road maintenance purposes - Section 430-132"
+      (346/346-3.txt; 320/320-3.txt). Not the pod.
+  "430-141":
+    outcome: other_building
+    note: >-
+      "Utility Facility (commercial) for the generation of power for sale for public use -
+      Section 430-141". Not the pod.
+  "430-145":
+    outcome: other_building
+    note: >-
+      Winery ("T. Winery - Section 430-145", 340/340-4.txt). Not the pod.
+  "430-145.5":
+    outcome: other_building
+    note: >-
+      Standard winery standards ("Section 430-145.5 C."). Ruled with 430-145.
+  "430-145.6":
+    outcome: other_building
+    note: >-
+      Agritourism events at a large winery ("Section 430-145.6 B"). Ruled with 430-145.
+  "430-145.7":
+    outcome: other_building
+    note: >-
+      Restaurant at a large winery ("Section 430-145.7 B"). Ruled with 430-145.
+  "430-145.8":
+    outcome: other_building
+    note: >-
+      "Winery - May include accessory tasting room and incidental sales - Section 430-145.8".
+  "430-145.9":
+    outcome: other_building
+    note: >-
+      Wineries processed as commercial activities in conjunction with farm use. Ruled with 430-145.
+  "430-34":
+    outcome: other_building
+    note: >-
+      Contractor's establishment ("D. Contractor's establishment - Section 430-34"). Not the pod.
+  "430-50":
+    outcome: other_building
+    note: >-
+      Golf Course ("D. Golf Course - Section 430-50"). Not the pod.
+  "430-51":
+    outcome: other_building
+    note: >-
+      Golf Course, may include Country Club ("302-4.5 ... Section 430-51"). Not the pod.
+  "430-99":
+    outcome: other_building
+    note: >-
+      Membership Organization ("330-5.12 Membership Organization ... Section 430-99"). Not the pod.
+  "430-115":
+    outcome: other_building
+    note: >-
+      Recycling center ("O. Recycling center - Section 430-115"). Not the pod.
+  "430-133":
+    outcome: other_building
+    note: >-
+      Storage Area for Recreation Vehicles ("302-4.15 ... Section 430-133"). Not the pod.
+  "430-28":
+    outcome: other_building
+    note: >-
+      Cider Business ("Y. Cider Business - Section 430-28"). Not the pod.
+  "430-28.4":
+    outcome: other_building
+    note: >-
+      Cider business standards ("Section 430-28.4 C."). Ruled with 430-28.
+  "430-4":
+    outcome: other_building
+    note: >-
+      Rural Historic Accessory Dwelling Unit ("346-2.14 ... Section 430-4"). An accessory unit in
+      a rural district, not the pod.
+  "430-45":
+    outcome: other_building
+    note: >-
+      Farm Brewery ("Z. Farm Brewery - Section 430-45"). Not the pod.
+  "430-45.4":
+    outcome: other_building
+    note: >-
+      Farm brewery standards ("Section 430-45.4 C."). Ruled with 430-45.
+  "430-69":
+    outcome: other_building
+    note: >-
+      Hunting and Fishing Preserves ("E. ... Section 430-69"). Not the pod.
+  "430-9":
+    outcome: other_building
+    note: >-
+      Ambulance Service ("314-3.3 Ambulance Service - Section 430-9"). Not the pod.
+  "430-9.2":
+    outcome: other_building
+    note: >-
+      Ambulance Service ("330-5.2 Ambulance Service - Section 430-9.2"). Not the pod.
+  "430-101":
+    outcome: other_building
+    note: >-
+      Professional Office ("305-4.5 Professional Office - Section 430-101"). Not the pod.
+  "430-127":
+    outcome: other_building
+    note: >-
+      Solid Waste Disposal Site ("P. Solid Waste Disposal Site - Section 430-127"). Not the pod.
+  "430-127.1":
+    outcome: other_building
+    note: >-
+      Solid Waste Disposal Site ("O. ... Section 430-127.1"). Ruled with 430-127.
+  "430-127.2":
+    outcome: other_building
+    note: >-
+      Solid Waste Disposal Site ("J. ... Section 430-127.2"). Ruled with 430-127.
+  "430-127.3":
+    outcome: other_building
+    note: >-
+      "Access to an existing solid waste disposal site - Section 430-127.3". Ruled with 430-127.
+  "430-15":
+    outcome: other_building
+    note: >-
+      Auto wrecking yards ("320-4.7 Auto wrecking yards - Section 430-15"). Not the pod.
+  "430-15.1":
+    outcome: other_building
+    note: >-
+      "Junkyards, subject to the standards in Sections 430-15.1 through". Not the pod.
+  "430-31":
+    outcome: other_building
+    note: >-
+      College ("303-4.4 College - Section 430-31"). Not the pod.
+  "430-33":
+    outcome: other_building
+    note: >-
+      Commercial activities in conjunction with farm use, ORS 215.203(2)(b)(L) ("Section
+      430-33", 340/340-4.txt). Not the pod.
+  "430-53.4":
+    outcome: other_building
+    note: >-
+      Family Day Care Provider ("346-3.1 Family Day Care Provider - Section 430-53.4"). Not the
+      pod.
+  "430.53.3":
+    outcome: other_building
+    note: >-
+      Group Care ("T. Group Care - Section 430.53.3", 390/390-13.txt). Not the pod.
+  "430-107":
+    outcome: other_building
+    note: >-
+      "Race track (auto, motorcycle, horse or dog) - Section 430-107". Not the pod.
+  "430-11":
+    outcome: other_building
+    note: >-
+      Amusement Park ("314-4.1 Amusement Park - Section 430-11"). Not the pod.
+  "430-125":
+    outcome: other_building
+    note: >-
+      Shooting Clubs ("O. Shooting Clubs - Section 430-125"). Not the pod.
+  "430-44":
+    outcome: other_building
+    note: >-
+      Emergency Response/Safety Training Center ("V. ... Section 430-44"). Not the pod.
+  "430-49":
+    outcome: other_building
+    note: >-
+      Fuel Dealership ("313-3.12 Fuel Dealership - Section 430-49"). Not the pod.
+  "430-67":
+    outcome: other_building
+    note: >-
+      Housing for Seasonal Farm and Forest Labor ("H. ... Section 430-67"). Not the pod.
+  "430-74":
+    outcome: other_building
+    note: >-
+      Living History Museum ("F. Living History Museum - Section 430-74"). Not the pod.
+  "430-43":
+    outcome: other_building
+    note: >-
+      Drive-in theaters ("F. Drive-in theaters - Section 430-43"). Not the pod.
+  "430-48":
+    outcome: other_building
+    note: >-
+      Firearms training facility ("C. Firearms training facility - Section 430-48"). Not the pod.
+  "430-57":
+    outcome: other_building
+    note: >-
+      Heavy Industrial Uses ("B. Heavy Industrial Uses - Section 430-57"). Not the pod.
+  "430-71":
+    outcome: other_building
+    note: >-
+      Industrial Business Park ("320-3.5 Industrial Business Park - Section 430-71"). Not the pod.
+  "430-77.16":
+    outcome: other_building
+    note: >-
+      "Access to a manufactured dwelling park - Section 430-77.16" (312/312-3.txt). A park's
+      access, not the pod's.
+  "430-83":
+    outcome: other_building
+    note: >-
+      Neighborhood Commercial Use ("307-4.4 ... Section 430-83"). Not the pod.
+  "430-88":
+    outcome: other_building
+    note: >-
+      Outdoor Performing Arts Center ("T. ... Section 430-88"). Not the pod.
+  "430-97.1":
+    outcome: other_building
+    note: >-
+      Park ("E. Park - Section 430-97.1"). Not the pod.
+  "430-97.2":
+    outcome: other_building
+    note: >-
+      Park ("D. Park - Section 430-97.2"). Not the pod.
+  "430-119":
+    outcome: other_building
+    note: >-
+      "354-3.2. For required standards see Section 430-119", a use-list line in the 354 district.
+      Not the pod.
+  "430-8.4":
+    outcome: other_path
+    note: >-
+      "340-3.3 Deferred replacement permit - Section 430-8.4" (340/340-3.txt): replacing an
+      existing dwelling in an exclusive farm use district. A rural replacement path, not the pod.
+  "440":
+    outcome: other_path
+    note: >-
+      Nonconforming uses: an existing ADU that is not converted to a cottage "shall be considered
+      nonconforming (Section 440)" (cdc.430-84.middle-housing.txt#L104-L107, L463-L466). Governs an
+      existing structure, not new development of the pod.
+  "424-1":
+    outcome: other_path
+    note: >-
+      "Creation of lots or parcels for farm use not less than 80 acres through a Type II
+      procedure - Section 424-1" (340/340-8.txt). Land division in a farm district; the screen
+      never divides a lot.
+  "424-4":
+    outcome: other_path
+    note: >-
+      Creation of a parcel for a nonfarm use "not including a dwelling" (340/340-8.txt). Land
+      division; never taken.
+  "424-5":
+    outcome: other_path
+    note: >-
+      Creation of a parcel with an existing dwelling for historic property (340/340-8.txt). Land
+      division; never taken.
+  "424-6":
+    outcome: other_path
+    note: >-
+      Creation of a parcel with an existing dwelling for a residential home (340/340-8.txt). Land
+      division; never taken.
+  "610":
+    outcome: other_path
+    note: >-
+      "all Standard Land Divisions shall comply with the applicable standards of Section 610"
+      (340/340-8.txt). The screen takes the lot as it stands and never divides it.
+  "435":
+    outcome: other_path
+    note: >-
+      Variances and Adjustments, cited to say they are prohibited in a district ("All variances
+      under Section 435 ... are specifically prohibited in this district", 377/377-4.txt). A relief
+      the screen never takes.
+  "0.00":
+    outcome: misread
+    note: >-
+      Not a reference: a percentage cell in the community plans' land-use tables ("Office
+      Commercial OC 0.00%", community-plan.*.txt).
+  "660":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: "Rules (OAR) Chapter 660, Division 16 and Statewide Planning
+      Goal 5" in the community plans. State law is counted separately.
+  "23":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: "Division 23" of OAR 660 in the riparian corridor definition
+      (cdc.106.definitions.txt) and the community plans. Counted separately.
+  "50":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: "OAR Chapter 734 - Division 50 (Highway Division)"
+      (community-plan.aloha-reedville-cooper-mountain.txt).
 code:
 # Municode client 11326, publication 3090 ("Community Development Code",
 # updated 2026-09-08). The unsigned publication endpoint, per

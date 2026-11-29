@@ -194,6 +194,191 @@ crossrefs:
     outcome: other_building
     note: >-
       Half of "OAR Chapter 918, Division 600"; see 600.
+
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---
+  # Ordinance history notes. Each is the "(Ord. 810, 2000; Code 2000 § 11.xx.xx; ...)"
+  # line that closes a CMC section and names its former 2000-code number -- the same
+  # shape as 11.20.01 / 11.20.04 above. Not pointers.
+  "11.10.01": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.01)."}
+  "11.10.02": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.02)."}
+  "11.10.03": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.03)."}
+  "11.10.04": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.04)."}
+  "11.10.05": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.05)."}
+  "11.10.06": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.06)."}
+  "11.10.07": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.07)."}
+  "11.10.08": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.08)."}
+  "11.10.09": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.09)."}
+  "11.10.21": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.21)."}
+  "11.10.22": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.22)."}
+  "11.10.23": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.23)."}
+  "11.10.24": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.24)."}
+  "11.10.25": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.25)."}
+  "11.10.26": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.26)."}
+  "11.10.27": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.27)."}
+  "11.10.31": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.31)."}
+  "11.10.32": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.32)."}
+  "11.10.33": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.33)."}
+  "11.10.34": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.34)."}
+  "11.10.35": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.35)."}
+  "11.10.36": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.36)."}
+  "11.10.37": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.37)."}
+  "11.10.38": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.38)."}
+  "11.10.39": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.10.39)."}
+  "11.20.02": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.02)."}
+  "11.20.03": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.03)."}
+  "11.20.05": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.05)."}
+  "11.20.06": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.06)."}
+  "11.20.07": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.07)."}
+  "11.20.08": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.08)."}
+  "11.20.09": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.09)."}
+  "11.20.102": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.102)."}
+  "11.20.103": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.103)."}
+  "11.20.104": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.104)."}
+  "11.20.12": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.12)."}
+  "11.20.13": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.13)."}
+  "11.20.16": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.16)."}
+  "11.20.17": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.17)."}
+  "11.20.18": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.18)."}
+  "11.20.19": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.19)."}
+  "11.20.24": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.24)."}
+  "11.20.25": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.25)."}
+  "11.20.26": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.26)."}
+  "11.20.27": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.27)."}
+  "11.20.28": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.28)."}
+  "11.20.29": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.29)."}
+  "11.20.32": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.32)."}
+  "11.20.33": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.33)."}
+  "11.20.36": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.36)."}
+  "11.20.37": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.37)."}
+  "11.20.38": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.38)."}
+  "11.20.39": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.39)."}
+  "11.20.53": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.53)."}
+  "11.20.54": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.54)."}
+  "11.20.55": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.55)."}
+  "11.20.56": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.56)."}
+  "11.20.57": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.57)."}
+  "11.20.71": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.71)."}
+  "11.20.72": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.72)."}
+  "11.20.75": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.75)."}
+  "11.20.76": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.76)."}
+  "11.20.77": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.77)."}
+  "11.20.78": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.20.78)."}
+  "11.20.91": {outcome: misread, note: "Not a reference: a prior-legislation note (Prior legislation: Ords. 810, 841 and 2016-012; Code 2000 §§ 11.20.91 - 11.20.93)."}
+  "11.20.93": {outcome: misread, note: "Not a reference: a prior-legislation note (Prior legislation: Ords. 810, 841 and 2016-012; Code 2000 §§ 11.20.91 - 11.20.93)."}
+  "11.30.11": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.11)."}
+  "11.30.12": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.12)."}
+  "11.30.13": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.13)."}
+  "11.30.14": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.14)."}
+  "11.30.15": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.15)."}
+  "11.30.16": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.16)."}
+  "11.30.21": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.21)."}
+  "11.30.22": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.22)."}
+  "11.30.23": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.23)."}
+  "11.30.24": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.24)."}
+  "11.30.25": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.30.25)."}
+  "11.40.11": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.11)."}
+  "11.40.12": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.12)."}
+  "11.40.13": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.13)."}
+  "11.40.15": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.15)."}
+  "11.40.16": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.16)."}
+  "11.40.17": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.17)."}
+  "11.40.18": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.18)."}
+  "11.40.19": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.19)."}
+  "11.40.21": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.21)."}
+  "11.40.23": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.23)."}
+  "11.40.24": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.24), in 18.150.030 and 18.150.040."}
+  "11.40.26": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.26)."}
+  "11.40.27": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.27)."}
+  "11.40.31": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.31)."}
+  "11.40.32": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.32)."}
+  "11.40.35": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.35)."}
+  "11.40.37": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.37)."}
+  "11.40.38": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.38)."}
+  "11.40.61": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.61)."}
+  "11.40.62": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.62)."}
+  "11.40.63": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.63)."}
+  "11.40.64": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.64)."}
+  "11.40.65": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.65)."}
+  "11.40.66": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.66)."}
+  "11.40.67": {outcome: misread, note: "Not a reference: an ordinance history note naming the section's former 2000-code number (Code 2000 § 11.40.67)."}
+  # Rows read from the citing sentence.
+  "3.09.045":
+    outcome: other_path
+    note: >-
+      Metro Code 3.09.045, the criteria for an annexation petition ("A narrative addressing the
+      approval criteria of this chapter, the criteria in Metro Code 3.09.045(D)",
+      16.10/16.10.030.txt). Annexation; the screen places the pod on a lot already in the city.
+  "3.09":
+    outcome: other_path
+    note: >-
+      Metro Code Chapter 3.09, local government boundary changes, which Chapter 16.10 implements
+      for annexation (16.10/16.10.010.txt). Annexation; not taken.
+  "3.09.040":
+    outcome: other_path
+    note: >-
+      "The information required by Metro Code 3.09.040" in an annexation petition. Ruled with 3.09.
+  "3.09.050":
+    outcome: other_path
+    note: >-
+      Processing of an annexation petition that is not a minor boundary change. Ruled with 3.09.
+  "222":
+    outcome: other_path
+    note: >-
+      ORS Chapter 222, city boundary changes, implemented by 16.10 for annexation
+      (16.10/16.10.010.txt). Annexation; not taken.
+  "18.115":
+    outcome: other_path
+    note: >-
+      Variances: "A variance to street spacing standards may be granted pursuant to Chapter 18.115
+      CMC" (17.05/17.05.040.txt; 18.143/18.143.040.txt). A relief the screen never takes.
+  "18.120":
+    outcome: other_building
+    note: >-
+      "A temporary permit consistent with Chapter 18.120 CMC" (18.10/18.10.070.txt): temporary
+      uses. Not the pod.
+  "18.120.050":
+    outcome: other_building
+    note: >-
+      A temporary use permit for a model home or sales office (CMC 18.120.050(A)(2)). Not the pod.
+  "18.125.010":
+    outcome: other_path
+    note: >-
+      "A zone change shall be reviewed in accordance with the procedures set forth in CMC §
+      18.125.010". The screen never changes a zone.
+  "2.40.020":
+    outcome: procedure
+    note: >-
+      Evidentiary public hearings "in accordance with procedures ... set forth in CMC § 2.40.020".
+      Hearing procedure, no standard.
+  "2.65":
+    outcome: procedure
+    note: >-
+      "As specified in Chapter 2.65 CMC, the commission shall have authority to administer and
+      enforce" Chapter 18.15. Who decides, not what.
+  "5.30":
+    outcome: other_building
+    note: >-
+      "Garage sale" as regulated by Chapter 5.30 CMC, Business. Not the pod.
+  "9.10.140":
+    outcome: other_building
+    note: >-
+      Livestock and miniature livestock (CMC 9.10.140), cited to exclude them from a definition.
+      Not the pod.
+  "15.05.020":
+    outcome: other_building
+    note: >-
+      Conditions of approval on a manufactured home park approved before September 2, 1986. Not the
+      pod.
+  "15.10.010":
+    outcome: other_building
+    note: >-
+      The same manufactured home park sentence as 15.05.020. Not the pod.
+  "18.135":
+    outcome: other_path
+    note: >-
+      Nonconforming uses, cited in the definition of a lawful use ("or which is nonconforming
+      pursuant to", 18.05/18.05.070.txt). Governs an existing nonconforming use, not new
+      development of the pod.
 code:
 # eCode360's print view of one chapter at a time, by guid. Plain HTML text,
 # one paragraph to a line. Read 2026-09-30.

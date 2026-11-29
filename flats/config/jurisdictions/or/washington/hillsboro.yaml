@@ -25,6 +25,43 @@ ingest:
   juris_city_codes:
   - HILLSBORO
 crossrefs:
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
+  "92":
+    outcome: other_path
+    note: >-
+      "B. Compliance with ORS Chapter 92" -- the state subdivision and partition statute, cited in
+      the land division approval criteria. The screen takes the lot as it stands and never divides
+      it.
+  "12.30.600":
+    outcome: other_path
+    note: >-
+      "Pursuant to Section 12.30.600, existing structures with non-conforming setbacks may be
+      altered". Governs an existing nonconforming structure, not new development of the pod.
+  "5.36":
+    outcome: other_building
+    note: >-
+      "The activity has received a Street Vendors License under Municipal Code Chapter 5.36". Not
+      the pod.
+  "845.025.1015":
+    outcome: other_building
+    note: >-
+      Marijuana processing "as defined in ORS 845.025.1015", from the marijuana use rows. Not the
+      pod.
+  "12.27.225":
+    outcome: misread
+    note: >-
+      Not a reference: an editor's note listing the sections Ord. No. 6473 amended ("amended
+      12.27.200, 12.27.205, ... 12.27.225 ...").
+  "12.27.255":
+    outcome: misread
+    note: >-
+      Not a reference: the same Ord. No. 6473 editor's note as 12.27.225.
+  "11":
+    outcome: other_building
+    note: >-
+      "An accessible passenger area, compliant with Chapter 11 of the Oregon Structural Specialty
+      Code" -- a building-code accessibility item for a passenger loading area. Not ground on the
+      pod's lot.
   # FOLLOWUPS 105 (2026-11-08): every binding reference in this layer followed.
   "0.4":
     outcome: misread

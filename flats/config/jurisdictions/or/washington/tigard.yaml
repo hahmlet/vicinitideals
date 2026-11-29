@@ -304,6 +304,187 @@ crossrefs:
     outcome: later
     note: >-
       Subdivisions. Lot creation; binds only when a pod declares a plat.
+
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
+  "18.710.060":
+    outcome: procedure
+    note: >-
+      The Type II procedure: "processed through a Type II procedure as provided in Section
+      18.710.060" for exceptions, adjustments, downtown reviews and transportation mitigation
+      (18.640/18.640.030.txt#L66; 18.640/18.640.060.txt#L147; 18.650/18.650.030.txt#L15). The
+      steps of a review; which applications take it is set by the citing text, which is held.
+  "18.710.050":
+    outcome: procedure
+    note: >-
+      The Type I procedure, cited "as provided in Section 18.710.050" for applications under the
+      18.650.030.B.1 thresholds (18.650/18.650.030.txt#L10). Steps of a review, no standard.
+  "18.710.080":
+    outcome: procedure
+    note: >-
+      The Type III-PC procedure, cited for a Historic Resource Overlay designation
+      (tdc.18.755.historic-resources.txt). A legislative-style designation the pod never seeks.
+  "18.20.050":
+    outcome: procedure
+    note: >-
+      "Expirations and extensions of approvals are provided in Subsection 18.20.050.G"
+      (18.650/18.650.030.txt, 18.660/18.660.050.txt, 18.840/18.840.040.txt). A time limit.
+  "18.715.050":
+    outcome: other_path
+    note: >-
+      Adjustment approval criteria, "only allowed through the adjustment process as provided in
+      Section 18.715.050.B" (18.130/18.130.030.txt; 18.640/18.640.060.txt#L147). Same ruling as
+      18.715: a relief the screen never takes.
+  "18.440":
+    outcome: other_building
+    note: >-
+      Temporary Uses, cited for "Camping, unless associated with an approved temporary or seasonal
+      event as provided in Chapter 18.440" (18.140/18.140.040.txt and five others). Not the pod.
+  "18.435.130":
+    outcome: other_building
+    note: >-
+      Signs in the residential zones: "Residential-only developments must meet the sign
+      requirements for the residential zones, Subsection 18.435.130.A" (18.620/18.620.050.txt).
+      Same ruling as 18.435: the pod places no sign.
+  "18.780":
+    outcome: other_building
+    note: >-
+      Site Development Review: "New nonresidential development or mixed-use development requires a
+      site development review application as provided in Chapter 18.780"
+      (18.670/18.670.040.txt). The pod is residential-only.
+  "18.725":
+    outcome: procedure
+    note: >-
+      Development Design Reviews: "The following types of development require a development design
+      review as provided in Chapter 18.725" (18.670/18.670.040.txt, 18.670/18.670.050.txt). The
+      list of which developments take it is in the held citing text; 18.725 is the review's steps.
+  "18.730":
+    outcome: procedure
+    note: >-
+      Director Determinations: "The director will make a determination, using the process provided
+      in Chapter 18.730" (18.60/18.60.030.txt; 18.660/18.660.030.txt). A process.
+  "18.790":
+    outcome: other_path
+    note: >-
+      "Text and map amendments as provided in Chapter 18.790" (18.660/18.660.030.txt). A
+      legislative path the screen never takes.
+  "18.830.070":
+    outcome: procedure
+    note: >-
+      "The filing and recording requirements of Section 18.830.070 apply"
+      (18.840/18.840.080.txt; 18.910/18.910.130.txt). Recording a plat or easement; no standard.
+  "15.16":
+    outcome: procedure
+    note: >-
+      Tigard Municipal Code 15.16: "requires an encroachment permit for any private" work in the
+      right-of-way (18.660/18.660.030.txt; 18.670/18.670.030.txt). A permit for work off the lot.
+  # Figure captions: the words of each rule are printed beside the figure.
+  "18.40.1":
+    outcome: misread
+    note: >-
+      Figure caption. Horizontal distances "are not measured by following the topography of the
+      land" is printed above it (18.40/18.40.030.txt#L5-L7).
+  "18.40.2":
+    outcome: misread
+    note: >-
+      Figure caption. "the measurement is made at the shortest distance" and "made to the closest
+      wall of the structure" are printed above it (18.40/18.40.030.txt#L13-L15, L37-L40).
+  "18.40.3":
+    outcome: misread
+    note: >-
+      Figure caption. Vehicle travel distances "are measured down the center of the vehicle travel
+      area" (18.40/18.40.030.txt#L22-L25).
+  "18.40.4":
+    outcome: misread
+    note: >-
+      Figure caption. Entirely underground structures "are not included in measuring required
+      distances" (18.40/18.40.030.txt#L44-L45).
+  "18.40.5":
+    outcome: misread
+    note: >-
+      Figure caption for roof types; the five roof-measurement methods are printed in words
+      (18.40/18.40.040.txt#L7-L27).
+  "18.40.6":
+    outcome: misread
+    note: >-
+      Figure caption for height base point 1, defined in words (18.40/18.40.040.txt#L5-L6, L31-L32):
+      the highest adjacent grade within 5 ft of the wall when not more than 10 ft above lowest grade.
+  "18.40.7":
+    outcome: misread
+    note: >-
+      Figure caption for height base point 2, defined in words (18.40/18.40.040.txt#L36-L37): 10 ft
+      above lowest grade.
+  "18.40.8":
+    outcome: misread
+    note: >-
+      Figure caption. Retaining walls "are measured from the ground level on the higher side"
+      (18.40/18.40.040.txt#L53-L54).
+  "18.40.9":
+    outcome: misread
+    note: >-
+      Figure caption for facade area, defined in words (18.40/18.40.050.txt#L3-L6).
+  "18.40.14":
+    outcome: misread
+    note: >-
+      Figure caption. "The lot area of a flag lot must be provided entirely within the building
+      site area exclusive of any access" (18.40/18.40.080.txt#L5-L6).
+  "18.40.15":
+    outcome: misread
+    note: >-
+      Figure caption. Flag lot width and depth "measured at the midpoint of opposite lot lines of
+      the flag portion of the lot" (18.40/18.40.080.txt#L12-L14).
+  "18.40.16":
+    outcome: misread
+    note: >-
+      Figure caption for tree diameter at 4.5 ft, in words (18.40/18.40.090.txt#L7-L9).
+  "18.40.17":
+    outcome: misread
+    note: >-
+      Figure caption for a leaning or sloped trunk, in words (18.40/18.40.090.txt#L15-L16).
+  "18.40.18":
+    outcome: misread
+    note: >-
+      Figure caption for a trunk that splits below 4.5 ft, in words (18.40/18.40.090.txt#L22-L23).
+  "18.40.19":
+    outcome: misread
+    note: >-
+      Figure caption for multi-stemmed trees; the method is printed in words
+      (18.40/18.40.090.txt).
+  "18.320.1":
+    outcome: misread
+    note: >-
+      Figure caption. "Architectural elements such as eaves, cornices, and bay windows may project a
+      maximum one foot into the minimum building setback as shown in Figure 18.320.1" -- the rule
+      is the sentence (18.320/18.320.050.txt).
+  "18.670.1":
+    outcome: misread
+    note: >-
+      Figure caption, the same one-foot projection sentence (18.670/18.670.080.txt).
+  "18.640.1":
+    outcome: misread
+    note: >-
+      "An illustration of this fence allowance is shown in Figure 18.640.1" (18.640/18.640.060.txt).
+      An illustration of a rule printed in words.
+  "18.640.2":
+    outcome: misread
+    note: >-
+      "An illustration of articulation is shown in Figure 18.640.2" (18.640/18.640.070.txt).
+  "18.640.3":
+    outcome: misread
+    note: >-
+      "An illustration of eyes on the street is shown in Figure 18.640.3" (18.640/18.640.070.txt).
+  "18.640.4":
+    outcome: misread
+    note: >-
+      "An illustration of entrances is shown in Figure 18.640.4" (18.640/18.640.070.txt).
+  "18.640.5":
+    outcome: misread
+    note: >-
+      "An illustration of detailed design elements is shown in Figure 18.640.5"
+      (18.640/18.640.070.txt).
+  "18.640.6":
+    outcome: misread
+    note: >-
+      "An illustration of garage door width is shown in Figure 18.640.6" (18.640/18.640.070.txt).
 definitions:
   # Read 2026-10-01 from 18.30, which is on disk whole
   # (tdc.18.30.definitions.txt).

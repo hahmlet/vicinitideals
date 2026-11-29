@@ -26,6 +26,17 @@ ingest:
 # cut those footers are page furniture, out of the readable text, and their
 # rulings went with them. The rest name chapters the pod's path does not reach.
 crossrefs:
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
+  "16.164":
+    outcome: other_path
+    note: >-
+      "Variance applications described in Chapter 16.164 shall be administered and reviewed as a
+      planning commission decision". A relief the screen never takes.
+  "16.176":
+    outcome: other_building
+    note: >-
+      "The maximum height and size and minimum setbacks for accessory structures shall comply with
+      the provisions of Chapter 16.176". Accessory structures; the pod is the primary building.
   # FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer.
   "18.106.050":
     outcome: other_path

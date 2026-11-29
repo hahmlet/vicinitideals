@@ -178,6 +178,119 @@ crossrefs:
     note: >-
       OAR Chapter 845, division 25, cited for Retail Marijuana Sales (20.10.20.txt#L118-L119). A
       use the pod is not.
+
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
+  # Chapter 50 is the procedures chapter. Every application section in Chapter 40
+  # ends with the same lettered tail -- e.g. 40.21/40.21.15.txt#L50-L61: "accompanied
+  # by ... Section 50.25 (Application Completeness)", "F. Appeal of a Decision. Refer
+  # to Section 50.60.", "G. Expiration of a Decision. Refer to Section 50.90.", "H.
+  # Extension of a Decision. Refer to Section 50.93." Which review TYPE a pod takes is
+  # set by the threshold text in Chapter 40, which is held; Chapter 50 carries no
+  # standard on the lot.
+  "50.90":
+    outcome: procedure
+    note: >-
+      Expiration of a Decision, "G. Expiration of a Decision. Refer to Section 50.90"
+      (40.21/40.21.15.txt#L58-L59 and every Chapter 40 application). How long an approval lasts;
+      no distance, width or area.
+  "50.93":
+    outcome: procedure
+    note: >-
+      Extension of a Decision, "H. Extension of a Decision. Refer to Section 50.93"
+      (40.21/40.21.15.txt#L60-L61). A time limit, not a standard.
+  "50.25":
+    outcome: procedure
+    note: >-
+      Application Completeness: "accompanied by the information required by the application form,
+      and by Section 50.25. (Application Completeness)" (40.21/40.21.15.txt#L52-L53). A filing list.
+  "50.25.1":
+    outcome: procedure
+    note: >-
+      "The proposal contains all applicable application submittal requirements as specified in
+      Section 50.25.1" -- the completeness criterion repeated in Chapter 40's approval criteria.
+      Ruled with 50.25.
+  "50.60":
+    outcome: procedure
+    note: >-
+      Appeal of a Decision, "F. Appeal of a Decision. Refer to Section 50.60"
+      (40.21/40.21.15.txt#L56-L57). An appeal route, not a standard.
+  "50.65":
+    outcome: procedure
+    note: >-
+      Appeal of a Type 2/3 decision, "Refer to Section 50.65" (40.21/40.21.15.txt#L95). An appeal
+      route, not a standard.
+  "50.35":
+    outcome: procedure
+    note: >-
+      "The Type 1 procedure, as described in Section 50.35", applied to a Property Line Adjustment.
+      The steps of a review; the citing text sets which applications take it.
+  "50.40":
+    outcome: procedure
+    note: >-
+      "The Type 2 procedure, as described in Section 50.40", applied to Replat Two. The steps of a
+      review, not a standard.
+  "50.53":
+    outcome: procedure
+    note: >-
+      A named procedure for land division applications under 40.45.15 ("the procedure described in
+      Section 50.53"). The steps of a review; the screen never divides a lot.
+  "40.47":
+    outcome: procedure
+    note: >-
+      Legal Lot Determination: "Section 40.47., the City may consider the application even if fewer
+      than all the owners of the existing legal lot or parcel have applied". Confirms that a lot is
+      a legal lot; no distance, width or area.
+  "40.47.15":
+    outcome: procedure
+    note: >-
+      "If the parent lot is subject to a pending Legal Lot Determination under Section 40.47.,
+      further division of the parent lot shall not proceed". Ruled with 40.47.
+  "40.47.15.1":
+    outcome: procedure
+    note: >-
+      "shall not proceed until all of the provisions of Section 40.47.15.1.C. have been met" -- the
+      same legal-lot sequencing. Ruled with 40.47.
+  "40.03":
+    outcome: procedure
+    note: >-
+      Facilities Review Committee: "shall review and shall make the necessary recommendations to
+      the Director concerning technical aspects of the proposals". A review body, not a standard.
+  "40.03.1":
+    outcome: procedure
+    note: >-
+      "The proposal complies with all applicable provisions of Section 40.03.1 (Facilities Review
+      Committee)" -- the approval criterion pointing at the committee. Ruled with 40.03.
+  "40.25":
+    outcome: procedure
+    note: >-
+      Code interpretations: "Other persons requesting such an interpretation in writing shall do so
+      in accordance with Section 40.25". A request route.
+  "40.75":
+    outcome: other_path
+    note: >-
+      "Code requirements for the vacation of public rights-of-way are in Section 40.75". The pod
+      never vacates a street.
+  "40.15":
+    outcome: other_path
+    note: >-
+      Conditional Use: "The following land uses, when Conditional in the underlying zoning
+      district, are Type A Conditional Uses". Reached only from a conditional-use cell; the pod's
+      permission is read in the zone use tables.
+  "60.25":
+    outcome: other_building
+    note: >-
+      Off-Street Loading, cited with Section 60.30 for "all development in industrial" zones. Not
+      the pod's zone or building.
+  "145":
+    outcome: procedure
+    note: >-
+      "Section 145 Design Modifications of the Engineering Design Manual" -- a route to vary an
+      engineering standard. A relief this screen never takes.
+  "47":
+    outcome: other_building
+    note: >-
+      Title 47 of the Code of Federal Regulations, cited for amateur radio operators' antennas. Not
+      the pod.
 code:
 - id: "bdc.30.15.nonconforming-lots"
   url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
