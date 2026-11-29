@@ -489,6 +489,43 @@ def test_the_plan_hold_sits_on_the_garage_entrance_yard_of_r5_to_r24_only(washin
             assert block.like.zone == "TO:R9-12" and "setback_front_ft" not in block.values, zone
 
 
+# FOLLOWUPS 222 (2026-11-28). CDC 501-8.1 E: "For development in a Transit
+# Oriented District ... a 9-foot pedestrian/utility easement shall be recorded
+# adjacent to frontage on a Special Area Neighborhood Route or Special Area
+# Commercial street. A 10-foot ... adjacent to a Special Area Local street"
+# (501/501-8.txt#L84-L88), and 106-221 measures yards from an "easement for
+# public travel". 431 lifts nothing of it from Middle Housing, and no layer
+# says which streets are Special Area streets, so every lot in the three
+# Middle Housing TO districts leans on `sidewalk_easement`, a fact nobody
+# answers in the county: held out of GREEN (FACT_UNOBSERVED), never RED.
+@pytest.mark.parametrize("zone", C8_TO_ZONES)
+def test_the_special_area_easement_holds_the_middle_housing_to_districts(zone: str) -> None:
+    from flats.rules.resolver import RuleSet
+
+    got = RuleSet(load_rules()).resolve("or/washington/_unincorporated", zone)
+    assert "sidewalk_easement" in got.levers, zone
+    front_max = got.values["setback_front_max_ft"]
+    assert front_max.value == 15 and "sidewalk_easement" in front_max.unencoded
+    # The Metzger drawn-area hold stays on the front yard beside it.
+    assert "washington_plan_rule_unmeasured" in got.values["setback_front_ft"].unencoded
+
+
+def test_the_special_area_easement_is_never_answered_in_the_county() -> None:
+    # Unassumed, and no worst-case depth is taken for the county (that depth
+    # is a Gresham ruling), so the fact stays unknown wherever it is leaned on.
+    from flats.geom.sidewalk import depth_for
+    from flats.rules.conditions import condition
+    from flats.rules.resolver import RuleSet
+
+    assert condition("sidewalk_easement").assume is None
+    assert depth_for("or/washington/_unincorporated") is None
+    # Outside a TOD it reaches only a lot beside a designated Special Area
+    # street; that is listed in the hand-off, not held.
+    rules = RuleSet(load_rules())
+    for zone in ("R-5", "R-9", "R-24"):
+        assert "sidewalk_easement" not in rules.resolve("or/washington/_unincorporated", zone).levers, zone
+
+
 def test_every_held_lot_is_whole_residential_and_names_its_rule() -> None:
     from shapely.geometry import shape
 

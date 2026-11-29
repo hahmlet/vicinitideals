@@ -3534,6 +3534,34 @@ zones:
       value: 15
       cite: Washington County CDC 375 Table B(1), Front Yard - maximum 15 feet
       quote: "or/washington/_unincorporated/375/375-10.txt#L263,L297"
+      # FOLLOWUPS 222 (2026-11-28). 501-8.1 E: "For development in a Transit
+      # Oriented District ... a 9-foot pedestrian/utility easement shall be
+      # recorded adjacent to frontage on a Special Area Neighborhood Route or
+      # Special Area Commercial street. A 10-foot pedestrian/utility easement
+      # shall be recorded adjacent to a Special Area Local street"
+      # (501/501-8.txt#L84-L88); 501-8.2 H the same 9 ft on a Special Area
+      # Collector (#L169-L171). Yards are "measured from the property line,
+      # sidewalk, or easement for public travel, whichever is closest"
+      # (106-221, cdc.106.definitions.txt#L1168-L1171), so on such a frontage
+      # both front yards (the 10 ft minimum and this 15 ft maximum) start 9 or
+      # 10 ft inside the lot. E sends to "Section 431 for use-specific
+      # exclusions and limitations" (#L88); 431-4.2 A excuses Middle Housing
+      # from 408 and 431-4.2 C and E, limits 409, caps street-tree and
+      # right-of-way DEDICATION, and lifts 431-5's public improvements
+      # (cdc.431.transit-design.txt#L105-L124), and 431-2 lifts 431-5.2 to
+      # 431-11 (#L18-L27); none names 501-8.1 E or a recorded easement, and
+      # 431-4.2 A keeps Article V applying (#L106-L112). 501-8.1 B(5)'s
+      # carve-out reaches only "the remainder of Section 501-8.1 B"
+      # (501-8.txt#L39). Which streets are Special Area streets is mapped on
+      # the TSP and community plans, and no such layer is held, so every lot
+      # in the three Middle Housing TO districts is held (YELLOW) on the fact.
+      # The fact rides here rather than on setback_front_ft, whose one
+      # qualified_by slot carries the Metzger drawn-area hold; levers union
+      # over the zone, so the hold is the same.
+      qualified_by:
+        fact: sidewalk_easement
+        cite: Washington County CDC 501-8.1 E and 501-8.2 H, a 9 or 10 ft pedestrian/utility easement recorded along frontage on a Special Area street in a Transit Oriented District, and 106-221, yards measured from an easement for public travel; no Special Area street layer is held
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88,L169-L171"
     setback_front_max_streets:
       value: front
       cite: Washington County CDC 375 Table B(1), front yard maximum
