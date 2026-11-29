@@ -20,11 +20,12 @@ How to keep it:
   one line with the commit SHAs (lazy slimming).
 
 Sections, by WHO does the next action:
-1. [Claude] [Steph: HUMAN_TODO 23] [scan: NO] **The county map copy: loose ends after the first promotion** -- September copy PROMOTED 2026-09-20; loose ends in file. [file](followups/1-county-map-copy.md)
+1. Claude -- priority: (1a) the weekly re-screen, its
    traps and its moves to read, (1b) built lanes waiting to merge, (1c) the
    rest, (1d) the finance items (kept word for word).
-2. [Claude] [scan: YES] **Neighbour zoning per lot line -- (a) LIVE (run 124); (c) RE-COUNTED 11-18: 3,666 lots lean on an unknown neighbour fact, 53 green and all 53 pass under both answers -- closed; (d) guard done, CI2 on hold; (e) parked. [file](followups/2-neighbour-zoning.md)
+2. Waiting on Steph -- nothing moves until Steph
    says go; Claude does the work after.
+3. Copilot queue -- low priority; each item a
    cold-start brief. On the 1st of each month the queue is fired (batches of
    4) until Copilot's quota is gone (item 91 has the rule).
 
@@ -114,7 +115,6 @@ the full one.)
 53. [Claude] [Steph: (b) Molalla PDFs; (c)-(d) HUMAN_TODO 30; (f) Downtown yes/no] [scan: see file] **Canby, Sandy, Estacada, Molalla** -- Estacada, Canby, Sandy LIVE (item 85 merged c20ea3a1). Waits on Steph: Molalla PDFs (HUMAN_TODO 29), Estacada q1-5 (HUMAN_TODO 30), Downtown zone. Owed, Claude: re-read Canby/Sandy doubts now 85 landed. [file](followups/53-canby-sandy-estacada-molalla.md)
 87. [Claude] [Oak Hills RULED RED 11-07] [scan: YES -- BUILT and LIVE (run 124). 11-18: Giese House + Ely Building placed (Gresham, Y->R, in flats/commercial-fixes); Joy Theater and Doriot/Rider Log House lots already red; 84 unmatched state listings mostly forest/dam/bridge entries, 18 addressed ones have no lot. Open: Lake Oswego (switched off). [file](followups/87-historic-outside-portland.md)
 68. [Claude] [scan: YES] **Portland Maps 120-2 and 120-3 are not held** -- BUILT and LIVE (a34c7b01 via rel6, run 124); Steph's questions ruled. Open: three possibly wrong reds (1S2E20DB-04000, 1S2E10DA-03400, 1S2E11CB-06900; corner exemption lost on an alternate reading, fire-reach placement); status unverified 11-13. [file](followups/68-portland-maps-120.md)
-90. [Claude] [scan: NO (citations move, answers must not)] **Cites that name a section the cited lines do not sit in** -- checker fixed 726bb7e1, live (367 -> 84 disagreements); NOT TO BUILD further: item 73's section tree replaces it; the leftover list is 73's conversion checklist. [file](followups/90-cite-section-mismatch.md)
 66. [Claude] [Steph: (a), (d)] [scan: NO] **A price check beside the fit** -- (A) and (b) LIVE (d1d8c03f, 77d466a0). Waits on Steph: (a) filter default ON?, (d) a "value looks too low" mark. Claude owes the production backfill re-run after migration 0145 (not recorded as done). [file](followups/66-price-check.md)
 71. [Claude] [scan: NO unless it finds a siting rule] **Building-code editions** -- checked 2026-10-16/11-03 (1686bbd3): no change to what the screen checks. Open: (a) re-cite fire_access_max_ft from 2022 to 2025 OFC 503.1.1 once its text is read; (b) read Oregon's R302.2 townhouse text when the book is out. [file](followups/71-building-code-editions.md)
 17. [Claude] [Steph: (c) HUMAN_TODO 28; HUMAN_TODO 25C] [scan: YES] **Washington County: drafts reviewed; publish, then the county map** -- (a)(b)(b2)(d)(e)(f) DONE and live. Open: (c) Forest Grove waits on Steph's six PDFs; 25C city questions; Tualatin Ch.58 path, Hillsboro flag_lot, Tigard sub-area maps, Jan 2027 drift check (leftovers not re-verified 11-13). [file](followups/17-washington-county-drafts.md)
@@ -168,7 +168,6 @@ the full one.)
 115. [Claude] [Steph] **Tables, superscripts and footnotes in the readable text, Tualatin pilot** -- tables + superscripts/footnotes BUILT + LIVE (8bc86bdc, df9346d5, 6c599e3f); Steph's table review workbook (sent 10-24) not yet imported; open: page-check cards, other cities, footnote-to-cell links. [file](followups/115-readable-tables-footnotes.md)
 114. [Claude] **Batch-fix the logged text corrections** -- 'Suggest a correction' box BUILT 145c1f46 (no checker, Steph 10-24); batch-fix when notes accumulate (queue not checked 11-13). [file](followups/114-text-corrections.md)
 73. [Claude] [Steph] [scan: NO] **The code library as a public, structured repository** -- STRUCTURING ROLLOUT DONE 2026-10-31 (batch 8 WashCo 07fa1e17, tables 67b9aaa4); hard leftovers kept as known gaps (see file). Hosting PARKED (Steph 2026-11-01: 'Not ready to publicize'). [file](followups/73-code-library.md)
-54. [Steph] [scan: NO] **Code-change reader on the Claude API credit ($100/month)** -- Steph picked it 2026-10-07 and declined the other two offered. [file](followups/54-code-change-reader.md)
 55. [Steph] [scan: NO] **Expansion scouting on the credit item 54 leaves** -- background scouting; waits until we choose a place to encode. [file](followups/55-expansion-scouting.md)
 22. [Steph] [scan: YES if Milwaukie 22 ft aisle adopted] **Portland aisle 20 ft** -- Portland DONE (bacea669, run 44); open: Milwaukie 22 ft aisle, waits on Steph (no ruling on file 11-13). [file](followups/22-portland-aisle.md)
 32. [Steph] [(B) Copilot-able after a yes] [scan: NO] **Windows CPU spikes** -- measured: bursts come from test runs and hooks; waits on Steph. [file](followups/32-windows-cpu.md)
@@ -182,5 +181,3 @@ the full one.)
 
 ## 3. Copilot queue -- low priority, not time-sensitive
 
-23. [Copilot] [scan: NO] **Page check** -- SHIPPED 2026-09-30 (a203e9f1). [file](followups/23-page-check.md)
-16. [Copilot] [PARKED] [scan: NO] **Partial re-screen** -- SHIPPED 50a0ecc2 2026-09-25; PARKED -- ask before firing. [file](followups/16-partial-rescreen.md)

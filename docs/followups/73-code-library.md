@@ -23,3 +23,4 @@ KNOWN GAPS, left on purpose (fix one only when it causes a real problem):
 PARKED -- Steph 2026-11-01: "Not ready to publicize". Do not re-offer until Steph raises it.
 HOSTING, when Steph is ready -- its own GitHub repo our apps read as a dependency,
 CC0 on the text, Steph to pick the tooling licence; keep rulings/encoding private.
+   11-29: item 90 (cites naming a section their lines do not sit in) closed into this item; its 68-row leftover list is in git (docs/followups/90-cite-section-mismatch.md before 2026-11-29).
