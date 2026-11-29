@@ -4320,3 +4320,35 @@
     No change to the screen: nothing holds a Beaverton lot on the 10 ft.
     flats/config/driveway_lot_line.yaml keeps the S12 place only.
   source: Steph 2026-11-28 (chat, via the coordinator's rulings-1128 answers)
+- id: 2026-11-28-hillsboro-pud-parking-court-red
+  kind: ruling
+  date: 2026-11-28
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Hillsboro's South Hillsboro (12.65.520.G, 12.65/12.65.520.txt#L30-L31)
+    and Witch Hazel Village South (12.68.520.E, 12.68/12.68.520.txt#L23-L24)
+    plan districts say parking courts "may be approved as part of a PUD
+    application". May a quadplex on an ordinary existing lot (not a PUD) in
+    those plan areas use a parking court?
+  ruling: '"Red"'
+  effect: >-
+    In the nine South Hillsboro base zones (R-10, R-8.5, R-7, R-6, R-4.5,
+    MR-1, MR-2, MR-3, MU-VTC) a lot inside drawn_areas
+    south_hillsboro_plan_district, and in the seven WHVS base zones (R-10,
+    R-8.5, R-7, R-6, R-4.5, MR-1, MR-2) a lot inside drawn_areas
+    whvs_plan_district (Metro UGB_history 2018 WHVS addition, checked against
+    Figure 12.68.020-A, plus 1S210CC01301 the figure also encloses), fails
+    check parking_court with no relief: RED. A lot either line cuts stays
+    held off GREEN. Hillsboro defines no "parking court" (12.01.500
+    Definitions, cdc.12.01.general.txt#L17 on; whole-text grep 2026-11-28:
+    only 12.65.520.G and 12.68.520.E use the words), so no layout is excused
+    by definition: a stall row entered straight off a side alley is held a
+    court too (RED).
+  source: Steph 2026-11-28 (chat)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/hillsboro.yaml
+    - flats/score/court_ban.py
+    - flats/score/screen.py
+    - flats/score/relief.py
