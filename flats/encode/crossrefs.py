@@ -205,6 +205,139 @@ _WRAPPED = re.compile(
 )
 
 
+#: A reference keyword whose number is not on its own line (FOLLOWUPS 222).
+#: Extraction ends a printed line at the column edge, so "See Section" closes
+#: one line and "9.0100" opens the next -- Gresham's Table 4.0130 prints its
+#: whole "All other uses" row that way, seven cells of "See Section" above
+#: seven of "9.0100", and line-by-line matching read none of them. The keyword
+#: ends the line, or is followed by a column gap (two spaces or more) and then
+#: by no digit: a table row's next cell. "this Section shall" is prose using
+#: the word, not a wrap, and is not matched.
+_DANGLING_KEYWORD = re.compile(
+    r"\b(?:Chapters?|Sections?|Subsections?|Titles?|Articles?|Divisions?)"
+    r"(?=\s*$|\s{2,}(?=\S)(?!\d))"
+)
+#: A number on the line after: dotted (a decimal never stands alone under a
+#: "See Section"), or bare only where it opens the line. A measurement --
+#: "12.5 ft", "10'" -- is not a section number.
+_WRAPPED_NUMBER = re.compile(
+    rf"(?<![\w.$])(?P<num>{_NUM})(?![\w.]*\s*(?:ft\b|feet|foot|%|percent|sq\b|[′'’]))"
+)
+
+
+def _wrapped_refs(lines: Sequence[str]) -> Iterator[tuple[int, str]]:
+    """References whose keyword ends one printed line and whose number opens the next.
+
+    Yields ``(line, ref)`` with ``line`` the keyword's (1-based). Prose wraps
+    one keyword, and its number must be the first thing on the next line --
+    "of Section" / "10.1700, the standards" -- or a stray figure further along
+    would be paired with it. A table row wraps several, one per cell, and the
+    numbers under them are paired in order; there a number must carry a dot,
+    which is the guard :data:`_REF` already uses against table cells. A number
+    the line-by-line pass already reads on its own (three dotted groups) is
+    not yielded again.
+    """
+    for i in range(len(lines) - 1):
+        keys = list(_DANGLING_KEYWORD.finditer(lines[i]))
+        if not keys:
+            continue
+        nxt = lines[i + 1]
+        found = [m for m in _WRAPPED_NUMBER.finditer(nxt)]
+        if len(keys) == 1 and keys[0].end() == len(lines[i].rstrip()):
+            lead = nxt.lstrip().lstrip("(")
+            found = [m for m in found[:1] if lead.startswith(m.group("num"))]
+            # "...under this Section" / "10. Fences ..." is a list item
+            # opening the next line, not Section 10.
+            # Nor is "Fire & Life Safety Division" / "8445 SW Elligsen Road"
+            # (TVFR's guide, line 14-15) Division 8445: a street address.
+            found = [
+                m for m in found
+                if "." in m.group("num").rstrip(".")
+                or not re.match(r"[.)]|\s+(?:[NS][EW]?|[EW])\s", nxt[m.end():])
+            ]
+        else:
+            found = [m for m in found if "." in m.group("num")]
+        for _, m in zip(keys, found):
+            ref = m.group("num").rstrip(".")
+            if _REF.fullmatch(ref) or (ref.isdigit() and len(ref) < 2):
+                continue
+            yield i + 1, ref
+
+
+def _cell_refs(
+    cells: Iterable[object], lines: Sequence[str], counted: dict[tuple[int, str], int]
+) -> Iterator[tuple[int, str]]:
+    """References a table cell prints across more than one line (FOLLOWUPS 222).
+
+    A table cell is read across, line by line, so its words are interleaved
+    with the next cell's and a reference split over two of its lines exists
+    only in the cell. ``cells`` are :class:`flats.provenance.tables.Cell`, as
+    the readable-sections tooling stores them: ``text`` the cell's words and
+    ``lines`` the section lines they came from. ``counted`` holds what the line
+    passes already found at each ``(line, ref)``; a cell reference is yielded
+    only where none of its lines already gave it, and consumes one if so.
+    """
+    for cell in cells:
+        own = sorted(set(getattr(cell, "lines", ()) or ()))
+        if len(own) < 2 or own[0] < 1 or own[-1] > len(lines):
+            continue
+        for m in _REF.finditer(getattr(cell, "text", "")):
+            ref = (m.group("named") or m.group("abbrev") or m.group("dotted")).rstrip(".")
+            if not ref or ref.isdigit() and len(ref) < 2:
+                continue
+            # "Maximum FAR / 1.4 to 1" read down a cell is a ratio, not a
+            # section: an abbreviation before a one- or two-place decimal.
+            if m.group("abbrev") and re.fullmatch(r"\d\.\d{1,2}", ref):
+                continue
+            hit = next((n for n in own if counted.get((n, ref), 0) > 0), None)
+            if hit is not None:
+                counted[(hit, ref)] -= 1
+                continue
+            yield own[0], ref
+
+
+def mentions_in(
+    text: str, cells: Iterable[object] = ()
+) -> Iterator[tuple[int, str, str | None]]:
+    """Every reference a document makes: ``(line, ref, caption)``.
+
+    The line-by-line pass this ledger always made, then the two it could not
+    see (FOLLOWUPS 222): a reference wrapped onto the next printed line, and a
+    reference inside a table cell that spans lines. A caption is only read on
+    the line pass; a wrapped or cell reference resolves without one.
+    """
+    lines = text.splitlines()
+    counted: dict[tuple[int, str], int] = defaultdict(int)
+    for n, line in enumerate(lines, start=1):
+        for m in _REF.finditer(line):
+            ref = (m.group("named") or m.group("abbrev") or m.group("dotted")).rstrip(".")
+            if not ref or ref.isdigit() and len(ref) < 2:
+                continue
+            counted[(n, ref)] += 1
+            yield n, ref, _mention_caption(line, m)
+    for n, ref in _wrapped_refs(lines):
+        counted[(n, ref)] += 1
+        counted[(n + 1, ref)] += 1
+        yield n, ref, None
+    for n, ref in _cell_refs(cells, lines, counted):
+        yield n, ref, None
+
+
+def table_cells(store: ProvenanceStore | None = None) -> dict[str, tuple[object, ...]]:
+    """The cells of every table the page and text checks passed, by section file.
+
+    Slow (the whole table check runs, about two minutes), so the ledger asks
+    for it once in :func:`main` and the tests pass cells in directly. A table
+    that was refused is not read: its cells may join words from two columns.
+    """
+    from flats.provenance.tables import tables
+
+    return {
+        path: tuple(c for t in found if t.shown for c in t.cells)
+        for path, found in tables(store).items()
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class Dangling:
     """One reference this corpus makes and cannot follow."""
@@ -826,8 +959,16 @@ def _answers(
     return ids, headings
 
 
-def dangling(layer: Layer, store: ProvenanceStore | None = None) -> list[Dangling]:
-    """Every reference this layer's documents make that the store cannot open."""
+def dangling(
+    layer: Layer,
+    store: ProvenanceStore | None = None,
+    cells: dict[str, tuple[object, ...]] | None = None,
+) -> list[Dangling]:
+    """Every reference this layer's documents make that the store cannot open.
+
+    ``cells`` (from :func:`table_cells`) adds references that only a table
+    cell spanning lines prints; without it the table pass is skipped.
+    """
     store = store or ProvenanceStore()
     # A layer owns the documents in its own directory, and no others.
     # ``p.startswith(f"{layer.layer}/")`` is true of every document in the
@@ -863,23 +1004,19 @@ def dangling(layer: Layer, store: ProvenanceStore | None = None) -> list[Danglin
 
     for path, text in texts.items():
         here = cited.get(path, {})
-        for n, line in enumerate(text.splitlines(), start=1):
-            for m in _REF.finditer(line):
-                ref = (
-                    m.group("named") or m.group("abbrev") or m.group("dotted")
-                ).rstrip(".")
-                if not ref or ref.isdigit() and len(ref) < 2:
-                    continue
-                if _resolves(ref, ids, headings, _mention_caption(line, m)):
-                    continue
-                mentions[ref] += 1
-                sources[ref][path.removeprefix(f"{layer.layer}/")] += 1
-                near = _near(n, here)
-                if near:
-                    binding[ref] += 1
-                    for name in near:
-                        beside[ref][name] += 1
-                sample[ref].setdefault(path.removeprefix(f"{layer.layer}/"), line.strip()[:160])
+        lines = text.splitlines()
+        for n, ref, caption in mentions_in(text, (cells or {}).get(path, ())):
+            if _resolves(ref, ids, headings, caption):
+                continue
+            line = lines[n - 1]
+            mentions[ref] += 1
+            sources[ref][path.removeprefix(f"{layer.layer}/")] += 1
+            near = _near(n, here)
+            if near:
+                binding[ref] += 1
+                for name in near:
+                    beside[ref][name] += 1
+            sample[ref].setdefault(path.removeprefix(f"{layer.layer}/"), line.strip()[:160])
 
     def _ordered(ref: str) -> tuple[str, ...]:
         return tuple(
@@ -945,13 +1082,15 @@ def state_law(layer: Layer, store: ProvenanceStore | None = None) -> dict[str, i
 
 
 def survey(
-    layers: Sequence[Layer] | None = None, store: ProvenanceStore | None = None
+    layers: Sequence[Layer] | None = None,
+    store: ProvenanceStore | None = None,
+    cells: dict[str, tuple[object, ...]] | None = None,
 ) -> list[Dangling]:
     store = store or ProvenanceStore()
     chosen = layers if layers is not None else list(load_rules().values())
     rows: list[Dangling] = []
     for layer in chosen:
-        rows.extend(dangling(layer, store))
+        rows.extend(dangling(layer, store, cells))
     rows.sort(key=lambda d: (tuple(-n for n in d.rank), d.layer, d.ref))
     return rows
 
@@ -1132,11 +1271,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     binding_only = "--binding" in args
     slack_only = "--slack" in args
+    no_tables = "--no-tables" in args
     args = [a for a in args if not a.startswith("--")]
 
     layers = load_rules()
     chosen = [layers[a.strip("/")] for a in args] if args else list(layers.values())
-    rows = survey(chosen)
+    # The written ledger always reads table cells; --no-tables is for a quick look.
+    rows = survey(chosen, cells=None if no_tables and args else table_cells())
     off = {lid for lid, layer in layers.items() if not layer.eligible}
     for line in render(rows, binding_only=binding_only, slack_only=slack_only, off=off):
         print(line)
