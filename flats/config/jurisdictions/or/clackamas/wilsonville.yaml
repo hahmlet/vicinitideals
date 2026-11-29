@@ -3701,6 +3701,35 @@ zones:
 # References beside an encoded value that cannot reach this building
 # (crossrefs ledger, flats/encode/crossrefs.py).
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence.
+  "6409":
+    outcome: other_building
+    note: >-
+      Section 6409(a) of the federal Spectrum Act: "a Section 6409(a) Co-Location/Modification
+      Permit constitutes a federally-mandated modification to the underlying permit or approval
+      for the subject tower or base station" (4/4.813.txt#L4; 4.planning.txt#L19092). Wireless
+      towers.
+  "6.200":
+    outcome: procedure
+    note: >-
+      Nuisance abatement, "as provided in WC 6.200 et seq.", in the tree removal chapter
+      (4.planning.txt#L17815, #L17817, #L17941). Enforcement; trees themselves hold no lot
+      (rulings.yaml 2026-11-01-trees-ignored-entered-per-lot).
+  "6.204":
+    outcome: other_building
+    note: >-
+      Noise control: uses must meet DEQ "and W.C. 6.204 governing noise control"
+      (4.planning.txt#L10355, #L10526, #L18617). An operating limit, takes no ground.
+  "6.150":
+    outcome: other_building
+    note: >-
+      "Signs allowed in Subsections 6.150(1) and (2) Wilsonville Code for special events"
+      (4.planning.txt#L14026, #L14316). Signs.
+  "1.012":
+    outcome: procedure
+    note: >-
+      "Fines for a violation shall be imposed according to WC 1.012." (4.planning.txt#L18301,
+      #L14417). Enforcement.
   # FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer.
   "2.190":
     outcome: procedure

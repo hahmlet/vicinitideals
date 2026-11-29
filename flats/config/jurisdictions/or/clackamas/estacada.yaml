@@ -89,6 +89,23 @@ code:
   allow_thin: true
 
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence.
+  "16.72.020":
+    outcome: other_building
+    note: >-
+      "Pole signs, as defined in EMC 16.72.020, are prohibited." (16.34/16.34.060.txt#L40,
+      16.35/16.35.050.txt#L43, 16.38/16.38.060.txt#L43). Signs.
+  "16.92":
+    outcome: other_building
+    note: >-
+      "Home occupation as defined in EMC 16.92" (16.16/16.16.020.txt#L35,
+      16.16/16.16.030.txt#L15, 16.25/16.25.020.txt#L35). A business use inside a dwelling.
+  "16.108.050":
+    outcome: procedure
+    note: >-
+      Time extensions of an approval: "Time extensions shall be subject to EMC 16.108.050"
+      (16.52/16.52.020.txt#L48) and subdivision phase extensions (16.116/16.116.010.txt#L191-L193).
+      Process only.
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "16.72":
     outcome: other_building

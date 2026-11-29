@@ -445,6 +445,97 @@ readings:
     fingerprint: 426989dc0589940f
 crossrefs:
 
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows -------------------
+  # Ruled from the citing sentence; the target is not held.
+  "16.61.010":
+    outcome: procedure
+    note: >-
+      Decision-making procedures for plats and property line adjustments
+      (16.63/16.63.040.txt#L5, 16.63/16.63.140.txt#L17). Process only.
+  "16.61.020":
+    outcome: procedure
+    note: >-
+      "the Type I administrative procedure described in Section 16.61.020"
+      (16.34/16.34.060.txt#L33, 16.44/16.44.020.txt#L379, 16.63/16.63.140.txt#L8). Process only;
+      tiers are rulings.yaml 2026-10-14-review-tiers.
+  "16.61.030":
+    outcome: procedure
+    note: >-
+      "Type II procedure, pursuant to Section 16.61.030" for environmental review permits,
+      wireless facilities and land divisions (16.32/16.32.080.txt#L4, 16.34/16.34.060.txt#L41,
+      16.44/16.44.020.txt#L388, 16.63/16.63.050.txt#L13). Process only.
+  "16.61.040":
+    outcome: procedure
+    note: >-
+      Type III quasi-judicial procedure for plan and district map amendments and large wireless
+      facilities (16.67/16.67.030.txt#L6, 16.44/16.44.020.txt#L396). Process only.
+  "16.61.050":
+    outcome: procedure
+    note: >-
+      Type IV procedure for annexation and legislative amendments (16.67/16.67.020.txt#L4,
+      16.12/16.12.030.txt#L994). Process only.
+  "16.61.070":
+    outcome: other_path
+    note: >-
+      Partitions and middle housing land divisions (16.12/16.12.030.txt#L1199,
+      16.44/16.44.130.txt#L7). A plat; no pod declares plat: unit_lots.
+  "16.61.090":
+    outcome: procedure
+    note: >-
+      "Traffic impact studies shall conform to the standards and procedures in Section
+      16.61.090" (16.63/16.63.050.txt#L46), a land division submittal. A study, not ground.
+  "92":
+    outcome: other_path
+    note: >-
+      ORS Chapter 92, subdivisions and partitions: plat filing, surveys, property line
+      adjustments (16.63/16.63.020.txt#L49, 16.63/16.63.060.txt#L15, 16.63/16.63.080.txt#L49,
+      16.12/16.12.030.txt#L1047). A plat; no pod declares plat: unit_lots.
+  "16.2":
+    outcome: other_path
+    note: >-
+      Article 16.2, Land Use Districts, cited from the land division chapter: lots created
+      must meet the district's lot standards (16.63/16.63.060.txt#L10, #L45, #L49;
+      16.63/16.63.140.txt#L33). The district chapters themselves are held and encoded
+      (16.22 residential and the rest); the citing sentences are about a plat.
+  "16.3":
+    outcome: other_path
+    note: >-
+      "(See also Article 16.3 and relevant portions of the Comprehensive Plan.)" and sensitive
+      lands in the land division submittal (16.63/16.63.050.txt#L148, #L242). A plat.
+  "16.45":
+    outcome: other_building
+    note: >-
+      Chapter 16.45 signs, in the definitions of sign terms (16.12/16.12.030.txt#L404, #L543,
+      #L1673, #L1771). Signs.
+  "16.51":
+    outcome: procedure
+    note: >-
+      Chapter 16.51 drainage, in the definitions of drainage terms (16.12/16.12.030.txt#L379,
+      #L585, #L698). Definitions for a drainage plan; no standard on the lot in these lines.
+  "49":
+    outcome: misread
+    note: >-
+      Title 49 of the Code of Federal Regulations, cited in definitions of hazardous materials
+      and passenger vehicles (16.12/16.12.030.txt#L914, #L1382, #L2150). Federal definitions,
+      no section of this code.
+  "571.3":
+    outcome: misread
+    note: >-
+      Not a section: "Marijuana does not include industrial hemp as defined in Oregon Revised
+      Statutes 571.300" (16.12/16.12.030.txt#L1163) and "Title 49 ... Section 571"
+      (L1382), cut short by extraction.
+  "12.06":
+    outcome: other_building
+    note: >-
+      Chapter 12.06 Small Wireless Facilities in the right-of-way (16.44/16.44.020.txt#L53,
+      #L120). Not a dwelling.
+  "13":
+    outcome: other_path
+    note: >-
+      Metro UGMFP Title 13, Habitat Conservation Areas, named as the source of the Natural
+      Resources Overlay's maps (16.34/16.34.010.txt#L7, 16.34/16.34.020.txt#L5, #L71-L88). The
+      overlay chapter 16.34 is held and is what applies; Title 13 is the regional plan behind
+      it.
   # --- two accessory-use references out of the district use table ----------
   "16.69.020":
     outcome: other_building

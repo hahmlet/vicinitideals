@@ -421,6 +421,37 @@ definitions:
 # lot-of-record relief, and no Gladstone zone resolves lot_of_record_relief, so such a lot is already
 # held to the zone minimum. Reading it can admit lots, never reject one the screen admits.
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence.
+  "17.06.155":
+    outcome: misread
+    note: >-
+      A renumbered section that is held: "'Residence' means a dwelling unit as defined in GMC
+      Section 17.06.155" (17.06/17.06.445.txt#L3), and the dwelling unit definition now at
+      17.06.140 says "Formerly 17.06.155" (17.06/17.06.140.txt#L10). Read there.
+  "706.09":
+    outcome: other_path
+    note: >-
+      "The Metro 2040 Design Type designations provided in the following footnotes are only for
+      use when making an adjustment pursuant to Subsection 706.09(E)(5)(a)."
+      (17.25/17.25.090.txt#L188, and four repeats to L216). An adjustment the applicant asks
+      for; the screen never assumes one.
+  "15.28":
+    outcome: other_building
+    note: >-
+      "Occupancy of such equipment is subject to a temporary permit under GMC Chapter 15.28
+      (Temporary Dwellings)" (17.10/17.10.030.txt#L49, 17.12/17.12.030.txt#L45,
+      17.14/17.14.030.txt#L36). A recreational vehicle lived in temporarily.
+  "17.78":
+    outcome: other_building
+    note: >-
+      "Home occupations shall be subject to GMC Chapter 17.78 (Home Occupations)"
+      (17.10/17.10.030.txt#L85, 17.12/17.12.030.txt#L81, 17.14/17.14.030.txt#L42). A business
+      use inside a dwelling.
+  "17.52":
+    outcome: other_building
+    note: >-
+      "In addition to the standards of GMC Chapter 17.52 (Signs)" (17.22/17.22.070.txt#L13-L14).
+      Signs.
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "12.02":
     outcome: procedure

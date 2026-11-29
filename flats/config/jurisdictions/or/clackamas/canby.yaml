@@ -1892,6 +1892,125 @@ code:
 #   state wetland layers show none within 200 ft (clackamas-overlay-check, 2026-11-18). An
 #   unmapped wetland that later meets DSL's criteria is the same removal-fill risk any city carries.
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
+  # (the target is not held, except where a note names the held text).
+  "16.55":
+    outcome: other_building
+    note: >-
+      Wireless telecommunications: collocations, microcells and monopoles "pursuant to the
+      standards and requirements of Chapter 16.55" in every commercial and industrial use list
+      (cmc.16.22.010.txt#L103, cmc.16.32.010.txt#L61-L69, and nine more files). Not a dwelling.
+  "16.45":
+    outcome: other_building
+    note: >-
+      "Food Cart Pods: Pursuant to the standards and requirements of Chapter 16.45"
+      (cmc.16.22.010.txt#L105, cmc.16.24.010.txt#L47, cmc.16.28.010.txt#L45). Not a dwelling.
+  "16.21.030":
+    outcome: other_building
+    note: >-
+      Garage standards of the residential design chapter. "The standards in sections 16.21.030
+      through 16.21.050 apply to single family dwellings, manufactured homes, and two family
+      dwellings (duplexes)" (cmc.16.21.020.txt#L3); the other mention is the infill-home rule
+      inside that set (cmc.16.21.050.txt#L11). A four-unit building is none of them.
+  "16.08.120":
+    outcome: other_building
+    note: >-
+      "Self-Storage/Mini-Storage Warehouse Units. As defined in 16.04.547. (See 16.08.120)"
+      (cmc.16.30.010.txt#L33). Storage units.
+  "16.80":
+    outcome: other_building
+    note: >-
+      "Mobile home subdivisions, subject to the standards and criteria of Division IV and
+      Chapter 16.80" (cmc.16.74.020.txt#L9). Mobile homes.
+  "2.80.020":
+    outcome: other_building
+    note: >-
+      "Approved Public Art Murals as defined in CMC Chapter 2.80.020" (cmc.16.41.020.txt#L31,
+      cmc.16.49.030.txt#L37). A mural on a wall, takes no ground.
+  "10.3.15":
+    outcome: misread
+    note: >-
+      Not a reference: the 1984 ordinance's numbering in history notes, "(Ord. 740 section
+      10.3.15 [part], 1984)" (cmc.16.12.010.txt#L39, cmc.16.12.020.txt#L3). Same as 10.3.05.
+  "10.3.24":
+    outcome: misread
+    note: >-
+      Not a reference: "(... Ord. 740 section 10.3.24(B), 1984 ...)" history notes in chapter
+      16.22 (cmc.16.22.020.txt#L9 and two more). Same as 10.3.05.
+  "10.3.28":
+    outcome: misread
+    note: >-
+      Not a reference: "Ord. 740 section 10.3.28(A), 1984" / "10.3.28(B)" history notes in
+      chapter 16.28 (cmc.16.28.020.txt#L9 and two more). Same as 10.3.05.
+  "10.3.29":
+    outcome: misread
+    note: >-
+      Not a reference: "Ord. 740 section 10.3.29(A), 1984" history notes in chapter 16.30
+      (cmc.16.30.010.txt#L33, cmc.16.30.020.txt#L11 and one more). Same as 10.3.05.
+  "10.3.31":
+    outcome: misread
+    note: >-
+      Not a reference: "Ord. 740 section 10.3.31" history notes in chapter 16.32
+      (cmc.16.32.010.txt and two more). Same as 10.3.05.
+  "10.3.35":
+    outcome: misread
+    note: >-
+      Not a reference: "(Ord. 740 section 10.3.35 (B), 1984)" and "(C)" history notes in the PUD
+      overlay chapter (cmc.16.36.020.txt#L3, cmc.16.36.030.txt#L3). Same as 10.3.05.
+  "10.4.40":
+    outcome: misread
+    note: >-
+      Not a reference: "(Ord. 740 section 10.4.40(...)" history notes in chapter 16.64
+      (cmc.16.64.010.txt and three more). Same as 10.3.05.
+  "10.5.30":
+    outcome: misread
+    note: >-
+      Not a reference: "(Ord. 740 section 10.5.30[part], 1984)" history notes in chapter 16.74
+      (cmc.16.74.010.txt and two more). Same as 10.3.05.
+  "10.5.60":
+    outcome: misread
+    note: >-
+      Not a reference: "(Ord. 740 section 10.5.60(A), 1984)" history notes in chapter 16.76
+      (cmc.16.76.020.txt and two more). Same as 10.3.05.
+  # The Canby Fire District guide cites the Oregon Fire Code by section. The state layer rules
+  # each one against the Clackamas Fire guide's restatement (_state.yaml crossrefs); the same
+  # rulings apply here, with Canby's own dead-end length (rulings.yaml
+  # 2026-11-10-canby-fire-dead-end-300).
+  "503.1.1":
+    outcome: other_path
+    note: >-
+      The 150-foot route rule, screened statewide as fire_access_max_ft (_state.yaml). Canby's
+      guide adds the sprinkler exception (cfd.conditions-of-construction.txt#L74-L77), which
+      only relieves; sprinklers are not assumed (Steph 2026-10-01, as the state ruling).
+  "503.2.5":
+    outcome: other_path
+    note: >-
+      Dead-end fire road turnaround (cfd.conditions-of-construction.txt#L117-L121). The screen
+      builds no fire road on a lot and reads the street's dead end with Canby's 300 ft
+      (rulings.yaml 2026-11-10-canby-fire-dead-end-300; flats/config/fire_roads.yaml).
+  "503.3":
+    outcome: other_path
+    note: >-
+      Fire lane signs and markings (cfd.conditions-of-construction.txt#L160, #L164), on a fire
+      road on the site -- the screen builds none (as _state.yaml 503.3).
+  "505.1":
+    outcome: procedure
+    note: >-
+      Address numbers on the building (cfd.conditions-of-construction.txt#L196, #L205). No ground
+      (as _state.yaml 505.1).
+  "506.1":
+    outcome: procedure
+    note: >-
+      Key box (Knox box) where access is restricted (cfd.conditions-of-construction.txt#L420,
+      #L422). No ground (as _state.yaml 506.1).
+  "903.3.1.3":
+    outcome: other_path
+    note: >-
+      NFPA 13D sprinkler standard, named twice as a relief: the sprinklered-building exception to
+      fire access (cfd.conditions-of-construction.txt#L76) and the one- and two-family exception
+      from an aerial apparatus road (L270-L272). Sprinklers are not assumed, and the aerial road
+      applies only to buildings "exceeding 30-feet ... in height" (L234-L239, OFC D105.1); the
+      pods are 26 ft and under (flats/config/pods/pod56x36.yaml#L22).
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "10.1.20":
     outcome: misread

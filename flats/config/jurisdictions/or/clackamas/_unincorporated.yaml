@@ -609,6 +609,68 @@ readings:
       mistaken for that chapter being finished.
     fingerprint: b52241822f35253a
 crossrefs:
+  # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---------------------
+  # Ruled from the citing sentence; the target section is not held. Each is a use-table
+  # line naming another use, a procedure, or state session law.
+  "819":
+    outcome: other_building
+    note: >-
+      "Recyclable Drop-Off Sites, subject to Section 819" and "Transfer Stations, subject to
+      Section 819" in the district use tables (315/315.04.txt#L732, 316/316.04.txt#L423, #L515,
+      510/510.05.txt#L744, and four more files). Not a dwelling.
+  "1010":
+    outcome: other_building
+    note: >-
+      "Signs, subject to Section 1010" in the district use tables (315/315.04.txt#L901,
+      316/316.04.txt#L487, 510/510.05.txt#L1069, and four more files). Signs.
+  "1010.13":
+    outcome: other_building
+    note: >-
+      "[28] Temporary signs regulated under Subsection 1010.13(A) are a primary use."
+      (315/315.04.txt#L1130, 316/316.04.txt#L667, 510/510.05.txt#L1341, and four more). Signs.
+  "906":
+    outcome: other_building
+    note: >-
+      "Chapter 906, Oregon Laws 2007" -- the tenant payment when a manufactured dwelling park
+      closes (zdo.825.txt#L21, #L26). Session law on park closures; money, not ground, and not
+      this building (as ZDO 825 itself, round 5).
+  "837":
+    outcome: other_building
+    note: >-
+      "Mobile Vending Units, subject to Section 837" (510/510.05.txt#L549 and four more files).
+      Not a dwelling.
+  "808":
+    outcome: other_building
+    note: >-
+      "Cemeteries, subject to Section 808" and "Crematories" (315/315.04.txt#L71,
+      316/316.04.txt#L66, #L108). Not a dwelling.
+  "805":
+    outcome: other_building
+    note: >-
+      "Schools, subject to Section 805" (315/315.04.txt#L780, 316/316.04.txt#L451). Not a
+      dwelling.
+  "813":
+    outcome: other_building
+    note: >-
+      "Recreational Vehicle Camping Facilities, subject to Section 813" (315/315.04.txt#L684,
+      316/316.04.txt#L416, and one more). Not a dwelling.
+  "818":
+    outcome: other_building
+    note: >-
+      "Surface Mining, subject to Section 818" (316/316.04.txt#L494 and two more files). Not a
+      dwelling.
+  "1307.07":
+    outcome: procedure
+    note: >-
+      Application submittal requirements: "In addition to the submittal requirements identified
+      in Subsection 1307.07(C), an application for design review shall include:"
+      (1102/1102.02.txt#L3; zdo.1103.txt, zdo.703.txt, zdo.707.txt). Paperwork, no standard.
+  "1002":
+    outcome: procedure
+    note: >-
+      "An engineering geologic study, if required pursuant to Section 1002, Protection of
+      Natural Features, or 1003, Hazards to Safety" in the design review submittal list
+      (1102/1102.02.txt#L7). A study to file; 1002.02's own reach is ruled below.
   # --- eight references standing beside a standard, ruled 2026-08-27 -------
   # They were the last eight at the time. Section 316 added four more on
   # 2026-09-08; those are grouped separately below rather than merged in,

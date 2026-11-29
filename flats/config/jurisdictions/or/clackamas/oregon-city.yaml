@@ -346,6 +346,37 @@ readings:
       percentages, one kind of standard, and neither takes ground from a lot.
     fingerprint: 9d0cce7cbdf30a67
 crossrefs:
+  # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
+  # (the target is not held).
+  "12.08":
+    outcome: other_path
+    note: >-
+      OCMC 12.08, Public and Street Trees: a new middle housing development "shall install one
+      street tree in accordance with OCMC 12.08" (17.zoning.txt#L5152-L5157), heritage trees
+      (L3586-L3591) and right-of-way trees (L9443). A street tree stands in the right-of-way or
+      planter strip, and no tree limit holds a lot (rulings.yaml
+      2026-11-01-trees-ignored-entered-per-lot).
+  "17.20.030":
+    outcome: misread
+    note: >-
+      Not a reference: the code's own "17.20.020, 17.20.030 Reserved." heading and its history
+      note, "repealed §§ 17.20.020 and 17.20.030" (17.zoning.txt#L5756, #L5878-L5880).
+  "1.20":
+    outcome: procedure
+    note: >-
+      "OCMC 1.20 Civil Infractions and 1.24 Code Enforcement" (17.zoning.txt#L9973, #L14194).
+      Enforcement.
+  "17.49.10":
+    outcome: procedure
+    note: >-
+      The functional values a Natural Resource Overlay District remediation plan must not lose
+      (17.zoning.txt#L13312-L13321). Inside the NROD, a review criterion; no new distance.
+  "10.32":
+    outcome: fetch
+    note: >-
+      "Property owners shall ensure compliance with the traffic sight obstruction requirements
+      in Chapter 10.32" (17.zoning.txt#L15646, beside fence and wall heights; 16.12/16.12.019.txt).
+      A vision area -- the corpus-wide gap (FOLLOWUPS 161); not held.
   "16.08.065":
     outcome: narrows_only
     note: >-
