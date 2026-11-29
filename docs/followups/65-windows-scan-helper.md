@@ -16,3 +16,11 @@
    /root/lockwatch.log, every 5 min since 2026-10-10).
 - Steph 2026-11-08 GO in principle: idle check from 1 AM every 10 min, process only if unused, stop at 10 AM; Steph can also message 'available' ad hoc. Research (shared design with rented machines, native vs WSL2) running -> ../vicinitideals-worktrees/compute-research.md; build after it.
 - RESEARCH DONE 2026-11-08: run in WSL2 (not native Windows -- memory guard Linux-only, maths libraries differ); ~half of 137 overnight; same job board as 46 (+1.5-2 days). Steph approves: WSL2 install (one reboot), 24 GB/12-14 thread cap, 1 AM scheduled task (+ wake from sleep?), PC awake overnight, 'lend now'/'stop now' shortcuts. [Steph] OFFERED: start with the PC first.
+- Steph 2026-11-29: widen to a small home pool -- spare laptop (i7-13620H, 16 threads, 16 GB) and micro PC (i7-8700T,
+  12 threads, 16 GB) on Linux, plus a manual "compute mode" toggle on the main PC (kill non-critical loads, take chunks
+  in long blocks: overnight / away). Coordinator view: no new cluster manager and no Slurm/Kubernetes; HTCondor is the
+  off-the-shelf fit (made for borrowing desktops while the owner is away) but our one job type fits this item's own
+  chunk board. Rules: helpers only ever take restartable read-only chunks of a bound (never release/promote/DB);
+  every part stamped with machine, code sha and data-snapshot hash, refused on mismatch; a chunk not back in time
+  returns to 137; proof run identical to 137 per machine. Micro PC may instead take over the ci-runner (138) job to
+  free the host. Memory upgrades declined (RAM ~$500/32 GB). Waits on Steph: go, Linux installs.
