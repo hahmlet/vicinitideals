@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     # Base URL used when building links inside email bodies (verify / reset).
     # Must match the public-facing domain (viciniti.deals in prod, localhost in dev).
     app_base_url: str = "https://viciniti.deals"
+    # The one account that may edit the factory pages (Materials under each plan;
+    # DECISIONS O-pages in Factory-Sim: "Steph's own account only, for now").
+    # Every other signed-in account sees them read-only. Compared case-blind.
+    factory_editor_email: str = "stephenjketch@gmail.com"
     # Token lifetimes
     email_verify_token_max_age_seconds: int = 60 * 60 * 24  # 24 hours
     password_reset_token_max_age_seconds: int = 60 * 30      # 30 minutes

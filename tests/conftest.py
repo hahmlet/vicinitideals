@@ -189,6 +189,8 @@ def _test_db_url() -> str:
         # suite fails at collection with an undefined-schema error.
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS flats"))
+        # Factory pages (app/models/factory.py) have their own schema too.
+        conn.execute(text("CREATE SCHEMA IF NOT EXISTS factory"))
         conn.commit()
     Base.metadata.create_all(sync_engine)
     sync_engine.dispose()
