@@ -887,7 +887,11 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert slide in said and space in said
     # the open space is no quadfit overlay: the bridge reads it off the lot's shape
     assert not any("open_space" in key for key in quadfit_specs if key.startswith("clackamas"))
-    assert {t.key: t.red_ruling for t in TRACED} == {"clackamas_open_space": space}
+    assert {t.key: t.red_ruling for t in TRACED} == {
+        "clackamas_open_space": space,
+        "milwaukie_flood_metro": "",
+        "west_linn_flood_metro": "",
+    }
     import flats.score.screen as screened
 
     assert space in Path(screened.__file__).read_text(encoding="utf-8")
@@ -895,3 +899,100 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         Path(__file__).resolve().parents[1] / "config" / "jurisdictions" / "or" / "clackamas" / "_unincorporated.yaml"
     ).read_text(encoding="utf-8")
     assert slide in notes and flood in notes and space in notes
+
+
+# --- Metro's flood map in Milwaukie and West Linn (FOLLOWUPS 202, 222) -------
+
+MIL_FLOOD = "or/clackamas/milwaukie/title18-metro-flood.geojson"
+WL_FLOOD = "or/clackamas/west-linn/ch27-metro-flood.geojson"
+
+#: The three lots pdx-flood-left found GREEN beside a flood line (Metro RLIS
+#: taxlots, EPSG:2913, to 0.1 ft): Milwaukie 9340 SE Stanley, 0.3 ft off
+#: FEMA's AE line; West Linn 1009 9th St, which Metro's FEMA copy covers and
+#: the city's FMA layer touches at 0 sq ft; West Linn 18880 Nixon Ave, which
+#: Metro's 1996 flood map reaches by 373 sq ft and the city layer misses.
+FLOOD_GREENS = {
+    "12E30AD04301": (
+        "milwaukie", MIL_FLOOD,
+        "POLYGON ((7662296 659120.3, 7662136.1 659125.4, 7662137.4 659190.4, 7662297.3 659185.3, 7662296 659120.3))",
+    ),
+    "31E02AC01201": (
+        "west_linn", WL_FLOOD,
+        "POLYGON ((7650282.6 617641.6, 7650219.7 617807.5, 7650318.5 617845, 7650417.3 617882.4, "
+        "7650462.4 617763, 7650282.6 617641.6))",
+    ),
+    "21E24BA00300": (
+        "west_linn", WL_FLOOD,
+        "POLYGON ((7654788.7 635181.5, 7654778.2 635201, 7654769.4 635221.4, 7654762.3 635242.4, "
+        "7654946 635291.7, 7654953.6 635225.7, 7654788.7 635181.5))",
+    ),
+}
+
+
+@pytest.mark.parametrize(("key", "file", "quote", "says"), [
+    (
+        "milwaukie_flood_metro", MIL_FLOOD, "or/clackamas/milwaukie/18.flood-hazard.txt#L437",
+        "The February 1996 flood inundation area identified by the Metro Water Quality and Flood "
+        "Management Area maps are incorporated by reference",
+    ),
+    (
+        "west_linn_flood_metro", WL_FLOOD, "or/clackamas/west-linn/02/02.030.txt#L461",
+        "the area of inundation for the February 1996 flood",
+    ),
+])
+def test_metro_s_flood_map_is_the_layer_the_code_adopts_and_says_so(key, file, quote, says) -> None:
+    """Milwaukie's regulatory floodplain is FEMA's base flood OR the February
+    1996 flood on Metro's maps (MMC 18.08.010, 18.12.020.B); West Linn's flood
+    management area includes both (CDC 02.030). quadfit measured FEMA's line
+    alone. Each file is Metro's Title 3 layer as published, EDGE_FT 0."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.file == file and area.red_ruling == ""  # a closer look, as FEMA's fringe is
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite
+    assert AREAS[key] is area and key not in BY_KEY
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"] and not doc.get("drawn")
+    src = doc["source"]
+    assert "Title_3_Land" in src["layer"] and src["where"] == "FEMA=1 OR FLOOD96=1"
+    store = ProvenanceStore()
+    assert says in " ".join(store.quote(quote).split())
+    feats = doc["features"]
+    assert {f["properties"]["FIELDS"] for f in feats} == {"FEMA", "FLOOD96", "FEMA+FLOOD96"}
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_milwaukie_defines_its_floodplain_by_both_maps() -> None:
+    said = " ".join(ProvenanceStore().quote("or/clackamas/milwaukie/18.flood-hazard.txt#L360-L368").split())
+    assert "The land area inundated by the base flood on the Flood Insurance Rate Map (FIRM), or" in said
+    assert "The land area inundated by the February 1996 flood on the Metro Water Quality and Flood Management Area maps" in said
+
+
+@pytest.mark.parametrize("tlid", sorted(FLOOD_GREENS))
+def test_the_three_flood_greens_are_a_closer_look(tlid) -> None:
+    """Each was GREEN; each is on Metro's flood map past the 0.5 ft rim, so
+    each is YELLOW, never RED. Another city's lot, or one with no shape:
+    nothing."""
+    import shapely
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+
+    city, file, wkt = FLOOD_GREENS[tlid]
+    [area] = [t for t in TRACED if t.file == file]
+    on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
+    assert traced_permits_on(on) == (area.key,) and open_space_on(on) == ()
+    other = "gladstone"
+    assert traced_permits_on({**on, "jurisdiction": other}) == ()
+    assert traced_permits_on(row(jurisdiction=city)) == ()
+    facts = lot_from_row(on).facts
+    assert facts.resource_permits == (area.key,)
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)

@@ -204,6 +204,7 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_principal_arterial_ft": "right-of-way to centerline, principal arterial",
     "row_to_centerline_named_ft": "right-of-way to centerline, by street",
     "row_to_centerline_other_ft": "right-of-way to centerline, other streets",
+    "row_to_centerline_every_street_width_ft": "right-of-way width every street takes",
     "row_to_centerline_class_by": "street classes for right-of-way, whose plan",
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
@@ -420,6 +421,20 @@ _F: tuple[FieldDef, ...] = (
         "The distance from the centre line for every street a "
         "row_to_centerline_named_ft list leaves out, where the code states one "
         "(King City 16.80.060 A.2.g, \"All other city streets -- Twenty-five feet\"). "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_every_street_width_ft",
+        "length_ft",
+        "The WHOLE right-of-way width, both sides of the centre line together, "
+        "that the code requires every street to be dedicated to by default, "
+        "whatever its class or name: Milwaukie MMC 19.708.1.D.3 and 19.708.2 "
+        "take the \"Full-Width Cross-Section\" of the Public Works Standards, "
+        "whose table 5.0030 prints right-of-way up to 89 feet. Held as printed; "
+        "half of it is a distance every street line reaches at the least, a "
+        "street a row_to_centerline_named_ft list holds included (the deeper of "
+        "the two governs). "
         + _ROW_TO_CENTERLINE,
         False,
     ),
@@ -2363,6 +2378,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_principal_arterial_ft",
         "row_to_centerline_named_ft",
         "row_to_centerline_other_ft",
+        "row_to_centerline_every_street_width_ft",
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",

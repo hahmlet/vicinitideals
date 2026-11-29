@@ -93,10 +93,31 @@ def row(half: float | None, washington: str | None, public: bool = True, names=N
     }
 
 
-def strip(rules, layer: str, zone: str, half: float | None, names=None, classes=None, public: bool = True) -> float:
+class _TableOnly:
+    """A zone's resolution with the every-street width hidden: what its
+    street-name table reads on its own (Milwaukie 19.501.2.A without the
+    19.708 full-width dedication that is deeper than every row of it)."""
+
+    def __init__(self, res) -> None:
+        self._res = res
+
+    def get(self, field, *args):
+        if field == dedication.EVERY_STREET_WIDTH_FIELD:
+            return None
+        return self._res.get(field, *args)
+
+    def __getattr__(self, name):
+        return getattr(self._res, name)
+
+
+def strip(
+    rules, layer: str, zone: str, half: float | None, names=None, classes=None, public: bool = True,
+    table_only: bool = False,
+) -> float:
     """The strip the lot's front line gives up under ``layer``'s ``zone``."""
     lot = lot_from_row(row(half, None, public, names, classes or {}))
-    out = dedicated(lot.edges, rules.resolve(layer, zone))
+    res = rules.resolve(layer, zone)
+    out = dedicated(lot.edges, _TableOnly(res) if table_only else res)
     (front,) = [e for e in out.edges if e.cls is EdgeClass.front]
     return front.dedication_ft
 
@@ -561,12 +582,40 @@ def test_an_otherwise_green_lot_stays_green_with_the_flag_beside_it(corpus, monk
     ],
 )
 def test_milwaukie_reads_its_major_streets(rules, street, distance) -> None:
-    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=street) == distance
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=street, table_only=True) == distance
+
+
+# --- Milwaukie (19.708 full-width dedication; FOLLOWUPS 222) ---------------
+#
+# 19.708.1.D.3 dedicates every street to the Public Works Standards and
+# 19.708.2 makes the default the full-width cross-section; PWS 5.0030 prints
+# up to 89 ft. No Milwaukie class map is held, so every street takes 44.5 ft
+# from its centre line, deeper than every 19.501.2.A row.
+
+
+@pytest.mark.parametrize(
+    "street", [["KING RD"], ["LOGUS RD"], ["HARRISON ST"], ["MCLOUGHLIN BLVD"], ["WAVERLY CT"], None]
+)
+def test_milwaukie_every_street_takes_the_full_width_dedication(rules, street) -> None:
+    assert rules.resolve(MILWAUKIE, "R-MD").get(dedication.EVERY_STREET_WIDTH_FIELD) == 89
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=street) == 44.5
+    # The strip is the shortfall against the street's existing half-width.
+    assert strip(rules, MILWAUKIE, "R-MD", 30.0, names=street) == pytest.approx(14.5)
+    assert strip(rules, MILWAUKIE, "R-MD", 50.0, names=street) == 0.0
+
+
+def test_the_every_street_floor_holds_under_a_deeper_named_row() -> None:
+    rule = dedication.Rule(classes={}, class_by=None, named=(("KING RD", 50.0),), other=None, floor=44.5)
+    assert rule.required(["KING RD"], {}) == 50.0
+    assert rule.required(["OAK ST"], {}) == 44.5
+    assert rule.deepest() == 50.0
+    assert dedication.rule_of({dedication.EVERY_STREET_WIDTH_FIELD: 60}).required(["X ST"], {}) == 30.0
 
 
 def test_milwaukie_unread_street_takes_the_deepest(rules) -> None:
-    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None) == 40
-    assert strip(rules, MILWAUKIE, "R-MD", None, names=["KING RD"]) == 40
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None) == 44.5
+    assert strip(rules, MILWAUKIE, "R-MD", None, names=["KING RD"]) == 44.5
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None, table_only=True) == 40
 
 
 def test_milwaukie_lists_all_twenty_nine_rows(rules) -> None:
@@ -1438,11 +1487,13 @@ def test_a_side_stretch_reads_by_the_side_of_its_end_street() -> None:
 
 
 def _named_strip(rules, layer, zone, names, on) -> float:
+    """The named table's own strip (Milwaukie's 19.708 floor hidden)."""
     r = row(0.0, None, names=names, classes={})
     entry = json.loads(r["road_widths_json"])[0]
     r["road_widths_json"] = json.dumps([[*entry, on]])
     lot = lot_from_row(r)
-    (front,) = [e for e in dedicated(lot.edges, rules.resolve(layer, zone)).edges if e.cls is EdgeClass.front]
+    res = _TableOnly(rules.resolve(layer, zone))
+    (front,) = [e for e in dedicated(lot.edges, res).edges if e.cls is EdgeClass.front]
     return front.dedication_ft
 
 

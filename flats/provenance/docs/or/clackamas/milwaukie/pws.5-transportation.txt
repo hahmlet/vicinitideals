@@ -1,0 +1,246 @@
+5.0015  Half  Street Plus Travel Lane Construction
+
+                                 Half-streets will only be approved when the abutting or opposite frontage property is
+                                 undeveloped, and the full improvement will be provided with development of the abutting or
+                                 opposite (upon right                                -of-way dedication) frontage property. Where such a street is justified, the
+                                 right-of-way and pavement width will be determined by the City Engineer. In no case will the
+                                 pavement width required be less than that necessary to provide 2 lanes of traffic to pass at a     safe
+                                 distance.
+
+                                 Development on an unimproved street will be responsible for constructing a continuous, City
+                                 standard street connection to the nearest developed (publicly maintained) street.
+
+                                 5.0016  Street Classification
+
+                                 Chapter 5 of the TSP establishes the city’s multimodal functional classification system, including
+                                 the roadway classification in Figure          5-6. All streets                 within the C         ity will be classified as designated
+                                 in the TSP. The functional classification for any street not listed will be                                            determined by the City
+                                 Engineer.
+
+                                 5.0017  Design Speed
+
+                                 Design speeds for each street classification will be as follows.
+
+                                                                                                                                                                                                               Design Speeds
+                                                                                                                          Street Class                                                                                                                                                                                             Speed
+                                                        Arterial (all subclassifications)                                                                                                                                                                                                                              35 - 45 MPH
+                                                        Collector                                                                                                                                                                                                                                                      25 - 35 MPH
+                                                        Neighborhood Route/Local/Cul-de-sac                                                                                                                                                                25 MPH or based on minimum 150-200
+                                                                                                                                                                                                                                                                                       ft stopping sight distance.
+
+                                 Where existing traffic conditions identify speeds in excess of design speeds listed, then the higher
+                                 speed will be used for design purposes.
+5.0020  HORIZONTAL/VERTICAL CURVES, AND GRADES
+
+                                 5.0021  Horizontal Curves
+
+                                 Horizontal curve alignments will meet the minimum radius requirements shown in the following
+                                 tables.
+
+                                                                                                                                                                            Minimum Radius Requirements
+                                                                                                                                Arterial (all subclassifiations) and Collector Streets
+                                                                Design
+                                                                 Speed                                                          Friction                                           E= -4%                                         -2.5%                                              0%                                      2.5%                                         4.0%                                        6.0%
+                                                                  (MPH)                                                  Factor (F)                                                                                                                                Centerline radius (ft)
+                                                                          25                                                                                                                                                                   0.165                                                                                                                                                    333                                                                                                      298                                                                                                      252                                                                                                      219                                                                                                      203                                                                                                      185
+                                                                          30                                                                                                                                                                   0.160                                                                                                                                                    500                                                                                                      444                                                                                                      375                                                                                                      324                                                                                                      300                                                                                                      273
+                                                                          35                                                                                                                                                                   0.155                                                                                                                                                    710                                                                                                      628                                                                                                      527                                                                                                      454                                                                                                      419                                                                                                      380
+                                                                          40                                                                                                                                                                   0.150                                                                                                                                                    970                                                                                                      853                                                                                                      711                                                                                                      609                                                                                                      561                                                                                                      508
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       5-5
+
+                                                                                               45                                                                                                                                                                   0.145                                                                                                                                1286                                                                                  1125                                                                                                      931                                                                                                      794                                                                                                      730                                                                                                      658
+                                                                                               50                                                                                                                                                                   0.140                                                                                                                                1667                                                                                  1449                                                                                  1190                                                                                  1010                                                                                                      926                                                                                                      833
+                                                                                               55                                                                                                                                                                   0.130                                                                                                                                2241                                                                                  1921                                                                                  1551                                                                                  1301                                                                                  1186                                                                                  1061
+
+                                                                                                                                                          Neighborhood Routes, Local Streets, and Cul-de-sacs
+                                                                                  Design
+                                                                                   Speed                                                                            Friction                                                          E= -4%                                                       -2.5%                                                           0%                                                  2.5%                                                     4.0%                                                     6.0%
+                                                                                    (MPH)                                                                  Factor (F)                                                                                                                                                                        Centerline radius (ft)
+                                                                                               25                                                                                                                                                                   0.252                                                                                                                                                    196                                                                                                      184                                                                                                      165                                                                                                      150                                                                                                      143                                                                                                      134
+                                                                                               30                                                                                                                                                                   0.221                                                                                                                                                    332                                                                                                      306                                                                                                      272                                                                                                      244                                                                                                      230                                                                                                      214
+
+                                           Where superelevation is used, street curves will be designed as determined/approved by the City
+                                           Engineer for maximum superelevation rate of 0.04. If terrain dictates sharp curvature, a
+                                           maximum superelevation rate of 0.06 is justified if the curve is long enough according to
+                                           AASHTO’s A Policy on Geometric Design of Highways and Streets to provide an adequate
+                                           superelevation transition.
+
+                                           Request for design speeds less than 25 MPH will be determined/approved by the City Engineer
+                                           based on topography, right-of-way, or geographic conditions for the applicant. Request must
+                                           show that a reduction in centerline radius will not compromise safety.
+
+                                                                F = friction factor
+                                                                E = superelevation, in feet                                                                                                                                                                                                                                                                                                                   R =       V                                                                      2
+                                                                R = centerline radius, in feet                                                                                                                                                                                                                                                                                       15(E + F)
+                                                                V = design speed, in MPH
+
+                                           5.0022  Vertical Curves
+
+                                           Vertical curve length will be based on guidance design criteria in AASHTO’s A Policy on
+                                           Geometric Design of Highways and Streets which includes design speed, crest vertical curve, and
+                                           sag vertical curve. Stopping sight distance for crest and sag vertical curves will be based on sight
+                                           distance and headlight sight distance, respectively.
+
+                                           All vertical curves will be parabolic,          and the length will meet the minimum length required for
+                                           each location.
+
+                                           5.0023  Grades
+
+                                           Maximum grades for each street classification will be as follows except as approved by the City
+                                           Engineer:
+
+                                                                                                                                                                                                 Street Class                                                                                                                                                                        Maximum
+                                                                                                                                                                                                                                                                                                                                                                                                Grade
+
+                                                                                                               Arterial (all subclassifications)                                                                                                                                                                                                                                                                                                                                                           8%
+                                                                                                               Collector                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               10%
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       5-6
+
+                                                          Neighborhood Route / Local / Cul-        de-                                                                                                      15%
+                                                          sac
+
+                      The minimum                                   grade for all streets will be 0.0075 ft per foot (0.75%); however, in all cases street
+                      grades will allow for proper and adequate drainage. Cul-          de-sac "bulbs" will have a minimum
+                      slope of 0.0075 ft per foot (0.75%). Any grade change of more than 1% will be      accomplished with
+                      vertical curves.
+5.0030  STREET DESIGN STANDARDS
+
+Street design elements and dimensional standards for street cross sections by functional classification will
+be as follows:
+
+                                                                                          Street Design Elements and Standards
+                                                         Full-Width                                                                                        Individual Street Elements
+                    Street                                Right-of-                       Travel Lane                              Bike                  On-Street                     Landscape                               Sidewalk                              Sidewalk
+         Classification                                         Way                            (Center                            Lane                      Parking                            Strips                        Curb Tight                               Setback
+                                                        Dimension                                 Lane)
+   Arterial (all                                              54'-89'                            11'-12'                            5'-6'                        6'-8'                           3'-5'                              8'-10'                                     6'
+   subclassifications)                                                                         (12'-13')
+   Collector                                                  40'-74'                            10'-11'                            5'-6'                        6'-8'                           3'-5'                                   8'                                    6'
+   Neighborhood                                               20'-68'                                 10'                              5'                        6'-8'                           3'-5'                                  5’                                     5'
+   Local                                                      20'-68'                          8' or 10'                               5'                        6'-8'                           3'-5'                                  5’                                     5'
+   Truck Route                                                34'-89'                            11'-12'                            5'-6'                        6'-8'                           3'-5'                              8'-10'                          Per Street
+                                                                                               (12'-13')                                                                                                                                                       Classification
+   Transit Route                                              30'-89'                            10'-12'                            5'-6'                        6'-8'                           3'-5'                        Per Street                            Per Street
+                                                                                               (12'-13')                                                                                                                 Classification                        Classification
+
+The following standards augment the dimensional standards contained in the table above and may
+increase the width of an individual street element and/or full  -width right-of-way dimension.
+
+1.                               A minimum                                    10-                                       ft travel lane width will be provided on local streets with no on-street parking.
+
+2.                               Where travel lanes are next to a curb line, an additional 1 ft of travel lane width will be provided.
+           Where a travel lane is located between curbs, an additional 2 ft of travel lane width will be provided.
+
+3.                               Where shared lanes or bicycle boulevards are planned, up to an additional 6 ft of travel lane width
+           will be provided.
+
+4.                               Bike lane widths may be reduced to a minimum of 4 ft where unusual circumstances exist, as
+           determined by the City Engineer, and where such a reduction would not result in a safety hazard.
+
+5.                               Center turn lanes are not required for truck and bus routes on street classifications other than arterial
+           roads.
+
+6.                               On-street parking in industrial zones will have a minimum width of 8 ft.
+
+7.                               On-street parking in commercial zones will have a minimum width of 7 ft.
+
+8.                               On-street parking in residential zones will have a minimum width of 6 ft.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       5-7
+
+9.                               Sidewalk widths may be reduced to a minimum of 4 ft for short distances for the purpose of avoiding
+           obstacles within the public right-of-way including, but not limited to, trees and power poles.
+
+10.           Landscape strip widths will be measured from the back         of curb to the                               front of sidewalk.
+
+11.           Where landscape strips are required, street trees will be provided with                                 a minimum of every 40 ft in
+           accordance with Section 5.0093 of these standards, selected from the approved s               treet tree list on the
+           city’s website, and planted according to the City of Milwaukie Standard Drawing 513.
+
+12.           Where water quality treatment is provided within the public right  -of-way, the landscape strip width
+           may be increased to accommodate the required treatment area.
+
+13.           A minimum of 6 inches will be required between a property line and the street element that abuts it;
+           e.g., sidewalk or landscape strip.
+
+14.           An 8' wide multiuse on-                                                      street pathway can be substituted for the bike lane and setback sidewalk.  A
+           10’ wide multiuse on         -street pathway can be substituted for the bike lane and curb tight sidewalk.
+
+15.           Bike lanes, landscape strips, sidewalk widths, and sidewalk setback widths may vary to meet th       e
+           BLTS/PLTS thresholds established in the TSP.
+
+                       •                                           Bicycle Classifications                (see TSP Figure 5-3 Bike Classification Map)
+
+                                                i.                         All bicycle classifications: BLTS 1
+
+                       •                                           Pedestrian Classifications (see TSP Figure 5-2 Pedestrian Classification Map)
+
+                                                i.                         Major City Walkways: PLTS 1
+
+                                               ii.                         All other pedestrian classifications: PLTS 2
+
+16.           On-street parking on local streets in residential zones adjacent to middle housing, community service
+           use, or other uses as allowed by code and as approved by the City Engineer may include diagonal
+           parking, with minimum dimensions as provided in the table below. Diagonal parking would be
+           allowed as determined by the City Engineer, where sufficient right   -of-way exists outside of the paved
+           street area, and where it would not result in a safety hazard.
+
+                                                                                      Street Parking Design Standards
+
+     Angle (A)                                                                           Width (B)                                             Curb Length (C)                                                            Depth (D)
+
+     Full and Mid-Size Vehicles
+
+     0° (parallel)                                                                       8                                                     22                                                                         8
+
+     30°                                                                                 8                                                     16                                                                         16.5
+
+     45°                                                                                 8                                                     11.5                                                                       18.5
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       5-8
+
+      60°                                                                                     8                                                        9.5                                                                            19
+
+      90° (perpendicular)                                                                     8                                                        8                                                                              18
+
+      Compact Size Vehicles
+
+      0° (parallel)                                                                           7                                                        20                                                                             7
+
+      30°                                                                                     7                                                        14                                                                             14.5
+
+      45°                                                                                     7                                                        10                                                                             16.5
+
+      60°                                                                                     7                                                        8.5                                                                            17
+
+      90° (perpendicular)                                                                     7                                                        7                                                                              16
+
+The City Engineer will determine the full-                     width cross section for a specific street segment based on
+functional classification using the dimensions and standards stated above. The full-                    width cross section is
+the sum total of the widest dimension of all individual street elements. If the City Engineer determines
+that a full-           width cross section is not appropriate or feasible, the City Engineer may first reduce individual
+street elements to the minimum dimensions and standards stated above. If necessary to further reduce
+the street cross section width, the City Engineer may eliminate individual street elements on one or both
+sides of the street in accordance with Figure 10  -1 of the TSP. When making a street design determination
+that varies from the full-width cross section, the City Engineer will consider the following:
+
+1.                               Options and/or needs for environmentally beneficial and/or green street designs.
+
+2.                               Multimodal street improvements identified in the TSP.
+
+3.                               Street design alternative preferences identified in Chapter 10 of the TSP, specifically regarding
+            sidewalk and landscape strip improvements.
+
+4.                               Existing development pattern and proximity of existing structures to the right-of-way.
+
+5.                               Existing right-of-way dimensions and topography.

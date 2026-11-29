@@ -172,6 +172,16 @@ NAMED_FIELD = "row_to_centerline_named_ft"
 #: one (King City's "All other city streets").
 OTHER_FIELD = "row_to_centerline_other_ft"
 
+#: The WHOLE right-of-way width the code requires of every street by
+#: default, whatever its class or name, printed as a width (Milwaukie MMC
+#: 19.708.2: the default is the "Full-Width Cross-Section", the sum of the
+#: maximum dimensions of every street element, which Public Works Standards
+#: 5.0030 prints as a right-of-way of up to 89 feet). Half of it is a floor
+#: every street line reaches, a named one included: a yard listed by name is
+#: measured to the building, the dedication moves the lot line, and the
+#: deeper of the two governs.
+EVERY_STREET_WIDTH_FIELD = "row_to_centerline_every_street_width_ft"
+
 #: Whose TSP map ranks the classes the code reads.
 CLASS_BY_FIELD = "row_to_centerline_class_by"
 
@@ -195,6 +205,7 @@ LOT_AREA_FIELD = "min_lot_sqft_before_dedication"
 #: Every field this module reads.
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
+    EVERY_STREET_WIDTH_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -946,10 +957,18 @@ class Rule:
     #: a row limited to one stretch (:func:`stretch_of`) holds unless the
     #: line is read off it.
     labels: tuple[str, ...] = ()
+    #: Half of :data:`EVERY_STREET_WIDTH_FIELD`: the distance every street
+    #: line reaches at the least, listed by name or not.
+    floor: float | None = None
 
     def deepest(self) -> float:
         """The deepest distance the zone states: what an unread line takes."""
-        return max([*self.classes.values(), *(ft for _, ft in self.named), *([self.other] if self.other is not None else [])])
+        return max([
+            *self.classes.values(),
+            *(ft for _, ft in self.named),
+            *([self.other] if self.other is not None else []),
+            *([self.floor] if self.floor is not None else []),
+        ])
 
     def _by_class(self, classes: Mapping[str, str | None]) -> float:
         bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
@@ -976,6 +995,14 @@ class Rule:
         """
         if self.named and names is None:
             return self.deepest()
+        return max(self._required(names, classes, on_stretch), self.floor or 0.0)
+
+    def _required(
+        self,
+        names: Sequence[str] | None,
+        classes: Mapping[str, str | None],
+        on_stretch: Mapping[str, bool | None] | None,
+    ) -> float:
         if not self.named:
             return self._by_class(classes) if self.classes else (self.other or 0.0)
         listed = dict(self._listed(on_stretch or {}))
@@ -1061,7 +1088,9 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     if rules.get(WIDTH_FIELD) is True:
         named = [(n, ft / 2.0) for n, ft in named]
     other = _number(rules.get(OTHER_FIELD))
-    if not classes and not named and other is None:
+    every = _number(rules.get(EVERY_STREET_WIDTH_FIELD))
+    floor = every / 2.0 if every is not None else None
+    if not classes and not named and other is None and floor is None:
         return None
     by = rules.get(CLASS_BY_FIELD)
     rows = _designation_rows(rules.get(DESIGNATION_FIELD))
@@ -1075,6 +1104,7 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         by_designation=rows,
         unstated=tuple(unstated),
         labels=tuple(labels),
+        floor=floor,
     )
 
 
@@ -1145,6 +1175,7 @@ __all__ = [
     "MIN_MEASURED",
     "NAMED_FIELD",
     "OTHER_FIELD",
+    "EVERY_STREET_WIDTH_FIELD",
     "PRIVATE_TYPES",
     "READS",
     "STREETS_FROM",

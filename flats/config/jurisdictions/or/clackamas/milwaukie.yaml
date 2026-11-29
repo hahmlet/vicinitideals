@@ -916,6 +916,24 @@ code:
     # Definitions, an enforcement clause and one delegated computation. Thin
     # by measurement and thin in fact.
     allow_thin: true
+  # FOLLOWUPS 222 (fetched 2026-11-28): the public-facility chapter that says
+  # whether the 19.501.2.A strip is dedicated, the flood chapter, the tree code.
+  - id: "19.700.public-facility-improvements"
+    url: https://ecode360.com/print/MI4969?guid=43863213
+    title: "MMC Chapter 19.700 - Public Facility Improvements"
+  - id: "18.flood-hazard"
+    url: https://ecode360.com/print/MI4969?guid=43859863
+    title: "MMC Title 18 - Flood Hazard Regulations"
+  - id: "16.32.tree-code"
+    url: https://ecode360.com/print/MI4969?guid=43858977
+    title: "MMC Chapter 16.32 - Tree Code"
+  # 19.708.2 hands every street's cross section to the Public Works
+  # Standards; Section 5's table is what the default full-width section is.
+  - id: "pws.5-transportation"
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    title: "Public Works Standards (2026) - Section 5 Transportation, 5.0015-5.0030"
+    start: "5.0015  Half  Street"
+    end: "5.0040  PAVEMENT DESIGN"
 
 defaults:
   entrance_faces_street:
@@ -941,8 +959,10 @@ defaults:
   # that row; anywhere else the row holds along the whole street, and
   # Harrison Street, listed at 40 and at 30 for two stretches, takes 40
   # unless read off the first (FOLLOWUPS 77, flats/geom/dedication.py
-  # stretch_of). A street the table leaves out takes none. A street line
-  # whose street cannot be named takes the deepest, 40 feet.
+  # stretch_of). A street the table leaves out takes no added yard, but
+  # every street takes the full-width dedication below (19.708), the deeper
+  # of the two governing; a street line whose street cannot be named takes
+  # the deepest.
   row_to_centerline_named_ft:
     value:
       - ["Firwood Street (55th Ave. to Stanley Ave.)", 25]
@@ -978,9 +998,31 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43861924
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.501/19.501.2.txt#L5-L38"
-  # LOT AREA AND THE STRIP (FOLLOWUPS 77). 19.501.2.A is a yard, but the
-  # chapter that would say whether the strip is also dedicated (19.700,
-  # public facility improvements) is not held, so the screen takes it as
+  # DEDICATION ON EVERY STREET (FOLLOWUPS 222, read 2026-11-28). Chapter
+  # 19.700 applies to new construction in all zones (19.702.1.D) and no
+  # exemption in 19.702.4 reaches a new 4-unit building. Off the downtown
+  # PAR streets, "Street right-of-way must be dedicated to the public for
+  # street purposes in accordance with the Public Works Standards"
+  # (19.708.1.D.3), and 19.708.2 makes the default the "Full-Width
+  # Cross-Section," the sum of the maximum dimensions of every street
+  # element; the City Engineer may narrow it, a discretionary step this
+  # does not take. PWS 5.0030 prints that full-width right-of-way by class:
+  # arterial 54'-89', collector 40'-74', neighborhood route and local
+  # 20'-68', truck route 34'-89', transit route 30'-89'. FLATS holds no
+  # Milwaukie street-class map (TSP Figure 5-6), so every street is unranked
+  # and takes the widest, 89 feet (ruling 2026-10-14-road-dedication: an
+  # unranked street at its worst case). Half of it, 44.5 feet from the
+  # centre line, is what every street line reaches; the downtown zones' PAR
+  # streets go to the same Public Works Standards (19.708.1.C) and are
+  # unread past them, so they take it too.
+  row_to_centerline_every_street_width_ft:
+    value: 89
+    cite: Milwaukie MMC 19.708.1.D.3 and 19.708.2, right-of-way dedicated per the Public Works Standards, default the full-width cross-section; PWS 5.0030, full-width right-of-way up to 89 ft (arterial, truck and transit routes), the sum of the widest dimension of every street element
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    retrieved: '2026-11-28'
+    quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L112-L130,L228-L230"
+  # LOT AREA AND THE STRIP (FOLLOWUPS 77). 19.501.2.A is a yard, and 19.708
+  # (above) dedicates the right-of-way, so the screen takes the strip as
   # handed over: the lot area the coverage cap is measured on loses it.
   # 19.504.2 lets a dedication take a lot below the minimum lot area, so
   # that one check reads the whole lot.

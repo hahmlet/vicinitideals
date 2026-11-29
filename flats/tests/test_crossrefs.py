@@ -299,11 +299,13 @@ def test_a_section_symbol_is_part_of_the_heading(
     # goes red the day somebody does the work, which is the wrong direction
     # for a test to point.
     #
-    # 16.32 stands in its place and carries no prediction: it is Milwaukie's
-    # tree code, another title again, and it is here because a reference in a
-    # held document names it. If it is ever fetched, replace it with whatever
+    # 16.32, the tree code, stood here until it was fetched (FOLLOWUPS 222,
+    # 2026-11-28). 19.905, conditional uses, stands in its place and carries
+    # no prediction: 19.300's pointer lists name it, and once a sibling
+    # chapter's number stopped counting as a heading of 19.300 it listed as
+    # what it is, unfetched. If it is ever fetched, replace it with whatever
     # else the ledger still lists rather than loosening the check.
-    assert "16.32" in refs
+    assert "19.905" in refs
 
 
 def test_only_the_section_symbol_earns_that(layers: dict[str, Layer]) -> None:
@@ -746,6 +748,13 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 48.025(B)(6)(a) applies to curb cuts: a plan, numbered by table,
         # not a codified chapter (drive-spacing, FOLLOWUPS 178, 2026-11-13).
         "or/clackamas/west-linn/tsp.access-spacing.txt",
+        # The same TSP's roadway cross sections, Exhibits 6-9, and Milwaukie's
+        # Public Works Standards Section 5, which MMC 19.708.2 hands every
+        # street's cross section to: a plan and a design manual, numbered by
+        # exhibit and by their own 5.00xx, not codified chapters (FOLLOWUPS
+        # 222, 2026-11-28).
+        "or/clackamas/west-linn/tsp.cross-sections.txt",
+        "or/clackamas/milwaukie/pws.5-transportation.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).
