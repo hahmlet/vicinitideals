@@ -1371,6 +1371,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: stand in front behind the 10 ft yard within S11's half (60.05.60.2).
     #: Quadfit draws no court against the building.
     "parking_front_share_allowed": 4,
+    #: 0 -> 5 on 2026-11-28 (rel13): flats/corner-court-223 (FOLLOWUPS 223): the
+    #: Multnomah Title 33 pocket zones R5, R7, R10, R20 and RF keep the court behind
+    #: every street's building line (33.266.120.C.1.a(1)); FLATS draws it, quadfit
+    #: draws no court against a building line (Portland holds it at city level).
+    "parking_behind_building_lines": 5,
 }
 
 
