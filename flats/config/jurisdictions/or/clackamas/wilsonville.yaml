@@ -1812,9 +1812,16 @@ zones:
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences"
       quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L496,L498"
     setback_street_side_ft:
-      value: 10
-      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences"
-      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L496,L499"
+      # 4.169(.01): corner lots "must meet the front yard setback for
+      # principal buildings on both streets" (4.169.txt#L2). This zone prints
+      # its own street-side yard (10 ft, the Design Book, old-town-residential-design-standards.txt#L496,L499); whether 4.169 reaches past it is
+      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
+      # printed figure and the front is held (coordinator 2026-11-29). Moot
+      # today: no lot in this zone is green.
+      value: 15
+      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences (the front figure), on both streets by WDC 4.169(.01)"
+      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L491-L492"
+      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
     max_coverage_pct:
       # "All built structures are not to exceed 40% lot coverage", and for
       # townhouses it "is calculated based on the overall townhouse project,
@@ -2032,10 +2039,12 @@ zones:
     # "For townhouses the minimum lot width at building line and minimum
     # street frontage is 20 feet in all PDR zones" -- the pod on four
     # unit lots, `unit_lots`. Encoded 2026-11-29 (FOLLOWUPS 232, rel14-b);
-    # before that the PDR blocks held frontage alone. The screen measures
-    # width as the MEAN distance between side lot lines (4.001(165), the
-    # code's own definition, quadfit `lot_width_measure: mean_width`),
-    # not at the building line the table names (4.001(42)).
+    # before that the PDR blocks held frontage alone. The width is measured
+    # AT THE BUILDING LINE the table names (4.001(42), "parallel to the front
+    # lot line"; on a vacant lot the front setback line), quadfit
+    # `lot_width_measure: building_line`, as Gresham's tables are read: the
+    # table is the more specific statement than 4.001(165)'s mean. Until
+    # 2026-11-29 it was the mean, which passes a lot narrow at the street.
     min_lot_width_ft:
       value: 80
       quote: "or/clackamas/wilsonville/4/4.124.txt#L92-L94,L104"
@@ -2931,6 +2940,23 @@ zones:
           when: [unit_lots]
           quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
           via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+    min_average_lot_width_ft:
+      # This table prints "lot width" and names no line, so the code's own
+      # definition measures it: 4.001(165), "the mean horizontal distance
+      # between the side lot lines" (4.001.txt#L297) -- an average. From
+      # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
+      # building line, the line the R, OTR and PDR tables name, so the mean is
+      # held here as its own row beside it. Nothing measures it yet, so it
+      # holds the lot (screen LOT_WIDTH_HELD_WHERE, flag MEASURE-LOT-WIDTH-LINE,
+      # coordinator 2026-11-29): never a pass, never a red.
+      value: 40
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
+      via: "or/clackamas/wilsonville/4/4.001.txt#L297"
+      variants:
+        - value: 20
+          when: [unit_lots]
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
+          via: "or/clackamas/wilsonville/4/4.001.txt#L297"
     min_lot_depth_ft:
       # The one column where all three rows agree, so the sub-district
       # question does not reach it.
@@ -3023,9 +3049,15 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
           via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
     setback_street_side_ft:
-      value: 10
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      # 4.169(.01): corner lots "must meet the front yard setback for
+      # principal buildings on both streets" (4.169.txt#L2). This zone prints
+      # its own street-side yard (10 ft, 4.127.txt#L510); whether 4.169 reaches past it is
+      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
+      # printed figure and the front is held (coordinator 2026-11-29). Moot
+      # today: no lot in this zone is green.
+      value: 20
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
+      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
@@ -3189,6 +3221,18 @@ zones:
     min_lot_width_ft:
       value: 35
       quote: "or/clackamas/wilsonville/4/4.125.txt#L141-L145,L180"
+    min_average_lot_width_ft:
+      # This table prints "lot width" and names no line, so the code's own
+      # definition measures it: 4.001(165), "the mean horizontal distance
+      # between the side lot lines" (4.001.txt#L297) -- an average. From
+      # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
+      # building line, the line the R, OTR and PDR tables name, so the mean is
+      # held here as its own row beside it. Nothing measures it yet, so it
+      # holds the lot (screen LOT_WIDTH_HELD_WHERE, flag MEASURE-LOT-WIDTH-LINE,
+      # coordinator 2026-11-29): never a pass, never a red.
+      value: 35
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L141-L145,L180"
+      via: "or/clackamas/wilsonville/4/4.001.txt#L297"
     min_lot_depth_ft:
       value: 50
       quote: "or/clackamas/wilsonville/4/4.125.txt#L141,L146-L147,L180"
@@ -3269,12 +3313,22 @@ zones:
       # "side street setbacks are 15' (8' setback to porch)". Carried the same
       # way as the front: the collector number is the base, the local-street
       # number is the relief, and the relief does not fire.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L184-L185"
+      #
+      # 4.169(.01): corner lots "must meet the front yard setback for
+      # principal buildings on both streets" (4.169.txt#L2). This zone prints
+      # its own street-side yard (15, and 5 on a local street, 4.125.txt#L184-L185 and #L168-L169); whether 4.169 reaches past it is
+      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
+      # printed figure and the front is held (coordinator 2026-11-29). Moot
+      # today: no lot in this zone is green.
+      # The front is 20, and 12 on a local street, so those are held.
+      value: 20
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L184-L185"
+      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
       variants:
-        - value: 5
+        - value: 12
           when: [local_street]
-          quote: "or/clackamas/wilsonville/4/4.125.txt#L168-L169,L180"
+          quote: "or/clackamas/wilsonville/4/4.125.txt#L163,L180"
+          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
     max_coverage_pct:
       # Table V-1's coverage cell holds a note number rather than a figure, and
       # note 2 is four figures: "Small lots: 75%, Medium Lots: 65%, Standard

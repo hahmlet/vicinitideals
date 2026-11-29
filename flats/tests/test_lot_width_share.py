@@ -500,3 +500,30 @@ def test_the_field_cites_4169_and_4169_says_corner_lots_meet_the_front() -> None
     text = said("or/clackamas/wilsonville/4/4.169.txt#L2")
     assert "corner lots must meet the front yard setback" in text
     assert "on both streets" in text
+
+
+@pytest.mark.parametrize(("zone", "printed"), [("OTR", 10), ("RN", 10), ("V", 15)])
+def test_the_zones_that_print_their_own_side_street_take_the_stricter_of_it_and_the_front(
+    rules: RuleSet, zone: str, printed: int
+) -> None:
+    """Old Town, RN and V print their own street-side yard; whether 4.169(.01)
+    reaches past it is unsettled, so the STRICTER of the printed figure and
+    the front is held (coordinator 2026-11-29). Moot today: no lot in these
+    zones is green."""
+    for sqft in (6000, 12000):
+        got = rules.resolve(WV, zone, ["corner_lot"], lot={"lot_sqft": sqft}).values
+        side, front = got["setback_street_side_ft"].value, got["setback_front_ft"].value
+        assert side == max(printed, front) and side > printed, (zone, sqft)
+    value = load_rules()[WV].zones[zone].values["setback_street_side_ft"]
+    assert value.prov.via == "or/clackamas/wilsonville/4/4.169.txt#L2"
+
+
+def test_v_on_a_local_street_takes_the_front_it_takes_there() -> None:
+    """V's local-street relief never fires (the street class is not held),
+    but where it would, the street side follows the front down to 12."""
+    layer = load_rules()[WV]
+    side = layer.zones["V"].values["setback_street_side_ft"]
+    front = layer.zones["V"].values["setback_front_ft"]
+    assert side.value == front.value == 20
+    assert [v.value for v in side.variants if "local_street" in v.when] == [12]
+    assert [v.value for v in front.variants if "local_street" in v.when] == [12]

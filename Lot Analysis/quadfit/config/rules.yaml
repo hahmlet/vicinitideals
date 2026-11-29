@@ -3385,11 +3385,14 @@ jurisdictions:
     #   or/clackamas/wilsonville/4.planning.txt#L804
     lot_depth_measure: average
     front_lot_line_rule: narrowest
-    # Lot width, WC 4.001: "the mean horizontal distance between the side
-    # lot lines of a lot measured within the lot boundaries." A mean, so it
-    # is sampled up the whole depth rather than taken on one line.
-    #   or/clackamas/wilsonville/4.planning.txt#L821
-    lot_width_measure: mean_width
+    # Lot width: the R, OTR and PDR tables print minimum lot width "at
+    # building line" (WC 4.122, 4.123, 4.124), so the city's rows are
+    # measured across the lot at the front setback line, as Gresham's are.
+    #   or/clackamas/wilsonville/4/4.124.txt#L92 ("at building line")
+    # RN and V print plain "lot width", which WC 4.001 makes a mean; FLATS
+    # holds those as min_average_lot_width_ft (unmeasured, so held).
+    # Coordinator 2026-11-29: measure width the way the city defines it.
+    lot_width_measure: building_line
     zones:
       - zone: R
         # WDC 4.113(.14) prints this zone's setbacks TWICE -- A for lots over
@@ -3404,7 +3407,9 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
         min_lot_depth_ft: 70
         # WC 4.122 R zone lot width.
@@ -3414,6 +3419,7 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
           max_coverage_pct: [[7000, 45], [8000, 40], [12000, 25], [20000, 20]]
         source: "Wilsonville Development Code 4.122 (R Zone) + 4.113(.02) setbacks; Ord. 841 (middle housing)"
@@ -3438,7 +3444,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 10
+        setback_street_side_ft: 15  # stricter of OTR's 10 and the 4.169 front (coordinator 2026-11-29)
         max_coverage_pct: 40
         min_lot_sqft: 7000
         min_frontage_ft: 35
@@ -3462,12 +3468,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 20000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 100
+        min_lot_width_ft: 80
         min_frontage_ft: 80
         max_coverage_pct: 20
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 (PDR Zones) Table 2 + 4.113(.02); Ord. 841"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3486,12 +3498,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 70
+        min_lot_width_ft: 60
         min_frontage_ft: 30
         max_coverage_pct: 45
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3510,8 +3528,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 40
         min_frontage_ft: 40
         # WDC 4.124 Table 2 note F, on the PDR-3 and PDR-4 cells only: "Lot
         # frontage may be reduced to 24 feet when the lot fronts a
@@ -3521,6 +3544,7 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3539,8 +3563,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 35
         min_frontage_ft: 35
         # WDC 4.124 Table 2 note F, as on PDR-3.
         #   or/clackamas/wilsonville/4.planning.txt#L4740
@@ -3548,6 +3577,7 @@ jurisdictions:
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3566,12 +3596,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 30
         min_frontage_ft: 30
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3590,12 +3626,18 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        setback_street_side_ft: 10
+        # WDC 4.169(.01): corner lots meet the front yard setback on both
+        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
+        setback_street_side_ft: 15
         min_lot_sqft: 7000
+        # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
+        min_lot_depth_ft: 60
+        min_lot_width_ft: 30
         min_frontage_ft: 30
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
+          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3613,7 +3655,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 10
+        setback_street_side_ft: 20  # stricter of RN's 10 and the 4.169 front 20 (coordinator 2026-11-29)
         min_lot_sqft: 4000
         min_lot_depth_ft: 60
         # WC 4.127 Table 8A (Frog Pond West).
@@ -3639,7 +3681,7 @@ jurisdictions:
         setback_front_ft: 20
         setback_side_ft: 5
         setback_rear_ft: 5
-        setback_street_side_ft: 15
+        setback_street_side_ft: 20  # stricter of V's 15 and the 4.169 front 20 (coordinator 2026-11-29)
         min_lot_sqft: 7000
         min_lot_depth_ft: 50
         # WC 4.125 Table V-1, as applied to a quadplex by 4.125(.23)(B).

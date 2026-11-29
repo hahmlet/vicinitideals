@@ -51,7 +51,7 @@ notes: >-
   NOT MEASURED. It is a gap, not a reading: nothing here guesses the
   restricted area.
 
-  THE FLOOD BAN IS READ AND HELD YELLOW (FOLLOWUPS 232, 2026-11-29). 17.60
+  THE FLOOD BAN IS READ AND CARVED RED (FOLLOWUPS 232, 2026-11-29). 17.60
   permits "No new residential structures ... with the exception of
   Subsection 17.60.40.B.3." in the Area of Special Flood Hazard
   (sdc.17.60.txt#L660), the FSH district takes in FEMA's special flood
@@ -59,12 +59,13 @@ notes: >-
   (#L193, #L415). Single-family is single detached (17.10.30#L143-L144) and a
   row house is its own type (#L162), so neither the pod on one lot nor on
   four unit lots reaches the exception: in Sandy's flood area the pod is
-  barred. The standing ruling 2026-10-06-fema-fringe-stays-yellow ("we aren't
-  customizing for flood zones") still governs Sandy -- the two places made
-  red (Clackamas unincorporated 2026-11-18, Washington County 2026-11-28)
-  each took a ruling of its own -- so a Sandy lot in FEMA's area stays YELLOW
-  through the fema_sfha flag, and none is GREEN. Whether Sandy goes red the
-  same way is a question for Steph, not a reading.
+  barred. The coordinator made it RED 2026-11-29 by analogy to Steph's
+  Washington County ruling, Steph to confirm (rulings.yaml
+  2026-11-29-sandy-flood-area-red; the 10-06 fringe ruling covers fringe
+  development the code allows with standards, not an outright ban): quadfit
+  carves the fringe in Sandy (overlays.yaml sandy_flood_area), so a lot whose
+  pod cannot stand clear of it is RED, and one whose pod fits clear stays
+  YELLOW through the fema_sfha flag. None is GREEN.
 
 ingest:
   geoid: null

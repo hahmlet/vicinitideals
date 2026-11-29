@@ -752,6 +752,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-LOT-WIDTH-LINE:
+    description: "The zone states a lot width on a line the data did not measure on this lot: the width at the building line (the front setback line), or, where the table prints plain lot width, the mean width between the side lot lines"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Measure the lot width on the line the code names (Wilsonville 4.122, 4.123, 4.124 'at building line'; 4.001 the mean for RN and V); coordinator 2026-11-29, FOLLOWUPS 232"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-LOT-OF-RECORD:
     description: "The lot misses a lot standard the code lifts for an existing lot only on a condition the data does not hold: when the lot was created, who has owned the land beside it, or whether the lift reaches an area stated per dwelling"
     kind: categorical

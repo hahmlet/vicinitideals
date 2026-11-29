@@ -1626,3 +1626,31 @@ def test_a_lot_line_a_thousandth_of_a_foot_out_of_square_is_still_100_ft_deep():
     got = dimensions(leaning, edges, [0.0], "A", depth_measure="average")
     assert got is not None
     assert got.depth_ft == pytest.approx(100.0, abs=0.05)
+
+
+def test_wilsonville_is_measured_at_the_building_line_not_the_mean():
+    """WDC 4.122, 4.123 and 4.124 print "Minimum lot width at building line",
+    and the coordinator ruled 2026-11-29 (flats rel14-b, FOLLOWUPS 232) that
+    the city is measured the way it defines it. On the wedge that is the
+    width 15 ft back from the street (R and PDR fronts under 10,000 sq ft),
+    36 ft, where the mean the city was measured with before read 50 -- a
+    lot that passed a 40 ft row on the mean and fails it at the line."""
+    from common import load_rules
+
+    wilsonville = load_rules().jurisdictions["wilsonville"]
+    assert wilsonville.lot_width_measure == "building_line"
+    for zone in ("R", "PDR3", "PDR4"):
+        rule = wilsonville.rule_for(zone)
+        setback = rule.effective_setback_front_ft(5000.0)
+        assert setback == 15.0, zone
+        at_line = dimensions(
+            WEDGE, WEDGE_EDGES, [0.0], "A",
+            width_measure=wilsonville.lot_width_measure, front_setback_ft=setback,
+        )
+        mean = dimensions(
+            WEDGE, WEDGE_EDGES, [0.0], "A",
+            width_measure="mean_width", front_setback_ft=setback,
+        )
+        assert at_line is not None and at_line.width_ft == 36.0, zone
+        assert mean is not None and mean.width_ft == 50.0
+        assert at_line.width_ft < 40.0 <= mean.width_ft

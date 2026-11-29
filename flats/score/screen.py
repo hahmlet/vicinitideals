@@ -986,6 +986,20 @@ FRONTAGE_STREET_END = "min_frontage_street_end"
 #: reading clears it (FOLLOWUPS 191).
 CORNER_HOME_LOT = "corner_home_lot"
 
+#: A lot width a city states, on a lot nobody measured on the line the city
+#: measures it on. Elsewhere an unmeasured width is simply unchecked (a lot is
+#: never refused on a number nobody took); in these places it holds the lot
+#: instead, because the bridge's one width there is taken AT THE BUILDING LINE
+#: (quadfit ``lot_width_measure: building_line``) while two of the city's
+#: tables print the mean (``min_average_lot_width_ft``), which nothing
+#: measures. Wilsonville, coordinator 2026-11-29 (FOLLOWUPS 232): "hold
+#: YELLOW any Wilsonville lot whose average width passes but whose width at
+#: the front setback line does not (or cannot be measured). Never a false
+#: GREEN." Joins ``_checks``'s ``unmeasured``, so it reports as
+#: ``FACT_UNOBSERVED``: a question, never a pass, never a red.
+LOT_WIDTH_LINE = "lot_width_line"
+LOT_WIDTH_HELD_WHERE: frozenset[str] = frozenset({"or/clackamas/wilsonville"})
+
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
 #: share of the frontage (where one is asked, :func:`_building_frontage`
@@ -2435,6 +2449,8 @@ def _checks(
         lot_check("min_lot_width_ft", lot.lot_width_ft, min_width)
     else:
         unchecked.append("min_lot_width_ft")
+        if width_answered and min_width is not None and rules.jurisdiction in LOT_WIDTH_HELD_WHERE:
+            unmeasured.add(LOT_WIDTH_LINE)
     # And the same axis measured at the midpoints, where a code states that
     # standard too. It is not a stricter reading of the row above: a lot can
     # clear the front-line figure and fail this one, or the reverse, and a
@@ -2450,6 +2466,8 @@ def _checks(
         lot_check("min_average_lot_width_ft", lot.avg_lot_width_ft, min_avg)
     else:
         unchecked.append("min_average_lot_width_ft")
+        if avg_answered and min_avg is not None and rules.jurisdiction in LOT_WIDTH_HELD_WHERE:
+            unmeasured.add(LOT_WIDTH_LINE)
     # The other axis. Thirty-eight zones state a minimum lot depth and nothing
     # had ever compared a lot against one, so every last one of them arrived
     # here as an unchecked standard -- encoded, cited, and never asked.
@@ -5418,6 +5436,7 @@ _MEASURED_FLAG: dict[str, str] = {
     ENTRANCE_DRAWN: "ENTRANCE-DRAWN",
     STREET_DIRECTION: "MEASURE-STREET-DIRECTION",
     CORNER_HOME_LOT: "MEASURE-CORNER-HOME-LOT",
+    LOT_WIDTH_LINE: "MEASURE-LOT-WIDTH-LINE",
 }
 
 #: Screen reasons with no flag of their own: RELIEF_UNCONFIRMED is logged on

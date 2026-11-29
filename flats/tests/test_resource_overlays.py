@@ -633,7 +633,8 @@ def test_clackamas_s_floodplain_district_is_carved_and_the_fringe_flag_stays(qua
     assert "fema_sfha" in BY_KEY and "clackamas_fmd" not in BY_KEY and "clackamas_fmd" not in CLEARED
     assert permits_on({"ovl_clackamas_fmd": True}) == ()
     others = [k for k, o in quadfit_specs.items() if o.get("source") == "fema_sfha" and o["action"] == "carve"]
-    assert others == ["clackamas_fmd", "washington_flood_area"]  # rel13: Washington County, the same ban
+    # rel13: Washington County, the same ban; rel14-b: Sandy (17.60.70 C).
+    assert others == ["clackamas_fmd", "washington_flood_area", "sandy_flood_area"]
     text = fmd["citation"]
     assert "845.01(3)" in text and "703.04" in text and "703.05(J)" in text
     store = ProvenanceStore()
@@ -1305,6 +1306,38 @@ def test_washington_county_s_flood_area_is_carved_like_clackamas(quadfit_specs) 
     register = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8"))
     [entry] = [e for e in register if e["id"] == WASHCO_FLOOD_RED]
     assert "Red, like Clackamas" in entry["ruling"]
+
+
+SANDY_FLOOD_RED = "2026-11-29-sandy-flood-area-red"
+
+
+def test_sandy_s_flood_area_is_carved_like_washington_county(quadfit_specs) -> None:
+    """SDC 17.60.70 C: "No new residential structures ... with the exception
+    of Subsection 17.60.40.B.3." in the Area of Special Flood Hazard; B.3 is a
+    single-family residence or duplex, and the FSH district takes in FEMA's
+    special flood hazard areas (17.60.10 A). Coordinator 2026-11-29, by
+    analogy to Steph's Washington County ruling (Steph to confirm): the
+    fringe is carved in Sandy, and the lot keeps fema_sfha's closer look."""
+    carve, fringe = quadfit_specs["sandy_flood_area"], quadfit_specs["fema_sfha"]
+    assert carve["action"] == "carve" and carve["source"] == "fema_sfha"
+    assert carve["jurisdictions"] == ["sandy"] and carve.get("buffer_ft", 0) == 0
+    assert fringe["action"] == "flag" and fringe["jurisdictions"] == "all"
+    assert "sandy_flood_area" not in BY_KEY and "sandy_flood_area" not in CLEARED
+    assert permits_on({"ovl_sandy_flood_area": True}) == ()
+    assert "17.60.70 C" in carve["citation"] and "17.60.40 B.3" in carve["citation"]
+    store = ProvenanceStore()
+    doc = "or/clackamas/sandy/sdc.17.60.txt"
+    ban = " ".join(store.quote(f"{doc}#L660").split())
+    assert "No new residential structures" in ban and "17.60.40.B.3." in ban
+    assert "Area of Special Flood Hazard" in ban
+    assert "single-family residence or duplex" in store.quote(f"{doc}#L415")
+    assert "areas of special flood hazard identified by the Federal Insurance Administration" in store.quote(
+        f"{doc}#L62"
+    )
+    register = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8"))
+    [entry] = [e for e in register if e["id"] == SANDY_FLOOD_RED]
+    assert entry["kind"] == "ruling" and entry["scope"] == {"county": "clackamas", "city": "sandy"}
+    assert entry["source"].startswith("coordinator 2026-11-29") and "Steph to confirm" in entry["source"]
 
 
 @pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])

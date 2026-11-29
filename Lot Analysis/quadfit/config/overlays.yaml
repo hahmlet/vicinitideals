@@ -961,6 +961,33 @@ overlays:
     coverage:
       washington_unincorporated: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The drainage hazard areas of 421-1.2 (Army Corps Floodplain Series 1974-1983, on file at the county) are not held or published, so they are not carved"}
 
+  # Sandy's flood area (SDC 17.60, read 2026-11-29, flats rel14-b, FOLLOWUPS
+  # 232). The FSH Overlay District takes in FEMA's special flood hazard
+  # areas of the 2019 FIS and its FIRMs (17.60.10 A), and in the Area of
+  # Special Flood Hazard "No new residential structures ... with the
+  # exception of Subsection 17.60.40.B.3." shall be permitted (17.60.70 C);
+  # B.3 is a single-family residence or duplex on a legal lot. The pod is
+  # neither (single-family is single detached, 17.10.30; a row house is its
+  # own type). The coordinator made it RED 2026-11-29 by analogy to Steph's
+  # Washington County ruling, Steph to confirm (flats/config/rulings.yaml
+  # 2026-11-29-sandy-flood-area-red): the fringe is carved in Sandy as
+  # washington_flood_area carves the county's, so a lot whose pod cannot
+  # stand clear is RED and one whose pod fits clear keeps fema_sfha's flag.
+  # The ban reads on structures; paving in the area needs the chapter's
+  # approval (17.60.10 B) rather than being barred, so carving the court and
+  # drive too is the stricter reading. The district's other ground (areas
+  # "indicated on the City of Sandy Zoning Map") is not held, so not carved.
+  - key: sandy_flood_area
+    source: fema_sfha
+    name: "Sandy FSH flood area -- no new residential structure but a single-family residence or duplex (SDC 17.60.70 C, 17.60.40 B.3)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [sandy]
+    citation: "Sandy SDC 17.60.10 A: the FSH Overlay District takes in 'areas of special flood hazard identified by the Federal Insurance Administration' in the Clackamas County FIS dated January 18, 2019, 'with accompanying Flood Insurance Rate Maps'; 17.60.70 C: 'No new residential structures (including manufactured dwellings) with the exception of Subsection 17.60.40.B.3., non-residential structures or critical facilities shall be permitted in the Area of Special Flood Hazard'; 17.60.40 B.3: 'Construction, expansion, or replacement of a single-family residence or duplex'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L62,L415,L660"
+    confidence: verified
+    coverage:
+      sandy: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; the FSH ground the city's zoning map adds (17.60.10 A) is not held, so it is not carved"}
+
   # ---------------- West Linn -----------------------------------------------
   # The most detailed environmental code in the corpus, and it answers cleanly.
   # CDC 32.030 strictly prohibits development within a Water Resource Area, and
