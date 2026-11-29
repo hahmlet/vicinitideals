@@ -774,6 +774,63 @@ jurisdictions:
         quote: or/clackamas/canby/cmc.16.46.030.txt#L12,L20
         quote_also: or/clackamas/canby/cmc.16.10.070.txt#L215,L267-L271,L279
 
+  or/clackamas/estacada:
+    # EMC 16.116.010 (C), read 2026-11-29 (FOLLOWUPS 232, rank18 item 8).
+    # (C)(1): the distance from a street intersection to a driveway "shall
+    # meet the minimum spacing requirements for the street classification
+    # specified in EMC 16.116.030" -- the table's "Minimum Distance Between
+    # Accesses (Private)" column: Major collector 200 ft, Minor collector
+    # 100 ft, Local and Neighborhood local 10 ft (16.116.030.txt#L9-L17).
+    # (C)(2): "New property access shall not be permitted within fifty (50)
+    # feet of an intersection", whatever the class; on a local street it is
+    # the 50 that governs. The code says nothing of where the 50 is measured
+    # from, so the pass bound takes the strictest basis the module has (the
+    # cross street's right-of-way line plus the 35 ft return allowance,
+    # `curb_return`), the fail bound centreline to centreline. The collector
+    # figure is also the spacing "between accesses", and no map holds
+    # driveways: a collector frontage is barred. The table has no arterial
+    # row; (D)(4) says only that arterial access "shall be minimized" and
+    # shared driveways "may be required" -- nothing measured, so unread.
+    #
+    # THE WAY OUT. (C)(2) goes on: "unless no other reasonable access to the
+    # property is available", the access then "as far away from the
+    # intersection as possible", sight distance adequate, turns restricted at
+    # the city's say; (C)(3) lets the separation be modified "if impractical
+    # due to lot dimensions". Neither is a clear and objective path to a
+    # driveway, and neither is taken: a lot blocked here is YELLOW with the
+    # call-the-city flag (rulings.yaml 2026-11-09-busy-road-driveway-spacing-
+    # yellow, the same way out as Tigard's "no practical alternative"), never
+    # GREEN. NOT HELD: (C)(6), no backing onto a public street except for
+    # single-family dwellings -- the pod's court turns on the lot.
+    #
+    # NO MAP. Estacada publishes no street-class map the corpus holds (its
+    # TSP is not held), and the county road inventory serves it only under a
+    # ruling, as for Cornelius, Canby, Gladstone and Hillsboro; none has been
+    # made for Estacada. Until one is, every frontage is unread and every
+    # Estacada lot reads YELLOW on this check (never a false GREEN). Under a
+    # "yes", add: map: street_class_clackamas; map_ruling: <the ruling id>;
+    # classes: {LOCAL: local, COLLECTOR: collector, MINOR ARTERIAL: arterial,
+    # MAJOR ARTERIAL: arterial}; unlisted: local.
+    map: null
+    frontage:
+      collector:
+        figure_ft: 100
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector and 100 feet on a minor collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L10,L12
+        quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
+    unread:
+      arterial:
+        cite: EMC 16.116.010 (D)(4), access to arterial streets shall be minimized, shared driveways may be required (no figure; Table 16.116.030 has no arterial row)
+        quote: or/clackamas/estacada/16.116/16.116.010.txt#L25-L26
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local, collector, arterial]
+        figure_ft: 50
+        basis: curb_return
+        cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet
+        quote: or/clackamas/estacada/16.116/16.116.010.txt#L32
+        quote_also: or/clackamas/estacada/16.116/16.116.030.txt#L9,L14,L16
+
   or/clackamas/gladstone:
     # Clackamas County's road inventory (county roads only), standing in for
     # the TSP the standards class streets by (PWDS 5.0017, pwds.5.streets

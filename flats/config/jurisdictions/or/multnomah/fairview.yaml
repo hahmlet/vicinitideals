@@ -1550,6 +1550,17 @@ zones:
     max_coverage_pct:
       value: 50
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L220"
+    # Table 19.30.030.A row 16, "Maximum Impervious Area Coverage": buildings
+    # and paving together (19.13: impervious surface "means development which
+    # does not allow for water infiltration (e.g., pavement, roofs, etc.)").
+    # Read 2026-11-29 (FOLLOWUPS 232, rank18 item 1); stored as printed.
+    # The R-6 column.
+    max_impervious_pct:
+      value: 65
+      cite: FMC Table 19.30.030.A, row 16, Maximum Impervious Area Coverage
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L226"
       # 19.163.030(C), the citywide landscape area standards, read 2026-08-26.
       # The chapter applies to "all developments requiring site design review,
       # and other developments with required landscaping", and 19.13 defines site
@@ -1770,6 +1781,17 @@ zones:
     max_coverage_pct:
       value: 50
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L221"
+    # Table 19.30.030.A row 16, "Maximum Impervious Area Coverage": buildings
+    # and paving together (19.13: impervious surface "means development which
+    # does not allow for water infiltration (e.g., pavement, roofs, etc.)").
+    # Read 2026-11-29 (FOLLOWUPS 232, rank18 item 1); stored as printed.
+    # The R-7.5 column.
+    max_impervious_pct:
+      value: 65
+      cite: FMC Table 19.30.030.A, row 16, Maximum Impervious Area Coverage
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L227"
       # 19.163.030(C)(1), the citywide landscape area standard for residential
       # districts, read 2026-08-26. The chapter reaches "all developments
       # requiring site design review, and other developments with required
@@ -1979,6 +2001,17 @@ zones:
     max_coverage_pct:
       value: 50
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L222"
+    # Table 19.30.030.A row 16, "Maximum Impervious Area Coverage": buildings
+    # and paving together (19.13: impervious surface "means development which
+    # does not allow for water infiltration (e.g., pavement, roofs, etc.)").
+    # Read 2026-11-29 (FOLLOWUPS 232, rank18 item 1); stored as printed.
+    # The R-10 column (R/SFLD takes it through `like: R-10`).
+    max_impervious_pct:
+      value: 65
+      cite: FMC Table 19.30.030.A, row 16, Maximum Impervious Area Coverage
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L228"
       # 19.163.030(C), the citywide landscape area standards, read 2026-08-26.
       # The chapter applies to "all developments requiring site design review,
       # and other developments with required landscaping", and 19.13 defines site
@@ -2199,6 +2232,17 @@ zones:
     max_coverage_pct:
       value: 60
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L224"
+    # Table 19.30.030.A row 16, "Maximum Impervious Area Coverage": buildings
+    # and paving together (19.13: impervious surface "means development which
+    # does not allow for water infiltration (e.g., pavement, roofs, etc.)").
+    # Read 2026-11-29 (FOLLOWUPS 232, rank18 item 1); stored as printed.
+    # The RM column.
+    max_impervious_pct:
+      value: 70
+      cite: FMC Table 19.30.030.A, row 16, Maximum Impervious Area Coverage
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L230"
       # 19.163.030(C), the citywide landscape area standards, read 2026-08-26.
       # The chapter applies to "all developments requiring site design review,
       # and other developments with required landscaping", and 19.13 defines site
@@ -2286,6 +2330,18 @@ zones:
       value: 0.7
       cite: FMC Table 19.30.030.A, row 14
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L209,L216"
+    # Table 19.30.030.A row 16, "Maximum Impervious Area Coverage", read
+    # 2026-11-29 (FOLLOWUPS 232). The row prints five cells for five columns,
+    # 65 / 65 / 65 / 65 / 70: the Townhouse Overlay column says 65 where the
+    # RM base says 70. As with the height above, the stricter overlay cell is
+    # held here as a local value over the RM reference, and it settles this
+    # one row only.
+    max_impervious_pct:
+      value: 65
+      cite: FMC Table 19.30.030.A, row 16, Townhouse Overlay column
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L229"
     like: RM
       # 19.163.030(C)(1), the citywide landscape area standard for residential
       # districts, read 2026-08-26. The chapter reaches "all developments
@@ -2977,6 +3033,19 @@ zones:
     max_coverage_pct:
       value: 60
       quote: "or/multnomah/fairview/19.115/19.115.040.txt#L15-L17"
+    # 19.115.020(A): all uses comply with this chapter "together with the R-6
+    # residential district dimensional standards (FMC 19.30.030)" (L9), and
+    # (B) lets the village chapter win only where the two conflict. 19.115
+    # states its own building coverage (60, above) and no impervious figure,
+    # so nothing conflicts with R-6's row 16 and it reaches VSF. Read
+    # 2026-11-29 (FOLLOWUPS 232); the quote is the R-6 cell, the borrowing
+    # sentence is 19.115/19.115.020.txt#L9.
+    max_impervious_pct:
+      value: 65
+      cite: FMC 19.115.020(A), the R-6 dimensional standards of 19.30.030 apply in VSF; Table 19.30.030.A row 16, R-6 column
+      url: https://ecode360.com/50509420
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L225,L226"
     notes: 'quadfit confidence: needs_verification. Quadplex use flows in via the amended 19.30.020
       linkage, which is the needs_verification part; village design standards apply on top.
 
