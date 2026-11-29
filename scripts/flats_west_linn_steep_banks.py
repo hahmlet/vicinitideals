@@ -19,7 +19,7 @@ wider area as a traced closer-look area
 * the bank slope is the mean of the 5 ft step slopes over the first 50 ft
   (footnote 1, #L374: "the average slope in the first 50 feet");
 * over 25 percent: the top of slope is the first point 30 ft or more out where
-  the next 50 ft average under 15 percent (footnote 2, #L376); the width is
+  every 5 ft step of the next 50 ft is under 15 percent (footnote 2, #L376); the width is
   that distance plus 50 ft (row B), or 200 ft where no top of slope is found
   within 150 ft (row C). Footnote 4's 25 ft (#L380) needs a geotechnical
   study, so it is not taken;
@@ -61,6 +61,9 @@ ROW_C_SEARCH_FT = 150.0
 ROW_G_FT = 100.0
 M_TO_FT = 3.280839895
 SIMPLIFY_FT = 1.0
+#: The file is padded outward this far and simplified by as much, so it
+#: never shrinks inside the measured area, and held to whole feet.
+PAD_FT = 10.0
 
 
 def _bank_width(z: np.ndarray) -> tuple[float, str]:
@@ -78,7 +81,7 @@ def _bank_width(z: np.ndarray) -> tuple[float, str]:
         run = steps[i : i + n_bank]
         if len(run) < n_bank or not np.all(np.isfinite(run)):
             break
-        if float(np.mean(run)) < TOP_BREAK:
+        if bool(np.all(run < TOP_BREAK)):
             return min(i * PROFILE_STEP_FT + ROW_B_EXTRA_FT, ROW_C_FT), "B"
     return ROW_C_FT, "C"
 
@@ -143,7 +146,8 @@ def build(streams: Path, dem_dir: Path) -> tuple[dict, dict]:
         "area_sqft": round(area.area),
         "steep_sqft_past_100": round(steep.difference(base).area),
     }
-    return {"type": "Feature", "properties": {}, "geometry": mapping(area)}, stats
+    padded = shapely.set_precision(area.buffer(PAD_FT, join_style="mitre").simplify(PAD_FT), 1.0)
+    return {"type": "Feature", "properties": {}, "geometry": mapping(padded)}, stats
 
 
 def main() -> None:
@@ -153,9 +157,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     feature, stats = build(args.streams, args.dem)
-    feature["properties"] = {"EDGE_FT": 0.0, "HOW": "dem_profile", **stats}
+    feature["properties"] = {"EDGE_FT": 0.0, "HOW": "dem_profile", **stats, "PAD_FT": PAD_FT}
     print(json.dumps(stats))
-    args.out.write_text(json.dumps({"type": "FeatureCollection", "features": [feature]}))
+    crs = {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::2913"}}
+    doc = {"type": "FeatureCollection", "features": [feature], "crs": crs}
+    args.out.write_text(json.dumps(doc, separators=(",", ":")))
 
 
 if __name__ == "__main__":
