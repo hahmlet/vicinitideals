@@ -1,5 +1,5 @@
 {
-  "digest": "eeba4791ab3e3950d1b0960046dae2717b86eff2a2a7402e8f18e1dae17b01be",
+  "digest": "42ff2377a2048afab2c149517f27e2f7a8c74ab72f16b88b19f18614bddd6ad5",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -600,7 +600,7 @@
       "gaps": []
     },
     "or/clackamas/tualatin": {
-      "section_unread": 16,
+      "section_unread": 17,
       "misattributed": [],
       "label": "Tualatin",
       "counts": {},
@@ -614,7 +614,7 @@
       "gaps": []
     },
     "or/clackamas/wilsonville": {
-      "section_unread": 0,
+      "section_unread": 1,
       "misattributed": [],
       "label": "Wilsonville",
       "counts": {},
