@@ -166,6 +166,7 @@ _LABELS: dict[str, str] = {
     "ground_floor_commercial_min_pct": "ground floor near the street in commercial use",
     "front_lot_line_corner": "which street is the front on a corner lot",
     "front_lot_line_through": "which street is the front on a through lot",
+    "rear_lot_line_corner": "who picks the rear line on a corner lot",
     "corner_access_street": "which street a corner lot's driveway uses",
     "parking_front_yard_max_pct": "max. vehicle share of front yard",
     "parking_rear_yard_max_pct": "max. vehicle share of rear setback",
@@ -2088,6 +2089,21 @@ _F: tuple[FieldDef, ...] = (
         None,
         choices=("both", "both_unless_no_access", "owner", "manager"),
     ),
+    FieldDef(
+        "rear_lot_line_corner",
+        "enum",
+        "Which interior line of a corner lot is the REAR line, once the "
+        "front is named. Unread: the line opposite the front, the rear lot "
+        "line definition's own words in most codes. `director`: the code "
+        "hands the corner lot's rear to an official -- Oregon City 17.04.1000 "
+        "(\"In the case of a corner lot, the community development director "
+        "shall determine the rear lot line\"). Nothing says which line the "
+        "official picks, so each interior line is tried as the rear (the one "
+        "opposite the front, and the one opposite the street side) and the "
+        "WORSE answer kept (FOLLOWUPS 222). Read by :mod:`flats.geom.corner`.",
+        None,
+        choices=("director",),
+    ),
 )
 
 FIELDS: dict[str, FieldDef] = {f.name: f for f in _F}
@@ -2511,6 +2527,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # of a zone table. Unread is screened as the worst reading
         # (`flats.geom.corner.THROUGH_WORST`), never as a gap.
         "front_lot_line_through",
+        # A definition too: unread is the line opposite the front.
+        "rear_lot_line_corner",
         "parking_street_setback_ft",
         "parking_building_buffer_ft",
         "parking_lot_line_buffer_ft",

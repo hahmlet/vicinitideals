@@ -1552,6 +1552,58 @@ def test_an_owners_choice_city_keeps_the_better_front(corpus, policies) -> None:
     assert s.front_deg in (0.0, 90.0)
 
 
+def oc_corner(width: float, depth: float) -> dict[str, object]:
+    """A ``width`` x ``depth`` Oregon City R-3.5 corner lot: streets along
+    the south (the shorter line, so the front) and west lines."""
+    edges = [
+        [X0, Y0, X0 + width, Y0, "F"],
+        [X0 + width, Y0, X0 + width, Y0 + depth, "R"],
+        [X0 + width, Y0 + depth, X0, Y0 + depth, "R"],
+        [X0, Y0 + depth, X0, Y0, "F"],
+    ]
+    lot = shapely.to_wkb(shapely.box(X0, Y0, X0 + width, Y0 + depth))
+    return row(
+        jurisdiction="oregon_city", zone="R-3.5", tier="B", edges_json=json.dumps(edges),
+        front_bearings_json="[90.0, 0.0]", frontage_ft=width + depth, area_sqft=width * depth,
+        lot_width_ft=width, lot_depth_ft=depth, lot_wkb=lot, wkb=lot,
+    )
+
+
+def test_an_oregon_city_corner_lot_keeps_the_worse_of_the_directors_rear_lines(
+    corpus, policies, monkeypatch
+) -> None:
+    # OCMC 17.04.1000: "In the case of a corner lot, the community development
+    # director shall determine the rear lot line" (FOLLOWUPS 222). The 140 x
+    # 200 lot reads yellow with the north line (opposite the front) the 20 ft
+    # rear; with the east line the rear -- the other line the director may
+    # pick -- the envelope loses 15 ft across and the pod no longer fits. The
+    # worse is kept: red, never a yellow (or a green) that rests on the
+    # director picking the kinder line.
+    from flats.geom import corner as corner_mod
+    from flats.ingest import quadfit as qf
+
+    def screened():
+        lot = lot_from_row(oc_corner(140.0, 200.0), corpus.layers)
+        (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+        return s
+
+    s = screened()
+    assert s.rules.get("rear_lot_line_corner") == "director"
+    assert s.front_deg == 0.0
+    classes = [e.cls for e in s.lot.edges.edges]
+    assert classes == [EdgeClass.front, EdgeClass.rear, EdgeClass.side, EdgeClass.street_side]
+    assert s.signed.colour.value == "red"
+
+    # The reading before: the line opposite the front the only rear.
+    monkeypatch.setattr(qf, "corner_rear_plans", lambda e, f, r: (corner_mod.name_front(e, f),))
+    before = screened()
+    assert [e.cls for e in before.lot.edges.edges] == [
+        EdgeClass.front, EdgeClass.side, EdgeClass.rear, EdgeClass.street_side,
+    ]
+    assert before.signed.colour.value == "yellow"
+    assert before.envelope.sqft > s.envelope.sqft
+
+
 def test_a_gresham_corner_lot_fronts_the_street_that_makes_its_minimum_depth(corpus, policies) -> None:
     # GDC 3.0100 (Steph, page check 2026-10-20 id 295): the front is "the
     # orientation necessary to achieve minimum required lot depth". LDR-7
