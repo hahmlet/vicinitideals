@@ -380,8 +380,9 @@ def test_half_a_space_inside_a_word_is_not_a_space() -> None:
     assert pdf_to_text(_two_runs(1.2)).strip() == "regulatio ns"
 
 
-def _helvetica_page(stream: str) -> bytes:
-    """One page, Helvetica as /F1, the given content stream."""
+def _helvetica_page(stream: str, encoding: str = "") -> bytes:
+    """One page, Helvetica as /F1 (in the named encoding if given), the given
+    content stream."""
     from io import BytesIO
 
     from pypdf import PdfWriter
@@ -396,6 +397,8 @@ def _helvetica_page(stream: str) -> bytes:
             NameObject("/BaseFont"): NameObject("/Helvetica"),
         }
     )
+    if encoding:
+        font[NameObject("/Encoding")] = NameObject(encoding)
     page[NameObject("/Resources")] = DictionaryObject(
         {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
     )
@@ -444,6 +447,59 @@ def test_text_leading_is_scaled_by_the_font_size_so_a_superscript_stays_on_its_l
     assert _unheld(data) != held
 
 
+def test_a_label_between_two_baselines_starts_its_own_line() -> None:
+    # pypdf 6.20 (py-pdf/pypdf#4130) measures a fragment's drop from the range
+    # of baselines its line has collected, not from the fragment before it, so
+    # on Beaverton's and Canby's maps a street label set between two baselines
+    # joined the line: "AVE" / "SW 67TH AVE" read "AVE SW 67TH AVE". The store
+    # holds the 6.19 lines (pdf_hold).
+    from flats.provenance.fetch import pdf_to_text
+
+    data = _helvetica_page(
+        "BT /F1 12 Tf 10 100 Td (AVE) Tj 40 6 Td (SW) Tj 30 -13 Td (67TH AVE) Tj ET"
+    )
+
+    held = pdf_to_text(data, extraction="plain").strip()
+    assert held == "AVE SW\n67TH AVE"
+    assert _unheld(data) == "AVE SW 67TH AVE"
+
+
+def test_a_remapped_bullet_is_measured_as_its_decoded_character() -> None:
+    # pypdf 6.20 measures a simple font's run on the raw byte codes; 6.19
+    # measured the decoded characters. WinAnsi code 0x95 decodes to a bullet
+    # that Helvetica's widths do not list, so 6.19 gave it the default width
+    # (two spaces) and a gap a little past the bullet's real width is no
+    # space: "•Concentrated". The store holds that (pdf_hold).
+    from flats.provenance.fetch import pdf_to_text
+
+    data = _helvetica_page(
+        "BT /F1 12 Tf 10 100 Td (\\225) Tj 7 0 Td (Concentrated) Tj ET",
+        encoding="/WinAnsiEncoding",
+    )
+
+    held = pdf_to_text(data, extraction="plain").strip()
+    assert held == "•Concentrated"
+    assert _unheld(data) == "• Concentrated"
+
+
+def test_layout_measures_a_remapped_dash_as_its_decoded_character() -> None:
+    # The layout-mode side of the same 6.20 change: Washington County's and
+    # King City's "Note— See" lost the space after the em dash (WinAnsi
+    # 0x97), because 6.19 measured the dash at the default width and 6.21
+    # at its real one. The store holds the 6.19 spacing (pdf_hold).
+    from flats.provenance.fetch import pdf_to_text
+
+    # "Note" + em dash is 37.344 wide at 12 pt; "See" starts 1.0 past it.
+    data = _helvetica_page(
+        "BT /F1 12 Tf 10 100 Td (Note\\227) Tj 38.344 0 Td (See) Tj ET",
+        encoding="/WinAnsiEncoding",
+    )
+
+    held = pdf_to_text(data).strip()
+    assert held == "Note— See"
+    assert _unheld(data, extraction_mode="layout") == "Note—See"
+
+
 def test_the_hold_is_scoped_to_the_extraction() -> None:
     # The patches are module attributes of pypdf; outside the block pypdf is
     # its own shipped self, so nothing else in the process inherits the hold.
@@ -477,6 +533,7 @@ def test_a_pypdf_that_moved_the_held_line_fails_loud(monkeypatch: pytest.MonkeyP
                 "a line pypdf never shipped",
                 "anything",
                 (),
+                "",
             ),
         ),
     )
