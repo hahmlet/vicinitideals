@@ -74,10 +74,14 @@
    3. Green spot-check: CUT. Do not run it.
    3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
        1st, with the security pass and the code-change check. Baseline taken 11-28, first
-       real run 2027-01-01. Free unless something changed; the read costs about $5.
-   RULE (11-28): a brief that carries fetched web text runs `credit_worker.py --read-only`
-   (Read/Grep/Glob only), with --cwd set to the folder holding that text. This covers the
-   code-change read and the building-code watch (696f9bb8).
+       real run 2027-01-01. Free unless something changed; the read costs well under $1.
+   HOW THE TWO READS RUN (item 230, 11-28): as one cited Message Batch each, not a worker.
+   Half price, no tools, and every quote is a pointer into the text that was sent.
+   - Code-change read: `uv run python scripts/code_change_read.py --log <sweep log>` after the
+     paced sweep. Report in data/flats/credit/reads/<date>-code-changes/.
+   - Building-code watch: `building_code_watch.py --read`, which writes watch/runs/<date>/reading.md.
+   RULE (11-28): any OTHER brief that carries fetched web text runs `credit_worker.py
+   --read-only` (Read/Grep/Glob only), with --cwd set to the folder holding that text.
    4. "Do we have everything?" covers ALL places, not a sample: all 30 layers (29 places +
       _state). Done 11-27: Portland, Washington uninc, Clackamas uninc, Beaverton, Gresham,
       Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's

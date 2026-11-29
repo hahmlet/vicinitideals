@@ -187,5 +187,6 @@ select = ["E9", "F63", "F7", "F82", "E711", "E712", "E713", "E714", "E721", "E72
 
 [dependency-groups]
 dev = [
+    "anthropic>=2.14.0",
     "pytest-playwright>=0.7.2",
 ]

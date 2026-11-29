@@ -163,11 +163,14 @@ is 2027-01-01.
 - **Free half.** Fetches the six state pages, the five state PDFs and the rulings list (through
   a headless browser; 96 rows on 11-28), and re-downloads every held ruling PDF (117). Each is
   compared with the last copy in `data/flats/books/building-codes/watch/`.
-- **Paid half.** Only if something moved, one credit worker (about $5 cap) reads old against new
-  and reports in plain words what changed and whether it bears on FLATS or the factory work.
+- **Paid half.** Only if something moved. The changed parts, old against new, go to the model
+  as one cited batch (half price, FOLLOWUPS 230), usually well under $1. It reports in plain
+  words what changed and whether it bears on FLATS or the factory work. Every change line
+  cites the lines it rests on; one with no citation is marked not trusted. A new ruling
+  listed by the state is reported without a read.
 - **Not watched.** UpCodes, which is not a state site and whose prints carry no date. A new
   edition shows up first on the state pages, which are watched.
-- **Output.** The report is in `watch/runs/<date>/report.md`.
+- **Output.** The report is in `watch/runs/<date>/report.md`, and the reading in `reading.md`.
 
 ## Where Steph drops printed chapters
 
