@@ -1,0 +1,726 @@
+5.0040  PAVEMENT DESIGN
+
+In general, all streets will be constructed with asphaltic concrete with a heat  -applied rubberized sealant;
+however, Portland Cement Concrete streets are permitted as approved by the City Engineer.
+
+Typical flexible pavement thickness for neighborhood routes, local streets, and alleys will be as shown in
+the standard drawings.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       5-9
+
+The Design Engineer will provide a street structural design section for all roadways classified collector
+and higher, and for all streets, including local streets, in industrial zones.
+
+Asphalt pavement may be designed using any nationally recognized procedure. The procedures
+contained in the following references are preferred.
+
+                   AASHTO Guide for Design of Pavement Structures, Current Issue        .
+
+                   Thickness Design –          Asphalt Pavements for Highways and Streets. The Asphalt Institute, Current Issue.
+
+Concrete pavement may be designed using any nationally recognized procedure. The procedures
+contained in the following references are preferred.
+
+                   AASHTO Guide for Design of Pavement Structures, Current Issue              .
+
+                   Thickness Design for Concrete Highway and Street Pavements. Portland Cement Association, Current
+                   Issue.
+
+Heat-            applied rubberized sealant will conform to ASTM D6690 Type I.
+5.0050  CONCRETE CURB
+
+Concrete curbs are typically required on street improvements for all new development projects.
+
+The top of curb elevation and centerline elevations will be equal in standard street cross sections, unless
+otherwise approved by the City Engineer. In nonstandard street cross sections, the minimum cross   -slope
+will be 2% and the maximum cross-slope will be 3.5%.
+
+Control joint spacing in curbs will be at a 15-ft maximum at all curb return points and at driveway
+curb-drop transition points.
+
+                   5.0051  Curb Return Radius
+
+                   Curb return radius at street intersections will be designed to accommodate all expected traffic.
+                   Curb extensions and/or special crosswalk/sidewalk features designed to enhance pedestrian
+                   safety may be required to encourage pedestrian usage. Minimum curb ra   dii are                                   35 ft on all
+                   intersections with transit routes and where arterial roads intersect each other.                                     All other
+                   intersections have a minimum curb radius of 25 ft.
+
+                   Larger curb radii may be required on streets serving commercial/industrial properties for vehicle
+                   movements.
+
+5.0060 PEDESTRIAN FACILITIES
+
+In general, new sidewalks with curbs are required for any development requiring a development permit.
+The location, configuration, and extent of sidewalk improvements within or adjacent to a development
+shall be determined through the development review process and shall be consistent with the City’s
+Transportation System Plan (TSP).
+
+Pedestrian facilities shall be designed and constructed in accordance with the Pedestrian Functional
+Classification Map (Figure 5-2) of the TSP. Sidewalks and associated pedestrian improvements shall also
+be evaluated against the City’s adopted Pedestrian Level of Traffic Stress (PLTS) performance standards.
+The following minimum PLTS thresholds shall apply:
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-10
+
+          •                                           PLTS 1 for Major City Walkways
+
+          •                                           PLTS 2 for all other pedestrian classifications
+
+The sidewalk widths, buffers, and dimensional standards set forth in Section 5.0061 establish the baseline
+pedestrian facility design. Where application of these baseline standards does not meet the applicable
+PLTS threshold for the pedestrian classification, the pedestrian facility shall be designed or modified as
+necessary to achieve the required PLTS level, subject to approval by the City Engineer.
+
+                    5.0061  Sidewalk Widths and Buffers
+
+                    Sidewalks shall have a minimum clear width of 5 feet on local streets and neighborhood routes,
+                    and 6 feet on collector and arterial streets, unless otherwise approved by the City Engineer.
+                    Sidewalks shall typically be separated from the face of curb by a minimum 5-foot-wide planter
+                    strip where right-of-way permits.
+
+                    Where a planter strip is not provided, the minimum sidewalk widths shall be increased to:
+
+                    •                                           6 feet on local streets and neighborhood routes
+
+                    •                                           8 feet on collector streets
+
+                    •                                           10 feet on arterial (all subclassifications) streets
+
+                    The maximum permitted slope across a planter strip shall be 4:1.
+
+                    Sidewalks shall be located within the dedicated public right-of-way unless otherwise approved
+                    by the City Engineer. Where sidewalks are approved outside of the dedicated right    -of-way, a
+                    public sidewalk easement shall be provided.
+
+                    5.0062 Grades, Clearances, and Obstructions
+
+                    Sidewalks will have a maximum slope of 1:12 and a cross slope of 1:50. Where steeply sloped
+                                                                                                                                   roadways and constrained right-of-way preclude a running slope of 1:12, the least possible
+                                                                                                                                   running slope will be provided.
+
+                    All above-ground structures in the sidewalk area will be located to provide a maximum clear
+                    sidewalk width for pedestrians. The minimum unobstructed clear width allowed will be 48
+                    inches unless otherwise approved by the City Engineer. In cases where a clear width of 48 inches
+                    cannot be attained, the proposed structure will be placed behind the sidewalk. Where cluster
+                    mailboxes or other objects larger than single mailboxes are within the sidewalk area, the walk
+                    will be widened to provide adequate clearance, or be aligned to go around any obstacles.
+                    Alternate alignments and widths must be approved by the City Engineer. An 8-ft vertical
+                    clearance above the sidewalk will be maintained.
+
+                    5.0063                                                               Sidewalk Ramps
+
+                    All intersections will contain sidewalk ramps (for access) located within the curb return (Oregon
+                    Standard Drawings RD910, RD912, RD913, RD916, RD920, RD922, RD930, RD932, RD938, RD940,
+                    RD950, RD952, RD960 and Standard Drawings 500, 501, 502, 503). Sidewal       k ramps will be located
+                    with regard to stormwater flows, street grades, utility or light pole locations, and existing
+                    opposing ramps. Sidewalk ramps will           follow the Public Right -of-way Accessibility Guidelines
+                    (PROWAG).
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-11
+
+                       5.0064                                                                                  End of Sidewalks
+
+                       All sidewalks ending                      or discontinuous should have an ADA ramp directing sidewalk users t                                 o a
+                       landing area at roadway elevation  .
+
+                       5.0065                                                             Sidewalk Design Repair to Accommodate Trees
+
+    Standard Accepted Sidewalk Design Modifications: For situations that require a new sidewalk span
+    development or the full replacement of a sidewalk, consider these commonly city   -approved design
+    modifications:
+
+    1.                               Offset sidewalk around tree
+    2.                               Ramp sidewalk over roots
+    3.                               Replace with monolithic curb and sidewalk
+    4.                               Silva Cells
+
+    Offset sidewalk around tree: A design modification where the sidewalk is re-                                                                                                        routed                                            further away from
+    the tree to reduce conflict between the sidewalk and the retained tree.
+
+    Ramp sidewalk over roots: A design modification where a ramp made of asphalt, or other material is
+    used to flatten          the grade a maximum running slope change of 5% is allowed and maximum cross slope
+    of 2% is allowed.
+
+    Replace with a monolithic curb and sidewalk: A design modification where the planting space is placed
+    past the curb and sidewalk while still remaining within the right-of-way.
+
+    Silva Cells: Interlocking frames create a                                                   support system for the sidewalk while leaving more than 90%
+    of the space available for undisturbed root growth. Used for new development before the sidewalk and
+    trees are installed.
+
+    **Prior to repairing or replacing the sidewalk, please submit a right  -of-way permit with an attached site
+    plan to the engineering department**
+
+Standard Accepted Sidewalk Alternative Materials : For situations that require the repair of an existing
+section of sidewalk or the development of a new sidewalk span, consider utilizing and/or incorporating
+these commonly city-                     approved alternative material:
+   1.                        Asphalt
+   2.                        Pavers
+   3.                       Foam underlay over roots
+   4.                       Deep expansion joints over tops of roots
+   5.                       Silva Cells
+
+   Asphalt: a durable, flexible material made from sand, stone, and asphalt binder. Softer and with higher
+   traction than concrete. Asphalt is commonly         preferred                                            over concrete by pedestrians. Usually
+   significantly cheaper to install when compared to concrete, though it may not last as long. Due to
+   asphalt's flexible nature, roots are able to grow underneath without cracking the surface.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-12
+
+   Pavers: flat outdoor flooring material. It can                      be made from a wide range of materials, including
+   concrete, brick, stone, or clay. Can be found in different shapes, sizes, colors, and styles. A more
+   flexible option than concrete that allows roots to grow. Repairs are much easier and cheaper than
+   concrete.
+
+   Foam underlay over roots: foam is placed over the roots and under the concrete                                slab to create a flexible
+   layer that absorbs the force growing roots would otherwise exert directly on the concrete pad.
+
+   Deep expansion joint over roots: a joint in a sidewalk slab that goes all the way through the concrete
+   slab's depth to allow for natural expansion and contraction. Placed over existing tree roots when
+   repairing a sidewalk, the expansion joint absorbs a portion of the concrete's movement.
+
+   Silva Cells: Interlocking frames create a                                                   support system for the sidewalk while leaving more than 90% of
+   the space available for undisturbed root growth. Used for new development before the sidewalk and
+   trees are installed.
+
+**Prior to rerouting the sidewalk, please submit a right-of-way permit with an attached site plan            to the
+engineering department**
+
+5.0070  BICYCLE FACILITIES
+
+The need for bicycle facilities will be determined by the City’s TSP. Bicycle                                                              facilities                 include, but are not
+limited to, on-street bicycle facilities (shared roadways and bike lanes) and off-                                                    street facilities (multiuse
+paths and cycle tracks). Bicycle facilities shall be designed         consistent with the intent and applicable
+provisions of the following documents/standards, as appropriate to context and facility type, and subject
+to the hierarchy          below:
+1.                               Federal and State Requirements
+
+                                 a.                               Manual on Uniform Traffic Control Devices with Oregon supplements by Oregon
+                                             Transportation Commission.
+
+2.                               City-                       Adopted Plans and Standards
+
+                      a.                               Milwaukie Transportation System Plan: Chapter 5: Figure 5-2 Bicycle Classification Map,
+                                 Chapter 7,           Table 7-6;
+
+                      b.                             BLTS 1 (all bicycle classifications)
+
+3.                                Design Guidance and Best Practices
+
+                      a.                               AASHTO Guide for the Development of Bicycle Facilities, latest edition
+
+                      b.                             ODOT Oregon Bicycle & Pedestrian Plan, latest edition
+
+                      c.                                 Metro Designing Livable Streets and Trails Guide, latest edition
+
+                      d.                           NACTO Urban Bikeway Design Guide, latest edition
+
+Where guidance differs between referenced documents                                                       , the City Engineer may approve the design
+approach that best meets the city’s safety, comfort, and multimodal performance objectives.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-13
+
+                    5.0071  Bicycle                                                                                                  Facilities Required
+
+                    Bicycle facilities will be provided at locations identified by the City’s TSP                      or as otherwise
+                    required to meet the city’s adopted BLTS performance standard.
+
+                    5.0072  Design Criteria
+
+                    In general, bicycle facility                                          design will meet the adopted standards referred to in Subsection 5.0070
+                    (Bicycle Facilities)                , with emphasis on meeting the adopted performance standard of the city’s
+                    TSP.
+
+                    Bicycle facility curvature will be based on a minimum design speed of 20 MPH. On                                                      -street bicycle
+                    facilities or bike lane will follow slope of roadway.
+
+                    Bikeway grades will be limited to a maximum of 5%. Where topography dictates, grades over 5%
+                    are acceptable when a higher design speed is used and additional width is provided.
+
+                    All designs                 will conform to the minimum requirements of ODOT's Oregon Bike and Pedestrian
+                    standards, unless an alternative design is approved by the City Engineer that better meets the
+                    performance standard adopted in the TSP .
+
+                    When a stormwater structure (manhole, catch basin, or curb inlet) is located within a bikeway, all
+                    inlet grates will be designed to protect the bicyclist from the grate or opening.
+
+                    Bike paths will have a minimum right-of-way width of 15 ft and a minimum improved surface
+                    width of 10 ft.
+
+                    5.0073  Construction
+
+                    Bikeways will be either asphalt or concrete surfaced. Pervious concrete will be allowed with
+                    approval from the City Engineer.
+
+                    When drainage such as side ditches is required parallel with the bikeway, the ditch centerline
+                    will be at least 5 ft from the edge of the pavement. The ditch                       side slope adjacent to the bikeway
+                    will be no steeper than 2:1 when measuring the horizontal distance to the vertical distance.
+
+                    When culverts cross bikeways, the ends of the pipe will be no closer than 5 ft from the edge of the
+                    bikeway.
+5.0080  ACCESSWAYS
+
+Access to private property will be permitted with the use of driveway curb cuts. The access points with
+the street will be the minimum necessary to provide access while not inhibiting the safe circulation and
+carrying capacity of the street. Driveways will                                  follow the Public Right-of-Way Accessibility Guidelines
+(PROWAG).
+
+New accessways and the modification of existing accessways will comply with this section.
+
+Where accessway requirements and standards cannot be met due to the location or configuration of an
+existing building or structure, the existing accessways will be brought into conformance with this section
+to the greatest extent feasible as determined by the City Engineer.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-14
+
+                        5.0081  Accessway Spacing
+
+                        Spacing between accessways is measured between the closest edges of driveway aprons where
+                        they abut the roadway. Spacing between accessways and street intersections is measured
+                        between the nearest edge of driveway apron and the nearest face of curb on the intersecting
+                        street. Where intersecting streets do not have curbs                               , the spacing is measured from the nearest
+                        edge of pavement.
+
+                        Access spacing on arterial streets is a minimum of 600 ft.
+
+                        Access spacing on collector streets is a minimum of 300 ft.
+
+                        Access spacing may be modified with submission of an access study prepared and certified by a
+                        registered professional Traffic Engineer in the State of Oregon. The access study will include the
+                        following:
+
+                        1.                               Review of site access spacing and design.
+
+                        2.                               Evaluation of traffic impacts adjacent to the site within a distance equal to the required access
+                                    spacing distance from the project site.
+
+                        3.                               Review of all modes of transportation to the site.
+
+                        4.                               Mitigation measures where access spacing standards are not met include, but are not limited
+                                    to:
+
+                                    a.                               Placement of medians.
+
+                                    b.                             Consolidation of accessways.
+
+                                    c.                                 Shared accessways.
+
+                                    d.                           Temporary access.
+
+                                    e.                                                             Provision of future consolidated accessways.
+
+                                    f.                                     Other measures that would be acceptable to the City Engineer.
+
+                        5.0082  Accessway Location
+
+                        For lots with more than one frontage on a street, access will be provided first from the street with
+                        the lowest classification.
+
+                        Individual access to single-family residential lots from arterial and collector streets is prohibited.
+                        An individual accessway may be approved by the City Engineer when the following conditions
+                        are met:
+
+                        1.                               There is no practicable alternative to access the site, as determined by the City Engineer.
+
+                        2.                               Shared access is provided by easement with adjacent properties.
+
+                        3.                               The accessway is designed to contain all vehicle backing movements on the site.
+
+                        4.                               Shared access is provided with adjacent properties.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-15
+
+                    The nearest edge of a driveway apron will be at least 5 feet from the side property line in
+                    residential districts and at least 10 feet from the side property line in all other districts. This
+                    standard does not apply to accessways shared between 2 or more p  roperties.
+
+                    The following distance from the nearest intersecting street face of curb to the nearest edge of
+                    driveway apron will be maintained. Where an intersecting street does not have a curb, the
+                    distance will be measured from the nearest intersecting street  ’s edge of pavement.
+
+                    1.                               At least 45 ft for single-family residential properties accessing local and neighborhood streets.
+                              Where the distance cannot be met on existing lots, the driveway apron will be located as far
+                              from the nearest intersection street face of curb as practicable.
+
+                    2.                               At least 100 ft for multifamily residential properties and all other uses accessing local and
+                              neighborhood streets.
+
+                    3.                               At least 300 ft for collectors, or beyond the end of the queue of traffic during peak hour
+                              conditions, whichever is greater.
+
+                    4.                               At least 600 ft for arterials, or beyond the end of queue of traffic during peak hour conditions,
+                              whichever is greater.
+
+                    5.0083 Number of Accessway Locations
+
+                    The number of accessways on collector and arterial streets will be minimized whenever possible
+                    through the use of shared accessways and coordinated onsite circulation patterns. Shared
+                    accessways or internal access between uses will be established by means of common access
+                    easements.
+
+                    One accessway per property is allowed for single-family residential use.
+
+                    1.                               For lots with more than one street frontage on a local street and/or neighborhood route, an
+                              additional accessway may be granted. Under such circumstances, a street frontage will have
+                              no more than 1 driveway approach per lot.
+
+                    2.                               For lots with one street frontage on a local street and/or neighborhood route, 1 additional
+                              accessway may be granted where the driveway approaches can be spaced 50 ft apart, upon
+                              review and approval by the City Engineer. The spacing is measured between the                       nearest
+                              edges of the driveway aprons.
+
+                    3.                               No additional accessways will be granted on collector or arterial streets.
+
+                    The number of accessways for uses other than single-family residential is subject to the following
+                    provisions:
+
+                    •                                           Access onto arterial and collector streets is subject to the access spacing requirements of
+                              Subsection 5.0081 (Accessway Spacing).
+
+                    •                                           One accessway is allowed on local streets and neighborhood routes. One additional
+                              accessway is allowed per frontage where the driveway approaches, including adjacent
+                              property accessways, can be spaced 150 ft apart. The spacing is measured between the
+                              nearest edges of the driveway aprons.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-16
+
+                                  5.0084 Accessway Design
+
+                                  Driveway approaches will follow the Public Right-of-Way Accessibility Guidelines (PROWAG).
+
+                                  The City Engineer may restrict the location of accessways on streets and require that accessways
+                                  be placed on adjacent streets upon finding that the proposed access would:
+
+                                  1.                               Cause or increase existing hazardous traffic conditions;
+
+                                  2.                               Provide inadequate access for emergency vehicles; or
+
+                                  3.                               Cause hazardous conditions that would constitute a clear and present danger to the public
+                                                   health, safety, and general welfare.
+
+                                  Accessways will be designed to contain all vehicle backing movements on the site, except for
+                                  detached or attached single-family residential uses on local streets and neighborhood routes.
+
+                                  5.0085 Accessway Size
+
+                                  Accessways will be the minimum width necessary to provide the required number of vehicle
+                                  travel lanes. Vehicle turning templates may be required to verify that an accessway is
+                                  appropriately sized for the intended use.
+
+                                                                                                                                                                                                                 Accessway Size
+                                                                                           Use                                                                                          Minimum                                                                       Maximum                                                                                    Additional Notes
+                                                                                                                                                                                         Width (ft)                                                                      Width (ft)
+                                       Single-family
+                                       (attached and                                                                                                                                                    12                                                                                                                                                                                                                                                           20
+                                       detached)
+                                       Multifamily (up to 4
+                                       dwellings)                                                                                                                                                                                                                                                                                                                                                                                                                                      12                                                                                                                                                                                                                                                           20                                                                                                                                            See MMC 12.16.040.E.3
+                                       Multifamily (5-8 dwellings)                                                                                                                                                       16                                                                                                                                                                                                                                                           24                                                                                                                                            See MMC 12.16.040.E.4
+                                       Multifamily
+                                       (9 or more dwellings)                                                                                                                                                                                                                                                                      20                                                                                                                                                                                                                                                           30                                                                                                                                            See MMC 12.16.040.E.5
+                                       Commercial, offices, or
+                                       institutional                                                                                                                                                                                                                                                                                                                                                                                                                 16                                                                                                                                                                                                                                                           36
+                                       Industrial                                                                                                                                                                                                                                                                                                                                                                                                                                                                  24                                                                                                                                                                                                                                                           45
+
+                                  Maximum driveway apron widths for commercial and industrial uses may be increased if the
+                                  City Engineer determines that more than 2 lanes are required based on the number of trips
+                                  generated or the need for on -site turning lanes.
+5.0090 STREET LIGHTING, NAMES, SIGNAGE, AND LANDSCAPE
+
+                                  5.0091 Street Lighting
+
+                                  A complete street lighting system will be the responsibility of the development. All streets
+                                  fronting the property will be provided with                                adequate lighting as determined by the City
+                                  Engineer. For lighting requirements, all developments will be required to submit a lighting plan
+                                  to the City Engineer. The lighting plan will conform to Illuminating Engineering Society (IES)
+                                  Standards except as modified by the City.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-17
+
+                     For new subdivisions or land use actions requiring street light installation, all plans for street
+                     lighting will be submitted with the construction plan submittal. Approvals for street light plans
+                     will be issued as part of the construction plan package.
+
+                     See Section 5.0191.D for additional street lighting requirements in the downtown area. Required
+                     streetlights will be acquired through Portland General Electric (PGE) under the Option "B" plan
+                     (City-                     owned equipment, maintenance and energy from PGE). Fixtures will be on PGE's approved
+                     list and approved by the City Engineer.
+
+                     Nonstandard fixtures approved for installation will be acquired through PGE under the Option
+"C" plan (Customer-owned equipment and maintenance, energy from PGE) and an agreement for
+maintenance responsibility will be in place prior to street light installation.                                           It is the policy of the City to
+light streets to the IES Standards listed below.
+
+                                                                                                                 Street Lighting Standards
+                                                                                                                                                                       Average
+                                                                                                                                                                   Maintained                                           Uniformity Average
+                        Street Classification                                            Area Classification                                                       Illumination                                                   to Minimum
+                                                                                       Commercial                                                            1.7 footcandles
+                        Arterials                                                      Intermediate                                                          1.3 footcandles                                                               3 to 1
+                                                                                       Residential                                                           0.9 footcandles
+                                                                                       Commercial                                                            1.2 footcandles
+                        Collector                                                      Intermediate                                                          0.9 footcandles                                                               4 to 1
+                                                                                       Residential                                                           0.6 footcandles
+                        Neighborhood                                                   Commercial                                                            0.9 footcandles
+                        Route                                                          Intermediate                                                          0.7 footcandles                                                               6 to 1
+                        Local                                                          Residential                                                           0.4 footcandles
+                        Cul-de-sac
+
+                     Commercial:          A business area of the city where ordinarily there are many pedestrians during night hours.
+                     This definition applies to densely developed business areas outside, as well as within, the central part of the
+                     city. The area contains land use which attracts a relatively heavy volume of nighttime vehicular and/or
+                     pedestrian traffic on a frequent basis.
+                     Residential: A residential development, or a mixture of residential and small commercial establishments,
+                     with few pedestrians at night.
+
+                     5.0092  Street Names, Traffic Control Signage, and Pavement Markings
+
+                     Street names for all new developments           will be approved by the City prior to recording of any
+                     maps or plats.
+
+                     All new signage and pavement markings in the public right-of-way will be installed per MUTCD.
+
+                     Street name signs will be installed as follows:
+
+                               1.                               Sign poles will be Telespar 2” -         12-                                       gauge perforated steel square tube (PSST) posts or
+                                          approved equal.
+
+                               2.                               Sign mounting hardware will be 2” Cap with 12” receiver Flat and 90-                                                      degree crosspiece.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-18
+
+                                 3.                               Street name signs for roads running east/west will be installed above and street name
+                                            signs for roads running north/south will be installed below.
+
+                                 4.                               Street abbreviations are as followed: St, Av, Dr, Cir, Blvd, Ln, Ct   , Lp.
+
+                                 5.                               Street names signs will be two sided with no border on all street name signs.
+
+                                 6.                               Street signs sizes are as follows: 24”x8”, 30”x8”, and 36”x8”.
+
+                                 7.                      Ordinal Suffixes will be the same font size as the street name, not superscripts.
+
+                                 8.                      Abbreviations for cardinal directions will be capitalized font and the same size as the
+                                            street name.
+
+                                 10.           Fire lanes shall have 12” x 18” sign “NO PARKING ANYTIME FIRE LANE”                                  with
+                                            directional arrow and red painted curb . Install sign at 45-                                                  degree                                                       angle.
+
+                                 11.           All handicapped parking spaces shall                       have handicap signage (R7         -8 and R7-                     8aP) and
+                                            markings. If handicap parking space is by the curb install handicap signs at 45-degree
+                                            angle.
+
+                                 12.           ALL STOP signs (R1                          -1) shall                        be accompanied by a white stop bar marking.
+
+                                 13.          For dead end roads and no outlet roads i         nstall plaques W14-1a or W14-2a two sided and
+                                            without borders on the street name pole.
+
+                      All signs will be installed to face traffic except No Parking signs and hourly parking signs which
+                      will be installed at a 45-degree angle to the travel lane,
+
+                      All curb on bulb outs, medians, and pedestrian refuge islands will be painted yellow with 4”x4”
+                      2-way yellow reflective pavement markers on top of curb.
+
+                      5.0093  Street Planting  and Trees
+
+                      1.                               The standards contained in this section apply to all landscaping placed within the public
+                                 ROW. Replacement of street trees will also adhere to these standards.
+
+                      2.                               A Right-of-Way Permit and           a Public Tree Planting Permit          is required prior to planting in the
+                                 public ROW. Within a development, the property owner or their landscape contractor will
+                                 schedule a pre-                   planting inspection of the holes and trees with the City Urban Forester. Upon
+                                 completion of the tree planting, they will notify the City Urban Forester in order to schedule
+                                 a final inspection. Plant holes will be dug a minimum of two (2) times the root ball diameter.
+                                 Tree planting must adhere to industry standards and acceptable best management practices
+                                 for planting as detailed in: ANSI A300, and           the International Society of Arboriculture’s best
+                                 management practices regarding tree planting                           .
+
+                      3.                               No person will remove or replace a street tree without first obtaining a permit from the City,
+                                 specifically authorizing the removal or replacement.
+
+                      4.                               Trees planted in the public ROW will be of the minimum size at planting from the table
+                                 below:
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-19
+
+                                                                                                                                                          Tree size at planting
+                                                                                                                   Tree type                                                                                                                         Size
+                                                                               Downtown trees                                                                                                                      Broadleaf – 2' caliper
+                                                                                                                                                                                                                                Conifer – 6' tall
+                                                                               Deciduous trees                                                                                                                                         1.5' caliper
+                                                                               Coniferous trees                                                                                                                                                    5' tall
+
+                                                                                                                                                 Tree spacing and height
+                                                                                        Planter width                                                                          Standard                                                        Minimum mature
+                                                                                                                                                                                 spacing                                                                            height
+                                                                              Small, 3' – 3.9'                                                                                                                                                                                                                                         15'                                                                                                                                                                                                                                                                                                  15'
+                                                                              Medium, 4' – 5.9'                                                                                                                                                                                                     20'                                                                                                                                                                                                                                                                                                  20'
+                                                                              Large, 6' – 8'+                                                                                                                                                                                                                                         30'                                                                                                                                                                                                                                                                                                  30'
+                                                                              Street shrubs                                                                                                                                                                                                                                                                   8'                                                                                                                                                                                                                                                                                                       2.5'
+
+                             5.                               Trees should be selected based on the             American Hort’s “American Standard for Nursery
+                                            Stock (e.g. ANSI Z60.2-2025)
+
+                             6.                               Tree species will be selected in accordance with the City of Milwaukie Approved Street Tree
+                                            List. Non-approved trees may be removed and replaced at the owner’s expense.
+
+                             7.                               Street trees will be located 10 ft from a fire hydrant, 5 ft measured horizontally from an
+                                            underground utility, 10 ft from a streetlight         , 15 ft from a storm catch basin, and 25 ft from a
+                                            street corner as measured from the point of nearest intersection curbs or curb lines.
+
+                             8.                               Street trees will be planted mid-                         way between the back of curb and the street -edge of
+                                            sidewalk, if one exists.  If no sidewalk exists, street shrubs will be 3 ft away from the street
+                                            edge, and street trees 5 ft from the street edge.
+
+                             9.                                                            Public Tree Protection Standards
+                                            Trees to be retained must be protected from development impacts according to the standards
+                                            in this subsection. A tree protection plan prepared by an ISA Certified Arborist that
+                                            demonstrates adequate protection of the trees to be preserved is required. The tree protection
+                                            plan must be approved by the Urban Forester. Tree protection methods and specifications must
+                                            be consistent with ISA Best Management Practices using either the prescriptive path or
+                                            performance path tree protection methods as described below.
+
+                                            1. Prescriptive Path for Tree Protection
+
+                                                                          a. Root protection zone
+
+                                                                                            i.                        (1) For trees on public property (parks, natural areas, facility property            ) and
+                                                                                                        off-site trees with root protection zones that extend into the site, provide a
+                                                                                                        minimum one-foot radius (measured horizontally away from the center of
+                                                                                                        the tree trunk) for each inch of trunk diameter at breast height. Root
+                                                                                                        protection zones for off-site trees may be estimated.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-20
+
+                                                                                                                                                             ii.                        (2) For street trees, the Urban Forester will prescribe the required root
+                                                                                                                                                                             protection zone after reviewing the applicant's proposed root protection
+                                                                                                                                                                             zone.
+
+                                                                                                                                             b. Encroachments into a root protection zone
+
+                                                                                                                                                             i. (1) Existing encroachments into the root protection zone, including structures
+                                                                                                                                                                                                                                                                paved surfaces and utilities, may remain.
+
+                                                                                                                                                             ii. (2)              New encroachments into the root protection zone are allowed provided:
+
+                                                                                                                                                                                             1.                               (a) The area of all new encroachments is less than 25% of the
+                                                                                                                                                                                                             remaining root protection zone area when existing encroachments
+                                                                                                                                                                                                             are subtracted; and
+
+                                                                                                                                                                                             2.                               (b) No new encroachment is closer than half the required radius
+                                                                                                                                                                                                             distance from the trunk (see Figure 16.32.042.G.1.b).
+
+                                                                                                                                                          iii.                        (3)              Installation of landscape planting is not an encroachment.
+
+                                                                                                                                                          iv.                        (4)              Any in-ground irrigation systems are considered encroachments.
+ 1.b - Example of Permissible RPZ Encroachments
+
+                                                                                                     c. Protection fencing
+
+                                                             City of Milwaukie Public Works Design Standards
+                                                             Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            5-21
+
+                                      (1) Protection fencing consisting of a minimum four-foot-high metal chain link or no-
+                                      climb horse fence and secured with six-foot metal posts must be established at the
+                                      perimeter of the root protection zone and permissible encroachment area on the
+                                      development site. Existing structures and/or existing secured fencing at least 3.5 feet tall
+                                      can serve as the required protective fencing. Protection fencing (new or existing) must be
+                                      sturdy, highly visible, and not easily movable.
+
+                                      (2) When a root protection zone extends beyond the development site, protection fencing
+                                      for public trees is not required to extend beyond the development site. Existing
+                                      structures and/or existing secured fencing at least 3.5 feet tall can serve as the required
+                                      protective fencing. If prescribed by the Urban Forester, protection fencing for street trees
+                                      may extend beyond the development site.
+
+                                      (3) Protection fencing is required to be installed before any ground disturbing activities
+                                      or construction begins, including clearing and grading, and must remain in place until
+                                      final inspection.
+
+                                      (4) Signage designating the protection zone and penalties for violations must be
+                                      displayed in a prominent location on each protection fence.
+
+                       d. Prohibitions within the root protection zone
+
+                       Except as allowed by Subsection 16.32.042.G.1.b, the following are prohibited within the root
+                       protection zone of each tree: ground disturbance or construction activity including vehicle or
+                       equipment access (but excluding access on existing streets or driveways), storage of equipment
+                       or materials including soil, temporary or permanent stockpiling, proposed buildings, impervious
+                       surfaces, underground utilities, excavation or fill, trenching or other work activities.
+
+                       Variances from the prescriptive path protection standards for off  -site trees are prohibited. The
+                       Urban Forester's determination of whether the prescriptive path standards are met is final and
+                       not subject to appeal.
+
+                   2. Performance Path for Tree Protection
+
+                       When the standards of the prescriptive path for tree protection cannot be met, the applicant may
+                       propose alternative measures to modify the prescriptive root protection zone and use a
+                       performance path for tree protection, provided the following criteria are met as approved by the
+                       Urban Forester:
+
+                                      a. An alternative root protection zone plan is prepared by an ISA Certified Arborist who
+                                      has examined the specific tree's size, location, and extent of root cover, evaluated the
+                                      tree's tolerance to construction impacts based on its species and health, and identified
+                                      any past impacts that have occurred within the root zone.
+
+                                      b. The alternative root protection zone plan includes the rationale used to demonstrate
+                                      that the alternate method provides an adequate level of protection based on the findings
+                                      from a site visit by the project arborist.
+
+City of Milwaukie Public Works Design Standards
+Section 5—Transportation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         May 15, 2007 (last rev.   March 20, 2026)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               5-22
+
+                                       c. If the alternative tree protection method involves alternative construction techniques,
+                                       the project arborist has provided an explanation of the techniques and materials used.
+
+                                       d. The protection zone is marked with signage, stating that penalties will apply for
+                                       violations, and providing contact information for the arborist.
+
+                   10.           Tree Performance Bonds:
+
+                             The applicant must provide a performance bond for existing trees that are preserved for
+                             purposes of addressing the 40% canopy coverage standard, to ensure their survival for such
+                             period of time as identified in the Consolidated Fee Schedule. On   -site trees may be exempt
+                             from the performance bond requirements if the city’s                               Urban Forester determines                                              that
+                             construction activities do not present a significant impact to tree health.
+
+                             Newly planted trees must survive a minimum number of years beyond the date of planting,
+                             with a performance bond to ensure that each new tree is replaced if it does not survive
+                             through the minimum period. See the Consolidated Fee Schedule for details.
+
+                             The performance bond is $3,500 per protected tree and is held for 3 years, beginning on the
+                             final tree inspection date. The performance bond is due at the time of final inspection. The
+                             bond will apply to all trees that are being protected with tree protect  ion fencing as noted on
+                             the site plan.
+
+                             The planting warranty bond is $3,500 per newly planted tree and is held for 5 years,
+                             beginning on the final tree inspection date. The performance bond is due at the time of final
+                             inspection.

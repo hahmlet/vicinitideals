@@ -1219,6 +1219,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_ON_CARVE]
+  MEASURE-CORNER-RADIUS:
+    description: "The drawn building stands inside its street yard measured from the rounded property line a street corner's curb return dedicates, or the drawn lane or court stands on that dedicated corner, or nothing fitting was drawn on such a corner lot: Milwaukie dedicates right-of-way at intersection corners for the turning radii (MMC 19.708.1.D.3), a 25 or 35 ft curb return (PWS 5.0051), drawn at the narrowest printed width behind the curb (mil-wl-read, 2026-11-29)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan clear of the corner's curb-return dedication and its yard (another placement may fit), or have the City Engineer set the corner radius and sidewalk section"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_CORNER_RADIUS]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical

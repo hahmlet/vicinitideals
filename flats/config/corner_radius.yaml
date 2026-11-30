@@ -1,0 +1,65 @@
+# Corner turning-radius dedication (mil-wl-read, 2026-11-29).
+#
+# Read by flats/geom/corner_radius.py. One entry per jurisdiction whose code
+# takes right-of-way at a street corner for the curb return, on top of the
+# straight dedication strip each street line gives up (flats/geom/dedication.py,
+# the jurisdiction YAML's row_to_centerline_* fields). Every figure is the
+# code's printed one, with the stored line it is printed on.
+#
+# How a corner is answered:
+#   * the corner is where two of the lot's street lines meet
+#     (flats.geom.sight_triangle.corners), each line first moved into the lot
+#     by the strip it already gives up (quadfit.dedicated): the fillet is cut
+#     from the dedicated corner, never counted twice with the strip;
+#   * the curb return is `curb_radius_large_ft` where either street is wider
+#     than `small_radius_row_at_most_ft` (its full-width right-of-way, the
+#     dedication's own figure: transit, truck and arterial rows, and every
+#     unread street, which the dedication already holds at the widest), and
+#     `curb_radius_ft` otherwise;
+#   * the new property line is an arc concentric with the curb return, the
+#     narrowest printed width behind the curb (`behind_curb_min_ft`, the
+#     sidewalk with no planter, plus `property_gap_in`) inside it. The
+#     narrowest width is the conservative one: it leaves the largest arc
+#     (see corner_radius.py for why the widest dedicated line and the
+#     narrowest width together never pass a building the code would not);
+#   * a zone in `behind_curb_unread_zones` (a downtown section the code sends
+#     to drawings not held) takes no width behind the curb, the largest arc;
+#   * the building keeps its street yard (the deeper of the zone's front and
+#     street-side yards) from the arc, and the lane and court stay off the
+#     dedicated corner. A GREEN plan that does not is YELLOW with
+#     MEASURE-CORNER-RADIUS, never RED and never moved toward GREEN.
+jurisdictions:
+  or/clackamas/milwaukie:
+    dedication:
+      cite: Milwaukie MMC 19.708.1.D.3, right-of-way dedicated at the corners of street intersections to accommodate the required turning radii, per the Public Works Standards
+      quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L697"
+    curb_radius_ft:
+      value: 25
+      cite: Milwaukie PWS 5.0051 Curb Return Radius, all other intersections a minimum curb radius of 25 ft
+      quote: "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L43-L49"
+    curb_radius_large_ft:
+      value: 35
+      cite: Milwaukie PWS 5.0051 Curb Return Radius, minimum 35 ft on all intersections with transit routes and where arterial roads intersect each other
+      quote: "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L43-L49"
+    # The collector's full-width right-of-way (the widest row below the
+    # arterial, truck and transit rows of 89 ft): a street at or under it is
+    # a collector, neighborhood route or local street, which 5.0051 gives
+    # the 25 ft return. A street over it may be a transit route or an
+    # arterial: the 35 ft return, taken on either street (an arterial
+    # meeting a lesser street is not read apart from a transit one).
+    small_radius_row_at_most_ft:
+      value: 74
+      cite: Milwaukie PWS 5.0030 Full-Width Right-of-Way Dimension, collector 40'-74'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L112-L130"
+    behind_curb_min_ft:
+      value: 6
+      cite: Milwaukie PWS 5.0061 Sidewalk Widths and Buffers, where a planter strip is not provided the minimum sidewalk width is 6 feet on local streets and neighborhood routes (the narrowest printed; with a planter, a 5 ft strip and a 5 ft walk)
+      quote: "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L79-L88"
+    # Printed in inches; the loader takes it in feet (0.5).
+    property_gap_in:
+      value: 6
+      cite: Milwaukie PWS 5.0030 item 13, a minimum of 6 inches between a property line and the street element that abuts it
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L171-L172"
+    # 19.708.1.C sends the downtown zones to the PWS downtown sections
+    # (Drawing 506A), not held: no width behind the curb is read there.
+    behind_curb_unread_zones: [DMU, OS]

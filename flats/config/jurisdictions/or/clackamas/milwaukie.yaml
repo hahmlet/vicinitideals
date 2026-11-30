@@ -896,6 +896,70 @@ crossrefs:
       "Specific Standards for Residential Care Facilities" -- the row it qualifies reads "assisted
       living, nursing facilities, and memory care communities". A different use with its own
       licensing, not four dwelling units.
+  # 19.700 and PWS Section 5 rows (mil-wl-read, 2026-11-29; both read whole).
+  "19.1000":
+    outcome: procedure
+    note: >-
+      "Chapter 19.1000 contains the City's land use review procedures" (19.106/19.106.1.txt#L5;
+      19.107/19.107.3.txt#L4); 19.700 names it for who decides mitigation and for notice
+      (19.700.public-facility-improvements.txt#L535, #L625). Process only.
+  "19.1009":
+    outcome: procedure
+    note: >-
+      "Appeal of a land use decision is subject to the provisions of Chapter 19.1009"
+      (19.700.public-facility-improvements.txt#L343). An appeal, no standard.
+  "13.28":
+    outcome: procedure
+    note: >-
+      Capital Improvements: 19.700 coordinates with it (19.700.public-facility-improvements.txt#L17)
+      and pays for oversizing the City Engineer asks through "a reimbursement district or a system
+      development charge (SDC) credit in accordance with Chapter 13.28" (#L1050). Money owed or
+      credited, no ground and no dimension.
+  "13.30":
+    outcome: procedure
+    note: >-
+      Reimbursement Districts: coordination (19.700.public-facility-improvements.txt#L17) and a way to
+      be repaid for "off-site Public facility improvements fronting other properties" (#L1038). Money
+      between owners, no ground on this lot.
+  "13.32":
+    outcome: fee_in_lieu
+    note: >-
+      Fee in Lieu of Construction: improvements are built "except as allowed by Chapter 13.32 Fee in
+      Lieu of Construction" and "the applicant may request to pay a fee in lieu of constructing the
+      required transportation facility improvements" (19.700.public-facility-improvements.txt#L247,
+      #L329). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
+      waives.
+  "15.36":
+    outcome: procedure
+    note: >-
+      "Chapter 15.36 Public Works Standards" (19.700.public-facility-improvements.txt#L17) is the
+      chapter adopting the PWS; the PWS sections 19.700 sends a lot to are held and read
+      (pws.5-transportation.txt, pws.5-transportation-curb-access.txt). Adoption, no figure of its own.
+  "12.04":
+    outcome: procedure
+    note: >-
+      "Abutting property owners are responsible for maintaining sidewalks and landscape strips in
+      accordance with Chapter 12.04" (19.700.public-facility-improvements.txt#L850). Upkeep of the
+      right-of-way, after the fact.
+  "12.08":
+    outcome: procedure
+    note: >-
+      "Utility improvements are subject to the requirements of Chapter 12.08" in a sentence on the
+      City Engineer monitoring project completion, inspection, bond release and enforcement
+      (19.700.public-facility-improvements.txt#L1054). Permits for work in the right-of-way.
+  "3.08":
+    outcome: other_path
+    note: >-
+      "Formation of a local improvement district in accordance with Chapter 3.08 for off-site public
+      facility improvements fronting other properties" (19.700.public-facility-improvements.txt#L1042):
+      one way to finance work off the lot, a branch the screen does not take.
+  "5.0191":
+    outcome: design
+    note: >-
+      "See Section 5.0191.D for additional street lighting requirements in the downtown area"
+      (pws.5-transportation-curb-access.txt#L463). Lights in a downtown street; the downtown corner
+      is taken at the largest stored return with no width behind the curb (corner_radius.yaml
+      behind_curb_unread_zones).
 definitions:
   # "Corner lot" means a lot abutting 2 or more streets, other than an alley,
   # at their intersection."
@@ -1024,6 +1088,17 @@ code:
     title: "Public Works Standards (2026) - Section 5 Transportation, 5.0015-5.0030"
     start: "5.0015  Half  Street"
     end: "5.0040  PAVEMENT DESIGN"
+  # The rest of what 19.708 hands the PWS for a frontage (mil-wl-read,
+  # 2026-11-29): the curb return radius the corner dedication must hold
+  # (5.0051, 19.708.1.D.3), sidewalk widths (5.0061), accessways (5.0080-
+  # 5.0085, the PWS copy of 12.16.040) and street trees (5.0093). The
+  # contents page prints the same heading first, hence nth 2.
+  - id: "pws.5-transportation-curb-access"
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    title: "Public Works Standards (2026) - Section 5 Transportation, 5.0040-5.0093"
+    start: "5.0040  PAVEMENT DESIGN"
+    nth: 2
+    end: "5.0100  DEAD-END"
 
 defaults:
   entrance_faces_street:
@@ -1140,6 +1215,45 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43863213
     retrieved: '2026-11-28'
     quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
+  # THE REST OF 19.700 AND PWS SECTION 5 (mil-wl-read, read whole 2026-11-29).
+  # ENCODED elsewhere: the corner a curb return dedicates (19.708.1.D.3 "at
+  # the corners of street Intersections to accommodate the required turning
+  # radii", 19.700.public-facility-improvements.txt#L697; PWS 5.0051, 25 or
+  # 35 ft, pws.5-transportation-curb-access.txt#L43-L49) is
+  # flats/config/corner_radius.yaml, cut from the corner the strip above
+  # leaves, so the two are never counted twice; the straight strip itself is
+  # the one figure above (Table 19.501.2.A and 19.708 are the deeper of the
+  # two, never the sum).
+  # NOT ENCODED, read and found not to take the lot or limit the drive:
+  #  * the frontage improvements themselves (19.703.3.C.5 paved and
+  #    right-of-way widths, 19.700...#L255-L287; sidewalks 19.708.2,
+  #    #L838; PWS 5.0061 widths, curb-access#L79-L97): built inside the
+  #    dedicated right-of-way ("Sidewalks shall be located within the
+  #    dedicated public right-of-way", curb-access#L96), a cost, not ground;
+  #    5.0061's narrowest width is the corner arc's d (corner_radius.yaml);
+  #  * PWS 5.0015, a lot on an unimproved street builds a connection to the
+  #    nearest developed street (pws.5-transportation.txt#L10-L11): off-site
+  #    work, a cost;
+  #  * street trees (PWS 5.0093, curb-access#L586-L593) stand in the planter
+  #    strip, in the right-of-way, 25 ft from a corner: no ground on the lot;
+  #  * paths and accessways (19.708.5, 15 ft right-of-way, #L926) and transit
+  #    stop dedication or easement (19.708.6, #L954, #L968): asked of a lot by
+  #    the City Engineer where the TSP or the transit agency names one; no map
+  #    of either is held, and no lot is chosen by it;
+  #  * PWS 5.0082 accessway spacing, item 2, "At least 100 ft for multifamily
+  #    residential properties" from the nearest intersecting street
+  #    (curb-access#L356-L361): 12.16.040 gives plexes and townhouses of up
+  #    to four units the single-family 45 ft with its existing-lot relief
+  #    (12.16/12.16.040.txt#L64-L65), and OAR 660-046-0220 has a Large City
+  #    apply "the same off-street parking surfacing, dimensional,
+  #    landscaping, access, and circulation standards that apply to
+  #    single-family detached dwellings in the same zone"
+  #    (or/oar.660-046-0220.txt#L100, #L139), so 19.700's most-restrictive
+  #    rule (#L17) cannot raise the pod to 100 ft; item 1's 45 ft carries
+  #    the same relief (curb-access#L356-L358), as driveway_spacing.yaml's
+  #    Milwaukie block reads it. 5.0082's first sentence, access "first from
+  #    the street with the lowest classification" (curb-access#L327-L330),
+  #    is the corner-lot rule the screen already takes (the quieter street).
   # LOT AREA AND THE STRIP (FOLLOWUPS 77). 19.501.2.A is a yard, and 19.708
   # (above) dedicates the right-of-way, so the screen takes the strip as
   # handed over: the lot area the coverage cap is measured on loses it.

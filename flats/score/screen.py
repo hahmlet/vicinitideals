@@ -310,6 +310,13 @@ CLOSER_LOOK_PLAN_OFF_LOT = "CLOSER_LOOK_PLAN_OFF_LOT"
 #: ``side_yard_court_overlap_ft``) were measured against no carve. Never
 #: GREEN on that drawing.
 CLOSER_LOOK_PLAN_ON_CARVE = "CLOSER_LOOK_PLAN_ON_CARVE"
+#: The drawn building stands inside its street yard measured from the
+#: rounded property line a street corner's curb return dedicates, or the
+#: drawn lane or court on that dedicated corner, or nothing fitting was
+#: drawn on such a corner lot (Milwaukie 19.708.1.D.3, PWS 5.0051;
+#: :func:`flats.ingest.quadfit.corner_radius_checked`). Never GREEN on that
+#: drawing.
+CLOSER_LOOK_CORNER_RADIUS = "CLOSER_LOOK_CORNER_RADIUS"
 #: The drawn building (or, with no fitting drawing, the lot) stands inside
 #: the drainage districts' 100 ft levee review area along the Columbia
 #: River and Columbia Slough levees (:func:`flats.ingest.quadfit.levee_review_checked`),
@@ -6004,6 +6011,7 @@ __all__ = [
     "CLOSER_LOOK_DISTRICT_EDGE",
     "CLOSER_LOOK_PLAN_OFF_LOT",
     "CLOSER_LOOK_PLAN_ON_CARVE",
+    "CLOSER_LOOK_CORNER_RADIUS",
     "CLOSER_LOOK_LEVEE_REVIEW",
     "CLOSER_LOOK_LOT_LINE_BUFFER",
     "CLOSER_LOOK_STREET_THROUGH_LOT",

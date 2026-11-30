@@ -448,7 +448,10 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 161, "comments": 314, "tests": 18}
+# 314 -> 315 comments on 2026-11-29 (flats/mil-wl-read): Milwaukie's NOT ENCODED block for the
+# rest of 19.700 and PWS Section 5 (frontage work in the right-of-way, 5.0015, 5.0093, 19.708.5-.6,
+# the 5.0082 100 ft spacing parity rules out).
+EXPECTED = {"notes": 161, "comments": 315, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
