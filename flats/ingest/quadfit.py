@@ -259,6 +259,7 @@ from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, RED_COLUMNS
 from flats.score.configure import Configuration, configure
 from flats.score import flags as flag_plan
 from flats.score import margins as margin_record
+from flats.score import screen as screen_mod
 from flats.score.relief import ReliefPolicy
 from flats.score.room import Room, room_for
 from flats.score.paper import (
@@ -296,6 +297,7 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
+    CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
@@ -6397,6 +6399,55 @@ def court_end_checked(s: Screened) -> Screened:
 #: Raster slack on a drawn court's opening: the page's rings are rounded.
 COURT_END_TOL_FT = 0.2
 
+L_COURT_UNDRAWN = "PLAN-L-COURT-UNDRAWN"
+
+
+def l_court_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where its fit holds the court only as an L
+    (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS 4(a); Steph
+    2026-11-30) and the plan kept does not draw one.
+
+    The L is searched and drawn on the same masks (:meth:`flats.fit.
+    rectangle.Fitter.l_masks`), so a fit that holds is one the drawing
+    places; every check that reads the plan -- the front yard, the hose,
+    the pavement, the plan on the lot and its carves -- then reads the L as
+    drawn. A plan that shows no fitting L court (no drawing, one that did
+    not fit, no court, or a court not drawn as an L) has had none of that
+    measured, so a GREEN on it is YELLOW with PLAN-L-COURT-UNDRAWN. Never
+    moves a lot toward GREEN; a rectangle's plan is never asked."""
+    if s.fit is None or s.fit.court_across_ft is None:
+        return s
+    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
+        return s
+    drawing = s.drawing or {}
+    court = drawing.get("court")
+    if (
+        drawing.get("fits")
+        and drawing.get("court_shape") == "L"
+        and court
+        and len(court) >= 4
+    ):
+        return s
+    flag = flag_plan.Flag(
+        L_COURT_UNDRAWN,
+        flag_plan.LOT,
+        CLOSER_LOOK_L_COURT_UNDRAWN,
+        source="the fit holds the court only as an L and the plan kept draws none",
+    )
+
+    def ask(x: Screening) -> Screening:
+        if x.triage is not Triage.green:
+            return x
+        reasons = (
+            x.reasons
+            if CLOSER_LOOK_L_COURT_UNDRAWN in x.reasons
+            else (*x.reasons, CLOSER_LOOK_L_COURT_UNDRAWN)
+        )
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
 
 DRIVEWAY_SIDEWALK = "ACCESS-DRIVEWAY-SIDEWALK-TYPE"
 #: The lane misses even the smaller figure where the place's code offers a way
@@ -7305,14 +7356,65 @@ def screen_lot(
 
     Last, once, on the answer all of that kept: the six-step cap at the
     doors and the room for their steps (:func:`foundation_checked`)."""
-    got = _screen_lot_plain(
-        lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
+    def once() -> list[Screened]:
+        got = _screen_lot_plain(
+            lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+        return foundation_checked(
+            lot, designs, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    # The rectangle first, whole; the L only for a plan that still misses
+    # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
+    rect = once()
+    if not screen_mod.L_COURT or not any(court_short(s) for s in rect):
+        return rect
+    with screen_mod.l_court_pass():
+        ell = {s.design.id: s for s in once()}
+    return [l_court_kept(s, ell.get(s.design.id)) for s in rect]
+
+
+def _l_colour(x: Screening) -> int:
+    """The map colour of ``x`` for :func:`l_court_kept`, best first (the
+    flag plan's colour, :attr:`flats.score.screen.Screening.colour`)."""
+    return _COLOUR[x.colour]
+
+
+def court_short(s: Screened) -> bool:
+    """``s`` misses on its court's depth (the ``fit_ft`` check, outside its
+    tolerance) on a lot whose building strip itself stands -- the plan an L
+    court (:meth:`flats.fit.rectangle.Fitter.fit_l`) might rescue."""
+    return (
+        s.fit is not None
+        and s.fit.court_across_ft is None
+        and s.fit.slack_ft is not None
+        and s.fit.slack_ft >= 0
+        and any(
+            c.check == "fit_ft" and c.verdict is CheckVerdict.fails for c in s.signed.checks
+        )
     )
-    return foundation_checked(
-        lot, designs, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
-    )
+
+
+def l_court_kept(rect: Screened, ell: Screened | None) -> Screened:
+    """The rectangle's answer, or the L's where that is strictly better.
+
+    The L is a rescue for a lot the rectangle refuses on its court (Steph
+    2026-11-30), never a second opinion on one it answers: a lot whose kept
+    plan does not miss on its court keeps it, whatever the L pass found;
+    and an L that colours the lot no better -- one whose drawn plan then
+    fails something the rectangle never reached -- leaves the rectangle's
+    answer, so the L only ever moves a lot toward GREEN. The L's own
+    answer must stand on an L (``fit.court_across_ft``) and be the better
+    colour on the map: signed strictly better, unsigned no worse."""
+    if ell is None or not court_short(rect) or ell.fit is None or ell.fit.court_across_ft is None:
+        return rect
+    if _l_colour(ell.signed) >= _l_colour(rect.signed):
+        return rect
+    if _l_colour(ell.screening) > _l_colour(rect.screening):
+        return rect
+    return ell
 
 
 def _screen_lot_plain(
@@ -8274,6 +8376,8 @@ def _screen_lot_once(
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
         won = court_end_checked(won)
+        # A court held only as an L must stand drawn as one (FOLLOWUPS 4(a)).
+        won = l_court_checked(won)
         # A lane through a street setback the code bars access through
         # (Portland 33.130.215.B.1.b; FOLLOWUPS 222).
         won = access_setback.checked(won)
@@ -9797,9 +9901,17 @@ def fire_checked(
                 )
                 if court_depth_ft <= 0:
                     return building_distance, 0.0, index
+                # An L court (FOLLOWUPS 4(a)) stands against the lane's outer
+                # edge, as :func:`flats.fit.draw.draw` draws it.
+                l_ft = s.fit.court_across_ft
+                cx0, cx1 = (
+                    (x0, x0 + across)
+                    if l_ft is None
+                    else ((x0 + across - l_ft, x0 + across) if where.left else (x0, x0 + l_ft))
+                )
                 court_local = band(
-                    x0,
-                    x0 + across,
+                    cx0,
+                    cx1,
                     face + sign * deep_b,
                     face + sign * (deep_b + court_depth_ft),
                 )
@@ -11499,6 +11611,9 @@ def row_for(s: Screened) -> dict[str, Any]:
         "fit_best_depth_ft": s.fit.best_depth_ft,
         "fit_required_ft": s.fit.required_ft,
         "fit_across_ft": s.fit.across_ft,
+        # FOLLOWUPS 4(a): "L" where the court fits only as an L, for the move reader.
+        "fit_court_shape": s.fit.court_shape,
+        "fit_court_across_ft": s.fit.court_across_ft,
         "fit_angle_deg": s.fit.angle_deg,
         "fit_orientation": s.fit.orientation.value if s.fit.orientation else None,
         "lot_sqft": s.lot.facts.lot_sqft,

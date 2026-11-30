@@ -406,3 +406,40 @@ def court_windows(
     high = _shifted(run, inside.shape, ground.row0, ground.col0)
     low = _shifted(run, inside.shape, ground.row0 - over_cells, ground.col0)
     return inside & high, inside & low
+
+
+def l_windows(
+    grid: Grid,
+    ground: Ground,
+    b_d: int,
+    b_w: int,
+    c_d: int,
+    c_w: int,
+    over_cells: int,
+    off: int,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """The L court (FOLLOWUPS 4(a)): which ``b_d`` x ``b_w`` windows of the
+    envelope (the building and its lane) have, behind one end, a court
+    ``c_w`` cells wide starting ``off`` cells in from the window's low-``x``
+    side -- ``c_d`` rows of envelope and then ``over_cells`` more of
+    ``ground`` (the run :func:`court_windows` asks of the rectangle).
+    Two masks over the strip's windows, as :func:`court_windows`: the court
+    past the high-row end (the street at the low end), and past the low-row
+    end. None where no strip window of that size fits at all, or there is
+    no court to stand."""
+    inside = grid._windows(b_d, b_w)
+    if inside is None or c_w < 1 or c_d + over_cells < 1 or off < 0 or off + c_w > b_w:
+        return None
+    inside = inside == b_d * b_w
+    shape = inside.shape
+    high = inside.copy()
+    low = inside.copy()
+    if c_d > 0:
+        court = grid._windows(c_d, c_w)
+        court = None if court is None else court == c_d * c_w
+        high &= _shifted(court, shape, b_d, off)
+        low &= _shifted(court, shape, -c_d, off)
+    run = _sums(ground.integral, c_d + over_cells, c_w)
+    high &= _shifted(run, shape, b_d + ground.row0, off + ground.col0)
+    low &= _shifted(run, shape, ground.row0 - c_d - over_cells, off + ground.col0)
+    return high, low
