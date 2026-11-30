@@ -320,6 +320,21 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.72, 45.24, -122.22, 45.43)},
+    # ZDO 709 water quality resource areas off the county's map (FOLLOWUPS
+    # 236, 2026-11-30): the same federal map over the urban unincorporated
+    # county, a second source beside Metro's Title 3 (overlays.yaml
+    # clackamas_wqra_nhd, clackamas_wqra_nhd_area). The box holds every
+    # non-red unincorporated lot of the pdxflood splice, padded ~400 m.
+    "overlay_clackamas_wqra_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.75, 45.325, -122.485, 45.47)},
+    "overlay_clackamas_wqra_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.75, 45.325, -122.485, 45.47)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas

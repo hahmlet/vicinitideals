@@ -189,6 +189,31 @@ PERMITS: tuple[Permit, ...] = (
         "and a WQRA development permit; inside CCSD No. 1 or SWMACC, which 709.02 leaves out, WES "
         "Buffer Standards 2.2 (April 2023) require the WQRA boundary verification and permit instead",
     ),
+    # The WQRAs the county's map leaves out (FOLLOWUPS 236, 2026-11-30): ZDO
+    # 709.02 sets the boundary by the text, not the map, and says some are not
+    # on it. The federal stream map and the two wetland maps are held at Table
+    # 709-1's widest corridor, 200 ft, because the resource's class and the
+    # slope beside it are not measured; a stream line, being the channel's
+    # centre, carries a 25 ft coordinator margin on top. A closer look only.
+    *(
+        Permit(
+            key,
+            f"within {reach} ft of {source} (Clackamas County's water quality resource area "
+            "reaches up to 200 ft from a stream or wetland on steep ground, and the county's own "
+            "map does not show every one: a WQRA boundary verification decides it)",
+            "ZDO 709.02 (the district is every parcel holding a WQRA; the text, not the WQRA Map, "
+            "sets its boundary, and 'there may be WQRAs not shown on the WQRA Map'); Table 709-1 "
+            "(a corridor of 15 to 200 ft from the edge of bankfull stage or a wetland's delineated "
+            "edge by the resource's class and the slope beside it, neither measured here); 709.06 (a construction management "
+            "plan, WQRA Boundary Verification, and a WQRA Development Permit in the WQRA)",
+        )
+        for key, reach, source in (
+            ("clackamas_wqra_nhd", 225, "a stream line on the federal stream map"),
+            ("clackamas_wqra_nhd_area", 200, "a river's area on the federal stream map"),
+            ("clackamas_wqra_lwi", 200, "a wetland on DSL's local wetland inventory"),
+            ("clackamas_wqra_nwi", 200, "a wetland on the National Wetlands Inventory"),
+        )
+    ),
     Permit(
         "west_linn_rci",
         "a riparian corridor on West Linn's water resource map",
