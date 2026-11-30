@@ -152,6 +152,8 @@ the full one.)
 161. [Claude] [scan: YES -- toward yellow] **Sight triangles at corners and driveways** -- open parts BUILT flats/sight-leftovers 2fe743d5 (King City read; alley corners + parking-in-triangle YELLOW+flag; 0 run-124 greens reached), LIVE run 128 (rel9); held YELLOW (moot today): OC/Hillsboro engineer-set size, 450 vs 500 ft at 45 mph. [file](followups/161-sight-triangles.md)
 170. [Claude] [Steph] [scan: YES if read the other way] **Hillsboro SCR 5 ft maximum side setback: one wall or both?** -- RULED 11-09 both walls, BUILT + LIVE (84b08a72, 6d5b84d0, rel7); OPEN: city email parked by Steph (offer again). [file](followups/170-hillsboro-side-max.md)
 
+239. [Claude] [scan: YES, Y/R->G] **Gladstone clear-vision corner by street width** -- needs a safe full-ROW measure; all corners held at 40 ft today. [file](followups/239-gladstone-sight-by-street-width.md)
+
 ## 2. Waiting on Steph
 
 238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
