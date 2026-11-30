@@ -163,6 +163,7 @@ _FIGURES = (
     "width_to_depth",
     "spaces_total",
     "acres",
+    "metres",
     "acres_per_dwelling",
     "times",
     "per_height_ft",

@@ -947,6 +947,25 @@ datasets:
       both call it residential. Read only for TDC 75.030 Table 75-1's
       access spacing (flats/config/driveway_spacing.yaml, FOLLOWUPS 169).
 
+  street_class_multco:
+    kind: arcgis
+    label: Multnomah County Road Functional Classification
+    provides: streets
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EPL_Layers/MapServer/46
+    geometry: polyline
+    fields: [RoadNumber, RoadName, FUNCT_CLASS, FUNCT_DESC]
+    serves: [or/multnomah/_unincorporated]
+    notes: >-
+      The county's functional classification of its own roads (297 lines,
+      read 2026-11-29): FUNCT_CLASS PA Principal Arterial, MaA Major
+      Arterial, MiA Minor Arterial, MaC Major Collector, NC Neighborhood
+      Collector, UL Urban Local, RA / RC / RL Rural Arterial / Collector /
+      Local. Read for the street-widening yard of MCC 39.4910(F) and
+      39.4782(E) against the Design and Construction Manual's urban cross
+      sections (flats/geom/dedication.py, FOLLOWUPS 232); the rural classes
+      rank nothing. A street it does not draw (a city or state road, a
+      private one) is unread, and the lot stays held.
+
   street_class_gresham:
     kind: arcgis
     label: Gresham TSP functional classification (Street Classifications)

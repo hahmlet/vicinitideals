@@ -33,6 +33,7 @@ from flats.ingest.quadfit import (
     dedicated,
     envelope_for,
     lot_from_row,
+    observed_widening,
     road_standin,
     screen_lot,
 )
@@ -1399,7 +1400,8 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         )
 
     stating = {lid for lid, layer in layers.items() if states(layer)}
-    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN}
+    # + unincorporated Multnomah's urban MR-4 and LR zones, 2026-11-29 (FOLLOWUPS 232).
+    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, MULTCO}
     reached = set(stating)
     for lid, layer in layers.items():
         for ruling in layer.zone_rulings.values():
@@ -1927,3 +1929,113 @@ def test_west_linn_strip_narrows_the_envelope(rules) -> None:
     narrow = envelope_for(lot_from_row(row(15.0, None)), rules.resolve(WEST_LINN, "R-4.5"))
     assert narrow.sqft < wide.sqft
     assert dedication.applies(WEST_LINN)
+
+
+# --- unincorporated Multnomah (MCC 39.4910(F), 39.4782(E); FOLLOWUPS 232) ----
+
+MULTCO = "or/multnomah/_unincorporated"
+MULTCO_MAP = "street_class_multco"
+URBAN = ("MR4", "LR5", "LR7", "LR10")
+
+
+@pytest.mark.parametrize("zone", URBAN)
+def test_multnomah_holds_the_manuals_maximum_widths_in_metres(rules, layers, zone) -> None:
+    """DCM Tables 2.2.1, 2.2.2 and 2.2.4 draw each urban class's right-of-way
+    in metres; the file keeps the printed maximum and the loader makes the
+    feet (1 m = 1 / 0.3048 ft). Read off the page, so each is ``drawn``."""
+    printed = {
+        "principal_arterial": 35.1,
+        "major_arterial": 35.1,
+        "minor_arterial": 32.1,
+        "major_collector": 29.7,
+        "neighborhood_collector": 21.9,
+        "local": 20.7,
+    }
+    got = rules.resolve(MULTCO, zone)
+    values = layers[MULTCO].zones[zone].values
+    for cls, metres in printed.items():
+        name = dedication.CLASS_FIELDS[cls]
+        assert values[name].metres == metres, (zone, cls)
+        assert got.get(name) == pytest.approx(metres / 0.3048, abs=0.001), (zone, cls)
+        assert values[name].prov.drawn and values[name].prov.read_by, (zone, cls)
+    assert got.get(dedication.WIDTH_FIELD) is True
+    assert got.get(dedication.CLASS_BY_FIELD) == "multnomah_county"
+
+
+def test_multnomah_takes_half_the_maximum_by_the_county_class(rules) -> None:
+    def at(bucket):
+        return strip(rules, MULTCO, "LR7", 0.0, classes={MULTCO_MAP: bucket})
+
+    half = {
+        "local": 20.7,
+        "neighborhood_collector": 21.9,
+        "major_collector": 29.7,
+        "minor_arterial": 32.1,
+        "major_arterial": 35.1,
+        "principal_arterial": 35.1,
+    }
+    for bucket, metres in half.items():
+        assert at(bucket) == pytest.approx(metres / 0.3048 / 2, abs=0.001), bucket
+    # A road the county map does not class (a city or state road, a rural
+    # class) takes the deepest.
+    assert at(None) == pytest.approx(35.1 / 0.3048 / 2, abs=0.001)
+
+
+def test_a_multnomah_road_at_its_width_gives_up_nothing(rules) -> None:
+    assert strip(rules, MULTCO, "MR4", 34.0, classes={MULTCO_MAP: "local"}) == 0.0
+    assert strip(rules, MULTCO, "MR4", 30.0, classes={MULTCO_MAP: "local"}) == pytest.approx(20.7 / 0.3048 / 2 - 30.0, abs=0.001)
+
+
+def test_the_county_pockets_and_rural_zones_take_no_widening(rules) -> None:
+    lot = lot_from_row(row(20.0, None, classes={MULTCO_MAP: "local"}))
+    for zone in ("R5", "R7", "R10", "R20", "EFU", "RR"):
+        assert dedicated(lot.edges, rules.resolve(MULTCO, zone)) is lot.edges, zone
+
+
+def test_the_county_map_ranks_the_urban_classes_and_not_the_rural_ones() -> None:
+    from flats.geom.street_class import class_rank
+
+    spec = CLASS_MAPS[MULTCO_MAP]
+    assert not spec.access
+    buckets = dedication.BUCKETS[MULTCO_MAP]
+    assert {c: buckets[class_rank(c, spec)] for c in ("UL", "NC", "MaC", "MiA", "MaA", "PA")} == {
+        "UL": "local",
+        "NC": "neighborhood_collector",
+        "MaC": "major_collector",
+        "MiA": "minor_arterial",
+        "MaA": "major_arterial",
+        "PA": "principal_arterial",
+    }
+    for rural in ("RA", "RC", "RL", ""):
+        assert class_rank(rural, spec) is None, rural
+    assert dedication.applies(MULTCO)
+    assert dedication.CLASS_BY_MAP["multnomah_county"] == MULTCO_MAP
+
+
+@pytest.mark.parametrize(
+    ("half", "bucket", "layer", "answer"),
+    [
+        (20.0, "local", MULTCO, {"multco_street_widening_unmeasured": False}),
+        (None, "local", MULTCO, {}),
+        (20.0, None, MULTCO, {}),
+        (None, None, MULTCO, {}),
+        (20.0, "local", WASHCO, {}),
+    ],
+    ids=["measured-and-classed", "no-right-of-way", "no-class", "neither", "other-layer"],
+)
+def test_the_widening_hold_lifts_only_where_every_street_line_is_read(half, bucket, layer, answer) -> None:
+    lot = lot_from_row(row(half, None, classes={MULTCO_MAP: bucket}))
+    assert observed_widening(layer, lot.edges) == answer
+
+
+def test_a_private_road_asks_no_widening_and_a_lot_without_streets_stays_held() -> None:
+    lot = lot_from_row(row(None, None, public=False, classes={MULTCO_MAP: None}))
+    assert observed_widening(MULTCO, lot.edges) == {}
+    assert observed_widening(MULTCO, None) == {}
+
+
+def test_a_county_lot_carries_the_answer_into_the_screen() -> None:
+    read = lot_from_row({**row(20.0, None, classes={MULTCO_MAP: "local"}), "jurisdiction": "multnomah_unincorporated"})
+    assert read.observed.get("multco_street_widening_unmeasured") is False
+    blind = lot_from_row({**row(None, None, classes={MULTCO_MAP: "local"}), "jurisdiction": "multnomah_unincorporated"})
+    assert "multco_street_widening_unmeasured" not in blind.observed

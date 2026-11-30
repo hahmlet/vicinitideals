@@ -1934,16 +1934,18 @@ _C: tuple[ConditionDef, ...] = (
         "Multnomah County Transportation System Plan specifies for its "
         "functional classification, so the county's urban yard grows by the "
         "street widening (MCC 39.4782(E) in LR-5, LR-7 and LR-10; 39.4910(F) "
-        "in MR-4). Nothing here answers it: the 2016 TSP prints no urban width "
-        "and defers to the Design and Construction Manual, whose urban cross "
-        "sections (Tables 2.2.1-2.2.4) are drawings in metres with a minimum, "
-        "preferred and maximum right-of-way, and the county's right-of-way "
-        "beside each lot is not measured. The sentence names no figure of its "
-        "own. Assumed unknown: it decides the colour.",
+        "in MR-4). The widths are the Design and Construction Manual's urban "
+        "cross sections (Tables 2.2.1-2.2.4, drawn in metres), read at their "
+        "maximum and held as row_to_centerline_*; the yard is measured from "
+        "where the widened street would end (flats/geom/dedication.py). "
+        "Answered False only where every public street line of the lot has a "
+        "measured right-of-way and a class on the county's map; a line with "
+        "neither, a city or state road the county map does not draw, or a "
+        "rural class leaves it unknown. Assumed unknown: it decides the colour.",
         evidence=(
-            "the county functional classification layer (LandUsePlanning "
-            "EPL_Layers 46) and the abutting right-of-way width, against a "
-            "width the TSP or the DCM states in text"
+            "every public street lot line's half-width off Metro's centrelines "
+            "and its class on the county's Road Functional Classification "
+            "(LandUsePlanning EPL_Layers 46, pipeline street_class_multco)"
         ),
         assume=None,
     ),

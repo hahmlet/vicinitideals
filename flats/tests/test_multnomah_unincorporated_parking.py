@@ -426,10 +426,12 @@ def test_the_street_widening_yard_holds_every_county_urban_lot(
     county: Layer, store: ProvenanceStore
 ) -> None:
     """39.4782(E) (LR) and 39.4910(F) (MR-4) deepen a street yard where the
-    road is narrower than its class's county width. Neither the road's width
-    nor the county's urban standard is read here -- the manual draws its
-    urban cross sections and prints no width as text -- so both street yards
-    carry the fact, nothing answers it, and the lot is held, never GREEN."""
+    road is narrower than its class's county width. The widths are the
+    manual's drawn cross sections (row_to_centerline_*, test_dedication), and
+    both street yards carry the fact: the bridge answers it False only where
+    every public street line is measured and classed on the county's map
+    (flats.ingest.quadfit.observed_widening); unanswered, the lot is held,
+    never GREEN."""
     from flats.rules.conditions import CONDITIONS
     from flats.score import flags as flag_plan
 

@@ -369,6 +369,21 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # `building_frontage_corner`). Only ranks: Gresham's driveway rule names
     # no class, and nothing here reads local_street. Proposed and Future
     # lines, Driveway and a blank rank nothing, so a lot on one is unranked.
+    # Multnomah County's Road Functional Classification (EPL_Layers 46), read
+    # only for the street-widening yard of the urban MR-4 and LR districts
+    # (MCC 39.4910(F), 39.4782(E); flats/geom/dedication.py). The county
+    # roads only: a city or state road, and every street the map does not
+    # draw, is unread (the widest width, and the lot is held by
+    # multco_street_widening_unmeasured). The rural classes (RA, RC, RL) are
+    # Table 2.2.5's, which is not read: they rank nothing. For the
+    # dedication only (``access``): no county driveway rule reads a class.
+    "street_class_multco": ClassSpec(
+        field="FUNCT_CLASS",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"UL": 0, "NC": 1, "MaC": 2, "MiA": 3, "MaA": 4, "PA": 5},
+        access=False,
+    ),
     "street_class_gresham": ClassSpec(
         field="Description",
         local=frozenset(),

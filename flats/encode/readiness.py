@@ -242,6 +242,8 @@ def _printed(value: object) -> object:
         if getattr(value, "spaces_total", None) is not None
         else value.acres
         if getattr(value, "acres", None) is not None
+        else value.metres
+        if getattr(value, "metres", None) is not None
         else value.acres_per_dwelling
         if getattr(value, "acres_per_dwelling", None) is not None
         # A standard measured off the building is checked against the ratio

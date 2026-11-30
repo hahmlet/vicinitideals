@@ -1734,6 +1734,14 @@ class Value(BaseModel):
     #: `per_dwelling` and `sqft_per_unit`, and it exists because every rural
     #: zone in Oregon states its lot minimum this way.
     acres: float | None = None
+    #: The length the code prints in METRES, where it states a length that
+    #: way. Multnomah County's Design and Construction Manual draws its urban
+    #: cross sections in metres (Table 2.2.1: a principal arterial's
+    #: right-of-way is 35.1 m at most) and prints 115.157 feet nowhere.
+    #: `value` carries the feet because that is the unit every length field is
+    #: defined in; this carries the figure the page shows. Same bargain as
+    #: `acres`.
+    metres: float | None = None
     #: The acreage the code prints where it states an area PER DWELLING UNIT.
     #: Multnomah County's Planned Development overlay computes the units a site
     #: may hold by dividing the site by "the minimum lot area per dwelling unit
@@ -2051,6 +2059,19 @@ class Value(BaseModel):
             )
         if self.acres <= 0:
             raise ValueError(f"{self.name}: acres {self.acres} is not an area")
+        return self
+
+    @model_validator(mode="after")
+    def _metres_is_a_positive_length(self) -> Value:
+        if self.metres is None:
+            return self
+        if field(self.name).kind != "length_ft":
+            raise ValueError(
+                f"{self.name}: 'metres' states a length in the unit the code "
+                f"prints it in, and applies to length fields only"
+            )
+        if self.metres <= 0:
+            raise ValueError(f"{self.name}: metres {self.metres} is not a length")
         return self
 
     @model_validator(mode="after")
