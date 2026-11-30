@@ -1608,17 +1608,12 @@ crossrefs:
       Every mention is about a use or a structure that was lawful when it was built and would not
       be permitted today. This screen places new construction under current standards, which is the
       case the chapter exists to distinguish itself from.
-  # "7.05" was ruled `misread` here; since 2026-11-29 (lane pws-gw) the whole Public Works
-  # Standards is held and prints a heading of that number (PWS 7.01, 7.05: parks), so the
-  # ledger no longer lists it and the ruling would be stale. Kept as a comment: if the
-  # resolver learns to keep the PWS out of the code's numbering, restore it.
-  # "7.05":
-  #   outcome: misread
-  #   note: >-
-  #     Section 7.0510 with a line break inside the number -- the sample reads "as described in
-  #     Section 7.05 10". Gresham's Rockwood Design District chapter is held as
-  #     7.0500.rockwood-design.txt, so the whole 7.05xx range is in the store.
-
+  "7.05":
+    outcome: misread
+    note: >-
+      Section 7.0510 with a line break inside the number -- the sample reads "as described in
+      Section 7.05 10". Gresham's Rockwood Design District chapter is held as
+      7.0500.rockwood-design.txt, so the whole 7.05xx range is in the store.
   "9.08514":
     outcome: misread
     note: >-
@@ -1647,17 +1642,12 @@ crossrefs:
       7.0112 to "All Other Uses", and note 7 spells out which: "new multi-family, elderly
       housing, residential facilities, mixed-use, and non-residential development". A quadplex is
       on the first list and multi-family here means five or more.
-  # "7.01" was ruled `misread` here; since 2026-11-29 (lane pws-gw) the whole Public Works
-  # Standards is held and prints a heading of that number (PWS 7.01, 7.05: parks), so the
-  # ledger no longer lists it and the ruling would be stale. Kept as a comment: if the
-  # resolver learns to keep the PWS out of the code's numbering, restore it.
-  # "7.01":
-  #   outcome: misread
-  #   note: >-
-  #     Not a section. "per Section 7.01 12.A.5.S1 and S2" is 7.0112 with a space dropped into it
-  #     by extraction, and Gresham writes four digits after the point everywhere else in the code.
-  #     Ruled with 7.0112, which is where it points.
-
+  "7.01":
+    outcome: misread
+    note: >-
+      Not a section. "per Section 7.01 12.A.5.S1 and S2" is 7.0112 with a space dropped into it
+      by extraction, and Gresham writes four digits after the point everywhere else in the code.
+      Ruled with 7.0112, which is where it points.
   "7.000":
     outcome: misread
     note: >-
@@ -4088,8 +4078,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -4125,8 +4116,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -8589,8 +8581,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -8677,8 +8670,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9003,8 +8997,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9040,8 +9035,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9269,8 +9265,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9306,8 +9303,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9519,8 +9517,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
@@ -9556,8 +9555,9 @@ zones:
       # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
-      # a lot on its own (flats/config/easements.yaml is human-owned; Gresham
-      # is not in it).
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
       qualified_by:
         fact: utility_easement
         cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"

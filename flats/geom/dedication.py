@@ -412,6 +412,42 @@ READS: dict[str, tuple[str, ...]] = {
 #: the city's edge.
 STREETS_FROM: dict[str, str] = {"or/clackamas/_unincorporated": "street_class_milwaukie"}
 
+#: Layers whose code takes a right-of-way dedication on every street line at
+#: building permit but prints no width the stored text holds, so no line's
+#: strip can be measured: a lot with a public street line is held out of
+#: GREEN (:func:`flats.ingest.quadfit.row_width_unread_checked`; lane pws-gw,
+#: coordinator 2026-11-29: "hold YELLOW, with a flag, the Wilsonville greens
+#: on any street whose class or width is unknown"). The value is what the
+#: flag says.
+#:
+#: Wilsonville 4.177(.02)C.1 takes the dedication "in accordance with the
+#: Transportation System Plan" before a building permit, and (.02)B the
+#: widths from "the ranges provided in Chapter 3"
+#: (4.planning.txt#L15670-L15677). The TSP's street sections (tsp.txt
+#: #L2759-L2850) print each right-of-way only inside the drawing, which holds
+#: no text. The notes printed as text give a collector "59 to 89 feet"
+#: (L2803) and a local street a "Minimum right-of-way width of 47 feet ...
+#: and 51 feet" (L2831-L2832), but the drawings beside them print wider
+#: ranges (read by eye 2026-11-29, pages 3-13 to 3-16, not citable), and the
+#: Town Center and Frog Pond sections send the reader to plans not held
+#: (L2917, L2944). (.02)C.3's special setback on every arterial, 55 feet from
+#: the centre line or 25 feet from the planned right-of-way, whichever is
+#: greater (4.planning.txt#L15683-L15686), turns on the same unread width.
+WIDTHS_UNREAD: dict[str, str] = {
+    "or/clackamas/wilsonville": (
+        "Wilsonville 4.177(.02)C.1: right-of-way dedicated to the Transportation System Plan "
+        "width at building permit; the plan prints its Chapter 3 widths only inside the drawings"
+    ),
+}
+
+
+def widths_unread(layer_id: str | None) -> str | None:
+    """What :data:`WIDTHS_UNREAD` says for ``layer_id``'s place, or None."""
+    for place, words in WIDTHS_UNREAD.items():
+        if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
+            return words
+    return None
+
 #: A street Metro types as a private road or drive is not a public street.
 PRIVATE_TYPES: frozenset[int] = frozenset({1700, 1800})
 

@@ -46,14 +46,22 @@ STREET_YARDS = ("front_ft", "street_side_ft", "street_off_corridor_ft", "street_
 @dataclass(frozen=True, slots=True)
 class EasementRule:
     """One city's reading: the street yard that answers the question, and
-    the narrower one that leaves it open rather than red."""
+    the narrower one that leaves it open rather than red.
+
+    ``yellow_ft`` None is a reading with no narrow yard of its own: a plan
+    short of ``green_ft`` keeps the code's own yards and the question open,
+    so the easement alone never makes a lot red (Gresham, coordinator
+    2026-11-29: the 8-ft width is printed, whether a lot carries one is not
+    known)."""
 
     green_ft: float
-    yellow_ft: float
+    yellow_ft: float | None
     ruled: str = ""
 
     def __post_init__(self) -> None:
-        if not 0 < self.yellow_ft <= self.green_ft:
+        if self.green_ft <= 0:
+            raise ValueError(f"need 0 < green_ft, got {self.green_ft}")
+        if self.yellow_ft is not None and not 0 < self.yellow_ft <= self.green_ft:
             raise ValueError(f"need 0 < yellow_ft <= green_ft, got {self.yellow_ft}, {self.green_ft}")
 
 
@@ -91,7 +99,12 @@ Pick = Literal["as_is", "green", "yellow"]
 
 
 def pick(
-    *, as_is_missed: bool, green_missed: bool, green_measured: bool, yellow_missed: bool = True
+    *,
+    as_is_missed: bool,
+    green_missed: bool,
+    green_measured: bool,
+    yellow_missed: bool = True,
+    yellow_asked: bool = True,
 ) -> Pick:
     """Which screening answers one design (Steph 2026-10-01).
 
@@ -111,11 +124,17 @@ def pick(
     the open question ranks the front where the building fits below a front
     where it misses but a variance might be granted, so the as-is miss can
     be the front the question chose rather than the lot.
+
+    ``yellow_asked`` False is a rule with no narrow yard (``yellow_ft``
+    None): short of the green yard, the lot keeps its own answer, the
+    question open, and is never red on the easement alone.
     """
     if not green_measured:
         return "as_is"
     if not green_missed:
         return "green"
+    if not yellow_asked:
+        return "as_is"
     if not yellow_missed:
         return "yellow"
     return "as_is" if as_is_missed else "yellow"

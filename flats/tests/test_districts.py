@@ -628,6 +628,12 @@ RULINGS: dict[str, dict[str, str]] = {
         "SAP": "not-a-zone: a Specific Area Plan of the Villebois Village Master Plan (4.001 def. 301).",
         "SR": "overlay: a significant resource under the SROZ, 4.139.00 ('the significant resource (SR)').",
         "SRIR": "not-a-zone: a Significant Resource Impact Report (4.001 def. 290), an application document.",
+        # 2026-11-29, surfaced when lane pws-gw stored the TSP (tsp.txt).
+        "URD": (
+            "not-a-zone: an Urban Renewal District, a tax-increment financing "
+            "area the TSP names ('Urban Renewal Districts (URD) are \"blighted\" "
+            "areas', tsp.txt#L546), not a zoning district."
+        ),
     },
     "or/multnomah/_unincorporated": {
         # Three designations surfaced 2026-10-31 when FOLLOWUPS 73 batch 7 cut

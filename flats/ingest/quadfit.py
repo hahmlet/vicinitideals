@@ -292,6 +292,7 @@ from flats.score.screen import (
     CLOSER_LOOK_PLAN_ON_CARVE,
     CLOSER_LOOK_LEVEE_REVIEW,
     CLOSER_LOOK_STREET_THROUGH_LOT,
+    CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
     EDGE_SAG_READ,
@@ -5572,6 +5573,54 @@ def street_through_checked(s: Screened, lot: QuadfitLot, streets: Any) -> Screen
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+
+ROW_WIDTH_UNREAD = "MEASURE-ROW-WIDTH-UNREAD"
+
+
+def row_width_unread_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot's code takes a right-of-way
+    dedication on its street lines at building permit to widths no stored
+    text prints (:func:`flats.geom.dedication.widths_unread`; Wilsonville,
+    lane pws-gw, coordinator 2026-11-29).
+
+    The strip a line gives up is unknown, so a GREEN (on either reading) with
+    a public street line -- the lines :func:`dedicated` would cut: front or
+    street side, no alley, no private road -- is YELLOW with
+    MEASURE-ROW-WIDTH-UNREAD; so is one whose lines are unread. A lot with no
+    street line gives nothing up and is untouched; a YELLOW or RED lot is
+    already held; nothing moves toward GREEN."""
+    words = dedication.widths_unread(lot.layer_id)
+    if words is None:
+        return s
+    if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+        return s
+    edges = lot.edges
+    if edges is not None:
+        lines = [
+            e
+            for e in edges.edges
+            if not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.road_private
+        ]
+        if not lines:
+            return s
+        said = f"{words}; {len(lines)} public street line(s)"
+    else:
+        said = f"{words}; the lot's lines are unread"
+    flag = flag_plan.Flag(ROW_WIDTH_UNREAD, flag_plan.LOT, CLOSER_LOOK_ROW_WIDTH_UNREAD, source=said)
+
+    def ask(x: Screening) -> Screening:
+        reasons = (
+            x.reasons
+            if CLOSER_LOOK_ROW_WIDTH_UNREAD in x.reasons
+            else (*x.reasons, CLOSER_LOOK_ROW_WIDTH_UNREAD)
+        )
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 EDGE_SAG = "EDGE-SAG"
 DEDICATION_JOG = "DEDICATION-JOG"
 #: A bow above this marks a lot. Zero: any widening can re-place a plan --
@@ -7103,7 +7152,12 @@ def easement_checked(
     lost = {i: _lost(green[i], got[i]) for i in todo}
     # The narrow yard leaves the question open, and so the same reading
     # first: it is not asked of a plan that missed as it stands.
-    narrow = [i for i in todo if measured[i] and lost[i] and not missed[i]]
+    # A rule with no narrow yard (``yellow_ft`` None) keeps the code's own
+    # yards short of the green one: the as-is plan, the question open.
+    narrow = (
+        [i for i in todo if measured[i] and lost[i] and not missed[i]]
+        if rule.yellow_ft is not None else []
+    )
     yellow = screened(floored(rule.yellow_ft, answered=False), narrow) if narrow else {}
     choice = {
         i: easement.pick(
@@ -7111,6 +7165,7 @@ def easement_checked(
             green_missed=lost[i],
             green_measured=measured[i],
             yellow_missed=i not in yellow or _lost(yellow[i], got[i]),
+            yellow_asked=rule.yellow_ft is not None,
         )
         for i in todo
     }
@@ -7498,6 +7553,8 @@ def _screen_lot_once(
         won = access_setback.checked(won)
         won = driveway_lot_line_checked(won, policy)
         won = road_standin_checked(won, lot)
+        # A dedication to widths no stored text prints (Wilsonville, lane pws-gw).
+        won = row_width_unread_checked(won, lot)
         # The run's law day (fixed once in _init_worker), so a run that crosses
         # midnight on a dated provision's day screens every lot alike.
         won = pdx.checked(won, lot.pdx_overlays, on=_WORKER.get("law_on"))

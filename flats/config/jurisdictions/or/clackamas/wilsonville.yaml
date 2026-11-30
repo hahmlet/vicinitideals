@@ -895,7 +895,8 @@ readings:
   "4.planning.txt#4.177":
     queue: nofield
     # Re-read 2026-11-29, lane pws-gw: was other_stage ("delivered when land
-    # is subdivided"), which (.02)C.1 contradicts. Reopened, not encoded.
+    # is subdivided"), which (.02)C.1 contradicts. Reopened, not encoded;
+    # the lots are held with MEASURE-ROW-WIDTH-UNREAD instead.
     outcome: need_a_field
     note: >-
       Street standards, re-read 2026-11-29 (lane pws-gw) against the whole Public Works Standards
@@ -909,14 +910,21 @@ readings:
       Milwaukie's 19.708 do, and the screen's road-dedication fields
       (row_to_centerline_every_street_width_by_class, class_by) are the shape that carries it.
       (.02)B sends the widths to "the ranges provided in Chapter 3 of the Transportation System
-      Plan" (L15670-L15672), and that plan is not held: both known city URLs answer 404 since the
-      site moved, and the Public Works Standards print street sections by reference to the TSP,
-      not a width table of their own. (.02)C.3 is a second, measurable limb: a special setback on
-      every arterial of 55 feet from the centreline or 25 feet from the Master Plan right-of-way,
-      whichever is greater (L15683-L15686), the same shape MCC 39.4782(E) states for unincorporated
-      Multnomah. Neither is encoded. Until the TSP is held the Wilsonville lots screen as if no
-      strip were taken, which is the false-GREEN shape the 2026-10-14 road-dedication ruling exists
-      to stop; it is reopened here rather than closed.
+      Plan" (L15670-L15672). That plan is now held (tsp.txt, the 2013 TSP as amended through Ord.
+      877, from the Wayback copy, since the city's own links answer 404), and it does not carry
+      the widths as text: each Chapter 3 street section prints its right-of-way only inside the
+      drawing (tsp.txt#L2759-L2850), and the text notes beside them say less than the drawings do
+      (a collector "59 to 89 feet", L2803; a local street a "Minimum right-of-way width of 47 feet
+      ... and 51 feet", L2831-L2832; the drawings print wider ranges, read by eye on pages 3-13 to
+      3-16). The Town Center and Frog Pond sections send the reader to plans not held (L2917,
+      L2944). (.02)C.3 is a second, measurable limb: a special setback on every arterial of 55
+      feet from the centreline or 25 feet from the Master Plan right-of-way, whichever is greater
+      (L15683-L15686), the same shape MCC 39.4782(E) states for unincorporated Multnomah, and it
+      turns on the same unread width. Neither number can be cited from text, so neither is
+      encoded as a distance. Instead every Wilsonville lot with a public street line is held out
+      of GREEN with MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD; lane pws-gw,
+      coordinator 2026-11-29: "hold YELLOW, with a flag, the Wilsonville greens on any street
+      whose class or width is unknown"). The card stays open: the field is still wanted.
     fingerprint: 313fdc1fdd73a9d5
   "4.planning.txt#4.199.60":
     queue: nofield
@@ -1058,6 +1066,19 @@ code:
   - id: "pws"
     url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
     title: "Public Works Standards (2017), whole manual"
+    extraction: plain
+  # THE TRANSPORTATION SYSTEM PLAN, fetched 2026-11-29 (lane pws-gw). 4.177
+  # (.02)B and C.1 send the right-of-way widths and the dedication to its
+  # Chapter 3. The city's own links answer 404 since its site moved; this is
+  # the Wayback Machine's copy (captured 2025-10-28) of the file the city's
+  # TSP page then listed as current, "2013 Transportation System Plan Amended
+  # (Refer to Ord 877)_5.1.2023": the 2013 plan as amended by Ords. 789, 834,
+  # 846 and 877 (cover page). Its street sections print their right-of-way
+  # widths only inside the drawings, which hold no text.
+  - id: "tsp"
+    url: http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf
+    title: "Transportation System Plan (2013, amended through Ord. 877, 2023)"
+    allow_thin: true
     extraction: plain
   # THE OLD TOWN DESIGN BOOK, fetched in design-districts chunk 2 and moved out
   # of the pending store in chunk 3 (2026-10-22). Section 4.138 sends Old Town
