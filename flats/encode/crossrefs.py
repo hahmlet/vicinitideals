@@ -1323,9 +1323,14 @@ def opens(layer: Layer, store: ProvenanceStore | None = None) -> Callable[[str],
     # 179 of them. Found and fixed in the reading ledger and the fetch
     # queue on 2026-09-04; both left a comment saying the other was its
     # twin, and neither of them looked here. Fixed 2026-09-08.
-    # Context-free, so every document together (manuals included): the
-    # callers hold a reference without the line it was made on.
-    ids, headings = _answers(store, layer.layer, manual=None)
+    # The code's own documents, manuals left out (rel15 pack, 2026-11-29). The
+    # callers hold a reference without the line it was made on, and a code
+    # line resolves against a manual only where it names it (_MANUALS); read
+    # context-free across every document, Gresham's "206" and "610" came back
+    # held off the Public Works Standards' headings while the fetch queue,
+    # reading the line, still asked for them. A manual-only answer now reads
+    # as not held here: the conservative side of the two.
+    ids, headings = _answers(store, layer.layer, manual=False)
     return lambda ref: _resolves(ref, ids, headings)
 
 

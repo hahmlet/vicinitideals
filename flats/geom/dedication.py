@@ -502,7 +502,7 @@ STREETS_FROM: dict[str, str] = {
 #: Wilsonville 4.177(.02)C.1 takes the dedication "in accordance with the
 #: Transportation System Plan" before a building permit, and (.02)B the
 #: widths from "the ranges provided in Chapter 3"
-#: (4.planning.txt#L15670-L15677). The drawings' widths are held by class
+#: (4.planning.txt#L15746-L15753). The drawings' widths are held by class
 #: (wilsonville.yaml ``row_to_centerline_every_street_width_by_class``,
 #: ``drawn: true``) for the city's own streets (``street_row_wilsonville``,
 #: Jurisdiction COW). An ODOT road takes the state's width and a county road

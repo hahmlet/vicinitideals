@@ -161,17 +161,18 @@ crossrefs:
       pod is permitted outright where it is admitted, and a conditional
       path in a refusing zone (C-2's multi-family, CC's and CMU's ground
       floor) is a hearing, not a figure. Not stored.
-  "18.110":
-    outcome: other_path
-    note: >-
-      Chapter 18.110, Planned Unit Development. A PUD "shall not be subject
-      to the provisions of this section" in the land-division and zone
-      chapters; the pod is screened on one lot, not on a PUD plan. Stored
-      as cmc.18.110.pud (2026-11-29) for the one place it decides a lot:
-      inside the Natural Resources Overlay new development is only a PUD
-      conditional use (18.95.040 (F)), and a PUD "shall not be less than one
-      acre in area" (18.110.020 (B), cmc.18.110.pud.txt L31) -- read into
-      drawn_areas natural_resources_overlay.
+  # Stale since the rel15 pack (2026-11-29): the chapter is now stored, so the reference no longer dangles and the ruling below is kept as a record only.
+  # "18.110":
+  #   outcome: other_path
+  #   note: >-
+  #     Chapter 18.110, Planned Unit Development. A PUD "shall not be subject
+  #     to the provisions of this section" in the land-division and zone
+  #     chapters; the pod is screened on one lot, not on a PUD plan. Stored
+  #     as cmc.18.110.pud (2026-11-29) for the one place it decides a lot:
+  #     inside the Natural Resources Overlay new development is only a PUD
+  #     conditional use (18.95.040 (F)), and a PUD "shall not be less than one
+  #     acre in area" (18.110.020 (B), cmc.18.110.pud.txt L31) -- read into
+  #     drawn_areas natural_resources_overlay.
   "18.135.020":
     outcome: other_path
     note: >-

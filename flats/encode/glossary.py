@@ -462,8 +462,45 @@ def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]
     return None, i
 
 
-def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]:
+#: A glossary lettered A., B., C. with the term unquoted: "A. Airport Hazard. Any
+#: structure ..." (Wood Village 410.030). A bare letter needs a quoted term in
+#: :data:`ENTRY` (Fairview's reason), so a run of these is quoted in place --
+#: only where the markers run A, B, C ... unbroken from A, at least three deep,
+#: which is the shape of a list of terms and not of a capitalised sentence --
+#: and only inside a declared ``definitions_at`` span, so a lettered sub-list
+#: inside a whole-code glossary is read as before. Added by the rel15 pack
+#: (2026-11-29) for docs-b1-232's Wood Village 410.030.
+_LETTERED = re.compile(
+    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.\s+(?P<body>\S.*)$"
+)
+
+
+def _quote_lettered(lines: list[str]) -> list[str]:
+    """``lines`` with an unbroken A, B, C ... run of lettered terms quoted."""
+    best: list[tuple[int, re.Match[str]]] = []
+    run: list[tuple[int, re.Match[str]]] = []
+    for i, line in enumerate(lines):
+        m = _LETTERED.match(line.strip())
+        if m is None:
+            continue
+        if m.group("mark") == chr(ord("A") + len(run)):
+            run.append((i, m))
+        elif m.group("mark") == "A":
+            run = [(i, m)]
+        if len(run) > len(best):
+            best = list(run)
+    if len(best) < 3:
+        return lines
+    out = list(lines)
+    for i, m in best:
+        out[i] = f'{m.group("mark")}. "{m.group("term")}". {m.group("body")}'
+    return out
+
+
+def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
     lines = [_PADDED_HYPHEN.sub("-", line) for line in text.splitlines()]
+    if lettered:
+        lines = _quote_lettered(lines)
     out: list[Entry] = []
     spoken_for: set[int] = set()
     for i, raw in enumerate(lines):
@@ -1060,7 +1097,7 @@ def _read_one(layer: Layer, doc: CodeDocument, path: Path) -> Chapter:
         first, last = _span(doc.definitions_at)
         text = "\n".join(text.splitlines()[first - 1 : last])
         offset = first - 1
-    entries = _entries(text, layer=layer.layer, doc=name, offset=offset)
+    entries = _entries(text, layer=layer.layer, doc=name, offset=offset, lettered=bool(doc.definitions_at))
     return Chapter(
         layer=layer.layer,
         doc=name,

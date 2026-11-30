@@ -46,8 +46,11 @@ def test_the_townhouse_split_is_all_other_uses_na(rule_set: RuleSet, zone: str) 
 
 def test_ldr7_ratio_binds_on_a_small_lot_of_record(rule_set: RuleSet) -> None:
     ratio = rule_set.resolve(GRESHAM, "LDR-7").values["max_far"].value
-    small = LotFacts(lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
-    roomy = LotFacts(lot_sqft=7_000, frontage_ft=70, lot_width_ft=70)
+    # Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227;
+    # rel15 pack 2026-11-29): these tests are not about spacing, so the fixture
+    # lot's frontage is read clear of the corner.
+    small = LotFacts(driveway_spacing="clear", lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
+    roomy = LotFacts(driveway_spacing="clear", lot_sqft=7_000, frontage_ft=70, lot_width_ft=70)
 
     def run(lot: LotFacts):
         return screen(rules(max_far=ratio), lot, DESIGN, fit(), policy=POLICY)

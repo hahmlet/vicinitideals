@@ -2,7 +2,7 @@
 does not reach the lot (2026-11-29, after the ZDO 706 release of
 ``test_clackamas_hca_district``).
 
-Gladstone: GMC 17.25.020(A) (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37)
+Gladstone: GMC 17.25.020(A) (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L25)
 reaches a parcel holding a High, Moderate or Low HCA and any area under 100 ft
 outside one, as ZDO 706 does. Metro's map states no accuracy for its habitat
 line, so a coordinator margin of 50 ft is added: the lot must stand 150.5 ft off.

@@ -182,8 +182,14 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     note 8 (MUR-A unit-lot height 45, new) and Cornelius 18.70.050 note 1 (CR
     min lot qualified on flag lots).
     Both together: 105 (rel15 pack, 2026-11-29).
+    105 -> 116 on 2026-11-29 (lane pws-gw, the rel15 pack): Wilsonville's
+    TSP Chapter 3 street-section notes (tsp.txt#L2761-L2833, nine) and
+    Gresham Table A5.501 notes 1 and 2 (a5.000.public-facilities.txt#L759,
+    #L760), encoded on the layers' row_to_centerline_every_street_width_by_class.
+    The Gresham two read as confirmed once the ledger reads a by-class table's
+    rows as figures (flats.encode.applied._numbers_of, same day).
     """
-    assert len(rows) == 105
+    assert len(rows) == 116
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

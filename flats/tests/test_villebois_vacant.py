@@ -16,6 +16,8 @@ reason stays red.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from flats.designs.model import load_catalog
@@ -34,6 +36,7 @@ from flats.rules.loader import load_rules
 from flats.score import flags as flag_plan
 from flats.score import relief, slack
 from flats.score.flags import fact_code
+from flats.tests.test_quadfit_bridge import wide_streets
 from flats.tests.test_utility_easement import lot_row as _beaverton_row
 
 pytestmark = pytest.mark.unit
@@ -112,7 +115,13 @@ def policies():
 
 
 def _v_row(w: float = 120.0, d: float = 200.0, **over: object) -> dict[str, object]:
-    return _beaverton_row(w, d, TLID="31W15AC00000", jurisdiction="wilsonville", zone="V", **over)
+    r = _beaverton_row(w, d, TLID="31W15AC00000", jurisdiction="wilsonville", zone="V", **over)
+    # rel15 pack (2026-11-29): pws-gw makes Wilsonville dedicate right-of-way;
+    # the fixture's street line is measured and already wide.
+    # Its street is a local one (TSP Figure 3-2), so no arterial yard is owed.
+    edges = json.loads(str(r["edges_json"]))
+    r.setdefault("road_widths_json", wide_streets(edges, classes={"street_row_wilsonville": "local"}))
+    return r
 
 
 def _screened(corpus, policies, row):

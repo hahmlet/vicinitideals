@@ -679,6 +679,9 @@ notes:
   # row_to_centerline_every_street_width_by_class, drawn: true, the widest
   # each class's drawings print; coordinator 2026-11-29), which are wider than
   # the notes; a line the city's map does not read is held instead.
+  # rel15 pack (2026-11-29): the street-design dismissals no longer open with
+  # their figure's note number, because the same sentence is printed under
+  # several figures and one sentence must carry one answer (test_travelled).
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L1519"
     digest: "c853226af881"
@@ -760,7 +763,7 @@ notes:
     digest: "9a2fc69e46e8"
     state: dismissed
     reason: >-
-      note 3: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -771,7 +774,7 @@ notes:
     digest: "f3dc31c1f8e6"
     state: dismissed
     reason: >-
-      note 4: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -782,7 +785,7 @@ notes:
     digest: "0f67ee9550c5"
     state: dismissed
     reason: >-
-      note 5: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -793,7 +796,7 @@ notes:
     digest: "d8b9d9815db1"
     state: dismissed
     reason: >-
-      note 6: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -804,7 +807,7 @@ notes:
     digest: "095eb3f6d272"
     state: dismissed
     reason: >-
-      note 7: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -815,7 +818,7 @@ notes:
     digest: "e6b1ee4157f3"
     state: dismissed
     reason: >-
-      note 8: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -826,7 +829,7 @@ notes:
     digest: "5d04fa83dc31"
     state: dismissed
     reason: >-
-      note 9: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -837,7 +840,7 @@ notes:
     digest: "10392692b07c"
     state: dismissed
     reason: >-
-      note 10: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -868,7 +871,7 @@ notes:
     digest: "394d372d3c80"
     state: dismissed
     reason: >-
-      note 3: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -879,7 +882,7 @@ notes:
     digest: "f3dc31c1f8e6"
     state: dismissed
     reason: >-
-      note 4: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -890,7 +893,7 @@ notes:
     digest: "0f67ee9550c5"
     state: dismissed
     reason: >-
-      note 5: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -901,7 +904,7 @@ notes:
     digest: "d8b9d9815db1"
     state: dismissed
     reason: >-
-      note 6: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -912,7 +915,7 @@ notes:
     digest: "095eb3f6d272"
     state: dismissed
     reason: >-
-      note 7: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -923,7 +926,7 @@ notes:
     digest: "e6b1ee4157f3"
     state: dismissed
     reason: >-
-      note 8: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -934,7 +937,7 @@ notes:
     digest: "5d04fa83dc31"
     state: dismissed
     reason: >-
-      note 9: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -945,7 +948,7 @@ notes:
     digest: "d5d674a23a12"
     state: dismissed
     reason: >-
-      note 10: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -977,7 +980,7 @@ notes:
     digest: "03a6e78db42a"
     state: dismissed
     reason: >-
-      note 3: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -988,7 +991,7 @@ notes:
     digest: "394d372d3c80"
     state: dismissed
     reason: >-
-      note 4: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -999,7 +1002,7 @@ notes:
     digest: "f3dc31c1f8e6"
     state: dismissed
     reason: >-
-      note 5: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1020,7 +1023,7 @@ notes:
     digest: "97a604833199"
     state: dismissed
     reason: >-
-      note 7: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1031,7 +1034,7 @@ notes:
     digest: "a4dbeffded5c"
     state: dismissed
     reason: >-
-      note 8: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1042,7 +1045,7 @@ notes:
     digest: "095eb3f6d272"
     state: dismissed
     reason: >-
-      note 9: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1053,7 +1056,7 @@ notes:
     digest: "e6b1ee4157f3"
     state: dismissed
     reason: >-
-      note 10: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1064,7 +1067,7 @@ notes:
     digest: "0525f2627940"
     state: dismissed
     reason: >-
-      note 11: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1096,7 +1099,7 @@ notes:
     digest: "b17d095ad353"
     state: dismissed
     reason: >-
-      note 3: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1107,7 +1110,7 @@ notes:
     digest: "03a6e78db42a"
     state: dismissed
     reason: >-
-      note 4: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1118,7 +1121,7 @@ notes:
     digest: "c591fb6f0148"
     state: dismissed
     reason: >-
-      note 5: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1129,7 +1132,7 @@ notes:
     digest: "1bfff5572e7e"
     state: dismissed
     reason: >-
-      note 6: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1140,7 +1143,7 @@ notes:
     digest: "4a82e13d5296"
     state: dismissed
     reason: >-
-      note 7: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1151,7 +1154,7 @@ notes:
     digest: "802fbc0fdb06"
     state: dismissed
     reason: >-
-      note 1: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1162,7 +1165,7 @@ notes:
     digest: "d70ffeeb0184"
     state: dismissed
     reason: >-
-      note 2: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1173,7 +1176,7 @@ notes:
     digest: "5faaa22cfef0"
     state: dismissed
     reason: >-
-      note 3: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1184,7 +1187,7 @@ notes:
     digest: "1da82673475a"
     state: dismissed
     reason: >-
-      note 4: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1195,7 +1198,7 @@ notes:
     digest: "abe355617519"
     state: dismissed
     reason: >-
-      note 5: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1206,7 +1209,7 @@ notes:
     digest: "04ad5672e389"
     state: dismissed
     reason: >-
-      note 6: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1217,7 +1220,7 @@ notes:
     digest: "507489586567"
     state: dismissed
     reason: >-
-      note 7: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1228,7 +1231,7 @@ notes:
     digest: "84c4450b2347"
     state: dismissed
     reason: >-
-      note 8: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1239,7 +1242,7 @@ notes:
     digest: "dd1c830f68cf"
     state: dismissed
     reason: >-
-      note 9: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any
@@ -1250,7 +1253,7 @@ notes:
     digest: "07de237bc6d3"
     state: dismissed
     reason: >-
-      note 10: street design inside the right-of-way (lighting, striping, transit
+      street design inside the right-of-way (lighting, striping, transit
       stops, median use, curb width counted in the planter, on-street parking,
       bulb-outs, low impact or narrower local streets): it shapes the public street,
       not the lot, and the low impact and narrower options only ever narrow it. Any

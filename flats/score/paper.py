@@ -2055,6 +2055,10 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_local_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_neighborhood_route_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
+                # rel15 pack (2026-11-29): mult-docs-232 encoded Multnomah's two
+                # collector rows (flats.geom.dedication.CLASS_FIELDS) undeclared.
+                "row_to_centerline_neighborhood_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_major_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_minor_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_major_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",

@@ -470,7 +470,11 @@ pytestmark = pytest.mark.unit
 # while the TSP is not held.
 # 316 -> 315 comments on 2026-11-29 (flats/pws-gw, second pass): Wilsonville 4.177(.02)C.1 and C.3
 # are now encoded from the TSP drawings (drawn: true), so that card no longer refuses.
-EXPECTED = {"notes": 162, "comments": 313, "tests": 18}
+# Merged in the rel15 pack (2026-11-29), each lane counted from the same base (161 notes, 314
+# comments): hv-trace notes +1; comments mult-docs -1, mil-wl-read +1, bvt-street-type -1,
+# pws-gw +1, docs-b1/docs-b2/crossref-6 and the rest as their own comments above say. The test's
+# own count on the merged corpus is 162 notes and 315 comments.
+EXPECTED ={"notes": 162, "comments": 315, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

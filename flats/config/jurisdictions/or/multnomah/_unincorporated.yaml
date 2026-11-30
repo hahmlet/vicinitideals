@@ -1371,11 +1371,12 @@ crossrefs:
       zone.
 
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
-  "39.6850":
-    outcome: design
-    note: >-
-      "All exterior lighting shall comply with MCC 39.6850" (39/39.4115.txt#L5): a dark-sky fixture
-      standard. Takes no ground.
+  # Stale since the rel15 pack (2026-11-29): 39.6850 is now printed in the stored SEC chapter (39.sec.txt#L1260, mult-docs-232), so the reference no longer dangles; the ruling below is kept as a record only.
+  # "39.6850":
+  #   outcome: design
+  #   note: >-
+  #     "All exterior lighting shall comply with MCC 39.6850" (39/39.4115.txt#L5): a dark-sky fixture
+  #     standard. Takes no ground.
   "39.6700":
     outcome: other_building
     note: >-

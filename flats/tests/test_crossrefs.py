@@ -850,6 +850,11 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # pws-gw, 2026-11-29): a plan numbered by chapter and figure, not a
         # codified chapter.
         "or/clackamas/wilsonville/tsp.txt",
+        # The Multnomah County Design and Construction Manual's typical street
+        # cross sections, which the street-widening yard is sized by
+        # (mult-docs-232, dd46a967; set in the rel15 pack 2026-11-29): drawn
+        # sheets numbered by figure, not a codified chapter.
+        "or/multnomah/_unincorporated/dcm.cross-sections.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).

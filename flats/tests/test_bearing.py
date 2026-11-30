@@ -315,7 +315,7 @@ def test_a_zone_without_the_fields_is_cut_as_before() -> None:
 
 
 def bridge_row(lot: Polygon, letters: list[str], kinds: list[str | None]) -> dict[str, object]:
-    from flats.tests.test_quadfit_bridge import row
+    from flats.tests.test_quadfit_bridge import row, wide_streets
 
     xy = list(lot.exterior.coords)
     raw = [[*xy[i], *xy[i + 1], letters[i]] for i in range(len(xy) - 1)]
@@ -323,6 +323,9 @@ def bridge_row(lot: Polygon, letters: list[str], kinds: list[str | None]) -> dic
         jurisdiction="clackamas_unincorporated",
         zone="HDR",
         edges_json=json.dumps(raw),
+        # rel15 pack (2026-11-29): clack-dedicate-229 makes this layer dedicate
+        # right-of-way; the fixture's street lines are measured and already wide.
+        road_widths_json=wide_streets(raw),
         street_kind_json=json.dumps(kinds),
         lot_wkb=shapely.to_wkb(lot),
         wkb=shapely.to_wkb(lot),

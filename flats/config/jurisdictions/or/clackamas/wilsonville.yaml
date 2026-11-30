@@ -904,11 +904,11 @@ readings:
       geometry "delivered when land is subdivided". (.02)C.1 says otherwise: "Prior to issuance
       of a Certificate of Occupancy Building permits or as a part of the recordation of a final
       plat, the City shall require dedication of rights-of-way in accordance with the
-      Transportation System Plan" (4.planning.txt#L15674-L15677), and (.01) reaches every
-      development, redevelopment included (L15655-L15662). So a pod on an existing lot dedicates
+      Transportation System Plan" (4.planning.txt#L15750-L15753), and (.01) reaches every
+      development, redevelopment included (L15731-L15738). So a pod on an existing lot dedicates
       to the TSP width at building permit, as Gresham's A5.409 and Milwaukie's 19.708 do. (.02)B
       sends the widths to "the ranges provided in Chapter 3 of the Transportation System Plan"
-      (L15670-L15672); that plan is held (tsp.txt, the 2013 TSP as amended through Ord. 877, the
+      (L15746-L15748); that plan is held (tsp.txt, the 2013 TSP as amended through Ord. 877, the
       Wayback copy captured 2025-10-28, since the city's own links answer 404), and its Chapter 3
       street sections print each right-of-way only inside the drawing. Those drawings are now
       transcribed and ENCODED in the layer defaults as row_to_centerline_every_street_width_by_class
@@ -919,7 +919,7 @@ readings:
       layer kept to its own streets (street_row_wilsonville); a line the map does not read, or
       on a state, county or private road, stays held with MEASURE-ROW-WIDTH-UNREAD. (.02)C.3,
       the special setback on every arterial of "55 feet from the centerline or 25 feet from the
-      right-of-way designated on the Master Plan, whichever is greater" (L15683-L15686), is
+      right-of-way designated on the Master Plan, whichever is greater" (L15759-L15762), is
       ENCODED too, as arterial_setback_from_centerline_ft 55 and arterial_setback_from_row_ft
       25, read per arterial line as the least yard behind the dedicated line. The rest of the
       section designs the street a subdivision builds -- connections, dead-end lengths, the
@@ -1094,7 +1094,7 @@ defaults:
   # THE RIGHT-OF-WAY DEDICATION, measured (lane pws-gw, 2026-11-29).
   # 4.177(.02)C.1 dedicates "in accordance with the Transportation System
   # Plan" before a building permit, and (.02)B takes the widths from "the
-  # ranges provided in Chapter 3" (4.planning.txt#L15670-L15677). Chapter 3's
+  # ranges provided in Chapter 3" (4.planning.txt#L15746-L15753). Chapter 3's
   # street sections print each right-of-way only inside the drawing (no text
   # layer there), so each width below is `drawn: true`, read off the page and
   # box its cite names. Transcribed, whole right-of-way in feet, PDF page of
@@ -1125,7 +1125,7 @@ defaults:
   # is a county road (unread, held). A line the map does not read keeps 107.
   row_to_centerline_every_street_width_ft:
     value: 107
-    cite: "Wilsonville TSP (2013, amended through Ord. 877), Figure 3-6 Major Arterial cross-section, PDF page 53 (printed 3-13): the right-of-way dimension line over the section, '95'-107' R/W', the top of the range; the widest any Chapter 3 drawing prints, taken by a street line the city's class map does not read (4.177(.02)B and C.1, 4.planning.txt#L15670-L15677; widest per class, coordinator 2026-11-29)"
+    cite: "Wilsonville TSP (2013, amended through Ord. 877), Figure 3-6 Major Arterial cross-section, PDF page 53 (printed 3-13): the right-of-way dimension line over the section, '95'-107' R/W', the top of the range; the widest any Chapter 3 drawing prints, taken by a street line the city's class map does not read (4.177(.02)B and C.1, 4.planning.txt#L15746-L15753; widest per class, coordinator 2026-11-29)"
     url: http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf
     retrieved: '2026-11-29'
     drawn: true
@@ -1148,19 +1148,19 @@ defaults:
     cite: "Wilsonville 4.177(.02)B, the City Engineer determines right-of-way widths using the ranges provided in Chapter 3 of the Transportation System Plan, and C.1, dedication in accordance with the TSP before a building permit; TSP Chapter 3, the roadway classifications throughout the city are shown in Figure 3-2 (the city's Transportation Service layer, Functional_Class, kept to the city's own streets: street_row_wilsonville)"
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-11-29'
-    quote: "or/clackamas/wilsonville/4.planning.txt#L15670-L15677"
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15746-L15753"
   arterial_setback_from_centerline_ft:
     value: 55
     cite: "Wilsonville 4.177(.02)C.3, to allow for potential future widening a special setback adjacent to all arterial streets: minimum 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater"
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-11-29'
-    quote: "or/clackamas/wilsonville/4.planning.txt#L15683-L15686"
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15759-L15762"
   arterial_setback_from_row_ft:
     value: 25
     cite: "Wilsonville 4.177(.02)C.3, the arterial special setback: 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater (the Master Plan right-of-way read as the TSP width the dedication takes)"
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-11-29'
-    quote: "or/clackamas/wilsonville/4.planning.txt#L15683-L15686"
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15759-L15762"
   entrance_faces_street:
     value: required
     cite: "Wilsonville WC 4.113 middle housing entry orientation: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -4001,15 +4001,16 @@ crossrefs:
       (4.135.5.txt L13).
   # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
   # rows left beside a field the screen uses.
-  "Public Works Standards":
-    outcome: read
-    note: >-
-      The access rule is held: lots with frontage only on collectors or arterials "must meet the
-      access standards in the Wilsonville Public Works Standards" (4/4.113.txt#L547), which is PWS
-      201.2.23 Driveways, declared and held, with Table 2.12 access spacing (pws.201.2.23.txt#L24,
-      L34-L44). The other mentions are stormwater facility sizing, low impact design and ownership
-      in the residential neighborhood standards (4/4.113.txt#L84-L90): an engineering sizing,
-      other_path as Portland's 17.38 is.
+  # Stale since the rel15 pack (2026-11-29): lane pws-gw stored the whole Public Works Standards (pws.txt), so the reference resolves; the ruling below is kept as a record only.
+  # "Public Works Standards":
+  #   outcome: read
+  #   note: >-
+  #     The access rule is held: lots with frontage only on collectors or arterials "must meet the
+  #     access standards in the Wilsonville Public Works Standards" (4/4.113.txt#L547), which is PWS
+  #     201.2.23 Driveways, declared and held, with Table 2.12 access spacing (pws.201.2.23.txt#L24,
+  #     L34-L44). The other mentions are stormwater facility sizing, low impact design and ownership
+  #     in the residential neighborhood standards (4/4.113.txt#L84-L90): an engineering sizing,
+  #     other_path as Portland's 17.38 is.
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.

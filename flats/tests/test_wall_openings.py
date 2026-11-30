@@ -331,6 +331,7 @@ def _screened(corpus, wide: float, deep: float, zone: str):
     from flats.ingest.quadfit import lot_from_row, screen_lot
     from flats.score import relief, slack
     from flats.tests.test_fire import X0, Y0, bridge_row
+    from flats.tests.test_quadfit_bridge import wide_streets
 
     edges = [
         [X0, Y0, X0 + wide, Y0, "F"],
@@ -347,6 +348,10 @@ def _screened(corpus, wide: float, deep: float, zone: str):
         # driveway-spacing rule; the lot's frontage is read clear, as it would be
         # mid-block on a local street. These tests are not about spacing.
         driveway_spacing="clear",
+        # rel15 pack (2026-11-29): Gresham now makes a lot dedicate right-of-way
+        # (pws-gw); the street line is measured wide so no strip is taken. These
+        # tests are not about dedication.
+        road_widths_json=wide_streets(edges),
     )
     lot = lot_from_row(row, corpus.layers)
     (s,) = screen_lot(

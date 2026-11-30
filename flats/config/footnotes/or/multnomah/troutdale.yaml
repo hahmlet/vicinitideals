@@ -112,12 +112,19 @@ notes:
   - quote: "or/multnomah/troutdale/3/3.130.txt#L80"
     digest: "14a25d638372"
     state: encoded
-    encoded_as: "min_frontage_ft variant, when [unit_lots], 15 ft"
+    encoded_as: >-
+      min_frontage_ft variant, when [unit_lots], 20 ft: the platting chapter's
+      frontage on a public street, the larger figure, overtakes the note's on
+      a unit lot
     reason: >-
       3.130.C states no frontage at all and hands the whole row to this note,
       so 15 is the only number the townhouse table gives; carried on the
       unit_lots variant rather than exempting the standard on a lot whose
-      parking has not been placed
+      parking has not been placed. Since 2026-11-29 (FOLLOWUPS 232 docs-b2)
+      the variant holds 20 instead: 8.130.B.1.b.iii sends a townhouse project
+      to Chapter 7, whose 7.050.C.1.c wants 20 feet on a public street
+      (7.land-divisions.txt#L186-L187,L195-L196), and the larger governs.
+      Re-worded by the rel15 pack the same day; the note itself is unchanged
 
   - quote: "or/multnomah/troutdale/3/3.130.txt#L83"
     digest: "1b03340f4814"

@@ -208,6 +208,17 @@ def test_the_larger_zone_states_its_dimensions_once_the_state_opens_it(uninc: La
         "lot_of_record_relief": "lot_area_frontage",
         "lot_of_record_floor_sqft": 3000,
         "lot_of_record_condition": "creation_date",
+        # The county's Design and Construction Manual right-of-way widths
+        # (Part I Tables 2.2.1, 2.2.2 and 2.2.4, printed in metres, the loader
+        # converts; mult-docs-232, rel15 pack 2026-11-29).
+        "row_to_centerline_class_by": "multnomah_county",
+        "row_to_centerline_stated_as_width": True,
+        "row_to_centerline_principal_arterial_ft": 115.157,
+        "row_to_centerline_major_arterial_ft": 115.157,
+        "row_to_centerline_minor_arterial_ft": 105.315,
+        "row_to_centerline_major_collector_ft": 97.441,
+        "row_to_centerline_neighborhood_collector_ft": 71.85,
+        "row_to_centerline_local_ft": 67.913,
     }
     assert "two-unit dwelling" in (uninc.zones["LR10"].notes or "")
     assert "Part 7" in (uninc.zones["LR10"].notes or "")

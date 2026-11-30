@@ -591,13 +591,14 @@ crossrefs:
     note: >-
       "Temporary buildings for uses incidental to construction work ... Such buildings shall be
       removed upon completion." A construction trailer.
-  "16.65":
-    outcome: narrows_only
-    note: >-
-      Lot Size Averaging -- "single-family residential lot size may be averaged to allow lots less
-      than the minimum lot size in residential districts." It lowers a minimum, so reading it
-      could only admit lots this screen rejects on size. Chapter 16.65 is Master Planned
-      Developments, which is also a discretionary path this screen does not take.
+  # Stale since the rel15 pack (2026-11-29): the chapter is now stored, so the reference no longer dangles and the ruling below is kept as a record only.
+  # "16.65":
+  #   outcome: narrows_only
+  #   note: >-
+  #     Lot Size Averaging -- "single-family residential lot size may be averaged to allow lots less
+  #     than the minimum lot size in residential districts." It lowers a minimum, so reading it
+  #     could only admit lots this screen rejects on size. Chapter 16.65 is Master Planned
+  #     Developments, which is also a discretionary path this screen does not take.
   "16.50.080":
     outcome: procedure
     note: >-

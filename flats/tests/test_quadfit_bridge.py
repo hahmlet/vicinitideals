@@ -89,6 +89,26 @@ EDGES = [
 ENVELOPE = shapely.box(X0 + 5, Y0 + 10, X0 + 45, Y0 + 95)
 
 
+def wide_streets(
+    edges: list[list[object]], half_ft: float = 100.0, classes: dict[str, str] | None = None
+) -> str:
+    """``road_widths_json`` for a fixture lot whose every street line is
+    measured and already wide, so a layer that makes a lot dedicate
+    right-of-way (:mod:`flats.geom.dedication`) gives up no strip.
+
+    For a test about something else in a dedicating layer (Gresham,
+    Wilsonville, unincorporated Clackamas and Multnomah since rel15): without
+    it every street line is unmeasured and gives up the whole distance, the
+    worst case, which is the dedication's own behaviour and is tested in
+    test_dedication.py. Names are unread, so each line still takes the
+    deepest row the zone states, which a 100 ft half-width clears. ``classes``
+    (class map key -> class) reads each line's class where a setback turns on
+    it (Wilsonville's arterial yard takes an unread class as an arterial)."""
+    return json.dumps(
+        [[*e[:4], half_ft, True, None, dict(classes or {}), {}] for e in edges if len(e) >= 5 and e[4] == "F"]
+    )
+
+
 def row(**over: object) -> dict[str, object]:
     base: dict[str, object] = {
         "TLID": "1S2E20AA  -15100",
@@ -964,6 +984,9 @@ def test_clackamas_slide_ground_under_the_building_is_red_and_beside_it_yellow(c
             zone="R7",
             lot_wkb=shapely.to_wkb(lot),
             edges_json=json.dumps(edges),
+            # rel15 pack (2026-11-29): clack-dedicate-229 makes this layer dedicate
+            # right-of-way; the fixture's street lines are measured and already wide.
+            road_widths_json=wide_streets(edges),
             area_sqft=float(w * d),
             frontage_ft=float(w),
             lot_width_ft=float(w),
@@ -1036,6 +1059,9 @@ def test_a_clackamas_lot_on_mapped_open_space_is_red_whatever_fits_beside_it(cor
         ]
         over.setdefault("jurisdiction", "clackamas_unincorporated")
         over.setdefault("zone", "R7")
+        # rel15 pack (2026-11-29): clack-dedicate-229 makes this layer dedicate
+        # right-of-way; the fixture's street lines are measured and already wide.
+        over.setdefault("road_widths_json", wide_streets(edges))
         r = row(
             lot_wkb=shapely.to_wkb(shapely.box(x0, y0, x0 + w, y0 + d)),
             edges_json=json.dumps(edges),

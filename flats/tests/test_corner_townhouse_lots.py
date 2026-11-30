@@ -45,6 +45,7 @@ from flats.score.screen import (  # noqa: E402
     _row_of_home_lots,
 )
 from flats.tests.test_fire import X0, Y0, bridge_row, pod  # noqa: E402
+from flats.tests.test_quadfit_bridge import wide_streets  # noqa: E402
 from flats.tests.test_townhouse_lots import NO_OVERLAYS, wide  # noqa: E402
 
 pytestmark = pytest.mark.unit
@@ -90,6 +91,9 @@ def _row(points: list[tuple[float, float]], classes: list[str], bearings: list[f
         wkb=shapely.to_wkb(lot.buffer(-6.0)),
         lot_wkb=shapely.to_wkb(lot),
         driveway_spacing="clear",
+        # rel15 pack (2026-11-29): Gresham now makes a lot dedicate right-of-way
+        # (pws-gw); the street lines are measured wide so no strip is taken.
+        road_widths_json=wide_streets(edges),
         **NO_OVERLAYS,
     )
 

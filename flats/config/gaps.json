@@ -1,5 +1,5 @@
 {
-  "digest": "bf8085c9b0713439e7996036b3ef292595e23bfb2e786783cc766d915c8d9a72",
+  "digest": "3ffb1bc228344f6b4291e45c69c0fd58ee82ff74584d937b031b2222808a87d3",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -167,7 +167,7 @@
           "field": "building_frontage_other_pct [gladstone_town_center]",
           "claimed": "17.21.060",
           "found": "17.21.010 17.21.060",
-          "quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L83",
+          "quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L105-L107",
           "kind": "heading_same_file"
         },
         {
@@ -175,7 +175,7 @@
           "field": "facade_glass_other_pct [gladstone_town_center]",
           "claimed": "17.21.070",
           "found": "17.21.010 17.21.070",
-          "quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L123,L125",
+          "quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L177-L179,L181-L183",
           "kind": "heading_same_file"
         }
       ],
@@ -791,7 +791,7 @@
       ]
     },
     "or/multnomah/gresham": {
-      "section_unread": 0,
+      "section_unread": 3,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -1334,7 +1334,7 @@
       "gaps": []
     },
     "or/multnomah/portland": {
-      "section_unread": 9,
+      "section_unread": 10,
       "misattributed": [
         {
           "zone": "CI2",

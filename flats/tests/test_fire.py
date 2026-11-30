@@ -1373,6 +1373,12 @@ def test_a_front_max_slide_holds_no_more_frontage_than_where_it_stands(
     past = _with_drawing(s, {**_lifted(s.drawing, 14.0), "lane": None})
     slid = {**_lifted(s.drawing, 6.0), "lane": None}
     monkeypatch.setattr(quadfit, "_front_max_flush", lambda *_a, **_k: slid)
+    # rel15 pack (2026-11-29): since cm-transit-zdo (FOLLOWUPS 58, 34ab0dd8) a CE
+    # lot whose rear line has a transit segment abreast is held unchecked on
+    # the maximum; this fixture's does, and the test is about the slide, so
+    # that line is read as no street here.
+    reach = quadfit.front_max_reach
+    monkeypatch.setattr(quadfit, "front_max_reach", lambda got: (reach(got)[0], False))
     before = quadfit._front_max_screened(past, policy=policies[0], relief=policies[1])
     assert any(c.check == FRONT_MAX for c in before.signed.binds)
 

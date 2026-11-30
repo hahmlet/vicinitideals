@@ -2633,6 +2633,14 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",
+        # The arterial special setback behind the dedication line: one code
+        # states it (Wilsonville 4.177(.02)C.3, 55 ft from the centre line or
+        # 25 ft behind the planned right-of-way). A code silent about it owes
+        # only its zone yards behind the dedicated line. Added 2026-11-29 by
+        # the rel15 pack: pws-gw (5cc5b314) declared the two fields required,
+        # which counted every other zone in the corpus short of them.
+        "arterial_setback_from_centerline_ft",
+        "arterial_setback_from_row_ft",
         # Said only by a code that measures lot area before the road strip;
         # silence keeps the conservative reading (the strip off the lot).
         "min_lot_sqft_before_dedication",

@@ -1737,8 +1737,13 @@ crossrefs:
       Clear Vision Areas, declared here as pws.6.03-6.04 and encoded. The rest are street design
       inside the right-of-way: lighting, crosswalk pavers, street cross-sections, green streets and
       intersection spacing (4/4.1242.txt#L15-L30, 4/4.1141.txt#L1-L7, 4/4.1102.txt#L40-L41,
-      9.0700.future-street-plans.txt#L66), and the definition (3/3.0103.txt#L814-L816). An existing
-      lot dedicates and builds nothing (2026-10-02-existing-lot-dedicates-nothing).
+      9.0700.future-street-plans.txt#L66), and the definition (3/3.0103.txt#L814-L816). The
+      street cross-sections are not left behind: lane pws-gw holds the whole manual (pws.txt) and
+      encodes the right-of-way the lot gives up, A5.409 per Table A5.501, in the layer defaults
+      (row_to_centerline_every_street_width_by_class; rulings.yaml 2026-10-14-road-dedication).
+      Reconciled by the rel15 pack (2026-11-29, a coordinator call, not a Steph ruling): this note
+      first said an existing lot dedicates nothing, citing 2026-10-02-existing-lot-dedicates-nothing,
+      but that ruling governs the net-acre deduction, not frontage dedication.
   "4.0131":
     outcome: misread
     note: >-

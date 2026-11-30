@@ -800,6 +800,9 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/410.030
     title: "WVDC 410.030 - Special Definitions (Airport Overlay)"
     allow_thin: true
+    # The lettered list A-K (rel15 pack, 2026-11-29): the
+    # page around it is the publisher's furniture.
+    definitions_at: L56-L77
   - id: "410.040"
     url: https://woodvillage.municipal.codes/WVDC/410.040
     title: "WVDC 410.040 - Use Restrictions"

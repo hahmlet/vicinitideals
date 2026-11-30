@@ -718,7 +718,7 @@ code:
   # unincorporated Clackamas, e00c74e5). 17.25.020(A) puts in the HCAD "all
   # parcels containing a Habitat Conservation Area (HCA)" and "any area that
   # is less than 100 feet outside the boundary of an HCA", HCAs being High,
-  # Moderate or Low (17.25.hcad.txt#L37), and 17.25.060 owes its plan, map
+  # Moderate or Low (17.25.hcad.txt#L25), and 17.25.060 owes its plan, map
   # verification and permit only for development in the HCAD (#L209-L227).
   # quadfit's `gladstone_hca` flag fires on Metro's "NO HCA" polygons too; a
   # lot holding no High, Moderate or Low HCA and 150.5 ft from every one (the

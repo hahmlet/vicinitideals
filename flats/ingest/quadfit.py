@@ -1289,7 +1289,7 @@ GLADSTONE_HCA_FILE = "or/clackamas/gladstone/gmc-17-25-hca-near-city.geojson"
 #: GMC 17.25.020(A): the HCAD "applies to all parcels containing a Habitat
 #: Conservation Area (HCA)" and "to any area that is less than 100 feet
 #: outside the boundary of an HCA"
-#: (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37).
+#: (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L25).
 GLADSTONE_HCAD_FT = 100.0
 #: A coordinator margin for the map's own error (coordinator 2026-11-29,
 #: habitat-yg), on top of the district's 100 ft and the file's rounding.
@@ -1319,7 +1319,7 @@ def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
 
     The flag fires on any Title 13 polygon, ``NO HCA`` included. 17.25.020(A)
     reaches parcels holding an HCA, "categorized as High, Moderate, or Low",
-    and any area under 100 ft outside one (17.25.hcad.txt#L37); the
+    and any area under 100 ft outside one (17.25.hcad.txt#L25); the
     construction management plan, map verification and HCA development
     permit are owed only for development in the HCAD (17.25.060,
     #L209-L227). The map governs as drawn: verification is owed only for
