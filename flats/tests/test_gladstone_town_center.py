@@ -27,7 +27,7 @@ import json
 
 import pytest
 import shapely
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from flats.encode.load import load_trusted
 from flats.geom.drawn import load_area
@@ -43,6 +43,12 @@ pytestmark = pytest.mark.unit
 
 GLADSTONE = "or/clackamas/gladstone"
 TOWN_CENTER = "or/clackamas/gladstone/town-center.geojson"
+#: What R-5 and C-2 lots are read against (FOLLOWUPS 109, 2026-11-30): the
+#: tracing less the ground north of Berkeley Street, and the tracing plus the
+#: whole of every C-2 property in it.
+TOWN_CENTER_R5 = "or/clackamas/gladstone/town-center-r5.geojson"
+TOWN_CENTER_C2 = "or/clackamas/gladstone/town-center-c2.geojson"
+ORD1539 = "or/clackamas/gladstone/amended/ord1539.txt"
 RING = "or/clackamas/gladstone/parking-exception-area.geojson"
 TC = "gladstone_town_center"
 PARKING = "gladstone_parking_exception_area"
@@ -92,8 +98,10 @@ def test_the_ring_is_the_town_center_grown_a_quarter_mile() -> None:
 
 
 def test_both_areas_are_declared_with_a_flag_for_the_unanswered_lot() -> None:
-    areas = {a.condition: a for a in load_rules()[GLADSTONE].drawn_areas.values()}
-    assert (areas[TC].file, set(areas[TC].zones)) == (TOWN_CENTER, {"R5", "C2"})
+    declared = load_rules()[GLADSTONE].drawn_areas.values()
+    by_zone = {z: a.file for a in declared if a.condition == TC for z in a.zones}
+    assert by_zone == {"R5": TOWN_CENTER_R5, "C2": TOWN_CENTER_C2}
+    areas = {a.condition: a for a in declared}
     assert areas[PARKING].file == RING
     assert {"R7.2", "R5", "R10", "MR", "C2", "C3"} <= set(areas[PARKING].zones)
     assert {TC, PARKING} <= set(DRAWN_CONDITIONS)
@@ -119,7 +127,7 @@ def _edge_lot(area):
 
 
 def test_a_lot_deep_inside_reads_inside_both(layers) -> None:
-    tc = load_area(TOWN_CENTER)
+    tc = load_area(TOWN_CENTER_R5)
     lot = tc.buffer(-60).representative_point().buffer(25)
     got = _facts(layers, lot)
     assert got[TC] is True
@@ -142,11 +150,61 @@ def test_a_lot_a_mile_off_is_outside_both(layers) -> None:
 
 
 def test_a_lot_the_traced_line_cuts_is_unanswered(layers) -> None:
-    tc = load_area(TOWN_CENTER)
+    tc = load_area(TOWN_CENTER_R5)
     lot = _edge_lot(tc)
     share = lot.intersection(tc).area / lot.area
     assert 0.1 < share < 0.9
     assert TC not in _facts(layers, lot)
+
+
+# --- the Portland Avenue strip's rear lots (FOLLOWUPS 109, 2026-11-30) ------------
+
+
+def test_exhibit_a_says_which_zones_the_town_center_holds() -> None:
+    assert "all C-2" in _line(ORD1539, 300)
+    assert _line(ORD1539, 301).strip() == "zoned properties) along Portland Avenue."
+    assert "R-5 zoned properties" in _line(ORD1539, 305)
+    assert _line(ORD1539, 306).strip() == "south of Berkeley Street."
+    assert "all properties zoned C-2" in _line(ORD1539, 331)
+    for file, says in ((TOWN_CENTER_R5, "south of Berkeley Street"), (TOWN_CENTER_C2, "all C-2 zoned")):
+        source = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))["source"]
+        assert source["drawn"] is True
+        assert source["quote"].startswith(ORD1539 + "#L299")
+        assert says in source["says"]
+
+
+def test_the_zone_files_are_the_tracing_cut_and_grown() -> None:
+    tc, r5, c2 = load_area(TOWN_CENTER), load_area(TOWN_CENTER_R5), load_area(TOWN_CENTER_C2)
+    # R-5: the tracing less the strip north of Berkeley -- never more.
+    assert tc.buffer(1).contains(r5)
+    assert 0.7 < r5.area / tc.area < 0.8
+    # C-2: the tracing plus whole C-2 properties -- never less.
+    assert c2.buffer(1).contains(tc)
+    assert 1.0 < c2.area / tc.area < 1.05
+
+
+#: Two of the strip's rear lots as the city's taxlot layer draws them
+#: (2026-11-30): 135 E Clarendon St (22E20CA05100), three quarters C-2, and
+#: 145 E Gloucester St (22E20BD08000), all R-5 behind the C-2 frontage.
+CLARENDON_135 = Polygon([
+    (7664374.2, 631458.2), (7664334.2, 631549.9), (7664265.4, 631519.8), (7664305.5, 631428.2),
+])
+GLOUCESTER_145 = Polygon([
+    (7663980.6, 632421.2), (7663940.5, 632512.8), (7663894.7, 632492.8), (7663934.8, 632401.2),
+])
+
+
+@pytest.mark.parametrize(
+    ("lot", "as_c2"), [(CLARENDON_135, True), (GLOUCESTER_145, None)], ids=["c2-front", "r5-behind"]
+)
+def test_a_strip_rear_lot_is_inside_for_c2_and_outside_for_r5(layers, lot, as_c2) -> None:
+    # The tracing cuts it: before 2026-11-30 it was unanswered either way.
+    share = lot.intersection(load_area(TOWN_CENTER)).area / lot.area
+    assert 0.1 < share < 0.9
+    assert _facts(layers, lot, zone="R5")[TC] is False
+    # A C-2 property is inside whole; an all-R-5 lot is no C-2 property, so
+    # read as C-2 the line still cuts it (it never screens as C-2).
+    assert _facts(layers, lot, zone="C2").get(TC) is as_c2
 
 
 def test_the_town_center_is_not_asked_of_a_zone_it_does_not_change(layers) -> None:

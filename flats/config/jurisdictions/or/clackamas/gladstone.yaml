@@ -2079,8 +2079,8 @@ zones:
 drawn_areas:
   town_center:
     condition: gladstone_town_center
-    zones: [R5, C2]
-    file: or/clackamas/gladstone/town-center.geojson
+    zones: [R5]
+    file: or/clackamas/gladstone/town-center-r5.geojson
     source: >-
       Traced 2026-10-29 from the map that is the boundary's only statement:
       Ordinance 1539 (adopted 2025-06-10), Exhibit A, Appendix A "Gladstone
@@ -2103,6 +2103,36 @@ drawn_areas:
       inside is in, at most 10 percent is out, and one the traced line cuts
       is unanswered: held open with FACT-GLADSTONE-TOWN-CENTER ("Town Center
       edge unconfirmed"), never GREEN on the Town Center's rules.
+      R-5 lots read town-center-r5.geojson, the tracing less everything north
+      of the Berkeley Street centreline (FOLLOWUPS 109, 2026-11-30): Exhibit A
+      puts R-5 in the Town Center "south of Berkeley Street" only (ord1539.txt
+      L304-L306) and north of it "all C-2 zoned properties" along Portland
+      Avenue (L299-L301). The traced line runs through the strip's rear lots
+      along the C-2/R-5 zone line, so an R-5 lot there is outside -- the
+      stricter answer for R-5. C-2 lots read town_center_c2 below.
+
+  town_center_c2:
+    condition: gladstone_town_center
+    zones: [C2]
+    file: or/clackamas/gladstone/town-center-c2.geojson
+    source: >-
+      Derived 2026-11-30 from the Ordinance 1539 tracing (town-center.geojson)
+      and the city's zoning and taxlot layers (maps.orcity.org GLADSTONE
+      services): the tracing plus the whole of every taxlot holding C-2 ground
+      inside it. Provenance in the file's source block.
+    quote: "or/clackamas/gladstone/amended/ord1539.txt#L299-L301,L330-L332"
+    cite: Gladstone Ordinance 1539 Exhibit A (Preferred Boundary; Implementation Measures); GMC 17.21.010
+    note: >-
+      Exhibit A puts "The community commercial core (all C-2 zoned
+      properties) along Portland Avenue" in the Town Center (ord1539.txt
+      L299-L301) and extends the Downtown Core Overlay to "all properties
+      zoned C-2 (Community Commercial) within the Town Center boundary"
+      (L330-L332, GMC 17.21.010). A property is the taxlot, so a C-2 lot the
+      traced line cuts along its own zone line (the strip's rear lots, 5 of
+      them on 2026-11-30) is inside: the stricter answer for C-2, which
+      outside the Town Center owes no Downtown Core Overlay standard. Same
+      90/10 reading; a lot still cut is held open with
+      FACT-GLADSTONE-TOWN-CENTER.
 
   parking_exception_area:
     condition: gladstone_parking_exception_area
