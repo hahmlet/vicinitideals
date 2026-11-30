@@ -29,6 +29,13 @@ against the grain of a quick look, so a later edit has to argue with it.
   layer places a lot in, so the path is held behind
   ``inside_mapped_use_area`` and never comes back green. Its density floor
   is 14 an acre, on the lot as drawn: 12,446 sq ft for four.
+- **The Natural Resources Overlay holds the four at YELLOW** (FOLLOWUPS
+  232, 2026-11-29). Inside it new development is only a PUD conditional
+  use (18.95.040 (F), 18.95.050 (A)), a PUD takes an acre (18.110.020 (B)),
+  and its setbacks come from Table A of a 2003 plan not found published.
+  No layer carries the overlay, so it is traced from the city's 2022
+  zoning map, plus the ground annexed since that touches a mapped
+  resource (18.95.010 (F)); a lot inside, or cut by the line, is held.
 - **R-7 and R-10 carry a sun warning, not a sun hold** (Steph, 2026-10-01,
   "Green with a warning"): ``solar_shade_limit`` (18.160) puts
   ``solar_shade`` in the screening's warnings and never moves the colour,
@@ -51,7 +58,7 @@ from flats.rules.loader import load_rules
 from flats.rules.model import Layer, Status
 from flats.rules.resolver import Verdict as RuleVerdict
 from flats.score.configure import configure
-from flats.score.screen import SOLAR_SHADE, LotFacts, Triage, screen
+from flats.score.screen import SOLAR_SHADE, LotFacts, Triage, held_open, screen
 from flats.score.slack import SlackPolicy
 
 pytestmark = pytest.mark.unit
@@ -207,7 +214,10 @@ def test_an_r7_lot_clearing_everything_else_is_green_with_the_sun_warning() -> N
     )
     # A plain rectangle is no flag lot: the shape answers the fact False
     # (flats/geom/flag_lot.py; FOLLOWUPS 232, 2026-11-29).
-    config = configure(lot, design, observed={"flag_lot_by_code": False})
+    # Outside the traced Natural Resources Overlay (cornelius-nrpp, 2026-11-29).
+    config = configure(
+        lot, design, observed={"flag_lot_by_code": False, "inside_mapped_use_area": False}
+    )
     draft = rules.resolve(CORNELIUS, "R-7", config.conditions, lot=config.measures)
     assert draft.verdict is RuleVerdict.unverified
     signed = dataclasses.replace(draft, verdict=RuleVerdict.trusted, untrusted=())
@@ -342,3 +352,88 @@ def test_nothing_in_the_draft_is_verified(cornelius: Layer) -> None:
                 assert variant.status is not Status.verified, (zone, field)
     for field, value in cornelius.defaults.items():
         assert value.status is not Status.verified, field
+
+
+# --- the Natural Resources Overlay (cornelius-nrpp, 2026-11-29) -----------------
+
+NRO_TRACE = "or/washington/cornelius/natural-resources-overlay.geojson"
+
+
+def test_the_overlay_holds_every_admitting_zone(cornelius: Layer) -> None:
+    for zone in ADMITTED:
+        use = cornelius.zones[zone].values["quadplex_allowed"]
+        assert use.qualified_by == "inside_mapped_use_area", zone
+        text = _text(use.qualified_quote)
+        assert "determined from Table A in the natural resource protection plan" in text
+        assert "except as identified in CMC § 18.95.040" in text
+    (area,) = cornelius.drawn_areas.values()
+    assert area.condition == "inside_mapped_use_area"
+    assert set(area.zones) == set(ADMITTED)
+    assert area.file == NRO_TRACE
+    # The PUD the overlay sends new development to takes an acre.
+    assert "shall not be less than one acre in area" in _text(
+        "or/washington/cornelius/cmc.18.110.pud.txt#L31"
+    )
+
+
+def test_the_trace_is_the_2022_map_and_the_held_annexations() -> None:
+    import json
+
+    from flats.geom.drawn import AREAS_ROOT
+
+    data = json.loads((AREAS_ROOT / NRO_TRACE).read_text(encoding="utf-8"))
+    assert data["source"]["drawn"] is True
+    assert "zoning_cornelius_11x17_20220802" in data["source"]["map"]
+    assert data["source"]["acres"]["traced"] == pytest.approx(168.9, abs=0.1)
+    assert data["source"]["acres"]["annexed_held"] == pytest.approx(9.2, abs=0.1)
+    assert len(data["features"]) == 2
+
+
+def test_a_lot_inside_the_overlay_is_inside_and_one_far_off_is_not() -> None:
+    import shapely
+    from shapely.geometry import box
+
+    from flats.geom.drawn import load_area
+    from flats.ingest.quadfit import observed_facts
+    from flats.tests.test_quadfit_bridge import row
+
+    layers = load_trusted(strict=False).rules.layers
+    area = load_area(NRO_TRACE)
+    inside = max(area.geoms, key=lambda g: g.area).representative_point().buffer(5)
+    minx, miny, _, _ = area.bounds
+    far = box(minx - 3000, miny - 3000, minx - 2900, miny - 2900)
+
+    def asked(zone: str, lot) -> bool | None:
+        got = observed_facts(row(jurisdiction="cornelius", zone=zone, lot_wkb=shapely.to_wkb(lot)), layers)
+        return got.get("inside_mapped_use_area")
+
+    assert asked("R7", inside) is True
+    assert asked("A2", inside) is True
+    assert asked("R7", far) is False
+    # GMU's own use of the fact is Figure 18.75.045-1, which this trace is not.
+    assert asked("GMU", inside) is None
+
+
+@pytest.mark.parametrize("zone", ADMITTED)
+def test_a_lot_inside_the_overlay_is_held_not_green(zone: str) -> None:
+    rules = load_trusted(strict=False).rules
+    design = load_catalog().latest("pod56x36")
+    lot = LotFacts(
+        lot_sqft=12000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=120, driveway_spacing="clear"
+    )
+    room = design.parking.court_depth_ft + 20.0
+    fit = Fit(
+        fits=True, width_ft=56.0, depth_ft=36.0, best_depth_ft=36.0 + room, slack_ft=room, across_ft=120.0
+    )
+    policy = SlackPolicy(tolerance={"fit_ft": 0.5})
+    got = {}
+    for inside in (False, True):
+        config = configure(
+            lot, design, observed={"flag_lot_by_code": False, "inside_mapped_use_area": inside}
+        )
+        draft = rules.resolve(CORNELIUS, zone, config.conditions, lot=config.measures)
+        signed = dataclasses.replace(draft, verdict=RuleVerdict.trusted, untrusted=())
+        got[inside] = screen(signed, lot, design, fit, policy=policy, relief=None, config=config)
+        assert held_open(signed, config, lot) == (("inside_mapped_use_area",) if inside else ())
+    assert got[False].triage is Triage.green
+    assert got[True].triage is Triage.unknown

@@ -166,8 +166,12 @@ crossrefs:
     note: >-
       Chapter 18.110, Planned Unit Development. A PUD "shall not be subject
       to the provisions of this section" in the land-division and zone
-      chapters; the pod is screened on one lot, not on a PUD plan. Not
-      stored.
+      chapters; the pod is screened on one lot, not on a PUD plan. Stored
+      as cmc.18.110.pud (2026-11-29) for the one place it decides a lot:
+      inside the Natural Resources Overlay new development is only a PUD
+      conditional use (18.95.040 (F)), and a PUD "shall not be less than one
+      acre in area" (18.110.020 (B), cmc.18.110.pud.txt L31) -- read into
+      drawn_areas natural_resources_overlay.
   "18.135.020":
     outcome: other_path
     note: >-
@@ -464,6 +468,14 @@ code:
 - id: "cmc.18.95.nro"
   url: https://ecode360.com/print/CO4396?guid=47338971
   title: "CMC Chapter 18.95 Natural Resources Overlay (NRO)"
+# 18.95.040 (F) sends new development in the NRO to a PUD conditional use.
+# ecode360 and codepublishing both answer with a browser check now (not
+# bypassed), so the chapter is the Internet Archive's copy of the
+# codepublishing page of 2024-04-15: a lead, not the city's current text
+# (its last amendment shown is Ord. 2016-011). Stored 2026-11-29.
+- id: "cmc.18.110.pud"
+  url: https://web.archive.org/web/20240415083350id_/https://www.codepublishing.com/OR/Cornelius/html/Cornelius18/Cornelius18110.html
+  title: "CMC Chapter 18.110 Planned Unit Development (Internet Archive copy of 2024-04-15)"
 - id: "cmc.18.100.site-design"
   url: https://ecode360.com/print/CO4396?guid=47339017
   title: "CMC Chapter 18.100 Site Design Review"
@@ -838,6 +850,11 @@ defaults:
 # NOT ENCODED: "All setbacks shall be measured from Clean Water Services
 # (CWS) required buffer areas, where applicable" (R-7 18.20.050 (D)(6),
 # L208). Overlay data; the CWS buffers are local work, as in Hillsboro.
+# The buffers themselves reach Cornelius lots through quadfit's
+# washington_cws_corridor (flag) and washington_cws_corridor_core (carve)
+# overlays, which cite CWS R&O 19-5 as amended by 19-22; the current R&O
+# text sits behind a browser check (not bypassed, 2026-11-29), so a setback
+# measured from the buffer edge is still not held.
 #
 # NOT ENCODED: the open space of 300 square feet a unit "Within residential
 # developments containing 20 or more lots or units" (R-7 L328, A-2 L250).
@@ -914,6 +931,10 @@ zones:
       value: true
       cite: Cornelius CMC 18.20.020 (B), middle housing permitted outright (18.20.040 (B) read as superseded; see the zone comment)
       quote: "or/washington/cornelius/18.20/18.20.020.txt#L3,L11"
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.20.050 (A)(1), minimum lot size, quadplex and cottage cluster
@@ -1081,6 +1102,10 @@ zones:
       value: true
       cite: Cornelius CMC 18.25.020 (B), middle housing permitted outright
       quote: "or/washington/cornelius/18.25/18.25.020.txt#L3,L11"
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 10000
       cite: Cornelius CMC 18.25.050 (A)(1), minimum lot size, detached single-unit dwelling through quadplex and cottage cluster
@@ -1262,6 +1287,10 @@ zones:
       value: true
       cite: Cornelius CMC 18.35.020 (B), middle housing developments permitted outright
       quote: "or/washington/cornelius/18.35/18.35.020.txt#L3,L11"
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.35.050 (A)(1), minimum lot size, quadplex and cottage cluster
@@ -1417,6 +1446,10 @@ zones:
       value: true
       cite: Cornelius CMC 18.70.020 (B), middle housing permitted outright; 18.70.060, Type I site design review
       quote: "or/washington/cornelius/cmc.18.70.cr.txt#L23,L31,L264"
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.70.050 (A), minimum lot size, quadplex and cottage cluster
@@ -1815,7 +1848,10 @@ zones:
       DRAFT. Refuses: no residential use but a caretaker's residence.
   NRO:
     # Not on either map on 2026-09-30; held because 18.05.030 names it a
-    # district (18.05.030.txt L24). An overlay on "the resource sites
+    # district (18.05.030.txt L24). Never a lot's mapped zone: the overlay
+    # is traced from the city's 2022 zoning map instead and holds the base
+    # zone's quadplex on the lots it covers (drawn_areas
+    # natural_resources_overlay, 2026-11-29). An overlay on "the resource sites
     # and abutting properties identified in the natural resources inventory
     # and map" (L23). Its permitted uses are resource enhancement and the
     # like, and "New residential, commercial and industrial development ...
@@ -1866,6 +1902,50 @@ zones:
 # AF-5 covers 0.00003% of it, a hair of the edge, so the label the join
 # printed (AF-5) is a sliver artefact, not a district. The lot is read
 # R-10 by hand here (lot_zones), for that one lot only.
+# The Natural Resources Overlay is on neither Metro's zoning layer nor the
+# city's 2025 map; it is traced from the city's 2022-08-02 zoning map, which
+# carries it as its own vector layer (FOLLOWUPS 232, cornelius-nrpp,
+# 2026-11-29). MHP, C-2 and M-1 lie under it too and refuse the pod already.
+drawn_areas:
+  natural_resources_overlay:
+    condition: inside_mapped_use_area
+    zones: [R-7, R-10, A-2, CR]
+    file: or/washington/cornelius/natural-resources-overlay.geojson
+    source: >-
+      Traced from the City of Cornelius Zoning Map, 11x17, dated 2022-08-02
+      (the Internet Archive's copy of 2023-06-05 of
+      corneliusor.gov/.../zoning_cornelius_11x17_20220802.pdf), whose
+      'Natural Resource Overlay' layer is 22 vector outlines, registered to
+      Metro RLIS's city limits (median residual 0.3 ft); plus the ground
+      annexed since that map which touches a mapped resource. Drawn
+      provenance in the file's source block.
+    quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
+    cite: Cornelius CMC 18.95.010 (A), (E) and (F), 18.95.040 (F), 18.95.050 (A); 18.110.020 (B)
+    note: >-
+      The overlay "is applicable to the resource sites and abutting
+      properties identified in the natural resources inventory and map"
+      and to annexed land holding Goal 5 resources (18.95.010 (A)); inside
+      it, "New development on significant natural resource sites and
+      property" is prohibited except as 18.95.040 allows (18.95.050 (A)),
+      and 18.95.040 (F) allows it only as a planned unit development
+      conditional use, which takes one acre (18.110.020 (B),
+      cmc.18.110.pud.txt L31); its setbacks come from Table A of the 2003
+      natural resource protection plan (18.95.010 (E)), which is not in the
+      2002 inventory (Appendix L, read in full and its image pages read by
+      OCR) and was not found published, so it is unread. This area answers
+      the R-7, R-10, A-2 and CR quadplex's qualified_by: a lot 90% or more
+      inside, or one the line cuts, stays YELLOW, named; one 10% or less
+      inside reads as its base zone. Not RED, though a lot under an acre
+      cannot hold a PUD: no lever carries a lot-area threshold on a use, and
+      a lot could join a neighbour's; a Yellow-to-Red refinement. The map is
+      2022's and the city's April 2025 map prints no overlay, so a change
+      since 2022 is not seen; the code (18.95) still states the overlay.
+      The second feature is not on the map: ground annexed since it (7.5
+      acres off S 29th Blvd at Rowan and Shelby, touching Metro's Title 13
+      habitat and the FEMA floodplain; 1.7 acres at the northwest edge,
+      touching wetland and Title 3 ground), held under 18.95.010 (F)
+      because whether those parcels held Goal 5 resources at annexation is
+      the city's finding, not read.
 lot_zones:
   1N335CD01200:
     zone: R-10
