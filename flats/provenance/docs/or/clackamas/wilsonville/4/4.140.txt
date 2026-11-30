@@ -38,19 +38,18 @@ A. All parcels of land exceeding two acres in size that are to be used for resid
 2. Obtain a planned development permit; and
 3. Obtain Planning Director, Development Review Board, or, on appeal, City Council approval.
 B. Zone change and amendment to the zoning map are governed by the applicable provisions of the Zoning Sections, inclusive of Section 4.197.
-C. Development Review Board and Planning Director approval is governed by Sections 4.400 to 4.450.
+C. Site Design Review approval is governed by Sections 4.400 to 4.450.
 D. All planned developments require a planned development permit.
 The planned development permit review and approval process consists of the following multiple stages, the last two or three of which can be combined at the request of the applicant:
 1. Pre-application conference with Planning Department;
-2. Preliminary (Stage I) review by the Development Review Board or the Planning
-Director for properties within the Coffee Creek Industrial Design Overlay District.
+2. Preliminary (Stage I) review by the review authority.
 When a zone change is necessary, application for such change shall be made simultaneously with an application for preliminary approval; and
-3. Final (Stage II) review by the Development Review Board or the Planning Director for properties within the Coffee Creek Industrial Design Overlay District.
-4. In the case of a zone change and zone boundary amendment, City Council approval is required to authorize a Stage I preliminary plan except for properties within the Coffee Creek Industrial Design Overlay District, which may receive separate zone map amendment approvals.
+3. Final (Stage II) review by the review authority.
+4. In the case of a zone change and zone boundary amendment, City Council approval is required to authorize a Stage I preliminary plan except for residential development or properties within the Coffee Creek Industrial Design Overlay District, which may receive separate zone map amendment approvals.
 (.06) Staff Report:
 A. The planning staff shall prepare a report of its findings and conclusions as to whether the use contemplated is consistent with the land use designated on the Comprehensive Plan.
 If there is a disagreement as to whether the use contemplated is consistent, the applicant, by request, or the staff, may take the preliminary information provided to the Development Review Board for a use interpretation.
-B. The applicant may proceed to apply for Stage I—Preliminary Approval - upon determination by either staff or the Development Review Board that the use contemplated is consistent with the Comprehensive Plan.
+B. The applicant may proceed to apply for Stage I—Preliminary Approval - upon determination by the review authority that the use contemplated is consistent with the Comprehensive Plan.
 (.07) Preliminary Approval (Stage One):
 A. Applications for preliminary approval for planned developments shall:
 1. Be made by the owner of all affected property or the owner's authorized agent; and
@@ -71,19 +70,27 @@ C. An application for a Stage I approval shall be considered by the Development 
 2. After such hearing, the Board shall determine whether the proposal conforms to the permit criteria set forth in this Code, and may approve or disapprove the application and the accompanying preliminary development plan or require such changes therein or impose such conditions of approval as are in its judgment, necessary to ensure conformity to said criteria and regulations.
 In so doing, the Board may, in its discretion, authorize submission of the final development plan in stages, corresponding to different units or elements of the development.
 It shall do so only upon evidence assuring completion of the entire development in accordance with the preliminary development plan and stage development schedule.
-3. A final decision on a complete application and preliminary plan shall be rendered within 120 days after the application is deemed complete unless a continuance is agreed upon by the applicant and the appropriate City decision-making body .
+3. A final decision on a complete application and preliminary plan shall be rendered within 120 days after the application is deemed complete unless a continuance is agreed upon by the applicant and the appropriate City decision-making body.
 4. The determination of the Development Review Board shall become final at the end of the appeal period for the decision, unless appealed to the City Council in accordance with Section 4.022 of this Code.
 D. As provided in Section 4.134, an application for a Stage I approval within the Coffee Creek Industrial Design Overlay District may be considered by the Planning Director as follows:
 1. A Class II—Administrative Review as provided in Section 4.035(.03).
 2. After considering available information, the Planning Director shall determine whether the proposal conforms to the permit criteria set forth in this Code and may approve or disapprove the application and the accompanying preliminary development plan or require such changes therein or impose such conditions of approval as are in his or her judgment, necessary to ensure conformity to said criteria and regulations.
 In so doing, the Planning Director may, in his or her discretion, authorize submission of the final development plan in stages, corresponding to different units or elements of the development.
 The Planning Director shall do so only upon receiving evidence assuring completion of the entire development in accordance with the preliminary development plan and stage development schedule.
-3. A final decision on a complete application and preliminary plan shall be rendered within 12 days after the application is deemed complete unless a continuance is agreed upon by the applicant and the Planning Director.
+3. A final decision on a complete application and preliminary plan shall be rendered within 120 days after the application is deemed complete unless a continuance is agreed upon by the applicant and the Planning Director.
+4. The determination of the Planning Director shall become final at the end of the appeal period for the decision, unless appealed to the Development Review Board in accordance with Section 4.022 of this Code.
+E. An application for a Stage I approval for residential development shall be considered by the Planning Director as follows:
+1. A Class II—Administrative Review as provided in Section 4.035(.03).
+2. After considering available information, the Planning Director shall determine whether the proposal conforms to the permit criteria set forth in this Code and may approve or disapprove the application and the accompanying preliminary development plan or require such changes therein or impose such conditions of approval as are in their judgment, necessary to ensure conformity to said criteria and regulations.
+In so doing, the Planning Director may, in their discretion, authorize submission of the final development plan in stages, corresponding to different units or elements of the development.
+The Planning Director shall do so only upon receiving evidence assuring completion of the entire development in accordance with the preliminary development plan and stage development schedule.
+3. Unless otherwise specified by State law, a final decision on a complete application and preliminary plan shall be rendered within 120 days after the application is deemed complete unless a continuance is agreed upon by the applicant and the Planning
+Director.
 4. The determination of the Planning Director shall become final at the end of the appeal period for the decision, unless appealed to the Development Review Board in accordance with Section 4.022 of this Code.
 (.09) Final Approval (Stage Two):
-A. Unless an extension has been granted by the Planning Director, within two years after the approval or modified approval of a preliminary development plan (Stage I), the applicant shall file with the City Planning Department a final plan for the entire development or when submission in stages has been authorized pursuant to Section 4.035 for the first unit of the development, a public hearing shall be held on each such application as provided in Section 4.013.
-As provided in Section 4.134, an application for a Stage II approval within the Coffee Creek Industrial Design Overlay District may be considered by the Planning Director without a public hearing as a Class II Administrative Review as provided in Section 4.035(.03).
-B. The Development Review Board or Planning Director, as applicable, shall determine whether the proposal conforms to the permit criteria set forth in this Code, and shall approve, conditionally approve, or disapprove the application.
+A. Unless an extension has been granted by the Planning Director, not later than two years after the approval or modified approval of a preliminary development plan (Stage I), the applicant shall file with the City Planning Department a final plan for the entire development or when
+submission in stages has been authorized pursuant to Section 4.035 for the first unit of the development, a public hearing shall be held on each such application as provided in Section 4.013, except that an application for a Stage II approval for residential development, or within the Coffee Creek Industrial Design Overlay District as provided in Section 4.134, must be considered by the Planning Director without a public hearing as a Class II Administrative Review as provided in Section 4.035(.03).
+B. The review authority shall determine whether the proposal conforms to the permit criteria set forth in this Code, and shall approve, conditionally approve, or disapprove the application.
 C. The final plan shall conform in all major respects with the approved preliminary development plan, and shall include all information included in the preliminary plan plus the following:
 1. The location of water, sewerage and drainage facilities;
 2. Preliminary building and landscaping plans and elevations, sufficient to indicate the general character of the development;
@@ -94,31 +101,29 @@ C. The final plan shall conform in all major respects with the approved prelimin
 D. The final plan shall be sufficiently detailed to indicate fully the ultimate operation and appearance of the development or phase of development.
 However, Site Design Review is a separate and more detailed review of proposed design features, subject to the standards of
 Section 4.400.
-E. Copies of legal documents required by the Development Review Board or Planning Director, as applicable, for dedication or reservation of public facilities, or for the creation of a non-profit homeowner's association, shall also be submitted.
-F . Within 30 days after the filing of the final development plan, the Planning staff shall forward such development plan and the original application to the Tualatin Valley Fire and Rescue District, if applicable, and other agencies involved for review of public improvements, including streets, sewers and drainage.
-The Development Review Board or Planning Director, as applicable, shall not act on a final development plan until it has first received a report from the agencies or until more than 30 days have elapsed since the plan and application were sent to the agencies, whichever is the shorter period.
-G. Upon receipt of the final development plan, the Development Review Board or Planning Director, as applicable shall examine such plan and determine:
+E. Copies of legal documents required by the review authority for dedication or reservation of public facilities, or for the creation of a non-profit homeowner's association, shall also be submitted.
+F . Planning staff shall forward such development plan and the original application to the Tualatin Valley Fire and Rescue District, if applicable, and other agencies involved for review of public improvements, including streets, sewers and drainage.
+The review authority shall not act on a final development plan until it has first received a report from the agencies or until the deadline for comments provided by Planning staff haselapsed.
+G. Upon receipt of the final development plan, the review authority shall examine such plan and determine:
 1. Whether it conforms to all applicable criteria and standards; and
 2. Whether it conforms in all substantial respects to the preliminary approval; or
 3. Require such changes in the proposed development or impose such conditions of approval as are in its judgment necessary to insure conformity to the applicable criteria and standards.
-H. If the Development Review Board or Planning Director, as applicable, permits the applicant to revise the plan, it shall be resubmitted as a final development plan within 60 days.
-If the Board or Planning Director approves, disapproves or grants such permission to resubmit, the decision of the Board shall become final at the end of the appeal period for the decision, unless appealed to the City Council, in accordance with Sections 4.022 of this Code.
-I. All Stage II Site Development plan approvals shall expire two years after their approval date, if substantial development has not occurred on the property prior to that time.
+H. All Stage II Site Development plan approvals shall expire two years after their approval date, if substantial development has not occurred on the property prior to that time.
 Provided, however, that the Planning Director may extend these expiration times for up to three additional periods of not more than one year each.
 Applicants seeking time extensions shall make their requests in writing at least one days in advance of the expiration date.
 A development approval shall not expire prior to a decision on the granting of this time extension if the request was submitted in accordance with this subsection.
-Requests for time
-extensions shall only be granted upon (1) a showing that the applicant has in good faith attempted to develop or market the property in the preceding year or that development can be expected to occur within the next year, and (2) payment of any and all Supplemental Street SDCs applicable to the development.
+Requests for time extensions shall only be granted upon (1) a showing that the applicant has in good faith attempted to develop or market the property in the preceding year or that development can be expected to occur within the next year, and (2) payment of any and all Supplemental Street SDCs applicable to the development.
 Upon such payment, the development shall have vested traffic generation rights under [section] 4.140(.10), provided however, that if the Stage II approval should expire, the vested right to use trips is terminated upon City repayment, without interest, of Supplemental Street SDCs.
 For purposes of this Ordinance, "substantial development" is deemed to have occurred if the required building permits or public works permits have been issued for the development, and the development has been diligently pursued, including the completion of all conditions of approval established for the permit.
-J. A planned development permit may be granted by the Development Review Board or Planning Director, as applicable, only if it is found that the development conforms to all the following criteria, as well as to the Planned Development Regulations in Section 4.140:
+I. A planned development permit may be granted by the Development Review Board or Planning Director, as applicable, only if it is found that the development conforms to all the following criteria, as well as to the Planned Development Regulations in Section 4.140:
 1. The location, design, size and uses, both separately and as a whole, are consistent with the Comprehensive Plan, and with any other applicable plan, development map or
 Ordinance adopted by the City Council.
 2. That the location, design, size and uses are such that traffic generated by the development at the most probable used intersection(s) can be accommodated safely and without congestion in excess of Level of Service D, as defined in the Highway Capacity Manual published by the National Highway Research Board, on existing or immediately planned arterial or collector streets and will, in the case of commercial or industrial developments, avoid traversing local streets.
 Immediately planned arterial and collector streets are those listed in the City's adopted Capital Improvement Program, for which funding has been approved or committed, and that are scheduled for completion within two years of occupancy of the development or four year if they are an associated crossing, interchange, or approach street improvement to Interstate 5.
 a. In determining levels of Service D, the City shall hire a traffic engineer at the applicant's expense who shall prepare a written report containing the following minimum information for consideration by the Development Review Board:
 i. An estimate of the amount of traffic generated by the proposed development, the likely routes of travel of the estimated generated traffic, and the source(s) of information of the estimate of the traffic generated and the likely routes of travel;
-ii. What impact the estimate generated traffic will have on existing level of service including traffic generated by (1) the development itself, (2) all existing developments, (3) Stage II developments approved but not yet built, and (4) all developments that have vested traffic generation rights under section 4.140(.10), through the most probable used intersection(s), including state and county intersections, at the time of peak level of traffic.
+ii. What impact the estimate generated traffic will have on existing level of service including traffic generated by (1) the development itself, (2) all
+existing developments, (3) Stage II developments approved but not yet built, and (4) all developments that have vested traffic generation rights under section 4.140(.10), through the most probable used intersection(s), including state and county intersections, at the time of peak level of traffic.
 This analysis shall be conducted for each direction of travel if backup from other intersections will interfere with intersection operations.
 b. The following are exempt from meeting the Level of Service D criteria standard:
 i. A planned development or expansion thereof which generates three new p.m. peak hour traffic trips or less;
@@ -128,15 +133,15 @@ Ordinance No. 463 was enacted shall not be counted in determining levels of serv
 d. Exemptions under 'b' of this subsection shall not exempt the development or expansion from payment of system development charges or other applicable regulations.
 e. In no case will development be permitted that creates an aggregate level of traffic at LOS "F".
 3. That the location, design, size and uses are such that the residents or establishments to be accommodated will be adequately served by existing or immediately planned facilities and services.
-K. Mapping: Whenever a Planned Development permit has been granted, and so long as the permit is in effect, the boundary of the Planned Development shall be indicated on the Zoning Map of the City of Wilsonville as the appropriate "PD" Zone.
+J. Mapping: Whenever a Planned Development permit has been granted, and so long as the permit is in effect, the boundary of the Planned Development shall be indicated on the Zoning Map of the City of Wilsonville as the appropriate "PD" Zone.
 (.10) Adherence to Approved Plans, Modification.
 A. Adherence to Approved Plan and Modification Thereof: The applicant shall agree in writing to be bound, for her/himself and her/his successors in interest, by the conditions prescribed for approval of a development.
 The approved final plan and stage development schedule shall control the issuance of all building permits and shall restrict the nature, location and design of all uses.
 Minor changes in an approved preliminary or final development plan may be approved by the Director of Planning if such changes are consistent with the purposes and general character of the development plan.
 All other modifications, including extension or revision of the stage development schedule, shall be processed in the same manner as the original application and shall be subject to the same procedural requirements.
-B. In the event of a failure to comply with the approved plan or any prescribed condition of approval, including failure to comply with the stage development schedule, the Development Review Board may, after notice and hearing, revoke a Planned Development permit.
+B. In the event of a failure to comply with the approved plan or any prescribed condition of approval, including failure to comply with the stage development schedule, the review authority may, after notice and hearing (if required), revoke a Planned Development permit.
 General economic conditions that affect all in a similar manner may be considered as a basis for an extension of a development schedule.
-The determination of the Board shall become final 30 days after the date of decision unless appealed to the City Council.
+The determination of the review authority shall become final 30 days after the date of decision unless appealed to the City Council.
 C. Approved plans and non-conforming status with updated zoning and development standards.
 1. Approved plans are the basis of legal conforming status of development except where one of the following occurs, at which point, the approved planned development becomes legally non-conforming:
 a. the zoning of land within the plan area has been changed since adoption of the plan; or
@@ -166,4 +171,4 @@ A reduction in vested trips shall attend repayment of vesting fees by the City.
 An increase in available vested trips shall occur upon payment of necessary vesting fees.
 Vesting shall remain valid and run with the property, unless an approval that is necessary for vesting to occur is terminated or a vesting agreement is terminated.
 If the vested right to use certain trips is lost or terminated, as determined by the Community Development Director with the concur-rence of City Council, such trips shall be made available to other development upon City repayment, without interest, of associated vesting fees.
-(Ord. No. 561, 12-15-2003; Ord. No. 812, 2-22-2018; Ord. No. 882, § 2(Exh. A), 10-2-2023)
+(Ord. No. 561, 12-15-2003; Ord. No. 812, 2-22-2018; Ord. No. 882, § 2(Exh. A), 10-2-2023; Ord. No. 903, 6-15-2026)

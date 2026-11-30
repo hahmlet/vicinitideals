@@ -1,5 +1,9 @@
 Section 4.196.  Variances.
-(.01) Where difficulties exist rendering compliance with Chapter 4 impractical and such compliance would create unnecessary hardship to the owner or user of land or buildings, the Development Review Board may grant a variance from the provisions of this Code after the prescribed public hearing as set forth in Section 4.013, and after an investigation; provided all of the following conditions exist:
+(.01) Purpose. The purpose of the variance process is to provide relief where difficulties exist rendering compliance with Chapter 4 impractical and such compliance would create unnecessary hardship to the owner or user of land or buildings.
+The variance process differs from the waiver process in
+Section 4.119, which allows for flexibility in application of development standards to better meet the purposes and objectives of the Planned Development Regulations of Section 4.140.
+The variance process is the City's discretionary review process for residential development in the City's Residential (R), Old Town Residential (OTR), or Future Development (FDA-H) zones in accordance with State law.
+(.02) Criteria. The review authority may grant a variance from the provisions of this Code after an investigation; provided all of the following conditions exist:
 A. The difficulty would apply to the particular land or building regardless of the owner.
 B. The request for a variance is not the result of an illegal act on the part of the applicant or the applicant's agent.
 C. The plight of the owner is due to unique circumstances, such as lot size or shape, topography, and size or shape of building, which are not typical of the general conditions of the surrounding area.
@@ -22,3 +26,4 @@ They primarily address small lots in densely populated residential neighborhoods
 As such, variances from the flood elevations will rarely be granted.
 7. Variances may be issued for nonresidential buildings in very limited circumstances to allow a lesser degree of flood proofing than watertight or dry-floodproofing, where it can be determined that such action will have low damage potential, and complies with all other variance criteria except Section 4.172.
 8. Any applicant to whom a variance is granted shall be given written notice that the structure will be permitted to be built with a lowest floor elevation below the base flood elevation and that the cost of flood insurance will be commensurate with the increased risk resulting from the reduced lowest floor elevation.
+(Ord. No. 903, 6-15-2026)

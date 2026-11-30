@@ -1,6 +1,6 @@
-Section 4.176. Landscaping, Screening, and Buffering.
+Section 4.176.  Landscaping, Screening, and Buffering.
 Note: The reader is encouraged to see Section 4.179, applying to screening and buffering of storage areas for solid waste and recyclables.
-(.01) Purpose. This Section consists of landscaping and screening standards and regulations for use throughout the City .
+(.01) Purpose. This Section consists of landscaping and screening standards and regulations for use throughout the City.
 The regulations address materials, placement, layout, and timing of installation.
 The City recognizes the ecological and economic value of landscaping and requires the use of landscaping and other screening or buffering to:
 A. Promote the re-establishment of vegetation for aesthetic, health, erosion control, flood control and wildlife habitat reasons;
@@ -12,16 +12,15 @@ F . Unify development and enhance and define public and private spaces;
 G. Promote the retention and use of existing topsoil and vegetation.
 Amended soils benefit stormwater retention and promote infiltration;
 H. Aid in energy conservation by providing shade from the sun and shelter from the wind; and
-I. Screen from public view the storage of materials that would otherwise be considered unsightly .
-J . Support crime prevention, create proper sight distance clearance, and establish other safety factors by effective landscaping and screening.
+I. Screen from public view the storage of materials that would otherwise be considered unsightly.
+J. Support crime prevention, create proper sight distance clearance, and establish other safety factors by effective landscaping and screening.
 K. Provide landscaping materials that minimize the need for excessive use of fertilizers, herbi-cides and pesticides, irrigation, pruning, and mowing to conserve and protect natural resources, wildlife habitats, and watersheds.
 (.02) Landscaping and Screening Standards:
-A. Subsections "C" through "I," below, state the different landscaping and screening standards to be applied throughout the City .
+A. Subsections "C" through "I," below, state the different landscaping and screening standards to be applied throughout the City.
 The locations where the landscaping and screening are required and the depth of the landscaping and screening is stated in various places in the Code.
 B. All landscaping and screening required by this Code must comply with all of the provisions of this Section, unless specifically waived or granted a Variance as otherwise provided in the Code.
 The landscaping standards are minimum requirements; higher standards can be substituted as long as fence and vegetation-height limitations are met.
-Where the standards set a minimum based on square footage or linear footage, they shall be interpreted as
-applying to each complete or partial increment of area or length (e.g., a landscaped area of between 800 and 1,600 square feet shall have two trees if the standard calls for one tree per 800 square feet.
+Where the standards set a minimum based on square footage or linear footage, they shall be interpreted as applying to each complete or partial increment of area or length (e.g., a landscaped area of between 800 and 1,600 square feet shall have two trees if the standard calls for one tree per 800 square feet.
 C. General Landscaping Standard:
 1. Intent. The General Landscaping Standard is a landscape treatment for areas that are generally open.
 It is intended to be applied in situations where distance is used as the principal means of separating uses or developments and landscaping is required to enhance the intervening space.
@@ -35,7 +34,7 @@ b. Where the landscaped area is 30 feet deep or greater, one tree is required fo
 D. Low Screen Landscaping Standard:
 1. Intent. The Low Screen Landscaping Standard is a landscape treatment that uses a combination of distance and low screening to separate uses or developments.
 It is intended to be applied in situations where low screening is adequate to soften the impact of one use or development on another, or where visibility between areas is more important than a total visual screen.
-The Low Screen Landscaping Standard is usually applied along street lot lines or in the area separating parking lots from street rights-of-way .
+The Low Screen Landscaping Standard is usually applied along street lot lines or in the area separating parking lots from street rights-of-way.
 2. Required materials.
 The Low Screen Landscaping Standard requires sufficient low shrubs to form a continuous screen three feet high and 95 percent opaque, year-round.
 In addition, one tree is required for every 30 linear feet of landscaped area, or as otherwise required to provide a tree canopy over the landscaped area.
@@ -44,8 +43,7 @@ A three foot high masonry wall or a berm may be substituted for the shrubs, but 
 When applied along street lot lines, the screen or wall is to be placed along the interior side of the landscaped area.
 (See Figure 22: Low Screen Landscaping).
 E. Low Berm Landscaping Standard:
-1. Intent. The Low Berm Standard is intended to be applied in situations where moderate screening to reduce both visual and noise impacts is needed to protect abutting uses or developments from one-another, and where it is desirable and practical to provide
-separation by both distance and sight-obscuring materials.
+1. Intent. The Low Berm Standard is intended to be applied in situations where moderate screening to reduce both visual and noise impacts is needed to protect abutting uses or developments from one-another, and where it is desirable and practical to provide separation by both distance and sight-obscuring materials.
 This screening is most important where either, or both, of the abutting uses or developments can be expected to be particularly sensitive to noise or visual impacts.
 2. Required materials.
 The Low Berm Standard requires a berm at least two feet six inches high along the interior side of the landscaped area (see Figure 23: Low Berm Landscaping).
@@ -70,8 +68,7 @@ The High Wall Standard requires a masonry wall at least six feet high along the 
 In addition, one tree is required for every 30 linear feet of wall, or as otherwise required to provide a tree canopy over the landscaped area.
 Ground cover plants must fully cover the remainder of the landscaped area.
 H. High Berm Standard:
-1. Intent. The High Berm Standard is intended to be applied in situations where extensive screening to reduce both visual and noise impacts is needed to protect abutting uses or developments from one-another, and where it is desirable and practical to provide
-separation by both distance and sight-obscuring materials.
+1. Intent. The High Berm Standard is intended to be applied in situations where extensive screening to reduce both visual and noise impacts is needed to protect abutting uses or developments from one-another, and where it is desirable and practical to provide separation by both distance and sight-obscuring materials.
 This screening is most important where either, or both, of the abutting uses or developments can be expected to be particularly sensitive to noise or visual impacts.
 2. Required materials.
 The High Berm Standard requires a berm at least four feet high along the interior side of the landscaped area (see Figure 26: High Berm Landscaping).
@@ -85,10 +82,10 @@ It can be applied in conjunction with landscape plantings or applied in areas wh
 Partially Sight-Obscuring Fence Standard are to be at least six feet high and at least 50 percent sight-obscuring.
 Fences may be made of wood (other than plywood or particle-board), metal, bricks, masonry or other permanent materials (see
 Figure 27: Partially Sight-Obscuring Fence).
-J . Fully Sight-Obscuring Fence Standard:
+J. Fully Sight-Obscuring Fence Standard:
 1. Intent. The Fully Sight-Obscuring Fence Standard is intended to provide a totally blocked visual separation.
 The standard is applied where full visual screening is needed to reduce the impact of one use or development on another.
-It can be applied in conjunction with landscape plantings or applied in areas where landscape plantings are not necessary .
+It can be applied in conjunction with landscape plantings or applied in areas where landscape plantings are not necessary.
 2. Required materials.
 Fully sight-obscuring fences are to be at least six feet high and 100 percent sight-obscuring.
 Fences may be made of wood (other than plywood or particle-board), metal, bricks, masonry or other permanent materials (see Figure 28: Totally Sight-Obscuring Fence).
@@ -97,7 +94,8 @@ Not less than 15 percent) of the total lot area, shall be landscaped with vegeta
 The ten percent parking area landscaping required by section 4.155.03(B)(1) is included in the 15 percent total lot landscaping requirement.
 Landscaping shall be located in at least three separate and distinct areas of the lot, one of which must be in the contiguous frontage area.
 Planting areas shall be encouraged adjacent to structures.
-Landscaping shall be used to define, soften or screen the appearance of buildings and off-street parking areas.
+Landscaping shall be used to
+define, soften or screen the appearance of buildings and off-street parking areas.
 Materials to be installed shall achieve a balance between various plant forms, textures, and heights.
 The installation of native plant materials shall be used whenever practicable.
 (For recommendations refer to the Native Plant List maintained by the City of Wilsonville).
@@ -125,7 +123,8 @@ Areas exhibiting only surface mulch, compost or barkdust are not to be used as s
 2. Ground cover.
 Shall be equal to or better than the following depending on the type of plant materials used: gallon containers spaced at four feet on center minimum, four inch pot spaced two feet on center minimum, two one-fourth inch pots spaced at 18 inch on center minimum.
 No bare root planting shall be permitted.
-Ground cover shall be sufficient to cover at least 80 percent of the bare soil in required landscape areas within three years of planting.
+Ground cover shall be
+sufficient to cover at least 80 percent of the bare soil in required landscape areas within three years of planting.
 Where wildflower seeds are designated for use as a ground cover, the City may require annual re-seeding as necessary.
 3. Turf or lawn in non-residential developments.
 Shall not be used to cover more than ten percent of the landscaped area, unless specifically approved based on a finding that, due to site conditions and availability of water, a larger percentage of turf or lawn area is appropriate.
@@ -152,11 +151,11 @@ i. Minimum height of ten feet; and
 ii. Minimum trunk diameter (caliper) of two inches (measured at four and one-half feet above grade).
 b. Evergreen trees: Minimum height of 12 feet.
 D. Street Trees.
-In order to provide a diversity of species, the Development Review Board may require a mix of street trees throughout a development.
-Unless the Board waives the requirement for reasons supported by a finding in the record, different types of street trees shall be required for adjoining blocks in a development.
+In order to provide a diversity of species, the review authority may require a mix of street trees throughout a development.
+Unless the review authority waives the requirement for reasons supported by a finding in the record, different types of street trees shall be required for adjoining blocks in a development.
 1. All trees shall be standard base grafted, well branched and typical of their type as described in current AAN Standards and shall be balled and burlapped (b&b).
 Street trees shall be planted at sizes in accordance with the following standards:
-a. Arterial streets—Three inches minimum caliper
+a. Arterial streets—Three inches minimum caliper.
 b. Collector streets—Two inches minimum caliper.
 c. Local streets or residential private access drives—1¾ inches minimum caliper.
 d. Accent or median tree—1¾ inches minimum caliper.
@@ -171,7 +170,8 @@ Other species may be specified for use in certain situations.
 For instance, evergreen species may be specified where year-round color is desirable and no adverse effect on solar access is anticipated.
 Water-loving species may be specified in low locations where wet soil conditions are anticipated.
 E. Types of Plant Species:
-1. Existing landscaping or native vegetation may be used to meet these standards, if protected and maintained during the construction phase of the development and if the plant species do not include any that have been listed by the City as prohibited.
+1. Existing landscaping or native vegetation may be used to meet these standards, if protected and maintained during the construction phase of the development and if the
+plant species do not include any that have been listed by the City as prohibited.
 The existing native and non-native vegetation to be incorporated into the landscaping shall be identified.
 2. Selection of plant materials.
 Landscape materials shall be selected and sited to produce hardy and drought-tolerant landscaping.
@@ -201,8 +201,7 @@ A. Installation. Plant materials shall be installed to current industry standard
 Support devices (guy wires, etc.) shall not be allowed to interfere with normal pedestrian or vehicular movement.
 B. Maintenance. Maintenance of landscaped areas is the on-going responsibility of the property owner.
 Any landscaping installed to meet the requirements of this Code, or any condition of approval established by a City decision-making body acting on an application, shall be continuously maintained in a healthy, vital and acceptable manner.
-Plants that die are to be
-replaced in kind, within one growing season, unless appropriate substitute species are approved by the City.
+Plants that die are to be replaced in kind, within one growing season, unless appropriate substitute species are approved by the City.
 Failure to maintain landscaping as required in this Section shall constitute a violation of this Code for which appropriate legal remedies, including the revocation of any applicable land development permits, may result.
 C. Irrigation. The intent of this standard is to assure that plants will survive the critical establishment period when they are most vulnerable due to a lack of watering and also to assure that water is not wasted through unnecessary or inefficient irrigation.
 Approved irrigation system plans shall specify one of the following:
@@ -238,10 +237,10 @@ No final Certificate of Occupancy shall be granted until an adequate bond or oth
 The form of such written authorization shall be submitted to the City Attorney for review.
 (.11) Street Trees Not Typically Part of Site Landscaping.
 Street trees are not subject to the requirements of this Section and are not counted toward the required standards of this Section.
-Except, however, that the Development Review Board may, by granting a waiver or variance, allow for special landscaping within the right-of-way to compensate for a lack of appropriate on-site locations for landscaping.
+Except, however, that the review authority may, by granting a waiver or variance, allow for special landscaping within the right-of-way to compensate for a lack of appropriate on-site locations for landscaping.
 See subsection (.06), above, regarding street trees.
 (.12) Mitigation and Restoration Plantings.
-A mitigation plan is to be approved by the City's Development Review Board before the destruction, damage, or removal of any existing native plants.
+A mitigation plan is to be approved by the review authority before the destruction, damage, or removal of any existing native plants.
 Plantings intended to mitigate the loss of native vegetation are subject to the following standards.
 Where these standards conflict with other requirements of this Code, the standards of this Section shall take precedence.
 The desired effect of this section is to preserve existing native vegetation.
@@ -274,5 +273,4 @@ Figure 28: Totally Sight-Obscuring Fence
 [Figure C-7 General Landscaping
 Figure C-8 Low Screen Landscaping are not shown here and can be obtained by contacting Linda Straessle, Planning Secretary at (503) 682-4960 or e-mail your request to straessle@ci.wilsonville.or.us.]
 (Ord. No. 538, 2-21-2002; Ord. No. 674, 11-16-2009; Ord. No. 682, 9-9-2010; Ord. No. 812, 2-22-2018;
-Ord. No. 892, § 2(Exh. A), 12-2-2024)
-4.176PLANNING AND LAND DEVELOPMENT
+Ord. No. 892, § 2(Exh. A), 12-2-2024; Ord. No. 903, 6-15-2026)

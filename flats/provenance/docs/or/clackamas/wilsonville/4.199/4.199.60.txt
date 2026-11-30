@@ -1,4 +1,4 @@
-Section 4.199.60. Major Additions or Modifications to Pre-Existing Sites.
+Section 4.199.60.  Major Additions or Modifications to Pre-Existing Sites.
 (01.) Major Additions.
 If a major addition occurs on a property, all of the luminaires on the site shall comply with the requirements of this Section.
 For purposes of this sub-section, the following are considered to be major additions:
@@ -16,6 +16,7 @@ LZ 1 70 20 13 Low voltage landscape lighting 50 watts or less
 LZ 2 100 35 39 Low voltage landscape lighting 50 watts or less
 LZ 3 250 100 70 Landscape and facade lighting 100 watts or less; ornamental lighting on private drives of 39 watts and less
 LZ 4 450 150 150 Landscape and facade lighting 250 watts or less; ornamental lights on private drives and lanterns 70 watts or less; marquee lighting not employing medium based lamps
+
 Table 8: Maximum Lighting Mounting Height In Feet
 Lighting
 Zone
@@ -24,6 +25,7 @@ Lighting for walkways, bikeways, plazas and other pedestrian areas
 All other lighting
 LZ 0 20 8 4
 LZ 1 25 12 4
+Table 8: Maximum Lighting Mounting Height In Feet
 LZ 2 40 18 8
 LZ 3 40 18 16
 LZ 4 Height limit to be determined by Special Use Permit Only
@@ -41,12 +43,14 @@ LZ 1 1% 0.05 fc 0.1 fc
 LZ 2 5% 0.2 fc 0.4 fc
 LZ 3 10% 0.4 fc 0.8 fc
 LZ 4 20% 0.8 fc 1.6 fc
+
 Table 10: Curfew
 Lighting Zone Curfew Time
 LZ 0 8:00 PM (2000 hours)
 LZ 1
 LZ 2 10:00 PM (2200 hours)
 LZ 3
-Midnight (2400 hours)LZ 4
+Midnight (2400 hours) LZ 4
+
 (Ord. No. 649, 6-2-2008; Ord. No. 682, 9-9-2010; Ord. No. 688, 11-15-2010; Ord. No. 821, 7-2-2018)
 Figure 30: Lighting Overlay Zone Map

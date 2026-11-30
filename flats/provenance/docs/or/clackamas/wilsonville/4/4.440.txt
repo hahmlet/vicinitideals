@@ -2,7 +2,8 @@ Section 4.440.  Procedure.
 (.01) Submission of Documents.
 A prospective applicant for a building or other permit who is subject to site design review shall submit to the Planning Department, in addition to the requirements of
 Section 4.035, the following:
-A. A site plan, drawn to scale, showing the proposed layout of all structures and other improvements including, where appropriate, driveways, pedestrian walks, landscaped areas, fences, walls, off-street parking and loading areas, and railroad tracks.
+A. A site plan, drawn to scale, showing the proposed layout of all structures and other improvements including, where appropriate, driveways, pedestrian walks, landscaped areas,
+fences, walls, off-street parking and loading areas, and railroad tracks.
 The site plan shall indicate the location of entrances and exits and direction of traffic flow into and out of off-street parking and loading areas, the location of each parking space and each loading berth and areas of turning and maneuvering vehicles.
 The site plan shall indicate how utility service and drainage are to be provided.
 B. A Landscape Plan, drawn to scale, showing the location and design of landscaped areas, the variety and sizes of trees and plant materials to be planted on the site, the location and design of landscaped areas, the varieties, by scientific and common name, and sizes of trees and plant materials to be retained or planted on the site, other pertinent landscape features, and irrigation systems required to maintain trees and plant materials.

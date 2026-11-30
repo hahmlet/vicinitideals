@@ -43,10 +43,10 @@ A. A Pre-Application Conference may be held in accordance with Section 4.010(.02
 B. After the pre-application meeting is held or waived, the applicant may file an application containing the information required in Section 4.137.3(.05) above.
 C. After filing the application in accordance with Section 4.011(.01) the Planning Director or his or her designate shall determine whether the application is complete in accordance with
 Section 4.011(.02).
-D. Within ten calendar days of receiving a complete application, the Planning Director shall mail notice of the proposed application, pursuant to Section 4.035(.03)A. The notice shall invite persons to submit information within ten calendar day, relevant to the standards pertinent to the proposal and giving reasons why the application should or should not be approved or proposing conditions the person believes are necessary for approval according to the standards.
+D. Upon receiving a complete application, the Planning Director shall mail notice of the proposed application, pursuant to Section 4.035(.03)A.
 1. The notice shall include the plot plans required in Sections 4.137.3(.05)(B) and (C) above, the proposed solar access height limits, and duties created by the permit.
-2. The notice shall request recipients to verify that the plot plan shows all vegetation on the recipient's property, and to send the Planning Director comments in writing within 10 calendar days after the notice is mailed if the recipient believes the applicant's plot plan is inaccurate.
-E. Within ten calendar days of the final response date, the Planning Director shall consider responses received from affected parties and/or an inspection of the site, modify the plot plan and the permit to be consistent with the accurate information, and make a final decision pursuant to Section 4.035(.03)(C.)
+2. The notice shall request recipients to verify that the plot plan shows all vegetation on the recipient's property, and to send the Planning Director comments in writing within 14 calendar days after the notice is mailed if the recipient believes the applicant's plot plan is inaccurate.
+E. After the final response date, the Planning Director shall consider responses received from affected parties and/or an inspection of the site, modify the plot plan and the permit to be consistent with the accurate information, and make a final decision pursuant to Section 4.035(.03)(C.).
 1. If the final decision is to deny the permit, the Planning Director shall mail a copy of the decision to the applicant.
 2. If the final decision is to approve the permit, and the owners of all affected properties did verify the accuracy of the plot plan as permitted under Section 4.137.3(.05)(F), the Planning Director shall mail a copy of the decision to the applicant and affected parties.
 The notice to affected parties shall include information that the solar access permit exists and that it may affect the ability of the property owner to grow vegetation, and that it imposes certain obligations the property owner to trim vegetation.
@@ -54,13 +54,14 @@ The notice to affected parties shall include information that the solar access p
 The notice to affected parties shall include information that the solar access permit exists and that it may affect the ability of the property owner to grow vegetation, and that it imposes certain obligations the property owner to trim vegetation.
 F . If the application is approved, the permit is not effective until the applicant records the permit, associated solar access height limits, legal descriptions for the affected properties (including the property where the solar feature is to be located), any special exceptions or exemptions from the usual affects of a solar access permit, and the site plan required in section 4.137.3(.05)(C) (with such modifications as required by the responsible official in the office of the county recorder) with the deeds to the properties affected by the permit.
 (.07) Permit enforcement process:
-A. Enforcement request.A solar access permittee may request the City to enforce the solar access permit by providing the following information to the Planning Director:
+A. Enforcement request.
+A solar access permittee may request the City to enforce the solar access permit by providing the following information to the Planning Director:
 1. A copy of the solar access permit and the plot plans submitted with the permit; and
 2. The legal description of the lot(s) on which alleged vegetation is situated, the address of the owner(s) of that property, and a scaled site plan of the lot(s) showing the vegetation; and
 3. Evidence the vegetation violates the solar access permit, such as sunchart photograph, shadow pattern, and/or photographs.
 B. Enforcement process.
 If the Planning Director determines the request for enforcement is complete, he or she shall initiate an enforcement action pursuant to WC section 4.025 and 4.026.
-Provided the Planning Director shall not enforce the permit against vegetation the owner of which shows was in the ground on the date the permit application was filed with the City .
+Provided the Planning Director shall not enforce the permit against vegetation the owner of which shows was in the ground on the date the permit application was filed with the City.
 (.08) Expiration and extension of a solar access permit:
 A. Expiration. Every permit issued by the Planning Director under the provisions of this section shall expire if the construction of the solar feature protected by such permit is not commenced within 180 days from the date of such permit; if the construction of the solar feature protected by such permit is suspended or abandoned at any time after the work is commenced for a period of 180 days; or the use of the solar feature is discontinued for more than twelve consecutive months.
 The applicant may reapply for a solar access permit in accordance with
@@ -69,3 +70,4 @@ If the permittee does not show construction of the solar feature will be started
 B. Extensions. Any permittee holding an unexpired permit may apply for an extension of the time within which he or she may commence work under that permit when he or she is unable to commence work within the time required by this section for good and satisfactory reasons.
 The Planning Director may extend the time for action by the permittee for a period not exceeding 180 days upon written request by the permittee showing that circumstances beyond the control of the permittee have prevented action from being taken.
 No permit shall be extended more than once.
+(Ord. No. 903, 6-15-2026)

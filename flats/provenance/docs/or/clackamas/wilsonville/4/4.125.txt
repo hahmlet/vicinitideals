@@ -75,7 +75,7 @@ Newsstand.
 Postal services.
 Service oriented offices.
 Wine bar.
-K. Group Living Facility .
+K. Group Living Facility.
 (.03) Permitted Accessory Uses.
 A. Uses, buildings and structures customarily incidental to any of the principal permitted uses and located on the same lot.
 B. Home Occupations.
@@ -94,21 +94,21 @@ E. Transit Stations.
 F . Community Centers.
 G. Conference Centers.
 H. Non-commercial community buildings and grounds, and other similar community uses, owned and operated either publicly or by an owners association.
-I. Commercial parks, plazas, playgrounds, recreational facilities, community buildings and grounds, tennis courts, and other similar recreational and community uses owned and operated privately .
-J . Schools (public, private, or commercial).
+I. Commercial parks, plazas, playgrounds, recreational facilities, community buildings and grounds, tennis courts, and other similar recreational and community uses owned and operated privately.
+J. Schools (public, private, or commercial).
 K. Theaters.
 L. Home Business.
-M. Commercial Parking Facility .
+M. Commercial Parking Facility.
 N. Light Manufacturing/Research and Development located within the Village Center.
-O. Overnight Lodging Facility .
+O. Overnight Lodging Facility.
 P . Grocery Store or Specialty Grocery Store.
 (.05) Development Standards Applying to All Developments in the Village Zone.
 In addition to other applicable provisions of the Wilsonville Planning and Land Development Ordinance, all development in the Village zone shall be subject to Tables V-1 through V-4, and to the following.
-If there is a conflict between the provisions of the Village zone and other portions of the Code, then the provisions of this section shall apply .
+If there is a conflict between the provisions of the Village zone and other portions of the Code, then the provisions of this section shall apply.
 A. Block, Alley, Pedestrian and Bicycle Standards:
-1. Maximum Block Perimeter: 1,800 feet, unless the Development Review Board makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent a block perimeter from meeting this standard.
-2. Maximum spacing between streets or private drive for local access: 530 feet, unless the Development Review Board makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent street extensions from meeting this standard.
-Under such circumstances, intervening pedestrian and bicycle access shall be provided, with a maximum spacing of 330 feet from those local streets or private drives, unless the Development Review Board makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent pedestrian and bicycle facility extensions from meeting this standard.
+1. Maximum Block Perimeter: 1,800 feet, unless the review authority makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent a block perimeter from meeting this standard.
+2. Maximum spacing between streets or private drive for local access: 530 feet, unless the review authority makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent street extensions from meeting this standard.
+Under such circumstances, intervening pedestrian and bicycle access shall be provided, with a maximum spacing of 330 feet from those local streets or private drives, unless the review authority makes a finding that barriers such as existing buildings, topographic variations, or designated Significant Resource Overlay Zone areas will prevent pedestrian and bicycle facility extensions from meeting this standard.
 B. Access: All lots with access to a public street, and an alley, shall take vehicular access from the alley to a garage or parking area, except as determined by the City Engineer.
 C. Trailers, travel trailers, mobile coaches, or any altered variation thereof shall not be used for the purpose of conducting a trade or calling, or for storage of material, unless approved for such purpose as a temporary use.
 D. Fences:
@@ -119,7 +119,7 @@ b. When two or more properties with different setbacks abut, the property with t
 Example: Building 'A' has 20' front yard setback and Building 'B' has zero front yard setback.
 Since Building 'A' has the larger front yard setback, it shall be used to determine the height and length of the shared side yard fence.
 It is six feet tall, but is reduced to three feet in front of Building 'A's building line.
-c. The Development Review Board may, in their discretion, require such fencing as deemed necessary to promote and provide traffic safety, noise mitigation, and nuisance abatement, and the compatibility of different uses permitted on adjacent lots of the same zone and on adjacent lots of different zones.
+c. The review authority may, in their discretion, require such fencing as deemed necessary to promote and provide traffic safety, noise mitigation, and nuisance abatement, and the compatibility of different uses permitted on adjacent lots of the same zone and on adjacent lots of different zones.
 2. Residential:
 a. The maximum height of any fence located in the required front yard of a residential development shall not exceed three feet.
 b. Fences on residential lots shall not include chain link, barbed wire, razor wire, electrically charged wire, or be constructed of sheathing material such as plywood or flake board.
@@ -187,7 +187,7 @@ Lots with important trees, as identified in the Master Plan, or grade difference
 8 Street-loaded garages shall be a minimum 20 ft. front setback to face of garage, and located a minimum of 5 ft. behind main façade of the associated dwelling unit. 9 Vertical encroachments are allowed up to ten additional feet, for up to 10% of the building footprint; vertical encroachments shall not be habitable space. 10 For Village Center buildings with lots fronting two or more streets, at least two facades shall be subject to the minimum frontage width and front setback requirements. 11 Row Houses are typically attached, but may be detached within the Village Center Boundary.
 When attached, no more than ten units shall be contiguous along a street edge.
 When row houses are detached, the Minimum Building Frontage Width is 65%.
-The Minimum Building Frontage Width for detached row houses may be less than 65% on corner lots or to accommodate the curve radius of street frontage, public utility easements, important trees, grade differences, public open space requirements, or as otherwise approved by the DRB.
+The Minimum Building Frontage Width for detached row houses may be less than 65% on corner lots or to accommodate the curve radius of street frontage, public utility easements, important trees, grade differences, public open space requirements, or as otherwise approved by the review authority.
 12 See Definitions, 4.001, for measurement of Minimum Building Frontage Width. 13 Front Setback is measured as the offset of the front lot line or a vehicular or pedestrian access easement line.
 On lots with alleys, Rear Setback shall be measured from the rear lot line abutting the alley. 14 See Figure 2A—Village Center Boundary & Land Use Plan in the Villebois Village Master Plan for areas included within the Village Center. 15 On Estate Lots and Large Lots with frontage 70 ft. or wider, the minimum combined side yard setbacks shall total 15 ft. with a minimum of 5 ft. On Small and Medium Lots, minimum side setback shall be 0 ft. or as required by Building Code. 16 For cluster housing with lots arranged on a courtyard, frontage shall be measured at the front door face of the building adjacent to a public right-of-way or a public pedestrian access easement linking the courtyard with the Public Way. 17 Dwellings on lots without alley access shall be at least 36 feet wide.
 18 Single-family dwellings and duplexes with front-loaded garages are limited to one standard-sized driveway/apron. 19 Maximum setbacks may be increased as necessary to accommodate deeper porches, building code, public utility easements or public open space requirements. 20 Lots are categorized as small, medium, standard, large or estate as shown in the Pattern Book. 21 Subsection 4.125(.23) contains special provisions for redevelopment to add middle housing units.
@@ -210,8 +210,8 @@ Figure V-1: Exterior Displays/Outdoor Dining
 Except as required by Subsections (A) through (D), below, the requirements of Section 4.155 shall apply within the Village zone.
 A. General Provisions:
 1. The provision and maintenance of off-street parking spaces is a continuing obligation of the property owner.
-The standards set forth herein shall be considered by the Development Review Board as minimum criteria.
-2. The Board shall have the authority to grant variances or refinements to these standards in keeping with the purposes and objectives set forth in this zone.
+The standards set forth herein shall be considered by the review authority as minimum criteria.
+2. The review authority shall have the authority to grant variances or refinements to these standards in keeping with the purposes and objectives set forth in this zone.
 B. Off-Street Parking Requirements:
 1. Table V-2, Off-Street Parking Requirements, below, shall be used to determine the maximum parking standards and bicycle parking standards for noted land uses.
 The maximum number of required parking spaces shown in Table V-2 shall be determined by rounding to the nearest whole parking space.
@@ -382,11 +382,11 @@ Open space shall be provided as follows:
 A. In all residential developments and in mixed-use developments where the majority of the developed square footage is to be in residential use, at least 25 percent of the area shall be open space, excluding street pavement and surface parking.
 In multi-phased developments, individual phases are not required to meet the 25 percent standard as long as an approved Specific Area Plan demonstrates that the overall development shall provide a minimum of 25 percent open space.
 Required yard areas shall not be counted towards the required open space area.
-B. Open space area required by this Section may, at the discretion of the Development Review Board, be protected by a conservation easement or dedicated to the City, either rights in fee or easement, without altering the density or other development standards of the proposed development.
+B. Open space area required by this Section may, at the discretion of the review authority, be protected by a conservation easement or dedicated to the City, either rights in fee or easement, without altering the density or other development standards of the proposed development.
 Provided that, if the dedication is for public park purposes, the size and amount of the proposed dedication shall meet the criteria of the City of Wilsonville standards.
 The square footage of any land, whether dedicated or not, which is used for open space shall be deemed a part of the development site for the purpose of computing density or allowable lot coverage.
 See SROZ provisions, Section 4.139.10.
-C. The Development Review Board may specify the method of assuring the long-term protection and maintenance of open space and/or recreational areas.
+C. The review authority may specify the method of assuring the long-term protection and maintenance of open space and/or recreational areas.
 Where such protection or maintenance are the responsibility of a private party or homeowners' association, the City Attorney shall review and approve any pertinent bylaws, covenants, or agreements prior to recordation.
 (.09) Street and Access Improvement Standards:
 A. Except as noted below, the provisions of Section 4.177 shall apply within the Village zone:
@@ -407,12 +407,12 @@ iv. 50 ft. for local streets
 d. Curb Extensions:
 i. Curb extensions at intersections shall be shown on the Specific Area Plans required in Subsection 4.125(.18)(C) through (F), below, and shall:
 • Not obstruct bicycle lanes on collector streets.
-• Provide a minimum 20 foot wide clear distance between curb extensions at all local residential street intersections, meet minimum turning radius requirements of the Public W orks Standards, and shall facilitate fire truck turning movements as required by the Fire District.
+• Provide a minimum 20 foot wide clear distance between curb extensions at all local residential street intersections, meet minimum turning radius requirements of the Public Works Standards, and shall facilitate fire truck turning movements as required by the Fire District.
 3. Street Grades: Street grades shall be a maximum of six percent on arterials and eight percent for collector and local streets.
 Where topographic conditions dictate, grades in excess of eight percent, but not more than 12 percent, may be permitted for short distances, as approved by the City Engineer, where topographic conditions or existing improvements warrant modification of these standards.
 4. Centerline Radius Street Curves: The minimum centerline radius street curves shall be as follows:
 a. Arterial streets: 600 feet, but may be reduced to 400 feet in commercial areas, as approved by the City Engineer.
-b. Collector streets: 600 feet, but may be reduced to conform with the Public W orks Standards, as approved by the City Engineer.
+b. Collector streets: 600 feet, but may be reduced to conform with the Public Works Standards, as approved by the City Engineer.
 c. Local streets: 75 feet
 5. Rights-of-way:
 a. See Section 4.125(.09)(A), above.
@@ -434,7 +434,7 @@ A. Except as noted below, the provisions of Section 4.176 shall apply in the Vil
 A. All signage and wayfinding elements within the Village Zone shall be in compliance with the adopted Signage and wayfinding Master Plan for the appropriate SAP .
 B. Provisions of Sections 4.156.01 through 4.156.11 shall apply in the Village Zone except
 Sections 4.156.07 and 4.156.08.
-Portions of Section 4.156.08 pertaining to T own Center may be used for comparison purposes to assess conceptually whether signage is allowed in an equitable manner throughout the City .
+Portions of Section 4.156.08 pertaining to Town Center may be used for comparison purposes to assess conceptually whether signage is allowed in an equitable manner throughout the City.
 Sections 4.156.01 through 4.156.11 are not to be used for direct comparison of sign standards.
 C. The Master Signage and Wayfinding Plan is the Master Sign Plan for the applicable SAP .
 D. In the event of conflict between the applicable standards of Sections 4.156.01 through 4.156.11 and this subsection or the applicable Master Signage and Wayfinding Plan, this subsection and the Master Signage and Wayfinding Plan shall take precedence.
@@ -450,7 +450,7 @@ a. Signs which identify the retail uses, including bulkhead signs, blade signs, 
 a. Permanent mounted signs located along and adjacent to travel ways providing information to residents and visitors traveling within Villebois.
 5. Flags and Banners:
 a. Permanent and temporary pole mounted signage intended to identify the graphic identity of Villebois and to identify seasonal events taking place within the
-Villebois Community .
+Villebois Community.
 F . Dimensions and square footage of signs are defined in the Master Signage and Wayfinding Plan for the appropriate SAP .
 G. Signage locations are specified in the Master Signage and Wayfinding Plan for the appropriate SAP .
 H. The number of signs permitted is specified in the Master Signage and wayfinding Plan for the appropriate SAP .
@@ -459,13 +459,13 @@ A. The following design principles reflect the fundamental concepts, and support
 1. The design of landscape, streets, public places and buildings shall create a place of distinct character.
 2. The landscape, streets, public places and buildings within individual development projects shall be considered related and connected components of the Villebois Village Master Plan.
 3. The design of buildings shall functionally relate to adjacent open space, gateways, street orientation, and other features as shown in the Villebois Village Master Plan.
-4. The design of buildings and landscape shall functionally relate to sunlight, climate, and topography in a way that acknowledges these conditions as particular to the Willamette Valley .
+4. The design of buildings and landscape shall functionally relate to sunlight, climate, and topography in a way that acknowledges these conditions as particular to the Willamette Valley.
 5. The design of buildings shall incorporate regional architectural character and regional building practices.
 6. The design of buildings shall include architectural diversity and variety in its built form.
 7. The design of buildings shall contribute to the vitality of the street environment through incorporation of storefronts, windows, and entrances facing the sidewalk.
-8. The design of streets and public spaces shall provide for and promote pedestrian safety, connectivity and activity .
+8. The design of streets and public spaces shall provide for and promote pedestrian safety, connectivity and activity.
 9. The design of buildings and landscape shall minimize the visual impact of, and screen views of off-street parking from streets.
-10. The design of exterior lighting shall minimize off-site impacts, yet enable functionality .
+10. The design of exterior lighting shall minimize off-site impacts, yet enable functionality.
 (.14) Design Standards Applying to the Village Zone:
 A. The following Design Standards implement the Design Princ iples found in Section 4.125(.13), above, and enumerate the architectural details and design requirements applicable to buildings and other features within the Village (V) zone.
 The Design Standards are based primarily on the features, types, and details of the residential traditions in the Northwest, but are not intended to mandate a particular style or fashion.
@@ -559,7 +559,7 @@ Metal Downspouts shall be round or box and use standoffs instead of bending arou
 �
 Eco/Green roofs
 �
-All roof-mounted components, such as mechanical equipment, solar equipment, antennas, satellites, etc., shall be screened from view .
+All roof-mounted components, such as mechanical equipment, solar equipment, antennas, satellites, etc., shall be screened from view.
 � Metal or wood gutters.
 Metal downspouts or (1) copper, brass or aluminum chain, (2) rope, or (3) freefall water, in lieu of metal downspouts.
 � Chain or rope downspouts anchored at bottom, or gutter freefall, shall convey water to a no-splash basin.
@@ -589,8 +589,9 @@ Door and window shutters shall be sized to cover the window
 Sliding glass doors are allowed only where screened from public areas
 �
 Wood, fiber-cement, vinyl, or fiberglass shutters
+
 Table V-4: Permitted Materials and Configurations:
-Commercial Buildings—Inside the Village Center* Educational Facilities (Schools)—Any location Multi-Family Buildings—Inside the Village Center* Religious Institutions—Any location Mixed-Use Buildings—Inside the Village Center*
+Commercial Buildings—Inside the Village Center*  Educational Facilities (Schools)—Any location Multi-Family Buildings—Inside the Village Center*  Religious Institutions—Any location Mixed-Use Buildings—Inside the Village Center*
 Permitted Materials
 Configuration and Application
 Exterior
@@ -632,7 +633,7 @@ Metal downspouts or (1) copper, brass or aluminum chain, (2) rope, or (3) freefa
  Fabric, steel, or glass awnings  Dormers shall be placed at least 36 inches from side building walls
  Flat roofs shall be enclosed by parapets or shall project horizontally a min. of 36 inches as an eave
 Table V-4: Permitted Materials and Configurations:
-Commercial Buildings—Inside the Village Center* Educational Facilities (Schools)—Any location Multi-Family Buildings—Inside the Village Center* Religious Institutions—Any location Mixed-Use Buildings—Inside the Village Center*
+Commercial Buildings—Inside the Village Center*  Educational Facilities (Schools)—Any location Multi-Family Buildings—Inside the Village Center*  Religious Institutions—Any location Mixed-Use Buildings—Inside the Village Center*
 Permitted Materials
 Configuration and Application
 Windows &
@@ -645,6 +646,7 @@ Hexagonal windows are not allowed
  Entry and garage doors of wood, fiberglass, or embossed metal
  Shutters shall be sized to cover the window or door
  Wood, fiber-cement, vinyl, or fiberglass shutters
+
 *Note: See Figure 2 of the Villebois Village Master Plan for boundaries of Village Center (.15) Village Center Design Principles:
 A. In addition to the design principles found in Section 4.125(.13), above, the following principles reflect the fundamental concepts, support the objectives of the Villebois Village Master Plan, and guide the fundamental qualities within the Village Center:
 1. The buildings, streets and open spaces of the Village Center are intended to relate in such a way as to create an identifiable and related series of public and private spaces.
@@ -676,29 +678,32 @@ All development within the Village zone shall be subject to the following proces
 1. Specific Area Plan (SAP) approval by the Development Review Board, as set forth in
 Sections 4.125(.18)(C) through (F), below (Stage I equivalent).
 To be developed, a site must be included in an approved SAP .
-2. Preliminary Development Plan (PDP) approval by the Development Review Board, as set forth in Sections 4.125(.18)(G) through (K) (Stage II equivalent), below .
-Following SAP approval, an applicant may file applications for Preliminary Development Plan approval (Stage II equivalent) for an approved phase in accordance with the approved SAP , and any conditions attached thereto.
+For residential development, SAP is a Class II review by the Planning Director.
+2. Preliminary Development Plan (PDP) approval by the Development Review Board, as set forth in Sections 4.125(.18)(G) through (K) (Stage II equivalent), below.
+For residential development, PDP is a Class II review by the Planning Director.
+Following SAP approval, an applicant may file applications for Preliminary Development Plan approval (Stage II equivalent) for an approved phase in accordance with the approved SAP, and any conditions attached thereto.
 Land divisions may also be preliminarily approved at this stage.
-Except for land within the Central SAP or multi-family dwellings outside the Central SAP , application for a Zone Change and Final Development Plan
+Except for land within the Central SAP or multi-family dwellings outside the Central SAP, application for a Zone Change and Final Development Plan
 (FDP) shall be made concurrently with an application for PDP approval.
 The SAP and PDP/FDP may be reviewed simultaneously when a common ownership exists.
-Final Development Plan (FDP) approval by the Development Review Board or the
+3. Final Development Plan (FDP) approval by the Development Review Board or the
 Planning Director, as set forth in Sections 4.125(.18)(L) through (P) (Site Design Review equivalent), below, may occur as a separate phase for lands in the Central SAP or multi-family dwellings outside the Central SAP .
-3. Administrative Review approvals, by the Planning Director, as set forth in Section 4.030.
+For residential development, FDP is a Class II review by the Planning Director.
+4. Ministerial and administrative Review approvals, by the Planning Director, as set forth in Section 4.030.
 Prior to commencement of development, final approval for land divisions, tree removal permits, grading permits, and compliance with prior approvals must be received.
 Development permit issuance follows completion of the foregoing stages.
 C. Specific Area Plan (SAP) Application Procedures:
 1. Purpose—A SAP is intended to advance the design of the Villebois Village Master Plan.
-2. If not initiated by the City Council, Planning Commission or Development Review Board, an application for SAP approval shall be submitted by the Master Planner, or by landowners pursuant to subsection C.3 below .
+2. If not initiated by the City Council, Planning Commission or Development Review Board, an application for SAP approval shall be submitted by the Master Planner, or by landowners pursuant to subsection C.3 below.
 The application shall be accompanied by payment of a fee established in accordance with the City's fee schedule.
 3. The owners of property representing at least 80 percent of a SAP area may request in writing that the Master Planner submit a SAP application.
-The Master Planner must provide a written response within thirty days.
+The Master Planner must provide a written response within 30 days.
 If the Master Planner agrees to submit a request, the Master Planner shall have 180 days to submit the SAP application.
 If the Master Planner denies the request, fails to respond within 30 days, or fails as determined by the Planning Director to diligently pursue the application after agreeing to submit it, by providing drafts of a pattern book and all other SAP elements within 60 days and thereafter pursuing approval in good faith, the property owners may submit a SAP application for review and approval.
 A copy of a SAP application submitted by property owners must be provided to the Master Planner.
 Once the application has been deemed complete by the City, the Master Planner shall have 30 days to review and comment in writing before the proposed SAP is scheduled for public hearing by the DRB.
 D. SAP Application Submittal Requirements:
-1. Existing Conditions —An application for SAP approval shall specifically and clearly show the following features and information on maps, drawings, application form or attachments.
+1. Existing Conditions—An application for SAP approval shall specifically and clearly show the following features and information on maps, drawings, application form or attachments.
 The SAP shall be drawn at a scale of 1" = 100' (unless otherwise indicated) and may include multiple sheets depicting the entire SAP area, as follows:
 a. Date, north arrow and scale of drawing.
 b. The boundaries of the Specific Area Plan as may be refined and in keeping with the intent of the Villebois Village Master Plan's conceptual location of SAPs.
@@ -707,9 +712,9 @@ Figure 3 "Conceptual Specific Area Plan Boundaries" of the Villebois Village
 Master Plan.)
 c. A vicinity map showing the location of the SAP sufficient to define its location and boundaries and Clackamas County Tax Assessor's map numbers of the tract boundaries.
 The vicinity map shall clearly identify the nearest cross streets.
-d. An aerial photograph (at 1" = 500') of the proposed site and properties within 50 feet of the SAP boundary .
-e. The size, dimensions, and zoning of each lot or parcel tax lot and Tax Assessor's map designations for the SAP and properties within 50 feet of the SAP boundary .
-f. The location, dimensions and names, as appropriate, of existing and platted streets and alleys on and within 50 feet of the perimeter of the SAP , together with the location of existing and planned easements, sidewalks, bike routes and bikeways, trails and the location of other important features such as section lines, section corners, and City boundary lines.
+d. An aerial photograph (at 1" = 500') of the proposed site and properties within 50 feet of the SAP boundary.
+e. The size, dimensions, and zoning of each lot or parcel tax lot and Tax Assessor's map designations for the SAP and properties within 50 feet of the SAP boundary.
+f. The location, dimensions and names, as appropriate, of existing and platted streets and alleys on and within 50 feet of the perimeter of the SAP, together with the location of existing and planned easements, sidewalks, bike routes and bikeways, trails and the location of other important features such as section lines, section corners, and City boundary lines.
 The plan shall also identify all trees 6 inches and greater d.b.h. on the project site only in that SAP .
 g. Contour lines shall relate to North American Vertical Datum of 1988 and be at minimum intervals as follows:
 i. One foot contours for slopes of up to five percent;
@@ -719,14 +724,15 @@ These slopes shall be clearly identified, and
 iv. Ten foot contours for slopes exceeding 20 percent.
 h. The location of areas designated Significant Resource Overlay Zone (SROZ), and associated 25-foot Impact Areas, within the SAP and within 50 feet of the
 SAP boundary, as required by Section 4.139.
-2. SAP Development Information —The following information shall also be shown at a scale of 1" = 100' and may include multiple sheets depicting the entire SAP area:
+2. SAP Development Information—The following information shall also be shown at a scale of 1" = 100' and may include multiple sheets depicting the entire SAP area:
 a. A site circulation plan showing the approximate location of proposed vehicular, bicycle and pedestrian access points and circulation patterns, and parking and loading areas.
 b. The approximate location of all proposed streets, alleys, other public ways, curb extensions, sidewalks, bicycle and pedestrian accessways, neighborhood commons, and easements.
 The map shall identify existing subdivisions and development and un-subdivided land ownerships adjacent to the proposed SAP site.
 c. The approximate project location, acreage, type, preliminary lot lines and density of the proposed development.
-For the residential portions of the SAP , the master planner shall identify: 1) the overall minimum and maximum number of housing units to be provided; and 2) the overall minimum and maximum number of housing units to be provided, by housing type.
+For the residential portions of the SAP, the master planner shall identify: 1) the overall minimum and maximum number of housing units to be provided; and 2) the overall minimum and maximum number of housing units to be provided, by housing type.
 d. The approximate locations of proposed parks, playgrounds or other outdoor play areas, outdoor common areas, usable open spaces, and natural resource areas or features proposed for preservation.
-This information shall include identification of areas proposed to be dedicated or otherwise preserved for public use and those open areas to be maintained and controlled by the owners of the property and their successors in interest for private use.
+This information shall include identification
+of areas proposed to be dedicated or otherwise preserved for public use and those open areas to be maintained and controlled by the owners of the property and their successors in interest for private use.
 This information shall be provided in tabular form, and shall reconcile all such areas as may have been adjusted through prior approvals.
 e. A composite utility plan illustrating existing and proposed water, sanitary sewer, and storm drainage facilities necessary to serve the SAP .
 f. A grading plan illustrating existing and proposed contours as prescribed previously in this section.
@@ -736,7 +742,7 @@ i. A bicycle and pedestrian circulation plan.
 j. A tree removal, preservation and protection plan.
 k. A property ownership list, as required by Section 4.035(.04)(A)(6)(j).
 l. At the applicant's expense, the City shall have a Traffic Impact Analysis prepared, as required by Section 4.030(.02)(B), to review the anticipated traffic impacts of the proposed development.
-This traffic report shall include an analysis of the impact of the SAP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire SAP , and it shall meet Subsection 4.140(.09)(J)(2).
+This traffic report shall include an analysis of the impact of the SAP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire SAP, and it shall meet Subsection 4.140(.09)(J)(2).
 m. A master signage and wayfinding plan.
 n. A rainwater management program.
 3. Architectural Pattern Book—An Architectural Pattern Book shall be submitted with a SAP application.
@@ -748,7 +754,7 @@ c. Define specific standards for architecture, color, texture, materials, and ot
 d. Include a measurement or checklist system to facilitate review of development conformity with the Architectural Pattern Book.
 e. Include the following information for all middle housing, and single-family detached housing inside and outside of the Village Center, and for all other buildings outside of the Village Center, including Neighborhood Center(s) within the SAP:
 i. Illustrate and describe the Regional and Climatic conditions affecting the
-SAP , and the proposed building types including:
+SAP, and the proposed building types including:
 • Relationship of indoor and outdoor spaces.
 • Design for rainwater paths including roof forms, gutters, scuppers and downspouts.
 • Design for natural day-lighting.
@@ -763,9 +769,9 @@ vi. Downspouts and gutters.
 g. Illustrate and describe examples of appropriate exterior lighting types, and how their design:
 i. Minimizes glare.
 ii. Minimizes emission of light beyond the boundaries of a development site.
-iii. Conserves energy .
-iv. Maintains nighttime safety, utility, security, and productivity .
-v. Minimizes the unnatural brightening of the night sky .
+iii. Conserves energy.
+iv. Maintains nighttime safety, utility, security, and productivity.
+v. Minimizes the unnatural brightening of the night sky.
 h. A Master Fencing Program illustrating and describing the specifications and materials for fencing within the SAP .
 4. Community Elements Book—A Community Elements Book shall be submitted, including the following:
 a. Lighting Master Plan and Specifications, which address the requirements of
@@ -786,7 +792,7 @@ n. For SAP Central, provide additional information regarding the elements within
 5. Rainwater Management Program—A Rainwater Management Program shall be submitted, addressing the following:
 a. Provision for opportunities to integrate water quality, detention, and infiltration into the SAP's natural features and proposed development areas;
 b. Provision of methods reducing the increase in runoff from the 90 th percentile of all rain events and meet pre-development hydrology to the greatest extent practicable;
-c. Identification of guidelines and standards for the design of all Rainwater Management Systems within the SAP , that:
+c. Identification of guidelines and standards for the design of all Rainwater Management Systems within the SAP, that:
 i. Manage the ¼­inch, 24-hour rainfall event at pre-development levels.
 ii. Mitigate 100 percent of impervious area from private areas within public areas and/or private areas (i.e., parks and open space areas, public street rights-of-way).
 iii. Mitigate 100 percent of impervious area from all public areas within public areas (i.e., parks and open space areas, public street rights-of-way).
@@ -795,7 +801,7 @@ v. Remove 65 percent of Phosphorous for ¼­inch, 24-hour storm event for all de
 vi. Integrate compost-amended topsoil in all areas to be landscaped to help detain runoff, reduce irrigation and fertilizer needs, and create a sustainable, low-maintenance landscape.
 vii. Treatment associated with stormwater runoff will be considered in meeting
 Total Suspended Solids (TSS) and Phosphorus removal requirements.
-6. Master Signage and Wayfinding —A Master Signage and Wayfinding Plan shall be submitted with an SAP application and shall address the following:
+6. Master Signage and Wayfinding—A Master Signage and Wayfinding Plan shall be submitted with an SAP application and shall address the following:
 a. Illustrate the boundaries of the SAP covered by the Master Signage and Wayfinding Plan.
 b. An explanation of how the Master Signage and Wayfinding Plan is organized and how it is to be used.
 c. Define specific standards for signage and wayfinding elements within the subject SAP .
@@ -804,11 +810,10 @@ e. Narrative shall be submitted as part of the application to adopt the Master
 Signage and Wayfinding Plan showing how the proposed Master Signage and
 Wayfinding Plan meets the Purpose statement of W .C.
 Section 4.156.01 and how the proposed Plan is consistent with site signs, sited directional signs and information signs in other Villebois SAPs.
-Narrative shall also be provided describing
-how the proposed Master Signage and Wayfinding Plan compares conceptually with the signage allowed in the Wilsonville T own Center, as described in Section 4.156.08, to ensure that signage is allowed in a[n] equitable manner throughout the City .
+Narrative shall also be provided describing how the proposed Master Signage and Wayfinding Plan compares conceptually with the signage allowed in the Wilsonville Town Center, as described in Section 4.156.08, to ensure that signage is allowed in a[n] equitable manner throughout the City.
 Section 4.156.08 is not to be used for a direct comparison of sign standards.
 7. Village Center Architectural Standards—Village Center Architectural Standards shall be submitted with an application for the Central SAP .
-The Village Center Architectural Standards shall apply to the portion of SAP Central within the Village Center boundary .
+The Village Center Architectural Standards shall apply to the portion of SAP Central within the Village Center boundary.
 This area is shown on Figure 1 of the currently adopted Master Plan.
 The Village Center Architectural Standards shall address the following:
 a. Provide an explanation of how the Village Center Architectural Standards is organized, and how it is to be used.
@@ -832,7 +837,7 @@ iii. Composite Utility Plan.
 iv. The Master Signage and Wayfinding Plan.
 v. The Community Elements Book.
 vi. The Rainwater Management Program.
-8. SAP Narrative Statement —A narrative statement shall be submitted, addressing the following:
+8. SAP Narrative Statement—A narrative statement shall be submitted, addressing the following:
 a. A description, approximate location and timing of each proposed phase of development within the SAP .
 b. An explanation of how the proposed development complies with the applicable standards of this section.
 c. A statement describing the impacts of the proposed development on natural resources within the SAP and how the proposed development complies with the applicable requirements of Chapter 4.
@@ -841,9 +846,9 @@ e. Includes information demonstrating how the Architectural Pattern Book satisfi
 f. Where applicable, a written description of the proposal's conformance with the Village Center Design Principles and Standards.
 E. SAP Approval Process and Review Criteria:
 1. An application for SAP approval shall be reviewed using the following procedures:
-a. Notice of a public hearing before the Development Review Board regarding a proposed SAP shall be made in accordance with the procedures contained in
+a. Public notice shall be made in accordance with the procedures contained in
 Section 4.012.
-b. The Development Review Board may approve an application for SAP approval only upon finding the following approval criteria are met:
+b. The review authority may approve an application for SAP approval only upon finding the following approval criteria are met:
 i. That the proposed SAP:
 • Is consistent with the standards identified in this section.
 • Complies with the applicable standards of the Planning and Land
@@ -852,16 +857,16 @@ Development Ordinance, and
 Those elements of the Village Master Plan with which the SAP must be consistent are the Plan's Goals, Policies, and Implementation Measures, and, except as the text otherwise provides, Figures 1, 5, 6A, 7, 8, 9A, and 9B.
 ii. If the SAP is to be phased, as enabled by Sections 4.125(.18)(D)(2)(g) and
 (h), that the phasing sequence is reasonable.
-iii. The Development Review Board may require modifications to the SAP , or otherwise impose such conditions, as it may deem necessary to ensure conformance with the Villebois Village Master Plan, and compliance with applicable requirements and standards of the Planning and Land Development Ordinance, and the standards of this section.
+iii. The review authority may require modifications to the SAP, or otherwise impose such conditions, as it may deem necessary to ensure conformance with the Villebois Village Master Plan, and compliance with applicable requirements and standards of the Planning and Land Development Ordinance, and the standards of this section.
 F . Refinements to Approved Villebois Village Master Plan:
-1. In the process of reviewing a SAP for consistency with the Villebois Village Master Plan, the Development Review Board may approve refinements, but not amendments, to the Master Plan.
-Refinements to the Villebois Village Master Plan may be approved by the Development Review Board, upon the applicant's detailed graphic demonstration of compliance with the criteria set forth in Section 4.125(.18)(F)(2), below .
-Amendments to the Villebois Village Master Plan may be approved by the Planning
-Commission as set forth in Section 4.032(.01)(B).
+1. In the process of reviewing a SAP for consistency with the Villebois Village Master Plan, the review authority may approve refinements, but not amendments, to the
+Master Plan. The refinement process is the City's discretionary review process for residential development in the Village Zone in accordance with State law.
+Refinements to the Villebois Village Master Plan may be approved upon the applicant's detailed graphic demonstration of compliance with the criteria set f orth in Section
+4.125(.18)(F)(2), below. Amendments to the Villebois Village Master Plan may be approved by the Planning Commission as set forth in Section 4.032(.01)(B).
 a. Refinements to the Master Plan are defined as:
 i. Changes to the street network or functional classification of streets that do not significantly reduce circulation system function or connectivity for vehicles, bicycles or pedestrians.
 ii. Changes to the nature or location of park type, trails, or open space that do not significantly reduce function, usability, connectivity, or overall distribution or availability of these uses in the Specific Area Plan.
-iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility .
+iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility.
 iv. Changes to the location or mix of land uses that do not significantly alter the overall distribution or availability of uses in the affected SAP .
 For purposes of this subsection, "land uses" or "uses" are defined in the aggregate, with specialty condos, mixed use condos, urban apartments, condos, village apartments, neighborhood apartments, row houses and small detached uses comprising a land use group and medium detached, standard detached, large and estate uses comprising another.
 v. A change in density that does not exceed ten percent, provided such density change does not result in fewer than 2,300 dwelling units in the Village.
@@ -869,7 +874,7 @@ vi. Changes that are significant under the above definitions, but necessary to p
 b. As used herein, "significant" means:
 i. More than ten percent of any quantifiable matter, requirement, or performance measure, as specified in [Section 4.125](.18)(F)(1)(a), above, or,
 ii. That which negatively affects an important, qualitative feature of the subject, as specified in [Section 4.125](.18)(F)(1)(a), above.
-2. Refinements meeting the above definition may be approved by the DRB upon the demonstration and finding that:
+2. Refinements meeting the above definition may be approved by the review authority upon the demonstration and finding that:
 a. The refinements will equally or better meet the Goals, Policies and Implementation Measures of the Villebois Village Master Plan.
 b. The refinement will not result in significant detrimental impacts to the environment or natural or scenic resources of the SAP and Village area, and
 c. The refinement will not preclude an adjoining or subsequent SAP area from development consistent with the Master Plan.
@@ -877,7 +882,7 @@ c. The refinement will not preclude an adjoining or subsequent SAP area from dev
 Amendments to the Master Plan must follow the same procedures applicable to adoption of the Master Plan itself.
 G. Preliminary Development Plan Approval Process (Equivalent to Stage II):
 1. An application for approval of a Preliminary Development Plan for a development in an approved SAP shall:
-a. Be filed with the City Planning Division for the entire SAP , or when submission of the SAP in phases has been authorized by the Development Review Board, for a phase in the approved sequence.
+a. Be filed with the City Planning Division for the entire SAP, or when submission of the SAP in phases has been authorized by the review authority, for a phase in the approved sequence.
 b. Be made by the owner of all affected property or the owner's authorized agent; and
 c. Be filed on a form prescribed by the City Planning Division and filed with said division and accompanied by such fee as the City Council may prescribe by resolution; and
 d. Set forth the professional coordinator and professional design team for the project; and
@@ -896,15 +901,15 @@ iv. Ten foot contours for slopes exceeding 20 percent.
 c. The location of areas designated Significant Resource Overlay Zone (SROZ), and associated 25-foot Impact Areas, within the PDP and within 50 feet of the
 PDP boundary, as required by Section 4.139.
 d. A tabulation of the land area to be devoted to various uses, and a calculation of the average residential density per net acre.
-e. The location, dimensions and names, as appropriate, of existing and platted streets and alleys on and within 50 feet of the perimeter of the SAP , together with the location of existing and planned easements, sidewalks, bike routes and bikeways, trails, and the location of other important features such as section lines, section corners, and City boundary lines.
-The plan shall also identify all trees six inches and greater d.b.h. on the project site only .
+e. The location, dimensions and names, as appropriate, of existing and platted streets and alleys on and within 50 feet of the perimeter of the SAP, together with the location of existing and planned easements, sidewalks, bike routes and bikeways, trails, and the location of other important features such as section lines, section corners, and City boundary lines.
+The plan shall also identify all trees six inches and greater d.b.h. on the project site only.
 f. Conceptual drawings, illustrations and building elevations for each of the listed housing products and typical non-residential and mixed-use buildings to be constructed within the Preliminary Development Plan boundary, as identified in the approved SAP and where required, the approved Village Center Architectural
 Standards.
 g. A composite utility plan illustrating existing and proposed water, sanitary sewer, and storm drainage facilities necessary to serve the SAP .
 h. If it is proposed that the Preliminary Development Plan will be executed in phases, the sequence thereof shall be provided.
 i. A commitment by the applicant to provide a performance bond or other acceptable security for the capital improvements required by the project.
 j. At the applicant's expense, the City shall have a Traffic Impact Analysis prepared, as required by Section 4.030(.02)(B), to review the anticipated traffic impacts of the proposed development.
-This traffic report shall include an analysis of the impact of the SAP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire SAP , and it shall meet Subsection 4.140(.09)(J)(2).
+This traffic report shall include an analysis of the impact of the SAP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire SAP, and it shall meet Subsection 4.140(.09)(J)(2).
 H. PDP Application Submittal Requirements:
 1. The Preliminary Development Plan shall conform with the approved Specific Area Plan, and shall include all information required by Sections 4.125(.18)(D)(1) and (2), plus the following:
 a. The location of water, sewerage and drainage facilities;
@@ -914,57 +919,58 @@ d. Topographic information as set forth in Section 4.035;
 e. A map indicating the types and locations of all proposed uses; and
 f. A grading and erosion control plan illustrating existing and proposed contours as prescribed previously in this section.
 2. In addition to this information, and unless waived by the City's Community Development Director as enabled by Section 4.008(.02)(B), at the applicant's expense, the City shall have a Traffic Impact Analysis prepared, as required by Section 4.030(.02)(B), to review the anticipated traffic impacts of the proposed development.
-This traffic report shall include an analysis of the impact of the PDP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire PDP , and it shall meet Subsection 4.140(.09)(J)(2) for the full development of all five SAPs.
+This traffic report shall include an analysis of the impact of the PDP on the local street and road network, and shall specify the maximum projected average daily trips and maximum parking demand associated with buildout of the entire PDP, and it shall meet Subsection
+4.140(.09)(J)(2) for the full development of all five SAPs.
 3. The Preliminary Development Plan shall be sufficiently detailed to indicate fully the ultimate operation and appearance of the phase of development.
 However, approval of a Final Development Plan is a separate and more detailed review of proposed design features, subject to the standards of Section 4.125(.18)(L) through (P), and Section 4.400 through Section 4.450.
-4. Copies of legal documents required by the Development Review Board for dedication or reservation of public facilities, or for the creation of a non-profit homeowner's association, shall also be submitted.
+4. Copies of legal documents required by the review authority for dedication or reservation of public facilities, or for the creation of a non-profit homeowner's association, shall also be submitted.
 I. PDP Approval Procedures:
 1. An application for PDP approval shall be reviewed using the following procedures:
-a. Notice of a public hearing before the Development Review Board regarding a proposed PDP shall be made in accordance with the procedures contained in
+a. Public notice shall be made in accordance with the procedures contained in
 Section 4.012.
-b. A public hearing shall be held on each such application as provided in Section 4.013.
-c. After such hearing, the Development Review Board shall determine whether the proposal conforms to the permit criteria set forth in this Code, and shall approve, conditionally approve, or disapprove the application.
-J . PDP Refinements to an Approved Specific Area Plan:
-1. In the process of reviewing a PDP for consistency with the approved Specific Area Plan, the DRB may approve refinements, but not amendments, to the SAP .
-Refinements to the SAP may be approved by the Development Review Board, upon the applicant's detailed graphic demonstration of compliance with the criteria set forth in Section [4.125](.18)(J)(2), below .
+b. The review authority shall determine whether the proposal conforms to the permit criteria set forth in this Code, and shall approve, conditionally approve, or disapprove the application.
+J. PDP Refinements to an Approved Specific Area Plan:
+1. In the process of reviewing a PDP for consistency with the approved Specific Area Plan, the review authority may approve refinements, but not amendments, to the SAP .
+The refinement process is the City's discretionary review process for residential develop-
+ment in the Village Zone in accordance with State law.
+Refinements to the SAP may be approved by the Development Review Board, upon the applicant's detailed graphic demonstration of compliance with the criteria set forth in Section [4.125](.18)(J)(2), below.
 a. Refinements to the SAP are defined as:
 i. Changes to the street network or functional classification of streets that do not significantly reduce circulation system function or connectivity for vehicles, bicycles or pedestrians.
 ii. Changes to the nature or location of park type, trails, or open space that do not significantly reduce function, usability, connectivity, or overall distribution or availability of these uses in the Preliminary Development Plan.
-iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility .
+iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility.
 iv. Changes to the location or mix of land uses that do not significantly alter the overall distribution or availability of uses in the Preliminary Development Plan.
 For purposes of this subsection, "land uses" or "uses" are defined in the aggregate, with specialty condos, mixed use condos, urban apartments, condos, village apartments, neighborhood apartments, row houses and small detached uses comprising a land use group and medium detached, standard detached, large and estate uses comprising another.
 v. A change in density that does not exceed ten percent, provided such density change has not already been approved as a refinement to the underlying
-SAP or PDP , and does not result in fewer than 2,300 dwelling units in the
+SAP or PDP, and does not result in fewer than 2,300 dwelling units in the
 Village.
 vi. Changes that are significant under the above definitions, but necessary to protect an important community resource or substantially improve the functioning of collector or minor arterial streets.
 b. As used herein, "significant" means:
 i. More than ten percent of any quantifiable matter, requirement, or performance measure, as specified in [Section 4.125](.18)(J)(1)(a), above, or,
 ii. That which negatively affects an important, qualitative feature of the subject, as specified in [Section 4.125](.18)(J)(1)(a), above.
-2. Refinements meeting the above definition may be approved by the DRB upon the demonstration and finding that:
-a. The refinements will equally or better meet the conditions of the approved SAP , and the Goals, Policies and Implementation Measures of the Villebois Village
+2. Refinements meeting the above definition may be approved by the review authority upon the demonstration and finding that:
+a. The refinements will equally or better meet the conditions of the approved SAP, and the Goals, Policies and Implementation Measures of the Villebois Village
 Master Plan.
 b. The refinement will not result in significant detrimental impacts to the environment or natural or scenic resources of the PDP and Village area, and
 c. The refinement will not preclude an adjoining or subsequent PDP or SAP areas from development consistent with the approved SAP or the Master Plan.
-3. Amendments to the SAP , not including SAP amendments for phasing, must follow the same procedures applicable to adoption of the SAP itself.
+3. Amendments to the SAP, not including SAP amendments for phasing, must follow the same procedures applicable to adoption of the SAP itself.
 Amendments are defined as changes to elements of the SAP not constituting a refinement.
 4. Amendments to the SAP for phasing will be processed as a Class II administrative review proposal.
 K. PDP Approval Criteria.
-The Development Review Board may approve an application for a PDP only upon finding that the following approval criteria are met:
+The review authority may approve an application for a PDP only upon finding that the following approval criteria are met:
 1. That the proposed PDP:
 a. Is consistent with the standards identified in this section.
 b. Complies with the applicable standards of the Planning and Land Development
 Ordinance, including Sections 4.140(.09)(J)(1)—(3).
 c. Is consistent with the approved Specific Area Plan in which it is located.
 d. Is consistent with the approved Architectural Pattern Book and, where required, the approved Village Center Architectural Standards.
-2. If the PDP is to be phased, that the phasing schedule is reasonable and does not exceed two years between commencement of development of the first, and completion of the last phase, unless otherwise authorized by the Development Review Board.
+2. If the PDP is to be phased, that the phasing schedule is reasonable and does not exceed two years between commencement of development of the first, and completion of the last phase, unless otherwise authorized by the review authority.
 3. Parks within each PDP or PDP phase shall be constructed prior to occupancy of 50 percent of the dwelling units in the PDP or PDP phase, unless weather or other special circumstances prohibit completion, in which case bonding for the improvements shall be permitted.
-4. In the Central SAP , parks shall be constructed within each PDP as provided above, and that pro rata portion of the estimated cost of Central SAP parks not within the PDP , calculated on a dwelling unit basis, shall be bonded or otherwise secured to the satisfaction of the City .
-5. The Development Review Board may require modifications to the PDP , or otherwise impose such conditions as it may deem necessary to ensure conformance with the approved SAP , the Villebois Village Master Plan, and compliance with applicable requirements and standards of the Planning and Land Development Ordinance, and the standards of this section.
+4. In the Central SAP, parks shall be constructed within each PDP as provided above, and that pro rata portion of the estimated cost of Central SAP parks not within the PDP, calculated on a dwelling unit basis, shall be bonded or otherwise secured to the satisfaction of the City.
+5. The review authority may require modifications to the PDP, or otherwise impose such conditions as it may deem necessary to ensure conformance with the approved SAP, the Villebois Village Master Plan, and compliance with applicable requirements and standards of the Planning and Land Development Ordinance, and the standards of this section.
 L. Final Development Plan Approval Procedures (Equivalent to Site Design Review):
-1. Unless an extension has been granted by the Development Review Board as enabled by
-Section 4.023, an application for FDP approval on lands within the Central SAP or multi-family dwellings outside of the Central SAP shall be filed within two years after the approval of a PDP .
+1. Unless an extension has been granted by the review authority as enabled by Section 4.023, an application for FDP approval on lands within the Central SAP or multi-family dwellings outside of the Central SAP shall be filed within two years after the approval of a PDP .
 All applications for approval of a FDP shall:
-a. Be filed with the City Planning Division for the entire FDP , or when submission of the PDP in phases has been authorized by the Development Review Board, for a phase in the approved sequence.
+a. Be filed with the City Planning Division for the entire FDP, or when submission of the PDP in phases has been authorized by the review authority, for a phase in the approved sequence.
 b. Be made by the owner of all affected property or the owner's authorized agent.
 c. Be filed on a form prescribed by the City Planning Division and filed with said division and accompanied by such fee as the City Council may prescribe by resolution.
 d. Set forth the professional coordinator and professional design team for the project.
@@ -973,21 +979,22 @@ M. FDP Application Submittal Requirements:
 N. FDP Approval Procedures:
 1. An application for approval of a FDP shall be subject to the provisions of Section 4.421
 O. FDP Refinements to an Approved Preliminary Development Plan:
-1. In the process of reviewing a FDP for consistency with the underlying Preliminary Development Plan, the DRB may approve refinements, but not amendments, to the
-PDP . Refinements to the PDP may be approved by the Development Review Board, upon the applicant's detailed graphic demonstration of compliance with the criteria set forth in Section 4.125(.18)(O)(2), below .
+1. In the process of reviewing a FDP for consistency with the underlying Preliminary Development Plan, the review authority may approve refinements, but not amendments, to the PDP .
+The refinement process is the City's discretionary review process for residential development in the Village Zone in accordance with State law.
+Refinements to the PDP may be approved by the Development Review Board, upon the applicant's detailed graphic demonstration of compliance with the criteria set forth in Section 4.125(.18)(O)(2), below.
 a. Refinements to the PDP are defined as:
 i. Changes to the street network or functional classification of streets that do not significantly reduce circulation system function or connectivity for vehicles, bicycles or pedestrians.
 ii. Changes to the nature or location of park type, trails, or open space that do not significantly reduce function, usability, connectivity, or overall distribution or availability of these uses in the PDP .
-iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility .
+iii. Changes to the nature or location of utilities or storm water facilities that do not significantly reduce the service or function of the utility or facility.
 iv. Changes to the location or mix of land uses that do not significantly alter the overall distribution or availability of uses in the affected PDP .
 For purposes of this subsection, "land uses" or "uses" are defined in the aggregate, with specialty condos, mixed use condos, urban apartments, condos, village apartments, neighborhood apartments, row houses and small detached uses comprising a land use group and medium detached, standard detached, large and estate uses comprising another.
 v. Changes that are significant under the above definitions, but necessary to protect an important community resource or substantially improve the functioning of collector or minor arterial streets.
 b. As used herein, "significant" means:
 i. More than ten percent of any quantifiable matter, requirement, or performance measure, as specified in [Section 4.125](.18)(O)(1)(a), above, or,
 ii. That which negatively affects an important, qualitative feature of the subject, as specified in [Section 4.125](.18)(F)(1)(a), above.
-2. Refinements meeting the above definition may be approved by the DRB upon the demonstration and finding that:
+2. Refinements meeting the above definition may be approved by the review authority upon the demonstration and finding that:
 a. The refinements will equally or better meet the approved conditions of approval of the PDP .
-b. The refinement will not result in significant detrimental impacts to the environment or natural or scenic resources of the PDP , the associated SAP , and
+b. The refinement will not result in significant detrimental impacts to the environment or natural or scenic resources of the PDP, the associated SAP, and
 c. The refinement will not preclude adjoining or subsequent PDPs, associated or adjoining SAPs from development consistent with an approved SAP or the
 Villebois Village Master Plan.
 3. Amendments to the PDP must follow the same procedures applicable to adoption of the PDP itself.
@@ -999,15 +1006,16 @@ Architectural Standards and any conditions of a previously approved PDP .
 (.19) Expiration of SAP , PDP and FDP Approvals.
 A SAP approval shall not expire.
 A PDP or FDP approval shall expire two years after its approval date, if substantial development has not occurred on the property prior to that time.
-Provided, however, that the Development Review Board may extend these expiration times for up to three additional periods of not more than one year each.
-Applicants seeking time extensions shall make their requests in writing at least 30 days in advance of the expiration date.
+Provided, however, that the Planning Director may extend these expiration times for up to three additional periods of not more than one year each.
+Applicants seeking time extensions shall make their requests in writing at least one day in advance of the expiration date.
 Requests for time extensions shall only be granted upon a showing that the applicant has in good faith attempted to develop or market the property in the preceding year or that development can be expected to occur within the next year.
 For purposes of this section, "substantial development" is deemed to have occurred if the subsequently-required development approval, building permit or public works permit has been submitted for the development, and the development has been diligently pursued, including the completion of all conditions of approval established for the permit.
 (.20) Adherence to Approved Plan and Modification Thereof: The applicant shall agree in writing to be bound, for her/himself and her/his successors in interest, by the conditions prescribed for approval of a FDP .
 The approved FDP and phase development sequence shall control the issuance of all building permits and shall restrict the nature, location and design of all uses.
-Minor changes in an approved FDP may be approved by the Planning Director if such changes are consistent with the purposes and general character of the approved development plan.
+Minor changes in an approved FDP may be approved by the Planning Director if such changes are consistent with the
+purposes and general character of the approved development plan.
 All other modifications, excluding revision of the phase development sequence, shall be processed in the same manner as the original application and shall be subject to the same procedural requirements.
-(.21) In the event of a failure to comply with the approved FDP , or any prescribed condition of approval, including failure to comply with the phase development schedule, the Development Review Board may, after notice and hearing, revoke a FDP .
+(.21) In the event of a failure to comply with the approved FDP, or any prescribed condition of approval, including failure to comply with the phase development schedule, the review authority may, after notice and hearing (if required), revoke a FDP .
 General economic conditions that affect all in a similar manner may be considered as a basis for an extension of a development schedule.
 (.22) In the Village Zone approved SAPs, PDPs, and FDPs, are considered "approved plans" and are the basis of legal conforming status of development consistent with Subsection 4.140(.10)C. SAPs, PDPs, and FDPs can become legal non-conforming in the same manner as other planned developments in the City as described in Subsection 4.140(.10)C.
 (.23) Redevelopment to Add Middle Housing Units: For lots previously developed with at least one residential unit in the Village Zone, the following standards apply for adding additional residential units.
@@ -1028,4 +1036,4 @@ If the residential structure or lot size does not match at least one of the unit
 D. Parking: Any parking provided shall be consistent with Table V-2 and other related provisions of Section 4.125.
 (.24) The Village Zone zoning designation shall not be applied to any land not within the boundaries of the Villebois Village Master Plan as of December 31, 2021.
 (Ord. No. 557, 9-5-2003; Ord. No. 565, 6-21-2004; Ord. No. 579, 3-7-2005; Ord. No. 587, 5-16-2005; Ord.
-No. 595, 9-19-2005; Ord. No. 596, 10-3-2005; Ord. No. 595, 12-5-2005; Ord. No. 607, 4-3-2006; Ord. No. 667, 8-17-2009; Ord. No. 677, 3-1-2010; Ord. No. 682, 9-9-2010; Ord. No. 704, 6-18-2012; Ord. No. 719, 6-17-2013; Ord. No. 899, § 2(Exh. A), 8-4-2025)
+No. 595, 9-19-2005; Ord. No. 596, 10-3-2005; Ord. No. 595, 12-5-2005; Ord. No. 607, 4-3-2006; Ord. No. 667, 8-17-2009; Ord. No. 677, 3-1-2010; Ord. No. 682, 9-9-2010; Ord. No. 704, 6-18-2012; Ord. No. 719, 6-17-2013; Ord. No. 899, § 2(Exh. A), 8-4-2025; Ord. No. 903, 6-15-2026)

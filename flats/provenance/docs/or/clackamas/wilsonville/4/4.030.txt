@@ -1,8 +1,9 @@
 Section 4.030.  Jurisdiction and Powers of Planning Director and Community Development Director.
 (.01) Authority of Planning Director.
 The Planning Director shall have authority over the daily administration and enforcement of the provisions of this Chapter , including dealing with non-discretionary matters, and shall have specific authority as follows:
-A. A Class I application shall be processed as a ministerial action without public hearing, shall not require public notice, and shall not be subject to appeal or call-up, except as noted below.
-Pursuant to Class I procedures set forth in Section 4.035, and upon finding that a proposal is consistent with the provisions of this Code and any applicable Conditions of Approval, shall approve the following, with or without conditions:
+A. A Class I application shall be processed as a ministerial action without public hearing, shall not require public notice, and shall not be subject to appeal by anyone other than the applicant or call-up, except as noted below.
+Pursuant to Class I procedures set forth in
+Section 4.035, and upon finding that a proposal is consistent with the provisions of this Code and any applicable Conditions of Approval, shall approve the following, with or without conditions:
 1. Minor site clearing and grading, prior to the approval of a Site Development Plan, provided that:
 a. No clearing or grading occurs within the Significant Resource Overlay Zone.
 Clearing or grading in the Significant Resource Overlay Zone shall require, at a minimum, approval of a Class II permit through the procedures specified below;
@@ -45,9 +46,11 @@ In taking action on an application for an expedited land division or middle hous
 d. Residential Areas Only.
 As specified in ORS 197, expedited land divisions shall only be approved in areas zoned for residential use.
 13. Development approval extensions as provided in Section 4.023.
-B. A Class II application shall be processed as an administrative action, with or without a public hearing, shall require public notice, and shall be subject to appeal or call-up, as noted below.
-Pursuant to Class II procedures set forth in Section 4.035, the Director shall approve, approve with conditions, deny, or refer the application to the Development Review Board for a hearing:
-1. Minor alterations to existing buildings or site improvements of less than 25 percent of the previous floor area of a building, but not to exceed 1,250 square feet, or including the addition or removal of not more than ten parking spaces.
+B. A Class II application shall be processed as an administrative action, with or without a public hearing, shall require public notice, and shall be subject to appeal or call-up as specified in
+Section 4.022 and noted below.
+Class II residential development applications shall be processed without a public hearing.
+Pursuant to Class II procedures set forth in Section 4.035, the Director shall approve, approve with conditions, deny, or refer the application to the Development Review Board (as applicable) for a hearing:
+1. Minor alterations to existing buildings or site improvements of less than 25 percent of the previous floor area of a building, but not to exceed 10,000 square feet.
 Minor modifications to approved Architectural and Site Development Plans may also be approved, subject to the same standards.
 2. Residential accessory buildings or structures with less than 120 square feet of floor area located within the Willamette River Greenway Boundary pursuant to Section 4.500 and subject to the flood plain development standards of Section 4.172.
 Approval of such accessory structures in the Greenway shall be based on all of the following findings of fact:
@@ -62,13 +65,13 @@ The Director's letter and notice of decision shall be provided to the applicant,
 Attorney and the notice shall clearly state that the decision may be appealed in accordance with Section 4.022 (Appeal Procedures).
 A log of such interpretations shall be kept in the office of the Planning Department for public review.
 4. A permit to locate an accessory use on a lot adjacent to the site of the principal use.
-5. Subdivisions located within the Coffee Creek Industrial Design Overlay District and land partitions, other than expedited land divisions, pursuant to Section 4.210.
+5. Residential subdivisions, subdivisions located within the Coffee Creek Industrial Design Overlay District, and land partitions, other than expedited land divisions, pursuant to Section 4.210.
 Approval shall be based on all of the following findings of fact:
 a. The applicant has made a complete submittal of materials for the Director to review, as required in Section 4.210;
 b. The proposed plan meets the requirements of the Code regarding minimum lot size and yard setbacks;
-c. The approval will not impede or adversely affect the orderly development of any adjoining property or access thereto;
+c. The approval will not block the orderly development of any adjoining property or access thereto;
 d. The public right-of-way bordering the lots or parcels will meet City standards;
-e. Any required public dedications of land have been approved for acceptance by the City and will be recorded with the County prior to final plat approval;
+e. Any required public dedications of land have been approved for acceptance by the City and will be recorded with the County at the time of final plat approval;
 f. Adequate easements are proposed where an existing utility line crosses or encroaches upon any other parcel to be created by the partition;
 g. All public utilities and facilities are available or can be provided prior to the issuance of any development permit for any lot or parcel; and
 h. Roads extended or created as a result of the land division will meet City standards.
@@ -89,13 +92,14 @@ ix. the proposed use will not create an obstruction within a sight vision cleara
 x. the proposed use has the approval of the Fire Marshal.
 7. Solar access permits, as specified in Section 4.137.3.
 8. Class II Sign Permits.
-9. Site design review, as authorized in Section 4.400 for properties located within the Coffee Creek Industrial Design Overlay District, which satisfy all applicable standards and adjustment criteria in Section 4.134.10.
+9. Site design review, as authorized in Section 4.400 for residential development or properties located within the Coffee Creek Industrial Design Overlay District, which satisfy all applicable standards and adjustment criteria in Section 4.134.10.
 10. Review of Stage I and Stage II Planned Development applications for properties located within the Coffee Creek Industrial Design Overlay District, which satisfy all applicable standards and adjustment criteria in Section 4.134.
-11. Type B tree removal permits as provided in Section 4.600.
-12. Type C tree removal permits as provided in Section 4.600 for properties located within the Coffee Creek Industrial Design Overlay District.
-13. Architectural and site plans, including modifications and remodels, for multi-family residential structures in residential zones with seven or more units not subject to Site Design Review, meeting clear and objective zoning, siting, and design standards, and located on lots that have previously been legally created.
-This does not include review of Stage I and Stage II Planned Development Master Plans and Site Design Review of open space and other common improvements, which are subject to review by the
-Development Review Board.
+11. Review of Stage I and Stage II Planned Development applications for residential development which satisfy all applicable standards.
+12. Type B tree removal permits as provided in Section 4.600.
+13. Type C tree removal permits as provided in Section 4.600 for properties located within the Coffee Creek Industrial Design Overlay District or associated with applications for residential development.
+14. Architectural and site plans, including modifications and remodels, for multi-family residential structures in residential zones with seven or more units not subject to Site Design Review, meeting clear and objective zoning, siting, and design standards, and located on lots that have previously been legally created.
+15. Waivers, refinements, and variances for residential development subject to the criteria in Sections 4.119, 4.125, and 4.196.
+16. Zone Map Amendments that increase density for residential development.
 C. Other specific actions or duties delegated by Planning Commission or Development Review Board Resolution, or by order of the Council, setting forth the review procedure guided by clear and objective standards for administration.
 D. Administrative Relief: In issuing the permits in subsection "B," above, the Planning Director may grant limited relief in cases of hardship.
 The Director shall follow the Class II— Administrative Approval procedures to determine whether administrative relief shall be granted.
@@ -111,4 +115,4 @@ B. Reviewing proposed site development applications to determine whether suffici
 C. Reviewing and determining the adequacy of security provided in lieu of improvements for a development.
 D. Reviewing final plats for compliance with conditions of approval and City engineering standards.
 (Ord. No. 538, 2-21-2002; Ord. No. 557, 9-5-2003; Ord. No. 704, 6-18-2012; Ord. No. 812, 2-22-2018;
-Ord. No. 882, § 2(Exh. A), 10-2-2023; Ord. No. 892, § 2(Exh. A), 12-2-2024; Ord. No. 899, § 2(Exh. A), 8-4-2025)
+Ord. No. 882, § 2(Exh. A), 10-2-2023; Ord. No. 892, § 2(Exh. A), 12-2-2024; Ord. No. 899, § 2(Exh. A), 8-4-2025; Ord. No. 903, 6-15-2026)

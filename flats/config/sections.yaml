@@ -427,8 +427,11 @@ or/clackamas/wilsonville:
   # running header -- "§ 4.001 WILSONVILLE CODE" on the left page, "§
   # 4.001PLANNING AND LAND DEVELOPMENT" on the right, either without its
   # number on a contents page. Measured 2026-10-28 on every page start.
-  page_furniture: '^\s*(?:CD\s?4:\d+(?:\.\d+)?(?:\s?Supp\. No\. \d+)?|(?:§\s?4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT))\s*$'
-  page_head: '^\s*(?:§\s?4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT)\s*$'
+  # Supp. No. 7 (Ord. 903, 2026) prints the running head on its replaced
+  # pages with the section mark twice -- "§ § 4.131PLANNING AND LAND
+  # DEVELOPMENT" -- measured 2026-11-29: 33 page starts (FOLLOWUPS 218).
+  page_furniture: '^\s*(?:CD\s?4:\d+(?:\.\d+)?(?:\s?Supp\. No\. \d+)?|(?:(?:§\s?){1,2}4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT))\s*$'
+  page_head: '^\s*(?:(?:§\s?){1,2}4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT)\s*$'
   # A division's title in capitals over its first section: "ZONING", "LAND
   # DIVISIONS", "WILLAMETTE RIVER GREENW A Y" (letter-spaced as printed).
   # Measured 2026-10-28: 10, each over the section the contents list opens

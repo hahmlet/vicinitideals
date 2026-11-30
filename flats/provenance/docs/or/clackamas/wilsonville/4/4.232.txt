@@ -15,7 +15,6 @@ D. Evidence demonstrates how buildings or structures on a resulting middle housi
 E. Notes are added to the final plat indicating the following:
 1. Further division of the resulting middle housing land division units is prohibited;
 2. The approval of the middle housing land division is pursuant to ORS 92.010 to 92.192, as applicable.
-
 F . The Middle Housing Land Division is not used to create separate units of land for a two, three, or four-Unit Cluster Housing development on either of the following:
 1. On land otherwise divisible through a partition or subdivision to create lots for detached single-family homes; or
 2. On lots in subdivisions or partitions recorded in the prior 24 month period unless the average size of the resulting land division units, determined by adding the areas of land division units and dividing by the number of land division units, is 60 percent or less of the minimum lot size in the zone.
@@ -32,10 +31,10 @@ B. Not be further divisible.
 (.05) Procedures and Requirements for Expedited Land Divisions and Middle Housing Land Divisions.
 A. Expedited Land Divisions and Middle Housing Land Divisions for new middle housing, shall be subject to the same procedures and requirements as conventional land divisions, with the following exceptions:
 1. The Planning Director shall have the authority to approve, conditionally approve, or deny tentative plat applications through the Administrative Review procedures of
-Section 4.035. The Director shall not refer an application for an expedited land division to the Development Review Board for hearing and the Board shall not have the authority to call up the decision of the Director for review .
+Section 4.035. The Director shall not refer an application for an expedited land division to the Development Review Board for hearing and the Board shall not have the authority to call up the decision of the Director for review.
 2. The Director shall render a decision on an expedited land division within 30 days of a complete filing, unless a time extension has been requested by the applicant.
 3. Appeals of the decisions of the Director on expedited land divisions shall be heard by a referee who has been retained by the City for the purpose of considering such appeals.
-Decisions of the referee shall be final and the City Council shall not have the authority to call up such decisions for review .
+Decisions of the referee shall be final and the City Council shall not have the authority to call up such decisions for review.
 4. The referee shall render a decision on an expedited land division or middle housing land division appeal within 63 days of a complete filing, unless a time extension has been requested by the applicant.
 B. Middle Housing Land Division occupied by existing middle housing or an Accessory Dwelling Unit and the associated primary dwelling shall be subject to the same procedures and requirements as partitions.
 C. For either process described in A. and B., an applicant may submit multiple tentative middle housing land divisions within the same recorded subdivision or partition plat as a single application.

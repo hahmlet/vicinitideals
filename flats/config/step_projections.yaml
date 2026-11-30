@@ -532,7 +532,7 @@ jurisdictions:
       yards:
         front: {from_line: "ten feet"}
         street_side: {from_line: "ten feet"}
-      cite: "or/clackamas/wilsonville/4.planning.txt#L15934,L15943,L15945-L15947"
+      cite: "or/clackamas/wilsonville/4.planning.txt#L16010,L16019,L16021-L16023"
       quote:
         - "B. Into any required yard, adjoining a street or tract with a private drive:"
         - "2. An uncovered porch, terrace, or patio extending no more than two and one-half feet"
@@ -544,7 +544,7 @@ jurisdictions:
       zones: [V]
       yards:
         front: {from_line: "8 ft."}
-      cite: "or/clackamas/wilsonville/4.planning.txt#L4984,L5006,L5021-L5023,L5030-L5031"
+      cite: "or/clackamas/wilsonville/4.planning.txt#L5034,L5056,L5071-L5073,L5080-L5081"
       quote:
         - "Porches, stoops, decks, canopies, balconies, bay windows, chimneys, awnings, and other building projections may encroach to within 8 ft. of the Public Way."
   or/clackamas/tualatin:

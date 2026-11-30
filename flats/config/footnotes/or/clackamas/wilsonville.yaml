@@ -75,7 +75,7 @@ notes:
   # and comes from 4.127(.02)B.1.a.ii -- "quadplexes are not permitted". A
   # note about how a master plan meets a minimum cannot permit a use the zone
   # prohibits.
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L250"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L251"
     digest: "ae0097e7a0bb"
     state: dismissed
     reason: >-
@@ -83,7 +83,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L257"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L258-L259"
     digest: "9b9181572c4f"
     state: dismissed
     reason: >-
@@ -91,7 +91,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L259"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L260"
     digest: "4e2786600854"
     state: dismissed
     reason: >-
@@ -99,7 +99,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L260"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L261"
     digest: "5c3b5b22af37"
     state: dismissed
     reason: >-
@@ -107,7 +107,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L261"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L262"
     digest: "9d4e6599b39f"
     state: dismissed
     reason: >-
@@ -115,7 +115,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L262"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L263"
     digest: "4730b020d36c"
     state: dismissed
     reason: >-
@@ -123,7 +123,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L263"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L264"
     digest: "77a5a639f6bc"
     state: dismissed
     reason: >-
@@ -131,7 +131,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L267"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L268"
     digest: "f5c49ec693a0"
     state: dismissed
     reason: >-
@@ -139,7 +139,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L271"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L272"
     digest: "2c3e918c8cd0"
     state: dismissed
     reason: >-
@@ -147,7 +147,7 @@ notes:
       unit mix; nothing in its notes permits a use, and the value they govern
       is a prohibition stated in 4.127(.02)B.1.a.ii
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L272"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L273"
     digest: "8e88f1aab514"
     state: dismissed
     reason: >-
@@ -159,7 +159,7 @@ notes:
   #
   # Ruled one at a time. This is the table the whole zone is read from, and
   # the notes are where most of what it says about a townhouse lives.
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L494"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L495"
     digest: "fa55835adb9f"
     state: dismissed
     reason: >-
@@ -169,7 +169,7 @@ notes:
       enforces, so declining the relief can only call a lot too small -- never
       buildable when it is not
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L495"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L496"
     digest: "7bc9e14efc98"
     state: encoded
     encoded_as: "min_lot_sqft variant, when [unit_lots], 1,500 sq ft"
@@ -177,7 +177,7 @@ notes:
       note B states the townhouse minimum lot size for all sub-districts, and
       it is the number the split-plat path is screened against
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L496"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L497"
     digest: "a71324764e2a"
     state: dismissed
     reason: >-
@@ -187,14 +187,14 @@ notes:
       besides. If the sub-district a lot sits in becomes knowable, this note
       is an encoding rather than a dismissal
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L497"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L498"
     digest: "e69c1262c142"
     state: dismissed
     reason: >-
       note D states the minimum lot size for a triplex, which is not the
       housing type this screen places
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L498-L499"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L499-L500"
     digest: "01663669556d"
     state: dismissed
     reason: >-
@@ -202,7 +202,7 @@ notes:
       are built, and exempts cottage clusters outright. Both loosen a ceiling
       this screen enforces, and the pod is one building
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L500"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L501"
     digest: "9c897ef423ce"
     state: dismissed
     reason: >-
@@ -210,7 +210,7 @@ notes:
       relaxes the setback for a projection the pod does not have, and the
       envelope is screened against the unrelaxed number
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L501"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L502-L503"
     digest: "a5381e9cff3c"
     state: encoded
     encoded_as: "setback_garage_entrance_ft variant, when [abuts_alley], 18 ft"
@@ -218,7 +218,7 @@ notes:
       note G sets the garage setback from an alley at 18 feet so a parking
       apron fits, which is the same 18 the table's own alley column prints
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L503"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
     digest: "84c9cfab8151"
     state: dismissed
     reason: >-
@@ -227,7 +227,7 @@ notes:
       the zone. A relief on a ceiling nobody is testing against changes no
       answer
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L505"
     digest: "9f937f4da067"
     state: encoded
     encoded_as: "min_lot_width_ft and min_frontage_ft variants, when [unit_lots], 20 ft"
@@ -237,7 +237,7 @@ notes:
       it out as lot width and street frontage together, so the 20 ft is
       carried into both fields
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L505-L506"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L506-L507"
     digest: "bef8175d7056"
     state: dismissed
     reason: >-
@@ -247,7 +247,7 @@ notes:
       condition is one this screen observes -- declining them costs a lot
       called too narrow, never a lot called buildable that is not
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L507-L508"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L508-L509"
     digest: "950f8fbeb718"
     state: unmeasured
     fact: access_easement
@@ -257,7 +257,7 @@ notes:
       easement line sits inside the lot, so the envelope starts further in
       than the plat suggests and by a distance nothing here holds
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L509"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
     digest: "d8f9534c7134"
     state: dismissed
     reason: >-
@@ -265,7 +265,7 @@ notes:
       accessory dwelling units, neither of which is the housing type this
       screen places
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
     digest: "ef5b0c4618ba"
     state: encoded
     encoded_as: >-
@@ -279,7 +279,7 @@ notes:
       frontage half of the large-lot test -- 70 ft or wider -- is dropped, so
       the band fires on area alone, which is the stricter reading
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L512"
     digest: "c62c02dbe9c5"
     state: dismissed
     reason: >-
@@ -288,7 +288,7 @@ notes:
       this screen places and a measurement that only helps a lot meet the
       standard
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L512"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L513"
     digest: "53e21f616110"
     state: dismissed
     reason: >-
@@ -299,7 +299,7 @@ notes:
       unit its own apron would fail it, and would have to be caught where the
       plan is drawn
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L513"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L514"
     digest: "8be9bb18ea5b"
     state: unmeasured
     fact: sidewalk_easement
@@ -368,7 +368,7 @@ notes:
   # it is the same Urban Form Type question, because the maximum is 10 ft in
   # Type 1, 25 ft in Type 2 and none at all in Type 3.
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L585-L586"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L586-L588"
     digest: "e189e647d3f2"
     state: dismissed
     reason: >-
@@ -381,7 +381,7 @@ notes:
       settled false and the Urban Form Type is not a thing this system can
       look up
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L588"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L589"
     digest: "46324fcfec77"
     state: dismissed
     reason: >-
@@ -393,7 +393,7 @@ notes:
       against a side yard the code does not ask for there. Declining it costs
       a lot called too narrow, never a lot called buildable that is not
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L589"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L590"
     digest: "202389e0afee"
     state: dismissed
     reason: >-
@@ -401,7 +401,7 @@ notes:
       maximum lot coverage standard. Neither is the housing type this screen
       places, and an exemption is a relief besides
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L590"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L591"
     digest: "6896378388dc"
     state: dismissed
     reason: >-
@@ -413,7 +413,7 @@ notes:
       already tests the parent footprint, so the note describes what is
       already done rather than changing it
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L591"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L592"
     digest: "630c2a9fdd6c"
     state: dismissed
     reason: >-
@@ -427,7 +427,7 @@ notes:
       cannot hold, since it is a maximum and a minimum at once and it depends
       on a site plan rather than on the lot
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L595"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L596"
     digest: "f4708818c45c"
     state: dismissed
     reason: >-
@@ -438,7 +438,7 @@ notes:
       the building rather than of the lot. The pod is 56 ft or 80 ft wide
       depending on the catalog entry, so it would land in either branch
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L596"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L597-L598"
     digest: "e1c3133f21f9"
     state: dismissed
     reason: >-
@@ -449,7 +449,7 @@ notes:
       here for the alternative to be an alternative to, and the note is a
       relief in any case
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L601"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L602"
     digest: "fed2bdf91340"
     state: dismissed
     reason: >-
@@ -457,7 +457,7 @@ notes:
       accessory dwelling units, neither of which is the housing type this
       screen places
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L602"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L603"
     digest: "d7759dc62c12"
     state: dismissed
     reason: >-
@@ -466,10 +466,10 @@ notes:
       R-5 Small Lot from 4,000, R-7 Medium from 6,000, R-10 Large from 8,000.
       It is a cross-reference from Table 8B to the table this zone is already
       encoded from, and it reaches only detached units. A quadplex is four
-      attached dwelling units on a single lot by 4.001(251), so the row it
+      attached dwelling units on a single lot by 4.001(252), so the row it
       names is not this one
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L631"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L632"
     digest: "0d79d69dbc77"
     state: dismissed
     reason: >-
@@ -479,7 +479,7 @@ notes:
       already carried on setback_garage_entrance_ft. Nothing here to encode,
       and nothing lost
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L632"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L633-L634"
     digest: "63d7765cfe13"
     state: dismissed
     reason: >-
@@ -491,7 +491,7 @@ notes:
       application. The 6 ft it modifies is not encoded either, being a Type 1
       figure
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L635"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L636"
     digest: "b8e593b3ad0f"
     state: dismissed
     reason: >-
@@ -500,7 +500,7 @@ notes:
       whole of it. It relieves a maximum, and this layer holds no maximum
       setback for RN to relieve
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L636"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L637-L638"
     digest: "3472b812871b"
     state: dismissed
     reason: >-
@@ -510,7 +510,7 @@ notes:
       maximum against a minimum that would otherwise be unsatisfiable, and it
       relieves the maximum. Neither figure is encoded for RN
 
-  - quote: "or/clackamas/wilsonville/4/4.127.txt#L638"
+  - quote: "or/clackamas/wilsonville/4/4.127.txt#L639"
     digest: "e7443396d4ac"
     state: dismissed
     reason: >-
@@ -533,8 +533,8 @@ notes:
   # The ground is now stronger than the one they stood on, and it is a decision
   # rather than an absence. 4.132(.02) is the list of uses permitted anywhere
   # in Town Center and its only residential entry is B, "Multiple-family
-  # Dwelling Units". 4.001(96) defines that term as multiple units on one lot
-  # where the units are NOT middle housing, and 4.001(181) puts the quadplex
+  # Dwelling Units". 4.001(97) defines that term as multiple units on one lot
+  # where the units are NOT middle housing, and 4.001(182) puts the quadplex
   # inside middle housing. The one housing type Town Center permits is the one
   # this product is not, so no dimensional standard in 4.132 reaches this
   # building and none of its footnotes can move a number that binds it.
@@ -552,24 +552,24 @@ notes:
   # with no detached housing in it -- these eight reopen again, and this time
   # the dimensions are in 4.132(.06) and (.07) waiting to be read.
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L191-L192"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L189-L190"
     digest: "9ab685488fe9"
     state: dismissed
     reason: >-
       note 1 of Table 1 counts the landscaping area inside the sidewalk width
       and requires root barriers or structural soils in tree wells. A public
       realm standard about what goes in the right of way, not a standard on
-      the lot; and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      the lot; and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L193"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L191"
     digest: "335b4fab39a2"
     state: dismissed
     reason: >-
       note 2 permits at most two parklets per block per side of street. A
       parklet occupies on-street parking spaces, which are not the off-street
-      stalls this screen fits; and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      stalls this screen fits; and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L242-L243"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L241-L242"
     digest: "6e789cafee3d"
     state: dismissed
     reason: >-
@@ -577,9 +577,9 @@ notes:
       buildings in the district. It is an applicability sentence, and while it
       was open it was the reason the unencoded zone was a gap rather than a
       non-question: the standards apply in full to exactly what this screen
-      places. What it does not do is create a use. the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      places. What it does not do is create a use. the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L244"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L243"
     digest: "01cdc76bc62e"
     state: dismissed
     reason: >-
@@ -588,27 +588,28 @@ notes:
       then permits front setbacks used for seating or other active frontage.
       A maximum setback is a real constraint on a building placed by fixed
       dimensions and setback_front_max_ft exists to hold one, so this is
-      dismissed on the use and not on the dimension: the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      dismissed on the use and not on the dimension: the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L248-L249"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L247-L248"
     digest: "4c5ef80a9aad"
     state: dismissed
     reason: >-
       note 3 requires second and higher storeys to be useable and forbids
       false fronts. It polices a design dodge around the two-storey minimum
-      rather than stating a dimension, and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      rather than stating a dimension, and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L250"
-    digest: "3119d5e4524b"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L249"
+    digest: "6cf95a1a5d09"
     state: dismissed
     reason: >-
-      note 4 grants one extra storey in MSD, MU and C-MU where a quarter of
-      the bonus floor area is affordable for ten years at 80 percent of median
-      family income. A height bonus is relief and this two-storey building
-      does not need it. It was flagged to be read again the day TC was
-      encoded; it has been, and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      note 4 reads "Reserved." since Supp. No. 7 (Ord. 903, 2026): the
+      affordable-housing extra storey it used to grant in MSD, MU and C-MU is
+      gone, so there is no standard here to apply. Re-ruled 2026-11-29
+      (FOLLOWUPS 218); it was relief this two-storey building never needed, and
+      the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B
+      with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L251"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L250"
     digest: "a1c54d894de5"
     state: dismissed
     reason: >-
@@ -616,9 +617,9 @@ notes:
       floor height minimum. That exemption is what makes a residential
       building possible in the district at all, since a 15 ft ground floor
       under a two-storey minimum would put the roof above this pod's 26 feet.
-      It relieves rather than binds, and in any case the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      It relieves rather than binds, and in any case the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
-  - quote: "or/clackamas/wilsonville/4/4.132.txt#L252-L253"
+  - quote: "or/clackamas/wilsonville/4/4.132.txt#L251-L252"
     digest: "8bc467ec570b"
     state: dismissed
     reason: >-
@@ -628,7 +629,7 @@ notes:
       standard in this table most likely to refuse a four-unit building: four
       units at 40 per acre needs a lot no larger than 4,356 sq ft.
       min_density_du_per_acre and min_units_at_trigger both exist, so this one
-      is dismissed on the use alone and would otherwise be encoded: the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(96)), so no standard of 4.132 reaches this building
+      is dismissed on the use alone and would otherwise be encoded: the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
   # --- Section 4.155 Table 5, the parking maximums --------------------
   #
@@ -639,13 +640,13 @@ notes:
   # exemptions on the layer defaults; see the jurisdiction file.
   #
   # Table 5's residential row a.1 is "Single-family dwelling units, middle
-  # housing" and its maximum reads "No Limit". 4.001(181) makes middle housing
+  # housing" and its maximum reads "No Limit". 4.001(182) makes middle housing
   # the class containing quadplexes and townhouses. The table has no
   # auto-minimum column at all -- its two columns are PARKING MAXIMUMS and
   # BICYCLE MINIMUMS -- and 4.154(F) refers to minimum parking requirements
   # only in the past tense.
 
-  - quote: "or/clackamas/wilsonville/4/4.155.txt#L294"
+  - quote: "or/clackamas/wilsonville/4/4.155.txt#L288"
     digest: "7676a5b173e7"
     state: dismissed
     reason: >-
@@ -654,7 +655,7 @@ notes:
       square feet, two orders of magnitude under the trigger, and the standard
       is a ratio between two areas rather than a stall count
 
-  - quote: "or/clackamas/wilsonville/4/4.155.txt#L295"
+  - quote: "or/clackamas/wilsonville/4/4.155.txt#L289"
     digest: "807e6272db7d"
     state: dismissed
     reason: >-

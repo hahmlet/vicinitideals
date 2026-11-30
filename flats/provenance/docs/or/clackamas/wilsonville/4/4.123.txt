@@ -1,5 +1,5 @@
 Section 4.123. Old Town Residential (OTR) Zone.
-(.01) Purpose: The purpose of this zone is to provide for standards and a simplified review process for small-scale residential development in the Old T own Neighborhood.
+(.01) Purpose: The purpose of this zone is to provide for standards and a simplified review process for small-scale residential development in the Old Town Neighborhood.
 Developments in the 'OTR' zone are not intended to be Planned Developments.
 (.02) Residential Densities: This zone falls within the six to seven units per acre Comprehensive Plan Density Range district thus allowing a maximum of 7.5 units per acre of Gross Development Area and requiring a minimum of six units per acre of Gross Development Area.
 Accessory Dwelling Units are not included in density calculations.
@@ -31,14 +31,14 @@ a. For two attached units: minimum 3,000 square feet
 b. For three attached units: minimum 5,000 square feet
 c. For four attached units: minimum 7,000 square feet.
 (.06) Design and Siting Standards:
-A. Development shall comply (except as noted in 1. and 2. below) with the standards of the Old T own Residential Design Standards Book including but not limited to architectural design, height, setbacks, and lot coverage.
-1. An applicant for a remodel of and/or addition to structures existing prior to December 1, 2017 may elect to match the existing design of the structure rather than comply with the architectural design standards of the Old T own Residential Design Standards Book if all of the following are met:
+A. Development shall comply (except as noted in 1. and 2. below) with the standards of the Old Town Residential Design Standards Book including but not limited to architectural design, height, setbacks, and lot coverage.
+1. An applicant for a remodel of and/or addition to structures existing prior to December 1, 2017 may elect to match the existing design of the structure rather than comply with the architectural design standards of the Old Town Residential Design Standards Book if all of the following are met:
 a. The height of the structure remains the same and any additions do not exceed the height of the existing structure;
 b. The roof pitch on the existing portion of the structure remains the same and is matched for additions involving facades facing a street or public open space;
 c. All exterior materials are substantially similar in style and texture to the existing materials on the structure;
 d. For facades of the structure facing a street or public open space (does not include alleys) all architectural elements, such as windows, doors, porches, dormers, details, etc. are kept the same, or in the case of extending out a wall during an addition, reproduced; and
-e. Setbacks and lot coverage set in the Old T own Residential Design Standards are met or maintain current legal non-conforming status.
-2. Accessory structures less than 120 square feet and ten feet in height are not subject to the Old T own Residential Design Standards but rather the standards of the underlying zone.
+e. Setbacks and lot coverage set in the Old Town Residential Design Standards are met or maintain current legal non-conforming status.
+2. Accessory structures less than 120 square feet and ten feet in height are not subject to the Old Town Residential Design Standards but rather the standards of the underlying zone.
 B. The following standards shall apply to Accessory Dwelling Units (ADU's) within the "OTR" Zone to ensure smaller bulk of residential buildings consistent with the historic character of the neighborhood.
 Where these standards differ from those of Subsection 4.113(.10), including size and design, these standards take precedence.
 All other standards of Subsection 4.113(.10), including but not limited to number of ADU's and review process, continue to apply .

@@ -1,11 +1,11 @@
-Section 4.184. Conditional Use Permits—Authorization.
+Section 4.184.  Conditional Use Permits—Authorization.
 (.01) Conditional Use of property may be granted by the Development Review Board after concluding a public hearing as provided in Section 4.013.
 A land use that is "conditional" is one that is generally not compatible with surrounding uses unless mitigating conditions of approval are established.
 In
 acting on applications for Conditional Use Permits, the DRB may establish conditions of approval that are found to be necessary to implement the Comprehensive Plan or to assure compliance with the standards of this Code, based on information in the record.
 A. Authorization to Grant or Deny Conditional Uses: A conditional use listed in this ordinance shall be permitted, altered, or denied in accordance with the standards and procedures of this
 Section. In judging whether a conditional use permit shall be approved, or determining appropriate conditions of approval, the Development Review Board shall weigh the proposal's positive and negative features that would result from authorizing the particular development at a location proposed, and to approve such use, shall find that the following criteria are either met, can be met by observance of conditions, or are not applicable:
-1. The proposal will be consistent with the provisions of the Comprehensive Plan and the requirements of Chapter 4 of the Wilsonville Code and other applicable policies of the City .
+1. The proposal will be consistent with the provisions of the Comprehensive Plan and the requirements of Chapter 4 of the Wilsonville Code and other applicable policies of the City.
 2. The characteristics of the site are suitable for the proposed use considering size, shape, design, location, topography, existence of improvements and natural features.
 3. All required public facilities and services exist, or will be provided, to adequately meet the needs of the proposed development.
 4. The proposed use will not alter the character of the surrounding area in a manner which substantially limits, or precludes the use of surrounding properties for the uses listed as permitted in the zone.
@@ -20,7 +20,7 @@ B. Condition Standards:
 4. Maximum Building Height: 50 feet.
 5. Minimum Depth: 125 feet.
 (.05) Conditional Use Regulations—Public, Private and Parochial Schools.
-A. Zone In Which Conditionally Permitted: Any .
+A. Zone In Which Conditionally Permitted: Any.
 (Public schools are permitted outright in any Public Facility zone.)
 B. Dimensional Standards:
 1. Minimum Land Area: Five acres, unless the Development Review Board finds a lesser area is appropriate to the use and the location.
