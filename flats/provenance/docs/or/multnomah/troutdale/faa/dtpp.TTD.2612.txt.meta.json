@@ -1,0 +1,6 @@
+{
+  "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dtpp/search/results/?cycle=2612&ident=TTD",
+  "retrieved": "2026-11-30",
+  "sha256": "b21110abb25f82212053de084f7c8eb8541ebd83236e922556b4f8a8c144b656",
+  "extractor": "flats-html-text/9"
+}
