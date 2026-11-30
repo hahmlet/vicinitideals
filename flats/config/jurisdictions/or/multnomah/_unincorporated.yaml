@@ -1857,6 +1857,62 @@ crossrefs:
     note: >-
       Gorge off-street parking, MCC 38.4100 through 38.4215 (38/38.3085.txt). GGR2 is refused, so
       no pod is parked under it.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Part 7":
+    outcome: procedure
+    note: >-
+      Conditional uses: "A multiplex dwelling structure under the provisions of Part 7 of this
+      Chapter, subject to the following findings" (39/39.4826.txt#L5-L6) and the conditional-use
+      lists of the other districts (39/39.4985.txt#L4-L5). Encoded as it reads: LR-5 and LR-7
+      quadplex_allowed false, true only on conditional_use with 39.4828's lot shapes or under state
+      middle housing law.
+  "39.7525":
+    outcome: other_building
+    note: >-
+      Community service uses (fire stations and the like): "39.7525(A) (minimum yards)"
+      (39/39.4220.txt#L101-L103) and community service uses in lieu of conditional use
+      (39/39.4230.txt#L108-L110).
+  "38.0530":
+    outcome: other_path
+    note: >-
+      Gorge review uses on GGR and GSR land "pursuant to MCC 38.0530 (B)" (38/38.3025.txt#L3-L4,
+      L89). GGR2 is refused: the only residential entry is one single-family dwelling per parcel
+      (38/38.3025.txt#L8; see 38.7000 and the GGR2 block).
+  "38.7085":
+    outcome: other_path
+    note: >-
+      The end of the NSA site review range "38.7000 through 38.7085" (38/38.3025.txt#L5-L6, L89),
+      ruled with 38.7000: GGR2 is refused.
+  "39.7200":
+    outcome: other_path
+    note: >-
+      Large fills, "as provided for in MCC 39.7200 through 39.7220" (39/39.4320.txt#L29-L30,
+      39/39.4370.txt#L21-L22): a grading permit, not a standard on the building.
+  "Part 9":
+    outcome: other_path
+    note: >-
+      Private streets approved under Part 9, the land division part (39/39.6560.txt#L2). The
+      sentence asks a 20 ft driveway where parking does not abut a public or approved private
+      street; the screen places the court off a public street and holds the 20 ft as encoded.
+  "Stormwater Management Manual":
+    outcome: other_path
+    note: >-
+      Portland's Stormwater Management Manual, cited in the 33.266 parking-lot landscaping text this
+      layer takes (33.266.txt#L488-L490); ruled as 17.38 is.
+  "660":
+    outcome: other_path
+    note: >-
+      OAR 660 Division 6 (forest lands): the recorded covenants for a large-acreage or template
+      dwelling in the forest zones (39/39.4085.txt#L34-L41, 39/39.4090.txt#L66-L68). Forest-zone
+      dwellings, a path the pod does not take.
+  "39.3070":
+    outcome: other_path
+    note: >-
+      Lots of record in the EFU zone: the tract test for a solar facility (39/39.4230.txt#L135-L136)
+      and the 80-acre new-parcel minimum and conveyance rule (39/39.4245.txt#L5,
+      39/39.4250.txt#L9-L10). Farm land divisions; and an existing taxlot is a lot of record here
+      (2026-10-21-existing-taxlots-are-lots-of-record).
 
 code:
 - id: "39.3140.lot-of-record"
@@ -1864,6 +1920,20 @@ code:
   title: "MCC 39.3140 Lot of Record - LR-5, LR-7, LR-10, MR-4"
   start: "§ 39.3140 LOT OF RECORD"
   end: "§ 39.3150 LOT OF RECORD"
+  extraction: plain
+  # One section, so the thinness guard would read it as a landing page.
+  allow_thin: true
+# FOLLOWUPS 105 round 6 (2026-11-29): the general lot-of-record test the
+# district sections cite. A lot of record is one that "satisfied all
+# applicable zoning laws and satisfied all applicable land division laws"
+# when created (39.3005.lot-of-record.txt#L1-L15). Not a screen field: an
+# existing taxlot is taken as a lot of record (2026-10-21-existing-taxlots-
+# are-lots-of-record).
+- id: "39.3005.lot-of-record"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.3005 Lot of Record - Generally"
+  start: "§ 39.3005"
+  end: "§ 39.3010"
   extraction: plain
   # One section, so the thinness guard would read it as a landing page.
   allow_thin: true

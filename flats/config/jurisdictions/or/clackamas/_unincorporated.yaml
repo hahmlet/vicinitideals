@@ -1917,9 +1917,11 @@ defaults:
   # one of the lot lines that would otherwise be a front lot line abuts a
   # collector, arterial, expressway, interstate, or other feature that
   # precludes motor vehicle access. In that case, the lot line where access
-  # is precluded is the rear lot line." Nothing measures street class, and
-  # the R zones state a rear (20) above the front (15), so the screen takes
-  # whichever end is the worse to lose.
+  # is precluded is the rear lot line." No through-lot value reads street
+  # class (the county's map, street_class_clackamas, is read by driveway
+  # spacing, not by this field; FOLLOWUPS 232 corrected "nothing measures
+  # street class" 2026-11-29), and the R zones state a rear (20) above the
+  # front (15), so the screen takes whichever end is the worse to lose.
   front_lot_line_through:
     value: both_unless_no_access
     cite: Clackamas ZDO 202, Lot Line, Front, exception 3, and Lot Line, Rear, exception 3, a through lot has two front lot lines unless one abuts a road that precludes access

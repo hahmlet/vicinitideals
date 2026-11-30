@@ -480,6 +480,12 @@ crossrefs:
       it closes: the sentence is about accessory dwelling units, and the division it names is
       the same one whose parking bands Table 1 copies and whose cap already sits over this
       layer as `preempts: cap`.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "5.200":
+    outcome: other_building
+    note: >-
+      Kiosks and mobile food vendors in the commercial use tables (3/3.320.txt#L30-L33).
 
 definitions:
   # "Lot, Corner. A lot at least two (2) adjacent sides of which abut streets
@@ -525,6 +531,20 @@ code:
     title: "TDC 5.020 Exceptions to Yard Requirements"
     start: "5.020  Exceptions to Yard Requirements."
     end: "5.030  Vertical Projections."
+    extraction: plain
+    # One section, so the thinness guard would read it as a landing page.
+    allow_thin: true
+  # FOLLOWUPS 105 round 6 (2026-11-29): the section the residential district
+  # standards send accessory structures to (3/3.130.txt#L22, L50, L76, L98,
+  # L160; 3/3.230.txt#L45). It governs "accessory structures affiliated with
+  # residential uses" (5.010.accessory-structures.txt#L1-L3); an attached
+  # garage is not accessory and takes the district's own standards (#L7-L9).
+  # The pod builds no accessory structure, so nothing here reaches the screen.
+  - id: "5.010.accessory-structures"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    title: "TDC 5.010 Accessory Structures"
+    start: "5.010  "
+    end: "5.020  Exceptions to Yard Requirements."
     extraction: plain
     # One section, so the thinness guard would read it as a landing page.
     allow_thin: true

@@ -753,6 +753,37 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch32-wra-steep-banks.geojson",
     ),
+    # West Linn's Willamette and Tualatin River Protection Area where it holds
+    # a Metro HCA (FOLLOWUPS 105, CDC 28 read 2026-11-09, mapped 2026-11-29).
+    # 28.030.A.3: "if all, or any part, of a lot or parcel is in the
+    # Willamette Greenway and Tualatin River Protection Area boundaries, and
+    # there are HCAs on the lot or parcel, a Willamette and Tualatin River
+    # Protection Area permit shall be required" (28.river-protection.txt#L75),
+    # a quasi-judicial review (28.060, #L175) whose criteria are judgement
+    # (28.110.A.2 "avoided to the greatest degree possible") with one measured
+    # rule the screen does not measure: once on HCA land the house and its
+    # impermeable surfaces may total 5,000 sq ft (28.110.B.1-2). The judgement
+    # path alone would be GREEN with a flag inside the UGB
+    # (2026-10-15-clear-objective-green-flag); the unmeasured 5,000 sq ft cap
+    # makes it the closer look the other river greenways are: YELLOW, never
+    # GREEN, never RED. A lot in the protection area with no HCA on it needs
+    # no permit (28.040.S, T), so the file is the protection area intersected
+    # with the HCAs: on the city's taxlots every lot holding both holds them
+    # together (scripts/flats_west_linn_river_protection.py says how).
+    Traced(
+        "west_linn_river_protection",
+        "West Linn's Willamette and Tualatin River Protection Area reaches this lot where it "
+        "holds habitat Metro maps for conservation, so building here needs the city's river "
+        "protection permit, a hearing that steers the house off the habitat and caps the house "
+        "and its paving on habitat land at 5,000 sq ft, which nobody has measured for this lot",
+        "WLCDC 28.030.A.3 (a protection area permit where any part of the lot is in the Willamette "
+        "Greenway and Tualatin River Protection Area boundaries and there are HCAs on the lot); "
+        "28.040.S-T (no permit where development keeps out of the HCAs); 28.060 (quasi-judicial, "
+        "Chapter 99); 28.110.A-B (HCAs avoided; on HCA land the home and its impermeable surfaces "
+        "total at most 5,000 sq ft)",
+        jurisdiction="west_linn",
+        file="or/clackamas/west-linn/ch28-river-protection-hca.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.

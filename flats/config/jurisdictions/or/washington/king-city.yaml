@@ -93,6 +93,14 @@ crossrefs:
       16.156.060 (L176-L184). The fourplex row is Y, allowed outright, in
       all four zones; the conditional path is not the pod's. (KTRC's
       conditional row is "Dwelling, multi", five or more units.)
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "16.178":
+    outcome: other_building
+    note: >-
+      Accessory dwelling units: Table 16.84.040's height row for "accessory structures and detached
+      accessory dwellings" (16.84/16.84.040.txt#L29-L33) and the 16.114.020 applicability list
+      (16.114/16.114.020.txt#L44).
 code:
 # Municode client King City, publication 3913 (the King City Municipal
 # Code, Title 16 the Community Development and Zoning Code), Supplement 16.

@@ -463,6 +463,8 @@ pytestmark = pytest.mark.unit
 # 314 -> 315 comments on 2026-11-29 (flats/mil-wl-read): Milwaukie's NOT ENCODED block for the
 # rest of 19.700 and PWS Section 5 (frontage work in the right-of-way, 5.0015, 5.0093, 19.708.5-.6,
 # the 5.0082 100 ft spacing parity rules out).
+# 314 -> 313 comments on 2026-11-29 (flats/bvt-street-type): Beaverton's 70.15.15.1 crossref note
+# no longer says "not traced" -- the Street Typology Diagram is traced (street-typology.geojson).
 EXPECTED = {"notes": 162, "comments": 313, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table

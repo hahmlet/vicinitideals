@@ -182,6 +182,7 @@ from flats.geom.active_frontage import FACTS as ACTIVE_FRONTAGE_FACTS, observed_
 from flats.geom.active_use import FACTS as ACTIVE_USE_FACTS, observed_active_use
 from flats.geom.first_floor_uses import CONDITION as FIRST_FLOOR_FACT, observed_first_floor_uses
 from flats.geom.street_types import CONDITION as STREET_TYPE_FACT, observed_street_types
+from flats.geom.street_typology import observed_typology
 from flats.geom import street_names
 from flats.geom.street_class import (
     LOCAL_STREET,
@@ -2649,6 +2650,9 @@ def lot_from_row(
         # Each of those streets' class rank, on the same chains in the same
         # order: which is the primary street of a corner lot (GDC 3.0100).
         street_line_ranks=street_line_ranks(edges),
+        # Each of those streets' Beaverton Downtown street type and S1 row,
+        # off the traced Figure 70.15.15.1 (flats.geom.street_typology).
+        street_line_typology=observed_typology(edges, _layer_id(row), row.get("zone")),
         durham_apron_clearance_ft=_finite(row.get("durham_apron_clearance_ft")),
         # Driveway spacing from intersections and along busy streets
         # (FOLLOWUPS 169): clear / blocked / unread, None where no rule.

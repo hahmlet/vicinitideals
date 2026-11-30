@@ -141,6 +141,7 @@ _LABELS: dict[str, str] = {
     "parking_area_frontage_front_yard": "parking share capped in the front yard(s)",
     "building_frontage_min_pct": "min. building share of street frontage",
     "building_frontage_min_pct_least": "min. building share of frontage (lowest street type)",
+    "building_frontage_min_pct_by_street_type": "min. building share of frontage, by street type",
     "building_frontage_other_pct": "min. building share of other street frontages",
     "building_frontage_through_one": "through lot owes the building share on one street",
     "building_frontage_less_drive": "driveway width comes off the frontage",
@@ -2050,6 +2051,25 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "building_frontage_min_pct_by_street_type",
+        "street_table",
+        "The share `building_frontage_min_pct` asks of each street TYPE, where "
+        "the code prints it by type and stretch and a traced map types the "
+        "lot's streets: Beaverton Downtown Table 70.20.05.4.A S1 by Figure "
+        "70.15.15.1 (Hall and Watson between Canyon and Fourth 90, Commercial "
+        "90, Local 75, Canyon between Rose Biggi and East 70, other Major 50, "
+        "...). Held as a list of [row as the code prints it, percent]; each of "
+        "the lot's streets names its row "
+        "(`LotFacts.street_line_typology`, flats/geom/street_typology.py), and "
+        "the primary frontage is the street of the highest type (70.15.15.1.B). "
+        "Read only where every street of the lot was typed and its row is "
+        "listed: the primary owes its own row's share (RED where no pod and no "
+        "row of pods could fill it), every other street its own row's share "
+        "for GREEN (never RED). Anything unread keeps `building_frontage_min_pct` "
+        "and `_least` as the band.",
+        False,
+    ),
+    FieldDef(
         "building_frontage_other_pct",
         "percent",
         "Least share of each OTHER street frontage -- a corner lot's side "
@@ -2699,6 +2719,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # the street frontage; most zones ask none.
         "building_frontage_min_pct",
         "building_frontage_min_pct_least",
+        "building_frontage_min_pct_by_street_type",
         "building_frontage_other_pct",
         "building_frontage_through_one",
         "building_frontage_less_drive",

@@ -506,6 +506,23 @@ crossrefs:
     outcome: misread
     note: >-
       "An illustration of garage door width is shown in Figure 18.640.6" (18.640/18.640.070.txt).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "18.240":
+    outcome: other_building
+    note: >-
+      Cottage clusters, a row of the housing-type tables (18.110/18.110.040.txt#L40,
+      18.120/18.120.040.txt#L36, 18.650/18.650.060.txt#L40). Another housing type; a second path
+      could only add permission.
+  "18.250":
+    outcome: other_building
+    note: >-
+      Courtyard units, a row of the same tables (18.110/18.110.040.txt#L41,
+      18.120/18.120.040.txt#L37, 18.650/18.650.060.txt#L41). Another housing type.
+  "18.260":
+    outcome: other_building
+    note: >-
+      Mobile home parks, a row of the same tables (18.110/18.110.040.txt#L42).
 definitions:
   # Read 2026-10-01 from 18.30, which is on disk whole
   # (tdc.18.30.definitions.txt).

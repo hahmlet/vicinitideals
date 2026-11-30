@@ -1329,6 +1329,14 @@ class LotFacts:
     #: (``building_frontage_corner``, GDC 3.0100). Empty where no map serves
     #: the lot, which leaves every street unranked.
     street_line_ranks: tuple[int | None, ...] = ()
+    #: Each of those streets' Beaverton Downtown street type off Figure
+    #: 70.15.15.1, on the same chains in the same order, as ``(street type,
+    #: S1 row)`` (:func:`flats.geom.street_typology.observed_typology`): the
+    #: row names the share ``building_frontage_min_pct_by_street_type`` asks
+    #: of that street, the type which street is the primary frontage. None on
+    #: a street the figure leaves undrawn or the trace did not read surely.
+    #: Empty outside Beaverton's Downtown zones.
+    street_line_typology: tuple[tuple[str, str] | None, ...] = ()
     #: A proved Durham apron clearance: pass clearance after ROW and curb-return
     #: allowances, or a centerline clearance proving failure. None if unmeasured
     #: or between those bounds (:data:`DRIVEWAY_NEAR_INTERSECTION_100FT`).
@@ -5079,6 +5087,14 @@ def _building_frontage(
         net = line - drive - min(plaza, line)
         return 100.0 if net <= 0 else min(100.0, 100.0 * face / net)
 
+    typed = _typed_needs(rules, lot, kept)
+    if typed is not None:
+        # Beaverton Downtown, every street typed off Figure 70.15.15.1: each
+        # street owes its own row's share and the primary is the highest type.
+        _typed_share(
+            rules, lot, design, beside, lines, typed, most, check, unchecked, unmeasured, counted=counted
+        )
+        return
     # The best any one placement could do, on the most lenient reading.
     best: tuple[float, float, float | None] | None = None
     for a, line in enumerate(lines):
@@ -5152,6 +5168,125 @@ def _building_frontage(
         unmeasured.add(BUILDING_FRONTAGE)
     else:
         unmeasured.add(FRONTAGE_STREET)
+
+
+def _typed_needs(
+    rules: ZoneResolution, lot: LotFacts, kept: Sequence[int]
+) -> tuple[tuple[float, ...], tuple[int, ...]] | None:
+    """Each street's share and the streets the code may make the primary,
+    where the zone prints the share by street type
+    (``building_frontage_min_pct_by_street_type``, Beaverton Downtown Table
+    70.20.05.4.A S1) and every street with a length was typed off the traced
+    figure (:attr:`LotFacts.street_line_typology`) with a row the table
+    lists; None otherwise, which leaves the zone's band.
+
+    The shares are indices into ``kept``'s streets. The primary is the
+    street of the highest type in 70.15.15.1.B's order (one street: that
+    street), every street sharing it where two are of one type ("the
+    primary street may be determined by the applicant")."""
+    from flats.geom.street_typology import primary_rank
+
+    table = rules.get("building_frontage_min_pct_by_street_type")
+    typology = lot.street_line_typology
+    if not isinstance(table, (list, tuple)) or len(typology) != len(lot.street_lines_ft) or not kept:
+        return None
+    shares = {str(r[0]): r[1] for r in table if isinstance(r, (list, tuple)) and len(r) == 2}
+    needs: list[float] = []
+    ranks: list[int] = []
+    for i in kept:
+        got = typology[i]
+        if got is None:
+            return None
+        kind, row = got
+        share = shares.get(row)
+        if isinstance(share, bool) or not isinstance(share, (int, float)):
+            return None
+        try:
+            ranks.append(primary_rank(kind))
+        except ValueError:
+            return None
+        needs.append(float(share))
+    top = min(ranks)
+    return tuple(needs), tuple(a for a, r in enumerate(ranks) if r == top)
+
+
+def _typed_share(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    design: Design,
+    beside: Beside | None,
+    lines: tuple[float, ...],
+    typed: tuple[tuple[float, ...], tuple[int, ...]],
+    most: Callable[[float, float], float],
+    check: Callable[..., None],
+    unchecked: list[str],
+    unmeasured: set[str],
+    *,
+    counted: Callable[..., None] | None = None,
+) -> None:
+    """:func:`_building_frontage` where every street's type was read
+    (:func:`_typed_needs`): Beaverton Downtown 70.20.05.4 S1 by Figure
+    70.15.15.1.
+
+    RED where, on every street the code may make the primary, one pod in
+    either orientation falls short of that street's own share and no row of
+    pods could fill it (:func:`_more_pods_fill`, which holds the lot out of
+    GREEN on :data:`MORE_BUILDINGS` instead). GREEN where the drawn plan
+    fills one such primary to its share and every other street to ITS OWN
+    full share. S2 lets one non-primary street that is not a Major Street
+    drop 25 points; that drop is not taken here, so a lot it alone would
+    pass is held, never passed (the stricter reading). Another street never
+    makes the lot RED, as under the band. Anything else is held out of GREEN
+    on :data:`BUILDING_FRONTAGE`: the street types are read, so what is left
+    is the placement."""
+    needs, primaries = typed
+    w, d = float(design.footprint.width_ft), float(design.footprint.depth_ft)
+    best: tuple[float, float, float] | None = None
+    for a in primaries:
+        for face in (w, d):
+            got = most(face, lines[a])
+            if best is None or got - needs[a] > best[0]:
+                best = (got - needs[a], got, needs[a])
+    assert best is not None
+    margin, primary, need = best
+    if margin < 0 and any(
+        _more_pods_fill(
+            rules, lot, design, beside, lines, need=needs[a], other=None, most=most, primaries=(a,)
+        )
+        for a in primaries
+    ):
+        unchecked.append(BUILDING_SHARE)
+        unmeasured.add(MORE_BUILDINGS)
+        return
+    if margin < 0:
+        check(BUILDING_SHARE, primary, need, is_maximum=False)
+        return
+    drawn = lot.building_frontage_pct
+    if drawn is None or len(drawn) != len(lines):
+        unchecked.append(BUILDING_SHARE)
+        unmeasured.add(BUILDING_FRONTAGE)
+        return
+    low = lot.building_frontage_least_pct
+    if low is not None and len(low) != len(drawn):
+        low = None
+
+    def passed(name: str, observed: float, least: float | None, threshold: float) -> None:
+        if counted is None or least is None:
+            check(name, observed, threshold, is_maximum=False)
+        else:
+            counted(name, observed, least, threshold, is_maximum=False)
+
+    for a in primaries:
+        rest = [b for b in range(len(drawn)) if b != a]
+        if float(drawn[a]) >= needs[a] and all(float(drawn[b]) >= needs[b] for b in rest):
+            passed(BUILDING_SHARE, float(drawn[a]), None if low is None else float(low[a]), needs[a])
+            if rest:
+                # The other street nearest its own share stands for them all.
+                b = min(rest, key=lambda j: float(drawn[j]) - needs[j])
+                passed(BUILDING_OTHER_SHARE, float(drawn[b]), None if low is None else float(low[b]), needs[b])
+            return
+    unchecked.append(BUILDING_SHARE)
+    unmeasured.add(BUILDING_FRONTAGE)
 
 
 def _stated_band(rules: ZoneResolution) -> float | None:

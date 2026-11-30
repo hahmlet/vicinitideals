@@ -570,6 +570,13 @@ crossrefs:
       MBP 64.210(4)(c): an expanded or new permitted use in the Tonquin overlay "must be
       reviewed according to TDC Chapter 32 (Procedures)" -- the review path, with no
       number in it (64.210.txt L32).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "53.410":
+    outcome: narrows_only
+    note: >-
+      "Height bonus available in limited locations, see TDC 53.410(1)" (53/53.300.txt#L38-L39). A
+      bonus only raises the height.
 
 definitions:
   # "Corner Lot. A lot abutting two intersecting streets other than an alley."

@@ -383,6 +383,19 @@ crossrefs:
       Nonconforming uses, cited in the definition of a lawful use ("or which is nonconforming
       pursuant to", 18.05/18.05.070.txt). Governs an existing nonconforming use, not new
       development of the pod.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "18.177":
+    outcome: other_building
+    note: >-
+      Marijuana facilities "subject to the provisions of Chapters 18.105 and 18.177 CMC"
+      (18.45/18.45.030.txt#L55, 18.55/18.55.030.txt#L61).
+  "18.75.0550":
+    outcome: misread
+    note: >-
+      Redline run-together in Ord. 2026-06: the struck "18.75.050" and the inserted "055" print as
+      one number, as in "CMC § 18.75.050055(C)" (ord.2026-06.18.75.txt#L74); the section,
+      "Development requirements for all uses", is held in the same document (#L130).
 code:
 # eCode360's print view of one chapter at a time, by guid. Plain HTML text,
 # one paragraph to a line. Read 2026-09-30.
@@ -616,7 +629,8 @@ private_drives:
     as a street it says so, and only for one section: "A private access
     shall be treated as a public street for the purpose of this section"
     (18.150.070 (B), 18.150.070.txt L14-L15), the clear vision
-    zone, which is not encoded.
+    zone, which `clear_vision` below draws (FOLLOWUPS 232: this said it was
+    unencoded until 2026-11-29).
 
 defaults:
   entrance_faces_street:
@@ -810,7 +824,9 @@ defaults:
 # it, three feet from any lot line (18.150.010.txt L25,L29,
 # L47).
 #
-# NOT ENCODED: 18.150.070, clear vision zones: a triangle of 15 feet along
+# 18.150.070 is now encoded in `clear_vision` below (FOLLOWUPS 232: until
+# 2026-11-29 this read "NOT ENCODED"; the first reading follows). Clear
+# vision zones: a triangle of 15 feet along
 # each leg from the projected curb lines at street intersections and at a
 # driveway "providing vehicular access to a public street", clear of
 # structures that would impede visibility (cmc.18.150.special-use.txt
@@ -818,8 +834,10 @@ defaults:
 # inside the front and street side yards wherever the lot line is at least
 # a few feet behind the curb. Recorded.
 #
-# NOT ENCODED: 18.143.050 (C)(1), driveway spacing "in accordance with
-# adopted public works standards" (18.143.050.txt L24-L27); and
+# 18.143.050 (C)(1), driveway spacing "in accordance with adopted public
+# works standards" (18.143.050.txt L24-L27), is now encoded in
+# flats/config/driveway_spacing.yaml from Public Works Standards 2.c (until
+# 2026-11-29 this read "NOT ENCODED"; FOLLOWUPS 232); and
 # in A-2 and CR, "No entrance or exit shall be located closer than 100 feet
 # to any intersection of a public street, unless there is no reasonable
 # alternative" (A-2 L302, CR L304). A curb-return distance nothing measures;

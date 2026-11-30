@@ -58,7 +58,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, Sequence
 
-from flats.encode.crossrefs import _HEADING, _cited_lines, _doc_ids
+from flats.encode.crossrefs import _HEADING, LIKE, _cited_lines, _doc_ids
 from flats.encode.extract import _subject
 from flats.provenance.sections import printed
 from flats.provenance.store import ProvenanceStore
@@ -105,13 +105,32 @@ _DEFINITION = re.compile(r"^(?:means|refers to|shall mean)\b", re.I)
 #:
 #: A ledger that counts what nobody has read is only as honest as its definition
 #: of "read", and a silent zero is the answer it must never give cheaply.
+#:
+#: A bare "65%" and a foot mark are the 2026-11-29 repair (FOLLOWUPS 232). The
+#: word boundary closing the unit group sat after "%" too, and a boundary
+#: needs a word character on one side: "65%" at the end of a line, or "65% of
+#: the lot", has none, so only a "%" glued to a following word ever matched.
+#: Fairview's Table 19.30.030 prints its impervious-area cap as bare "65%"
+#: cells and the ledger listed none of them, beside a cap nothing encodes.
+#: Canby prints its driveway spacing as "50'", a unit this pattern did not
+#: know. A foot mark is a prime or an apostrophe after the digits and before
+#: no letter, which "1990's" is not.
 MEASURE = re.compile(
-    r"\(?\d[\d,]*(?:\.\d+)?\)?\s*(?:ft\.?|feet|foot|%|percent|percentage points|"
+    r"\(?\d[\d,]*(?:\.\d+)?\)?\s*(?:(?:ft\.?|feet|foot|percent|percentage points|"
     r"sq\.?\s*ft|square feet|stories|storeys|degrees?|units? per acre|du/acre)\b"
+    r"|%|(?<=\d)[′'’](?![A-Za-z′'’]))"
     r"|\((?:ft|feet|percent|degrees|square feet|acres|stories|storeys|"
     r"dwelling units per acre|units per acre)\)",
     re.I,
 )
+
+#: A label line that names only the unit its column is printed in -- "(feet)"
+#: under "Minimum Lot Width at building Line/Minimum" / "Street Frontage of
+#: Lot" -- names its field on the lines above it, where a linearised table
+#: header wraps (Wilsonville 4.124 Table 2, FOLLOWUPS 232). Read alone it
+#: named no field, and every "(feet)" in a document was one row.
+_UNIT_ONLY = re.compile(r"^[^\d]*$")
+LABEL_REACH = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -218,15 +237,13 @@ def uncited(
         }
         quoted.discard("")
 
-        seen: dict[str, int] = defaultdict(int)
-        first: dict[str, Uncited] = {}
+        seen: dict[tuple[str, str], int] = defaultdict(int)
+        first: dict[tuple[str, str], Uncited] = {}
         for n, raw in enumerate(lines, start=1):
             text = " ".join(raw.split())
             if not text or not MEASURE.search(text):
                 continue
             if text in quoted:
-                continue
-            if any(abs(n - c) <= READ_WINDOW for c in here):
                 continue
             if _DEFINITION.match(text):
                 # A glossary body, which has its own subsystem: the definitions
@@ -235,12 +252,28 @@ def uncited(
                 # height 4.5 ft" is not an unread height standard.
                 continue
             field = _subject(text) or ""
+            if not field and _UNIT_ONLY.match(text):
+                above = [" ".join(x.split()) for x in lines[max(0, n - 1 - LABEL_REACH) : n - 1]]
+                field = _subject(" ".join([*above, text])) or ""
+            # A cited line is read for the standards somebody quoted from it,
+            # not for every standard it prints (FOLLOWUPS 232). Wilsonville's
+            # PDR rows carry lot width and depth beside the frontage figure
+            # that was quoted, and the row counted as read. A line naming a
+            # field nobody cited within reach is still unread; a line naming
+            # none is read by any citation beside it, as before.
+            near: set[str] = set()
+            for c in here:
+                if abs(n - c) <= READ_WINDOW:
+                    near |= here[c]
+            if near and (not field or field in near or LIKE in near):
+                continue
             refused = not field and _prose(text, wrapped[n - 1] if wrapped else None)
             if refused != prose_only:
                 continue
-            seen[text] += 1
+            key = (text, field)
+            seen[key] += 1
             first.setdefault(
-                text,
+                key,
                 Uncited(
                     layer=layer.layer,
                     path=path,
@@ -250,8 +283,8 @@ def uncited(
                     text=text[:200],
                 ),
             )
-        for text, count in seen.items():
-            row = first[text]
+        for key, count in seen.items():
+            row = first[key]
             rows.append(
                 Uncited(
                     layer=row.layer,

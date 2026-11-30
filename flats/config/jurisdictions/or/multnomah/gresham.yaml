@@ -1709,6 +1709,37 @@ crossrefs:
     note: >-
       "See also Section 3.0204, Classifying a Use" (3.0103): how the Manager classifies an
       unlisted use. The pod's use is listed; a procedure.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      Of the 62 mentions, the two that reach the lot are held: curb cuts "shall comply with the
+      Public Works Standards" (4/4.0440.txt#L9) and the clear vision area "described in the Public
+      Works Standards (6.04)" (9/9.0201.txt#L5, 9/9.0202.txt#L4) are PWS 6.03 Driveways and 6.04
+      Clear Vision Areas, declared here as pws.6.03-6.04 and encoded. The rest are street design
+      inside the right-of-way: lighting, crosswalk pavers, street cross-sections, green streets and
+      intersection spacing (4/4.1242.txt#L15-L30, 4/4.1141.txt#L1-L7, 4/4.1102.txt#L40-L41,
+      9.0700.future-street-plans.txt#L66), and the definition (3/3.0103.txt#L814-L816). An existing
+      lot dedicates and builds nothing (2026-10-02-existing-lot-dedicates-nothing).
+  "4.0131":
+    outcome: misread
+    note: >-
+      Table 4.0131, Minimum Setbacks in Residential Districts, is printed inside held 4.0130
+      (4/4.0130.txt#L147, notes #L172-L173) and encoded from there; 4.0430 note 14 sends CMF middle
+      housing to it (4/4.0430.txt#L162).
+  "9.0100":
+    outcome: read
+    note: >-
+      Section 9.0100 Buffering and Screening is held (9/9.0100.buffering.txt, its heading prints as
+      "SECTION 9.0100") and encoded in flats/config/lot_line_buffers.yaml since 2026-11-28; see the
+      9.0100.buffering declaration. The mentions are Table 4.0130 row M and Table 4.0330 row J
+      (4/4.0130.txt#L125-L126, 4/4.0330.txt#L17, L26).
+  "9.08515":
+    outcome: misread
+    note: >-
+      "9.0851" with footnote mark 5 run onto it in Table 4.0430's parking row, beside "9.08514, 5"
+      (4/4.0430.txt#L97-L99); 9.0851 is held (9/9.0851.txt).
 code:
   # The city hosts the Development Code as one PDF per section series,
   # served plain (no impersonation). Layout extraction is clean (no

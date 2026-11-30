@@ -931,6 +931,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
+        "west_linn_river_protection": "",
     }
     import flats.score.screen as screened
 
@@ -1312,6 +1313,78 @@ def test_a_wilsonville_lot_in_the_greenway_is_a_closer_look_and_never_green() ->
     assert traced_permits_on(lot(far)) == ()
     facts = lot_from_row(lot(square_at(city))).facts
     assert facts.resource_permits == key
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
+WL_CH28_FILE = "or/clackamas/west-linn/ch28-river-protection-hca.geojson"
+
+
+def test_west_linn_river_protection_is_the_city_area_where_it_holds_an_hca() -> None:
+    """WLCDC 28.030.A.3: a lot in the Willamette and Tualatin River Protection
+    Area that holds an HCA needs the Chapter 28 permit (FOLLOWUPS 105 round 6).
+    The file is the city's protection area intersected with Metro's HCA
+    classes, EDGE_FT 0, and it says so. No ruling makes it RED."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "west_linn_river_protection"]
+    assert area.jurisdiction == "west_linn" and area.file == WL_CH28_FILE
+    assert area.red_ruling == ""
+    assert "28.030.A.3" in area.cite and "28.110" in area.cite
+    doc = json.loads((AREAS_ROOT / WL_CH28_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said
+    assert "WRG_TRP/MapServer/0" in src["area"] and "HCA/MapServer/1" in src["hca"]
+    feats = doc["features"]
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert sorted(f["properties"]["HCA_VALUE"] for f in feats) == ["HIGH", "LOW", "MODERATE"]
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_a_west_linn_lot_on_river_habitat_is_a_closer_look_and_never_green() -> None:
+    """Inside any HCA class of the protection area: YELLOW, never RED. Another
+    city's lot, or a lot well clear of it: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / WL_CH28_FILE).read_text(encoding="utf-8"))
+    key = "west_linn_river_protection"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "west_linn")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    def square_at(g) -> object:
+        part = max(getattr(g, "geoms", [g]), key=lambda q: q.area)
+        p = part.representative_point()
+        return box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+
+    for f in doc["features"]:
+        inside = square_at(shape(f["geometry"]))
+        on = lot(inside)
+        assert key in traced_permits_on(on) and open_space_on(on) == ()
+        assert key not in traced_permits_on(lot(inside, jurisdiction="oregon_city"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert not whole.intersects(far)
+    assert traced_permits_on(lot(far)) == ()
+    high = next(shape(f["geometry"]) for f in doc["features"] if f["properties"]["HCA_VALUE"] == "HIGH")
+    facts = lot_from_row(lot(square_at(high))).facts
+    assert key in facts.resource_permits
     got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert CLOSER_LOOK_RESOURCE in got.reasons

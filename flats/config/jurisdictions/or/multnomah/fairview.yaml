@@ -816,6 +816,19 @@ crossrefs:
       Nonconforming uses and development, cited once from the definition of the term. This screen
       asks whether a new building conforms, so the chapter governing ones that already do not is
       a branch it never takes.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Standard Specifications for Public Works Construction":
+    outcome: fetch
+    note: >-
+      19.162.020: "All driveway openings must comply with the 'Standard Specifications for Public
+      Works Construction,' pages 53 - 55" and "shall be within the minimum width necessary to
+      provide the required number of vehicle travel lanes (10 feet for each travel lane)"
+      (19.162/19.162.020.txt#L201-L202), the width this file encodes. 19.165.090 adopts the Oregon
+      APWA edition (19.165/19.165.090.txt#L9). Neither the city's pages nor the APWA book is
+      published online (searched 2026-11-29); the other mentions are sidewalk and street
+      cross-section construction (19.165/19.165.025.txt#L269, L396). Kept open: pages 53-55 may
+      state an approach minimum.
 
 code:
   # Fairview's code moved from Code Publishing to General Code's eCode360
