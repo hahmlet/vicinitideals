@@ -1234,6 +1234,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_ON_CARVE]
+  MEASURE-PLAN-UNDRAWN:
+    description: "The plan would be GREEN but the drawing kept for it is missing, did not fit, or shows no building or no parking court: the checks that read the drawn plan (the court in a front yard or ahead of a building line, the alley stretch, the turned door, the sight areas, the lot line, the drive) never ran on it (undrawn-greens, 2026-11-30)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with its building and parking court on the lot, then read the drawn-plan checks against it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PLAN_UNDRAWN]
   MEASURE-CORNER-RADIUS:
     description: "The drawn building stands inside its street yard measured from the rounded property line a street corner's curb return dedicates, or the drawn lane or court stands on that dedicated corner, or nothing fitting was drawn on such a corner lot: Milwaukie dedicates right-of-way at intersection corners for the turning radii (MMC 19.708.1.D.3), a 25 or 35 ft curb return (PWS 5.0051), drawn at the narrowest printed width behind the curb (mil-wl-read, 2026-11-29)"
     kind: categorical
