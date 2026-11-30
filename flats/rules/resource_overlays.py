@@ -165,7 +165,7 @@ PERMITS: tuple[Permit, ...] = (
         "mapped Goal 5 habitat",
         "Metro Title 13 as each Washington County jurisdiction applies it through its own Goal 5 "
         "overlay (Metro's map as proxy); CDC 422-2 reaches only a property that contains "
-        "Significant Habitat, so an unincorporated lot clear of the county's adopted 2024 SNR map "
+        "Significant Habitat, so an unincorporated lot 50 ft clear of the county's adopted 2024 SNR map "
         "is released (flats.ingest.quadfit.washington_habitat_released)",
     ),
     Permit(

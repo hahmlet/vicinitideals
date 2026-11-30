@@ -9,8 +9,10 @@ line, so a coordinator margin of 50 ft is added: the lot must stand 150.5 ft off
 
 Washington County: CDC 422-2 (cdc.422.significant-natural-resources.txt#L31-L33)
 reaches properties in the UGB "that contain Significant Habitat" on the SNR
-Maps and states no distance past it; the lot must stand the 0.5 ft rim clear of
-the county's adopted map, and only an unincorporated lot is released.
+Maps and states no distance past it. The code calls the map the "general
+location" (422-2.2), so the same 50 ft coordinator margin applies: the lot must
+stand 50.5 ft clear of the county's adopted map, and only an unincorporated lot
+is released.
 
 Every unmeasured answer keeps the flag.
 """
@@ -107,7 +109,16 @@ def test_gladstone_release_needs_the_flag_a_shape_and_the_city(monkeypatch) -> N
 
 
 @pytest.mark.parametrize(
-    "gap,released", [(0.5, True), (40.0, True), (0.4, False), (0.0, False)]
+    # 50 ft coordinator map margin ("general location", 422-2.2) + 0.5 ft rounding.
+    "gap,released",
+    [
+        (300.0, True),
+        (50.5, True),
+        (50.4, False),
+        (40.0, False),
+        (0.5, False),
+        (0.0, False),
+    ],
 )
 def test_washington_releases_a_lot_clear_of_the_snr_map(
     monkeypatch, gap, released
@@ -215,10 +226,22 @@ GLADSTONE_HELD = {
     "7662018.02 634226.39, 7661927.65 634317.44))",
 }
 WASHINGTON_CLEAR = {
-    # 37.9 ft from the nearest adopted SNR polygon (Cedar Hills).
+    # 60.0 ft from the nearest adopted SNR polygon (Cedar Hills).
+    "1N127DC03000": "POLYGON ((7614208.29 689621.46, 7614211.85 689740.46, 7614324.33 689735.79, "
+    "7614320.88 689617.25, 7614208.29 689621.46))",
+}
+#: 37.9 ft: clear of the map but inside the 50 ft map margin.
+WASHINGTON_HELD = {
     "1N127DC00100": "POLYGON ((7615007.46 690396.44, 7615010.28 690493.65, 7615220.4 690485.62, "
     "7615217.74 690388.4, 7615007.46 690396.44))",
 }
+
+
+@pytest.mark.parametrize("tlid", sorted(WASHINGTON_HELD))
+def test_real_washington_lot_inside_the_map_margin_keeps_its_flag(tlid) -> None:
+    quadfit._washington_snr.cache_clear()
+    lot = shapely.from_wkt(WASHINGTON_HELD[tlid])
+    assert not quadfit.washington_habitat_released(_wa(lot_wkb=shapely.to_wkb(lot)))
 
 
 @pytest.mark.parametrize("tlid", sorted(GLADSTONE_CLEAR))

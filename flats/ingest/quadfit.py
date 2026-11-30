@@ -1334,17 +1334,14 @@ def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
 #: (``scripts/flats_habitat_held_areas.py washington``).
 WASHINGTON_SNR_FILE = "or/washington/_unincorporated/cdc-422-snr-map-2024.geojson"
 #: CDC 422-2 reaches "properties within the regional UGB that contain
-#: Significant Habitat" and states no distance beyond it, so a lot is asked
-#: to stand clear of the habitat only by the file's rounding rim. The map
-#: governs as drawn and states no positional accuracy of its own (service
-#: SNR_2024_Adopted_UGB: "the habitat areas within the UGB adopted in the
-#: 2024", no accuracy or disclaimer, read 2026-11-29): the riparian standards
-#: reach "a site with mapped Riparian Wildlife Habitat" (422-8, #L303-L304),
-#: the exemption speaks of lots that "do not contain mapped Riparian Wildlife
-#: Habitat" (422-4.4, #L153), and verification moves the line only on a site
-#: the map already reaches. So no map margin is added (coordinator
-#: 2026-11-29 asked for one only where the map states an accuracy).
-WASHINGTON_SNR_RIM_FT = HCA_ROUNDING_FT
+#: Significant Habitat" and states no distance beyond it. The map states no
+#: positional accuracy of its own (service SNR_2024_Adopted_UGB: "the habitat
+#: areas within the UGB adopted in the 2024", read 2026-11-29), and the code
+#: calls it only "the general location of Significant Habitat" (422-2.2,
+#: #L52). So the lot stands clear by the same 50 ft map-error allowance as
+#: Gladstone's (coordinator margin, 2026-11-29) plus the file's 0.5 ft rounding.
+WASHINGTON_SNR_MARGIN_FT = 50.0
+WASHINGTON_SNR_RIM_FT = WASHINGTON_SNR_MARGIN_FT + HCA_ROUNDING_FT
 
 
 @functools.lru_cache(maxsize=1)
