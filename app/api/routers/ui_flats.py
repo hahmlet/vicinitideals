@@ -2966,6 +2966,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_PLAN_OFF_LOT": "closer look: the drawn driveway or parking court stands more than a foot past the lot line, so the plan that passed is not one this lot holds; another placement may fit",
     "CLOSER_LOOK_CORNER_RADIUS": "closer look: the drawn building stands too near the rounded corner the city takes for the curb at a street intersection, or the driveway or parking court stands on that corner, or no plan clear of it was drawn; another placement may fit",
     "CLOSER_LOOK_PLAN_ON_CARVE": "closer look: the drawn building, driveway or parking court stands on ground a mapped overlay keeps building and paving off (a river, stream, wetland, flood or hillside area), or no plan clear of it was drawn; another placement may fit",
+    "CLOSER_LOOK_POCKET_CITY_CODE": "closer look: the lot is inside a city but still carries the county's zoning from before it was annexed; it was measured under the county's zone, and which of the city's own development rules (parking, design) take the county's place there has not been read",
     "CLOSER_LOOK_LEVEE_REVIEW": "closer look: the building stands within 100 ft of a Columbia River or Columbia Slough levee, where the drainage district must review new development before it is built; the district's rules were not read, so check with it, or place the building farther from the levee",
     "CLOSER_LOOK_LOT_LINE_BUFFER": "closer look: the drawn building, driveway or parking court stands inside the planted buffer the city requires along a side or rear line next to apartments, shops, schools or other uses that are not houses, or next to land whose use was not read (Gresham: 10 ft); another placement may fit",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD": "closer look: the city takes a strip of the lot for the street when the building permit is issued, and this street has no class on the city's street map or belongs to the state, the county or a private owner, so the width it takes is not one the city's street plan sets; find the width the street's owner requires and keep the building behind the new line",
@@ -3071,6 +3072,7 @@ _REASON_WORDS = {
     "quadfit:condo_stack": "the county map's measurement skipped it: a condo stack",
     "quadfit:not_a_taxlot": "the county map's measurement skipped it: not a taxlot",
     "quadfit:unknown": "the county map's measurement did not reach it and no step claims it",
+    "quadfit:pocket_zone_disagrees": "the county map's measurement read this pocket lot under another zone than the lot table did, so it was set aside",
 }
 
 #: The badge class each colour wears.

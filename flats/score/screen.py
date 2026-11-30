@@ -326,6 +326,15 @@ CLOSER_LOOK_CORNER_RADIUS = "CLOSER_LOOK_CORNER_RADIUS"
 #: A closer look, never RED (Steph 2026-11-28, rulings.yaml
 #: 2026-11-28-levee-review-zone-yellow).
 CLOSER_LOOK_LEVEE_REVIEW = "CLOSER_LOOK_LEVEE_REVIEW"
+#: The lot lies in a city but keeps the county's zoning after annexation (a
+#: ``zone: map`` pocket: Beaverton's WAcnty, Oregon City's County,
+#: Hillsboro's CO), and was measured under the county's district
+#: (:func:`flats.ingest.quadfit.pocket_city_code_checked`). Which of the
+#: city's own development rules replace the county's on such land is not
+#: read (Beaverton BDC 10.40.1 says Chapters 30-80 supersede), so the lot
+#: is never GREEN on the county's numbers alone (pockets-measure,
+#: 2026-11-30).
+CLOSER_LOOK_POCKET_CITY_CODE = "CLOSER_LOOK_POCKET_CITY_CODE"
 #: The drawn building, lane or court stands inside a buffer a code owes the
 #: neighbour's USE along a non-street lot line, or one it may owe where the
 #: neighbour was not read (:func:`flats.geom.lot_line_buffer.checked`;
@@ -6411,6 +6420,7 @@ __all__ = [
     "CLOSER_LOOK_PLAN_ON_CARVE",
     "CLOSER_LOOK_CORNER_RADIUS",
     "CLOSER_LOOK_LEVEE_REVIEW",
+    "CLOSER_LOOK_POCKET_CITY_CODE",
     "CLOSER_LOOK_LOT_LINE_BUFFER",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",

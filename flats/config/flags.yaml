@@ -1264,6 +1264,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_CORNER_RADIUS]
+  POCKET-CITY-CODE:
+    description: "The lot is inside a city but keeps the county's zoning after annexation (Beaverton WAcnty, Oregon City County, Hillsboro CO), and was measured under the county's district: which of the city's own development rules replace the county's on such land was not read (Beaverton BDC 10.40.1: Chapters 30-80 supersede comparable county provisions)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the city's annexation clause (Beaverton BDC 10.40.1, Oregon City OCMC 17.68.025, Hillsboro's) for which of its own standards govern land still zoned by the county, and screen the lot under those"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_POCKET_CITY_CODE]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical

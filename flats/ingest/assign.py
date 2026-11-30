@@ -24,7 +24,10 @@ for each lot it cannot colour, why:
   lots before measuring them for the same reason;
 * a **pocket** lot (normalize's ``rules_layer``: another layer's zoning on
   this layer's map) goes through the same two lines under that layer -- its
-  use gate, its layer id on the row -- and keeps its own jurisdiction;
+  use gate, its layer id on the row -- and keeps its own jurisdiction; a
+  pocket lot the bridge measured under another layer or zone than normalize
+  reads has its rows set aside and reads as unmeasured
+  (:func:`pocket_disagreements`, ``quadfit:pocket_zone_disagrees``);
 * a lot on **institutional land** (:mod:`flats.ingest.institutional`: a
   school, park, hospital, utility, airport, rail line, mall... -- Steph
   2026-10-06, FOLLOWUPS 47) is RED with ``INSTITUTIONAL_USE`` whatever else
@@ -83,7 +86,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from flats.ingest.institutional import INSTITUTIONAL_USE, ROLL_RED
 from flats.ingest.normalize import GATES, EXCLUDED_COLUMNS
@@ -95,6 +98,10 @@ USE_PROHIBITED = "USE_PROHIBITED"
 #: A lot too small or too narrow for the building, by arithmetic alone.
 POD_CANNOT_FIT = "POD_CANNOT_FIT"
 REASONS = (*GATES, NOT_MEASURED, USE_PROHIBITED, INSTITUTIONAL_USE, ROLL_RED, POD_CANNOT_FIT)
+#: The quadfit step named on a pocket lot whose measurement was set aside
+#: because quadfit measured it under another layer or zone than normalize
+#: reads (:func:`pocket_disagreements`).
+POCKET_DISAGREES = "pocket_zone_disagrees"
 
 #: quadfit's s3 drops a lot whose outline has no point 10 ft from every edge
 #: (``NARROW_TEST_BUFFER_FT = -10``): no 20 ft circle fits. A rectangle whose
@@ -458,6 +465,39 @@ def proof_row(lot: dict[str, Any], design: str, step: str | None, bind: Any) -> 
     return row
 
 
+def pocket_disagreements(frame: Any, lot_rows: Iterable[dict[str, Any]], measured: set[str]) -> set[str]:
+    """The measured pocket lots whose bridge rows screen under another layer
+    or zone than normalize says the lot carries.
+
+    A pocket lot is screened under the other layer's zoning: normalize reads
+    which (``rules_layer``, ``zone``), and quadfit's s3 reads it again for the
+    lot it measures (``s3_filter.pocket_rewrites`` / ``map_pocket_rewrites``)
+    off the same map with the same rule. Where the two ever part -- a lot on
+    the map-share line, read from two outlines of it -- the measurement
+    answers a question about a zone the lot may not carry, so it is set
+    aside and the lot answered as unmeasured (FOLLOWUPS 8(b)). A lot
+    normalize left a pocket (``ZONE_POCKET``: no district read) that quadfit
+    measured anyway is the same disagreement. Only pocket lots are compared.
+    """
+    want: dict[str, tuple[str | None, str | None]] = {}
+    for row in lot_rows:
+        tlid = str(row["tlid"]).rstrip()
+        if tlid not in measured:
+            continue
+        if row.get("gate") == "ZONE_POCKET":
+            want[tlid] = (None, None)
+        elif row.get("rules_layer"):
+            want[tlid] = (str(row["rules_layer"]), str(row.get("zone")))
+    if not want:
+        return set()
+    out: set[str] = set()
+    for tlid, layer_id, zone in zip(frame["TLID"], frame["layer_id"], frame["zone"]):
+        key = str(tlid).rstrip()
+        if key in want and want[key] != (layer_id, zone):
+            out.add(key)
+    return out
+
+
 def read_dropped(path: Path | None) -> dict[str, str]:
     """quadfit's ``s3_dropped.csv`` as TLID -> step; empty when there is none."""
     if path is None or not path.is_file():
@@ -578,6 +618,12 @@ def assign(
     if inst:
         say(f"institutional: {len(inst):,} lots answered RED ({inst_measured:,} of them had been scanned)")
 
+    disagree = pocket_disagreements(frame, lot_rows, measured)
+    if disagree:
+        frame = frame[~frame["TLID"].map(lambda t: str(t).rstrip() in disagree)].reset_index(drop=True)
+        measured -= disagree
+        say(f"pockets: {len(disagree):,} measured lots set aside, quadfit read another zone than the lot table")
+
     dropped = read_dropped(quadfit_dir / "s3_dropped.csv" if quadfit_dir else None)
     summary = json.loads((normalized / "summary.json").read_text(encoding="utf-8")) if (normalized / "summary.json").is_file() else {}
 
@@ -616,7 +662,7 @@ def assign(
                 for design in designs:
                     synthetic.append(prohibited_row(row, design, answer))
                 continue
-        step = dropped.get(tlid, "unknown") if reason == NOT_MEASURED else None
+        step = (POCKET_DISAGREES if tlid in disagree else dropped.get(tlid, "unknown")) if reason == NOT_MEASURED else None
         if reason == NOT_MEASURED:
             proofs = {d: pod_proof(row, step, d, catalog) for d in designs}
             if any(proofs.values()):
@@ -678,6 +724,7 @@ def assign(
             "institutional_by_category": dict(sorted((k, v) for k, v in by_category.items() if not k.startswith("roll_"))),
             "roll_by_tier": dict(sorted((k.removeprefix("roll_"), v) for k, v in by_category.items() if k.startswith("roll_"))),
             "institutional_were_scanned": inst_measured,
+            "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
             "measured_not_in_lots_examples": measured_not_in_lots[:20],
             "measured_but_excluded": dict(sorted(measured_but_excluded.items())),

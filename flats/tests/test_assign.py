@@ -15,7 +15,15 @@ from pathlib import Path
 
 import pytest
 
-from flats.ingest.assign import NOT_MEASURED, POD_CANNOT_FIT, ROW_COLUMNS, assign, read_dropped, synthetic_row
+from flats.ingest.assign import (
+    NOT_MEASURED,
+    POCKET_DISAGREES,
+    POD_CANNOT_FIT,
+    ROW_COLUMNS,
+    assign,
+    read_dropped,
+    synthetic_row,
+)
 from flats.ingest.normalize import EXCLUDED_COLUMNS
 
 pd = pytest.importorskip("pandas")
@@ -255,3 +263,45 @@ def test_an_occupancy_build_is_read_and_recorded(world: dict[str, Path]) -> None
     assert MEASURED in set(pd.read_parquet(world["out"] / "lots.parquet")["TLID"])
     meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"])
     assert meta["occupancy"] is None
+
+
+def test_a_pocket_lot_measured_under_another_zone_than_the_lot_table_is_set_aside(tmp_path: Path) -> None:
+    """quadfit's s3 reads a map pocket off the other layer's map for itself
+    (``map_pocket_rewrites``); normalize reads it again. Where the two part, the
+    measurement answers for a zone the lot may not carry: its rows are set
+    aside and the lot reads as unmeasured, never as the screen's colour
+    (pockets-measure, 2026-11-30)."""
+    bridge = tmp_path / "bridge"
+    bridge.mkdir()
+    wash = "or/washington/_unincorporated"
+    rows = [
+        # agrees: measured under the layer and zone normalize reads
+        *(_bridge_row("AGREE", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
+        # quadfit read TO:BUS, normalize TO:R24-40
+        *(_bridge_row("ZONE", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
+        # normalize read no district at all (left a pocket)
+        *(_bridge_row("POCKET", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
+        # not a pocket: never compared
+        *(_bridge_row("HOUSE", d) for d in DESIGNS),
+    ]
+    pd.DataFrame(rows).to_parquet(bridge / "lots.parquet", index=False)
+    (bridge / "meta.json").write_text(json.dumps({"lots": 4}), encoding="utf-8")
+    normalized = tmp_path / "normalized"
+    normalized.mkdir()
+    beav = "or/washington/beaverton"
+    pd.DataFrame([
+        {"county": "washington", "tlid": "AGREE", "jurisdiction": beav, "zone": "TO:BUS", "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": None, "rules_layer": wash},
+        {"county": "washington", "tlid": "ZONE", "jurisdiction": beav, "zone": "TO:R24-40", "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": None, "rules_layer": wash},
+        {"county": "washington", "tlid": "POCKET", "jurisdiction": beav, "zone": None, "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": "ZONE_POCKET", "rules_layer": None},
+        {"county": "multnomah", "tlid": "HOUSE", "jurisdiction": "or/multnomah/portland", "zone": "R5", "zone_raw": "R5", "area_sqft": 5000.0, "gate": None, "rules_layer": None},
+    ]).to_parquet(normalized / "lots.parquet", index=False)
+    meta = assign(normalized, bridge, tmp_path / "out")
+    frame = pd.read_parquet(tmp_path / "out" / "lots.parquet")
+    got = {t: {(r["reasons"], r["if_signed"]) for r in frame[frame["TLID"] == t].to_dict("records")} for t in set(frame["TLID"])}
+    assert got["AGREE"] == {("RULE_UNVERIFIED", "green")}
+    assert got["HOUSE"] == {("RULE_UNVERIFIED", "green")}
+    assert got["ZONE"] == {(f"{NOT_MEASURED},quadfit:{POCKET_DISAGREES}", "unknown")}
+    assert got["POCKET"] == {("ZONE_POCKET", "unknown")}
+    assert frame[frame["TLID"] == "ZONE"]["layer_id"].unique().tolist() == [wash]
+    assert meta["assign"]["pocket_zone_disagrees"] == 2
+    assert meta["assign"]["measured"] == 2
