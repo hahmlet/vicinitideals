@@ -8055,16 +8055,17 @@ def front_max_corner(s: Screened) -> bool:
 
 def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     """Which of the streets :func:`front_max_streets` measures a maximum held
-    only on a transit street or in a Pedestrian District reaches, and
+    only on a transit street or in a Pedestrian District reaches (or, for
+    ``transit_else_one``, Portland CE, may be a transit street), and
     whether a lot line nothing calls a street line may be such a street
     (:attr:`LotFacts.front_max_reach`, FOLLOWUPS 205;
     :func:`flats.geom.pdx_transit.front_max_reach`). ``(None, False)`` where
     the zone does not read it that way or the city's maps do not reach the
     lot: every street is then held."""
     from flats.geom import pdx_transit
-    from flats.score.screen import TRANSIT_OR_DISTRICT
+    from flats.score.screen import TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT
 
-    if s.rules.get("setback_front_max_streets") != TRANSIT_OR_DISTRICT:
+    if s.rules.get("setback_front_max_streets") not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
         return None, False
     tm = pdx.transit_map(getattr(s.lot, "jurisdiction", None))
     edges = _front_max_edges(s)

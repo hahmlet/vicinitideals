@@ -1024,6 +1024,16 @@ FRONT_MAX = "front_setback_max_ft"
 #: or in a Pedestrian District, read off the city's maps per street
 #: (:attr:`LotFacts.front_max_reach`; Portland Table 120-4, 33.120.220.C.1).
 TRANSIT_OR_DISTRICT = "transit_or_district"
+#: ``setback_front_max_streets`` for a maximum held on the lot's transit
+#: streets, or on one street of the applicant's choosing where it fronts none
+#: (Portland CE outside a Pedestrian District, 33.130.215.C.2.d), read off the
+#: same map (:attr:`LotFacts.front_max_reach`). Passes where every street the
+#: map does not read clear is within it -- or, where it reads every street
+#: clear, any one -- and fails only where every street misses: a MAYBE street
+#: may be no transit street, which leaves the applicant one street to pick,
+#: and inside a district (33.130.215.C.2.c) the map marks every street, so
+#: neither reading is ever wrongly passed or failed.
+TRANSIT_ELSE_ONE = "transit_else_one"
 FRONT_MAX_DRAWN = "front_max_drawn"
 FRONT_MAX_STREET = "front_max_street"
 
@@ -4709,6 +4719,16 @@ def front_max_owed(
             return "unheld", streets
         owed = tuple(s for s, r in zip(streets, reach, strict=True) if r)
         return ("every", owed) if owed else ("none", ())
+    if which == TRANSIT_ELSE_ONE:
+        # Portland CE (33.130.215.C.2.c-d; :data:`TRANSIT_ELSE_ONE`). Off the
+        # maps, or beside a lot line that may be a transit street nothing
+        # measured, unset's answer.
+        reach = lot.front_max_reach
+        if reach is None or len(reach) != len(streets) or lot.front_max_reach_hidden:
+            return "unheld", streets
+        if not any(reach):
+            return "one", streets
+        return TRANSIT_ELSE_ONE, streets
     # ``conditional`` is read below (:func:`_front_max_conditional`); on this
     # question it is unset's answer.
     return "unheld", streets
@@ -4811,6 +4831,12 @@ def _front_max(
         passed, failed = any(clears), all(misses)
     elif how == "every":
         passed, failed = all(clears), any(misses)
+    elif how == TRANSIT_ELSE_ONE:
+        # The streets the map may call transit streets must clear; failing
+        # needs every street to miss (:data:`TRANSIT_ELSE_ONE`).
+        owed_at = [i for i, r in enumerate(lot.front_max_reach or ()) if r]
+        passed, failed = all(clears[i] for i in owed_at), all(misses)
+        strict = [strict[i] for i in owed_at] if passed else strict
     else:
         passed, failed = all(clears), all(misses)
     if _front_max_conditional(rules):
