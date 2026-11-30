@@ -1306,6 +1306,13 @@ def court_across(
     (:attr:`flats.fit.rectangle.Fit.court_fix`); omitted, the least paving
     of those that work. ``turning=False`` skips the question -- for the
     ledger that answers it.
+
+    A court fed at its END -- straight off the side street, or out into a
+    side alley -- ends blind at its far side just the same, so it is asked
+    too (the side-court-turn lane, 2026-11-30): until then only a lane's
+    court was driven, and an end-on court exactly the row's width read
+    GREEN with nobody having asked whether a car could leave its far stall.
+    A rear alley the code sends the driveway to is not asked.
     """
     if not design.parking.court_depth_ft or design.parking.config not in _COURT_CONFIGS:
         return Across()
@@ -1336,6 +1343,12 @@ def court_across(
             deep = max(deep, stated)
         stall += island / deep
     lane = design.parking.lane_width_ft
+    # Fed at its END (the side-court-turn lane, 2026-11-30): a court with no
+    # lane whose aisle runs out across a side yard -- off the side street,
+    # or into a side alley -- is driven by the car too. Only a rear alley
+    # the code sends the driveway to is not: the row backs into it or the
+    # court meets it along the row (FOLLOWUPS 3), neither a dead-end aisle.
+    end_fed = False
     if alley_fed(rules, alley):
         # The court is reached from the alley behind it or beside it, and the
         # code forbids the street lane besides (Portland 33.266.120.C.3,
@@ -1343,16 +1356,18 @@ def court_across(
         # building.
         used.append("parking_alley_access_required")
         lane = 0.0
+        end_fed = alley is not None and not alley.at_rear
     elif side_street_fed(rules, alley, corner):
         used.append("corner_access_street")
         lane = 0.0
+        end_fed = True
     else:
         lane = drive_width(rules, lane, used)
     shape: Shape | None = None
     chosen: Fix = AS_DRAWN
     offered: tuple[Fix, ...] = ()
     turns: bool | None = True
-    if lane and stalls > 0:
+    if (lane or end_fed) and stalls > 0:
         deep = design.parking.stall_depth_ft
         if (stated := _number(rules, "parking_stall_depth_ft")) is not None:
             deep = max(deep, stated)
@@ -1364,7 +1379,10 @@ def court_across(
             gap = max(gap, stated)
         # The car drives the lane less any walkway beside it, and turns only
         # in the drawn stalls: planted islands are not ground it may use.
-        shape = Shape(stalls, bare, deep, aisle, lane, gap)
+        # Fed at its end, the standoff is no ground the car uses (no lane
+        # crosses it): the shape is held at gap 0, lane 0
+        # (:attr:`flats.fit.turning.Court.end_fed`).
+        shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0)
         if turning:
             found = fixes(shape)
             if isinstance(found, Unsearched):

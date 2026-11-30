@@ -300,6 +300,15 @@ def parked_pose(stall: BaseGeometry, *, nose_out: bool = False) -> Pose:
     return Pose((x0 + x1) / 2, y1 - 0.25 - WHEELBASE_FT - FRONT_OVERHANG_FT, math.pi / 2)
 
 
+#: How far a court fed at its end (:attr:`Court.end_fed`) lets the car run
+#: on past the row's near end, aisle-wide: the car's nose ahead of a rear
+#: axle just past the row (:meth:`Court.gone`), and six feet -- four steps
+#: of the search -- to spare. The start of the drive across the side yard,
+#: never a turning bay: a shorter run would refuse a car before it was clear
+#: of the stalls, a longer one would lend it yard it may not have.
+END_RUN_FT = WHEELBASE_FT + FRONT_OVERHANG_FT + 6.0
+
+
 @dataclass(frozen=True, slots=True)
 class Court:
     """The pod's rear court in its own frame: ``x`` across the lot with the
@@ -308,7 +317,20 @@ class Court:
     street; the standoff (``gap_ft``) is open ground for the lane only; the
     aisle runs behind the standoff across the row and ``extra_ft`` past its
     far end; the row of ``stalls`` stands behind the aisle, its outer end
-    against the lane's outer edge."""
+    against the lane's outer edge.
+
+    **Fed at its end** (``lane_ft == 0``; FOLLOWUPS 4(a)/(e), the
+    side-court-turn lane, 2026-11-30). A corner lot's court reached straight
+    off the side street (:func:`flats.score.paper.side_street_fed`), or one
+    whose aisle runs out into a side alley (:func:`flats.score.paper.
+    alley_fed`), has no lane: its aisle runs on past the row's near end,
+    across the side yard, to the street or the alley. The row's near end
+    stands on ``x = 0``, the stalls run toward ``-x`` and the aisle runs on
+    toward ``+x`` for :data:`END_RUN_FT`, aisle-wide -- the drive the car
+    leaves by -- and nowhere else: not the standoff, not the yard beside the
+    aisle. The far end is the same dead end the lane's court has (and
+    ``extra_ft`` runs the aisle past it). The standoff is no ground the car
+    uses here, so the ledger holds these courts at ``gap_ft`` 0."""
 
     stalls: int = 4
     stall_w_ft: float = 9.0
@@ -325,19 +347,42 @@ class Court:
         y = self.gap_ft + self.aisle_ft
         return shapely.box(right - self.stall_w_ft, y, right, y + self.stall_d_ft)
 
+    @property
+    def end_fed(self) -> bool:
+        """No lane: the aisle runs out of the row's near end to the street or
+        alley that feeds it (the class docstring)."""
+        return self.lane_ft <= 0.0
+
     def ground(self, i: int) -> BaseGeometry:
         """Where the car may be while stall ``i`` is its own and the rest are taken."""
-        lane = shapely.box(0.0, -self.lane_len_ft, self.lane_ft, self.gap_ft)
         left = self.lane_ft - self.stalls * self.stall_w_ft - self.extra_ft
+        if self.end_fed:
+            aisle = shapely.box(left, self.gap_ft, END_RUN_FT, self.gap_ft + self.aisle_ft)
+            return shapely.union_all([aisle, self.stall(i)])
+        lane = shapely.box(0.0, -self.lane_len_ft, self.lane_ft, self.gap_ft)
         aisle = shapely.box(min(left, 0.0), self.gap_ft, self.lane_ft, self.gap_ft + self.aisle_ft)
         return shapely.union_all([lane, aisle, self.stall(i)])
 
     def street_end(self) -> Pose:
-        """Coming down the lane toward the court."""
+        """Coming down the lane toward the court -- or, fed at its end, in
+        along the aisle's run from the street, mid-aisle."""
+        if self.end_fed:
+            mid = self.gap_ft + self.aisle_ft / 2
+            return Pose(END_RUN_FT - REAR_OVERHANG_FT - 1.0, mid, math.pi)
         return Pose(self.lane_ft / 2, -self.lane_len_ft + REAR_OVERHANG_FT + 1.0, math.pi / 2)
 
+    def exit_toward(self) -> tuple[float, float]:
+        """Where a car leaving is headed: the search's guide, nothing more."""
+        if self.end_fed:
+            return (END_RUN_FT - 2.0, self.gap_ft + self.aisle_ft / 2)
+        return (self.lane_ft / 2, -self.lane_len_ft + 10.0)
+
     def gone(self, p: Pose) -> bool:
-        """Driving up the lane toward the street, nose first."""
+        """Driving up the lane toward the street, nose first -- or, fed at its
+        end, driving out along the aisle's run, nose first, the rear axle
+        past the row's near end (every stall behind it)."""
+        if self.end_fed:
+            return p.x >= 0.0 and facing(p.heading, 0.0, 10.0)
         return p.y < -self.lane_len_ft + 25.0 and facing(p.heading, -math.pi / 2, 10.0)
 
 
@@ -345,7 +390,7 @@ def leaves(
     court: Court, i: int, phases: Sequence[int] = BACK_OUT, *, nose_out: bool = False, **kw: object
 ) -> bool:
     """Whether a car parked in stall ``i`` gets up the lane nose first."""
-    toward = (court.lane_ft / 2, -court.lane_len_ft + 10.0)
+    toward = court.exit_toward()
     start = parked_pose(court.stall(i), nose_out=nose_out)
     return finds(court.ground(i), start, court.gone, phases, toward=toward, **kw)
 
@@ -406,7 +451,8 @@ TAIL_POSES = 200_000
 def deeper_by(standard: Court, deeper: Court) -> float | None:
     """How much deeper ``deeper``'s standoff is than ``standard``'s, where that
     is the only difference between them; None otherwise."""
-    if deeper.gap_ft <= standard.gap_ft:
+    if deeper.gap_ft <= standard.gap_ft or standard.end_fed or deeper.end_fed:
+        # A court fed at its end has no lane the standoff lengthens.
         return None
     if Court(**{**_fields(deeper), "gap_ft": standard.gap_ft}) != standard:
         return None
@@ -524,7 +570,7 @@ def arrival(court: Court, i: int, phases: Sequence[int], *, nose_out: bool = Fal
 
 def departure(court: Court, i: int, phases: Sequence[int], *, nose_out: bool = False) -> list[Pose] | None:
     """The path :func:`leaves` finds, the first of :data:`SEARCHES` to find one."""
-    toward = (court.lane_ft / 2, -court.lane_len_ft + 10.0)
+    toward = court.exit_toward()
     start = parked_pose(court.stall(i), nose_out=nose_out)
     for fine, greed in SEARCHES:
         found = route(court.ground(i), start, court.gone, phases, toward=toward, fine=fine, greed=greed)
