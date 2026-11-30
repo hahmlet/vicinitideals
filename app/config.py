@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     # Base URL used when building links inside email bodies (verify / reset).
     # Must match the public-facing domain (viciniti.deals in prod, localhost in dev).
     app_base_url: str = "https://viciniti.deals"
+    # Comma-separated client networks (CIDR) refused at the door with a 403,
+    # matched on the Cloudflare-reported client IP. Set in the VM .env when a
+    # bot floods the site (2026-11-30: sign-up spam from 2.26.150.0/24).
+    blocked_client_networks: str = ""
     # The one account that may edit the factory pages (Materials under each plan;
     # DECISIONS O-pages in Factory-Sim: "Steph's own account only, for now").
     # Every other signed-in account sees them read-only. Compared case-blind.

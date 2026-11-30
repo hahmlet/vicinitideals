@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+import ipaddress
 import logging
 from pathlib import Path
 from typing import Any
@@ -9,7 +11,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import app as _pkg
@@ -129,6 +131,24 @@ def _resolve_client_ip(request: Request) -> str | None:
     if request.client is not None:
         return request.client.host
     return None
+
+
+@functools.lru_cache(maxsize=8)
+def _blocked_networks(raw: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    nets = []
+    for part in raw.split(","):
+        part = part.strip()
+        if part:
+            nets.append(ipaddress.ip_network(part, strict=False))
+    return tuple(nets)
+
+
+def _ip_in_networks(ip: str, networks: tuple) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in networks)
 
 
 def _has_valid_api_key(request: Request) -> bool:
@@ -592,6 +612,20 @@ def create_app() -> FastAPI:
                 headers={"Retry-After": "60"},
             )
 
+        return await call_next(request)
+
+    # -----------------------------------------------------------------------
+    # Network blocklist — refuses clients whose Cloudflare-reported IP falls in
+    # settings.blocked_client_networks. Registered after the rate limiter so it
+    # runs before it (Starlette runs the last-registered middleware first).
+    # -----------------------------------------------------------------------
+    @app.middleware("http")
+    async def network_blocklist(request: Request, call_next):
+        networks = _blocked_networks(settings.blocked_client_networks)
+        if networks:
+            client_ip = _resolve_client_ip(request)
+            if client_ip and _ip_in_networks(client_ip, networks):
+                return PlainTextResponse("Forbidden", status_code=403)
         return await call_next(request)
 
     for router in ROUTERS:
