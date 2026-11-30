@@ -1512,7 +1512,11 @@ def dangling(
     return out
 
 
-def stale_rulings(layer: Layer, store: ProvenanceStore | None = None) -> list[str]:
+def stale_rulings(
+    layer: Layer,
+    store: ProvenanceStore | None = None,
+    cells: dict[str, tuple[object, ...]] | None = None,
+) -> list[str]:
     """Rulings on references this layer's documents no longer make.
 
     Two ways that happens and both want reporting. The chapter was fetched, so
@@ -1522,9 +1526,20 @@ def stale_rulings(layer: Layer, store: ProvenanceStore | None = None) -> list[st
     describing a code that has been amended.
 
     A ruling nobody can see is the same fault as a citation nobody can follow.
+
+    The ledger also finds references that are printed only in a table cell
+    (Tualatin's use tables cite 34.100 and 34.190 that way), so a ruling is
+    stale only if the cells do not make the reference either. Reading cells
+    is slow (see :func:`table_cells`), so they are read only when the text
+    alone leaves a ruling unseen and the caller did not pass them in.
     """
     live = {d.ref for d in dangling(layer, store)}
-    return sorted(ref for ref in layer.crossrefs if ref not in live)
+    gone = [ref for ref in layer.crossrefs if ref not in live]
+    if gone:
+        if cells is None:
+            cells = table_cells(store)
+        live |= {d.ref for d in dangling(layer, store, cells)}
+    return sorted(ref for ref in gone if ref not in live)
 
 
 def state_law(layer: Layer, store: ProvenanceStore | None = None) -> dict[str, int]:
@@ -1741,13 +1756,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     layers = load_rules()
     chosen = [layers[a.strip("/")] for a in args] if args else list(layers.values())
     # The written ledger always reads table cells; --no-tables is for a quick look.
-    rows = survey(chosen, cells=None if no_tables and args else table_cells())
+    cells = None if no_tables and args else table_cells()
+    rows = survey(chosen, cells=cells)
     off = {lid for lid, layer in layers.items() if not layer.eligible}
     for line in render(rows, binding_only=binding_only, slack_only=slack_only, off=off):
         print(line)
 
     for layer in chosen:
-        for ref in stale_rulings(layer):
+        for ref in stale_rulings(layer, cells=cells if cells is not None else {}):
             print(f"  STALE RULING  {layer.layer} {ref}: nothing points at it any more")
 
     if not args:

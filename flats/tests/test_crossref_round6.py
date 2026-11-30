@@ -49,7 +49,8 @@ RULED = (
     ("or/multnomah/gresham", "4.0131", "misread"),
     ("or/multnomah/gresham", "9.0100", "read"),
     ("or/multnomah/gresham", "9.08515", "misread"),
-    ("or/clackamas/wilsonville", "Public Works Standards", "read"),
+    # Wilsonville "Public Works Standards" was retired in the rel15 merge: pws-gw
+    # fetched the document, so a ruling on it would be stale.
     ("or/clackamas/west-linn", "Public Works Standards", "read"),
     ("or/clackamas/west-linn", "58.090", "other_path"),
     ("or/multnomah/fairview", "Standard Specifications for Public Works Construction", "fetch"),
@@ -102,14 +103,24 @@ RULED = (
     ("or/multnomah/portland", "33.258", "other_path"),
     ("or/washington/cornelius", "Table A", "narrows_only"),
     ("or/clackamas/happy-valley", "16.6", "procedure"),
+    # Round 8 (2026-11-30): printed only in table cells, which stale_rulings()
+    # now reads.
+    ("or/clackamas/tualatin", "34.100", "other_building"),
+    ("or/clackamas/tualatin", "34.190", "other_building"),
+    ("or/multnomah/_unincorporated", "39.9400", "procedure"),
 )
 
-#: Round 7: targets not held, so the rows stay open until they are read.
-STILL_OPEN = (
-    ("or/clackamas/milwaukie", "19.905"),
-    ("or/multnomah/_unincorporated", "39.9465"),
-    ("or/multnomah/_unincorporated", "39.9470"),
-    ("or/clackamas/_unincorporated", "3.08.110"),
+#: Round 7 left these open because the target was not held. Round 8 fetched
+#: 19.905 and 39.9445-39.9470 (see FETCHED_ROUND8). Metro Code 3.08.110(E) is
+#: still not held.
+STILL_OPEN = (("or/clackamas/_unincorporated", "3.08.110"),)
+
+#: Round 8 (2026-11-30): fetched, read, and found to hold no standard for the
+#: pod. They are noted in the layer, not given a crossref ruling, because a
+#: held target no longer dangles.
+FETCHED_ROUND8 = (
+    ("or/clackamas/milwaukie", "19.905.conditional-uses", ("19.905", "19.905.3", "19.905.9")),
+    ("or/multnomah/_unincorporated", "39.future-street-plans", ("39.9465", "39.9470")),
 )
 
 
@@ -163,3 +174,46 @@ def test_wood_village_light_residential_caps_yard_hard_surface_at_40_percent(lay
         for field in ("parking_front_yard_max_pct", "parking_rear_yard_max_pct"):
             assert rules.resolve(WOOD_VILLAGE, zone, ()).get(field) == 40, (zone, field)
             assert layers[WOOD_VILLAGE].zones[zone].values[field].prov.quote == f"{WOOD_VILLAGE}/210.350.txt#L56,L62"
+
+
+@pytest.mark.parametrize(("layer", "doc_id", "refs"), FETCHED_ROUND8)
+def test_round8_targets_are_held_and_no_longer_dangle(
+    layers, layer: str, doc_id: str, refs: tuple[str, ...]
+) -> None:
+    from flats.encode.crossrefs import dangling
+
+    path = layers[layer].document_path(doc_id)
+    assert path in layers[layer].documents()
+    meta = json.loads((DOCS / (path + ".meta.json")).read_text(encoding="utf-8"))
+    assert meta["retrieved"] == "2026-11-30"
+    live = {d.ref for d in dangling(layers[layer])}
+    for ref in refs:
+        assert ref not in live, ref
+        assert ref not in layers[layer].crossrefs, ref
+
+
+def test_round8_reads_rest_on_the_quoted_lines() -> None:
+    store = ProvenanceStore()
+
+    def said(ref: str) -> str:
+        return " ".join(store.quote(ref).split())
+
+    mmc = "or/clackamas/milwaukie/19.905.conditional-uses.txt"
+    assert "Type III review" in said(f"{mmc}#L31")
+    assert "reasonably compatible" in said(f"{mmc}#L49")
+    assert "shall comply with the standards of the base zone" in said(f"{mmc}#L289")
+    assert "may be imposed as a condition of approval" in said(f"{mmc}#L295")
+    assert "shall consider" in said(f"{mmc}#L363")
+    fsp = said("or/multnomah/_unincorporated/39.future-street-plans.txt#L51-L70")
+    assert "Recorded by the applicant" in fsp and "revised future street plan" in fsp
+    assert "ft" not in fsp.split() and "feet" not in fsp
+
+
+def test_tualatin_cell_only_rulings_are_seen_through_the_cells(layers) -> None:
+    """34.100 and 34.190 are printed only in use-table cells. Without the cells
+    the rulings look stale; with them (read lazily) they do not."""
+    from flats.encode.crossrefs import stale_rulings
+
+    tualatin = layers["or/clackamas/tualatin"]
+    assert {"34.100", "34.190"} <= set(stale_rulings(tualatin, cells={}))
+    assert stale_rulings(tualatin) == []

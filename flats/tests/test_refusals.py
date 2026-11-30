@@ -474,7 +474,9 @@ pytestmark = pytest.mark.unit
 # comments): hv-trace notes +1; comments mult-docs -1, mil-wl-read +1, bvt-street-type -1,
 # pws-gw +1, docs-b1/docs-b2/crossref-6 and the rest as their own comments above say. The test's
 # own count on the merged corpus is 162 notes and 315 comments.
-EXPECTED ={"notes": 162, "comments": 315, "tests": 18}
+# 162 -> 163 notes on 2026-11-30 (flats/credit-crossref-fetch): Milwaukie 19.905, Conditional
+# Uses, fetched and read; it holds no standard for the pod and is recorded READ AND NOT ENCODED.
+EXPECTED ={"notes": 163, "comments": 315, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
