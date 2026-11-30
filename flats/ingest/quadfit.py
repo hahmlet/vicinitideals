@@ -122,6 +122,7 @@ from flats.geom.corridor import (
 )
 from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
+    DRIVE_READ,
     ENTRANCE as CORNER_ENTRANCE,
     THROUGH_MIN_FT,
     WORSE as CORNER_WORSE,
@@ -7871,11 +7872,12 @@ def _screen_lot_once(
             plans = [(("through", k), e, None) for k, e in enumerate(readings)]
             if not plans:
                 plans = [(None, lot.edges, None)]
-        # A through lot whose code leaves both ends a front (BOTH_ENDS) and
-        # sends the driveway to the lowest-class street: which street the
-        # drive takes is the drawn plan's, read after it is drawn
-        # (:func:`through_drive_held`; lane through-drive-5).
-        both_rule = front_lot_line_through_rule(got) if fronts == (None,) else None
+        # A through lot whose code leaves both ends a front, or names no
+        # front (DRIVE_READ), and sends the driveway to the lowest-class
+        # street: which street the drive takes is the drawn plan's, read after
+        # it is drawn (:func:`through_drive_held`; lanes through-drive-5, -8).
+        both_rule = front_lot_line_through_rule(got)
+        drive_read = fronts == (None,) and both_rule in DRIVE_READ
         lowest = got.get("corner_access_street") == "lowest_class"
         tried: list[tuple[Screened, Fitter]] = []
         access_log: list[dict[str, Any]] = []
@@ -8050,7 +8052,7 @@ def _screen_lot_once(
             continue
         if first is None:
             first = drawing_for(won, fitter)
-        if both_rule is not None and through_drive_held(lot.edges, both_rule, lowest, first):
+        if drive_read and through_drive_held(lot.edges, both_rule, lowest, first):
             # Drawn at the busier end (or not said): drawn again at the
             # quieter one where it is a front of this reading, and kept where
             # the drive then takes it.
@@ -8166,7 +8168,7 @@ def _screen_lot_once(
         won = dataclasses.replace(won, screened_on=lot)
         # The drive on the plan as it finally stands: off the busier end of a
         # both-fronts through lot, or an end whose class is unread, is held.
-        if both_rule is not None and through_drive_held(lot.edges, both_rule, lowest, won.drawing):
+        if drive_read and through_drive_held(lot.edges, both_rule, lowest, won.drawing):
             ask_back = True
         won = _rank_unknown(won) if ask_rank else won
         out.append(_back_street(won) if ask_back else won)

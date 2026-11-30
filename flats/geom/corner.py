@@ -459,6 +459,22 @@ def through_back_access(
 #: Portland 33.910, Fairview's `both` districts; Clackamas ZDO 202.
 BOTH_ENDS = frozenset({"both", "both_unless_no_access"})
 
+#: ``front_lot_line_through`` values whose drawn driveway the screen reads
+#: (:func:`through_drive_held`): :data:`BOTH_ENDS`, and the unread rule (None),
+#: whose kept reading (the worst, :data:`THROUGH_WORST`) names no end the
+#: driveway takes either (lane through-drive-8, 2026-11-30). Every place with
+#: the lowest-class driveway rule and no through-lot front read: Canby
+#: (CMC 16.10.070(B)(9)(c), double frontage lots "may be limited to access from
+#: a single street, usually the lower classification street"), Estacada
+#: (EMC 16.116.010(D)(3)), Sandy (SDC 17.100.220(D), 17.98.80(B)), Washington
+#: County (CDC 430-84.3 B(4)(c), 501-8.5 B), Cornelius (CMC 18.20.060(B)(1)),
+#: Sherwood (SZCDC 16.14.030 A.5.a; its 16.60.010 puts the front yard on "the
+#: street frontage where the lot receives vehicle access", which no value
+#: holds) and Fairview's districts other than TCC (FMC 19.162.020). Beaverton
+#: (BDC Chapter 90, Through Lot) and Hillsboro (CDC 12.01.500, Lot Line,
+#: Rear) read ``both``.
+DRIVE_READ: frozenset[str | None] = frozenset({*BOTH_ENDS, None})
+
 
 def drawn_drive_end(
     edges: LotEdges, ends: tuple[Sequence[int], Sequence[int]], drawing: object
@@ -510,14 +526,15 @@ def drawn_drive_end(
 def through_drive_held(
     edges: LotEdges | None, rule: object, lowest_class: bool, drawing: object
 ) -> bool:
-    """Whether a through lot whose code leaves both ends a front
-    (:data:`BOTH_ENDS`) is held because its drawn driveway may take the
+    """Whether a through lot whose code leaves both ends a front, or names
+    no front (:data:`DRIVE_READ`), is held because its drawn driveway may take the
     wrong street (THROUGH_ACCESS_BACK_STREET).
 
     Only where the code sends a lot with more than one street to the
     lowest-class street (``corner_access_street: lowest_class``): Oregon
     City 16.12.035.H, West Linn CDC 48.025(B)(5), Wilsonville PWS
-    201.2.23(f), Clackamas ZDO 845.02(C)(3), Portland TRN-10.40 D.6. Two ends
+    201.2.23(f), Clackamas ZDO 845.02(C)(3), Portland TRN-10.40 D.6, and the
+    unread-rule places :data:`DRIVE_READ` names. Two ends
     of the same read class are not held, whichever the drive takes. Else the
     lot is held unless the drawn driveway (:func:`drawn_drive_end`) takes the
     end whose class is read and lower: the busier end, an unread end, and a
@@ -526,7 +543,7 @@ def through_drive_held(
     False where the lot is not a through lot the screen names two ends of
     (:func:`through_ends`), and for every other rule.
     """
-    if not lowest_class or rule not in BOTH_ENDS:
+    if not lowest_class or rule not in DRIVE_READ:
         return False
     ends = through_ends(edges)
     if ends is None:
@@ -546,11 +563,11 @@ def through_drive_held(
 def quieter_end_lines(
     edges: LotEdges | None, rule: object, lowest_class: bool
 ) -> tuple[tuple[float, float, float, float], ...]:
-    """The street lines of a :data:`BOTH_ENDS` through lot's quieter end,
+    """The street lines of a :data:`DRIVE_READ` through lot's quieter end,
     where the code sends the driveway to the lowest class and both ends'
     classes are read and differ; empty otherwise. The screen draws the plan
     at this end when it first drew it at the busier one."""
-    if not lowest_class or rule not in BOTH_ENDS:
+    if not lowest_class or rule not in DRIVE_READ:
         return ()
     ends = through_ends(edges)
     if ends is None:

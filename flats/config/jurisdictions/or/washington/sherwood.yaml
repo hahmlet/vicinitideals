@@ -630,6 +630,16 @@ defaults:
     url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/03/ordinance-2022-004-amending-code-housing-choices.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/ord.2022-004.16.14.030.txt#L1-L3,L6"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). A.5 governs a lot
+  # with more than one frontage, a through lot among them, and 16.106.040's
+  # "The lowest functional classification street available to the legal lot
+  # ... shall take precedence for new access points" (16.106/16.106.040.txt
+  # #L74) says it again. The front is NOT ENCODED: 16.60.010 puts the front
+  # yard on "the street frontage where the lot receives vehicle access"
+  # (sdc.16.60.yards.txt#L9-L11), a front no value holds, so the unread
+  # rule keeps the worse reading. The county's TSP map ranks the two ends
+  # (street_through_washington); a drive off the busier end, or an unread
+  # end, is held.
   # CORNER ACCESS AND THE ALLEY. A.5: "lots or parcels with more than one
   # frontage must comply with the following: a. Lots or parcels must access
   # the street with the lowest classification. For lots or parcels abutting

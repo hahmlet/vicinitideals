@@ -495,6 +495,10 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.715.txt#L1,L7,L12-L13"
+  # THROUGH LOTS (lane through-drive-8, 2026-11-30): C.2.c governs every lot
+  # "with more than 1 frontage", a double frontage lot among them. The
+  # county's TSP map ranks its two ends (street_through_washington); a drive
+  # off the busier end, or an unread end, is held.
   # CORNER ACCESS AND THE ALLEY. C.2.c.i: "Lots or parcels must access the
   # street with the lowest functional classification for vehicle traffic.
   # For lots or parcels abutting an alley that is improved according to the

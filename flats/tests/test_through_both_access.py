@@ -112,9 +112,10 @@ def test_only_both_fronts_codes_with_the_lowest_class_rule_are_read() -> None:
     busy = drawing_at(edges, 0)
     assert BOTH_ENDS == {"both", "both_unless_no_access"}
     assert not through_drive_held(edges, BOTH, False, busy)
-    # `owner` and `shortest` are through_back_access's; unread and `manager`
-    # are left out of this lane.
-    for rule in ("owner", "shortest", "manager", None):
+    # `owner` and `shortest` are through_back_access's; `manager` is left
+    # out. The unread rule is read since lane through-drive-8
+    # (test_through_drive_unread.py).
+    for rule in ("owner", "shortest", "manager"):
         assert not through_drive_held(edges, rule, True, busy), rule
     corner = lot([(0, 0, "F"), (100, 0, "F"), (100, 100, "S"), (0, 100, "S")], [3, 1, None, None])
     assert not through_drive_held(corner, BOTH, True, None)

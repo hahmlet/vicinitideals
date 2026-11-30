@@ -171,7 +171,8 @@ class ClassSpec:
     #: rather than read from the acquire snapshot; "" reads the registry.
     #: Its lines are Metro's own centrelines, each typed as the picture
     #: draws it, and ``serves`` names the places it serves (a traced map has
-    #: no registry entry to say so).
+    #: no registry entry to say so). On a registry map, a non-empty ``serves``
+    #: replaces the registry's places for this reading alone.
     traced: str = ""
     serves: tuple[str, ...] = ()
 
@@ -542,6 +543,68 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         dataset="street_class_clackamas",
         through_access=True,
     ),
+    # The same county inventory for a THROUGH lot's two ends in Canby and
+    # Sandy (lane through-drive-8), which publish no class map of their own.
+    # Canby CMC 16.10.070(B)(9)(c): "Double frontage lots and corner lots may
+    # be limited to access from a single street, usually the lower
+    # classification street" (canby/cmc.16.10.070.txt#L219); Sandy SDC
+    # 17.100.220(D): "Lots shall not take access from major arterials, minor
+    # arterials, or collector streets if access to a local street exists"
+    # (sandy/17.100/17.100.220.txt#L18), and 17.98.80(B) (#L61). The county
+    # draws county roads only: a city street it leaves out ranks LOCAL only
+    # where Metro and OpenStreetMap both call it local (``unlisted``,
+    # 2026-10-09-quiet-street-both-agree); else it is unread and the lot held.
+    "street_through_clackamas_cities": ClassSpec(
+        field="Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"LOCAL": 0, "CONNECTOR": 1, "COLLECTOR": 2, "MINOR ARTERIAL": 3, "MAJOR ARTERIAL": 4},
+        unlisted=0,
+        access=False,
+        dataset="street_class_clackamas",
+        through_access=True,
+        serves=("or/clackamas/canby", "or/clackamas/sandy"),
+    ),
+    # Washington County's TSP map (street_class_washington) for a THROUGH
+    # lot's two ends in Hillsboro and Sherwood (lane through-drive-8): CDC
+    # 12.50.715 C.2.c.i, "Lots or parcels must access the street with the
+    # lowest functional classification for vehicle traffic"
+    # (hillsboro/12.50/12.50.715.txt#L17); SZCDC 16.14.030 A.5.a, "Lots or
+    # parcels must access the street with the lowest classification"
+    # (sherwood/ord.2022-004.16.14.030.txt#L14). Neither city's own map is
+    # held (Sherwood's TSP-update webmap is not adopted). Not Cornelius: the
+    # county map is there for busy roads in the driveway-spacing check only
+    # (2026-11-10-cornelius-county-street-map), so a Cornelius through lot's
+    # ends stay unread and the lot held.
+    "street_through_washington": ClassSpec(
+        field="FClass2",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"5": 1, "4": 2, "3": 3, "2": 4, "1": 5},
+        unlisted=0,
+        access=False,
+        dataset="street_class_washington",
+        through_access=True,
+        serves=("or/washington/hillsboro", "or/washington/sherwood"),
+    ),
+    # Estacada's 2024 TSP Figure 12 as traced for the driveway spacing
+    # (flats/geom/driveway_spacing.py street_class_estacada), for a THROUGH
+    # lot's two ends: EMC 16.116.010(D)(3) connects the access point "with the
+    # road of the lesser classification" (estacada/16.116/16.116.010.txt
+    # #L21-L23). Here the minor collector ranks below the major one (the
+    # spacing map ties them): the lesser of the two is the street the code
+    # names, so a tie would clear a drive the code may refuse. "Undrawn"
+    # ranks nothing (unread, held).
+    "street_through_estacada": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Minor Collector": 1, "Major Collector": 2, "Arterial": 3},
+        access=False,
+        through_access=True,
+        traced="or/clackamas/estacada/street-class.geojson",
+        serves=("or/clackamas/estacada",),
+    ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
     # not meet city standards "per Section A5.501 and the Public Works
@@ -799,7 +862,9 @@ def load_class_maps(
             path = _dataset_path(sources, manifest, source)
             if ds is None:
                 continue
-            serves = ds.serves
+            # A spec naming its own places reads the registry's layer for
+            # them alone (the through-lot readings above).
+            serves = spec.serves or ds.serves
         if not path.is_file():
             continue
         feats = [

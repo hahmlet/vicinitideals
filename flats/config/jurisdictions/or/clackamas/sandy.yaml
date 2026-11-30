@@ -548,6 +548,16 @@ defaults:
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.10DE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.10/17.10.30.txt#L583-L585"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). Sandy does govern a
+  # lot's street: 17.100.220(D), "Lots shall not take access from major
+  # arterials, minor arterials, or collector streets if access to a local
+  # street exists" (17.100/17.100.220.txt#L18, the land-division lot design
+  # a middle housing land division meets), and 17.98.80(B), "access from a
+  # lower functional order street may be required" (17.98/17.98.80.txt#L61).
+  # The through lot's front is NOT ENCODED: 17.10's "Lot, through" names
+  # front and rear lines without saying which street is the front
+  # (17.10/17.10.30.txt#L599). A through lot whose drawn drive takes the
+  # busier end, or an end the county inventory leaves unread, is held.
   # WHICH STREET THE DRIVEWAY USES. Nothing in the zone chapters says; Steph's
   # rule of 2026-10-02 (more than one street: the side street) is carried by
   # the lowest-class rule.
