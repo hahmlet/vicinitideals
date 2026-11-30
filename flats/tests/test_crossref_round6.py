@@ -78,7 +78,8 @@ RULED = (
     ("or/washington/cornelius", "18.177", "other_building"),
     ("or/washington/cornelius", "18.75.0550", "misread"),
     ("or/clackamas/milwaukie", "16.66", "misread"),
-    ("or/washington/beaverton", "70.15.15.1", "later"),
+    # bvt-street-type 2026-11-29: Figure 70.15.15.1 traced (street-typology.geojson).
+    ("or/washington/beaverton", "70.15.15.1", "read"),
     ("or/washington/beaverton", "60.61.30", "design"),
     ("or/clackamas/tualatin", "53.410", "narrows_only"),
     ("or", "302.2.4", "design"),

@@ -1324,6 +1324,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # VA, HDR and the eight zones that take HDR's standards: +13 on the three keys.
     "building_frontage_min_pct": 43,
     "building_frontage_min_pct_least": 5,
+    # bvt-street-type 2026-11-29: Beaverton Downtown's S1 share row by row,
+    # by the street type traced off Figure 70.15.15.1 (four blocks).
+    "building_frontage_min_pct_by_street_type": 4,
     "building_frontage_other_pct": 19,
     "building_frontage_through_one": 2,
     "building_frontage_less_drive": 27,

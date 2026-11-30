@@ -294,13 +294,16 @@ crossrefs:
   # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
   # rows left beside a field the screen uses.
   "70.15.15.1":
-    outcome: later
+    outcome: read
     note: >-
       Figure 70.15.15.1 Street Typology Diagram (70.15/70.15.15.txt#L8;
-      70.20/70.20.05.txt#L110-L111, L146-L147), not traced
-      (downtown-street-types-and-frontage.map-only.json). Held conservatively:
-      building_frontage_min_pct takes the highest street type (90) and _least the lowest (50), and a
-      lot between them is held out of GREEN. Tracing the figure only decides those held lots.
+      70.20/70.20.05.txt#L110-L111, L146-L147), traced 2026-11-29 onto the RLIS centrelines
+      (areas/or/washington/beaverton/street-typology.geojson, drawn; flats/geom/street_typology.py).
+      Each Downtown street's type and S1 row feed building_frontage_min_pct_by_street_type, and the
+      type orders the primary frontage (70.15.15.txt#L12-L18). A street the figure leaves undrawn
+      keeps the 90/50 band (held out of GREEN): 70.15.15's only catch-all is for new streets and
+      leaves them to the Director (#L6). Driveway S3 (70.20.05.txt#L376-L385) and S5.a's primary
+      frontage are not read off it.
   "60.61.30":
     outcome: design
     note: >-
@@ -4390,13 +4393,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4407,6 +4410,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4563,13 +4588,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4580,6 +4605,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4735,13 +4782,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4752,6 +4799,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4919,13 +4988,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4936,6 +5005,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
