@@ -1400,7 +1400,10 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         )
 
     stating = {lid for lid, layer in layers.items() if states(layer)}
-    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, GRESHAM}
+    assert stating == {
+        WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, GRESHAM,
+        "or/clackamas/wilsonville",
+    }
     reached = set(stating)
     for lid, layer in layers.items():
         for ruling in layer.zone_rulings.values():
@@ -1988,3 +1991,98 @@ def test_gresham_row_map_is_dedication_only() -> None:
     spec = CLASS_MAPS[GRESHAM_ROW]
     assert spec.access is False and spec.unlisted == 0
     assert spec.dataset == "street_class_gresham"
+
+
+# --- Wilsonville 4.177(.02)C.1 to the TSP Chapter 3 drawn widths, and C.3's
+# arterial special setback (lane pws-gw, coordinator 2026-11-29).
+
+WILSONVILLE = "or/clackamas/wilsonville"
+WILSONVILLE_ROW = "street_row_wilsonville"
+
+
+@pytest.mark.parametrize(
+    ("cls", "half"),
+    [
+        # The widest each class's drawings print, halved: Figure 3-6's 107,
+        # Stafford Road's 82, Figure 3-8's 93, Frog Pond's 66.
+        ("major_arterial", 53.5),
+        ("minor_arterial", 41.0),
+        ("collector", 46.5),
+        ("local", 33.0),
+        # A line the city map does not read (no class, or a state, county or
+        # private road it is kept from) takes the widest.
+        (None, 53.5),
+    ],
+)
+def test_wilsonville_takes_its_class_row(rules, cls, half) -> None:
+    rule = dedication.rule_of(rules.resolve(WILSONVILLE, "R"))
+    assert rule.class_by == "wilsonville"
+    assert rule.floor_for({WILSONVILLE_ROW: cls}) == half
+    assert rule.required(None, {WILSONVILLE_ROW: cls}) == half
+
+
+def test_wilsonville_every_zone_holds_the_rows_and_the_arterial_setback(rules, layers) -> None:
+    for zone in layers[WILSONVILLE].zones:
+        rule = dedication.rule_of(rules.resolve(WILSONVILLE, zone))
+        assert rule is not None and rule.class_by == "wilsonville", zone
+        assert rule.deepest() == 53.5, zone
+        assert (rule.arterial_centre, rule.arterial_row) == (55.0, 25.0), zone
+
+
+def test_wilsonville_rows_are_drawn_and_cite_page_and_figure(layers) -> None:
+    defaults = layers[WILSONVILLE].defaults
+    for field in (dedication.EVERY_STREET_WIDTH_FIELD, dedication.EVERY_STREET_BY_CLASS_FIELD):
+        prov = defaults[field].prov
+        assert prov.drawn and prov.read_by and prov.read_on, field
+        assert "PDF page" in prov.cite and "Figure" in prov.cite, field
+        assert "web.archive.org" in prov.url, field
+
+
+def test_the_arterial_setback_is_the_least_yard_behind_the_new_line() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.CLASS_BY_FIELD: "wilsonville",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [["Major Arterial", 107], ["Local Street", 66]],
+            dedication.ARTERIAL_CENTRE_FIELD: 55,
+            dedication.ARTERIAL_ROW_FIELD: 25,
+        }
+    )
+    # 25 ft behind a line 53.5 ft out beats 55 from the centre line.
+    assert rule.yard_floor({WILSONVILLE_ROW: "major_arterial"}, 53.5) == 25.0
+    # A line only 20 ft out owes 35 to reach 55 from the centre line.
+    assert rule.yard_floor({WILSONVILLE_ROW: "minor_arterial"}, 20.0) == 35.0
+    # No arterial, no special setback; an unread class takes it.
+    assert rule.yard_floor({WILSONVILLE_ROW: "local"}, 33.0) == 0.0
+    assert rule.yard_floor({WILSONVILLE_ROW: "collector"}, 33.0) == 0.0
+    assert rule.yard_floor({WILSONVILLE_ROW: None}, 53.5) == 25.0
+    # A code without it states none.
+    bare = dedication.rule_of({dedication.EVERY_STREET_WIDTH_FIELD: 50})
+    assert bare.yard_floor({}, 0.0) == 0.0
+
+
+def test_wilsonville_an_arterial_line_keeps_the_building_25_ft_behind_the_strip(rules) -> None:
+    res = rules.resolve(WILSONVILLE, "R")
+
+    def front(cls, half=20.0):
+        lot = lot_from_row(row(half, None, classes={WILSONVILLE_ROW: cls}))
+        (got,) = [e for e in dedicated(lot.edges, res).edges if e.cls is EdgeClass.front]
+        return got
+
+    arterial = front("major_arterial")
+    assert arterial.dedication_ft == pytest.approx(33.5)  # 53.5 - 20
+    assert arterial.yard_floor_ft == pytest.approx(25.0)
+    local = front("local")
+    assert local.dedication_ft == pytest.approx(13.0)  # 33 - 20
+    assert local.yard_floor_ft == 0.0
+    # The envelope takes the larger of the zone's yard and the floor, then the strip.
+    lot = lot_from_row(row(20.0, None, classes={WILSONVILLE_ROW: "major_arterial"}))
+    setbacks = envelope_for(lot, res).setbacks
+    assert setbacks.for_edge(arterial) == pytest.approx(max(setbacks.front_ft, 25.0) + 33.5)
+    assert setbacks.for_edge(local) == pytest.approx(setbacks.front_ft + 13.0)
+
+
+def test_wilsonville_row_map_is_the_citys_own_streets() -> None:
+    spec = CLASS_MAPS[WILSONVILLE_ROW]
+    assert spec.access is False and spec.dataset == "street_class_wilsonville"
+    assert spec.keep == {"Jurisdiction": frozenset({"COW"})}
+    assert dedication.applies(WILSONVILLE)

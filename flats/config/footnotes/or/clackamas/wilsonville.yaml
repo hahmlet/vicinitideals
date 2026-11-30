@@ -668,9 +668,11 @@ notes:
   # WC 4.177(.02)B and C.1, which send the right-of-way widths and the dedication
   # to its Chapter 3. Sixty-two numbered items the census reads as notes: the
   # seven Chapter 2 goals and the notes under the Chapter 3 street, trail and
-  # bicycle sections. None sits over an encoded value. The nine that set a
-  # right-of-way width or one of its parts are carried by the hold, not as a
-  # number: the drawings print wider ranges than the notes, as images.
+  # bicycle sections. The nine that set a right-of-way width or one of its
+  # parts are carried by the drawn widths (wilsonville.yaml defaults,
+  # row_to_centerline_every_street_width_by_class, drawn: true, the widest
+  # each class's drawings print; coordinator 2026-11-29), which are wider than
+  # the notes; a line the city's map does not read is held instead.
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L1519"
     digest: "c853226af881"
@@ -731,22 +733,22 @@ notes:
   - quote: "or/clackamas/wilsonville/tsp.txt#L2761"
     digest: "ef123c7033fc"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 1: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2762"
     digest: "9a7337b9447b"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2766"
     digest: "9a2fc69e46e8"
@@ -839,22 +841,22 @@ notes:
   - quote: "or/clackamas/wilsonville/tsp.txt#L2783"
     digest: "ef123c7033fc"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 1: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2784"
     digest: "3e30dac24f4e"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2788"
     digest: "394d372d3c80"
@@ -947,23 +949,23 @@ notes:
   - quote: "or/clackamas/wilsonville/tsp.txt#L2804"
     digest: "c42c5c2b92a9"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 1: a right-of-way width the street-section notes print as text (collector
       59 to 89 ft; local street a minimum of 47 and 51 ft). 4.177(.02)C.1 dedicates to
       the TSP width at building permit, but the drawing beside the note prints a wider
-      range that no stored text holds, so this number is not the whole answer and is
-      not encoded; the lot is held instead
+      range, so this number is not the whole answer: the drawing's top figure is
+      encoded by class instead (drawn: true)
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2807"
     digest: "64c62d71fcbb"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2810"
     digest: "03a6e78db42a"
@@ -1001,12 +1003,12 @@ notes:
   - quote: "or/clackamas/wilsonville/tsp.txt#L2816"
     digest: "a0fe7daf89c8"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 6: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2818"
     digest: "97a604833199"
@@ -1066,23 +1068,23 @@ notes:
   - quote: "or/clackamas/wilsonville/tsp.txt#L2831"
     digest: "4175b2bbcb76"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 1: a right-of-way width the street-section notes print as text (collector
       59 to 89 ft; local street a minimum of 47 and 51 ft). 4.177(.02)C.1 dedicates to
       the TSP width at building permit, but the drawing beside the note prints a wider
-      range that no stored text holds, so this number is not the whole answer and is
-      not encoded; the lot is held instead
+      range, so this number is not the whole answer: the drawing's top figure is
+      encoded by class instead (drawn: true)
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2833"
     digest: "0c2d9ad29fc5"
     state: encoded
-    encoded_as: "held, not encoded as a distance: MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD) on every lot with a public street line"
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
     reason: >-
       note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
       planter strip) that sums to the right-of-way the lot may dedicate to under
       4.177(.02)C.1; set by the Community Development Director and drawn in the street
-      section, so unread as a total; the lot is held instead
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
 
   - quote: "or/clackamas/wilsonville/tsp.txt#L2834"
     digest: "b17d095ad353"

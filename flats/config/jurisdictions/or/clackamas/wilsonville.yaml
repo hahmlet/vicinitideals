@@ -895,36 +895,36 @@ readings:
   "4.planning.txt#4.177":
     queue: nofield
     # Re-read 2026-11-29, lane pws-gw: was other_stage ("delivered when land
-    # is subdivided"), which (.02)C.1 contradicts. Reopened, not encoded;
-    # the lots are held with MEASURE-ROW-WIDTH-UNREAD instead.
-    outcome: need_a_field
+    # is subdivided"), which (.02)C.1 contradicts. C.1 and C.3 are now
+    # encoded (the layer defaults); what is left designs the street itself.
+    outcome: other_stage
     note: >-
       Street standards, re-read 2026-11-29 (lane pws-gw) against the whole Public Works Standards
       (pws.txt, the 2017 manual still current). The old reading here called this right-of-way
-      geometry "delivered when land is subdivided" and filed it as a different stage. (.02)C.1 says
-      otherwise: "Prior to issuance of a Certificate of Occupancy Building permits or as a part of
-      the recordation of a final plat, the City shall require dedication of rights-of-way in
-      accordance with the Transportation System Plan" (4.planning.txt#L15674-L15677), and (.01)
-      reaches every development, redevelopment included (L15655-L15662). So a pod on an existing
-      lot dedicates to the TSP width at building permit, exactly as Gresham's A5.409 and
-      Milwaukie's 19.708 do, and the screen's road-dedication fields
-      (row_to_centerline_every_street_width_by_class, class_by) are the shape that carries it.
-      (.02)B sends the widths to "the ranges provided in Chapter 3 of the Transportation System
-      Plan" (L15670-L15672). That plan is now held (tsp.txt, the 2013 TSP as amended through Ord.
-      877, from the Wayback copy, since the city's own links answer 404), and it does not carry
-      the widths as text: each Chapter 3 street section prints its right-of-way only inside the
-      drawing (tsp.txt#L2759-L2850), and the text notes beside them say less than the drawings do
-      (a collector "59 to 89 feet", L2803; a local street a "Minimum right-of-way width of 47 feet
-      ... and 51 feet", L2831-L2832; the drawings print wider ranges, read by eye on pages 3-13 to
-      3-16). The Town Center and Frog Pond sections send the reader to plans not held (L2917,
-      L2944). (.02)C.3 is a second, measurable limb: a special setback on every arterial of 55
-      feet from the centreline or 25 feet from the Master Plan right-of-way, whichever is greater
-      (L15683-L15686), the same shape MCC 39.4782(E) states for unincorporated Multnomah, and it
-      turns on the same unread width. Neither number can be cited from text, so neither is
-      encoded as a distance. Instead every Wilsonville lot with a public street line is held out
-      of GREEN with MEASURE-ROW-WIDTH-UNREAD (flats.geom.dedication.WIDTHS_UNREAD; lane pws-gw,
-      coordinator 2026-11-29: "hold YELLOW, with a flag, the Wilsonville greens on any street
-      whose class or width is unknown"). The card stays open: the field is still wanted.
+      geometry "delivered when land is subdivided". (.02)C.1 says otherwise: "Prior to issuance
+      of a Certificate of Occupancy Building permits or as a part of the recordation of a final
+      plat, the City shall require dedication of rights-of-way in accordance with the
+      Transportation System Plan" (4.planning.txt#L15674-L15677), and (.01) reaches every
+      development, redevelopment included (L15655-L15662). So a pod on an existing lot dedicates
+      to the TSP width at building permit, as Gresham's A5.409 and Milwaukie's 19.708 do. (.02)B
+      sends the widths to "the ranges provided in Chapter 3 of the Transportation System Plan"
+      (L15670-L15672); that plan is held (tsp.txt, the 2013 TSP as amended through Ord. 877, the
+      Wayback copy captured 2025-10-28, since the city's own links answer 404), and its Chapter 3
+      street sections print each right-of-way only inside the drawing. Those drawings are now
+      transcribed and ENCODED in the layer defaults as row_to_centerline_every_street_width_by_class
+      (drawn: true, page, figure and box per number), each class at the widest figure printed
+      for it, the top of a range and the drawing over the narrower written note (coordinator
+      2026-11-29): Major Arterial 107, Minor Arterial 82, Collector 93, Local Street 66, and 107
+      for a line the class map does not read. The class is the city's Transportation Service
+      layer kept to its own streets (street_row_wilsonville); a line the map does not read, or
+      on a state, county or private road, stays held with MEASURE-ROW-WIDTH-UNREAD. (.02)C.3,
+      the special setback on every arterial of "55 feet from the centerline or 25 feet from the
+      right-of-way designated on the Master Plan, whichever is greater" (L15683-L15686), is
+      ENCODED too, as arterial_setback_from_centerline_ft 55 and arterial_setback_from_row_ft
+      25, read per arterial line as the least yard behind the dedicated line. The rest of the
+      section designs the street a subdivision builds -- connections, dead-end lengths, the
+      clear vision area (held under clear_vision) -- a different stage for a pod on an existing
+      lot.
     fingerprint: 313fdc1fdd73a9d5
   "4.planning.txt#4.199.60":
     queue: nofield
@@ -1091,6 +1091,76 @@ code:
     extraction: plain
     allow_thin: true
 defaults:
+  # THE RIGHT-OF-WAY DEDICATION, measured (lane pws-gw, 2026-11-29).
+  # 4.177(.02)C.1 dedicates "in accordance with the Transportation System
+  # Plan" before a building permit, and (.02)B takes the widths from "the
+  # ranges provided in Chapter 3" (4.planning.txt#L15670-L15677). Chapter 3's
+  # street sections print each right-of-way only inside the drawing (no text
+  # layer there), so each width below is `drawn: true`, read off the page and
+  # box its cite names. Transcribed, whole right-of-way in feet, PDF page of
+  # the Ord. 877 exhibit (printed page):
+  #   Fig 3-6  Major Arterial          p53 (3-13)  95'-107' R/W
+  #   Fig 3-7  Minor Arterial          p54 (3-14)  73'-81' R/W
+  #   Fig 3-8  Collector               p55 (3-15)  69'-93' R/W   (note 1 text: 59 to 89)
+  #   Fig 3-9  Local Street            p56 (3-16)  49'-56' R/W   (note 1 text: min. 47 / 51)
+  #   Fig 3-10 LID Local Street        p57 (3-17)  41'-52' R/W
+  #   Fig 3-13 Town Center             p60 (3-20)  RE-15 Park Place Extension 60'; RE-16 Courtside
+  #                                                Drive Extension (Local Street 2) 60'
+  #                                    p61 (3-21)  UU-11 / UU-12 / UU-13 Park Place and Courtside
+  #                                                Drive redesigns: 65', 52', 60'
+  #   Fig 3-14 Frog Pond               p62 (3-22)  UU-06 Stafford Road 82' ROW; UU-10 Advance Road 90'
+  #                                    p63 (3-23)  RE-17 Frog Pond Blvd Main Street 66'; Local Street 64'
+  #                                    p64 (3-24)  60th Ave Collector, north of Advance (RE-12C) 76',
+  #                                                south (RE-12B) 82'
+  # THE WIDEST FIGURE PRINTED FOR EACH CLASS, the top of a range, and the
+  # drawing over the narrower written note: a coordinator call (2026-11-29,
+  # lane pws-gw: "take the WIDEST figure printed for each class ... Where a
+  # class shows a range, take its top"), not a Steph ruling. The class is the
+  # city's own map (Figure 3-2's classes, street_row_wilsonville, kept to
+  # Jurisdiction COW), and a class row takes every drawing of a street that
+  # map ranks so: Stafford Road (Minor Arterial on the map) lifts the minor
+  # arterial row to 82; Advance Road (Collector) stays under the collector's
+  # 93; a planned street the map cannot yet rank (Park Place, Frog Pond
+  # Boulevard) could open as a local, so the local row takes 66. 60th Avenue
+  # is a county road (unread, held). A line the map does not read keeps 107.
+  row_to_centerline_every_street_width_ft:
+    value: 107
+    cite: "Wilsonville TSP (2013, amended through Ord. 877), Figure 3-6 Major Arterial cross-section, PDF page 53 (printed 3-13): the right-of-way dimension line over the section, '95'-107' R/W', the top of the range; the widest any Chapter 3 drawing prints, taken by a street line the city's class map does not read (4.177(.02)B and C.1, 4.planning.txt#L15670-L15677; widest per class, coordinator 2026-11-29)"
+    url: http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf
+    retrieved: '2026-11-29'
+    drawn: true
+    read_by: flats-encoder pws-gw (Opus)
+    read_on: '2026-11-29'
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Major Arterial", 107]
+      - ["Minor Arterial", 82]
+      - ["Collector", 93]
+      - ["Local Street", 66]
+    cite: "Wilsonville TSP (2013, amended through Ord. 877), Chapter 3 cross-sections, whole right-of-way, the widest printed for each class (coordinator 2026-11-29): Major Arterial 107, Figure 3-6, PDF page 53 (printed 3-13), '95'-107' R/W', top of range; Minor Arterial 82, Figure 3-14 Frog Pond, PDF page 62 (printed 3-22), UU-06 Stafford Road Urban Upgrade '82' ROW' (the city map ranks Stafford Road Minor Arterial), past Figure 3-7, PDF page 54 (printed 3-14), '73'-81' R/W'; Collector 93, Figure 3-8, PDF page 55 (printed 3-15), '69'-93' R/W', top of range (the drawing over note 1's '59 to 89 feet', tsp.txt#L2802-L2804), past Figure 3-14 UU-10 Advance Road '90' ROW' (PDF page 62); Local Street 66, Figure 3-14 continued, PDF page 63 (printed 3-23), RE-17 Frog Pond Boulevard Main Street Extension '66' ROW', a planned street the map cannot rank, past the same page's Local Street '64' ROW', Figure 3-9, PDF page 56 (printed 3-16), '49'-56' R/W' (note 1's 47 and 51 feet, tsp.txt#L2829-L2832), Figure 3-10 LID Local, PDF page 57 (printed 3-17), '41'-52' R/W', and Figure 3-13 Town Center, PDF pages 60-61 (printed 3-20, 3-21), 52 to 65 feet"
+    url: http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf
+    retrieved: '2026-11-29'
+    drawn: true
+    read_by: flats-encoder pws-gw (Opus)
+    read_on: '2026-11-29'
+  row_to_centerline_class_by:
+    value: wilsonville
+    cite: "Wilsonville 4.177(.02)B, the City Engineer determines right-of-way widths using the ranges provided in Chapter 3 of the Transportation System Plan, and C.1, dedication in accordance with the TSP before a building permit; TSP Chapter 3, the roadway classifications throughout the city are shown in Figure 3-2 (the city's Transportation Service layer, Functional_Class, kept to the city's own streets: street_row_wilsonville)"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15670-L15677"
+  arterial_setback_from_centerline_ft:
+    value: 55
+    cite: "Wilsonville 4.177(.02)C.3, to allow for potential future widening a special setback adjacent to all arterial streets: minimum 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15683-L15686"
+  arterial_setback_from_row_ft:
+    value: 25
+    cite: "Wilsonville 4.177(.02)C.3, the arterial special setback: 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater (the Master Plan right-of-way read as the TSP width the dedication takes)"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/wilsonville/4.planning.txt#L15683-L15686"
   entrance_faces_street:
     value: required
     cite: "Wilsonville WC 4.113 middle housing entry orientation: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"

@@ -426,6 +426,27 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # ``unlisted``), as A5.501 says "All other streets are local streets" and
     # PWS 6.02 has the Downtown/Civic Local section "follow all requirements
     # for Local Streets". For the dedication only (``access``).
+    #
+    # Wilsonville 4.177(.02)C.1 dedicates "in accordance with the
+    # Transportation System Plan", whose Figure 3-2 classes every street and
+    # whose Chapter 3 drawings print each class's right-of-way
+    # (flats/geom/dedication.py WIDTH_ROWS "wilsonville"). The same city
+    # layer as street_class_wilsonville, kept to the city's own streets
+    # (Jurisdiction "COW"): an ODOT road takes the state's width, a county
+    # road (60th Avenue, whose Frog Pond drawing prints 76 and 82 feet while
+    # the map ranks it Local) the county's or a plan's, and a private one
+    # none the TSP sets, so none of them is drawn here and each stays unread
+    # (the widest, and held YELLOW: quadfit.row_width_unread_checked). For
+    # the dedication only (``access``).
+    "street_row_wilsonville": ClassSpec(
+        field="Functional_Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local Street": 0, "Collector": 1, "Minor Arterial": 2, "Major Arterial": 3},
+        access=False,
+        dataset="street_class_wilsonville",
+        keep={"Jurisdiction": frozenset({"COW"})},
+    ),
     "street_row_gresham": ClassSpec(
         field="Description",
         local=frozenset(),

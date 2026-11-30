@@ -158,6 +158,9 @@ LAYERS: tuple[str, ...] = (
     "or/clackamas/west-linn",
     # GDC A5.401 / A5.409, Table A5.501 by class (lane pws-gw, 2026-11-29).
     "or/multnomah/gresham",
+    # 4.177(.02)C.1 to the TSP's Chapter 3 widths, drawn (lane pws-gw,
+    # 2026-11-29), and (.02)C.3's arterial special setback.
+    "or/clackamas/wilsonville",
     "or/clackamas/_unincorporated",
 )
 
@@ -221,10 +224,20 @@ DESIGNATION_FIELD = "row_to_centerline_by_designation"
 #: Read by the screen; the unit lots a plat makes are always measured after.
 LOT_AREA_FIELD = "min_lot_sqft_before_dedication"
 
+#: A special setback on every ARTERIAL line, as the code prints it: the
+#: building at least so far from the street's centre line
+#: (:data:`ARTERIAL_CENTRE_FIELD`) or so far behind the planned right-of-way
+#: (:data:`ARTERIAL_ROW_FIELD`), whichever is greater (Wilsonville
+#: 4.177(.02)C.3, 55 and 25 feet). Read per line as the least yard the line
+#: takes behind its new lot line (:meth:`Rule.yard_floor`), never added on
+#: top of the zone's own yard.
+ARTERIAL_CENTRE_FIELD = "arterial_setback_from_centerline_ft"
+ARTERIAL_ROW_FIELD = "arterial_setback_from_row_ft"
+
 #: Every field this module reads.
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
-    EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD,
+    EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD, ARTERIAL_CENTRE_FIELD, ARTERIAL_ROW_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -259,6 +272,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "tigard": "street_class_tigard",
     "milwaukie": "street_row_milwaukie",
     "gresham": "street_row_gresham",
+    "wilsonville": "street_row_wilsonville",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -300,6 +314,15 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "local industrial": ("street_row_gresham", "local"),
         "local commercial": ("street_row_gresham", "local"),
         "minor access street": ("street_row_gresham", "local"),
+    },
+    # Wilsonville TSP Chapter 3, one row per Figure 3-2 class, each the
+    # widest right-of-way any drawing prints for a street the map can rank
+    # that class (the wilsonville.yaml cite gives figure, page and box).
+    "wilsonville": {
+        "major arterial": ("street_row_wilsonville", "major_arterial"),
+        "minor arterial": ("street_row_wilsonville", "minor_arterial"),
+        "collector": ("street_row_wilsonville", "collector"),
+        "local street": ("street_row_wilsonville", "local"),
     },
 }
 
@@ -376,6 +399,8 @@ BUCKETS: dict[str, dict[int, str]] = {
         5: "standard_arterial",
         6: "major_arterial",
     },
+    # TSP Figure 3-2 classes, each its own row (WIDTH_ROWS "wilsonville").
+    "street_row_wilsonville": {0: "local", 1: "collector", 2: "minor_arterial", 3: "major_arterial"},
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -399,6 +424,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
     "street_row_gresham": ("or/multnomah/gresham",),
+    "street_row_wilsonville": ("or/clackamas/wilsonville",),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -413,40 +439,41 @@ READS: dict[str, tuple[str, ...]] = {
 STREETS_FROM: dict[str, str] = {"or/clackamas/_unincorporated": "street_class_milwaukie"}
 
 #: Layers whose code takes a right-of-way dedication on every street line at
-#: building permit but prints no width the stored text holds, so no line's
-#: strip can be measured: a lot with a public street line is held out of
-#: GREEN (:func:`flats.ingest.quadfit.row_width_unread_checked`; lane pws-gw,
-#: coordinator 2026-11-29: "hold YELLOW, with a flag, the Wilsonville greens
-#: on any street whose class or width is unknown"). The value is what the
-#: flag says.
+#: building permit to widths only its own class map's streets have: a line
+#: that map does not read (no class, or a road it leaves out) or a private
+#: road has a strip no text or drawing held measures, and a lot with one is
+#: held out of GREEN (:func:`flats.ingest.quadfit.row_width_unread_checked`;
+#: lane pws-gw, coordinator 2026-11-29: "keep MEASURE-ROW-WIDTH-UNREAD only
+#: for lines still unmeasurable: no class, a private road, or a state road").
+#: Each value is ``(class map key, what the flag says)``.
 #:
 #: Wilsonville 4.177(.02)C.1 takes the dedication "in accordance with the
 #: Transportation System Plan" before a building permit, and (.02)B the
 #: widths from "the ranges provided in Chapter 3"
-#: (4.planning.txt#L15670-L15677). The TSP's street sections (tsp.txt
-#: #L2759-L2850) print each right-of-way only inside the drawing, which holds
-#: no text. The notes printed as text give a collector "59 to 89 feet"
-#: (L2803) and a local street a "Minimum right-of-way width of 47 feet ...
-#: and 51 feet" (L2831-L2832), but the drawings beside them print wider
-#: ranges (read by eye 2026-11-29, pages 3-13 to 3-16, not citable), and the
-#: Town Center and Frog Pond sections send the reader to plans not held
-#: (L2917, L2944). (.02)C.3's special setback on every arterial, 55 feet from
-#: the centre line or 25 feet from the planned right-of-way, whichever is
-#: greater (4.planning.txt#L15683-L15686), turns on the same unread width.
-WIDTHS_UNREAD: dict[str, str] = {
+#: (4.planning.txt#L15670-L15677). The drawings' widths are held by class
+#: (wilsonville.yaml ``row_to_centerline_every_street_width_by_class``,
+#: ``drawn: true``) for the city's own streets (``street_row_wilsonville``,
+#: Jurisdiction COW). An ODOT road takes the state's width and a county road
+#: the county's (60th Avenue's Frog Pond drawing prints 76 and 82 feet where
+#: the map ranks it Local), a private road none the plan sets: each is
+#: unread on that map, takes the widest, and is held.
+WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
     "or/clackamas/wilsonville": (
+        "street_row_wilsonville",
         "Wilsonville 4.177(.02)C.1: right-of-way dedicated to the Transportation System Plan "
-        "width at building permit; the plan prints its Chapter 3 widths only inside the drawings"
+        "width at building permit; a street line with no class on the city's map, or on a state, "
+        "county or private road, has a width the plan does not print",
     ),
 }
 
 
-def widths_unread(layer_id: str | None) -> str | None:
-    """What :data:`WIDTHS_UNREAD` says for ``layer_id``'s place, or None."""
-    for place, words in WIDTHS_UNREAD.items():
+def widths_unread(layer_id: str | None) -> tuple[str, str] | None:
+    """What :data:`WIDTHS_UNREAD` holds for ``layer_id``'s place, or None."""
+    for place, held in WIDTHS_UNREAD.items():
         if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
-            return words
+            return held
     return None
+
 
 #: A street Metro types as a private road or drive is not a public street.
 PRIVATE_TYPES: frozenset[int] = frozenset({1700, 1800})
@@ -1217,6 +1244,25 @@ class Rule:
     #: reading it is (:data:`WIDTH_ROWS`): what :meth:`floor_for` narrows
     #: :attr:`floor` to on a line whose class is read.
     floor_rows: Mapping[tuple[str, str], float] = dataclasses.field(default_factory=dict)
+    #: :data:`ARTERIAL_CENTRE_FIELD` and :data:`ARTERIAL_ROW_FIELD`, as printed.
+    arterial_centre: float | None = None
+    arterial_row: float | None = None
+
+    def yard_floor(self, classes: Mapping[str, str | None], from_centre: float) -> float:
+        """The least yard one street line takes behind its new lot line for
+        the arterial special setback: the centre-line distance less the
+        ``from_centre`` the new line stands at, or the distance behind the
+        planned right-of-way, whichever is greater (Wilsonville
+        4.177(.02)C.3: "55 feet from the centerline or 25 feet from the
+        right-of-way designated on the Master Plan, whichever is greater").
+        Zero where the code has none, or on a line its class map reads as no
+        arterial; a line whose class is unread takes it."""
+        if self.arterial_centre is None and self.arterial_row is None:
+            return 0.0
+        bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
+        if bucket is not None and "arterial" not in bucket:
+            return 0.0
+        return max((self.arterial_centre or 0.0) - from_centre, self.arterial_row or 0.0, 0.0)
 
     def floor_for(
         self,
@@ -1394,6 +1440,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     floor = every / 2.0 if every is not None else None
     by = rules.get(CLASS_BY_FIELD)
     floor_rows = _width_rows(rules.get(EVERY_STREET_BY_CLASS_FIELD), by if isinstance(by, str) else None)
+    centre = _number(rules.get(ARTERIAL_CENTRE_FIELD))
+    behind = _number(rules.get(ARTERIAL_ROW_FIELD))
     if not classes and not named and other is None and floor is None and not floor_rows:
         return None
     rows = _designation_rows(rules.get(DESIGNATION_FIELD))
@@ -1409,6 +1457,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         labels=tuple(labels),
         floor=floor,
         floor_rows=floor_rows,
+        arterial_centre=centre,
+        arterial_row=behind,
     )
 
 

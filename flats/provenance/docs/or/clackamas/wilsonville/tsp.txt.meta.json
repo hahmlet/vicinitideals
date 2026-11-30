@@ -2,5 +2,11 @@
   "url": "http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf",
   "retrieved": "2026-11-29",
   "sha256": "93aa3b290e7fa22524c34e62a12bd3df3d0af45fdd30539932f4f6de21061534",
-  "extractor": "flats-html-text/9"
+  "extractor": "flats-html-text/9",
+  "archive": {
+    "service": "Internet Archive Wayback Machine",
+    "captured": "2025-10-28T17:12:52Z",
+    "original_url": "https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf",
+    "note": "the city's own links answer 404 since its site moved; coordinator 2026-11-29 (lane pws-gw): the archive copy is fine as the source"
+  }
 }

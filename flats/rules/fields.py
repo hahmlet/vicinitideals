@@ -218,6 +218,8 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
     "min_lot_sqft_before_dedication": "min. lot area measured before the road strip",
+    "arterial_setback_from_centerline_ft": "arterial special setback, from the centre line",
+    "arterial_setback_from_row_ft": "arterial special setback, behind the planned right-of-way",
     "setback_north_ft": "setback from a lot line to the north (by bearing)",
     "setback_east_west_ft": "setback from a lot line to the east or west (by bearing)",
     "setback_north_street_credit_ft": "street credit toward the north setback",
@@ -495,12 +497,34 @@ _F: tuple[FieldDef, ...] = (
         "Whose Transportation System Plan classifies the streets the "
         "row_to_centerline_*_ft classes are read against: the county's for "
         "Washington County's districts (and its pockets inside cities), the "
-        "city's own for Sherwood, Oregon City, Tigard, Milwaukie and Gresham (whose "
+        "city's own for Sherwood, Oregon City, Tigard, Milwaukie, Gresham and Wilsonville (whose "
         "class picks a row_to_centerline_every_street_width_by_class row). Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
-        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie", "gresham"),
+        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie", "gresham", "wilsonville"),
+    ),
+    FieldDef(
+        "arterial_setback_from_centerline_ft",
+        "length_ft",
+        "A special setback on every ARTERIAL street line, the centre-line half: "
+        "the building stands at least this far from the street's centre line, or "
+        "arterial_setback_from_row_ft behind the planned right-of-way, whichever "
+        "is greater (Wilsonville 4.177(.02)C.3: \"55 feet from the centerline or "
+        "25 feet from the right-of-way designated on the Master Plan\"). Read per "
+        "line as the least yard behind the line the dedication leaves, never "
+        "added to the zone's own yard; a line whose class the "
+        "row_to_centerline_class_by map leaves unread takes it "
+        "(flats/geom/dedication.py Rule.yard_floor).",
+        False,
+    ),
+    FieldDef(
+        "arterial_setback_from_row_ft",
+        "length_ft",
+        "The other half of arterial_setback_from_centerline_ft: how far behind the "
+        "planned right-of-way line the building stands on every ARTERIAL street "
+        "line, whichever of the two is greater (Wilsonville 4.177(.02)C.3, 25 ft).",
+        False,
     ),
     FieldDef(
         "min_lot_sqft_before_dedication",

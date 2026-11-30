@@ -1,16 +1,17 @@
-"""A dedication to widths no stored text prints holds a GREEN (lane pws-gw,
-coordinator 2026-11-29: "hold YELLOW, with a flag, the Wilsonville greens on
-any street whose class or width is unknown").
+"""A dedication whose width a street line cannot be read for holds a GREEN
+(lane pws-gw, coordinator 2026-11-29: "keep MEASURE-ROW-WIDTH-UNREAD only
+for lines still unmeasurable: no class, a private road, or a state road").
 
 Wilsonville 4.177(.02)C.1 dedicates right-of-way to the Transportation System
-Plan at building permit, and the plan prints its widths only inside its
-street-section drawings. The contracts:
+Plan at building permit; the plan's drawn widths are encoded by class for the
+city's own streets. The contracts:
 
-* a Wilsonville GREEN with a public street line is YELLOW with
-  MEASURE-ROW-WIDTH-UNREAD;
+* a Wilsonville GREEN with a street line the city's map does not read (no
+  class, or a state, county or private road it is kept from), or on a
+  private road, is YELLOW with MEASURE-ROW-WIDTH-UNREAD;
+* one whose every street line reads a class is untouched;
 * a lot elsewhere is untouched, and a lot already YELLOW or RED keeps its
-  triage; nothing moves toward GREEN;
-* the place table names only places whose stored text has no width.
+  triage; nothing moves toward GREEN.
 """
 
 from __future__ import annotations
@@ -57,16 +58,31 @@ def held(s):
     return [f for f in s.signed.flags if f.code == ROW_WIDTH_UNREAD]
 
 
-def test_the_table_names_wilsonville_and_its_tsp() -> None:
-    words = dedication.widths_unread("or/clackamas/wilsonville")
-    assert words is not None and "4.177(.02)C.1" in words
+ROW = "street_row_wilsonville"
+
+
+def _lines(lot, **changes):
+    return dataclasses.replace(
+        lot,
+        edges=dataclasses.replace(
+            lot.edges, edges=tuple(dataclasses.replace(e, **changes) for e in lot.edges.edges)
+        ),
+    )
+
+
+def test_the_table_names_wilsonville_and_its_map() -> None:
+    held_by = dedication.widths_unread("or/clackamas/wilsonville")
+    assert held_by is not None
+    key, words = held_by
+    assert key == ROW and key in dedication.READS and "4.177(.02)C.1" in words
     assert dedication.widths_unread("or/clackamas/oregon-city") is None
     assert dedication.widths_unread(None) is None
 
 
-def test_a_wilsonville_green_with_a_street_line_is_held_yellow(corpus, policies) -> None:  # noqa: F811
+def test_a_wilsonville_green_with_an_unread_street_line_is_held_yellow(corpus, policies) -> None:  # noqa: F811
     lot, s = _screened(corpus, policies, "wilsonville", "R")
     assert lot.layer_id == "or/clackamas/wilsonville"
+    lot = _lines(lot, road_classes=((ROW, None),))
     got = row_width_unread_checked(s, lot)
     (flag,) = held(got)
     assert "Transportation System Plan" in flag.source
@@ -92,15 +108,19 @@ def test_a_lot_already_held_keeps_its_colour(corpus, policies) -> None:  # noqa:
         assert got.signed.triage is triage and got.screening.triage is triage
 
 
-def test_a_lot_with_no_public_street_line_gives_nothing_up(corpus, policies) -> None:  # noqa: F811
+def test_a_lot_whose_every_street_line_reads_a_class_is_untouched(corpus, policies) -> None:  # noqa: F811
     lot, s = _screened(corpus, policies, "wilsonville", "R")
-    private = dataclasses.replace(
-        lot,
-        edges=dataclasses.replace(
-            lot.edges, edges=tuple(dataclasses.replace(e, road_private=True) for e in lot.edges.edges)
-        ),
-    )
-    assert row_width_unread_checked(s, private) is s
+    for cls in ("local", "collector", "minor_arterial", "major_arterial"):
+        assert row_width_unread_checked(s, _lines(lot, road_classes=((ROW, cls),))) is s
+
+
+def test_a_line_off_the_city_map_or_on_a_private_road_is_held(corpus, policies) -> None:  # noqa: F811
+    lot, s = _screened(corpus, policies, "wilsonville", "R")
+    # No reading of the city's map at all (a state or county road is kept off it).
+    assert held(row_width_unread_checked(s, _lines(lot, road_classes=())))
+    # A private road, even one the map ranks.
+    private = _lines(lot, road_classes=((ROW, "local"),), road_private=True)
+    assert held(row_width_unread_checked(s, private))
 
 
 def test_a_lot_whose_lines_are_unread_is_held(corpus, policies) -> None:  # noqa: F811
