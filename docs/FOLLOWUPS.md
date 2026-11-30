@@ -154,6 +154,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
+238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
 179. [Claude] [Steph] [scan: YES if adopted] **End-door variant: windows needed** -- 80x25 recount 11-12: 15% rule = 7 windows + door (5 at ~20 ft); ~10,500 lots back; state rule checked, does not reach a single pod; Steph 11-14: perfecting doors on the LONG walls first; end-wall door assessed later (parked). [file](followups/179-end-door-variant.md)
 178. [Claude] [scan: YES -- toward yellow] **False-green round 4: driveway spacing tables** -- BUILT flats/drive-spacing e122ec48 (Gresham, OC, West Linn, Milwaukie, Fairview, Sherwood, Wilsonville; 787 greens in reach), LIVE run 128 (rel9); judgement 150 ft queue reach (no code figure) -- read Sherwood greens near busier cross streets. [file](followups/178-fg-round4-questions.md)
 176. [Claude] [Steph] [scan: YES if (f) answered the loose way] **Questions the rel7 lanes raised** -- (a)(b)(c)(g)(h) answered and live in rel7; open: Steph to drop Sandy Title 17 + Hillsboro Ord 6514/6516 documents (d), Sandy walkway entrance question (f) unanswered (built held), Rivergrove retry (e). [file](followups/176-lane-questions-1110.md)
