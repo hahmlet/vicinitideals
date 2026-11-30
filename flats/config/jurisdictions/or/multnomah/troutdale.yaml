@@ -239,7 +239,8 @@ readings:
       it, and Troutdale's residential hills stand 200 to 350 ft high, so the pod reaches them;
       4.114.A ("no structure shall penetrate", 4.zoning-district-overlays.txt#L258-L260) makes
       that a refusal. Encoded as drawn_areas airport_surface (troutdale_airport_surface), which
-      holds the lots that reach a surface on max_height_ft.
+      holds the lots that reach a surface on max_height_ft. The outcome above records the 350 ft
+      sentence alone; it is not a reason the surfaces miss a two-storey building, which they do not.
     fingerprint: fa619ce2fb541295
   "1.020.definitions.txt#1.040":
     queue: nofield
@@ -3155,7 +3156,11 @@ drawn_areas:
       visual reading; held to the stricter one until the city's map is in
       hand (the file's source block lists what was tried). MU-1, MU-2 and MU-3 ground reaches no
       surface on either reading, and the approach safety zones and clear
-      zones (4.112-4.114.C) fall on GI and OS land only.
+      zones (4.112-4.114.C) fall on GI and OS land only. Every residential
+      cell the pod reaches is under the horizontal surface (about 903 acres on
+      the stricter reading) or the conical (about 139); the approach and
+      transitional surfaces reach no residential ground (3DEP ground plus the
+      20 ft pod, checked 2026-11-29).
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.
