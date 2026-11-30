@@ -104,7 +104,13 @@ PLACES = {
 }
 
 #: The through-lot front each place's code names; None where it names none.
-THROUGH_FRONT: dict[str, str | None] = {layer: None for layer in PLACES}
+THROUGH_FRONT: dict[str, str | None] = {
+    **{layer: None for layer in PLACES},
+    # BDC Chapter 90 (bdc.90.definitions.txt#L1424, #L2618-L2619) and CDC
+    # 12.01.500 (12.01/12.01.500.txt#L349-L350, #L356): each street a front.
+    "or/washington/beaverton": "both",
+    "or/washington/hillsboro": "both",
+}
 
 
 @pytest.mark.parametrize("layer_id", sorted(PLACES))

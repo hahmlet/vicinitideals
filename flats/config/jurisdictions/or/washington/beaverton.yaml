@@ -781,6 +781,15 @@ defaults:
     url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/beaverton/bdc.90.definitions.txt#L1420-L1422"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30): "for through lots,
+  # each street has a front lot line" (L1424), and again under Through Lot
+  # (L2618-L2619). Both ends are fronts.
+  front_lot_line_through:
+    value: both
+    cite: Beaverton BDC Chapter 90, Lot Line, Front and Through Lot (in the case of a through lot, each street has a front lot line)
+    url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+    retrieved: '2026-11-30'
+    quote: "or/washington/beaverton/bdc.90.definitions.txt#L1421,L1424,L2618-L2619"
 
 # THE LAYER-WIDE REFUSALS, one per standard, read 2026-09-29. Each applies
 # in every zone below unless the zone says otherwise.
