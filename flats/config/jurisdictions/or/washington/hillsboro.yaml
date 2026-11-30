@@ -1111,11 +1111,13 @@ zones:
       exempt: true
       cite: "Hillsboro CDC 12.61.800.A.1 and B: the roof rule applies only within the boundaries shown on Figure 12.61.200-A"
       quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7"
+      via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
       variants:
         - value: 4
           when: [hillsboro_downtown_plan_district]
           cite: "Hillsboro CDC 12.61.800.B.7: flat roofs not permitted as the primary roof form; minimum pitch 4/12 hipped, 6/12 gabled (every lot inside Figure 12.61.200-A, Steph 2026-11-14)"
           quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7,L26-L31"
+          via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
     facade_glass_other_pct:
       # FOLLOWUPS 187. South Hillsboro Plan District only (12.65.020.A): 12.65.710
       # reaches quadplexes and townhouses there (B.2), and D.2.b asks each side
@@ -2140,11 +2142,13 @@ zones:
       exempt: true
       cite: "Hillsboro CDC 12.61.800.A.1 and B: the roof rule applies only within the boundaries shown on Figure 12.61.200-A"
       quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7"
+      via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
       variants:
         - value: 4
           when: [hillsboro_downtown_plan_district]
           cite: "Hillsboro CDC 12.61.800.B.7: flat roofs not permitted as the primary roof form; minimum pitch 4/12 hipped, 6/12 gabled (every lot inside Figure 12.61.200-A, Steph 2026-11-14)"
           quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7,L26-L31"
+          via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
     facade_glass_other_pct:
       # FOLLOWUPS 187. South Hillsboro Plan District only (12.65.020.A): 12.65.710
       # reaches quadplexes and townhouses there (B.2), and D.2.b asks each side

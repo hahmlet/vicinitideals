@@ -1714,6 +1714,7 @@ zones:
       cite: Wilsonville Development Code 4.122(.04)B (R Zone permitted uses) + 4.001(182) definition of Middle Housing; Ord. 841
       value: true
       quote: "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4459-L4463"
+      via: "or/clackamas/wilsonville/4.planning.txt#L4428-L4431"
     max_height_ft:
       # 4.122(.05)E, the R zone's own lot standards, states it in a sentence
       # of its own: "Maximum building or structure height: 35 feet." No
