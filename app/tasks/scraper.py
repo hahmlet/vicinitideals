@@ -34,7 +34,7 @@ from app.observability import (
     utc_now,
 )
 from app.scrapers.apn_utils import normalize_apn
-from app.scrapers.crexi import CrxiScraper
+from app.scrapers.crexi import CrxiScraper, summary_from_details
 from app.scrapers.geo_utils import load_all_polygons_from_db
 from app.scrapers.dedup import deduplicate_batch
 from app.scrapers.realie import detect_address_issue
@@ -1103,6 +1103,19 @@ def _to_datetime(value: Any) -> datetime | None:
 
 
 def _extract_summary_details(payload: dict[str, Any]) -> dict[str, Any]:
+    """Summary facts keyed like Crexi's old ``summaryDetails``.
+
+    ``summaryDetails`` wins where present; Crexi's newer label-keyed
+    ``details`` dict (and the short description) fill anything it lacks.
+    """
+    fallback = summary_from_details(payload)
+    primary = _extract_summary_details_primary(payload)
+    merged = dict(fallback)
+    merged.update({k: v for k, v in primary.items() if v not in (None, "", [])})
+    return merged
+
+
+def _extract_summary_details_primary(payload: dict[str, Any]) -> dict[str, Any]:
     summary = payload.get("summaryDetails") or payload.get("summary_details") or {}
     if isinstance(summary, dict):
         return summary

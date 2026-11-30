@@ -410,7 +410,14 @@ def _sqft_or_none(value: Any) -> Decimal | None:
 
 
 def _build_listing(detail_payload: dict[str, Any], broker_payloads: list[dict[str, Any]]) -> ScrapedListingCreate:
-    summary = _parse_summary_details(detail_payload.get("summaryDetails"))
+    summary = {
+        **summary_from_details(detail_payload),
+        **{
+            k: v
+            for k, v in _parse_summary_details(detail_payload.get("summaryDetails")).items()
+            if v not in (None, "", [])
+        },
+    }
     location = _extract_primary_location(detail_payload)
 
     address = _string_or_none(location.get("address") or location.get("street") or location.get("line1"))
@@ -687,6 +694,97 @@ def _parse_summary_details(summary_details: Any) -> dict[str, Any]:
     return parsed
 
 
+# Crexi's detail response dropped ``summaryDetails`` around 2026-09-11; the
+# same facts now arrive only in ``details``, a dict keyed by display label with
+# display-formatted strings ("18,200", "$3,850,000", "6.75%"). Fields Crexi
+# hides from logged-out users come back masked as asterisks ("****").
+# label -> (summary key, kind)
+_DETAILS_LABELS: dict[str, tuple[str, str]] = {
+    "asking price": ("AskingPrice", "money"),
+    "square footage": ("SquareFootage", "number"),
+    "net rentable (sqft)": ("NetRentableArea", "number"),
+    "price per sqft": ("PricePerSqFt", "money"),
+    "price/unit": ("PricePerUnit", "money"),
+    "cap rate": ("CapRate", "percent"),
+    "pro-forma cap rate": ("ProformaCapRate", "percent"),
+    "noi": ("NOI", "money"),
+    "pro-forma noi": ("ProformaNOI", "money"),
+    "units": ("Units", "int"),
+    "year built": ("YearBuilt", "int"),
+    "year renovated": ("YearsRenovated", "int"),
+    "years renovated": ("YearsRenovated", "int"),
+    "stories": ("Stories", "int"),
+    "buildings": ("Buildings", "int"),
+    "parking (spaces)": ("ParkingSpaces", "int"),
+    "lot size (acres)": ("LotSize", "acres"),
+    "lot size (sqft)": ("LotSize", "number"),
+    "price/sqft (land value)": ("PriceSqFtLand", "money"),
+    "zoning": ("Zoning", "text"),
+    "apn": ("APN", "text"),
+    "class": ("Class", "text"),
+    "occupancy": ("Occupancy", "percent"),
+    "tenancy": ("Tenancy", "text"),
+    "sale condition": ("SaleCondition", "text"),
+    "ownership": ("Ownership", "text"),
+    "broker co-op": ("BrokerCoOp", "bool"),
+    "sub type": ("SubType", "list"),
+}
+
+_DESC_UNITS_RE = _re.compile(r"(\d[\d,]*)\s+units?\b", _re.IGNORECASE)
+_DESC_CAP_RE = _re.compile(r"(\d+(?:\.\d+)?)\s*%\s*cap\b", _re.IGNORECASE)
+
+
+def summary_from_details(payload: dict[str, Any]) -> dict[str, Any]:
+    """Summary-keyed facts from Crexi's ``details`` dict and short ``description``.
+
+    Used when ``summaryDetails`` is missing. Values come back already typed
+    (Decimal / int / str / list) so both listing builders can read them.
+    Masked values are skipped. The short description ("Multifamily | 6.75% CAP
+    | 23 Units") is shown to logged-out users even when the Units and Cap Rate
+    detail rows are masked, so it fills those two when nothing else does.
+    """
+    out: dict[str, Any] = {}
+    details = payload.get("details")
+    if isinstance(details, dict):
+        for label, raw in details.items():
+            spec = _DETAILS_LABELS.get(str(label).strip().lower())
+            if spec is None or raw in (None, ""):
+                continue
+            text = str(raw).strip()
+            if not text or "*" in text:
+                continue
+            key, kind = spec
+            if kind == "money" or kind == "number":
+                value: Any = _to_decimal(text)
+            elif kind == "percent":
+                value = _to_fractional_decimal(text if "%" in text else f"{text}%")
+            elif kind == "int":
+                value = _to_int(text)
+            elif kind == "acres":
+                acres = _to_decimal(text)
+                value = acres * Decimal("43560") if acres is not None else None
+            elif kind == "bool":
+                value = _to_bool(text)
+            elif kind == "list":
+                value = _to_string_list(text)
+            else:
+                value = text
+            if value is not None and key not in out:
+                out[key] = value
+
+    desc = payload.get("description")
+    if isinstance(desc, str) and len(desc) < 200:
+        if "Units" not in out:
+            m = _DESC_UNITS_RE.search(desc)
+            if m:
+                out["Units"] = int(m.group(1).replace(",", ""))
+        if "CapRate" not in out:
+            m = _DESC_CAP_RE.search(desc)
+            if m:
+                out["CapRate"] = Decimal(m.group(1)) / Decimal("100")
+    return out
+
+
 def _parse_summary_value(key: str, value: Any, value_type: str) -> Any:
     kind = value_type.strip().lower()
     if kind == "money":
@@ -888,4 +986,4 @@ def _string_or_none(value: Any) -> str | None:
     return text or None
 
 
-__all__ = ["CrxiScraper", "_broker_key", "_parse_summary_details"]
+__all__ = ["CrxiScraper", "_broker_key", "_parse_summary_details", "summary_from_details"]
