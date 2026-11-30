@@ -135,6 +135,13 @@ class ClassSpec:
     other: frozenset[str]
     rank: Mapping[str, int] = dataclass_field(default_factory=dict)
     unlisted: int | None = None
+    #: False where the code itself classes every street it does not draw
+    #: (Portland's TSP: "Streets that allow motor vehicles and are not
+    #: classified as ... are classified as Local Service Traffic Streets"):
+    #: an undrawn street Metro types local takes :attr:`unlisted` without
+    #: OpenStreetMap's agreement (FOLLOWUPS 227). True (every other map):
+    #: both must agree (Steph 2026-10-09).
+    unlisted_osm: bool = True
     #: False for a map read only for the distance to centre line a lot's
     #: code asks (:mod:`flats.geom.dedication`): its ranks feed no driveway
     #: rule and it answers no ``local_street``.
@@ -464,6 +471,8 @@ class ClassMap:
     ranks: tuple[int | None, ...] = ()
     #: :attr:`ClassSpec.unlisted`.
     unlisted: int | None = None
+    #: :attr:`ClassSpec.unlisted_osm`.
+    unlisted_osm: bool = True
     #: OpenStreetMap's roads and each one's ``fclass``; None where the
     #: snapshot holds none. A street the map leaves out ranks as
     #: :attr:`unlisted` only where these agree with Metro (:func:`_osm_agrees`).
@@ -565,6 +574,7 @@ def build(
     key: str = "",
     access: bool = True,
     by_name: bool = False,
+    unlisted_osm: bool = True,
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
@@ -583,6 +593,7 @@ def build(
         types=tuple(types[i] for i in road),
         ranks=tuple(ranked[i] for i in keep),
         unlisted=unlisted,
+        unlisted_osm=unlisted_osm,
         osm=Lines.build(osm_kept) if osm_kept else None,
         osm_classes=tuple(osm_classes[i] for i in osm_ix),
         key=key,
@@ -676,6 +687,7 @@ def load_class_maps(
                 key,
                 spec.access,
                 spec.name_field is not None,
+                spec.unlisted_osm,
             )
         )
     return tuple(out)
@@ -800,7 +812,9 @@ def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
     On a map of the classified streets only (:attr:`ClassMap.unlisted`), a
     street with no TSP line abreast ranks as the undrawn class only where
     Metro types it local AND OpenStreetMap calls it residential (Steph
-    2026-10-09: "yes, when both agree"); otherwise it stays unread.
+    2026-10-09: "yes, when both agree"); otherwise it stays unread. Where
+    the code classes every street it does not draw (:attr:`ClassMap.
+    unlisted_osm` False: Portland's TSP), Metro's local type is enough.
 
     On a map matched by name (:attr:`ClassMap.by_name`) lines of two classes
     on one street (a class changing at a corner) give the busier one, the
@@ -813,7 +827,7 @@ def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
             return None
         return max(named)  # type: ignore[type-var]
     if not lines and s is not None and cmap.unlisted is not None:
-        if cmap.types[s] in RLIS_LOCAL and _osm_agrees(point, own, s, cmap):
+        if cmap.types[s] in RLIS_LOCAL and (not cmap.unlisted_osm or _osm_agrees(point, own, s, cmap)):
             return cmap.unlisted
         return None
     found = {cmap.ranks[i] for i in lines}

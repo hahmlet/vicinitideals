@@ -66,6 +66,18 @@
 # tier, either street serving). The lot is then answered on those frontages
 # alone; where a frontage's class is unread and no read frontage is of the
 # lowest rank, which street is lowest is not known: unread.
+# `signals` (Portland): the signal map (`map`, a snapshot dataset) that
+# settles a rule of two figures: a signal within 50 ft of the intersection,
+# `figure_ft` (signalized) both ways; none, `fail_figure_ft` (unsignalized)
+# both ways. Unsettled (no snapshot, the cross street unread) as above.
+# `t_intersection` (Portland TRN-10.40 D.1): a driveway on a `driveway_on`
+# street may sit at the top of a "T" with a `cross` street, inside the stem's
+# pavement prolonged, in place of that intersection's separation; taken
+# only where every condition is measured (driveway_spacing.t_top_half).
+# `unlisted_default` (Portland): the code's own class for every street its
+# map does not draw; a street the map leaves out takes `rank` where Metro
+# types it a public local street (no OpenStreetMap agreement asked, as the
+# code states the class). Never with `unlisted_quiet`.
 
 jurisdictions:
   or/washington/tigard:
@@ -1006,10 +1018,14 @@ jurisdictions:
     # where unmeasured; a rounded or cut corner lies farther along, so the
     # right-of-way line's corner is the stricter). Table 1 splits District
     # Collector and Major City Traffic by "Intersection Traffic Control",
-    # Signalized or Unsignalized, and no map of signals is held: a pass
-    # clears the signalized figure (75 ft, 150 ft), a miss is short of the
-    # unsignalized one (50 ft, 75 ft) centreline to centreline, and between
-    # them the frontage is unread (`fail_figure_ft`).
+    # Signalized or Unsignalized. PBOT's signal inventory (pipeline.yaml
+    # signals_portland, `signals`) settles it: a signal within 50 ft of the
+    # intersection, the signalized figure (75 ft, 150 ft); none, the
+    # unsignalized one (50 ft, 75 ft). Where it does not settle it (no
+    # snapshot, a cross street the TSP map does not read) a pass clears the
+    # signalized figure, a miss is short of the unsignalized one centreline
+    # to centreline, and between them the frontage is unread
+    # (`fail_figure_ft`).
     #
     # D.6 (#L78): "For any site with more than one frontage, driveway access
     # is allowed only from the street with the lowest traffic classification
@@ -1024,21 +1040,44 @@ jurisdictions:
     # the applicant may seek a Design exception, but approved access may be
     # restricted" (#L46) -- a discretionary exception, never taken: a lot
     # blocked here is YELLOW with the call-the-city flag (rulings.yaml
-    # 2026-11-09-busy-road-driveway-spacing-yellow). NOT TAKEN: the "T"
-    # intersection of two Local Service streets (#L50, a driveway at the top
-    # of the T aligned with the opposing street), which no centreline reading
-    # here can place; D.8's narrow corner lot (#L126-L139), which D.1's
-    # second bullet (#L48) keeps to a single house. Either only ever holds a
-    # lot YELLOW that could have cleared.
+    # 2026-11-09-busy-road-driveway-spacing-yellow).
+    #
+    # THE "T" (#L50, `t_intersection`): "At a "T" intersection of two Local
+    # Service Traffic streets where separation from the property corner is
+    # unachievable, a driveway may be sited at the top of the "T" aligned
+    # with the opposing street. The driveway cannot be in the legal
+    # crosswalk. A driveway design exception is not required". Taken only
+    # where every part is measured (driveway_spacing.t_top_half): both
+    # streets read Local Service, the stem the only street there and wholly
+    # on the far side, square within 20 degrees, the through street running
+    # on 40 ft both ways, and the stem's pavement width recorded (PBOT's
+    # pavement segments, pipeline.yaml pave_width_portland). The legal
+    # crosswalks lie in the prolongation of the stem's sidewalks, outside its
+    # curbs, so the apron must sit inside the stem's pavement prolonged, less
+    # 3 ft for Metro's centreline straying off the pavement's middle.
+    #
+    # NOT TAKEN: D.8's narrow corner lot (#L126-L139), which D.1's second
+    # bullet (#L48) keeps to "Narrow corner lots ... with a single house";
+    # the pod is four homes, and D.8's first criterion (#L128, not within
+    # the legal crosswalk, marked or unmarked) is not measured on a corner.
+    # It only ever holds a lot YELLOW that could have cleared.
     #
     # THE MAP: the TSP's Traffic Classes layer (pipeline.yaml
     # street_class_portland), coded. It draws the local streets too. A
     # Regional Trafficway (RT, RTMCT) is not in Table 1 and is left unnamed:
-    # unread. N/A, UNK and a blank rank nothing: unread. A street the layer
-    # leaves out is Local Service only where Metro and OpenStreetMap both
-    # call it residential (ruling 2026-10-09-quiet-street-both-agree);
-    # otherwise unread. Traffic Access and Neighborhood Collector share a
-    # Table 1 row (#L56) and are one word here.
+    # unread. N/A (paths, railroads), UNK and a blank rank nothing: unread.
+    # A street the layer leaves out is Local Service by the TSP's own words
+    # (`unlisted_default`; tsp-traffic-classifications.txt#L175-L177,
+    # "Streets that allow motor vehicles and are not classified as Regional
+    # Trafficways, Major City Traffic Streets, Traffic Access Streets,
+    # District Collectors, or Neighborhood Collectors are classified as
+    # Local Service Traffic Streets") where Metro types it a public local
+    # street (RLIS 1500/1550/1560); a private road or drive (1700/1800), a
+    # busier Metro type, or no Metro street at all stays unread. The code
+    # states the class, so OpenStreetMap need not agree (the 2026-10-09
+    # both-agree ruling reads a map's silence; here the TSP speaks).
+    # Traffic Access and Neighborhood Collector share a Table 1 row (#L56)
+    # and are one word here.
     map: street_class_portland
     classes:
       LS: local_service
@@ -1046,9 +1085,18 @@ jurisdictions:
       NC: traffic_access_neighborhood_collector
       DC: district_collector
       MCT: major_city_traffic
-    unlisted_quiet:
+    unlisted_default:
       rank: 0
-      ruling: 2026-10-09-quiet-street-both-agree
+      cite: Portland 2035 Transportation System Plan (March 2020) Chapter 3, Local Service Traffic Streets, Classification, streets that allow motor vehicles and are not classified as Regional Trafficways, Major City Traffic Streets, Traffic Access Streets, District Collectors, or Neighborhood Collectors are classified as Local Service Traffic Streets
+      quote: or/multnomah/portland/tsp-traffic-classifications.txt#L175-L177
+    signals:
+      map: signals_portland
+      cite: PBOT traffic signal inventory, a signal within 50 ft of the intersection makes it signalized for TRN-10.40 Table 1
+    t_intersection:
+      driveway_on: [local_service]
+      cross: [local_service]
+      cite: PBOT TRN-10.40 D.1, at a T intersection of two Local Service Traffic streets where separation from the property corner is unachievable, a driveway may be sited at the top of the T aligned with the opposing street, not in the legal crosswalk, with no design exception
+      quote: or/multnomah/portland/trn-10.40.txt#L50
     frontage: {}
     lowest_only:
       order:
@@ -1078,7 +1126,7 @@ jurisdictions:
         figure_ft: 75
         fail_figure_ft: 50
         basis: right_of_way_line
-        cite: PBOT TRN-10.40 D.1 and Table 1, District Collector subject street, all intersecting streets, 75 feet signalized and 50 feet unsignalized (signals not mapped)
+        cite: PBOT TRN-10.40 D.1 and Table 1, District Collector subject street, all intersecting streets, 75 feet signalized and 50 feet unsignalized
         quote: or/multnomah/portland/trn-10.40.txt#L58
         fail_quote: or/multnomah/portland/trn-10.40.txt#L57
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
@@ -1087,7 +1135,7 @@ jurisdictions:
         figure_ft: 150
         fail_figure_ft: 75
         basis: right_of_way_line
-        cite: PBOT TRN-10.40 D.1 and Table 1, Major City Traffic subject street, all intersecting streets, 150 feet signalized and 75 feet unsignalized (signals not mapped)
+        cite: PBOT TRN-10.40 D.1 and Table 1, Major City Traffic subject street, all intersecting streets, 150 feet signalized and 75 feet unsignalized
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54

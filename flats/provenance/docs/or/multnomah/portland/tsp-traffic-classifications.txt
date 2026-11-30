@@ -1,0 +1,192 @@
+Traffic Classification descriptions
+
+ Maintain a system of traffic streets that support the movement of motor vehicles for regional,
+ city, district, neighborhood, and local trips. For each type of traffic classification, the majority of
+ motor vehicle trips on a street should conform to its classification description.
+
+ Regional Trafficways
+
+ Regional Trafficways are intended to serve regional traffic movement that has only one trip end
+ in a City of Portland transportation district or to serve trips that bypass a district completely.
+
+           Safety: Regional Trafficways should make safety the highest priority. Safety
+           countermeasures should be employed on Regional Trafficways to address identified
+           safety risks with a focus on eliminating fatal and serious injury crashes.
+
+           Land Use/Development: Regional Trafficways should serve the Central City, Regional
+           Centers, industrial areas, and intermodal facilities and should connect key freight routes
+           within the region to points outside the region.
+
+           Connections: Regional Trafficways should connect to other Regional Trafficways, Major
+           City Traffic Streets, and District Collectors. A ramp that connects to a Regional
+           Trafficway is classified as a Regional Trafficway from its point of connection up to its
+           intersection with a lower-classified street. At ramps and along access streets,
+           accommodate safe multimodal movements.
+
+           Buffering: Adjacent neighborhoods should be buffered from the impacts of Regional
+           Trafficways.
+
+           Dual Classification: A street with dual Regional Trafficway and Major City Traffic Street
+           classifications should retain the operational characteristics of a Major City Traffic Street
+           and respond to adjacent land uses.
+
+ Major City Traffic Streets
+
+ Major City Traffic Streets are intended to serve as the principal routes for interdistrict traffic
+ that has at least one trip end within a City of Portland transportation district.
+
+ MARCH 2020                          PORTLAND 2035 TRANSPORTATION SYSTEM PLAN                                   PAGE 101
+
+           Safety: Safety should be the highest priority on Major City Traffic Streets. Safety
+           countermeasures should be employed on Major City Traffic Streets to address identified
+           safety risks with a focus on eliminating fatal and serious injury crashes for all modes.
+           Major City Traffic Streets should provide separation between motor vehicles and people
+           walking, bicycling, and using mobility devices, and provide safe multimodal crossings to
+           destinations.
+
+           Land Use/Development: Major City Traffic Streets should provide motor vehicle
+           connections among the Central City, Regional Centers, town centers, industrial areas,
+           and intermodal facilities. Auto-oriented development should locate adjacent to Major
+           City Traffic Streets, except within designated centers, main streets, station areas, and
+           other areas with high pedestrian demand.
+
+           Connections: Major City Traffic Streets should serve as primary connections to Regional
+           Trafficways and serve major activity centers in each district. Traffic with no trip ends
+           within a City of Portland transportation district should be discouraged from using Major
+           City Traffic Streets. Where a Major City Traffic Street intersects with a Neighborhood
+           Collector or Local Service Traffic Street, access management and/or turn restrictions
+           may be employed to reduce traffic delay.
+
+           On-Street Parking: On-street parking may be removed and additional right-of-way
+           purchased to provide adequate traffic access when consistent with the street design
+           designation of the street. Evaluate the need for on-street parking to serve adjacent land
+           uses and improve the safety of pedestrians and bicyclists when making changes to the
+           roadway.
+
+ Traffic Access Streets
+
+ Traffic Access Streets are intended to provide access to Central City destinations, distribute
+ traffic within a Central City sub-district, provide connections between Central City subdistricts,
+ and distribute traffic from Regional Trafficways and Major City Traffic Streets for access within
+ the district. Traffic Access Streets are not intended for through-traffic with no trip ends in the
+ district.
+
+ MARCH 2020                           PORTLAND 2035 TRANSPORTATION SYSTEM PLAN                                   PAGE 102
+
+           Safety: Safety should be the highest priority on Traffic Access Streets. Traffic Access
+           Streets should provide frequent, safe crossings for people walking, bicycling, and using
+           mobility devices.
+
+           Land Use/Development: Traffic Access Streets serve Central City land uses. Traffic
+           management on Traffic Access Streets must accommodate the high-density pattern
+           desired in the Central City.
+
+           Connections: Connections to adjoining transportation districts should be to District or
+           Neighborhood Collectors. Intersections of Traffic Access Streets and other streets with
+           higher or similar classifications should be signalized, where warranted, to facilitate the
+           safe movement of traffic along each street as well as turning movements from one
+           street to the other.
+
+           Access: Reduction in motor vehicle congestion is given less priority than: supporting
+           pedestrian access and enhancing the pedestrian environment; maintaining on-street
+           parking to support land uses; accommodating transit; or accommodating bicycles.
+           Access to off-street parking is allowed and encouraged to be located on Traffic Access
+           Streets.
+
+           Right-Of-Way Acquisition: Right-Of-Way Acquisition should be discouraged on Traffic
+           Access Streets, except at specific problem locations to accommodate traffic movement
+           and vehicle access to abutting properties.
+
+ District Collectors
+
+ District Collectors are intended to serve as distributors of traffic from Major City Traffic Streets
+ to streets of the same or lower classification or to serve trips that both start and end within a
+ district.
+
+           Safety: Safety should be the highest priority on District Collectors. Safety
+           countermeasures should be employed to address identified safety risks with a focus on
+           eliminating fatal and serious injury crashes.
+
+           Land Use/Development: District Collectors generally connect town centers, corridors,
+           main streets, and neighborhoods to nearby Regional Centers and other major
+           destinations. Land uses that attract trips from the surrounding neighborhoods or from
+
+ MARCH 2020                           PORTLAND 2035 TRANSPORTATION SYSTEM PLAN                                   PAGE 103
+
+           throughout the district should be encouraged to locate on District Collectors. Regional
+           attractors of traffic such as major shopping centers or arenas should be discouraged
+           from locating on District Collectors.
+
+           Connections: District Collectors should connect to Major City Traffic Streets, other
+           collectors, and local streets and, where necessary, to Regional Trafficways. Where a
+           District Collector intersects with a Neighborhood Collector or Local Service Traffic Street,
+           access management and/or turn restrictions may be employed to reduce traffic delay.
+
+           Right-Of-Way Acquisition: Right-Of-Way Acquisition should be discouraged on District
+           Collectors, except at specific problem locations to accommodate traffic movement and
+           vehicle access to abutting properties.
+
+ Neighborhood Collectors
+
+ Neighborhood Collectors are intended to serve as distributors of traffic from Major City Traffic
+ Streets or District Collectors to Local Service Streets or to serve trips that both start and end
+ within areas bounded by Major City Traffic Streets and District Collectors.
+
+           Safety: Safety should be the highest priority on Neighborhood Collectors. Safety
+           countermeasures should be implemented on Neighborhood Collectors to address
+           identified safety risks. Neighborhood Collectors should maintain slow vehicle operating
+           speeds to accommodate safe use by all modes.
+
+           Land Use/Development: Neighborhood Collectors should connect neighborhoods to
+           nearby centers, corridors, station communities, main streets, and other nearby
+           destinations. New land uses and major expansions of land uses that attract a significant
+           volume of traffic from outside the neighborhood should be discouraged from locating
+           on Neighborhood Collectors.
+
+           Connections: Neighborhood Collectors should connect to Major City Traffic Streets,
+           District Collectors, and other Neighborhood Collectors, as well as to Local Service
+           Streets. Where a Neighborhood Collector intersects with a higher-classified street,
+           access management and/or turn restrictions may be employed to reduce traffic delay.
+
+           Traffic Calming: Traffic calming tools and traffic slowing devices may be used to improve
+           neighborhood safety and livability, when consistent with other street classifications.
+
+ MARCH 2020                          PORTLAND 2035 TRANSPORTATION SYSTEM PLAN                                   PAGE 104
+
+           Function: The design of Neighborhood Collectors may vary over their length as the land
+           use character changes from primarily commercial to primarily residential. All
+           Neighborhood Collectors should be designed to operate as neighborhood streets and
+           through traffic should be discouraged.
+
+           Right-Of-Way Acquisition: Right-Of-Way Acquisition should be discouraged on
+           Neighborhood Collectors.
+
+ Local Service Traffic Streets
+
+ Local Service Traffic Streets are intended to distribute local traffic and provide access to local
+ residences or commercial uses.
+
+           Safety: Local Service Traffic Streets should maintain slow vehicle operating speeds to
+           accommodate safe use by all modes.
+
+           Land Use/Development: Discourage auto-oriented land uses from using Local Service
+           Traffic Streets as their primary access.
+
+           Classification: Streets that allow motor vehicles and are not classified as Regional
+           Trafficways, Major City Traffic Streets, Traffic Access Streets, District Collectors, or
+           Neighborhood Collectors are classified as Local Service Traffic Streets.
+
+           Connections: Local Service Traffic Streets should connect neighborhoods, provide local
+           circulation, and provide access to nearby centers, corridors, station areas, and main
+           streets. Street segments may be closed to through traffic in some cases as long as local
+           access and overall neighborhood connectivity is maintained.
+
+           Traffic Calming: Traffic calming tools and traffic slowing devices may be used to improve
+           neighborhood safety and livability or if needed to support a neighborhood greenway.
+
+           Function: Local Service Traffic Streets provide local access and circulation for traffic,
+           while often functioning as through routes for pedestrians and bicyclists. In some
+           instances where vehicle speeds and volumes are very low, Local Service Traffic Streets
+           may accommodate vehicles, pedestrians, and bicyclists in a shared space.
+
+ MARCH 2020                           PORTLAND 2035 TRANSPORTATION SYSTEM PLAN                                   PAGE 105

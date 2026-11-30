@@ -3651,6 +3651,18 @@ def with_driveway_spacing(
                 else None
             )
             industrial[layer_id] = driveway_spacing.industrial_reach(network, polygons, spec.reach_ft)
+    # Signals settle a rule of two figures, and pavement widths measure the
+    # top of a "T" (Portland TRN-10.40, FOLLOWUPS 227); without them neither
+    # is read, the conservative answer.
+    signals: dict[str, driveway_spacing.SignalPoints | None] = {}
+    widths = None
+    if sources is not None:
+        for key in sorted({rules[_layer_id(r)].signals.map for r in reached if rules[_layer_id(r)].signals}):
+            signals[key] = driveway_spacing.load_signals(sources, key)
+        if any(rules[_layer_id(r)].t_intersection is not None for r in reached):
+            from flats.geom.curbs import load as load_street_edges
+
+            widths = load_street_edges(sources)
     for row in reached:
         spacing = rules[_layer_id(row)]
         try:
@@ -3666,6 +3678,8 @@ def with_driveway_spacing(
             spacing,
             driveway_spacing.half_widths_of(row),
             industrial.get(_layer_id(row)),
+            signals.get(spacing.signals.map) if spacing.signals is not None else None,
+            widths,
         )
         if maps.get(spacing.map or "") is None and spacing.map:
             why = f"no {spacing.map} map in the snapshot; " + why

@@ -994,6 +994,27 @@ datasets:
       only from the lowest-classified street (corner_access_street:
       lowest_class). Matched to Metro's centrelines by position.
 
+  signals_portland:
+    kind: arcgis
+    label: Portland PBOT traffic signals
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/PBOT_Assets/MapServer/199
+    geometry: point
+    fields: [AssetID, LocationID, SignalNum, SignalType, Owner, MaintResp]
+    serves: [or/multnomah/portland]
+    notes: >-
+      PBOT's asset inventory of traffic signals, 1,174 points (counted
+      2026-11-29): Owner PDXTRANS 1,009, ODOT 159, Port of Portland 5,
+      Multnomah County 1; MaintResp PDXTRANS 1,147, ODOT 27. Each stands on
+      its street node (LocationID ...NODE...; within 1 ft of both streets'
+      TSP lines at 145 of 145 checked in SE Portland). Read for TRN-10.40
+      Table 1 (FOLLOWUPS 227): a District Collector's and a Major City
+      Traffic Street's separation is printed for a signalized and an
+      unsignalized intersection; a signal within 50 ft of the intersection
+      makes it signalized. A signal another city keeps (Gresham, Beaverton)
+      is not in it: an intersection whose cross street the TSP map does not
+      read is not settled.
+
   # --- curbs and pavement widths (flats/geom/curbs.py) ----------------------
   # Where the fire truck stands (FOLLOWUPS 29): the hose's 150 ft
   # (OFC 503.1.1) is measured from 10 ft out from the near curb (Steph

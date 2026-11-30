@@ -805,6 +805,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # names: a bureau's rule, numbered by its own letters, not a codified
         # chapter (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).
         "or/multnomah/portland/trn-10.40.txt",
+        # The TSP's traffic classification descriptions (Chapter 3), a plan's
+        # chapter, not a code's: the Local Service default class it states
+        # (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).
+        "or/multnomah/portland/tsp-traffic-classifications.txt",
         # The same TSP's roadway cross sections, Exhibits 6-9, and Milwaukie's
         # Public Works Standards Section 5, which MMC 19.708.2 hands every
         # street's cross section to: a plan and a design manual, numbered by

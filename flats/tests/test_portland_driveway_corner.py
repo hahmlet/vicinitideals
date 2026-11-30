@@ -10,6 +10,7 @@ right-of-way is 30 ft in every case below.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from shapely.geometry import LineString
@@ -24,6 +25,7 @@ pytestmark = pytest.mark.unit
 
 PORTLAND = "or/multnomah/portland"
 DOC = "or/multnomah/portland/trn-10.40.txt"
+TSP = "or/multnomah/portland/tsp-traffic-classifications.txt"
 LS = "local_service"
 TANC = "traffic_access_neighborhood_collector"
 DC = "district_collector"
@@ -79,7 +81,13 @@ def test_the_entry_holds_the_printed_figures() -> None:
     assert all(r.basis == "right_of_way_line" for r in p.intersections)
     assert not p.frontage and not p.unread and p.corner_hold is None
     assert p.lowest_only is not None and p.lowest_only.quote == f"{DOC}#L78"
-    assert p.quiet_unlisted is not None and p.quiet_unlisted.ruling == "2026-10-09-quiet-street-both-agree"
+    # The TSP classes every street it does not class higher Local Service:
+    # the code's own words, not a map's silence (FOLLOWUPS 227, 2026-11-29).
+    assert p.quiet_unlisted is None
+    assert p.unlisted_default is not None and p.unlisted_default.rank == 0
+    assert p.unlisted_default.quote == f"{TSP}#L175-L177"
+    assert p.signals is not None and p.signals.map == "signals_portland"
+    assert p.t_intersection is not None and p.t_intersection.on == {LS} and p.t_intersection.cross == {LS}
 
 
 def test_the_class_words_off_the_tsp_map() -> None:
@@ -277,3 +285,190 @@ def test_portland_sends_a_corner_lots_driveway_to_the_lowest_class() -> None:
         got = resolved.values["corner_access_street"]
         assert got.value == "lowest_class", zone
         assert got.prov.quote == f"{DOC}#L78", zone
+
+
+# --- the TSP's own class for a street its map does not draw ---------------
+
+
+def test_the_tsp_classes_every_other_street_local_service() -> None:
+    text = " ".join(ProvenanceStore().quote(f"{TSP}#L175-L177").split())
+    assert "Streets that allow motor vehicles and are not classified as Regional" in text
+    assert "District Collectors, or Neighborhood Collectors are classified as Local Service Traffic Streets" in text
+
+
+def _edges(w: float) -> str:
+    return json.dumps(
+        [
+            [X0, Y0, X0 + w, Y0, "F"],
+            [X0 + w, Y0, X0 + w, Y0 + 200, "S"],
+            [X0 + w, Y0 + 200, X0, Y0 + 200, "R"],
+            [X0, Y0 + 200, X0, Y0, "S"],
+        ]
+    )
+
+
+def _undrawn_front(w: float, front_type: int, osm_agree: bool = False) -> tuple[str, str]:
+    """The `_read` lot, its front street left off the TSP map (the cross
+    street drawn Local Service), Metro typing the front street ``front_type``."""
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + w + 600, Y0 - 20)))
+    cross = LineString(((X0 - 20, Y0 - 300), (X0 - 20, Y0 + 300)))
+    network = StreetNetwork.build([front, cross], ["SE MAIN ST", "SE 30TH AVE"])
+    spec = CLASS_MAPS["street_class_portland"]
+    cmap = build(
+        [PORTLAND], [cross], [""], ["SE 30TH AVE"], [front, cross], ["SE MAIN ST", "SE 30TH AVE"],
+        [front_type, 1500], [spec.rank["LS"]], 0, key="street_class_portland", unlisted_osm=osm_agree,
+    )
+    return ds.read_lot(_edges(w), [0.0], network, cmap, _rules())
+
+
+def test_a_public_local_street_the_map_leaves_out_is_local_service() -> None:
+    answer, why = _undrawn_front(100.0, 1500)
+    assert answer == ds.CLEAR, why
+
+
+def test_a_private_road_the_map_leaves_out_stays_unread() -> None:
+    # RLIS 1700 private road, 1800 private drive: not read as a TSP street.
+    for private in (1700, 1800):
+        answer, why = _undrawn_front(100.0, private)
+        assert answer == ds.UNREAD and "not read" in why, why
+
+
+def test_elsewhere_an_undrawn_street_still_needs_openstreetmap() -> None:
+    # The same map read the 2026-10-09 way (both must agree), with no
+    # OpenStreetMap roads: unread.
+    answer, why = _undrawn_front(100.0, 1500, osm_agree=True)
+    assert answer == ds.UNREAD, why
+
+
+def test_portlands_map_is_loaded_with_the_tsp_default(monkeypatch) -> None:
+    from flats.geom import street_class
+
+    seen = {}
+
+    def fake(sources, specs=None, **kw):
+        seen.update(specs or {})
+        return ()
+
+    monkeypatch.setattr(street_class, "load_class_maps", fake)
+    ds.load_maps(Path("."))
+    got = seen["street_class_portland"]
+    assert got.unlisted == 0 and got.unlisted_osm is False
+    # Every other map keeps the both-agree reading.
+    assert all(s.unlisted_osm for k, s in seen.items() if k != "street_class_portland")
+
+
+# --- signals settle Table 1's two figures ---------------------------------
+
+
+def test_a_signal_map_settles_the_major_city_traffic_figure() -> None:
+    p = _rules()
+    # 160 ft of Major City Traffic frontage from the corner's centreline.
+    assert ds.chain_answer(160.0, [(0.0, 30.0, LS)], MCT, p) == ds.UNREAD
+    assert ds.chain_answer(160.0, [(0.0, 30.0, LS, False)], MCT, p) == ds.CLEAR
+    assert ds.chain_answer(160.0, [(0.0, 30.0, LS, True)], MCT, p) == ds.UNREAD
+    # 140 ft: short of 150 ft signalized everywhere.
+    assert ds.chain_answer(140.0, [(0.0, 30.0, LS, True)], MCT, p) == ds.BLOCKED
+    assert ds.chain_answer(140.0, [(0.0, 30.0, LS)], MCT, p) == ds.UNREAD
+
+
+def test_a_signal_map_settles_the_district_collector_figure() -> None:
+    p = _rules()
+    # 50 + 30 to the apron, 20 of apron, 5 of inset: 105 ft clears
+    # unsignalized; signalized it needs 75 + 30 + 25.
+    assert ds.chain_answer(105.0, [(0.0, 30.0, LS, False)], DC, p) == ds.CLEAR
+    assert ds.chain_answer(105.0, [(0.0, 30.0, LS, True)], DC, p) == ds.UNREAD
+    assert ds.chain_answer(70.0, [(0.0, 30.0, LS, True)], DC, p) == ds.BLOCKED
+
+
+def _signal_read(w: float, signals) -> tuple[str, str]:
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + w + 600, Y0 - 20)))
+    cross = LineString(((X0 - 20, Y0 - 300), (X0 - 20, Y0 + 300)))
+    network = StreetNetwork.build([front, cross], ["SE MAIN ST", "SE 30TH AVE"])
+    return ds.read_lot(
+        _edges(w), [0.0], network, _map(front, cross, "MCT", "LS"), _rules(), signals=signals
+    )
+
+
+def test_signals_read_off_the_map() -> None:
+    from shapely.geometry import Point
+
+    at_corner = ds.SignalPoints.build([Point(X0 - 15, Y0 - 25)])
+    far_off = ds.SignalPoints.build([Point(X0 - 20, Y0 - 2000)])
+    # 160 ft from 20 ft past the cross street's centreline.
+    assert _signal_read(160.0, None)[0] == ds.UNREAD
+    assert _signal_read(160.0, far_off)[0] == ds.CLEAR
+    assert _signal_read(160.0, at_corner)[0] == ds.UNREAD
+    assert _signal_read(100.0, at_corner)[0] == ds.BLOCKED
+
+
+def test_the_signal_map_is_a_snapshot_the_bridge_needs(tmp_path) -> None:
+    assert "signals_portland" in ds.missing(tmp_path)
+    assert ds.load_signals(tmp_path, "signals_portland") is None
+
+
+# --- the top of a "T" (D.1, #L50) -----------------------------------------
+
+
+def test_the_t_relief_is_stored_as_printed() -> None:
+    text = _line(50)
+    assert 'At a "T" intersection of two Local Service Traffic streets' in text
+    assert 'sited at the top of the "T" aligned with the opposing street' in text
+    assert "The driveway cannot be in the legal crosswalk" in text
+    # D.8's narrow corner lot is kept to a single house: not the pod.
+    assert "with a single house are exempt per Paragraph D.8" in _line(48)
+
+
+def _t_lot(stem_width: float | None, *, stem_north: bool = False, front_code: str = "LS"):
+    """A 100 ft lot fronting a through street 20 ft south of it, a stem
+    meeting that street from the south at the frontage's middle."""
+    from flats.geom.curbs import StreetEdges
+
+    w = 100.0
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + w + 600, Y0 - 20)))
+    stem = LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 - 400)))
+    lines = [front, stem]
+    if stem_north:  # the street runs on north: a crossing, not a T
+        lines.append(LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 + 400))))
+    names = ["SE MAIN ST", "SE 30TH AVE", "SE 30TH AVE"][: len(lines)]
+    network = StreetNetwork.build(lines, names)
+    spec = CLASS_MAPS["street_class_portland"]
+    codes = [front_code, "LS", "LS"][: len(lines)]
+    cmap = build(
+        [PORTLAND], lines, [""] * len(lines), names, lines, names, [1500] * len(lines),
+        [spec.rank[c] for c in codes], key="street_class_portland",
+    )
+    widths = None if stem_width is None else StreetEdges.build(widths=[(stem, stem_width)])
+    return ds.read_lot(_edges(w), [0.0], network, cmap, _rules(), widths=widths)
+
+
+def _t_window(*, through: bool) -> float | None:
+    from flats.geom.curbs import StreetEdges
+    from flats.geom.durham_apron import Junction, frontage_chains
+
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + 700 if through else X0 + 50, Y0 - 20)))
+    stem = LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 - 400)))
+    network = StreetNetwork.build([front, stem], ["SE MAIN ST", "SE 30TH AVE"])
+    chain = frontage_chains(_edges(100.0), [0.0])[0]
+    junction = Junction(50.0, 40.0, (X0 + 50, Y0 - 20), (1,))
+    return ds.t_top_half(chain, junction, network, StreetEdges.build(widths=[(stem, 32.0)]))
+
+
+def test_a_lot_at_the_top_of_a_t_takes_its_driveway_aligned_with_the_stem() -> None:
+    # 25 ft + 40 ft from the stem's centreline either way leaves no room on
+    # 100 ft of frontage centred on it; the stem's 32 ft of pavement, less 3
+    # ft each side for the centreline's stray, is a 26 ft window: clear.
+    assert _t_lot(None)[0] == ds.UNREAD
+    answer, why = _t_lot(32.0)
+    assert answer == ds.CLEAR, why
+
+
+def test_the_t_relief_is_not_taken_where_any_part_is_unmeasured() -> None:
+    # A stem whose pavement, less the stray, is narrower than the apron.
+    assert _t_lot(24.0)[0] == ds.UNREAD
+    # A through street that ends at the stem: a bend, not a T.
+    assert _t_window(through=True) == 13.0
+    assert _t_window(through=False) is None
+    # A street running on to the lot's side: a crossing.
+    assert _t_lot(32.0, stem_north=True)[0] != ds.CLEAR
+    # Not two Local Service streets.
+    assert _t_lot(32.0, front_code="NC")[0] != ds.CLEAR

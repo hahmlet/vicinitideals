@@ -2308,6 +2308,15 @@ code:
     title: "TRN-10.40 Driveways - Operation and Location"
     start: "Policy number"
     end: "Contact"
+  # The TSP's own class for a street its map does not class (Chapter 3,
+  # Local Service Traffic Streets, Classification), read by driveway_spacing
+  # for TRN-10.40 (FOLLOWUPS 227). Fetched with --allow-thin: descriptive
+  # text, no section numbers; read 2026-11-29.
+  - id: "tsp-traffic-classifications"
+    url: https://www.portland.gov/transportation/planning/documents/chapter-3-street-classifications/download
+    title: "2035 Transportation System Plan, Chapter 3: Street Classifications (Traffic Classification descriptions)"
+    start: "Traffic Classification descriptions"
+    end: "Pedestrian Classification maps"
 
   # ---- flats/config/jurisdictions/or/washington/_unincorporated.yaml
 defaults:
@@ -2781,10 +2790,15 @@ defaults:
   # drive can take. Its D.1 Table 1 separation from the property corner
   # (25 ft on a Local Service street, 50 ft Traffic Access or Neighborhood
   # Collector, 50/75 ft District Collector and 75/150 ft Major City Traffic,
-  # unsignalized/signalized) and D.6 access only from the lowest-classified
-  # street are measured on the TSP's traffic classes (FOLLOWUPS 227:
+  # unsignalized/signalized; PBOT's signal inventory, signals_portland,
+  # settles which) and D.6 access only from the lowest-classified street are
+  # measured on the TSP's traffic classes (FOLLOWUPS 227:
   # flats/config/driveway_spacing.yaml, pipeline.yaml street_class_portland,
-  # and `corner_access_street: lowest_class` below). D.6's alley sentence
+  # and `corner_access_street: lowest_class` below); a street the TSP map
+  # does not draw is Local Service by the TSP's Chapter 3 text
+  # (tsp-traffic-classifications.txt#L175-L177) where Metro types it public
+  # and local. D.1's "T" relief (#L50) is taken where measured; D.8's narrow
+  # corner lot is kept to a single house (#L48) and not taken. D.6's alley sentence
   # (a fourplex site of 10,000 sq ft or less with alley frontage: only via
   # the alley) is C.3's, held as parking_alley_access_required.
 
