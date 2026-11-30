@@ -154,6 +154,8 @@ ROW_COLUMNS = (
     "fit_best_depth_ft",
     "fit_required_ft",
     "fit_across_ft",
+    "fit_court_shape",
+    "fit_court_across_ft",
     "fit_angle_deg",
     "fit_orientation",
     "lot_sqft",

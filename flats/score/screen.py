@@ -364,6 +364,13 @@ CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
 #: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
 #: the court as drawn has no way in. Never GREEN on it.
 CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
+#: The fit holds the parking court only as an L -- the court behind the
+#: building narrower than the building and its lane, against the lane's
+#: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
+#: 4(a)) -- and the plan kept shows no such court drawn
+#: (:func:`flats.ingest.quadfit.l_court_checked`): nothing showed where the
+#: L stands, so nothing measured it. Never GREEN on it.
+CLOSER_LOOK_L_COURT_UNDRAWN = "CLOSER_LOOK_L_COURT_UNDRAWN"
 #: The drive lane clears the smaller of a code's two floors on its gap to a
 #: lot line but not the larger, and the site fact that picks one is not held
 #: (:func:`flats.ingest.quadfit.driveway_lot_line_checked`: Beaverton S12, 3
@@ -3283,7 +3290,11 @@ def _outdoor_shape(
         side = float(side)
         need = float(area) if area is not None else side * side
         best: float | None = None
-        if fit.across_ft is not None and fit.orientation is not None:
+        if fit.court_across_ft is not None:
+            # An L (FOLLOWUPS 4(a)): nothing beside or behind the court is
+            # proven ground; the square measured on the lot answers.
+            pass
+        elif fit.across_ft is not None and fit.orientation is not None:
             regions = [(fit.across_ft, behind)]
             if not fit.column:
                 # Beside the court, behind the building: the window's width
@@ -3320,7 +3331,11 @@ def _outdoor_shape(
         each = float(area) / design.units if area is not None else patio * patio
         unit_w = design.footprint.width_ft / design.units
         deep: float | None = None
-        if fit.across_ft is not None and fit.orientation is Orientation.width_facing:
+        if fit.court_across_ft is not None:
+            # An L (FOLLOWUPS 4(a)): the homes away from the lane have no
+            # proven ground behind them.
+            deep = None
+        elif fit.across_ft is not None and fit.orientation is Orientation.width_facing:
             # Behind each home's rear wall: the standoff before the first
             # stall is not pavement, and the court can slide back by the
             # fit's spare depth. The front yard is not counted -- whether a
@@ -3578,6 +3593,78 @@ COURT_SHAPED = frozenset(
         "impervious_pct",
     }
 )
+
+
+#: THE L COURT (FOLLOWUPS 4(a); Steph 2026-11-30, "build the L-shaped
+#: parking court"). Off, :func:`fit_for` answers exactly as before the L was
+#: built; the switch exists so a test can prove that (no lot that passes
+#: today changes), never to turn the L off in a run.
+L_COURT = True
+#: How far short of its court the rectangle must fall before the L is tried,
+#: in feet: the ``fit_ft`` tolerance in ``flats/config/slack.yaml`` (a miss
+#: inside it is already GREEN with ``tight_fit``, Steph 2026-09-25), so a lot
+#: that passes on the tolerance keeps the rectangle it passed on. A test
+#: holds this at or above the policy's figure.
+L_TRY_BELOW_FT = 0.5
+
+
+def _l_court(
+    fitter: Fitter,
+    design: Design,
+    rules: ZoneResolution,
+    *,
+    axis_required: bool,
+    placement: bool,
+    carved_rear_ft: float | None,
+    alley: Alley | None,
+    corner: bool,
+    lot_width_ft: float | None,
+    menu: Sequence[Fix] | None,
+) -> Fit | None:
+    """The plan with its court in an L (:meth:`Fitter.fit_l`), or None.
+
+    Tried by :func:`fit_for` only where every other arrangement misses
+    outright. The court is the one the row behind charges -- the same
+    stalls, aisle, standoff and room to turn, fix by fix in the menu's
+    order (least paving first) -- standing against the lane's outer edge so
+    the lane runs onto its aisle, the plan :class:`flats.fit.turning.Court`
+    proves. Only a plan with a lane beside the building: a court fed across
+    a side yard (a side street, a side alley) or from an alley behind has
+    no lane edge to stand against, and those stay the rectangle. Any alley
+    keeps the rectangle too, so the partial-alley stretch and the column
+    (FOLLOWUPS 3(c)) never meet an L.
+    """
+    if not (L_COURT and design.parking.parks) or alley is not None:
+        return None
+    across = court_across(design, rules, alley, corner=corner)
+    for option in menu if menu is not None else (across.fixes or (across.fix,)):
+        court = court_across(design, rules, alley, corner=corner, fix=option)
+        if court.lane_ft <= 0 or not court.stalls:
+            continue
+        lane_ov = side_yard_lane_overlap_ft(rules, court.lane_ft, corner=corner)
+        court_ov = side_yard_court_overlap_ft(
+            rules, court.width_ft, lane_ft=court.lane_ft, corner=corner
+        )
+        got = fitter.fit_l(
+            design.footprint.width_ft,
+            design.footprint.depth_ft,
+            lane_ft=court.lane_ft - lane_ov + design.flank_reserve_ft,
+            court_width_ft=court.width_ft - court_ov,
+            beyond_ft=_court_beyond_rear(
+                design, rules, carved_rear_ft, alley, corner=corner, fix=court.fix,
+                lot_width_ft=lot_width_ft,
+            ),
+            over_ft=_court_over(
+                design, rules, carved_rear_ft, alley, corner=corner, fix=court.fix,
+                lot_width_ft=lot_width_ft,
+            ),
+            allow_flip=not axis_required,
+            placement=placement,
+            lane_low_only=lane_ov > 0 or court_ov > 0,
+        )
+        if got is not None:
+            return dataclasses.replace(got, court_fix=court.fix, stalls=court.stalls)
+    return None
 
 
 def _fix(fit: Fit) -> Fix | None:
@@ -3942,10 +4029,17 @@ def _searched_narrower_than(
         court_overlap = side_yard_court_overlap_ft(
             rules, across.width_ft, lane_ft=across.lane_ft, corner=corner
         )
-        asked = max(
-            side + across.lane_ft - lane_overlap + design.flank_reserve_ft,
-            across.width_ft - court_overlap,
-        )
+        strip = side + across.lane_ft - lane_overlap + design.flank_reserve_ft
+        court = across.width_ft - court_overlap
+        if fit.court_across_ft is not None:
+            # An L (FOLLOWUPS 4(a)): the strip and the court were each
+            # searched at their own width, and each must be what this zone asks.
+            return (
+                fit.across_ft is None
+                or fit.across_ft + 1e-9 < strip
+                or fit.court_across_ft + 1e-9 < court
+            )
+        asked = max(strip, court)
     searched = side if fit.across_ft is None else fit.across_ft
     return searched + 1e-9 < asked
 
@@ -4298,9 +4392,30 @@ def fit_for(
             >= 0
         ):
             fit = got
+    # THE L (FOLLOWUPS 4(a), Steph 2026-11-30): only where every arrangement
+    # above misses outright, so a lot any of them passes keeps that plan.
+    l_fit = (
+        _l_court(
+            fitter,
+            design,
+            rules,
+            axis_required=axis_required,
+            placement=placement,
+            carved_rear_ft=carved_rear_ft,
+            alley=alley,
+            corner=corner,
+            lot_width_ft=lot_width_ft,
+            menu=menu,
+        )
+        if L_COURT and not fit.beside and room < -L_TRY_BELOW_FT
+        else None
+    )
     # And how many more the lot seats, floor to preferred: the number the
-    # screen reports beside the colour (:func:`seats`).
-    result = dataclasses.replace(
+    # screen reports beside the colour (:func:`seats`). An L reports the
+    # floor it was searched at: its row is proven at that count and no
+    # further (report only; the colour is charged at the floor, Steph
+    # 2026-09-18).
+    result = l_fit if l_fit is not None else dataclasses.replace(
         fit,
         stalls=seats(
             fitter,
@@ -6271,6 +6386,7 @@ __all__ = [
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
+    "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
     "CLOSER_LOOK_ALLEY_STREET",

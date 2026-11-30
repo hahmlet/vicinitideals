@@ -291,6 +291,7 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
+    CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
@@ -6371,6 +6372,55 @@ def court_end_checked(s: Screened) -> Screened:
 #: Raster slack on a drawn court's opening: the page's rings are rounded.
 COURT_END_TOL_FT = 0.2
 
+L_COURT_UNDRAWN = "PLAN-L-COURT-UNDRAWN"
+
+
+def l_court_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where its fit holds the court only as an L
+    (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS 4(a); Steph
+    2026-11-30) and the plan kept does not draw one.
+
+    The L is searched and drawn on the same masks (:meth:`flats.fit.
+    rectangle.Fitter.l_masks`), so a fit that holds is one the drawing
+    places; every check that reads the plan -- the front yard, the hose,
+    the pavement, the plan on the lot and its carves -- then reads the L as
+    drawn. A plan that shows no fitting L court (no drawing, one that did
+    not fit, no court, or a court not drawn as an L) has had none of that
+    measured, so a GREEN on it is YELLOW with PLAN-L-COURT-UNDRAWN. Never
+    moves a lot toward GREEN; a rectangle's plan is never asked."""
+    if s.fit is None or s.fit.court_across_ft is None:
+        return s
+    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
+        return s
+    drawing = s.drawing or {}
+    court = drawing.get("court")
+    if (
+        drawing.get("fits")
+        and drawing.get("court_shape") == "L"
+        and court
+        and len(court) >= 4
+    ):
+        return s
+    flag = flag_plan.Flag(
+        L_COURT_UNDRAWN,
+        flag_plan.LOT,
+        CLOSER_LOOK_L_COURT_UNDRAWN,
+        source="the fit holds the court only as an L and the plan kept draws none",
+    )
+
+    def ask(x: Screening) -> Screening:
+        if x.triage is not Triage.green:
+            return x
+        reasons = (
+            x.reasons
+            if CLOSER_LOOK_L_COURT_UNDRAWN in x.reasons
+            else (*x.reasons, CLOSER_LOOK_L_COURT_UNDRAWN)
+        )
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
 
 DRIVEWAY_SIDEWALK = "ACCESS-DRIVEWAY-SIDEWALK-TYPE"
 #: The lane misses even the smaller figure where the place's code offers a way
@@ -8166,6 +8216,8 @@ def _screen_lot_once(
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
         won = court_end_checked(won)
+        # A court held only as an L must stand drawn as one (FOLLOWUPS 4(a)).
+        won = l_court_checked(won)
         # A lane through a street setback the code bars access through
         # (Portland 33.130.215.B.1.b; FOLLOWUPS 222).
         won = access_setback.checked(won)
@@ -9684,9 +9736,17 @@ def fire_checked(
                 )
                 if court_depth_ft <= 0:
                     return building_distance, 0.0, index
+                # An L court (FOLLOWUPS 4(a)) stands against the lane's outer
+                # edge, as :func:`flats.fit.draw.draw` draws it.
+                l_ft = s.fit.court_across_ft
+                cx0, cx1 = (
+                    (x0, x0 + across)
+                    if l_ft is None
+                    else ((x0 + across - l_ft, x0 + across) if where.left else (x0, x0 + l_ft))
+                )
                 court_local = band(
-                    x0,
-                    x0 + across,
+                    cx0,
+                    cx1,
                     face + sign * deep_b,
                     face + sign * (deep_b + court_depth_ft),
                 )
@@ -11386,6 +11446,9 @@ def row_for(s: Screened) -> dict[str, Any]:
         "fit_best_depth_ft": s.fit.best_depth_ft,
         "fit_required_ft": s.fit.required_ft,
         "fit_across_ft": s.fit.across_ft,
+        # FOLLOWUPS 4(a): "L" where the court fits only as an L, for the move reader.
+        "fit_court_shape": s.fit.court_shape,
+        "fit_court_across_ft": s.fit.court_across_ft,
         "fit_angle_deg": s.fit.angle_deg,
         "fit_orientation": s.fit.orientation.value if s.fit.orientation else None,
         "lot_sqft": s.lot.facts.lot_sqft,

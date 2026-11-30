@@ -198,6 +198,9 @@ def room_for(
     """
     if fitter.empty or fit.orientation is None or fit.across_ft is None:
         return None
+    if fit.court_across_ft is not None:
+        # An L court (FOLLOWUPS 4(a)): no rectangle search to grow.
+        return None
     w, d = design.footprint.width_ft, design.footprint.depth_ft
     if fit.orientation is Orientation.width_facing:
         side, deep = w, d
