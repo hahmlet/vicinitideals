@@ -1158,7 +1158,9 @@ siteplan:
         "RH/HR": 10
         MUC: null
       front_lot_line_corner: shortest
-      corner_access_street: any
+      # lowest_class since 2026-11-30 (rel16 pack, flats/street-class-41): TDC 75.020(1),
+      # access on the street with the lower functional classification.
+      corner_access_street: lowest_class
       cite: TDC 73C.030(1) and Figure 73-1 driveway rows; 73C.090(1)(a) approach; TDC 41.300 parking setback
     # NO DRIVE AND NO CUT, and the code says so twice. The only sentence in
     # Section 350 about the width of an access point is 350.030(D): "Access

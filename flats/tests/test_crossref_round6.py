@@ -49,7 +49,8 @@ RULED = (
     ("or/multnomah/gresham", "4.0131", "misread"),
     ("or/multnomah/gresham", "9.0100", "read"),
     ("or/multnomah/gresham", "9.08515", "misread"),
-    ("or/clackamas/wilsonville", "Public Works Standards", "read"),
+    # Wilsonville "Public Works Standards" / read dropped 2026-11-30 (rel16 pack): the
+    # ruling went stale when pws-gw stored the standards (rel15 collision 12).
     ("or/clackamas/west-linn", "Public Works Standards", "read"),
     ("or/clackamas/west-linn", "58.090", "other_path"),
     ("or/multnomah/fairview", "Standard Specifications for Public Works Construction", "fetch"),
