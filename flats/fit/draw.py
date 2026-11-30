@@ -801,6 +801,101 @@ def court_on_stretch(
     return bool(got[0])
 
 
+#: How far off a drawn shape a lot line may lie and still be met: the page's
+#: rings are rounded to 0.1 ft and s4's lines are the lot's, simplified.
+COURT_END_TOUCH_FT = 0.5
+
+
+def court_end_opening_ft(
+    building: BaseGeometry,
+    court: BaseGeometry,
+    ground: BaseGeometry,
+    lines: Iterable[tuple[float, float, float, float]],
+    *,
+    gap_ft: float = 0.0,
+    stall_ft: float = 0.0,
+) -> float:
+    """The widest stretch of ``lines`` a drive straight off the end of a
+    drawn ``court``'s aisle meets, in feet across the drive (FOLLOWUPS
+    4(e)(iii)).
+
+    A court fed across a side yard -- off the side street
+    (:func:`flats.score.paper.side_street_fed`) or a side alley
+    (:func:`flats.score.paper.alley_fed`) -- has no lane: its aisle runs out
+    of the court's end, across the yard, to that line
+    (:func:`draw`'s ``side_drive``). Read in the court's own frame (as
+    :func:`court_on_stretch` reads it): the axis that parts it from
+    ``building`` is its depth. The aisle is what is left of that depth past
+    the unpaved ``gap_ft`` off the building and one ``stall_ft`` row, at
+    either end of it (the row may stand on either side of its aisle); where
+    nothing is left, the whole paved band is the aisle. Each aisle band is
+    run clean across the lot (``ground``), the piece of it that holds the
+    court kept, and the ``lines`` that piece meets are measured along the
+    depth axis -- the width a drive turning straight in off them has.
+    0.0 where none is met."""
+    ring = list(court.exterior.coords)
+    if len(ring) < 4 or ground is None or ground.is_empty:
+        return 0.0
+    (ax, ay), (bx, by) = ring[0][:2], ring[1][:2]
+    turn = -math.degrees(math.atan2(by - ay, bx - ax))
+    c = affinity.rotate(court, turn, origin=(0.0, 0.0))
+    b = affinity.rotate(building, turn, origin=(0.0, 0.0))
+    cb, bb = c.bounds, b.bounds
+
+    def overlap(i: int) -> float:
+        return min(cb[i + 2], bb[i + 2]) - max(cb[i], bb[i])
+
+    if overlap(1) > overlap(0):
+        # Side by side along x: turn a quarter more so y is the depth.
+        turn += 90.0
+        c = affinity.rotate(court, turn, origin=(0.0, 0.0))
+        b = affinity.rotate(building, turn, origin=(0.0, 0.0))
+        cb, bb = c.bounds, b.bounds
+    g = affinity.rotate(ground if ground.is_valid else ground.buffer(0), turn, origin=(0.0, 0.0))
+    ups = (cb[1] + cb[3]) >= (bb[1] + bb[3])
+    near = cb[1] if ups else cb[3]
+    deep = cb[3] - cb[1]
+    aisle = deep - gap_ft - stall_ft
+    if 0.0 < aisle < deep - gap_ft:
+        bands = [(gap_ft, gap_ft + aisle), (deep - aisle, deep)]
+    else:
+        bands = [(min(gap_ft, deep), deep)]
+    segs = [
+        affinity.rotate(shapely.LineString([(x1, y1), (x2, y2)]), turn, origin=(0.0, 0.0))
+        for x1, y1, x2, y2 in lines
+    ]
+    gb = g.bounds
+    x0, x1 = min(gb[0], cb[0]) - 1.0, max(gb[2], cb[2]) + 1.0
+    best = 0.0
+    for t0, t1 in bands:
+        ya, yb = sorted((near + t0, near + t1) if ups else (near - t0, near - t1))
+        if yb - ya <= 0:
+            continue
+        strip = shapely.box(x0, ya, x1, yb).intersection(g)
+        held = [p for p in shapely.get_parts(strip) if not p.is_empty and p.intersects(c)]
+        if not held:
+            continue
+        reach = shapely.union_all(held).buffer(COURT_END_TOUCH_FT)
+        spans: list[tuple[float, float]] = []
+        for seg in segs:
+            for piece in shapely.get_parts(seg.intersection(reach)):
+                if piece.is_empty:
+                    continue
+                pb = piece.bounds
+                lo, hi = max(pb[1], ya), min(pb[3], yb)
+                if hi > lo:
+                    spans.append((lo, hi))
+        spans.sort()
+        run_lo = run_hi = None
+        for lo, hi in spans:
+            if run_hi is not None and lo <= run_hi + 0.2:
+                run_hi = max(run_hi, hi)
+            else:
+                run_lo, run_hi = lo, hi
+            best = max(best, run_hi - run_lo)
+    return best
+
+
 def stretch_window(
     fitter: Fitter,
     fit: Fit,

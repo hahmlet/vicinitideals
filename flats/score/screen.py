@@ -357,6 +357,13 @@ DEDICATION_JOG_READ = "DEDICATION_JOG_READ"
 #: 8 ft, and 33.266.120.D.2 asks 9 ft of a driveway on private property).
 #: The drive to the court would cross another lot: never GREEN on it.
 CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
+#: A court reached straight off the side street or a side alley -- no lane,
+#: its aisle runs out of the court's end across the side yard -- whose drawn
+#: aisle, run across the lot, meets that street's (or alley's) lot line along
+#: less than the narrowest drive the code allows here
+#: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
+#: the court as drawn has no way in. Never GREEN on it.
+CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: The drive lane clears the smaller of a code's two floors on its gap to a
 #: lot line but not the larger, and the site fact that picks one is not held
 #: (:func:`flats.ingest.quadfit.driveway_lot_line_checked`: Beaverton S12, 3
@@ -6263,6 +6270,7 @@ __all__ = [
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
+    "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
     "CLOSER_LOOK_ALLEY_STREET",
