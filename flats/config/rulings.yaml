@@ -3480,9 +3480,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml]
 - id: 2026-11-14-clackamas-sight-45mph-500
   kind: ruling
   date: 2026-11-14
@@ -3492,9 +3495,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
 - id: 2026-11-14-wilsonville-sight-45mph-500
   kind: ruling
   date: 2026-11-14
@@ -3504,9 +3510,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
 - id: 2026-11-14-gresham-mdr24-alley-corner-width-16
   kind: ruling
   date: 2026-11-14

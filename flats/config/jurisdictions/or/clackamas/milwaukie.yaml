@@ -3115,7 +3115,7 @@ clear_vision:
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     quote: or/clackamas/milwaukie/12.24.clear-vision.txt#L48-L70
@@ -3133,13 +3133,17 @@ clear_vision:
       reproduction -- 280 ft at 25 mph, the driver 14.5 ft back from the edge of
       the nearest travel lane -- with the curb middle way. 12.24.030 bars
       'planting, fence, wall, structure'. Speed unmapped: 280 ft the sure figure
-      (25 mph), 450 ft the largest plausible.
+      (25 mph), 500 ft the largest plausible: a 45 mph street takes 500 ft (Steph
+      2026-11-14, rulings.yaml 2026-11-14-milwaukie-sight-45mph-500; the held
+      AASHTO table prints "45 ... 500 ft.",
+      data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L77).
+      It was 450 until 2026-11-30.
   driveway:
     status: read
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     quote: or/clackamas/milwaukie/12.24.clear-vision.txt#L48-L70
@@ -3149,4 +3153,5 @@ clear_vision:
     ruling: 2026-11-10-milwaukie-clear-vision-aashto-held
     note: >-
       12.24.040(A) covers driveway accessways too: the same held AASHTO figures,
-      the driver on the drive 14.5 ft back from the near travel lane's edge.
+      the driver on the drive 14.5 ft back from the near travel lane's edge;
+      500 ft at 45 mph as at the corner (2026-11-14-milwaukie-sight-45mph-500).

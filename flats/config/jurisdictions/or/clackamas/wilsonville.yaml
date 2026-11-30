@@ -4033,7 +4033,7 @@ clear_vision:
     kind: wedge
     sight_ft:
     - 250
-    - 450
+    - 500
     eye_back_ft: 15
     basis: travel_lane
     quote: or/clackamas/wilsonville/4.planning.txt#L15775-L15778
@@ -4042,19 +4042,21 @@ clear_vision:
     cite: WC 4.177(E); PWS 201.2.22
     note: 'PWS 201.2.22: intersection sight distance 10 x the posted speed (250 ft at 25 mph, Table 2.11),
       ''Measured at the center of the drive lane 15 feet from the nearest edge of the nearest travel lane'';
-      ''No structures''. Speed unmapped: 250 the sure figure, 450 the largest plausible; travel-lane basis:
-      the middle way.'
+      ''No structures''. Speed unmapped: 250 the sure figure, 500 the largest plausible (Table 2.11 prints
+      ''50 500'', pws.txt#L3178; Steph 2026-11-14, rulings.yaml 2026-11-14-wilsonville-sight-45mph-500: a 45 mph
+      street takes 500; 450 until 2026-11-30); travel-lane basis: the middle way.'
     ruling: 2026-11-09-curb-position-middle-way
   driveway:
     status: read
     kind: wedge
     sight_ft:
     - 250
-    - 450
+    - 500
     eye_back_ft: 15
     basis: travel_lane
     source: data/flats/books/sight-manuals/wilsonville/pws.txt#L3140-L3178
     cite: PWS 201.2.22
-    note: 201.2.22 covers 'driveways that intersect roads' alike. The 50 ft corner spacing (pws.201.2.23)
-      is not checked here.
+    note: 201.2.22 covers 'driveways that intersect roads' alike, 500 ft the largest plausible as at the
+      corner (2026-11-14-wilsonville-sight-45mph-500). The 50 ft corner spacing (pws.201.2.23) is not checked
+      here.
     ruling: 2026-11-09-curb-position-middle-way

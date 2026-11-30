@@ -6812,7 +6812,7 @@ clear_vision:
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     source: data/flats/books/sight-manuals/clackamas-county/roadway.txt#L2027
@@ -6822,8 +6822,10 @@ clear_vision:
     vehicles_quote: data/flats/books/sight-manuals/clackamas-county/roadway.txt#L1972-L1973
     note: 'A sight-DISTANCE rule, not a triangle: no object on private property may limit the intersection
       sight distance of Tables 2-6 to 2-10 (280/240/205 ft at 25 mph), measured 14.5 ft back from the
-      edge of the nearest travel lane. The street''s speed is not mapped; 450 ft is taken as the largest
-      plausible (a 45 mph road). Unsettled: the conservative default (rulings.yaml 2026-11-09-sight-triangle-corner-check):
+      edge of the nearest travel lane. The street''s speed is not mapped; 500 ft is taken as the largest
+      plausible: a 45 mph road takes 500 ft (Steph 2026-11-14, rulings.yaml 2026-11-14-clackamas-sight-45mph-500;
+      the held AASHTO table prints ''45 ... 500 ft.'', data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L77;
+      450 until 2026-11-30). Unsettled: the conservative default (rulings.yaml 2026-11-09-sight-triangle-corner-check):
       the area bars buildings at its largest plausible size, measured with the curb at the lot line; a
       corner lot it reaches is YELLOW, never GREEN and never RED on it, until the rule is read.'
     ruling: 2026-11-09-sight-triangle-corner-check
@@ -6832,11 +6834,12 @@ clear_vision:
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     source: data/flats/books/sight-manuals/clackamas-county/roadway.txt#L2027
     cite: Clackamas County Roadway Standards 240.2(c)
     note: '240.2(c): ISD and SSD ''shall be provided at all proposed accesses ... subject to land use
-      approval''. Same wedge as the corner, the eye on the drive. Speed unmapped: largest plausible.'
+      approval''. Same wedge as the corner, the eye on the drive. Speed unmapped: largest plausible, 500 ft
+      at 45 mph (2026-11-14-clackamas-sight-45mph-500).'
     ruling: 2026-11-09-sight-triangle-corner-check

@@ -223,7 +223,13 @@ def test_every_eligible_city_declares_its_clear_vision_rule(layers) -> None:
     assert layers["or/washington/beaverton"].clear_vision.corner.legs_ft == (15.0,)
     # Steph 2026-11-10: Milwaukie takes the held AASHTO figures, read, the curb middle way.
     milwaukie = layers["or/clackamas/milwaukie"].clear_vision.corner
-    assert milwaukie.status == "read" and milwaukie.sight_ft == (280.0, 450.0)
+    assert milwaukie.status == "read" and milwaukie.sight_ft == (280.0, 500.0)
+    # Steph 2026-11-14 (rulings.yaml 2026-11-14-*-sight-45mph-500): a 45 mph
+    # street takes 500 ft, so the largest plausible area is 500 ft, not 450
+    # (encoded 2026-11-30), corner and drive alike.
+    for city in ("milwaukie", "_unincorporated", "wilsonville"):
+        cv = layers[f"or/clackamas/{city}"].clear_vision
+        assert max(cv.corner.sight_ft) == max(cv.driveway.sight_ft) == 500.0, city
     assert milwaukie.eye_back_ft == 14.5 and milwaukie.basis == "travel_lane"
     assert layers["or/clackamas/west-linn"].clear_vision.driveway.depth_from == "front_setback"
 
