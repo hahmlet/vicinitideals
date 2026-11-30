@@ -4486,6 +4486,43 @@
     - flats/rules/resource_overlays.py
     - flats/config/pipeline.yaml
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+- id: 2026-11-29-washington-drainage-hazard-yellow-note
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County's flood area is a floodplain or a drainage hazard area
+    (CDC 421-2.4), and in either the pod is no listed use (421-5, 421-6). A
+    drainage hazard area is the 25-year flood ground outside FEMA's mapped
+    base flood area (106-63), mapped only on the Army Corps "Floodplain
+    Series" of 1974-1983 kept at the county (421-1.2 A). No digitised copy
+    is published (county, Metro and Clean Water Services services searched
+    2026-11-29). How should a lot near an unmapped drainage hazard area be
+    held?
+  ruling: >-
+    Worker's call 2026-11-29 (lane washco-drain-228), coordinator to confirm:
+    YELLOW with a note naming the county's Drainage Hazard Area Information
+    Request (or an engineer's 25-year flood delineation), for a lot within
+    250 ft of a mapped stream, the reach 421-3.1 gives a mapped boundary.
+  effect: >-
+    An unincorporated Washington County lot within 250 ft of a stream on the
+    county's floodplain-research map, Metro's RLIS streams or USGS NHDPlus HR
+    is YELLOW with RESOURCE-PERMIT washington_drainage_hazard /
+    washington_drainage_hazard_metro / washington_drainage_hazard_nhd
+    (CLOSER_LOOK_RESOURCE); flagged only, never carved, never RED on this
+    ground alone. Sized on run dcourt: 67 unincorporated greens within 250 ft
+    of a stream outside FEMA (7 within 100 ft). Streams inside FEMA's
+    floodplain are not cut out (about 3 greens more). A drainageway no stream
+    map draws is not reached. Needs the three sources acquired and the s5o
+    stage re-run on 137 before a bound sees it.
+  source: coordinator to confirm; ../vicinitideals-worktrees/washco-drain-228.handoff.md (FOLLOWUPS 228)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/pipeline.yaml
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
 - id: 2026-11-28-corner-court-sliver-3ft
   kind: ruling
   date: 2026-11-28

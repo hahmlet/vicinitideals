@@ -432,6 +432,31 @@ PERMITS: tuple[Permit, ...] = (
         "CDC 410-4.1 B (an engineering geology report before the development application on "
         "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
     ),
+    # Washington County's drainage hazard areas, the 25-year flood ground off
+    # FEMA's map, admit no pod (CDC 106-63, 421-2.4, 421-5, 421-6) and are
+    # mapped only on Army Corps sheets kept at the county (421-1.2). A lot
+    # within 250 ft of a mapped stream (the reach 421-3.1 gives a mapped
+    # boundary) is a closer look, never carved, on three stream maps (ruling
+    # 2026-11-29-washington-drainage-hazard-yellow-note; FOLLOWUPS 228).
+    *(
+        Permit(
+            key,
+            f"within 250 ft of a stream on {source} (Washington County's drainage hazard areas, "
+            "the 25-year flood ground off FEMA's map, where a fourplex is not allowed, are mapped "
+            "only on Army Corps sheets at the county: ask Current Planning for a Drainage Hazard "
+            "Area Information Request, or have an engineer delineate the 25-year flood)",
+            "CDC 106-63 (a drainage hazard area: land outside the mapped base flood area "
+            "inundated in the four percent chance annual flood); 421-1.2 A (the Army Corps "
+            "Floodplain Series, on file at the county); 421-3.1 (an engineer's or surveyor's "
+            "delineation within 250 ft of a mapped boundary); 421-5, 421-6 (the listed uses, no "
+            "quadplex or townhouse); ruling 2026-11-29-washington-drainage-hazard-yellow-note",
+        )
+        for key, source in (
+            ("washington_drainage_hazard", "the county's floodplain map"),
+            ("washington_drainage_hazard_metro", "Metro's stream map"),
+            ("washington_drainage_hazard_nhd", "the USGS stream map"),
+        )
+    ),
 )
 
 BY_KEY: Mapping[str, Permit] = {p.key: p for p in PERMITS}
