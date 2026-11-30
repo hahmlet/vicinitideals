@@ -702,26 +702,11 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/230.335
     title: "WVDC 230.335 - Height"
     allow_thin: true
-  # FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the sections the zone tables
-  # point at by a bare "See 210.340" and the definitions chapter by "See
-  # Section 730 Measurements", which the crossrefs ledger could not see, and
-  # the Section 400 overlay chapters. One leaf per page, as above.
-  - id: "210.340"
-    url: https://woodvillage.municipal.codes/WVDC/210.340
-    title: "WVDC 210.340 - Height (LR)"
-    allow_thin: true
-  - id: "210.350"
-    url: https://woodvillage.municipal.codes/WVDC/210.350
-    title: "WVDC 210.350 - Site Coverage (LR)"
-    allow_thin: true
-  - id: "220.340"
-    url: https://woodvillage.municipal.codes/WVDC/220.340
-    title: "WVDC 220.340 - Height (MR)"
-    allow_thin: true
-  - id: "220.350"
-    url: https://woodvillage.municipal.codes/WVDC/220.350
-    title: "WVDC 220.350 - Site Coverage (MR)"
-    allow_thin: true
+  # FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the definitions chapter's
+  # "See Section 730 Measurements", which the crossrefs ledger could not
+  # see, and the Section 400 overlay chapters. (210.340, 210.350, 220.340
+  # and 220.350, which that lane also stored, are declared once, above;
+  # rel15 pack.) One leaf per page, as above.
   # Section 730, Measurements, whole: how distances, height, slope, facade
   # and wall planes, lot width and depth, squares and setback averaging are
   # measured. 730.130 (clear vision) is also read from its figure under
@@ -1624,23 +1609,6 @@ zones:
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
       quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
-    parking_front_yard_max_pct:
-      # FOLLOWUPS 232 (docs-b1-232). 210.350(B): "The maximum front or rear
-      # yard area which may be in hard surface is 40%." Hard surface takes in
-      # walks and patios as well as vehicle area, so this field (vehicle area
-      # only) is the floor of the rule, never looser than none. Moot today:
-      # the 5:12 roof pitch above already refuses these lots.
-      value: 40
-      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
-      url: https://woodvillage.municipal.codes/WVDC/210.350
-      retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L62"
-    parking_rear_yard_max_pct:
-      value: 40
-      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
-      url: https://woodvillage.municipal.codes/WVDC/210.350
-      retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L62"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -1826,23 +1794,6 @@ zones:
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
       quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
-    parking_front_yard_max_pct:
-      # FOLLOWUPS 232 (docs-b1-232). 210.350(B): "The maximum front or rear
-      # yard area which may be in hard surface is 40%." Hard surface takes in
-      # walks and patios as well as vehicle area, so this field (vehicle area
-      # only) is the floor of the rule, never looser than none. Moot today:
-      # the 5:12 roof pitch above already refuses these lots.
-      value: 40
-      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
-      url: https://woodvillage.municipal.codes/WVDC/210.350
-      retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L62"
-    parking_rear_yard_max_pct:
-      value: 40
-      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
-      url: https://woodvillage.municipal.codes/WVDC/210.350
-      retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L62"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),

@@ -1127,7 +1127,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 4.1130's maximum front.
     # 36 -> 42 and 10 -> 16 on 2026-11-28 (rel12): flats/rm-max-front (FOLLOWUPS 205 item 1):
     # Portland RM1-RM4, RX and CI1 (transit streets or a Pedestrian District; 50% of the facade).
-    "setback_front_max_streets": 42,
+    # 42 -> 43 on 2026-11-29 (rel15 pack, flats/yg-census, FOLLOWUPS 58): Portland CE's
+    # transit_else_one (33.130.215.C.2.d).
+    "setback_front_max_streets": 43,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
@@ -1177,7 +1179,12 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 4 -> 5 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "front_lot_line_corner": 5,
     # 4 -> 5 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
-    "parking_front_yard_max_pct": 5,
+    # 5 -> 7 on 2026-11-29 (rel15 pack, flats/crossref-6, FOLLOWUPS 105 round 6): Wood
+    # Village LR 7.5 and LR 12, WVDC 210.350.B's 40% hard-surface cap on the front yard.
+    "parking_front_yard_max_pct": 7,
+    # New 2026-11-29 (rel15 pack, flats/crossref-6): the same cap on Wood Village LR 7.5
+    # and LR 12's rear yard.
+    "parking_rear_yard_max_pct": 2,
     # 3 -> 8 on 2026-11-05 (FOLLOWUPS 150): Troutdale LDR-2 and MDR and
     # Sandy R-1, R-2 and R-3 keep the court the stricter neighbour district's
     # yard off the lot lines (TDC 9.095 A, SDC 17.98.50 A); quadfit has no

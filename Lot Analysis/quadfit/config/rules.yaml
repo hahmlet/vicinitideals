@@ -2687,6 +2687,7 @@ jurisdictions:
         setback_front_ft: 0
         setback_side_ft: 20
         setback_rear_ft: 20
+        setback_street_side_ft: 15
         min_lot_sqft: 1500
         max_coverage_pct: 85
         min_frontage_ft: 25

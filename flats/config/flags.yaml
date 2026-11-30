@@ -2537,6 +2537,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-AIRPORT-IMAGINARY-SURFACE-UNMEASURED:
+    description: "Whether the pod's roof would rise into Troutdale Airport's imaginary surfaces over Wood Village's Town Center (WVDC 410.070(A): no structure may penetrate them; the lowest over the city is the flat surface 150 ft above the airport, 410.030(F)). The ground there stands close enough to that height that a two-storey roof may reach it, and the map that settles it is not held, so every Town Center lot is held"
+    kind: categorical
+    risk: possible
+    severity: 7
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Get the Port of Portland's Master Height Restriction Map for Troutdale Airport (WVDC 410.010), or the runway ends, runway class and airport elevation, and compare the pad's ground elevation plus the pod's height with the surface above it; or ask the FAA for a 7460-1 determination"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-TROUTDALE-CFEC-PARKING-AREA:
     description: "Whether the lot lies inside Troutdale's Town Center or within a quarter mile of it, where no off-street parking is required (TDC 9.035)"
     kind: categorical

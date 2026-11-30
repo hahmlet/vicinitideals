@@ -398,7 +398,7 @@ jurisdictions:
     zone_relief:
       zones: [RMA, RMB, RMC, CM-RM]
       cite: BDC 60.05.60.1.A, the design standards of 60.05.60 apply to middle housing in the RMA, RMB, RMC and CM-RM zoning districts
-      quote: or/washington/beaverton/60.05/60.05.60.txt#L5
+      quote: or/washington/beaverton/60.05/60.05.60.txt#L6
       from_intersections:
         - driveway_on: [local, neighborhood_route]
           cross: [local, neighborhood_route, collector, arterial]

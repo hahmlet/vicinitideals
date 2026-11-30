@@ -26,7 +26,7 @@ places:
   or/washington/beaverton:
     # 60.05.60.1.A: "the standards and guidelines in this section apply to
     # single-detached dwellings ... and middle housing in the RMA, RMB, RMC,
-    # and CM-RM zoning districts" (60.05/60.05.60.txt#L5).
+    # and CM-RM zoning districts" (60.05/60.05.60.txt#L6).
     zones: [RMA, RMB, RMC, CM-RM]
     figures_ft: [3, 6]
     unmeasured: >-
@@ -42,7 +42,7 @@ places:
       external to the development site
     quote: "or/washington/beaverton/60.05/60.05.60.txt#L397-L399"
     quote_also: "or/washington/beaverton/60.05/60.05.60.txt#L876"
-    via: "or/washington/beaverton/60.05/60.05.60.txt#L5"
+    via: "or/washington/beaverton/60.05/60.05.60.txt#L6"
     # S12 opens "Notwithstanding the corner clearance for driveway standards
     # in the ... EDM": for these zones driveway_spacing.yaml's zone_relief
     # puts S12's 6 ft (3 ft unread) from the cross street's line in place of

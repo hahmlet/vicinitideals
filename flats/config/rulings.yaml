@@ -4502,7 +4502,7 @@
     2026-11-29). How should a lot near an unmapped drainage hazard area be
     held?
   ruling: >-
-    Worker's call 2026-11-29 (lane washco-drain-228), coordinator to confirm:
+    Coordinator call 2026-11-29, not a Steph ruling (proposed by lane washco-drain-228; coordinator to confirm):
     YELLOW with a note naming the county's Drainage Hazard Area Information
     Request (or an engineer's 25-year flood delineation), for a lot within
     250 ft of a mapped stream, the reach 421-3.1 gives a mapped boundary.
@@ -4517,7 +4517,7 @@
     floodplain are not cut out (about 3 greens more). A drainageway no stream
     map draws is not reached. Needs the three sources acquired and the s5o
     stage re-run on 137 before a bound sees it.
-  source: coordinator to confirm; ../vicinitideals-worktrees/washco-drain-228.handoff.md (FOLLOWUPS 228)
+  source: coordinator call 2026-11-29 (not a Steph ruling; coordinator to confirm); ../vicinitideals-worktrees/washco-drain-228.handoff.md (FOLLOWUPS 228)
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py

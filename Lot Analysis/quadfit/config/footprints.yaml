@@ -748,8 +748,10 @@ siteplan:
         CI2: null
         IR: null
       front_lot_line_corner: shortest
-      corner_access_street: any
-      cite: PCC 33.266.120.C, .C.3 alley access; Table 110-4 outdoor area
+      # lowest_class since 2026-11-29 (rel15 pack, flats/pdx-drive-corner-227): PBOT
+      # TRN-10.40 D.6, driveway access only from the lowest-classified frontage.
+      corner_access_street: lowest_class
+      cite: PCC 33.266.120.C, .C.3 alley access; Table 110-4 outdoor area; TRN-10.40 D.6 lowest-class frontage
     # FMC 19.162.020(L)(1): a residential driveway approach is 10 ft minimum
     # and 24 ft maximum. 19.30.040(F)(1)'s 32 ft is the per-frontage budget for
     # all approaches together, so 24 is the ceiling on this single opening.
@@ -1089,15 +1091,14 @@ siteplan:
         R10: 250
         R7: 250
         LR7: 1200
-        # Null because 39.8045(A)(2)'s shared
-        # outdoor recreation area rides on LR-7's design review and reaches no
-        # other district. An absence read, not a field left blank.
-        MR4: null
+        # 2026-11-29 (rel15 pack, flats/mult-docs-232, FOLLOWUPS 232): 39.4960 sends
+        # MR-4 through design review too, so 39.8045(A)'s 300 sq ft per dwelling
+        # reaches it (four dwellings, 1,200); LR-5 takes it through 39.4826(C).
+        MR4: 1200
         R5: 250
-        # 2026-09-30: neither states an outdoor area; the shared recreation
-        # area of 39.8045(A)(2) rides on LR-7's design review only.
+        # 2026-09-30: RF states no outdoor area.
         RF: null
-        LR5: null
+        LR5: 1200
         LR10: null
       front_lot_line_corner: shortest
       corner_access_street: any
