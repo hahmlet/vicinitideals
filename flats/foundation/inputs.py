@@ -299,8 +299,19 @@ def hazard_facts(rows: Iterable[Mapping[str, Any]], have: set[str], *, scarp_wit
         top.append("detailed deep High")
     if out["susc_overview"] == "Very high":
         top.append("overview Very high")
-    out["slide_top"] = None if out["susc_source"] is None else bool(top)
-    out["slide_top_why"] = "; ".join(top) or None
+    # A statewide overview cell whose value the legend does not hold (0: the
+    # SLIDO-4.5 metadata and O-16-02 both list only 1 Low to 4 Very high,
+    # pipeline.yaml landslide_overview) is unread ground, not low ground:
+    # where the detailed map does not cover the whole footprint, a lot with
+    # one and no top class found is unread (FOLLOWUPS 202 point 6).
+    unlisted = round(sum(
+        r["share"] for r in by.get("landslide_overview", [])
+        if r["state"] == "class" and str(r["class_code"]) not in _OVER), 3)
+    out["susc_overview_unlisted_share"] = unlisted
+    blind = unlisted > 0 and (out["susc_detailed_cover"] or 0) < 0.999
+    out["slide_top"] = None if out["susc_source"] is None or (blind and not top) else bool(top)
+    out["slide_top_why"] = "; ".join(top) or (
+        f"overview value outside its legend on {unlisted:.0%} of the footprint" if blind else None)
 
     near: dict[str, float | None] = {}
     for key in ("landslide_inventory", "landslide_historic"):

@@ -613,6 +613,90 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="portland",
         file="or/multnomah/portland/flood-edge-24-50-050.geojson",
     ),
+    # The same rule past the 1,000 ft band pdx_flood_edge was traced in
+    # (FOLLOWUPS 202, pdx-flood-202 2026-11-29). 64 of its features run to the
+    # band's outer edge, where the trace stopped, not the ground. Every
+    # Portland GREEN 950-6,000 ft from FEMA's area was screened for ground at
+    # or below the nearest boundary sample's BFE plus the tolerance; the 60
+    # that were (all in the lidar gap of outer SE Portland, 1S2E12/14,
+    # 1S3E06/07) were traced again over a 3 sq mi clip with a 6,500 ft band
+    # on the 10 m DEM. The file is that trace. A full-city re-run with a wider
+    # band is still owed (hand-off). Same closer look, never RED.
+    Traced(
+        "pdx_flood_edge_wide",
+        "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
+        "level, from the edge of FEMA's mapped flood area more than 1,000 ft away, so "
+        "Portland's flood rule carries the flood area onto the lot though FEMA's map stops "
+        "short of it; the ground there is known only to the coarse 10 m map, so a survey "
+        "settles where the line falls",
+        "PCC 24.50.050 (where ground at the boundary of the special flood hazard area shown on "
+        "the FIRM is at or below the base flood elevation, the boundary is extended until it "
+        "intercepts the base flood elevation contour); 24.50.060 (flood hazard reduction); "
+        "ruling 2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="portland",
+        file="or/multnomah/portland/flood-edge-24-50-050-wide.geojson",
+    ),
+    # Gresham's FIRM boundaries (FOLLOWUPS 202, pdx-flood-202 2026-11-29).
+    # GDC 5.0103: "The Manager shall determine the exact location of the
+    # boundaries of the areas of special flood hazards (for example, where
+    # there appears to be a conflict between a mapped boundary and actual
+    # field conditions), based on data referenced in Section 5.0101"
+    # (5.0100.floodplain.txt#L55-L57) -- the flood study, whose base flood
+    # elevations are the elevations the ground is read against. Ground beside
+    # FEMA's line at or below its BFE is that conflict; where the Manager puts
+    # the line is the city's call, so the lot is the closer look, as FEMA's
+    # fringe is. Traced by scripts/flats_trace_flood_edge.py, as Portland's;
+    # Gresham has no 1 m lidar on the scan host, so the 10 m DEM (3 ft
+    # tolerance, 6 m cells, EDGE_FT 20) over a 3,000 ft band, in six clipped
+    # pieces dissolved. 1S3E10CA-12200, 4.5 ft off an AE line on ground below
+    # its BFE of 304 ft, was GREEN.
+    Traced(
+        "gresham_flood_edge",
+        "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
+        "level, from the edge of FEMA's mapped flood area, so where Gresham's flood boundary "
+        "falls here is the city's determination though FEMA's map stops short of the lot; a "
+        "survey settles where the line falls",
+        "GDC 5.0103 (the Manager determines the exact location of the special flood hazard "
+        "boundaries where a mapped boundary conflicts with actual field conditions); 5.0104 "
+        "(applicability); 5.0120 and 5.0125 (standards for development in the floodplain "
+        "overlay; flood management performance standards); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="gresham",
+        file="or/multnomah/gresham/flood-edge-5-0103.geojson",
+    ),
+    # Beaverton's floodplain limits (FOLLOWUPS 202, pdx-flood-202 2026-11-29).
+    # BDC 60.10.10.1: "For all development applications, the best available
+    # information as determined by the City Engineer shall be used in the
+    # determination of the floodplain limits"; 60.10.10.2: where "there
+    # appears to be a conflict between a mapped boundary and actual field
+    # conditions, or if a development application is received for a site
+    # where a floodplain is unclear or lacks an established elevation", a
+    # hydraulic report is required and "the base flood elevation shall be
+    # established by the City Engineer" (bdc.60.10.floodplain.txt#L52-L60).
+    # Two things follow, both closer looks: ground beside FEMA's line at or
+    # below its BFE (the same lidar trace as Portland's, 2 m cells, EDGE_FT
+    # 7, eight clipped pieces dissolved); and a 50 ft ring round every Zone A
+    # and AO polygon, where FEMA gives no elevation and the ground cannot
+    # settle the edge (HOW no_bfe_ring; the 50 ft is a judgement, the
+    # distance the FOLLOWUPS 202 near-edge read used). 1S116DA06200 (ground
+    # 199.04 ft against an AE BFE of 199), 1S116AC05500 and 1S116AC05900
+    # (Zone A, no BFE) were GREEN.
+    Traced(
+        "beaverton_flood_edge",
+        "this lot is on ground at or below FEMA's 100-year flood elevation beside FEMA's "
+        "mapped flood area, or within 50 ft of a mapped flood area FEMA gives no elevation "
+        "for, so Beaverton's City Engineer sets the floodplain limit here from a hydraulic "
+        "report though FEMA's map stops short of the lot; a survey settles where the line "
+        "falls",
+        "BDC 60.10.10.1 (the best available information as determined by the City Engineer "
+        "is used to determine the floodplain limits); 60.10.10.2 (a conflict between a mapped "
+        "boundary and field conditions, or a site where a floodplain is unclear or lacks an "
+        "established elevation: hydraulic report, base flood elevation set by the City "
+        "Engineer); 60.10.25 (residential uses in the floodway fringe); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="beaverton",
+        file="or/washington/beaverton/flood-edge-60-10-10.geojson",
+    ),
     # Clackamas County's Willamette River Greenway (ZDO 705, read whole
     # 2026-11-28, lane clack-zdo-overlays): "Section 705 applies to
     # development ... on lands and water within the Willamette River
@@ -719,6 +803,55 @@ TRACED: tuple[Traced, ...] = (
         "standards); ruling 2026-10-06-fema-fringe-stays-yellow",
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch27-metro-flood.geojson",
+    ),
+    # Oregon City's flood management areas (FOLLOWUPS 202, pdx-flood-202,
+    # OCMC 17.42 read 2026-11-29). 17.42.020.B: "The flood management areas
+    # which have been mapped include ... the area of inundation for the
+    # February 1996 flood; and 2. Lands that have physical or documented
+    # evidence of flooding within recorded history based on aerial photographs
+    # of the 1996 flooding and / or the water quality and flood management
+    # areas maps" (17.zoning.txt#L9931-L9942); the overlay "restricts the uses
+    # that are allowed in the base zone" (#L9928-L9929). quadfit measures FEMA's
+    # line and the city's own layers. Metro's Title 3 layer is the water
+    # quality and flood management areas map the section names (its FEMA
+    # part is the pre-2004 FIRM copy; its FLOOD96 part the 1996 flood). As
+    # Milwaukie's: the layer as published, EDGE_FT 0, a closer look. No GREEN
+    # touched it on run 137's base (FOLLOWUPS 202 title3-greens read).
+    Traced(
+        "oregon_city_flood_metro",
+        "Metro's water quality and flood management map, which Oregon City's flood overlay "
+        "names along with the 1996 flood, reaches this lot, so building on it falls under the "
+        "city's flood management overlay; a survey settles where the line falls",
+        "OCMC 17.42.020.A-B (the flood management overlay district includes all flood "
+        "management areas: FEMA's 2008 maps, the area of inundation for the February 1996 flood, "
+        "and lands with documented evidence of flooding on the water quality and flood "
+        "management areas maps); ruling 2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="oregon_city",
+        file="or/clackamas/oregon-city/17.42-metro-flood.geojson",
+    ),
+    # Gladstone's flood management areas (FOLLOWUPS 202, pdx-flood-202, GMC
+    # 17.29 read 2026-11-29). 17.29.030(3): "Flood management areas also
+    # include lands that have physical or documented evidence of flooding
+    # within recorded history, including areas of inundation for the February
+    # 1996 flood" (17.29.flood.txt#L89); (4) Map 13 is "a reference only"
+    # and "there may be flood management areas not shown on the map that are
+    # regulated pursuant to the text" (#L91); an FM district development
+    # permit is required for all structures (17.29.060(4), #L175). Metro's
+    # FLOOD96 polygons are the 1996 inundation area; the file holds only them
+    # (where FLOOD96=1), not Metro's copy of the older FEMA map, which the
+    # section does not name. EDGE_FT 0, a closer look. No GREEN touched it on
+    # run 137's base.
+    Traced(
+        "gladstone_flood_metro",
+        "Metro's map of the February 1996 flood, which Gladstone's flood management district "
+        "includes, reaches this lot, so building on it needs the city's flood management "
+        "permit; a survey settles where the line falls",
+        "GMC 17.29.030(3) (flood management areas include the areas of inundation for the "
+        "February 1996 flood); 17.29.030(4) (Map 13 a reference only); 17.29.060(4) (an FM "
+        "district development permit for all structures); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="gladstone",
+        file="or/clackamas/gladstone/17.29-metro-flood.geojson",
     ),
     # West Linn's WRA where it is wider than quadfit carves it (CDC 32 read
     # 2026-11-28). quadfit carves the mapped streams at Table 32-2 row A's
