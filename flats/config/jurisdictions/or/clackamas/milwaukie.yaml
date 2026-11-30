@@ -896,6 +896,13 @@ crossrefs:
       "Specific Standards for Residential Care Facilities" -- the row it qualifies reads "assisted
       living, nursing facilities, and memory care communities". A different use with its own
       licensing, not four dwelling units.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "16.66":
+    outcome: misread
+    note: >-
+      A ratio, not a section: "Meeting room, club, lodge, or association. 16.66 spaces per 1,000 sq
+      ft of floor area" (19.605/19.605.1.txt#L54).
 definitions:
   # "Corner lot" means a lot abutting 2 or more streets, other than an alley,
   # at their intersection."

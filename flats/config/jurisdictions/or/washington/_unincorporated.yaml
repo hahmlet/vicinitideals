@@ -749,6 +749,26 @@ crossrefs:
     note: >-
       State law, not a CDC section: "OAR Chapter 734 - Division 50 (Highway Division)"
       (community-plan.aloha-reedville-cooper-mountain.txt).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Table A":
+    outcome: misread
+    note: >-
+      Table A, Permitted and Prohibited Uses in Transit Oriented Districts, is printed in held
+      375-10 (375/375-10.txt#L4), not in 375-5 or 375-7 where it is cited (375/375-7.txt#L2, L140;
+      375/375-5.txt#L2).
+  "Table B":
+    outcome: misread
+    note: >-
+      Table B, the Transit Oriented dimensional requirements, is printed in held 375-10 as Tables
+      B(1) and B(2) (375/375-10.txt#L263, L305); the citing sentences are Retirement Housing
+      Community modifications (375/375-7.txt#L142-L148), another building.
+  "408-8.2":
+    outcome: other_path
+    note: >-
+      Maintenance of pedestrian accessways and greenway connections required by the Sunset West and
+      North Bethany community plans (community-plan.sunset-west.txt#L932-L933, L952-L953;
+      community-plan.north-bethany-subarea.txt#L2367-L2368): public paths a land division builds.
 code:
 # Municode client 11326, publication 3090 ("Community Development Code",
 # updated 2026-09-08). The unsigned publication endpoint, per

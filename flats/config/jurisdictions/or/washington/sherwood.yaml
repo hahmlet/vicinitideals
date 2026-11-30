@@ -166,6 +166,27 @@ crossrefs:
       derivation, "Former Ch. 16.31, §§ 16.31.010-16.31.100, pertained to
       the Employment Industrial district" (sdc.16.31.industrial.txt). A
       repealed chapter's history.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "16.26":
+    outcome: misread
+    note: >-
+      Editor's history note: Ord. 2012-011 "amended the Code by consolidating the provisions of Chs.
+      16.22, 16.26, 16.28 and 16.30" (16.22/16.22.020.txt#L10-L17). Former chapters, not a rule.
+  "16.28":
+    outcome: misread
+    note: >-
+      The same history note (16.22/16.22.020.txt#L10-L17).
+  "16.30":
+    outcome: misread
+    note: >-
+      The same history note (16.22/16.22.020.txt#L10-L17).
+  "16.62":
+    outcome: narrows_only
+    note: >-
+      Chimneys, spires and antennas "may exceed these height limits with a conditional use permit,
+      per Chapter 16.62" (sdc.16.12.residential.txt#L450-L451). Can only raise a height for
+      appurtenances.
 code:
 # Municode client Sherwood, publication 3865 ("Zoning and Community
 # Development Code"). The unsigned publication endpoint, per

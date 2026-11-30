@@ -1909,6 +1909,14 @@ crossrefs:
     outcome: other_path
     note: >-
       Comprehensive Plan Amendments (33.100.txt#L43). A legislative path this screen never takes.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "140.225":
+    outcome: misread
+    note: >-
+      "(see 140.225)" under the Min. Landscaped Area row of Table 140-3
+      (33.140/33.140.210.txt#L51-L52) is 33.140.225 Landscaped Areas with the "33." on the line
+      above; held (33.140/33.140.225.txt#L1).
 
 code:
   # Portland's HTML route for a chapter serves navigation furniture; the PDF is

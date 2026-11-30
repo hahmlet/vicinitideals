@@ -456,6 +456,42 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/220.355
     title: "WVDC 220.355 - Middle Housing Design Standards (MR)"
     allow_thin: true
+  # Followed one layer down for FOLLOWUPS 105 round 6 (2026-11-29): Tables
+  # 210-3, 220-3 and 220-4 say "See 210.340 / 210.350 / 220.340 / 220.350"
+  # beside height and coverage. Read:
+  # - 210.340 / 220.340 A: the maximum height "is stated in Table 210-3" /
+  #   "Table 220-3 & Table 220-4" (#L60); B lets chimneys, skylights and
+  #   aerials stand above it (#L62-L64), which only loosens. No change.
+  # - 210.350 A / 220.350 A: building coverage "is stated in" the table (#L60).
+  #   210.350 B caps hard surface at 40% of the front or rear yard for all LR
+  #   development: ENCODED on LR 7.5 and LR 12 (parking_front_yard_max_pct,
+  #   parking_rear_yard_max_pct). 220.350 B says the same "for one and two
+  #   family dwellings" only, so it does not reach the four-unit pod.
+  - id: "210.340"
+    url: https://woodvillage.municipal.codes/WVDC/210.340
+    title: "WVDC 210.340 - Height (LR)"
+    allow_thin: true
+  - id: "210.350"
+    url: https://woodvillage.municipal.codes/WVDC/210.350
+    title: "WVDC 210.350 - Site Coverage (LR)"
+    allow_thin: true
+  - id: "220.340"
+    url: https://woodvillage.municipal.codes/WVDC/220.340
+    title: "WVDC 220.340 - Height (MR)"
+    allow_thin: true
+  - id: "220.350"
+    url: https://woodvillage.municipal.codes/WVDC/220.350
+    title: "WVDC 220.350 - Site Coverage (MR)"
+    allow_thin: true
+  # 350.065.A sends "residential parking areas subject to the standards of
+  # Section 350.050 through 350.055" out of the all-other-uses standards
+  # (350.065.all-other-uses.txt#L60). 350.050 is the purpose line of the
+  # one- and two-unit article (#L56-L60), so the four-unit pod's parking stays
+  # under 350.065 as encoded. Read 2026-11-29 (FOLLOWUPS 105 round 6).
+  - id: "350.050"
+    url: https://woodvillage.municipal.codes/WVDC/350.050
+    title: "WVDC 350.050 - Purpose (Parking, One and Two Unit Dwellings)"
+    allow_thin: true
   - id: "230.200"
     url: https://woodvillage.municipal.codes/WVDC/230.200
     title: "WVDC 230.200 - Primary Uses (Commercial Zones, Table 230-1)"
@@ -1492,6 +1528,34 @@ zones:
     max_height_ft:
       value: 35
       quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L69"
+    # 210.350.B, fetched 2026-11-29 (FOLLOWUPS 105 round 6): Table 210-3's
+    # coverage row says "See 210.350", and 210.350 adds a second cap the table
+    # does not print: "The maximum front or rear yard area which may be in hard
+    # surface is 40%." A YARD is the required setback strip (720.030, Yards:
+    # "measured by striking a line parallel to the corresponding lot line the
+    # distance required by the setback standard"), so the front cap is the
+    # drive's share of the front-setback strip (the depth cancels, as
+    # Portland's) and the rear cap the court's share of the required rear
+    # setback (`parking_rear_yard_max_pct`, read on depth). Stated of all
+    # development in LR (MR's 220.350.B is "for one and two family
+    # dwellings" only, so it does not reach the pod). NOT MEASURED: the door
+    # walks, which are hard surface too; the drive alone is counted, as for
+    # Portland's "paved or used for vehicle areas". Every LR lot is already
+    # RED on the flat roof (min_roof_pitch_in_12), so no colour moves.
+    parking_front_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
+      via: "or/multnomah/wood-village/210.320.txt#L80"
+    parking_rear_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
+      via: "or/multnomah/wood-village/210.320.txt#L80"
     notes: 'quadfit confidence: verified. Quadplex is allowed outright and the zone minimum lot applies
       to it -- no quadplex-specific larger minimum.
 
@@ -1649,6 +1713,34 @@ zones:
     max_height_ft:
       value: 35
       quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L69"
+    # 210.350.B, fetched 2026-11-29 (FOLLOWUPS 105 round 6): Table 210-3's
+    # coverage row says "See 210.350", and 210.350 adds a second cap the table
+    # does not print: "The maximum front or rear yard area which may be in hard
+    # surface is 40%." A YARD is the required setback strip (720.030, Yards:
+    # "measured by striking a line parallel to the corresponding lot line the
+    # distance required by the setback standard"), so the front cap is the
+    # drive's share of the front-setback strip (the depth cancels, as
+    # Portland's) and the rear cap the court's share of the required rear
+    # setback (`parking_rear_yard_max_pct`, read on depth). Stated of all
+    # development in LR (MR's 220.350.B is "for one and two family
+    # dwellings" only, so it does not reach the pod). NOT MEASURED: the door
+    # walks, which are hard surface too; the drive alone is counted, as for
+    # Portland's "paved or used for vehicle areas". Every LR lot is already
+    # RED on the flat roof (min_roof_pitch_in_12), so no colour moves.
+    parking_front_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
+      via: "or/multnomah/wood-village/210.320.txt#L80"
+    parking_rear_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
+      via: "or/multnomah/wood-village/210.320.txt#L80"
     notes: 'quadfit confidence: verified. Quadplex is allowed outright and the zone minimum lot applies
       to it -- no quadplex-specific larger minimum.
 

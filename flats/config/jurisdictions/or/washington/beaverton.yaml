@@ -291,6 +291,22 @@ crossrefs:
     note: >-
       Title 47 of the Code of Federal Regulations, cited for amateur radio operators' antennas. Not
       the pod.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "70.15.15.1":
+    outcome: later
+    note: >-
+      Figure 70.15.15.1 Street Typology Diagram (70.15/70.15.15.txt#L8;
+      70.20/70.20.05.txt#L110-L111, L146-L147), not traced
+      (downtown-street-types-and-frontage.map-only.json). Held conservatively:
+      building_frontage_min_pct takes the highest street type (90) and _least the lowest (50), and a
+      lot between them is held out of GREEN. Tracing the figure only decides those held lots.
+  "60.61.30":
+    outcome: design
+    note: >-
+      The Technical Specifications for Tree Preservation and Planting, the planting standard for one
+      of the ways Cooper Mountain S8 open space may be provided (60.05/60.05.60.txt#L305). How the
+      tract is planted, not how much ground it takes; the 15 percent is encoded.
 code:
 - id: "bdc.30.15.nonconforming-lots"
   url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf

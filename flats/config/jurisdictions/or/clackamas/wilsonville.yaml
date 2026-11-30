@@ -3861,6 +3861,17 @@ crossrefs:
       manner consistent with the purposes and objectives of Sections 4.130 to 4.140" --
       a consistency test on top of the use list, which can only take a use away
       (4.135.5.txt L13).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      The access rule is held: lots with frontage only on collectors or arterials "must meet the
+      access standards in the Wilsonville Public Works Standards" (4/4.113.txt#L547), which is PWS
+      201.2.23 Driveways, declared and held, with Table 2.12 access spacing (pws.201.2.23.txt#L24,
+      L34-L44). The other mentions are stormwater facility sizing, low impact design and ownership
+      in the residential neighborhood standards (4/4.113.txt#L84-L90): an engineering sizing,
+      other_path as Portland's 17.38 is.
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.

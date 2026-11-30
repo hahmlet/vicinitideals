@@ -755,3 +755,11 @@ crossrefs:
   "508.1.7":
     outcome: other_building
     note: "Fire command center: high-rise buildings and F-1/S-1 over 500,000 sf."
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "302.2.4":
+    outcome: design
+    note: >-
+      ORSC R302.2.4, fire-resistance-rated wall continuity between townhouses
+      (orsc.2021.significant-changes.txt#L53-L54): how the separating wall is built, which the
+      factory-built pod meets by construction. Building code, agent reference only (not encoded).

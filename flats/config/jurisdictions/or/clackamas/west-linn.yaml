@@ -491,8 +491,15 @@ definitions:
 #   HCAs" first, and once on HCA land the house plus its impermeable surfaces may total 5,000 sq ft
 #   (28.110.B.1-2, #L239-L262). The Metro Title 13 map is not laid over West Linn (quadfit
 #   overlays.yaml carries it for Wood Village only), so a West Linn pod on HCA land is not caught.
-#   NOT ENCODED; recorded as a possible false GREEN beside the two rivers (a quadfit overlay change
-#   for the coordinator).
+#   SINCE ENCODED (FOLLOWUPS 105 round 6, 2026-11-29), on the bridge with no quadfit change: the
+#   city publishes both maps (geo.westlinnoregon.gov Operational/WRG_TRP and Operational/HCA), and
+#   flats/config/areas/or/clackamas/west-linn/ch28-river-protection-hca.geojson is the protection
+#   area intersected with the HIGH, MODERATE and LOW HCAs. A lot touching it is RESOURCE-PERMIT
+#   west_linn_river_protection, YELLOW (flats/rules/resource_overlays.py TRACED): the hearing is
+#   judgement, but the 5,000 sq ft cap on HCA land is a measured rule nothing measures. A lot in
+#   the area with no HCA needs no permit (28.040.S, T) and is not reached. Not modelled, both only
+#   loosening: "tree canopy only" HCAs (28.110.A.1, 28.070) and the Planning Director's verified
+#   habitat exceptions (HCA/MapServer/0).
 #   The 28.040 crossref ruling (an exemption list inside Chapter 2's definition of Development,
 #   which can only narrow what counts as development) went with it: the chapter now resolves it.
 crossrefs:
@@ -683,6 +690,26 @@ crossrefs:
       "A traffic analysis prepared by a qualified professional may be required"; its applicability
       and standards are in CDC 85.170(B)(2) (48.025.txt#L9-L10). A study to file, not ground
       taken.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      The city's Technical Notes for work in the right-of-way, fetched 2026-11-29
+      (pwds.technical-notes.txt#L35-L36), give a driveway approach of 16 ft minimum and 36 ft
+      maximum, the same pair CDC 48.060 states and this file encodes. The Section 5 street
+      requirements PDF the city lists returned 404 (not held). The other mentions are drainage and
+      permeable parking construction (46/46.150.txt#L43, L103), storm facilities
+      (32.water-resource-areas.txt#L357), a street for five or more homes (48/48.030.txt#L48; the
+      pod is four) and the approval criteria for relief from access spacing
+      (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
+  "58.090":
+    outcome: other_path
+    note: >-
+      Willamette Falls Drive Commercial Design District relief cited in the General Commercial zone
+      (19/19.070.txt#L11, L13) and in 38.030's three-foot rule for zones with no side or rear yard
+      (38.yards.txt#L19). GC permits no dwelling but one above a commercial use (quadplex_allowed
+      false in GC), and the residential zones state their own yards.
 code:
   # The CDC gives every residential zone its own chapter, and Code
   # Publishing serves each chapter as one server-rendered HTML page —
@@ -708,6 +735,15 @@ code:
     start: "Table 14: Highway 43 Access Spacing Standards"
     nth: 2
     end: "Access Consolidation through Management"
+    extraction: plain
+    allow_thin: true
+  # FOLLOWUPS 105 round 6 (2026-11-29): the Public Works Design Standards'
+  # Technical Notes for work in the right-of-way. Note 3: "Approach maximum
+  # width is 36', minimum width is 16'" (pwds.technical-notes.txt#L35-L36),
+  # the same pair CDC 48.060 states and this file encodes; nothing new.
+  - id: "pwds.technical-notes"
+    url: https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5931/technical_notes.pdf
+    title: "West Linn Public Works Design Standards - Technical Notes"
     extraction: plain
     allow_thin: true
   - id: "28.river-protection"

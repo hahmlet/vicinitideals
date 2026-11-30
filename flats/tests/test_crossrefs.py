@@ -797,6 +797,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 48.025(B)(6)(a) applies to curb cuts: a plan, numbered by table,
         # not a codified chapter (drive-spacing, FOLLOWUPS 178, 2026-11-13).
         "or/clackamas/west-linn/tsp.access-spacing.txt",
+        # West Linn's Public Works Technical Notes, the approach widths the
+        # Public Works Standards mentions answer to: a public works handout
+        # numbered by note, not a codified chapter (FOLLOWUPS 105 round 6, 2026-11-29).
+        "or/clackamas/west-linn/pwds.technical-notes.txt",
         # Estacada's 2024 TSP functional classification (Ord. 2023-007), the
         # street classes EMC 16.116.010 spaces driveways by: a plan, numbered
         # by figure, not a codified chapter (estacada-tsp, 2026-11-29).

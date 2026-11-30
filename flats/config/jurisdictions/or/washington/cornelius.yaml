@@ -379,6 +379,19 @@ crossrefs:
       Nonconforming uses, cited in the definition of a lawful use ("or which is nonconforming
       pursuant to", 18.05/18.05.070.txt). Governs an existing nonconforming use, not new
       development of the pod.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "18.177":
+    outcome: other_building
+    note: >-
+      Marijuana facilities "subject to the provisions of Chapters 18.105 and 18.177 CMC"
+      (18.45/18.45.030.txt#L55, 18.55/18.55.030.txt#L61).
+  "18.75.0550":
+    outcome: misread
+    note: >-
+      Redline run-together in Ord. 2026-06: the struck "18.75.050" and the inserted "055" print as
+      one number, as in "CMC § 18.75.050055(C)" (ord.2026-06.18.75.txt#L74); the section,
+      "Development requirements for all uses", is held in the same document (#L130).
 code:
 # eCode360's print view of one chapter at a time, by guid. Plain HTML text,
 # one paragraph to a line. Read 2026-09-30.
