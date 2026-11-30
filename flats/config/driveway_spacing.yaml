@@ -376,6 +376,37 @@ jurisdictions:
         cite: EDM 210.21 C, for lots fronting on Local Streets the minimum distance between face of curb of intersecting street and nearside edge of driveway 25 feet
         quote: or/washington/beaverton/edm.210.21.driveways.txt#L23
         quote_also: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
+    # FOLLOWUPS 201 item 3 (2026-11-29). In the plex zones BDC Table
+    # 60.05.60.2 S12 reads: "Notwithstanding the corner clearance for
+    # driveway standards in the Beaverton Engineering Design Manual (EDM),
+    # driveways may be located as close as 3 or 6 feet from property lines
+    # depending on sidewalk type classified by the EDM" -- the EDM's own
+    # heading for 210.21 C is "Corner Clearance for Driveways", so S12
+    # names the table above and puts 3 or 6 ft in its place. Table
+    # 60.05.60.3 S12.a (townhouses, "Notwithstanding driveway standards in
+    # the ... EDM") prints the same 3 or 6 ft for lot lines external to the
+    # site. 60.05.60.1.A: these standards apply to middle housing in the
+    # RMA, RMB, RMC and CM-RM districts only. The property line a corner
+    # clearance is held from is the cross street's, its right-of-way line.
+    # The sidewalk type that picks 3 or 6 is not held, so a pass takes 6 ft
+    # (a plan that clears only 3 is unread, YELLOW). S12 relieves the corner
+    # clearance only: 210.21 E's spacing between driveways on arterials and
+    # collectors is its own standard, so those frontages stay barred.
+    # "Does not apply to shared driveways serving two lots": the pod's drive
+    # serves its own lot (a judgement for the townhouse form's four lots,
+    # where S12.a, not this sentence, governs).
+    zone_relief:
+      zones: [RMA, RMB, RMC, CM-RM]
+      cite: BDC 60.05.60.1.A, the design standards of 60.05.60 apply to middle housing in the RMA, RMB, RMC and CM-RM zoning districts
+      quote: or/washington/beaverton/60.05/60.05.60.txt#L5
+      from_intersections:
+        - driveway_on: [local, neighborhood_route]
+          cross: [local, neighborhood_route, collector, arterial]
+          figure_ft: 6
+          basis: right_of_way_line
+          cite: BDC Table 60.05.60.2 S12, notwithstanding the corner clearance for driveway standards in the EDM, driveways may be located as close as 3 or 6 feet from property lines depending on sidewalk type classified by the EDM (Table 60.05.60.3 S12.a the same for townhouses)
+          quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L399
+          quote_also: or/washington/beaverton/60.05/60.05.60.txt#L874-L876
   # --- FOLLOWUPS 178 (2026-11-13): the cities whose stored code holds a
   # spacing rule the screen did not apply. Each map was already registered
   # for the corner-lot lowest-class rule and serves its own city.

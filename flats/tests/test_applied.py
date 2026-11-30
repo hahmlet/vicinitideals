@@ -174,8 +174,16 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     except where Comprehensive Plan requirements specify a differing section"),
     held as the layer's row_to_centerline_local_ft giving way to the plan's
     figures -- zone overrides and named-street rows, each cited to its figure.
+    95 -> 104 on 2026-11-29 (FOLLOWUPS 201 footnote-scope hunt): notes already
+    carried but ledgered as dismissed, and two newly carried. Troutdale six
+    (3.130 notes on the driveway-access 20 and 18 ft yards, two sentences
+    printed in 3.130.A/B/C and 3.230.B; the 18 is now carried on HDR, MU-1 and
+    MU-2), Gresham 4.0420 note 3 (RTC Stark frontage), Happy Valley 16.22.050
+    note 8 (MUR-A unit-lot height 45, new) and Cornelius 18.70.050 note 1 (CR
+    min lot qualified on flag lots).
+    Both together: 105 (rel15 pack, 2026-11-29).
     """
-    assert len(rows) == 96
+    assert len(rows) == 105
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

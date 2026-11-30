@@ -3324,8 +3324,16 @@ zones:
       # elevations may not exceed 49 feet in height." That is a relief
       # above the cell figure for SFA and a restriction below it for
       # MUR-A's 65; either way the pod stands 26 feet and clears both.
+      # Carried 2026-11-29 (FOLLOWUPS 201 footnote hunt, 2.7) as the variant
+      # it is on the townhouse (single-family attached) route, at the front
+      # elevation's 45, the tighter of the two; no colour moves.
       value: 65
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L323,L325"
+      variants:
+        - value: 45
+          when: [unit_lots]
+          cite: HVMC Table 16.22.050, note 8, maximum building height for single-family detached/attached is 45 feet at the front elevation (49 at side and rear)
+          quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L325,L350"
     max_density_du_per_acre:
       # Note 2: "Residential care homes/facilities, duplexes, triplexes,
       # quadplexes, cottage clusters, and accessory dwellings are exempt

@@ -43,11 +43,11 @@ places:
     quote: "or/washington/beaverton/60.05/60.05.60.txt#L397-L399"
     quote_also: "or/washington/beaverton/60.05/60.05.60.txt#L876"
     via: "or/washington/beaverton/60.05/60.05.60.txt#L5"
-    # NOT CHANGED HERE (item 194's list, toward GREEN, needs a gain read):
     # S12 opens "Notwithstanding the corner clearance for driveway standards
-    # in the ... EDM", so for these zones the EDM 210.21 C corner clearance
-    # the screen applies to Beaverton (driveway_spacing.yaml, 25 / 50 / 150
-    # ft from the cross street) may be stricter than the code asks of the pod.
+    # in the ... EDM": for these zones driveway_spacing.yaml's zone_relief
+    # puts S12's 6 ft (3 ft unread) from the cross street's line in place of
+    # the EDM 210.21 C 25 / 50 ft corner clearance (FOLLOWUPS 201 item 3,
+    # 2026-11-29); collector and arterial frontages stay barred by 210.21 E.
 
   or/clackamas/gladstone:
     # GMC 17.50.040(14) installs curb cuts "according to city standards": the

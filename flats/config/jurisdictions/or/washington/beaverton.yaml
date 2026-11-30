@@ -3234,12 +3234,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.30
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (RC-E 0.30); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3431,12 +3436,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.50
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (TC-MU 0.50); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3628,12 +3638,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.30
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (TC-HDR 0.30); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3834,12 +3849,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.40
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-MU 0.40); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -4041,12 +4061,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.40
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-HDR 0.40); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -4246,12 +4271,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.60
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-S 0.60); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"

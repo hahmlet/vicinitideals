@@ -357,10 +357,10 @@ notes:
     reason: >-
       "Side yard building setbacks for attached single-family (townhouse) may
       be reduced to zero in compliance with applicable sections of the adopted
-      Uniform Building Code." The same sentence as the encoded zero-side note,
-      reprinted for Table 16.22.050-2 with "attached single-family (townhouse)"
-      in place of "townhomes". Scoped to districts this layer does not encode;
-      it becomes an encoding, not a dismissal, on the day they are.
+      Uniform Building Code." A relaxation, and the same sentence as the
+      encoded zero-side note: SFA, MUR-A and VTH already carry the zero side
+      yard on attached walls with unit lots, so this reprint adds nothing.
+      Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 2.8)
 
   - quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L347"
     digest: "96e754fe4a6f"
@@ -372,12 +372,16 @@ notes:
 
   - quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L349"
     digest: "f2b3f2930548"
-    state: dismissed
+    state: encoded
+    encoded_as: "MUR-A max_height_ft variant, when [unit_lots], 45 ft"
     reason: >-
       "Maximum building height for single-family detached/attached is 45 feet
       at the front elevation; side and rear elevations may not exceed 49 feet
-      in height." Scoped to Table 16.22.050-2, and in any case a loosening for
-      a building type the pod is not, at heights it is nowhere near.
+      in height." It marks SFA's 45 and MUR-A's 65; in MUR-A it is a
+      tightening, and four units on unit lots are single-family attached, so
+      the 45 is carried on the unit-lot variant (the tighter front figure).
+      The pod is far below either. Re-ruled 2026-11-29 (FOLLOWUPS 201
+      footnote hunt, 2.7)
 
   - quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L351"
     digest: "4eac04eef3b0"

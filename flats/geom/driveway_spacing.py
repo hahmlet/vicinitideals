@@ -101,6 +101,12 @@ answered on those frontages alone (:func:`lowest_frontages`): a busier
 frontage that clears does not clear the lot. Where a frontage is unread and
 no read frontage is of the lowest rank there is, which street is lowest is
 not known, and the lot is unread.
+**A zone's own corner relief** (an entry's ``zone_relief``). Beaverton's
+plex zones replace the Engineering Design Manual's corner clearance with
+BDC Table 60.05.60.2 S12's "as close as 3 or 6 feet from property lines"
+(FOLLOWUPS 201 item 3). On a lot in one of the relief's ``zones`` its own
+``from_intersections`` stand in for the entry's (:meth:`SpacingRules.for_zone`);
+barred and unread classes stay as the entry holds them.
 """
 
 from __future__ import annotations
@@ -403,6 +409,16 @@ class IndustrialStreets:
 
 
 @dataclass(frozen=True)
+class ZoneRelief:
+    """Intersection rules a zone's own code puts in place of the entry's."""
+
+    zones: frozenset[str]
+    intersections: tuple[IntersectionRule, ...]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class SpacingRules:
     """One jurisdiction's spacing rules (one entry of the config file)."""
 
@@ -436,6 +452,16 @@ class SpacingRules:
     #: The code's class for a street its map leaves out (Portland); None
     #: elsewhere. Never with ``quiet_unlisted``.
     unlisted_default: UnlistedDefault | None = None
+    #: Zones whose own code relieves the intersection rules (Beaverton S12).
+    zone_relief: ZoneRelief | None = None
+
+    def for_zone(self, zone: str | None) -> SpacingRules:
+        """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
+        takes the relief's intersection rules in place of the entry's."""
+        relief = self.zone_relief
+        if relief is None or str(zone or "") not in relief.zones:
+            return self
+        return replace(self, intersections=relief.intersections, zone_relief=None)
 
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
@@ -473,6 +499,12 @@ class SpacingRules:
             out.append((self.t_intersection.quote, None, self.t_intersection.cite))
         if self.unlisted_default is not None:
             out.append((self.unlisted_default.quote, None, self.unlisted_default.cite))
+        if self.zone_relief is not None:
+            out.append((self.zone_relief.quote, None, self.zone_relief.cite))
+            for r in self.zone_relief.intersections:
+                out.append((r.quote, r.figure_ft, r.cite))
+                if r.quote_also:
+                    out.append((r.quote_also, None, r.cite))
         return out
 
     def class_of_rank(self, rank: int | None, spec: ClassSpec | None) -> str | None:
@@ -511,17 +543,13 @@ def _frontage_rules(raw: Mapping[str, Any] | None) -> dict[str, FrontageRule]:
     }
 
 
-def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
-    frontage = _frontage_rules(raw.get("frontage"))
-    unread = _frontage_rules(raw.get("unread"))
-    if set(frontage) & set(unread):
-        raise ValueError(f"{layer}: a class both barred and unread: {sorted(set(frontage) & set(unread))}")
-    rules = []
-    for v in raw.get("from_intersections") or ():
+def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> list[IntersectionRule]:
+    out: list[IntersectionRule] = []
+    for v in raw or ():
         basis = str(v["basis"])
         if basis not in BASES:
             raise ValueError(f"{layer}: unknown basis {basis!r}")
-        rules.append(
+        out.append(
             IntersectionRule(
                 frozenset(v["driveway_on"]),
                 frozenset(v["cross"]),
@@ -537,12 +565,32 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
                 str(v.get("fail_quote") or ""),
             )
         )
-        if rules[-1].unread_cross and not rules[-1].unread_quote:
+        if out[-1].unread_cross and not out[-1].unread_quote:
             raise ValueError(f"{layer}: unread_cross without unread_quote")
-        if rules[-1].fail_figure_ft is not None and (
-            not rules[-1].fail_quote or rules[-1].fail_figure_ft > rules[-1].figure_ft
+        if out[-1].fail_figure_ft is not None and (
+            not out[-1].fail_quote or out[-1].fail_figure_ft > out[-1].figure_ft
         ):
             raise ValueError(f"{layer}: fail_figure_ft needs fail_quote and may not exceed figure_ft")
+    return out
+
+
+def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
+    frontage = _frontage_rules(raw.get("frontage"))
+    unread = _frontage_rules(raw.get("unread"))
+    if set(frontage) & set(unread):
+        raise ValueError(f"{layer}: a class both barred and unread: {sorted(set(frontage) & set(unread))}")
+    rules = list(_intersection_rules(layer, raw.get("from_intersections")))
+    relief = None
+    if raw.get("zone_relief"):
+        z = raw["zone_relief"]
+        relief = ZoneRelief(
+            frozenset(str(v) for v in z["zones"]),
+            tuple(_intersection_rules(layer, z["from_intersections"])),
+            str(z["cite"]),
+            str(z["quote"]),
+        )
+        if not relief.zones or not relief.intersections:
+            raise ValueError(f"{layer}: zone_relief needs zones and from_intersections")
     applies = None
     if raw.get("applies"):
         a = raw["applies"]
@@ -620,6 +668,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         t_intersection=t_rule,
         signals=signals,
         unlisted_default=default,
+        zone_relief=relief,
     )
 
 
@@ -1291,6 +1340,7 @@ __all__ = [
     "SPACING_MAPS",
     "UNREAD",
     "SpacingRules",
+    "ZoneRelief",
     "chain_answer",
     "LowestOnly",
     "SIGNAL_REACH_FT",

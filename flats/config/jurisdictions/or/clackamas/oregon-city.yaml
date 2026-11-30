@@ -2993,6 +2993,14 @@ zones:
       # (rulings.yaml 2026-11-12-single-design-80x25-20ft): the held limb
       # moved from the feet (25) to the storeys (2), as in MUC-2 -- the pod is
       # two storeys and 20 ft, so it meets the code on its storeys.
+      # FOLLOWUPS 203 item 3 (2026-11-29), re-checked under the reading
+      # rulings: "stated number governs" (2026-09-29) applies both stated
+      # figures as written, and the sentence joins them with "or". The same
+      # chapter writes "Two entire stories and twenty-five feet" where it
+      # wants both (17.zoning.txt#L8195) and "whichever is less" where it
+      # wants the lower (#L6694-L6697), so "or" here is the plain
+      # disjunction: two storeys meet it. No figure is read away; the
+      # storey limb is the code's own. The reading stands.
       value: 2
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7855-L7857"
       via: "or/clackamas/oregon-city/17.zoning.txt#L7850-L7852"

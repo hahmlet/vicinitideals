@@ -94,19 +94,24 @@ notes:
     digest: "37167cf5ee63"
     state: dismissed
     reason: >-
-      an edge treatment mapped in Figure 19.303.5, applying to the commercial
-      mixed-use zones of Table 19.303.3. This layer encodes no GMU, NMU or SMU
-      zone, and the R-HD value it reaches is read from Table 19.302.4 several
-      pages earlier
+      note 1 ties the GMU minimum street setback cell ("0-15") to the
+      residential edges mapped on Figure 19.303.5, an image not stored. GMU
+      holds the 15 on every lot; NMU's and SMU's cells carry no marker and
+      take 19.303.5's other half, "development that occurs adjacent to or
+      abutting residential zone", as a 15 ft variant on abuts_residential_zone.
+      Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 2.20)
 
   - quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L136"
     digest: "1017a6aa8399"
     state: dismissed
     reason: >-
-      an edge treatment mapped in Figure 19.303.4.C.2.b, applying to the
-      commercial mixed-use zones of Table 19.303.3. This layer encodes no GMU,
-      NMU or SMU zone, and the R-HD value it reaches is read from Table
-      19.302.4 several pages earlier
+      note 2 ties the GMU maximum street setback cell ("10-20") to the
+      commercial edges of Figure 19.303.4.C.2.b, an image not stored. GMU
+      holds the zone-wide 20; on those edges the minimum is none and the
+      maximum 10, so a pod that fits at the held 15 to 20 can stand at 10 and
+      gains depth doing so -- a wrong figure in the report, not a false GREEN
+      (the 19.303.4 reading ruling). NMU's 10 and SMU's 15 carry no marker.
+      Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 3.1)
 
   # --- Table 19.303.2, the commercial mixed-use use table -------------
   #
@@ -128,9 +133,9 @@ notes:
     state: dismissed
     reason: >-
       note 1 lifts the four-consecutive-townhouse limit of 19.505.5 in the GMU
-      zone only. This layer encodes no GMU zone. The limit itself binds R-MD
-      and the High Density Zone at 4, and the pod is 4, so the relief this
-      note grants is relief the screen has no use for
+      zone only. The GMU unit-lot variant cites it; the pod is exactly 4, so
+      the relief is relief the screen has no use for. Reason brought up to
+      date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 2.19)
 
   - quote: "or/clackamas/milwaukie/19.303/19.303.2.txt#L266"
     digest: "91c3a69264e6"
@@ -197,11 +202,12 @@ notes:
     digest: "f95296254a7d"
     state: dismissed
     reason: >-
-      note 1 permits multifamily residential outright in the NMIA, standing
-      alone or above a ground-floor commercial use, subject to deed
-      restrictions giving notice of the surrounding industrial uses. No NMIA
-      zone is encoded, and the note widens what may be built rather than
-      narrowing it
+      note 1 permits multifamily residential outright in the NMIA (the MUTSA
+      and NME columns), standing alone or above a ground-floor commercial
+      use, subject to deed restrictions giving notice of the surrounding
+      industrial uses. A permission for multifamily, which the pod is not;
+      both zones hold quadplex_allowed false, so it cannot certify a lot.
+      Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 3.2)
 
   - quote: "or/clackamas/milwaukie/19.312/19.312.2.txt#L379"
     digest: "4c9baa0192c1"

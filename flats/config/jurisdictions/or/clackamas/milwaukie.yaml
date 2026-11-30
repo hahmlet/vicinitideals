@@ -2764,8 +2764,46 @@ zones:
       value: 45
       quote: "or/clackamas/milwaukie/19.303/19.303.4.txt#L66"
     setback_front_ft:
+      # 19.303.4.C.2.a: "No minimum street setbacks are required, except for
+      # residential street edges per Subsection 19.303.5", and 19.303.5 reaches
+      # "development that occurs adjacent to or abutting residential zone"
+      # whatever the zone: "A minimum setback of 15 ft shall apply"
+      # (19.303.5.txt#L3,L7). Table note 1 ties the Figure 19.303.5 edges to
+      # the GMU cell only (19.303.3.txt#L135), so the figure does not reach
+      # NMU; the abutting half does. 19.504.4.A's NMU exception (front yards)
+      # is for 19.504.4's own 20 ft, not 19.303.5. "Adjacent" is Milwaukie's
+      # word for across a right-of-way (19.504.4.txt#L8), a street line no
+      # lot-level reading holds, so held open as GMU's are. On a lot that
+      # abuts a residential zone the 15 ft minimum passes the 10 ft maximum
+      # (19.303.4.C.2.c); the code leaves that to the 19.501.2 yard
+      # exceptions, which this screen does not take. FOLLOWUPS 201 footnote
+      # hunt (2.20), 2026-11-29.
       value: 0
       quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L996-L998,L1184"
+      qualified_by:
+        fact: faces_residential_zone_across_street
+        cite: MMC 19.303.5, development adjacent to a residential zone takes a 15 ft minimum setback; a street line, so held open until Milwaukie reads the zone across the street per line
+        quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+    setback_street_side_ft:
+      # The same street setback on a corner lot's second street (above).
+      value: 0
+      quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L996-L998,L1184"
+      qualified_by:
+        fact: faces_residential_zone_across_street
+        cite: MMC 19.303.5, development adjacent to a residential zone takes a 15 ft minimum setback; a street line, so held open until Milwaukie reads the zone across the street per line
+        quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
     setback_front_max_ft:
       value: 10
       quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L1000-L1002,L1200"
@@ -3000,6 +3038,12 @@ zones:
     setback_front_ft:
       value: 10
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L60-L63"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft (FOLLOWUPS 201 footnote hunt, 2026-11-29; the across-street half is moot while SMU reads UNKNOWN on its side and rear yards)
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
     setback_front_max_ft:
       value: 15
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L64-L67"
