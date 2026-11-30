@@ -171,16 +171,37 @@ def test_a_street_side_the_code_does_not_name_stays_whole() -> None:
     assert got.side_ft == pytest.approx(3.0)
 
 
-def test_washington_county_low_steps_get_nothing() -> None:
-    """418-1.2 names steps over 30 inches only: a unit at or under it reads
-    no row and keeps the whole yard; one above it projects 30 inches into
-    the front."""
+def test_washington_county_low_steps_take_the_whole_yard() -> None:
+    """418-1.3 lets an uncovered ground level deck at or under 30 inches into
+    any yard (a porch row, 2026-11-27-steps-count-as-porch): a unit under it
+    takes every yard. A railed unit reads over 30 inches: 418-1.2 alone,
+    30 inches into the front and 4 feet into the rear, the side whole."""
     j = "or/washington/_unincorporated"
-    platform = 4 * FS.riser_in
-    assert platform <= 30.0 and FS.handrail_risers == 4
-    assert sp.setbacks_kept(SB, _kept(j, "R-5", [3])).front_ft == pytest.approx(10.0)
-    got = _kept(j, "R-5", [5])
-    assert sp.setbacks_kept(SB, got).front_ft == pytest.approx(7.5)
+    assert 3 * FS.riser_in <= 30.0 and FS.handrail_risers == 4
+    low = sp.setbacks_kept(SB, _kept(j, "R-5", [3]))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == (0.0, 0.0, 0.0)
+    tall = sp.setbacks_kept(SB, _kept(j, "R-5", [5]))
+    assert (tall.front_ft, tall.side_ft, tall.rear_ft) == pytest.approx((7.5, 5.0, 11.0))
+
+
+def test_portland_commercial_keeps_five_feet_only_off_a_residential_neighbour() -> None:
+    """33.130.215.B.3: the 5 ft is owed only to a lot line abutting an RF -
+    RM4 or RMP lot. A street line abuts no lot; a side or rear line keeps the
+    5 ft unless every non-street line is measured against a non-residential
+    zone (`abuts_nonresidential_zone` True). The code measures the surface:
+    five risers is the first unit over 2-1/2 feet."""
+    j, z = "or/multnomah/portland", "CM2"
+    sb = Setbacks(front_ft=5.0, side_ft=10.0, rear_ft=10.0, street_side_ft=5.0)
+    for observed in ({}, {"abuts_nonresidential_zone": False}):
+        low = sp.setbacks_kept(sb, _kept_on(j, z, [2], observed))
+        assert (low.front_ft, low.street_side_ft, low.side_ft, low.rear_ft) == pytest.approx((0.0, 0.0, 5.0, 5.0))
+        tall = sp.setbacks_kept(sb, _kept_on(j, z, [5], observed))
+        assert (tall.front_ft, tall.side_ft) == pytest.approx((4.0, 8.0))
+    clear = {"abuts_nonresidential_zone": True}
+    low = sp.setbacks_kept(sb, _kept_on(j, z, [2], clear))
+    assert (low.side_ft, low.rear_ft) == (0.0, 0.0)
+    tall = sp.setbacks_kept(sb, _kept_on(j, z, [5], clear))
+    assert (tall.side_ft, tall.rear_ft) == pytest.approx((8.0, 8.0))
 
 
 def test_every_row_that_holds_is_a_permission_and_the_most_generous_stands() -> None:
