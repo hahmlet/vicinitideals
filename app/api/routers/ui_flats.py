@@ -2997,6 +2997,7 @@ _REASON_WORDS = {
     "POD_CANNOT_FIT": "red by arithmetic: the lot is smaller than the building's footprint, or too narrow for a building 20 ft or wider — no zoning changes that",
     "COURT_WIDTH_UNMEASURED": "the fit was searched without the parking court's width",
     "STREET_RANK_UNKNOWN": "closer look: the lot's parking works off only one of its two streets, and a street has no class on file, so it is not known the street that works is the quieter one the code sends the driveway to",
+    "THROUGH_ACCESS_BACK_STREET": "closer look: the lot has a street at each end, and the city sends the driveway to the quieter one, which is the street behind the building (or a street has no class on file); parking entered from the back street was not drawn",
     "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, and the lot could not be checked without it",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",

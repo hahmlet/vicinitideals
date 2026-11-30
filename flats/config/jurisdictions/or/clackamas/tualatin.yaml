@@ -1098,18 +1098,26 @@ defaults:
   # with the lowest functional classification (which nothing measures yet, so
   # a drawing treats it as `any` and says so), `any` names none.
   #
-  # 36.400(b) orients access on a DOUBLE FRONTAGE lot to the lowest
-  # classification street, and Chapter 31 defines that as "a lot having public
-  # right-of-way frontage on two sides, but is not a corner lot" -- a corner
-  # lot is defined separately, one line above, and no rule sends it anywhere.
-  # `any` on a corner lot; the double-frontage rule is for the through-lot
-  # slice (FOLLOWUPS 5 (iv)).
+  # `lowest_class` since 2026-11-30 (FOLLOWUPS 41). Until then `any`: the
+  # 2026-08-27 reading had only 36.400(1)(b), which orients access on a
+  # DOUBLE FRONTAGE lot -- by 31.060 not a corner lot -- to the lowest
+  # classification street. Chapter 75 was repealed and re-enacted by Ord.
+  # 1451-25 (2025-08-11), and its 75.020(1) reaches every lot with more than
+  # one street: "Lots that front on more than one street must locate motor
+  # vehicle access on the street with the lower functional classification, or
+  # as required by the City Manager." The Manager's alternative is discretion
+  # the screen cannot count on, so the stated street governs. Applicability,
+  # 75.010(2): "all new development". The classes are Map 8-1's as the 2045
+  # TSP amended it (flats/geom/street_class.py street_class_tualatin_tsp);
+  # a street the map ranks nothing leaves the corner's driveway tried off
+  # each street, the worse kept (ACCESS-STREET-RANK-UNKNOWN), and a through
+  # lot reads the same rule (front_lot_line_through below).
   corner_access_street:
-    value: any
-    cite: TDC 31.060, Lot Types, a double frontage lot is not a corner lot, and 36.400(b) sends only a double frontage lot to the lowest classification street
+    value: lowest_class
+    cite: TDC 75.020(1), lots that front on more than one street must locate motor vehicle access on the street with the lower functional classification; 36.400(1)(b), vehicular access on double frontage lots oriented towards the lowest classification street
     url: https://api.municode.com/PublicationPdfDownload/1818
-    retrieved: '2026-08-27'
-    quote: "or/clackamas/tualatin/31/31.060.txt#L2-L3"
+    retrieved: '2026-11-09'
+    quote: "or/clackamas/tualatin/75.access-management.txt#L12-L15"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
   # lets the site plan know whether it may try each street as the front: only
   # `shortest` takes the choice away; `owner`, `entrance` and `both` leave it
@@ -1144,18 +1152,30 @@ defaults:
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
   #
-  # NOT ENCODED: `front_lot_line_through`. TDC 31.060 defines a Through Lot
-  # and a Double Frontage Lot (31.060.txt#L3,L9), and its Front Lot Line
-  # definition (31.lot-lines.txt#L2-L6, stored 2026-11-29, FOLLOWUPS 232)
-  # makes the SHORTEST street line the front and the line "opposite and
-  # most distant" the rear (#L7). No `front_lot_line_through` value names
-  # "the shorter end is the front, the other end the rear", so the field
-  # stays unread, which is screened as the worst of both fronts and either
-  # end rear (`flats.geom.corner.through_plans`) -- never better than the
-  # definition. 36.400(1)(b) ("Vehicular access on double frontage lots
-  # must be oriented towards the lowest classification street") is access,
-  # not yards. No zone here states a rear above its front, so today that is
-  # the same envelope.
+  # `shortest` since 2026-11-30 (FOLLOWUPS 41). TDC 31.060 defines a
+  # Through Lot and a Double Frontage Lot (31.060.txt#L3,L9), and its Front
+  # Lot Line definition (31.lot-lines.txt#L2-L6, stored 2026-11-29, FOLLOWUPS
+  # 232) makes the SHORTEST street line the front, on equal lines "the lot
+  # line that abuts the street of the lower functional classification", on
+  # equal classes any line the applicant designates; the Rear Lot Line is
+  # "opposite and most distant from the front lot line" (#L7). Until this
+  # date no value named that and the field stayed unread (the worst of both
+  # fronts and either end rear). The class is Map 8-1's
+  # (street_class_tualatin_tsp); equal lines with an end the map ranks
+  # nothing stay read as unread (`flats.geom.corner.shortest_ends`).
+  #
+  # THE DRIVEWAY. 36.400(1)(b) and 75.020(1) send a through lot's access to
+  # the lower class street (corner_access_street above). The screen draws
+  # the court behind the building reached by a lane off the front; where the
+  # front is the busier street, or an end has no class, the court would be
+  # entered off the back street, which is not drawn, so that reading is held
+  # YELLOW (THROUGH-ACCESS-BACK-STREET), never GREEN.
+  front_lot_line_through:
+    value: shortest
+    cite: TDC 31.060 Front Lot Line, the shortest of the lot lines that abut a street is the front, on equal lines the one on the street of the lower functional classification, on equal classes any; Rear Lot Line, opposite and most distant from the front lot line
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/tualatin/31.lot-lines.txt#L2-L7"
   #
   # THE FIVE-FOOT PERIMETER, encoded 2026-10-02. 73C.210(3) requires
   # landscaping a "Minimum five feet in width in all off-street parking and
@@ -1349,7 +1369,8 @@ zones:
       turn it green, so it stays out of the encoding rather than being carried as relief. TDC 36.400
       is lot creation — double frontage, side lot lines at right angles, and a public-street frontage
       requirement on lots created after 1 September 1979 — none of which bind development on a lot
-      that already exists. NOT ENCODED, measured to reach no lot (FOLLOWUPS 52, 2026-10-09): "Any
+      that already exists, except its access sentence 36.400(1)(b), which is encoded with 75.020(1)
+      as corner_access_street lowest_class (2026-11-30, FOLLOWUPS 41). NOT ENCODED, measured to reach no lot (FOLLOWUPS 52, 2026-10-09): "Any
       Yard Area Adjacent to Basalt Creek Parkway 50 feet" (40.300.txt#L84-L85) is a row
       of its own and reaches this building, but measured against the street centrelines run 69
       screened with, the nearest Tualatin lot is 2,234 ft from the parkway. That file holds only the

@@ -1502,6 +1502,16 @@ defaults:
   # development with a corner lot to "a single driveway on the side of the
   # corner lot", with the City Engineer able to alter it on street
   # classification.
+  #
+  # The variant is a corner lot's only (FOLLOWUPS 41, 2026-11-30): F.2.b
+  # governs "Townhouse development that includes a corner lot", and F.2.c,
+  # the development without one, names no street (19.505/19.505.5.txt#L309-L310). A through lot
+  # is no corner lot here (19.201 B, "abutting 2 or more streets ... at their
+  # intersection", 19/19.201.txt#L365), so on four unit lots its driveway
+  # still takes the lowest-class street by 12.16.040(B)(2), and the screen
+  # holds a through lot whose front is the busier street
+  # (THROUGH_ACCESS_BACK_STREET). Under `when: [unit_lots]` alone it read
+  # `side`, which names no end of a through lot, and no end was checked.
   corner_access_street:
     value: lowest_class
     cite: MMC 12.16.040(B)(2), Double Frontage, access first from the street with the lowest classification
@@ -1510,7 +1520,7 @@ defaults:
     quote: "or/clackamas/milwaukie/12.16/12.16.040.txt#L34-L37"
     variants:
       - value: side
-        when: [unit_lots]
+        when: [unit_lots, corner_lot]
         cite: MMC 19.505.5.F.2.b, townhouse development that includes a corner lot takes access from a single driveway on the side of the corner lot
         quote: "or/clackamas/milwaukie/19.505/19.505.5.txt#L301-L303"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what

@@ -146,6 +146,12 @@ class ClassSpec:
     #: code asks (:mod:`flats.geom.dedication`): its ranks feed no driveway
     #: rule and it answers no ``local_street``.
     access: bool = True
+    #: True for a map whose ranks feed the lowest-class driveway rule on a
+    #: THROUGH lot's two ends only (:attr:`flats.geom.edges.Edge.through_rank`,
+    #: :func:`through_ranks`), and nothing else: no corner-lot access, sight
+    #: triangle, frontage cap or ``local_street`` reading moves with it
+    #: (Clackamas County's road inventory, FOLLOWUPS 41 / lane through-drive-5).
+    through_access: bool = False
     #: The field holding each line's street name, for a map whose lines are
     #: matched to Metro's by NAME (:func:`_beside_named`); None (the PREFIX /
     #: STREETNAME / FTYPE layers) matches by where the line runs.
@@ -165,7 +171,8 @@ class ClassSpec:
     #: rather than read from the acquire snapshot; "" reads the registry.
     #: Its lines are Metro's own centrelines, each typed as the picture
     #: draws it, and ``serves`` names the places it serves (a traced map has
-    #: no registry entry to say so).
+    #: no registry entry to say so). On a registry map, a non-empty ``serves``
+    #: replaces the registry's places for this reading alone.
     traced: str = ""
     serves: tuple[str, ...] = ()
 
@@ -451,6 +458,40 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/happy-valley/street-class.geojson",
         serves=("or/clackamas/happy-valley",),
     ),
+    # Tualatin TDC 75.020(1): "Lots that front on more than one street must
+    # locate motor vehicle access on the street with the lower functional
+    # classification" (or/clackamas/tualatin/75.access-management.txt#L12-L15),
+    # and 36.400(1)(b) orients a double frontage lot's access "towards the
+    # lowest classification street" (36/36.400.txt#L4-L7); 31.060 fronts a
+    # through lot's equal lines on "the street of the lower functional
+    # classification" (31.lot-lines.txt#L2-L6; flats/geom/corner.py
+    # ``shortest``). The classes are Comprehensive Plan Map 8-1's as the 2045
+    # TSP amended it (Ord. 1451-25, PMA 25-0001; TDC 75.030(1) names the
+    # map), held as the city's own GIS layer of it (``traced``; the file's
+    # ``source`` says how, ``drawn`` false). The order is Table 75-1's,
+    # busiest first (#L148-L175): Primary Arterial, Arterial, Collector,
+    # Connector, Neighborhood Route, Local; the map's two Connectors
+    # (Commercial Industrial, Downtown Core) are the table's one row. The
+    # map draws only its classified streets, so a street it leaves out ranks
+    # Local only where Metro and OpenStreetMap both call it residential
+    # (``unlisted``; rulings.yaml 2026-10-09-quiet-street-both-agree); the
+    # freeways it leaves out are neither, and stay unread.
+    "street_class_tualatin_tsp": ClassSpec(
+        field="TYPE",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Neighborhood Route": 1,
+            "Connector Commercial Industrial": 2,
+            "Connector Downtown Core": 2,
+            "Collector": 3,
+            "Arterial": 4,
+            "Primary Arterial": 5,
+        },
+        unlisted=0,
+        traced="or/clackamas/tualatin/street-class.geojson",
+        serves=("or/clackamas/tualatin",),
+    ),
     # Milwaukie MMC 19.708.1.D.3 dedicates a street "in accordance with the
     # Public Works Standards", and D.2 designs it "according to their modal
     # functional classifications in the TSP"; PWS 5.0030 prints the
@@ -484,7 +525,14 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # second way): county roads only, the classes of Roadway Standards Table
     # 2-1. A street it does not draw ranks LOCAL only where Metro and
     # OpenStreetMap both call it local (``unlisted``); a state highway or a
-    # city street stays unread (the widest). For the dedication only.
+    # city street stays unread (the widest). For the dedication, and for a
+    # THROUGH lot's two ends (``through_access``): ZDO 845.02(C)(3) sends a
+    # lot of record "with more than one street frontage" to "the street with
+    # the lowest functional classification from which the lot has legal
+    # access" (or/clackamas/_unincorporated/845/845.02.txt#L34), and the
+    # screen holds a through lot whose drawn driveway takes the busier, or an
+    # unread, end (flats.geom.corner.through_drive_held). Corner lots keep
+    # their unranked reading.
     "street_row_clackamas": ClassSpec(
         field="Class",
         local=frozenset(),
@@ -493,6 +541,69 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         unlisted=0,
         access=False,
         dataset="street_class_clackamas",
+        through_access=True,
+    ),
+    # The same county inventory for a THROUGH lot's two ends in Canby and
+    # Sandy (lane through-drive-8), which publish no class map of their own.
+    # Canby CMC 16.10.070(B)(9)(c): "Double frontage lots and corner lots may
+    # be limited to access from a single street, usually the lower
+    # classification street" (canby/cmc.16.10.070.txt#L219); Sandy SDC
+    # 17.100.220(D): "Lots shall not take access from major arterials, minor
+    # arterials, or collector streets if access to a local street exists"
+    # (sandy/17.100/17.100.220.txt#L18), and 17.98.80(B) (#L61). The county
+    # draws county roads only: a city street it leaves out ranks LOCAL only
+    # where Metro and OpenStreetMap both call it local (``unlisted``,
+    # 2026-10-09-quiet-street-both-agree); else it is unread and the lot held.
+    "street_through_clackamas_cities": ClassSpec(
+        field="Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"LOCAL": 0, "CONNECTOR": 1, "COLLECTOR": 2, "MINOR ARTERIAL": 3, "MAJOR ARTERIAL": 4},
+        unlisted=0,
+        access=False,
+        dataset="street_class_clackamas",
+        through_access=True,
+        serves=("or/clackamas/canby", "or/clackamas/sandy"),
+    ),
+    # Washington County's TSP map (street_class_washington) for a THROUGH
+    # lot's two ends in Hillsboro and Sherwood (lane through-drive-8): CDC
+    # 12.50.715 C.2.c.i, "Lots or parcels must access the street with the
+    # lowest functional classification for vehicle traffic"
+    # (hillsboro/12.50/12.50.715.txt#L17); SZCDC 16.14.030 A.5.a, "Lots or
+    # parcels must access the street with the lowest classification"
+    # (sherwood/ord.2022-004.16.14.030.txt#L14). Neither city's own map is
+    # held (Sherwood's TSP-update webmap is not adopted). Not Cornelius: the
+    # county map is there for busy roads in the driveway-spacing check only
+    # (2026-11-10-cornelius-county-street-map), so a Cornelius through lot's
+    # ends stay unread and the lot held.
+    "street_through_washington": ClassSpec(
+        field="FClass2",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"5": 1, "4": 2, "3": 3, "2": 4, "1": 5},
+        unlisted=0,
+        access=False,
+        dataset="street_class_washington",
+        through_access=True,
+        serves=("or/washington/hillsboro", "or/washington/sherwood"),
+    ),
+    # Estacada's 2024 TSP Figure 12 as traced for the driveway spacing
+    # (flats/geom/driveway_spacing.py street_class_estacada), for a THROUGH
+    # lot's two ends: EMC 16.116.010(D)(3) connects the access point "with the
+    # road of the lesser classification" (estacada/16.116/16.116.010.txt
+    # #L21-L23). Here the minor collector ranks below the major one (the
+    # spacing map ties them): the lesser of the two is the street the code
+    # names, so a tie would clear a drive the code may refuse. "Undrawn"
+    # ranks nothing (unread, held).
+    "street_through_estacada": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Minor Collector": 1, "Major Collector": 2, "Arterial": 3},
+        access=False,
+        through_access=True,
+        traced="or/clackamas/estacada/street-class.geojson",
+        serves=("or/clackamas/estacada",),
     ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
@@ -591,6 +702,8 @@ class ClassMap:
     key: str = ""
     #: :attr:`ClassSpec.access`.
     access: bool = True
+    #: :attr:`ClassSpec.through_access`.
+    through_access: bool = False
     #: True where the TSP lines carry a street name (:attr:`ClassSpec.name_field`)
     #: and are matched to Metro's by it (:func:`_beside_named`).
     by_name: bool = False
@@ -684,6 +797,7 @@ def build(
     access: bool = True,
     by_name: bool = False,
     unlisted_osm: bool = True,
+    through_access: bool = False,
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
@@ -708,6 +822,7 @@ def build(
         key=key,
         access=access,
         by_name=by_name,
+        through_access=through_access,
     )
 
 
@@ -747,7 +862,9 @@ def load_class_maps(
             path = _dataset_path(sources, manifest, source)
             if ds is None:
                 continue
-            serves = ds.serves
+            # A spec naming its own places reads the registry's layer for
+            # them alone (the through-lot readings above).
+            serves = spec.serves or ds.serves
         if not path.is_file():
             continue
         feats = [
@@ -797,6 +914,7 @@ def load_class_maps(
                 spec.access,
                 spec.name_field is not None,
                 spec.unlisted_osm,
+                through_access=spec.through_access,
             )
         )
     return tuple(out)
@@ -1031,6 +1149,23 @@ def street_ranks(
     on a line that is not a street or that no map serving the layer reads.
     Two maps serving one layer must agree."""
     serving = [m for m in maps if m.access and m.covers(layer_id)]
+    out: list[int | None] = []
+    for e in edges:
+        if not serving or len(e) < 5 or e[4] != STREET_CLASS:
+            out.append(None)
+            continue
+        got = {edge_rank(e, m) for m in serving}  # type: ignore[arg-type]
+        out.append(got.pop() if len(got) == 1 else None)
+    return out
+
+
+def through_ranks(
+    edges: Iterable[Sequence[object]], layer_id: str | None, maps: Sequence[ClassMap]
+) -> list[int | None]:
+    """:func:`street_ranks` off the maps read for a through lot's ends only
+    (:attr:`ClassMap.through_access`), for
+    :attr:`flats.geom.edges.Edge.through_rank`."""
+    serving = [m for m in maps if m.through_access and m.covers(layer_id)]
     out: list[int | None] = []
     for e in edges:
         if not serving or len(e) < 5 or e[4] != STREET_CLASS:

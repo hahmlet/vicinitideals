@@ -703,6 +703,11 @@ defaults:
     url: https://ecode360.com/print/CO4396?guid=47339847
     retrieved: '2026-09-30'
     quote: "or/washington/cornelius/18.195/18.195.060.txt#L37-L40"
+  # THROUGH LOTS (lane through-drive-8, 2026-11-30): the sentence below
+  # reaches a through lot too. No class map is read in Cornelius for it (the
+  # county map is there for the spacing check's busy roads alone,
+  # 2026-11-10-cornelius-county-street-map), so every through lot whose ends
+  # the screen names is held for the driveway street.
   # NOT ENCODED: front_lot_line_through. A through lot is "a lot other than a
   # corner lot with frontage on more than one street" (definitions
   # L757-L758), and nothing says which frontage is the front. Left unread,

@@ -122,6 +122,7 @@ from flats.geom.corridor import (
 )
 from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
+    DRIVE_READ,
     ENTRANCE as CORNER_ENTRANCE,
     THROUGH_MIN_FT,
     WORSE as CORNER_WORSE,
@@ -132,6 +133,9 @@ from flats.geom.corner import (
     is_corner,
     line_length,
     name_front,
+    quieter_end_lines,
+    through_back_access,
+    through_drive_held,
     through_guessed,
     through_lot,
     through_plans,
@@ -193,6 +197,7 @@ from flats.geom.street_class import (
     measured_access,
     observed_local_street,
     street_ranks,
+    through_ranks,
     unknown_access,
 )
 from flats.geom.named_street import (
@@ -313,6 +318,7 @@ from flats.score.screen import (
     STREET_RANK_UNKNOWN,
     STREET_UNCONFIRMED,
     STRIP_FIELD,
+    THROUGH_ACCESS_BACK_STREET,
     LotFacts,
     Screening,
     Triage,
@@ -1756,6 +1762,10 @@ def lot_edges(
     ranks = json.loads(row.get("street_ranks_json") or "[]")
     if len(ranks) != len(raw):
         ranks = [None] * len(raw)
+    # The same off a map read only for a through lot's two ends.
+    end_ranks = json.loads(row.get("through_ranks_json") or "[]")
+    if len(end_ranks) != len(raw):
+        end_ranks = [None] * len(raw)
     # Each street line's measured half-width and class for the right-of-way a
     # lot gives up (:func:`with_local_street`), looked up by the line's
     # coordinates so a second reading of the lot finds its remaining lines.
@@ -1776,8 +1786,8 @@ def lot_edges(
     home = _home_layer(row, layers) if layers is not None else None
     drives_face = home is not None and home.private_drives is not None and home.private_drives.faces_doors
     edges: list[Edge] = []
-    for (x1, y1, x2, y2, letter), stretch, off_line, scenic_line, clear_line, rank, kind, faces in zip(
-        raw, cover, off, scenic, clear, ranks, kinds, facing, strict=True
+    for (x1, y1, x2, y2, letter), stretch, off_line, scenic_line, clear_line, rank, end_rank_, kind, faces in zip(
+        raw, cover, off, scenic, clear, ranks, end_ranks, kinds, facing, strict=True
     ):
         x1, y1, x2, y2 = float(x1), float(y1), float(x2), float(y2)
         road = widths.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None
@@ -1800,6 +1810,9 @@ def lot_edges(
                 on_scenic=bool(scenic_line),
                 across_clear=bool(clear_line) and letter == STREET_CLASS,
                 street_rank=int(rank) if rank is not None and letter == STREET_CLASS else None,
+                through_rank=(
+                    int(end_rank_) if end_rank_ is not None and letter == STREET_CLASS else None
+                ),
                 half_width_ft=None if road is None or road[4] is None else float(road[4]),
                 road_private=False if road is None else not bool(road[5]),
                 road_names=None if road is None or road[6] is None else tuple(str(n) for n in road[6]),
@@ -2707,6 +2720,7 @@ def _sans_row(row: Mapping[str, Any], key: str) -> dict[str, Any] | None:
         "park_across_json": dumped(alt.get("park_across")),
         "street_kind_json": None,
         "street_ranks_json": None,
+        "through_ranks_json": None,
         "sans_drive_json": None,
     }
 
@@ -4031,9 +4045,21 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
         layer_id = _layer_id(row)
         measure_widths = dedication.applies(layer_id) or layer_id == "or/washington/durham"
         ranked = any(m.access and m.covers(layer_id) for m in maps)
-        if not measure_widths and not ranked:
+        # A map read for a through lot's two ends alone (Clackamas County's
+        # road inventory, ZDO 845.02(C)(3); ClassSpec.through_access).
+        through_ranked = any(m.through_access and m.covers(layer_id) for m in maps)
+        if not measure_widths and not ranked and not through_ranked:
             continue
         edges = json.loads(row.get("edges_json") or "[]")
+        if through_ranked:
+            try:
+                bearings = [float(b) for b in json.loads(row.get("front_bearings_json") or "[]")]
+            except (TypeError, ValueError):
+                bearings = []
+            if through_lot(edges, bearings):
+                row["through_ranks_json"] = json.dumps(through_ranks(edges, layer_id, maps))
+            else:
+                row.pop("through_ranks_json", None)
         if measure_widths:
             # The tax lot's shape tells which side of each street line the
             # centre line is on (FOLLOWUPS 67 (b)); the stretch-limited rows
@@ -6532,6 +6558,33 @@ def _rank_unknown(s: Screened) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def _back_street(s: Screened) -> Screened:
+    """``s`` held as a question (:data:`~flats.score.screen.THROUGH_ACCESS_BACK_STREET`):
+    a through lot whose code may send the driveway to the street at its rear
+    -- the far end ranks below the front, or an end has no class -- where
+    the drawn plan reaches the court by a lane off the front. Never GREEN;
+    never applied to a red lot, as :func:`_rank_unknown` is not."""
+
+    def ask(x: Screening) -> Screening:
+        reasons = (
+            x.reasons
+            if THROUGH_ACCESS_BACK_STREET in x.reasons
+            else (*x.reasons, THROUGH_ACCESS_BACK_STREET)
+        )
+        triage = x.triage if _WORSE[x.triage] >= _WORSE[Triage.unknown] else Triage.unknown
+        flags = x.flags
+        if not any(f.code == "THROUGH-ACCESS-BACK-STREET" for f in flags):
+            flags = (
+                *flags,
+                flag_plan.Flag("THROUGH-ACCESS-BACK-STREET", flag_plan.LOT, THROUGH_ACCESS_BACK_STREET),
+            )
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    if s.signed.colour is flag_plan.Colour.red:
+        return s
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def _pick_access(by_access: Sequence[tuple[Any, tuple[Screened, Any]]]) -> tuple[Any, Any, bool]:
     """The way in a corner plan is answered on: ``(access, shot, asked)``.
 
@@ -7788,6 +7841,10 @@ def _screen_lot_once(
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
         guessed = False
+        # Readings whose driveway the code may send to the street at the
+        # REAR (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41): a court
+        # entered off the back street is not drawn, so the reading is held.
+        back: tuple[bool, ...] = ()
         if fronts != (None,) and lot.edges is not None:
             # Under `entrance` a design whose door face is not stated cannot
             # bind its doors to the front (`front_doors`): the worse kept.
@@ -7809,12 +7866,26 @@ def _screen_lot_once(
             through_rule = front_lot_line_through_rule(got)
             readings, worst = through_plans(lot.edges, through_rule)
             guessed = through_guessed(lot.edges, through_rule)
+            back = through_back_access(
+                lot.edges, through_rule, got.get("corner_access_street") == "lowest_class"
+            )
             plans = [(("through", k), e, None) for k, e in enumerate(readings)]
             if not plans:
                 plans = [(None, lot.edges, None)]
+        # A through lot whose code leaves both ends a front, or names no
+        # front (DRIVE_READ), and sends the driveway to the lowest-class
+        # street: which street the drive takes is the drawn plan's, read after
+        # it is drawn (:func:`through_drive_held`; lanes through-drive-5, -8).
+        both_rule = front_lot_line_through_rule(got)
+        drive_read = fronts == (None,) and both_rule in DRIVE_READ
+        lowest = got.get("corner_access_street") == "lowest_class"
         tried: list[tuple[Screened, Fitter]] = []
         access_log: list[dict[str, Any]] = []
         unranked: list[bool] = []
+        # Aligned with `tried`: the reading held for a driveway off the back
+        # street (`back`), applied to the winner after its last pass, as
+        # `unranked` is, since the passes below re-derive the screening.
+        held: list[bool] = []
         plain: ZoneResolution | None = None
         alleyed: ZoneResolution | None = None
         geometry_observed = (
@@ -7927,11 +7998,19 @@ def _screen_lot_once(
             # (and the flags that drawing owes) stands.
             used, shot, asked = _pick_access(by_access)
             unranked.append(asked)
+            held.append(
+                isinstance(plan_key, tuple)
+                and plan_key[0] == "through"
+                and plan_key[1] < len(back)
+                and back[plan_key[1]]
+            )
             if front is not None:
                 access_log.append(access_record(got, used, plan_edges, front))
             tried.append(shot)
         if any(_is_rear_reading(p[0]) for p in plans):
             tried, unranked, access_log = _worst_rear(plans, tried, unranked, access_log)
+            # Rear readings are a corner lot's; `back` is a through lot's.
+            held = [False] * len(tried)
         # Drawn for the winner only: one more window search per design.
         first: dict[str, Any] | None = None
         if worst:
@@ -7939,20 +8018,49 @@ def _screen_lot_once(
             # tie (the pod's slack is often measured across the lot, which
             # the ends do not touch) the smaller envelope.
             won, fitter = max(tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
-        elif fit_only:
-            won, fitter = min(tried, key=lambda t: _front_rank(t[0]))
         else:
-            # The front the applicant would choose, and on a tie the court
-            # least exposed to a street (Steph 2026-09-19, step 3).
-            won, fitter, first = least_exposed(tried, lot)
-        ask_rank = unranked[next(i for i, t in enumerate(tried) if t[0] is won)]
+            # A reading held for a driveway off the back street is weighed
+            # as held: where the applicant names the front (`owner`), the
+            # front on the quieter street is the plan the code allows, and
+            # a held reading may not outrank it (FOLLOWUPS 41, Happy Valley
+            # and Milwaukie through lots).
+            view = [
+                (_back_street(t[0]), t[1]) if held[i] else t for i, t in enumerate(tried)
+            ]
+            # And at the same colour, the reading the code allows outranks a
+            # held one before the stall band or the court's exposure does.
+            best = min(_COLOUR[t[0].signed.colour] for t in view)
+            free = [
+                t for i, t in enumerate(view) if not held[i] and _COLOUR[t[0].signed.colour] == best
+            ]
+            among = free or view
+            if fit_only:
+                pick = min(among, key=lambda t: _front_rank(t[0]))[0]
+            else:
+                # The front the applicant would choose, and on a tie the court
+                # least exposed to a street (Steph 2026-09-19, step 3).
+                pick, _, first = least_exposed(among, lot)
+            at = next(i for i, t in enumerate(view) if t[0] is pick)
+            won, fitter = tried[at]
+        won_at = next(i for i, t in enumerate(tried) if t[0] is won)
+        ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
         if fit_only:
-            out.append(_rank_unknown(won) if ask_rank else won)
+            won = _rank_unknown(won) if ask_rank else won
+            out.append(_back_street(won) if ask_back else won)
             continue
         if first is None:
             first = drawing_for(won, fitter)
+        if drive_read and through_drive_held(lot.edges, both_rule, lowest, first):
+            # Drawn at the busier end (or not said): drawn again at the
+            # quieter one where it is a front of this reading, and kept where
+            # the drive then takes it.
+            quiet = quieter_end_lines(lot.edges, both_rule, lowest)
+            if quiet and set(quiet) <= set(_street_lines(won.lot)):
+                alt = drawing_for(won, fitter, street=quiet)
+                if alt is not None and not through_drive_held(lot.edges, both_rule, lowest, alt):
+                    first = alt
         won = dataclasses.replace(won, drawing=first)
         won = court_turned(won, fitter, policy=policy, relief=relief)
         won = front_max_checked(won, fitter, policy=policy, relief=relief)
@@ -8058,7 +8166,12 @@ def _screen_lot_once(
         # forms, the drive and easement readings, the bound), and the cap
         # is worked once, on the answer they keep (:func:`foundation_checked`).
         won = dataclasses.replace(won, screened_on=lot)
-        out.append(_rank_unknown(won) if ask_rank else won)
+        # The drive on the plan as it finally stands: off the busier end of a
+        # both-fronts through lot, or an end whose class is unread, is held.
+        if drive_read and through_drive_held(lot.edges, both_rule, lowest, won.drawing):
+            ask_back = True
+        won = _rank_unknown(won) if ask_rank else won
+        out.append(_back_street(won) if ask_back else won)
     return out
 
 

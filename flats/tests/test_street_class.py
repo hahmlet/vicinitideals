@@ -316,7 +316,10 @@ def test_the_loader_keeps_metros_whole_file_and_reads_the_snapshots_openstreetma
             write(OSM_ROADS_KEY, [
                 {"type": "Feature", "geometry": mapping(far), "properties": {"fclass": "residential"}},
             ])
-        (washington,) = [m for m in load_class_maps(tmp_path, with_osm) if m.unlisted == 0]
+        # A traced map (Tualatin's) loads from the repo whatever the snapshot.
+        (washington,) = [
+            m for m in load_class_maps(tmp_path, with_osm) if m.unlisted == 0 and m.key == "street_class_washington"
+        ]
         assert len(washington.streets.lines) == 1  # far from the zone, kept
         assert (washington.osm is not None) is (case == "with")
         edge = [100.0, 50_000.0, 200.0, 50_000.0, "F"]

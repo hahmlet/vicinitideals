@@ -68,7 +68,11 @@ Gladstone, Troutdale, unincorporated Multnomah) leaves the lot as cut;
 the rear, both tried, the better kept; ``both_unless_no_access`` (Clackamas
 ZDO 202: the end access is barred from is the rear) and unread (Tualatin;
 Fairview's residential districts) screen both fronts and each end as the
-rear and keep the WORSE (:func:`through_plans`). ``manager`` (Gresham
+rear and keep the WORSE (:func:`through_plans`). ``shortest`` (Tualatin
+31.060, Front Lot Line, FOLLOWUPS 41) names the front by the code's own
+definition -- the shorter street line, on equal lines the street of the lower
+functional class, on equal classes the applicant's choice -- and the far line
+is the rear (:func:`shortest_ends`). ``manager`` (Gresham
 3.0100: "For double frontage lots, the front lot line shall be determined
 by the Manager") is screened as ``both`` -- each street line a front, the
 reading Gresham's own Rear Lot Line definition and Table 4.0131 note 2 give
@@ -259,6 +263,11 @@ THROUGH_WORST = frozenset({"both_unless_no_access", None})
 #: front to the planning manager (Gresham 3.0100). Screened as ``both``, the
 #: guess flagged (:func:`through_guessed`; Steph 2026-10-20, id 297).
 MANAGER = "manager"
+#: ``front_lot_line_through`` value where the code's Front Lot Line definition
+#: names a through lot's front: the shorter street line, on equal lines the
+#: street of the lower functional class, on equal classes the applicant's
+#: choice; the far line is the rear (Tualatin 31.060; :func:`shortest_ends`).
+SHORTEST = "shortest"
 
 
 def through_ends(edges: LotEdges | None) -> tuple[tuple[int, ...], tuple[int, ...]] | None:
@@ -271,6 +280,14 @@ def through_ends(edges: LotEdges | None) -> tuple[tuple[int, ...], tuple[int, ..
     two ends (:func:`_split_ends`, the test :func:`through_lot` asks of
     s4's rows). Alley edges are not street edges.
     """
+    got = _through_split(edges)
+    return None if got is None else (got[1], got[2])
+
+
+def _through_split(
+    edges: LotEdges | None,
+) -> tuple[float, tuple[int, ...], tuple[int, ...]] | None:
+    """:func:`through_ends` with the street bearing that split them."""
     if edges is None or edges.tier is not Tier.clean or is_corner(edges):
         return None
     fronts = [
@@ -287,8 +304,280 @@ def through_ends(edges: LotEdges | None) -> tuple[tuple[int, ...], tuple[int, ..
         got = _split_ends(streets, corners, float(b))
         if got is not None:
             low, high = got
-            return tuple(fronts[i] for i in low), tuple(fronts[i] for i in high)
+            return float(b), tuple(fronts[i] for i in low), tuple(fronts[i] for i in high)
     return None
+
+
+#: The share of a through lot's end whose street class must be read for the
+#: end to carry a class (:func:`end_rank`), as a corner lot's street must
+#: (``flats.ingest.quadfit.RANKED_SHARE``): a rounded corner's short chords
+#: read no class, the rest of the line must, and all of it the same.
+END_RANKED_SHARE = 0.8
+#: How far across the street's bearing a lot line may sit from an end's
+#: street edges and still be that end's lot line (:func:`end_line_ft`): the
+#: line a street abuts only in part is still the whole line.
+END_LINE_REACH_FT = 10.0
+
+
+def end_line_ft(edges: LotEdges, end: Sequence[int], bearing: float) -> float:
+    """The length of the lot line at one end of a through lot.
+
+    Every edge running with the street (within the bearing tolerance) whose
+    midpoint lies within :data:`END_LINE_REACH_FT` of the end's street edges,
+    measured across the bearing, is the end's line; its length is their
+    extent along the bearing. Not the sum of the street edges: a street
+    that abuts only part of the line abuts the line (TDC 31.060, "a lot line
+    that abuts a street"), and a sum would read the part.
+    """
+    t = math.radians(bearing)
+    ax, ay = math.cos(t), math.sin(t)
+    nx, ny = -ay, ax
+    own = [edges.edges[i] for i in end]
+    across = sum(((e.x1 + e.x2) / 2.0) * nx + ((e.y1 + e.y2) / 2.0) * ny for e in own) / len(own)
+    line = [
+        e
+        for e in edges.edges
+        if bearing_delta(e.bearing_deg, bearing) <= BEARING_CLUSTER_TOL_DEG
+        and abs(((e.x1 + e.x2) / 2.0) * nx + ((e.y1 + e.y2) / 2.0) * ny - across) <= END_LINE_REACH_FT
+    ] or own
+    proj = [x * ax + y * ay for e in line for x, y in ((e.x1, e.y1), (e.x2, e.y2))]
+    return max(proj) - min(proj)
+
+
+def _line_rank(e: Edge) -> int | None:
+    """One street line's class rank for a through lot's end: the TSP map's
+    (:attr:`~flats.geom.edges.Edge.street_rank`), else the map read for
+    through lots alone (:attr:`~flats.geom.edges.Edge.through_rank`)."""
+    return e.street_rank if e.street_rank is not None else e.through_rank
+
+
+def end_rank(edges: LotEdges, end: Sequence[int]) -> int | None:
+    """The street class rank of one end of a through lot
+    (:func:`_line_rank`, the city's TSP map); None
+    where its read edges carry two classes or cover less than
+    :data:`END_RANKED_SHARE` of it -- unranked, never the quieter reading."""
+    own = [edges.edges[i] for i in end]
+    total = sum(e.length_ft for e in own)
+    read = [e for e in own if _line_rank(e) is not None]
+    ranks = {_line_rank(e) for e in read}
+    if total <= 0 or len(ranks) != 1 or sum(e.length_ft for e in read) < END_RANKED_SHARE * total:
+        return None
+    return next(iter(ranks))
+
+
+def shortest_ends(
+    edges: LotEdges | None,
+) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...] | None:
+    """The ``(front, far)`` ends a ``shortest`` code allows a through lot,
+    or None where its definition cannot be followed here.
+
+    TDC 31.060, Front Lot Line: "If two or more lot lines abut a street, the
+    shortest of the lot lines is the front lot line; if two or more lot lines
+    of equal length abut a street, the front line is the lot line that abuts
+    the street of the lower functional classification; and if two or more lot
+    lines are of equal length and abut streets of the same functional
+    classification, any of the lot lines that abut a street can be designated
+    the front lot line"; Rear Lot Line: "opposite and most distant from the
+    front lot line". One pair where the lengths (:func:`end_line_ft`, equal
+    within :data:`EQUAL_LINE_FT`) or the classes (:func:`end_rank`) decide;
+    both where the classes are the same (the applicant designates); None
+    where the lines are equal and an end carries no class -- unread, and
+    screened as an unread rule is (:data:`THROUGH_WORST`).
+    """
+    got = _through_split(edges)
+    if got is None:
+        return None
+    assert edges is not None
+    bearing, low, high = got
+    low_ft, high_ft = end_line_ft(edges, low, bearing), end_line_ft(edges, high, bearing)
+    if abs(low_ft - high_ft) > EQUAL_LINE_FT:
+        return ((low, high),) if low_ft < high_ft else ((high, low),)
+    low_rank, high_rank = end_rank(edges, low), end_rank(edges, high)
+    if low_rank is None or high_rank is None:
+        return None
+    if low_rank != high_rank:
+        return ((low, high),) if low_rank < high_rank else ((high, low),)
+    return ((low, high), (high, low))
+
+
+def through_back_access(
+    edges: LotEdges | None, rule: object, lowest_class: bool
+) -> tuple[bool, ...]:
+    """For each reading :func:`through_plans` offers, whether the driveway
+    may have to come off the street at the lot's REAR -- a plan the screen
+    does not draw (its court is reached by a lane off the front).
+
+    Only where the code sends a lot with more than one street to the
+    lowest-class street (``corner_access_street: lowest_class``) and the
+    reading names one end the front: True on a reading whose front end
+    ranks above its far end, and on every reading where an end has no
+    class -- nothing then says the front is the street the code sends the
+    driveway to. Two ends of the same class leave either to serve.
+
+    * ``shortest`` (Tualatin 31.060 with 36.400(1)(b) and 75.020(1);
+      FOLLOWUPS 41): the readings the definition names.
+    * ``owner`` (Happy Valley 16.12 with 16.44.120.B.4.b.iv; Milwaukie
+      19.201 with 12.16.040(B)(2)): each end as the front, in
+      :func:`through_plans`' order. The applicant may choose the quieter
+      street as the front, so only the reading fronting the busier street
+      is held, and the caller ranks it as held when it chooses.
+
+    All False everywhere else.
+    """
+    readings, _ = through_plans(edges, rule)
+    if not lowest_class or not readings:
+        return (False,) * len(readings)
+    if rule == SHORTEST:
+        pairs = shortest_ends(edges)
+        if pairs is None:
+            # Equal lines and an end unranked: read as unread, and the street
+            # the code sends the driveway to is unknown on every reading.
+            return (True,) * len(readings)
+    elif rule == "owner":
+        ends = through_ends(edges)
+        if ends is None:
+            return (False,) * len(readings)
+        low, high = ends
+        # through_plans' order: `high` renamed rear (`low` the front), then
+        # `low` renamed rear.
+        pairs = ((low, high), (high, low))
+    else:
+        return (False,) * len(readings)
+    assert edges is not None
+    out = []
+    for front, far in pairs:
+        front_rank, far_rank = end_rank(edges, front), end_rank(edges, far)
+        out.append(front_rank is None or far_rank is None or front_rank > far_rank)
+    return tuple(out)
+
+
+#: ``front_lot_line_through`` values that leave both ends a front, or name
+#: no end the screen can tell (:data:`THROUGH_WORST`'s ``both_unless_no_access``):
+#: the reading the screen keeps does not say which street the driveway
+#: takes, so the drawn plan does (:func:`through_drive_held`). Oregon City
+#: 17.54.030(A), West Linn CDC 2 (Lot line, rear), Wilsonville 4.169(.01),
+#: Portland 33.910, Fairview's `both` districts; Clackamas ZDO 202.
+BOTH_ENDS = frozenset({"both", "both_unless_no_access"})
+
+#: ``front_lot_line_through`` values whose drawn driveway the screen reads
+#: (:func:`through_drive_held`): :data:`BOTH_ENDS`, and the unread rule (None),
+#: whose kept reading (the worst, :data:`THROUGH_WORST`) names no end the
+#: driveway takes either (lane through-drive-8, 2026-11-30). Every place with
+#: the lowest-class driveway rule and no through-lot front read: Canby
+#: (CMC 16.10.070(B)(9)(c), double frontage lots "may be limited to access from
+#: a single street, usually the lower classification street"), Estacada
+#: (EMC 16.116.010(D)(3)), Sandy (SDC 17.100.220(D), 17.98.80(B)), Washington
+#: County (CDC 430-84.3 B(4)(c), 501-8.5 B), Cornelius (CMC 18.20.060(B)(1)),
+#: Sherwood (SZCDC 16.14.030 A.5.a; its 16.60.010 puts the front yard on "the
+#: street frontage where the lot receives vehicle access", which no value
+#: holds) and Fairview's districts other than TCC (FMC 19.162.020). Beaverton
+#: (BDC Chapter 90, Through Lot) and Hillsboro (CDC 12.01.500, Lot Line,
+#: Rear) read ``both``.
+DRIVE_READ: frozenset[str | None] = frozenset({*BOTH_ENDS, None})
+
+
+def drawn_drive_end(
+    edges: LotEdges, ends: tuple[Sequence[int], Sequence[int]], drawing: object
+) -> int | None:
+    """Which end of a through lot the drawn plan's driveway takes: 0 for
+    ``ends[0]``, 1 for ``ends[1]``, None where the drawing does not say.
+
+    The drawing (:meth:`flats.fit.draw.Drawing.to_json`) stands the building
+    at the street end with its lane beside it and the court BEHIND it
+    (:func:`flats.fit.draw.draw`), so the driveway comes off the end the
+    building is nearer than the court is, and the court is nearer the other
+    end than the building is. Both must hold, and the court must lie behind
+    the building ACROSS the streets' direction more than along it: a plan
+    turned to face a side lot line (its court beside the building, as the
+    room on a wide lot allows) says nothing of which street the drive takes.
+    None where nothing was drawn, the plan did not fit, there is no court (a
+    court beside the building or no parking drawn), or any of these fails.
+    """
+    from shapely.geometry import MultiLineString, Polygon
+
+    if not isinstance(drawing, dict) or not drawing.get("fits"):
+        return None
+    ring_b, ring_c = drawing.get("building"), drawing.get("court")
+    if not ring_b or not ring_c or len(ring_b) < 4 or len(ring_c) < 4:
+        return None
+    building, court = Polygon(ring_b), Polygon(ring_c)
+    ux = sum(edges.edges[i].x2 - edges.edges[i].x1 for i in ends[0])
+    uy = sum(edges.edges[i].y2 - edges.edges[i].y1 for i in ends[0])
+    norm = math.hypot(ux, uy)
+    if norm <= 0:
+        return None
+    ux, uy = ux / norm, uy / norm
+    dx = building.centroid.x - court.centroid.x
+    dy = building.centroid.y - court.centroid.y
+    if abs(dx * ux + dy * uy) >= abs(-dx * uy + dy * ux):
+        return None
+    lines = [
+        MultiLineString([((edges.edges[i].x1, edges.edges[i].y1), (edges.edges[i].x2, edges.edges[i].y2)) for i in end])
+        for end in ends
+    ]
+    near = [building.distance(line) < court.distance(line) for line in lines]
+    if near[0] and not near[1]:
+        return 0
+    if near[1] and not near[0]:
+        return 1
+    return None
+
+
+def through_drive_held(
+    edges: LotEdges | None, rule: object, lowest_class: bool, drawing: object
+) -> bool:
+    """Whether a through lot whose code leaves both ends a front, or names
+    no front (:data:`DRIVE_READ`), is held because its drawn driveway may take the
+    wrong street (THROUGH_ACCESS_BACK_STREET).
+
+    Only where the code sends a lot with more than one street to the
+    lowest-class street (``corner_access_street: lowest_class``): Oregon
+    City 16.12.035.H, West Linn CDC 48.025(B)(5), Wilsonville PWS
+    201.2.23(f), Clackamas ZDO 845.02(C)(3), Portland TRN-10.40 D.6, and the
+    unread-rule places :data:`DRIVE_READ` names. Two ends
+    of the same read class are not held, whichever the drive takes. Else the
+    lot is held unless the drawn driveway (:func:`drawn_drive_end`) takes the
+    end whose class is read and lower: the busier end, an unread end, and a
+    drawing that does not say are all held -- never the quieter guess.
+
+    False where the lot is not a through lot the screen names two ends of
+    (:func:`through_ends`), and for every other rule.
+    """
+    if not lowest_class or rule not in DRIVE_READ:
+        return False
+    ends = through_ends(edges)
+    if ends is None:
+        return False
+    assert edges is not None
+    ranks = (end_rank(edges, ends[0]), end_rank(edges, ends[1]))
+    if ranks[0] is not None and ranks[0] == ranks[1]:
+        return False
+    if ranks[0] is None or ranks[1] is None:
+        return True
+    at = drawn_drive_end(edges, ends, drawing)
+    if at is None:
+        return True
+    return ranks[at] > ranks[1 - at]
+
+
+def quieter_end_lines(
+    edges: LotEdges | None, rule: object, lowest_class: bool
+) -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines of a :data:`DRIVE_READ` through lot's quieter end,
+    where the code sends the driveway to the lowest class and both ends'
+    classes are read and differ; empty otherwise. The screen draws the plan
+    at this end when it first drew it at the busier one."""
+    if not lowest_class or rule not in DRIVE_READ:
+        return ()
+    ends = through_ends(edges)
+    if ends is None:
+        return ()
+    assert edges is not None
+    ranks = (end_rank(edges, ends[0]), end_rank(edges, ends[1]))
+    if ranks[0] is None or ranks[1] is None or ranks[0] == ranks[1]:
+        return ()
+    quiet = ends[0] if ranks[0] < ranks[1] else ends[1]
+    return tuple((edges.edges[i].x1, edges.edges[i].y1, edges.edges[i].x2, edges.edges[i].y2) for i in quiet)
 
 
 def through_plans(edges: LotEdges | None, rule: object) -> tuple[tuple[LotEdges, ...], bool]:
@@ -298,6 +587,10 @@ def through_plans(edges: LotEdges | None, rule: object) -> tuple[tuple[LotEdges,
     Returns ``(readings, worst)``. Empty readings: nothing to name -- not a
     through lot, or ``both``, where every street line is already a front
     and takes the front setback, which is the envelope already cut.
+    ``shortest`` offers the end the code's definition names
+    (:func:`shortest_ends`), both where it leaves the choice to the
+    applicant (the better kept), and is read as unread where the lines are
+    equal and an end has no class.
     ``owner`` offers each end as the front with the other renamed rear, and
     the screen keeps the BETTER answer (Steph's ruling of 2026-09-19, as
     on a corner). ``manager`` is ``both``, the guess flagged
@@ -309,6 +602,13 @@ def through_plans(edges: LotEdges | None, rule: object) -> tuple[tuple[LotEdges,
     """
     if rule in ("both", MANAGER):
         return (), False
+    if rule == SHORTEST:
+        pairs = shortest_ends(edges)
+        if pairs is not None:
+            assert edges is not None
+            return tuple(rear_end(edges, far) for _, far in pairs), False
+        # Equal lines and a class unread: screened as an unread rule.
+        rule = None
     ends = through_ends(edges)
     if ends is None:
         return (), False

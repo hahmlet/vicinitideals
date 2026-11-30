@@ -1113,6 +1113,13 @@ defaults:
   # since, a private road) leaves an unranked corner: yellow under the
   # 2026-10-09 ruling, never a guessed street.
   #
+  # On a THROUGH lot (FOLLOWUPS 41, 2026-11-30) the same sentence sends the
+  # driveway to the quieter end. The owner names the front
+  # (`front_lot_line_through: owner`), and the screen draws the court off
+  # the front, so a reading whose front is the busier end, or one with an
+  # end the figure does not rank, is held (THROUGH_ACCESS_BACK_STREET) and
+  # weighed as held when the better reading is chosen.
+  #
   # NOT ENCODED, conservative: B.4 says "This section is not applicable to
   # middle housing child lots", so a pod divided onto unit lots would be free
   # of iv and iii. Holding the rule on every plat can only cost colour.

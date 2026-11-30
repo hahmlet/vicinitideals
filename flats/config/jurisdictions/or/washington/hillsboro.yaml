@@ -495,6 +495,10 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.715.txt#L1,L7,L12-L13"
+  # THROUGH LOTS (lane through-drive-8, 2026-11-30): C.2.c governs every lot
+  # "with more than 1 frontage", a double frontage lot among them. The
+  # county's TSP map ranks its two ends (street_through_washington); a drive
+  # off the busier end, or an unread end, is held.
   # CORNER ACCESS AND THE ALLEY. C.2.c.i: "Lots or parcels must access the
   # street with the lowest functional classification for vehicle traffic.
   # For lots or parcels abutting an alley that is improved according to the
@@ -522,6 +526,18 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.01/12.01.500.txt#L349-L351,L354-L357"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). A "Lot, Double
+  # Frontage" is "A lot having street frontage on 2 streets that do not
+  # intersect. Also called a reverse frontage lot or a through lot"
+  # (L315-L317); every street line is a front lot line (L349-L350), and
+  # "double frontage lots ... do not have a rear lot line" (L356). Both ends
+  # are fronts.
+  front_lot_line_through:
+    value: both
+    cite: Hillsboro CDC 12.01.500, Lot, Double Frontage (a through lot) and Lot Line, Rear (double frontage lots do not have a rear lot line); Lot Line, Front (the property line(s) separating a lot from a street)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-11-30'
+    quote: "or/washington/hillsboro/12.01/12.01.500.txt#L315-L317,L349-L350,L354-L356"
   # STREET WIDENING (FOLLOWUPS 205). 12.50.130 J.2: "additional setbacks
   # beyond the minimum standards in the base zones shall be required on the
   # streets identified in Table 12.50.130-1 ... the front setback shall be

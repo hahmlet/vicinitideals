@@ -1465,6 +1465,16 @@ defaults:
   # street". On four lots E.5.c.ii: a townhouse project with a corner lot
   # "shall take access from a single driveway approach on the side of the
   # corner lot".
+  #
+  # The variant is a corner lot's only (lane through-drive-5, 2026-11-30):
+  # E.5.c.ii governs "A townhouse project that includes a corner lot" and
+  # E.5.c.iii, the project without one, consolidates access into a single
+  # driveway and names no street (4/4.113.txt#L418-L422). A through lot is
+  # no corner lot, so on four unit lots the driveway still goes first to the
+  # lower class by 201.2.23(f). Through lots front both streets (4.169(.01)
+  # below), the drawn plan says which the drive takes, and a drive off the
+  # busier street, or a street the map does not class, is held
+  # (THROUGH_ACCESS_BACK_STREET; flats.geom.corner.through_drive_held).
   corner_access_street:
     value: lowest_class
     cite: Wilsonville PWS 201.2.23(f), driveways placed first on a lower classification street
@@ -1473,7 +1483,7 @@ defaults:
     quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L22-L23"
     variants:
       - value: side
-        when: [unit_lots]
+        when: [unit_lots, corner_lot]
         cite: Wilsonville Development Code 4.113(.14)E.5.c.ii, a townhouse project that includes a corner lot takes access from a single driveway approach on the side of the corner lot
         quote: "or/clackamas/wilsonville/4/4.113.txt#L418-L420"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what

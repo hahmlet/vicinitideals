@@ -1217,6 +1217,12 @@ defaults:
     url: https://ecode360.com/50509420
     retrieved: '2026-08-27'
     quote: "or/multnomah/fairview/19.163/19.163.030.txt#L97"
+  # THROUGH LOTS (lane through-drive-8, 2026-11-30): 19.162.020's
+  # "Double-Frontage Lots" sentence names the through lot itself. Outside
+  # TCC (19.65.040(B)(2), both fronts) no district names its front, and
+  # 19.13 defines no front lot line, so front_lot_line_through stays unread;
+  # the drive is still read off the city's TSP map and held off the busier,
+  # or an unread, end.
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street

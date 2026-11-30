@@ -139,8 +139,9 @@ def test_the_rule_is_read_as_the_code_states_it(corpus) -> None:
         "or/multnomah/gresham": "manager",
         "or/clackamas/happy-valley": "owner",
         "or/clackamas/milwaukie": "owner",
+        # 31.060's Front Lot Line definition (FOLLOWUPS 41, 2026-11-30).
+        "or/clackamas/tualatin": "shortest",
         # Silent in the stored code: screened at the worst reading.
-        "or/clackamas/tualatin": None,
         "or/multnomah/fairview": None,
     }
     for layer_id, value in want.items():
