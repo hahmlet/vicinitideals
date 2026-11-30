@@ -45,6 +45,21 @@
   title: "Chapter 33.583 St. Johns Plan District"
   extraction: plain
   allow_thin: true
+- id: "33.531"
+  url: https://www.portland.gov/sites/default/files/code/531-guilds-lake-pd.pdf
+  title: "Chapter 33.531 Guild's Lake Industrial Sanctuary Plan District"
+  extraction: plain
+  allow_thin: true
+- id: "33.566"
+  url: https://www.portland.gov/sites/default/files/code/566-pir-pd.pdf
+  title: "Chapter 33.566 Portland International Raceway Plan District"
+  extraction: plain
+  allow_thin: true
+- id: "33.585"
+  url: https://www.portland.gov/sites/default/files/code/585-swan-is-pd.pdf
+  title: "Chapter 33.585 Swan Island Plan District"
+  extraction: plain
+  allow_thin: true
 - id: "community-plan.north-bethany-subarea"
   url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-11-2024/download
   title: "Washington County Community Plan - North Bethany Subarea"

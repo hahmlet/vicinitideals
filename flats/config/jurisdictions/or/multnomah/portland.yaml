@@ -2239,6 +2239,8 @@ code:
   #   Living prohibited (130.A.1, #L135-L137) until Ord. 192241 deletes it on
   #   2027-01-01 (amended/ord192241.txt#L3536-L3550); the district is EG2 and
   #   IG2 land only, RED on the base zone, and no lot in it was screened.
+  #   Ruling 2026-09-29-post-2027-world reads the ban as already deleted;
+  #   the colour is RED either way, on the base zone (re-checked 2026-11-30).
   # - 33.564 Pleasant Valley: primary structures as 33.110.202 allows
   #   (#L46-L49); the rest is land divisions and planned developments (the
   #   fourplex ban at #L137-L143 is through a planned development in RF).
@@ -2247,6 +2249,25 @@ code:
   # - 33.597 York: read in full; its EX nonresidential floor-area rule is
   #   the pdx_plan_district_unmeasured hold on Subdistricts B, D, E and F
   #   (drawn_areas plan_district_unmeasured, note).
+  # The last three outlines in plan-districts.geojson no list named (Guild's
+  # Lake GS, Swan Island SI, Portland International Raceway PR) were read in
+  # full on 2026-11-30 (flats/pdx-222-left) and left in pending/ (declared in
+  # flats/provenance/pending/declarations.yaml), because nothing in them
+  # reaches a lot the screen colours. Zoning inside each outline (Portland
+  # zoning layer on 137, data/quadfit_ow) and the 2026-11-28 splice:
+  # - 33.531 Guild's Lake Industrial Sanctuary: Household Living prohibited
+  #   in IH and IG (120.B.1, 120.C.1, pending 33.531.txt#L84-L86,L94-L96);
+  #   the district is IH, IG1 and a sliver of OS, every one already
+  #   quadplex_allowed false; Subdistrict A borrows Northwest Hills 563.200,
+  #   210 and 030 (#L99-L102), environmental-zone rules. 535 lots, none
+  #   screened.
+  # - 33.585 Swan Island: only ADDS allowed uses (modular housing
+  #   construction, temporary crew housing tied to ship repair, 030 and
+  #   040, #L33-L55) and an alternative to greenway landscaping (050); it
+  #   restricts nothing. IH and IG2 land. 36 lots, none screened.
+  # - 33.566 Portland International Raceway: "The plan district is zoned
+  #   for Open Space" (#L28), master plan rules for the raceway. OS land.
+  #   5 lots, none screened.
   - id: "33.400"
     url: https://www.portland.gov/sites/default/files/code/400-landing.pdf
     title: "Chapter 33.400 Aircraft Landing Zone"
