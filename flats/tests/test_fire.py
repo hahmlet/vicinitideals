@@ -49,6 +49,9 @@ from flats.score.screen import (  # noqa: E402
 )
 from flats.score.slack import Verdict  # noqa: E402
 
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): the fixture lots in this file are read clear of the corner.
+
 pytestmark = pytest.mark.unit
 
 
@@ -241,7 +244,7 @@ def run(lot: LotFacts, rule_set: ZoneResolution | None = None):
 
 
 def facts(**over) -> LotFacts:
-    return LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, **over)
+    return LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, **over)
 
 
 def check(result, name: str):
@@ -449,6 +452,9 @@ def bridge_row(**over) -> dict[str, object]:
         "ovl_fema_floodway": False,
         "sewer_main_dist_ft": 12.0,
         "in_sewer_district": None,
+        # TRN-10.40 Table 1 (FOLLOWUPS 227, 2026-11-29): Portland reads the
+        # driveway's corner distance; the fixture frontage is read clear.
+        "driveway_spacing": "clear",
         "wkb": shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + 75, Y0 + 115)),
         "lot_wkb": shapely.to_wkb(box(X0, Y0, X0 + 80, Y0 + 120)),
     }

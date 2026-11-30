@@ -108,6 +108,9 @@ def row(**over: object) -> dict[str, object]:
         "ovl_fema_floodway": False,
         "sewer_main_dist_ft": 12.0,
         "in_sewer_district": None,
+        # Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS
+        # 227): the fixture lot's frontage is read clear, as its sewer is read near.
+        "driveway_spacing": "clear",
         "wkb": shapely.to_wkb(ENVELOPE),
     }
     base.update(over)

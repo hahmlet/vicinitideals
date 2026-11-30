@@ -57,6 +57,9 @@ from flats.score.slack import Verdict  # noqa: E402
 from flats.tests.dem import plane, write_dem  # noqa: E402
 from flats.tests.test_fire import DESIGN, X0, Y0, bridge_row, fit, rules, tight_row  # noqa: E402
 
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): the fixture lots in this file are read clear of the corner.
+
 pytestmark = pytest.mark.unit
 
 #: A 100 x 100 ft square at real Portland coordinates.
@@ -297,7 +300,7 @@ def run(lot: LotFacts, the_fit: Fit | None = None):
 
 
 def facts(**over) -> LotFacts:
-    return LotFacts(
+    return LotFacts(driveway_spacing="clear", 
         lot_sqft=6000, frontage_ft=60, lot_width_ft=60, fire_route_ft=100.0,
         fire_route_tried=True, **over,
     )

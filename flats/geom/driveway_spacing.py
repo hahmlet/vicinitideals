@@ -69,6 +69,38 @@ not only corners by a busier street (rulings.yaml
 ``2026-11-14-fairview-hold-every-corner``). A lot with two street directions
 (a corner, or one street bending: either may be one) is never shown clear
 there, and never fails on that ground alone.
+
+**Two figures by a condition** (an intersection rule's ``fail_figure_ft``).
+Portland's TRN-10.40 Table 1 prints a District Collector's and a Major City
+Traffic street's separation twice, for a signalized and an unsignalized
+intersection. An entry's ``signals`` maps settle it (:class:`SignalPoints`: a
+signal within :data:`SIGNAL_REACH_FT`, the signalized figure; none, the
+unsignalized, but only where the maps cover whoever would run a signal
+there: inside the ``covered`` area by more than the reach, and, by a state
+route, only with the state's own signal map loaded). Where it is not
+settled a pass clears the larger, a miss is short of the smaller, and
+between them the frontage is unread.
+
+**The top of a "T"** (an entry's ``t_intersection``; TRN-10.40 D.1). A
+driveway may sit at the top of a "T" of two Local Service streets, aligned
+with the opposing street and out of the legal crosswalk, in place of that
+intersection's separation: the apron inside the window :func:`t_top_half`
+measures off the stem's recorded pavement width, every other intersection's
+separation still met. Unmeasured, the relief is not taken.
+
+**The code's class for an undrawn street** (``unlisted_default``). Portland's
+TSP classes every street it does not class higher Local Service, so a street
+its map leaves out is Local Service where Metro types it a public local
+street, without OpenStreetMap's agreement
+(:attr:`flats.geom.street_class.ClassSpec.unlisted_osm`).
+
+**Only the lowest-classified frontage** (an entry's ``lowest_only``; Portland
+TRN-10.40 D.6, FOLLOWUPS 227). On a lot with more than one street frontage
+the driveway may use only the street of the lowest class, so the lot is
+answered on those frontages alone (:func:`lowest_frontages`): a busier
+frontage that clears does not clear the lot. Where a frontage is unread and
+no read frontage is of the lowest rank there is, which street is lowest is
+not known, and the lot is unread.
 """
 
 from __future__ import annotations
@@ -129,6 +161,25 @@ MIN_READ_EDGE_FT = 10.0
 #: reach a corner lot's driveway is judged against (FOLLOWUPS 178).
 UNREAD_CROSS_REACH_FT = 150.0
 
+#: Signals within this of an intersection's point make it signalized: not a
+#: code figure. PBOT's signals sit on the street node (within 1 ft of both
+#: streets' TSP lines at every one of 145 checked, 2026-11-29); Metro's node
+#: may stand a few feet off, and a nearer signal only makes the reading
+#: stricter.
+SIGNAL_REACH_FT = 50.0
+#: How far into the stem of a "T" its pavement width is read, past the
+#: through street's curb return: not a code figure.
+T_STEM_READ_FT = 50.0
+#: A stem's centreline may stray this far onto the lot's side of the
+#: junction and still be a stem on the far side; the through street's
+#: centreline is looked for this far either side of a point on it.
+T_SIDE_TOL_FT = 3.0
+#: The through street must run on at least this far both ways past the stem
+#: (else the junction is a bend or an end, not a "T").
+T_THROUGH_FT = 40.0
+#: The stem must meet the frontage street within this of square.
+T_SQUARE_DEG = 20.0
+
 BASES = frozenset({"centreline", "right_of_way_line", "curb_return"})
 
 
@@ -159,6 +210,143 @@ class IntersectionRule:
     unread_cross: frozenset[str] = frozenset()
     unread_cite: str = ""
     unread_quote: str = ""
+    #: The figure the fail bound takes where the code prints two by a
+    #: condition no map holds (Portland's signalized and unsignalized
+    #: intersections, TRN-10.40 Table 1): ``figure_ft`` the larger, for a
+    #: pass; this the smaller, for a miss. None: ``figure_ft`` both ways.
+    fail_figure_ft: float | None = None
+    fail_quote: str = ""
+
+    @property
+    def fail_ft(self) -> float:
+        return self.figure_ft if self.fail_figure_ft is None else self.fail_figure_ft
+
+
+@dataclass(frozen=True)
+class LowestOnly:
+    """A code that lets a lot with more than one frontage take its driveway
+    only from the lowest-classified street (``lowest_only``; Portland
+    TRN-10.40 D.6). ``order`` ranks the entry's class words, lowest 0; two
+    words of one rank are the same tier (either street serves)."""
+
+    order: Mapping[str, int]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class TIntersection:
+    """A driveway let sit at the top of a "T" of two ``on`` / ``cross``
+    streets, aligned with the opposing street and out of the legal
+    crosswalk, where the corner separation cannot be met (Portland
+    TRN-10.40 D.1, FOLLOWUPS 227): see :func:`t_top_half`."""
+
+    on: frozenset[str]
+    cross: frozenset[str]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Signals:
+    """The signal maps that settle which of an intersection rule's two
+    figures applies (``figure_ft`` signalized, ``fail_figure_ft``
+    unsignalized; Portland TRN-10.40 Table 1).
+
+    ``map`` and ``also`` are the signal datasets. ``covered`` is the area
+    (a polygon dataset) inside which ``map`` holds every signal not on a
+    state route: a corner within :data:`SIGNAL_REACH_FT` of its edge, or
+    beyond it, may be another agency's signal, and is never read
+    unsignalized. ``state_routes`` are the state highways (a line dataset)
+    and ``state_map`` the state's own signal dataset (one of ``also``): a
+    corner by a state route reads unsignalized only where that map is
+    loaded and shows none. FOLLOWUPS 227, 2026-11-29."""
+
+    map: str
+    cite: str
+    also: tuple[str, ...] = ()
+    covered: str = ""
+    state_routes: str = ""
+    state_map: str = ""
+
+    def datasets(self) -> tuple[str, ...]:
+        return tuple(k for k in (self.map, *self.also, self.covered, self.state_routes) if k)
+
+
+@dataclass(frozen=True)
+class UnlistedDefault:
+    """The code's own class for every street its map does not draw
+    (Portland's TSP: streets not classified higher are Local Service):
+    a street the map leaves out takes ``rank`` where Metro types it a local
+    street, with no need for OpenStreetMap to agree."""
+
+    rank: int
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class SignalPoints:
+    """The traffic signals of one snapshot, indexed, with where they are
+    known to be every signal (:class:`Signals`).
+
+    ``inner`` is the covered area shrunk by :data:`SIGNAL_REACH_FT` (None:
+    nowhere is covered, so no corner reads unsignalized). ``routes`` are the
+    state routes' lines (None: not read, so every corner might be on one);
+    ``routes_covered`` whether the state's signal map is loaded."""
+
+    geoms: tuple[Any, ...]
+    tree: Any
+    inner: Any = None
+    routes: Any = None
+    routes_covered: bool = False
+
+    @classmethod
+    def build(
+        cls,
+        points: Sequence[Any],
+        covered: Any = None,
+        routes: Sequence[Any] | None = (),
+        routes_covered: bool = False,
+    ) -> SignalPoints:
+        import shapely
+
+        kept = tuple(g for g in points if g is not None and not g.is_empty)
+        inner = None
+        if covered is not None and not covered.is_empty:
+            inner = covered.buffer(-SIGNAL_REACH_FT)
+            shapely.prepare(inner)
+        lines = None
+        if routes is not None:
+            held = tuple(g for g in routes if g is not None and not g.is_empty)
+            lines = shapely.STRtree(held) if held else ()
+        return cls(kept, shapely.STRtree(kept) if kept else None, inner, lines, routes_covered)
+
+    def near(self, point: tuple[float, float]) -> bool:
+        """Whether a signal stands within :data:`SIGNAL_REACH_FT` of ``point``."""
+        if self.tree is None:
+            return False
+        from shapely.geometry import Point
+
+        return len(self.tree.query(Point(point), predicate="dwithin", distance=SIGNAL_REACH_FT)) > 0
+
+    def settle(self, point: tuple[float, float]) -> bool | None:
+        """True where a signal stands within reach; False only where no
+        signal does and the maps cover every agency that could run one
+        there; else None (not settled: the stricter figure passes)."""
+        if self.near(point):
+            return True
+        from shapely.geometry import Point
+
+        here = Point(point)
+        # Near or past the covered area's edge: a neighbour's signal.
+        if self.inner is None or self.inner.is_empty or not self.inner.contains(here):
+            return None
+        if self.routes is None:
+            return None
+        if self.routes != () and len(self.routes.query(here, predicate="dwithin", distance=SIGNAL_REACH_FT)) > 0:
+            return False if self.routes_covered else None
+        return False
 
 
 @dataclass(frozen=True)
@@ -238,6 +426,16 @@ class SpacingRules:
     #: The map's rank a street it leaves out takes where Metro and
     #: OpenStreetMap agree it is quiet (Gresham); None elsewhere.
     quiet_unlisted: QuietUnlisted | None = None
+    #: The driveway only on the lowest-classified frontage (Portland);
+    #: None elsewhere (any frontage that clears serves).
+    lowest_only: LowestOnly | None = None
+    #: The driveway at the top of a "T" (Portland); None elsewhere.
+    t_intersection: TIntersection | None = None
+    #: The signal map settling a rule's two figures (Portland); None elsewhere.
+    signals: Signals | None = None
+    #: The code's class for a street its map leaves out (Portland); None
+    #: elsewhere. Never with ``quiet_unlisted``.
+    unlisted_default: UnlistedDefault | None = None
 
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
@@ -252,6 +450,8 @@ class SpacingRules:
                 out.append((r.quote_also, None, r.cite))
             if r.unread_cross:
                 out.append((r.unread_quote, None, r.unread_cite))
+            if r.fail_figure_ft is not None:
+                out.append((r.fail_quote, r.fail_figure_ft, r.cite))
         for u in self.unread.values():
             out.append((u.quote, None, u.cite))
             if u.quote_also:
@@ -265,8 +465,14 @@ class SpacingRules:
             out.append((self.industrial.street_quote, None, self.industrial.cite))
         if self.corner_hold is not None:
             out.append((self.corner_hold.quote, None, self.corner_hold.cite))
-        if self.quiet_unlisted is not None:
+        if self.quiet_unlisted is not None and self.quiet_unlisted.held_quote:
             out.append((self.quiet_unlisted.held_quote, None, self.quiet_unlisted.held_cite))
+        if self.lowest_only is not None:
+            out.append((self.lowest_only.quote, None, self.lowest_only.cite))
+        if self.t_intersection is not None:
+            out.append((self.t_intersection.quote, None, self.t_intersection.cite))
+        if self.unlisted_default is not None:
+            out.append((self.unlisted_default.quote, None, self.unlisted_default.cite))
         return out
 
     def class_of_rank(self, rank: int | None, spec: ClassSpec | None) -> str | None:
@@ -327,10 +533,16 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
                 frozenset(v.get("unread_cross") or ()),
                 str(v.get("unread_cite") or ""),
                 str(v.get("unread_quote") or ""),
+                None if v.get("fail_figure_ft") is None else float(v["fail_figure_ft"]),
+                str(v.get("fail_quote") or ""),
             )
         )
         if rules[-1].unread_cross and not rules[-1].unread_quote:
             raise ValueError(f"{layer}: unread_cross without unread_quote")
+        if rules[-1].fail_figure_ft is not None and (
+            not rules[-1].fail_quote or rules[-1].fail_figure_ft > rules[-1].figure_ft
+        ):
+            raise ValueError(f"{layer}: fail_figure_ft needs fail_quote and may not exceed figure_ft")
     applies = None
     if raw.get("applies"):
         a = raw["applies"]
@@ -358,6 +570,39 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if quiet.held_zones and not quiet.held_quote:
             raise ValueError(f"{layer}: unlisted_quiet held_zones without held_quote")
+    lowest = None
+    if raw.get("lowest_only"):
+        lo = raw["lowest_only"]
+        lowest = LowestOnly(
+            {str(k): int(v) for k, v in (lo.get("order") or {}).items()}, str(lo["cite"]), str(lo["quote"]),
+        )
+    t_rule = None
+    if raw.get("t_intersection"):
+        t = raw["t_intersection"]
+        t_rule = TIntersection(frozenset(t["driveway_on"]), frozenset(t["cross"]), str(t["cite"]), str(t["quote"]))
+    signals = None
+    if raw.get("signals"):
+        g = raw["signals"]
+        signals = Signals(
+            str(g["map"]),
+            str(g["cite"]),
+            tuple(str(k) for k in g.get("also") or ()),
+            str(g.get("covered") or ""),
+            str(g.get("state_routes") or ""),
+            str(g.get("state_map") or ""),
+        )
+        if signals.state_map and signals.state_map not in signals.also:
+            raise ValueError(f"{layer}: signals state_map not among its maps")
+        if bool(signals.state_routes) != bool(signals.state_map):
+            raise ValueError(f"{layer}: signals state_routes and state_map go together")
+        if not any(r.fail_figure_ft is not None for r in rules):
+            raise ValueError(f"{layer}: signals without a rule of two figures")
+    default = None
+    if raw.get("unlisted_default"):
+        d = raw["unlisted_default"]
+        default = UnlistedDefault(int(d["rank"]), str(d["cite"]), str(d["quote"]))
+        if quiet is not None:
+            raise ValueError(f"{layer}: unlisted_default and unlisted_quiet both")
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -371,6 +616,10 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         unread=unread,
         corner_hold=corner_hold,
         quiet_unlisted=quiet,
+        lowest_only=lowest,
+        t_intersection=t_rule,
+        signals=signals,
+        unlisted_default=default,
     )
 
 
@@ -455,6 +704,10 @@ def load_maps(sources: Path, rules: Mapping[str, SpacingRules] | None = None) ->
     for r in rules.values():
         if r.quiet_unlisted is not None and r.map in specs and specs[r.map].unlisted is None:
             specs[r.map] = replace(specs[r.map], unlisted=r.quiet_unlisted.rank)
+        # The code's own class for every street it does not draw: Metro's
+        # local type is enough (Portland's TSP, FOLLOWUPS 227).
+        if r.unlisted_default is not None and r.map in specs and specs[r.map].unlisted is None:
+            specs[r.map] = replace(specs[r.map], unlisted=r.unlisted_default.rank, unlisted_osm=False)
     if not specs:
         return {}
     return {m.key: m for m in load_class_maps(sources, specs=specs)}
@@ -486,6 +739,7 @@ def missing(sources: Path) -> tuple[str, ...]:
     # A traced map is held in the repository, not the snapshot.
     wanted = {k for k in wanted_maps() if not getattr(spec_of(k), "traced", "")}
     wanted |= {r.industrial.zoning for r in load_rules().values() if r.industrial}
+    wanted |= {k for r in load_rules().values() if r.signals for k in r.signals.datasets()}
     return tuple(k for k in sorted(wanted) if not _dataset_path(sources, manifest, k).is_file())
 
 
@@ -688,12 +942,17 @@ def _allowance(basis: str, half_width: float) -> float:
 
 def chain_answer(
     length: float,
-    junctions: Sequence[tuple[float, float, str | None]],
+    junctions: Sequence[tuple[Any, ...]],
     on: str,
     rules: SpacingRules,
 ) -> str:
     """One frontage chain of class ``on``, given its intersections as
-    ``(station, cross half-width, cross class or None)``."""
+    ``(station, cross half-width, cross class or None[, signalized,
+    t_half])``: ``signalized`` True / False where a signal map settles a rule
+    of two figures there (None: not settled, the larger passes and the
+    smaller fails); ``t_half`` the half-width of the window at the top of a
+    "T" a driveway may take in place of that intersection's separation
+    (:func:`t_top_half`; None: no such window)."""
     if on in rules.frontage:
         return BLOCKED
     if on in rules.unread:
@@ -705,22 +964,41 @@ def chain_answer(
     inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
     if width <= 0:
         return UNREAD
-    passing: list[tuple[float, float]] = []
+    passing: list[tuple[int, float, float]] = []
     failing: list[tuple[float, float]] = []
-    for station, half_width, cross in junctions:
+    for k, junction in enumerate(junctions):
+        station, half_width, cross = junction[0], junction[1], junction[2]
+        signalized = junction[3] if len(junction) > 3 else None
         for r in applying:
+            pass_ft, fail_ft = r.figure_ft, r.fail_ft
+            if r.fail_figure_ft is not None and signalized is not None:
+                pass_ft = fail_ft = r.figure_ft if signalized else r.fail_figure_ft
             if cross is None or cross in r.cross:
-                passing.append((station, r.figure_ft + _allowance(r.basis, half_width)))
+                passing.append((k, station, pass_ft + _allowance(r.basis, half_width)))
             if cross is not None and cross in r.cross:
-                failing.append((station, r.figure_ft))
+                failing.append((station, fail_ft))
             # A rule the code adds beside a busier cross street and nothing
             # measures: never cleared within reach, never failed on.
             if r.unread_cross and (cross is None or cross in r.unread_cross):
-                passing.append((station, UNREAD_CROSS_REACH_FT + _allowance(r.basis, half_width)))
+                passing.append((k, station, UNREAD_CROSS_REACH_FT + _allowance(r.basis, half_width)))
     if not passing:
         return CLEAR
-    if _best_clearance_with_allowances(length, passing, width, inset=inset) >= 0.0:
+    events = [(st, al) for _, st, al in passing]
+    if _best_clearance_with_allowances(length, events, width, inset=inset) >= 0.0:
         return CLEAR
+    # The top of a "T": the apron inside the window aligned with the opposing
+    # street, that intersection's separation waived, every other one met.
+    for k, junction in enumerate(junctions):
+        t_half = junction[4] if len(junction) > 4 else None
+        if t_half is None:
+            continue
+        lo = max(inset, junction[0] - t_half)
+        hi = min(length - inset, junction[0] + t_half)
+        if hi - lo < width:
+            continue
+        others = [(st - lo, al) for i, st, al in passing if i != k]
+        if _best_clearance_with_allowances(hi - lo, others, width) >= 0.0:
+            return CLEAR
     # A driveway centreline anywhere on the frontage, measured to the cross
     # street's centreline: short of the figure everywhere is a miss whatever
     # the basis, since the basis distances are shorter still.
@@ -737,11 +1015,16 @@ def read_lot(
     rules: SpacingRules,
     half_widths: Mapping[str, float] | None = None,
     industrial: IndustrialReach | None = None,
+    signals: SignalPoints | None = None,
+    widths: Any | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
     where streets may be industrial, for an entry that has such streets
-    (every local reading unread where it is missing)."""
+    (every local reading unread where it is missing). ``signals`` are the
+    entry's signal map (None: no signal settled); ``widths`` the snapshot's
+    pavement widths (:class:`flats.geom.curbs.StreetEdges`; None: no "T"
+    window is measured)."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
@@ -798,14 +1081,31 @@ def read_lot(
             answers.append(UNREAD)
             why.append(f"{cls}: intersections not read")
             continue
-        junctions = [
-            (j.station, j.half_width_ft, cross_class(network, j.others, j.point, cmap, rules, industrial))
-            for j in found
-        ]
+        junctions = []
+        for j in found:
+            cross = cross_class(network, j.others, j.point, cmap, rules, industrial)
+            signalized = (
+                signals.settle(j.point)
+                if rules.signals is not None and signals is not None and cross is not None
+                else None
+            )
+            t = rules.t_intersection
+            t_half = (
+                t_top_half(chain, j, network, widths)
+                if t is not None and cls in t.on and cross is not None and cross in t.cross
+                else None
+            )
+            junctions.append((j.station, j.half_width_ft, cross, signalized, t_half))
         got = chain_answer(length, junctions, cls, rules)
         answers.append(got)
         why.append(f"{cls}: {got} ({len(junctions)} intersection(s) in reach)")
     text = "; ".join(why)
+    if rules.lowest_only is not None and len(chains) >= 2:
+        allowed = lowest_frontages(classes, rules.lowest_only)
+        if allowed is None:
+            return UNREAD, text + "; lowest-classified frontage not read"
+        answers = [answers[i] for i in allowed]
+        text += f"; driveway only on the lowest-classified frontage ({rules.lowest_only.cite})"
     if CLEAR in answers and rules.corner_hold is not None and len(bearings) >= 2:
         # Two street directions: a corner (or a bend that may be one). The
         # code's controlled-intersection rule is not measured; held by ruling.
@@ -815,6 +1115,146 @@ def read_lot(
     if all(a == BLOCKED for a in answers):
         return BLOCKED, text
     return UNREAD, text
+
+
+def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | None, widths: Any | None) -> float | None:
+    """The half-width of the window, centred on ``junction``'s station, in
+    which a driveway on ``chain`` sits at the top of a "T" aligned with the
+    opposing street and out of the legal crosswalk; None where any part of
+    that is not measured (then the relief is not taken).
+
+    Read strictly (TRN-10.40 D.1, FOLLOWUPS 227):
+
+    * the stem is the only street meeting there, and every bit of it within
+      reach lies on the far side of the frontage street from the lot (a
+      street running on to the lot's side is a crossing, and the lot is a
+      corner, not the top of a "T");
+    * the stem meets the frontage street within :data:`T_SQUARE_DEG` of
+      square, and the frontage street runs on :data:`T_THROUGH_FT` both ways
+      past it (else a bend or an end);
+    * the stem's pavement width is recorded :data:`T_STEM_READ_FT` into it.
+      The legal crosswalks across the frontage street lie in the
+      prolongation of the stem's sidewalks, which stand outside its curbs, so
+      an apron inside the stem's pavement prolonged is out of them. The
+      window is half that width, less the most Metro's centreline strays
+      from the pavement's middle (:data:`flats.geom.curbs.WIDTH_MARGIN_FT`).
+    """
+    if network is None or widths is None or network.tree is None or not junction.others:
+        return None
+    import numpy as np
+    import shapely
+    from shapely.geometry import Point
+
+    from flats.geom.curbs import WIDTH_MARGIN_FT
+
+    x0, y0 = chain[0].x1, chain[0].y1
+    dx, dy = chain[-1].x2 - x0, chain[-1].y2 - y0
+    norm = math.hypot(dx, dy)
+    if norm < 1.0:
+        return None
+    ux, uy = dx / norm, dy / norm
+
+    def off(x: float, y: float) -> float:
+        return ux * (y - y0) - uy * (x - x0)
+
+    jx, jy = junction.point
+    oj = off(jx, jy)
+    if abs(oj) < 1.0:
+        return None
+    side = 1.0 if oj > 0 else -1.0
+    oj = abs(oj)
+    here = Point(jx, jy)
+    look = here.buffer(T_STEM_READ_FT + 20.0)
+    stems: list[tuple[int, Any]] = []
+    for idx in junction.others:
+        line = network.geoms[idx]
+        for x, y in shapely.get_coordinates(line.intersection(look)):
+            if side * off(float(x), float(y)) < oj - T_SIDE_TOL_FT:
+                return None
+        at = line.project(here)
+        for t in (at - T_STEM_READ_FT, at + T_STEM_READ_FT):
+            if 0.0 <= t <= line.length:
+                p = line.interpolate(t)
+                if side * off(p.x, p.y) >= oj + T_STEM_READ_FT * math.cos(math.radians(T_SQUARE_DEG)):
+                    stems.append((idx, p))
+    if len(stems) != 1:
+        return None
+    chain_bearing = max(chain, key=lambda e: e.length_ft).bearing_deg
+    for sign in (-1.0, 1.0):
+        q = Point(jx + sign * T_THROUGH_FT * ux, jy + sign * T_THROUGH_FT * uy)
+        through = False
+        for raw in network.tree.query(q, predicate="dwithin", distance=2 * T_SIDE_TOL_FT):
+            idx = int(raw)
+            if idx in junction.others:
+                continue
+            b = _bearing(network.geoms[idx], q)
+            if b is not None and bearing_delta(chain_bearing, b) <= _PARALLEL_TOL_DEG:
+                through = True
+                break
+        if not through:
+            return None
+    idx, p = stems[0]
+    width = float(widths.width_beside(np.asarray([[p.x, p.y]]), np.asarray([network.geoms[idx]], dtype=object))[0])
+    if not math.isfinite(width):
+        return None
+    half = width / 2.0 - WIDTH_MARGIN_FT
+    return half if half > 0.0 else None
+
+
+def load_signals(sources: Path, spec: Signals | str) -> SignalPoints | None:
+    """The signals of the snapshot's signal datasets (``spec``, or one key);
+    None where the main one is missing (no intersection is then settled).
+    A missing covered area or state signal map settles no corner it would
+    have covered; missing state routes leave every corner unsettled but a
+    signalized one."""
+    from shapely import union_all
+    from shapely.geometry import shape
+
+    from flats.geom.street_class import _dataset_path
+    from flats.ingest.delta import iter_features
+
+    if isinstance(spec, str):
+        spec = Signals(spec, "")
+    manifest_path = sources / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+
+    def shapes(key: str) -> list[Any] | None:
+        path = _dataset_path(sources, manifest, key)
+        if not key or not path.is_file():
+            return None
+        return [shape(f["geometry"]) for f in iter_features(path) if f.get("geometry")]
+
+    points = shapes(spec.map)
+    if points is None:
+        return None
+    loaded = {spec.map}
+    for key in spec.also:
+        more = shapes(key)
+        if more is not None:
+            points += more
+            loaded.add(key)
+    area = shapes(spec.covered) if spec.covered else None
+    covered = union_all(area) if area else None
+    routes: list[Any] | None = ()
+    if spec.state_routes:
+        routes = shapes(spec.state_routes)
+    return SignalPoints.build(points, covered, routes, bool(spec.state_map) and spec.state_map in loaded)
+
+
+def lowest_frontages(classes: Sequence[str | None], lowest: LowestOnly) -> list[int] | None:
+    """The frontages (indices into ``classes``) a code that takes the
+    driveway only from the lowest-classified street lets it use; None where
+    that street is not known. A frontage whose class is unread, or a word
+    ``order`` does not rank, may be the lowest unless a read frontage is
+    already of the lowest rank there is (``order``'s least)."""
+    ranks = [None if c is None else lowest.order.get(c) for c in classes]
+    known = [r for r in ranks if r is not None]
+    if not known:
+        return None
+    low = min(known)
+    if None in ranks and low > min(lowest.order.values()):
+        return None
+    return [i for i, r in enumerate(ranks) if r == low]
 
 
 def half_widths_of(row: Mapping[str, Any]) -> dict[str, float]:
@@ -852,7 +1292,17 @@ __all__ = [
     "UNREAD",
     "SpacingRules",
     "chain_answer",
+    "LowestOnly",
+    "SIGNAL_REACH_FT",
+    "SignalPoints",
+    "Signals",
+    "TIntersection",
+    "T_STEM_READ_FT",
+    "UnlistedDefault",
+    "load_signals",
+    "t_top_half",
     "load_maps",
+    "lowest_frontages",
     "industrial_polygons",
     "industrial_reach",
     "load_rules",

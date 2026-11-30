@@ -68,7 +68,8 @@ CLEAR = {
     "parking_min_per_unit": 1.0,
 }
 
-LOT = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+# Portland holds a driveway-spacing rule (TRN-10.40, FOLLOWUPS 227): read clear.
+LOT = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, driveway_spacing="clear")
 
 #: The pod broadside with its floor of four stalls, on the design's own
 #: geometry: a row 36 ft across and 18 deep, a 24 ft aisle across it, and the

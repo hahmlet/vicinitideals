@@ -421,10 +421,12 @@ def test_a_clear_reading_adds_no_reason(corpus, policies) -> None:
 
 
 def test_the_bridge_without_a_snapshot_leaves_tigard_unread(tmp_path) -> None:
-    rows = [_lot_2s110db01500(driveway_spacing=None), _row(100.0, 200.0, jurisdiction="portland")]
+    # Durham keeps its own check (no entry here). Portland was the no-rule
+    # lot until TRN-10.40 was encoded (FOLLOWUPS 227, 2026-11-29).
+    rows = [_lot_2s110db01500(driveway_spacing=None), _row(100.0, 200.0, jurisdiction="durham")]
     assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 1
     assert rows[0]["driveway_spacing"] == ds.UNREAD
-    assert rows[1]["driveway_spacing"] == ds.CLEAR  # Portland: no rule, untouched
+    assert rows[1]["driveway_spacing"] == ds.CLEAR  # Durham: no rule, untouched
 
 # --- Beaverton (fg4-fixes, round 4 batch D) ------------------------------
 

@@ -971,6 +971,100 @@ datasets:
       Gresham's driveway rule names no class (corner_access_street: any), so
       no driveway reads these ranks, and it answers no local_street.
 
+  street_class_portland:
+    kind: arcgis
+    label: Portland TSP traffic classifications (Traffic Classes)
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Transportation_System_Plan/MapServer/4
+    geometry: polyline
+    fields: [TranPlanID, StreetName, Traffic]
+    serves: [or/multnomah/portland]
+    notes: >-
+      The adopted Transportation System Plan's street classifications
+      (Public/Transportation_System_Plan layer 4, "Traffic Classes"), the
+      same service as transit-streets.geojson (layer 3). Traffic, coded:
+      LS Local Service Traffic Street 28,965 lines, NC Neighborhood
+      Collector 3,962, MCT Major City Traffic Street 1,722, RT Regional
+      Trafficway 1,303, DC District Collector 1,180, TA Traffic Access
+      Street 740, RTMCT 263, N/A 684, UNK 27, blank 182 (counted
+      2026-11-29). It draws the local streets too. Read for PBOT
+      administrative rule TRN-10.40 (FOLLOWUPS 227): D.1 Table 1, a
+      driveway's separation from the property corner by the subject
+      street's class (flats/config/driveway_spacing.yaml), and D.6, access
+      only from the lowest-classified street (corner_access_street:
+      lowest_class). Matched to Metro's centrelines by position.
+
+  signals_portland:
+    kind: arcgis
+    label: Portland PBOT traffic signals
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/PBOT_Assets/MapServer/199
+    geometry: point
+    fields: [AssetID, LocationID, SignalNum, SignalType, Owner, MaintResp]
+    serves: [or/multnomah/portland]
+    notes: >-
+      PBOT's asset inventory of traffic signals, 1,174 points (counted
+      2026-11-29): Owner PDXTRANS 1,009, ODOT 159, Port of Portland 5,
+      Multnomah County 1; MaintResp PDXTRANS 1,147, ODOT 27. Each stands on
+      its street node (LocationID ...NODE...; within 1 ft of both streets'
+      TSP lines at 145 of 145 checked in SE Portland). Read for TRN-10.40
+      Table 1 (FOLLOWUPS 227): a District Collector's and a Major City
+      Traffic Street's separation is printed for a signalized and an
+      unsignalized intersection; a signal within 50 ft of the intersection
+      makes it signalized. A signal another city keeps (Gresham, Beaverton)
+      is not in it: a corner within 50 ft of the city limit
+      (city_limits_portland) or beyond it is never read unsignalized, and a
+      corner by a state route (state_highways_odot) only with ODOT's own
+      signals (signals_odot) loaded too.
+
+  signals_odot:
+    kind: arcgis
+    label: ODOT traffic signals (TransGIS) around Portland
+    provides: streets
+    url: https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/117
+    geometry: point
+    fields: [TSSU_ID, HWYNUMB, MP, ODOT_Owned, City_County, Not_Yet_Built]
+    bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    serves: [or/multnomah/portland]
+    notes: >-
+      ODOT's signal inventory, every signal ODOT owns (ODOT_Owned "ODOT" at
+      all 288 inside the box, 162 of them City_County PORTLAND, beside
+      PBOT's 159 ODOT-owned; counted 2026-11-29). With signals_portland it
+      covers both owners of a signal on a state route inside Portland
+      (FOLLOWUPS 227). Not_Yet_Built signals are kept: a signal counted
+      that is not there only asks the larger figure.
+
+  state_highways_odot:
+    kind: arcgis
+    label: ODOT state highways around Portland
+    provides: streets
+    url: https://gis.odot.state.or.us/arcgis1006/rest/services/data_layers/state_highways/MapServer/0
+    geometry: polyline
+    fields: [HWYNAME, HWYNUMB, RDWY_TYP]
+    bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    serves: [or/multnomah/portland]
+    notes: >-
+      The state highway system's lines (1,768 inside the box, 2026-11-29),
+      mainlines, connections and frontage roads. A Portland corner within
+      50 ft of one may be ODOT's signal: it reads unsignalized only where
+      neither signals_portland nor signals_odot holds a signal there
+      (FOLLOWUPS 227). Not a street map: the screen's streets stay RLIS.
+
+  city_limits_portland:
+    kind: arcgis
+    label: Portland city limits (Metro RLIS)
+    provides: streets
+    url: https://gis.oregonmetro.gov/arcgis/rest/services/OpenData/BoundaryDataWebMerc/MapServer/0
+    geometry: polygon
+    fields: [CITYNAME]
+    where: CITYNAME = 'Portland'
+    serves: [or/multnomah/portland]
+    notes: >-
+      The area PBOT's signal inventory covers (FOLLOWUPS 227): a corner
+      within 50 ft of its edge, or past it, may be Gresham's, Beaverton's
+      or another neighbour's signal and is never read unsignalized. Not a
+      jurisdiction boundary for the screen (lots carry their own).
+
   # --- curbs and pavement widths (flats/geom/curbs.py) ----------------------
   # Where the fire truck stands (FOLLOWUPS 29): the hose's 150 ft
   # (OFC 503.1.1) is measured from 10 ft out from the near curb (Steph
