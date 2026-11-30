@@ -83,6 +83,33 @@ RULED = (
     ("or/washington/beaverton", "60.61.30", "design"),
     ("or/clackamas/tualatin", "53.410", "narrows_only"),
     ("or", "302.2.4", "design"),
+    # Round 7 (2026-11-30): the open rows beside an encoded field, ruled from
+    # the citing line. Nothing binding the pod was found; nothing encoded.
+    ("or/washington/tigard", "18.220", "other_building"),
+    ("or/washington/tigard", "18.290", "other_building"),
+    ("or/clackamas/milwaukie", "19.904", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7500", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7810", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7515", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7520", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7550", "other_building"),
+    ("or/multnomah/_unincorporated", "39.7700", "other_building"),
+    ("or/multnomah/_unincorporated", "39.8920", "other_building"),
+    ("or/multnomah/_unincorporated", "39.3150", "narrows_only"),
+    ("or/multnomah/_unincorporated", "2.2.1", "read"),
+    ("or/multnomah/_unincorporated", "2.2.4", "read"),
+    ("or/washington/sherwood", "16.60.050", "misread"),
+    ("or/multnomah/portland", "33.258", "other_path"),
+    ("or/washington/cornelius", "Table A", "narrows_only"),
+    ("or/clackamas/happy-valley", "16.6", "procedure"),
+)
+
+#: Round 7: targets not held, so the rows stay open until they are read.
+STILL_OPEN = (
+    ("or/clackamas/milwaukie", "19.905"),
+    ("or/multnomah/_unincorporated", "39.9465"),
+    ("or/multnomah/_unincorporated", "39.9470"),
+    ("or/clackamas/_unincorporated", "3.08.110"),
 )
 
 
@@ -103,6 +130,25 @@ def test_each_fetched_target_is_declared_and_stored(layers, layer: str, doc_id: 
 @pytest.mark.parametrize(("layer", "ref", "outcome"), RULED)
 def test_each_reference_is_ruled_with_its_shape(layers, layer: str, ref: str, outcome: str) -> None:
     assert layers[layer].crossrefs[ref].outcome == outcome
+
+
+@pytest.mark.parametrize(("layer", "ref"), STILL_OPEN)
+def test_round7_unheld_targets_stay_open(layers, layer: str, ref: str) -> None:
+    assert ref not in layers[layer].crossrefs
+
+
+def test_round7_rulings_rest_on_the_quoted_lines() -> None:
+    store = ProvenanceStore()
+
+    def said(ref: str) -> str:
+        return " ".join(store.quote(ref).split())
+
+    tigard = said("or/washington/tigard/tdc.18.30.definitions.txt#L1041")
+    assert "up to three attached dwelling units" in tigard and "rowhouse developments" in tigard
+    sherwood = said("or/washington/sherwood/sdc.16.60.yards.txt#L36-L37")
+    assert "repealing former" in sherwood and "16.60.050" in sherwood
+    muf = said("or/multnomah/_unincorporated/39/39.4717.txt#L4-L5")
+    assert "Except as provided in MCC 39.3150" in muf and "19 acres" in muf
 
 
 def test_wood_village_light_residential_caps_yard_hard_surface_at_40_percent(layers) -> None:

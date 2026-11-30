@@ -31,6 +31,16 @@ ingest:
   juris_city_codes:
   - CORNELIUS
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "Table A":
+    outcome: narrows_only
+    note: >-
+      Natural Resource Protection Setbacks, Table A of the 2003 natural resource protection plan
+      (18.95/18.95.010.txt#L23, L28). It sets protection setbacks inside the Natural Resources
+      Overlay only, and every quadplex_allowed in this file is already qualified_by
+      inside_mapped_use_area on the traced overlay (cmc.18.95.nro.txt#L23,L35,L39,L141,L153),
+      where new development goes to a PUD conditional use. A setback there can only take ground
+      from a lot the screen already holds; the plan itself is not held.
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "18.175":
     outcome: other_building

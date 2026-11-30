@@ -730,6 +730,16 @@ readings:
       building, and a maximum in any case.
     fingerprint: 7986e09682f5f655
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "19.904":
+    outcome: other_building
+    note: >-
+      Community Service Uses: the CSU column of the use tables ("CSU = Permitted with Community
+      Service Use approval subject to provisions of Section 19.904", 19.301/19.301.2.txt#L27,
+      L34), solar and wind equipment reviewed as a CSU (19.502/19.502.3.txt#L25, L94) and the
+      transit setback for "commercial, industrial, or institutional Development"
+      (19.504/19.504.8.txt#L5). Institutional uses, not a dwelling row. 19.905, Conditional Uses,
+      is a different row and stays open.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).
   # 16.32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 16.32 is now held (16.32.tree-code.txt), so the row

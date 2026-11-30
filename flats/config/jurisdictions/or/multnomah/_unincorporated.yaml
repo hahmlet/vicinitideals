@@ -1353,6 +1353,65 @@ definitions:
     cite: "MCC 39.2000, Lot (Corner)"
 
 crossrefs:
+  # --- FOLLOWUPS 105 round 7 (2026-11-30): binding rows beside quadplex_allowed and the DCM ---
+  "39.7500":
+    outcome: other_building
+    note: >-
+      Community Service Uses, "pursuant to the provisions of MCC 39.7500 through MCC 39.7810"
+      (39/39.4320.txt#L3-L5, 39/39.4710.txt#L3-L4, 39/39.4826.txt#L4, 39/39.4080.txt#L3-L7,
+      39.willamette-greenway.txt#L226-L227). Ruled with 39.7525: fire stations, schools and the
+      like, not a dwelling.
+  "39.7810":
+    outcome: other_building
+    note: >-
+      The far end of the same Community Service Use range (39/39.4320.txt#L5,
+      39/39.4710.txt#L3-L4). Ruled with 39.7500.
+  "39.7515":
+    outcome: other_building
+    note: >-
+      The Community Service Use approval criteria: "the applicable criteria of MCC 39.7515 shall
+      be limited to Subsections (A) through (H)" for the community service uses of 39.4080(A)
+      (39/39.4080.txt#L3-L8). Ruled with 39.7500.
+  "39.7520":
+    outcome: other_building
+    note: >-
+      The list of Community Service Uses: "Community Service Uses listed in MCC 39.7520"
+      (39/39.4320.txt#L3-L5). Ruled with 39.7500.
+  "39.7550":
+    outcome: other_building
+    note: >-
+      Radio and television towers 200 feet and under, "MCC 39.7550 through 39.7575"
+      (39/39.4225.txt#L3-L4). Not a dwelling.
+  "39.7700":
+    outcome: other_building
+    note: >-
+      Wireless communications facilities, "MCC 39.7700 through MCC 39.7765" (39/39.4075.txt#L50,
+      39/39.4225.txt#L5-L6). Ruled with 39.7710.
+  "39.8920":
+    outcome: other_building
+    note: >-
+      Wineries, "subject to MCC 39.8900 - 39.8920" and agri-tourism events at a winery
+      (39/39.4225.txt#L20-L23, L65). Ruled with 39.8900.
+  "39.3150":
+    outcome: narrows_only
+    note: >-
+      The Lots of Record exception in the MUF zone, ruled as 39.3120 and 39.3090 are: "Except as
+      provided in MCC 39.3150, ... the minimum lot size in the MUF-19 zone shall be 19 acres"
+      (39/39.4717.txt#L4-L5), the lot size for a single-family dwelling (39/39.4707.txt,
+      39/39.4710.txt#L24, L31-L32) and the access exception for a lot of record
+      (39/39.4727.txt#L3). An exception that admits a smaller existing lot cannot raise the
+      19-acre floor, and MUF's quadplex_allowed is false in this file.
+  "2.2.1":
+    outcome: read
+    note: >-
+      Table 2.2.1, Urban Arterial Cross Sections, is printed in the held Design and Construction
+      Manual extract (dcm.cross-sections.txt#L3, L49) and is cited by the encoded right-of-way
+      values.
+  "2.2.4":
+    outcome: read
+    note: >-
+      Table 2.2.4, Urban Local Cross Sections, is printed in the held extract
+      (dcm.cross-sections.txt#L5, L61). Ruled with 2.2.1.
   # --- FOLLOWUPS 105 round 5 (2026-11-13) ---
   "17.38":
     outcome: other_path
