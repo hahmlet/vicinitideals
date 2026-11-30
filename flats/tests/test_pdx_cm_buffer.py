@@ -132,6 +132,9 @@ def _corner(rear_zone: str | None, layers):
         "ovl_fema_floodway": False,
         "sewer_main_dist_ft": 12.0,
         "in_sewer_district": None,
+        # TRN-10.40 Table 1 (FOLLOWUPS 227, 2026-11-29): Portland reads the
+        # driveway's corner distance; the fixture frontage is read clear.
+        "driveway_spacing": "clear",
         "wkb": shapely.to_wkb(box(X0 + 10, Y0, X0 + w, Y0 + d - 10)),
         "lot_wkb": shapely.to_wkb(box(X0, Y0, X0 + w, Y0 + d)),
         "neighbour_zones_json": json.dumps([None, None, rear, {"z": [["portland", "CM2"]]}]),

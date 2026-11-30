@@ -185,6 +185,9 @@ _HEADING = re.compile(
     r"(?:\.[\d\-]+(?:[A-Z](?![A-Za-z]))?)*)\b"
 )
 
+#: What follows a heading's number on a table row of figures and nothing else.
+_FIGURES_ONLY = re.compile(r"^[\s\d.,%$\-]*$")
+
 #: A line that begins with a number is not a heading when the line before
 #: it ended in the middle of a reference. Extraction wraps a citation across
 #: the column edge -- "...standards of Chapter" / "33.248, Landscaping and
@@ -542,6 +545,11 @@ def _headings(
         # that table's caption, so only the heading test hears it.
         wrapped = cut or bool(prev and _ENUMERATOR.match(prev))
         m = _HEADING.match(line)
+        # A line of bare figures is a table row, not a heading: TRN-10.40's
+        # Table 2 prints "30   200" (a design speed and its stopping sight
+        # distance), which read as Portland Title 30 held (FOLLOWUPS 227).
+        if m and _FIGURES_ONLY.match(line[m.end():]) and any(ch.isdigit() for ch in line[m.end():]):
+            m = None
         if m:
             num = m.group("num").rstrip(".")
             if (owns is None or _owned(num, owns)) and _in_block(num, mine) and (

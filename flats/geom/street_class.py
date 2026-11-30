@@ -385,6 +385,24 @@ CLASS_MAPS: dict[str, ClassSpec] = {
             "Freeway (ODOT)": 8,
         },
     ),
+    # PBOT administrative rule TRN-10.40 D.6 (FOLLOWUPS 227): on a site with
+    # more than one frontage, "driveway access is allowed only from the
+    # street with the lowest traffic classification per the adopted
+    # Transportation System Plan" (or/multnomah/portland/trn-10.40.txt#L78).
+    # The TSP layer's coded Traffic field. The order is Table 1's
+    # (#L54-L60, lowest first): Local Service; Traffic Access and
+    # Neighborhood Collector, which the table prints in one row, ranked
+    # equal (a tie: the side street serves, rulings.yaml
+    # 2026-10-05-corner-access-quieter-front); District Collector; Major City
+    # Traffic. A Regional Trafficway (RT, RTMCT) is the TSP's highest class
+    # and is not in Table 1. N/A, UNK and a blank rank nothing: unread.
+    # Only ranks: nothing here reads local_street.
+    "street_class_portland": ClassSpec(
+        field="Traffic",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"LS": 0, "TA": 1, "NC": 1, "DC": 2, "MCT": 3, "RT": 4, "RTMCT": 4},
+    ),
     # Milwaukie MMC 19.708.1.D.3 dedicates a street "in accordance with the
     # Public Works Standards", and D.2 designs it "according to their modal
     # functional classifications in the TSP"; PWS 5.0030 prints the

@@ -115,7 +115,9 @@ CLEAR = {
     "parking_min_per_unit": 1.0,
 }
 
-LOT = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): every fixture lot in this file is read clear of the corner.
+LOT = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, driveway_spacing="clear")
 
 
 def rules(
@@ -427,7 +429,7 @@ def test_a_pod_that_swallows_the_lot_is_charged_to_coverage() -> None:
     # once. Lot area is short by a third; coverage is over by two thirds. The
     # ledger names the one that would still be fatal after the others were
     # fixed.
-    result = run(lot=LotFacts(lot_sqft=2000, frontage_ft=60, lot_width_ft=60))
+    result = run(lot=LotFacts(driveway_spacing="clear", lot_sqft=2000, frontage_ft=60, lot_width_ft=60))
 
     assert result.dominant == "coverage_pct"
 
@@ -437,7 +439,7 @@ def test_the_tightest_constraint_leads() -> None:
     # the one worth arguing about.
     result = run(
         rules(min_frontage_ft=50, min_lot_width_ft=60),
-        lot=LotFacts(lot_sqft=6000, frontage_ft=45, lot_width_ft=45),
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=45, lot_width_ft=45),
     )
 
     assert result.head == "min_frontage_ft"
@@ -581,7 +583,7 @@ def test_the_court_is_charged_against_the_strip_the_envelope_really_lost() -> No
     # the one a 10 ft rear yard gets, not the whole court. Charging the whole
     # court took 10 ft off 14,782 rows the day the neighbour was read
     # (2026-09-22) and turned every gain the reading made into a loss.
-    cut_at_ten = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=10.0)
+    cut_at_ten = LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=10.0)
     tight = fit(over_ft=-8.0)
 
     assert run(rules(setback_rear_ft=0), f=tight, relief=NO_RELIEF).triage is Triage.red
@@ -591,7 +593,7 @@ def test_the_court_is_charged_against_the_strip_the_envelope_really_lost() -> No
     # ft against a house, on an envelope cut at 0). The wall has to stand 20
     # ft off a line the envelope runs to, and the court behind it -- so the
     # charge is the larger of the court and the yard, less nothing.
-    cut_at_zero = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=0.0)
+    cut_at_zero = LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=0.0)
 
     def asked(rule_set, lot):
         return next(c for c in run(rule_set, lot=lot, f=fit()).checks if c.check == "fit_ft").threshold
@@ -601,7 +603,7 @@ def test_the_court_is_charged_against_the_strip_the_envelope_really_lost() -> No
     # A lot that says nothing about its cut was cut with the rules' number,
     # which is the old arithmetic exactly.
     assert asked(rules(setback_rear_ft=20), LOT) == pytest.approx(36.0 + COURT_FT - 20.0)
-    assert asked(rules(setback_rear_ft=20), LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=20.0)) == pytest.approx(36.0 + COURT_FT - 20.0)
+    assert asked(rules(setback_rear_ft=20), LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, envelope_rear_ft=20.0)) == pytest.approx(36.0 + COURT_FT - 20.0)
 
 
 #: A lot with the alley along its rear line, 14 ft wide as s4 measured it
@@ -610,6 +612,7 @@ def test_the_court_is_charged_against_the_strip_the_envelope_really_lost() -> No
 #: room of 33.266.130.F.1.b(2) (Steph's ruling, 2026-09-13). s4's cover
 #: says the alley runs the whole rear line (FOLLOWUPS 3(d)).
 ALLEY_LOT = LotFacts(
+    driveway_spacing="clear",
     lot_sqft=6000,
     frontage_ft=60,
     lot_width_ft=60,
@@ -1169,7 +1172,7 @@ def test_an_unmeasurable_lot_width_holds_the_lot() -> None:
     # Until 2026-11-29 this lot went GREEN on a width nobody measured; a
     # stated standard nobody applied is now held, never passed or failed
     # (FOLLOWUPS 234).
-    result = run(lot=LotFacts(lot_sqft=6000, frontage_ft=60))
+    result = run(lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60))
 
     assert result.triage is not Triage.green and result.triage is not Triage.red
     assert "min_lot_width_ft" in result.unchecked
@@ -1181,7 +1184,7 @@ def test_an_unmeasurable_lot_width_holds_the_lot() -> None:
 
 def test_a_lot_with_no_street_found_is_unknown_not_dropped() -> None:
     result = run(
-        lot=LotFacts(lot_sqft=6000, frontage_ft=0, lot_width_ft=60, geometry=GeometryTier.landlocked)
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=0, lot_width_ft=60, geometry=GeometryTier.landlocked)
     )
 
     assert result.triage is Triage.unknown
@@ -1192,7 +1195,7 @@ def test_a_lot_with_no_street_found_is_unknown_not_dropped() -> None:
 
 def test_an_unreadable_shape_is_unknown() -> None:
     result = run(
-        lot=LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, geometry=GeometryTier.irregular)
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, geometry=GeometryTier.irregular)
     )
 
     assert result.triage is Triage.unknown
@@ -1203,7 +1206,7 @@ def test_a_corner_lot_is_still_screenable() -> None:
     # The stricter setbacks were already taken when the envelope was cut; the
     # corner itself is not a reason for doubt.
     result = run(
-        lot=LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, geometry=GeometryTier.corner)
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, geometry=GeometryTier.corner)
     )
 
     assert result.triage is Triage.green
@@ -1213,7 +1216,7 @@ def test_a_street_that_is_only_a_drive_the_lot_does_not_abut_is_never_green() ->
     """The same lot that screens GREEN, with one of its street lines resting
     on a private drive across someone else's land, is a question for a
     person: the line's setback, the corner and the lane all turn on it."""
-    facts = dict(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+    facts = dict(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, driveway_spacing="clear")
     assert run(lot=LotFacts(**facts)).triage is Triage.green
     result = run(lot=LotFacts(**facts, street_unconfirmed=True))
     assert result.triage is Triage.unknown
@@ -1224,7 +1227,7 @@ def test_a_plan_that_fits_only_without_the_planted_strip_is_a_yellow_question() 
     """Steph 2026-10-04: "Let's have strips be a flag for yellow at this
     time". The bridge screens a lot the strip held a second time without
     it; the screen then names the question and flags it, never passes it."""
-    facts = dict(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+    facts = dict(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, driveway_spacing="clear")
     assert run(lot=LotFacts(**facts)).triage is Triage.green
     result = run(lot=LotFacts(**facts, strip_waived=True))
     assert result.triage is Triage.unknown
@@ -1235,7 +1238,7 @@ def test_a_plan_that_fits_only_without_the_planted_strip_is_a_yellow_question() 
 
 
 def test_a_lot_with_no_area_cannot_be_screened() -> None:
-    result = run(lot=LotFacts(lot_sqft=0))
+    result = run(lot=LotFacts(driveway_spacing="clear", lot_sqft=0))
 
     assert result.triage is Triage.unknown
     assert result.reasons == (GEOMETRY_UNREADABLE,)
@@ -1271,7 +1274,7 @@ def test_minimum_density_only_bites_above_its_trigger() -> None:
     small = run(rules(min_density_trigger_lot_sqft=10_000, min_units_at_trigger=6))
     big = run(
         rules(min_density_trigger_lot_sqft=5_000, min_units_at_trigger=6),
-        lot=LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60),
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60),
         relief=NO_RELIEF,
     )
 
@@ -1479,7 +1482,7 @@ def test_a_pod_alone_can_miss_the_density_floor_on_a_big_lot() -> None:
     """Four units on two acres is two per acre, where Fairview R-10 asks 3.5.
     Every other standard clears by a mile — the lot is enormous — so until the
     floor could be written down this screened GREEN with nothing compared."""
-    two_acres = LotFacts(lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
+    two_acres = LotFacts(driveway_spacing="clear", lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
 
     result = run(rules(min_density_du_per_acre=3.5), lot=two_acres)
 
@@ -1490,7 +1493,7 @@ def test_a_pod_alone_can_miss_the_density_floor_on_a_big_lot() -> None:
 
 def test_a_zone_that_states_no_density_floor_is_not_measured_against_one() -> None:
     """Most zones state none, and a missing floor is not a floor of zero."""
-    result = run(rules(), lot=LotFacts(lot_sqft=87_120, frontage_ft=200, lot_width_ft=200))
+    result = run(rules(), lot=LotFacts(driveway_spacing="clear", lot_sqft=87_120, frontage_ft=200, lot_width_ft=200))
 
     assert not any(c.check == "min_density_du_per_acre" for c in result.checks)
     assert "min_density_du_per_acre" in result.unchecked
@@ -1509,7 +1512,7 @@ def test_a_floor_per_net_acre_fails_on_the_lot_and_the_failure_is_not_an_answer(
     surveys that. Four units on two acres is two per acre against a floor of
     3.5 — but net area is never more than gross, so a smaller denominator
     could clear the same floor, and RED here would be arithmetic nobody did."""
-    two_acres = LotFacts(lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
+    two_acres = LotFacts(driveway_spacing="clear", lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
 
     result = run(_per_net_acre("min_density_du_per_acre", 3.5), lot=two_acres)
 
@@ -1524,7 +1527,7 @@ def test_a_floor_per_net_acre_cleared_on_the_whole_lot_is_cleared_for_certain() 
     lot only raises the density achieved, so a floor met on the gross area is
     met on any net area — and this is the common case, because minimum density
     only bites on large lots."""
-    small = LotFacts(lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
+    small = LotFacts(driveway_spacing="clear", lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
 
     result = run(_per_net_acre("min_density_du_per_acre", 3.5), lot=small)
 
@@ -1538,8 +1541,8 @@ def test_a_ceiling_per_net_acre_is_settled_the_other_way_round() -> None:
     """A maximum exceeded on the whole lot is exceeded on any net area, so the
     failure stands. Cleared on the whole lot it is open, because the true
     denominator is smaller and the true density higher."""
-    small = LotFacts(lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
-    big = LotFacts(lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
+    small = LotFacts(driveway_spacing="clear", lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
+    big = LotFacts(driveway_spacing="clear", lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
 
     over = run(_per_net_acre("max_density_du_per_acre", 25), lot=small, relief=NO_RELIEF)
     under = run(_per_net_acre("max_density_du_per_acre", 25), lot=big)
@@ -1565,8 +1568,8 @@ def test_a_ratio_may_name_a_denominator_too() -> None:
     of lot is 0.67 against a 0.60 ceiling, and shrinking the denominator only
     raises it.
     """
-    small = LotFacts(lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
-    big = LotFacts(lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
+    small = LotFacts(driveway_spacing="clear", lot_sqft=6_000, frontage_ft=60, lot_width_ft=60)
+    big = LotFacts(driveway_spacing="clear", lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
 
     over = run(_per_net_acre("max_far", 0.60), lot=small, relief=NO_RELIEF)
     under = run(_per_net_acre("max_far", 0.60), lot=big)
@@ -1582,7 +1585,7 @@ def test_a_ratio_measured_on_the_lot_still_simply_runs() -> None:
     """Most cities define FAR against the lot and say so — West Linn's own
     glossary works the example on "the total lot size". Marking every ratio
     would decline a check this project can run."""
-    big = LotFacts(lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
+    big = LotFacts(driveway_spacing="clear", lot_sqft=40_000, frontage_ft=150, lot_width_ft=150)
 
     result = run(rules(max_far=0.60), lot=big)
 
@@ -1595,7 +1598,7 @@ def test_portland_states_its_floor_per_lot_and_it_runs() -> None:
     """Table 120-4 says "of site area", which is the whole lot. The
     distinction is worth carrying because one city in the corpus is on the
     other side of it."""
-    two_acres = LotFacts(lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
+    two_acres = LotFacts(driveway_spacing="clear", lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
 
     result = run(rules(min_density_du_per_acre=17.424), lot=two_acres)
 
@@ -1614,7 +1617,7 @@ def _net(field: str, value: float, net: NetArea) -> ZoneResolution:
 
 
 def _lot(sqft: float, **deducted: float) -> LotFacts:
-    return LotFacts(lot_sqft=sqft, frontage_ft=150, lot_width_ft=150, net_deductions=deducted)
+    return LotFacts(driveway_spacing="clear", lot_sqft=sqft, frontage_ft=150, lot_width_ft=150, net_deductions=deducted)
 
 
 def test_a_ceiling_per_net_acre_on_a_lot_nothing_is_mapped_over_is_settled() -> None:
@@ -1659,7 +1662,7 @@ def test_a_deduction_on_a_reading_not_yet_ruled_holds_only_the_lots_it_decides()
 def test_a_lot_nobody_measured_keeps_the_gross_bound() -> None:
     result = run(
         _net("max_density_du_per_acre", 25, NetArea(less=(FLOODPLAIN,))),
-        lot=LotFacts(lot_sqft=40_000, frontage_ft=150, lot_width_ft=150),
+        lot=LotFacts(driveway_spacing="clear", lot_sqft=40_000, frontage_ft=150, lot_width_ft=150),
     )
 
     assert "density_du_per_acre" in result.unchecked
@@ -1714,7 +1717,7 @@ def test_a_drive_nobody_could_draw_settles_nothing() -> None:
 # --- a minimum density alone is a closer look --------------------------
 
 
-TWO_ACRES = LotFacts(lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
+TWO_ACRES = LotFacts(driveway_spacing="clear", lot_sqft=87_120, frontage_ft=200, lot_width_ft=200)
 
 
 def test_a_lot_short_of_a_minimum_density_alone_is_never_red() -> None:
@@ -1787,7 +1790,7 @@ def test_a_per_lot_standard_is_asked_of_the_parcel_four_times_over() -> None:
     always read it that way; the screen was comparing the parent against a
     single child's number, which passes any lot big enough for one townhouse
     and calls a four-unit project GREEN on it."""
-    small = LotFacts(lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
+    small = LotFacts(driveway_spacing="clear", lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
 
     result = screen(
         _split(min_lot_sqft=1_500), small, SPLIT, fit(), policy=POLICY
@@ -1832,7 +1835,7 @@ def test_the_same_lot_on_one_lot_is_measured_against_the_number_as_written() -> 
     """The other half of the same rule, and the reason nothing in production
     moves: a design that does not split the plat reads the base standard
     exactly as the table prints it."""
-    small = LotFacts(lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
+    small = LotFacts(driveway_spacing="clear", lot_sqft=5_000, frontage_ft=60, lot_width_ft=60)
 
     result = screen(rules(min_lot_sqft=1_500), small, DESIGN, fit(), policy=POLICY)
 

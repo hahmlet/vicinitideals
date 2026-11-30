@@ -58,6 +58,9 @@ from flats.score.screen import (  # noqa: E402
 )
 from flats.score.slack import SlackPolicy, Verdict  # noqa: E402
 
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): the fixture lots in this file are read clear of the corner.
+
 pytestmark = pytest.mark.unit
 
 WHERE = "or/multnomah/portland"
@@ -83,7 +86,7 @@ CLEAR = {
     "parking_min_per_unit": 1.0,
 }
 
-LOT = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+LOT = LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
 
 #: The two fields this module is about, and the check name each is read under.
 FLOORS = ("min_building_height_ft", "min_building_height_stories")

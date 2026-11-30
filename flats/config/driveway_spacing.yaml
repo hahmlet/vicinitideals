@@ -54,6 +54,18 @@
 # `corner_unread` (Fairview, ruling 2026-11-14-fairview-hold-every-corner):
 # a lot with two street directions is never shown clear, whatever the
 # classes (its `ruling` names the register entry).
+#
+# `fail_figure_ft` (Portland, FOLLOWUPS 227): an intersection rule whose code
+# prints two figures by a condition no map holds (a signalized or an
+# unsignalized intersection): `figure_ft` is the larger, which a pass must
+# clear; `fail_figure_ft` the smaller, short of which the frontage fails
+# (`fail_quote` its line). Between the two the frontage is unread.
+# `lowest_only` (Portland TRN-10.40 D.6): on a lot with more than one street
+# frontage the driveway may use only the lowest-classified one (`order`
+# ranks the entry's class words, lowest 0; two words of one rank are one
+# tier, either street serving). The lot is then answered on those frontages
+# alone; where a frontage's class is unread and no read frontage is of the
+# lowest rank, which street is lowest is not known: unread.
 
 jurisdictions:
   or/washington/tigard:
@@ -978,3 +990,104 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+
+  or/multnomah/portland:
+    # PCC 17.28.110 (FOLLOWUPS 222, 227): a driveway that does not conform to
+    # the chapter and to PBOT administrative rule TRN-10.40 needs a Driveway
+    # Design Exception (F, 17.28.110.txt#L31); G (#L33) names TRN-10.40,
+    # stored 2026-11-29 (trn-10.40.txt, the rule's page on portland.gov).
+    #
+    # D.1 (#L44): "Any portion of a driveway, excluding wings if required,
+    # must be separated from the corner of a lot where two streets
+    # intersect", the distance by Table 1 (#L52-L60): the SUBJECT street's
+    # traffic class (the street the driveway is on), every intersecting
+    # street ("All"). The corner of the lot is on the cross street's
+    # right-of-way line (`right_of_way_line`: its measured half-width, 40 ft
+    # where unmeasured; a rounded or cut corner lies farther along, so the
+    # right-of-way line's corner is the stricter). Table 1 splits District
+    # Collector and Major City Traffic by "Intersection Traffic Control",
+    # Signalized or Unsignalized, and no map of signals is held: a pass
+    # clears the signalized figure (75 ft, 150 ft), a miss is short of the
+    # unsignalized one (50 ft, 75 ft) centreline to centreline, and between
+    # them the frontage is unread (`fail_figure_ft`).
+    #
+    # D.6 (#L78): "For any site with more than one frontage, driveway access
+    # is allowed only from the street with the lowest traffic classification
+    # per the adopted Transportation System Plan" (`lowest_only`). Its next
+    # sentence ("should", a frontage with a lower bicycle classification
+    # where the traffic classes are equal) is guidance and is not held: two
+    # frontages of one class both serve. Its last sentence (a fourplex site
+    # of 10,000 sq ft or less with alley frontage: only via the alley) is
+    # 33.266.120.C.3's alley rule, already held (parking_alley_access_required).
+    #
+    # THE WAY OUT. D.1's bullet: "Where these distances cannot be achieved,
+    # the applicant may seek a Design exception, but approved access may be
+    # restricted" (#L46) -- a discretionary exception, never taken: a lot
+    # blocked here is YELLOW with the call-the-city flag (rulings.yaml
+    # 2026-11-09-busy-road-driveway-spacing-yellow). NOT TAKEN: the "T"
+    # intersection of two Local Service streets (#L50, a driveway at the top
+    # of the T aligned with the opposing street), which no centreline reading
+    # here can place; D.8's narrow corner lot (#L126-L139), which D.1's
+    # second bullet (#L48) keeps to a single house. Either only ever holds a
+    # lot YELLOW that could have cleared.
+    #
+    # THE MAP: the TSP's Traffic Classes layer (pipeline.yaml
+    # street_class_portland), coded. It draws the local streets too. A
+    # Regional Trafficway (RT, RTMCT) is not in Table 1 and is left unnamed:
+    # unread. N/A, UNK and a blank rank nothing: unread. A street the layer
+    # leaves out is Local Service only where Metro and OpenStreetMap both
+    # call it residential (ruling 2026-10-09-quiet-street-both-agree);
+    # otherwise unread. Traffic Access and Neighborhood Collector share a
+    # Table 1 row (#L56) and are one word here.
+    map: street_class_portland
+    classes:
+      LS: local_service
+      TA: traffic_access_neighborhood_collector
+      NC: traffic_access_neighborhood_collector
+      DC: district_collector
+      MCT: major_city_traffic
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
+    frontage: {}
+    lowest_only:
+      order:
+        local_service: 0
+        traffic_access_neighborhood_collector: 1
+        district_collector: 2
+        major_city_traffic: 3
+      cite: PBOT TRN-10.40 D.6, for any site with more than one frontage driveway access is allowed only from the street with the lowest traffic classification per the adopted Transportation System Plan
+      quote: or/multnomah/portland/trn-10.40.txt#L78
+    from_intersections:
+      - driveway_on: [local_service]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 25
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, any portion of a driveway separated from the corner of a lot where two streets intersect; Local Service Traffic subject street, all intersecting streets, 25 feet
+        quote: or/multnomah/portland/trn-10.40.txt#L55
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [traffic_access_neighborhood_collector]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 50
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, Traffic Access or Neighborhood Collector subject street, all intersecting streets, 50 feet
+        quote: or/multnomah/portland/trn-10.40.txt#L56
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [district_collector]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 75
+        fail_figure_ft: 50
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, District Collector subject street, all intersecting streets, 75 feet signalized and 50 feet unsignalized (signals not mapped)
+        quote: or/multnomah/portland/trn-10.40.txt#L58
+        fail_quote: or/multnomah/portland/trn-10.40.txt#L57
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 150
+        fail_figure_ft: 75
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, Major City Traffic subject street, all intersecting streets, 150 feet signalized and 75 feet unsignalized (signals not mapped)
+        quote: or/multnomah/portland/trn-10.40.txt#L60
+        fail_quote: or/multnomah/portland/trn-10.40.txt#L59
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54

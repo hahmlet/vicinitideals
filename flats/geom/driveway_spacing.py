@@ -69,6 +69,20 @@ not only corners by a busier street (rulings.yaml
 ``2026-11-14-fairview-hold-every-corner``). A lot with two street directions
 (a corner, or one street bending: either may be one) is never shown clear
 there, and never fails on that ground alone.
+
+**Two figures by a condition not mapped** (an intersection rule's
+``fail_figure_ft``). Portland's TRN-10.40 Table 1 prints a District Collector's
+and a Major City Traffic street's separation twice, for a signalized and an
+unsignalized intersection, and no map holds signals: a pass clears the larger,
+a miss is short of the smaller, and between them the frontage is unread.
+
+**Only the lowest-classified frontage** (an entry's ``lowest_only``; Portland
+TRN-10.40 D.6, FOLLOWUPS 227). On a lot with more than one street frontage
+the driveway may use only the street of the lowest class, so the lot is
+answered on those frontages alone (:func:`lowest_frontages`): a busier
+frontage that clears does not clear the lot. Where a frontage is unread and
+no read frontage is of the lowest rank there is, which street is lowest is
+not known, and the lot is unread.
 """
 
 from __future__ import annotations
@@ -159,6 +173,28 @@ class IntersectionRule:
     unread_cross: frozenset[str] = frozenset()
     unread_cite: str = ""
     unread_quote: str = ""
+    #: The figure the fail bound takes where the code prints two by a
+    #: condition no map holds (Portland's signalized and unsignalized
+    #: intersections, TRN-10.40 Table 1): ``figure_ft`` the larger, for a
+    #: pass; this the smaller, for a miss. None: ``figure_ft`` both ways.
+    fail_figure_ft: float | None = None
+    fail_quote: str = ""
+
+    @property
+    def fail_ft(self) -> float:
+        return self.figure_ft if self.fail_figure_ft is None else self.fail_figure_ft
+
+
+@dataclass(frozen=True)
+class LowestOnly:
+    """A code that lets a lot with more than one frontage take its driveway
+    only from the lowest-classified street (``lowest_only``; Portland
+    TRN-10.40 D.6). ``order`` ranks the entry's class words, lowest 0; two
+    words of one rank are the same tier (either street serves)."""
+
+    order: Mapping[str, int]
+    cite: str
+    quote: str
 
 
 @dataclass(frozen=True)
@@ -238,6 +274,9 @@ class SpacingRules:
     #: The map's rank a street it leaves out takes where Metro and
     #: OpenStreetMap agree it is quiet (Gresham); None elsewhere.
     quiet_unlisted: QuietUnlisted | None = None
+    #: The driveway only on the lowest-classified frontage (Portland);
+    #: None elsewhere (any frontage that clears serves).
+    lowest_only: LowestOnly | None = None
 
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
@@ -252,6 +291,8 @@ class SpacingRules:
                 out.append((r.quote_also, None, r.cite))
             if r.unread_cross:
                 out.append((r.unread_quote, None, r.unread_cite))
+            if r.fail_figure_ft is not None:
+                out.append((r.fail_quote, r.fail_figure_ft, r.cite))
         for u in self.unread.values():
             out.append((u.quote, None, u.cite))
             if u.quote_also:
@@ -265,8 +306,10 @@ class SpacingRules:
             out.append((self.industrial.street_quote, None, self.industrial.cite))
         if self.corner_hold is not None:
             out.append((self.corner_hold.quote, None, self.corner_hold.cite))
-        if self.quiet_unlisted is not None:
+        if self.quiet_unlisted is not None and self.quiet_unlisted.held_quote:
             out.append((self.quiet_unlisted.held_quote, None, self.quiet_unlisted.held_cite))
+        if self.lowest_only is not None:
+            out.append((self.lowest_only.quote, None, self.lowest_only.cite))
         return out
 
     def class_of_rank(self, rank: int | None, spec: ClassSpec | None) -> str | None:
@@ -327,10 +370,16 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
                 frozenset(v.get("unread_cross") or ()),
                 str(v.get("unread_cite") or ""),
                 str(v.get("unread_quote") or ""),
+                None if v.get("fail_figure_ft") is None else float(v["fail_figure_ft"]),
+                str(v.get("fail_quote") or ""),
             )
         )
         if rules[-1].unread_cross and not rules[-1].unread_quote:
             raise ValueError(f"{layer}: unread_cross without unread_quote")
+        if rules[-1].fail_figure_ft is not None and (
+            not rules[-1].fail_quote or rules[-1].fail_figure_ft > rules[-1].figure_ft
+        ):
+            raise ValueError(f"{layer}: fail_figure_ft needs fail_quote and may not exceed figure_ft")
     applies = None
     if raw.get("applies"):
         a = raw["applies"]
@@ -358,6 +407,12 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if quiet.held_zones and not quiet.held_quote:
             raise ValueError(f"{layer}: unlisted_quiet held_zones without held_quote")
+    lowest = None
+    if raw.get("lowest_only"):
+        lo = raw["lowest_only"]
+        lowest = LowestOnly(
+            {str(k): int(v) for k, v in (lo.get("order") or {}).items()}, str(lo["cite"]), str(lo["quote"]),
+        )
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -371,6 +426,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         unread=unread,
         corner_hold=corner_hold,
         quiet_unlisted=quiet,
+        lowest_only=lowest,
     )
 
 
@@ -712,7 +768,7 @@ def chain_answer(
             if cross is None or cross in r.cross:
                 passing.append((station, r.figure_ft + _allowance(r.basis, half_width)))
             if cross is not None and cross in r.cross:
-                failing.append((station, r.figure_ft))
+                failing.append((station, r.fail_ft))
             # A rule the code adds beside a busier cross street and nothing
             # measures: never cleared within reach, never failed on.
             if r.unread_cross and (cross is None or cross in r.unread_cross):
@@ -806,6 +862,12 @@ def read_lot(
         answers.append(got)
         why.append(f"{cls}: {got} ({len(junctions)} intersection(s) in reach)")
     text = "; ".join(why)
+    if rules.lowest_only is not None and len(chains) >= 2:
+        allowed = lowest_frontages(classes, rules.lowest_only)
+        if allowed is None:
+            return UNREAD, text + "; lowest-classified frontage not read"
+        answers = [answers[i] for i in allowed]
+        text += f"; driveway only on the lowest-classified frontage ({rules.lowest_only.cite})"
     if CLEAR in answers and rules.corner_hold is not None and len(bearings) >= 2:
         # Two street directions: a corner (or a bend that may be one). The
         # code's controlled-intersection rule is not measured; held by ruling.
@@ -815,6 +877,22 @@ def read_lot(
     if all(a == BLOCKED for a in answers):
         return BLOCKED, text
     return UNREAD, text
+
+
+def lowest_frontages(classes: Sequence[str | None], lowest: LowestOnly) -> list[int] | None:
+    """The frontages (indices into ``classes``) a code that takes the
+    driveway only from the lowest-classified street lets it use; None where
+    that street is not known. A frontage whose class is unread, or a word
+    ``order`` does not rank, may be the lowest unless a read frontage is
+    already of the lowest rank there is (``order``'s least)."""
+    ranks = [None if c is None else lowest.order.get(c) for c in classes]
+    known = [r for r in ranks if r is not None]
+    if not known:
+        return None
+    low = min(known)
+    if None in ranks and low > min(lowest.order.values()):
+        return None
+    return [i for i, r in enumerate(ranks) if r == low]
 
 
 def half_widths_of(row: Mapping[str, Any]) -> dict[str, float]:
@@ -852,7 +930,9 @@ __all__ = [
     "UNREAD",
     "SpacingRules",
     "chain_answer",
+    "LowestOnly",
     "load_maps",
+    "lowest_frontages",
     "industrial_polygons",
     "industrial_reach",
     "load_rules",

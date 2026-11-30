@@ -971,6 +971,29 @@ datasets:
       Gresham's driveway rule names no class (corner_access_street: any), so
       no driveway reads these ranks, and it answers no local_street.
 
+  street_class_portland:
+    kind: arcgis
+    label: Portland TSP traffic classifications (Traffic Classes)
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Transportation_System_Plan/MapServer/4
+    geometry: polyline
+    fields: [TranPlanID, StreetName, Traffic]
+    serves: [or/multnomah/portland]
+    notes: >-
+      The adopted Transportation System Plan's street classifications
+      (Public/Transportation_System_Plan layer 4, "Traffic Classes"), the
+      same service as transit-streets.geojson (layer 3). Traffic, coded:
+      LS Local Service Traffic Street 28,965 lines, NC Neighborhood
+      Collector 3,962, MCT Major City Traffic Street 1,722, RT Regional
+      Trafficway 1,303, DC District Collector 1,180, TA Traffic Access
+      Street 740, RTMCT 263, N/A 684, UNK 27, blank 182 (counted
+      2026-11-29). It draws the local streets too. Read for PBOT
+      administrative rule TRN-10.40 (FOLLOWUPS 227): D.1 Table 1, a
+      driveway's separation from the property corner by the subject
+      street's class (flats/config/driveway_spacing.yaml), and D.6, access
+      only from the lowest-classified street (corner_access_street:
+      lowest_class). Matched to Metro's centrelines by position.
+
   # --- curbs and pavement widths (flats/geom/curbs.py) ----------------------
   # Where the fire truck stands (FOLLOWUPS 29): the hose's 150 ft
   # (OFC 503.1.1) is measured from 10 ft out from the near curb (Steph
