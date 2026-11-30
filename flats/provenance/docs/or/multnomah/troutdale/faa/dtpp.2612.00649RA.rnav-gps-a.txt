@@ -1,0 +1,66 @@
+PORTLAND,  OREGON                                        AL-649 (FAA)                                                     25275
+
+  APP CRS     Rwy Ldg      N/A                                                                   RNAV (GPS)-A
+              TDZE         N/A
+   019°       Apt Elev       39                                                           PORTLAND-TROUTDALE(TTD)
+
+  T        DME/DME RNP-0.3 NA.  When local altimeter setting              MISSED APPROACH: Climbing left turn to 4200
+  A        not received, use Portland Intl altimeter setting and          direct MILLL and on track 288° to BTG VORTAC
+           increase all MDA 40 feet.                                      and hold, continue climb-in-hold to 4200.
+
+                ATIS                   PORTLAND APP CON              TROUTDALE TOWER              GND CON          UNICOM
+              135.625                    124.35  299.2             120.9(CTAF)L     254.3           121.8           122.95
+
+    MISSED APCH FIX                                     288°
+                                                       (4.6)
+                                                                    MILLL
+  5 NM
+           345° 165°
+
+      BATTLE GROUND
+             BTG
+
+                                                                      (MAP)
+                                                                      APACE
+
+                                                              FAIYR            471
+                                                            3.4 NM to
+                                                             APACE
+
+                                                       (FAF)
+                                                     WOODD           019°
+
+                                                         2100
+         APACE 25 N                            (IF)        008°(5.7)
+     SA                M                     SSHAM
+    M
+           6500                                                                         ELEV               D
+                                                                                                 39
+
+                                                        Procedure NA for arrivals at
+                                              2900008°(6.5)GLARA on V448 southbound,
+                                      (IAF)             and V500 westbound.
+                                     GLARA
+
+                                                  4200      MILLL               BTG
+                                                                        tr
+       SSHAM                                                          288°
+                                                                                                           TWR
+                                WOODD                                                          V
+                                                                                          7
+                                                 FAIYR                                               5399 X 150
+   2900          008°                          3.4 NM to
+                                                 APACE
+                            2100        019°                           APACE
+
+                                            1180                                                019°
+
+                     5.7 NM               2.6 NM            3.4 NM
+
+ CATEGORY              A                 B                 C                 D
+                  1000-1   14       1040-1   12                                          REIL Rwys 7 and 25
+ CIRCLING       961 (1000-1   )1  1001 (1100-1   )1     1300-3     1261 (1300-3)         MIRL Rwy 7-25   L
+                             4                  2
+PORTLAND,  OREGON                                                                         PORTLAND-TROUTDALE(TTD)
+Orig-A  05MAR15                                       45°33'N-122°24'W
+                                                                                                 RNAV (GPS)-A
