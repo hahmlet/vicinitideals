@@ -775,6 +775,41 @@ overlays:
     coverage:
       clackamas_unincorporated: {grade: C, note: "Metro Title 3 as a proxy for the county WQRA map. OVER-flags: 709.02(A) excludes parcels inside CCSD No. 1 or SWMACC, which between them cover most of the urban unincorporated area this screen looks at, and neither district boundary is applied here. A flag that fires too often costs a read, not a lot"}
 
+  # The WQRAs the county's map leaves out (FOLLOWUPS 236, read 2026-11-30).
+  # "The text of Section 709 shall determine the boundaries of a WQRA", the
+  # WQRA Map is only "a reference", and "there may be WQRAs not shown on the
+  # WQRA Map" (709.02, #L44-L48), so Metro's Title 3 polygons above cannot
+  # say a lot is clear. The federal stream map (NHD HR, as over Canby, Sandy
+  # and Estacada) is laid beside them. Table 709-1 (#L27-L34) sets the
+  # vegetated corridor from the edge of bankfull stage by the resource's class
+  # and the slope beside it: a primary resource (rivers, perennial streams,
+  # intermittent streams draining more than 100 acres, #L21) 50 ft under 25
+  # percent slope, 200 ft where 25 percent or more runs 150 ft or more, the
+  # distance to the slope break plus 50 ft where it runs less; a secondary
+  # one (intermittent, 100 acres or less, #L23) 15 ft or 50 ft. Neither the
+  # drainage area nor the slope beside the stream is measured here, so every
+  # line is held at the widest, 200 ft. A FLAG, as clackamas_wqra is: 709.05
+  # prohibits no dwelling, and 709.06 asks for a construction management
+  # plan, a boundary verification and, inside the WQRA, a development permit.
+  - key: clackamas_wqra_nhd
+    name: "Clackamas County water quality resource area off the county's map -- within 200 ft of a stream on the federal map (ZDO 709.02, Table 709-1)"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [clackamas_unincorporated]
+    citation: "Clackamas ZDO 709.02: 'The WQRAD applies to all parcels containing a Water Quality Resource Area (WQRA)'; 'Rivers, perennial streams, intermittent streams draining more than 100 acres ... are primary protected water resources'; 'Intermittent streams draining 100 acres or less are secondary protected water resources'; Table 709-1: a primary resource with slope '≥ 25 percent for 150 feet or more' has a vegetated corridor of '200 feet' from the 'Edge of bankfull stage' (50 ft under 25 percent; secondary 15 ft or 50 ft); 'The text of Section 709 shall determine the boundaries of a WQRA'; 'there may be WQRAs not shown on the WQRA Map'; 709.05 prohibits no dwelling; 709.06 requires a construction management plan, WQRA Boundary Verification and a WQRA Development Permit. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L23,L25,L27-L34,L44-L48,L154-L192"
+    confidence: needs_verification
+    coverage:
+      clackamas_unincorporated: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) inside the urban county box, buffered 200 ft, the widest Table 709-1 corridor, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft), and across a parallel improved public road, which 709.02(5) makes the WQRA's edge. UNDER-reaches by half the channel's width, the line being the centre and the corridor measured from the bankfull edge (the wide rivers are clackamas_wqra_nhd_area's). Wetlands, lakes and springs are not on this layer. A flag: a closer look too many, never a pass. FOLLOWUPS 236"}
+  - key: clackamas_wqra_nhd_area
+    name: "Clackamas County water quality resource area off the county's map -- within 200 ft of a river's area on the federal map (ZDO 709.02, Table 709-1)"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [clackamas_unincorporated]
+    citation: "Clackamas ZDO 709.02: 'Rivers ... are primary protected water resources'; Table 709-1: '200 feet' from the 'Edge of bankfull stage' where slope '≥ 25 percent for 150 feet or more' (50 ft under 25 percent); 'there may be WQRAs not shown on the WQRA Map'. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L27-L34,L48"
+    confidence: needs_verification
+    coverage:
+      clackamas_unincorporated: {grade: C, note: "NHD HR StreamRiver area polygons inside the urban county box, buffered 200 ft from their edge, the bank at map scale standing in for the edge of bankfull stage. FOLLOWUPS 236"}
+
   # ZDO 1003.02, mass movement hazard areas (FOLLOWUPS 204, Section 1003 read
   # whole 2026-11-18), held the way Oregon City's geologic hazards are
   # (oregon_city_geohazard, _core): the mapped ground is CARVED and the lot
