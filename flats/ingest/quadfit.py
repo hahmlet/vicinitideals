@@ -3652,7 +3652,8 @@ def with_driveway_spacing(
             )
             industrial[layer_id] = driveway_spacing.industrial_reach(network, polygons, spec.reach_ft)
     for row in reached:
-        spacing = rules[_layer_id(row)]
+        # A zone whose own code relieves the corner clearance (Beaverton S12).
+        spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         try:
             bearings = tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]"))
         except (TypeError, ValueError):
