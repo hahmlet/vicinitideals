@@ -385,6 +385,32 @@ CLASS_MAPS: dict[str, ClassSpec] = {
             "Freeway (ODOT)": 8,
         },
     ),
+    # Happy Valley 16.44.120.B.4.b.iv: "Lots and parcels with more than one
+    # frontage shall access the street with the lowest street classification
+    # in the Transportation System Plan" (FOLLOWUPS 100(b)). The March 2023
+    # TSP's Figure 8-3, published only as a picture, traced onto Metro's
+    # centrelines (``traced``; the file's ``source`` says how). The order is
+    # the TSP's own, busiest first in Table 8-2 and the figure's legend
+    # (tsp.functional-class.txt#L10-L16,L442-L453): Expressway, Major
+    # Arterial, Minor Arterial, Collector, Neighborhood, Local. The figure
+    # draws its local streets too, so a line it does not draw ("Undrawn":
+    # built since, or left out) and a private road ("Private") rank nothing:
+    # unread, never local (no ``unlisted``; the TSP prints no catch-all).
+    "street_class_happy_valley": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Local": 0,
+            "Neighborhood": 1,
+            "Collector": 2,
+            "Minor Arterial": 3,
+            "Major Arterial": 4,
+            "Expressway": 5,
+        },
+        traced="or/clackamas/happy-valley/street-class.geojson",
+        serves=("or/clackamas/happy-valley",),
+    ),
     # Milwaukie MMC 19.708.1.D.3 dedicates a street "in accordance with the
     # Public Works Standards", and D.2 designs it "according to their modal
     # functional classifications in the TSP"; PWS 5.0030 prints the

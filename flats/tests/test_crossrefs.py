@@ -801,6 +801,11 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # street classes EMC 16.116.010 spaces driveways by: a plan, numbered
         # by figure, not a codified chapter (estacada-tsp, 2026-11-29).
         "or/clackamas/estacada/tsp.functional-class.txt",
+        # Happy Valley's March 2023 TSP functional classification, the street
+        # classes 16.44.120.B.4.b.iv's lowest-class access reads: a plan,
+        # numbered by figure, not a codified chapter (yg-drive-street,
+        # FOLLOWUPS 100(b), 2026-11-29).
+        "or/clackamas/happy-valley/tsp.functional-class.txt",
         # The same TSP's roadway cross sections, Exhibits 6-9, and Milwaukie's
         # Public Works Standards Section 5, which MMC 19.708.2 hands every
         # street's cross section to: a plan and a design manual, numbered by
