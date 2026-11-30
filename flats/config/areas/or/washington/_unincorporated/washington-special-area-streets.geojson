@@ -1,0 +1,9203 @@
+{
+ "type": "FeatureCollection",
+ "name": "washington_special_area_streets",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2913"
+  }
+ },
+ "source": {
+  "map": "Washington County Transportation System Plan, Special Area Street Overlay (CDC 300-1.5 D), as the county publishes it: LUT_PDS/TSP_Layers MapServer layer 8, 'Special Area Streets' (https://gispub.co.washington.or.us/server/rest/services/LUT_PDS/TSP_Layers/MapServer/8), queried where 1=1 with outSR 2913 on 2026-11-30, and its 149 features of the three types 501-8.1 E names (Special Area Neighborhood Route, Commercial Street and Local Street, built and proposed) saved unchanged but for coordinates rounded to 0.01 ft. Raw response sha256 c30276d95954da441675dd8d4ca25c24db71c9d190a5407102814a48f02f7616. The layer's metadata cites the 2015 TSP User's Guide, Figures 3-11 to 3-13; the TSP in force is dated 2024-11-18, and this file has not been checked against that plan's overlay maps.",
+  "quote": "or/washington/_unincorporated/501/501-8.txt#L84-L88",
+  "inputs": {
+   "streets": "TSP_Layers layer 8, fields OBJECTID and TYPE. Of its 161 features the 12 Special Area Collectors (11 built, 1 proposed) are left out: 501-8.1 E does not name them, and 501-8.2 H's 9 ft easement on a Special Area Collector reaches only 'development in a Transit Oriented District' (501/501-8.txt#L169-L171), which the TO zone blocks hold whole on sidewalk_easement.",
+   "corridors": "TSP_Layers layer 9, 'Special Area Streets Corridors' (13 polygons; 7 of a Special Area type), NOT held here: on the 2026-11-28 splice no unincorporated lot that touches one is in a zone whose pod is not RED (4 TO:R24-40, 4 TO:R12-18, 2 TO:BUS red; 1 TO:R24-40 yellow)."
+  },
+  "traced_by": "Claude (FOLLOWUPS 222 more-222-left worker)",
+  "traced_on": "2026-11-30",
+  "drawn": false,
+  "how": "Not traced: the county's own published line work, the three named types kept, proposed streets included (a proposed Special Area street is a designated one on the overlay map, and a lot it will front takes the easement when it develops). The lines are street centrelines, so the drawn area's within_ft (60) is the reach of 'adjacent to' from a centreline: unincorporated lots that abut one of these streets lie 10 to 36 ft from it (a sample of eight 2026-11-28 greens: 19.9 to 35.7 ft; all taxlots within 90 ft, histogram in 5 ft bins peaking at 20-25 ft). EDGE_FT 0: the 60 ft already stands well past every abutting lot measured.",
+  "counts": {
+   "features": {
+    "Special Area Commercial Street": 11,
+    "Special Area Neighborhood Route": 26,
+    "Special Area Local Street": 83,
+    "Proposed Special Area Neighborhood Route": 7,
+    "Proposed Special Area Local Street": 19,
+    "Proposed Special Area Commercial Street": 3
+   },
+   "length_ft": {
+    "Special Area Commercial Street": 9847,
+    "Special Area Neighborhood Route": 15186,
+    "Special Area Local Street": 34192,
+    "Proposed Special Area Neighborhood Route": 4029,
+    "Proposed Special Area Local Street": 12186,
+    "Proposed Special Area Commercial Street": 5719
+   },
+   "washington_unincorporated_non_TO_greens_within_60_ft_2026_11_28_splice": {
+    "R-5": 8,
+    "R-9": 8
+   },
+   "note": "with the collectors as well, 60 ft and 90 ft both reach 18 (R-5 10, R-9 8)"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 1, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 1,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617309.23,
+      679013.61
+     ],
+     [
+      7616575.73,
+      679596.11
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 2, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 2,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617431.23,
+      678933.11
+     ],
+     [
+      7617309.23,
+      679013.61
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 3, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 3,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7599223.66,
+      680274.06
+     ],
+     [
+      7599282.56,
+      680272.9
+     ],
+     [
+      7599306.28,
+      680272.42
+     ],
+     [
+      7599339.97,
+      680270.29
+     ],
+     [
+      7599353.02,
+      680267.91
+     ],
+     [
+      7599366.07,
+      680265.3
+     ],
+     [
+      7599378.65,
+      680261.98
+     ],
+     [
+      7599389.2,
+      680258.99
+     ],
+     [
+      7599394.2,
+      680257.36
+     ],
+     [
+      7599399.2,
+      680255.67
+     ],
+     [
+      7599404.2,
+      680253.86
+     ],
+     [
+      7599408.7,
+      680251.99
+     ],
+     [
+      7599413.7,
+      680249.99
+     ],
+     [
+      7599418.7,
+      680247.99
+     ],
+     [
+      7599423.2,
+      680245.86
+     ],
+     [
+      7599428.2,
+      680243.61
+     ],
+     [
+      7599432.7,
+      680241.3
+     ],
+     [
+      7599437.2,
+      680238.92
+     ],
+     [
+      7599441.7,
+      680236.49
+     ],
+     [
+      7599446.2,
+      680233.92
+     ],
+     [
+      7599451.2,
+      680231.36
+     ],
+     [
+      7599455.2,
+      680228.61
+     ],
+     [
+      7599459.7,
+      680225.86
+     ],
+     [
+      7599464.2,
+      680223.05
+     ],
+     [
+      7599468.7,
+      680220.11
+     ],
+     [
+      7599472.7,
+      680217.11
+     ],
+     [
+      7599477.2,
+      680214.05
+     ],
+     [
+      7599481.2,
+      680210.86
+     ],
+     [
+      7599485.2,
+      680207.67
+     ],
+     [
+      7600269.38,
+      679596.54
+     ],
+     [
+      7600304.66,
+      679564.06
+     ],
+     [
+      7600349.97,
+      679523.27
+     ],
+     [
+      7600372.05,
+      679502.28
+     ],
+     [
+      7600376.48,
+      679498.22
+     ],
+     [
+      7600400.02,
+      679458.98
+     ],
+     [
+      7600414.4,
+      679406.67
+     ],
+     [
+      7600414.4,
+      679305.98
+     ],
+     [
+      7600406.37,
+      679055.09
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 4, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 4,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609135.98,
+      685604.52
+     ],
+     [
+      7609136.05,
+      685606.61
+     ],
+     [
+      7609147.72,
+      685993.05
+     ],
+     [
+      7609148.71,
+      686008.17
+     ],
+     [
+      7609150.2,
+      686023.22
+     ],
+     [
+      7609152.19,
+      686038.27
+     ],
+     [
+      7609154.67,
+      686053.19
+     ],
+     [
+      7609158.16,
+      686067.99
+     ],
+     [
+      7609161.65,
+      686082.73
+     ],
+     [
+      7609165.64,
+      686097.28
+     ],
+     [
+      7609170.63,
+      686111.71
+     ],
+     [
+      7609175.62,
+      686125.95
+     ],
+     [
+      7609181.61,
+      686140.0
+     ],
+     [
+      7609187.6,
+      686153.87
+     ],
+     [
+      7609194.09,
+      686167.48
+     ],
+     [
+      7609201.08,
+      686180.23
+     ],
+     [
+      7609336.37,
+      686357.39
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 5, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 5,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609477.3,
+      685598.85
+     ],
+     [
+      7609483.94,
+      686029.63
+     ],
+     [
+      7609590.34,
+      686167.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 6, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 6,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610239.9,
+      685431.55
+     ],
+     [
+      7610257.34,
+      685936.84
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 7, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 7,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7611065.28,
+      686573.48
+     ],
+     [
+      7610488.8,
+      686598.9
+     ],
+     [
+      7610455.74,
+      686598.93
+     ],
+     [
+      7610443.76,
+      686597.37
+     ],
+     [
+      7610431.78,
+      686594.25
+     ],
+     [
+      7610421.88,
+      686590.08
+     ],
+     [
+      7610411.99,
+      686583.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 8, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 8,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7613554.92,
+      683062.6
+     ],
+     [
+      7613398.42,
+      682600.35
+     ],
+     [
+      7612798.63,
+      682808.44
+     ],
+     [
+      7612606.91,
+      682879.89
+     ],
+     [
+      7612543.25,
+      682922.43
+     ],
+     [
+      7612516.13,
+      682970.9
+     ],
+     [
+      7612512.02,
+      683002.94
+     ],
+     [
+      7612513.67,
+      683296.27
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 16, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 16,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617309.23,
+      679013.61
+     ],
+     [
+      7616973.23,
+      678924.67
+     ],
+     [
+      7616445.73,
+      678994.42
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 19, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 19,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7620419.74,
+      682366.49
+     ],
+     [
+      7619863.74,
+      682384.43
+     ],
+     [
+      7619091.74,
+      682413.55
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 20, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 20,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619091.74,
+      682413.55
+     ],
+     [
+      7618445.24,
+      682437.93
+     ],
+     [
+      7617784.74,
+      682459.86
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 23, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 23,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619084.12,
+      682052.63
+     ],
+     [
+      7619070.61,
+      681634.83
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 24, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 24,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619091.74,
+      682413.55
+     ],
+     [
+      7619084.24,
+      682112.36
+     ],
+     [
+      7619084.12,
+      682052.63
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 25, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 25,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619095.24,
+      682533.55
+     ],
+     [
+      7619091.74,
+      682413.55
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 26, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 26,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619104.74,
+      682915.18
+     ],
+     [
+      7619100.74,
+      682758.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 27, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 27,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619110.74,
+      683153.97
+     ],
+     [
+      7619110.74,
+      683152.55
+     ],
+     [
+      7619110.74,
+      683150.24
+     ],
+     [
+      7619110.74,
+      683147.87
+     ],
+     [
+      7619110.74,
+      683145.55
+     ],
+     [
+      7619110.74,
+      683143.24
+     ],
+     [
+      7619110.74,
+      683140.93
+     ],
+     [
+      7619110.74,
+      683138.05
+     ],
+     [
+      7619104.74,
+      682915.18
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 28, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 28,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7620385.07,
+      681606.48
+     ],
+     [
+      7620367.44,
+      681595.57
+     ],
+     [
+      7620346.04,
+      681590.12
+     ],
+     [
+      7620216.77,
+      681592.21
+     ],
+     [
+      7619679.39,
+      681613.18
+     ],
+     [
+      7619112.81,
+      681633.12
+     ],
+     [
+      7619070.61,
+      681634.83
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 29, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 29,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7608153.72,
+      687250.5
+     ],
+     [
+      7608360.72,
+      687553.19
+     ],
+     [
+      7608535.72,
+      687433.12
+     ],
+     [
+      7608545.72,
+      687426.94
+     ],
+     [
+      7608550.72,
+      687423.94
+     ],
+     [
+      7608555.72,
+      687421.06
+     ],
+     [
+      7608561.22,
+      687418.25
+     ],
+     [
+      7608566.22,
+      687415.5
+     ],
+     [
+      7608571.72,
+      687412.87
+     ],
+     [
+      7608577.22,
+      687410.31
+     ],
+     [
+      7608582.72,
+      687407.87
+     ],
+     [
+      7608588.22,
+      687405.5
+     ],
+     [
+      7608593.72,
+      687403.25
+     ],
+     [
+      7608599.22,
+      687401.06
+     ],
+     [
+      7608604.72,
+      687399.0
+     ],
+     [
+      7608610.22,
+      687397.06
+     ],
+     [
+      7608615.72,
+      687395.19
+     ],
+     [
+      7608621.72,
+      687393.37
+     ],
+     [
+      7608627.22,
+      687391.75
+     ],
+     [
+      7608633.22,
+      687390.12
+     ],
+     [
+      7608638.72,
+      687388.69
+     ],
+     [
+      7608644.72,
+      687387.31
+     ],
+     [
+      7608650.22,
+      687386.06
+     ],
+     [
+      7608656.22,
+      687384.87
+     ],
+     [
+      7608662.22,
+      687383.81
+     ],
+     [
+      7608668.22,
+      687382.81
+     ],
+     [
+      7608673.72,
+      687382.0
+     ],
+     [
+      7608679.72,
+      687381.19
+     ],
+     [
+      7608685.72,
+      687380.56
+     ],
+     [
+      7608691.72,
+      687380.0
+     ],
+     [
+      7608697.72,
+      687379.56
+     ],
+     [
+      7608703.72,
+      687379.19
+     ],
+     [
+      7608709.22,
+      687378.94
+     ],
+     [
+      7608715.22,
+      687378.81
+     ],
+     [
+      7608721.22,
+      687378.81
+     ],
+     [
+      7608727.22,
+      687378.87
+     ],
+     [
+      7608733.22,
+      687379.06
+     ],
+     [
+      7608739.22,
+      687379.31
+     ],
+     [
+      7608745.22,
+      687379.69
+     ],
+     [
+      7608955.47,
+      687373.96
+     ],
+     [
+      7609206.39,
+      687369.55
+     ],
+     [
+      7609457.32,
+      687362.51
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 30, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 30,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609457.32,
+      687362.51
+     ],
+     [
+      7609455.22,
+      687322.37
+     ],
+     [
+      7609455.22,
+      687314.44
+     ],
+     [
+      7609455.22,
+      687306.44
+     ],
+     [
+      7609455.22,
+      687298.5
+     ],
+     [
+      7609454.72,
+      687290.56
+     ],
+     [
+      7609454.72,
+      687282.56
+     ],
+     [
+      7609454.22,
+      687274.62
+     ],
+     [
+      7609453.22,
+      687266.69
+     ],
+     [
+      7609452.72,
+      687258.75
+     ],
+     [
+      7609451.72,
+      687250.87
+     ],
+     [
+      7609450.22,
+      687242.94
+     ],
+     [
+      7609449.22,
+      687235.06
+     ],
+     [
+      7609447.72,
+      687227.25
+     ],
+     [
+      7609446.22,
+      687219.44
+     ],
+     [
+      7609444.72,
+      687211.62
+     ],
+     [
+      7609442.72,
+      687203.87
+     ],
+     [
+      7609440.72,
+      687196.12
+     ],
+     [
+      7609438.72,
+      687188.44
+     ],
+     [
+      7609436.72,
+      687180.75
+     ],
+     [
+      7609434.22,
+      687173.12
+     ],
+     [
+      7609431.72,
+      687165.56
+     ],
+     [
+      7609429.22,
+      687158.0
+     ],
+     [
+      7609426.72,
+      687150.56
+     ],
+     [
+      7609423.72,
+      687143.06
+     ],
+     [
+      7609420.72,
+      687135.69
+     ],
+     [
+      7609417.72,
+      687128.37
+     ],
+     [
+      7609414.22,
+      687121.06
+     ],
+     [
+      7609411.22,
+      687113.87
+     ],
+     [
+      7609407.72,
+      687106.69
+     ],
+     [
+      7609403.72,
+      687099.56
+     ],
+     [
+      7609399.22,
+      687090.87
+     ],
+     [
+      7609384.22,
+      687063.19
+     ],
+     [
+      7609371.72,
+      687039.19
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 31, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 31,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609371.72,
+      687039.19
+     ],
+     [
+      7609370.72,
+      687037.19
+     ],
+     [
+      7609369.72,
+      687035.37
+     ],
+     [
+      7609368.22,
+      687033.37
+     ],
+     [
+      7609366.72,
+      687031.5
+     ],
+     [
+      7609365.22,
+      687029.62
+     ],
+     [
+      7609364.22,
+      687027.75
+     ],
+     [
+      7609362.72,
+      687025.81
+     ],
+     [
+      7609361.72,
+      687023.81
+     ],
+     [
+      7609360.22,
+      687021.87
+     ],
+     [
+      7609359.22,
+      687019.87
+     ],
+     [
+      7609358.22,
+      687017.87
+     ],
+     [
+      7609357.22,
+      687015.81
+     ],
+     [
+      7609356.22,
+      687013.75
+     ],
+     [
+      7609354.72,
+      687011.69
+     ],
+     [
+      7609354.22,
+      687009.62
+     ],
+     [
+      7609353.22,
+      687007.5
+     ],
+     [
+      7609352.22,
+      687005.37
+     ],
+     [
+      7609351.22,
+      687003.25
+     ],
+     [
+      7609126.72,
+      686516.06
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 32, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 32,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610410.47,
+      687063.1
+     ],
+     [
+      7610409.72,
+      687063.12
+     ],
+     [
+      7610252.22,
+      687068.62
+     ],
+     [
+      7609928.89,
+      687076.11
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 33, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 33,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609928.89,
+      687076.11
+     ],
+     [
+      7609928.22,
+      687076.12
+     ],
+     [
+      7609476.22,
+      687086.5
+     ],
+     [
+      7609473.72,
+      687086.5
+     ],
+     [
+      7609471.22,
+      687086.5
+     ],
+     [
+      7609468.72,
+      687086.44
+     ],
+     [
+      7609466.72,
+      687086.31
+     ],
+     [
+      7609464.22,
+      687086.12
+     ],
+     [
+      7609462.22,
+      687085.94
+     ],
+     [
+      7609459.72,
+      687085.75
+     ],
+     [
+      7609457.22,
+      687085.44
+     ],
+     [
+      7609455.22,
+      687085.12
+     ],
+     [
+      7609452.72,
+      687084.81
+     ],
+     [
+      7609450.72,
+      687084.37
+     ],
+     [
+      7609448.22,
+      687084.0
+     ],
+     [
+      7609446.22,
+      687083.5
+     ],
+     [
+      7609443.72,
+      687083.0
+     ],
+     [
+      7609441.72,
+      687082.44
+     ],
+     [
+      7609439.22,
+      687081.87
+     ],
+     [
+      7609437.22,
+      687081.25
+     ],
+     [
+      7609434.72,
+      687080.56
+     ],
+     [
+      7609432.72,
+      687079.87
+     ],
+     [
+      7609430.72,
+      687079.12
+     ],
+     [
+      7609428.22,
+      687078.31
+     ],
+     [
+      7609426.22,
+      687077.5
+     ],
+     [
+      7609424.22,
+      687076.69
+     ],
+     [
+      7609421.72,
+      687075.75
+     ],
+     [
+      7609419.72,
+      687074.81
+     ],
+     [
+      7609417.72,
+      687073.87
+     ],
+     [
+      7609415.72,
+      687072.87
+     ],
+     [
+      7609413.72,
+      687071.81
+     ],
+     [
+      7609411.72,
+      687070.75
+     ],
+     [
+      7609409.72,
+      687069.62
+     ],
+     [
+      7609407.22,
+      687068.5
+     ],
+     [
+      7609405.72,
+      687067.31
+     ],
+     [
+      7609403.72,
+      687066.12
+     ],
+     [
+      7609401.72,
+      687064.87
+     ],
+     [
+      7609399.72,
+      687063.56
+     ],
+     [
+      7609397.72,
+      687062.25
+     ],
+     [
+      7609395.72,
+      687060.94
+     ],
+     [
+      7609394.22,
+      687059.5
+     ],
+     [
+      7609392.22,
+      687058.12
+     ],
+     [
+      7609390.22,
+      687056.69
+     ],
+     [
+      7609388.72,
+      687055.19
+     ],
+     [
+      7609386.72,
+      687053.69
+     ],
+     [
+      7609385.22,
+      687052.12
+     ],
+     [
+      7609383.22,
+      687050.56
+     ],
+     [
+      7609381.72,
+      687049.0
+     ],
+     [
+      7609380.22,
+      687047.37
+     ],
+     [
+      7609378.72,
+      687045.69
+     ],
+     [
+      7609376.72,
+      687044.0
+     ],
+     [
+      7609375.22,
+      687042.31
+     ],
+     [
+      7609373.72,
+      687040.56
+     ],
+     [
+      7609371.72,
+      687039.19
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 34, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 34,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619100.74,
+      682758.8
+     ],
+     [
+      7619095.24,
+      682533.55
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 35, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 35,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7611014.88,
+      687043.27
+     ],
+     [
+      7610410.48,
+      687063.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 36, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 36,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610410.48,
+      687063.1
+     ],
+     [
+      7610410.47,
+      687063.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 37, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 37,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610416.04,
+      687336.62
+     ],
+     [
+      7609970.8,
+      687348.96
+     ],
+     [
+      7609714.76,
+      687357.19
+     ],
+     [
+      7609457.32,
+      687362.51
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 38, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 38,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7615313.5,
+      683437.31
+     ],
+     [
+      7615320.5,
+      683573.62
+     ],
+     [
+      7615325.5,
+      683674.94
+     ],
+     [
+      7615330,
+      683762.06
+     ],
+     [
+      7615454.5,
+      683753.88
+     ],
+     [
+      7615555.5,
+      683749.88
+     ],
+     [
+      7615639,
+      683736
+     ],
+     [
+      7615744,
+      683702.31
+     ],
+     [
+      7615793.5,
+      683684.31
+     ],
+     [
+      7615819.5,
+      683765.75
+     ],
+     [
+      7615829.5,
+      683821.31
+     ],
+     [
+      7615836.5,
+      683993.31
+     ],
+     [
+      7615840.5,
+      684513.31
+     ],
+     [
+      7615840.5,
+      684518.12
+     ],
+     [
+      7615841,
+      684521.75
+     ],
+     [
+      7615841,
+      684525.44
+     ],
+     [
+      7615841.5,
+      684529.06
+     ],
+     [
+      7615842,
+      684532.69
+     ],
+     [
+      7615842.5,
+      684536.25
+     ],
+     [
+      7615843,
+      684539.88
+     ],
+     [
+      7615844,
+      684543.5
+     ],
+     [
+      7615844.5,
+      684547.12
+     ],
+     [
+      7615845.5,
+      684550.69
+     ],
+     [
+      7615846.5,
+      684554.25
+     ],
+     [
+      7615847,
+      684557.81
+     ],
+     [
+      7615848,
+      684561.38
+     ],
+     [
+      7615849,
+      684564.88
+     ],
+     [
+      7615850.5,
+      684568.38
+     ],
+     [
+      7615851.5,
+      684571.88
+     ],
+     [
+      7615852.5,
+      684575.31
+     ],
+     [
+      7615854,
+      684578.75
+     ],
+     [
+      7615855.5,
+      684582.19
+     ],
+     [
+      7615856.5,
+      684585.56
+     ],
+     [
+      7615858,
+      684588.94
+     ],
+     [
+      7615859,
+      684592.31
+     ],
+     [
+      7615860.5,
+      684595.69
+     ],
+     [
+      7615862.5,
+      684598.94
+     ],
+     [
+      7615864,
+      684602.19
+     ],
+     [
+      7615866,
+      684605.44
+     ],
+     [
+      7615867.5,
+      684608.62
+     ],
+     [
+      7615869.5,
+      684611.81
+     ],
+     [
+      7615871.5,
+      684614.94
+     ],
+     [
+      7615873.5,
+      684618.06
+     ],
+     [
+      7615875.5,
+      684621.19
+     ],
+     [
+      7615877.5,
+      684624.19
+     ],
+     [
+      7615879.5,
+      684627.19
+     ],
+     [
+      7615881.5,
+      684630.12
+     ],
+     [
+      7615884,
+      684633.06
+     ],
+     [
+      7615885.5,
+      684635.94
+     ],
+     [
+      7615888,
+      684638.88
+     ],
+     [
+      7615890.5,
+      684641.62
+     ],
+     [
+      7615893,
+      684644.38
+     ],
+     [
+      7615895.5,
+      684647.12
+     ],
+     [
+      7615898,
+      684649.88
+     ],
+     [
+      7615900.5,
+      684652.5
+     ],
+     [
+      7615903,
+      684655
+     ],
+     [
+      7615905.5,
+      684657.5
+     ],
+     [
+      7615908.5,
+      684660
+     ],
+     [
+      7615911,
+      684662.44
+     ],
+     [
+      7615914,
+      684664.81
+     ],
+     [
+      7615916,
+      684667.19
+     ],
+     [
+      7615919,
+      684669.44
+     ],
+     [
+      7616006,
+      684737.25
+     ],
+     [
+      7616014.5,
+      685137.12
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 39, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 39,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597911.81,
+      681600.02
+     ],
+     [
+      7597908.21,
+      681475.41
+     ],
+     [
+      7597905.17,
+      681430.27
+     ],
+     [
+      7597900.46,
+      681385.41
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 40, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 40,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597911.81,
+      681600.02
+     ],
+     [
+      7597913.75,
+      681633.25
+     ],
+     [
+      7597922.61,
+      681798.57
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 41, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 41,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597900.46,
+      681385.41
+     ],
+     [
+      7598019.96,
+      681379.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 42, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 42,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619070.61,
+      681634.83
+     ],
+     [
+      7619081.74,
+      681315.68
+     ],
+     [
+      7619080.93,
+      681313.64
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 43, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 43,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616041,
+      683621.94
+     ],
+     [
+      7616004,
+      683622.94
+     ],
+     [
+      7615927,
+      683637.69
+     ],
+     [
+      7615910.5,
+      683640.81
+     ],
+     [
+      7615837.5,
+      683668.56
+     ],
+     [
+      7615793.5,
+      683684.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 44, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 44,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616041,
+      683621.94
+     ],
+     [
+      7616037.5,
+      683537.69
+     ],
+     [
+      7616037.5,
+      683535.88
+     ],
+     [
+      7616033.5,
+      683450.38
+     ],
+     [
+      7616033.5,
+      683436.56
+     ],
+     [
+      7616031.5,
+      683367.06
+     ],
+     [
+      7616028,
+      683307
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 45, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 45,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597188.19,
+      681891.61
+     ],
+     [
+      7597182.19,
+      681899.61
+     ],
+     [
+      7597142.19,
+      681907.61
+     ],
+     [
+      7597116.19,
+      681905.61
+     ],
+     [
+      7597108.19,
+      681901.61
+     ],
+     [
+      7597104.19,
+      681881.61
+     ],
+     [
+      7597093.5,
+      681621.75
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 46, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 46,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597467,
+      681972.12
+     ],
+     [
+      7597447,
+      681924.31
+     ],
+     [
+      7597438.0,
+      681895.75
+     ],
+     [
+      7597431.5,
+      681870.62
+     ],
+     [
+      7597428.5,
+      681844.81
+     ],
+     [
+      7597425.0,
+      681727.81
+     ],
+     [
+      7597418.5,
+      681615.13
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 47, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 47,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597662.27,
+      681718.89
+     ],
+     [
+      7597674.0,
+      681698.31
+     ],
+     [
+      7597689.0,
+      681657.94
+     ],
+     [
+      7597689.0,
+      681636.62
+     ],
+     [
+      7597703.0,
+      681605.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 48, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 48,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597703.0,
+      681605.31
+     ],
+     [
+      7597700.5,
+      681381.94
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 49, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 49,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597093.5,
+      681621.75
+     ],
+     [
+      7597093.5,
+      681591.69
+     ],
+     [
+      7597094.5,
+      681574.88
+     ],
+     [
+      7597104.0,
+      681528.56
+     ],
+     [
+      7597106.0,
+      681503.63
+     ],
+     [
+      7597101.0,
+      681393.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 50, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 50,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597101.0,
+      681393.31
+     ],
+     [
+      7596932,
+      681398.75
+     ],
+     [
+      7596906.0,
+      681403.31
+     ],
+     [
+      7596889.5,
+      681410.19
+     ],
+     [
+      7596874.5,
+      681419.81
+     ],
+     [
+      7596861.5,
+      681431.87
+     ],
+     [
+      7596850.5,
+      681446.13
+     ],
+     [
+      7596842.5,
+      681462.0
+     ],
+     [
+      7596837.5,
+      681479.12
+     ],
+     [
+      7596835.5,
+      681507.88
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 51, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 51,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597101.0,
+      681393.31
+     ],
+     [
+      7597098.95,
+      681235.58
+     ],
+     [
+      7597097.43,
+      681185.73
+     ],
+     [
+      7597088.5,
+      681147.63
+     ],
+     [
+      7597063.0,
+      681099.75
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 52, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 52,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596210.19,
+      681500.18
+     ],
+     [
+      7596199.5,
+      681059.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 53, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 53,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597168.5,
+      681037.94
+     ],
+     [
+      7597115.85,
+      681064.58
+     ],
+     [
+      7597060.69,
+      681100.49
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 54, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 54,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597063.0,
+      681099.75
+     ],
+     [
+      7597056.4,
+      681041.82
+     ],
+     [
+      7597034.5,
+      680866.75
+     ],
+     [
+      7597006.5,
+      680871.69
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 55, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 55,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596199.5,
+      681059.0
+     ],
+     [
+      7596327.5,
+      680869.75
+     ],
+     [
+      7596359.5,
+      680819.06
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 56, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 56,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596359.5,
+      680819.06
+     ],
+     [
+      7596328.5,
+      680798.63
+     ],
+     [
+      7596297.09,
+      680782.86
+     ],
+     [
+      7596279.29,
+      680774.06
+     ],
+     [
+      7596255.5,
+      680762.31
+     ],
+     [
+      7596235.76,
+      680754.65
+     ],
+     [
+      7596209.71,
+      680744.63
+     ],
+     [
+      7596185.51,
+      680735.51
+     ],
+     [
+      7596169.89,
+      680731.58
+     ],
+     [
+      7596143.0,
+      680725.19
+     ],
+     [
+      7596129.5,
+      680723.37
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 57, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 57,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       7597148.53,
+       680642.19
+      ],
+      [
+       7597148.52,
+       680641.89
+      ]
+     ],
+     [
+      [
+       7597148.53,
+       680642.19
+      ],
+      [
+       7597146.19,
+       680543.05
+      ]
+     ],
+     [
+      [
+       7597148.53,
+       680642.58
+      ],
+      [
+       7597148.53,
+       680642.19
+      ]
+     ],
+     [
+      [
+       7597168.5,
+       681037.94
+      ],
+      [
+       7597160.19,
+       680979.92
+      ],
+      [
+       7597158.16,
+       680922.64
+      ],
+      [
+       7597154.96,
+       680832.09
+      ],
+      [
+       7597148.53,
+       680642.19
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 58, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 58,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597420.5,
+      680530.87
+     ],
+     [
+      7597202.09,
+      680537.88
+     ],
+     [
+      7597145.5,
+      680541.87
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 59, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 59,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596561.19,
+      680625.36
+     ],
+     [
+      7596556.5,
+      680441.81
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 60, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 60,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596556.5,
+      680441.81
+     ],
+     [
+      7596542.57,
+      680439.76
+     ],
+     [
+      7596514.55,
+      680435.6
+     ],
+     [
+      7596488.36,
+      680432.92
+     ],
+     [
+      7596460.81,
+      680431.31
+     ],
+     [
+      7596434.09,
+      680431.03
+     ],
+     [
+      7596404.8,
+      680432.04
+     ],
+     [
+      7596377.5,
+      680433.19
+     ],
+     [
+      7596348.94,
+      680435.5
+     ],
+     [
+      7596319.67,
+      680439.06
+     ],
+     [
+      7596237.77,
+      680456.0
+     ],
+     [
+      7596183.5,
+      680469.62
+     ],
+     [
+      7596177.55,
+      680473.76
+     ],
+     [
+      7596172.5,
+      680478.75
+     ],
+     [
+      7596170.0,
+      680482.88
+     ],
+     [
+      7596168.5,
+      680487.25
+     ],
+     [
+      7596138.5,
+      680669.69
+     ],
+     [
+      7596132.0,
+      680702.34
+     ],
+     [
+      7596129.5,
+      680723.37
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 61, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 61,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597146.19,
+      680543.05
+     ],
+     [
+      7597140.0,
+      680434.37
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 62, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 62,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597140.0,
+      680434.37
+     ],
+     [
+      7596799.06,
+      680447.15
+     ],
+     [
+      7596652,
+      680451.38
+     ],
+     [
+      7596615.43,
+      680448.58
+     ],
+     [
+      7596575.58,
+      680444.28
+     ],
+     [
+      7596556.5,
+      680441.81
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 63, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 63,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598114.45,
+      679816.18
+     ],
+     [
+      7598110.18,
+      679705.88
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 64, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 64,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598110.18,
+      679705.88
+     ],
+     [
+      7598009.5,
+      679708.75
+     ],
+     [
+      7597775.5,
+      679713.56
+     ],
+     [
+      7597615.5,
+      679716.5
+     ],
+     [
+      7597500.69,
+      679716.36
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 65, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 65,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596900.0,
+      682208.44
+     ],
+     [
+      7596879.0,
+      682154.81
+     ],
+     [
+      7596877,
+      682135.25
+     ],
+     [
+      7596871.29,
+      681974.16
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 66, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 66,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596871.29,
+      681974.16
+     ],
+     [
+      7596867.5,
+      681885.06
+     ],
+     [
+      7596849.5,
+      681836.38
+     ],
+     [
+      7596846.0,
+      681818.25
+     ],
+     [
+      7596835.5,
+      681507.88
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 67, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 67,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7599211.42,
+      679095.66
+     ],
+     [
+      7599149.7,
+      679096.92
+     ],
+     [
+      7599148.2,
+      679096.92
+     ],
+     [
+      7599146.2,
+      679096.98
+     ],
+     [
+      7599144.2,
+      679097.11
+     ],
+     [
+      7599142.2,
+      679097.23
+     ],
+     [
+      7599140.2,
+      679097.36
+     ],
+     [
+      7599138.2,
+      679097.55
+     ],
+     [
+      7599136.2,
+      679097.8
+     ],
+     [
+      7599134.2,
+      679098.05
+     ],
+     [
+      7599132.2,
+      679098.3
+     ],
+     [
+      7599130.2,
+      679098.67
+     ],
+     [
+      7599128.2,
+      679098.98
+     ],
+     [
+      7599126.7,
+      679099.42
+     ],
+     [
+      7599124.7,
+      679099.8
+     ],
+     [
+      7599122.7,
+      679100.3
+     ],
+     [
+      7599120.7,
+      679100.8
+     ],
+     [
+      7599118.7,
+      679101.3
+     ],
+     [
+      7599117.2,
+      679101.86
+     ],
+     [
+      7599115.2,
+      679102.42
+     ],
+     [
+      7599113.2,
+      679103.05
+     ],
+     [
+      7599111.2,
+      679103.73
+     ],
+     [
+      7599109.7,
+      679104.42
+     ],
+     [
+      7599107.7,
+      679105.17
+     ],
+     [
+      7599105.7,
+      679105.92
+     ],
+     [
+      7599104.2,
+      679106.67
+     ],
+     [
+      7599102.2,
+      679107.48
+     ],
+     [
+      7599100.7,
+      679108.36
+     ],
+     [
+      7599098.7,
+      679109.23
+     ],
+     [
+      7599097.2,
+      679110.11
+     ],
+     [
+      7599095.2,
+      679111.05
+     ],
+     [
+      7599093.7,
+      679112.05
+     ],
+     [
+      7599091.7,
+      679113.05
+     ],
+     [
+      7599090.2,
+      679114.05
+     ],
+     [
+      7599088.7,
+      679115.11
+     ],
+     [
+      7599086.7,
+      679116.23
+     ],
+     [
+      7599085.2,
+      679117.3
+     ],
+     [
+      7599083.7,
+      679118.48
+     ],
+     [
+      7599082.2,
+      679119.61
+     ],
+     [
+      7599080.7,
+      679120.86
+     ],
+     [
+      7599079.2,
+      679122.05
+     ],
+     [
+      7599077.7,
+      679123.3
+     ],
+     [
+      7599076.2,
+      679124.61
+     ],
+     [
+      7599074.7,
+      679125.86
+     ],
+     [
+      7599073.2,
+      679127.23
+     ],
+     [
+      7599071.7,
+      679128.55
+     ],
+     [
+      7599070.2,
+      679129.92
+     ],
+     [
+      7599068.7,
+      679131.36
+     ],
+     [
+      7599067.7,
+      679132.8
+     ],
+     [
+      7599066.2,
+      679134.23
+     ],
+     [
+      7599064.7,
+      679135.73
+     ],
+     [
+      7599063.7,
+      679137.17
+     ],
+     [
+      7599062.2,
+      679138.73
+     ],
+     [
+      7599061.2,
+      679140.23
+     ],
+     [
+      7599059.7,
+      679141.8
+     ],
+     [
+      7599058.7,
+      679143.42
+     ],
+     [
+      7599057.7,
+      679144.98
+     ],
+     [
+      7599056.7,
+      679146.61
+     ],
+     [
+      7599055.2,
+      679148.23
+     ],
+     [
+      7599054.2,
+      679149.92
+     ],
+     [
+      7599053.2,
+      679151.61
+     ],
+     [
+      7599052.2,
+      679153.3
+     ],
+     [
+      7599051.2,
+      679154.98
+     ],
+     [
+      7599050.2,
+      679156.73
+     ],
+     [
+      7599049.7,
+      679158.48
+     ],
+     [
+      7599048.7,
+      679160.23
+     ],
+     [
+      7599047.7,
+      679162.05
+     ],
+     [
+      7599047.2,
+      679163.8
+     ],
+     [
+      7599046.2,
+      679165.61
+     ],
+     [
+      7599045.2,
+      679167.42
+     ],
+     [
+      7599044.7,
+      679169.23
+     ],
+     [
+      7599044.2,
+      679171.11
+     ],
+     [
+      7599043.2,
+      679172.98
+     ],
+     [
+      7599042.7,
+      679174.8
+     ],
+     [
+      7599042.2,
+      679176.67
+     ],
+     [
+      7599041.7,
+      679178.61
+     ],
+     [
+      7599041.2,
+      679180.48
+     ],
+     [
+      7599040.7,
+      679182.36
+     ],
+     [
+      7599040.2,
+      679184.3
+     ],
+     [
+      7599039.7,
+      679186.23
+     ],
+     [
+      7599039.2,
+      679188.17
+     ],
+     [
+      7599038.7,
+      679190.11
+     ],
+     [
+      7599038.7,
+      679192.05
+     ],
+     [
+      7599038.2,
+      679193.98
+     ],
+     [
+      7599038.2,
+      679195.92
+     ],
+     [
+      7599037.7,
+      679197.86
+     ],
+     [
+      7599037.7,
+      679199.86
+     ],
+     [
+      7599037.7,
+      679201.8
+     ],
+     [
+      7599037.2,
+      679203.73
+     ],
+     [
+      7599037.2,
+      679205.73
+     ],
+     [
+      7599037.2,
+      679209.11
+     ],
+     [
+      7599037.2,
+      679210.67
+     ],
+     [
+      7599037.2,
+      679212.23
+     ],
+     [
+      7599037.2,
+      679213.73
+     ],
+     [
+      7599037.2,
+      679215.3
+     ],
+     [
+      7599036.7,
+      679216.8
+     ],
+     [
+      7599036.7,
+      679218.36
+     ],
+     [
+      7599036.7,
+      679219.86
+     ],
+     [
+      7599036.2,
+      679221.36
+     ],
+     [
+      7599036.2,
+      679222.92
+     ],
+     [
+      7599035.7,
+      679224.42
+     ],
+     [
+      7599035.7,
+      679225.92
+     ],
+     [
+      7599035.2,
+      679227.42
+     ],
+     [
+      7599034.7,
+      679228.92
+     ],
+     [
+      7599034.7,
+      679230.42
+     ],
+     [
+      7599034.2,
+      679231.92
+     ],
+     [
+      7599033.7,
+      679233.36
+     ],
+     [
+      7599033.2,
+      679234.86
+     ],
+     [
+      7599032.7,
+      679236.3
+     ],
+     [
+      7599032.2,
+      679237.8
+     ],
+     [
+      7599031.7,
+      679239.23
+     ],
+     [
+      7599031.2,
+      679240.67
+     ],
+     [
+      7599030.7,
+      679242.11
+     ],
+     [
+      7599030.2,
+      679243.48
+     ],
+     [
+      7599029.2,
+      679244.92
+     ],
+     [
+      7599028.7,
+      679246.3
+     ],
+     [
+      7599028.2,
+      679247.67
+     ],
+     [
+      7599027.2,
+      679249.05
+     ],
+     [
+      7599026.7,
+      679250.42
+     ],
+     [
+      7599026.2,
+      679251.8
+     ],
+     [
+      7599025.2,
+      679253.11
+     ],
+     [
+      7599024.2,
+      679254.42
+     ],
+     [
+      7599023.7,
+      679255.73
+     ],
+     [
+      7599022.7,
+      679257.05
+     ],
+     [
+      7599021.7,
+      679258.3
+     ],
+     [
+      7599021.2,
+      679259.55
+     ],
+     [
+      7599020.2,
+      679260.8
+     ],
+     [
+      7599019.2,
+      679262.05
+     ],
+     [
+      7599018.2,
+      679263.23
+     ],
+     [
+      7599017.2,
+      679264.48
+     ],
+     [
+      7599016.2,
+      679265.67
+     ],
+     [
+      7599015.2,
+      679266.8
+     ],
+     [
+      7599014.2,
+      679267.92
+     ],
+     [
+      7599013.2,
+      679269.11
+     ],
+     [
+      7599012.2,
+      679270.17
+     ],
+     [
+      7599011.2,
+      679271.3
+     ],
+     [
+      7599010.2,
+      679272.36
+     ],
+     [
+      7599008.7,
+      679273.42
+     ],
+     [
+      7599007.7,
+      679274.42
+     ],
+     [
+      7599006.7,
+      679275.48
+     ],
+     [
+      7599005.7,
+      679276.42
+     ],
+     [
+      7599004.2,
+      679277.42
+     ],
+     [
+      7599003.2,
+      679278.36
+     ],
+     [
+      7599001.7,
+      679279.3
+     ],
+     [
+      7599000.7,
+      679280.23
+     ],
+     [
+      7598999.2,
+      679281.11
+     ],
+     [
+      7598998.2,
+      679281.98
+     ],
+     [
+      7598996.7,
+      679282.8
+     ],
+     [
+      7598995.7,
+      679283.61
+     ],
+     [
+      7598994.2,
+      679284.42
+     ],
+     [
+      7598992.7,
+      679285.17
+     ],
+     [
+      7598991.7,
+      679285.92
+     ],
+     [
+      7598990.2,
+      679286.67
+     ],
+     [
+      7598988.7,
+      679287.36
+     ],
+     [
+      7598987.2,
+      679288.05
+     ],
+     [
+      7598986.2,
+      679288.73
+     ],
+     [
+      7598984.7,
+      679289.36
+     ],
+     [
+      7598983.2,
+      679289.92
+     ],
+     [
+      7598981.7,
+      679290.55
+     ],
+     [
+      7598980.2,
+      679291.11
+     ],
+     [
+      7598978.7,
+      679291.61
+     ],
+     [
+      7598977.2,
+      679292.11
+     ],
+     [
+      7598976.2,
+      679292.61
+     ],
+     [
+      7598974.7,
+      679293.05
+     ],
+     [
+      7598973.2,
+      679293.48
+     ],
+     [
+      7598971.7,
+      679293.92
+     ],
+     [
+      7598970.2,
+      679294.3
+     ],
+     [
+      7598968.7,
+      679294.61
+     ],
+     [
+      7598967.2,
+      679294.92
+     ],
+     [
+      7598965.7,
+      679295.23
+     ],
+     [
+      7598964.2,
+      679295.55
+     ],
+     [
+      7598962.7,
+      679295.73
+     ],
+     [
+      7598961.2,
+      679295.98
+     ],
+     [
+      7598959.7,
+      679296.17
+     ],
+     [
+      7598958.2,
+      679296.36
+     ],
+     [
+      7598956.2,
+      679296.48
+     ],
+     [
+      7598954.7,
+      679296.61
+     ],
+     [
+      7598953.2,
+      679296.67
+     ],
+     [
+      7598951.7,
+      679296.73
+     ],
+     [
+      7598950.2,
+      679296.8
+     ],
+     [
+      7598948.7,
+      679296.8
+     ],
+     [
+      7598947.2,
+      679296.73
+     ],
+     [
+      7598945.7,
+      679296.73
+     ],
+     [
+      7598944.2,
+      679296.67
+     ],
+     [
+      7598942.7,
+      679296.55
+     ],
+     [
+      7598941.2,
+      679296.42
+     ],
+     [
+      7598939.7,
+      679296.23
+     ],
+     [
+      7598938.2,
+      679296.11
+     ],
+     [
+      7598935.2,
+      679295.67
+     ],
+     [
+      7598668.2,
+      679308.42
+     ],
+     [
+      7598666.2,
+      679308.48
+     ],
+     [
+      7598664.7,
+      679308.48
+     ],
+     [
+      7598662.7,
+      679308.48
+     ],
+     [
+      7598660.7,
+      679308.42
+     ],
+     [
+      7598659.2,
+      679308.36
+     ],
+     [
+      7598657.2,
+      679308.3
+     ],
+     [
+      7598655.7,
+      679308.11
+     ],
+     [
+      7598653.7,
+      679307.98
+     ],
+     [
+      7598652.2,
+      679307.8
+     ],
+     [
+      7598650.2,
+      679307.55
+     ],
+     [
+      7598648.7,
+      679307.3
+     ],
+     [
+      7598646.7,
+      679306.98
+     ],
+     [
+      7598645.2,
+      679306.67
+     ],
+     [
+      7598643.2,
+      679306.36
+     ],
+     [
+      7598641.7,
+      679305.98
+     ],
+     [
+      7598639.7,
+      679305.55
+     ],
+     [
+      7598638.2,
+      679305.11
+     ],
+     [
+      7598636.2,
+      679304.61
+     ],
+     [
+      7598634.7,
+      679304.11
+     ],
+     [
+      7598633.2,
+      679303.61
+     ],
+     [
+      7598631.2,
+      679303.05
+     ],
+     [
+      7598629.7,
+      679302.42
+     ],
+     [
+      7598627.7,
+      679301.86
+     ],
+     [
+      7598626.2,
+      679301.17
+     ],
+     [
+      7598624.7,
+      679300.48
+     ],
+     [
+      7598623.2,
+      679299.8
+     ],
+     [
+      7598621.2,
+      679299.05
+     ],
+     [
+      7598619.7,
+      679298.3
+     ],
+     [
+      7598618.2,
+      679297.55
+     ],
+     [
+      7598616.7,
+      679296.73
+     ],
+     [
+      7598615.2,
+      679295.86
+     ],
+     [
+      7598613.7,
+      679294.98
+     ],
+     [
+      7598612.2,
+      679294.11
+     ],
+     [
+      7598610.2,
+      679293.17
+     ],
+     [
+      7598608.7,
+      679292.23
+     ],
+     [
+      7598607.2,
+      679291.23
+     ],
+     [
+      7598606.2,
+      679290.23
+     ],
+     [
+      7598604.7,
+      679289.17
+     ],
+     [
+      7598603.2,
+      679288.17
+     ],
+     [
+      7598601.7,
+      679287.05
+     ],
+     [
+      7598600.2,
+      679285.98
+     ],
+     [
+      7598598.7,
+      679284.86
+     ],
+     [
+      7598597.7,
+      679283.67
+     ],
+     [
+      7598596.2,
+      679282.48
+     ],
+     [
+      7598594.7,
+      679281.3
+     ],
+     [
+      7598593.7,
+      679280.11
+     ],
+     [
+      7598592.2,
+      679278.86
+     ],
+     [
+      7598591.2,
+      679277.61
+     ],
+     [
+      7598589.7,
+      679276.3
+     ],
+     [
+      7598588.7,
+      679274.98
+     ],
+     [
+      7598587.7,
+      679273.67
+     ],
+     [
+      7598586.2,
+      679272.3
+     ],
+     [
+      7598585.2,
+      679270.92
+     ],
+     [
+      7598584.2,
+      679269.55
+     ],
+     [
+      7598583.2,
+      679268.17
+     ],
+     [
+      7598581.7,
+      679266.73
+     ],
+     [
+      7598580.7,
+      679265.3
+     ],
+     [
+      7598579.7,
+      679263.8
+     ],
+     [
+      7598578.7,
+      679262.3
+     ],
+     [
+      7598577.7,
+      679260.86
+     ],
+     [
+      7598577.2,
+      679259.3
+     ],
+     [
+      7598576.2,
+      679257.8
+     ],
+     [
+      7598575.2,
+      679256.23
+     ],
+     [
+      7598574.2,
+      679254.67
+     ],
+     [
+      7598573.7,
+      679253.11
+     ],
+     [
+      7598572.7,
+      679251.48
+     ],
+     [
+      7598572.2,
+      679249.92
+     ],
+     [
+      7598571.2,
+      679248.3
+     ],
+     [
+      7598570.7,
+      679246.67
+     ],
+     [
+      7598569.7,
+      679245.05
+     ],
+     [
+      7598568.7,
+      679242.23
+     ],
+     [
+      7598568.2,
+      679241.11
+     ],
+     [
+      7598567.7,
+      679239.92
+     ],
+     [
+      7598567.2,
+      679238.8
+     ],
+     [
+      7598566.7,
+      679237.67
+     ],
+     [
+      7598566.2,
+      679236.61
+     ],
+     [
+      7598565.7,
+      679235.48
+     ],
+     [
+      7598565.2,
+      679234.42
+     ],
+     [
+      7598564.7,
+      679233.3
+     ],
+     [
+      7598564.2,
+      679232.23
+     ],
+     [
+      7598563.7,
+      679231.17
+     ],
+     [
+      7598562.7,
+      679230.11
+     ],
+     [
+      7598562.2,
+      679229.11
+     ],
+     [
+      7598561.7,
+      679228.05
+     ],
+     [
+      7598560.7,
+      679227.05
+     ],
+     [
+      7598560.2,
+      679226.05
+     ],
+     [
+      7598559.2,
+      679225.05
+     ],
+     [
+      7598558.7,
+      679224.05
+     ],
+     [
+      7598557.7,
+      679223.11
+     ],
+     [
+      7598557.2,
+      679222.17
+     ],
+     [
+      7598556.2,
+      679221.17
+     ],
+     [
+      7598555.7,
+      679220.3
+     ],
+     [
+      7598554.7,
+      679219.36
+     ],
+     [
+      7598553.7,
+      679218.48
+     ],
+     [
+      7598553.2,
+      679217.61
+     ],
+     [
+      7598552.2,
+      679216.73
+     ],
+     [
+      7598551.2,
+      679215.86
+     ],
+     [
+      7598550.2,
+      679215.05
+     ],
+     [
+      7598549.7,
+      679214.23
+     ],
+     [
+      7598548.7,
+      679213.42
+     ],
+     [
+      7598547.7,
+      679212.61
+     ],
+     [
+      7598546.7,
+      679211.86
+     ],
+     [
+      7598545.7,
+      679211.11
+     ],
+     [
+      7598544.7,
+      679210.36
+     ],
+     [
+      7598543.7,
+      679209.61
+     ],
+     [
+      7598542.7,
+      679208.92
+     ],
+     [
+      7598541.7,
+      679208.23
+     ],
+     [
+      7598540.7,
+      679207.55
+     ],
+     [
+      7598539.7,
+      679206.92
+     ],
+     [
+      7598538.7,
+      679206.3
+     ],
+     [
+      7598537.7,
+      679205.67
+     ],
+     [
+      7598536.7,
+      679205.11
+     ],
+     [
+      7598535.2,
+      679204.48
+     ],
+     [
+      7598534.2,
+      679203.92
+     ],
+     [
+      7598533.2,
+      679203.42
+     ],
+     [
+      7598532.2,
+      679202.86
+     ],
+     [
+      7598531.2,
+      679202.36
+     ],
+     [
+      7598529.7,
+      679201.92
+     ],
+     [
+      7598528.7,
+      679201.42
+     ],
+     [
+      7598527.7,
+      679200.98
+     ],
+     [
+      7598526.2,
+      679200.61
+     ],
+     [
+      7598525.2,
+      679200.17
+     ],
+     [
+      7598524.2,
+      679199.8
+     ],
+     [
+      7598522.7,
+      679199.42
+     ],
+     [
+      7598521.7,
+      679199.11
+     ],
+     [
+      7598520.7,
+      679198.8
+     ],
+     [
+      7598519.2,
+      679198.48
+     ],
+     [
+      7598518.2,
+      679198.23
+     ],
+     [
+      7598517.2,
+      679197.98
+     ],
+     [
+      7598515.7,
+      679197.73
+     ],
+     [
+      7598514.7,
+      679197.55
+     ],
+     [
+      7598513.2,
+      679197.3
+     ],
+     [
+      7598512.2,
+      679197.17
+     ],
+     [
+      7598510.7,
+      679196.98
+     ],
+     [
+      7598509.7,
+      679196.86
+     ],
+     [
+      7598508.7,
+      679196.8
+     ],
+     [
+      7598507.2,
+      679196.67
+     ],
+     [
+      7598506.2,
+      679196.61
+     ],
+     [
+      7598504.7,
+      679196.55
+     ],
+     [
+      7598503.7,
+      679196.55
+     ],
+     [
+      7598502.2,
+      679196.55
+     ],
+     [
+      7598501.2,
+      679196.55
+     ],
+     [
+      7598499.7,
+      679196.61
+     ],
+     [
+      7598498.7,
+      679196.67
+     ],
+     [
+      7598497.2,
+      679196.73
+     ],
+     [
+      7598496.2,
+      679196.86
+     ],
+     [
+      7598495.2,
+      679196.98
+     ],
+     [
+      7598493.7,
+      679197.17
+     ],
+     [
+      7598492.7,
+      679197.3
+     ],
+     [
+      7598491.2,
+      679197.48
+     ],
+     [
+      7598490.2,
+      679197.73
+     ],
+     [
+      7598488.7,
+      679197.92
+     ],
+     [
+      7598487.7,
+      679198.23
+     ],
+     [
+      7598486.7,
+      679198.48
+     ],
+     [
+      7598484.7,
+      679198.92
+     ],
+     [
+      7598291.2,
+      679206.61
+     ],
+     [
+      7598289.2,
+      679207.42
+     ],
+     [
+      7598287.7,
+      679208.36
+     ],
+     [
+      7598286.2,
+      679209.23
+     ],
+     [
+      7598284.2,
+      679210.23
+     ],
+     [
+      7598282.7,
+      679211.17
+     ],
+     [
+      7598280.7,
+      679212.23
+     ],
+     [
+      7598279.2,
+      679213.23
+     ],
+     [
+      7598277.7,
+      679214.3
+     ],
+     [
+      7598276.2,
+      679215.42
+     ],
+     [
+      7598274.2,
+      679216.55
+     ],
+     [
+      7598272.7,
+      679217.67
+     ],
+     [
+      7598271.2,
+      679218.86
+     ],
+     [
+      7598269.7,
+      679220.11
+     ],
+     [
+      7598268.2,
+      679221.3
+     ],
+     [
+      7598266.7,
+      679222.61
+     ],
+     [
+      7598265.2,
+      679223.86
+     ],
+     [
+      7598263.7,
+      679225.17
+     ],
+     [
+      7598262.2,
+      679226.55
+     ],
+     [
+      7598260.7,
+      679227.86
+     ],
+     [
+      7598259.7,
+      679229.3
+     ],
+     [
+      7598258.2,
+      679230.67
+     ],
+     [
+      7598256.7,
+      679232.11
+     ],
+     [
+      7598255.7,
+      679233.55
+     ],
+     [
+      7598254.2,
+      679235.05
+     ],
+     [
+      7598252.7,
+      679236.55
+     ],
+     [
+      7598251.7,
+      679238.11
+     ],
+     [
+      7598250.7,
+      679239.61
+     ],
+     [
+      7598249.2,
+      679241.17
+     ],
+     [
+      7598248.2,
+      679242.8
+     ],
+     [
+      7598247.2,
+      679244.36
+     ],
+     [
+      7598246.2,
+      679245.98
+     ],
+     [
+      7598244.7,
+      679247.67
+     ],
+     [
+      7598243.7,
+      679249.3
+     ],
+     [
+      7598242.7,
+      679250.98
+     ],
+     [
+      7598241.7,
+      679252.67
+     ],
+     [
+      7598240.7,
+      679254.42
+     ],
+     [
+      7598240.2,
+      679256.17
+     ],
+     [
+      7598239.2,
+      679257.92
+     ],
+     [
+      7598238.2,
+      679259.67
+     ],
+     [
+      7598237.7,
+      679261.42
+     ],
+     [
+      7598236.7,
+      679263.23
+     ],
+     [
+      7598235.7,
+      679265.05
+     ],
+     [
+      7598235.2,
+      679266.86
+     ],
+     [
+      7598234.7,
+      679268.67
+     ],
+     [
+      7598233.7,
+      679270.55
+     ],
+     [
+      7598233.2,
+      679272.36
+     ],
+     [
+      7598232.7,
+      679274.23
+     ],
+     [
+      7598232.2,
+      679276.11
+     ],
+     [
+      7598231.2,
+      679277.98
+     ],
+     [
+      7598230.7,
+      679279.86
+     ],
+     [
+      7598230.7,
+      679281.8
+     ],
+     [
+      7598230.2,
+      679283.67
+     ],
+     [
+      7598229.7,
+      679285.61
+     ],
+     [
+      7598229.2,
+      679287.55
+     ],
+     [
+      7598228.7,
+      679289.48
+     ],
+     [
+      7598228.7,
+      679291.42
+     ],
+     [
+      7598228.2,
+      679293.36
+     ],
+     [
+      7598228.2,
+      679295.3
+     ],
+     [
+      7598227.7,
+      679297.23
+     ],
+     [
+      7598227.7,
+      679299.17
+     ],
+     [
+      7598227.7,
+      679301.17
+     ],
+     [
+      7598227.7,
+      679303.11
+     ],
+     [
+      7598227.2,
+      679305.05
+     ],
+     [
+      7598227.2,
+      679307.05
+     ],
+     [
+      7598227.2,
+      679308.98
+     ],
+     [
+      7598227.2,
+      679310.92
+     ],
+     [
+      7598253.24,
+      679529.22
+     ],
+     [
+      7598255.6,
+      679700.33
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 68, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 68,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598255.6,
+      679700.33
+     ],
+     [
+      7598110.18,
+      679705.88
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 69, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 69,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601896.56,
+      680651.08
+     ],
+     [
+      7602300.5,
+      680639.84
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 70, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 70,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601911.2,
+      681666.8
+     ],
+     [
+      7601909.95,
+      681414.44
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 71, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 71,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601909.95,
+      681414.44
+     ],
+     [
+      7601902.48,
+      680919.58
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 72, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 72,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601902.48,
+      680919.58
+     ],
+     [
+      7601896.56,
+      680651.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 73, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 73,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601448.28,
+      680666.46
+     ],
+     [
+      7601896.56,
+      680651.08
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 74, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 74,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596199.5,
+      681059.0
+     ],
+     [
+      7596032.53,
+      681063.23
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 75, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 75,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598247.7,
+      679703.09
+     ],
+     [
+      7598247.7,
+      679703.11
+     ],
+     [
+      7598247.7,
+      679703.09
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 76, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 76,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601472.15,
+      681669.2
+     ],
+     [
+      7601466.22,
+      681422.95
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 77, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 77,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601466.23,
+      681423.3
+     ],
+     [
+      7601456.47,
+      680922.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 78, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 78,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601456.47,
+      680922.1
+     ],
+     [
+      7601448.28,
+      680666.46
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 79, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 79,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7620405.42,
+      682023.57
+     ],
+     [
+      7619983.27,
+      682037.44
+     ],
+     [
+      7619844.37,
+      682043.7
+     ],
+     [
+      7619084.09,
+      682068.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 80, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 80,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7618626.24,
+      681416.36
+     ],
+     [
+      7618624.74,
+      681417.74
+     ],
+     [
+      7618622.74,
+      681419.36
+     ],
+     [
+      7618620.74,
+      681421.11
+     ],
+     [
+      7618618.74,
+      681422.8
+     ],
+     [
+      7618616.74,
+      681424.61
+     ],
+     [
+      7618614.74,
+      681426.43
+     ],
+     [
+      7618612.74,
+      681428.24
+     ],
+     [
+      7618611.24,
+      681430.11
+     ],
+     [
+      7618609.24,
+      681432.05
+     ],
+     [
+      7618607.74,
+      681433.99
+     ],
+     [
+      7618605.74,
+      681435.93
+     ],
+     [
+      7618604.24,
+      681437.93
+     ],
+     [
+      7618602.24,
+      681439.99
+     ],
+     [
+      7618600.74,
+      681441.99
+     ],
+     [
+      7618599.24,
+      681444.11
+     ],
+     [
+      7618597.74,
+      681446.24
+     ],
+     [
+      7618596.24,
+      681448.36
+     ],
+     [
+      7618594.74,
+      681450.55
+     ],
+     [
+      7618593.24,
+      681452.74
+     ],
+     [
+      7618591.74,
+      681454.93
+     ],
+     [
+      7618590.24,
+      681457.18
+     ],
+     [
+      7618589.24,
+      681459.43
+     ],
+     [
+      7618587.74,
+      681461.74
+     ],
+     [
+      7618586.24,
+      681464.05
+     ],
+     [
+      7618585.24,
+      681466.36
+     ],
+     [
+      7618584.24,
+      681468.74
+     ],
+     [
+      7618582.74,
+      681471.11
+     ],
+     [
+      7618581.74,
+      681473.49
+     ],
+     [
+      7618580.74,
+      681475.86
+     ],
+     [
+      7618579.74,
+      681478.3
+     ],
+     [
+      7618578.74,
+      681480.74
+     ],
+     [
+      7618577.74,
+      681483.24
+     ],
+     [
+      7618577.24,
+      681485.68
+     ],
+     [
+      7618576.24,
+      681488.18
+     ],
+     [
+      7618575.24,
+      681490.68
+     ],
+     [
+      7618574.74,
+      681493.24
+     ],
+     [
+      7618573.74,
+      681495.74
+     ],
+     [
+      7618573.24,
+      681498.3
+     ],
+     [
+      7618572.74,
+      681501.36
+     ],
+     [
+      7618482.24,
+      681802.61
+     ],
+     [
+      7618481.24,
+      681804.86
+     ],
+     [
+      7618480.24,
+      681807.11
+     ],
+     [
+      7618479.74,
+      681809.36
+     ],
+     [
+      7618478.74,
+      681811.55
+     ],
+     [
+      7618477.74,
+      681813.74
+     ],
+     [
+      7618476.74,
+      681815.93
+     ],
+     [
+      7618475.74,
+      681818.11
+     ],
+     [
+      7618474.74,
+      681820.24
+     ],
+     [
+      7618473.74,
+      681822.36
+     ],
+     [
+      7618472.74,
+      681824.43
+     ],
+     [
+      7618471.24,
+      681826.55
+     ],
+     [
+      7618470.24,
+      681828.61
+     ],
+     [
+      7618468.74,
+      681830.61
+     ],
+     [
+      7618467.74,
+      681832.68
+     ],
+     [
+      7618466.24,
+      681834.68
+     ],
+     [
+      7618465.24,
+      681836.61
+     ],
+     [
+      7618463.74,
+      681838.61
+     ],
+     [
+      7618462.24,
+      681840.49
+     ],
+     [
+      7618460.74,
+      681842.43
+     ],
+     [
+      7618459.24,
+      681844.3
+     ],
+     [
+      7618457.74,
+      681846.11
+     ],
+     [
+      7618456.24,
+      681847.99
+     ],
+     [
+      7618454.74,
+      681849.74
+     ],
+     [
+      7618453.24,
+      681851.55
+     ],
+     [
+      7618451.74,
+      681853.3
+     ],
+     [
+      7618449.74,
+      681854.99
+     ],
+     [
+      7618448.24,
+      681856.68
+     ],
+     [
+      7618446.24,
+      681858.3
+     ],
+     [
+      7618444.74,
+      681859.93
+     ],
+     [
+      7618442.74,
+      681861.55
+     ],
+     [
+      7618441.24,
+      681863.11
+     ],
+     [
+      7618439.24,
+      681864.61
+     ],
+     [
+      7618437.24,
+      681866.11
+     ],
+     [
+      7618435.74,
+      681867.61
+     ],
+     [
+      7618433.74,
+      681869.05
+     ],
+     [
+      7618431.74,
+      681870.43
+     ],
+     [
+      7618429.74,
+      681871.8
+     ],
+     [
+      7618427.74,
+      681873.11
+     ],
+     [
+      7618425.74,
+      681874.43
+     ],
+     [
+      7618423.74,
+      681875.68
+     ],
+     [
+      7618421.74,
+      681876.93
+     ],
+     [
+      7618419.74,
+      681878.11
+     ],
+     [
+      7618417.74,
+      681879.24
+     ],
+     [
+      7618415.74,
+      681880.36
+     ],
+     [
+      7618413.24,
+      681881.43
+     ],
+     [
+      7618411.24,
+      681882.49
+     ],
+     [
+      7618409.24,
+      681883.49
+     ],
+     [
+      7618406.74,
+      681884.49
+     ],
+     [
+      7618404.74,
+      681885.43
+     ],
+     [
+      7618402.24,
+      681886.3
+     ],
+     [
+      7618400.24,
+      681887.18
+     ],
+     [
+      7618398.24,
+      681887.99
+     ],
+     [
+      7618395.74,
+      681888.74
+     ],
+     [
+      7618393.74,
+      681889.49
+     ],
+     [
+      7618391.24,
+      681890.18
+     ],
+     [
+      7618388.74,
+      681890.8
+     ],
+     [
+      7618386.74,
+      681891.43
+     ],
+     [
+      7618384.24,
+      681891.99
+     ],
+     [
+      7618381.74,
+      681892.55
+     ],
+     [
+      7618379.74,
+      681893.05
+     ],
+     [
+      7618377.24,
+      681893.49
+     ],
+     [
+      7618374.74,
+      681893.93
+     ],
+     [
+      7618372.74,
+      681894.3
+     ],
+     [
+      7618370.24,
+      681894.61
+     ],
+     [
+      7618367.74,
+      681894.86
+     ],
+     [
+      7618365.74,
+      681895.11
+     ],
+     [
+      7618363.24,
+      681895.36
+     ],
+     [
+      7618360.74,
+      681895.49
+     ],
+     [
+      7618358.24,
+      681895.61
+     ],
+     [
+      7618356.24,
+      681895.74
+     ],
+     [
+      7618353.74,
+      681895.74
+     ],
+     [
+      7618351.24,
+      681895.74
+     ],
+     [
+      7618348.74,
+      681895.68
+     ],
+     [
+      7618346.24,
+      681895.61
+     ],
+     [
+      7618344.24,
+      681895.49
+     ],
+     [
+      7618341.74,
+      681895.3
+     ],
+     [
+      7618337.74,
+      681894.93
+     ],
+     [
+      7618116.24,
+      681900.18
+     ],
+     [
+      7618110.24,
+      681899.61
+     ],
+     [
+      7618103.74,
+      681899.18
+     ],
+     [
+      7618097.24,
+      681898.86
+     ],
+     [
+      7618091.24,
+      681898.61
+     ],
+     [
+      7618084.74,
+      681898.55
+     ],
+     [
+      7618078.24,
+      681898.55
+     ],
+     [
+      7618072.24,
+      681898.68
+     ],
+     [
+      7618065.74,
+      681898.93
+     ],
+     [
+      7618059.24,
+      681899.24
+     ],
+     [
+      7618053.24,
+      681899.68
+     ],
+     [
+      7618046.74,
+      681900.24
+     ],
+     [
+      7618040.24,
+      681900.93
+     ],
+     [
+      7618034.24,
+      681901.68
+     ],
+     [
+      7618027.74,
+      681902.61
+     ],
+     [
+      7618021.74,
+      681903.61
+     ],
+     [
+      7618015.24,
+      681904.74
+     ],
+     [
+      7618009.24,
+      681905.93
+     ],
+     [
+      7618002.74,
+      681907.24
+     ],
+     [
+      7617996.74,
+      681908.68
+     ],
+     [
+      7617990.74,
+      681910.24
+     ],
+     [
+      7617984.74,
+      681911.86
+     ],
+     [
+      7617978.24,
+      681913.61
+     ],
+     [
+      7617972.24,
+      681915.49
+     ],
+     [
+      7617966.24,
+      681917.49
+     ],
+     [
+      7617956.24,
+      681921.05
+     ],
+     [
+      7617769.74,
+      681988.99
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 81, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 81,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7618626.24,
+      681416.36
+     ],
+     [
+      7618130.24,
+      681429.99
+     ],
+     [
+      7618120.24,
+      681429.8
+     ],
+     [
+      7618114.24,
+      681429.8
+     ],
+     [
+      7618108.24,
+      681429.99
+     ],
+     [
+      7618101.74,
+      681430.24
+     ],
+     [
+      7618095.74,
+      681430.55
+     ],
+     [
+      7618089.74,
+      681431.05
+     ],
+     [
+      7618083.74,
+      681431.61
+     ],
+     [
+      7618077.74,
+      681432.3
+     ],
+     [
+      7618071.24,
+      681433.05
+     ],
+     [
+      7618065.24,
+      681433.93
+     ],
+     [
+      7618059.24,
+      681434.93
+     ],
+     [
+      7618053.24,
+      681436.05
+     ],
+     [
+      7618047.24,
+      681437.24
+     ],
+     [
+      7618041.24,
+      681438.55
+     ],
+     [
+      7618035.24,
+      681439.93
+     ],
+     [
+      7618029.24,
+      681441.49
+     ],
+     [
+      7618023.24,
+      681443.11
+     ],
+     [
+      7618017.74,
+      681444.8
+     ],
+     [
+      7618011.74,
+      681446.61
+     ],
+     [
+      7618005.74,
+      681448.55
+     ],
+     [
+      7618000.24,
+      681450.61
+     ],
+     [
+      7617994.24,
+      681452.74
+     ],
+     [
+      7617988.74,
+      681454.93
+     ],
+     [
+      7617983.24,
+      681457.24
+     ],
+     [
+      7617977.24,
+      681459.68
+     ],
+     [
+      7617971.74,
+      681462.24
+     ],
+     [
+      7617966.24,
+      681464.86
+     ],
+     [
+      7617960.74,
+      681467.55
+     ],
+     [
+      7617955.24,
+      681470.36
+     ],
+     [
+      7617949.74,
+      681473.3
+     ],
+     [
+      7617944.74,
+      681476.3
+     ],
+     [
+      7617939.24,
+      681479.36
+     ],
+     [
+      7617934.24,
+      681482.55
+     ],
+     [
+      7617928.74,
+      681485.8
+     ],
+     [
+      7617923.74,
+      681489.18
+     ],
+     [
+      7617918.74,
+      681492.68
+     ],
+     [
+      7617913.74,
+      681496.18
+     ],
+     [
+      7617908.74,
+      681499.8
+     ],
+     [
+      7617903.74,
+      681503.55
+     ],
+     [
+      7617899.24,
+      681507.3
+     ],
+     [
+      7617894.24,
+      681511.24
+     ],
+     [
+      7617889.74,
+      681515.18
+     ],
+     [
+      7617885.24,
+      681519.24
+     ],
+     [
+      7617880.74,
+      681523.36
+     ],
+     [
+      7617876.24,
+      681527.55
+     ],
+     [
+      7617871.74,
+      681531.86
+     ],
+     [
+      7617867.24,
+      681536.18
+     ],
+     [
+      7617761.24,
+      681644.18
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 82, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 82,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7620426.24,
+      682868.05
+     ],
+     [
+      7619104.74,
+      682915.18
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 83, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 83,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610406.19,
+      686921.58
+     ],
+     [
+      7610410.47,
+      687063.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 84, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 84,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609920.75,
+      686729.87
+     ],
+     [
+      7609928.89,
+      687076.11
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 85, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 85,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609700.74,
+      686311.14
+     ],
+     [
+      7609863.92,
+      686524.97
+     ],
+     [
+      7609872.41,
+      686536.33
+     ],
+     [
+      7609879.9,
+      686547.51
+     ],
+     [
+      7609886.89,
+      686559.07
+     ],
+     [
+      7609893.38,
+      686571.0
+     ],
+     [
+      7609898.87,
+      686583.24
+     ],
+     [
+      7609904.36,
+      686595.73
+     ],
+     [
+      7609908.35,
+      686608.47
+     ],
+     [
+      7609912.34,
+      686621.46
+     ],
+     [
+      7609915.33,
+      686634.64
+     ],
+     [
+      7609917.82,
+      686647.88
+     ],
+     [
+      7609919.31,
+      686661.3
+     ],
+     [
+      7609920.3,
+      686674.73
+     ],
+     [
+      7609920.29,
+      686688.28
+     ],
+     [
+      7609920.75,
+      686729.87
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 86, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 86,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610078.32,
+      686303.04
+     ],
+     [
+      7609700.74,
+      686311.14
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 87, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 87,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610411.99,
+      686583.31
+     ],
+     [
+      7610397.48,
+      686569.48
+     ],
+     [
+      7610326.7,
+      686501.37
+     ],
+     [
+      7610320.21,
+      686494.06
+     ],
+     [
+      7610311.21,
+      686486.38
+     ],
+     [
+      7610301.21,
+      686480.38
+     ],
+     [
+      7610290.22,
+      686476.26
+     ],
+     [
+      7610279.21,
+      686473.82
+     ],
+     [
+      7610268.22,
+      686469.95
+     ],
+     [
+      7610257.72,
+      686464.51
+     ],
+     [
+      7610248.22,
+      686457.45
+     ],
+     [
+      7610241.23,
+      686450.02
+     ],
+     [
+      7610234.23,
+      686440.59
+     ],
+     [
+      7610229.24,
+      686430.22
+     ],
+     [
+      7610225.25,
+      686419.1
+     ],
+     [
+      7610223.76,
+      686408.86
+     ],
+     [
+      7610223.86,
+      686288.14
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 88, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 88,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7611747.35,
+      685847.92
+     ],
+     [
+      7611762.35,
+      686317.01
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 89, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 89,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7611905.75,
+      685402.25
+     ],
+     [
+      7611912.88,
+      685845.46
+     ],
+     [
+      7611747.35,
+      685847.92
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 90, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 90,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609477.3,
+      685598.85
+     ],
+     [
+      7609136.23,
+      685604.52
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 91, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 91,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609651.62,
+      684933.13
+     ],
+     [
+      7609577.64,
+      684999.26
+     ],
+     [
+      7609523.09,
+      685048.71
+     ],
+     [
+      7609478.54,
+      685091.6
+     ],
+     [
+      7609444.01,
+      685126.25
+     ],
+     [
+      7609402.47,
+      685157.59
+     ],
+     [
+      7609359.94,
+      685183.94
+     ],
+     [
+      7609295.41,
+      685205.41
+     ],
+     [
+      7609230.89,
+      685216.95
+     ],
+     [
+      7609192.88,
+      685221.87
+     ],
+     [
+      7609148.37,
+      685221.86
+     ],
+     [
+      7609101.86,
+      685225.16
+     ],
+     [
+      7609032.85,
+      685223.46
+     ],
+     [
+      7608983.34,
+      685225.14
+     ],
+     [
+      7608936.84,
+      685227.3
+     ],
+     [
+      7608847.36,
+      685309.32
+     ],
+     [
+      7608826.86,
+      685334.49
+     ],
+     [
+      7608788.64,
+      685390.41
+     ],
+     [
+      7608786.78,
+      685445.4
+     ],
+     [
+      7608824.06,
+      685576.83
+     ],
+     [
+      7608839.67,
+      685609.45
+     ],
+     [
+      7609136.23,
+      685604.52
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 92, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 92,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7611671.87,
+      686284.77
+     ],
+     [
+      7611690.41,
+      686952.83
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 93, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 93,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609590.34,
+      686167.98
+     ],
+     [
+      7609700.74,
+      686311.14
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 94, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 94,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7610410.48,
+      687063.1
+     ],
+     [
+      7610416.04,
+      687336.62
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 95, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 95,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609336.37,
+      686357.39
+     ],
+     [
+      7609560.25,
+      686649.67
+     ],
+     [
+      7609568.74,
+      686660.85
+     ],
+     [
+      7609577.74,
+      686671.47
+     ],
+     [
+      7609587.23,
+      686681.47
+     ],
+     [
+      7609597.73,
+      686690.71
+     ],
+     [
+      7609608.72,
+      686699.27
+     ],
+     [
+      7609620.22,
+      686707.02
+     ],
+     [
+      7609632.71,
+      686713.89
+     ],
+     [
+      7609645.21,
+      686719.95
+     ],
+     [
+      7609658.21,
+      686725.07
+     ],
+     [
+      7609671.21,
+      686729.32
+     ],
+     [
+      7609684.71,
+      686732.63
+     ],
+     [
+      7609698.71,
+      686734.95
+     ],
+     [
+      7609712.71,
+      686736.39
+     ],
+     [
+      7609726.21,
+      686736.76
+     ],
+     [
+      7609740.21,
+      686736.21
+     ],
+     [
+      7609920.75,
+      686729.87
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 96, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 96,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619104.74,
+      682915.18
+     ],
+     [
+      7617780.34,
+      682962.33
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 97, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 97,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616385,
+      683590.88
+     ],
+     [
+      7616259.32,
+      683593.38
+     ],
+     [
+      7616220.19,
+      683596.43
+     ],
+     [
+      7616186.89,
+      683600.6
+     ],
+     [
+      7616131,
+      683611.06
+     ],
+     [
+      7616075.5,
+      683620.94
+     ],
+     [
+      7616041,
+      683621.94
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 98, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 98,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616385,
+      683590.88
+     ],
+     [
+      7616382.5,
+      683505.56
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 99, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 99,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616382.5,
+      683505.56
+     ],
+     [
+      7616380,
+      683410.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 100, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 100,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616380,
+      683410.5
+     ],
+     [
+      7616378,
+      683323.38
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 101, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 101,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616645,
+      683319.31
+     ],
+     [
+      7616378,
+      683323.38
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 102, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 102,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616378,
+      683323.38
+     ],
+     [
+      7616377,
+      683279.81
+     ],
+     [
+      7616365,
+      683117.19
+     ],
+     [
+      7616364.5,
+      683115.25
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 103, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 103,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616364.5,
+      683115.25
+     ],
+     [
+      7616353,
+      683057.69
+     ],
+     [
+      7616333,
+      683027.94
+     ],
+     [
+      7616299.5,
+      682992.25
+     ],
+     [
+      7616244,
+      682958.5
+     ],
+     [
+      7616203,
+      682944.62
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 104, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 104,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616203,
+      682944.62
+     ],
+     [
+      7616114,
+      682914.69
+     ],
+     [
+      7616102.98,
+      682910.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 105, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 105,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597700.5,
+      681381.94
+     ],
+     [
+      7597694.0,
+      681183.0
+     ],
+     [
+      7597687.5,
+      680976.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 106, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 106,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597168.5,
+      681037.94
+     ],
+     [
+      7597279.87,
+      681028.78
+     ],
+     [
+      7597321.5,
+      681023.19
+     ],
+     [
+      7597357.45,
+      681010.19
+     ],
+     [
+      7597392.79,
+      680996.52
+     ],
+     [
+      7597428.02,
+      680985.24
+     ],
+     [
+      7597472,
+      680979.69
+     ],
+     [
+      7597687.5,
+      680976.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 107, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 107,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597900.46,
+      681385.41
+     ],
+     [
+      7597897.69,
+      681366.86
+     ],
+     [
+      7597891.88,
+      681175.78
+     ],
+     [
+      7597884.95,
+      680972.25
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 108, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 108,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597418.5,
+      681615.13
+     ],
+     [
+      7597093.5,
+      681621.75
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 109, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 109,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597703.0,
+      681605.31
+     ],
+     [
+      7597462.5,
+      681611.62
+     ],
+     [
+      7597418.5,
+      681615.13
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 110, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 110,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597290.19,
+      681391.24
+     ],
+     [
+      7597101.0,
+      681393.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 111, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 111,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597700.5,
+      681381.94
+     ],
+     [
+      7597290.19,
+      681391.24
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 112, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 112,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597700.5,
+      681381.94
+     ],
+     [
+      7597829.02,
+      681380.7
+     ],
+     [
+      7597864.46,
+      681383.47
+     ],
+     [
+      7597900.46,
+      681385.41
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 113, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 113,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597884.95,
+      680972.25
+     ],
+     [
+      7598098.31,
+      680961.15
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 114, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 114,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597911.81,
+      681600.02
+     ],
+     [
+      7597703.0,
+      681605.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 115, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 115,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597687.5,
+      680976.0
+     ],
+     [
+      7597684.75,
+      680927.89
+     ],
+     [
+      7597680.5,
+      680771.31
+     ],
+     [
+      7597676.5,
+      680668.12
+     ],
+     [
+      7597671.63,
+      680557.01
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 116, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 116,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597884.95,
+      680972.25
+     ],
+     [
+      7597878.58,
+      680768.43
+     ],
+     [
+      7597875.54,
+      680554.38
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 117, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 117,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619068.24,
+      681281.8
+     ],
+     [
+      7619040.74,
+      681254.68
+     ],
+     [
+      7619000.24,
+      681254.67
+     ],
+     [
+      7618946.24,
+      681268.24
+     ],
+     [
+      7618663.24,
+      681395.11
+     ],
+     [
+      7618660.74,
+      681396.11
+     ],
+     [
+      7618658.24,
+      681397.18
+     ],
+     [
+      7618655.74,
+      681398.3
+     ],
+     [
+      7618653.24,
+      681399.43
+     ],
+     [
+      7618651.24,
+      681400.55
+     ],
+     [
+      7618648.74,
+      681401.8
+     ],
+     [
+      7618646.24,
+      681403.05
+     ],
+     [
+      7618644.24,
+      681404.3
+     ],
+     [
+      7618641.74,
+      681405.68
+     ],
+     [
+      7618639.74,
+      681407.05
+     ],
+     [
+      7618637.24,
+      681408.43
+     ],
+     [
+      7618635.24,
+      681409.93
+     ],
+     [
+      7618633.24,
+      681411.36
+     ],
+     [
+      7618630.74,
+      681412.93
+     ],
+     [
+      7618628.74,
+      681414.49
+     ],
+     [
+      7618626.24,
+      681416.36
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 119, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 119,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7595713.45,
+      682431.1
+     ],
+     [
+      7595735.27,
+      682403.62
+     ],
+     [
+      7595740.37,
+      682397.21
+     ],
+     [
+      7595757.11,
+      682366.1
+     ],
+     [
+      7595778.61,
+      682339.64
+     ],
+     [
+      7595800.11,
+      682325.59
+     ],
+     [
+      7595824.09,
+      682314.01
+     ],
+     [
+      7595878.65,
+      682280.94
+     ],
+     [
+      7595951.41,
+      682247.87
+     ],
+     [
+      7596011.81,
+      682205.49
+     ],
+     [
+      7596021.31,
+      682197.89
+     ],
+     [
+      7596040.29,
+      682180.81
+     ],
+     [
+      7596073.82,
+      682142.49
+     ],
+     [
+      7596093.44,
+      682120.06
+     ],
+     [
+      7596121.91,
+      682093.49
+     ],
+     [
+      7596165.57,
+      682076.41
+     ],
+     [
+      7596249.09,
+      682059.32
+     ],
+     [
+      7596262.74,
+      682057.81
+     ],
+     [
+      7596279.69,
+      682055.92
+     ],
+     [
+      7596300.34,
+      682053.63
+     ],
+     [
+      7596588.2,
+      682042.7
+     ],
+     [
+      7596600.26,
+      682042.24
+     ],
+     [
+      7596614.52,
+      682042.78
+     ],
+     [
+      7596630.7,
+      682041.38
+     ],
+     [
+      7596650.4,
+      682036.45
+     ],
+     [
+      7596662.36,
+      682028.01
+     ],
+     [
+      7596677.71,
+      682018.78
+     ],
+     [
+      7596694.1,
+      682011.66
+     ],
+     [
+      7596706.22,
+      682006.67
+     ],
+     [
+      7596723.32,
+      681999.54
+     ],
+     [
+      7596753.26,
+      681990.27
+     ],
+     [
+      7596789.61,
+      681983.15
+     ],
+     [
+      7596821.68,
+      681977.44
+     ],
+     [
+      7596871.29,
+      681974.16
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 120, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 120,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598930.74,
+      679933.32
+     ],
+     [
+      7598934.27,
+      680270.66
+     ],
+     [
+      7598934.38,
+      680280.83
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 121, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 121,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7599230.9,
+      679558.46
+     ],
+     [
+      7599113.87,
+      679561.69
+     ],
+     [
+      7599052.28,
+      679561.48
+     ],
+     [
+      7599006.93,
+      679567.15
+     ],
+     [
+      7598951.19,
+      679589.83
+     ],
+     [
+      7598901.62,
+      679614.13
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 122, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 122,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598901.62,
+      679614.13
+     ],
+     [
+      7598928.24,
+      679741.41
+     ],
+     [
+      7598930.74,
+      679933.32
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 123, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 123,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617784.74,
+      682459.86
+     ],
+     [
+      7617743.92,
+      682461.32
+     ],
+     [
+      7617706.44,
+      682462.3
+     ],
+     [
+      7617679.91,
+      682463.63
+     ],
+     [
+      7617661.68,
+      682464.25
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 124, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 124,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617661.68,
+      682464.25
+     ],
+     [
+      7617559.48,
+      682467.58
+     ],
+     [
+      7617465.33,
+      682457.15
+     ],
+     [
+      7617377.86,
+      682449.81
+     ],
+     [
+      7617358.32,
+      682444.98
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 125, Proposed Special Area Neighborhood Route",
+    "TYPE": "Proposed Special Area Neighborhood Route",
+    "OBJECTID": 125,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617358.32,
+      682444.98
+     ],
+     [
+      7617330.03,
+      682438.23
+     ],
+     [
+      7617302.1,
+      682431.21
+     ],
+     [
+      7617182.41,
+      682403.42
+     ],
+     [
+      7616998.81,
+      682353.08
+     ],
+     [
+      7616901.08,
+      682329.39
+     ],
+     [
+      7616874.0,
+      682320.96
+     ],
+     [
+      7616840.87,
+      682316.56
+     ],
+     [
+      7616757.8,
+      682316.23
+     ],
+     [
+      7616698.73,
+      682316.56
+     ],
+     [
+      7616600.02,
+      682344.19
+     ],
+     [
+      7616558.26,
+      682354.35
+     ],
+     [
+      7616490.45,
+      682383.93
+     ],
+     [
+      7616471.69,
+      682393.55
+     ],
+     [
+      7616328.41,
+      682431.46
+     ],
+     [
+      7616194.05,
+      682459.8
+     ],
+     [
+      7616130.35,
+      682472.76
+     ],
+     [
+      7616123.35,
+      682474.18
+     ],
+     [
+      7616112.94,
+      682476.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 126, Special Area Neighborhood Route",
+    "TYPE": "Special Area Neighborhood Route",
+    "OBJECTID": 126,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619068.24,
+      681281.8
+     ],
+     [
+      7619080.93,
+      681313.64
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 127, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 127,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597137.5,
+      680273.75
+     ],
+     [
+      7597330.11,
+      680268.87
+     ],
+     [
+      7597345.14,
+      680271.48
+     ],
+     [
+      7597354.03,
+      680272.81
+     ],
+     [
+      7597367.5,
+      680277.06
+     ],
+     [
+      7597397.85,
+      680285.74
+     ],
+     [
+      7597406.0,
+      680287.5
+     ],
+     [
+      7597419.0,
+      680289.62
+     ],
+     [
+      7597436.29,
+      680291.22
+     ],
+     [
+      7597459.0,
+      680291.69
+     ],
+     [
+      7597556.0,
+      680288.63
+     ],
+     [
+      7597657.77,
+      680281.96
+     ],
+     [
+      7597695.69,
+      680280.51
+     ],
+     [
+      7597730.27,
+      680279.19
+     ],
+     [
+      7597866.46,
+      680274.19
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 128, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 128,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7595687.15,
+      681813.66
+     ],
+     [
+      7595722.85,
+      681768.4
+     ],
+     [
+      7595747.46,
+      681735.24
+     ],
+     [
+      7595781.69,
+      681712.77
+     ],
+     [
+      7595796.67,
+      681705.28
+     ],
+     [
+      7595823.41,
+      681701.0
+     ],
+     [
+      7595958.81,
+      681696.1
+     ],
+     [
+      7595971.05,
+      681695.65
+     ],
+     [
+      7595987.1,
+      681691.37
+     ],
+     [
+      7596017.06,
+      681676.4
+     ],
+     [
+      7596035.24,
+      681671.05
+     ],
+     [
+      7596047.32,
+      681668.22
+     ],
+     [
+      7596216.08,
+      681662.13
+     ],
+     [
+      7596246.45,
+      681661.0
+     ],
+     [
+      7596263.44,
+      681660.37
+     ],
+     [
+      7596557.23,
+      681649.49
+     ],
+     [
+      7596564.93,
+      681649.27
+     ],
+     [
+      7596568.66,
+      681649.61
+     ],
+     [
+      7596571.27,
+      681650.06
+     ],
+     [
+      7596573.19,
+      681651.08
+     ],
+     [
+      7596574.32,
+      681652.44
+     ],
+     [
+      7596574.89,
+      681654.13
+     ],
+     [
+      7596575.0,
+      681658.43
+     ],
+     [
+      7596575.34,
+      681666.02
+     ],
+     [
+      7596581.53,
+      681818.21
+     ],
+     [
+      7596587.37,
+      682014.71
+     ],
+     [
+      7596588.2,
+      682042.7
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 129, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 129,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596262.74,
+      682057.81
+     ],
+     [
+      7596261.81,
+      682029.74
+     ],
+     [
+      7596254.92,
+      681821.4
+     ],
+     [
+      7596248.52,
+      681767.29
+     ],
+     [
+      7596243.23,
+      681750.62
+     ],
+     [
+      7596235.1,
+      681733.95
+     ],
+     [
+      7596223.31,
+      681714.03
+     ],
+     [
+      7596218.02,
+      681697.36
+     ],
+     [
+      7596217.21,
+      681686.38
+     ],
+     [
+      7596216.4,
+      681675.0
+     ],
+     [
+      7596216.08,
+      681662.13
+     ],
+     [
+      7596210.19,
+      681500.18
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 130, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 130,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7595958.81,
+      681696.1
+     ],
+     [
+      7595948.81,
+      681382.31
+     ],
+     [
+      7595944.0,
+      681277.19
+     ],
+     [
+      7595941.0,
+      681238.63
+     ],
+     [
+      7595936.79,
+      681219.44
+     ],
+     [
+      7595931.56,
+      681202.4
+     ],
+     [
+      7595926.0,
+      681182.12
+     ],
+     [
+      7595923.0,
+      681155.8
+     ],
+     [
+      7595923.0,
+      681148.26
+     ],
+     [
+      7595919.5,
+      681107.5
+     ],
+     [
+      7595918.0,
+      681096.13
+     ],
+     [
+      7595918.0,
+      681088.84
+     ],
+     [
+      7595920.53,
+      681079.46
+     ],
+     [
+      7595924.5,
+      681073.31
+     ],
+     [
+      7595931.5,
+      681066.62
+     ],
+     [
+      7595937.75,
+      681064.14
+     ],
+     [
+      7596032.71,
+      681063.23
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 131, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 131,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597671.63,
+      680557.01
+     ],
+     [
+      7598318.05,
+      680544.68
+     ],
+     [
+      7598325.66,
+      680544.53
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 132, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 132,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598125.55,
+      680005.25
+     ],
+     [
+      7598559.7,
+      679991.72
+     ],
+     [
+      7598890.78,
+      679981.41
+     ],
+     [
+      7598912.52,
+      679980.73
+     ],
+     [
+      7598931.23,
+      679980.15
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 133, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 133,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598114.45,
+      679816.18
+     ],
+     [
+      7598118.21,
+      679909.83
+     ],
+     [
+      7598118.54,
+      679933.65
+     ],
+     [
+      7598118.45,
+      679978.6
+     ],
+     [
+      7598125.55,
+      680005.25
+     ],
+     [
+      7598126.48,
+      680006.86
+     ],
+     [
+      7598192.77,
+      680061.58
+     ],
+     [
+      7598271.69,
+      680121.56
+     ],
+     [
+      7598301.16,
+      680149.97
+     ],
+     [
+      7598316.94,
+      680187.86
+     ],
+     [
+      7598317.99,
+      680247.84
+     ],
+     [
+      7598316.64,
+      680264.54
+     ],
+     [
+      7598316.66,
+      680265.23
+     ],
+     [
+      7598317.22,
+      680282.6
+     ],
+     [
+      7598317.5,
+      680291.22
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 134, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 134,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598901.62,
+      679614.13
+     ],
+     [
+      7598876.56,
+      679624.78
+     ],
+     [
+      7598820.82,
+      679647.46
+     ],
+     [
+      7598695.16,
+      679681.47
+     ],
+     [
+      7598576.12,
+      679696.58
+     ],
+     [
+      7598255.6,
+      679700.33
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 135, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 135,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598352.18,
+      681366.9
+     ],
+     [
+      7598350.19,
+      681305.02
+     ],
+     [
+      7598325.66,
+      680544.53
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 136, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 136,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598317.5,
+      680291.22
+     ],
+     [
+      7598568.45,
+      680286.05
+     ],
+     [
+      7598568.71,
+      680286.04
+     ],
+     [
+      7598668.53,
+      680283.99
+     ],
+     [
+      7598745.55,
+      680281.86
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 137, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 137,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601909.95,
+      681414.44
+     ],
+     [
+      7601681.17,
+      681418.54
+     ],
+     [
+      7601581.55,
+      681420.29
+     ],
+     [
+      7601460.95,
+      681423.89
+     ],
+     [
+      7601333.55,
+      681425.66
+     ],
+     [
+      7601233.54,
+      681427.1
+     ],
+     [
+      7601159.37,
+      681433.83
+     ],
+     [
+      7601108.49,
+      681471.01
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 138, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 138,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7600970.75,
+      680976.82
+     ],
+     [
+      7601033.11,
+      680969.73
+     ],
+     [
+      7601097.95,
+      680949.26
+     ],
+     [
+      7601128.66,
+      680935.61
+     ],
+     [
+      7601223.79,
+      680926.66
+     ],
+     [
+      7601456.47,
+      680922.1
+     ],
+     [
+      7601672.54,
+      680918.35
+     ],
+     [
+      7601902.48,
+      680919.58
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 139, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 139,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601693.41,
+      681415.08
+     ],
+     [
+      7601690.64,
+      681324.63
+     ],
+     [
+      7601689.44,
+      681127.22
+     ],
+     [
+      7601686.4,
+      680920.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 140, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 140,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601448.28,
+      680666.46
+     ],
+     [
+      7601324.54,
+      680676.0
+     ],
+     [
+      7601210.56,
+      680683.09
+     ],
+     [
+      7601084.3,
+      680700.15
+     ],
+     [
+      7601071.48,
+      680704.31
+     ],
+     [
+      7600958.04,
+      680741.1
+     ],
+     [
+      7600937.71,
+      680747.52
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 141, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 141,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617661.43,
+      682464.26
+     ],
+     [
+      7617661.37,
+      682460.72
+     ],
+     [
+      7617657.2,
+      682224.44
+     ],
+     [
+      7617654.63,
+      682078.45
+     ],
+     [
+      7617670.12,
+      682045.76
+     ],
+     [
+      7617706.24,
+      682013.08
+     ],
+     [
+      7617769.74,
+      681988.99
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 142, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 142,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617780.34,
+      682962.33
+     ],
+     [
+      7617731.99,
+      682960.46
+     ],
+     [
+      7617601.59,
+      682923.12
+     ],
+     [
+      7617570.51,
+      682904.0
+     ],
+     [
+      7617510.63,
+      682858.15
+     ],
+     [
+      7617431.06,
+      682790.05
+     ],
+     [
+      7617392.81,
+      682729.49
+     ],
+     [
+      7617366.52,
+      682684.86
+     ],
+     [
+      7617345.8,
+      682625.1
+     ],
+     [
+      7617337.83,
+      682573.3
+     ],
+     [
+      7617337.03,
+      682517.52
+     ],
+     [
+      7617347.74,
+      682442.67
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 143, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 143,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598091.34,
+      680965.62
+     ],
+     [
+      7598163.1,
+      680975.19
+     ],
+     [
+      7598249.23,
+      680999.11
+     ],
+     [
+      7598340.5,
+      681004.78
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 144, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 144,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597875.54,
+      680554.38
+     ],
+     [
+      7597866.95,
+      680294.35
+     ],
+     [
+      7597866.12,
+      680274.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 145, Proposed Special Area Local Street",
+    "TYPE": "Proposed Special Area Local Street",
+    "OBJECTID": 145,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597671.63,
+      680557.01
+     ],
+     [
+      7597659.28,
+      680297.95
+     ],
+     [
+      7597658.51,
+      680281.93
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 146, Proposed Special Area Commercial Street",
+    "TYPE": "Proposed Special Area Commercial Street",
+    "OBJECTID": 146,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7598019.96,
+      681379.98
+     ],
+     [
+      7598110.9,
+      681374.27
+     ],
+     [
+      7598196.52,
+      681371.36
+     ],
+     [
+      7598408.49,
+      681365.28
+     ],
+     [
+      7598439.96,
+      681357.64
+     ],
+     [
+      7598473.67,
+      681342.36
+     ],
+     [
+      7598506.94,
+      681318.98
+     ],
+     [
+      7598535.71,
+      681292.91
+     ],
+     [
+      7598560.44,
+      681262.79
+     ],
+     [
+      7598583.81,
+      681215.14
+     ],
+     [
+      7598608.98,
+      681120.29
+     ],
+     [
+      7598648.09,
+      680977.78
+     ],
+     [
+      7598735.75,
+      680656.82
+     ],
+     [
+      7598750.03,
+      680610.06
+     ],
+     [
+      7598755.1,
+      680579.65
+     ],
+     [
+      7598756.68,
+      680531.76
+     ],
+     [
+      7598745.55,
+      680281.86
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 147, Proposed Special Area Commercial Street",
+    "TYPE": "Proposed Special Area Commercial Street",
+    "OBJECTID": 147,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7599223.66,
+      680274.06
+     ],
+     [
+      7598741.82,
+      680283.46
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 148, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 148,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601153.7,
+      681682.86
+     ],
+     [
+      7601149.13,
+      681611.28
+     ],
+     [
+      7601135.48,
+      681522.55
+     ],
+     [
+      7601108.49,
+      681471.01
+     ],
+     [
+      7601097.95,
+      681450.89
+     ],
+     [
+      7601057.0,
+      681396.29
+     ],
+     [
+      7601016.05,
+      681341.69
+     ],
+     [
+      7600992.16,
+      681208.61
+     ],
+     [
+      7600975.1,
+      681031.16
+     ],
+     [
+      7600970.75,
+      680976.82
+     ],
+     [
+      7600962.27,
+      680870.75
+     ],
+     [
+      7600961.45,
+      680860.54
+     ],
+     [
+      7600944.39,
+      680812.76
+     ],
+     [
+      7600937.71,
+      680747.52
+     ],
+     [
+      7600942.21,
+      680734.61
+     ],
+     [
+      7600958.43,
+      680702.95
+     ],
+     [
+      7600983.15,
+      680683.64
+     ],
+     [
+      7601022.54,
+      680658.92
+     ],
+     [
+      7601065.02,
+      680637.3
+     ],
+     [
+      7601081.06,
+      680583.75
+     ],
+     [
+      7601086.63,
+      680561.47
+     ],
+     [
+      7601087.76,
+      680556.97
+     ],
+     [
+      7601087.76,
+      680534.66
+     ],
+     [
+      7601076.6,
+      680510.12
+     ],
+     [
+      7601028.65,
+      680452.42
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 149, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 149,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601448.28,
+      680666.46
+     ],
+     [
+      7601446.22,
+      680626.96
+     ],
+     [
+      7601444.14,
+      680587.42
+     ],
+     [
+      7601438.51,
+      680551.62
+     ],
+     [
+      7601422.8,
+      680514.16
+     ],
+     [
+      7601412.2,
+      680482.37
+     ],
+     [
+      7601410.05,
+      680474.12
+     ],
+     [
+      7601396.31,
+      680421.45
+     ],
+     [
+      7601387.04,
+      680334.04
+     ],
+     [
+      7601368.31,
+      680265.34
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 150, Special Area Commercial Street",
+    "TYPE": "Special Area Commercial Street",
+    "OBJECTID": 150,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7601896.56,
+      680651.08
+     ],
+     [
+      7601897.62,
+      680571.47
+     ],
+     [
+      7601894.89,
+      680467.34
+     ],
+     [
+      7601888.19,
+      680418.67
+     ],
+     [
+      7601882.31,
+      680401.46
+     ],
+     [
+      7601871.78,
+      680377.74
+     ],
+     [
+      7601839.99,
+      680360.53
+     ],
+     [
+      7601808.21,
+      680357.88
+     ],
+     [
+      7601716.82,
+      680372.45
+     ],
+     [
+      7601515.51,
+      680436.02
+     ],
+     [
+      7601410.05,
+      680474.12
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 151, Proposed Special Area Commercial Street",
+    "TYPE": "Proposed Special Area Commercial Street",
+    "OBJECTID": 151,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       7616977.77,
+       680831.39
+      ],
+      [
+       7617008.02,
+       680954.39
+      ],
+      [
+       7617015.54,
+       680988.57
+      ],
+      [
+       7617031.8,
+       681062.49
+      ],
+      [
+       7617034.94,
+       681100.17
+      ],
+      [
+       7617037.21,
+       681127.35
+      ],
+      [
+       7617045.33,
+       681224.81
+      ]
+     ],
+     [
+      [
+       7616977.77,
+       680831.39
+      ],
+      [
+       7617016.86,
+       680814.88
+      ],
+      [
+       7617064.48,
+       680790.36
+      ],
+      [
+       7617116.34,
+       680763.66
+      ],
+      [
+       7617279.81,
+       680679.5
+      ],
+      [
+       7617355.31,
+       680663.88
+      ],
+      [
+       7617451.64,
+       680689.91
+      ],
+      [
+       7617602.64,
+       680788.84
+      ],
+      [
+       7617796.68,
+       681103.79
+      ],
+      [
+       7617860.38,
+       681175.46
+      ],
+      [
+       7617943.69,
+       681217.11
+      ],
+      [
+       7618008.78,
+       681222.32
+      ],
+      [
+       7618084.28,
+       681211.91
+      ],
+      [
+       7618852.3,
+       680712.04
+      ],
+      [
+       7618972.06,
+       680678.2
+      ],
+      [
+       7619047.61,
+       680675.92
+      ],
+      [
+       7619131.84,
+       680675.92
+      ]
+     ],
+     [
+      [
+       7616346.43,
+       680969.97
+      ],
+      [
+       7616501.83,
+       680967.61
+      ],
+      [
+       7616507.34,
+       680967.53
+      ],
+      [
+       7616682.87,
+       680943.15
+      ],
+      [
+       7616813.83,
+       680895.94
+      ],
+      [
+       7616889.92,
+       680868.52
+      ],
+      [
+       7616977.77,
+       680831.39
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 152, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 152,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619070.61,
+      681634.83
+     ],
+     [
+      7619046.31,
+      681637.81
+     ],
+     [
+      7619011.36,
+      681644.63
+     ],
+     [
+      7618971.72,
+      681656.99
+     ],
+     [
+      7618933.35,
+      681673.19
+     ],
+     [
+      7618900.96,
+      681696.64
+     ],
+     [
+      7618877.51,
+      681719.23
+     ],
+     [
+      7618857.48,
+      681746.08
+     ],
+     [
+      7618848.53,
+      681760.15
+     ],
+     [
+      7618831.46,
+      681803.7
+     ],
+     [
+      7618760.48,
+      682052.09
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 153, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 153,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596543.0,
+      681344.37
+     ],
+     [
+      7596542.5,
+      681310.19
+     ],
+     [
+      7596542,
+      681304.25
+     ],
+     [
+      7596542,
+      681266.25
+     ],
+     [
+      7596542,
+      681228.31
+     ],
+     [
+      7596543.5,
+      681190.38
+     ],
+     [
+      7596545.5,
+      681152.44
+     ],
+     [
+      7596552,
+      681081.06
+     ],
+     [
+      7596561.5,
+      681013.12
+     ],
+     [
+      7596578.5,
+      680918.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 154, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 154,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596819.0,
+      680925.62
+     ],
+     [
+      7596818.0,
+      680904.69
+     ],
+     [
+      7596818.5,
+      680864.12
+     ],
+     [
+      7596818.0,
+      680820.81
+     ],
+     [
+      7596816.5,
+      680767.63
+     ],
+     [
+      7596815.0,
+      680719.69
+     ],
+     [
+      7596813.5,
+      680667.81
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 155, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 155,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597063.0,
+      681099.75
+     ],
+     [
+      7597035.0,
+      681115.5
+     ],
+     [
+      7597007,
+      681130.62
+     ],
+     [
+      7596978.5,
+      681145.06
+     ],
+     [
+      7596970.5,
+      681147.88
+     ],
+     [
+      7596962,
+      681149.88
+     ],
+     [
+      7596953.0,
+      681151.06
+     ],
+     [
+      7596944.5,
+      681151.44
+     ],
+     [
+      7596935.5,
+      681150.94
+     ],
+     [
+      7596866.5,
+      681153.31
+     ],
+     [
+      7596861.0,
+      681154.0
+     ],
+     [
+      7596856.0,
+      681153.94
+     ],
+     [
+      7596850.5,
+      681153.06
+     ],
+     [
+      7596845.5,
+      681151.38
+     ],
+     [
+      7596841.0,
+      681148.94
+     ],
+     [
+      7596837,
+      681145.87
+     ],
+     [
+      7596833.0,
+      681142.12
+     ],
+     [
+      7596830.0,
+      681137.88
+     ],
+     [
+      7596827.5,
+      681133.25
+     ],
+     [
+      7596826.0,
+      681128.25
+     ],
+     [
+      7596825.0,
+      681123.06
+     ],
+     [
+      7596825.0,
+      681117.81
+     ],
+     [
+      7596823.0,
+      681059.0
+     ],
+     [
+      7596821.5,
+      681000.62
+     ],
+     [
+      7596819.5,
+      680946.44
+     ],
+     [
+      7596819.0,
+      680925.62
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 156, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 156,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596819.0,
+      680925.62
+     ],
+     [
+      7596774.5,
+      680926.38
+     ],
+     [
+      7596719.5,
+      680929.06
+     ],
+     [
+      7596661.0,
+      680928.81
+     ],
+     [
+      7596616.0,
+      680923.12
+     ],
+     [
+      7596578.5,
+      680918.31
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 157, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 157,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596578.5,
+      680918.31
+     ],
+     [
+      7596564.0,
+      680916.44
+     ],
+     [
+      7596525.5,
+      680905.69
+     ],
+     [
+      7596482,
+      680887.44
+     ],
+     [
+      7596440.5,
+      680865.38
+     ],
+     [
+      7596385.0,
+      680835.87
+     ],
+     [
+      7596359.5,
+      680819.06
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 158, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 158,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7596129.5,
+      680723.37
+     ],
+     [
+      7596115.5,
+      680722.56
+     ],
+     [
+      7596102,
+      680722.81
+     ],
+     [
+      7596079.5,
+      680720.87
+     ],
+     [
+      7596057.5,
+      680719.75
+     ],
+     [
+      7596035.0,
+      680719.5
+     ],
+     [
+      7596013.0,
+      680720.13
+     ],
+     [
+      7595900.0,
+      680722.69
+     ],
+     [
+      7595789.5,
+      680727.0
+     ],
+     [
+      7595678.0,
+      680730.13
+     ],
+     [
+      7595585.5,
+      680733.75
+     ],
+     [
+      7595498.0,
+      680737.63
+     ],
+     [
+      7595420.0,
+      680740.25
+     ],
+     [
+      7595354.0,
+      680742.12
+     ],
+     [
+      7595316.0,
+      680743.5
+     ],
+     [
+      7595282.5,
+      680745.81
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 159, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 159,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597137.5,
+      680273.75
+     ],
+     [
+      7597136.5,
+      680237.25
+     ],
+     [
+      7597133.5,
+      680158.44
+     ],
+     [
+      7597132,
+      680087.63
+     ],
+     [
+      7597131.0,
+      680046.13
+     ],
+     [
+      7597130.5,
+      680041.56
+     ],
+     [
+      7597131.0,
+      680037.0
+     ],
+     [
+      7597132.5,
+      680032.63
+     ],
+     [
+      7597134.5,
+      680028.44
+     ],
+     [
+      7597137,
+      680024.69
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 160, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 160,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597404.5,
+      680024.88
+     ],
+     [
+      7597399.0,
+      680025.19
+     ],
+     [
+      7597384.5,
+      680025.5
+     ],
+     [
+      7597370.5,
+      680025.25
+     ],
+     [
+      7597342,
+      680021.62
+     ],
+     [
+      7597313.5,
+      680017.44
+     ],
+     [
+      7597285.0,
+      680012.75
+     ],
+     [
+      7597275.0,
+      680012.06
+     ],
+     [
+      7597264.5,
+      680011.56
+     ],
+     [
+      7597254.5,
+      680011.13
+     ],
+     [
+      7597223.5,
+      680012.0
+     ],
+     [
+      7597192,
+      680013.06
+     ],
+     [
+      7597161.0,
+      680014.37
+     ],
+     [
+      7597156.5,
+      680014.37
+     ],
+     [
+      7597152,
+      680015.06
+     ],
+     [
+      7597148.0,
+      680016.5
+     ],
+     [
+      7597143.5,
+      680018.63
+     ],
+     [
+      7597140.0,
+      680021.38
+     ],
+     [
+      7597137,
+      680024.69
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "TSP Special Area Streets OBJECTID 161, Special Area Local Street",
+    "TYPE": "Special Area Local Street",
+    "OBJECTID": 161,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7597140.0,
+      680434.37
+     ],
+     [
+      7597139.5,
+      680371.44
+     ],
+     [
+      7597138.5,
+      680311.44
+     ],
+     [
+      7597137.5,
+      680273.75
+     ]
+    ]
+   }
+  }
+ ]
+}

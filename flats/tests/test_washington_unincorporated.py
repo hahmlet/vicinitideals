@@ -520,7 +520,8 @@ def test_the_special_area_easement_is_never_answered_in_the_county() -> None:
     assert condition("sidewalk_easement").assume is None
     assert depth_for("or/washington/_unincorporated") is None
     # Outside a TOD it reaches only a lot beside a designated Special Area
-    # street; that is listed in the hand-off, not held.
+    # street, held on its own drawn fact (washington_special_area_street,
+    # below) rather than on this one.
     rules = RuleSet(load_rules())
     for zone in ("R-5", "R-9", "R-24"):
         assert "sidewalk_easement" not in rules.resolve("or/washington/_unincorporated", zone).levers, zone
@@ -986,3 +987,74 @@ def test_east_hillsboro_r24_lots_take_the_stricter_of_county_and_hillsboro_mr2()
     raw = (loader.AREAS_ROOT / "or/washington/_unincorporated" / meta["file"]).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == meta["sha256"]
     assert {f["attributes"]["COMP_DESCR"] for f in json.loads(raw)["features"]} == {"RH", "C"}
+
+
+# FOLLOWUPS 222 (2026-11-30). 501-8.1 E outside the TO districts: "development
+# outside a Transit Oriented District but adjacent to a designated Special Area
+# street" records the same easement along that frontage. The county's TSP
+# Special Area Streets layer (TSP_Layers/MapServer/8) is now held as a line,
+# and a lot within 60 ft of a Neighborhood Route, Commercial Street or Local
+# Street centreline is held on the street side yard (YELLOW, never RED).
+SAS = "washington_special_area_street"
+SAS_ZONES = ("R-5", "R-6", "R-9", "R-15", "R-24", "R-25+", "NMU", "CCMU")
+
+
+def _sas_lines() -> list[dict]:
+    import json
+
+    from flats.rules import loader
+
+    area = load_rules()[WASHINGTON].drawn_areas[SAS]
+    return json.loads((loader.AREAS_ROOT / area.file).read_text(encoding="utf-8"))["features"]
+
+
+def test_the_special_area_street_area_is_a_line_of_the_three_named_types(washington: Layer) -> None:
+    from flats.rules.conditions import DRAWN_CONDITIONS, condition
+
+    area = washington.drawn_areas[SAS]
+    assert area.condition == SAS and area.within_ft == 60
+    assert set(area.zones) == set(SAS_ZONES)
+    assert not any(z.startswith("TO:") for z in area.zones)
+    fact = condition(SAS)
+    assert fact.kind == "site_fact" and fact.assume is None and SAS in DRAWN_CONDITIONS
+    feats = _sas_lines()
+    assert len(feats) == 149
+    types = {f["properties"]["TYPE"] for f in feats}
+    # 501-8.1 E names these three; 501-8.2 H's collector easement is TO-only.
+    assert not any("Collector" in t for t in types)
+    assert {t.replace("Proposed ", "") for t in types} == {
+        "Special Area Neighborhood Route", "Special Area Commercial Street", "Special Area Local Street"}
+
+
+@pytest.mark.parametrize("zone", SAS_ZONES)
+def test_the_special_area_street_holds_the_street_side_yard(zone: str) -> None:
+    from flats.rules.resolver import RuleSet
+
+    got = RuleSet(load_rules()).resolve("or/washington/_unincorporated", zone)
+    assert SAS in got.levers, zone
+    assert SAS in got.values["setback_street_side_ft"].unencoded, zone
+
+
+@pytest.mark.parametrize("zone", ["TO:R24-40", "TO:R40-80"])
+def test_the_other_to_districts_take_the_easement_hold_too(zone: str) -> None:
+    from flats.rules.resolver import RuleSet
+
+    got = RuleSet(load_rules()).resolve("or/washington/_unincorporated", zone)
+    assert "sidewalk_easement" in got.values["setback_front_max_ft"].unencoded, zone
+
+
+def test_a_lot_on_a_special_area_street_is_held_and_one_a_block_away_is_not() -> None:
+    from shapely.geometry import box, shape
+
+    line = shape(next(f for f in _sas_lines() if f["properties"]["TYPE"] == "Special Area Local Street")["geometry"])
+    mid = line.interpolate(0.5, normalized=True)
+    # A 50 x 100 ft lot whose nearest corner stands 25 ft off the centreline.
+    near = box(mid.x + 25, mid.y + 25, mid.x + 75, mid.y + 125)
+    if near.distance(line) > 60:
+        near = box(mid.x - 75, mid.y - 125, mid.x - 25, mid.y - 25)
+    assert near.distance(line) <= 60
+    assert _nb_facts("R-5", near)[SAS] is True
+    far = box(mid.x + 20000, mid.y + 20000, mid.x + 20050, mid.y + 20100)
+    assert _nb_facts("R-5", far)[SAS] is False
+    # A TO lot is held whole on sidewalk_easement instead; the area does not ask it.
+    assert SAS not in _nb_facts("TO:R9-12", near)

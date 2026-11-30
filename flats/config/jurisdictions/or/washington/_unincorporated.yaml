@@ -1964,6 +1964,10 @@ zones:
       value: 8
       cite: Washington County CDC 302-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/302/302-7.txt#L19"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -2281,6 +2285,10 @@ zones:
       cite: Washington County CDC 303-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/303/303-7.txt#L19"
       via: "or/washington/_unincorporated/303/303-7.txt#L2"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -2463,6 +2471,10 @@ zones:
       value: 8
       cite: Washington County CDC 304-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/304/304-7.txt#L18"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -2645,6 +2657,10 @@ zones:
       cite: Washington County CDC 305-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/305/305-7.txt#L19"
       via: "or/washington/_unincorporated/305/305-7.txt#L2"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -2896,6 +2912,10 @@ zones:
       value: 8
       cite: Washington County CDC 306-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/306/306-7.txt#L18"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -3178,6 +3198,10 @@ zones:
       value: 8
       cite: Washington County CDC 307-7.1 B(3), street side yard
       quote: "or/washington/_unincorporated/307/307-7.txt#L17"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_side_ft:
       # Five feet where the yard abuts offsite land, which on the pod's own
       # lot every side line does. The three-foot figure in B(4)(c) is for a
@@ -4224,6 +4248,14 @@ zones:
       value: 10
       cite: Washington County CDC 375 Table B(2), frontage yard maximum, TO:R24-40
       quote: "or/washington/_unincorporated/375/375-10.txt#L309,L343-L344"
+      # FOLLOWUPS 222 (2026-11-30): the same 501-8.1 E / 501-8.2 H hold as
+      # TO:R9-12's front maximum. Every TO district records the easement along
+      # a Special Area street frontage; the townhouse path open here is not
+      # Middle Housing, so 431-4.2 A's exclusions do not reach it either.
+      qualified_by:
+        fact: sidewalk_easement
+        cite: Washington County CDC 501-8.1 E and 501-8.2 H, a 9 or 10 ft pedestrian/utility easement recorded along frontage on a Special Area street in a Transit Oriented District, and 106-221, yards measured from an easement for public travel; held on every lot of the district as TO:R9-12 is
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88,L169-L171"
     setback_front_max_streets:
       # Note F holds the frontage maximum to "a pedestrian street, as defined in Section
       # 431-3.8", which reads "Any public or private street, but not including freeways,
@@ -4324,6 +4356,14 @@ zones:
       value: 10
       cite: Washington County CDC 375 Table B(2), frontage yard maximum, TO:R40-80
       quote: "or/washington/_unincorporated/375/375-10.txt#L309,L343-L345"
+      # FOLLOWUPS 222 (2026-11-30): the same 501-8.1 E / 501-8.2 H hold as
+      # TO:R9-12's front maximum. Every TO district records the easement along
+      # a Special Area street frontage; the townhouse path open here is not
+      # Middle Housing, so 431-4.2 A's exclusions do not reach it either.
+      qualified_by:
+        fact: sidewalk_easement
+        cite: Washington County CDC 501-8.1 E and 501-8.2 H, a 9 or 10 ft pedestrian/utility easement recorded along frontage on a Special Area street in a Transit Oriented District, and 106-221, yards measured from an easement for public travel; held on every lot of the district as TO:R9-12 is
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88,L169-L171"
     setback_front_max_streets:
       # Note F holds the frontage maximum to "a pedestrian street, as defined in Section
       # 431-3.8", which reads "Any public or private street, but not including freeways,
@@ -4603,6 +4643,10 @@ zones:
       value: 10
       cite: Washington County CDC 392-8, street-facing front and side setback minimum, ground floor residential
       quote: "or/washington/_unincorporated/392/392-8.txt#L24-L27"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_front_max_ft:
       value: 20
       cite: Washington County CDC 392-8, street-facing setback maximum
@@ -4736,6 +4780,10 @@ zones:
       value: 10
       cite: Washington County CDC 392-8, street-facing front and side setback minimum, ground floor residential
       quote: "or/washington/_unincorporated/392/392-8.txt#L24-L27"
+      qualified_by:
+        fact: washington_special_area_street
+        cite: Washington County CDC 501-8.1 E, development outside a Transit Oriented District but adjacent to a designated Special Area street records a 9 ft (Neighborhood Route, Commercial Street) or 10 ft (Local Street) pedestrian/utility easement along that frontage, and 106-221 with 106-71.1 (cdc.106.definitions.txt#L506-L510,L1165-L1170), yards measured from the property line, sidewalk or easement for public travel, whichever is closest; the easement's travel width is not drawn, so a lot near such a street is held (drawn_areas washington_special_area_street)
+        quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
     setback_front_max_ft:
       value: 20
       cite: Washington County CDC 392-8, street-facing setback maximum
@@ -5390,6 +5438,58 @@ drawn_areas:
       demonstrated to be infeasible" (e.g. community-plan.bethany.txt
       #L757-L759). Who shares an access with whom is decided in the review,
       so it is a review here, and a lot a hold keeps YELLOW stays YELLOW.
+  # FOLLOWUPS 222 (2026-11-30). 501-8.1 E outside the Transit Oriented
+  # districts. The TO zone blocks hold every lot on sidewalk_easement (see
+  # TO:R9-12's front maximum); this area holds the lots outside them that
+  # sit on a designated Special Area street, now that the county's own
+  # Special Area Streets layer is held.
+  washington_special_area_street:
+    condition: washington_special_area_street
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, NMU, CCMU]
+    file: or/washington/_unincorporated/washington-special-area-streets.geojson
+    within_ft: 60
+    source: >-
+      Washington County TSP Special Area Street Overlay (CDC 300-1.5 D), the
+      county's TSP_Layers MapServer layer 8, Special Area Streets, fetched
+      2026-11-30: the Neighborhood Routes, Commercial Streets and Local
+      Streets, built and proposed (149 of its 161 lines; the 12 Special Area
+      Collectors are left out, see the note). The layer's metadata cites the
+      2015 TSP User's Guide; the file has not been checked against the
+      2024-11-18 TSP's overlay maps. Provenance in the file's source block.
+    quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88"
+    cite: Washington County CDC 501-8.1 E
+    note: >-
+      501-8.1 E: "For development in a Transit Oriented District, or
+      development outside a Transit Oriented District but adjacent to a
+      designated Special Area street, a 9-foot pedestrian/utility easement
+      shall be recorded adjacent to frontage on a Special Area Neighborhood
+      Route or Special Area Commercial street. A 10-foot pedestrian/utility
+      easement shall be recorded adjacent to a Special Area Local street."
+      Middle Housing is subject to 501-8.1 (501-2.6 B(3),
+      cdc.501.public-facilities.txt#L67-L84), and 501-8.1 E's "(See Section
+      431 for use-specific exclusions and limitations)" finds none for it:
+      431-4.2 A excuses Middle Housing in a TO district from Section 408 and
+      431-4.2 C and E, limits Section 409, caps street-tree and right-of-way
+      DEDICATION and lifts 431-5's public improvements
+      (cdc.431.transit-design.txt#L105-L124); a recorded easement is none of
+      those, and 431 does not reach a lot outside a TO district at all. Yards
+      are measured from "the property line, sidewalk, or easement for public
+      travel, whichever is closest" (106-221, cdc.106.definitions.txt
+      #L1165-L1170), and an easement for public travel is the part of a
+      shared sidewalk/utility easement reserved for travel (106-71.1, #L506-
+      L510), a width the code leaves to the recorded easement. So a lot on
+      such a street has its street yards start an unknown distance inside
+      it, and is held (YELLOW) on the street side yard's qualified_by, never
+      RED. The lines are centrelines: within_ft 60 is the reach of
+      "adjacent to" from one -- lots that abut these streets lie 10 to 36 ft
+      from them, and on the 2026-11-28 splice 60 ft and 90 ft reach the same
+      greens. 501-8.2 H's 9 ft easement on a Special Area Collector reaches
+      only "development in a Transit Oriented District" (501-8.txt
+      #L169-L171), so the collectors are not in the file. The layer's 13
+      Special Area Street Corridors (layer 9) touch no unincorporated lot
+      outside a TO zone whose pod is not RED, and are not held. North
+      Bethany's own zones (R-6 NB and the rest) are not asked: no lot of
+      theirs lies within 90 ft of a line in this layer.
   washington_local_street_connectivity:
     condition: washington_local_street_connectivity
     zones: [R-5, R-6, R-9, R-15, R-24, R-25+]

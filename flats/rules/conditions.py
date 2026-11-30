@@ -1477,6 +1477,26 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "washington_special_area_street",
+        "site_fact",
+        "The Washington County lot, outside a Transit Oriented district, lies "
+        "within 60 ft of the centreline of a Special Area Neighborhood Route, "
+        "Commercial Street or Local Street on the county TSP's Special Area "
+        "Street Overlay. CDC 501-8.1 E then records a 9 or 10 ft "
+        "pedestrian/utility easement along that frontage, and yards are "
+        "measured from an easement for public travel (106-221), so the "
+        "street yards start an unknown distance inside the lot. Answered from "
+        "the county's TSP_Layers Special Area Streets layer, held as "
+        "Washington County's drawn_areas (FOLLOWUPS 222, 2026-11-30); the "
+        "lot is held YELLOW, never RED.",
+        evidence=(
+            "Washington County TSP_Layers MapServer layer 8, Special Area "
+            "Streets, fetched 2026-11-30 (drawn_areas "
+            "washington_special_area_street)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "washington_local_street_connectivity",
         "site_fact",
         "The lot lies on the Local Street Connectivity Lands of a Washington "
@@ -2427,6 +2447,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "washington_local_street_connectivity",
     "washington_plan_review",
     "washington_plan_rule_unmeasured",
+    "washington_special_area_street",
     "whvs_plan_district",
     "willamette_historic_district",
 )

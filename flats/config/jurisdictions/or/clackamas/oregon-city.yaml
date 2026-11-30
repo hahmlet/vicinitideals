@@ -2162,6 +2162,15 @@ zones:
       # behind the pod overlaps the rear yard, so a shallow rear yard means
       # more of the court is charged to the lot rather than absorbed by ground
       # the setback already took.
+      # FOLLOWUPS 222 green check (re-read 2026-11-30): the row names no
+      # dwelling type, so the ten feet reach a quadplex; its note 1 is the
+      # multi-family buffer carried below. The "plus 1 additional foot ...
+      # for every 3 feet in building height over 35 feet; except for single
+      # family detached, duplexes, townhouses and ADUs" the check quoted is
+      # not in Table 17.12.040; the nearest stored text, "twenty feet, plus
+      # one foot additional yard setback for every three feet in building
+      # height over thirty-five feet", is the downtown mixed-use table
+      # (17.34.070.F, #L7908-L7911), not R-2.
       value: 10
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4607-L4608"
     parking_lot_line_buffer_ft:
