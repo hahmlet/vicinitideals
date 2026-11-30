@@ -331,12 +331,16 @@ def main() -> int:
             # the water spreads outward, never above the BFE where it arrives, while the ground
             # stays at or below that: water from a low mapped area does not climb to a higher one's
             # BFE, nor a creek's upper BFE run down its valley
+            # only candidate cells ever hold water, so the spread runs on their bounding box (the
+            # same answer: every cell outside it stays dry, as the padding is)
+            box = (slice(rr.min(), rr.max() + 1), slice(cc.min(), cc.max() + 1))
+            lv, ow, gd, tl, cm = level[box], own[box], ground[box], tol[box], cand_m[box]
             for _ in range(4 * N):
-                reach = np.minimum(nbr_max(level), own)
-                grow = cand_m & (reach > level + 0.01) & (ground <= reach + tol)
+                reach = np.minimum(nbr_max(lv), ow)
+                grow = cm & (reach > lv + 0.01) & (gd <= reach + tl)
                 if not grow.any():
                     break
-                level[grow] = reach[grow]
+                lv[grow] = reach[grow]
             m = (level > -np.inf)[core]
             stats["low"] += int(m.sum())
             both = ci & (lvl[core] == 1)
