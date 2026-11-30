@@ -49,3 +49,6 @@ rulings -> RED); Troutdale 3.130.B conflict; Estacada "no other reasonable acces
 definition; alleys/shared drives as streets (Happy Valley, Wood Village, King City); and the others listed.
 
 Item 204 also needs updating: Sandy 17.60 is now held; the Multnomah county overlay maps are on disk, unused.
+
+**11-29/30 lanes (all on origin/flats/estacada-tsp, ride rel15):** mult-docs-232 (MR-4/LR design review + county overlay flags; county road-width hold being lifted with the max DCM width), docs-b2-232 e24ed032 (Troutdale airport surfaces computed, strict reading; Troutdale 20 ft unit-lot frontage; Durham NRO traced from the 2009 map; Tigard 18.510 no change), docs-b1-232 (running), blindspots-2 (running), mil-wl-read 5683beb8 (Milwaukie corner radius).
+Left: Cornelius (339-page scanned ordinance, CWS behind a browser check); Troutdale city airport map not found -- the Port report + FAA 5010 say B-II-Visual, which would hold ~435 acres instead of ~1,040; not applied (TTD circling approaches may make Part 77 wider; check the FAA approach plates before relaxing). Tigard flood fringe Y->R only = Someday.
