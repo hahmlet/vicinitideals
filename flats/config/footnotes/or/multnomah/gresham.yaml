@@ -2395,3 +2395,45 @@ notes:
       alternative frontage exists or is planned; it decides which frontage the
       driveway comes off, not whether the pod fits, and this layer encodes no
       access-location standard at all
+
+  # --- Appendix 5.000 Table A5.501 and the whole Public Works Standards
+  # (lane pws-gw, 2026-11-29) ---------------------------------------------
+  - quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L759"
+    digest: "6419c239854f"
+    state: encoded
+    encoded_as: >-
+      defaults row_to_centerline_every_street_width_by_class, Local Queuing 58
+      and Local Transitional 64 as printed; the city map says only Local, so a
+      local line takes the 64
+    reason: >-
+      note 1 marks the Local Queuing and Local Transitional widths as the
+      maximum required. The exceptions it sends to the Public Works Standards
+      (6.02.05, pws.txt#L3275-L3281: the residential local is Queuing or
+      Transitional by A5.501 (A) and (B); pavement may narrow to save trees)
+      only ever lower a width, and the screen takes the widest local row
+
+  - quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L760"
+    digest: "7aae8a78167d"
+    state: encoded
+    encoded_as: >-
+      inert by arithmetic in defaults row_to_centerline_every_street_width_by_class:
+      the 4 feet reach 64 on Local Industrial and 60 on Local Commercial, never
+      past the 64 every local line already takes
+    reason: >-
+      note 2 adds 4 feet of right-of-way in Pleasant Valley, Springwater and
+      Kelley Creek Headwaters; its marker is printed against the Local
+      Industrial (60) and Local Commercial (56) widths only (L752, L754), and
+      neither plan district (4.1400, 4.1500) prints a right-of-way width of
+      its own
+
+  - quote: "or/multnomah/gresham/pws.txt#L2992"
+    digest: "64fc6f55f03f"
+    state: dismissed
+    reason: >-
+      note 1 to the water meter sizing table sends meters over 8 inches to case
+      review, and the captured body runs on into the fire-service paragraph:
+      hydrant, sprinkler and detector-meter service lines run from the main to
+      the property line, a single-family or rowhouse sprinkler served through
+      its standard metered service. Utility connection design, paid and drawn
+      at permit; nothing in it places, sizes or excludes the building or its
+      parking on the lot

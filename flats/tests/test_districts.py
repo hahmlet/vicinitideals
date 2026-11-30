@@ -677,6 +677,12 @@ RULINGS: dict[str, dict[str, str]] = {
             "not-a-zone: Main Street, a Town Center sub-district (4.132, 'B. "
             "Main Street (MS):'); the map zones the lot TC."
         ),
+        # 2026-11-29, surfaced when lane pws-gw stored the TSP (tsp.txt).
+        "URD": (
+            "not-a-zone: an Urban Renewal District, a tax-increment financing "
+            "area the TSP names ('Urban Renewal Districts (URD) are \"blighted\" "
+            "areas', tsp.txt#L546), not a zoning district."
+        ),
     },
     "or/multnomah/_unincorporated": {
         # Three designations surfaced 2026-10-31 when FOLLOWUPS 73 batch 7 cut

@@ -1294,6 +1294,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_STREET_THROUGH_LOT]
+  MEASURE-ROW-WIDTH-UNREAD:
+    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "Find who owns the street (city, county, ODOT or private) and the right-of-way width that owner requires, measure the existing right-of-way, and draw the plan behind the line the dedication leaves (and 25 ft behind it on an arterial)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ROW_WIDTH_UNREAD]
   EDGE-SAG:
     description: "A record for the bound, below the yellow line: the lot's own line bows inside the traced edge, so its yard strips were widened by that much (FOLLOWUPS 205, gap-fixes Fix 5); on a GREEN, raised only where the drawn plan stands on the lot and its building inside the envelope (rel11 move read G1)"
     kind: parametric

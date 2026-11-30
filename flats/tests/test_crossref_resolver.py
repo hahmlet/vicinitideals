@@ -23,6 +23,8 @@ from flats.encode.crossrefs import (
     _answers,
     _caption_at,
     _headings,
+    _manual_of,
+    _names_manual,
     _range,
     _resolves,
 )
@@ -204,3 +206,32 @@ def test_a_pointer_to_a_sibling_chapter_is_not_a_heading() -> None:
     assert "33.245" in _headings("33.245 Inclusionary Housing\n", {"33"}, {"33"})
     # Printed without its padding, the number is the document's own.
     assert "16.46.30" in _headings("TABLE 16.46.30\n16.46.30 Uses\n", {"16"}, {"16.46.030"})
+
+
+# -- a design manual's own numbering is not the code's (lane pws-gw) ---------
+
+
+def test_a_manual_is_told_from_the_code_by_its_store_name() -> None:
+    assert _manual_of("or/multnomah/gresham/pws.txt") == "pws"
+    assert _manual_of("or/clackamas/wilsonville/pws.201.2.23.txt") == "pws"
+    assert _manual_of("or/clackamas/milwaukie/pws.5-transportation.txt") == "pws"
+    assert _manual_of("or/multnomah/gresham/7/7.0510.txt") is None
+    assert _manual_of("or/multnomah/gresham/a5.000.public-facilities.txt") is None
+
+
+def test_a_line_names_the_manual_it_cites() -> None:
+    assert _names_manual("as required in the Public Works Standards Section 6.03", "pws")
+    assert _names_manual("per PWS 2.07", "pws")
+    assert not _names_manual("see Section 7.05 for parks", "pws")
+    # "PWS" inside a longer word is not the manual.
+    assert not _names_manual("UPWSTREAM 7.05", "pws")
+
+
+def test_a_code_citation_does_not_land_on_the_manual_s_numbering(store) -> None:
+    """GDC 7.05 and 7.01 are code sections Gresham's stored code does not
+    hold; the Public Works Standards print parks headings "7.01" and "7.05"
+    of their own. The code's sets leave them out; the manual's hold them."""
+    code_ids, code_heads = _answers(store, GRESHAM)
+    man_ids, man_heads = _answers(store, GRESHAM, manual="pws")
+    assert not _resolves("7.05", code_ids, code_heads)
+    assert _resolves("7.05", man_ids, man_heads)

@@ -494,6 +494,58 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         access=False,
         dataset="street_class_clackamas",
     ),
+    # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
+    # to the Public Works Standards") and A5.409 dedicate a street that does
+    # not meet city standards "per Section A5.501 and the Public Works
+    # Standards"; Table A5.501 prints the right-of-way width per class
+    # (flats/geom/dedication.py). The same city layer as street_class_gresham,
+    # every class its own rank so each takes its own row. Principal Arterial
+    # (ODOT), Freeway (ODOT), Proposed and Future lines, Driveway and a blank
+    # rank nothing: unread, the widest. The layer draws local streets too, but
+    # leaves out whole streets around the Regional Center (driveway_spacing.yaml
+    # records which); one it leaves out reads Local only where Metro and
+    # OpenStreetMap both call it residential (2026-10-09-quiet-street-both-agree,
+    # ``unlisted``), as A5.501 says "All other streets are local streets" and
+    # PWS 6.02 has the Downtown/Civic Local section "follow all requirements
+    # for Local Streets". For the dedication only (``access``).
+    #
+    # Wilsonville 4.177(.02)C.1 dedicates "in accordance with the
+    # Transportation System Plan", whose Figure 3-2 classes every street and
+    # whose Chapter 3 drawings print each class's right-of-way
+    # (flats/geom/dedication.py WIDTH_ROWS "wilsonville"). The same city
+    # layer as street_class_wilsonville, kept to the city's own streets
+    # (Jurisdiction "COW"): an ODOT road takes the state's width, a county
+    # road (60th Avenue, whose Frog Pond drawing prints 76 and 82 feet while
+    # the map ranks it Local) the county's or a plan's, and a private one
+    # none the TSP sets, so none of them is drawn here and each stays unread
+    # (the widest, and held YELLOW: quadfit.row_width_unread_checked). For
+    # the dedication only (``access``).
+    "street_row_wilsonville": ClassSpec(
+        field="Functional_Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local Street": 0, "Collector": 1, "Minor Arterial": 2, "Major Arterial": 3},
+        access=False,
+        dataset="street_class_wilsonville",
+        keep={"Jurisdiction": frozenset({"COW"})},
+    ),
+    "street_row_gresham": ClassSpec(
+        field="Description",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Local": 0,
+            "Minor Collector": 1,
+            "Standard Collector": 2,
+            "Major Collector": 3,
+            "Minor Arterial": 4,
+            "Standard Arterial": 5,
+            "Major Arterial": 6,
+        },
+        unlisted=0,
+        access=False,
+        dataset="street_class_gresham",
+    ),
     # The TSP's modal maps, which draw only the streets on a route: the
     # freight map (PWS 5.0030's "Truck Route" row), the transit map (its
     # "Transit Route" row) and the bicycle map (where "shared lanes or

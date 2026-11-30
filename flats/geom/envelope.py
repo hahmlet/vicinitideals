@@ -237,7 +237,7 @@ class Setbacks:
 
     def _plain(self, edge: Edge) -> float:
         """:meth:`for_edge` before any right-of-way is given up."""
-        base = self._by_line(edge)
+        base = max(self._by_line(edge), edge.yard_floor_ft)
         if edge.on_scenic and self.scenic_corridor_ft is not None:
             return max(base, self.scenic_corridor_ft)
         return base
@@ -633,7 +633,10 @@ def buildable(
         # setback. Conservative on purpose — see the module docstring.
         # A right-of-way strip (:attr:`Edge.dedication_ft`) is given up on top
         # of the largest yard, on the deepest street line.
-        shrink = setbacks.largest_ft + max((e.dedication_ft for e in edges.edges), default=0.0)
+        # So is an arterial special setback's least yard (:attr:`Edge.
+        # yard_floor_ft`), where it is past every yard the zone states.
+        floor_ft = max((e.yard_floor_ft for e in edges.edges), default=0.0)
+        shrink = max(setbacks.largest_ft, floor_ft) + max((e.dedication_ft for e in edges.edges), default=0.0)
         if far_rear:
             ordinary_largest = max(
                 setbacks.front_ft,
@@ -643,7 +646,7 @@ def buildable(
                 setbacks.alley_rear_ft or 0.0,
                 setbacks.side_larger_ft or 0.0,
             )
-            shrink = ordinary_largest + max(
+            shrink = max(ordinary_largest, floor_ft) + max(
                 (e.dedication_ft for e in edges.edges), default=0.0
             )
             env = lot.buffer(-shrink) if shrink > 0 else lot

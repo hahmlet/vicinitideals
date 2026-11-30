@@ -837,6 +837,19 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # sidewalk widths, accessways, street trees), stored the same way
         # (mil-wl-read, 2026-11-29).
         "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt",
+        # The whole Public Works Standards of Gresham (July 2026) and
+        # Wilsonville (2017), and Gresham's Development Code Appendix 5.000,
+        # stored by lane pws-gw (2026-11-29): two design manuals numbered by
+        # their own chapters and an appendix whose sections read A5.xxx, none
+        # a codified chapter of the development code.
+        "or/multnomah/gresham/pws.txt",
+        "or/clackamas/wilsonville/pws.txt",
+        "or/multnomah/gresham/a5.000.public-facilities.txt",
+        # Wilsonville's 2013 TSP as amended through Ord. 877 (2023), which
+        # WC 4.177(.02)B and C.1 send the right-of-way widths to (lane
+        # pws-gw, 2026-11-29): a plan numbered by chapter and figure, not a
+        # codified chapter.
+        "or/clackamas/wilsonville/tsp.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).

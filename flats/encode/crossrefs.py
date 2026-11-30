@@ -1323,19 +1323,54 @@ def opens(layer: Layer, store: ProvenanceStore | None = None) -> Callable[[str],
     # 179 of them. Found and fixed in the reading ledger and the fetch
     # queue on 2026-09-04; both left a comment saying the other was its
     # twin, and neither of them looked here. Fixed 2026-09-08.
-    ids, headings = _answers(store, layer.layer)
+    # Context-free, so every document together (manuals included): the
+    # callers hold a reference without the line it was made on.
+    ids, headings = _answers(store, layer.layer, manual=None)
     return lambda ref: _resolves(ref, ids, headings)
 
 
+#: Design manuals a code adopts by name and numbers by its own scheme: a
+#: Public Works Standards prints "7.01 General Design Requirements" (parks) in
+#: Gresham, where the development code's own "Section 7.01 12" is 7.0112 split
+#: by extraction. Read as one code, the manual's headings answer for the code's
+#: numbers and a reference nobody followed reports as held (lane pws-gw,
+#: 2026-11-29). So a manual is its own namespace: a reference made in the code
+#: resolves against it only where the line names it, and a reference the
+#: manual makes resolves against both.
+_MANUALS: dict[str, re.Pattern[str]] = {
+    "pws": re.compile(r"Public\s+Works|\bPWS\b", re.IGNORECASE),
+}
+
+
+def _manual_of(path: str) -> str | None:
+    """The manual a document belongs to (its stem's first part), or None."""
+    first = Path(path).stem.split(".")[0].lower()
+    return first if first in _MANUALS else None
+
+
+def _names_manual(text: str, manual: str) -> bool:
+    return bool(_MANUALS[manual].search(text))
+
+
 def _answers(
-    store: ProvenanceStore, layer_id: str, texts: dict[str, str] | None = None
+    store: ProvenanceStore,
+    layer_id: str,
+    texts: dict[str, str] | None = None,
+    *,
+    manual: str | None | bool = False,
 ) -> tuple[set[str], set[str]]:
     """The two sets :func:`_resolves` is asked against, for one layer.
 
     ``texts`` is the layer's documents already read, where the caller has them.
+    ``manual`` False is the code (every document that is no manual), a
+    manual's key is that manual's documents only, and None is every document
+    together, as the store read before manuals were told apart.
     """
     paths = list(texts) if texts is not None else store.documents_of(layer_id)
-    ids = _held_ids(store, layer_id, paths)
+    if manual is not None:
+        want = manual or None
+        paths = [p for p in paths if _manual_of(p) == want]
+    ids = _held_ids(store, layer_id, paths) if not manual else _doc_ids(paths)
     headings: set[str] = set()
     for path in paths:
         text = (
@@ -1372,6 +1407,10 @@ def dangling(
 
     texts = {p: store.text_path(p).read_text(encoding="utf-8") for p in paths}
     ids, headings = _answers(store, layer.layer, texts)
+    manuals = {
+        key: _answers(store, layer.layer, texts, manual=key)
+        for key in {_manual_of(p) for p in texts} - {None}
+    }
     cited = _cited_lines(layer)
     # The state layer's documents are statutes and rules, and a bare number
     # in them is ORS or OAR (``93.277, 94.776, 184.453`` continuing "amending
@@ -1400,7 +1439,8 @@ def dangling(
         here = cited.get(path, {})
         lines = text.splitlines()
         redline = bool(_REDLINE_DOC.match(Path(path).name))
-        mine: set[str] | None = None
+        own_heads: set[str] | None = None
+        mine = _manual_of(path)
         for n, ref, caption in mentions_in(text, (cells or {}).get(path, ()), own):
             if caption == ref and "/" not in layer.layer:
                 # The state's model code says "Public Works Standards" of
@@ -1410,15 +1450,24 @@ def dangling(
                 # A lettered table is its document's own: Cornelius 18.95's
                 # "Table A of the natural resource protection plan" is not
                 # 18.160's solar-access Table A, which resolved it.
-                if mine is None:
-                    mine = _named_heads(_unchromed(text))
-                if ref in mine:
+                if own_heads is None:
+                    own_heads = _named_heads(_unchromed(text))
+                if ref in own_heads:
                     continue
             elif _resolves(ref, ids, headings, caption):
                 continue
             if redline and _run_together(ref, ids, headings):
                 continue
             line = lines[n - 1]
+            # A manual's own references resolve in it; the code's only where
+            # the line (or the one it wrapped from) names the manual.
+            context = f"{lines[n - 2] if n > 1 else ''} {line}"
+            if any(
+                _resolves(ref, m_ids, m_heads, caption)
+                for key, (m_ids, m_heads) in manuals.items()
+                if key == mine or _names_manual(context, key)
+            ):
+                continue
             mentions[ref] += 1
             sources[ref][path.removeprefix(f"{layer.layer}/")] += 1
             near = _near(n, here)

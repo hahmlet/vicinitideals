@@ -297,6 +297,7 @@ from flats.score.screen import (
     CLOSER_LOOK_LEVEE_REVIEW,
     FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
+    CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
     EDGE_SAG_READ,
@@ -2138,7 +2139,12 @@ def dedicated(edges: LotEdges, rules: ZoneResolution, zone: str | None = None) -
     both sides too (Oregon City Table 16.12.016), the lot's ``zone`` and the
     zones across the street stand in for it (:meth:`dedication.Rule.
     standin`, Steph 2026-10-14) and the narrower answer is taken; the lot
-    is flagged for it (:func:`road_standin_checked`)."""
+    is flagged for it (:func:`road_standin_checked`).
+
+    Where the code sets a special setback on arterials (Wilsonville
+    4.177(.02)C.3), each line carries the least yard it takes behind its new
+    lot line too (:attr:`Edge.yard_floor_ft`, :meth:`dedication.Rule.
+    yard_floor`)."""
     rule = dedication.rule_of(rules)
     if rule is None:
         return edges
@@ -2148,7 +2154,13 @@ def dedicated(edges: LotEdges, rules: ZoneResolution, zone: str | None = None) -
             out.append(e)
             continue
         need = _line_need(rule, e, zone)[0]
-        out.append(dataclasses.replace(e, dedication_ft=dedication.depth_ft(need, e.half_width_ft)))
+        strip = dedication.depth_ft(need, e.half_width_ft)
+        # The new lot line's distance from the centre line, for an arterial
+        # special setback (:meth:`dedication.Rule.yard_floor`): an unmeasured
+        # line is read as standing on the centre line, so the strip is all.
+        from_centre = max(e.half_width_ft or 0.0, 0.0) + strip
+        floor = rule.yard_floor(dict(e.road_classes), from_centre)
+        out.append(dataclasses.replace(e, dedication_ft=strip, yard_floor_ft=floor))
     return dataclasses.replace(edges, edges=tuple(out))
 
 
@@ -6040,6 +6052,59 @@ def street_through_checked(s: Screened, lot: QuadfitLot, streets: Any) -> Screen
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+
+ROW_WIDTH_UNREAD = "MEASURE-ROW-WIDTH-UNREAD"
+
+
+def row_width_unread_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot's code takes a right-of-way
+    dedication on its street lines at building permit and a line's width
+    cannot be read (:func:`flats.geom.dedication.widths_unread`; Wilsonville,
+    lane pws-gw, coordinator 2026-11-29).
+
+    The city's own streets take the width their class's drawings print
+    (:func:`dedicated`). A street line -- front or street side, no alley --
+    that the city's class map does not read (no class, or a state, county or
+    private road the map is kept from) or that runs on a private road has a
+    strip nothing held measures: a GREEN (on either reading) with one is
+    YELLOW with MEASURE-ROW-WIDTH-UNREAD, and so is one whose lines are
+    unread. A lot whose every street line is read is untouched; a YELLOW or
+    RED lot is already held; nothing moves toward GREEN."""
+    held = dedication.widths_unread(lot.layer_id)
+    if held is None:
+        return s
+    if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+        return s
+    key, words = held
+    edges = lot.edges
+    if edges is not None:
+        lines = [
+            e
+            for e in edges.edges
+            if not e.alley
+            and e.cls in (EdgeClass.front, EdgeClass.street_side)
+            and (e.road_private or dict(e.road_classes).get(key) is None)
+        ]
+        if not lines:
+            return s
+        said = f"{words}; {len(lines)} such street line(s)"
+    else:
+        said = f"{words}; the lot's lines are unread"
+    flag = flag_plan.Flag(ROW_WIDTH_UNREAD, flag_plan.LOT, CLOSER_LOOK_ROW_WIDTH_UNREAD, source=said)
+
+    def ask(x: Screening) -> Screening:
+        reasons = (
+            x.reasons
+            if CLOSER_LOOK_ROW_WIDTH_UNREAD in x.reasons
+            else (*x.reasons, CLOSER_LOOK_ROW_WIDTH_UNREAD)
+        )
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 EDGE_SAG = "EDGE-SAG"
 DEDICATION_JOG = "DEDICATION-JOG"
 #: A bow above this marks a lot. Zero: any widening can re-place a plan --
@@ -7572,7 +7637,12 @@ def easement_checked(
     lost = {i: _lost(green[i], got[i]) for i in todo}
     # The narrow yard leaves the question open, and so the same reading
     # first: it is not asked of a plan that missed as it stands.
-    narrow = [i for i in todo if measured[i] and lost[i] and not missed[i]]
+    # A rule with no narrow yard (``yellow_ft`` None) keeps the code's own
+    # yards short of the green one: the as-is plan, the question open.
+    narrow = (
+        [i for i in todo if measured[i] and lost[i] and not missed[i]]
+        if rule.yellow_ft is not None else []
+    )
     yellow = screened(floored(rule.yellow_ft, answered=False), narrow) if narrow else {}
     choice = {
         i: easement.pick(
@@ -7580,6 +7650,7 @@ def easement_checked(
             green_missed=lost[i],
             green_measured=measured[i],
             yellow_missed=i not in yellow or _lost(yellow[i], got[i]),
+            yellow_asked=rule.yellow_ft is not None,
         )
         for i in todo
     }
@@ -7970,6 +8041,8 @@ def _screen_lot_once(
         won = access_setback.checked(won)
         won = driveway_lot_line_checked(won, policy)
         won = road_standin_checked(won, lot)
+        # A dedication to widths no stored text prints (Wilsonville, lane pws-gw).
+        won = row_width_unread_checked(won, lot)
         # The run's law day (fixed once in _init_worker), so a run that crosses
         # midnight on a dated provision's day screens every lot alike.
         won = pdx.checked(won, lot.pdx_overlays, on=_WORKER.get("law_on"))

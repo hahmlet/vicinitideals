@@ -422,3 +422,43 @@ def on_steep():
     return SimpleNamespace(
         screening=SimpleNamespace(checks=(SimpleNamespace(check=STEEP_GROUND, verdict=Verdict.fails),))
     )
+
+
+# --- Gresham: a printed width with no narrow yard (coordinator 2026-11-29) ----
+
+
+def test_gresham_is_read_at_eight_with_no_narrow_yard() -> None:
+    got = easement.rules()["or/multnomah/gresham"]
+    assert (got.green_ft, got.yellow_ft) == (8.0, None)
+    assert "coordinator" in got.ruled and "not a Steph ruling" in got.ruled
+    # The two Steph rulings are untouched.
+    assert {k for k, v in easement.rules().items() if v.yellow_ft is None} == {"or/multnomah/gresham"}
+
+
+def test_a_rule_with_no_narrow_yard_still_needs_a_wide_one() -> None:
+    assert EasementRule(green_ft=8.0, yellow_ft=None).yellow_ft is None
+    with pytest.raises(ValueError):
+        EasementRule(green_ft=0.0, yellow_ft=None)
+
+
+def test_no_narrow_yard_keeps_the_code_own_answer() -> None:
+    # Short of the wide yard: the as-is plan, the question open -- never red
+    # on the easement alone.
+    assert pick(as_is_missed=False, green_missed=True, green_measured=True, yellow_asked=False) == "as_is"
+    assert pick(as_is_missed=True, green_missed=True, green_measured=True, yellow_asked=False) == "as_is"
+    assert pick(as_is_missed=False, green_missed=False, green_measured=True, yellow_asked=False) == "green"
+
+
+def test_a_lot_short_of_a_wide_yard_with_no_narrow_one_stays_open_not_red(
+    corpus, policies, monkeypatch
+) -> None:
+    # No plan on a 200-ft lot clears 150 ft; with no narrow yard the lot keeps
+    # its own fit, waiting on the easement (yellow), not the 150-ft miss.
+    monkeypatch.setattr(
+        easement, "rules", lambda path=None: {BEAVERTON: EasementRule(green_ft=150.0, yellow_ft=None)}
+    )
+    s = screened(corpus, policies, lot_from_row(lot_row(), corpus.layers))
+    assert not _fit_missed(s)
+    assert "utility_easement" not in s.lot.observed
+    got = flags(s)
+    assert OPEN in got and ASSUMED not in got

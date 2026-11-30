@@ -1,6 +1,7 @@
-# Wilsonville -- Development Code Chapter 4 footnotes.
+# Wilsonville -- Development Code Chapter 4 footnotes (and, at the end, the
+# sixty-two numbered items of the Transportation System Plan, 2026-11-29).
 #
-# Fifty-two notes are captured here and all fifty-two are now ruled. Twenty-
+# Fifty-two Chapter 4 notes are captured here and all fifty-two are ruled. Twenty-
 # eight sit over a value this corpus encodes. The other twenty-four -- read
 # 2026-08-22 -- belong to Table 8B and Table 8C (the Frog Pond East and South
 # neighborhoods), to the Town Center sub-districts MSD, N-MU, MU and C-MU, and
@@ -668,3 +669,660 @@ notes:
       maximums. It relieves a ceiling that reads "No Limit" for this housing
       type, so there is nothing for the relief to act on, and the pod parks at
       grade in any case
+
+  # Transportation System Plan (tsp.txt), stored 2026-11-29 by lane pws-gw for
+  # WC 4.177(.02)B and C.1, which send the right-of-way widths and the dedication
+  # to its Chapter 3. Sixty-two numbered items the census reads as notes: the
+  # seven Chapter 2 goals and the notes under the Chapter 3 street, trail and
+  # bicycle sections. The nine that set a right-of-way width or one of its
+  # parts are carried by the drawn widths (wilsonville.yaml defaults,
+  # row_to_centerline_every_street_width_by_class, drawn: true, the widest
+  # each class's drawings print; coordinator 2026-11-29), which are wider than
+  # the notes; a line the city's map does not read is held instead.
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1519"
+    digest: "c853226af881"
+    state: dismissed
+    reason: >-
+      note 1: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1521"
+    digest: "f71808533b62"
+    state: dismissed
+    reason: >-
+      note 2: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1526"
+    digest: "3ff62727c144"
+    state: dismissed
+    reason: >-
+      note 3: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1531"
+    digest: "a2c02fb3be8a"
+    state: dismissed
+    reason: >-
+      note 4: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1534"
+    digest: "df5b44582b32"
+    state: dismissed
+    reason: >-
+      note 5: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1537"
+    digest: "9ec7675650ae"
+    state: dismissed
+    reason: >-
+      note 6: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L1539"
+    digest: "be7694459b0f"
+    state: dismissed
+    reason: >-
+      note 7: a Chapter 2 goal of the Transportation System Plan, a policy aim for the
+      city's transportation system as a whole. It states no standard that places,
+      sizes or excludes the building or its parking on a lot
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2761"
+    digest: "ef123c7033fc"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 1: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2762"
+    digest: "9a7337b9447b"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2766"
+    digest: "9a2fc69e46e8"
+    state: dismissed
+    reason: >-
+      note 3: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2768"
+    digest: "f3dc31c1f8e6"
+    state: dismissed
+    reason: >-
+      note 4: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2770"
+    digest: "0f67ee9550c5"
+    state: dismissed
+    reason: >-
+      note 5: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2771"
+    digest: "d8b9d9815db1"
+    state: dismissed
+    reason: >-
+      note 6: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2772"
+    digest: "095eb3f6d272"
+    state: dismissed
+    reason: >-
+      note 7: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2773"
+    digest: "e6b1ee4157f3"
+    state: dismissed
+    reason: >-
+      note 8: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2775"
+    digest: "5d04fa83dc31"
+    state: dismissed
+    reason: >-
+      note 9: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2776"
+    digest: "10392692b07c"
+    state: dismissed
+    reason: >-
+      note 10: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2783"
+    digest: "ef123c7033fc"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 1: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2784"
+    digest: "3e30dac24f4e"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2788"
+    digest: "394d372d3c80"
+    state: dismissed
+    reason: >-
+      note 3: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2790"
+    digest: "f3dc31c1f8e6"
+    state: dismissed
+    reason: >-
+      note 4: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2792"
+    digest: "0f67ee9550c5"
+    state: dismissed
+    reason: >-
+      note 5: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2793"
+    digest: "d8b9d9815db1"
+    state: dismissed
+    reason: >-
+      note 6: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2794"
+    digest: "095eb3f6d272"
+    state: dismissed
+    reason: >-
+      note 7: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2795"
+    digest: "e6b1ee4157f3"
+    state: dismissed
+    reason: >-
+      note 8: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2797"
+    digest: "5d04fa83dc31"
+    state: dismissed
+    reason: >-
+      note 9: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2798"
+    digest: "d5d674a23a12"
+    state: dismissed
+    reason: >-
+      note 10: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2804"
+    digest: "c42c5c2b92a9"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 1: a right-of-way width the street-section notes print as text (collector
+      59 to 89 ft; local street a minimum of 47 and 51 ft). 4.177(.02)C.1 dedicates to
+      the TSP width at building permit, but the drawing beside the note prints a wider
+      range, so this number is not the whole answer: the drawing's top figure is
+      encoded by class instead (drawn: true)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2807"
+    digest: "64c62d71fcbb"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2810"
+    digest: "03a6e78db42a"
+    state: dismissed
+    reason: >-
+      note 3: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2812"
+    digest: "394d372d3c80"
+    state: dismissed
+    reason: >-
+      note 4: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2814"
+    digest: "f3dc31c1f8e6"
+    state: dismissed
+    reason: >-
+      note 5: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2816"
+    digest: "a0fe7daf89c8"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 6: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2818"
+    digest: "97a604833199"
+    state: dismissed
+    reason: >-
+      note 7: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2820"
+    digest: "a4dbeffded5c"
+    state: dismissed
+    reason: >-
+      note 8: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2821"
+    digest: "095eb3f6d272"
+    state: dismissed
+    reason: >-
+      note 9: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2822"
+    digest: "e6b1ee4157f3"
+    state: dismissed
+    reason: >-
+      note 10: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2824"
+    digest: "0525f2627940"
+    state: dismissed
+    reason: >-
+      note 11: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2831"
+    digest: "4175b2bbcb76"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 1: a right-of-way width the street-section notes print as text (collector
+      59 to 89 ft; local street a minimum of 47 and 51 ft). 4.177(.02)C.1 dedicates to
+      the TSP width at building permit, but the drawing beside the note prints a wider
+      range, so this number is not the whole answer: the drawing's top figure is
+      encoded by class instead (drawn: true)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2833"
+    digest: "0c2d9ad29fc5"
+    state: encoded
+    encoded_as: "row_to_centerline_every_street_width_by_class (wilsonville.yaml defaults): the drawn right-of-way of the class, widest per class (drawn: true); a line the city map does not read is held MEASURE-ROW-WIDTH-UNREAD"
+    reason: >-
+      note 2: the width of a right-of-way element (travel or turn lane, sidewalk and
+      planter strip) that sums to the right-of-way the lot may dedicate to under
+      4.177(.02)C.1; set by the Community Development Director and drawn in the street
+      section; the total is the drawn right-of-way, encoded by class at the widest printed
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2834"
+    digest: "b17d095ad353"
+    state: dismissed
+    reason: >-
+      note 3: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2835"
+    digest: "03a6e78db42a"
+    state: dismissed
+    reason: >-
+      note 4: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2837"
+    digest: "c591fb6f0148"
+    state: dismissed
+    reason: >-
+      note 5: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2838"
+    digest: "1bfff5572e7e"
+    state: dismissed
+    reason: >-
+      note 6: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2839"
+    digest: "4a82e13d5296"
+    state: dismissed
+    reason: >-
+      note 7: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2845"
+    digest: "802fbc0fdb06"
+    state: dismissed
+    reason: >-
+      note 1: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2846"
+    digest: "d70ffeeb0184"
+    state: dismissed
+    reason: >-
+      note 2: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2848"
+    digest: "5faaa22cfef0"
+    state: dismissed
+    reason: >-
+      note 3: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2849"
+    digest: "1da82673475a"
+    state: dismissed
+    reason: >-
+      note 4: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2850"
+    digest: "abe355617519"
+    state: dismissed
+    reason: >-
+      note 5: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2852"
+    digest: "04ad5672e389"
+    state: dismissed
+    reason: >-
+      note 6: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2853"
+    digest: "507489586567"
+    state: dismissed
+    reason: >-
+      note 7: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2855"
+    digest: "84c4450b2347"
+    state: dismissed
+    reason: >-
+      note 8: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2856"
+    digest: "dd1c830f68cf"
+    state: dismissed
+    reason: >-
+      note 9: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2858"
+    digest: "07de237bc6d3"
+    state: dismissed
+    reason: >-
+      note 10: street design inside the right-of-way (lighting, striping, transit
+      stops, median use, curb width counted in the planter, on-street parking,
+      bulb-outs, low impact or narrower local streets): it shapes the public street,
+      not the lot, and the low impact and narrower options only ever narrow it. Any
+      land the street takes from the lot is the right-of-way width, held on every lot
+      with a public street line
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2867"
+    digest: "3fe7476f8847"
+    state: dismissed
+    reason: >-
+      note 1: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2868"
+    digest: "c6d8762cf3da"
+    state: dismissed
+    reason: >-
+      note 2: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2870"
+    digest: "a9fb808fa784"
+    state: dismissed
+    reason: >-
+      note 3: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2873"
+    digest: "9681cfc31a4e"
+    state: dismissed
+    reason: >-
+      note 4: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2875"
+    digest: "0d2d928abc30"
+    state: dismissed
+    reason: >-
+      note 5: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2883"
+    digest: "17fe1c7c0907"
+    state: dismissed
+    reason: >-
+      note 1: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)
+
+  - quote: "or/clackamas/wilsonville/tsp.txt#L2885"
+    digest: "c84f2ce5f0f5"
+    state: dismissed
+    reason: >-
+      note 2: trail and bicycle facility design (shared-use path and trail widths, the
+      Ice Age Tonquin Trail sections, bicycle facility options and NACTO guidance):
+      public facilities shaped in land-use review. A lot whose frontage a trail or
+      bikeway could take land from fronts a public street, and every such Wilsonville
+      lot is already held out of GREEN (MEASURE-ROW-WIDTH-UNREAD)

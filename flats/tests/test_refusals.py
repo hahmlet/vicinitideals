@@ -465,6 +465,11 @@ pytestmark = pytest.mark.unit
 # the 5.0082 100 ft spacing parity rules out).
 # 314 -> 313 comments on 2026-11-29 (flats/bvt-street-type): Beaverton's 70.15.15.1 crossref note
 # no longer says "not traced" -- the Street Typology Diagram is traced (street-typology.geojson).
+# 314 -> 316 comments on 2026-11-29 (flats/pws-gw): Gresham A5.501 note 2's 4 feet, read and not
+# encoded because it is inert by arithmetic; Wilsonville 4.177(.02)C, reopened and not encoded
+# while the TSP is not held.
+# 316 -> 315 comments on 2026-11-29 (flats/pws-gw, second pass): Wilsonville 4.177(.02)C.1 and C.3
+# are now encoded from the TSP drawings (drawn: true), so that card no longer refuses.
 EXPECTED = {"notes": 162, "comments": 313, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table

@@ -934,7 +934,10 @@ readings:
       every intersection. Those live past the property line and defer to the Public Works
       Standards; they do not take buildable area and the 96-foot right-of-way figure on E Powell
       Boulevard is stated as a ceiling the Manager must not exceed, not as a dedication asked of a
-      development site. Two sentences in 4.1142 are about access rather than streetscape and both
+      development site. (Superseded 2026-11-29, lane pws-gw: Appendix 5.000, held since, has the
+      developer dedicate right-of-way per Table A5.501 wherever an abutting street does not meet city
+      standards (A5.401, A5.409), so Downtown lots now give up that strip; see the road-dedication
+      block under defaults.) Two sentences in 4.1142 are about access rather than streetscape and both
       were checked rather than skimmed. 4.1142(A)(6) and (C)(9) prohibit direct access to
       TOWNHOUSES from Urban Boulevard and from Beech; (A)(6) excepts DRL-1 and DRL-2 by name, and
       the pod is a quadplex, so neither reaches it from either direction. 4.1142(B)(7) is the
@@ -1554,6 +1557,17 @@ definitions:
     cite: "Gresham Development Code 3.0100, Lot, Corner Lot"
 
 crossrefs:
+  # Lane pws-gw (2026-11-29): the row the road-dedication defaults made binding.
+  "6.30":
+    outcome: procedure
+    note: >-
+      GRC Article 6.30 is the city's utility licence. A5.412 (a5.000.public-facilities.txt#L701-L708)
+      has the Manager refuse to accept a street with unlicensed utilities in it, and bars a
+      development from excluding a licensed utility from the dedicated right-of-way or a general
+      utility easement; PWS 2.07 says the same of the easement (pws.txt#L1579-L1581). Who may lay
+      a line in land already given up, not how much land is given up or where the building may
+      stand: the right-of-way width is Table A5.501's and the easement width is Table 2.07's, both
+      read whole.
   # FOLLOWUPS 105 round 5 (2026-11-13): the binding rows left in this layer.
   "4.115":
     outcome: misread
@@ -1973,6 +1987,22 @@ code:
   - id: "10.1700.affordable"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-10.1700.pdf
     title: "Section 10.1700 - Affordable Housing with Height and Density Bonuses"
+  # Lane pws-gw (2026-11-29): the targets the Public Works Standards
+  # citations lead to. 4.0134(B) sends a quadplex or townhouse on a lot outside
+  # an approved land division with city-standard facilities to "street and
+  # utility requirements for new construction as per Section A5.000"; A5.401
+  # and A5.409 dedicate abutting streets "per Section A5.501 and the Public
+  # Works Standards". PWS 2.07 sends general utility easements to GCDC
+  # 9.0301, and the PWS chapter 4 and 9.0504 grading pointers meet in 9.0500.
+  - id: "a5.000.public-facilities"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-appendix-5.000.pdf
+    title: "Appendix 5.000 - Public Facilities"
+  - id: "9.0300.easements"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0300.pdf
+    title: "Section 9.0300 - Easements"
+  - id: "9.0500.grading-drainage"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0500.pdf
+    title: "Section 9.0500 - Grading and Drainage and Stormwater Management Requirements"
   # NOT A CODE. The Public Works Standards are an engineering manual adopted
   # by reference, and this corpus had never taken one in -- the layer's own
   # reading note on 9.0200 said so, and said fetching 6.04 was the work the
@@ -2002,7 +2032,75 @@ code:
     # both tables -- Table 6.04 lands each measurement at the end of its
     # label's last line, which is what the clear-vision quote cites.
     extraction: plain
+  # THE WHOLE MANUAL, fetched 2026-11-29 (lane pws-gw). The Development Code
+  # sends a reader to the Public Works Standards some sixty times -- street
+  # cross-sections (4.1141, 4.1241), curb cuts (4.0440), the right-of-way a
+  # buffer is measured across (9.0100), intersection spacing (9.0700) -- and a
+  # pointer is unread until its target is. The 6.03-6.04 slice above stays,
+  # because the encoded driveway and clear-vision values cite it; this is the
+  # same PDF, unsliced, so every other chapter can be cited and checked too.
+  - id: "pws"
+    url: https://www.greshamoregon.gov/globalassets/city-departments/environmental-services/public-works-standards/public-works-standards-2026.pdf
+    title: "Public Works Standards (July 2026), whole manual"
+    extraction: plain
 defaults:
+  # ROAD DEDICATION (lane pws-gw, 2026-11-29; rulings.yaml
+  # 2026-10-14-road-dedication: the strip comes off the buildable area, an
+  # unranked street at its worst case). A quadplex or townhouse on a lot
+  # outside an approved land division built to city standards is reviewed
+  # "for street and utility requirements for new construction as per Section
+  # A5.000" (4.0134(B), 4.0100.residential.txt#L473,L485-L486), and A5.000
+  # reaches every development: "Abutting streets shall be dedicated and
+  # improved to the Public Works Standards" (A5.401), and where "existing
+  # public street improvements, including public streets adjacent to or
+  # within a development, do not meet city standards the developer shall
+  # dedicate public right-of-way per Section A5.501 and the Public Works
+  # Standards" (A5.409). Table A5.501 prints the right-of-way width per class
+  # (PWS 6.02.05 sends the same widths to its Standard Details,
+  # pws.txt#L3265-L3266). The screen cannot tell a lot whose land division
+  # built the street to standard (4.0134(A)); it does not need to, because a
+  # lot gives up only the shortfall against the street's measured half-width,
+  # so a street already at its width takes nothing. A5.405 says the same of a
+  # future right-of-way: no structure in it, setbacks measured from it.
+  #
+  # This supersedes the reading under 4.1100 below that Downtown's
+  # cross-sections "do not take buildable area": that was read before
+  # Appendix 5 was held. Downtown's street types print no right-of-way width
+  # of their own but the 96-foot ceiling on E Powell, and PWS 6.02 has the
+  # Downtown/Civic Local section "follow all requirements for Local Streets",
+  # so Downtown takes the class rows too. NOT ENCODED: the Pleasant Valley,
+  # Springwater and Kelley Creek 4 feet of note 2, printed against the Local
+  # Industrial and Commercial rows only; with it they are 64 and 60, never
+  # past the 64 every local line already takes.
+  row_to_centerline_every_street_width_ft:
+    value: 104
+    cite: "Gresham GDC A5.401 abutting streets dedicated and improved to the Public Works Standards; A5.409 right-of-way dedicated per Section A5.501 where existing street improvements do not meet city standards; Table A5.501, Major Arterial right-of-way 104 feet, the widest the table prints (an unread or unranked street, rulings.yaml 2026-10-14-road-dedication)"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-appendix-5.000.pdf
+    retrieved: '2026-11-29'
+    quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L552-L553,L677-L680,L721-L726"
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Major Arterial", 104]
+      - ["Standard Arterial", 96]
+      - ["Minor Arterial", 74]
+      - ["Major Collector", 74]
+      - ["Standard Collector", 60]
+      - ["Minor Collector", 60]
+      - ["Local Queuing", 58]
+      - ["Local Transitional", 64]
+      - ["Local Industrial", 60]
+      - ["Local Commercial", 56]
+      - ["Minor Access Street", 32]
+    cite: "Gresham GDC Table A5.501, Right-of-Way Width by street classification (note 1: the local queuing and transitional widths are the maximum required); A5.501 the TSP Functional Classification Map classifies Freeway through Collector and all other streets are local streets; the city map says only Local, so a local line takes the widest local row (flats/geom/dedication.py WIDTH_ROWS)"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-appendix-5.000.pdf
+    retrieved: '2026-11-29'
+    quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L714-L718,L721-L726,L731,L736,L741-L742,L747-L748,L750,L752,L754,L756,L758-L761"
+  row_to_centerline_class_by:
+    value: gresham
+    cite: "Gresham GDC A5.501, the Functional Classification System Map in the current Transportation System Plan depicts the classification of all streets designated Freeway through Collector; all other streets are local streets (the city's Street Classifications layer, street_class_gresham)"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-appendix-5.000.pdf
+    retrieved: '2026-11-29'
+    quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L714-L718"
   entrance_faces_street:
     value: required
     cite: "Gresham GDC 7.0420 middle housing entry orientation: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (the 4.1152 and 4.1252 townhouse rules reach townhouse lots, which already face the street) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -4036,6 +4134,18 @@ zones:
     setback_front_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
@@ -4062,6 +4172,18 @@ zones:
     setback_street_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
@@ -8518,6 +8640,18 @@ zones:
     setback_front_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
       variants:
         # Note 14 (corridor L485-L486): on CMF along NE Glisan and NE 162nd,
         # homes "shall conform with ... Tables 4.0130 and 4.0131 for the TLDR
@@ -8595,6 +8729,18 @@ zones:
     setback_street_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
       variants:
         # Note 14: TLDR's street-side wall on the corridor (see setback_front_ft).
         - value: 10
@@ -8910,6 +9056,18 @@ zones:
     setback_front_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_side_ft:
       value: 0
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
@@ -8936,6 +9094,18 @@ zones:
     setback_street_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_front_max_ft:
       value: 20
       quote: "or/multnomah/gresham/4/4.0430.txt#L61,L68-L75"
@@ -9154,6 +9324,18 @@ zones:
     setback_front_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_side_ft:
       value: 0
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
@@ -9180,6 +9362,18 @@ zones:
     setback_street_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_front_max_ft:
       value: 20
       quote: "or/multnomah/gresham/4/4.0430.txt#L61,L68-L75"
@@ -9382,6 +9576,18 @@ zones:
     setback_front_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_side_ft:
       value: 0
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
@@ -9408,6 +9614,18 @@ zones:
     setback_street_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
+      # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
+      # has every residential land division dedicate one along all "long lines"
+      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # forbids a building over it. This yard is 5 ft, inside that 8, and no
+      # recorded-easement layer is held, so the printed figure cannot certify
+      # a lot on its own. flats/config/easements.yaml answers the question
+      # (coordinator 2026-11-29): the building and its steps 8 ft back from
+      # every street line -> green, else yellow, never red on this alone.
+      qualified_by:
+        fact: utility_easement
+        cite: "Gresham GDC 9.0301, all residential land divisions dedicate an 8-foot-wide general utility easement along all \"long lines\" (sic) abutting a public street; PWS 2.07 and Table 2.07, General Utility Easement 8-feet, provided in accordance with GCDC 9.0301, and under no circumstances shall a building or any other structure be placed over a utility or easement; no recorded-easement layer is held"
+        quote: "or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584"
     setback_front_max_ft:
       value: 20
       quote: "or/multnomah/gresham/4/4.0430.txt#L61-L67"
