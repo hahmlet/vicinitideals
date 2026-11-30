@@ -921,6 +921,13 @@ COURT_UNDRIVEN = "court_undriven"
 #: need not cross, and never a pass.
 DRIVE_STREET = "drive_street"
 
+#: The drawn plan stands in the Springwater Corridor's 20 ft strip along a
+#: lot line abutting the corridor (PCC 33.537.130,
+#: :func:`flats.geom.springwater.breached`; :attr:`LotFacts.corridor_strip_failed`).
+#: Joins ``_checks``'s ``unmeasured``, so it reports as ``FACT_UNOBSERVED``:
+#: another placement may stand clear, so a question, never a red.
+SPRINGWATER_STRIP = "springwater_strip"
+
 #: A drive that may cross a street setback the code bars vehicle access
 #: through (Portland 33.130.215.B.1.b, FOLLOWUPS 222): the setback facing an
 #: RF-RM2/RMP zone across the street, unless that street is the site's only
@@ -1572,6 +1579,11 @@ class LotFacts:
     #: measured it, which is every caller but the bridge. Holds the lot out of
     #: GREEN and moves no setback.
     rear_court_short: bool = False
+    #: The drawn plan stands in the Springwater Corridor's strip
+    #: (:data:`SPRINGWATER_STRIP`), or nothing drew it clear, on a lot whose
+    #: abutting line the bridge measured (:func:`flats.geom.springwater.strip`).
+    #: False where nothing measured it: the lot's own fact then holds it.
+    corridor_strip_failed: bool = False
     #: The drawn court stands between the building and a line whose yard it
     #: may not use -- a front lot line, a private road, every street where the
     #: code bans parking between the building and the street
@@ -2970,6 +2982,8 @@ def _checks(
             check(SITE_GRADE_CHECK, lot.site_grade_pct, ruling.grade_red_over_pct, is_maximum=True)
     elif lot.site_grade_tried:
         unmeasured.add(SITE_GRADE)
+    if lot.corridor_strip_failed:
+        unmeasured.add(SPRINGWATER_STRIP)
 
     # The front doors (FOLLOWUPS 153): a fit that stands the building turned,
     # its doors off the street, where nobody has read whether the code lets
@@ -5490,6 +5504,7 @@ _MEASURED_FLAG: dict[str, str] = {
     SITE_GRADE: "MEASURE-SITE-GRADE",
     COURT_UNDRIVEN: "MEASURE-COURT-TURNS",
     DRIVE_STREET: "MEASURE-DRIVE-STREET",
+    SPRINGWATER_STRIP: "MEASURE-SPRINGWATER-STRIP",
     DRIVE_SETBACK_STREET: "MEASURE-DRIVE-SETBACK-STREET",
     LOT_OF_RECORD_CONDITION: "MEASURE-LOT-OF-RECORD",
     BUILDING_FRONTAGE: "MEASURE-BUILDING-FRONTAGE",
