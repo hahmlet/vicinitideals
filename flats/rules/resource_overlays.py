@@ -334,7 +334,7 @@ PERMITS: tuple[Permit, ...] = (
         "fema_sfha",
         "the FEMA 100-year flood area outside the floodway",
         "fringe building stays by right with elevation and fill standards (Gresham GDC 5.0120, "
-        "Troutdale TDC Ch 14, MCC 39.5030, PCC 24.50; West Linn 27.070)",
+        "Troutdale TDC 4.500, MCC 39.5030, PCC 24.50; West Linn 27.070)",
     ),
     # Portland's own flood map beside FEMA's (FOLLOWUPS 202, 2026-11-18): the
     # same conditions, so the same closer look, under its own key so a lot
@@ -345,6 +345,49 @@ PERMITS: tuple[Permit, ...] = (
         "PCC 24.50.040 E adopts the map; 24.50.050 J sets the flood protection elevation 2 ft "
         "above the 1996 flood (1 ft by the Columbia); 24.50.060 F.2.a lowest floor at or above it, "
         "G.2.c 1:1 compensating excavation for fill",
+    ),
+    # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
+    # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
+    # Each asks for a county permit whose criteria nothing here measures.
+    Permit(
+        "multco_flood_1996",
+        "the county's 1996 flood area (an area of special flood hazard in unincorporated Multnomah)",
+        "MCC 39.5005 (the February 1996 flood area outside the FIRM is special flood hazard); "
+        "39.5015(A) a flood permit; 39.5030 development standards",
+    ),
+    Permit(
+        "multco_sec",
+        "the county's Significant Environmental Concern overlay (SEC)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5530 (Type II "
+        "criteria, among them 'balance functional considerations' and 'compatible with the "
+        "character')",
+    ),
+    Permit(
+        "multco_sec_s",
+        "the county's Significant Streams overlay (SEC-s)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5550, 39.5590",
+    ),
+    Permit(
+        "multco_sec_h",
+        "the county's Significant Wildlife Habitat overlay (SEC-h)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5540",
+    ),
+    Permit(
+        "multco_sec_wr",
+        "the county's Significant Water Resources overlay (SEC-wr)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5590",
+    ),
+    Permit(
+        "multco_willamette_greenway",
+        "the county's Willamette River Greenway overlay (WRG)",
+        "MCC 39.5905, 39.5910 (a Greenway Permit for any use); 39.5930 (findings of "
+        "compatibility with the Greenway Design plan)",
+    ),
+    Permit(
+        "multco_geologic_hazard",
+        "the county's Geologic Hazards overlay (GH)",
+        "MCC 39.5075 (no development on the mapped hazard area but by a Geological Hazards "
+        "permit); 39.5090 (the permit standards)",
     ),
     # Portland's Scenic Resource overlay "s" (FOLLOWUPS 204 item 1,
     # 2026-11-18). The scenic corridor setback is drawn per street line

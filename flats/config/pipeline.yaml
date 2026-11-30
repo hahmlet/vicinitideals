@@ -950,6 +950,25 @@ datasets:
       both call it residential. Read only for TDC 75.030 Table 75-1's
       access spacing (flats/config/driveway_spacing.yaml, FOLLOWUPS 169).
 
+  street_class_multco:
+    kind: arcgis
+    label: Multnomah County Road Functional Classification
+    provides: streets
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EPL_Layers/MapServer/46
+    geometry: polyline
+    fields: [RoadNumber, RoadName, FUNCT_CLASS, FUNCT_DESC]
+    serves: [or/multnomah/_unincorporated]
+    notes: >-
+      The county's functional classification of its own roads (297 lines,
+      read 2026-11-29): FUNCT_CLASS PA Principal Arterial, MaA Major
+      Arterial, MiA Minor Arterial, MaC Major Collector, NC Neighborhood
+      Collector, UL Urban Local, RA / RC / RL Rural Arterial / Collector /
+      Local. Read for the street-widening yard of MCC 39.4910(F) and
+      39.4782(E) against the Design and Construction Manual's urban cross
+      sections (flats/geom/dedication.py, FOLLOWUPS 232); the rural classes
+      rank nothing. A street it does not draw (a city or state road, a
+      private one) is unread, and the lot stays held.
+
   street_class_gresham:
     kind: arcgis
     label: Gresham TSP functional classification (Street Classifications)
@@ -1251,6 +1270,76 @@ datasets:
     url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/4
     fields: [OBJECTID]
     serves: [or/multnomah/gresham]
+
+  # Multnomah County's MCC Chapter 39 Part 5 overlay maps (FOLLOWUPS 232,
+  # 2026-11-29; read from the stored articles 39.flood-hazard, 39.sec,
+  # 39.willamette-greenway, 39.geologic-hazards). multco_zoning is the
+  # county-administered zoning the county's overlays are clipped to (quadfit
+  # overlays.yaml `within`), so a Portland-administered pocket is not held to
+  # them.
+  overlay_multco_zoning:
+    kind: arcgis
+    label: Multnomah County zoning (county-administered land)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/BaseZoning/MapServer/0
+    fields: [Zone, PlanName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_flood_1996:
+    kind: arcgis
+    label: Multnomah County 1996 flood inundation zone (MCC 39.5005)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/AdditionalRegulatoryOverlays/MapServer/8
+    fields: [OBJECTID]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec:
+    kind: arcgis
+    label: Multnomah County Significant Environmental Concern overlay (SEC)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/0
+    fields: [LayerName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_s:
+    kind: arcgis
+    label: Multnomah County SEC for streams (SEC-s)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/1
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_h:
+    kind: arcgis
+    label: Multnomah County SEC for wildlife habitat (SEC-h)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/2
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_wr:
+    kind: arcgis
+    label: Multnomah County SEC for water resources (SEC-wr)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/5
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_willamette_greenway:
+    kind: arcgis
+    label: Multnomah County Willamette River Greenway overlay (WRG)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/8
+    fields: [LayerName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_geologic_hazard:
+    kind: arcgis
+    label: Multnomah County Geologic Hazards overlay (GH)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/15
+    fields: [Layer]
+    serves: [or/multnomah/_unincorporated]
 
   overlay_troutdale_veco:
     kind: arcgis

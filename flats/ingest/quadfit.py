@@ -1945,6 +1945,39 @@ def dedicated(edges: LotEdges, rules: ZoneResolution, zone: str | None = None) -
     return dataclasses.replace(edges, edges=tuple(out))
 
 
+#: The layer whose urban yards grow for street widening (MCC 39.4910(F),
+#: 39.4782(E)), the condition that holds them, and the class map they read.
+WIDENING_LAYER = "or/multnomah/_unincorporated"
+WIDENING_FACT = "multco_street_widening_unmeasured"
+WIDENING_MAP = dedication.CLASS_BY_MAP["multnomah_county"]
+
+
+def observed_widening(layer_id: str | None, edges: LotEdges | None) -> dict[str, bool]:
+    """``multco_street_widening_unmeasured`` for one unincorporated
+    Multnomah lot: False -- the hold lifts, and :func:`dedicated` cuts the
+    measured strip -- only where every public street line of the lot has a
+    measured half-width AND a class the county's map reads
+    (:data:`flats.geom.dedication.BUCKETS`). Anything less -- a line with
+    no centreline beside it, a street the county map does not draw (a city
+    or state road, a rural class), a lot with no street lines at all --
+    leaves the fact unasked, so the lot stays YELLOW under the
+    FACT-MULTCO-STREET-WIDENING-UNMEASURED flag. A private road line asks
+    nothing: the widening is a public street's (:func:`dedicated` cuts no
+    strip there either). Empty everywhere else."""
+    if layer_id != WIDENING_LAYER or edges is None:
+        return {}
+    lines = [
+        e for e in edges.edges if not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.road_private
+    ]
+    if not lines:
+        return {}
+    read = set(dedication.BUCKETS[WIDENING_MAP].values())
+    for e in lines:
+        if e.half_width_ft is None or dict(e.road_classes).get(WIDENING_MAP) not in read:
+            return {}
+    return {WIDENING_FACT: False}
+
+
 def dedicated_sqft(lot: QuadfitLot, rules: ZoneResolution) -> float:
     """The lot area the road strips of :func:`dedicated` take
     (:func:`flats.geom.dedication.strip_sqft`), for the minimum lot area and
@@ -2550,6 +2583,7 @@ def lot_from_row(
     lot_wkb = row.get("lot_wkb")
     lot_geom = shapely.from_wkb(lot_wkb) if lot_wkb else None
     edges = lot_edges(row, lot_geom, corridors, layers)
+    observed.update(observed_widening(_layer_id(row), edges))
     off_end = stub_frontage_of(row, edges)
     observed.update(
         observed_street_end_frontage(

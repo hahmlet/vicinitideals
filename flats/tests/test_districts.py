@@ -648,6 +648,15 @@ RULINGS: dict[str, dict[str, str]] = {
             "its own sections are not in the store. Its 14 lots lie outside "
             "the urban growth boundary and are RED in run 99."
         ),
+        # 2026-11-29 (FOLLOWUPS 232), surfaced when Part 5 was stored.
+        "HP-1": (
+            "overlay: the Historic Preservation District, a site-by-site "
+            "historic designation on the zoning map (MCC 39.5105, "
+            "39.historic-preservation.txt#L22-L24); it keeps the base zone's "
+            "allowed uses (39.5160(A)(2), #L114-L115) and sends a building on "
+            "the premises through design review under 39.8450 (#L157-L160). "
+            "The county publishes no layer for it, so no lot is matched to it."
+        ),
     },
     "or/multnomah/troutdale": {
         # 2026-10-24, surfaced when the TDC was cut into readable sections.

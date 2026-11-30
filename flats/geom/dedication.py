@@ -165,6 +165,12 @@ LAYERS: tuple[str, ...] = (
     # still prints (its VR57 lot takes the county's answer).
     "or/clackamas/_unincorporated",
     "or/clackamas/happy-valley",
+    # MCC 39.4910(F) / 39.4782(E): the urban MR-4 and LR yards grow where the
+    # street is narrower than its class's width (FOLLOWUPS 232).
+    "or/multnomah/_unincorporated",
+    # Its National Scenic Area pocket inside Troutdale takes the county's
+    # zoning off the county map, so it is measured too (:data:`STREETS_FROM`).
+    "or/multnomah/troutdale",
 )
 
 #: The class-distance fields, by the class name each code prints. A code
@@ -174,6 +180,8 @@ CLASS_FIELDS: dict[str, str] = {
     "local": "row_to_centerline_local_ft",
     "neighborhood_route": "row_to_centerline_neighborhood_route_ft",
     "collector": "row_to_centerline_collector_ft",
+    "neighborhood_collector": "row_to_centerline_neighborhood_collector_ft",
+    "major_collector": "row_to_centerline_major_collector_ft",
     "arterial": "row_to_centerline_arterial_ft",
     "minor_arterial": "row_to_centerline_minor_arterial_ft",
     "major_arterial": "row_to_centerline_major_arterial_ft",
@@ -265,6 +273,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "tigard": "street_class_tigard",
     "milwaukie": "street_row_milwaukie",
     "clackamas_county": "street_row_clackamas",
+    "multnomah_county": "street_class_multco",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -364,6 +373,18 @@ BUCKETS: dict[str, dict[int, str]] = {
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
     # street the city calls PRIVATE and Metro public takes the Local row.
+    # DCM Tables 2.2.1, 2.2.2 and 2.2.4 rows: Principal/Major Arterial (one
+    # row for both), Minor Arterial, Major Collector, Neighborhood Collector,
+    # Local (Residential, Commercial & Industrial). The county map's rural
+    # classes (Table 2.2.5, not read) rank nothing, so a line on one is unread.
+    "street_class_multco": {
+        0: "local",
+        1: "neighborhood_collector",
+        2: "major_collector",
+        3: "minor_arterial",
+        4: "major_arterial",
+        5: "principal_arterial",
+    },
     "street_class_tigard": {
         PRIVATE_RANK: "local",
         0: "local",
@@ -383,6 +404,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
     "street_row_clackamas": ("or/clackamas/_unincorporated", "or/clackamas/happy-valley"),
+    "street_class_multco": ("or/multnomah/_unincorporated", "or/multnomah/troutdale"),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -397,10 +419,13 @@ READS: dict[str, tuple[str, ...]] = {
 #: lots countywide and the Milwaukie R-MD pocket lots at the city's edge are
 #: all measured (FOLLOWUPS 229; until then it was Milwaukie's map, whose
 #: streets stop near the city). Happy Valley, which no class map serves,
-#: reads the same streets for its county pocket lots.
+#: reads the same streets for its county pocket lots. Troutdale's National
+#: Scenic Area pocket of county zoning (its zone_rulings NSA) reads the
+#: Multnomah County map (FOLLOWUPS 232).
 STREETS_FROM: dict[str, str] = {
     "or/clackamas/_unincorporated": "street_row_clackamas",
     "or/clackamas/happy-valley": "street_row_clackamas",
+    "or/multnomah/troutdale": "street_class_multco",
 }
 
 #: A street Metro types as a private road or drive is not a public street.

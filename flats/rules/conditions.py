@@ -1956,6 +1956,29 @@ _C: tuple[ConditionDef, ...] = (
         ),
         assume=None,
     ),
+    # FOLLOWUPS 232 (2026-11-29): MCC 39.4782(E) (LR) and 39.4910(F) (MR-4).
+    ConditionDef(
+        "multco_street_widening_unmeasured",
+        "site_fact",
+        "A street lot line of the lot abuts a road narrower than the width the "
+        "Multnomah County Transportation System Plan specifies for its "
+        "functional classification, so the county's urban yard grows by the "
+        "street widening (MCC 39.4782(E) in LR-5, LR-7 and LR-10; 39.4910(F) "
+        "in MR-4). The widths are the Design and Construction Manual's urban "
+        "cross sections (Tables 2.2.1-2.2.4, drawn in metres), read at their "
+        "maximum and held as row_to_centerline_*; the yard is measured from "
+        "where the widened street would end (flats/geom/dedication.py). "
+        "Answered False only where every public street line of the lot has a "
+        "measured right-of-way and a class on the county's map; a line with "
+        "neither, a city or state road the county map does not draw, or a "
+        "rural class leaves it unknown. Assumed unknown: it decides the colour.",
+        evidence=(
+            "every public street lot line's half-width off Metro's centrelines "
+            "and its class on the county's Road Functional Classification "
+            "(LandUsePlanning EPL_Layers 46, pipeline street_class_multco)"
+        ),
+        assume=None,
+    ),
     ConditionDef(
         "oregon_city_historic_overlay",
         "site_fact",

@@ -181,7 +181,7 @@ def _parse_values(
             continue
         if isinstance(node, dict) and (
             {"value", "exempt", "per_dwelling", "sqft_per_unit", "per_units",
-             "spaces_total", "acres", "acres_per_dwelling", "per_height_ft",
+             "spaces_total", "acres", "metres", "acres_per_dwelling", "per_height_ft",
              "floor_ft", "same_as", "step_back", "qualified_by", "stories",
              "from_top_degrees", "width_to_depth"}
             & set(node)
@@ -199,6 +199,7 @@ def _parse_values(
             width_to_depth = body.pop("width_to_depth", None)
             spaces_total = body.pop("spaces_total", None)
             acres = body.pop("acres", None)
+            metres = body.pop("metres", None)
             acres_each = body.pop("acres_per_dwelling", None)
             per_height = body.pop("per_height_ft", None)
             from_top = body.pop("from_top_degrees", None)
@@ -379,6 +380,22 @@ def _parse_values(
                 # "80 acres in the EFU base zone" is 3,484,800 square feet, and
                 # 3,484,800 is in no ordinance anywhere.
                 value = _in_acres(float(acres))
+            if metres is not None:
+                if value is not None or exempt:
+                    problems.append(
+                        f"{where}.{key}: a value states a length in feet or in "
+                        f"metres, not both"
+                    )
+                    continue
+                if not isinstance(metres, (int, float)) or isinstance(metres, bool):
+                    problems.append(f"{where}.{key}: 'metres' expects a number")
+                    continue
+                if metres <= 0:
+                    problems.append(f"{where}.{key}: metres {metres} is not a length")
+                    continue
+                # Multnomah County's DCM Table 2.2.1 prints a 35.1 m
+                # right-of-way, and 115.157 feet is in no document anywhere.
+                value = _in_metres(float(metres))
             if acres_each is not None:
                 if value is not None or exempt:
                     problems.append(
@@ -625,6 +642,7 @@ def _parse_values(
             width_to_depth = None
             spaces_total = None
             acres = None
+            metres = None
             acres_each = None
             measured_on = measured_on_cite = measured_on_quote = None
             net_area = None
@@ -711,6 +729,7 @@ def _parse_values(
                     None if spaces_total is None else float(spaces_total)
                 ),
                 acres=None if acres is None else float(acres),
+                metres=None if metres is None else float(metres),
                 acres_per_dwelling=(
                     None if acres_each is None else float(acres_each)
                 ),
@@ -805,6 +824,20 @@ def _per_own_acre(rate: float, acre: float) -> float:
     allows.
     """
     return round(rate * SQFT_PER_ACRE / acre, 6)
+
+
+#: Feet in one metre's worth: the international foot is 0.3048 m exactly.
+METRE_FT = 1 / 0.3048
+
+
+def _in_metres(length: float) -> float:
+    """Metres to feet -- the unit every length field is defined in.
+
+    Multnomah County's Design and Construction Manual prints its urban
+    right-of-way widths in metres (Tables 2.2.1-2.2.4). The file keeps the
+    figure a reader will find on the page, and the feet are made here.
+    """
+    return round(length * METRE_FT, 3)
 
 
 def _in_acres(size: float) -> float:

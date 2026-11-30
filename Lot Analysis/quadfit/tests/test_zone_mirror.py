@@ -1104,7 +1104,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     "setback_garage_entrance_ft": 125,
     # 61 -> 77 on 2026-11-28 (rel12): flats/credit-clack-1009 gives the ZDO 1009 districts a
     # landscaping minimum and flats/credit-milwaukie-vegetation R-MD / R-HD a vegetation minimum.
-    "min_landscaped_pct": 77,
+    # 77 -> 80 on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): MR4, LR5 and
+    # LR7 take 39.8045(C)(1)'s 15 % landscaping through design review.
+    "min_landscaped_pct": 80,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1263,10 +1265,20 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 13 -> 23 on 2026-11-29 (flats/clack-dedicate-229, FOLLOWUPS 229): Clackamas
     #: County's VR57, VR45, VA (Sunnyside Village 63 ft), SCMU (Type D 82 ft) and
     #: RTL, CC, C3, OC, RCC, RCO (URBAN COMMERCIAL 60 ft) state a local width.
-    "row_to_centerline_local_ft": 23,
+    #: 23 -> 27 on 2026-11-29 (rel15 pack, flats/mult-docs-232, FOLLOWUPS 232):
+    #: unincorporated Multnomah MR4, LR5, LR7 and LR10 state the street-widening
+    #: yard of MCC 39.4910(F) / 39.4782(E) at the DCM's maximum widths.
+    "row_to_centerline_local_ft": 27,
     "row_to_centerline_neighborhood_route_ft": 13,
     "row_to_centerline_collector_ft": 12,
     "row_to_centerline_arterial_ft": 12,
+    "row_to_centerline_neighborhood_collector_ft": 4,
+    "row_to_centerline_major_collector_ft": 4,
+    "row_to_centerline_minor_arterial_ft": 4,
+    "row_to_centerline_major_arterial_ft": 4,
+    "row_to_centerline_principal_arterial_ft": 4,
+    "row_to_centerline_class_by": 4,
+    "row_to_centerline_stated_as_width": 4,
     #: Yards by lot-line bearing (Clackamas ZDO 1005.02(L), FOLLOWUPS 61):
     #: quadfit's yards are front/side/rear; FLATS assigns them per compass edge.
     "setback_north_ft": 9,
@@ -1278,7 +1290,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: drawn plan. 28 -> 37 the same day: Clackamas HDR and the eight 1102
     #: blocks (SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO) admitted by the same rule.
     #: 2026-11-08 (FOLLOWUPS 52, flats/dropped-lots-fairview): +1, Clackamas SCMU ported.
-    "review_discretion": 48,
+    #: 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): +1, MR4 through MCC 39.4960's design review.
+    "review_discretion": 49,
     "type_i_max_buildable_sqft": 11,
     "type_i_density_escape_du_per_acre": 8,
     "type_i_standard_plat_required": 8,

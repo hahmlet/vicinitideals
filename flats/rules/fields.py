@@ -206,6 +206,8 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_local_ft": "right-of-way to centerline, local street",
     "row_to_centerline_neighborhood_route_ft": "right-of-way to centerline, neighborhood route",
     "row_to_centerline_collector_ft": "right-of-way to centerline, collector",
+    "row_to_centerline_neighborhood_collector_ft": "right-of-way to centerline, neighborhood collector",
+    "row_to_centerline_major_collector_ft": "right-of-way to centerline, major collector",
     "row_to_centerline_arterial_ft": "right-of-way to centerline, arterial",
     "row_to_centerline_minor_arterial_ft": "right-of-way to centerline, minor arterial",
     "row_to_centerline_major_arterial_ft": "right-of-way to centerline, major arterial",
@@ -378,6 +380,24 @@ _F: tuple[FieldDef, ...] = (
         + _ROW_TO_CENTERLINE,
         False,
     ),
+    # Multnomah County's Design and Construction Manual splits the collector
+    # in two (Table 2.2.2: Major Collector, Neighborhood Collector), each with
+    # its own right-of-way; held apart rather than folded into the collector
+    # row, so each class keeps the width its own row prints.
+    FieldDef(
+        "row_to_centerline_neighborhood_collector_ft",
+        "length_ft",
+        "How far from the centre line of a neighborhood collector a lot's building line must sit before "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_major_collector_ft",
+        "length_ft",
+        "How far from the centre line of a major collector a lot's building line must sit before "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
     FieldDef(
         "row_to_centerline_arterial_ft",
         "length_ft",
@@ -496,12 +516,17 @@ _F: tuple[FieldDef, ...] = (
         "row_to_centerline_*_ft classes are read against: the county's for "
         "Washington County's districts (and its pockets inside cities), the "
         "city's own for Sherwood, Oregon City, Tigard and Milwaukie (whose "
-        "class picks a row_to_centerline_every_street_width_by_class row), and "
-        "Clackamas County's road inventory for its unincorporated districts. Picks the map "
+        "class picks a row_to_centerline_every_street_width_by_class row), "
+        "Clackamas County's road inventory for its unincorporated districts, and "
+        "Multnomah County's Road Functional Classification for its urban "
+        "MR-4 and LR districts. Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
-        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie", "clackamas_county"),
+        choices=(
+            "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
+            "clackamas_county", "multnomah_county",
+        ),
     ),
     FieldDef(
         "min_lot_sqft_before_dedication",
@@ -2537,6 +2562,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_local_ft",
         "row_to_centerline_neighborhood_route_ft",
         "row_to_centerline_collector_ft",
+        "row_to_centerline_neighborhood_collector_ft",
+        "row_to_centerline_major_collector_ft",
         "row_to_centerline_arterial_ft",
         "row_to_centerline_minor_arterial_ft",
         "row_to_centerline_major_arterial_ft",

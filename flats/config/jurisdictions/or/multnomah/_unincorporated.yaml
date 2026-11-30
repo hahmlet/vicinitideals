@@ -445,15 +445,18 @@ readings:
       sills, chimneys and low porches project into a required yard, which can only help; (F) is
       fence height; (G) exempts chimneys and antennae from the height maximum; and (H) puts one
       unit of a two-unit dwelling on each of two lots, a different building. THE ONE THAT TIGHTENS
-      IS ALREADY ON THE RECORD AS A REFUSAL. 39.4782(E) increases the minimum yard "to provide for
-      street widening in the event a yard abuts a street having a width less than that specified
-      for the functional classification in the Multnomah County Transportation System Plan" -- it
-      reaches this pod on any LR lot, it tightens, and it is refused in this file for two reasons
-      rather than one: no field holds a setback that grows by a difference, and nothing here
-      measures the abutting right-of-way against the classification it is meant to have. The
-      sentence never says how much. Worth restating here because that is the standing rule this
-      project made about tightenings under unmeasured conditions -- they are written down, never
-      turned into a `when:` variant, because a variant that cannot fire is an amnesty.
+      IS HELD. 39.4782(E) increases the minimum yard "to provide for street widening in the event
+      a yard abuts a street having a width less than that specified for the functional
+      classification in the Multnomah County Transportation System Plan" -- it reaches this pod on
+      any LR lot and it tightens. Refused here until 2026-11-29; since then (FOLLOWUPS 232) it is
+      MEASURED: the 2016 TSP holds rural standards only, so the width is the Design and
+      Construction Manual's urban cross sections (Tables 2.2.1-2.2.4, drawings in metres with a
+      minimum, preferred and maximum), read at the maximum and held in each LR zone as
+      row_to_centerline_* (`drawn: true`); the class is the county's Road Functional
+      Classification map. Every LR street yard still carries `qualified_by:
+      multco_street_widening_unmeasured`, which the bridge answers False only where every public
+      street line has a measured right-of-way and a county class; elsewhere the lot stays YELLOW
+      with the flag naming the missing measure.
     fingerprint: fcd3601a4c44b1e5
   "39.2000.definitions.txt#39.2000":
     queue: chapter
@@ -856,11 +859,15 @@ readings:
       landscaped areas totalling at least 25 square feet per space; a landscaped strip at least 10
       feet wide separating parking from any street lot line and at least 5 feet from any other lot
       line; street trees not more than 50 feet apart on average and low shrubs under three feet at
-      5-foot spacing; and no parking landscape area narrower than 5 feet. Two things settle it.
-      The reach is narrow -- 39.8020(A) applies design review to "all conditional and community
-      service uses, and to specified uses", and MR-4 is the one zone in this layer where the pod
-      is permitted OUTRIGHT, by 39.4975(B)'s single line, with no conditional use and no hearing.
-      And the standards themselves are landscaping internals: the ten-foot street strip is already
+      5-foot spacing; and no parking landscape area narrower than 5 feet. The reach: 39.8020(A)
+      applies design review to "all conditional and community service uses, and to specified
+      uses", which takes in LR-5 and LR-7 (a conditional multiplex) and, since FOLLOWUPS 232 read
+      MR-4's general provisions on 2026-11-29, MR-4 too: 39.4960 specifies every permitted use there
+      but single-family and two-unit dwellings (39.urban-mdr-general.txt#L275-L281). This card
+      used to say MR-4 escaped because the pod is permitted outright; it does not. Its measured
+      limbs that are not internals are encoded on those three zones: (A)'s outdoor recreation
+      space as open_space_min_sqft and (C)(1)'s 15 percent as min_landscaped_pct. The rest are
+      landscaping internals: the ten-foot street strip is already
       carried in this file by parking_street_setback_ft, which resolves `same_as` the front
       setback and is TWENTY feet in MR-4, so the encoded figure is the stricter of the two; the
       five-foot strip on the other lot lines sits inside a five-foot side yard and a fifteen-foot
@@ -2022,6 +2029,84 @@ code:
   end: "§ 39.4748 UF-20 ZONE."
   extraction: plain
   allow_thin: true
+# FOLLOWUPS 232 (2026-11-29): Part 5, the overlays, one document per article.
+# Nothing of Part 5 but the PD article (39.pd, above) was held, and the county
+# publishes its overlay maps (EnvZoning and AdditionalRegulatoryOverlays on
+# www3.multco.us/gisagspublic), so quadfit now lays them over the lots
+# (Lot Analysis/quadfit/config/overlays.yaml, the multco_* rows). The body's
+# article headings print "5.A –" where the contents print "PART 5.A –", so
+# the C and D headings, which the contents also carry as a substring, take the
+# second occurrence.
+- id: "39.flood-hazard"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5000-39.5055 Flood Hazard Overlay (FH)
+  start: "5.A – FLOOD HAZARD OVERLAY (FH)"
+  end: "5.B – GEOLOGIC HAZARDS (GH)"
+  extraction: plain
+  # Long, but mostly definitions and submittal lists; read 2026-11-29.
+  allow_thin: true
+- id: "39.geologic-hazards"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5070-39.5090 Geologic Hazards Overlay (GH)
+  start: "5.B – GEOLOGIC HAZARDS (GH)"
+  end: "5.C – HERITAGE AND HISTORIC"
+  extraction: plain
+  # Long, but mostly definitions and submittal lists; read 2026-11-29.
+  allow_thin: true
+- id: "39.historic-preservation"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5100-39.5170 Heritage and Historic Preservation Overlays (HP, HP-1)
+  start: "5.C – HERITAGE AND HISTORIC"
+  nth: 2
+  end: "5.D – AIRPORT LANDING FIELD"
+  extraction: plain
+- id: "39.airport-landing-field"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5180-39.5190 Airport Landing Field Overlay
+  start: "5.D – AIRPORT LANDING FIELD"
+  nth: 2
+  end: "5.E – NOISE IMPACT OVERLAY (NI)"
+  extraction: plain
+  allow_thin: true
+- id: "39.noise-impact"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5200-39.5235 Noise Impact Overlay (NI)
+  start: "5.E – NOISE IMPACT OVERLAY (NI)"
+  end: "5.F – PLANNED DEVELOPMENT (PD)"
+  extraction: plain
+  allow_thin: true
+- id: "39.protected-aggregate"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5400-39.5445 Protected Aggregate and Mineral Resources Overlay (PAM)
+  start: "5.G – PROTECTED AGGREGATE AND"
+  end: "5.H – SIGNIFICANT ENVIRONMENTAL"
+  extraction: plain
+- id: "39.sec"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5500-39.5590 Significant Environmental Concern Overlays (SEC)
+  start: "5.H – SIGNIFICANT ENVIRONMENTAL"
+  end: "5.I – WILLAMETTE RIVER GREENWAY"
+  extraction: plain
+- id: "39.willamette-greenway"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: MCC 39.5900-39.5940 Willamette River Greenway Overlay (WRG)
+  start: "5.I – WILLAMETTE RIVER GREENWAY"
+  end: "PART 6 – COMMON DEVELOPMENT"
+  extraction: plain
+# The road widths 39.4782(E) and 39.4910(F) point to (FOLLOWUPS 232,
+# 2026-11-29). The 2016 County TSP (multco.us/file/56309) prints rural
+# standards only and defers to this manual; the manual's urban cross sections,
+# Tables 2.2.1-2.2.4, are drawings in metres with a minimum, preferred and
+# maximum right-of-way and are not in the extracted text, so no width is read
+# off them. Stored for the sentence that says where the urban widths live.
+# allow_thin: a design manual, not code.
+- id: "dcm.cross-sections"
+  url: https://multco.us/file/119688/download
+  title: Multnomah County Design and Construction Manual, Part I Section 2.2 Roadway Cross Sections
+  start: "2.2 ROADWAY CROSS SECTIONS"
+  end: "2.2.3 Variance from Preferred Standards"
+  extraction: plain
+  allow_thin: true
 - id: "39.lr-5"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4818-39.4830 Urban Low Density Residential - 5 (LR-5)
@@ -2468,16 +2553,20 @@ defaults:
   # a gap in what a Value can say.
   # (or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479,L501-L530)
   #
-  # NOT ENCODED: 39.4782(E), a yard widened for a narrow street. "The minimum
+  # MEASURED (2026-11-29, FOLLOWUPS 232), no longer a refusal: 39.4782(E), a
+  # yard widened for a narrow street, is the dedication form (row_to_centerline_*
+  # in each LR zone, the DCM's maximum widths; see the note in MR4). Every LR
+  # street yard also carries `qualified_by: multco_street_widening_unmeasured`,
+  # so a lot whose street line has no measured right-of-way or no county class
+  # is held YELLOW with a flag naming the missing measure. "The minimum
   # yard requirement shall be increased to provide for street widening in the
   # event a yard abuts a street having a width less than that specified for the
   # functional classification in the Multnomah County Transportation System
   # Plan." It reaches this pod on any LR lot and it tightens rather than
-  # relieves, which is the direction that matters. Two things are missing, not
-  # one: no field holds a setback that grows by a difference, and nothing here
-  # measures the abutting right-of-way width against the TSP classification it
-  # is meant to have. The sentence does not even say how much -- "increased to
-  # provide for street widening" is the whole of it.
+  # relieves, which is the direction that matters. The sentence does not say
+  # how much -- "increased to provide for street widening" is the whole of it
+  # -- so the yard is measured from where the widened street would end, the
+  # way the dedication codes elsewhere in the corpus are.
   # (or/multnomah/_unincorporated/39/39.4782.txt#L13)
 zones:
   EG2:
@@ -2779,8 +2868,68 @@ zones:
       #
       # 39.4970 is quoted with it for the usual reason: the permission is only
       # readable as a permission because the article closes its list.
+      #
+      # Permitted, but not free of review (FOLLOWUPS 232, 2026-11-29): see
+      # `review_discretion` below. The use is by right; the plan is reviewed.
       value: true
       quote: "or/multnomah/_unincorporated/39.mr-4.txt#L12-L21"
+    # DESIGN REVIEW REACHES THE POD HERE, which this file said it did not until
+    # FOLLOWUPS 232 (2026-11-29) read the article MR-4 opens by importing. 39.4968:
+    # "For purposes of this base zone, the Urban Medium and High Density
+    # Residential Base zones General Provisions apply" (39.mr-4.txt#L5-L7); those
+    # provisions are MCC 39.4900-39.4965, held since 2026-11-27 as
+    # `39.urban-mdr-general` and until now read only for step projections. 39.4960:
+    # "Uses permitted in the Urban Medium Density Residential Base zone, except
+    # single-family or two-unit dwellings, mobile homes on individual lots and
+    # accessory buildings thereto, shall be subject to design review approval
+    # under MCC 39.8000 through 39.8050." A multiplex is none of the exceptions,
+    # so it is one of the "specified uses" 39.8020(A) reaches. It needs six
+    # spaces under 39.6590(A)(3) (four after the state cap, still not "fewer than
+    # four"), so 39.8020(C) applies all of 39.8040 and 39.8045, and 39.8010 holds
+    # every permit until a final plan is approved.
+    #
+    # 39.8040's criteria mix the measurable with words no measurement settles:
+    # "relate harmoniously to the natural environment and existing buildings"
+    # (A)(1)(a), "effectively, efficiently, and attractively serve its function"
+    # (A)(1)(c), "harmonious with proposed and neighboring buildings" (A)(5). That
+    # is the `judgement` tier of Steph's 2026-10-14 review tiers; MR-4 is urban
+    # land inside the Metro UGB, where ORS 197A.400 reaches it
+    # (2026-10-15-clear-objective-green-flag), so the lot is judged on its
+    # measured standards and carries CLEAR-OBJECTIVE rather than going yellow.
+    # 39.8045's measured standards are encoded below.
+    review_discretion:
+      value: judgement
+      cite: "MCC 39.4960 (design review for every permitted use but single-family and two-unit dwellings), 39.8020(A) and (C), 39.8010; 39.8040(A)(1)(a) 'relate harmoniously', (A)(1)(c) 'attractively serve its function', (A)(5) 'harmonious with proposed and neighboring buildings' (39/39.8040.txt#L5,L7,L15)"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-11-27'
+      quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+      via: "or/multnomah/_unincorporated/39.mr-4.txt#L5-L7"
+    # 39.8045(A): each ground-level unit "an accessible outdoor private space of
+    # not less than 48 square feet" (1), and shared outdoor recreation space "in
+    # any apartment residential development" (2), 200 sq ft a unit for one or two
+    # bedrooms, 300 for three or more. An Apartment is three or more dwelling
+    # units (39.2000). 300 a unit, as LR-7 holds it and for the same reason: the
+    # strict band is the base where the bedroom count is not a screened fact. It
+    # also covers the private 48: 200 shared plus 48 private is 248 a unit, under
+    # the 300 the check asks, so the one area field holds both limbs.
+    open_space_min_sqft:
+      per_dwelling: 300
+      cite: MCC 39.8045(A)(1) and (A)(2)(b) via 39.4960 and 39.8020(A), (C), private and shared outdoor recreation space
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L5,L8-L11"
+      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+    # 39.8045(C)(1): "A minimum of 15% of the development area shall be
+    # landscaped", for "developments subject to design review plan approval"
+    # (C). The parking-strip landscaping of (C)(3) is already charged in
+    # `defaults` through 39.6585(A).
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.4960 and 39.8020(A), (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
+      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
     min_lot_sqft:
       # 39.4990(C): 4,000 square feet for EACH dwelling unit in a multiplex
       # dwelling structure, so 16,000 for the pod. The lowest per-unit figure
@@ -2817,6 +2966,10 @@ zones:
       cite: MCC 39.4990(J)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L13-L18"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. `same_as` resolves against the front setback above it, and
     # the sentence carries no figure of its own for anything to be typed from.
@@ -2836,6 +2989,100 @@ zones:
       cite: MCC 39.4990(J)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L13-L18"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
+    # THE STREET-WIDENING YARD, measured (2026-11-29, FOLLOWUPS 232). MCC
+    # 39.4910(F) here and 39.4782(E) in the LR districts grow the minimum yard
+    # "in the event a yard abuts a street having a width less than that
+    # specified for the functional classification". The 2016 TSP states rural
+    # widths only and defers to the Design and Construction Manual, whose
+    # Tables 2.2.1, 2.2.2 and 2.2.4 (dcm.cross-sections.txt#L5-L7) print each
+    # urban class's right-of-way as a minimum, a preferred and a maximum, in
+    # metres, as a picture: the pages carry no text layer, so each figure is
+    # `drawn: true`, read off the page and box its cite names, and the loader
+    # makes the feet (`metres`). Transcribed, Right-of-Way (Meter), Min. /
+    # Max. / Pref.:
+    #   Table 2.2.1 (PDF p. 27, 2-3)  Principal/Major Arterial  24.4 / 35.1 / 30.5
+    #                                 Minor Arterial            24.4 / 32.1 / 27.4
+    #   Table 2.2.2 (PDF p. 28, 2-4)  Major Collector           18.3 / 29.7 / 24.4
+    #                                 Neighborhood Collector    15.2 / 21.9 / 18.3
+    #   Table 2.2.4 (PDF p. 30, 2-6)  Local Residential         15.2 / 17.1 / 15.2
+    #                                 Local Commercial & Ind.   15.2 / 20.7 / 18.5
+    # "The width specified" is read as the MAXIMUM: it is the reading that
+    # makes the deepest yard, so it is the conservative one under the standing
+    # rule. That is the coordinator's reading (2026-11-29), NOT a Steph
+    # ruling. The county map's Urban Local is not split residential /
+    # commercial, so it takes the wider row, 20.7 (the Commercial &
+    # Industrial row). Table 2.2.3 (Boulevard) has no class on the county map,
+    # and the rural Table 2.2.5 is not read: a line on a rural class, on a
+    # street the county map does not draw (a city or state road), or with no
+    # measurable right-of-way keeps the deepest width AND leaves
+    # multco_street_widening_unmeasured unasked, so the lot stays YELLOW
+    # (flats/ingest/quadfit.py observed_widening). Whole widths, halved to the
+    # centre line (row_to_centerline_stated_as_width); the class off the
+    # county's Road Functional Classification (pipeline street_class_multco).
+    row_to_centerline_class_by:
+      value: multnomah_county
+      cite: "MCC 39.4910(F), the width specified for the functional classification in the Multnomah County Transportation System Plan: the county's Road Functional Classification map"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-20'
+      quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
+    row_to_centerline_stated_as_width:
+      value: true
+      cite: "Multnomah County Design and Construction Manual 2.2.1, Tables 2.2.1 through 2.2.4 present the cross section standards for urban arterials, collectors, boulevards and local streets; each prints the whole Right-of-Way"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7"
+    row_to_centerline_principal_arterial_ft: &multco_row_pa
+      metres: 35.1
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.1 Urban Arterial Cross Sections, PDF page 27 (printed 2-3): row Principal/Major Arterial, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 35.1"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
+    row_to_centerline_major_arterial_ft: &multco_row_maa
+      metres: 35.1
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.1 Urban Arterial Cross Sections, PDF page 27 (printed 2-3): row Principal/Major Arterial, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 35.1"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
+    row_to_centerline_minor_arterial_ft: &multco_row_mia
+      metres: 32.1
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.1 Urban Arterial Cross Sections, PDF page 27 (printed 2-3): row Minor Arterial, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 32.1"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
+    row_to_centerline_major_collector_ft: &multco_row_mac
+      metres: 29.7
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.2 Urban Collector Cross Sections, PDF page 28 (printed 2-4): row Major Collector, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 29.7"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
+    row_to_centerline_neighborhood_collector_ft: &multco_row_nc
+      metres: 21.9
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.2 Urban Collector Cross Sections, PDF page 28 (printed 2-4): row Neighborhood Collector, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 21.9"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
+    row_to_centerline_local_ft: &multco_row_ul
+      metres: 20.7
+      cite: "Multnomah County Design and Construction Manual Part I, Table 2.2.4 Urban Local Cross Sections, PDF page 30 (printed 2-6): row Local Commercial & Industrial, column A Right-of-Way (Meter), the Max. half of the Min./Max. box, 20.7 (the wider of the two Local rows; Local Residential prints 17.1)"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      drawn: true
+      read_by: flats-encoder mult-docs-232 (Opus)
+      read_on: '2026-11-29'
     setback_rear_ft:
       value: 15
       cite: MCC 39.4990(J)
@@ -2904,6 +3151,38 @@ zones:
       Two lots carry this label. It is encoded in full anyway, because it is
       the one county zone where the answer can come out GREEN, and a zone that
       can say yes is worth more attention than a zone that says no.
+
+
+      THE GENERAL PROVISIONS, MCC 39.4900-39.4965, READ WHOLE 2026-11-29
+      (FOLLOWUPS 232; 39.urban-mdr-general.txt, all 338 lines). One section
+      binds and is encoded: 39.4960, design review (`review_discretion`,
+      `open_space_min_sqft`, `min_landscaped_pct` above). 39.4905 asks the lot
+      to abut a public street, which the screen's frontage tests already ask.
+      39.4910 is the low-density article's 39.4782 again, letter for letter:
+      (A) and (B) are future-street-plan and land-division matters, (C) a
+      pre-existing structure, (D), (E), (G) and (H) projections, fences and
+      chimneys that can only help, (I) attached units on adjoining lots (a
+      different building), (J) a density credit. 39.4915 sends parking to
+      39.6500-39.6600, already held. 39.4925, 39.4930, 39.4935-39.4955 are
+      conditional uses, single-family approval, offices and an ambulance
+      substation. 39.4965 is a site plan for unsewered land, upstream of this
+      screen at the sewer gate.
+
+
+      MEASURED, as LR's 39.4782(E) now is (2026-11-29): 39.4910(F), "The minimum
+      yard requirement shall be increased to provide for street widening in the
+      event a yard abuts a street having a width less than that specified for
+      the functional classification in the Multnomah County Transportation
+      System Plan" (39.urban-mdr-general.txt#L81-L86). The sentence states no
+      figure of its own, and the 2016 TSP prints rural standards only and
+      defers to the Design and Construction Manual, whose urban cross sections
+      (Tables 2.2.1-2.2.4) are drawings in metres giving a minimum, preferred
+      and maximum right-of-way. They are held here at the maximum as
+      row_to_centerline_* (see the note above them) and the class is read off
+      the county's map (flats/geom/dedication.py). The front and street side
+      yards still carry `qualified_by: multco_street_widening_unmeasured`: a
+      lot is held YELLOW, flagged by name, wherever a street line has no
+      measured right-of-way or no county class.
   UF20:
     section: ["39.uf-20"]
     cite_default:
@@ -3035,6 +3314,10 @@ zones:
       cite: MCC 39.4830(H)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L13-L15"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. Added 2026-09-30 when the state middle housing path opened
     # this zone and the pipeline began laying out a court here.
@@ -3055,6 +3338,31 @@ zones:
       cite: MCC 39.4830(H)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L13-L15"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    # The street-widening yard, measured as in MR4 (see the note there):
+    # DCM Tables 2.2.1-2.2.4 at their maximum (the coordinator's reading,
+    # 2026-11-29, not a Steph ruling), the class off the county's map.
+    row_to_centerline_class_by:
+      value: multnomah_county
+      cite: "MCC 39.4782(E), the width specified for the functional classification in the Multnomah County Transportation System Plan: the county's Road Functional Classification map"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-20'
+      quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    row_to_centerline_stated_as_width:
+      value: true
+      cite: "Multnomah County Design and Construction Manual 2.2.1, Tables 2.2.1 through 2.2.4 present the cross section standards for urban arterials, collectors, boulevards and local streets; each prints the whole Right-of-Way"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7"
+    row_to_centerline_principal_arterial_ft: *multco_row_pa
+    row_to_centerline_major_arterial_ft: *multco_row_maa
+    row_to_centerline_minor_arterial_ft: *multco_row_mia
+    row_to_centerline_major_collector_ft: *multco_row_mac
+    row_to_centerline_neighborhood_collector_ft: *multco_row_nc
+    row_to_centerline_local_ft: *multco_row_ul
     setback_rear_ft:
       value: 15
       cite: MCC 39.4830(H)
@@ -3065,6 +3373,27 @@ zones:
       cite: MCC 39.4830(G)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L12"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+    # DESIGN REVIEW, LR-7's chain exactly (FOLLOWUPS 232, 2026-11-29; it was
+    # carried on LR-7 alone). 39.4826(C) makes the multiplex a conditional use;
+    # 39.8020(A) applies design review "to all conditional and community service
+    # uses ... in any base zone"; six spaces under 39.6590 puts it under
+    # 39.8020(C) and all of 39.8045. 300 a home as LR-7 holds it (the strict
+    # bedroom band, which also covers (A)(1)'s private 48), and (C)(1)'s 15
+    # percent landscaped.
+    open_space_min_sqft:
+      per_dwelling: 300
+      cite: MCC 39.8045(A)(1) and (A)(2)(b) via 39.4826(C) and 39.8020(A), (C), private and shared outdoor recreation space
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L5,L8-L11"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.4826(C) and 39.8020(A), (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
     min_lot_width_ft:
       # 45 for an interior lot and 50 for a corner lot, and the pod's only
       # unconditional door into this zone is the corner lot -- so the variant
@@ -3216,6 +3545,10 @@ zones:
       cite: MCC 39.4878(F)
       quote: "or/multnomah/_unincorporated/39/39.4878.txt#L9-L11"
       via: "or/multnomah/_unincorporated/39.lr-10.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     parking_street_setback_ft:
       same_as: setback_front_ft
       cite: MCC 39.6580(A), no required street yard used for parking, loading or maneuvering
@@ -3233,6 +3566,31 @@ zones:
       cite: MCC 39.4878(F)
       quote: "or/multnomah/_unincorporated/39/39.4878.txt#L9-L11"
       via: "or/multnomah/_unincorporated/39.lr-10.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    # The street-widening yard, measured as in MR4 (see the note there):
+    # DCM Tables 2.2.1-2.2.4 at their maximum (the coordinator's reading,
+    # 2026-11-29, not a Steph ruling), the class off the county's map.
+    row_to_centerline_class_by:
+      value: multnomah_county
+      cite: "MCC 39.4782(E), the width specified for the functional classification in the Multnomah County Transportation System Plan: the county's Road Functional Classification map"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-20'
+      quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    row_to_centerline_stated_as_width:
+      value: true
+      cite: "Multnomah County Design and Construction Manual 2.2.1, Tables 2.2.1 through 2.2.4 present the cross section standards for urban arterials, collectors, boulevards and local streets; each prints the whole Right-of-Way"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7"
+    row_to_centerline_principal_arterial_ft: *multco_row_pa
+    row_to_centerline_major_arterial_ft: *multco_row_maa
+    row_to_centerline_minor_arterial_ft: *multco_row_mia
+    row_to_centerline_major_collector_ft: *multco_row_mac
+    row_to_centerline_neighborhood_collector_ft: *multco_row_nc
+    row_to_centerline_local_ft: *multco_row_ul
     setback_rear_ft:
       # (F)(2) lets a corner lot's rear yard drop to 10 ft only when the
       # front is 30 and BOTH side yards are 20: a trade, not followed.
@@ -5318,6 +5676,10 @@ zones:
       value: 20
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L12-L14"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. `same_as` resolves against the front setback above it, and
     # the sentence carries no figure of its own for anything to be typed from.
@@ -5348,15 +5710,30 @@ zones:
     # reserve encoded too small is a lot passed that should have failed. The day
     # the catalog states a bedroom count this becomes a variant.
     #
-    # 1,200 square feet, and no other zone in this layer owes it: MR-4 permits
-    # the pod outright so design review never starts, and R20/R10/R7/R5/RF are
-    # Portland-administered, where PCC governs and Table 110-4 asks 250.
+    # 1,200 square feet. R20/R10/R7/R5/RF are Portland-administered, where PCC
+    # governs and Table 110-4 asks 250. This comment used to say MR-4 owes none
+    # of it because the pod is permitted there outright; FOLLOWUPS 232
+    # (2026-11-29) read MR-4's general provisions and 39.4960 sends every
+    # permitted use but single-family and two-unit dwellings to design review,
+    # so MR-4 owes the same 300 a home, and LR-5 (a conditional use, like this
+    # zone) owes it too. 300 also covers 39.8045(A)(1)'s private 48 a home: 200
+    # shared plus 48 private is 248.
     open_space_min_sqft:
       per_dwelling: 300
       cite: MCC 39.8045(A)(2)(b) via 39.8020(A) and (C), shared outdoor recreation space
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-08-30'
       quote: "or/multnomah/_unincorporated/39/39.8045.txt#L1-L2,L8,L10-L11"
+      via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
+    # 39.8045(C)(1), the other measured limb of the same design review: "A
+    # minimum of 15% of the development area shall be landscaped" (FOLLOWUPS
+    # 232, 2026-11-29; read beside the open space and missed then).
+    min_landscaped_pct:
+      value: 15
+      cite: MCC 39.8045(C)(1) via 39.8020(A) and (C)
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-30'
+      quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
       via: "or/multnomah/_unincorporated/39.design-review.txt#L43-L47"
     setback_side_ft:
       value: 5
@@ -5370,6 +5747,31 @@ zones:
       value: 10
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L12-L14"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    # The street-widening yard, measured as in MR4 (see the note there):
+    # DCM Tables 2.2.1-2.2.4 at their maximum (the coordinator's reading,
+    # 2026-11-29, not a Steph ruling), the class off the county's map.
+    row_to_centerline_class_by:
+      value: multnomah_county
+      cite: "MCC 39.4782(E), the width specified for the functional classification in the Multnomah County Transportation System Plan: the county's Road Functional Classification map"
+      url: https://multco.us/file/chapter_39_-_zoning_code/download
+      retrieved: '2026-08-20'
+      quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
+    row_to_centerline_stated_as_width:
+      value: true
+      cite: "Multnomah County Design and Construction Manual 2.2.1, Tables 2.2.1 through 2.2.4 present the cross section standards for urban arterials, collectors, boulevards and local streets; each prints the whole Right-of-Way"
+      url: https://multco.us/file/119688/download
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7"
+    row_to_centerline_principal_arterial_ft: *multco_row_pa
+    row_to_centerline_major_arterial_ft: *multco_row_maa
+    row_to_centerline_minor_arterial_ft: *multco_row_mia
+    row_to_centerline_major_collector_ft: *multco_row_mac
+    row_to_centerline_neighborhood_collector_ft: *multco_row_nc
+    row_to_centerline_local_ft: *multco_row_ul
     max_coverage_pct:
       value: 40
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L11"

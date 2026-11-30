@@ -452,7 +452,12 @@ pytestmark = pytest.mark.unit
 # Roadway Standards 160.4(a)'s 8 ft public utility easement along every front lot line was first
 # recorded as read and not encoded, then encoded the same day (easements.yaml, on the coordinator's
 # word), so the comment went.
-EXPECTED = {"notes": 161, "comments": 314, "tests": 18}
+# 314 -> 313 comments on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): unincorporated
+# Multnomah's 39.4782(E) street-widening yard is no longer refused but HELD -- every LR and
+# MR-4 street yard carries qualified_by multco_street_widening_unmeasured (the lot YELLOW,
+# flagged by name). MR-4's 39.4910(F) note went 161 -> 162 -> 161 the same day for the same
+# reason.
+EXPECTED = {"notes": 161, "comments": 313, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

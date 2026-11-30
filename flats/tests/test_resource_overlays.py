@@ -339,6 +339,43 @@ def test_the_flag_holds_the_lot_at_yellow() -> None:
     assert kind.severity >= flag_plan.colour_rules().yellow_at_severity
 
 
+# --- unincorporated Multnomah's Part 5 maps ---------------------------------
+
+
+MULTCO = (
+    "multco_flood_1996",
+    "multco_sec",
+    "multco_sec_s",
+    "multco_sec_h",
+    "multco_sec_wr",
+    "multco_willamette_greenway",
+    "multco_geologic_hazard",
+)
+
+
+@pytest.mark.parametrize("key", MULTCO)
+def test_a_lot_on_a_multnomah_county_overlay_is_a_closer_look(key, quadfit_specs) -> None:
+    """MCC Part 5 (FOLLOWUPS 232, 2026-11-29): each county overlay asks for a
+    permit whose criteria nothing measures, so a lot it touches is YELLOW,
+    never GREEN and never RED on the map alone."""
+    area = BY_KEY[key]
+    assert area.cite.startswith("MCC 39.5") and not area.red_ruling
+    assert area.column in S5O_COLUMNS
+    assert quadfit_specs[key]["jurisdictions"] == ["multnomah_unincorporated"]
+
+    inside = lot_from_row(row(**{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=inside.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+    assert lot_from_row(row(**{area.column: False})).facts.resource_permits == ()
+
+
+def test_the_county_s_1996_flood_area_is_its_own_answer_beside_fema_s() -> None:
+    both = lot_from_row(row(ovl_fema_sfha=True, ovl_multco_flood_1996=True)).facts
+    assert set(both.resource_permits) == {"fema_sfha", "multco_flood_1996"}
+
+
 # --- Milwaukie's Willamette Greenway ---------------------------------------
 
 
