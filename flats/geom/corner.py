@@ -400,21 +400,42 @@ def through_back_access(
     may have to come off the street at the lot's REAR -- a plan the screen
     does not draw (its court is reached by a lane off the front).
 
-    Only under ``shortest`` and a code that sends a lot with more than one
-    street to the lowest-class street (``corner_access_street:
-    lowest_class``; Tualatin 36.400(1)(b) and 75.020(1)): True on a reading
-    whose front end ranks above its far end, and on every reading where an
-    end has no class -- nothing then says the front is the street the code
-    sends the driveway to. All False everywhere else.
+    Only where the code sends a lot with more than one street to the
+    lowest-class street (``corner_access_street: lowest_class``) and the
+    reading names one end the front: True on a reading whose front end
+    ranks above its far end, and on every reading where an end has no
+    class -- nothing then says the front is the street the code sends the
+    driveway to. Two ends of the same class leave either to serve.
+
+    * ``shortest`` (Tualatin 31.060 with 36.400(1)(b) and 75.020(1);
+      FOLLOWUPS 41): the readings the definition names.
+    * ``owner`` (Happy Valley 16.12 with 16.44.120.B.4.b.iv; Milwaukie
+      19.201 with 12.16.040(B)(2)): each end as the front, in
+      :func:`through_plans`' order. The applicant may choose the quieter
+      street as the front, so only the reading fronting the busier street
+      is held, and the caller ranks it as held when it chooses.
+
+    All False everywhere else.
     """
     readings, _ = through_plans(edges, rule)
-    if rule != SHORTEST or not lowest_class:
+    if not lowest_class or not readings:
         return (False,) * len(readings)
-    pairs = shortest_ends(edges)
-    if pairs is None:
-        # Equal lines and an end unranked: read as unread, and the street
-        # the code sends the driveway to is unknown on every reading.
-        return (True,) * len(readings)
+    if rule == SHORTEST:
+        pairs = shortest_ends(edges)
+        if pairs is None:
+            # Equal lines and an end unranked: read as unread, and the street
+            # the code sends the driveway to is unknown on every reading.
+            return (True,) * len(readings)
+    elif rule == "owner":
+        ends = through_ends(edges)
+        if ends is None:
+            return (False,) * len(readings)
+        low, high = ends
+        # through_plans' order: `high` renamed rear (`low` the front), then
+        # `low` renamed rear.
+        pairs = ((low, high), (high, low))
+    else:
+        return (False,) * len(readings)
     assert edges is not None
     out = []
     for front, far in pairs:

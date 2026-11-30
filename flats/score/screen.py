@@ -604,7 +604,9 @@ STREET_LINE_LIMITED_WAY = "STREET_LINE_LIMITED_WAY"
 #: settles it.
 STREET_RANK_UNKNOWN = "STREET_RANK_UNKNOWN"
 #: A through lot whose code sends the driveway to the lowest-class street
-#: (Tualatin 36.400(1)(b), 75.020(1)) where the street at the lot's REAR is
+#: (Tualatin 36.400(1)(b), 75.020(1); Happy Valley 16.44.120.B.4.b.iv and
+#: Milwaukie 12.16.040(B)(2) on the reading whose front the owner names)
+#: where the street at the lot's REAR is
 #: the quieter one, or an end has no class: the court would be entered off
 #: the back street, a plan the screen does not draw (its lane comes off the
 #: front). A closer look, never GREEN; never RED on this alone (FOLLOWUPS 41).

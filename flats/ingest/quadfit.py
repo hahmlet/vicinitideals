@@ -7987,12 +7987,30 @@ def _screen_lot_once(
             # tie (the pod's slack is often measured across the lot, which
             # the ends do not touch) the smaller envelope.
             won, fitter = max(tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
-        elif fit_only:
-            won, fitter = min(tried, key=lambda t: _front_rank(t[0]))
         else:
-            # The front the applicant would choose, and on a tie the court
-            # least exposed to a street (Steph 2026-09-19, step 3).
-            won, fitter, first = least_exposed(tried, lot)
+            # A reading held for a driveway off the back street is weighed
+            # as held: where the applicant names the front (`owner`), the
+            # front on the quieter street is the plan the code allows, and
+            # a held reading may not outrank it (FOLLOWUPS 41, Happy Valley
+            # and Milwaukie through lots).
+            view = [
+                (_back_street(t[0]), t[1]) if held[i] else t for i, t in enumerate(tried)
+            ]
+            # And at the same colour, the reading the code allows outranks a
+            # held one before the stall band or the court's exposure does.
+            best = min(_COLOUR[t[0].signed.colour] for t in view)
+            free = [
+                t for i, t in enumerate(view) if not held[i] and _COLOUR[t[0].signed.colour] == best
+            ]
+            among = free or view
+            if fit_only:
+                pick = min(among, key=lambda t: _front_rank(t[0]))[0]
+            else:
+                # The front the applicant would choose, and on a tie the court
+                # least exposed to a street (Steph 2026-09-19, step 3).
+                pick, _, first = least_exposed(among, lot)
+            at = next(i for i, t in enumerate(view) if t[0] is pick)
+            won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):

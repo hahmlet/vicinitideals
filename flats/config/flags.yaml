@@ -274,7 +274,7 @@ types:
     approved_on: null
     raised_from: [STREET_RANK_UNKNOWN]
   THROUGH-ACCESS-BACK-STREET:
-    description: "A through lot whose code sends the driveway to the lowest-class street, where the quieter street is the one at the lot's rear or a street has no class: the court would be entered off the back street, a plan the screen does not draw (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41)"
+    description: "A through lot whose code sends the driveway to the lowest-class street, where the quieter street is the one at the lot's rear or a street has no class: the court would be entered off the back street, a plan the screen does not draw (Tualatin 36.400(1)(b), 75.020(1); Happy Valley 16.44.120.B.4.b.iv and Milwaukie 12.16.040(B)(2) where the owner names the front; FOLLOWUPS 41)"
     kind: categorical
     risk: possible
     severity: 6

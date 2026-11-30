@@ -142,7 +142,8 @@ def test_the_back_street_is_asked_only_where_the_front_is_the_busier_or_unread()
     # Nowhere else.
     busy = lot(TRAPEZOID, [3, None, 1, None])
     assert through_back_access(busy, SHORTEST, False) == (False,)
-    for rule in ("both", "owner", "manager", None):
+    # `owner` is held per reading (flats/tests/test_through_owner_access.py).
+    for rule in ("both", "manager", None):
         got = through_back_access(busy, rule, lowest)
         assert not any(got) and len(got) == len(through_plans(busy, rule)[0]), rule
 

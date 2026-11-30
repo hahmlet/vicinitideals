@@ -1837,7 +1837,9 @@ _F: tuple[FieldDef, ...] = (
         "is `lowest_class` since 2026-11-30: 75.020(1) (Ord. 1451-25) sends "
         "every lot that fronts more than one street to the lower class, and "
         "its through lots read it too (`front_lot_line_through: shortest`). "
-        "Not read on a lot "
+        "Happy Valley and Milwaukie through lots (`owner`) read it per "
+        "reading since 2026-11-30: a front on the busier, or an unclassed, "
+        "end is held (THROUGH_ACCESS_BACK_STREET). Not read on a lot "
         "with one street.",
         None,
         choices=("any", "side", "lowest_class"),
@@ -2337,7 +2339,9 @@ _F: tuple[FieldDef, ...] = (
         "(Tualatin 31.060); equal lines with an end unclassed read as unread, "
         "and where the code sends the driveway to the lowest-class street a "
         "reading whose rear street is the quieter, or unclassed, is held "
-        "(THROUGH_ACCESS_BACK_STREET, FOLLOWUPS 41). Unread (Fairview's "
+        "(THROUGH_ACCESS_BACK_STREET, FOLLOWUPS 41); under `owner` the same "
+        "reading is held and the reading fronting the quieter street, where "
+        "one exists, is the one kept (Happy Valley, Milwaukie). Unread (Fairview's "
         "residential districts) is screened like "
         "`both_unless_no_access`: the worst of both fronts and either end "
         "rear, since a rear setback larger than the front makes \"both "

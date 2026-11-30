@@ -204,11 +204,19 @@ jurisdictions:
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
 
   or/clackamas/tualatin:
-    map: street_class_tualatin
-    # TYPE verbatim. The layer (December 2024) predates the 2045 TSP
-    # (Ord. 1451-25), which adds Neighborhood Routes; an undrawn street may
-    # be one, so a local frontage is also held to the Neighborhood Route's
-    # 100 feet from other intersections.
+    map: street_class_tualatin_tsp
+    # TYPE verbatim. Comprehensive Plan Map 8-1 as Ord. 1451-25 (2025-08-11,
+    # the 2045 TSP) amended it, which TDC 75.030(1) names (#L130-L131): the
+    # city's own GIS layer of the amended map (street_class.py
+    # street_class_tualatin_tsp, FOLLOWUPS 41). Until 2026-11-30 this read
+    # the Street Explorer layer (street_class_tualatin, December 2024), the
+    # map BEFORE the amendment: it held no Primary Arterial, so Table 75-1's
+    # 800 feet read as an Arterial's 400, and no Neighborhood Route, so a
+    # local frontage was also held to the Route's 100 feet in case an undrawn
+    # street was one. The amended map draws its Routes; a street it leaves
+    # out is Local only where Metro and OpenStreetMap both call it
+    # residential (rulings.yaml 2026-10-09-quiet-street-both-agree), and is
+    # otherwise unread.
     #
     # 75.020(4) (#L34-L38) exempts townhouses and quadplexes from ITS
     # driveway-to-intersection distances (the same 200 / 100 feet). 75.030(2)
@@ -218,14 +226,16 @@ jurisdictions:
     # exemption into the table could certify a GREEN the table forbids).
     # A miss is YELLOW, not RED: 75.030(3)'s variation for limited frontage
     # (#L145-L147) and 75.020(5)'s existing driveways (#L50-L53) are relief
-    # the screen cannot weigh.
+    # the screen cannot weigh. The Unrestricted column is read: the Limited
+    # one is for right-in/right-out intersections (#L139-L140), which no map
+    # here marks, and is never the larger figure.
     classes:
-      MAJOR ARTERIAL: arterial
-      MINOR ARTERIAL: arterial
-      MAJOR COLLECTOR: collector
-      MINOR COLLECTOR: collector
-      CONNECTOR COMMERCIAL INDUSTRIAL: connector
-      CONNECTOR DOWNTOWN CORE: connector
+      Primary Arterial: primary_arterial
+      Arterial: arterial
+      Collector: collector
+      Connector Commercial Industrial: connector
+      Connector Downtown Core: connector
+      Neighborhood Route: neighborhood_route
     unlisted: local
     frontage:
       collector:
@@ -234,22 +244,30 @@ jurisdictions:
         quote: or/clackamas/tualatin/75.access-management.txt#L134-L157
       arterial:
         figure_ft: 400
-        cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted (Primary Arterial 800 feet)
-        quote: or/clackamas/tualatin/75.access-management.txt#L155-L156
+        cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted
+        quote: or/clackamas/tualatin/75.access-management.txt#L156
+        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+      primary_arterial:
+        figure_ft: 800
+        cite: TDC 75.030 Table 75-1, Primary Arterial minimum access spacing 800 feet unrestricted
+        quote: or/clackamas/tualatin/75.access-management.txt#L155
+        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
     from_intersections:
-      - driveway_on: [local, connector]
-        cross: [arterial, collector]
+      # "an Arterial" is read to take in a Primary Arterial, the busier
+      # class of the same name (the stricter side).
+      - driveway_on: [local, connector, neighborhood_route]
+        cross: [primary_arterial, arterial, collector]
         figure_ft: 200
         basis: centreline
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L174-L175
+        quote: or/clackamas/tualatin/75.access-management.txt#L166-L175
         quote_also: or/clackamas/tualatin/75.access-management.txt#L137-L138
-      - driveway_on: [local, connector]
-        cross: [connector, local]
+      - driveway_on: [connector, neighborhood_route]
+        cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L168
+        quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
 
   or/washington/cornelius:
     # No city TSP layer is published (scouted 2026-11-09). Washington

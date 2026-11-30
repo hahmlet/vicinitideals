@@ -538,3 +538,36 @@ def test_a_beaverton_lot_nothing_read_is_held(corpus, policies) -> None:
     row = _lot_1s128aa04601(driveway_spacing=None)
     got = _screen(corpus, policies, lot_from_row(row, corpus.layers))
     assert DRIVEWAY_SPACING_UNREAD in got.signed.reasons
+
+
+def test_tualatin_reads_map_8_1_as_ord_1451_25_amended_it() -> None:
+    # FOLLOWUPS 41 left-out item (2026-11-30): the spacing read the Street
+    # Explorer layer of December 2024, the map before the 2045 TSP, which
+    # holds no Primary Arterial (Table 75-1: 800 feet) and no Neighborhood
+    # Route. It reads the amended Map 8-1 the through-lot rule reads.
+    tualatin = ds.rules_for("or/clackamas/tualatin")
+    assert tualatin is not None and tualatin.map == "street_class_tualatin_tsp"
+    spec = ds.spec_of(tualatin.map)
+    assert spec is not None and spec.serves == ("or/clackamas/tualatin",)
+    # Every class the map draws has the table's word, and an undrawn
+    # residential street is Local.
+    assert set(tualatin.classes) == set(spec.rank)
+    words = {v: tualatin.class_of_rank(r, spec) for v, r in spec.rank.items()}
+    assert words["Primary Arterial"] == "primary_arterial"
+    assert words["Neighborhood Route"] == "neighborhood_route"
+    assert tualatin.class_of_rank(0, spec) == "local"
+    assert tualatin.frontage["primary_arterial"].figure_ft == 800.0
+    assert tualatin.frontage["arterial"].figure_ft == 400.0
+    assert ds.chain_answer(2000.0, [], "primary_arterial", tualatin) == ds.BLOCKED
+    # A Primary Arterial is an Arterial to the 200 ft intersection rule.
+    assert ds.chain_answer(150.0, [(0.0, 30.0, "primary_arterial")], "local", tualatin) == ds.BLOCKED
+    # A Neighborhood Route keeps 100 ft from a local intersection; a Local
+    # street, now that the map draws the Routes, owes only the 200 ft from an
+    # Arterial or Collector.
+    assert ds.chain_answer(110.0, [(0.0, 30.0, "local")], "neighborhood_route", tualatin) == ds.UNREAD
+    assert ds.chain_answer(110.0, [(0.0, 30.0, "local")], "local", tualatin) == ds.CLEAR
+    for quote, figure, _ in tualatin.quotes():
+        text = ProvenanceStore().quote(quote)
+        assert text, quote
+        if figure is not None:
+            assert f"{figure:g} feet" in text, (quote, figure)
