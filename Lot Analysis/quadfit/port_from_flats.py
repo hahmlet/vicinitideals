@@ -306,12 +306,104 @@ def render(layers: dict[str, Any] | None = None) -> str:
     return f"{BEGIN}\n\n{body}\n\n{END}\n"
 
 
+#: The jurisdiction-level keys :func:`block` writes. Any other key at that
+#: level of a ported block was put there by hand and is carried over.
+PORTED_KEYS = frozenset({
+    "eligible", "juris_city_codes", "county_codes", "zoning_layer", "zone_field",
+    "require_inside_ugb", "orientation_constraint", "zone_aliases", "zones",
+})
+#: The keys a hand-kept line is put back above, the first the block has.
+_ABOVE = ("zone_aliases", "zones")
+
+
+def _slug(line: str) -> str | None:
+    """The jurisdiction a line opens (two spaces in), or None."""
+    if line.startswith("  ") and not line.startswith("   ") and not line.startswith("  #"):
+        if line.rstrip().endswith(":"):
+            return line.strip()[:-1]
+    return None
+
+
+def _block_key(line: str) -> str | None:
+    """The key on a jurisdiction-level line (four spaces in), or None."""
+    if line.startswith("    ") and not line.startswith("     ") and not line.startswith("    #"):
+        head = line[4:].split(":", 1)[0]
+        if head and ":" in line:
+            return head
+    return None
+
+
+def hand_kept(region: str) -> dict[str, list[str]]:
+    """Per ported jurisdiction, the lines placed by hand above its zones.
+
+    The corpus has no field for how a city measures lot width or depth, or
+    which street line is a corner lot's front, so FOLLOWUPS 234 (rel14-e,
+    2026-11-29) wrote ``lot_width_measure``, ``lot_depth_measure`` and
+    ``front_lot_line_rule`` into these blocks by hand, each under the comment
+    that cites the city's sentence. A key :func:`block` does not write, with
+    the comment lines directly above it and any lines indented under it (and
+    any comment left directly above ``zone_aliases`` or ``zones``, where the
+    port writes none), is kept verbatim in the order it stands, and
+    :func:`splice` puts it back just above the block's ``zone_aliases`` (or
+    ``zones``), where rel14-e put it. A re-port then changes only what the
+    corpus says.
+    """
+    kept: dict[str, list[str]] = {}
+    slug: str | None = None
+    pending: list[str] = []
+    carrying = False
+    for line in region.split("\n"):
+        opened = _slug(line)
+        if opened is not None:
+            slug, pending, carrying = opened, [], False
+            continue
+        if slug is None:
+            continue
+        key = _block_key(line)
+        if key in _ABOVE:
+            kept.setdefault(slug, []).extend(pending)
+            slug, pending, carrying = None, [], False
+        elif key is not None:
+            carrying = key not in PORTED_KEYS
+            if carrying:
+                kept.setdefault(slug, []).extend([*pending, line])
+            pending = []
+        elif line.startswith("    #") and not line.startswith("     "):
+            pending.append(line)
+            carrying = False
+        elif carrying and line.startswith("     "):
+            kept[slug].append(line)
+        else:
+            pending, carrying = [], False
+    return {k: v for k, v in kept.items() if v}
+
+
+def _restore(ported: str, kept: dict[str, list[str]]) -> str:
+    """``ported`` with each jurisdiction's hand-kept lines put back."""
+    if not kept:
+        return ported
+    out: list[str] = []
+    slug: str | None = None
+    for line in ported.split("\n"):
+        opened = _slug(line)
+        if opened is not None:
+            slug = opened
+        elif slug is not None and _block_key(line) in _ABOVE:
+            out.extend(kept.get(slug, ()))
+            slug = None
+        out.append(line)
+    return "\n".join(out)
+
+
 def splice(text: str, ported: str) -> str:
-    """rules.yaml with the ported region replaced, or appended at the end."""
+    """rules.yaml with the ported region replaced, or appended at the end.
+
+    Lines placed by hand above a ported block's zones survive (:func:`hand_kept`).
+    """
     if BEGIN in text:
         head, rest = text.split(BEGIN, 1)
-        _, tail = rest.split(END, 1)
-        return head + ported.rstrip("\n") + tail
+        region, tail = rest.split(END, 1)
+        return head + _restore(ported, hand_kept(region)).rstrip("\n") + tail
     return text.rstrip("\n") + "\n\n" + ported
 
 

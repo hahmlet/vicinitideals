@@ -163,7 +163,7 @@ def test_the_ten_feet_in_the_old_note_is_wood_village_and_it_is_a_cost(corner_va
     assert rear.direction == "tightens"
 
 
-def test_only_fourteen_reachable_corner_rules_can_move_a_building(corner_variants) -> None:
+def test_only_seven_reachable_corner_rules_can_move_a_building(corner_variants) -> None:
     """How much the unbuilt feature is actually worth, pinned.
 
     Twenty-nine corner rules would fire, but a lot-width or frontage minimum
@@ -218,11 +218,17 @@ def test_only_fourteen_reachable_corner_rules_can_move_a_building(corner_variant
     # beside-R-1 rear is held at the building's height, which was 26 against
     # the printed 20 and is now 20 against 20: the same yard, so no longer a
     # corner rule that tightens. Canby leaves the set below.
-    assert len(setbacky) == 14, [str(v) for v in setbacky]
+    # 14 -> 7 on 2026-11-30 (rel14, 60d938f9, FOLLOWUPS 232 rel14-b):
+    # Wilsonville R and PDR1-6 read 4.169(.01) -- a corner lot meets the front
+    # yard on both streets -- so their street side holds the front figure, 15
+    # and 20 over 10,000 sq ft, never less than 4.113(.02)A.2's 20%-of-width
+    # share (which tops out under 20). The street side is a corner lot's yard
+    # in any case, so the band is no longer gated `when: [corner_lot]`, and
+    # the seven 20%-of-width shares leave this set. Wilsonville stays on RN.
+    assert len(setbacky) == 7, [str(v) for v in setbacky]
     assert {v.layer for v in setbacky} == {
         "or/multnomah/wood-village", "or/clackamas/wilsonville",
         "or/washington/hillsboro", "or/clackamas/tualatin",
     }, sorted({v.layer for v in setbacky})
     shares = [v for v in setbacky if getattr(v.alt, "pct", None) is not None]
-    assert len(shares) == 7 and {v.field for v in shares} == {"setback_street_side_ft"}
-    assert all(v.alt.floor_ft == v.base == 10 for v in shares), [str(v) for v in shares]
+    assert shares == [], [str(v) for v in shares]

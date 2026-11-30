@@ -831,8 +831,16 @@ def test_footprints_yaml_sends_four_cities_driveways_to_the_alley():
     wl = sp.driveway_for("west_linn")
     assert wl is not None and wl.alley_access_required is True
     assert "48.025(B)(3)(a)" in wl.cite
+    # Five on 2026-11-30 (rel14): unincorporated Clackamas joined on
+    # 2026-11-28 (8dad254b, FOLLOWUPS 222), ZDO 845.02(C)(3), access only
+    # from an abutting improved alley -- its sentence read and cited on the
+    # row, the way this pin asks a joining city to be.
+    cl = sp.driveway_for("clackamas_unincorporated")
+    assert cl is not None and cl.alley_access_required is True
+    assert "845.02(C)(3)" in cl.cite
     assert {j for j, dw in sp.driveway.items() if dw.alley_access_required} == {
-        "portland", "gresham", "wilsonville", "west_linn"}
+        "portland", "gresham", "wilsonville", "west_linn",
+        "clackamas_unincorporated"}
     assert sp.driveway_for("milwaukie").alley_access_required is not True
     assert "townhome_rear_court_alley" in sp.layout_methods
 

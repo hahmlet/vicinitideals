@@ -31,6 +31,35 @@ def test_rules_yaml_holds_exactly_what_the_corpus_ports_to(layers) -> None:
     )
 
 
+def test_a_re_port_keeps_the_keys_placed_by_hand_above_the_zones() -> None:
+    """FOLLOWUPS 234's hand-kept width/depth keys (rel14-e, 2026-11-29) and the
+    comments citing them survive a re-port; the ported keys are the port's."""
+    old = "\n".join([
+        pf.BEGIN, "", "  hill:", "    # target comment", "    eligible: true",
+        "    orientation_constraint: entrance_only",
+        "    # cite for width", "    lot_width_measure: building_line",
+        "    front_lot_line_rule: narrowest", "    # a note on the zones",
+        "    zones:", "      - zone: \"A\"", "        quadplex_allowed: false",
+        "", pf.END, "",
+    ])
+    fresh = "\n".join([
+        pf.BEGIN, "", "  hill:", "    # target comment", "    eligible: true",
+        "    orientation_constraint: entrance_only", "    zone_aliases:",
+        "      \"a\": \"A\"", "    zones:", "      - zone: \"A\"",
+        "        quadplex_allowed: true", "", pf.END, "",
+    ])
+    assert pf.hand_kept(old) == {"hill": [
+        "    # cite for width", "    lot_width_measure: building_line",
+        "    front_lot_line_rule: narrowest", "    # a note on the zones"]}
+    out = pf.splice(old, fresh)
+    assert out.splitlines()[5:11] == [
+        "    orientation_constraint: entrance_only", "    # cite for width",
+        "    lot_width_measure: building_line", "    front_lot_line_rule: narrowest",
+        "    # a note on the zones", "    zone_aliases:"]
+    assert "        quadplex_allowed: true" in out and "quadplex_allowed: false" not in out
+    assert pf.splice(out, fresh) == out
+
+
 def _value(value, *variants, exempt=False):
     return SimpleNamespace(value=value, exempt=exempt, variants=tuple(variants))
 

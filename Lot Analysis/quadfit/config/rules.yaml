@@ -5782,10 +5782,10 @@ jurisdictions:
         notes: "Ported from the FLATS corpus (or/washington/tigard MUR) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "MUC"
         quadplex_allowed: true
+        setback_side_ft: 10
         min_frontage_ft: 15
         min_density_du_per_acre: 25
         setback_front_ft: 0
-        setback_side_ft: 10
         setback_rear_ft: 0
         source: "Tigard CDC 18.120.020 (zone list), 18.120.030 Table 18.120.1, Residential Use A in MUC, 18.120.040 Table 18.120.2, Rowhouses Y in MUC, and 18.280.020.A"
         source_url: "https://ecode360.com/print/TI5024?guid=43705535"
