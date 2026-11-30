@@ -8058,14 +8058,16 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     only on a transit street or in a Pedestrian District reaches (or, for
     ``transit_else_one``, Portland CE, may be a transit street), and
     whether a lot line nothing calls a street line may be such a street
+    (also read, with no reach, for :data:`flats.score.screen.FRONT_MAX_HIDDEN_HELD`)
     (:attr:`LotFacts.front_max_reach`, FOLLOWUPS 205;
     :func:`flats.geom.pdx_transit.front_max_reach`). ``(None, False)`` where
     the zone does not read it that way or the city's maps do not reach the
     lot: every street is then held."""
     from flats.geom import pdx_transit
-    from flats.score.screen import TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT
+    from flats.score.screen import FRONT_MAX_HIDDEN_HELD, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT
 
-    if s.rules.get("setback_front_max_streets") not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
+    which = s.rules.get("setback_front_max_streets")
+    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE) and which not in FRONT_MAX_HIDDEN_HELD:
         return None, False
     tm = pdx.transit_map(getattr(s.lot, "jurisdiction", None))
     edges = _front_max_edges(s)
@@ -8073,9 +8075,14 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
         return None, False
     if s.envelope is not None and s.envelope.source == "flats":
         edges = dedicated(edges, s.rules, s.lot.zone)
-    return pdx_transit.front_max_reach(
+    reach, hidden = pdx_transit.front_max_reach(
         tm, pdx_transit.load_districts(), getattr(s.lot, "lot_geom", None), _front_max_chains(edges), edges
     )
+    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
+        # ``corner_every`` and ``conditional`` read their streets their own
+        # way; only the hidden line is theirs (:data:`FRONT_MAX_HIDDEN_HELD`).
+        return None, hidden
+    return reach, hidden
 
 
 def _front_max_screened(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:

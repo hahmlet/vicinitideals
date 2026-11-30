@@ -132,6 +132,8 @@ def test_a_district_lot_every_street_marked_must_clear_on_every_street() -> None
 
 
 def test_a_hidden_line_or_a_lot_off_the_maps_reads_as_before() -> None:
+    # 2026-11-29: a hidden line now also holds a pass out of GREEN
+    # (flats/tests/test_front_max_hidden.py); these lots never passed.
     for reach, hidden in (((False, False), True), (None, False), ((False,), False)):
         lot = facts(front_max_streets=WITHIN_BEYOND, front_max_reach=reach, front_max_reach_hidden=hidden)
         assert front_max_owed(rules(**RULE), lot)[0] == "unheld"

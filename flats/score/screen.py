@@ -1034,6 +1034,16 @@ TRANSIT_OR_DISTRICT = "transit_or_district"
 #: and inside a district (33.130.215.C.2.c) the map marks every street, so
 #: neither reading is ever wrongly passed or failed.
 TRANSIT_ELSE_ONE = "transit_else_one"
+#: ``setback_front_max_streets`` readings whose owed streets a lot line
+#: nothing calls a street line can change (:attr:`LotFacts.front_max_reach_hidden`):
+#: a street there may be one the maximum is held on -- every street of a
+#: corner (Portland 33.130.215.C.2.c, ``corner_every``), the transit street
+#: (C.2.d, :data:`TRANSIT_ELSE_ONE`), or a transit street or Pedestrian
+#: District street (33.150.215.C.1, ``conditional``) -- and nothing measured
+#: the building from it. A pass on the measured streets alone is held out of
+#: GREEN (FOLLOWUPS 58, 2026-11-29), as :data:`TRANSIT_OR_DISTRICT` holds it;
+#: a fail on every measured street stands.
+FRONT_MAX_HIDDEN_HELD = frozenset({"corner_every", TRANSIT_ELSE_ONE, "conditional"})
 FRONT_MAX_DRAWN = "front_max_drawn"
 FRONT_MAX_STREET = "front_max_street"
 
@@ -4841,6 +4851,14 @@ def _front_max(
         passed, failed = all(clears), all(misses)
     if _front_max_conditional(rules):
         failed = False
+    if (
+        passed
+        and lot.front_max_reach_hidden
+        and rules.get("setback_front_max_streets") in FRONT_MAX_HIDDEN_HELD
+    ):
+        # A lot line nothing calls a street line may be a street the maximum
+        # is held on, and nothing measured it (:data:`FRONT_MAX_HIDDEN_HELD`).
+        passed = False
     if passed:
         observed = min(strict) if how == "one" else max(strict)
         # Within the raster's allowance reads as on the line.
