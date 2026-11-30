@@ -966,18 +966,13 @@ crossrefs:
   # no map and no lot-accurate county greenway line is held; Steph 2026-11-28 ("Yellow within 100
   # ft", ruling 2026-11-28-clackamas-greenway-yellow-within-100ft) holds a lot within 100 ft of
   # the state's 1976 greenway line YELLOW (resource_overlays TRACED clackamas_greenway).
-  "706":
-    outcome: narrows_only
-    note: >-
-      Habitat Conservation Area District, named in ZDO 1012.05 only as an area subtracted before
-      minimum density is computed ("5 Habitat Conservation Areas regulated by Section 706"). Can
-      only lower a floor; the HCA reaches a lot through its mapped overlay, not this list.
-  "709":
-    outcome: narrows_only
-    note: >-
-      Water Quality Resource Area District, named in ZDO 1012.05 only as an area subtracted before
-      minimum density is computed ("6 Water Quality Resource Areas regulated by Section 709"). Can
-      only lower a floor; the WQRA reaches a lot through its mapped overlay, not this list.
+  # 706 and 709 (were dangling-reference rulings, outcome narrows_only; both chapters are now
+  # stored and read, FOLLOWUPS 58, 2026-11-29, so the reading lives here): the Habitat
+  # Conservation Area District and the Water Quality Resource Area District, named in ZDO 1012.05
+  # only as areas subtracted before minimum density is computed ("5 Habitat Conservation Areas
+  # regulated by Section 706", "6 Water Quality Resource Areas regulated by Section 709"). Can only
+  # lower a floor; each reaches a lot through its mapped overlay (resource_overlays clackamas_hca,
+  # clackamas_wqra). See the code-block notes above zdo.705.
   "512":
     outcome: narrows_only
     note: >-
@@ -1348,6 +1343,31 @@ code:
 #        resource_overlays.py TRACED clackamas_greenway, RESOURCE-PERMIT). A
 #        lot wholly inside the line and more than 100 ft from it is not
 #        reached (0 county greens inside the line, 2026-11-18 check).
+#   706  Habitat Conservation Area District (read 2026-11-29, FOLLOWUPS 58).
+#        The district is "all parcels containing a Habitat Conservation Area
+#        (HCA)" and "any area that is less than 100 feet outside the boundary
+#        of an HCA" (zdo.706.txt#L7); the construction management plan, map
+#        verification and HCA development permit are owed in it (706.06,
+#        #L174-L186); the setbacks inside it are zero (706.11, #L807-L809). A lot
+#        s5o flags clackamas_hca (any Title 13 polygon, "NO HCA" included)
+#        that holds no High, Moderate or Low HCA and stands 100 ft or more
+#        from every one is released (flats.ingest.quadfit.
+#        clackamas_hca_released, areas file zdo-706-hca-near-flagged-lots).
+#   709  Water Quality Resource Area District (read 2026-11-29). The district
+#        is every parcel containing a WQRA (zdo.709.txt#L7); the corridor's
+#        width is the text's (Table 709-1, #L25-L27), and "the WQRA Map shall
+#        be a reference" (#L46), so no held map can say a lot is clear of it.
+#        The flag stays a closer look. 709.02 leaves out parcels inside
+#        Clackamas County Service District No. 1 or the Surface Water
+#        Management Agency of Clackamas County (#L7), but not to free them:
+#        those are Water Environment Services' territory, and WES's own
+#        Buffer Standards (April 2023, 2.2 Applicability) make "all parcels
+#        containing a water resource or within 200-feet of a water resource
+#        located on an adjacent parcel" get a WQRA Boundary Verification and
+#        any parcel with a WQRA a WQRA Development Permit before development,
+#        excluding only parcels whose planning agency implements WQRA
+#        protections. Inside CCSD No. 1 the same hold is WES's, so the flag
+#        is not released there (2026-11-29, habitat-yg).
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes
@@ -1384,10 +1404,22 @@ code:
   start: "705.01"
   end: "Return to the Zoning and Development Ordinance main page"
   allow_thin: true
+- id: zdo.706
+  url: https://www.clackamas.us/planning/zdo706
+  title: Clackamas County ZDO Section 706 - Habitat Conservation Area District (HCAD)
+  start: "706.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
 - id: zdo.707
   url: https://www.clackamas.us/planning/zdo707
   title: Clackamas County ZDO Section 707 - Historic Landmark, Historic District, and Historic Corridor (HL, HD, HC)
   start: "707.01"
+  end: "Return to the Zoning and Development Ordinance main page"
+  allow_thin: true
+- id: zdo.709
+  url: https://www.clackamas.us/planning/zdo709
+  title: Clackamas County ZDO Section 709 - Water Quality Resource Area District (WQRAD)
+  start: "709.01"
   end: "Return to the Zoning and Development Ordinance main page"
   allow_thin: true
 - id: zdo.1002

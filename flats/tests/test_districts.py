@@ -206,6 +206,11 @@ RULINGS: dict[str, dict[str, str]] = {
         "WQRAD": (
             "overlay: Water Quality Resource Area District, ZDO Section 709."
         ),
+        # 2026-11-29 (FOLLOWUPS 58): zdo.709 stored; it prints the area itself.
+        "WQRA": (
+            "overlay: Water Quality Resource Area, the land ZDO Section 709 "
+            "covers (s5o flag clackamas_wqra)."
+        ),
         "HL": (
             "overlay: Historic Landmark, one of the three cultural resource "
             "designations ZDO 202 sends to Section 707."

@@ -1193,6 +1193,203 @@ def traced_permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     return _traced_on(row)[0]
 
 
+#: Clackamas County's High, Moderate and Low habitat conservation areas near
+#: every lot s5o flags ``clackamas_hca``, and the ground they were clipped to
+#: (``scripts/flats_clackamas_hca_near.py``), under ``flats/config/areas``.
+HCA_NEAR_FILE = "or/clackamas/_unincorporated/zdo-706-hca-near-flagged-lots.geojson"
+#: ZDO 706.02(A): the HCA District is "all parcels containing a Habitat
+#: Conservation Area (HCA)" and "any area that is less than 100 feet outside
+#: the boundary of an HCA" (flats/provenance/docs/or/clackamas/_unincorporated/zdo.706.txt#L7).
+HCA_DISTRICT_FT = 100.0
+#: The file's coordinates are rounded to 0.1 ft; a lot is asked to stand this
+#: much further off than the district's 100 ft.
+HCA_ROUNDING_FT = 0.5
+
+
+def _read_held(file: str, keep: str) -> tuple[Any, Any]:
+    """The ``role: <keep>`` polygons of a held areas file (one prepared
+    geometry) and the ``role: coverage`` ground they were drawn or clipped to."""
+    import shapely
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    held, cover = [], []
+    for f in data["features"]:
+        role = (f.get("properties") or {}).get("role")
+        geom = shape(f["geometry"]).buffer(0)
+        (cover if role == "coverage" else held if role == keep else []).append(geom)
+    area = shapely.union_all(held) if held else shapely.Polygon()
+    ground = shapely.union_all(cover) if cover else shapely.Polygon()
+    shapely.prepare(area)
+    shapely.prepare(ground)
+    return area, ground
+
+
+@functools.lru_cache(maxsize=1)
+def _hca_near() -> tuple[Any, Any]:
+    """The held HCAs (one prepared geometry) and the coverage they were clipped
+    to, from :data:`HCA_NEAR_FILE`."""
+    return _read_held(HCA_NEAR_FILE, "hca")
+
+
+def _stands_clear(row: Mapping[str, Any], column: str, near: Callable[[], tuple[Any, Any]], reach: float) -> bool:
+    """Whether a lot the flag ``column`` is set on holds none of the area
+    ``near()`` returns (the lot shrunk by :data:`flats.geom.drawn.TOUCH_SHRINK_FT`,
+    as s5o's flag is), stands ``reach`` ft from all of it, and has that whole
+    reach inside the file's coverage. Every other answer, a lot with no shape
+    included, is False: the flag stays."""
+    value = row.get(column)
+    if value is None or isinstance(value, float) and math.isnan(value) or not value:
+        return False
+    lot_wkb = row.get("lot_wkb")
+    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
+        return False
+    import shapely
+
+    lot = shapely.from_wkb(bytes(lot_wkb))
+    if lot is None or lot.is_empty:
+        return False
+    lot = lot if lot.is_valid else lot.buffer(0)
+    area, cover = near()
+    if cover.is_empty or not cover.covers(lot.buffer(reach)):
+        return False
+    if touches_area(lot, area):
+        return False
+    return bool(area.is_empty or lot.distance(area) >= reach)
+
+
+def clackamas_hca_released(row: Mapping[str, Any]) -> bool:
+    """Whether a lot s5o flags ``clackamas_hca`` stands outside ZDO 706's HCA
+    District, so Section 706 asks nothing of it (FOLLOWUPS 58, 2026-11-29).
+
+    The flag fires on a touch of any polygon of Metro's Title 13 layer,
+    ``NO HCA`` ones included (quadfit's ``clackamas_hca`` overlay keeps every
+    value; its carve ``clackamas_hca_core`` keeps High, Moderate and Low). The
+    district is a parcel holding an HCA and any area under 100 ft outside one
+    (706.02(A), zdo.706.txt#L7); the construction management plan, the map
+    verification and the development permit are all owed only in it
+    (706.06, zdo.706.txt#L174-L186). Released only where every answer is
+    measured: the lot holds no High, Moderate or Low HCA (shrunk by
+    :data:`flats.geom.drawn.TOUCH_SHRINK_FT`, as s5o's flag is), stands
+    :data:`HCA_DISTRICT_FT` plus :data:`HCA_ROUNDING_FT` from every one, and
+    that whole reach lies inside the file's coverage. A lot with no shape, or
+    one the file does not cover, keeps its flag."""
+    return _stands_clear(row, "ovl_clackamas_hca", _hca_near, HCA_DISTRICT_FT + HCA_ROUNDING_FT)
+
+
+#: Metro's High, Moderate and Low HCAs within 200 ft of Gladstone, and that
+#: ground (``scripts/flats_habitat_held_areas.py gladstone``).
+GLADSTONE_HCA_FILE = "or/clackamas/gladstone/gmc-17-25-hca-near-city.geojson"
+#: GMC 17.25.020(A): the HCAD "applies to all parcels containing a Habitat
+#: Conservation Area (HCA)" and "to any area that is less than 100 feet
+#: outside the boundary of an HCA"
+#: (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37).
+GLADSTONE_HCAD_FT = 100.0
+#: A coordinator margin for the map's own error (coordinator 2026-11-29,
+#: habitat-yg), on top of the district's 100 ft and the file's rounding.
+#: Neither the chapter nor Metro's layer states the habitat line's
+#: positional accuracy: 17.25.090(A)(2) (17.25.hcad.txt#L479) admits the
+#: vegetative cover layer "does not align precisely with the tax lot layer"
+#: with no figure, and the layer's metadata gives only its base's ("Street
+#: center lines were digitized from aerial orthophotography at +/- 10 feet
+#: accuracy. Tax lots were fit to the street centerlines") while Metro
+#: "cannot accept any responsibility for errors, omissions, or positional
+#: accuracy" (RLIS item 42a6afe7097443989e31964a09e1eb73 metadata, read
+#: 2026-11-29). No stated accuracy: a 50 ft allowance.
+GLADSTONE_MAP_MARGIN_FT = 50.0
+
+
+@functools.lru_cache(maxsize=1)
+def _gladstone_hca_near() -> tuple[Any, Any]:
+    """Gladstone's held HCAs and their coverage, from :data:`GLADSTONE_HCA_FILE`."""
+    return _read_held(GLADSTONE_HCA_FILE, "hca")
+
+
+def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
+    """Whether a Gladstone lot s5o flags ``gladstone_hca`` stands outside the
+    Habitat Conservation Area District, so Chapter 17.25 asks nothing of it
+    (2026-11-29; the chapter is written as ZDO 706 is, see
+    :func:`clackamas_hca_released`).
+
+    The flag fires on any Title 13 polygon, ``NO HCA`` included. 17.25.020(A)
+    reaches parcels holding an HCA, "categorized as High, Moderate, or Low",
+    and any area under 100 ft outside one (17.25.hcad.txt#L37); the
+    construction management plan, map verification and HCA development
+    permit are owed only for development in the HCAD (17.25.060,
+    #L209-L227). The map governs as drawn: verification is owed only for
+    development in or under 100 ft from an HCA "as shown on the HCA Map"
+    (17.25.060(B)(1)(a), #L223), and the map "shall be deemed to be accurate"
+    save a computer mapping error (17.25.090(C), #L487). Released where the
+    lot holds no High, Moderate or Low HCA, stands :data:`GLADSTONE_HCAD_FT`
+    plus :data:`GLADSTONE_MAP_MARGIN_FT` plus :data:`HCA_ROUNDING_FT` from
+    every one, and the file covers that whole reach."""
+    if row.get("jurisdiction") not in (None, "gladstone"):
+        return False
+    reach = GLADSTONE_HCAD_FT + GLADSTONE_MAP_MARGIN_FT + HCA_ROUNDING_FT
+    return _stands_clear(row, "ovl_gladstone_hca", _gladstone_hca_near, reach)
+
+
+#: Washington County's adopted SNR map (Ordinances 901 and 902, 2024) and the
+#: ground it is the map for, the named community plans inside the Metro UGB
+#: (``scripts/flats_habitat_held_areas.py washington``).
+WASHINGTON_SNR_FILE = "or/washington/_unincorporated/cdc-422-snr-map-2024.geojson"
+#: CDC 422-2 reaches "properties within the regional UGB that contain
+#: Significant Habitat" and states no distance beyond it. The map states no
+#: positional accuracy of its own (service SNR_2024_Adopted_UGB: "the habitat
+#: areas within the UGB adopted in the 2024", read 2026-11-29), and the code
+#: calls it only "the general location of Significant Habitat" (422-2.2,
+#: #L52). So the lot stands clear by the same 50 ft map-error allowance as
+#: Gladstone's (coordinator margin, 2026-11-29) plus the file's 0.5 ft rounding.
+WASHINGTON_SNR_MARGIN_FT = 50.0
+WASHINGTON_SNR_RIM_FT = WASHINGTON_SNR_MARGIN_FT + HCA_ROUNDING_FT
+
+
+@functools.lru_cache(maxsize=1)
+def _washington_snr() -> tuple[Any, Any]:
+    """The adopted SNR habitat and its coverage, from :data:`WASHINGTON_SNR_FILE`."""
+    return _read_held(WASHINGTON_SNR_FILE, "snr")
+
+
+def washington_habitat_released(row: Mapping[str, Any]) -> bool:
+    """Whether an unincorporated Washington County lot s5o flags
+    ``washington_habitat`` holds none of the county's mapped Significant
+    Habitat, so CDC 422-2 to 422-12 ask nothing of it (2026-11-29).
+
+    The flag is Metro's Title 13 layer standing in for the SNR Maps, any
+    polygon, ``NO HCA`` included. 422-2 applies those sections "to properties
+    within the regional UGB that contain Significant Habitat"
+    (cdc.422.significant-natural-resources.txt#L31-L33): Riparian and Upland
+    Wildlife Habitat, whose location the SNR Maps identify (#L36-L54). The
+    county's adopted map is held. Released where the lot stands
+    :data:`WASHINGTON_SNR_RIM_FT` clear of every mapped polygon and lies, with
+    that rim, inside the held coverage. Riparian habitat verified wider than
+    the map is the CWS vegetated corridor's outer boundary (422-8.1.A,
+    #L309-L317), which ``washington_cws_corridor`` flags on its own. The other
+    places this flag serves keep their own maps and are not released."""
+    if row.get("jurisdiction") != "washington_unincorporated":
+        return False
+    return _stands_clear(row, "ovl_washington_habitat", _washington_snr, WASHINGTON_SNR_RIM_FT)
+
+
+#: A permit-area flag, and the measurement that says its chapter does not
+#: reach the lot.
+RELEASES: dict[str, Callable[[Mapping[str, Any]], bool]] = {
+    "clackamas_hca": lambda row: clackamas_hca_released(row),
+    "gladstone_hca": lambda row: gladstone_hca_released(row),
+    "washington_habitat": lambda row: washington_habitat_released(row),
+}
+
+
+def held_permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
+    """Every permit area the lot is held for (:func:`flats.rules.resource_overlays.permits_on`
+    and :func:`traced_permits_on`), less each flag whose chapter a measurement
+    says does not reach the lot (:data:`RELEASES`)."""
+    keys = tuple(k for k in permits_on(row) if not (k in RELEASES and RELEASES[k](row)))
+    return keys + traced_permits_on(row)
+
+
 def open_space_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     """The keys of the mapped open space this lot touches, where a standing
     ruling makes touching it RED outright
@@ -2675,7 +2872,7 @@ def lot_from_row(
         net_deductions=measured_deductions(row) or None,
         # A permit to build on mapped stream, wetland, habitat or flood
         # ground: a closer look (FOLLOWUPS 42(b)/(c)).
-        resource_permits=permits_on(row) + traced_permits_on(row),
+        resource_permits=held_permits_on(row),
         # Mapped open space the lot touches: RED outright (Steph 2026-11-18).
         open_space=open_space_on(row),
         corner_read_as_bend=bend,
@@ -8196,16 +8393,19 @@ def front_max_corner(s: Screened) -> bool:
 
 def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     """Which of the streets :func:`front_max_streets` measures a maximum held
-    only on a transit street or in a Pedestrian District reaches, and
+    only on a transit street or in a Pedestrian District reaches (or, for
+    ``transit_else_one``, Portland CE, may be a transit street), and
     whether a lot line nothing calls a street line may be such a street
+    (also read, with no reach, for :data:`flats.score.screen.FRONT_MAX_HIDDEN_HELD`)
     (:attr:`LotFacts.front_max_reach`, FOLLOWUPS 205;
     :func:`flats.geom.pdx_transit.front_max_reach`). ``(None, False)`` where
     the zone does not read it that way or the city's maps do not reach the
     lot: every street is then held."""
     from flats.geom import pdx_transit
-    from flats.score.screen import TRANSIT_OR_DISTRICT
+    from flats.score.screen import FRONT_MAX_HIDDEN_HELD, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT
 
-    if s.rules.get("setback_front_max_streets") != TRANSIT_OR_DISTRICT:
+    which = s.rules.get("setback_front_max_streets")
+    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE) and which not in FRONT_MAX_HIDDEN_HELD:
         return None, False
     tm = pdx.transit_map(getattr(s.lot, "jurisdiction", None))
     edges = _front_max_edges(s)
@@ -8213,9 +8413,14 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
         return None, False
     if s.envelope is not None and s.envelope.source == "flats":
         edges = dedicated(edges, s.rules, s.lot.zone)
-    return pdx_transit.front_max_reach(
+    reach, hidden = pdx_transit.front_max_reach(
         tm, pdx_transit.load_districts(), getattr(s.lot, "lot_geom", None), _front_max_chains(edges), edges
     )
+    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
+        # ``corner_every`` and ``conditional`` read their streets their own
+        # way; only the hidden line is theirs (:data:`FRONT_MAX_HIDDEN_HELD`).
+        return None, hidden
+    return reach, hidden
 
 
 def _front_max_screened(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:

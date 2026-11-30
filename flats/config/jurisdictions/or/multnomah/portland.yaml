@@ -7288,6 +7288,20 @@ zones:
       # maximum, not the whole of it (33.130.215.C.1; FOLLOWUPS 147).
       value: 50
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L76-L78"
+    setback_front_max_streets:
+      # Which streets the maximum reaches (33.130.215.C.2.d): in CE outside
+      # a Pedestrian District, the transit streets only; on a site with no
+      # street lot line on a transit street, one street, the applicant's
+      # pick; on three or more transit streets, the two with the highest
+      # transit classification. Inside a district, 33.130.215.C.2.c (the
+      # CM-zone reading). Read off the city's transit map and district
+      # polygons (flats/geom/pdx_transit.py): a street the map does not read
+      # clear is held, a lot whose every street it reads clear owes the
+      # maximum on any one, and a lot in or touching a district is held on
+      # every street. A building beyond it fails only where it misses on
+      # every street (FOLLOWUPS 58, 2026-11-29).
+      value: transit_else_one
+      quote: "or/multnomah/portland/33.130/33.130.215.txt#L84-L92"
     setback_front_max_ft:
       # A maximum, not a minimum: the building has to be within 10 ft of the
       # street lot line. This is the standard in the chapter most likely to

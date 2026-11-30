@@ -415,10 +415,12 @@ def test_portland_reads_both_streets_of_a_corner_and_half_the_facade(corpus, zon
     assert got.get("setback_front_max_facade_pct") == 50
 
 
-def test_portland_ce_leaves_its_streets_unread(corpus) -> None:
+def test_portland_ce_reads_its_streets_off_the_transit_map(corpus) -> None:
+    # Unread until 2026-11-29; 33.130.215.C.2.d is now read off the city's
+    # transit map (FOLLOWUPS 58, flats/tests/test_front_max_ce.py).
     got = corpus.resolve(PORTLAND, "CE")
     assert got.get("setback_front_max_facade_pct") == 50
-    assert got.get("setback_front_max_streets") is None
+    assert got.get("setback_front_max_streets") == "transit_else_one"
 
 
 @pytest.mark.parametrize("zone", ["TO:R24-40", "TO:R40-80"])

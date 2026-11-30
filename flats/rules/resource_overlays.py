@@ -164,7 +164,9 @@ PERMITS: tuple[Permit, ...] = (
         "washington_habitat",
         "mapped Goal 5 habitat",
         "Metro Title 13 as each Washington County jurisdiction applies it through its own Goal 5 "
-        "overlay (Metro's map as proxy)",
+        "overlay (Metro's map as proxy); CDC 422-2 reaches only a property that contains "
+        "Significant Habitat, so an unincorporated lot 50 ft clear of the county's adopted 2024 SNR map "
+        "is released (flats.ingest.quadfit.washington_habitat_released)",
     ),
     Permit(
         "hillsboro_snro",
@@ -175,13 +177,17 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "clackamas_hca",
         "a Clackamas County habitat conservation area",
-        "ZDO 706.05 prohibits no dwelling; 706.06/706.10 require an HCA development permit",
+        "ZDO 706.02(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
+        "(a lot 100 ft or more from every High, Moderate or Low HCA is released, "
+        "flats.ingest.quadfit.clackamas_hca_released); 706.05 prohibits no dwelling; "
+        "706.06/706.10 require a construction management plan and an HCA development permit",
     ),
     Permit(
         "clackamas_wqra",
         "a Clackamas County water quality resource area",
         "ZDO 709.05 prohibits no dwelling; 709.06/709.10 require a construction management plan "
-        "and a WQRA development permit",
+        "and a WQRA development permit; inside CCSD No. 1 or SWMACC, which 709.02 leaves out, WES "
+        "Buffer Standards 2.2 (April 2023) require the WQRA boundary verification and permit instead",
     ),
     Permit(
         "west_linn_rci",
@@ -226,7 +232,11 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "gladstone_hca",
         "a Gladstone habitat conservation area",
-        "GMC 17.25.060 (an HCA development permit); 17.25.100 Table 3 caps the disturbance area",
+        "GMC 17.25.060 (an HCA development permit); 17.25.100 Table 3 caps the disturbance area; "
+        "17.25.020(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
+        "(a lot 150 ft or more from every High, Moderate or Low HCA, the 100 ft plus a 50 ft "
+        "margin for the regional map's unstated accuracy, is released, "
+        "flats.ingest.quadfit.gladstone_hca_released)",
     ),
     Permit(
         "gladstone_wq",

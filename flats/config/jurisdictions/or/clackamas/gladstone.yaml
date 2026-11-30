@@ -713,6 +713,20 @@ code:
   # publishes for Gladstone is Metro's regional inventory standing in for the
   # HCA Map that Comprehensive Plan Chapter 6 adopts, and a grade C proxy may
   # take ground away but may not hand it back.
+  #
+  # The flag itself is released off the district (2026-11-29, as ZDO 706's in
+  # unincorporated Clackamas, e00c74e5). 17.25.020(A) puts in the HCAD "all
+  # parcels containing a Habitat Conservation Area (HCA)" and "any area that
+  # is less than 100 feet outside the boundary of an HCA", HCAs being High,
+  # Moderate or Low (17.25.hcad.txt#L37), and 17.25.060 owes its plan, map
+  # verification and permit only for development in the HCAD (#L209-L227).
+  # quadfit's `gladstone_hca` flag fires on Metro's "NO HCA" polygons too; a
+  # lot holding no High, Moderate or Low HCA and 150.5 ft from every one (the
+  # 100 ft, a 50 ft coordinator margin for the map's unstated accuracy, and
+  # 0.5 ft rounding; coordinator 2026-11-29) drops
+  # it (flats.ingest.quadfit.gladstone_hca_released, areas file
+  # gmc-17-25-hca-near-city). No ground is handed back: the carve and the
+  # 17.25.110 setbacks are untouched.
   - id: "17.25.hcad"
     url: https://ecode360.com/print/GL4459?guid=51432873
     title: "Chapter 17.25 - Habitat Conservation Area District (HCAD)"

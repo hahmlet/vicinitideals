@@ -620,10 +620,24 @@ _F: tuple[FieldDef, ...] = (
         "every street the map reads clear, outside every district, owes no "
         "maximum. A building beyond it on a street it reaches is held out of "
         "GREEN, never failed, and a lot off the maps is read as `conditional`. "
+        "`transit_else_one`: the lot's transit streets on the same map, or "
+        "where it fronts none, one street of the applicant's choosing "
+        "(Portland CE outside a Pedestrian District, 33.130.215.C.2.d): a "
+        "building within the maximum on every street the map does not read "
+        "clear (any one where it reads them all clear) passes, one beyond it "
+        "on every street fails, and a lot off the maps is read as absent. "
         "Absent, nothing says which: the screen passes a building within the "
         "maximum of every street, fails one beyond it on every street, and "
         "holds the rest out of GREEN.",
-        choices=("every", "front", "one", "corner_every", "conditional", "transit_or_district"),
+        choices=(
+            "every",
+            "front",
+            "one",
+            "corner_every",
+            "conditional",
+            "transit_or_district",
+            "transit_else_one",
+        ),
     ),
     FieldDef(
         "setback_front_max_facade_pct",
