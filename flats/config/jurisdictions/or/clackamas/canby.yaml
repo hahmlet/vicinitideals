@@ -1861,6 +1861,137 @@ code:
 - id: "cfd.conditions-of-construction"
   url: https://cfpd.specialdistrict.org/files/1b3c80534/CFD+Conditions+of+Construction+rev10.28.pdf
   title: "Canby Fire District, Conditions of Construction (rev 10.28)"
+# The resource overlays and the chapters they carry, fetched into the store 2026-11-29
+# (FOLLOWUPS 207 item 2; read 2026-11-18 under FOLLOWUPS 204 from saved copies). Read by
+# quadfit overlays.yaml nhd_flowline_canby, canby_molalla_river_area and canby_wetland_reach.
+- id: "cmc.16.37.010"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39167
+  title: "CMC 16.37.010 Purpose"
+  start: "16.37.010 Purpose"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39169
+  title: "CMC 16.37.020 Canby Wetlands and Riparian Map"
+  start: "16.37.020 Canby Wetlands and Riparian Map"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39171
+  title: "CMC 16.37.030 Uses permitted outright and conditional uses"
+  start: "16.37.030 Uses permitted outright and conditional uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39173
+  title: "CMC 16.37.040 Development standards"
+  start: "16.37.040 Development standards"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.010"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39224
+  title: "CMC 16.39.010 Purpose"
+  start: "16.39.010 Purpose"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39226
+  title: "CMC 16.39.020 Wetlands and Riparian Map"
+  start: "16.39.020 Wetlands and Riparian Map"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39228
+  title: "CMC 16.39.030 Uses permitted outright and conditional uses."
+  start: "16.39.030 Uses permitted outright and conditional uses."
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39230
+  title: "CMC 16.39.040 Development standards"
+  start: "16.39.040 Development standards"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41942
+  title: "CMC 16.130.020 Definitions"
+  start: "16.130.020 Definitions"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41970
+  title: "CMC 16.130.030 Applicability and generalized mapping"
+  start: "16.130.030 Applicability and generalized mapping"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41976
+  title: "CMC 16.130.040 Permitted and prohibited activities"
+  start: "16.130.040 Permitted and prohibited activities"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.080"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42003
+  title: "CMC 16.130.080 Molalla river riparian reduction"
+  start: "16.130.080 Molalla river riparian reduction"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42036
+  title: "CMC 16.140.020 Definitions"
+  start: "16.140.020 Definitions"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42046
+  title: "CMC 16.140.030 Applicability and Generalized Mapping"
+  start: "16.140.030 Applicability and Generalized Mapping"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42049
+  title: "CMC 16.140.040 Permitted uses"
+  start: "16.140.040 Permitted uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.050"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42067
+  title: "CMC 16.140.050 Prohibited uses"
+  start: "16.140.050 Prohibited uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
 # READ AND NOT ENCODED (FOLLOWUPS 105, CMC 16.41.060 fetched 2026-11-08 with Steph's OK; was a
 # crossref ruling until it came into the store): 16.41.050 (A)(4)(a) keeps parking and maneuvering
 # from between a building and the street for "primary street facing facades and secondary street
@@ -1891,6 +2022,13 @@ code:
 #   map, georeferenced with the lots placed on it, shows no RO, WO or H on any green; the Metro and
 #   state wetland layers show none within 200 ft (clackamas-overlay-check, 2026-11-18). An
 #   unmapped wetland that later meets DSL's criteria is the same removal-fill risk any city carries.
+# ENCODED AS FLAGS 2026-11-29 (FOLLOWUPS 207 item 2; the sections are now in the store, above):
+# the Molalla's 75 ft riparian corridor (cmc.16.130.030.txt#L5), in which 16.130.040 A bars
+# structures (cmc.16.130.040.txt#L3), is flagged 75 ft from the federal map's Molalla line and
+# river areas, YELLOW and not carved because the top of bank is not measured; minor streams have
+# no riparian setback (cmc.16.130.020.txt#L39), so they are no longer flagged where they touch a
+# lot; and the 16.140.030 delineation reach, 50 ft from a wetland (cmc.16.140.030.txt#L3), is
+# flagged around the National Wetlands Inventory, the city's own map not being public.
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held, except where a note names the held text).

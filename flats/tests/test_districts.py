@@ -256,6 +256,21 @@ RULINGS: dict[str, dict[str, str]] = {
             "overlay: Wetland Overlay Zone, CMC 16.39 (cmc.16.12.010 L35 lists "
             "it as a designation; cmc.16.76.010 L13 names it)."
         ),
+        # 2026-11-29 (FOLLOWUPS 207 item 2): 16.37 and 16.39 came into the
+        # store and print their overlay and two worked examples of it.
+        "RO": (
+            "overlay: Riparian Overlay Zone, CMC 16.37 (cmc.16.37.010 L3), carrying "
+            "16.130's Molalla corridor; flagged in quadfit as nhd_flowline_canby "
+            "and canby_molalla_river_area."
+        ),
+        "C-2/RO": (
+            "not-a-zone: the purpose statement's example of the overlay laid on a "
+            "base zone ('example: R-1/RO, C-2/RO, etc.', cmc.16.37.010 L3)."
+        ),
+        "C-2/WO": (
+            "not-a-zone: the purpose statement's example of the overlay laid on a "
+            "base zone ('example: R-1/WO, C-2/WO, etc.', cmc.16.39.010 L3)."
+        ),
         "TC": (
             "overlay: the Transitional Commercial sub-area of the Downtown "
             "Canby Overlay, CMC 16.41.020 A.2. Its boundary is a figure in the "

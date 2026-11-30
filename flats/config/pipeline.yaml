@@ -1237,9 +1237,10 @@ datasets:
     serves: [or/clackamas/canby]
     notes: >-
       FOLLOWUPS 207 item 2 (2026-11-29). The federal stream map for a city
-      with no stream layer of its own, read as a flag (overlays.yaml
-      nhd_flowline_canby). Streams, river paths and connectors; asked for by
-      the city's box, padded about 400 m.
+      with no published stream layer of its own. Only the Molalla is read,
+      75 ft for CMC 16.130.030(1) (overlays.yaml nhd_flowline_canby); Canby's
+      minor streams carry no setback. Asked for by the city's box, padded
+      about 400 m.
 
   overlay_nhd_flowline_sandy:
     kind: arcgis

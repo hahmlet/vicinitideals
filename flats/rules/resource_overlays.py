@@ -436,10 +436,22 @@ PERMITS: tuple[Permit, ...] = (
     # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
     Permit(
         "nhd_flowline_canby",
-        "a stream on the federal stream map (Canby's own riparian and wetland overlays are "
-        "not read)",
-        "CMC 16.12.010 lists the Wetland (WO) and Riparian (RO) overlays, whose chapters are "
-        "not stored; the stream line crosses or touches the lot",
+        "within 75 ft of the Molalla River on the federal stream map (Canby allows no structure "
+        "in its riparian corridor)",
+        "CMC 16.130.030(1) (the corridor 75 ft upland from the top of each bank) and 16.130.040 A "
+        "(no structures in it); the bank is not measured",
+    ),
+    Permit(
+        "canby_molalla_river_area",
+        "within 75 ft of a river's area on the federal stream map (Canby's Molalla riparian "
+        "corridor)",
+        "CMC 16.130.030(1) and 16.130.040 A; the bank is not measured",
+    ),
+    Permit(
+        "canby_wetland_reach",
+        "within 50 ft of a mapped wetland (Canby asks for a wetland delineation)",
+        "CMC 16.140.030 (a delineation for development within 50 ft of a significant wetland) "
+        "and 16.140.050(1) (no new development inside one)",
     ),
     Permit(
         "nhd_flowline_sandy",
@@ -471,8 +483,8 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "nhd_river_area",
         "a river's area on the federal stream map",
-        "Canby's riparian and wetland overlays (CMC 16.12.010) are not read; Estacada states no "
-        "width outside Currin Creek; the river's area touches the lot",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
     ),
 )
 

@@ -995,22 +995,55 @@ overlays:
   # (high resolution, 1:24,000; s0_acquire overlay_nhd_*) is laid over those
   # three only, as a FLAG: a closer look, never a carve, because the line is
   # a channel's centre at map scale and no code measures from it. A buffer is
-  # used only where the city's own code states one; elsewhere the lot is
-  # flagged where the line (or the river's area) crosses or touches it.
+  # used only where the city's own code states one; elsewhere (Estacada's
+  # other streams) the lot is flagged where the line or the river's area
+  # crosses or touches it. Canby states that its minor streams have none.
   # Measured from the centreline, a width stated from the top of bank or the
   # high-water line falls short by half the channel's width: the under-reach
   # each grade records. A whole river is held as its area polygon, so the
   # bank of the Willamette, Molalla, Pudding or Clackamas is the polygon's
   # edge rather than a line in mid-channel.
+  # Canby (CMC 16.130, 16.140, and the RO and WO overlays that carry them,
+  # 16.37 and 16.39; stored 2026-11-29). The riparian corridor runs along
+  # the Molalla alone, 75 ft upland from the top of each bank inside the
+  # city (16.130.030(1)), and in it "the placement of structures" is
+  # prohibited (16.130.040 A): a ban on the pod, but the top of bank is not
+  # measured (the federal line is the centre, its area the bank at map
+  # scale), so YELLOW and not a carve. "Isolated wetlands and minor streams
+  # (including adjacent wetlands) have no riparian setback" (16.130.020
+  # 11(c)), so no other stream is flagged. The city's own map, the Canby
+  # Wetlands and Riparian Inventory Map, is kept on file and not published
+  # (16.37.020, 16.39.020), so there is no city layer to prefer.
   - key: nhd_flowline_canby
-    name: "Canby stream on the federal map (NHD) -- the city's riparian and wetland overlays are not read"
+    name: "Canby Molalla River riparian corridor -- 75 ft upland from the top of each bank, no structure (CMC 16.130.030(1), 16.130.040 A)"
     action: flag
-    buffer_ft: 0
+    buffer_ft: 75
+    keep_where: {gnis_name: ["Molalla River"]}
     jurisdictions: [canby]
-    citation: "Canby CMC 16.12.010 lists a Wetland overlay (WO) and a Riparian overlay (RO) among its overlay zones (flats/provenance/docs/or/clackamas/canby/cmc.16.12.010.txt#L35,L37); neither chapter nor its map is stored, so the width either reaches is unread and the lot the stream line crosses or touches is a closer look. The stored chapters state no stream setback (whole-store grep 2026-11-29; the one stream sentence is the North Redwood park corridor along Willow Creek, a land-division dedication, cmc.16.13.010.txt#L41)"
+    citation: "Canby CMC 16.130.030(1): 'Along the Molalla River within the City Limits ... the riparian corridor boundary shall be 75 feet upland from the top of each bank'; 16.130.040 A: 'The permanent alteration of the riparian area by grading or by the placement of structures of impervious surfaces is prohibited'; 16.130.020(11)(c): 'Isolated wetlands and minor streams (including adjacent wetlands) have no riparian setback'. flats/provenance/docs/or/clackamas/canby/cmc.16.130.030.txt#L5; flats/provenance/docs/or/clackamas/canby/cmc.16.130.040.txt#L3; flats/provenance/docs/or/clackamas/canby/cmc.16.130.020.txt#L39"
     confidence: needs_verification
     coverage:
-      canby: {grade: C, note: "NHD HR flowlines (streams, river paths, connectors) at 1:24,000 with no buffer: under-reaches whatever width the unread RO and WO chapters set, and the line is the channel's centre. FOLLOWUPS 207 item 2"}
+      canby: {grade: C, note: "NHD HR Molalla River flowlines buffered 75 ft from the centreline, so short of the stated top of bank by half the channel's width where no river area is drawn (canby_molalla_river_area covers the wide reach). A ban read as a flag because the bank is not measured. FOLLOWUPS 207 item 2"}
+  - key: canby_molalla_river_area
+    source: nhd_river_area
+    name: "Canby river area plus 75 ft -- the Molalla riparian corridor from the bank (CMC 16.130.030(1))"
+    action: flag
+    buffer_ft: 75
+    jurisdictions: [canby]
+    citation: "Canby CMC 16.130.030(1): the Molalla riparian corridor boundary 'shall be 75 feet upland from the top of each bank'; 16.130.040 A bars structures in it. flats/provenance/docs/or/clackamas/canby/cmc.16.130.030.txt#L5; flats/provenance/docs/or/clackamas/canby/cmc.16.130.040.txt#L3"
+    confidence: needs_verification
+    coverage:
+      canby: {grade: C, note: "NHD HR StreamRiver area polygons buffered 75 ft from their edge, the bank at map scale. The polygons carry no names, so the Willamette and Pudding banks are flagged too, which the chapter does not ask: a closer look too many, never a pass. FOLLOWUPS 207 item 2"}
+  - key: canby_wetland_reach
+    source: dsl_nwi_wetlands
+    name: "Canby wetland delineation reach -- within 50 ft of a wetland (CMC 16.140.030)"
+    action: flag
+    buffer_ft: 50
+    jurisdictions: [canby]
+    citation: "Canby CMC 16.140.030: the wetland rules apply to 'significant wetlands on the Canby Wetlands and Riparian Corridors Map, and wetland sites meeting Division of State Lands criteria', and 'For any proposed development impacting significant wetlands or within 50 feet of identified significant wetlands, the applicant shall be required to conduct a wetland delineation'; 16.140.050(1) prohibits 'New development' within locally significant wetlands. flats/provenance/docs/or/clackamas/canby/cmc.16.140.030.txt#L3; flats/provenance/docs/or/clackamas/canby/cmc.16.140.050.txt#L5"
+    confidence: needs_verification
+    coverage:
+      canby: {grade: C, note: "the National Wetlands Inventory buffered 50 ft, standing in for the city's inventory map, which is on file and not published (16.39.020) and has no counterpart in DSL's local inventory layer (none in Canby, queried 2026-11-29). The wetland itself is dsl_nwi_wetlands' touch. FOLLOWUPS 207 item 2"}
   # Sandy states its widths: 80 ft from the top of bank of Tickle Creek and
   # other fish-bearing streams, 50 ft along other perennial streams (SDC
   # 17.60.30 A.1-2). Which streams carry fish is not on the federal map, so
@@ -1066,14 +1099,13 @@ overlays:
     coverage:
       estacada: {grade: C, note: "NHD HR flowlines with no buffer: the lot the line crosses or touches. FOLLOWUPS 207 item 2"}
   - key: nhd_river_area
-    name: "River area on the federal map (NHD) -- the Willamette, Molalla and Pudding banks at Canby, the Clackamas at Estacada"
+    name: "Estacada river area on the federal map (NHD) -- the Clackamas bank"
     action: flag
     buffer_ft: 0
-    jurisdictions: [canby, estacada]
-    citation: "Canby: CMC 16.12.010 lists the Wetland (WO) and Riparian (RO) overlays (flats/provenance/docs/or/clackamas/canby/cmc.16.12.010.txt#L35,L37), whose chapters are not stored. Estacada: no stated width outside Currin Creek (flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118). The lot the river's area touches is a closer look"
+    jurisdictions: [estacada]
+    citation: "Estacada states no stream width outside Currin Creek (flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118). The lot the river's area touches is a closer look"
     confidence: needs_verification
     coverage:
-      canby: {grade: C, note: "NHD HR StreamRiver area polygons; the lot the river's area touches. FOLLOWUPS 207 item 2"}
       estacada: {grade: C, note: "NHD HR StreamRiver area polygons; the lot the river's area touches. FOLLOWUPS 207 item 2"}
 
   # ---------------- West Linn -----------------------------------------------
