@@ -4256,10 +4256,17 @@ zones:
       # exemption needs an approved Concept Development Plan, which the pod
       # does not have.
       #
-      # A DOUBT, held: 12.50.150.A says the floors "are intended to achieve
-      # an increased intensity of non-residential development", and the UC
-      # zones' carve-out for residential-only parcels (12.24.030 G.4) is not
-      # written for SCR-V. The purpose words are not a rule; the floor is held.
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): the floor
+      # reaches it. 12.50.150.A's "intended to achieve an increased intensity
+      # of non-residential development" is a purpose; B.1's "projects ...
+      # must comply" is the rule, and its only ways out are C, D and a
+      # Variance or Adjustment (12.50/12.50.150.txt#L7, L21-L31). The one
+      # residential-only carve-out, "Minimum FAR standards apply to parcels
+      # containing only non-residential development", is written "In the UC
+      # zones" (12.24/12.24.030.txt#L40-L42), and 12.24.010 lists SCR-V apart
+      # from the six UC zones (12.24/12.24.010.txt#L6-L12). No express
+      # exception, so the printed floor governs (rulings.yaml
+      # 2026-09-29-stated-number-governs). Held.
       value: 0.5
       cite: Hillsboro CDC Table 12.24.460-1, Minimum FAR, < 1,300 feet from an LRT station; 12.50.150.B.1
       quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12-L13,L33-L34"
