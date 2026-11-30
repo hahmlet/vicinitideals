@@ -108,7 +108,38 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   caps a restaurant at 23 spaces per 1,000 sq ft, one with a drive-through at 15, a medical office at
   5.9 and a college at 0.3, and states a second tighter column within a quarter mile of 20-minute
   transit. Against Household Living it prints "no maximum" in both columns. Built, and pointed away
-  from this building in words.'
+  from this building in words.
+
+
+  READ 2026-11-29 (FOLLOWUPS 232), the sections the zone tables reach by a bare "See" and Section
+  730, which the definitions chapter reaches at 720.030 SETBACK ("See Section 730 Measurements",
+  720.030.definitions.txt#L378). An earlier ruling here called "730" a breadcrumb misread; the
+  breadcrumb is at lines 11 and 13, but line 378 is a real reference, and the chapter is now held
+  whole (730.010 to 730.130), so the ruling is retired.
+
+  ENCODED: 210.350(B), "The maximum front or rear yard area which may be in hard surface is 40%"
+  (210.350.txt#L62), as parking_front_yard_max_pct and parking_rear_yard_max_pct 40 on LR 7.5 and
+  LR 12. The MR twin, 220.350(B), binds only "one and two family dwellings" (220.350.txt#L62) and
+  does not reach a fourplex. The Town Center height is now qualified by the Airport Overlay (410),
+  see the TC max_height_ft.
+
+  READ AND NOT ENCODED, each because it cannot tighten what is held. 210.350(A) and 220.350(A) send
+  building coverage back to Tables 210-3, 220-3 and 220-4 (#L60), already encoded. 210.340(B) and
+  220.340(B) let chimneys, skylights and aerials rise 5 ft over the height limit (210.340.txt#L64),
+  a relief. 210.330(B) lets the owner of a corner lot name either street the front, the opposite
+  side the rear (210.330.txt#L62), a choice the screen does not take. 730.030(D) counts covered
+  porches and entrances in a setback measurement and leaves out eaves, chimneys and bay windows up
+  to 12 ft wide (730.030.txt#L74); the pod is drawn to its walls and its stoops are held by the step
+  projection rule. 730.050 measures height from the highest ground within 5 ft of the wall, or from 10
+  ft above the lowest grade where that ground stands higher still (730.050.txt#L56-L62); on a slope
+  that reads less than the design height, never more. 730.090 takes lot width and depth between the
+  midpoints of opposite lot lines (730.090.txt#L56); the only zones holding a minimum width or depth
+  here (NC and the LR and MR zones) are refused or red on the roof pitch, so the method moves no colour.
+  730.110 averaging is a relief. 235.430, 235.455 and 235.470 are the Town Center street table, plaza and
+  gateway menus, design choices with no lot dimension. Section 420, the Soil Constraint Overlay,
+  sends a site to Public Works drainage review under the building code (420.040.txt#L56) and keeps
+  the base-zone standards (420.030), a procedure with no number; 425 is the FEMA carve and 430 the
+  water quality layers quadfit already holds.'
 readings:
   "350.065.all-other-uses.txt#350.065":
     queue: missed
@@ -635,6 +666,171 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/230.335
     title: "WVDC 230.335 - Height"
     allow_thin: true
+  # FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the sections the zone tables
+  # point at by a bare "See 210.340" and the definitions chapter by "See
+  # Section 730 Measurements", which the crossrefs ledger could not see, and
+  # the Section 400 overlay chapters. One leaf per page, as above.
+  - id: "210.340"
+    url: https://woodvillage.municipal.codes/WVDC/210.340
+    title: "WVDC 210.340 - Height (LR)"
+    allow_thin: true
+  - id: "210.350"
+    url: https://woodvillage.municipal.codes/WVDC/210.350
+    title: "WVDC 210.350 - Site Coverage (LR)"
+    allow_thin: true
+  - id: "220.340"
+    url: https://woodvillage.municipal.codes/WVDC/220.340
+    title: "WVDC 220.340 - Height (MR)"
+    allow_thin: true
+  - id: "220.350"
+    url: https://woodvillage.municipal.codes/WVDC/220.350
+    title: "WVDC 220.350 - Site Coverage (MR)"
+    allow_thin: true
+  # Section 730, Measurements, whole: how distances, height, slope, facade
+  # and wall planes, lot width and depth, squares and setback averaging are
+  # measured. 730.130 (clear vision) is also read from its figure under
+  # data/flats/books (clear_vision below).
+  - id: "730.010"
+    url: https://woodvillage.municipal.codes/WVDC/730.010
+    title: "WVDC 730.010 - Purpose (Measurements)"
+    allow_thin: true
+  - id: "730.020"
+    url: https://woodvillage.municipal.codes/WVDC/730.020
+    title: "WVDC 730.020 - Fractions"
+    allow_thin: true
+  - id: "730.030"
+    url: https://woodvillage.municipal.codes/WVDC/730.030
+    title: "WVDC 730.030 - Measuring Distances"
+    allow_thin: true
+  - id: "730.040"
+    url: https://woodvillage.municipal.codes/WVDC/730.040
+    title: "WVDC 730.040 - Measuring distances on maps"
+    allow_thin: true
+  - id: "730.050"
+    url: https://woodvillage.municipal.codes/WVDC/730.050
+    title: "WVDC 730.050 - Measuring Height"
+    allow_thin: true
+  - id: "730.060"
+    url: https://woodvillage.municipal.codes/WVDC/730.060
+    title: "WVDC 730.060 - Determining Average Slope"
+    allow_thin: true
+  - id: "730.070"
+    url: https://woodvillage.municipal.codes/WVDC/730.070
+    title: "WVDC 730.070 - Determining the Area of the Facade of a Building"
+    allow_thin: true
+  - id: "730.080"
+    url: https://woodvillage.municipal.codes/WVDC/730.080
+    title: "WVDC 730.080 - Determining the Plane of a Building Wall"
+    allow_thin: true
+  - id: "730.090"
+    url: https://woodvillage.municipal.codes/WVDC/730.090
+    title: "WVDC 730.090 - Measuring Lot Width and Depths"
+    allow_thin: true
+  - id: "730.100"
+    url: https://woodvillage.municipal.codes/WVDC/730.100
+    title: "WVDC 730.100 - Measuring Areas with Squares of Specified Dimensions"
+    allow_thin: true
+  - id: "730.110"
+    url: https://woodvillage.municipal.codes/WVDC/730.110
+    title: "WVDC 730.110 - Setback Averaging"
+    allow_thin: true
+  - id: "730.120"
+    url: https://woodvillage.municipal.codes/WVDC/730.120
+    title: "WVDC 730.120 - Local street design"
+    allow_thin: true
+  - id: "730.130"
+    url: https://woodvillage.municipal.codes/WVDC/730.130
+    title: "WVDC 730.130 - Clear Vision/Site Distance"
+    allow_thin: true
+  # The Town Center sections 235.420 and 235.450 point at.
+  - id: "235.430"
+    url: https://woodvillage.municipal.codes/WVDC/235.430
+    title: "WVDC 235.430 - Town Center Street and Path Types (Table 235-4)"
+    allow_thin: true
+  - id: "235.455"
+    url: https://woodvillage.municipal.codes/WVDC/235.455
+    title: "WVDC 235.455 - Public Plaza"
+    allow_thin: true
+  - id: "235.470"
+    url: https://woodvillage.municipal.codes/WVDC/235.470
+    title: "WVDC 235.470 - Town Center Gateways"
+    allow_thin: true
+  # Section 400's table of contents: 410 airport, 420 soil constraint, 425
+  # floodplain, 430 water quality, 450 land divisions, 460 transportation and
+  # utility design. 425 is the FEMA carve and flag; 430 is quadfit's
+  # wood_village_wqr/hca layers.
+  - id: "400"
+    url: https://woodvillage.municipal.codes/WVDC/400
+    title: "WVDC 400 - Overlay Zones, Floodplain Hazard Areas, Water Quality Zones and Land Divisions (contents)"
+    allow_thin: true
+  - id: "410"
+    url: https://woodvillage.municipal.codes/WVDC/410
+    title: "WVDC 410 - Airport Overlay Zone (contents)"
+    allow_thin: true
+  - id: "410.010"
+    url: https://woodvillage.municipal.codes/WVDC/410.010
+    title: "WVDC 410.010 - Purpose (Airport Overlay)"
+    allow_thin: true
+  - id: "410.020"
+    url: https://woodvillage.municipal.codes/WVDC/410.020
+    title: "WVDC 410.020 - Compliance"
+    allow_thin: true
+  - id: "410.030"
+    url: https://woodvillage.municipal.codes/WVDC/410.030
+    title: "WVDC 410.030 - Special Definitions (Airport Overlay)"
+    allow_thin: true
+  - id: "410.040"
+    url: https://woodvillage.municipal.codes/WVDC/410.040
+    title: "WVDC 410.040 - Use Restrictions"
+    allow_thin: true
+  - id: "410.050"
+    url: https://woodvillage.municipal.codes/WVDC/410.050
+    title: "WVDC 410.050 - Uses Requiring Conditional Use Review"
+    allow_thin: true
+  - id: "410.060"
+    url: https://woodvillage.municipal.codes/WVDC/410.060
+    title: "WVDC 410.060 - Prohibited Uses"
+    allow_thin: true
+  - id: "410.070"
+    url: https://woodvillage.municipal.codes/WVDC/410.070
+    title: "WVDC 410.070 - Development Restrictions"
+    allow_thin: true
+  - id: "410.080"
+    url: https://woodvillage.municipal.codes/WVDC/410.080
+    title: "WVDC 410.080 - Master Height Restriction Map"
+    allow_thin: true
+  - id: "410.090"
+    url: https://woodvillage.municipal.codes/WVDC/410.090
+    title: "WVDC 410.090 - Review Procedure"
+    allow_thin: true
+  - id: "410.095"
+    url: https://woodvillage.municipal.codes/WVDC/410.095
+    title: "WVDC 410.095 - Review Criteria"
+    allow_thin: true
+  - id: "420"
+    url: https://woodvillage.municipal.codes/WVDC/420
+    title: "WVDC 420 - Soil Constraint Overlay Zone (contents)"
+    allow_thin: true
+  - id: "420.010"
+    url: https://woodvillage.municipal.codes/WVDC/420.010
+    title: "WVDC 420.010 - Purpose (Soil Constraint Overlay)"
+    allow_thin: true
+  - id: "420.020"
+    url: https://woodvillage.municipal.codes/WVDC/420.020
+    title: "WVDC 420.020 - Use Restrictions"
+    allow_thin: true
+  - id: "420.030"
+    url: https://woodvillage.municipal.codes/WVDC/420.030
+    title: "WVDC 420.030 - Development Restrictions"
+    allow_thin: true
+  - id: "420.040"
+    url: https://woodvillage.municipal.codes/WVDC/420.040
+    title: "WVDC 420.040 - Review by the Director of Public Works"
+    allow_thin: true
+  - id: "420.050"
+    url: https://woodvillage.municipal.codes/WVDC/420.050
+    title: "WVDC 420.050 - Poor Soil Map of the City of Wood Village Comprehensive Plan"
+    allow_thin: true
 crossrefs:
   "450":
     outcome: later
@@ -754,13 +950,6 @@ crossrefs:
     The section of 49 CFR Chapter V that the PASSENGER VEHICLE definition points at, and the same
     ruling: it is the federal motor vehicle safety standard defining vehicle classes. Nothing in it
     dimensions a stall or a lot.
-  "730":
-    outcome: misread
-    note: >-
-      Not a cross-reference at all. "Section 720" and "Section 730" are the breadcrumb the codifier
-      prints above every page -- the chapter before this one and the chapter after -- and they land
-      in the stored text at lines 11 and 13, above the code itself. Recorded rather than left open
-      because an unread reference and a reference that never existed look identical in a queue.
   "235.275": >-
     The Community Retail requirement of the Town Center, reached through the definition of LARGE
     SCALE RETAIL: "single retail uses containing 60,000 or more square feet of gross leasable area".
@@ -1229,8 +1418,27 @@ zones:
     # which is the widest split in this city's tables. Footnote (2) hangs off
     # the 115 and not off the 35.
     max_height_ft:
+      # FOLLOWUPS 232 (docs-b1-232, 2026-11-29). Section 410, the Airport
+      # Overlay, covers "all of the land lying beneath the Airport Imaginary
+      # Surfaces as they apply to the City of Wood Village" (410.010#L56) and
+      # 410.070(A) bars any structure from penetrating them; 410.070(B) makes
+      # the lower of the two heights govern. The horizontal surface is 150 ft
+      # above the airport elevation (410.030(F), #L66), and on the 10 m USGS
+      # model the Town Center's 183 lots stand at 48.7 to 103.5 m of ground
+      # (160 to 340 ft; median 169 ft) -- within a pod's height of that plane
+      # if Troutdale Airport stands at its published ~39 ft. Whether the lot is
+      # under the horizontal plane or the rising conical surface depends on
+      # the runway class and the Port's map, neither held, so the 35 ft cannot
+      # certify a Town Center lot alone. The use itself is not the bar:
+      # 410.050(A) makes dwellings a conditional use and 410.095(A) grants it
+      # on a recorded noise disclosure and avigation easement, a clear and
+      # objective test (rulings 2026-10-14-review-tiers).
       value: 35
       quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L72"
+      qualified_by:
+        fact: airport_imaginary_surface_unmeasured
+        cite: "WVDC 410.070(A): no structure shall penetrate into the Airport Imaginary Surfaces as defined above in Section 410.030(C)"
+        quote: "or/multnomah/wood-village/410.070.txt#L56-L58"
     # Footnote (5) is the only marker in Table 235-2 that sits in the
     # RESIDENTIAL column, and it hangs off both of these two cells -- "10
     # ft(5)" and "20 ft(5)". It is inert here twice over, and both reasons are
@@ -1380,6 +1588,23 @@ zones:
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
       quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
+    parking_front_yard_max_pct:
+      # FOLLOWUPS 232 (docs-b1-232). 210.350(B): "The maximum front or rear
+      # yard area which may be in hard surface is 40%." Hard surface takes in
+      # walks and patios as well as vehicle area, so this field (vehicle area
+      # only) is the floor of the rule, never looser than none. Moot today:
+      # the 5:12 roof pitch above already refuses these lots.
+      value: 40
+      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L62"
+    parking_rear_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L62"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -1537,6 +1762,23 @@ zones:
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
       quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
+    parking_front_yard_max_pct:
+      # FOLLOWUPS 232 (docs-b1-232). 210.350(B): "The maximum front or rear
+      # yard area which may be in hard surface is 40%." Hard surface takes in
+      # walks and patios as well as vehicle area, so this field (vehicle area
+      # only) is the floor of the rule, never looser than none. Moot today:
+      # the 5:12 roof pitch above already refuses these lots.
+      value: 40
+      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L62"
+    parking_rear_yard_max_pct:
+      value: 40
+      cite: "WVDC 210.350(B): The maximum front or rear yard area which may be in hard surface is 40%"
+      url: https://woodvillage.municipal.codes/WVDC/210.350
+      retrieved: '2026-11-29'
+      quote: "or/multnomah/wood-village/210.350.txt#L62"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),

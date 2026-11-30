@@ -754,6 +754,28 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "airport_imaginary_surface_unmeasured",
+        "site_fact",
+        "The pod's roof would rise into an airport's imaginary surfaces, which "
+        "a city airport overlay forbids outright. Wood Village 410.070(A): "
+        "\"no structure shall penetrate into the Airport Imaginary Surfaces\" "
+        "of Troutdale Airport, the lowest of which over the city is the "
+        "horizontal plane 150 ft above the airport elevation (410.030(F)). "
+        "Ground in the Town Center stands within a few tens of feet of that "
+        "plane on the 10 m elevation model, so a two-storey roof can reach it. "
+        "Three things nothing here holds: the Port of Portland's Master Height "
+        "Restriction Map the overlay is drawn from (410.010), the runway's "
+        "class (which sets 5,000 or 10,000 ft arcs), and the airport elevation "
+        "the code names but does not print. Assumed unknown, which caps the "
+        "verdict.",
+        evidence=(
+            "the Port of Portland Master Height Restriction Map for Troutdale "
+            "Airport, or the runway ends, class and airport elevation, cut "
+            "against ground elevation plus the pod's height"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "established_residential_area",
         "site_fact",
         "The lot sits in an area platted before a stated date, and an existing "
@@ -1264,6 +1286,21 @@ _C: tuple[ConditionDef, ...] = (
         evidence=(
             "the Ordinance 1539 map traced and registered to the city zoning "
             "layer -- held as Gladstone's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "happy_valley_center_overlay",
+        "site_fact",
+        "The lot lies inside Happy Valley's Pleasant Valley Neighborhood "
+        "Center or Carver Riverfront Center overlay (HVMC 16.36, 16.37), "
+        "each drawn only on a code figure. Development there needs a master "
+        "plan (16.65: street, corridor, trail and park alignments, 20 percent "
+        "useable open space) or, in Carver under five acres, a showing of "
+        "compliance with those alignments, none of which is measured here.",
+        evidence=(
+            "the city's PVNC layer and Figure 16.37.020-1 traced beside the "
+            "city's Carver layer -- held as Happy Valley's drawn_areas"
         ),
         assume=None,
     ),
@@ -2329,6 +2366,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "fuller_road_station_community",
     "gladstone_parking_exception_area",
     "gladstone_town_center",
+    "happy_valley_center_overlay",
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",

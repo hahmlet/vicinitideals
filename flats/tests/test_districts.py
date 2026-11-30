@@ -335,6 +335,18 @@ RULINGS: dict[str, dict[str, str]] = {
         # twelve lots, and the harvest stopped printing the token. The five
         # chapters print six tokens of their own, below.
         "NROZ": "overlay: Natural Resources Overlay Zone, HVMC 16.32.",
+        # 2026-11-29 (FOLLOWUPS 232): 16.36 and 16.37 came into the store and
+        # name their overlays. Both are mapped only on figures; hv-trace-232
+        # (2026-11-29) holds them as drawn_areas.center_overlays (PVNC from
+        # the city's layer, CR traced), qualified_by on quadplex_allowed.
+        "PVNC": (
+            "overlay: Pleasant Valley Neighborhood Center Overlay Zone, HVMC "
+            "16.36 (16.36.pleasant-valley-center.txt L17)."
+        ),
+        "CR": (
+            "overlay: Carver Riverfront Center Overlay Zone, HVMC 16.37 "
+            "(16.37.carver-riverfront.txt L17)."
+        ),
         "MUR": (
             "aliased: the family name 16.31 gives the mixed use residential "
             "districts (16.31.rock-creek-pmu.txt L27); the city's layer "
@@ -532,6 +544,12 @@ RULINGS: dict[str, dict[str, str]] = {
             "fetch: Mid-Rise/Office Commercial, TDC Chapter 55 -- its "
             "heading closes 54.cg.txt (L358). No Clackamas lot carries it, "
             "and none of the Washington side's (run 51, 2026-10-01)."
+        ),
+        # 2026-11-29 (FOLLOWUPS 232): the definitions slice came into the store.
+        "CWS": (
+            "not-a-zone: Clean Water Services, 'A special service district' "
+            "(31.definitions-a.txt L189) -- the sewer and surface-water agency, "
+            "not a zoning district."
         ),
         "TDC 73C": (
             "not-a-zone: a chapter reference split onto its own line -- "

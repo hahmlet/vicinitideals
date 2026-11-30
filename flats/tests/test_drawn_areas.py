@@ -63,6 +63,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "fuller_road_station_community",
         "gladstone_parking_exception_area",
         "gladstone_town_center",
+        # Happy Valley's PVNC and Carver Riverfront Center overlays, Figures
+        # 16.36.020-1 and 16.37.020-1 (FOLLOWUPS 232, 2026-11-29).
+        "happy_valley_center_overlay",
         # South Hillsboro's Town and Village Center Core Areas, Figure 12.65.930-A
         # (FOLLOWUPS 147, 2026-11-04).
         "hillsboro_center_core",
