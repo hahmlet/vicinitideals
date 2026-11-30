@@ -228,15 +228,44 @@ code:
 # agent, 2026-11-11). BCD's own summary of the 2021 ORSC prints Oregon's
 # R302.1, its one-table Table R302.1 (no 3-5 ft band) and the opening of the
 # Oregon townhouse section R302.2 in full; that slice is what
-# `wall_opening_min_ft` cites (FOLLOWUPS 183, 186). EDITION NOTE: BCD's 2026
-# ORSC review matrix (26orsc-matrix.pdf) retains both Oregon amendments; the
-# 2026 integrated book is not out, so the 2021 text is cited until it is.
+# `wall_opening_min_ft` cited first (FOLLOWUPS 183, 186).
+# EDITION NOTE (FOLLOWUPS 71, read 2026-11-30): the 2021 ORSC is two editions
+# old. BCD's orsc-adoption page: the 2026 ORSC (2024 IRC) took effect
+# 2026-10-01 with a phase-in to 2027-04-01 during which "use of the 2023 ORSC
+# or the 2026 ORSC is permitted"; "The integrated 2026 ORSC is currently being
+# published with ICC", so no 2026 text exists to read. The value now cites the
+# 2023 ORSC through BCD's 2023 Summary of Amendments (below), the newest
+# edition whose text is published. Its R302.1 is the same 3 ft: openings "Not
+# allowed" under 3 ft, "Unlimited" at 3 ft or more, the IRC's 25% band struck,
+# IRC Table R302.1(2) not adopted -- checked against the rendered page (p. 38,
+# red strike-through and blue insertions) and the integrated 2023 ORSC
+# (reference copy, data/flats/books/building-codes/orsc-2023/, Table R302.1:
+# "Not allowed NA < 3 feet", "Unlimited 0 hours >= 3 feet"). BCD's 2026 ORSC
+# review matrix (https://www.oregon.gov/bcd/codes-stand/Documents/26orsc-
+# matrix.pdf, p. 3) keeps R302.1's Oregon amendment ("revises the fire
+# separation distance of 5 feet to 3 feet ... deletes IRC Table R302.1(2)",
+# outcome Retain) and Oregon's own R302.2 townhouse text (Retain), so the
+# figure is not expected to move; re-read when the 2026 book is out.
+# Superseded by the 2023 summary below; kept because the reading history
+# (FOLLOWUPS 183, 186, 226) points at its lines.
 - id: orsc.2021.significant-changes
   url: https://www.oregon.gov/bcd/codes-stand/Documents/2021orsc-significant-changes.pdf
   title: 2021 Oregon Residential Specialty Code, significant changes summary (BCD, April 2021), R302.1-R302.2
   start: "Fire separation distance."
   end: "Sections R302.2.1 through R302.2.11."
   allow_thin: true
+# BCD's 2023 ORSC Summary of Amendments, sliced to R302.1-R302.2.4. It prints
+# the IRC text with Oregon's changes marked in colour, and plain text keeps
+# both: a struck figure sits beside its replacement ("< 3 0 feet", ">= 3 5
+# feet"; the first is Oregon's), and the struck "25% maximum of wall area"
+# row (L36) still prints. Read against the rendered pages, never the text
+# alone (see the edition note above).
+- id: orsc.2023.summary-of-amendments
+  url: https://www.oregon.gov/bcd/codes-stand/Documents/23orsc-summaryofamendments.pdf
+  title: 2023 Oregon Residential Specialty Code, Summary of Amendments (BCD), R302.1-R302.2.4
+  start: "R302.1 Exterior walls."
+  end: "R302.2.4.1 Porches and decks"
+  extraction: plain
 defaults:
   # Steph 2026-10-15 (FOLLOWUPS 85): inside an urban growth boundary a city
   # or county "may adopt and apply only clear and objective standards,
@@ -415,11 +444,13 @@ defaults:
   wall_opening_min_ft:
     value: 3
     preempts: always
-    cite: "ORSC 2021 R302.1 and Table R302.1, Openings in walls (BCD 2021 ORSC significant changes summary)"
-    url: "https://www.oregon.gov/bcd/codes-stand/Documents/2021orsc-significant-changes.pdf"
-    retrieved: 2026-11-11
+    # FOLLOWUPS 71 (2026-11-30): re-cited from the 2021 ORSC; same 3 ft. L36
+    # (the IRC's 25% row) is struck in the 2023 text and left out of the quote.
+    cite: "ORSC 2023 R302.1 and Table R302.1, Openings in walls (BCD 2023 ORSC Summary of Amendments)"
+    url: "https://www.oregon.gov/bcd/codes-stand/Documents/23orsc-summaryofamendments.pdf"
+    retrieved: 2026-11-30
     status: draft
-    quote: "or/orsc.2021.significant-changes.txt#L3-L5,L40-L41"
+    quote: "or/orsc.2023.summary-of-amendments.txt#L1-L4,L34-L35,L37"
   max_density_du_per_acre:
     exempt: true
     preempts: always
@@ -761,5 +792,66 @@ crossrefs:
     outcome: design
     note: >-
       ORSC R302.2.4, fire-resistance-rated wall continuity between townhouses
-      (orsc.2021.significant-changes.txt#L53-L54): how the separating wall is built, which the
+      (orsc.2023.summary-of-amendments.txt#L106-L109): how the separating wall is built, which the
       factory-built pod meets by construction. Building code, agent reference only (not encoded).
+  # FOLLOWUPS 71 (2026-11-30): the rows the 2023 ORSC summary slice brings. Each
+  # target was read in the 2023 ORSC (integrated reference copy,
+  # data/flats/books/building-codes/orsc-2023/, Chapter 3) or in the slice itself.
+  "703.3":
+    outcome: design
+    note: >-
+      Building Code 703.3, the methods that prove an assembly's fire-resistance rating, named in the
+      rated-wall row of Table R302.1 (struck in Oregon's 2023 text, orsc.2023.summary-of-amendments.txt#L24-L26)
+      and in the figure notes: how a rated wall is built and tested. It sets no distance; the
+      opening row wall_opening_min_ft reads (#L34-L35) does not depend on it.
+  "703.2.2":
+    outcome: design
+    note: >-
+      Building Code 703.2.2, the test standard for the listed townhouse wall assemblies of R302.2.1
+      item 4 (orsc.2023.summary-of-amendments.txt#L84-L86): wall build-up, no ground.
+  "302.2.1":
+    outcome: design
+    note: >-
+      Oregon R302.2.1, townhouse separation wall assemblies (two 1-hour walls, a "modified" or common
+      2-hour wall, or a listed assembly), printed in full at orsc.2023.summary-of-amendments.txt#L59-L88:
+      wall build-up between units, which the factory-built pod meets by construction.
+  "302.2.1.1":
+    outcome: other_path
+    note: >-
+      Oregon R302.2.1.1 (orsc.2023.summary-of-amendments.txt#L89-L92): the separation wall may drop to
+      1 hour with an NFPA 13D sprinkler system. Sprinklers are not assumed.
+  "302.2.2":
+    outcome: other_building
+    note: >-
+      Oregon R302.2.2 (orsc.2023.summary-of-amendments.txt#L93-L99): mixed occupancies are not permitted
+      in townhouses. The pod is four homes and nothing else. The struck "R302.2.2" in R302.2 is the IRC's
+      common-wall section, not adopted (#L58).
+  "302.2.3":
+    outcome: design
+    note: >-
+      Oregon R302.2.3 (orsc.2023.summary-of-amendments.txt#L100-L105): each townhouse gets its own utility
+      services, none run beneath or through another unit. Routing inside the building, no ground.
+  "302.2.5":
+    outcome: design
+    note: >-
+      Named only in the struck IRC tail of R302.2 (orsc.2023.summary-of-amendments.txt#L55-L56). Oregon's
+      2023 R302.2.5 is townhouse parapets (30 in above the roof, or a rated roof edge instead): roof
+      construction, no ground.
+  "302.2.6.1":
+    outcome: design
+    note: >-
+      Oregon R302.2.6.1, roof/ceiling assemblies meeting the townhouse separation walls (rated sheathing
+      4 ft either side of the common line, or a rated upper ceiling), named at
+      orsc.2023.summary-of-amendments.txt#L117 and #L130: roof construction, no ground.
+  "302.2.14":
+    outcome: other_building
+    note: >-
+      Oregon R302.2.14, named as the end of the range every townhouse is built to
+      (orsc.2023.summary-of-amendments.txt#L54-L55): accessibility applies where four or more contiguous
+      townhouses include a single-storey one. Every pod unit is two storeys, so it does not reach the
+      pod; the accessible-parking answer stays the OSSC 1108.7.2 chain the city layers cite.
+  "302.4.2.1":
+    outcome: design
+    note: >-
+      Oregon R302.4.2.1, membrane penetrations (electrical boxes and the like) in townhouse rated walls,
+      named at orsc.2023.summary-of-amendments.txt#L70-L71: wall detailing, no ground.

@@ -82,7 +82,7 @@ def test_nobody_measuring_leaves_the_check_unrun() -> None:
 def test_a_zone_asking_no_glass_still_holds_the_door_walls() -> None:
     # FOLLOWUPS 226: the pod's door walls carry doors in every zone, so ORSC
     # Table R302.1 (no opening under 3 ft, flats/provenance/docs/or/
-    # orsc.2021.significant-changes.txt#L40) is read with no glass rule too;
+    # orsc.2023.summary-of-amendments.txt#L35) is read with no glass rule too;
     # the bridge measures only the door walls there (door_wall_ft).
     near = run(facts(wall_opening_gap_ft=2.0, wall_opening_tried=True), rules(wall_opening_min_ft=3))
     assert check(near, WALL_OPENINGS).verdict is Verdict.fails

@@ -1,0 +1,192 @@
+R302.1 Exterior walls. Construction, projections, openings and penetrations of exterior walls  of dwellings and accessory
+structures accessory buildings shall comply with Table R302.1(1); or dwellings equipped throughout with an automatic sprinkler
+system installed in accordance with Section P2904 shall comply with Table R302.1(2) . Where multiple detached dwellings are
+located on a single lot, each detached dwelling shall comply independently with Table R302.1.
+Exceptions:
+1. Walls, projections, openings or penetrations in walls perpendicular to the line used to determine the fire separation
+distance.
+2. Walls of individual dwelling units and their accessory structures located on the same lot.
+3. Detached nonhabitable accessory structures tool sheds and storage sheds, playhouses and similar structures  exempted
+from permits are not required to provide wall protection based on location on the lot. Projections beyond the exterior
+wall shall not extend over the lot line.
+4. Detached garages accessory to a dwelling located within 2 feet (610 mm) of a lot line are permitted to have roof eave
+projections not exceeding 4 inches (102 mm).
+5. Foundation vents installed in compliance with this code are permitted.
+6. Attached decks that are exempt from permits by Section R105.2. All other attached decks shall be considered projections
+for compliance with Table R302.1.
+TABLE R302.1(1)
+EXTERIOR WALLS
+EXTERIOR WALL ELEMENT MINIMUM
+FIRE-RESISTANCE RATING
+MINIMUM FIRE SEPARATION
+DISTANCE PROVIDED
+Walls Fire-resistance rated
+1 hour—tested in accordance with ASTM E119,
+UL 263 or Section 703.3 of the International
+Building Code with exposure from both sides
+< 3 0 feet
+Not fire-resistance rated 0 hours ≥ 3 5 feet
+Projections
+Not allowed N/A < 2 feet
+Fire-resistance rated 1 hour on the underside, or heavy timber, or fire-
+retardant-treated wooda, b ≥ 2 feet to < 3 5 feet
+Not fire-resistance rated 0 hours ≥ 3 5 feet
+Openings in walls
+Not allowed N/A < 3 feet
+25% maximum of wall area 0 hours 3 feet
+Unlimited 0 hours ≥ 3 5 feet
+Penetrations All Comply with Section R302.4 < 3 feet
+None required ≥ 3 feet
+For SI: 1 foot = 304.8 mm. NA = Not Applicable.
+a. The fire-resistance rating shall be permitted to be reduced to 0 hours on the underside of the eave overhang if fireblocking is provided from the wall
+top plate to the underside of the roof sheathing. Fireblocking shall consist of not less than two layers of two-inch nominal lumber.
+b. The fire-resistance rating shall be permitted to be reduced to 0 hours on the underside of the rake overhang where gable vent openings are not installed.
+c. For the purposes of this table, attached decks that are not exempted by Section R105.2 shall be considered projections.
+IRC Table R302.1(2) Exterior Walls—Dwellings with Fire Sprinklers. …Not adopted.
+
+Page 39 of 205
+
+R302.2 Townhouses. Each townhouse shall be considered a
+separate building and shall adjoin or have access to a yard,
+street, alley or public way on not less than two sides. The
+centerline of an adjoining public way shall be considered an
+adjacent lot line. Walls separating Each townhouse units shall
+be constructed in accordance with Section s R302.2.1 through
+R302.2.14 or R302.2.2 and shall comply with Sections 302.2.3
+through 302.2.5.
+IRC R302.2.1 Double walls. …Not adopted.
+IRC R302.2.2 Common walls. …Not adopted.
+R302.2.1 Townhouse separation wall assemblies.
+Townhouses shall be separated by 2-hour fire-resistance-rated
+wall assemblies in accordance with one of the following
+requirements:
+1. Two 1-hour fire-resistance-rated firewalls, one on each
+side of the common lot line  as shown in Figures
+R302.2.1(1) and R302.2.1(2).
+2. A common “modified” 2 -hour fire -resistance-rated
+firewall centered over the common lot line as shown in
+Figures R302.2.1(3) and R302.2.1(4). Plumbing or
+mechanical equipment ducts or vents are not permitted
+in the cavity of the “modified” 2 -hour wall, except as
+specifically detailed in Section R302.4.2.1. Electrical
+installations shall be instal led in accordance with the
+Electrical Code. Penetrations of electrical outlet boxes
+shall be in accordance with Section R302.4.
+3. A common 2-hour fire-resistance-rated wall. Plumbing or
+mechanical equipment ducts or vents are not permitted in
+the cavity of the common 2-hour fire-resistance-rated wall.
+Electrical installations shall be installed in accordance with
+the Electrical Code. Penetrations of electrical outlet boxes
+shall be in accordance with Section R302.4.
+Exception: A common 2 -hour fire -resistance-rated
+wall is not permitted in townhouses that are separated
+by a real lot line.
+4. Listed and tested assemblies that provide an equivalent
+fire-resistance rating in accordance with ASTM E119,
+UL 263 or Section 703.2.2 of the Building Code.
+Exception: Privacy walls may be constructed of
+heavy timber construction.
+R302.2.1.1 Sprinkler protection. Townhouse separation wall
+assemblies shall be permitted to be reduced to 1 -hour fire-
+resistance-rated wall assemblies where an automatic fire
+sprinkler system is installed in accordance with NFPA 13D.
+R302.2.2 Mixed occupancies.  Mixed occupancies are not
+permitted in townhouses. Such buildings shall be designed and
+constructed in accordance with the requirements set forth for
+mixed occupancies or live/work units in the Building Code.
+Exception: Private garages and carports attached to
+townhouses and totaling not more than 1,000 square feet
+(92.9 m²) in area per individual townhouse.
+R302.2.3 Utilities for townhouses.  Shared or common -use
+utilities shall not run beneath a townhouse. Separate utility
+services shall be supplied to each individual townhouse.
+Utilities serving an individual townhouse shall not run
+beneath another separate townhouse and shall not run through
+the attic of another separate townhouse.
+R302.2.4 R302.2.3 Fire-resistance-rated continuity. The fire-
+resistance-rated wall or assembly separating  townhouses
+townhouse units shall be continuous from the foundation to the
+underside of the roof sheathing, deck or slab. The fire-resistance
+rating shall extend the full length of the wall or assembly,
+including wall extensions through and separating attached
+enclosed accessory structures. The fire-resistance-rated walls
+shall be in accordance with the following:
+1. Exterior walls and common townhouse separation walls
+shall be continuous from the foundation to the underside
+of the roof sheathing where the roof/ceiling assembly is
+constructed in accordance with Section R302.2.6.1. The
+common townhouse separation wall shall extend to
+completely separate adjacent townhouses and any
+attached accessory structures.
+2. Privacy walls separating porches and decks without a
+cover shall be continuous from the foundation to the top
+of the guard and have a height of not less than 3 feet (914
+mm) above the porch or deck finish floor elevation. The
+privacy wall shall extend to the farthest point of the porch
+or deck.
+3. Privacy walls separating porch and deck coverings shall
+be continuous from the foundation to the underside of the
+roof sheathing where the roof/ceiling assembly is
+constructed in accordance with Section R302.2.6.1. The
+privacy wall shall extend to the farthest point of the porch
+covering.
+4. Fire-resistance-rated gypsum wallboard used in exterior
+walls, privacy walls and common townhouse separation
+walls shall be continuous behind building elements such
+as showers, bathtubs, cabinets, chases, soffits, electrical
+panels and stair stringers.
+Exception: Gypsum board may be omitted behind stair
+stringers, provided that the stringers are constructed of one
+of the following:
+1. Solid sawn dimensional lumber of not less than 3 inches
+(76 mm) nominal thickness where used in conjunction
+with two 1-hour fire-resistance-rated wall assemblies as
+shown in Figure R302.2.4 (Detail A).
+2. Solid sawn dimensional lumber of not less than 4.5
+inches (114 mm) nominal thickness where used in
+conjunction with a 2 -hour fire-resistance-rated wall
+assembly as shown in Figure R302.2.4 (Detail B).
+3. Engineered wood systems that have been tested and
+listed for equivalent burning characteristics.
+
+Page 40 of 205
+
+For SI: 1 inch = 25.4 mm.
+a. Where not otherwise indicated, wall assembly details shall be in accordance with ASTM E119, UL 263 or
+Section 703.3 of the Building Code.
+FIGURE R302.2.1(1)
+TWO 1-HOUR FIREWALLS PERPENDICULAR TO COMMON LOT LINEa
+
+For SI: 1 inch = 25.4 mm.
+a. Where not otherwise indicated, wall assembly details shall be in accordance with ASTM E119, UL 263 or Section
+703.3 of the Building Code.
+FIGURE R302.2.1(1)
+TWO 1-HOUR FIREWALLS PERPENDICULAR TO COMMON LOT LINEa
+
+Page 41 of 205
+
+For SI: 1 inch = 25.4 mm.
+a. Where not otherwise indicated, wall assembly details shall be in accordance with ASTM E119, UL 263 or Section
+703.3 of the Building Code.
+FIGURE R302.2.1(2)
+TWO 1-HOUR FIREWALL PARALLEL TO COMMON LOT LINEa
+
+For SI: 1 inch = 25.4 mm.
+a. Where not otherwise indicated, wall assembly details shall be in accordance with ASTM E119, UL 263 or Section
+703.3 of the Building Code.
+FIGURE R302.2.1(3)
+"MODIFIED" 2-HOUR FIREWALL PERPENDICULAR TO COMMON LOT LINEa
+
+Page 42 of 205
+
+For SI: 1 inch = 25.4 mm.
+a. Where not otherwise indicated, wall assembly details shall be in accordance with ASTM E119, UL 263 or Section
+703.3 of the Building Code.
+FIGURE R302.2.1(4)
+"MODIFIED" 2-HOUR FIREWALL PARALLEL TO COMMON LOT LINEa
+
+For SI: 1 inch = 25.4 mm.
+FIGURE R302.2.4
+STRINGER PENETRATIONS OF FIREWALL AT COMMON LOT LINE
+
+Page 43 of 205
