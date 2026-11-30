@@ -704,7 +704,7 @@ def _sunk(s, to_y: float):
 
 @pytest.mark.parametrize("width, lifted", [(200.0, True), (80.0, False)])
 def test_a_building_drawn_out_of_reach_is_turned_where_the_hose_reaches(
-    corpus, policies, width, lifted
+    corpus, policies, monkeypatch, width, lifted
 ) -> None:
     """FOLLOWUPS 39 (Steph 2026-10-04): the drawing stands the building at
     the fit's angle, and on a lot with room the hose may miss it there
@@ -721,6 +721,12 @@ def test_a_building_drawn_out_of_reach_is_turned_where_the_hose_reaches(
     angles = angles_for(lot.front_bearings, step_deg=30.0)
     fitter = Fitter(s.envelope.geom, angles, ground=s.envelope.ground)
     sunk = _sunk(s, 240.0 - 50.0 - max(p[1] - Y0 for p in s.drawing["building"]))
+    # The turn alone: RM1 asks this lot for more homes than four, and since
+    # that miss no longer stops the same-angle placement retry (FOLLOWUPS
+    # 68) the retry would stand the sunk building back at the street first.
+    from flats.ingest import quadfit
+
+    monkeypatch.setattr(quadfit, "FIRE_RETRY_MAX_ACRES", 0.0)
     got = fire_checked(sunk, lot, None, policy=policies[0], relief=policies[1], fitter=fitter)
     if lifted:
         assert got.facts.fire_route_ft <= 150.0
@@ -731,6 +737,27 @@ def test_a_building_drawn_out_of_reach_is_turned_where_the_hose_reaches(
         assert got.facts.fire_route_ft > 150.0
         assert got.drawing["building"] == sunk.drawing["building"]
         assert check(got.screening, "fire_access_ft").verdict is Verdict.fails
+
+
+def test_a_deep_drawn_building_with_a_density_miss_is_stood_back_at_the_street(
+    corpus, policies
+) -> None:
+    """FOLLOWUPS 68: the same narrow lot, its building sunk 190 ft deep and
+    RED on the hose, misses RM1's minimum density as well -- never a wall.
+    No other angle holds the plan, but the same-angle placement retry runs
+    past the density miss and stands the building back within reach."""
+    from flats.fit.angles import angles_for
+    from flats.fit.rectangle import Fitter
+
+    lot = lot_from_row(_deep_lot(80.0, 240.0), corpus.layers)
+    (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+    fitter = Fitter(s.envelope.geom, angles_for(lot.front_bearings, step_deg=30.0), ground=s.envelope.ground)
+    sunk = _sunk(s, 240.0 - 50.0 - max(p[1] - Y0 for p in s.drawing["building"]))
+    got = fire_checked(sunk, lot, None, policy=policies[0], relief=policies[1], fitter=fitter)
+    assert check(got.screening, "min_density_du_per_acre").verdict is Verdict.fails
+    assert got.facts.fire_route_ft <= 150.0
+    assert max(p[1] for p in got.drawing["building"]) < Y0 + 120.0
+    assert check(got.screening, "fire_access_ft").verdict is Verdict.passes
 
 
 def test_a_probe_that_reads_only_the_fit_draws_nothing_and_walks_no_hose(corpus, policies) -> None:
@@ -1188,6 +1215,144 @@ def test_fire_retry_never_moves_the_court_toward_the_street(
         assert got.drawing["building"] == moved
         assert got.facts.fire_route_ft == 120.0
         assert got.signed.colour is Colour.yellow
+
+
+def _density_missed(monkeypatch):
+    """Every screen reads a minimum density missed, as on the big lots the
+    density floor bites (FOLLOWUPS 68): a ``min_density_du_per_acre``
+    check that fails, beside whatever the screen answered."""
+    import dataclasses
+
+    from flats.ingest import quadfit
+
+    original_screen = quadfit.screen
+
+    def missed(*args, **kwargs):
+        result = original_screen(*args, **kwargs)
+        others = tuple(c for c in result.checks if c.check != "min_density_du_per_acre")
+        density = dataclasses.replace(
+            next(c for c in others if c.check == "fit_ft"),
+            check="min_density_du_per_acre",
+            verdict=Verdict.fails,
+        )
+        return dataclasses.replace(result, checks=(*others, density))
+
+    monkeypatch.setattr(quadfit, "screen", missed)
+
+
+@pytest.mark.parametrize("wall", [False, True])
+def test_a_minimum_density_missed_does_not_stop_the_fire_retry(
+    corpus, policies, monkeypatch, wall
+) -> None:
+    """FOLLOWUPS 68 (Portland 1S2E20DB  -04000, 1S2E10DA  -03400,
+    1S2E11CB  -06900): the placement retry ran only where every check bar
+    the hose's passed, and a big lot misses the minimum density -- never a
+    wall (Steph 2026-10-02), the big-lot flag only. The retry runs past it
+    and keeps the next placement within reach, the density miss still
+    there. Where a density miss IS a wall (a use conditioned on it, with
+    :data:`USE_DENSITY_MISS_IS_WALL` on), the plan stays where it was."""
+    import dataclasses
+
+    from flats.ingest import quadfit
+
+    from flats.fit.rectangle import Fitter
+
+    lot, s, _ = _placement_retry_case(corpus, policies)
+    s = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=0.0))
+    fitter = Fitter(s.envelope.geom, (0.0,), ground=s.envelope.ground)
+    first = Polygon(s.drawing["building"])
+    monkeypatch.setattr(
+        fire, "route_ft", lambda building, *_a, **_k: 190.0 if building.equals(first) else 120.0
+    )
+    _density_missed(monkeypatch)
+    if wall:
+        monkeypatch.setattr(quadfit, "_soft_floor", lambda *_a, **_k: False)
+    base = _coloured(s, Triage.green)
+
+    got = fire_checked(base, lot, None, policy=policies[0], relief=policies[1], fitter=fitter)
+
+    assert check(got.screening, "min_density_du_per_acre").verdict is Verdict.fails
+    if wall:
+        assert got.drawing["building"] == base.drawing["building"]
+        assert check(got.screening, "fire_access_ft").verdict is Verdict.fails
+        return
+    assert got.drawing["building"] != base.drawing["building"]
+    assert got.facts.fire_route_ft == 120.0
+    assert check(got.screening, "fire_access_ft").verdict is Verdict.passes
+
+
+@pytest.mark.parametrize("already_there", [True, False])
+def test_fire_retry_may_keep_a_court_the_drawing_already_stood_in_a_front_yard(
+    corpus, policies, monkeypatch, already_there
+) -> None:
+    """FOLLOWUPS 68 (Portland 1S2E20DB  -04000, a 633 ft through lot): the
+    drawing kept stands its court in a front yard -- every placement faces
+    one end's yard -- and the building 300 ft back, RED on the hose. A
+    placement the hose reaches whose court is in a front yard too trades
+    nothing: it is kept, and the court's hold (COURT_FRONT_YARD) reads the
+    drawing kept. Where the drawing kept the court out, the same move is
+    still refused (Milwaukie 12E30CD04700)."""
+    import dataclasses
+
+    from flats.ingest import quadfit
+
+    lot, s, fitter = _placement_retry_case(corpus, policies)
+    base = _coloured(s, Triage.green)
+    ring, court = base.drawing["building"], base.drawing["court"]
+    b_front = min(y for _, y in ring)
+    c_front, c_back = min(y for _, y in court), max(y for _, y in court)
+    depth = c_back - c_front
+
+    def ahead(lift: float) -> dict:
+        moved = [[x, y + depth + 5.0 + lift] for x, y in ring]
+        return {
+            **base.drawing,
+            "building": moved,
+            "court": [[x, y - c_front + b_front + lift] for x, y in court],
+        }
+
+    candidate = ahead(0.0)
+    if already_there:
+        base = dataclasses.replace(base, drawing=ahead(60.0))
+    streets = tuple((e.x1, e.y1, e.x2, e.y2) for e in lot.edges.edges if e.cls.value == "front")
+    assert quadfit._court_street_side(candidate, streets)
+    assert quadfit._court_street_side(base.drawing, streets) is already_there
+    candidate_polygon = Polygon(candidate["building"])
+
+    real_drawing_for = quadfit.drawing_for
+
+    def drawing_for(screened, fitter, *, listing=None, where=None, **kwargs):
+        if listing is not None:
+            listing.append("candidate")
+            return None
+        if where == "candidate":
+            return candidate
+        return real_drawing_for(screened, fitter, where=where, **kwargs)
+
+    monkeypatch.setattr(quadfit, "drawing_for", drawing_for)
+    monkeypatch.setattr(
+        fire, "route_ft", lambda building, *_a, **_k: 120.0 if building.equals(candidate_polygon) else 190.0
+    )
+    monkeypatch.setattr(
+        quadfit, "_turned_for_fire", lambda current, *_args, **_kwargs: (current, 190.0)
+    )
+    # The move is measured where it stands on the drawn-plan checks
+    # elsewhere (FOLLOWUPS 160); here only the court's side is in question.
+    monkeypatch.setattr(
+        quadfit, "_redrawn", lambda out, drawn, **_k: dataclasses.replace(out, drawing=drawn)
+    )
+
+    got = fire_checked(base, lot, None, policy=policies[0], relief=policies[1], fitter=fitter)
+
+    if already_there:
+        assert got.drawing["building"] == candidate["building"]
+        assert got.facts.fire_route_ft == 120.0
+        held = quadfit.court_yard_checked(got, policy=policies[0], relief=policies[1])
+        assert held.facts.court_front_yard
+        assert "COURT_FRONT_YARD" in held.signed.reasons or held.signed.triage is not Triage.green
+    else:
+        assert got.drawing == base.drawing
+        assert got.facts.fire_route_ft == 190.0
 
 
 # --- FOLLOWUPS 160: a moved plan is measured again where it stands ------------

@@ -313,12 +313,14 @@ from flats.score.screen import (
     STREET_RANK_UNKNOWN,
     STREET_UNCONFIRMED,
     STRIP_FIELD,
+    MIN_DENSITY_CHECKS,
     LotFacts,
     Screening,
     Triage,
     _beside_beyond,
     _court_beyond_rear,
     _fix,
+    _soft_floor,
     fire_reach_ft,
     fit_for,
     screen,
@@ -9299,7 +9301,8 @@ def fire_checked(
     and the route misses, the plan is drawn once more at the fronts a truck
     can reach (``fitter``), and kept where the building fits there and the
     hose reaches it sooner: the same fit, the end the developer would
-    build at. Where the selected placement misses only on fire reach, the bounded
+    build at. Where the selected placement misses only on fire reach (a
+    minimum density missed aside, never a wall: FOLLOWUPS 68), the bounded
     fitting placements are listed at the angle the drawing stands at, where a
     step before this one turned it off the fit's (:func:`_drawn_angle`,
     FOLLOWUPS 163; held there to what kept the drawing at that angle,
@@ -9311,7 +9314,8 @@ def fire_checked(
     again where it stands on every drawn-plan check (:func:`_redrawn`,
     FOLLOWUPS 160); the first that reaches and keeps
     every other check unchanged is kept, never one that stands its court
-    in a yard :func:`court_yard_lines` names (:func:`_court_street_side`).
+    in a yard :func:`court_yard_lines` names (:func:`_court_street_side`)
+    where the drawing it moves kept the court out of every such yard.
     If none passes, the existing other-angle
     retry follows unchanged: the plan is drawn at the fit's other angles
     (:func:`_turned_for_fire`) and kept at one the hose reaches.
@@ -9443,16 +9447,33 @@ def fire_checked(
         return dataclasses.replace(out, screening=result, signed=shadow, facts=facts)
 
     out = screened(s, route)
+
+    def others_pass(screening: Screening) -> bool:
+        # Every check bar the hose's passes -- a minimum density missed
+        # aside: it is never a wall (Steph 2026-10-02, :func:`_soft_floor`),
+        # only the big-lot flag, and a building stood elsewhere on the lot
+        # misses it the same. Held to it, the retry never ran on exactly the
+        # big lots whose drawing stands deepest (FOLLOWUPS 68: Portland
+        # 1S2E20DB  -04000, 1S2E10DA  -03400, 1S2E11CB  -06900 RED on the
+        # hose alone). :func:`_retry_kept` still holds a moved plan to every
+        # other check as it was.
+        return all(
+            c.verdict is CheckVerdict.passes
+            or (
+                c.verdict is CheckVerdict.fails
+                and c.check in MIN_DENSITY_CHECKS
+                and _soft_floor(c.check, s.rules, False)
+            )
+            for c in screening.checks
+            if c.check != "fire_access_ft"
+        )
+
     def fire_only(screening: Screening) -> bool:
         fire_checks = [c for c in screening.checks if c.check == "fire_access_ft"]
         return (
             len(fire_checks) == 1
             and fire_checks[0].verdict is CheckVerdict.fails
-            and all(
-                c.verdict is CheckVerdict.passes
-                for c in screening.checks
-                if c.check != "fire_access_ft"
-            )
+            and others_pass(screening)
         )
 
     def fire_passed(screening: Screening) -> bool:
@@ -9460,11 +9481,7 @@ def fire_checked(
         return (
             len(fire_checks) == 1
             and fire_checks[0].verdict is CheckVerdict.passes
-            and all(
-                c.verdict is CheckVerdict.passes
-                for c in screening.checks
-                if c.check != "fire_access_ft"
-            )
+            and others_pass(screening)
         )
 
     if (
@@ -9967,8 +9984,14 @@ def _retry_kept(
     # A move that stands the court in a yard it may not use is
     # refused (Steph 2026-11-08; Milwaukie 12E30CD04700, fire_rp5):
     # the listing already holds none, and this reads the drawing
-    # itself on the plan's own yards (:func:`court_yard_lines`).
-    if court_in_front_yard(out, drawn):
+    # itself on the plan's own yards (:func:`court_yard_lines`) --
+    # where the drawing it moves kept the court out. A drawing that
+    # already stands its court there (a through lot whose every
+    # placement faces one end's yard) trades nothing by the move: the
+    # hold (:func:`court_yard_checked`, COURT_FRONT_YARD) reads the
+    # drawing kept, as the served-end redraw and the turn for the hose
+    # already allow (FOLLOWUPS 68, Portland 1S2E20DB  -04000).
+    if court_in_front_yard(out, drawn) and not court_in_front_yard(out):
         return None
     if turned:
         if (
