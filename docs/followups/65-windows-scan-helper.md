@@ -16,3 +16,26 @@
    /root/lockwatch.log, every 5 min since 2026-10-10).
 - Steph 2026-11-08 GO in principle: idle check from 1 AM every 10 min, process only if unused, stop at 10 AM; Steph can also message 'available' ad hoc. Research (shared design with rented machines, native vs WSL2) running -> ../vicinitideals-worktrees/compute-research.md; build after it.
 - RESEARCH DONE 2026-11-08: run in WSL2 (not native Windows -- memory guard Linux-only, maths libraries differ); ~half of 137 overnight; same job board as 46 (+1.5-2 days). Steph approves: WSL2 install (one reboot), 24 GB/12-14 thread cap, 1 AM scheduled task (+ wake from sleep?), PC awake overnight, 'lend now'/'stop now' shortcuts. [Steph] OFFERED: start with the PC first.
+- Steph 2026-11-29: widen to a small home pool -- spare laptop (i7-13620H, 16 threads, 16 GB) and micro PC (i7-8700T,
+  12 threads, 16 GB) on Linux, plus a manual "compute mode" toggle on the main PC (kill non-critical loads, take chunks
+  in long blocks: overnight / away). Coordinator view: no new cluster manager and no Slurm/Kubernetes; HTCondor is the
+  off-the-shelf fit (made for borrowing desktops while the owner is away) but our one job type fits this item's own
+  chunk board. Rules: helpers only ever take restartable read-only chunks of a bound (never release/promote/DB);
+  every part stamped with machine, code sha and data-snapshot hash, refused on mismatch; a chunk not back in time
+  returns to 137; proof run identical to 137 per machine. Micro PC may instead take over the ci-runner (138) job to
+  free the host. Memory upgrades declined (RAM ~$500/32 GB). Waits on Steph: go, Linux installs.
+- Steph 2026-11-29 (2): compute mode OFF drops to a low rate, never to zero -> design for stragglers: small batches, and
+  the boss re-hands a slow machine's unstarted batches to faster ones. Tools asked about: Ray Core (Python-native tasks,
+  retries, nodes join/leave; Windows weak -> run in WSL2/Linux), Nomad (general job scheduler, node drain/eligibility
+  fits a toggle, but coarse jobs). Coordinator lean: Celery workers on the existing Redis (already in the stack;
+  --autoscale min/max and remote pool_grow/pool_shrink map to low rate / spike), Ray second. Pixel 10 Pro XL idea: ARM +
+  heavy thermal throttling + Android Linux VM memory cap + ARM-vs-x86 identical-answer proof -> not worth it now.
+  Steph checking the micro PC and other machines.
+- 2026-11-29 Ray docs read (walkthrough, key concepts, fault tolerance, install): Ray covers things the home-grown board
+  would have to build -- runtime_env ships the exact code snapshot to each node (version match by construction), a
+  per-node memory monitor kills and retries a task before the machine runs out (our two PC crashes), automatic retry on
+  worker/node death, per-node CPU/memory accounting, a dashboard. Gaps: Windows multi-node "experimental and untested"
+  (main PC via WSL2), head node costs ~1-2 GB (put it on the micro PC, not the host), per-node CPU count is set at node
+  start (low/spike = restart the node or cap our own submissions), no speculative re-run of stragglers (small batches +
+  ray.wait), cluster ports LAN-only with token auth (default from 2.61). Revised lean: Ray first, Celery fallback;
+  decide on a one-batch trial across 137 + laptop.

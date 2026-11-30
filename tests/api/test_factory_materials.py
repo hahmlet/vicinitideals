@@ -1,0 +1,379 @@
+"""The Materials view under a plan (Factory-Sim, DECISIONS O-pages): publish, read, edit, who may edit.
+
+The frozen Materials & Suppliers page (tests/fixtures/factory) is loaded for
+pod80x25@3 as the import command does; the page then shows its order total, its
+items and its site box, and every edit the old page allowed works for the editor
+account and for no one else. A plan with nothing published, and any other
+version of the plan, shows nothing to adjust.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.factory import store
+from app.factory.access import is_editor
+from app.factory.materials import Book, money
+from app.models.factory import FactoryMaterialDoc
+from scripts.factory_materials_import import load, read_frozen, summary
+from tests.conftest import seed_org, set_client_auth
+
+pytestmark = pytest.mark.asyncio
+
+KEY = "pod80x25@3"
+URL = f"/flats/plans/{KEY}/materials"
+BUNDLE = Path(__file__).resolve().parents[1] / "fixtures" / "factory" / "materials-pod80x25@3.json"
+HX = {"HX-Request": "true"}
+
+
+def _bundle() -> dict:
+    return json.loads(BUNDLE.read_text(encoding="utf-8"))
+
+
+async def _user(client: AsyncClient, session: AsyncSession, *, editor: bool):
+    _org, user = await seed_org(session)
+    user.email = settings.factory_editor_email if editor else f"someone-{user.id.hex[:6]}@example.com"
+    user.email_verified = True
+    await session.commit()
+    set_client_auth(client, user.id)
+    return user
+
+
+async def _loaded(session: AsyncSession) -> None:
+    await load(session, KEY, _bundle(), source="test bundle")
+    await session.commit()
+
+
+def _state(html: str) -> dict[str, str]:
+    """The hidden view state a swap hands back (open items, their option order)."""
+    out = {}
+    for name in ("view", "open", "order"):
+        m = re.search(rf'name="{name}" value="([^"]*)"', html)
+        out[name] = m.group(1).replace("&#34;", '"').replace("&quot;", '"') if m else ""
+    return out
+
+
+async def _post(client: AsyncClient, data: dict, state: dict | None = None) -> str:
+    r = await client.post(URL + "/ws", data={**(state or {}), **data}, headers=HX)
+    assert r.status_code == 200, r.text[:300]
+    return r.text
+
+
+async def _docs(session: AsyncSession, coll: str) -> dict[str, dict]:
+    session.expire_all()
+    return (await store.get_docs(session, KEY))[coll]
+
+
+async def _book(session: AsyncSession) -> Book:
+    session.expire_all()
+    book = await store.load_book(session, KEY)
+    assert book is not None
+    return book
+
+
+# --- nothing published --------------------------------------------------------------------
+
+
+async def test_a_plan_with_nothing_published_shows_nothing_to_adjust(client, session):
+    await _user(client, session, editor=True)
+    r = await client.get(URL)
+    assert r.status_code == 200
+    assert "Nothing to adjust" in r.text
+    assert 'id="mat-ws"' not in r.text
+    assert (await client.get(URL + "/ws")).status_code == 404
+    assert (await client.get(URL + ".csv")).status_code == 404
+
+
+async def test_an_unknown_plan_is_a_404(client, session):
+    await _user(client, session, editor=True)
+    r = await client.get("/flats/plans/nosuch@1/materials")
+    assert r.status_code == 404
+    assert "There is no plan called nosuch@1" in r.text
+
+
+async def test_the_plan_page_links_to_its_materials(client, session):
+    await _user(client, session, editor=False)
+    r = await client.get(f"/flats/plans/{KEY}")
+    assert r.status_code == 200
+    assert f'href="/flats/plans/{KEY}/materials"' in r.text
+
+
+# --- the frozen page, loaded -----------------------------------------------------------------
+
+
+async def test_loaded_page_shows_the_frozen_order(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    book = await _book(session)
+    total, _ = book.totals(book.choose())
+    r = await client.get(URL)
+    assert r.status_code == 200
+    html = r.text
+    assert money(total) in html and money(total) == "$266,261.08"
+    assert "Order total, 4 homes" in html
+    assert "212 / 288" in html
+    assert 'id="mat-ws"' in html and "Changes save when you leave a field." in html
+    assert "+ Add option" in html
+    # the site container block and the mode help
+    assert "Leaves the factory in the box, of 556 cu ft" in html
+    assert "Each item goes to its cheapest option for this order" in html
+
+
+async def test_new_version_starts_empty(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    # pod80x25@2 is another version of the same plan: none of @3's choices are there
+    assert (await store.get_list(session, "pod80x25@2")) is None
+    docs = await store.get_docs(session, "pod80x25@2")
+    assert all(not v for v in docs.values())
+    r = await client.get("/flats/plans/pod80x25@2/materials")
+    assert r.status_code == 200 and "Nothing to adjust" in r.text
+
+
+async def test_someone_else_sees_it_read_only_and_cannot_save(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=False)
+    r = await client.get(URL)
+    assert r.status_code == 200
+    assert "You can view this page but not change it." in r.text
+    assert "+ Add option" not in r.text
+    assert re.search(r'id="homes"[^>]*disabled', r.text)
+    before = await _docs(session, "settings")
+    html = await _post(client, {"act": "homes", "value": "8"})
+    assert "You can view this page but not change it." in html
+    html = await _post(client, {"act": "mode", "mode": "simple"})
+    assert "not change the mode" in html
+    html = await _post(client, {"act": "additem", "ni_cat": "x", "ni_item": "y"})
+    assert "Adding items needs edit access" in html
+    assert await _docs(session, "settings") == before
+    assert not await _docs(session, "custom")
+
+
+# --- viewing ---------------------------------------------------------------------------------
+
+
+async def test_views_filters_search_and_opening_an_item(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=False)
+    r = await client.get(URL + "/ws", params={"filter": "dormant"}, headers=HX)
+    assert "Not needed now" in r.text and ">41<" in r.text
+    r = await client.get(URL + "/ws", params={"q": "lum-01"}, headers=HX)
+    assert 'data-code="LUM-01"' in r.text and 'data-code="LUM-02"' not in r.text
+    r = await client.get(URL + "/ws", params={"q": "1"}, headers=HX)  # an item number matches exactly
+    assert 'data-code="LUM-01"' in r.text
+    r = await client.get(URL + "/ws", params={"filter": "none"}, headers=HX)
+    assert 'data-code="LUM-01"' not in r.text
+    r = await client.get(URL + "/ws", params={"view": "sup"}, headers=HX)
+    assert 'id="sup-view"' in r.text and "Contract Furnishings Mart" in r.text
+    r = await client.get(URL + "/ws", params={"toggle": "LUM-01"}, headers=HX)
+    assert 'class="detail"' in r.text and "How the quantity is counted" in r.text
+    st = _state(r.text)
+    assert json.loads(st["open"]) == ["LUM-01"] and "LUM-01" in json.loads(st["order"])
+    r = await client.get(URL + "/ws", params={**st, "toggle": "LUM-01"}, headers=HX)
+    assert json.loads(_state(r.text)["open"]) == []
+
+
+# --- editing ---------------------------------------------------------------------------------
+
+
+async def test_editor_changes_settings_and_prices(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    html = await _post(client, {"act": "homes", "value": "8"})
+    assert "Order total, 8 homes" in html
+    assert (await _docs(session, "settings"))["main"]["homes"] == 8
+    await _post(client, {"act": "homes", "value": "0"})  # refused, as the page did
+    assert (await _docs(session, "settings"))["main"]["homes"] == 8
+    await _post(client, {"act": "mode", "mode": "preferred"})
+    await _post(client, {"act": "tol", "value": "12.5"})
+    main = (await _docs(session, "settings"))["main"]
+    assert main["mode"] == "preferred" and main["tol"] == 12.5 and main["updatedAt"].endswith("Z")
+
+    book = await _book(session)
+    pick = book.choose()
+    x = pick["LUM-01"]
+    before, _ = book.totals(pick)
+    await _post(client, {"act": "opt", "id": x.option["id"], "f": "price", "value": "-1"})  # refused
+    await _post(client, {"act": "opt", "id": x.option["id"], "f": "price", "value": "0"})
+    book = await _book(session)
+    after, _ = book.totals(book.choose())
+    assert after == pytest.approx(before - x.cost.cost)
+
+
+async def test_editor_adds_and_removes_options_and_bulk_prices(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+    assert "Option added. Fill in the supplier and price." in html
+    focus = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html)
+    assert focus, "the new option's supplier field takes the cursor"
+    oid = focus.group(1)
+    assert json.loads(_state(html)["open"]) == ["LUM-01"]
+    opt = (await _docs(session, "options"))[oid]
+    assert opt["code"] == "LUM-01" and opt["kind"] == "single" and opt["price"] is None
+    st = _state(html)
+    html = await _post(client, {"act": "addbulk", "id": oid}, st)
+    bulk = [i for i, d in (await _docs(session, "options")).items() if d.get("of") == oid]
+    assert len(bulk) == 1 and f'data-focus="o-{bulk[0]}-bulkQty"' in html
+    html = await _post(client, {"act": "delopt", "id": oid}, st)
+    assert "Option and its bulk prices removed." in html
+    left = await _docs(session, "options")
+    assert oid not in left and bulk[0] not in left and len(left) == 544
+
+
+async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    await _post(client, {"act": "item", "code": "LUM-01", "f": "where", "value": "both"})
+    assert (await _docs(session, "items"))["LUM-01"]["where"] == "both"
+    site_code = next(iter(_bundle()["list"]["site"]["lines"]))
+    html = await _post(client, {"act": "site", "code": site_code, "value": "-2"})
+    assert "Site stock must be a number of 0 or more" in html
+    await _post(client, {"act": "site", "code": site_code, "value": "7"})
+    assert (await _docs(session, "items"))[site_code]["siteStock"] == 7
+    await _post(client, {"act": "site", "code": site_code, "value": ""})
+    assert (await _docs(session, "items"))[site_code]["siteStock"] is None
+
+    html = await _post(client, {"act": "delsup", "id": "hd"})
+    assert "still has buying options" in html
+    html = await _post(client, {"act": "addsup", "ns_name": "Local yard", "ns_rank": "", "ns_day": "Mon", "ns_win": "06:30"})
+    assert "Supplier added." in html
+    sups = await _docs(session, "suppliers")
+    new = next(i for i, d in sups.items() if d["name"] == "Local yard")
+    assert sups[new]["rank"] is None and sups[new]["day"] == "Mon"
+    await _post(client, {"act": "sup", "id": new, "f": "rank", "value": "6"})
+    assert (await _docs(session, "suppliers"))[new]["rank"] == 6
+    await _post(client, {"act": "delsup", "id": new})
+    assert new not in await _docs(session, "suppliers")
+
+    book = await _book(session)
+    n = book.next_number()
+    html = await _post(client, {"act": "additem", "ni_cat": "Electrical", "ni_item": "Extra box", "ni_qty": "3"})
+    assert f"Item {n} added." in html
+    (cid, c), = (await _docs(session, "custom")).items()
+    assert c["n"] == n and c["cat"] == "electrical" and c["qtyHome"] == 3 and c["base"] == "each"
+    book = await _book(session)
+    added = next(i for i in book.all_items() if i["code"] == f"custom/{cid}")
+    assert added["qtyPod"] == 12 and book.need(added) == 12
+
+
+async def test_csv_has_a_row_per_item(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=False)
+    r = await client.get(URL + ".csv")
+    assert r.status_code == 200
+    assert 'filename="pod-materials-cheapest.csv"' in r.headers["content-disposition"]
+    lines = r.text.split("\n")
+    assert lines[0].startswith("item_no,code,category,item,spec,single_unit,need_exact")
+    assert len(lines) == 289
+    assert lines[1].startswith('"1","LUM-01","lumber"')
+
+
+# --- the API -----------------------------------------------------------------------------------
+
+
+async def test_publish_takes_the_api_key_and_a_sound_list(client, session, api_key):
+    await _user(client, session, editor=True)
+    lst = _bundle()["list"]
+    r = await client.put(f"/api/factory/plans/{KEY}/materials/list", json=lst)
+    assert r.status_code == 403  # a browser session, even the editor's, does not publish
+    client.cookies.clear()
+    client.headers["X-API-Key"] = api_key
+    r = await client.put("/api/factory/plans/nosuch@1/materials/list", json=lst)
+    assert r.status_code == 404
+    r = await client.put(f"/api/factory/plans/{KEY}/materials/list", json={**lst, "units": 0})
+    assert r.status_code == 422
+    dup = {**lst, "items": lst["items"] + [lst["items"][0]]}
+    r = await client.put(f"/api/factory/plans/{KEY}/materials/list", json=dup)
+    assert r.status_code == 422 and "appears twice" in r.text
+    r = await client.put(f"/api/factory/plans/{KEY}/materials/list", json={**lst, "source": "Factory-Sim abc123"})
+    assert r.status_code == 200, r.text
+    assert r.json()["items"] == 288 and r.json()["dormant"] == 41 and r.json()["site_lines"] == 152
+    got = (await client.get(f"/api/factory/plans/{KEY}/materials/list")).json()
+    assert got["source"] == "Factory-Sim abc123" and len(got["items"]) == 288
+    # publishing again keeps Steph's documents
+    await store.put_doc(session, KEY, "suppliers", "hd", {"name": "HD"})
+    await session.commit()
+    assert (await client.put(f"/api/factory/plans/{KEY}/materials/list", json=lst)).status_code == 200
+    assert "hd" in (await client.get(f"/api/factory/plans/{KEY}/materials/db")).json()["suppliers"]
+
+
+async def test_read_api_gives_the_documents_and_the_order(client, session, api_key):
+    await _loaded(session)
+    client.headers["X-API-Key"] = api_key
+    db = (await client.get(f"/api/factory/plans/{KEY}/materials/db")).json()
+    assert len(db["options"]) == 544 and len(db["suppliers"]) == 5 and db["settings"]["main"]["homes"] == 4
+    order = (await client.get(f"/api/factory/plans/{KEY}/materials/order")).json()
+    assert order["settings"] == {"mode": "cheapest", "homes": 4, "tol": 5}
+    assert order["total"] == pytest.approx(266261.0804, abs=1e-6)
+    assert order["priced"] == 212 and len(order["items"]) == 288
+    eight = (await client.get(f"/api/factory/plans/{KEY}/materials/order", params={"homes": 8, "mode": "simple"})).json()
+    assert eight["settings"]["homes"] == 8 and eight["total"] > order["total"]
+    assert (await client.get(f"/api/factory/plans/{KEY}/materials/order", params={"mode": "x"})).status_code == 400
+    assert (await client.get("/api/factory/plans/pod80x25@2/materials/order")).status_code == 404
+    assert (await client.get("/api/factory/plans/bad key/materials/db")).status_code == 400
+
+
+async def test_reading_the_api_needs_a_key_or_a_session(client, session):
+    await _loaded(session)
+    client.headers.pop("X-API-Key", None)
+    r = await client.get(f"/api/factory/plans/{KEY}/materials/list")
+    assert r.status_code == 401
+
+
+# --- the import command and the editor check --------------------------------------------------
+
+
+async def test_import_refuses_to_overwrite_without_replace(session):
+    await _loaded(session)
+    with pytest.raises(RuntimeError, match="already has"):
+        await load(session, KEY, _bundle(), source="again")
+    await session.rollback()
+    got = await load(session, KEY, _bundle(), source="again", replace=True)
+    await session.commit()
+    assert got["items"] == 288 and got["db_options"] == 544
+    n = len((await session.execute(select(FactoryMaterialDoc).where(FactoryMaterialDoc.design_key == KEY))).all())
+    assert n == 544 + 5 + 1
+
+
+async def test_read_frozen_reads_the_page_and_its_documents(tmp_path: Path):
+    b = _bundle()
+    html = "<script>\nconst DATA = " + json.dumps(b["list"]) + ";\nconst DAYS = [];\n</script>"
+    (tmp_path / "materials-page-live.html").write_text(html, encoding="utf-8")
+    for coll in ("options", "suppliers", "settings", "items"):
+        (tmp_path / "materials" / coll).mkdir(parents=True)
+    (tmp_path / "materials" / "options" / "abc.json").write_text(json.dumps({"code": "LUM-01"}), encoding="utf-8")
+    (tmp_path / "materials" / "settings" / "main.json").write_text(json.dumps({"homes": 4}), encoding="utf-8")
+    (tmp_path / "materials" / "items" / "custom_zz.json").write_text(json.dumps({"where": "site"}), encoding="utf-8")
+    got = read_frozen(tmp_path)
+    assert summary(got)["items"] == 288 and got["db"]["options"] == {"abc": {"code": "LUM-01"}}
+    assert got["db"]["items"] == {"custom/zz": {"where": "site"}}
+
+
+async def test_only_the_editor_account_edits(session, monkeypatch):
+    _org, user = await seed_org(session)
+    user.email = "  " + settings.factory_editor_email.upper() + " "
+    user.email_verified = True
+    user.is_active = True
+    assert is_editor(user)
+    user.email_verified = False
+    assert not is_editor(user)
+    user.email_verified = True
+    user.is_active = False
+    assert not is_editor(user)
+    user.is_active = True
+    user.email = "someone@example.com"
+    assert not is_editor(user)
+    assert not is_editor(None)
+    monkeypatch.setattr(settings, "factory_editor_email", "someone@example.com")
+    assert is_editor(user)
+    monkeypatch.setattr(settings, "factory_editor_email", "")
+    assert not is_editor(user)

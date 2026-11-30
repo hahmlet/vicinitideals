@@ -167,8 +167,19 @@ async def test_logout_clears_cookie_and_redirects(
 # ---------------------------------------------------------------------------
 
 
-async def test_register_page_renders(client: AsyncClient) -> None:
+async def test_register_page_without_invite_is_refused(client: AsyncClient) -> None:
+    """Sign-up is invite-only: a bare /register shows no form."""
     resp = await client.get("/register")
+    assert resp.status_code == 403
+    assert "invit" in resp.text.lower()
+    assert 'action="/register"' not in resp.text
+
+
+async def test_register_page_renders_with_org_link(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    org, _ = await seed_org(session)
+    resp = await client.get("/register", params={"org": org.slug})
     assert resp.status_code == 200
     assert "password" in resp.text.lower()
 
@@ -433,3 +444,18 @@ async def test_check_slug_empty_returns_blank(
     )
     assert resp.status_code == 200
     assert resp.text == ""
+
+
+# ---------------------------------------------------------------------------
+# Network blocklist (settings.blocked_client_networks)
+# ---------------------------------------------------------------------------
+
+
+async def test_blocked_network_is_refused(client: AsyncClient, monkeypatch) -> None:
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "blocked_client_networks", "2.26.150.0/24")
+    blocked = await client.get("/login", headers={"CF-Connecting-IP": "2.26.150.154"})
+    assert blocked.status_code == 403
+    allowed = await client.get("/login", headers={"CF-Connecting-IP": "24.20.161.9"})
+    assert allowed.status_code == 200

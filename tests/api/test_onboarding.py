@@ -39,30 +39,29 @@ _HTMX = {"hx-request": "true"}
 # ---------------------------------------------------------------------------
 
 
-async def test_register_no_org_creates_user_without_org_id(
+async def test_register_without_invite_creates_nothing_and_sends_nothing(
     client: AsyncClient, session: AsyncSession
 ) -> None:
-    with patch("app.api.routers.auth_routes.send_verification_email", new=AsyncMock()):
+    """Invite-only (2026-11-30): a bare sign-up makes no account and no email."""
+    sender = AsyncMock()
+    with patch("app.api.routers.auth_routes.send_verification_email", new=sender):
         resp = await client.post(
             "/register",
             data={
-                "name": "New User",
-                "email": "newuser@example.com",
+                "name": "Test",
+                "email": "stranger@example.com",
                 "password": "password123",
                 "password_confirm": "password123",
             },
             follow_redirects=False,
         )
 
-    assert resp.status_code == 303
-    assert resp.headers["location"] == "/onboarding"
-
+    assert resp.status_code == 403
+    sender.assert_not_awaited()
     user = (
-        await session.execute(select(User).where(User.email == "newuser@example.com"))
+        await session.execute(select(User).where(User.email == "stranger@example.com"))
     ).scalar_one_or_none()
-    assert user is not None
-    assert user.org_id is None
-    assert user.membership_status == MembershipStatus.ACTIVE
+    assert user is None
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +158,7 @@ async def test_register_with_invite_token_marks_invite_accepted(
 async def test_register_duplicate_email_returns_error(
     client: AsyncClient, session: AsyncSession
 ) -> None:
-    _, existing = await seed_org(session)
+    org, existing = await seed_org(session)
     existing.email = "taken@example.com"
     await session.flush()
 
@@ -171,6 +170,7 @@ async def test_register_duplicate_email_returns_error(
                 "email": "taken@example.com",
                 "password": "password123",
                 "password_confirm": "password123",
+                "org_slug": org.slug,
             },
             follow_redirects=False,
         )

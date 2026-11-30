@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+import ipaddress
 import logging
 from pathlib import Path
 from typing import Any
@@ -9,7 +11,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import app as _pkg
@@ -129,6 +131,24 @@ def _resolve_client_ip(request: Request) -> str | None:
     if request.client is not None:
         return request.client.host
     return None
+
+
+@functools.lru_cache(maxsize=8)
+def _blocked_networks(raw: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    nets = []
+    for part in raw.split(","):
+        part = part.strip()
+        if part:
+            nets.append(ipaddress.ip_network(part, strict=False))
+    return tuple(nets)
+
+
+def _ip_in_networks(ip: str, networks: tuple) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in networks)
 
 
 def _has_valid_api_key(request: Request) -> bool:
@@ -594,6 +614,20 @@ def create_app() -> FastAPI:
 
         return await call_next(request)
 
+    # -----------------------------------------------------------------------
+    # Network blocklist — refuses clients whose Cloudflare-reported IP falls in
+    # settings.blocked_client_networks. Registered after the rate limiter so it
+    # runs before it (Starlette runs the last-registered middleware first).
+    # -----------------------------------------------------------------------
+    @app.middleware("http")
+    async def network_blocklist(request: Request, call_next):
+        networks = _blocked_networks(settings.blocked_client_networks)
+        if networks:
+            client_ip = _resolve_client_ip(request)
+            if client_ip and _ip_in_networks(client_ip, networks):
+                return PlainTextResponse("Forbidden", status_code=403)
+        return await call_next(request)
+
     for router in ROUTERS:
         app.include_router(router, prefix="/api")
 
@@ -636,6 +670,17 @@ def create_app() -> FastAPI:
     # Email ingest UI router — inbox and review pages, no /api prefix
     from app.api.routers.email_ingest import ui_router as email_ingest_ui_router
     app.include_router(email_ingest_ui_router)
+
+    # Factory pages (Factory-Sim, DECISIONS O-pages): the Materials view under
+    # each plan and its API. Ahead of ui_flats, whose catch-all
+    # /flats/{layer_id:path} would otherwise take /flats/plans/{key}/materials.
+    from app.api.routers.ui_factory import router as ui_factory_router
+    from app.api.routers.factory_api import router as factory_api_router
+    from app.api.routers.ui_factory_costs import router as ui_factory_costs_router
+    app.include_router(ui_factory_router)
+    app.include_router(factory_api_router)
+    # The Factory tab (running costs), /flats/factory -- also ahead of the catch-all.
+    app.include_router(ui_factory_costs_router)
 
     # FLATS page check — numbers against the printed page. Ahead of ui_flats,
     # whose catch-all /flats/{layer_id:path} would otherwise take /flats/check.
