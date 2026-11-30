@@ -40,6 +40,10 @@
 #             line. A yard not named takes no steps. Each figure must appear in
 #             the cited text (flats/tests/test_step_projections.py).
 #   kind:     steps (the default) / porch / silent, as above.
+#   when / unless: site facts (flats/rules/conditions.py) the sentence turns
+#             on. The row holds only where every `when` fact is measured True
+#             and every `unless` fact measured False; a fact not measured on
+#             the lot holds the row back, and its yards stay whole.
 #   cite:     the stored text, path under flats/provenance/docs#Lnn.
 #   quote:    the deciding words, verbatim (whitespace aside).
 #
@@ -125,6 +129,40 @@ jurisdictions:
       quote:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves and stormwater planters, they may not extend closer than 5 feet to a lot line abutting an RF – RM4 or RMP zoned lot."
         - "Stairways and wheelchair ramps that do not meet the standard of Subparagraph B.3.b below"
+        - "no more than 2-1/2 feet above the ground"
+  # 33.140.215.B.4 (EX; read 2026-11-29, FOLLOWUPS 214). Neither extension
+  # may reach the landscape buffer Table 140-3 puts on a line abutting an R
+  # zoned lot: 5 ft at the pod's wall height (16 or more), kept here on every
+  # side and rear line (no line's neighbour is read). Where the side or rear
+  # setback is 0 (a line abutting OS, C, E or I) the floor takes nothing.
+  # B.4.b(2), stairs "to one entrance on the street-facing facade", is not
+  # used: each face has several doors.
+    - id: pdx-33.140-low
+      zones: [EX]
+      up_to: "2-1/2 feet"
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+        side: {into: entire, from_line: "5 ft."}
+        rear: {into: entire, from_line: "5 ft."}
+      cite: "or/multnomah/portland/33.140.txt#L628-L629,L685-L687,L692-L693"
+      quote:
+        - "16 or more 10 ft. / 5 ft. @ L3 10 ft. / 5 ft. @ L3"
+        - "The following minor features of a building are allowed to extend into required building setbacks but may not project into the landscaped buffer required by Paragraph B.2:"
+        - "Uncovered decks, stairways, and wheelchair ramps that are no more than 2-1/2 feet above the ground may fully extend into a required building setback;"
+    - id: pdx-33.140-high
+      zones: [EX]
+      over: "2-1/2 feet"
+      yards:
+        front: {into: "20 percent of the depth of the setback"}
+        street_side: {into: "20 percent of the depth of the setback"}
+        side: {into: "20 percent of the depth of the setback", from_line: "5 ft."}
+        rear: {into: "20 percent of the depth of the setback", from_line: "5 ft."}
+      cite: "or/multnomah/portland/33.140.txt#L628-L629,L663-L665,L668-L669,L692-L693"
+      quote:
+        - "16 or more 10 ft. / 5 ft. @ L3 10 ft. / 5 ft. @ L3"
+        - "The following features of a building may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves, they may not project into the landscape buffer required by Paragraph B.2."
+        - "Decks, stairways, wheelchair ramps, and uncovered balconies not meeting the standard of subparagraph B.4.b.; and"
         - "no more than 2-1/2 feet above the ground"
 
   # The Portland pockets: PCC 33.110 as Multnomah County applies it.
@@ -235,6 +273,31 @@ jurisdictions:
       cite: "or/washington/hillsboro/12.50/12.50.130.txt#L7"
       quote:
         - "Minimum and maximum setback standards apply to all structures and portions of structures more than 24 inches above grade."
+    # 12.50.130.D.6 (read 2026-11-29): "Mixed-Use zones" are the zones with an
+    # MU prefix (12.01.200.B, cdc.12.01.general.txt#L97); UC-MU's prefix is UC.
+    # Porches, decks and stoops, no height limit (2026-11-27-steps-count-as-porch).
+    - id: hbo-12.50.130.D.6
+      kind: porch
+      zones: [MU-N, MU-C, MU-VTC]
+      yards:
+        front: {into: "4 feet"}
+        rear: {into: "4 feet"}
+      cite: "or/washington/hillsboro/12.50/12.50.130.txt#L93-L95"
+      quote:
+        - "In Mixed-Use zones only, structural building elements such as porches, decks, pergolas, balconies, and stoops may encroach by no more than 4 feet into a required front or rear setback"
+    # 12.65.130.B, inside the South Hillsboro Plan District only (12.65.020,
+    # "apply only within the South Hillsboro Plan District boundary"): the
+    # traced boundary decides (site fact south_hillsboro_plan_district).
+    - id: hbo-12.65.130.B
+      kind: porch
+      zones: all
+      when: [south_hillsboro_plan_district]
+      yards:
+        front: {into: "4 feet"}
+        rear: {into: "4 feet"}
+      cite: "or/washington/hillsboro/12.65/12.65.130.txt#L5-L6"
+      quote:
+        - "Within the South Hillsboro Plan District, structural building elements such as porches, decks, pergolas, balconies, and stoops may encroach by no more than 4 feet into a required front or rear setback"
 
   # CMC 18.150.010(E), read only in A-2, whose setbacks apply "Except as
   # provided in CMC § 18.150.010" (18.35/18.35.050.txt#L49). R-7, R-10 and CR
@@ -422,7 +485,7 @@ jurisdictions:
         rear: {into: "thirty-six inches", from_line: "three feet"}
       cite: "or/washington/king-city/kcc.16.80.general.txt#L137-L142"
       quote:
-        - "Open porches, decks or balconies not more than thirty-six inches in height and not covered by a roof or canopy, may extend or project a maxi- mum of thirty-six inches into a required yard area provided the yard area is not reduced to less than three feet."
+        - "Open porches, decks or balconies not more than thirty-six inches in height and not covered by a roof or canopy, may extend or project a maxi-mum of thirty-six inches into a required yard area provided the yard area is not reduced to less than three feet."
     # Kingston Terrace takes 16.80 too (kingston-terrace#L56-L59); its front
     # is left to the stairs' own sentence (16.114.060.C.6.a), cautious.
     - id: kc-16.80.060.B.2-kt
@@ -435,7 +498,7 @@ jurisdictions:
         rear: {into: "thirty-six inches", from_line: "three feet"}
       cite: "or/washington/king-city/kcc.16.80.general.txt#L137-L142"
       quote:
-        - "Open porches, decks or balconies not more than thirty-six inches in height and not covered by a roof or canopy, may extend or project a maxi- mum of thirty-six inches into a required yard area provided the yard area is not reduced to less than three feet."
+        - "Open porches, decks or balconies not more than thirty-six inches in height and not covered by a roof or canopy, may extend or project a maxi-mum of thirty-six inches into a required yard area provided the yard area is not reduced to less than three feet."
     - id: kc-16.114.060.C.6.a
       zones: [KTTC, KTBB, KTC, KTRC]
       over: "eighteen inches"
@@ -547,6 +610,40 @@ jurisdictions:
       cite: "or/clackamas/wilsonville/4.planning.txt#L4984,L5006,L5021-L5023,L5030-L5031"
       quote:
         - "Porches, stoops, decks, canopies, balconies, bay windows, chimneys, awnings, and other building projections may encroach to within 8 ft. of the Public Way."
+  # CDC 38.060 (read 2026-11-29, FOLLOWUPS 214), every zone; neither E nor F
+  # applies in the Willamette Historic District (E.2, and F's last
+  # sentence), so both rows hold only where the traced district is measured
+  # False. E reaches the front, rear and "side yard": the street side is not
+  # read into it (F names the "street side setback area" apart). E's stop at
+  # a utility easement is the screen's assumed easement, which every street
+  # yard is floored at already. F's "(over 30 inches in height)" is read onto
+  # the stairs; a unit 30 inches or under takes E instead.
+  or/clackamas/west-linn:
+    - id: wl-38.060.E
+      kind: porch
+      zones: all
+      unless: [willamette_historic_district]
+      up_to: "30 inches"
+      yards:
+        front: {from_line: "five feet"}
+        rear: {from_line: "five feet"}
+        side: {from_line: "three feet"}
+      cite: "or/clackamas/west-linn/38.yards.txt#L55,L63"
+      quote:
+        - "Uncovered open porches, decks, or balconies, not more than 30 inches in height above grade and not covered by a roof or canopy, may extend or project into a required front or rear yard until the projection reaches a utility easement or comes within five feet of the property line, whichever provides a greater distance from the property line."
+        - "The uncovered deck, porch or balcony may go into side yard setback leaving at least three feet to the property line."
+        - "These provisions do not apply in the Willamette Historic District."
+    - id: wl-38.060.F
+      zones: all
+      unless: [willamette_historic_district]
+      over: "30 inches"
+      yards:
+        front: {into: "five feet"}
+        rear: {into: "five feet"}
+      cite: "or/clackamas/west-linn/38.yards.txt#L65"
+      quote:
+        - "Front and rear porches, covered porches, unroofed landings and stairs (over 30 inches in height) may encroach into the front or rear yard setback up to five feet."
+        - "These provisions do not apply in the Willamette Historic District."
   or/clackamas/tualatin:
     - id: tua-40.310
       kind: porch
