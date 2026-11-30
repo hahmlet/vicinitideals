@@ -2560,11 +2560,22 @@ def _parse_drawn_areas(
 def _line_area_problem(within: object, file: str) -> str | None:
     """Why a ``within_ft`` area is not one this loader accepts, or None: the
     distance is a positive number of feet, and every feature of ``file`` is a
-    line (a polygon there would be measured from its whole outline)."""
+    line. A polygon is refused, so a tracing of an area is never taken for the
+    line the code measures from, unless the feature says ``REACH: area``: an
+    area the code reaches as a whole (Washington County's TSP Special Area
+    Street Corridors, where the street's line is not yet drawn), which a lot
+    inside is at distance 0 from (:func:`flats.geom.drawn.within_line`)."""
     if isinstance(within, bool) or not isinstance(within, (int, float)) or within <= 0:
         return "a positive distance in feet"
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
-    kinds = {str((f.get("geometry") or {}).get("type")) for f in data["features"]}
+    kinds = {
+        str((f.get("geometry") or {}).get("type"))
+        for f in data["features"]
+        if not (
+            (f.get("properties") or {}).get("REACH") == "area"
+            and (f.get("geometry") or {}).get("type") in ("Polygon", "MultiPolygon")
+        )
+    }
     if not kinds <= {"LineString", "MultiLineString"}:
         return f"the file must hold lines only, not {', '.join(sorted(kinds))}"
     return None

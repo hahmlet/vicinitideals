@@ -447,6 +447,7 @@ C7_HELD_ZONES = ("R-5", "R-6", "R-9", "R-15", "R-24")
 C6_PLANS = {"Aloha - Reedville - Cooper Mountain", "Cedar Hills - Cedar Mill", "Sunset West", "Bethany"}
 #: Chunk 8 (FOLLOWUPS 109, 2026-10-31) holds Metzger - Progress's TO lots too.
 C8_TO_ZONES = ("TO:R9-12", "TO:R12-18", "TO:R18-24")
+TO_SAS_ZONES = (*C8_TO_ZONES, "TO:R24-40", "TO:R40-80")
 
 
 def _c7_file(name: str) -> dict:
@@ -494,18 +495,22 @@ def test_the_plan_hold_sits_on_the_garage_entrance_yard_of_r5_to_r24_only(washin
 # adjacent to frontage on a Special Area Neighborhood Route or Special Area
 # Commercial street. A 10-foot ... adjacent to a Special Area Local street"
 # (501/501-8.txt#L84-L88), and 106-221 measures yards from an "easement for
-# public travel". 431 lifts nothing of it from Middle Housing, and no layer
-# says which streets are Special Area streets, so every lot in the three
-# Middle Housing TO districts leans on `sidewalk_easement`, a fact nobody
-# answers in the county: held out of GREEN (FACT_UNOBSERVED), never RED.
+# public travel". 431 lifts nothing of it from Middle Housing. Until
+# 2026-11-30 no layer said which streets are Special Area streets, so every lot
+# in the Middle Housing TO districts leaned on `sidewalk_easement`; Steph ruled
+# that day "Trust the 2015 map", and the hold is now the drawn fact
+# washington_special_area_street, answered from the county's layers
+# (drawn_areas washington_special_area_street_tod): held out of GREEN only on
+# a mapped Special Area street, never RED.
 @pytest.mark.parametrize("zone", C8_TO_ZONES)
 def test_the_special_area_easement_holds_the_middle_housing_to_districts(zone: str) -> None:
     from flats.rules.resolver import RuleSet
 
     got = RuleSet(load_rules()).resolve("or/washington/_unincorporated", zone)
-    assert "sidewalk_easement" in got.levers, zone
+    assert "washington_special_area_street" in got.levers, zone
+    assert "sidewalk_easement" not in got.levers, zone
     front_max = got.values["setback_front_max_ft"]
-    assert front_max.value == 15 and "sidewalk_easement" in front_max.unencoded
+    assert front_max.value == 15 and "washington_special_area_street" in front_max.unencoded
     # The Metzger drawn-area hold stays on the front yard beside it.
     assert "washington_plan_rule_unmeasured" in got.values["setback_front_ft"].unencoded
 
@@ -522,8 +527,9 @@ def test_the_special_area_easement_is_never_answered_in_the_county() -> None:
     # Outside a TOD it reaches only a lot beside a designated Special Area
     # street, held on its own drawn fact (washington_special_area_street,
     # below) rather than on this one.
+    # Inside the TO districts too since the 2026-11-30 ruling.
     rules = RuleSet(load_rules())
-    for zone in ("R-5", "R-9", "R-24"):
+    for zone in ("R-5", "R-9", "R-24", *TO_SAS_ZONES):
         assert "sidewalk_easement" not in rules.resolve("or/washington/_unincorporated", zone).levers, zone
 
 
@@ -1040,7 +1046,8 @@ def test_the_other_to_districts_take_the_easement_hold_too(zone: str) -> None:
     from flats.rules.resolver import RuleSet
 
     got = RuleSet(load_rules()).resolve("or/washington/_unincorporated", zone)
-    assert "sidewalk_easement" in got.values["setback_front_max_ft"].unencoded, zone
+    assert SAS in got.values["setback_front_max_ft"].unencoded, zone
+    assert "sidewalk_easement" not in got.levers, zone
 
 
 def test_a_lot_on_a_special_area_street_is_held_and_one_a_block_away_is_not() -> None:
@@ -1056,5 +1063,104 @@ def test_a_lot_on_a_special_area_street_is_held_and_one_a_block_away_is_not() ->
     assert _nb_facts("R-5", near)[SAS] is True
     far = box(mid.x + 20000, mid.y + 20000, mid.x + 20050, mid.y + 20100)
     assert _nb_facts("R-5", far)[SAS] is False
-    # A TO lot is held whole on sidewalk_easement instead; the area does not ask it.
-    assert SAS not in _nb_facts("TO:R9-12", near)
+    # A TO lot is asked the same fact off the TOD file (2026-11-30 ruling).
+    assert _nb_facts("TO:R9-12", near)[SAS] is True
+    assert _nb_facts("TO:R9-12", far)[SAS] is False
+
+
+# 2026-11-30 ruling 2026-11-30-washington-special-area-map-2015, "Trust the 2015
+# map": in the TO districts the easement hold reaches only a lot on a mapped
+# Special Area street (collectors included, 501-8.2 H) or near a Special Area
+# street corridor; the rest of the district is released from it.
+SAS_TOD = "washington_special_area_street_tod"
+
+
+def _tod_features() -> list[dict]:
+    import json
+
+    from flats.rules import loader
+
+    area = load_rules()[WASHINGTON].drawn_areas[SAS_TOD]
+    return json.loads((loader.AREAS_ROOT / area.file).read_text(encoding="utf-8"))["features"]
+
+
+def test_the_tod_area_holds_the_whole_layer_with_collectors_and_corridors(washington: Layer) -> None:
+    area = washington.drawn_areas[SAS_TOD]
+    assert area.condition == SAS and area.within_ft == 60
+    assert set(area.zones) == set(TO_SAS_ZONES)
+    assert not set(area.zones) & set(washington.drawn_areas[SAS].zones)
+    feats = _tod_features()
+    lines = [f for f in feats if f["geometry"]["type"] in ("LineString", "MultiLineString")]
+    corridors = [f for f in feats if f["properties"].get("REACH") == "area"]
+    assert len(lines) == 161 and len(corridors) == 7 and len(feats) == 168
+    assert sum("Collector" in f["properties"]["TYPE"] for f in lines) == 12
+    assert all("Special Area" in f["properties"]["TYPE"] for f in corridors)
+    assert all(f["geometry"]["type"] in ("Polygon", "MultiPolygon") for f in corridors)
+    # The non-collector lines are the outside-TOD file's, feature for feature.
+    outside = {f["properties"]["OBJECTID"]: f["geometry"] for f in _sas_lines()}
+    inside = {f["properties"]["OBJECTID"]: f["geometry"] for f in lines if "Collector" not in f["properties"]["TYPE"]}
+    assert inside == outside
+
+
+def test_a_collector_holds_a_to_lot_but_not_an_r5_lot() -> None:
+    from shapely.geometry import box, shape
+    from shapely.ops import unary_union
+
+    collectors = [shape(f["geometry"]) for f in _tod_features() if "Collector" in f["properties"]["TYPE"]]
+    others = unary_union([shape(f["geometry"]) for f in _sas_lines()])
+    lot = None
+    for collector in collectors:
+        mid = collector.interpolate(0.5, normalized=True)
+        for dx, dy in ((25, 25), (-75, -125), (25, -125), (-75, 25)):
+            got = box(mid.x + dx, mid.y + dy, mid.x + dx + 50, mid.y + dy + 100)
+            if got.distance(collector) <= 60 and got.distance(others) > 60:
+                lot = got
+                break
+        if lot is not None:
+            break
+    assert lot is not None, "no collector lies clear of the other Special Area lines"
+    assert _nb_facts("TO:R24-40", lot)[SAS] is True
+    assert _nb_facts("R-5", lot)[SAS] is False
+
+
+def test_a_lot_deep_inside_a_corridor_is_held() -> None:
+    from shapely.geometry import box, shape
+
+    corridor = max(
+        (shape(f["geometry"]) for f in _tod_features() if f["properties"].get("REACH") == "area"),
+        key=lambda g: g.area,
+    )
+    inner = corridor.buffer(-70)
+    assert not inner.is_empty
+    c = inner.representative_point()
+    lot = box(c.x - 5, c.y - 5, c.x + 5, c.y + 5)
+    assert corridor.contains(lot) and lot.distance(corridor.boundary) > 60
+    assert _nb_facts("TO:R40-80", lot)[SAS] is True
+    # A TO lot a long way from every line and corridor is released.
+    far = box(c.x + 30000, c.y + 30000, c.x + 30050, c.y + 30100)
+    assert _nb_facts("TO:R40-80", far)[SAS] is False
+
+
+def test_a_within_ft_file_takes_a_polygon_only_when_it_reaches_as_an_area(tmp_path) -> None:
+    from flats.rules.loader import _line_area_problem
+    from flats.tests.test_oregon_city_thimble_creek import _block_with
+    from flats.tests.test_rules import PORTLAND, portland
+
+    tod = load_rules()[WASHINGTON].drawn_areas[SAS_TOD].file
+    root = tmp_path / "jurisdictions"
+    portland(root, "  CM2:\n    quadplex_allowed: true\n", extra=_block_with(tod, "60"))
+    assert load_rules(root)[PORTLAND].drawn_areas["sub_district"].within_ft == 60.0
+    assert _line_area_problem(60, tod) is None
+
+
+def test_the_2015_map_ruling_is_registered() -> None:
+    import yaml
+
+    from flats.rules.loader import AREAS_ROOT
+
+    path = AREAS_ROOT.parent / "rulings.yaml"
+    entries = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entry = next(e for e in entries if e["id"] == "2026-11-30-washington-special-area-map-2015")
+    assert entry["scope"]["county"] == "washington" and entry["scope"]["city"] == "_unincorporated"
+    assert set(entry["scope"]["zones"]) == set(TO_SAS_ZONES)
+    assert "2015" in entry["ruling"]

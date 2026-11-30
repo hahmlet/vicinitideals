@@ -3639,7 +3639,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-WASHINGTON-SPECIAL-AREA-STREET:
-    description: "Whether the lot lies beside a Washington County designated Special Area street (Neighborhood Route, Commercial Street or Local Street on the county TSP Special Area Streets layer) outside a Transit Oriented District, where CDC 501-8.1 E records a 9 or 10 ft pedestrian/utility easement along the frontage and yards are measured from it (106-221, 106-71.1); the easement's travel width is not drawn, so the street side yard is held"
+    description: "Whether the lot lies beside a Washington County designated Special Area street (Neighborhood Route, Commercial Street or Local Street on the county TSP Special Area Streets layer; inside a Transit Oriented District also a Special Area Collector, 501-8.2 H, or a Special Area street corridor), where CDC 501-8.1 E records a 9 or 10 ft pedestrian/utility easement along the frontage and yards are measured from it (106-221, 106-71.1); the easement's travel width is not drawn, so the street side yard is held"
     kind: categorical
     risk: possible
     severity: 5
@@ -3647,7 +3647,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "The county TSP Special Area Streets layer (layer 8) is traced within 60 ft of the centreline (FOLLOWUPS 222); a held lot needs the recorded easement width on that frontage placed, then the street side yard measured from its inner edge"
+    path: "The county TSP Special Area Streets layer (layer 8, and inside a TO district layer 9's Special Area corridors) is traced within 60 ft of the centreline (FOLLOWUPS 222; TO districts narrowed to it by ruling 2026-11-30-washington-special-area-map-2015); a held lot needs the recorded easement width on that frontage placed, then the street side yard measured from its inner edge"
     priority: later
     status: pending
     approved_by: null
