@@ -495,12 +495,12 @@ _F: tuple[FieldDef, ...] = (
         "Whose Transportation System Plan classifies the streets the "
         "row_to_centerline_*_ft classes are read against: the county's for "
         "Washington County's districts (and its pockets inside cities), the "
-        "city's own for Sherwood, Oregon City, Tigard and Milwaukie (whose "
+        "city's own for Sherwood, Oregon City, Tigard, Milwaukie and Gresham (whose "
         "class picks a row_to_centerline_every_street_width_by_class row). Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
-        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie"),
+        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie", "gresham"),
     ),
     FieldDef(
         "min_lot_sqft_before_dedication",

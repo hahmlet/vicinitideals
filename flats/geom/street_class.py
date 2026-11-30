@@ -412,6 +412,37 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         dataset="street_class_milwaukie",
         keep={"JURISDIC": frozenset({"MILWAUKIE"})},
     ),
+    # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
+    # to the Public Works Standards") and A5.409 dedicate a street that does
+    # not meet city standards "per Section A5.501 and the Public Works
+    # Standards"; Table A5.501 prints the right-of-way width per class
+    # (flats/geom/dedication.py). The same city layer as street_class_gresham,
+    # every class its own rank so each takes its own row. Principal Arterial
+    # (ODOT), Freeway (ODOT), Proposed and Future lines, Driveway and a blank
+    # rank nothing: unread, the widest. The layer draws local streets too, but
+    # leaves out whole streets around the Regional Center (driveway_spacing.yaml
+    # records which); one it leaves out reads Local only where Metro and
+    # OpenStreetMap both call it residential (2026-10-09-quiet-street-both-agree,
+    # ``unlisted``), as A5.501 says "All other streets are local streets" and
+    # PWS 6.02 has the Downtown/Civic Local section "follow all requirements
+    # for Local Streets". For the dedication only (``access``).
+    "street_row_gresham": ClassSpec(
+        field="Description",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Local": 0,
+            "Minor Collector": 1,
+            "Standard Collector": 2,
+            "Major Collector": 3,
+            "Minor Arterial": 4,
+            "Standard Arterial": 5,
+            "Major Arterial": 6,
+        },
+        unlisted=0,
+        access=False,
+        dataset="street_class_gresham",
+    ),
     # The TSP's modal maps, which draw only the streets on a route: the
     # freight map (PWS 5.0030's "Truck Route" row), the transit map (its
     # "Transit Route" row) and the bicycle map (where "shared lanes or

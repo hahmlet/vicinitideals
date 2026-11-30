@@ -894,17 +894,29 @@ readings:
     fingerprint: ad4e5b54609a9a64
   "4.planning.txt#4.177":
     queue: nofield
-    outcome: other_stage
+    # Re-read 2026-11-29, lane pws-gw: was other_stage ("delivered when land
+    # is subdivided"), which (.02)C.1 contradicts. Reopened, not encoded.
+    outcome: need_a_field
     note: >-
-      Street standards: a 55-foot setback from centreline or 25 feet from the designated
-      right-of-way, dead-end streets not exceeding 200 feet, 12 feet of vertical clearance above
-      the pavement, and arterials paved to 24 feet on a standard sub-base. Right-of-way geometry,
-      delivered when land is subdivided and a street is built. The first line is worth a note
-      because a setback measured from a street CENTRELINE is the shape that tightens where a
-      right-of-way is narrower than its classification asks -- the same standard MCC 39.4782(E)
-      states for unincorporated Multnomah and which is a recorded refusal there, for want of
-      anything measuring the abutting right-of-way against its intended width. Wilsonville's is
-      the same gap, and it is filed here rather than encoded for the same reason.
+      Street standards, re-read 2026-11-29 (lane pws-gw) against the whole Public Works Standards
+      (pws.txt, the 2017 manual still current). The old reading here called this right-of-way
+      geometry "delivered when land is subdivided" and filed it as a different stage. (.02)C.1 says
+      otherwise: "Prior to issuance of a Certificate of Occupancy Building permits or as a part of
+      the recordation of a final plat, the City shall require dedication of rights-of-way in
+      accordance with the Transportation System Plan" (4.planning.txt#L15674-L15677), and (.01)
+      reaches every development, redevelopment included (L15655-L15662). So a pod on an existing
+      lot dedicates to the TSP width at building permit, exactly as Gresham's A5.409 and
+      Milwaukie's 19.708 do, and the screen's road-dedication fields
+      (row_to_centerline_every_street_width_by_class, class_by) are the shape that carries it.
+      (.02)B sends the widths to "the ranges provided in Chapter 3 of the Transportation System
+      Plan" (L15670-L15672), and that plan is not held: both known city URLs answer 404 since the
+      site moved, and the Public Works Standards print street sections by reference to the TSP,
+      not a width table of their own. (.02)C.3 is a second, measurable limb: a special setback on
+      every arterial of 55 feet from the centreline or 25 feet from the Master Plan right-of-way,
+      whichever is greater (L15683-L15686), the same shape MCC 39.4782(E) states for unincorporated
+      Multnomah. Neither is encoded. Until the TSP is held the Wilsonville lots screen as if no
+      strip were taken, which is the false-GREEN shape the 2026-10-14 road-dedication ruling exists
+      to stop; it is reopened here rather than closed.
     fingerprint: 313fdc1fdd73a9d5
   "4.planning.txt#4.199.60":
     queue: nofield
@@ -1035,6 +1047,17 @@ code:
     start: "201.2.23 Driveways"
     end: "201.2.24 Curbs and Grading"
     nth: 2
+    extraction: plain
+  # THE WHOLE MANUAL, fetched 2026-11-29 (lane pws-gw). Chapter 4 sends a
+  # reader to the Public Works Standards for access on collector and arterial
+  # frontages (4.113(.14)D.4.c.ii), street improvements (4.125, 4.177) and
+  # stormwater sizing (4.113(.13)), and a pointer is unread until its target
+  # is. The 201.2.23 slice above stays, because encoded values cite it; this
+  # is the same PDF, unsliced. The 2017 edition is still the one the city
+  # serves (checked 2026-11-29; no later edition is published).
+  - id: "pws"
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    title: "Public Works Standards (2017), whole manual"
     extraction: plain
   # THE OLD TOWN DESIGN BOOK, fetched in design-districts chunk 2 and moved out
   # of the pending store in chunk 3 (2026-10-22). Section 4.138 sends Old Town

@@ -156,6 +156,8 @@ LAYERS: tuple[str, ...] = (
     "or/clackamas/milwaukie",
     # CDC 38.030 C, 25 ft to every street's centre line (FOLLOWUPS 222).
     "or/clackamas/west-linn",
+    # GDC A5.401 / A5.409, Table A5.501 by class (lane pws-gw, 2026-11-29).
+    "or/multnomah/gresham",
     "or/clackamas/_unincorporated",
 )
 
@@ -256,6 +258,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "oregon_city": "street_class_oregon_city",
     "tigard": "street_class_tigard",
     "milwaukie": "street_row_milwaukie",
+    "gresham": "street_row_gresham",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -275,6 +278,28 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "local": ("street_row_milwaukie", "local"),
         "truck route": ("street_route_milwaukie_truck", "route"),
         "transit route": ("street_route_milwaukie_transit", "route"),
+    },
+    # Gresham Table A5.501, Right-of-Way Width (a5.000.public-facilities.txt
+    # #L721-L761). The city's map says only "Local", so every local row --
+    # Local Queuing 58, Local Transitional 64, Local Industrial 60, Local
+    # Commercial 56, Minor Access Street 32 -- reads as the one class and the
+    # line takes the widest of them (:func:`_width_rows`): which local type a
+    # street is turns on volumes and block lengths nothing maps. Note 2's
+    # extra 4 feet in Pleasant Valley, Springwater and Kelley Creek is printed
+    # against the industrial and commercial rows only (64 and 60 with it), so
+    # it never passes the 64.
+    "gresham": {
+        "major arterial": ("street_row_gresham", "major_arterial"),
+        "standard arterial": ("street_row_gresham", "standard_arterial"),
+        "minor arterial": ("street_row_gresham", "minor_arterial"),
+        "major collector": ("street_row_gresham", "major_collector"),
+        "standard collector": ("street_row_gresham", "standard_collector"),
+        "minor collector": ("street_row_gresham", "minor_collector"),
+        "local queuing": ("street_row_gresham", "local"),
+        "local transitional": ("street_row_gresham", "local"),
+        "local industrial": ("street_row_gresham", "local"),
+        "local commercial": ("street_row_gresham", "local"),
+        "minor access street": ("street_row_gresham", "local"),
     },
 }
 
@@ -341,6 +366,16 @@ BUCKETS: dict[str, dict[int, str]] = {
     # PWS 5.0030 rows: Arterial (all subclassifications), Collector,
     # Neighborhood, Local.
     "street_row_milwaukie": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "arterial"},
+    # Table A5.501 rows, each class its own (WIDTH_ROWS "gresham").
+    "street_row_gresham": {
+        0: "local",
+        1: "minor_collector",
+        2: "standard_collector",
+        3: "major_collector",
+        4: "minor_arterial",
+        5: "standard_arterial",
+        6: "major_arterial",
+    },
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -363,6 +398,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_oregon_city": ("or/clackamas/oregon-city",),
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
+    "street_row_gresham": ("or/multnomah/gresham",),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -1344,7 +1380,8 @@ def _width_rows(table: object, class_by: str | None) -> dict[tuple[str, str], fl
     """:data:`EVERY_STREET_BY_CLASS_FIELD` as ``{(map key, class): half
     width}`` through :data:`WIDTH_ROWS`. A row the city's labels do not
     know, or without a figure, is not read; so the line it would have
-    narrowed keeps the widest."""
+    narrowed keeps the widest. Two rows the labels read as one class (Gresham
+    prints four local street types; its map says "Local") give the wider."""
     labels = WIDTH_ROWS.get(class_by or "", {})
     out: dict[tuple[str, str], float] = {}
     if not isinstance(table, (list, tuple)):
@@ -1355,7 +1392,7 @@ def _width_rows(table: object, class_by: str | None) -> dict[tuple[str, str], fl
         ft = _number(entry[1])
         reading = labels.get(" ".join(str(entry[0]).lower().split()))
         if ft is not None and reading is not None:
-            out[reading] = ft / 2.0
+            out[reading] = max(ft / 2.0, out.get(reading, 0.0))
     return out
 
 

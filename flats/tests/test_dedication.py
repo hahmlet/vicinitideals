@@ -49,6 +49,7 @@ MILWAUKIE = "or/clackamas/milwaukie"
 TIGARD = "or/washington/tigard"
 HILLSBORO = "or/washington/hillsboro"
 WEST_LINN = "or/clackamas/west-linn"
+GRESHAM = "or/multnomah/gresham"
 # A lot in unincorporated Washington County near Bull Mountain.
 X0, Y0 = 7_620_000.0, 650_000.0
 FRONT = [X0, Y0, X0 + 50, Y0, "F"]
@@ -1399,7 +1400,7 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         )
 
     stating = {lid for lid, layer in layers.items() if states(layer)}
-    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN}
+    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, GRESHAM}
     reached = set(stating)
     for lid, layer in layers.items():
         for ruling in layer.zone_rulings.values():
@@ -1927,3 +1928,63 @@ def test_west_linn_strip_narrows_the_envelope(rules) -> None:
     narrow = envelope_for(lot_from_row(row(15.0, None)), rules.resolve(WEST_LINN, "R-4.5"))
     assert narrow.sqft < wide.sqft
     assert dedication.applies(WEST_LINN)
+
+
+# --- Gresham: GDC A5.401/A5.409 dedicate to the Table A5.501 width by class
+# (lane pws-gw, 2026-11-29).
+
+GRESHAM_ROW = "street_row_gresham"
+
+
+def _gresham_rule(rules, zone: str = "CMU"):
+    return dedication.rule_of(rules.resolve(GRESHAM, zone))
+
+
+@pytest.mark.parametrize(
+    ("cls", "half"),
+    [
+        # The city map says only "Local", so a local line takes the widest local
+        # row the table prints (Local Transitional, 64 ft), not the last one read.
+        ("local", 32.0),
+        ("minor_collector", 30.0),
+        ("standard_collector", 30.0),
+        ("major_collector", 37.0),
+        ("minor_arterial", 37.0),
+        ("standard_arterial", 48.0),
+        ("major_arterial", 52.0),
+        (None, 52.0),
+    ],
+)
+def test_gresham_takes_its_class_row(rules, cls, half) -> None:
+    assert _gresham_rule(rules).floor_for({GRESHAM_ROW: cls}, "CMU", ("CMU",)) == half
+
+
+def test_gresham_a_street_off_every_map_takes_the_widest(rules) -> None:
+    assert _gresham_rule(rules).floor_for({}, "CMU", ("CMU",)) == 52.0
+
+
+def test_gresham_every_zone_holds_the_class_rows(rules, layers) -> None:
+    for zone in layers[GRESHAM].zones:
+        rule = dedication.rule_of(rules.resolve(GRESHAM, zone))
+        assert rule is not None and rule.class_by == "gresham", zone
+        assert rule.floor == 52.0 and rule.deepest() == 52.0, zone
+        assert sorted(rule.floor_rows.values()) == [30.0, 30.0, 32.0, 37.0, 37.0, 48.0, 52.0], zone
+
+
+def test_a_class_two_rows_read_into_takes_the_wider() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.EVERY_STREET_WIDTH_FIELD: 104,
+            dedication.CLASS_BY_FIELD: "gresham",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [
+                ["Local Transitional", 64], ["Local Commercial", 56], ["Minor Access Street", 32],
+            ],
+        }
+    )
+    assert rule.floor_rows == {(GRESHAM_ROW, "local"): 32.0}
+
+
+def test_gresham_row_map_is_dedication_only() -> None:
+    spec = CLASS_MAPS[GRESHAM_ROW]
+    assert spec.access is False and spec.unlisted == 0
+    assert spec.dataset == "street_class_gresham"

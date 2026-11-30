@@ -1265,7 +1265,8 @@ jurisdictions:
     # Lot width, FMC 19.13: "the horizontal distance between the side lot
     # lines, measured at right angles to the lot depth at a point midway
     # between the front and rear lot lines."
-    #   or/multnomah/fairview/19.13.definitions.txt#L347
+    #   or/multnomah/fairview/19.13/19.13.120.txt#L49
+    #   (also or/multnomah/fairview/19.13.definitions.txt#L463)
     lot_width_measure: midway_front_rear
     # An alley IS a street here, in the city's own glossary: "Alley means a
     # narrow street (10-foot to 20-foot right-of-way) ... which has been
@@ -1622,10 +1623,10 @@ jurisdictions:
     # Lot width, MCC 39.2000: "the horizontal distance between the side
     # lot lines, measured at right angles to the lot depth at a point
     # midway between the front and rear lot lines."
-    #   or/multnomah/_unincorporated/39.2000.definitions.txt#L867
+    #   or/multnomah/_unincorporated/39.2000.definitions.txt#L867-L870
     # Front lot line, MCC 39.2000: on a corner lot, "a line separating the
     # narrowest frontage of the lot from a street."
-    #   or/multnomah/_unincorporated/39.2000.definitions.txt#L849
+    #   or/multnomah/_unincorporated/39.2000.definitions.txt#L846-L850
     lot_width_measure: midway_front_rear
     front_lot_line_rule: narrowest
     zones:
