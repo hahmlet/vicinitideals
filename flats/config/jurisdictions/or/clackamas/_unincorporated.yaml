@@ -1371,12 +1371,17 @@ code:
 #        Since the WQRA Map is not the boundary and "there may be WQRAs not
 #        shown on the WQRA Map" (#L44-L48), the federal stream map (NHD HR) is
 #        a second source beside Metro's Title 3 (FOLLOWUPS 236, 2026-11-30):
-#        a lot within 200 ft of a flowline or a river's area is flagged
-#        (quadfit clackamas_wqra_nhd, clackamas_wqra_nhd_area). 200 ft is
-#        Table 709-1's widest corridor (a primary resource beside 25 percent
-#        slope running 150 ft or more, #L31); the stream's class (#L21-L23)
-#        and the slope beside it are not measured, so the widest holds. YELLOW
-#        only; never a carve.
+#        a lot within 225 ft of a flowline or 200 ft of a river's area is
+#        flagged (quadfit clackamas_wqra_nhd, clackamas_wqra_nhd_area). 200 ft
+#        is Table 709-1's widest corridor (a primary resource beside 25
+#        percent slope running 150 ft or more, #L31); the stream's class
+#        (#L21-L23) and the slope beside it are not measured, so the widest
+#        holds. The 25 ft on a line is a coordinator margin for the half
+#        channel between the centreline and the bankfull edge. Wetlands
+#        (709.02(2), #L9-L19; measured from the delineated edge, #L30-L32)
+#        are held the same way, 200 ft around DSL's local inventory and the
+#        NWI (clackamas_wqra_lwi, clackamas_wqra_nwi), every one read as
+#        primary. YELLOW only; never a carve.
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes
