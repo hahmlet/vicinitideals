@@ -996,8 +996,9 @@ overlays:
   # 67 together; 7 within 100 ft): the county's own (GeosearchFloodplain
   # layer 0), Metro's RLIS streams and USGS NHDPlus HR flowlines. Streams
   # inside FEMA's floodplain are not cut out, since quadfit has no "outside"
-  # reading; that over-reaches by about 3 greens (run dcourt). Coordinator to
-  # confirm the 250 ft (rulings.yaml 2026-11-29-washington-drainage-hazard-
+  # reading; that over-reaches by about 3 greens (run dcourt). The 250 ft is
+  # 421-3.1's own figure; holding a lot at it is a coordinator call, not a
+  # Steph ruling (rulings.yaml 2026-11-29-washington-drainage-hazard-
   # yellow-note).
   - key: washington_drainage_hazard
     name: "Washington County drainage hazard area (CDC 421) -- the lot within 250 ft of a stream on the county's floodplain map"
@@ -1005,7 +1006,10 @@ overlays:
     buffer_ft: 250
     jurisdictions: [washington_unincorporated]
     citation: "Washington County CDC 106-63: 'Drainage Hazard Area. Any land area outside the mapped base flood area that is susceptible to being inundated by water in the four percent chance annual flood'; 421-2.4: 'Flood area. A floodplain or drainage hazard area'; 421-1.2 A: the 'Floodplain Series, Washington County, Oregon, revision 5/01/1974, 1/03/1978, 1/1981, 5/25/1983 and 12/12/1983' (on file at the county); 421-3.1: a delineation by an engineer or surveyor for lands 'within 250 feet of the map boundary of a floodplain or drainage hazard area'; 421-5.1, 421-5.21, 421-6.1: the listed uses, the quadplex and townhouse not among them; ruling 2026-11-29-washington-drainage-hazard-yellow-note. flats/provenance/docs/or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416; flats/provenance/docs/or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206,L318-L326,L405-L420"
-    confidence: verified
+    # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
+    # CDC 421-3.1's own figure; holding a lot at that distance is the
+    # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
+    confidence: needs_verification
     coverage:
       washington_unincorporated: {grade: C, note: "the county's stream lines (Intermap/GeosearchFloodplain layer 0, 7,386 lines, Riverine and Palustrine) buffered 250 ft, standing in for the unpublished Army Corps drainage hazard maps. Over-reaches: most lots in the band are outside any 25-year flood, and streams inside FEMA's floodplain are not cut out. Under-reaches: a drainageway no stream map draws (a ditch, a swale, a piped reach)"}
   - key: washington_drainage_hazard_metro
@@ -1014,7 +1018,10 @@ overlays:
     buffer_ft: 250
     jurisdictions: [washington_unincorporated]
     citation: "Washington County CDC 106-63, 421-1.2 A, 421-2.4, 421-3.1 (250 ft), 421-5, 421-6; ruling 2026-11-29-washington-drainage-hazard-yellow-note. flats/provenance/docs/or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416; flats/provenance/docs/or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206"
-    confidence: verified
+    # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
+    # CDC 421-3.1's own figure; holding a lot at that distance is the
+    # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
+    confidence: needs_verification
     coverage:
       washington_unincorporated: {grade: C, note: "Metro RLIS Streams_line, buffered 250 ft; as washington_drainage_hazard"}
   - key: washington_drainage_hazard_nhd
@@ -1023,7 +1030,10 @@ overlays:
     buffer_ft: 250
     jurisdictions: [washington_unincorporated]
     citation: "Washington County CDC 106-63, 421-1.2 A, 421-2.4, 421-3.1 (250 ft), 421-5, 421-6; ruling 2026-11-29-washington-drainage-hazard-yellow-note. flats/provenance/docs/or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416; flats/provenance/docs/or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206"
-    confidence: verified
+    # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
+    # CDC 421-3.1's own figure; holding a lot at that distance is the
+    # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
+    confidence: needs_verification
     coverage:
       washington_unincorporated: {grade: C, note: "USGS NHDPlus HR network flowlines (MapServer layer 3) inside the urban county box, buffered 250 ft; as washington_drainage_hazard. The box (-123.05..-122.70, 45.30..45.62) holds every non-red unincorporated lot of run dcourt"}
 

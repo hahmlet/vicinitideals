@@ -319,8 +319,14 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
     # Standards drawings C110, C130 and C140 (38 notes; C110's 10 ruled, 23 of
     # C130's and C140's left unread) and cm-transit-zdo stored ZDO 706 and 709
     # (22 notes, all unread). None governs an encoded value (the blocking
-    # check below); the 45 unread are pinned below as NOT YET RULED, a reading
+    # check below); the 45 unread were pinned below as NOT YET RULED, a reading
     # job handed to the coordinator, not unread on purpose.
+    # 2026-11-30 (rel15-notes): the 45 ruled. 38 are decided in the register
+    # (C130 and C140 all 23; ZDO 706's Table 706-1, 706-2, 706-7 and 706-8
+    # notes; Table 709-1 notes 3 and 4). Seven stay UNREAD ON PURPOSE, pinned
+    # below with the others: the five notes on ZDO 706's disturbance-area
+    # Tables 706-3 to 706-5 and Table 709-1 notes 1 and 2, which set the
+    # corridor's width -- live conditions on numbers nothing encodes.
     assert len(ruled) == 378
     unread = sorted((n.doc.rsplit("/", 1)[-1], n.line) for n in ruled if n.state == "unread")
     # Every unread note in this layer is in a dimensional table of a district
@@ -338,11 +344,11 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
         + [("513.04.txt", n) for n in (346, 349, 352, 355, 357, 359, 361, 363)]
         + [("602.05.txt", n) for n in (415, 418, 420, 422, 424, 426, 430)]
         + [("604.04.txt", n) for n in (177, 180, 187, 189, 191, 193)]
-        # NOT YET RULED (rel15 pack, 2026-11-29; see the count above).
-        + [("roadway.c130.txt", n) for n in (57, 58, 61, 65, 67, 68, 71, 72, 74, 76)]
-        + [("roadway.c140.txt", n) for n in (57, 58, 59, 60, 62, 65, 66, 68, 69, 72, 73, 75, 77)]
-        + [("zdo.706.txt", n) for n in (489, 491, 493, 495, 497, 519, 521, 523, 525, 543, 545, 554, 573, 575, 712, 714, 716, 765)]
-        + [("zdo.709.txt", n) for n in (36, 38, 40, 42)]
+        # Unread on purpose since 2026-11-30 (rel15-notes; see the count above):
+        # ZDO 706's maximum disturbance area tables and the two notes that set
+        # the width of Table 709-1's corridor.
+        + [("zdo.706.txt", n) for n in (543, 545, 554, 573, 575)]
+        + [("zdo.709.txt", n) for n in (36, 38)]
     )
     rows = [r for r in qualified() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and

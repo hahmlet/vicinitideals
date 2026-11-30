@@ -69,6 +69,8 @@ def test_each_stream_map_is_a_250_ft_flag_in_the_county(specs, key) -> None:
     assert spec["buffer_ft"] == 250 and spec["jurisdictions"] == [WASHCO]
     assert RULING in spec["citation"] and "421-3.1" in spec["citation"]
     assert f"{key}_core" not in specs  # never carved
+    # Not "verified": the hold rests on a coordinator call (2026-11-30, rel15-notes).
+    assert spec["confidence"] == "needs_verification"
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -100,5 +102,7 @@ def test_the_hold_is_registered_for_the_county_only() -> None:
     [entry] = [e for e in register if e["id"] == RULING]
     assert entry["kind"] == "ruling"
     assert entry["scope"] == {"county": "washington", "city": "_unincorporated"}
-    assert "coordinator to confirm" in entry["source"]
+    # A coordinator call, labelled as one (2026-11-30, rel15-notes): the 250 ft
+    # is 421-3.1's figure, holding a lot at it the coordinator's choice.
+    assert "coordinator call" in entry["source"] and "not a Steph ruling" in entry["source"]
     assert "Lot Analysis/quadfit/config/overlays.yaml" in entry["encoded_in"]

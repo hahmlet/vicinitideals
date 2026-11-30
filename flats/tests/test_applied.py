@@ -188,8 +188,13 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     #L760), encoded on the layers' row_to_centerline_every_street_width_by_class.
     The Gresham two read as confirmed once the ledger reads a by-class table's
     rows as figures (flats.encode.applied._numbers_of, same day).
+    116 -> 128 on 2026-11-30 (rel15-notes): Clackamas Roadway Standard
+    Drawings C130 and C140, notes 9 to 14 on each (12): the drawing yields to
+    the Plan's differing section, and the turn lane, lane width, parking,
+    median and bicycle notes sit inside the Plan section the collector and
+    arterial values hold.
     """
-    assert len(rows) == 116
+    assert len(rows) == 128
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:
