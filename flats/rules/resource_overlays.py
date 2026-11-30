@@ -234,7 +234,8 @@ PERMITS: tuple[Permit, ...] = (
         "a Gladstone habitat conservation area",
         "GMC 17.25.060 (an HCA development permit); 17.25.100 Table 3 caps the disturbance area; "
         "17.25.020(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
-        "(a lot 100 ft or more from every High, Moderate or Low HCA is released, "
+        "(a lot 150 ft or more from every High, Moderate or Low HCA, the 100 ft plus a 50 ft "
+        "margin for the regional map's unstated accuracy, is released, "
         "flats.ingest.quadfit.gladstone_hca_released)",
     ),
     Permit(

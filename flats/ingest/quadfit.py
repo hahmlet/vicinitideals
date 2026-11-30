@@ -1285,6 +1285,18 @@ GLADSTONE_HCA_FILE = "or/clackamas/gladstone/gmc-17-25-hca-near-city.geojson"
 #: outside the boundary of an HCA"
 #: (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37).
 GLADSTONE_HCAD_FT = 100.0
+#: A coordinator margin for the map's own error (coordinator 2026-11-29,
+#: habitat-yg), on top of the district's 100 ft and the file's rounding.
+#: Neither the chapter nor Metro's layer states the habitat line's
+#: positional accuracy: 17.25.090(A)(2) (17.25.hcad.txt#L479) admits the
+#: vegetative cover layer "does not align precisely with the tax lot layer"
+#: with no figure, and the layer's metadata gives only its base's ("Street
+#: center lines were digitized from aerial orthophotography at +/- 10 feet
+#: accuracy. Tax lots were fit to the street centerlines") while Metro
+#: "cannot accept any responsibility for errors, omissions, or positional
+#: accuracy" (RLIS item 42a6afe7097443989e31964a09e1eb73 metadata, read
+#: 2026-11-29). No stated accuracy: a 50 ft allowance.
+GLADSTONE_MAP_MARGIN_FT = 50.0
 
 
 @functools.lru_cache(maxsize=1)
@@ -1304,12 +1316,17 @@ def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
     and any area under 100 ft outside one (17.25.hcad.txt#L37); the
     construction management plan, map verification and HCA development
     permit are owed only for development in the HCAD (17.25.060,
-    #L209-L227). Released where the lot holds no High, Moderate or Low HCA,
-    stands :data:`GLADSTONE_HCAD_FT` plus :data:`HCA_ROUNDING_FT` from every
-    one, and the file covers that whole reach."""
+    #L209-L227). The map governs as drawn: verification is owed only for
+    development in or under 100 ft from an HCA "as shown on the HCA Map"
+    (17.25.060(B)(1)(a), #L223), and the map "shall be deemed to be accurate"
+    save a computer mapping error (17.25.090(C), #L487). Released where the
+    lot holds no High, Moderate or Low HCA, stands :data:`GLADSTONE_HCAD_FT`
+    plus :data:`GLADSTONE_MAP_MARGIN_FT` plus :data:`HCA_ROUNDING_FT` from
+    every one, and the file covers that whole reach."""
     if row.get("jurisdiction") not in (None, "gladstone"):
         return False
-    return _stands_clear(row, "ovl_gladstone_hca", _gladstone_hca_near, GLADSTONE_HCAD_FT + HCA_ROUNDING_FT)
+    reach = GLADSTONE_HCAD_FT + GLADSTONE_MAP_MARGIN_FT + HCA_ROUNDING_FT
+    return _stands_clear(row, "ovl_gladstone_hca", _gladstone_hca_near, reach)
 
 
 #: Washington County's adopted SNR map (Ordinances 901 and 902, 2024) and the
@@ -1318,7 +1335,15 @@ def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
 WASHINGTON_SNR_FILE = "or/washington/_unincorporated/cdc-422-snr-map-2024.geojson"
 #: CDC 422-2 reaches "properties within the regional UGB that contain
 #: Significant Habitat" and states no distance beyond it, so a lot is asked
-#: to stand clear of the habitat only by the file's rounding rim.
+#: to stand clear of the habitat only by the file's rounding rim. The map
+#: governs as drawn and states no positional accuracy of its own (service
+#: SNR_2024_Adopted_UGB: "the habitat areas within the UGB adopted in the
+#: 2024", no accuracy or disclaimer, read 2026-11-29): the riparian standards
+#: reach "a site with mapped Riparian Wildlife Habitat" (422-8, #L303-L304),
+#: the exemption speaks of lots that "do not contain mapped Riparian Wildlife
+#: Habitat" (422-4.4, #L153), and verification moves the line only on a site
+#: the map already reaches. So no map margin is added (coordinator
+#: 2026-11-29 asked for one only where the map states an accuracy).
 WASHINGTON_SNR_RIM_FT = HCA_ROUNDING_FT
 
 

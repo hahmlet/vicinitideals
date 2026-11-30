@@ -4,7 +4,8 @@ does not reach the lot (2026-11-29, after the ZDO 706 release of
 
 Gladstone: GMC 17.25.020(A) (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37)
 reaches a parcel holding a High, Moderate or Low HCA and any area under 100 ft
-outside one, as ZDO 706 does; the lot must stand 100.5 ft off.
+outside one, as ZDO 706 does. Metro's map states no accuracy for its habitat
+line, so a coordinator margin of 50 ft is added: the lot must stand 150.5 ft off.
 
 Washington County: CDC 422-2 (cdc.422.significant-natural-resources.txt#L31-L33)
 reaches properties in the UGB "that contain Significant Habitat" on the SNR
@@ -66,7 +67,15 @@ def _wa(**over):
 
 @pytest.mark.parametrize(
     "gap,released",
-    [(150.0, True), (100.5, True), (100.4, False), (100.0, False), (40.0, False)],
+    # 100 ft district + 50 ft coordinator map margin + 0.5 ft rounding.
+    [
+        (300.0, True),
+        (150.5, True),
+        (150.4, False),
+        (133.0, False),
+        (100.5, False),
+        (40.0, False),
+    ],
 )
 def test_gladstone_releases_only_past_the_hcad_100_ft(
     monkeypatch, gap, released
@@ -199,7 +208,9 @@ GLADSTONE_CLEAR = {
     # 925.7 ft from the nearest High/Moderate/Low HCA; touches a NO HCA polygon.
     "22E17BD00300": "POLYGON ((7665399.39 638825.09, 7665441.72 638904.33, 7665511.51 638867.08, "
     "7665469.18 638787.84, 7665399.39 638825.09))",
-    # 133.1 ft: past the 100 ft district.
+}
+#: 133.1 ft: past the 100 ft district but inside the 50 ft map margin.
+GLADSTONE_HELD = {
     "22E19AA01600": "POLYGON ((7661927.65 634317.44, 7661962.54 634351.82, 7662059.07 634254.56, "
     "7662018.02 634226.39, 7661927.65 634317.44))",
 }
@@ -215,6 +226,13 @@ def test_real_gladstone_lots_on_no_hca_ground_are_released(tlid) -> None:
     quadfit._gladstone_hca_near.cache_clear()
     lot = shapely.from_wkt(GLADSTONE_CLEAR[tlid])
     assert quadfit.gladstone_hca_released(_gl(lot_wkb=shapely.to_wkb(lot)))
+
+
+@pytest.mark.parametrize("tlid", sorted(GLADSTONE_HELD))
+def test_real_gladstone_lot_inside_the_map_margin_keeps_its_flag(tlid) -> None:
+    quadfit._gladstone_hca_near.cache_clear()
+    lot = shapely.from_wkt(GLADSTONE_HELD[tlid])
+    assert not quadfit.gladstone_hca_released(_gl(lot_wkb=shapely.to_wkb(lot)))
 
 
 @pytest.mark.parametrize("tlid", sorted(WASHINGTON_CLEAR))

@@ -664,7 +664,9 @@ code:
   # Moderate or Low (17.25.hcad.txt#L37), and 17.25.060 owes its plan, map
   # verification and permit only for development in the HCAD (#L209-L227).
   # quadfit's `gladstone_hca` flag fires on Metro's "NO HCA" polygons too; a
-  # lot holding no High, Moderate or Low HCA and 100.5 ft from every one drops
+  # lot holding no High, Moderate or Low HCA and 150.5 ft from every one (the
+  # 100 ft, a 50 ft coordinator margin for the map's unstated accuracy, and
+  # 0.5 ft rounding; coordinator 2026-11-29) drops
   # it (flats.ingest.quadfit.gladstone_hca_released, areas file
   # gmc-17-25-hca-near-city). No ground is handed back: the carve and the
   # 17.25.110 setbacks are untouched.
