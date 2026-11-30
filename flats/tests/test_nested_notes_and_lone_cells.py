@@ -327,6 +327,8 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
     # below with the others: the five notes on ZDO 706's disturbance-area
     # Tables 706-3 to 706-5 and Table 709-1 notes 1 and 2, which set the
     # corridor's width -- live conditions on numbers nothing encodes.
+    # 2026-11-30 (clack-709-nhd): Table 709-1 notes 1 and 2 read and dismissed
+    # once FOLLOWUPS 236 held the table's 200 ft; five stay unread on purpose.
     assert len(ruled) == 378
     unread = sorted((n.doc.rsplit("/", 1)[-1], n.line) for n in ruled if n.state == "unread")
     # Every unread note in this layer is in a dimensional table of a district
@@ -345,10 +347,11 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
         + [("602.05.txt", n) for n in (415, 418, 420, 422, 424, 426, 430)]
         + [("604.04.txt", n) for n in (177, 180, 187, 189, 191, 193)]
         # Unread on purpose since 2026-11-30 (rel15-notes; see the count above):
-        # ZDO 706's maximum disturbance area tables and the two notes that set
-        # the width of Table 709-1's corridor.
+        # ZDO 706's maximum disturbance area tables. Table 709-1's notes 1 and 2
+        # (zdo.709.txt#L36, #L38) were pinned here too until the same day, when
+        # FOLLOWUPS 236 held the table's 200 ft on the federal stream flags and
+        # both were read (clack-709-nhd): dismissed, neither widens past 200 ft.
         + [("zdo.706.txt", n) for n in (543, 545, 554, 573, 575)]
-        + [("zdo.709.txt", n) for n in (36, 38)]
     )
     rows = [r for r in qualified() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and

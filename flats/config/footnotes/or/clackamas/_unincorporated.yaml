@@ -2868,10 +2868,24 @@ notes:
 
   # --- ZDO 709, Water Quality Resource Area District (stored by cm-transit-zdo;
   # ruled 2026-11-30, rel15-notes). Table 709-1's four notes set or relax the
-  # width of the WQRA vegetated corridor. Notes 1 (how slope is measured, #L36)
-  # and 2 (measured horizontally, #L38) decide the width and are left UNREAD on
-  # purpose: nothing is encoded from the table (the WQRA is read from Metro's
-  # Title 3 map as a flag that is never released). Notes 3 and 4 only narrow it.
+  # width of the WQRA vegetated corridor. Notes 3 and 4 only narrow it. Notes 1
+  # (how slope is measured, #L36) and 2 (measured horizontally, #L38) were left
+  # UNREAD on purpose while nothing was encoded from the table; FOLLOWUPS 236
+  # then held the table's widest figure, 200 ft, on the federal stream, lake
+  # and wetland flags (quadfit overlays.yaml clackamas_wqra_nhd, _nhd_area,
+  # _nhd_lake, _lwi, _nwi), so both were read on 2026-11-30 (clack-709-nhd).
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L36"
+    digest: "27673e28e3cb"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 1, how slope beside the resource is measured: at least three measurements per property, in 25 ft horizontal steps away from the resource until slope drops under 25 percent or 150 ft from the starting point is reached, and the top of a ravine or gully as the slope break. It picks the row and the break; the flags hold the table's widest row, 200 ft, whatever the slope (quadfit overlays.yaml clackamas_wqra_nhd and its siblings). It never widens past that: measuring stops 150 ft out, and a ravine whose top lies 150 ft or more away is 25 percent "for 150 feet or more", the 200 ft row, not the break-plus-50 row, which is for less than 150 ft (zdo.709.txt#L31-L32). It can only narrow the held reach
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L38"
+    digest: "695120417b52"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 2, the corridor's width is measured horizontally; the flags buffer on the map's plane, which is a horizontal distance, so the 200 ft held is the note's measure (quadfit overlays.yaml clackamas_wqra_nhd and its siblings)
 
   - quote: "or/clackamas/_unincorporated/zdo.709.txt#L40"
     digest: "90d942d36efe"

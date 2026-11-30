@@ -11,6 +11,11 @@ beside it is measured; a stream line, the channel's centre, carries a 25 ft
 coordinator margin for the half channel to the bankfull edge. 709's wetlands
 are held the same way, 200 ft around DSL's local inventory and the NWI. A
 closer look only: never carved, never RED.
+
+clack-709-nhd (2026-11-30) added NHD HR lakes (natural lakes are primary
+resources, 709.02(3)), widened the federal layers' box from the lots that were
+non-red that day to the county's whole part of the UGB, where the WQRAD
+reaches, and read Table 709-1's notes 1 and 2, which cap the corridor at 200 ft.
 """
 
 from __future__ import annotations
@@ -33,14 +38,16 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAYS = ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"
 COUNTY = "clackamas_unincorporated"
 ZDO = "or/clackamas/_unincorporated/zdo.709.txt"
-KEYS = ("clackamas_wqra_nhd", "clackamas_wqra_nhd_area")
+KEYS = ("clackamas_wqra_nhd", "clackamas_wqra_nhd_area", "clackamas_wqra_nhd_lake")
 #: Each key's buffer: Table 709-1's widest, plus the line's half-channel margin.
-REACH = {"clackamas_wqra_nhd": 225, "clackamas_wqra_nhd_area": 200,
+REACH = {"clackamas_wqra_nhd": 225, "clackamas_wqra_nhd_area": 200, "clackamas_wqra_nhd_lake": 200,
          "clackamas_wqra_lwi": 200, "clackamas_wqra_nwi": 200}
 WETLANDS = {"clackamas_wqra_lwi": "dsl_lwi_wetlands", "clackamas_wqra_nwi": "dsl_nwi_wetlands"}
-#: Every non-red unincorporated lot of the pdxflood splice (-122.742..-122.493,
-#: 45.334..45.464), padded about 400 m.
-BOX = (-122.75, 45.325, -122.485, 45.47)
+#: Clackamas County's part of the Metro UGB (-122.76..-122.373, 45.283..45.47,
+#: s1_ugb clipped at the Multnomah line, 2026-11-30), padded about 400 m.
+BOX = (-122.815, 45.278, -122.368, 45.475)
+#: The first box, every non-red unincorporated lot of the pdxflood splice.
+FIRST_BOX = (-122.75, 45.325, -122.485, 45.47)
 
 
 @pytest.fixture(scope="module")
@@ -102,12 +109,25 @@ def test_each_federal_layer_is_a_flag_at_the_widest_corridor(specs, key) -> None
 @pytest.mark.parametrize(("key", "layer", "geometry"), [
     ("clackamas_wqra_nhd", "/nhd/MapServer/6", "polyline"),
     ("clackamas_wqra_nhd_area", "/nhd/MapServer/9", "polygon"),
+    ("clackamas_wqra_nhd_lake", "/nhd/MapServer/12", "polygon"),
 ])
 def test_each_layer_is_the_federal_map_over_the_urban_county(key, layer, geometry) -> None:
     ds = load_pipeline().datasets[f"overlay_{key}"]
     assert ds.url.endswith(layer) and ds.geometry.value == geometry
     assert ds.bbox_4326 == BOX
     assert list(ds.serves) == ["or/clackamas/_unincorporated"]
+
+
+def test_the_box_holds_the_county_s_whole_ugb_not_today_s_greens() -> None:
+    """The WQRAD reaches every parcel inside the UGB or the Metro boundary
+    (709.02(1)). A box cut to the lots that were non-red one day would read a
+    lot that later turns non-red outside it as dry, so it holds the county's
+    whole part of the UGB, and the first box inside it."""
+    assert "inside the Metropolitan Service District Boundary or the Portland Metropolitan Urban Growth Boundary" in _quote("L7")
+    west, south, east, north = BOX
+    ugb = (-122.76, 45.283, -122.373, 45.47)  # measured, before the pad
+    assert west < ugb[0] and south < ugb[1] and east > ugb[2] and north > ugb[3]
+    assert west <= FIRST_BOX[0] and south <= FIRST_BOX[1] and east >= FIRST_BOX[2] and north >= FIRST_BOX[3]
 
 
 def test_the_standalone_acquire_asks_for_the_same_layers() -> None:
@@ -133,6 +153,28 @@ def test_the_line_s_pad_is_a_labelled_coordinator_margin(specs) -> None:
     raw = OVERLAYS.read_text(encoding="utf-8")
     assert "25 ft coordinator margin for the half" in raw
     assert "half-channel margin" in spec["name"]
+
+
+def test_no_corridor_runs_past_200_ft() -> None:
+    """Table 709-1 note 1 stops measuring 150 ft out, and the break-plus-50
+    row is for steep ground running less than 150 ft, so 150 + 50 is the most
+    that row gives; a ravine whose top lies further out is the 200 ft row.
+    Note 2 makes the width horizontal, as a map buffer is."""
+    note1 = _quote("L36")
+    assert "a point 150 feet from the starting point of measurement is reached, whichever occurs first" in note1
+    assert "the top of ravine is the break in the greater-than-25-percent slope" in note1
+    assert "≥ 25 percent for less than 150 feet" in _quote("L32") and "plus 50 feet" in _quote("L32")
+    assert "shall be measured horizontally" in _quote("L38")
+    assert max(REACH.values()) - 25 == 200  # the line's pad is the margin, not the code
+
+
+def test_natural_lakes_are_primary_and_reservoirs_are_left_out(specs) -> None:
+    assert "natural lakes" in _quote("L21")
+    assert "streams or other waters of the state" in _quote("L54")
+    spec = specs["clackamas_wqra_nhd_lake"]
+    assert f"flats/provenance/docs/{ZDO}#L7,L21,L27-L34,L48,L54" in spec["citation"]
+    ds = load_pipeline().datasets["overlay_clackamas_wqra_nhd_lake"]
+    assert ds.where == "FTYPE = 390"  # LakePond; 436 Reservoir is constructed
 
 
 def test_709_protects_wetlands_from_their_delineated_edge() -> None:
