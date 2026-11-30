@@ -482,6 +482,7 @@ zones:
           when: [inside_mapped_use_area]
           cite: Durham Development Code 2.15.1 and Table 2.18 (in the NRO, the underlying district's uses only as part of a Planned Development), 3.2 (a Planned Residential Development takes three acres)
           quote: "or/washington/durham/ddc.2.zoning-districts.txt#L265-L272,L367-L369"
+          via: "or/washington/durham/ddc.2.zoning-districts.txt#L61,L266-L267"
     min_lot_sqft:
       value: 10000
       cite: Durham Development Code 3.1.1, minimum lot area in the SDR district

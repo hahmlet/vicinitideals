@@ -4129,6 +4129,7 @@ zones:
       # street-facing facade of the building must meet the maximum".
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L79-L80"
+      via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_max_streets:
       # Outside a Pedestrian District the maximum is met on the transit
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
@@ -4141,6 +4142,7 @@ zones:
       # only lift a hold, and flag lots are held on their own facts.
       value: transit_or_district
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
+      via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_ft:
       value: 10
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L50-L51"
@@ -5487,6 +5489,7 @@ zones:
       # street-facing facade of the building must meet the maximum".
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L79-L80"
+      via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_max_streets:
       # Outside a Pedestrian District the maximum is met on the transit
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
@@ -5499,6 +5502,7 @@ zones:
       # only lift a hold, and flag lots are held on their own facts.
       value: transit_or_district
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
+      via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_ft:
       value: 0
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L50-L51"
@@ -6506,6 +6510,7 @@ zones:
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
+      via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65,L85,L89-L90"
     setback_front_max_facade_pct:
       # Half the ground-level street-facing facade must stand within the
       # maximum, not the whole of it (33.130.215.C.1; FOLLOWUPS 147).
@@ -6903,6 +6908,7 @@ zones:
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
+      via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65,L85,L89-L90"
     setback_front_max_facade_pct:
       # Half the ground-level street-facing facade must stand within the
       # maximum, not the whole of it (33.130.215.C.1; FOLLOWUPS 147).
@@ -7283,6 +7289,7 @@ zones:
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
+      via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65,L85,L89-L90"
     setback_front_max_facade_pct:
       # Half the ground-level street-facing facade must stand within the
       # maximum, not the whole of it (33.130.215.C.1; FOLLOWUPS 147).
@@ -7599,6 +7606,7 @@ zones:
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
+      via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65,L85,L89-L90"
     setback_front_max_facade_pct:
       # Half the ground-level street-facing facade must stand within the
       # maximum, not the whole of it (33.130.215.C.1; FOLLOWUPS 147).
