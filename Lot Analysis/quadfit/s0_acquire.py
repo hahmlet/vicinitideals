@@ -189,6 +189,7 @@ DSL_BBOX_4326 = (-123.25, 45.15, -122.20, 45.75)
 _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwaukie_Zoning/FeatureServer"
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
 _MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
+_NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
 
 PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # Portland environmental zone GEOMETRY (not the OVRLY letters on zoning)
@@ -285,6 +286,40 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "where": "WETLAND_TYPE IN ('Freshwater Emergent Wetland', "
                  "'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')",
         "bbox": DSL_BBOX_4326},
+    # Federal stream map (FOLLOWUPS 207 item 2, 2026-11-29) for the three
+    # screened cities with no stream layer of their own: Canby, Sandy and
+    # Estacada. USGS's National Hydrography Dataset, high resolution
+    # (1:24,000), the network NHDPlus HR is built on; the NHDPlus_HR service's
+    # flowline layer timed out on a 60 s box query that this one answers in
+    # 3-10 s. Asked for city by city, because one box over all three takes
+    # 7,352 rural flowlines for the ~570 that reach a city. Streams (460),
+    # the paths through rivers and ponds (558) and the short connectors
+    # between them (334); canals and ditches (336), underground conduits (420)
+    # and pipelines (428) are not streams any cited sentence names. Each box
+    # is the city's extent padded by about 400 m, wider than any buffer read.
+    "overlay_nhd_flowline_canby": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.72, 45.24, -122.655, 45.30)},
+    "overlay_nhd_flowline_sandy": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.31, 45.375, -122.22, 45.43)},
+    "overlay_nhd_flowline_estacada": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.36, 45.275, -122.305, 45.32)},
+    # The rivers too wide for a line (the Willamette, Molalla and Pudding at
+    # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
+    # type 460 (StreamRiver). One box over the three cities, 31 polygons.
+    "overlay_nhd_river_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.72, 45.24, -122.22, 45.43)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas

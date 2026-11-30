@@ -821,8 +821,10 @@ def test_hillsboro_unread_street_takes_the_deepest(rules) -> None:
 
 
 def test_hillsboro_lists_all_thirty_eight_rows(rules) -> None:
+    # 38 printed rows; the Padgett row is held on the three streets it may
+    # name (FOLLOWUPS 205 item 5, 2026-11-29), so 40.
     table = rules.resolve(HILLSBORO, "R-10").get(dedication.NAMED_FIELD)
-    assert len(table) == 38
+    assert len(table) == 40
     assert sorted({ft for _, ft in table}) == [27, 30, 35, 37, 49, 61]
     # Every row's street reads as a street name: nothing of its stretch is
     # left in the name (a nested bracket would leave some).
@@ -833,7 +835,7 @@ def test_hillsboro_lists_all_thirty_eight_rows(rules) -> None:
 def test_every_hillsboro_zone_holds_the_widening_table(rules, layers) -> None:
     for zone in layers[HILLSBORO].zones:
         rule = dedication.rule_of(rules.resolve(HILLSBORO, zone))
-        assert rule is not None and len(rule.named) == 38, zone
+        assert rule is not None and len(rule.named) == 40, zone
 
 
 def test_a_bentley_street_lot_is_measured_from_the_future_right_of_way(rules) -> None:
@@ -1749,7 +1751,9 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 54 -> 58 on 2026-11-28 (rel12, FOLLOWUPS 205 item 5): Hillsboro's four
     # rows printed with a quadrant but no readable stretch (NW Brogden St, SE
     # Elm St, SE Maple Ct, NE Birchwood Ln) are read for their quadrant.
-    assert len(got) == 58
+    # 58 -> 60 on 2026-11-29 (FOLLOWUPS 205 item 5): the Padgett row held on
+    # NW 10th Ave (Padgett to Donelson) and NW Donelson St.
+    assert len(got) == 60
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
@@ -2006,15 +2010,19 @@ def test_printed_direction_reads_the_rows_compass_word() -> None:
 def test_a_ne_tenth_avenue_line_is_off_the_se_tenth_rows(rules) -> None:
     """The six false reds of FOLLOWUPS 205 item 5: NE 10th Ave lots charged
     SE 10th's 61 ft."""
-    streets = (SE_TENTH, NE_TENTH, MAIN, WALNUT, OAK)
-    names = ("SE 10TH AVE", "NE 10TH AVE", "E MAIN ST", "SE WALNUT ST", "SE OAK ST")
-    got_names, on = _hillsboro_readings([HX + 30, HY + 1500, HX + 30, HY + 1550, "F"], streets, names)
+    # NW 10th Ave runs about 7,000 ft west of NE 10th (the Padgett row's
+    # NW 10th stretch, held since 2026-11-29): a NE line is off it too.
+    nw_tenth = LineString([(HX - 7000, HY + 3000), (HX - 7000, HY + 6000)])
+    streets = (SE_TENTH, NE_TENTH, MAIN, WALNUT, OAK, nw_tenth)
+    names = ("SE 10TH AVE", "NE 10TH AVE", "E MAIN ST", "SE WALNUT ST", "SE OAK ST", "NW 10TH AVE")
+    labels = (*TENTH_ROWS, NW_TENTH_ROW)
+    got_names, on = _hillsboro_readings([HX + 30, HY + 1500, HX + 30, HY + 1550, "F"], streets, names, labels=labels)
     assert got_names == ["10TH AVE"]
-    assert on == {label: False for label in TENTH_ROWS}
+    assert on == {label: False for label in labels}
     rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
     assert rule.required(["10TH AVE"], {}, on) == 0
     # The SE 10th line itself keeps its row (its stretch read as before).
-    _, on_se = _hillsboro_readings([HX + 30, HY - 3000, HX + 30, HY - 2950, "F"], streets, names)
+    _, on_se = _hillsboro_readings([HX + 30, HY - 3000, HX + 30, HY - 2950, "F"], streets, names, labels=labels)
     assert on_se[TENTH_ROWS[1]] is not False
     assert rule.required(["10TH AVE"], {}, on_se) >= 49
 
@@ -2044,6 +2052,51 @@ def test_a_ne_line_beside_an_unprefixed_street_holds_the_row() -> None:
     names = ("SE 10TH AVE", "NE 10TH AVE", "10TH AVE")
     _, on = _hillsboro_readings([HX - 20, HY + 1500, HX - 20, HY + 1550, "F"], streets, names)
     assert all(v is not False for v in on.values())
+
+
+# --- the Padgett row (FOLLOWUPS 205 item 5, 2026-11-29) ---------------------
+#
+# "NW Padgett Rd (NW 10th Ave and NW Donelson St) 27" (12.50.130.txt#L161).
+# Padgett meets NW 10th Ave and never NW Donelson St, so the bracket is no
+# stretch of Padgett; it may name the streets the row also covers. Held on
+# all three: NW 10th Ave from Padgett to Donelson, and NW Donelson St.
+
+PADGETT_ROW = "NW Padgett Rd (NW 10th Ave and NW Donelson St)"
+NW_TENTH_ROW = "NW 10th Ave (NW Padgett Rd to NW Donelson St)"
+
+
+def test_the_padgett_row_is_held_on_nw_tenth_and_donelson(rules) -> None:
+    rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
+    labels = dict(zip(rule.labels, (ft for _, ft in rule.named), strict=False))
+    assert labels[PADGETT_ROW] == labels[NW_TENTH_ROW] == labels["NW Donelson St"] == 27
+    assert dedication.stretch_of(NW_TENTH_ROW) == dedication.Stretch("10TH AVE", "between", ("PADGETT RD", "DONELSON ST"))
+    assert NW_TENTH_ROW in rule.stretch_labels() and "NW Donelson St" in rule.stretch_labels()
+    # Read off its stretch (and off SE 10th's quadrant), a NW 10th line owes nothing.
+    off = {label: False for label in rule.stretch_labels() if dedication.street_key(label) == "10TH AVE"}
+    assert rule.required(["10TH AVE"], {}, off) == 0
+    on = {**off, NW_TENTH_ROW: True}
+    assert rule.required(["10TH AVE"], {}, on) == 27
+    assert rule.required(["DONELSON ST"], {}, {}) == 27
+
+
+def test_a_nw_tenth_line_between_padgett_and_donelson_holds_the_row(rules) -> None:
+    """879 NW 10th Ave (1N336BA00800): on NW 10th between Padgett and
+    Donelson, freed of SE 10th's rows by its quadrant, held by this one."""
+    nw_tenth = LineString([(HX, HY - 3000), (HX, HY + 3000)])
+    padgett = LineString([(HX - 1500, HY + 1000), (HX, HY + 1000)])
+    donelson = LineString([(HX, HY - 1000), (HX + 1500, HY - 1000)])
+    se_tenth = LineString([(HX + 7000, HY - 9000), (HX + 7000, HY - 5000)])
+    streets = (nw_tenth, padgett, donelson, se_tenth)
+    names = ("NW 10TH AVE", "NW PADGETT RD", "NW DONELSON ST", "SE 10TH AVE")
+    labels = (*TENTH_ROWS, NW_TENTH_ROW)
+    _, on = _hillsboro_readings([HX - 30, HY, HX - 30, HY + 100, "F"], streets, names, labels=labels)
+    assert on[NW_TENTH_ROW] is True
+    assert all(on[label] is False for label in TENTH_ROWS)
+    rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
+    assert rule.required(["10TH AVE"], {}, on) == 27
+    # South of Donelson the line is off this row too.
+    _, south = _hillsboro_readings([HX - 30, HY - 2500, HX - 30, HY - 2400, "F"], streets, names, labels=labels)
+    assert south[NW_TENTH_ROW] is False
 # --- West Linn CDC 38.030 C (FOLLOWUPS 222) --------------------------------
 
 

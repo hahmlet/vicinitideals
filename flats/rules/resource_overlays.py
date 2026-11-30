@@ -500,6 +500,60 @@ PERMITS: tuple[Permit, ...] = (
             ("washington_drainage_hazard_nhd", "the USGS stream map"),
         )
     ),
+    # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
+    # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
+    Permit(
+        "nhd_flowline_canby",
+        "within 75 ft of the Molalla River on the federal stream map (Canby allows no structure "
+        "in its riparian corridor)",
+        "CMC 16.130.030(1) (the corridor 75 ft upland from the top of each bank) and 16.130.040 A "
+        "(no structures in it); the bank is not measured",
+    ),
+    Permit(
+        "canby_molalla_river_area",
+        "within 75 ft of a river's area on the federal stream map (Canby's Molalla riparian "
+        "corridor)",
+        "CMC 16.130.030(1) and 16.130.040 A; the bank is not measured",
+    ),
+    Permit(
+        "canby_wetland_reach",
+        "within 50 ft of a mapped wetland (Canby asks for a wetland delineation)",
+        "CMC 16.140.030 (a delineation for development within 50 ft of a significant wetland) "
+        "and 16.140.050(1) (no new development inside one)",
+    ),
+    Permit(
+        "nhd_flowline_sandy",
+        "within 80 ft of a stream on the federal stream map (Sandy's stream setback, where its "
+        "flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1-2 (80 ft from the top of bank of a fish-bearing stream, 50 ft of "
+        "another perennial one), inside the FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "sandy_nhd_river_area",
+        "within 80 ft of a river's area on the federal stream map (Sandy's stream setback, "
+        "where its flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1 (80 ft from the top of bank of a fish-bearing stream), inside the "
+        "FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "estacada_currin_creek",
+        "within 70 ft of Currin Creek on the federal stream map (Estacada allows no structure "
+        "there)",
+        "EMC 16.16.040 M.1 and 16.25.050: no structure within 70 ft of the mean high water "
+        "line of Currin Creek",
+    ),
+    Permit(
+        "nhd_flowline_estacada",
+        "a stream on the federal stream map",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
+    ),
+    Permit(
+        "nhd_river_area",
+        "a river's area on the federal stream map",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
+    ),
 )
 
 BY_KEY: Mapping[str, Permit] = {p.key: p for p in PERMITS}

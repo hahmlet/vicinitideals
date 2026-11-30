@@ -257,6 +257,9 @@ notes: 'Table 315-2 (R-2.5 through R-30) read against the adopted ZDO on 2026-08
   transit, corner, alley and sewer conditions, and the same shape as the 1005.09 chapter card
   already open in the reading queue. Twenty feet is inert for a twenty-six-foot pod either way, and
   the number is written here so that whoever answers that card does not have to find it twice.
+  CORRECTED 2026-11-29 (FOLLOWUPS 205 item 3): the floor has since been held, as SCMU''s
+  min_building_height_ft 20 (1005.09 is SCMU''s chapter), and it is not inert: the pod stands
+  19 ft 1 in as measured (flats/config/pods/pod80x25.yaml), so an SCMU lot reds on it.
   (or/clackamas/_unincorporated/1005/1005.09.txt#L3-L5,L35.)'
 ingest:
   geoid: null
@@ -4572,7 +4575,9 @@ zones:
       # structure to the natural ground elevation north of the structure".
       # The angle is off the vertical -- (L)(3)'s own formula, "b x .267
       # (tan 15 degrees)", is the height times the tangent -- so the
-      # separation is the height times tan 60: 45.03 ft for the 26 ft pod.
+      # separation is the height times tan 60: 34.64 ft for the 20 ft
+      # design height (flats/rules/fields.py DESIGN_HEIGHT_FT; 45.03 ft when
+      # the pod was 26 ft).
       # Cut from each lot line by the way it faces (flats/geom/bearing.py),
       # on grid north and on true north both.
       from_top_degrees: 60

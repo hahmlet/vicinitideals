@@ -531,7 +531,9 @@ defaults:
   # yard is measured from a line the listed distance off the centre line
   # (flats/geom/dedication.py): the strip is the distance less the measured
   # half-width. Every one of the table's 38 rows is held, the feet as
-  # printed, the street first and its printed stretch in brackets after it.
+  # printed, the street first and its printed stretch in brackets after it;
+  # the Padgett row is held three times, on the three streets it may name
+  # (40 rows; see the row).
   #
   # How a stretch is read. A row holds along the WHOLE street unless the
   # bridge reads the lot line off its stretch, and it reads only the two
@@ -598,6 +600,19 @@ defaults:
       - ["N Dennis Ave (NW Garibaldi St to NW Forest St)", 27]
       - ["NE 11th Dr (E Main St to NE 12th Ave)", 27]
       - ["NW Padgett Rd (NW 10th Ave and NW Donelson St)", 27]
+      # The one row whose bracket names streets without "from ... to":
+      # "NW Padgett Rd (NW 10th Ave and NW Donelson St) 27"
+      # (12.50.130.txt#L161). Padgett ends at NW 10th Ave and never meets
+      # NW Donelson St, so the bracket is no stretch of Padgett; read the way
+      # the Hyde row's "(NE 28th Ave)" is, it names the streets the old
+      # Padgett line runs on as well -- NW 10th Ave from Padgett south to
+      # Donelson, then Donelson. Which reading the City means is not stated,
+      # so the row is held on all three, the reading that cannot turn a lot
+      # green by mistake (FOLLOWUPS 205 item 5, 2026-11-29: 879 NW 10th Ave,
+      # 1N336BA00800, sits on that stretch and was about to gain green when
+      # the quadrant fix freed NW 10th of SE 10th's 61 ft).
+      - ["NW 10th Ave (NW Padgett Rd to NW Donelson St)", 27]
+      - ["NW Donelson St", 27]
       - ["E Main St (5th Ave to 10th Ave)", 35]
       - ["SE 10th Ave (SE Maple St to SE Walnut St)", 49]
       - ["SE 10th Ave (SE Walnut St to SE Oak St)", 61]
