@@ -1010,7 +1010,13 @@ code:
 #   adopted SNR map touches no green. Upland Wildlife Habitat is tree
 #   retention on a Type II or a Detailed Environmental Report on a Type III
 #   (#L533-L562, L689, L776), exempt on lots of half an acre or less
-#   created by 11-5-24 (#L153-L159): `washington_habitat` flags it. 422-7, 9
+#   created by 11-5-24 (#L153-L159): `washington_habitat` flags it, on
+#   Metro's layer (any polygon, "NO HCA" included). 422-2 reaches only
+#   "properties within the regional UGB that contain Significant Habitat"
+#   (#L31-L33), so a lot the county's adopted 2024 SNR map does not touch,
+#   with a 0.5 ft rim, inside the named community plans and the UGB, drops
+#   the flag (flats.ingest.quadfit.washington_habitat_released, areas file
+#   cdc-422-snr-map-2024, 2026-11-29). 422-7, 9
 #   and 11, ruled here before as tree-removal uses, are those same upland
 #   provisions. 422-13.2: development in a Significant Natural Area on the
 #   SNR Maps keeps 20 ft from the features and screens per 411-6.3

@@ -1354,7 +1354,17 @@ code:
 #        is every parcel containing a WQRA (zdo.709.txt#L7); the corridor's
 #        width is the text's (Table 709-1, #L25-L27), and "the WQRA Map shall
 #        be a reference" (#L46), so no held map can say a lot is clear of it.
-#        The flag stays a closer look.
+#        The flag stays a closer look. 709.02 leaves out parcels inside
+#        Clackamas County Service District No. 1 or the Surface Water
+#        Management Agency of Clackamas County (#L7), but not to free them:
+#        those are Water Environment Services' territory, and WES's own
+#        Buffer Standards (April 2023, 2.2 Applicability) make "all parcels
+#        containing a water resource or within 200-feet of a water resource
+#        located on an adjacent parcel" get a WQRA Boundary Verification and
+#        any parcel with a WQRA a WQRA Development Permit before development,
+#        excluding only parcels whose planning agency implements WQRA
+#        protections. Inside CCSD No. 1 the same hold is WES's, so the flag
+#        is not released there (2026-11-29, habitat-yg).
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes

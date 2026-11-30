@@ -1204,26 +1204,58 @@ HCA_DISTRICT_FT = 100.0
 HCA_ROUNDING_FT = 0.5
 
 
-@functools.lru_cache(maxsize=1)
-def _hca_near() -> tuple[Any, Any]:
-    """The held HCAs (one prepared geometry) and the coverage they were clipped
-    to, from :data:`HCA_NEAR_FILE`."""
+def _read_held(file: str, keep: str) -> tuple[Any, Any]:
+    """The ``role: <keep>`` polygons of a held areas file (one prepared
+    geometry) and the ``role: coverage`` ground they were drawn or clipped to."""
     import shapely
     from shapely.geometry import shape
 
     from flats.rules.loader import AREAS_ROOT
 
-    data = json.loads((AREAS_ROOT / HCA_NEAR_FILE).read_text(encoding="utf-8"))
-    hcas, cover = [], []
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    held, cover = [], []
     for f in data["features"]:
         role = (f.get("properties") or {}).get("role")
         geom = shape(f["geometry"]).buffer(0)
-        (cover if role == "coverage" else hcas if role == "hca" else []).append(geom)
-    hca = shapely.union_all(hcas) if hcas else shapely.Polygon()
-    area = shapely.union_all(cover) if cover else shapely.Polygon()
-    shapely.prepare(hca)
+        (cover if role == "coverage" else held if role == keep else []).append(geom)
+    area = shapely.union_all(held) if held else shapely.Polygon()
+    ground = shapely.union_all(cover) if cover else shapely.Polygon()
     shapely.prepare(area)
-    return hca, area
+    shapely.prepare(ground)
+    return area, ground
+
+
+@functools.lru_cache(maxsize=1)
+def _hca_near() -> tuple[Any, Any]:
+    """The held HCAs (one prepared geometry) and the coverage they were clipped
+    to, from :data:`HCA_NEAR_FILE`."""
+    return _read_held(HCA_NEAR_FILE, "hca")
+
+
+def _stands_clear(row: Mapping[str, Any], column: str, near: Callable[[], tuple[Any, Any]], reach: float) -> bool:
+    """Whether a lot the flag ``column`` is set on holds none of the area
+    ``near()`` returns (the lot shrunk by :data:`flats.geom.drawn.TOUCH_SHRINK_FT`,
+    as s5o's flag is), stands ``reach`` ft from all of it, and has that whole
+    reach inside the file's coverage. Every other answer, a lot with no shape
+    included, is False: the flag stays."""
+    value = row.get(column)
+    if value is None or isinstance(value, float) and math.isnan(value) or not value:
+        return False
+    lot_wkb = row.get("lot_wkb")
+    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
+        return False
+    import shapely
+
+    lot = shapely.from_wkb(bytes(lot_wkb))
+    if lot is None or lot.is_empty:
+        return False
+    lot = lot if lot.is_valid else lot.buffer(0)
+    area, cover = near()
+    if cover.is_empty or not cover.covers(lot.buffer(reach)):
+        return False
+    if touches_area(lot, area):
+        return False
+    return bool(area.is_empty or lot.distance(area) >= reach)
 
 
 def clackamas_hca_released(row: Mapping[str, Any]) -> bool:
@@ -1242,34 +1274,95 @@ def clackamas_hca_released(row: Mapping[str, Any]) -> bool:
     :data:`HCA_DISTRICT_FT` plus :data:`HCA_ROUNDING_FT` from every one, and
     that whole reach lies inside the file's coverage. A lot with no shape, or
     one the file does not cover, keeps its flag."""
-    value = row.get("ovl_clackamas_hca")
-    if value is None or isinstance(value, float) and math.isnan(value) or not value:
-        return False
-    lot_wkb = row.get("lot_wkb")
-    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
-        return False
-    import shapely
+    return _stands_clear(row, "ovl_clackamas_hca", _hca_near, HCA_DISTRICT_FT + HCA_ROUNDING_FT)
 
-    lot = shapely.from_wkb(bytes(lot_wkb))
-    if lot is None or lot.is_empty:
+
+#: Metro's High, Moderate and Low HCAs within 200 ft of Gladstone, and that
+#: ground (``scripts/flats_habitat_held_areas.py gladstone``).
+GLADSTONE_HCA_FILE = "or/clackamas/gladstone/gmc-17-25-hca-near-city.geojson"
+#: GMC 17.25.020(A): the HCAD "applies to all parcels containing a Habitat
+#: Conservation Area (HCA)" and "to any area that is less than 100 feet
+#: outside the boundary of an HCA"
+#: (flats/provenance/docs/or/clackamas/gladstone/17.25.hcad.txt#L37).
+GLADSTONE_HCAD_FT = 100.0
+
+
+@functools.lru_cache(maxsize=1)
+def _gladstone_hca_near() -> tuple[Any, Any]:
+    """Gladstone's held HCAs and their coverage, from :data:`GLADSTONE_HCA_FILE`."""
+    return _read_held(GLADSTONE_HCA_FILE, "hca")
+
+
+def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
+    """Whether a Gladstone lot s5o flags ``gladstone_hca`` stands outside the
+    Habitat Conservation Area District, so Chapter 17.25 asks nothing of it
+    (2026-11-29; the chapter is written as ZDO 706 is, see
+    :func:`clackamas_hca_released`).
+
+    The flag fires on any Title 13 polygon, ``NO HCA`` included. 17.25.020(A)
+    reaches parcels holding an HCA, "categorized as High, Moderate, or Low",
+    and any area under 100 ft outside one (17.25.hcad.txt#L37); the
+    construction management plan, map verification and HCA development
+    permit are owed only for development in the HCAD (17.25.060,
+    #L209-L227). Released where the lot holds no High, Moderate or Low HCA,
+    stands :data:`GLADSTONE_HCAD_FT` plus :data:`HCA_ROUNDING_FT` from every
+    one, and the file covers that whole reach."""
+    if row.get("jurisdiction") not in (None, "gladstone"):
         return False
-    lot = lot if lot.is_valid else lot.buffer(0)
-    hca, cover = _hca_near()
-    reach = HCA_DISTRICT_FT + HCA_ROUNDING_FT
-    if not cover.covers(lot.buffer(reach)):
+    return _stands_clear(row, "ovl_gladstone_hca", _gladstone_hca_near, GLADSTONE_HCAD_FT + HCA_ROUNDING_FT)
+
+
+#: Washington County's adopted SNR map (Ordinances 901 and 902, 2024) and the
+#: ground it is the map for, the named community plans inside the Metro UGB
+#: (``scripts/flats_habitat_held_areas.py washington``).
+WASHINGTON_SNR_FILE = "or/washington/_unincorporated/cdc-422-snr-map-2024.geojson"
+#: CDC 422-2 reaches "properties within the regional UGB that contain
+#: Significant Habitat" and states no distance beyond it, so a lot is asked
+#: to stand clear of the habitat only by the file's rounding rim.
+WASHINGTON_SNR_RIM_FT = HCA_ROUNDING_FT
+
+
+@functools.lru_cache(maxsize=1)
+def _washington_snr() -> tuple[Any, Any]:
+    """The adopted SNR habitat and its coverage, from :data:`WASHINGTON_SNR_FILE`."""
+    return _read_held(WASHINGTON_SNR_FILE, "snr")
+
+
+def washington_habitat_released(row: Mapping[str, Any]) -> bool:
+    """Whether an unincorporated Washington County lot s5o flags
+    ``washington_habitat`` holds none of the county's mapped Significant
+    Habitat, so CDC 422-2 to 422-12 ask nothing of it (2026-11-29).
+
+    The flag is Metro's Title 13 layer standing in for the SNR Maps, any
+    polygon, ``NO HCA`` included. 422-2 applies those sections "to properties
+    within the regional UGB that contain Significant Habitat"
+    (cdc.422.significant-natural-resources.txt#L31-L33): Riparian and Upland
+    Wildlife Habitat, whose location the SNR Maps identify (#L36-L54). The
+    county's adopted map is held. Released where the lot stands
+    :data:`WASHINGTON_SNR_RIM_FT` clear of every mapped polygon and lies, with
+    that rim, inside the held coverage. Riparian habitat verified wider than
+    the map is the CWS vegetated corridor's outer boundary (422-8.1.A,
+    #L309-L317), which ``washington_cws_corridor`` flags on its own. The other
+    places this flag serves keep their own maps and are not released."""
+    if row.get("jurisdiction") != "washington_unincorporated":
         return False
-    if touches_area(lot, hca):
-        return False
-    return bool(hca.is_empty or lot.distance(hca) >= reach)
+    return _stands_clear(row, "ovl_washington_habitat", _washington_snr, WASHINGTON_SNR_RIM_FT)
+
+
+#: A permit-area flag, and the measurement that says its chapter does not
+#: reach the lot.
+RELEASES: dict[str, Callable[[Mapping[str, Any]], bool]] = {
+    "clackamas_hca": lambda row: clackamas_hca_released(row),
+    "gladstone_hca": lambda row: gladstone_hca_released(row),
+    "washington_habitat": lambda row: washington_habitat_released(row),
+}
 
 
 def held_permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     """Every permit area the lot is held for (:func:`flats.rules.resource_overlays.permits_on`
-    and :func:`traced_permits_on`), less the HCA flag on a lot outside ZDO
-    706's district (:func:`clackamas_hca_released`)."""
-    keys = permits_on(row)
-    if "clackamas_hca" in keys and clackamas_hca_released(row):
-        keys = tuple(k for k in keys if k != "clackamas_hca")
+    and :func:`traced_permits_on`), less each flag whose chapter a measurement
+    says does not reach the lot (:data:`RELEASES`)."""
+    keys = tuple(k for k in permits_on(row) if not (k in RELEASES and RELEASES[k](row)))
     return keys + traced_permits_on(row)
 
 
