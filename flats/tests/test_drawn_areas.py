@@ -130,6 +130,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "washington_local_street_connectivity",
         "washington_plan_review",
         "washington_plan_rule_unmeasured",
+        # The TSP Special Area Street Overlay, 501-8.1 E outside TO districts
+        # (FOLLOWUPS 222, 2026-11-30).
+        "washington_special_area_street",
         # Witch Hazel Village South, Figure 12.68.020-A, for 12.68.520.E's
         # PUD-only parking court (FOLLOWUPS 222, 2026-11-28).
         "whvs_plan_district",
