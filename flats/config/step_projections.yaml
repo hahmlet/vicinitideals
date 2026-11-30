@@ -101,17 +101,37 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback, except as indicated. However, the feature must be at least 3 feet from a lot line"
         - "Decks, stairways, and uncovered balconies that do not meet the standard for Paragraph D.4, but only along a street lot line"
         - "no more than 2-1/2 feet above the ground"
-    # 33.130's 5 ft is owed only on a line abutting an RF - RM4 or RMP zoned
-    # lot; it is kept here on every line (no line's neighbour is read).
+    # 33.130.215.B.3 (re-read 2026-11-30, rel15-stepfix): the 5 ft is owed
+    # only "to a lot line abutting an RF - RM4 or RMP zoned lot". A street lot
+    # line abuts no lot, so the front and street side take none. On the side
+    # and rear the 5 ft stands, and a second row lifts it where the lot's
+    # `abuts_nonresidential_zone` is measured True: every non-street line
+    # fully read with only OS, RX, C, E, I or CI across it (portland.yaml
+    # neighbours; RF - RM4, RMP and IR are its false_for side), so no side or
+    # rear line abuts an RF - RM4 or RMP lot. The fact is per lot, not per
+    # line, as the side and rear setbacks it meets are: a lot with one
+    # residential neighbour keeps the 5 ft on every side and rear line.
     - id: pdx-33.130-low
       zones: [CR, CM1, CM2, CM3, CE, CX]
       up_to: "2-1/2 feet"
       measured: surface
       yards:
-        front: {into: entire, from_line: "5 feet"}
-        street_side: {into: entire, from_line: "5 feet"}
+        front: {into: entire}
+        street_side: {into: entire}
         side: {into: entire, from_line: "5 feet"}
         rear: {into: entire, from_line: "5 feet"}
+      cite: "or/multnomah/portland/33.130.txt#L882-L886"
+      quote:
+        - "are allowed to fully extend into required building setbacks, but may not extend closer than 5 feet to a lot line abutting an RF – RM4 or RMP zoned lot."
+        - "Uncovered decks, stairways, and wheelchair ramps with surfaces that are no more than 2-1/2 feet above the ground;"
+    - id: pdx-33.130-low-no-r-neighbour
+      zones: [CR, CM1, CM2, CM3, CE, CX]
+      up_to: "2-1/2 feet"
+      measured: surface
+      when: [abuts_nonresidential_zone]
+      yards:
+        side: {into: entire}
+        rear: {into: entire}
       cite: "or/multnomah/portland/33.130.txt#L882-L886"
       quote:
         - "are allowed to fully extend into required building setbacks, but may not extend closer than 5 feet to a lot line abutting an RF – RM4 or RMP zoned lot."
@@ -121,10 +141,23 @@ jurisdictions:
       over: "2-1/2 feet"
       measured: surface
       yards:
-        front: {into: "20 percent of the depth of the setback", from_line: "5 feet"}
-        street_side: {into: "20 percent of the depth of the setback", from_line: "5 feet"}
+        front: {into: "20 percent of the depth of the setback"}
+        street_side: {into: "20 percent of the depth of the setback"}
         side: {into: "20 percent of the depth of the setback", from_line: "5 feet"}
         rear: {into: "20 percent of the depth of the setback", from_line: "5 feet"}
+      cite: "or/multnomah/portland/33.130.txt#L863-L866,L869-L870,L885-L886"
+      quote:
+        - "may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves and stormwater planters, they may not extend closer than 5 feet to a lot line abutting an RF – RM4 or RMP zoned lot."
+        - "Stairways and wheelchair ramps that do not meet the standard of Subparagraph B.3.b below"
+        - "no more than 2-1/2 feet above the ground"
+    - id: pdx-33.130-high-no-r-neighbour
+      zones: [CR, CM1, CM2, CM3, CE, CX]
+      over: "2-1/2 feet"
+      measured: surface
+      when: [abuts_nonresidential_zone]
+      yards:
+        side: {into: "20 percent of the depth of the setback"}
+        rear: {into: "20 percent of the depth of the setback"}
       cite: "or/multnomah/portland/33.130.txt#L863-L866,L869-L870,L885-L886"
       quote:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves and stormwater planters, they may not extend closer than 5 feet to a lot line abutting an RF – RM4 or RMP zoned lot."
@@ -244,6 +277,23 @@ jurisdictions:
       quote:
         - "Required yards shall be horizontally unobstructed except as follows:"
         - "Open balconies and unenclosed stairways more than 30 inches in height and not covered by a roof or canopy, may extend or project into a required rear yard not more than 4 feet and may extend into a required front yard not more than 30 inches."
+    # 418-1.3 (read 2026-11-30, rel15-stepfix): a ground level deck at or
+    # under 30 in, uncovered, "in any yard regardless of the setback
+    # requirements" -- a porch row (2026-11-27-steps-count-as-porch), the
+    # zones 418-1.2 reaches. A railed unit reads as taller (file header).
+    - id: wash-418-1.3
+      kind: porch
+      zones: [R-5, R-6, R-9, R-15, R-24, R-25+, FD-20, FD-10, EFU, AF-20, AF-10, AF-5, RR-5]
+      up_to: "30 inches"
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+        side: {into: entire}
+        rear: {into: entire}
+      cite: "or/washington/_unincorporated/418/418-1.txt#L2,L7"
+      quote:
+        - "Required yards shall be horizontally unobstructed except as follows:"
+        - "A ground level deck not more than 30 inches in height and not covered by a roof or canopy may be allowed in any yard regardless of the setback requirements."
 
   # BDC 60.50.15.1.B, no distance stated: the whole front and rear yard. The
   # utility easement it keeps them out of is Steph's 10 ft street yard
