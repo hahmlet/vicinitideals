@@ -603,6 +603,12 @@ STREET_LINE_LIMITED_WAY = "STREET_LINE_LIMITED_WAY"
 #: miss (Steph 2026-10-09: "yellow, then measure"); ranking the street
 #: settles it.
 STREET_RANK_UNKNOWN = "STREET_RANK_UNKNOWN"
+#: A through lot whose code sends the driveway to the lowest-class street
+#: (Tualatin 36.400(1)(b), 75.020(1)) where the street at the lot's REAR is
+#: the quieter one, or an end has no class: the court would be entered off
+#: the back street, a plan the screen does not draw (its lane comes off the
+#: front). A closer look, never GREEN; never RED on this alone (FOLLOWUPS 41).
+THROUGH_ACCESS_BACK_STREET = "THROUGH_ACCESS_BACK_STREET"
 #: The plan was screened without the planted strip the code keeps between
 #: parking and the lot lines (``parking_lot_line_buffer_ft``), because with
 #: it the plan misses and without it the plan does not. Whether a townhome
@@ -6292,6 +6298,7 @@ __all__ = [
     "RELIEF_UNCONFIRMED",
     "STANDARD_NOT_ENCODED",
     "STREET_RANK_UNKNOWN",
+    "THROUGH_ACCESS_BACK_STREET",
     "STREET_UNCONFIRMED",
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",

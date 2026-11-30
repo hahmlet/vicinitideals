@@ -1833,9 +1833,11 @@ _F: tuple[FieldDef, ...] = (
         "faces the busier street, so the parking entrance goes on another "
         "side), a through lot keeping its own ruling. `any`: the code names no "
         "street (Portland, which routes to the alley first and is otherwise "
-        "silent; Gladstone; Wood Village; Tualatin, whose "
-        "36.400(b) sends only a double-frontage lot -- by 31 not a corner -- "
-        "to the lowest class; unincorporated Multnomah). Not read on a lot "
+        "silent; Gladstone; Wood Village; unincorporated Multnomah). Tualatin "
+        "is `lowest_class` since 2026-11-30: 75.020(1) (Ord. 1451-25) sends "
+        "every lot that fronts more than one street to the lower class, and "
+        "its through lots read it too (`front_lot_line_through: shortest`). "
+        "Not read on a lot "
         "with one street.",
         None,
         choices=("any", "side", "lowest_class"),
@@ -2328,13 +2330,20 @@ _F: tuple[FieldDef, ...] = (
         "lots); screened as `both`, the reading the city's own Rear Lot Line "
         "definition and Table 4.0131 note 2 give, with the guess flagged "
         "THROUGH-FRONT-GUESSED below the yellow line (Steph's page check of "
-        "2026-10-20, id 297: \"This would be a green flag\"). Unread (Tualatin, "
-        "Fairview's residential districts) is screened like "
+        "2026-10-20, id 297: \"This would be a green flag\"). `shortest`: the "
+        "code's Front Lot Line definition names it -- the shorter street line, "
+        "on equal lines the street of the lower functional class, on equal "
+        "classes the applicant's choice -- and the far line is the rear "
+        "(Tualatin 31.060); equal lines with an end unclassed read as unread, "
+        "and where the code sends the driveway to the lowest-class street a "
+        "reading whose rear street is the quieter, or unclassed, is held "
+        "(THROUGH_ACCESS_BACK_STREET, FOLLOWUPS 41). Unread (Fairview's "
+        "residential districts) is screened like "
         "`both_unless_no_access`: the worst of both fronts and either end "
         "rear, since a rear setback larger than the front makes \"both "
         "fronts\" the lenient reading. Read by :mod:`flats.geom.corner`.",
         None,
-        choices=("both", "both_unless_no_access", "owner", "manager"),
+        choices=("both", "both_unless_no_access", "owner", "manager", "shortest"),
     ),
     FieldDef(
         "rear_lot_line_corner",

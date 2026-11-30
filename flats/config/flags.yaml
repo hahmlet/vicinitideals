@@ -273,6 +273,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_RANK_UNKNOWN]
+  THROUGH-ACCESS-BACK-STREET:
+    description: "A through lot whose code sends the driveway to the lowest-class street, where the quieter street is the one at the lot's rear or a street has no class: the court would be entered off the back street, a plan the screen does not draw (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41)"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person sketches the court entered off the back street, or ranks the unranked street from a second source"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [THROUGH_ACCESS_BACK_STREET]
   PARKING-STRIP-UNCONFIRMED:
     description: "The plan fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes it is open"
     kind: categorical

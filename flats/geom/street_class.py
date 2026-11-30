@@ -451,6 +451,40 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/happy-valley/street-class.geojson",
         serves=("or/clackamas/happy-valley",),
     ),
+    # Tualatin TDC 75.020(1): "Lots that front on more than one street must
+    # locate motor vehicle access on the street with the lower functional
+    # classification" (or/clackamas/tualatin/75.access-management.txt#L12-L15),
+    # and 36.400(1)(b) orients a double frontage lot's access "towards the
+    # lowest classification street" (36/36.400.txt#L4-L7); 31.060 fronts a
+    # through lot's equal lines on "the street of the lower functional
+    # classification" (31.lot-lines.txt#L2-L6; flats/geom/corner.py
+    # ``shortest``). The classes are Comprehensive Plan Map 8-1's as the 2045
+    # TSP amended it (Ord. 1451-25, PMA 25-0001; TDC 75.030(1) names the
+    # map), held as the city's own GIS layer of it (``traced``; the file's
+    # ``source`` says how, ``drawn`` false). The order is Table 75-1's,
+    # busiest first (#L148-L175): Primary Arterial, Arterial, Collector,
+    # Connector, Neighborhood Route, Local; the map's two Connectors
+    # (Commercial Industrial, Downtown Core) are the table's one row. The
+    # map draws only its classified streets, so a street it leaves out ranks
+    # Local only where Metro and OpenStreetMap both call it residential
+    # (``unlisted``; rulings.yaml 2026-10-09-quiet-street-both-agree); the
+    # freeways it leaves out are neither, and stay unread.
+    "street_class_tualatin_tsp": ClassSpec(
+        field="TYPE",
+        local=frozenset(),
+        other=frozenset(),
+        rank={
+            "Neighborhood Route": 1,
+            "Connector Commercial Industrial": 2,
+            "Connector Downtown Core": 2,
+            "Collector": 3,
+            "Arterial": 4,
+            "Primary Arterial": 5,
+        },
+        unlisted=0,
+        traced="or/clackamas/tualatin/street-class.geojson",
+        serves=("or/clackamas/tualatin",),
+    ),
     # Milwaukie MMC 19.708.1.D.3 dedicates a street "in accordance with the
     # Public Works Standards", and D.2 designs it "according to their modal
     # functional classifications in the TSP"; PWS 5.0030 prints the
