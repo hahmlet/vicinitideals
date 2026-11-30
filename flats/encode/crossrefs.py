@@ -309,8 +309,295 @@ def _cell_refs(
             yield own[0], ref
 
 
+#: The publisher's page furniture at the top of a stored web page (FOLLOWUPS
+#: 232). municipal.codes opens every Wood Village section with "Skip to main
+#: content" ... "Home" / "210.310" / "Section 210" / "210.330" / "Toggle site
+#: navigation Menu": the previous and next sections, printed as links. Read as
+#: text they are bare section numbers at the start of a line, and
+#: oregonlaws.org does the same with a breadcrumb ("ORS" / "Vol. 5" / "Title
+#: 19" / "Chap. 197A"), which put a "Title 19" row in Johnson City's queue
+#: that no sentence of the statute ever wrote. The block opens on the site's
+#: first line and closes on its last; a page that does not close it inside
+#: :data:`CHROME_REACH` lines is left alone. A municipal.codes page has a
+#: foot too: "Your Selections" / "What's Nearby" opens the same links again
+#: ("230.310 230.315 230.320", "Section" / "345 350 360" / "§ 350.020 Motor
+#: Vehicle Parking ..."), then the currency note and the site menu, to the
+#: end of the page. Only a page whose head was chrome has its foot read so.
+_CHROME_OPEN = re.compile(r"^\s*(?:Skip to main content|OregonLaws)\s*$")
+_CHROME_CLOSE = re.compile(r"^\s*(?:Toggle site navigation Menu\s*$|Chap\.\s+\d)")
+_CHROME_FOOT = re.compile(r"^\s*What[’']s Nearby\s*$")
+CHROME_REACH = 40
+
+
+def chrome(lines: Sequence[str]) -> frozenset[int]:
+    """The 0-based indices of a page's navigation block, or none."""
+    head = next((i for i, line in enumerate(lines[:5]) if _CHROME_OPEN.match(line)), None)
+    if head is None:
+        return frozenset()
+    for j in range(head + 1, min(len(lines), head + CHROME_REACH)):
+        if _CHROME_CLOSE.match(lines[j]):
+            top = set(range(head, j + 1))
+            foot = next(
+                (k for k in range(j + 1, len(lines)) if _CHROME_FOOT.match(lines[k])), None
+            )
+            if foot is not None:
+                top |= set(range(foot, len(lines)))
+            return frozenset(top)
+    return frozenset()
+
+
+def _unchromed(text: str) -> list[str]:
+    """The document's lines with its navigation block blanked, numbering kept."""
+    lines = text.splitlines()
+    skip = chrome(lines)
+    return [("" if i in skip else line) for i, line in enumerate(lines)]
+
+
+#: Not a measurement: what may not follow a bare number for it to be a section.
+_NOT_A_MEASURE = (
+    r"(?![\w.\-/]|\s*(?:ft\b|feet|foot|%|percent|acres?\b|sq\b|square|units?\b"
+    r"|stories|[′'’\"]))"
+)
+
+#: "See 210.340" (FOLLOWUPS 232). Wood Village's dimensional tables point at
+#: their height, rear-yard and coverage sections this way -- "Maximum Height
+#: (See 210.340)" -- with no keyword and only two groups, so none of the three
+#: branches of :data:`_REF` read it, and three sections the most common GREEN
+#: zones lean on were in no ledger. "See" is the keyword; a dot is still
+#: required, so "see 10 feet" is not Section 10.
+_SEE = re.compile(rf"\b[Ss]ee\s+(?:also\s+)?(?P<num>\d+\.\d[\d.]*\d[A-Z]?){_NOT_A_MEASURE}")
+
+#: A second number in a list, after the keyword or abbreviation was printed
+#: once (FOLLOWUPS 232): "MCC 39.3140(B) and 39.4910(A)", "Only Sections 16.80,
+#: 16.82, 16.84.060, and 16.114 apply". :data:`_REF` reads the first and, for
+#: a two-group number with no introduction of its own, nothing after it. Read
+#: from the end of a match, link by link, so only a run of numbers joined to
+#: it counts.
+_MORE = re.compile(
+    r"(?:\([A-Za-z0-9]{1,4}\))*\s*(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or|&|through|to)\s+)"
+    rf"(?:Sections?\s+|(?!ORS\b|OAR\b)[A-Z]{{2,4}}\s+)?(?P<num>\d+\.\d[\d.\-]*\d[A-Z]?)"
+    rf"{_NOT_A_MEASURE}"
+)
+# "ORS Chapter 431 and ORS 433.010": a list that turns to state law is
+# :func:`state_law`'s, and the link is not taken.
+
+#: "Part 7 of this Chapter" (FOLLOWUPS 232). Multnomah County's chapter is in
+#: Parts, and its conditional-use and private-street routes point at them by
+#: Part, which has no section number for any branch of :data:`_REF` to read.
+#: Only a Part of THIS code: "Part 77" of the Federal Aviation Regulations and
+#: "Part 2" of a comprehensive plan are somebody else's numbering.
+_PART = re.compile(
+    r"\bParts?\s+(?P<num>\d{1,2}[A-Z]?)\s+of\s+this\s+(?:Chapter|Title|Code|Article|Ordinance)\b",
+    re.I,
+)
+#: A Part a document is: its first line.
+_PART_HEAD = re.compile(r"^\s*PART\s+(?P<num>\d{1,2}[A-Z]?)\b")
+
+#: Documents a code names and does not number (FOLLOWUPS 232). A section
+#: number is all :data:`_REF` can read, and these are the references the
+#: completeness checks found pointing at text the store does not hold:
+#: Fairview's driveway openings "comply with the 'Standard Specifications for
+#: Public Works Construction'", Cornelius's setbacks "in Table A of the natural
+#: resource protection plan", its CWS buffers, Multnomah MR-4's "Urban Medium
+#: and High Density Residential Base zones General Provisions apply". Each
+#: row is keyed by the name in one spelling, so two ways of writing one
+#: document are one row. Named outside documents only: "Development
+#: Standards" is the title of half the sections in this corpus, and a pattern
+#: for every Title-Case "Standards" found 1,107 names, almost all headings.
+NAMED: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(r"\bStandard Specifications for Public Works Construction\b", re.I),
+        "Standard Specifications for Public Works Construction",
+    ),
+    (
+        re.compile(
+            r"\b(?:CWS|Clean Water Services)(?:['’]s?)?\s+(?:Design and Construction\s+)?"
+            r"[Ss]tandards\b"
+        ),
+        "Clean Water Services Design and Construction Standards",
+    ),
+    (
+        re.compile(
+            r"\bPublic Works (?:Design and Construction |Design |Construction )?Standards\b"
+        ),
+        "Public Works Standards",
+    ),
+    (re.compile(r"\bEngineering Design (?:Manual|Standards)\b"), "Engineering Design Manual"),
+    (re.compile(r"\bStormwater Management Manual\b"), "Stormwater Management Manual"),
+    (
+        re.compile(r"\bMedium and High Density Residential Base [Zz]ones General Provisions\b"),
+        "Medium and High Density Residential Base Zones General Provisions",
+    ),
+)
+#: "Table A", a table lettered rather than numbered. Cornelius's
+#: natural-resource setbacks are in one. The letter must stand alone: "Table
+#: A-1" and "Table 16.114-1" are numbered and :data:`_CAPTIONED` reads them.
+#: "Table C 102.1" is the fire code's Table C102.1, printed with a space.
+_LETTERED_TABLE = re.compile(r"\bTable\s+(?P<letter>[A-Z])\b(?![\w.\-‐-—]|\s+\d)")
+#: The row key :func:`_named_refs` gives one.
+_LETTERED_REF = re.compile(r"^Table [A-Z]$")
+
+
+def _named_refs(line: str) -> Iterator[str]:
+    """The named documents and lettered tables this line points at."""
+    for pattern, name in NAMED:
+        if pattern.search(line):
+            yield name
+    for m in _LETTERED_TABLE.finditer(line):
+        yield f"Table {m.group('letter')}"
+
+
+def _named_heads(lines: Sequence[str]) -> set[str]:
+    """Names and Parts a document prints as its own heading or caption.
+
+    A name answers for itself only where a line OPENS with it -- the title of
+    the document that is that thing -- and a Part only as the document's first
+    line: Multnomah's 39.4990 ends where "PART 5: OVERLAYS" begins, and the
+    heading of the next Part is not the Part.
+    """
+    found: set[str] = set()
+    first = next((line for line in lines if line.strip()), "")
+    m = _PART_HEAD.match(first)
+    if m:
+        found.add(f"Part {m.group('num')}")
+    for line in lines:
+        text = line.strip()
+        for pattern, name in NAMED:
+            m = pattern.search(text)
+            if m is not None and _titled(text, m):
+                found.add(name)
+        t = _LETTERED_TABLE.match(text)
+        if t is not None:
+            found.add(f"Table {t.group('letter')}")
+    return found
+
+
+def _titled(text: str, m: re.Match[str]) -> bool:
+    """Whether a line that prints a name is that document's title.
+
+    The name and little else ("URBAN ... GENERAL PROVISIONS", "§ 3.1 Public
+    Works Standards"), and not a sentence: Multnomah's 39.4968 wraps "...the
+    Urban" / "Medium and High Density Residential Base zones General
+    Provisions apply." so its line OPENS with the name, and the provisions it
+    points at are held nowhere (FOLLOWUPS 232).
+    """
+    rest = (text[: m.start()] + " " + text[m.end() :]).strip()
+    rest = re.sub(r"^[§\d.\s]+", "", rest)
+    return len(rest.split()) <= 3 and not text.rstrip().endswith(".")
+
+
+def _wrapped_named(lines: Sequence[str]) -> Iterator[tuple[int, str]]:
+    """A named document whose name runs over a line end (Multnomah MR-4 L6-L7)."""
+    for i in range(len(lines) - 1):
+        head, tail = lines[i].rstrip(), lines[i + 1].strip()
+        if not head or not tail:
+            continue
+        joined = f"{head} {tail}"
+        for pattern, name in NAMED:
+            for m in pattern.finditer(joined):
+                if m.start() < len(head) < m.end():
+                    yield i + 1, name
+
+
+def own_numbers(ids: Iterable[str]) -> frozenset[tuple[str, int]]:
+    """How this code numbers its sections: (title, width of the next group).
+
+    King City's 16.114 and 16.80, Wood Village's 210.320: ("16", 3), ("16", 2),
+    ("210", 3). See :func:`_bare_refs`.
+    """
+    out: set[tuple[str, int]] = set()
+    for i in ids:
+        groups = i.split(".")
+        if len(groups) >= 2 and groups[0].isdigit() and groups[1].isdigit():
+            out.add((groups[0], len(groups[1])))
+    return frozenset(out)
+
+
+#: A two-group number standing alone. See :func:`_bare_refs`.
+_BARE = re.compile(
+    rf"(?<![\w.$/§\-])(?P<num>(?P<title>\d{{1,3}})\.(?P<sub>\d{{2,4}})){_NOT_A_MEASURE}"
+)
+_INTRODUCED = re.compile(
+    r"(?:Table|Figure|No\.|Ord\.|Supp\.|page|p\.|fraction of|=)\s*$", re.I
+)
+#: A bare number that is an amount: "6.22 to 14.52 or 18.15 units per acre"
+#: (Gresham 4.0113), "11.01 or larger" (Portland 33.930.020).
+_AMOUNT = re.compile(
+    r"\s*(?:(?:to|or|-|–)\s*\d[\d.,]*\s*)+(?:units|feet|ft\b|acres?|percent|%)"
+    r"|\s*or\s+(?:larger|smaller|more|less|greater|fewer)\b",
+    re.I,
+)
+#: A page's running head or foot: "6.605   TROUTDALE DEVELOPMENT CODE",
+#: "Oregon City Supp. No. 42 402 . 16.18". The number is the page's.
+_PAGE_FURNITURE = re.compile(
+    r"\bSupp\s*\.\s*No\b|^\s*[\d.]+\s+[A-Z][A-Z ]+(?:CODE|ORDINANCE)\s*$"
+)
+
+
+def _bare_refs(
+    line: str, own: frozenset[tuple[str, int]]
+) -> Iterator[tuple[int, str]]:
+    """Two-group numbers printed with no keyword, in this code's own numbering.
+
+    King City's Kingston Terrace table lists the chapters that still apply as
+    "Floodplain and Drainage Hazard Area 16.140 Applies." -- a chapter number
+    and a verdict, no "Chapter" in front -- and three chapters it says apply
+    were in no ledger (FOLLOWUPS 232). A bare "16.140" is only a section where
+    this code numbers sections that way: the title is one of its own and the
+    next group is as wide as its own are, so "16.5 feet" and a page stamp
+    "174.79" are not read. A caption's number is :data:`_CAPTIONED`'s.
+    """
+    if not own or _PAGE_FURNITURE.search(line):
+        return
+    for m in _BARE.finditer(line):
+        if (m.group("title"), len(m.group("sub"))) not in own:
+            continue
+        if _INTRODUCED.search(line[: m.start()]) or _AMOUNT.match(line, m.end()):
+            continue
+        yield m.start("num"), m.group("num")
+
+
+#: An amending ordinance in redline (FOLLOWUPS 232): the struck number and its
+#: replacement print side by side, and extraction runs them together.
+#: Cornelius's ord.2026-06 renumbers the GMU sections and reads "§
+#: 18.75.04550." for 18.75.045 struck and 18.75.050 written, "18.75.060065" for
+#: 060 and 065; eight such "sections" stood in the queue, five of them
+#: binding, every one a section the same ordinance prints.
+_REDLINE_DOC = re.compile(r"^ord\.")
+
+
+def _run_together(ref: str, ids: set[str], headings: set[str]) -> bool:
+    """Whether a number in a redline is a held section run into its neighbour.
+
+    The last group is read as a window as wide as the code's own groups at
+    that level -- its start (the struck number) or its end (the new one) --
+    and a group too short ("18.75.06" before " 50(D)") as the start of one.
+    """
+    head, _, last = ref.rpartition(".")
+    if not head or not last.isdigit():
+        return False
+    widths = {
+        len(h.rpartition(".")[2])
+        for h in headings | ids
+        if h.rpartition(".")[0] == head and h.rpartition(".")[2].isdigit()
+    }
+    for w in widths:
+        if len(last) > w:
+            for part in (last[:w], last[-w:]):
+                if _exact(f"{head}.{part}", ids, headings):
+                    return True
+        elif len(last) < w and any(
+            h.startswith(f"{head}.{last}") and len(h.rpartition(".")[2]) == w
+            for h in headings | ids
+        ):
+            return True
+    return False
+
+
 def mentions_in(
-    text: str, cells: Iterable[object] = ()
+    text: str,
+    cells: Iterable[object] = (),
+    own: frozenset[tuple[str, int]] = frozenset(),
 ) -> Iterator[tuple[int, str, str | None]]:
     """Every reference a document makes: ``(line, ref, caption)``.
 
@@ -318,16 +605,49 @@ def mentions_in(
     see (FOLLOWUPS 222): a reference wrapped onto the next printed line, and a
     reference inside a table cell that spans lines. A caption is only read on
     the line pass; a wrapped or cell reference resolves without one.
+
+    And the forms FOLLOWUPS 232 found no branch reading: "See 210.340", the
+    second number of a list ("39.3140(B) and 39.4910(A)"), "Part 7 of this
+    Chapter", a document named and not numbered, and -- where ``own`` says
+    how this code numbers its sections (:func:`own_numbers`) -- a bare
+    chapter number in a table ("16.140 Applies."). A named document or a Part
+    is its own caption: it resolves only to a document that prints it as a
+    heading. The publisher's navigation block (:func:`chrome`) is not read.
     """
-    lines = text.splitlines()
+    lines = _unchromed(text)
     counted: dict[tuple[int, str], int] = defaultdict(int)
     for n, line in enumerate(lines, start=1):
+        taken: set[int] = set()
         for m in _REF.finditer(line):
             ref = (m.group("named") or m.group("abbrev") or m.group("dotted")).rstrip(".")
+            group = "named" if m.group("named") else "abbrev" if m.group("abbrev") else "dotted"
+            taken.add(m.start(group))
             if not ref or ref.isdigit() and len(ref) < 2:
                 continue
             counted[(n, ref)] += 1
             yield n, ref, _mention_caption(line, m)
+        extra: list[tuple[int, str]] = []
+        for m in _REF.finditer(line):
+            pos = m.end()
+            while (more := _MORE.match(line, pos)) is not None:
+                extra.append((more.start("num"), more.group("num")))
+                pos = more.end()
+        extra += [(m.start("num"), m.group("num")) for m in _SEE.finditer(line)]
+        extra += list(_bare_refs(line, own))
+        for start, num in sorted(extra):
+            ref = num.rstrip(".")
+            if start in taken or ref.isdigit():
+                continue
+            taken.add(start)
+            counted[(n, ref)] += 1
+            yield n, ref, None
+        for m in _PART.finditer(line):
+            ref = f"Part {m.group('num')}"
+            yield n, ref, ref
+        for ref in _named_refs(line):
+            yield n, ref, ref
+    for n, ref in _wrapped_named(lines):
+        yield n, ref, ref
     for n, ref in _wrapped_refs(lines):
         counted[(n, ref)] += 1
         counted[(n + 1, ref)] += 1
@@ -536,7 +856,10 @@ def _headings(
     clear: set[str] = set()
     captions: set[str] = set()
     prev = ""
-    for line in text.splitlines():
+    # The navigation block prints the previous and next sections at the
+    # start of a line, and they are links, not headings (:func:`chrome`).
+    lines = _unchromed(text)
+    for line in lines:
         cut = bool(prev and _WRAPPED.search(prev.rstrip()))
         # A list item is not a heading, but a table under a list item is still
         # that table's caption, so only the heading test hears it.
@@ -569,7 +892,7 @@ def _headings(
         for num in found
         if any(num == o or num.startswith(f"{o}.") or num.startswith(f"{o}-") for o in mine)
     }
-    return found | captions | anchored | _printed_in_full(clear, mine)
+    return found | captions | anchored | _printed_in_full(clear, mine) | _named_heads(lines)
 
 
 def _in_block(num: str, mine: Sequence[str]) -> bool:
@@ -1042,6 +1365,10 @@ def dangling(
     texts = {p: store.text_path(p).read_text(encoding="utf-8") for p in paths}
     ids, headings = _answers(store, layer.layer, texts)
     cited = _cited_lines(layer)
+    # The state layer's documents are statutes and rules, and a bare number
+    # in them is ORS or OAR (``93.277, 94.776, 184.453`` continuing "amending
+    # ORS" from the line above): state law is :func:`state_law`'s count.
+    own = own_numbers(ids) if "/" in layer.layer else frozenset()
 
     mentions: dict[str, int] = defaultdict(int)
     binding: dict[str, int] = defaultdict(int)
@@ -1064,8 +1391,24 @@ def dangling(
     for path, text in texts.items():
         here = cited.get(path, {})
         lines = text.splitlines()
-        for n, ref, caption in mentions_in(text, (cells or {}).get(path, ())):
-            if _resolves(ref, ids, headings, caption):
+        redline = bool(_REDLINE_DOC.match(Path(path).name))
+        mine: set[str] | None = None
+        for n, ref, caption in mentions_in(text, (cells or {}).get(path, ()), own):
+            if caption == ref and "/" not in layer.layer:
+                # The state's model code says "Public Works Standards" of
+                # every city's at once; it names no one document.
+                continue
+            if _LETTERED_REF.match(ref):
+                # A lettered table is its document's own: Cornelius 18.95's
+                # "Table A of the natural resource protection plan" is not
+                # 18.160's solar-access Table A, which resolved it.
+                if mine is None:
+                    mine = _named_heads(_unchromed(text))
+                if ref in mine:
+                    continue
+            elif _resolves(ref, ids, headings, caption):
+                continue
+            if redline and _run_together(ref, ids, headings):
                 continue
             line = lines[n - 1]
             mentions[ref] += 1

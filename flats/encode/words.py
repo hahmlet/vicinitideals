@@ -235,7 +235,10 @@ SPELLINGS: dict[str, tuple[str, ...]] = {
     # that is the form 370 of the 485 occurrences take.
     "multifamily": ("multi family", "multi dwelling", "multiple family"),
     "quadplex": ("fourplex", "four family", "quadruplex"),
-    "attached dwelling": ("attached house",),
+    # Wilsonville files "Dwelling Unit, Attached" (4.001(94)): the same word
+    # with "unit" on it, as the dwelling-unit card already accepts "dwelling"
+    # (FOLLOWUPS 232).
+    "attached dwelling": ("attached house", "attached dwelling unit"),
 }
 
 _NOT_WORD = re.compile(r"[^a-z0-9 ]+")
@@ -265,7 +268,12 @@ def _bag(text: str) -> frozenset[str]:
     order carries no meaning -- the comma inversion IS the index form. Comparing
     word sets rather than strings is what reads both without a rule per code.
     """
-    return frozenset(_stem(w) for w in _norm(text).split() if w)
+    return frozenset(_stem(w) for w in _norm(_POINTER.sub("", text)).split() if w)
+
+
+#: The display tail a pointer entry carries ("Front Lot Line - see Lot Lines"):
+#: the entry is filed under its own term, not the one it sends to.
+_POINTER = re.compile(r"\s+-\s+see\s+.*$", re.I)
 
 
 def spellings(term: str) -> list[str]:
@@ -767,6 +775,25 @@ def _held(layer: Layer) -> set[str]:
     return out
 
 
+def _measured_in(layer: Layer, fields: Sequence[str]) -> frozenset[str]:
+    """The words this layer's encoding says these fields are measured on.
+
+    A value's ``measured_on`` names the denominator ("net_developable_area")
+    and its cite the entry it was read from ("Density, net, the units per net
+    acre"); their stems are what a qualified glossary entry is preferred on.
+    """
+    found: set[str] = set()
+    values = [layer.defaults.get(f) for f in fields]
+    values += [z.values.get(f) for z in layer.zones.values() for f in fields]
+    for value in values:
+        if value is None:
+            continue
+        for text in (value.measured_on, value.measured_on_cite):
+            if text:
+                found |= _bag(text.replace("_", " "))
+    return frozenset(found)
+
+
 def _weight(layer: Layer, fields: Sequence[str]) -> int:
     """How many encoded values rest on these fields here."""
     wanted = set(fields)
@@ -783,6 +810,29 @@ def _glossary(
     out: list[tuple[frozenset[str], tuple[str, ...], Definition]] = []
     chapters = glossary.read_all(layer)
     for chapter in chapters:
+        # "Street - See road." (Multnomah 39.2000#L1233): the code defines the
+        # word by sending it to another entry, and that entry is its meaning
+        # (FOLLOWUPS 232). Filed under the pointer's own term and cited at the
+        # entry it sends to; a pointer to nothing this glossary holds is left.
+        targets = {_bag(e.term): e for e in chapter.entries}
+        for pointer in chapter.pointers:
+            hit = targets.get(_bag(pointer.text))
+            if hit is None:
+                continue
+            stems = tuple(_stem(w) for w in _norm(pointer.term).split() if w)
+            out.append(
+                (
+                    frozenset(stems),
+                    stems,
+                    Definition(
+                        term=f"{pointer.term} - see {hit.term}",
+                        text=hit.text,
+                        cite=hit.quote,
+                        doc=hit.doc,
+                        line=hit.line,
+                    ),
+                )
+            )
         for entry in chapter.entries:
             stems = tuple(_stem(w) for w in _norm(entry.term).split() if w)
             out.append(
@@ -831,7 +881,9 @@ def _governed(layer: Layer) -> dict[str, tuple[str, ...]]:
 
 
 def _says(
-    term: str, entries: Sequence[tuple[frozenset[str], tuple[str, ...], Definition]]
+    term: str,
+    entries: Sequence[tuple[frozenset[str], tuple[str, ...], Definition]],
+    prefer: frozenset[str] = frozenset(),
 ) -> tuple[list[Definition], list[Definition]]:
     """This code's entries for a word: the exact ones, then the near ones.
 
@@ -860,17 +912,96 @@ def _says(
         if found.cite in seen:
             continue
         head, inner = _parts(found.term)
-        names = [bag, *(_bag(n) for n in _alternatives(head, inner))]
+        names = [
+            bag,
+            *(_bag(n) for n in _alternatives(head, inner)),
+            *(_bag(n) for n in _either(head)),
+        ]
         if inner and _bag(head) in bags and any(_contains(_seq(s), our_seq) for s in inner):
             seen.add(found.cite)
             first.append(found)
         elif any(n in bags for n in names):
             seen.add(found.cite)
             exact.append(found)
-        elif any(_contains(stems, s) for s in seqs):
+        elif any(_contains(stems, s) for s in seqs) or (len(our_seq) > 1 and bags[0] <= bag):
             seen.add(found.cite)
             near.append(found)
+
+    # Our own word before another spelling of it, and the flavour the
+    # encoding measures in before the others (FOLLOWUPS 232). Sandy files
+    # "Half-story" (a spelling we accept for *story*) above "Story", and
+    # "Density, gross" above "Density, net" where every density value it
+    # holds is per net acre: in code order each card led with the wrong one.
+    # A near entry whose head noun is our word goes before one where our word
+    # only qualifies another noun -- Tigard's "Diameter at Breast Height" is
+    # a tree's, and Wilsonville's "Street, Frontage" is a street.
+    def spelled(d: Definition) -> int:
+        return 0 if bags[0] in (_bag(_parts(d.term)[0]), _bag(d.term)) else 1
+
+    def preferred(d: Definition) -> int:
+        extra = _bag(_parts(d.term)[0]) - bags[0]
+        return 0 if extra and extra <= prefer else 1
+
+    exact = sorted(exact, key=lambda d: (spelled(d), preferred(d)))
+    near = sorted(near, key=lambda d: (0 if headed(d.term, term) else 1, preferred(d)))
     return first + exact, near
+
+
+#: Governed words that only ever qualify a noun. A code defines *multifamily*
+#: in "Multifamily Dwelling" or Portland's "Multi-Dwelling Structure"; there is
+#: no head noun to look for, so an entry carrying the word is an entry for it
+#: (Happy Valley 18.04, Washington County 106-140).
+_ADJECTIVES = frozenset({"multifamily"})
+
+#: Words that end a heading's head noun: "Diameter at Breast Height", "Height
+#: of Building". Not "or": "Street, Road or Highway" names a street.
+_PREPOSITION = re.compile(
+    r"\b(?:at|of|for|in|on|with|from|within|to|by|above|below|under|over)\b", re.I
+)
+
+
+def headed(entry_term: str, term: str) -> bool:
+    """Whether an entry is FOR this word, rather than for a thing it qualifies.
+
+    The index form is turned round first ("Street, Frontage" is a frontage
+    street; "Density, net" is net density), then the head noun is the last
+    word before any preposition. *Frontage* heads "Site Frontage" and not
+    "Frontage Street"; *building height* heads nothing in "Diameter at Breast
+    Height" (FOLLOWUPS 232: Tigard's card for building height was a tree's
+    trunk, and standing "defined" on it hid that the city's own entry had
+    gone unread).
+    """
+    text = _PAREN.sub(" ", _POINTER.sub("", entry_term))
+    if term in _ADJECTIVES:
+        stems = _seq(text)
+        return any(seq and _contains(stems, seq) for seq in _seqs(term))
+    if "," in text:
+        before, _, after = text.partition(",")
+        text = f"{after} {before}"
+    core = _PREPOSITION.split(text, maxsplit=1)[0]
+    stems = _seq(core)
+    return any(seq and stems[-len(seq) :] == seq for seq in _seqs(term))
+
+
+def defines(term: str, exact: Sequence[Definition], near: Sequence[Definition]) -> bool:
+    """Whether a code defines the word: an entry for it, or for a kind of it.
+
+    An entry in which the word only qualifies another noun is shown on the
+    card and does not make the word "defined" (see :func:`headed`).
+    """
+    return bool(exact) or any(headed(d.term, term) for d in near)
+
+
+#: "Building or Structure Height" names two things, a building height and a
+#: structure height (Wilsonville 4.001(43), FOLLOWUPS 232).
+_EITHER = re.compile(r"^\s*(?P<a>[A-Za-z\-]+)\s+or\s+(?P<b>[A-Za-z\-]+)\s+(?P<rest>[A-Za-z].*)$")
+
+
+def _either(head: str) -> list[str]:
+    m = _EITHER.match(head)
+    if m is None:
+        return []
+    return [f"{m.group('a')} {m.group('rest')}", f"{m.group('b')} {m.group('rest')}"]
 
 
 #: A parenthetical in a glossary heading.
@@ -952,7 +1083,7 @@ def undefined_here(
     if not governed:
         return {}
     entries, _ = _glossary(layer)
-    silent = {t: f for t, f in governed.items() if not any(_says(t, entries))}
+    silent = {t: f for t, f in governed.items() if not defines(t, *_says(t, entries))}
     if not silent:
         return {}
 
@@ -1055,7 +1186,7 @@ def cards(
         # Exact entries first. A code that files both "Street" and "Design
         # Street" has defined the word in the first one; leading with the
         # qualified flavour makes a reviewer read the special case as the rule.
-        exact, near = _says(term, entries)
+        exact, near = _says(term, entries, _measured_in(layer, mine))
         # Exact entries first, then the rest in the order the code lists them.
         # No cleverer ranking: "Street Tree" and "Street, Road or Highway" both
         # open with the word and only one of them defines it, and every rule
@@ -1065,7 +1196,7 @@ def cards(
         # signing screen strikes.
         says = exact + near
 
-        if says:
+        if defines(term, exact, near):
             standing = "defined"
         elif read_any:
             standing = "silent"

@@ -1168,8 +1168,9 @@ defaults:
   #    off-street parking spaces per dwelling unit are required."
   #
   # So the requirement is half a space per unit -- two for this pod -- unless
-  # the frontage is a local street, and nothing measures street classification
-  # yet. Arterial is therefore the base, the same way Lake Oswego's 20 ft
+  # the frontage is a local street. The city's TSP map (street_class_milwaukie)
+  # answers `local_street` since 2026-10-04, but no figure is held for the
+  # local-street side (below). Arterial is therefore the base, the same way Lake Oswego's 20 ft
   # street side yard is the base and its 7.5 ft local-street figure is the
   # variant: it is the half that cannot turn a RED lot green by mistake.
   #
@@ -1177,9 +1178,10 @@ defaults:
   # citable figure. A zero is encodable where a code prints "None" or says "no
   # minimum"; Milwaukie says neither, it simply publishes a table with no
   # minimum column, and inventing a quotable zero out of a missing column is
-  # the kind of thing this system exists to refuse. It costs nothing today --
-  # `local_street` is assumed unknown, so a variant would never fire -- and it
-  # is what a reader has to be told before anyone wires the street layer up.
+  # the kind of thing this system exists to refuse. It can only cost a lot on
+  # a local street half a space per unit too many (a stricter answer, never a
+  # false GREEN). (Until 2026-11-29 this said `local_street` was assumed
+  # unknown here; the street layer has answered it since 2026-10-04.)
   parking_min_per_unit:
     value: 0.5
     cite: MMC 19.605.1, Table 19.605.1 footnote 1 (Middle Housing)
@@ -1615,7 +1617,11 @@ defaults:
   # needs one.
   # (or/clackamas/milwaukie/12.16/12.16.040.txt#L26,L30,L101)
   #
-  # NOT ENCODED: the clear vision area, MMC 12.24.030 and 12.24.040. It bans
+  # The clear vision area, MMC 12.24.030 and 12.24.040, is now encoded in
+  # `clear_vision` below, its triangle taken from the AASHTO sight distances
+  # the Clackamas County Roadway Standards reproduce. Until 2026-11-29
+  # (FOLLOWUPS 232) this note said it was not encoded; its reading follows,
+  # as first written. It bans
   # any structure over 3 ft in a triangle at every driveway and every corner,
   # it cannot be varied ("The provisions of this chapter relate to safety.
   # They shall not be modified by variance and are not subject to appeal"),

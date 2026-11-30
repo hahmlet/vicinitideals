@@ -1536,7 +1536,9 @@ defaults:
   # 413-4 and 413-3 dimension a lot and its landscaping without a front- or
   # side-yard ban. The townhouse rules in 430-84.4 B(5) keep front-yard
   # parking off lots fronting only collectors or arterials, which is the
-  # unit-lot path on a street class nothing measures; recorded as a doubt.
+  # unit-lot path on a street class no parking-placement value reads (the
+  # county map, street_class_washington, feeds driveway spacing; FOLLOWUPS
+  # 232 corrected "nothing measures" 2026-11-29); recorded as a doubt.
 
 # THE LAYER-WIDE REFUSALS, one per standard, read 2026-09-29. Each applies in
 # every urban R district below (R-5 to R-25+) and, where noted, beyond.

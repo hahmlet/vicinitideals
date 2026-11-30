@@ -535,9 +535,12 @@ defaults:
   # parking_area_max_frontage_pct (garages, parking and maneuvering area),
   # which a rear court's lane never touches.
   #
-  # NOT ENCODED: A.4, "applicable driveway spacing standards for local
-  # streets", and A.5.b, the collector and arterial access standards. Both
-  # turn on the street's class and the neighbours' driveways.
+  # A.4, "applicable driveway spacing standards for local streets", and
+  # A.5.b, the collector and arterial access standards, are the 16.106.040.M
+  # spacing now encoded in flats/config/driveway_spacing.yaml on the city's
+  # TSP map (street_class_sherwood); no map holds the neighbours' driveways,
+  # so a frontage spaced from them is barred there, never cleared. (Until 2026-11-29 this read "NOT ENCODED";
+  # FOLLOWUPS 232.)
   driveway_approach_max_width_ft:
     value: 20
     cite: Sherwood SZCDC 16.14.030 A.3, shared driveway approach no wider than 20 feet (Ordinance 2022-004 Exhibit 1)
@@ -618,7 +621,9 @@ defaults:
 # (sdc.16.12.residential.txt#L446-L447). It states no figure; the table's
 # width is held on every lot.
 #
-# NOT ENCODED: 16.58.010, the clear vision area: 20 feet along each street
+# 16.58.010 is now encoded in `clear_vision` below; its 25-foot curb-to-
+# driveway distance is still unchecked (until 2026-11-29 this whole note
+# read "NOT ENCODED"; FOLLOWUPS 232). The clear vision area: 20 feet along each street
 # line from a corner, and "the minimum distance from corner curb to any
 # driveway shall be twenty-five (25) feet" (sdc.16.58.vision-clearance.txt
 # #L5-L24). The triangle's hypotenuse runs from 20 feet up one line to 20

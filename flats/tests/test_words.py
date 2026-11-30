@@ -1102,8 +1102,12 @@ def test_washington_county_cards_quote_the_right_106_entries() -> None:
     assert lead["multifamily"] == ("defined", False, "L782")
     assert lead["building height"] == ("defined", True, "L594")
     # The county defines no "street"; the card says so rather than calling
-    # 106-201 Street Plug the word's own entry.
-    assert lead["street"][:2] == ("defined", False)
+    # 106-201 Street Plug the word's own entry. Since 2026-11-29 it stands
+    # silent, not defined: its only near entries are "Street Plug or Reserve
+    # Strip" and "Street Tree", where the word qualifies another noun
+    # (FOLLOWUPS 232, words.headed); both are still shown on the card.
+    assert lead["street"][:2] == ("silent", False)
+    assert [d.term for d in by["street"].says] == ["Street Plug or Reserve Strip", "Street Tree"]
 
 
 def test_a_parenthetical_names_an_entry_only_on_or() -> None:

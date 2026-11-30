@@ -639,7 +639,9 @@ def test_tigards_chapter_is_read_whole_with_its_nouns(corpus: list[Chapter]) -> 
     terms = {e.term: e.quote for e in tigard.entries}
 
     assert tigard.read_whole
-    assert len(tigard.entries) == 228
+    # 229 since 2026-11-29: "Building height" (18.30.020#L112) is read now
+    # that a spaced dash after the term opens a body (FOLLOWUPS 232).
+    assert len(tigard.entries) == 229
     assert terms["Rowhouse"] == "or/washington/tigard/18.30/18.30.020.txt#L261"
     assert terms["Quad"] == "or/washington/tigard/18.30/18.30.020.txt#L257"
     assert terms["Corner lot"] == "or/washington/tigard/18.30/18.30.020.txt#L485"
