@@ -145,12 +145,14 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
 
   READ AND NOT ENCODED: 7.0420(G)(1)(b), the exemption from the rear roof height limit. The plane
   itself is encoded on all six districts (G)(1) names and, since 2026-09-02, the site-plan pipeline
-  derives the 20 ft rear setback from it rather than standing at Table 4.0130''s printed 15. (b) is
+  derives the rear setback from it and the design height (a 26 ft pod stood at 20 ft rather than
+  Table 4.0130''s printed 15; the 20 ft pod is under the 21 ft line and stands at the 15, so
+  today the refusal below costs nothing -- FOLLOWUPS 205 item 3, 2026-11-29). (b) is
   the sentence that switches it off: "This rear roof height limit standard does not apply if any
   portion of the lot is located within the Hillside Geological Risk Area (HGRO) or Resource Area
   (RA)." The direction matters -- this is a refusal that costs lots rather than inventing
-  them. A lot inside either overlay owes the printed setback and is being screened five
-  feet stricter than the code.
+  them. A lot inside either overlay owes the printed setback; a design taller than 21 ft
+  would be screened stricter than the code there (the 26 ft pod by five feet).
 
   It is refused rather than deferred because the shape is wrong twice over. There is no condition
   for "inside the hillside or resource overlay", and unlike most site facts in this corpus the data
@@ -827,7 +829,7 @@ readings:
       triplexes and quadplexes and it names 21 districts including every quadplex-allowed one we
       hold -- and its binding standards are already encoded off it: the combined driveway approach
       cap from (B)(2)(b)(ii), the 15 percent private open space from (D)(1), the rear roof height
-      plane from (G)(1) that the site-plan pipeline turns into a 20-foot rear setback, and the
+      plane from (G)(1) that the site-plan pipeline adds to the rear setback (nothing for the 20 ft pod, five feet for the 26 ft one this was written for), and the
       front-yard parking allowance at (B)(5)(c). What is left on this card are the conditions, and
       not one of them changes a number we hold in the binding direction. Lines 213-216 are inside
       (B)(2)(c), the compacted-gravel-surface branch: a 9-foot minimum driveway width and a
@@ -1348,8 +1350,9 @@ readings:
       CORRECTED 2026-11-10 (roof sweep, roof-ban): 4.0136 is FLAG LOT STANDARDS for LDR-5, LDR-7,
       LDR-PV, TLDR and TR (#L1, #L4), not accessory structures, and its height ladder binds the
       pod: "roofs with a pitch less than 1 foot for each 4 feet of horizontal distance: 22 feet"
-      (#L12). The pod is flat and 26 ft, so it fails on a flag lot; encoded as a max_height_ft
-      variant of 22 on flag_lot in those five zones. The original reading follows.
+      (#L12). The pod is flat; at 26 ft it failed on a flag lot, and at today's 20 ft it clears the
+      22 (FOLLOWUPS 205 item 3, 2026-11-29). Encoded as a max_height_ft variant of 22 on flag_lot
+      in those five zones and tested against the design height. The original reading follows.
       Accessory structures in the residential districts: front and side 10 feet, rear 10 with no
       alley and 6 with one, a 22-foot ceiling on butterfly and mansard roofs and 30 feet where the
       roof pitches more than 1 foot in 4. A shed, a detached garage, an accessory building -- none
@@ -2562,8 +2565,11 @@ zones:
         # Roof sweep (roof-ban, 2026-11-10). 4.0136.A.3 caps a flag lot's
         # structures by roof form: "Structures with roofs with a pitch less
         # than 1 foot for each 4 feet of horizontal distance: 22 feet". The
-        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat) and it
-        # stands 26 ft, so a flag lot here fails. The cap binds every
+        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat). It
+        # stood 26 ft when this was written and failed on a flag lot; at 20 ft
+        # (flats/config/pods/pod80x25.yaml; FOLLOWUPS 205 item 3, 2026-11-29)
+        # it clears the 22, and the screen tests the held value against the
+        # design height, so no note decides it. The cap binds every
         # structure, detached houses included; OAR 660-046-0220(2)(d)'s
         # "25 feet or two stories" floor is not lifted on the lenient limb
         # (_state.yaml). The ledger card for 4.0136 had misread the section
@@ -2727,9 +2733,12 @@ zones:
       developments" in this district, and 7.0420(G)(1) limits the ROOF rather
       than the wall: 21 feet at the rear setback line, "increases at a rate of
       one foot in height for every one foot of distance further from the rear
-      property line". A 26 ft pod is five feet over the allowance at that
-      line, so it stands 20 ft off the rear property line rather than
-      the 15 the table prints, and 13 rather than 8 where the lot has an alley. The split-plat path is caught by the
+      property line". The pod (20 ft, flats/config/pods/pod80x25.yaml) is
+      under the allowance at that line, so it stands at the 15 ft the table
+      prints, and 8 where the lot has an alley; the plane is held and applied to
+      the design height (flats/rules/loader.py _stepped_back), so a taller
+      design would be pushed back. (Until 2026-11-29 this read "a 26 ft pod is
+      five feet over ... 20 ft rather than 15"; FOLLOWUPS 205 item 3.) The split-plat path is caught by the
       same rule: GDC 3.0100 says quadplex units divided through a Middle
       Housing Land Division "are considered a quadplex".
 
@@ -2979,9 +2988,12 @@ zones:
       developments" in this district, and 7.0420(G)(1) limits the ROOF rather
       than the wall: 21 feet at the rear setback line, "increases at a rate of
       one foot in height for every one foot of distance further from the rear
-      property line". A 26 ft pod is five feet over the allowance at that
-      line, so it stands 20 ft off the rear property line rather than
-      the 15 the table prints, and 13 rather than 8 where the lot has an alley. The split-plat path is caught by the
+      property line". The pod (20 ft, flats/config/pods/pod80x25.yaml) is
+      under the allowance at that line, so it stands at the 15 ft the table
+      prints, and 8 where the lot has an alley; the plane is held and applied to
+      the design height (flats/rules/loader.py _stepped_back), so a taller
+      design would be pushed back. (Until 2026-11-29 this read "a 26 ft pod is
+      five feet over ... 20 ft rather than 15"; FOLLOWUPS 205 item 3.) The split-plat path is caught by the
       same rule: GDC 3.0100 says quadplex units divided through a Middle
       Housing Land Division "are considered a quadplex".
 
@@ -2999,8 +3011,11 @@ zones:
         # Roof sweep (roof-ban, 2026-11-10). 4.0136.A.3 caps a flag lot's
         # structures by roof form: "Structures with roofs with a pitch less
         # than 1 foot for each 4 feet of horizontal distance: 22 feet". The
-        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat) and it
-        # stands 26 ft, so a flag lot here fails. The cap binds every
+        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat). It
+        # stood 26 ft when this was written and failed on a flag lot; at 20 ft
+        # (flats/config/pods/pod80x25.yaml; FOLLOWUPS 205 item 3, 2026-11-29)
+        # it clears the 22, and the screen tests the held value against the
+        # design height, so no note decides it. The cap binds every
         # structure, detached houses included; OAR 660-046-0220(2)(d)'s
         # "25 feet or two stories" floor is not lifted on the lenient limb
         # (_state.yaml). The ledger card for 4.0136 had misread the section
@@ -3203,8 +3218,11 @@ zones:
         # Roof sweep (roof-ban, 2026-11-10). 4.0136.A.3 caps a flag lot's
         # structures by roof form: "Structures with roofs with a pitch less
         # than 1 foot for each 4 feet of horizontal distance: 22 feet". The
-        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat) and it
-        # stands 26 ft, so a flag lot here fails. The cap binds every
+        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat). It
+        # stood 26 ft when this was written and failed on a flag lot; at 20 ft
+        # (flats/config/pods/pod80x25.yaml; FOLLOWUPS 205 item 3, 2026-11-29)
+        # it clears the 22, and the screen tests the held value against the
+        # design height, so no note decides it. The cap binds every
         # structure, detached houses included; OAR 660-046-0220(2)(d)'s
         # "25 feet or two stories" floor is not lifted on the lenient limb
         # (_state.yaml). The ledger card for 4.0136 had misread the section
@@ -3478,9 +3496,12 @@ zones:
       developments" in this district, and 7.0420(G)(1) limits the ROOF rather
       than the wall: 21 feet at the rear setback line, "increases at a rate of
       one foot in height for every one foot of distance further from the rear
-      property line". A 26 ft pod is five feet over the allowance at that
-      line, so it stands 20 ft off the rear property line rather than
-      the 15 the table prints, and 13 rather than 8 where the lot has an alley. The split-plat path is caught by the
+      property line". The pod (20 ft, flats/config/pods/pod80x25.yaml) is
+      under the allowance at that line, so it stands at the 15 ft the table
+      prints, and 8 where the lot has an alley; the plane is held and applied to
+      the design height (flats/rules/loader.py _stepped_back), so a taller
+      design would be pushed back. (Until 2026-11-29 this read "a 26 ft pod is
+      five feet over ... 20 ft rather than 15"; FOLLOWUPS 205 item 3.) The split-plat path is caught by the
       same rule: GDC 3.0100 says quadplex units divided through a Middle
       Housing Land Division "are considered a quadplex".
 
@@ -3498,8 +3519,11 @@ zones:
         # Roof sweep (roof-ban, 2026-11-10). 4.0136.A.3 caps a flag lot's
         # structures by roof form: "Structures with roofs with a pitch less
         # than 1 foot for each 4 feet of horizontal distance: 22 feet". The
-        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat) and it
-        # stands 26 ft, so a flag lot here fails. The cap binds every
+        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat). It
+        # stood 26 ft when this was written and failed on a flag lot; at 20 ft
+        # (flats/config/pods/pod80x25.yaml; FOLLOWUPS 205 item 3, 2026-11-29)
+        # it clears the 22, and the screen tests the held value against the
+        # design height, so no note decides it. The cap binds every
         # structure, detached houses included; OAR 660-046-0220(2)(d)'s
         # "25 feet or two stories" floor is not lifted on the lenient limb
         # (_state.yaml). The ledger card for 4.0136 had misread the section
@@ -3706,9 +3730,12 @@ zones:
       developments" in this district, and 7.0420(G)(1) limits the ROOF rather
       than the wall: 21 feet at the rear setback line, "increases at a rate of
       one foot in height for every one foot of distance further from the rear
-      property line". A 26 ft pod is five feet over the allowance at that
-      line, so it stands 15 ft off the rear property line rather than
-      the 10 the table prints, and 13 rather than 8 where the lot has an alley. The split-plat path is caught by the
+      property line". The pod (20 ft, flats/config/pods/pod80x25.yaml) is
+      under the allowance at that line, so it stands at the 10 ft the table
+      prints, and 8 where the lot has an alley; the plane is held and applied to
+      the design height (flats/rules/loader.py _stepped_back), so a taller
+      design would be pushed back. (Until 2026-11-29 this read "a 26 ft pod is
+      five feet over ... 15 ft rather than 10"; FOLLOWUPS 205 item 3.) The split-plat path is caught by the
       same rule: GDC 3.0100 says quadplex units divided through a Middle
       Housing Land Division "are considered a quadplex".
 
@@ -3726,8 +3753,11 @@ zones:
         # Roof sweep (roof-ban, 2026-11-10). 4.0136.A.3 caps a flag lot's
         # structures by roof form: "Structures with roofs with a pitch less
         # than 1 foot for each 4 feet of horizontal distance: 22 feet". The
-        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat) and it
-        # stands 26 ft, so a flag lot here fails. The cap binds every
+        # pod's roof is flat (rulings.yaml 2026-10-21-pod-roof-flat). It
+        # stood 26 ft when this was written and failed on a flag lot; at 20 ft
+        # (flats/config/pods/pod80x25.yaml; FOLLOWUPS 205 item 3, 2026-11-29)
+        # it clears the 22, and the screen tests the held value against the
+        # design height, so no note decides it. The cap binds every
         # structure, detached houses included; OAR 660-046-0220(2)(d)'s
         # "25 feet or two stories" floor is not lifted on the lenient limb
         # (_state.yaml). The ledger card for 4.0136 had misread the section
@@ -4186,9 +4216,12 @@ zones:
       developments" in this district, and 7.0420(G)(1) limits the ROOF rather
       than the wall: 21 feet at the rear setback line, "increases at a rate of
       one foot in height for every one foot of distance further from the rear
-      property line". A 26 ft pod is five feet over the allowance at that
-      line, so it stands 20 ft off the rear property line rather than
-      the 15 the table prints, and 13 rather than 8 where the lot has an alley. The split-plat path is caught by the
+      property line". The pod (20 ft, flats/config/pods/pod80x25.yaml) is
+      under the allowance at that line, so it stands at the 15 ft the table
+      prints, and 8 where the lot has an alley; the plane is held and applied to
+      the design height (flats/rules/loader.py _stepped_back), so a taller
+      design would be pushed back. (Until 2026-11-29 this read "a 26 ft pod is
+      five feet over ... 20 ft rather than 15"; FOLLOWUPS 205 item 3.) The split-plat path is caught by the
       same rule: GDC 3.0100 says quadplex units divided through a Middle
       Housing Land Division "are considered a quadplex".
 
@@ -4435,9 +4468,9 @@ zones:
       All Other Uses here and is not encoded. Row H sends the quadplex row to
       Section 7.0400 for rear height limits, and that is now read and carried.
       7.0420(G)(1) allows 21 ft of roof at the rear setback line and a foot
-      more for every foot further back, so a 26 ft pod stands 25 ft off the
-      rear property line rather than the 20 this table prints, and 13 rather
-      than 8 with an alley. 7.0420(G)(1)(b) switches the limit off inside the
+      more for every foot further back; the pod (20 ft) is under it, so it
+      stands at the 20 this table prints, and 8 with an alley. (Until
+      2026-11-29 this read "a 26 ft pod stands 25 ft off"; FOLLOWUPS 205 item 3.) 7.0420(G)(1)(b) switches the limit off inside the
       Hillside Geological Risk Area or a Resource Area; neither boundary is
       cut against a parcel here, so the step-back binds. It catches the
       split-plat path too: GDC 3.0100 says quadplex units divided through a
