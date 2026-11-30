@@ -1,0 +1,213 @@
+# Gladstone -- Title 17 footnotes. Read 2026-11-29 (FOLLOWUPS 218 follow-up).
+#
+# Before the move to eCode360 the census found four notes in this layer, all
+# under Table 1 of 17.27 (WQ). eCode360 prints table notes as "[1] ...", so the
+# re-fetch brought in fourteen more, all in Chapter 17.25, the Habitat
+# Conservation Area District. All eighteen are ruled here, and every one is
+# dismissed for the same reason: none of them sits over a value this layer
+# encodes (no Gladstone zone value quotes 17.25 or 17.27), and what they govern
+# -- where an HCA or a water quality resource area lies, how much of it a permit
+# may disturb, and how disturbance is mitigated -- is the ground the overlay
+# layer screens. Lot Analysis/quadfit/config/overlays.yaml holds Gladstone's
+# HCA as a flag on Metro's Title 13 inventory and its WQ district as a flag plus
+# a riparian/wetland-buffer carve on Metro Title 3, both grade C. A flag keeps a
+# lot from GREEN, so no lot under these sentences reaches GREEN on this layer's
+# say-so. This is the Milwaukie 19.402.15 treatment of the same Metro words.
+#
+# Three captures are not notes, or not only notes:
+#  - 17.25.100.txt#L341 and #L373 are 17.25.100(B)(3) and (B)(4), list items
+#    printed after Table 8's notes block, read as notes "3" and "4".
+#  - 17.25.100.txt#L277 is Table 7 note 3, and the capture runs on into
+#    17.25.100(B)(2)(c) and (d). Ruled on the whole captured text.
+#
+# None binds the 4-unit attached townhome as a dimension, so nothing is
+# encoded. Two of them are worth a sentence each because they point the other
+# way from instinct: Table 3 (50% / 65% of the property, capped at 5,000 and
+# 6,000 sq ft) closes the in-HCA path to this product on low-density land by
+# arithmetic, and Table 4 note 1 says Table 4 limits nothing outside an HCA.
+# Neither is encoded here because the screen carries no comprehensive plan
+# designation to tell Table 3 from Table 4, and the overlay already flags the
+# ground both tables are about (overlays.yaml, Gladstone section).
+#
+# 17.27.wq.txt Table 1 note 5 says the chapter's text, not Map 12, decides
+# whether development is in the WQ district. That is a real under-screening
+# risk on lots with a water feature no map shows, and it belongs to the
+# overlay layer, whose Gladstone WQ coverage note already records that the map
+# "is disputable in both directions on evidence". It caps no value here.
+notes:
+  # --- 17.25.090 Table 1, Method for Locating Boundaries of Class I and II
+  # Riparian Areas (HCA Map Verification) -------------------------------------
+  - quote: "or/clackamas/gladstone/17.25/17.25.090.txt#L92"
+    digest: "c47391dad657"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 1 in 17.25.090, HCA Map Verification: a vegetative cover
+      type depends on the vegetation and the size of the contiguous patch
+      ("forest canopy" needs a patch of at least one acre). It says how an
+      applicant classifies ground inside the HCA, which is the overlay
+      layer's ground (flagged on Metro's Title 13 inventory); no value this
+      layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.090.txt#L95"
+    digest: "a8492b9dbc99"
+    state: dismissed
+    reason: >-
+      Note 2 of Table 1 in 17.25.090, HCA Map Verification: the cell is a
+      Class II riparian area if the stream is high gradient, with a route to
+      dispute the gradient. It classifies riparian ground inside the HCA,
+      which is the overlay layer's ground (flagged on Metro's Title 13
+      inventory); no value this layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.090.txt#L99"
+    digest: "ad839cc33aca"
+    state: dismissed
+    reason: >-
+      Note 3 of Table 1 in 17.25.090, HCA Map Verification: habitats of
+      concern on Metro's Habitats of Concern Map are Class I riparian areas
+      unless shown otherwise. It raises the class of ground the HCA already
+      covers, which is the overlay layer's ground (flagged on Metro's Title 13
+      inventory, which carries the habitats of concern); no value this layer
+      encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.090.txt#L102"
+    digest: "21aba395c5c8"
+    state: dismissed
+    reason: >-
+      Note 4 of Table 1 in 17.25.090, HCA Map Verification: a flood area cut
+      below half an acre by development before December 8, 2009 is a
+      developed flood area and not habitat. It only takes ground OUT of the
+      HCA, which this screen does not do on a proxy map; the overlay flag
+      stands. No value this layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.090.txt#L104"
+    digest: "7ce592df1862"
+    state: dismissed
+    reason: >-
+      Note 5 of Table 1 in 17.25.090, HCA Map Verification: "Only if within
+      300 feet of a river or surface stream." It narrows where a row of the
+      riparian classification applies, so it can only take ground out of the
+      HCA; the overlay flag stands. Already read as the 17.25.090 chapter
+      card. No value this layer encodes is read from 17.25
+
+  # --- 17.25.100 Tables 3 and 4, Maximum Disturbance Area ------------------
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L24"
+    digest: "bc7934a3a692"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 3 in 17.25.100, Maximum Disturbance Area on Urban Low
+      Density Residential property: with more than one HCA type on the
+      property, the MDA follows the predominant type (High if at least half
+      the HCA is High). It picks which row of a permit budget applies inside
+      the HCA, which the overlay layer flags; no value this layer encodes is
+      read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L26"
+    digest: "881737191e15"
+    state: dismissed
+    reason: >-
+      Note 2 of Table 3 in 17.25.100, Maximum Disturbance Area: Moderate and
+      Low HCA count as one type for Table 3. It picks which row of a permit
+      budget applies inside the HCA, which the overlay layer flags; no value
+      this layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L35"
+    digest: "c18bcb25f9a5"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 4 in 17.25.100, Maximum Disturbance Area on other
+      property: the MDA is only the share of each HCA type that may be
+      disturbed, and Table 4 limits nothing outside an HCA. It confirms the
+      budget is a share of the overlay, not of the lot, which is why no lot
+      dimension is encoded from it; the overlay layer flags the HCA itself
+
+  # --- 17.25.100 Table 7, Ecological Functional Values of Riparian Corridors
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L275"
+    digest: "ac1cfcbaa920"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 7 in 17.25.100: "wetland" means a hydrologically
+      connected wetland within a quarter mile of a surface stream or flood
+      area. A term in the list of ecological functions an HCA permit must
+      weigh; the HCA is the overlay layer's ground, and no value this layer
+      encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L276"
+    digest: "364a19a30e65"
+    state: dismissed
+    reason: >-
+      Note 2 of Table 7 in 17.25.100: developed flood areas are not HCAs.
+      It only takes ground out of the HCA, which this screen does not do on a
+      proxy map; the overlay flag stands. No value this layer encodes is read
+      from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L277"
+    digest: "6100962ea500"
+    state: dismissed
+    reason: >-
+      Note 3 of Table 7 in 17.25.100 ("other water body" includes lakes,
+      ponds, reservoirs and man-made water resources other than water quality
+      facilities and farm ponds), captured together with 17.25.100(B)(2)(c)
+      and (d): development in a higher-valued HCA weighs more, and in-HCA
+      development is to minimise grading, footprint and hydrological impact.
+      All of it is the discretionary weighing an HCA permit under 17.25.100(B)
+      makes, inside ground the overlay layer flags; no value this layer
+      encodes is read from 17.25
+
+  # --- 17.25.100 Table 8, Habitat-Friendly Development Practices, and the
+  # two list items the census read as its notes ---------------------------
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L338"
+    digest: "af56bcfd7f58"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 8 in 17.25.100: the practices are the science at the
+      time of adoption and better ones may be used. It loosens a list of
+      suggested techniques for development inside an HCA, which the overlay
+      layer flags; no value this layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L341"
+    digest: "64b02eab830a"
+    state: dismissed
+    reason: >-
+      Not a note: 17.25.100(B)(3), the mitigation standards for development
+      approved in an HCA under 17.25.100(B), printed after Table 8's notes
+      block and read as note "3". Mitigation inside ground the overlay layer
+      flags; no value this layer encodes is read from 17.25
+  - quote: "or/clackamas/gladstone/17.25/17.25.100.txt#L373"
+    digest: "c82f45fd9fbe"
+    state: dismissed
+    reason: >-
+      Not a note: 17.25.100(B)(4), relief from 17.25.100(B)(1) for municipal
+      water, stormwater and wastewater facilities, printed after Table 8's
+      notes block and read as note "4". A utility's relief, not a use this
+      screen places
+
+  # --- 17.27.020(4) Table 1, Water Quality Resource Area vegetated corridors
+  - quote: "or/clackamas/gladstone/17.27.wq.txt#L106"
+    digest: "88b265a65bc1"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 1 in 17.27.020 (vegetated corridor width off a
+      protected water feature): corridors wider than 50 feet (primary) or 15
+      feet (secondary) apply on steep slopes only uphill of the feature.
+      Corridor geometry, measured from the water and not from a lot line; the
+      overlay layer screens the WQ district (Metro Title 3 flag and riparian
+      carve), and no value this layer encodes is read from 17.27
+  - quote: "or/clackamas/gladstone/17.27.wq.txt#L107"
+    digest: "13f31a3c4e12"
+    state: dismissed
+    reason: >-
+      Note 2 of Table 1 in 17.27.020: in a ravine or gully the top of the
+      ravine is the slope break. Corridor geometry, measured from the water
+      and not from a lot line; the overlay layer screens the WQ district, and
+      no value this layer encodes is read from 17.27
+  - quote: "or/clackamas/gladstone/17.27.wq.txt#L108"
+    digest: "ae5d0f96443d"
+    state: dismissed
+    reason: >-
+      Note 3 of Table 1 in 17.27.020: up to 25 feet off the corridor beyond
+      the slope break with a geotechnical report. Relief on a corridor the
+      overlay layer screens, and relief on evidence this screen does not
+      take; no value this layer encodes is read from 17.27
+  - quote: "or/clackamas/gladstone/17.27.wq.txt#L110"
+    digest: "47baa975d70c"
+    state: dismissed
+    reason: >-
+      17.27.020(5), read as note 5 of Table 1: the chapter's text, not Map 12,
+      decides whether development is in the WQ district, and the district
+      boundary is amended on evidence. It says where the overlay lies, which
+      is the overlay layer's question; its Gladstone WQ coverage note already
+      records the map as a grade C proxy disputable both ways, and the
+      under-screening this sentence admits (a water feature no map shows) is
+      that layer's residual, not a value here. No value this layer encodes is
+      read from 17.27

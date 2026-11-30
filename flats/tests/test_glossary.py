@@ -663,6 +663,22 @@ def test_a_quoted_term_closed_by_a_dash_is_a_stacked_entry() -> None:
     assert got[0].text.startswith("A type of attached housing")
 
 
+def test_a_short_stacked_meaning_read_to_its_stop_is_an_entry() -> None:
+    """Gladstone 17.27.090(25) on eCode360: the quoted term alone on its line
+    and "means the same as “bank-full stage.”" beneath, 37 characters. Under
+    the floor, but quoted, opened by the verb and closed by a stop, so it is a
+    finished meaning. Without the stop it is a fragment and stays out."""
+    got = read("\n".join(["“Top of bank”", "means the same as “bank-full stage.”"]))
+
+    assert [(e.term, e.shape, e.line) for e in got] == [("Top of bank", "stacked", 1)]
+
+    cut = read("\n".join(["“Top of bank”", "means the same as the"]))
+    assert cut == []
+
+    bare = read("\n".join(["Top of bank", "means the same as bankfull."]))
+    assert bare == []
+
+
 def test_tigards_chapter_is_read_whole_with_its_nouns(corpus: list[Chapter]) -> None:
     """Before the dash was taught (2026-10-01), thirty-two entries out of 1,812
     lines, seven out of order: skimmed and thin. After, 228 and none out of

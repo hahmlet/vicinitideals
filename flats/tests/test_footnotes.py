@@ -85,6 +85,30 @@ def test_a_bracket_run_needs_no_heading() -> None:
     assert [b.mark for b in seen.unmarked] == ["4"]
 
 
+def test_a_reserved_note_asks_for_no_marker() -> None:
+    """Wilsonville 4.132 Table 2 since Supp. No. 7: the affordable-housing
+    storey was struck, its note kept its number as "[4] Reserved.", and the
+    height row lost its [4]. Nothing was lost in extraction, so the document is
+    reconciled -- but the body is still captured, because it still has to be
+    ruled. A note that is "Reserved." and something more is not a vacancy."""
+    text = "\n".join(
+        [
+            "Maximum height   four [3]",
+            "",
+            "[3] Second stories or higher in buildings must be useable.",
+            "[4] Reserved.",
+            "[5] (Reserved)",
+        ]
+    )
+    seen = census(text, doc="d.txt")
+    assert [b.mark for b in seen.bodies] == ["3", "4", "5"]
+    assert seen.unmarked == ()
+    assert seen.reconciled
+
+    worded = census(text.replace("[4] Reserved.", "[4] Reserved. Applies to MU."), doc="d.txt")
+    assert [b.mark for b in worded.unmarked] == ["4"]
+
+
 def test_a_heading_over_prose_is_not_a_block() -> None:
     """"Notes:" introduces commentary as often as it introduces footnotes, and
     a block that swallows the paragraph under it invents bodies."""

@@ -598,6 +598,11 @@ notes:
       false fronts. It polices a design dodge around the two-storey minimum
       rather than stating a dimension, and the quadplex is not a permitted use in the Town Center Zone (4.132(.02)B with 4.001(97)), so no standard of 4.132 reaches this building
 
+  # No marker points at note 4 any more, and that is the codifier's doing:
+  # the height row lost its [4] when the note was emptied. The census reads a
+  # body that is only "Reserved." as a vacancy that asks for no marker
+  # (footnotes.VACANT, 2026-11-29), so 4.132 reconciles again; the body is
+  # still captured and this ruling is still what answers it.
   - quote: "or/clackamas/wilsonville/4/4.132.txt#L249"
     digest: "6cf95a1a5d09"
     state: dismissed

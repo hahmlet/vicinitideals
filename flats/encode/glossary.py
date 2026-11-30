@@ -554,6 +554,7 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]
                 continue
             body = _collapse(raw_body)
             whole = _whole(lines, at + 1, body)
+            whole_but_short = False
         else:
             head = stripped
             stacked = _stacked(stripped)
@@ -562,7 +563,19 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]
             at, raw_body = _below(lines, i)
             body = _collapse(raw_body)
             whole = _whole(lines, i + 2, body)
-        if len(whole) < MIN_BODY or NOT_A_DEFINITION.match(body):
+            # The stacked twin of `_short_but_whole`. eCode360 sets a quoted
+            # term on its own line over its meaning, and Gladstone 17.27.090(25)
+            # is then "“Top of bank”" over "means the same as “bank-full
+            # stage.”" -- 37 characters, under the floor, and dropped on the
+            # 2026-11 re-fetch where the one-line print had kept it. The quotes
+            # on the term, the verb opening the body and the closing stop are
+            # what say the meaning was read to its end.
+            whole_but_short = (
+                stripped.startswith(("“", '"'))
+                and _MEANS.match(body) is not None
+                and whole.rstrip("”\"").endswith(".")
+            )
+        if (len(whole) < MIN_BODY and not whole_but_short) or NOT_A_DEFINITION.match(body):
             continue
         if APPARATUS.match(stacked.group("term")) or APPARATUS.match(body):
             continue
