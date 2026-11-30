@@ -2402,6 +2402,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-SUNNYSIDE-VILLAGE-RESOURCE-PROTECTION:
+    description: "Sunnyside Village resource area: whether the lot lies inside a Resource Protection Area of the Sunnyside Village Plan (Comprehensive Plan Map 10-SV-1, traced), where ZDO 1002.09 asks a Type I review and fits the buildings and yards into a 5,000 sq ft disturbed area; the lot is inside one, or the traced edge cuts it"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "A county map of the Sunnyside Village Resource Protection Areas, or a planner's word on whether the lot is in one, and then a site plan against the 5,000 sq ft disturbed-area cap (flats/config/areas/or/clackamas/_unincorporated/sunnyside-village-resource-protection.geojson, drawn area sunnyside_village_resource_protection)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-TIGARD-BRIDGEPORT-VILLAGE:
     description: "Whether the lot lies inside Tigard's Bridgeport Village Plan District"
     kind: categorical
@@ -2472,6 +2487,21 @@ types:
     scope: shared
     key: [jurisdiction, fact]
     path: "A city map of the storefront district boundary, or a planner's word on which side of it the lot falls"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-FULLER-ROAD-STATION-COMMUNITY:
+    description: "Station Community edge unconfirmed: whether the lot lies inside the Fuller Road Station Community of unincorporated Clackamas County (ZDO Map 1005-1, traced), where a local street is a Type D 82 ft right-of-way; the traced line cuts this lot"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "A county map of the Station Community boundary, or a planner's word on which side of it the lot falls (flats/config/areas/or/clackamas/_unincorporated/fuller-road-station-community.geojson, drawn area fuller_road_station_community)"
     priority: later
     status: pending
     approved_by: null

@@ -2,7 +2,7 @@
 distance from the street's centre line -- and how far that takes its
 building line back.
 
-Seven codes in the screen's reach write the same idea two ways:
+Eight codes in the screen's reach write the same idea two ways:
 
 * **Dedication** -- the lot hands over the strip before its first building
   permit and its yards run from the new line. Washington County CDC 302-2.14
@@ -12,7 +12,11 @@ Seven codes in the screen's reach write the same idea two ways:
   already built to the county's final width. Oregon City 16.12.011.B: middle
   housing "shall provide any necessary dedications ... as identified in the
   transportation system plan and this chapter", to the right-of-way of Table
-  16.12.016 for the street's class.
+  16.12.016 for the street's class. Clackamas ZDO 1007.01(B): "Right-of-way
+  dedications ... shall be required of all new developments, including ...
+  quadplexes", half the street to the Roadway Standards' cross section for
+  its class (225.5(b), Standard Drawings C110 to C140) or the Comprehensive
+  Plan's wider one (Figures 5-1, the Chapter 10 plan-area streets).
 * **Added setback** -- the lot keeps the strip but may not build on it.
   Sherwood 16.106.030 D: "Additional setbacks shall be measured at right
   angles from the centerline of the street" (26 / 32 / 32 / 37 / 61 ft by
@@ -143,8 +147,9 @@ if TYPE_CHECKING:
 #: Layers whose lots are measured: every layer a zone with the distances can
 #: reach, its own or through a pocket of another layer's zoning (Beaverton's
 #: and Hillsboro's county land, King City's "(WC)" districts, the Milwaukie
-#: R-MD lots the Clackamas roll still calls unincorporated). A test holds it
-#: to the rules (`test_every_layer_a_dedication_reaches_is_measured`).
+#: R-MD lots the Clackamas roll still calls unincorporated, Happy Valley's
+#: retained county districts). A test holds it to the rules
+#: (`test_every_layer_a_dedication_reaches_is_measured`).
 LAYERS: tuple[str, ...] = (
     "or/washington/_unincorporated",
     "or/washington/beaverton",
@@ -156,7 +161,10 @@ LAYERS: tuple[str, ...] = (
     "or/clackamas/milwaukie",
     # CDC 38.030 C, 25 ft to every street's centre line (FOLLOWUPS 222).
     "or/clackamas/west-linn",
+    # ZDO 1007 (FOLLOWUPS 229), and the county districts Happy Valley's map
+    # still prints (its VR57 lot takes the county's answer).
     "or/clackamas/_unincorporated",
+    "or/clackamas/happy-valley",
 )
 
 #: The class-distance fields, by the class name each code prints. A code
@@ -256,6 +264,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "oregon_city": "street_class_oregon_city",
     "tigard": "street_class_tigard",
     "milwaukie": "street_row_milwaukie",
+    "clackamas_county": "street_row_clackamas",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -341,6 +350,16 @@ BUCKETS: dict[str, dict[int, str]] = {
     # PWS 5.0030 rows: Arterial (all subclassifications), Collector,
     # Neighborhood, Local.
     "street_row_milwaukie": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "arterial"},
+    # Clackamas Roadway Standard Drawings C110 (Local/Connector), C130
+    # (Collector) and Comprehensive Plan Figures 5-1b/5-1a (Minor and Major
+    # Arterial): a Connector takes the Local row it shares (FOLLOWUPS 229).
+    "street_row_clackamas": {
+        0: "local",
+        1: "local",
+        2: "collector",
+        3: "minor_arterial",
+        4: "major_arterial",
+    },
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -363,6 +382,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_oregon_city": ("or/clackamas/oregon-city",),
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
+    "street_row_clackamas": ("or/clackamas/_unincorporated", "or/clackamas/happy-valley"),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -371,10 +391,17 @@ READS: dict[str, tuple[str, ...]] = {
     ),
 }
 
-#: A layer no class map serves whose lots a dedication reaches through a
-#: pocket, and the map whose streets reach them: the Milwaukie R-MD lots at
-#: the city's edge.
-STREETS_FROM: dict[str, str] = {"or/clackamas/_unincorporated": "street_class_milwaukie"}
+#: A layer whose half-widths are read off a map other than the first one
+#: serving it, and that map: the Clackamas County layer reads the county's own
+#: road map, which keeps Metro's whole street file (``unlisted``), so its own
+#: lots countywide and the Milwaukie R-MD pocket lots at the city's edge are
+#: all measured (FOLLOWUPS 229; until then it was Milwaukie's map, whose
+#: streets stop near the city). Happy Valley, which no class map serves,
+#: reads the same streets for its county pocket lots.
+STREETS_FROM: dict[str, str] = {
+    "or/clackamas/_unincorporated": "street_row_clackamas",
+    "or/clackamas/happy-valley": "street_row_clackamas",
+}
 
 #: A street Metro types as a private road or drive is not a public street.
 PRIVATE_TYPES: frozenset[int] = frozenset({1700, 1800})

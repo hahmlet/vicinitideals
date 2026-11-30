@@ -437,6 +437,22 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         dataset="street_class_milwaukie",
         keep={"JURISDIC": frozenset({"MILWAUKIE"})},
     ),
+    # Clackamas ZDO 1007.01(B) dedicates a street to the Roadway Standards'
+    # functional-class cross sections (FOLLOWUPS 229). The county's road
+    # inventory (the driveway-spacing map street_class_clackamas, read a
+    # second way): county roads only, the classes of Roadway Standards Table
+    # 2-1. A street it does not draw ranks LOCAL only where Metro and
+    # OpenStreetMap both call it local (``unlisted``); a state highway or a
+    # city street stays unread (the widest). For the dedication only.
+    "street_row_clackamas": ClassSpec(
+        field="Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"LOCAL": 0, "CONNECTOR": 1, "COLLECTOR": 2, "MINOR ARTERIAL": 3, "MAJOR ARTERIAL": 4},
+        unlisted=0,
+        access=False,
+        dataset="street_class_clackamas",
+    ),
     # The TSP's modal maps, which draw only the streets on a route: the
     # freight map (PWS 5.0030's "Truck Route" row), the transit map (its
     # "Transit Route" row) and the bicycle map (where "shared lanes or

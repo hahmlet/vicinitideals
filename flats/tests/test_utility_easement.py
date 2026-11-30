@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from pathlib import Path
 
 import pytest
 import shapely
@@ -60,6 +61,18 @@ def test_beaverton_and_oregon_city_are_ruled_at_ten_and_five() -> None:
         assert (got.green_ft, got.yellow_ft) == (10.0, 5.0), layer
     assert easement.rule_for("or/multnomah/portland") is None
     assert easement.rule_for(None) is None
+
+
+def test_clackamas_county_holds_its_printed_eight_foot_easement() -> None:
+    """Roadway Standards 160.4(a): an 8 ft PUE along all front lot lines; one
+    printed number, so the green and yellow yards are the same (FOLLOWUPS
+    229, coordinator-directed 2026-11-29)."""
+    got = easement.rules()["or/clackamas/_unincorporated"]
+    assert (got.green_ft, got.yellow_ft) == (8.0, 8.0)
+    docs = Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "_unincorporated"
+    text = " ".join(" ".join(docs.joinpath("roadway.160.txt").read_text(encoding="utf-8").splitlines()[23:27]).split())
+    assert "an eight (8) foot wide easement along the entire abutting right-" in text
+    assert "all front lot lines" in text
 
 
 def test_a_rule_needs_the_narrow_yard_inside_the_wide_one() -> None:

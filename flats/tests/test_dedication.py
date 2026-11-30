@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import pathlib
 
 import pytest
 import shapely
@@ -49,6 +50,7 @@ MILWAUKIE = "or/clackamas/milwaukie"
 TIGARD = "or/washington/tigard"
 HILLSBORO = "or/washington/hillsboro"
 WEST_LINN = "or/clackamas/west-linn"
+CLACKAMAS = "or/clackamas/_unincorporated"
 # A lot in unincorporated Washington County near Bull Mountain.
 X0, Y0 = 7_620_000.0, 650_000.0
 FRONT = [X0, Y0, X0 + 50, Y0, "F"]
@@ -1399,7 +1401,9 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         )
 
     stating = {lid for lid, layer in layers.items() if states(layer)}
-    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN}
+    assert stating == {
+        WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, CLACKAMAS,
+    }
     reached = set(stating)
     for lid, layer in layers.items():
         for ruling in layer.zone_rulings.values():
@@ -1415,6 +1419,140 @@ def test_every_class_by_names_a_map_with_buckets() -> None:
         assert key in CLASS_MAPS, by
         assert key in dedication.BUCKETS, by
         assert key in dedication.READS, by
+
+
+# --- Clackamas County, ZDO 1007 (FOLLOWUPS 229) ---------------------------
+
+CLACK_DOCS = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "_unincorporated"
+
+
+def _clack_line(doc: str, n: int) -> str:
+    return " ".join(CLACK_DOCS.joinpath(f"{doc}.txt").read_text(encoding="utf-8").splitlines()[n - 1].split())
+
+
+def test_the_clackamas_widths_are_the_stored_ones() -> None:
+    """Each width the county layer holds as text is on the stored line it
+    cites (the three Figure 5-1 widths are pictures, held ``drawn``)."""
+    assert "quadplexes" in _clack_line("zdo.1007", 5) and "Roadway Standards" in _clack_line("zdo.1007", 5)
+    assert _clack_line("roadway.225", 49) == (
+        "Std R/W = Dedicate half street right-of-way per Section 225.5.a and 225.5.b"
+    )
+    assert _clack_line("roadway.c110", 39) == "URBAN 54 32 2 16 BOlH SIDES 5 5"
+    assert _clack_line("roadway.c110", 46) == "URBAN COMMERCIAL 60 32 2 16 BOlH SIDES 5 7"
+    assert _clack_line("roadway.c130", 44).startswith("UBRAN 54 36 2 6 12 0 W ADD' L R/W")
+    assert _clack_line("comp.10.sv1", 25) == "61' -63'"
+    assert _clack_line("comp.10.crc3", 33).startswith("154 , 158' ROW WITH UTILITY EASEMENTS")
+    assert _clack_line("comp.10.crc8", 26) == "96'"
+    assert _clack_line("comp.10.crc9", 25) == "74'"
+    assert "82 '" in _clack_line("comp.10.crc10", 26)
+    assert "Battin Road" in _clack_line("comp.10.crc10", 35)
+
+
+def test_the_clackamas_rule_holds_half_of_each_printed_width(rules) -> None:
+    rule = dedication.rule_of(rules.resolve(CLACKAMAS, "R10"))
+    assert rule is not None and rule.class_by == "clackamas_county"
+    assert dict(rule.classes) == {"local": 27.0, "collector": 52.5, "minor_arterial": 61.0, "major_arterial": 53.0}
+    assert dict(rule.named) == {"SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0}
+    assert rule.unstated == ("132ND AVE",)
+    # An unread name and 132nd Avenue take the deepest; an unread class on a
+    # street whose name is read, the widest class row.
+    assert rule.deepest() == 79.0
+    assert rule.required(None, _clack("local")) == 79.0
+    assert rule.required(["OAK ST"], _clack(None)) == 61.0
+
+
+def test_the_clackamas_map_is_the_spacing_map_read_for_the_dedication() -> None:
+    from flats.geom import driveway_spacing as ds
+
+    spec = CLASS_MAPS["street_row_clackamas"]
+    assert spec.dataset == "street_class_clackamas" and not spec.access
+    assert dict(spec.rank) == dict(ds.SPACING_MAPS["street_class_clackamas"].rank)
+    # C110 is the Local/Connector sheet.
+    assert dedication.BUCKETS["street_row_clackamas"] == {
+        0: "local", 1: "local", 2: "collector", 3: "minor_arterial", 4: "major_arterial",
+    }
+    assert dedication.CLASS_BY_MAP["clackamas_county"] == "street_row_clackamas"
+    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley")
+    # Its streets keep Metro's whole file, so county lots far from Milwaukie
+    # (and the Milwaukie R-MD pocket lots) are measured.
+    assert dedication.STREETS_FROM[CLACKAMAS] == "street_row_clackamas" and spec.unlisted is not None
+    # Happy Valley's retained VR57 lot takes the county's answer (a pocket).
+    assert dedication.STREETS_FROM["or/clackamas/happy-valley"] == "street_row_clackamas"
+
+
+def _clack(cls: str | None) -> dict[str, str | None]:
+    return {"street_row_clackamas": cls}
+
+
+@pytest.mark.parametrize(
+    "zone, cls, name, half, due",
+    [
+        ("R10", "local", "SE OAK ST", 25.0, 2.0),
+        ("R10", "local", "SE OAK ST", 27.0, 0.0),
+        ("R7", "collector", "SE KING RD", 30.0, 22.5),
+        ("R7", "minor_arterial", "SE KING RD", 40.0, 21.0),
+        ("R7", "major_arterial", "SE HARMONY RD", 40.0, 13.0),
+        # A class the map does not read takes the widest class row (a minor
+        # arterial's 122 ft); a street whose name is read is not one of the
+        # named ones, whose rows are deeper.
+        ("R10", None, "SE OAK ST", 30.0, 31.0),
+        # By name: Fuller Road is LOCAL on the county map in stretches.
+        ("R10", "local", "SE FULLER RD", 25.0, 23.0),
+        ("R10", "major_arterial", "SE SUNNYSIDE RD", 50.0, 29.0),
+        ("R10", "collector", "SE 132ND AVE", 30.0, 49.0),
+        # Sunnyside Village: every village street to Figure 10-SV-1.
+        ("VR57", "local", "SE VILLAGE DR", 25.0, 6.5),
+        ("VR45", "local", "SE VILLAGE DR", 25.0, 6.5),
+        ("VA", "local", "SE VILLAGE DR", 25.0, 6.5),
+        # Commercial districts: C110's URBAN COMMERCIAL row.
+        ("RCC", "local", "SE OAK ST", 25.0, 5.0),
+        ("C3", "local", "SE OAK ST", 25.0, 5.0),
+        # The Fuller Road Station Community: Type "D", 82 ft.
+        ("SCMU", "local", "SE OAK ST", 25.0, 16.0),
+        # A residential district's collector is not widened by zone.
+        ("VR57", "collector", "SE OAK ST", 30.0, 22.5),
+    ],
+)
+def test_a_clackamas_lot_gives_up_its_half_street(rules, zone, cls, name, half, due) -> None:
+    assert strip(rules, CLACKAMAS, zone, half, names=[dedication.street_key(name)], classes=_clack(cls)) == (
+        pytest.approx(due)
+    )
+
+
+def test_a_clackamas_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
+    assert strip(rules, CLACKAMAS, "R10", None, names=["OAK ST"], classes=_clack("local")) == 27.0
+    assert dedication.applies(CLACKAMAS)
+
+
+def test_a_cc_lot_inside_the_fuller_road_station_community_takes_type_d(rules) -> None:
+    """ZDO Map 1005-1's Station Area Boundary, traced (``drawn: true``): a CC
+    lot inside it builds its local streets to Figure 10-CRC-10's Type "D",
+    82 ft; outside, C110's URBAN COMMERCIAL 60 ft."""
+    outside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC"))
+    inside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC", ("fuller_road_station_community",)))
+    assert outside is not None and dict(outside.classes)["local"] == 30.0
+    assert inside is not None and dict(inside.classes)["local"] == 41.0
+    assert "82 '" in _clack_line("comp.10.crc10", 26)
+    area = json.loads(
+        (pathlib.Path(__file__).resolve().parents[1] / "config" / "areas" / "or" / "clackamas" / "_unincorporated"
+         / "fuller-road-station-community.geojson").read_text(encoding="utf-8")
+    )
+    assert area["source"]["drawn"] is True
+    assert area["crs"]["properties"]["name"].endswith("2913")
+
+
+def test_132nd_south_of_sunnyside_is_barred_by_its_collector_row() -> None:
+    """Comprehensive Plan 10.MM.4.1 bans new residential driveways on 132nd
+    Avenue south of Sunnyside Road. The county inventory classes that whole
+    stretch COLLECTOR, a class the spacing entry bars, so a lot fronting only
+    it is blocked (YELLOW with the access flag)."""
+    from flats.geom import driveway_spacing as ds
+
+    assert _clack_line("comp.10.sc-streets", 3).startswith("10.MM.4.1 No new residential driveway accesses")
+    assert _clack_line("comp.10.sc-streets", 4) == "Avenue south of Sunnyside Road."
+    entry = ds.load_rules()[CLACKAMAS]
+    assert entry.classes["COLLECTOR"] == "collector" and "collector" in entry.frontage
+    assert ds.chain_answer(400.0, [], "collector", entry) == ds.BLOCKED
 
 
 # --- the lot area the strip takes (FOLLOWUPS 77) ---------------------------

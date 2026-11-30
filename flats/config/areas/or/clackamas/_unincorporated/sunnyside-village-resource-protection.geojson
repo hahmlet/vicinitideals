@@ -1,0 +1,693 @@
+{
+ "type": "FeatureCollection",
+ "name": "sunnyside_village_resource_protection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2913"
+  }
+ },
+ "source": {
+  "map": "Clackamas County Comprehensive Plan Map 10-SV-1, Sunnyside Village Plan, Land Use Plan Map, last amended October 13, 2014 (the successor of the Map X-SV-1 ZDO 1002.09 names), its 'Resource Protection' hatch; https://dochub.clackamas.us/documents/drupal/3af3d100-d315-4faa-bed8-6fe42dcaefae (page 2; sha256 fed7b6850c52d8bd44d82ae5f086fb8b24f17d43941a7e20be91cf7e95f0f32d, fetched 2026-11-29)",
+  "quote": "or/clackamas/_unincorporated/zdo.1002.txt#L203-L205",
+  "says": "Resource Protection Areas in the VR 4/5 and VR 5/7 Districts: development of primary dwellings within a Resource Protection Area shown on Comprehensive Plan Map X-SV-1 ... the maximum disturbed area shall be 5,000 square feet; all buildings and yard areas shall be contained within this area",
+  "inputs": {
+   "map": "the map's own vector drawing: the clipping paths the PDF draws the green 'Resource Protection' hatch through (7 regions; the legend swatch left out), read with pdfium, not a raster",
+   "roads": "Clackamas County ROAD_NETWORK_WFL1 FeatureServer layer 4 (RIMS road centrelines, EPSG:2913, fetched 2026-11-29), for the registration",
+   "check": "Clackamas County Taxlots and Zoning FeatureServer layer 0 (fetched 2026-11-29), for the check only"
+  },
+  "traced_by": "flats-encoder clack-dedicate-229 (Opus)",
+  "traced_on": "2026-11-29",
+  "drawn": true,
+  "how": "The hatch is vector art clipped to each resource area, so the clipping paths ARE the areas as drawn; no colour mask was needed. Page points went to EPSG:2913 by one similarity transform (9.2559 ft per point, rotation 0.018 deg) fitted by iterative closest point between the map's black road centrelines and the county's RIMS centrelines (the 60 percent of samples nearest a county road: median 1.6 ft, 60th percentile 4.5 ft); the scale bar reads 9.22 ft per point, within 0.5 percent.",
+  "check": "Independent of the fit: the map's grey taxlot lines land a median 1.0 ft (90th percentile 2.2 ft) from the county's taxlot boundaries (21,776 samples within 600 ft of the areas). 51.6 acres in 8 polygons. Of county VR-5/7 lots near them, 26 lie wholly inside and 43 are cut; VR-4/5, 12 inside and 14 cut (lot shares from the zoning layer at each lot's representative point)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 1 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7682826.7,
+       645177.8
+      ],
+      [
+       7682826.4,
+       646082.0
+      ],
+      [
+       7682944.1,
+       646153.2
+      ],
+      [
+       7683033.0,
+       646171.0
+      ],
+      [
+       7683039.7,
+       646115.4
+      ],
+      [
+       7683004.2,
+       645999.9
+      ],
+      [
+       7682928.7,
+       645806.6
+      ],
+      [
+       7682857.7,
+       645557.7
+      ],
+      [
+       7682966.6,
+       645313.4
+      ],
+      [
+       7683079.9,
+       645377.9
+      ],
+      [
+       7683488.6,
+       645609.0
+      ],
+      [
+       7683489.9,
+       645525.9
+      ],
+      [
+       7683514.9,
+       646830.9
+      ],
+      [
+       7683519.3,
+       646822.0
+      ],
+      [
+       7683761.4,
+       646817.7
+      ],
+      [
+       7683761.6,
+       646382.2
+      ],
+      [
+       7683775.0,
+       646229.0
+      ],
+      [
+       7683830.5,
+       646089.0
+      ],
+      [
+       7683930.5,
+       646040.2
+      ],
+      [
+       7683997.2,
+       646029.1
+      ],
+      [
+       7684079.4,
+       646060.2
+      ],
+      [
+       7684126.0,
+       646122.4
+      ],
+      [
+       7684154.9,
+       646140.2
+      ],
+      [
+       7684155.0,
+       645691.4
+      ],
+      [
+       7684115.0,
+       645680.3
+      ],
+      [
+       7684064.0,
+       645629.2
+      ],
+      [
+       7684032.9,
+       645558.1
+      ],
+      [
+       7684015.1,
+       645495.9
+      ],
+      [
+       7684044.0,
+       645482.6
+      ],
+      [
+       7683975.2,
+       645173.8
+      ],
+      [
+       7683782.0,
+       645173.7
+      ],
+      [
+       7683626.6,
+       644833.7
+      ],
+      [
+       7683464.4,
+       644831.5
+      ],
+      [
+       7683464.6,
+       644837.5
+      ],
+      [
+       7683459.9,
+       644835.9
+      ],
+      [
+       7683135.6,
+       644871.4
+      ],
+      [
+       7682826.7,
+       645177.8
+      ]
+     ],
+     [
+      [
+       7683173.3,
+       644991.3
+      ],
+      [
+       7683295.5,
+       644964.7
+      ],
+      [
+       7683348.8,
+       644984.7
+      ],
+      [
+       7683419.9,
+       645078.0
+      ],
+      [
+       7683475.4,
+       645173.6
+      ],
+      [
+       7683557.5,
+       645375.8
+      ],
+      [
+       7683559.7,
+       645453.5
+      ],
+      [
+       7683533.1,
+       645478.0
+      ],
+      [
+       7683488.6,
+       645460.2
+      ],
+      [
+       7683488.7,
+       645463.4
+      ],
+      [
+       7683033.3,
+       645213.5
+      ],
+      [
+       7683173.3,
+       644991.3
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 2 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7684776.8,
+       646353.7
+      ],
+      [
+       7684912.3,
+       646364.8
+      ],
+      [
+       7684956.8,
+       646413.7
+      ],
+      [
+       7685023.4,
+       646529.3
+      ],
+      [
+       7685101.1,
+       646633.7
+      ],
+      [
+       7685165.5,
+       646671.5
+      ],
+      [
+       7685156.7,
+       646438.2
+      ],
+      [
+       7685192.2,
+       646393.8
+      ],
+      [
+       7685236.7,
+       646351.6
+      ],
+      [
+       7685287.8,
+       646313.8
+      ],
+      [
+       7685383.3,
+       646278.3
+      ],
+      [
+       7685510.0,
+       646278.4
+      ],
+      [
+       7685601.0,
+       646298.4
+      ],
+      [
+       7685678.8,
+       646316.2
+      ],
+      [
+       7685738.7,
+       646376.2
+      ],
+      [
+       7685978.7,
+       646138.6
+      ],
+      [
+       7685992.1,
+       646098.6
+      ],
+      [
+       7686021.0,
+       646043.0
+      ],
+      [
+       7686052.1,
+       645983.1
+      ],
+      [
+       7686074.3,
+       645923.1
+      ],
+      [
+       7685496.7,
+       645942.9
+      ],
+      [
+       7685403.4,
+       645940.7
+      ],
+      [
+       7685301.2,
+       645976.2
+      ],
+      [
+       7685201.3,
+       645982.8
+      ],
+      [
+       7685114.6,
+       646016.1
+      ],
+      [
+       7685003.5,
+       646058.3
+      ],
+      [
+       7684899.1,
+       646056.0
+      ],
+      [
+       7684752.5,
+       646051.5
+      ],
+      [
+       7684708.1,
+       646053.7
+      ],
+      [
+       7684625.9,
+       646027.1
+      ],
+      [
+       7684525.9,
+       645995.9
+      ],
+      [
+       7684477.0,
+       645969.2
+      ],
+      [
+       7684410.4,
+       645924.8
+      ],
+      [
+       7684352.7,
+       645907.0
+      ],
+      [
+       7684290.5,
+       645895.9
+      ],
+      [
+       7684157.2,
+       645900.3
+      ],
+      [
+       7684161.5,
+       646142.4
+      ],
+      [
+       7684154.9,
+       646140.2
+      ],
+      [
+       7684148.2,
+       646138.0
+      ],
+      [
+       7684776.8,
+       646353.7
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 3 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7683963.1,
+       648417.3
+      ],
+      [
+       7683894.2,
+       648410.6
+      ],
+      [
+       7683829.8,
+       648379.5
+      ],
+      [
+       7683803.2,
+       648335.0
+      ],
+      [
+       7683798.8,
+       648290.6
+      ],
+      [
+       7683761.0,
+       648248.4
+      ],
+      [
+       7683741.0,
+       648210.6
+      ],
+      [
+       7683723.5,
+       647481.9
+      ],
+      [
+       7683503.5,
+       647508.5
+      ],
+      [
+       7683549.9,
+       648554.9
+      ],
+      [
+       7684196.3,
+       648550.7
+      ],
+      [
+       7684198.6,
+       648544.0
+      ],
+      [
+       7684185.3,
+       648390.7
+      ],
+      [
+       7684116.4,
+       648397.3
+      ],
+      [
+       7683989.8,
+       648412.9
+      ],
+      [
+       7683963.1,
+       648417.3
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 4 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7687403.4,
+       643873.0
+      ],
+      [
+       7687494.5,
+       643930.8
+      ],
+      [
+       7687547.8,
+       644053.0
+      ],
+      [
+       7687758.7,
+       644372.9
+      ],
+      [
+       7687778.7,
+       644559.6
+      ],
+      [
+       7688094.1,
+       644561.9
+      ],
+      [
+       7687559.0,
+       643866.4
+      ],
+      [
+       7687403.4,
+       643873.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 5 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7684765.3,
+       647835.5
+      ],
+      [
+       7684740.8,
+       647882.1
+      ],
+      [
+       7684700.8,
+       647917.7
+      ],
+      [
+       7684596.4,
+       647939.9
+      ],
+      [
+       7684418.7,
+       647970.9
+      ],
+      [
+       7684201.0,
+       647979.7
+      ],
+      [
+       7684200.9,
+       648066.4
+      ],
+      [
+       7684200.9,
+       648070.8
+      ],
+      [
+       7684887.4,
+       648048.8
+      ],
+      [
+       7684889.7,
+       647777.8
+      ],
+      [
+       7684796.4,
+       647806.6
+      ],
+      [
+       7684765.3,
+       647835.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 6 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7683408.0,
+       647417.4
+      ],
+      [
+       7683383.6,
+       647457.4
+      ],
+      [
+       7683532.4,
+       647441.9
+      ],
+      [
+       7683508.1,
+       647044.2
+      ],
+      [
+       7683490.3,
+       647204.2
+      ],
+      [
+       7683476.9,
+       647328.6
+      ],
+      [
+       7683408.0,
+       647417.4
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 7 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7683383.6,
+       647457.4
+      ],
+      [
+       7683376.9,
+       647464.0
+      ],
+      [
+       7683519.1,
+       647455.2
+      ],
+      [
+       7683383.6,
+       647457.4
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sunnyside Village Resource Protection area 8 (Map 10-SV-1)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7684198.7,
+       647997.5
+      ],
+      [
+       7684196.5,
+       648068.6
+      ],
+      [
+       7684200.9,
+       648066.4
+      ],
+      [
+       7684198.7,
+       647997.5
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

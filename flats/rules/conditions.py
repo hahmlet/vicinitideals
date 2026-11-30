@@ -1223,6 +1223,36 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "sunnyside_village_resource_protection",
+        "site_fact",
+        "The lot lies inside a Resource Protection Area of the Sunnyside "
+        "Village Plan (Comprehensive Plan Map 10-SV-1, the successor of the "
+        "Map X-SV-1 that ZDO 1002.09 names). In the VR-4/5 and VR-5/7 "
+        "districts a dwelling there needs a Type I review and its buildings "
+        "and yards must fit a 5,000 sq ft disturbed area, which nothing here "
+        "measures, so a lot inside is held open. The county publishes no "
+        "layer; the areas are traced from the map's own vector drawing.",
+        evidence=(
+            "Map 10-SV-1's Resource Protection clipping paths, registered to "
+            "the county road centrelines -- held as the county's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "fuller_road_station_community",
+        "site_fact",
+        "The lot lies inside the Fuller Road Station Community of "
+        "unincorporated Clackamas County (ZDO 1005.09, Comprehensive Plan Map "
+        "10-CRC-1), whose local connecting streets are Figure 10-CRC-10's "
+        "Type D, an 82 ft right-of-way. The county publishes no layer; the "
+        "line is traced from the Station Area Boundary of ZDO Map 1005-1.",
+        evidence=(
+            "ZDO Map 1005-1 traced and registered to the county road "
+            "centrelines -- held as the county's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "gladstone_town_center",
         "site_fact",
         "The lot lies inside the Gladstone Town Center adopted by Ordinance "
@@ -2273,6 +2303,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "clackamas_historic_landmark",
     "east_hillsboro_city_standards",
     "fairview_outside_storefront_district",
+    "fuller_road_station_community",
     "gladstone_parking_exception_area",
     "gladstone_town_center",
     "hillsboro_center_core",
@@ -2305,6 +2336,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "rockwood_design_district",
     "sandy_bornstedt_village",
     "south_hillsboro_plan_district",
+    "sunnyside_village_resource_protection",
     "tigard_bridgeport_village",
     "troutdale_cfec_parking_area",
     "troutdale_town_center",

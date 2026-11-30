@@ -168,8 +168,14 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     ("Larger minimum setbacks in overlay zone and plan district supersede
     this setback"), held as setback_scenic_corridor_ft 20 taken per street
     line as the larger of it and the line's own setback.
+
+    95 -> 96 on 2026-11-29 (FOLLOWUPS 229, clack-dedicate-229), Clackamas
+    County: Roadway Standards drawing C110 note 10 ("These standard shall apply
+    except where Comprehensive Plan requirements specify a differing section"),
+    held as the layer's row_to_centerline_local_ft giving way to the plan's
+    figures -- zone overrides and named-street rows, each cited to its figure.
     """
-    assert len(rows) == 95
+    assert len(rows) == 96
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

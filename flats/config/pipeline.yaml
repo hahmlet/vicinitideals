@@ -924,10 +924,13 @@ datasets:
       CONNECTOR, COLLECTOR, MINOR ARTERIAL, MAJOR ARTERIAL (Roadway
       Standards Table 2-1's classes). State highways and city streets are
       not drawn: a street the map leaves out ranks local only where Metro
-      and OpenStreetMap both call it residential. Read only for Roadway
+      and OpenStreetMap both call it residential. Read twice: for Roadway
       Standards 220.3's access spacing (flats/config/driveway_spacing.yaml,
       FOLLOWUPS 169), through flats/geom/driveway_spacing.py's own map
-      list, so no corner-lot or dedication reading moves with it.
+      list, and since FOLLOWUPS 229 for ZDO 1007's road dedication, as
+      flats/geom/street_class.py's street_row_clackamas (dedication only,
+      access false), whose Metro streets also give the county layer's
+      half-widths. No corner-lot or access reading moves with it.
 
   street_class_tualatin:
     kind: arcgis
