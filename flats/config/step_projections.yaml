@@ -352,7 +352,12 @@ jurisdictions:
 
   # CMC 18.150.010(E), read only in A-2, whose setbacks apply "Except as
   # provided in CMC § 18.150.010" (18.35/18.35.050.txt#L49). R-7, R-10 and CR
-  # point to it for accessory structures only: not encoded (hand-off).
+  # point to it for accessory structures only: not encoded (hand-off). Steph
+  # 2026-11-30 (rulings.yaml 2026-11-30-cornelius-shed-section-steps-blocked):
+  # "No, keep blocked" -- the accessory-structure allowance does not cover a
+  # home's front steps, so R-7, R-10 and CR keep every setback whole. The
+  # same ruling holds Gladstone (17.10.030(4), 17.12.030, 17.14.030), Happy
+  # Valley (16.44.055.F) and Estacada (16.60.030(3)) with no row.
   or/washington/cornelius:
     - id: corn-18.150.010.E-low
       zones: [A-2, A2]
@@ -482,6 +487,46 @@ jurisdictions:
       quote:
         - "Except for accessory structures, the following may project into required yards, as listed below:"
         - "Unroofed landings and stairs may project into required front and rear yard setbacks no more than five (5) feet."
+  # WVDC 210.330(C)(1) (LR), 220.330(B)(1) (MR) and 235.320(B)(1) (TC) let
+  # "uncovered stairways ... which are attached to the building" into the
+  # setbacks. Steph 2026-11-30 (rulings.yaml
+  # 2026-11-30-wood-village-precast-steps-attached): a factory precast unit
+  # set tight against the wall counts as attached. LR and MR name the front
+  # and "a side setback or rear building setback"; the street side of a
+  # corner lot is not read into "side" (it stays whole, the cautious side).
+  # TC names "a required building setback": every yard, 3 ft floor.
+  or/multnomah/wood-village:
+    - id: wv-210.330.C.1
+      zones: [LR 7.5, LR 12]
+      yards:
+        front: {into: "5'"}
+        side: {into: "2 ½ feet"}
+        rear: {into: "2 ½ feet"}
+      cite: "or/multnomah/wood-village/210.330.txt#L64,L66"
+      quote:
+        - "Extensions Into Required Building Setbacks."
+        - "uncovered stairways and wheelchair ramps, uncovered decks or balconies, which are attached to the building may extend into a required front building setback by no more than 5' and into a side setback or rear building setback no more than 2 ½ feet."
+    - id: wv-220.330.B.1
+      zones: [MR 2, MR 4]
+      yards:
+        front: {into: "5'"}
+        side: {into: "2 ½ feet"}
+        rear: {into: "2 ½ feet"}
+      cite: "or/multnomah/wood-village/220.330.txt#L62,L64"
+      quote:
+        - "Extensions into required building setbacks."
+        - "uncovered stairways and wheelchair ramps, uncovered decks or balconies, which are attached to the building may extend into a required front building setback by no more than 5' and into a side setback or rear building setback no more than 2 ½ feet."
+    - id: wv-235.320.B.1
+      zones: [TC]
+      yards:
+        front: {into: "twenty (20) percent of its depth", from_line: "three (3) feet"}
+        street_side: {into: "twenty (20) percent of its depth", from_line: "three (3) feet"}
+        side: {into: "twenty (20) percent of its depth", from_line: "three (3) feet"}
+        rear: {into: "twenty (20) percent of its depth", from_line: "three (3) feet"}
+      cite: "or/multnomah/wood-village/235.320.txt#L62,L64"
+      quote:
+        - "Extensions Into Required Building Setbacks."
+        - "uncovered stairways and wheelchair ramps, uncovered decks or balconies, which are attached to the building may extend into a required building setback by no more than twenty (20) percent of its depth. However, they may not be within three (3) feet of a lot line."
   or/multnomah/fairview:
     # The front is left out: "subject to the front yard setback provisions in
     # subsection A" (cautious). VC and VMU name no projection, but 19.150

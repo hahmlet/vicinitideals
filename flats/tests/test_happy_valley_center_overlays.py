@@ -1,12 +1,16 @@
-"""Happy Valley's two center overlays, held (FOLLOWUPS 232, hv-trace-232, 2026-11-29).
+"""Happy Valley's two center overlays (FOLLOWUPS 232, hv-trace-232, 2026-11-29;
+Steph 2026-11-30, "Green with a warning").
 
 The Pleasant Valley Neighborhood Center (HVMC 16.36) and Carver Riverfront
 Center (16.37) overlays apply "to all properties within the area shown on"
 a code figure, and inside them development needs a master plan (Chapter
 16.65: rights-of-way, corridors, trails, a park, 20 percent useable open
 space) or, in Carver under five acres, a showing of 16.37.040's alignments.
-Nothing here measures that ground, so a lot inside either is held YELLOW,
-never GREEN on its base zone alone.
+Nothing here measures that ground. It was held YELLOW 2026-11-29; Steph
+2026-11-30 (rulings.yaml 2026-11-30-happy-valley-center-overlays-green-flag)
+made it GREEN with HAPPY-VALLEY-CENTER-PLAN, below the yellow line, the
+2026-10-15 clear-objective pattern: a lot any other hold keeps off GREEN
+keeps its colour.
 
 The PVNC area is the city's own layer (it matches Figure 16.36.020-1). The
 Carver area is traced from Figure 16.37.020-1 and held beside the city's
@@ -16,10 +20,11 @@ bridge the layer leaves out. A lot inside either statement is inside.
 
 What is guarded: the quotes say what the hold claims; the file carries drawn
 provenance and its three features; every zone whose quadplex can open is
-qualified by the hold and asked about it; a lot inside PVNC, inside the
-Carver tracing alone and inside the Carver layer alone reads the hold, and
-one well outside does not; and the same R5 lot is GREEN with the hold lifted
-and YELLOW with it on.
+asked the fact and no standard leans on it; a lot inside PVNC, inside the
+Carver tracing alone and inside the Carver layer alone reads the fact, and
+one well outside does not; the same R5 lot is GREEN inside and out, carrying
+HAPPY-VALLEY-CENTER-PLAN only inside; and an inside lot another hold keeps
+YELLOW stays YELLOW.
 """
 
 from __future__ import annotations
@@ -38,11 +43,13 @@ from flats.rules import loader
 from flats.score import flags as flag_plan
 from flats.score import relief, slack
 from flats.score.flags import fact_code
+from flats.score.screen import AREA_FLAGS, HAPPY_VALLEY_CENTER_PLAN
 
 pytestmark = pytest.mark.unit
 
 HV = "or/clackamas/happy-valley"
 HOLD = "happy_valley_center_overlay"
+FLAG = "HAPPY-VALLEY-CENTER-PLAN"
 TRACING = f"{HV}/center-overlays.geojson"
 PV_QUOTE = "or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L53,L71"
 CR_QUOTE = "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
@@ -139,18 +146,24 @@ def test_the_carver_tracing_and_layer_agree_but_for_two_pieces() -> None:
     assert 100 * acre < pv.area < 108 * acre
 
 
-def test_every_opening_zone_is_held_and_asked(corpus) -> None:
+def test_every_opening_zone_is_asked_and_no_standard_leans_on_it(corpus) -> None:
+    """Steph 2026-11-30: the fact only carries a flag below the yellow line,
+    so it qualifies no standard; the screen applies it (AREA_FLAGS)."""
     layer = loader.load_rules()[HV]
     area = layer.drawn_areas["center_overlays"]
     assert area.condition == HOLD and set(area.zones) == OPENING
+    assert CR_QUOTE.split("#")[0] in area.cite and "16.37.030(A)-(B)" in area.cite
+    assert AREA_FLAGS[HOLD] == (FLAG, HAPPY_VALLEY_CENTER_PLAN)
+    entry = flag_plan.load_registry()[FLAG]
+    assert entry.severity < flag_plan.colour_rules().yellow_at_severity
+    assert HAPPY_VALLEY_CENTER_PLAN in entry.raised_from
     for name, zone in layer.zones.items():
         q = zone.values.get("quadplex_allowed")
-        if name in OPENING:
-            assert q.qualified_by == HOLD, name
-            assert (
-                "16.37.030(A)-(B)" in q.qualified_cite and q.qualified_quote == CR_QUOTE
-            )
-        elif q is not None:
+        if q is None:
+            continue
+        assert q.qualified_by != HOLD, name
+        assert HOLD not in q.levers, name
+        if name not in OPENING:
             assert q.value is False and not q.variants, name
 
 
@@ -237,17 +250,40 @@ def _screen(corpus, lot):
     return s.signed
 
 
-def test_an_inside_lot_green_without_the_hold_is_yellow_with_it(corpus) -> None:
-    lot = _lot(corpus, *_inside(_geom("Pleasant Valley")))
-    assert lot.observed.get(HOLD) is True
+def _answered(lot):
     # Every other open fact answered off, the child-lot note (an assumption
     # the use table carries) among them.
     off = {k: False for k, v in lot.observed.items() if v is None} | {
         "middle_housing_child_lot": False
     }
-    held = dataclasses.replace(lot, observed={**lot.observed, **off})
-    clear = dataclasses.replace(held, observed={**held.observed, HOLD: False})
-    assert _screen(corpus, clear).colour is flag_plan.Colour.green
-    held_screen = _screen(corpus, held)
-    assert held_screen.colour is flag_plan.Colour.yellow
-    assert fact_code(HOLD) in {f.code for f in held_screen.flags}
+    return dataclasses.replace(lot, observed={**lot.observed, **off})
+
+
+def test_an_inside_lot_is_green_with_the_warning(corpus) -> None:
+    """Steph 2026-11-30, "Green with a warning": the same R5 lot is GREEN
+    inside and out; inside it carries the flag naming the requirement."""
+    lot = _lot(corpus, *_inside(_geom("Pleasant Valley")))
+    assert lot.observed.get(HOLD) is True
+    inside = _answered(lot)
+    outside = dataclasses.replace(inside, observed={**inside.observed, HOLD: False})
+    clear = _screen(corpus, outside)
+    assert clear.colour is flag_plan.Colour.green
+    assert FLAG not in {f.code for f in clear.flags}
+    warned = _screen(corpus, inside)
+    assert warned.colour is flag_plan.Colour.green
+    codes = {f.code for f in warned.flags}
+    assert FLAG in codes and fact_code(HOLD) not in codes
+    (flag,) = [f for f in warned.flags if f.code == FLAG]
+    assert flag.by == HAPPY_VALLEY_CENTER_PLAN
+
+
+def test_an_inside_lot_another_hold_keeps_yellow_stays_yellow(corpus) -> None:
+    """Only the master-plan hold is lifted: an inside lot whose child-lot
+    question is unanswered stays YELLOW, and still carries the warning."""
+    lot = _answered(_lot(corpus, *_inside(_geom("Pleasant Valley"))))
+    open_q = dataclasses.replace(
+        lot, observed={k: v for k, v in lot.observed.items() if k != "middle_housing_child_lot"}
+    )
+    got = _screen(corpus, open_q)
+    assert got.colour is flag_plan.Colour.yellow
+    assert FLAG in {f.code for f in got.flags}
