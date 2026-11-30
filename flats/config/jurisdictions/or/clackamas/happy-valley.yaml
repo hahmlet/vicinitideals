@@ -726,6 +726,11 @@ code:
 - id: 16.32.steep-slopes
   url: https://ecode360.com/print/HA4934?guid=43529950
   title: HV LDC Chapter 16.32 - Steep Slopes Development Overlay Zone
+# 16.34.020.A: the overlay "shall apply to any parcel which is within 200 feet of a
+# Protected Water Feature", and the map shows only "the general location"
+# (16.34.natural-resources.txt#L87, #L135, #L415). Since 2026-11-30 (offmap-hunt) a lot
+# within 200 ft of a stream on the federal map or a wetland on either inventory is flagged
+# (quadfit title3_offmap_nhd, _nhd_area, _nwi, _lwi), beside the city's own NROZ map.
 - id: 16.34.natural-resources
   url: https://ecode360.com/print/HA4934?guid=43529952
   title: HV LDC Chapter 16.34 - Natural Resources Overlay Zone

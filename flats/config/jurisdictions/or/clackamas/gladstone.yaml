@@ -283,6 +283,12 @@ readings:
       copy: the words are unchanged and its table now prints one row to a line, with the same
       figures, so this ruling stands.
     fingerprint: 82c3614ecc3543c4
+  # 17.27.020(5): Map 12 is "a reference" and "there may be water features not
+  # shown on the map that require protection pursuant to the text" (17.27.wq.txt#L112-L120);
+  # a wetland not on Map 12 that meets the criteria is added (#L602). Since 2026-11-30
+  # (offmap-hunt) the federal stream map and both wetland inventories are laid beside Metro's
+  # Title 3 at Table 1's widest corridor, 200 ft (#L100), as a YELLOW flag (quadfit
+  # title3_offmap_nhd, _nhd_area, _nwi, _lwi). The class and the slope are not measured.
   "17.27.wq.txt#17.27.020":
     queue: chapter
     outcome: nothing_here

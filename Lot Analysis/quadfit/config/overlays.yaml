@@ -1805,6 +1805,107 @@ overlays:
     coverage:
       tualatin: {grade: B, note: "The 8 segments the city marks IS_PIPED. West Linn's ruling in another city: a closed pipe has no bankfull stage, so the width a carve would use is not a number anybody wrote. The segment is on the adopted map, which is enough to send the lot to a person. Note the difference from Milwaukie, whose 19.402.3.I exempts piped reaches outright -- Tualatin's code says nothing either way, and silence is why this is a flag and not an exemption"}
 
+  # ---------------- Water areas off the cities' own maps (offmap-hunt) -------
+  # Read 2026-11-30 (flats/offmap-hunt). Five cities say in so many words that
+  # their stream and wetland map is only a guide and the TEXT sets the area,
+  # so a lot clear of every map held above can still sit in it:
+  #   Gladstone  17.27.020(5): "the map is reference only, there may be water
+  #              features not shown on the map" (#L116); a wetland not on Map
+  #              12 that meets the criteria is added (#L602).
+  #   Happy Valley 16.34.020.A: the zone applies to "any parcel which is
+  #              within 200 feet of a Protected Water Feature" (#L87); the
+  #              map shows only "the general location" (#L135, #L415).
+  #   Milwaukie  19.402.15: "the NR Map is a general indicator of protected
+  #              water features" (#L2142; #L520).
+  #   West Linn  32.020.A: the chapter "also applies to all verified, unmapped
+  #              WRAs" (#L71); the WRA Map "is not intended to delineate the
+  #              exact WRA boundaries" (#L710).
+  #   Troutdale  4.311: "Metro's Title 3 and Title 13 maps are used as
+  #              reference only. Not all wetlands recognized by the Oregon
+  #              Division of State Lands are mapped on either the NWI or Title
+  #              3 map" (#L388-L389); the corridor is fixed "at the time of a
+  #              development proposal" (#L391).
+  # Each table runs from 15 ft (a secondary stream on flat ground) to 200 ft
+  # (a primary feature beside 25 percent slope for 150 ft or more): Gladstone
+  # Table 1 (#L100), Happy Valley Table 16.34.060-1 (#L421-L431), Milwaukie
+  # Table 19.402.15 (#L2148), West Linn Table 32-2 row C (#L367), Troutdale
+  # 4.316 (#L1027). Neither the stream's class nor the slope beside it is
+  # measured, so the federal stream map (NHD HR) and both wetland inventories
+  # are held at 200 ft. A FLAG: each asks for a verification, a delineation or
+  # a permit, and the bank and slope that would decide a carve are not known.
+  # Fairview (19.106.080, #L1370) calls its map "a general indicator" too, but
+  # Table 19.106.080(A) protects only the creeks it names and "All mapped
+  # wetlands", widest 80 ft from the centreline (#L1383): streams only, 80 ft.
+  # Oregon City (17.49.030-.035) and Gresham (5.0700 A.6, 5.0714) were read
+  # and left as they are: Oregon City applies its chapter only inside the
+  # NROD map (a wetland is added only where it is "within or partially within
+  # the mapped NROD boundary"), and Gresham's map is drawn by protocol from
+  # NWI, LWI and a lidar stream model, finer than any fallback held here.
+  - key: title3_offmap_nhd
+    name: "Water quality area off the city's map -- within 200 ft of a stream on the federal map (Gladstone 17.27, Happy Valley 16.34, Milwaukie 19.402, West Linn 32, Troutdale 4.300)"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
+    citation: "Gladstone GMC 17.27.020(5)(a): 'the map is reference only, there may be water features not shown on the map that require protection pursuant to the text'; Table 1: '200 feet' beside 25 percent slope for 150 feet or more. Happy Valley 16.34.020.A: the regulations 'shall apply to any parcel which is within 200 feet of a Protected Water Feature'; 'The general location of Protected Water Features is indicated on the ... Map'. Milwaukie 19.402.15: 'the NR Map is a general indicator of protected water features'; Table 19.402.15: 200 ft. West Linn 32.020.A: 'It also applies to all verified, unmapped WRAs'; Table 32-2 row C: 200 feet. Troutdale 4.311: 'Metro's Title 3 and Title 13 maps are used as reference only'; 4.316: 200 feet. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L112-L120,L97-L106; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L135,L139,L415,L421-L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L520,L2142,L2145-L2160; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L361-L367,L710; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L382-L393,L1002-L1033"
+    confidence: needs_verification
+    coverage:
+      gladstone: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
+      happy_valley: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
+      milwaukie: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
+      west_linn: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
+      troutdale: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
+  - key: title3_offmap_nhd_area
+    name: "Water quality area off the city's map -- within 200 ft of a river's area on the federal map"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
+    citation: "As title3_offmap_nhd: each city's text, not its map, sets the water quality area, widest 200 ft from the bank. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L116,L100; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388,L1027"
+    confidence: needs_verification
+    coverage:
+      gladstone: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
+      happy_valley: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
+      milwaukie: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
+      west_linn: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
+      troutdale: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
+  - key: title3_offmap_nwi
+    source: dsl_nwi_wetlands
+    name: "Water quality area off the city's map -- within 200 ft of a wetland on the National Wetlands Inventory"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
+    citation: "The same five texts measure the corridor from the 'delineated edge' of a protected wetland, widest 200 ft, and none limits it to the wetlands on its map: Gladstone 17.27.080: 'A wetland not identified on Map 12 ... meets any one of the criteria'; Troutdale 4.311: 'Not all wetlands recognized by the Oregon Division of State Lands are mapped on either the NWI or Title 3 map'. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L100,L602; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L415,L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148-L2149; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027-L1030"
+    confidence: needs_verification
+    coverage:
+      gladstone: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
+      happy_valley: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
+      milwaukie: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
+      west_linn: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
+      troutdale: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
+  - key: title3_offmap_lwi
+    source: dsl_lwi_wetlands
+    name: "Water quality area off the city's map -- within 200 ft of a wetland on the state's local wetland inventory"
+    action: flag
+    buffer_ft: 200
+    jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
+    citation: "As title3_offmap_nwi, on DSL's approved local wetland inventories. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L100,L602; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027"
+    confidence: needs_verification
+    coverage:
+      gladstone: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
+      happy_valley: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
+      milwaukie: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
+      west_linn: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
+      troutdale: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
+  - key: fairview_nrl_nhd
+    source: title3_offmap_nhd
+    name: "Fairview riparian resource protection area off the city's map -- within 80 ft of a stream on the federal map (FMC 19.106.080)"
+    action: flag
+    buffer_ft: 80
+    jurisdictions: [fairview]
+    citation: "Fairview FMC 19.106.080.A: 'The natural resources map (\"map\") is a general indicator of protected resources and their associated vegetated corridors; the location of actual resource protection areas is determined according to the parameters established in Table 19.106.080(A)'; Table 19.106.080(A): widest '80 feet in each direction measured from the centerline of creek'. flats/provenance/docs/or/multnomah/fairview/19.106.txt#L1370,L1372-L1412"
+    confidence: needs_verification
+    coverage:
+      fairview: {grade: C, note: "NHD HR flowlines buffered 80 ft, the widest width Table 19.106.080(A) gives, measured as the table measures, from the centreline. OVER-reaches: the table protects only the creeks it names, and most at 35 to 55 ft. Wetlands are protected only where mapped, so no wetland fallback. offmap-hunt 2026-11-30"}
+
   # ---------------- Flood (FEMA NFHL split by attribute in s0) --------------
   - key: fema_floodway
     name: "FEMA regulatory floodway"

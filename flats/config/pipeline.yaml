@@ -1470,6 +1470,42 @@ datasets:
       FOLLOWUPS 207 item 2 (2026-11-29). The rivers too wide for a line, as
       their area polygons (StreamRiver), for the three cities above.
 
+  # The water areas five cities' codes say their own maps leave out
+  # (offmap-hunt, 2026-11-30): Gladstone 17.27.020(5), Happy Valley
+  # 16.34.020.A, Milwaukie 19.402.15, West Linn 32.020.A and Troutdale 4.311
+  # make the text, not the map, the boundary (overlays.yaml title3_offmap_*,
+  # 200 ft); Fairview 19.106.080.A calls its map a general indicator
+  # (fairview_nrl_nhd, 80 ft). The box is the extent of every lot the
+  # pdxflood splice holds in the six cities (-122.677..-122.373,
+  # 45.340..45.560), padded about 400 m.
+  overlay_title3_offmap_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Gladstone, Happy Valley, Milwaukie, West Linn, Troutdale, Fairview)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale, or/multnomah/fairview]
+    notes: >-
+      offmap-hunt. Buffered 200 ft (80 ft in Fairview), the widest corridor
+      each table gives, since neither the stream's class nor the slope beside
+      it is measured here.
+
+  overlay_title3_offmap_nhd_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas (Gladstone, Happy Valley, Milwaukie, West Linn, Troutdale)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale]
+    notes: >-
+      offmap-hunt. The Willamette, Clackamas, Columbia and Sandy as their
+      area polygons, so the 200 ft is measured from the bank at map scale.
+
   overlay_hillsboro_snro:
     kind: arcgis
     label: Hillsboro Significant Natural Resources Overlay

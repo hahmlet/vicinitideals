@@ -481,6 +481,10 @@ readings:
       is a dock. The grading and tree-cutting prohibition in the buffer is corridor geometry the
       overlay layer holds.
     fingerprint: 0ac2b58758ca81c8
+  # 19.402.15: "the NR Map is a general indicator of protected water features"; the WQR is
+  # where Table 19.402.15 puts it (19.400.overlays.txt#L2142, #L520). Since 2026-11-30
+  # (offmap-hunt) the federal stream map and both wetland inventories are flagged at the
+  # table's widest corridor, 200 ft (#L2148): quadfit title3_offmap_nhd, _nhd_area, _nwi, _lwi.
   "19.402.15.txt#19.402.15":
     queue: chapter
     outcome: nothing_here

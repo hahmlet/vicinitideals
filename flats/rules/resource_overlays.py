@@ -510,6 +510,41 @@ PERMITS: tuple[Permit, ...] = (
             ("washington_drainage_hazard_nhd", "the USGS stream map"),
         )
     ),
+    # The water areas five cities' codes say their own maps leave out
+    # (offmap-hunt, 2026-11-30): Gladstone, Happy Valley, Milwaukie, West
+    # Linn and Troutdale make the text, not the map, the boundary, and their
+    # tables reach 200 ft from a stream or wetland on steep ground. The
+    # federal stream map and both wetland inventories are held at that
+    # widest corridor, because the class and the slope are not measured.
+    *(
+        Permit(
+            key,
+            f"within 200 ft of {source} (the city's water quality area reaches up to 200 ft "
+            "from a stream or wetland on steep ground, and its own map does not show every "
+            "one: a boundary verification or delineation decides it)",
+            "Gladstone 17.27.020(5) ('the map is reference only, there may be water features "
+            "not shown on the map'), Table 1; Happy Valley 16.34.020.A (the zone applies 'within "
+            "200 feet of a Protected Water Feature'), Table 16.34.060-1; Milwaukie 19.402.15 "
+            "('the NR Map is a general indicator'), Table 19.402.15; West Linn 32.020.A ('all "
+            "verified, unmapped WRAs'), Table 32-2; Troutdale 4.311 ('Title 3 and Title 13 maps "
+            "are used as reference only'), 4.316: each a corridor of 15 to 200 ft by the "
+            "feature's class and the slope beside it, neither measured here",
+        )
+        for key, source in (
+            ("title3_offmap_nhd", "a stream on the federal stream map"),
+            ("title3_offmap_nhd_area", "a river's area on the federal stream map"),
+            ("title3_offmap_nwi", "a wetland on the National Wetlands Inventory"),
+            ("title3_offmap_lwi", "a wetland on the state's local wetland inventory"),
+        )
+    ),
+    Permit(
+        "fairview_nrl_nhd",
+        "within 80 ft of a stream on the federal stream map (Fairview's natural resource map "
+        "is only a general indicator, and its creek corridors reach 80 ft from the centreline)",
+        "FMC 19.106.080.A (the map 'is a general indicator of protected resources'; the actual "
+        "resource protection areas follow Table 19.106.080(A), widest 80 ft each side of the "
+        "creek's centreline)",
+    ),
     # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
     # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
     Permit(
