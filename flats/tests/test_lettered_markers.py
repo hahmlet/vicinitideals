@@ -112,8 +112,10 @@ def test_the_frog_pond_tables_point_at_their_own_notes(planning) -> None:
     are in a document this corpus does not hold -- the honest direction."""
     assert len(planning.markers) > 150
     # Five since Supp. No. 7 (2026-11-29, FOLLOWUPS 218): 4.132's note 4 now
-    # reads "Reserved." and nothing in the table points at it any more.
-    assert len(planning.unmarked) == 5
+    # reads "Reserved." and nothing in the table points at it any more. Back
+    # to four the same day: a body that is only "Reserved." asks for no marker
+    # (footnotes.VACANT), so the emptied note is no longer an orphan.
+    assert len(planning.unmarked) == 4
     assert {m.mark for m in planning.unbodied} == {"21", "4"}
 
 
