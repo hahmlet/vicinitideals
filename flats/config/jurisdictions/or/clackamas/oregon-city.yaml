@@ -3563,14 +3563,36 @@ zone_rulings:
       FU10 on six, R8.5 on one (Oregon City has no R-8.5) -- read below. On
       six it prints a CITY district (R10 three times, R5, R6, R3.5 -- the
       last two exist only in the city's code), so the two maps disagree
-      about whose zoning the lot carries; those stay pockets, the
-      conservative answer, until one map is corrected (they are in the
-      handoff).
+      about whose zoning the lot carries. Settled 2026-11-30
+      (pockets-measure) from the annexation record: Metro's City Limits
+      layer puts all six inside Oregon City, and the city's Annexations
+      layer names each one's annexation ordinance. Five ordinances keep
+      the county zone and rezone nothing -- Ord. 14-1009 Sec. 6 (AN 13-01,
+      31E12AC03900) "will remain zoned County FU-10 until any zone change
+      or land division is pursued by the property owner"; Ord. 18-1011
+      (AN-18-01, 31E12B 01301) "will retain its existing FU-10 zoning";
+      Ord. 26-1002 (AN-25-0002, 32E07CC00600) and Ord. 26-1001
+      (AN-25-0001, 32E18AB10700), effective 2026-07-08, "will remain zoned
+      FU-10, which is a county zone"; Ord. 10-1007 (AN 09-01,
+      32E09DD03400) annexes a lot "currently zoned FU-10" with no zone
+      change among its five sections. The city's own map ("County") says
+      the same. The county map's city district is the plan's default
+      (the two 2026 lots show R10 and R6 four months after ordinances that
+      kept FU-10), not a zone change, so those five read FU10 below. The
+      sixth, 32E07CC00690 (3,577 sq ft, annexed under AN-06-02, Ord.
+      06-1015), has only a scanned record with no readable zoning
+      section; it stays a pocket, the conservative answer.
     lots_read: >-
       Clackamas County GIS, Zoning feature service
       (services3.arcgis.com/I2eWXOndpF9m8oKC, Zoning/FeatureServer/0, ZONE
       field, JUR 870), queried 2026-11-30 with each lot's 2026-11-10
-      polygon: one district covers 100% of every lot below.
+      polygon: one district covers 100% of every lot below, except the five
+      read from the annexation record -- Oregon City's Annexations layer
+      (maps.orcity.org LandUseAndPlanning_PUBLIC/MapServer/34, ORDIN_NO)
+      and Metro's final annexation documents
+      (gis.oregonmetro.gov/annexation/CL1515, CL4618, CL1326, CL2216,
+      CL1226 .pdf), read 2026-11-30; each ordinance names its lot by
+      county map and tax lot number, so it covers the whole lot.
     lots:
       "22E27BC01202": FU10
       "31E01CD00302": FU10
@@ -3579,6 +3601,11 @@ zone_rulings:
       "32E07BD06100": FU10
       "32E09A 00600": FU10
       "22E29DC03300": R8.5
+      "31E12AC03900": FU10
+      "31E12B 01301": FU10
+      "32E07CC00600": FU10
+      "32E09DD03400": FU10
+      "32E18AB10700": FU10
 
 # Which of this city's zones are a "residential zone" for the mixed-use and
 # commercial chapters' "setbacks abutting a residential zone" (17.29.050.D

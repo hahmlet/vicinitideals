@@ -426,7 +426,7 @@ def test_the_three_pockets_read_by_hand_resolve_to_held_blocks(layers):
     its layer holds -- a typo in a district would quietly leave it a pocket."""
     for layer_id, code, expected in (
         ("or/washington/beaverton", "WAcnty", 32),
-        ("or/clackamas/oregon-city", "County", 7),
+        ("or/clackamas/oregon-city", "County", 12),  # +5 from the annexation record, 2026-11-30
     ):
         ruling = layers[layer_id].zone_rulings[code]
         assert len(ruling.lots) == expected and ruling.lots_read

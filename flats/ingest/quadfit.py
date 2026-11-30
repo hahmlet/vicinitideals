@@ -246,7 +246,7 @@ from flats.rules.conditions import (
 )
 from flats.rules.fields import BEARING_FIELDS
 from flats.rules.definitions import Abuts, Definition, Side, decide
-from flats.rules.model import TRANSIT_MEASURES, Layer
+from flats.rules.model import POCKET_ZONE_FROM_MAP, TRANSIT_MEASURES, Layer
 from flats.rules.net_area import MEASURED as NET_MEASURED, SLOPES as NET_SLOPES, measured_deductions
 from flats.rules.resolver import RuleSet, Verdict as RuleVerdict, ZoneResolution
 from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, RED_COLUMNS as RED_PERMIT_COLUMNS, TRACED, permits_on
@@ -295,6 +295,7 @@ from flats.score.screen import (
     CLOSER_LOOK_PLAN_ON_CARVE,
     CLOSER_LOOK_CORNER_RADIUS,
     CLOSER_LOOK_LEVEE_REVIEW,
+    CLOSER_LOOK_POCKET_CITY_CODE,
     FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
@@ -1669,6 +1670,10 @@ class QuadfitLot:
     #: measured. A mark for the bound (:func:`marks_checked`), read nowhere
     #: else.
     road_jogs: int = 0
+    #: ``"<home layer> <map code>"`` where the lot is a ``zone: map`` pocket
+    #: (land a city annexed that keeps the county's zoning) measured under
+    #: the other layer's district (:func:`map_pocket_home`); None otherwise.
+    map_pocket: str | None = None
 
 
 def carved_rear_ft(row: Mapping[str, Any], observed: Mapping[str, bool]) -> float | None:
@@ -2976,7 +2981,32 @@ def lot_from_row(
         foundation_classes=foundation_cap.classes_of(row),
         clear_vision=_clear_vision(row, layers),
         road_jogs=_count_json(row.get("road_jogs_json")),
+        map_pocket=map_pocket_home(row, layers),
     )
+
+
+def map_pocket_home(row: Mapping[str, Any], layers: Mapping[str, Layer] | None) -> str | None:
+    """``"<home layer> <map code>"`` where quadfit's s3 measured this lot
+    under another layer's district read off that layer's map, because its
+    own map's label names no district (``zone: map`` pocket rulings,
+    ``s3_filter.map_pocket_rewrites``); None for every other lot, and for
+    a pocket whose ruling names its block (those are read; this hold is not
+    theirs). Read from s3's ``pocket_of`` / ``home_jurisdiction`` /
+    ``home_zone_raw``."""
+    if not layers or not row.get("pocket_of") or not row.get("home_jurisdiction"):
+        return None
+    try:
+        home_id = layer_id_for(str(row.get("home_jurisdiction")))
+    except KeyError:
+        return None
+    home = layers.get(home_id)
+    if home is None:
+        return None
+    code, held = zone_for(home, row.get("home_zone_raw"))
+    ruling = home.zone_rulings.get(code) if code is not None and held is None else None
+    if ruling is None or ruling.outcome != "pocket" or ruling.zone != POCKET_ZONE_FROM_MAP:
+        return None
+    return f"{home_id} {code}"
 
 
 def _count_json(raw: object) -> int:
@@ -5979,6 +6009,41 @@ def levee_review_checked(s: Screened, lot: QuadfitLot, area: Any = None) -> Scre
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def pocket_city_code_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot is a ``zone: map`` pocket
+    (:attr:`QuadfitLot.map_pocket`): land a city annexed that keeps the
+    county's zoning, measured under the county's district.
+
+    The city is where the lot lies, and its code may replace part of the
+    county's on such land -- Beaverton BDC 10.40.1: the city "shall enforce
+    the zoning regulations of the former jurisdiction ... except that the
+    provisions of Chapters 30 through 80 of this Code shall supersede
+    comparable provisions" (10.40.txt L1-L4), the doubt the WAcnty ruling
+    names and leaves unruled. Which of the city's parking and design
+    figures give way is not read, so the county's numbers alone never make
+    the lot GREEN: YELLOW with POCKET-CITY-CODE, never RED on this alone, a
+    lot already YELLOW or RED keeps its colour and the flag rides along
+    (pockets-measure, 2026-11-30)."""
+    if not lot.map_pocket:
+        return s
+    flag = flag_plan.Flag(
+        POCKET_CITY_CODE,
+        flag_plan.LOT,
+        CLOSER_LOOK_POCKET_CITY_CODE,
+        source=f"measured under {lot.layer_id} {lot.zone}; the map of {lot.map_pocket} names no district",
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if CLOSER_LOOK_POCKET_CITY_CODE in x.reasons else (*x.reasons, CLOSER_LOOK_POCKET_CITY_CODE)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tuple[Any, ...]:
     """The drive runs ``plan`` needs from a street to its parking, on the lot
     (:func:`flats.fit.front_drive.corridors`): the lot's own lines extend a
@@ -6751,6 +6816,7 @@ PLAN_ON_CARVE_FT = 0.5
 PLAN_ON_CARVE_MIN_SQFT = 1.0
 CORNER_RADIUS = "MEASURE-CORNER-RADIUS"
 LEVEE_REVIEW = "LEVEE-REVIEW-ZONE"
+POCKET_CITY_CODE = "POCKET-CITY-CODE"
 #: The drainage districts' 100 ft levee buffer (Portland Maps
 #: PPD_Flood_and_Natural_Resources/13, under ``flats/config/areas``; the file
 #: says how it was fetched and that its 100 ft runs from the levee toe).
@@ -8038,6 +8104,8 @@ def _screen_lot_once(
         won = springwater_checked(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
+        # Annexed land that keeps the county's zoning (pockets-measure).
+        won = pocket_city_code_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
         # A street drawn through the lot, near the plan (rel11 G2).
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))

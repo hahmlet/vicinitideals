@@ -5257,7 +5257,13 @@ zone_rulings:
       least half the lot. Not read: R5-GC (one lot, 9141 SW Canyon Rd), a
       code no county district is spelled as, and the 22 lots no map covers
       by half;
-      they stay pockets. The first doubt does not reach the use: 10.40.1
+      they stay pockets. R5-GC checked again 2026-11-30 (pockets-measure):
+      Metro's polygon (CITY Beaverton, ZONE_CLASS CG, ZONEGEN_CL COM, 293,189
+      sq ft) is the lot itself; the county's LUD layer holds no code with
+      "GC" in it but GC (CDC 314), no stored CDC section or community plan
+      spells "R5-GC" or an R-5/GC pairing, Beaverton has no R5, and the
+      city's own map prints WAcnty (comment "IN CL ROW OR GAP"). Which
+      district it carries is not read; it stays a pocket. The first doubt does not reach the use: 10.40.1
       supersedes only Chapters 30-80, and the land-use lists are the county's.
     lots_read: >-
       Metro RLIS zoning (rlis_zoning_metro, ZONE field, snapshot 2026-11-10),

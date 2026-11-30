@@ -34,7 +34,10 @@ in the county an answer):
      rules' ones, so every later stage and the FLATS bridge read that
      layer's standards; the map's own say stays in `home_jurisdiction` /
      `home_zone_raw`, and `pocket_of` names the FLATS layer. See
-     `pocket_rewrites`.
+     `pocket_rewrites`; a pocket whose label names no district (`zone: map`:
+     Troutdale NSA, Oregon City County, Beaverton WAcnty, Hillsboro CO) is
+     read lot by lot off the other jurisdiction's map, `map_pocket_rewrites`
+     (2026-11-30; before, those lots stopped at `zone_not_in_rules`).
   3. jurisdiction ineligible AND no zone rules compiled (e.g. Maywood Park —
      can't come back without new research; ineligible jurisdictions WITH
      compiled zone rules, e.g. Lake Oswego, are kept and gated in s7)
@@ -54,8 +57,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
@@ -81,8 +85,8 @@ def pocket_rewrites(
     * quadfit's home jurisdiction holds no rule for the code (a pocket is a
       code that is NOT a zone here -- FLATS's loader forbids both at once);
     * the ruling names a block. ``zone: map`` pockets (Troutdale's NSA,
-      Oregon City's ``County``) need the other layer's map read lot by lot
-      and s2 reads one map per lot, so those stay ``zone_not_in_rules``;
+      Oregon City's ``County``) need the other layer's map read lot by lot:
+      :func:`map_pocket_rewrites` does that;
     * quadfit's rules for the ``of`` jurisdiction hold that block. Where
       they do not, the lot stays at ``zone_not_in_rules`` and FLATS answers
       it at the use gate, as it has since run 33 (174 lots, all red on use).
@@ -125,6 +129,109 @@ def pocket_rewrites(
     return out
 
 
+def _stage_zoning(zoning_layer: str) -> tuple[list, list[str]]:
+    """A zoning layer's polygons and codes, as s1 staged them."""
+    zdf = read_stage(f"s1_zoning_{zoning_layer}")
+    return list(zdf["geom"]), [str(z) if z is not None else "" for z in zdf["zone_raw"]]
+
+
+def map_pocket_rewrites(
+    lots: Any,
+    rules: Any,
+    layers: dict[str, Any] | None = None,
+    zoning: Callable[[str], tuple[list, list[str]]] | None = None,
+    *,
+    say: Any = print,
+) -> list[tuple[str, str, str] | None]:
+    """``(rules jurisdiction, zone, FLATS layer id)`` per lot (aligned with
+    ``lots``' rows) for every lot of a ``zone: map`` pocket quadfit can
+    measure; None for every other lot.
+
+    A ``zone: map`` pocket's label names no district (Troutdale's ``NSA``,
+    Oregon City's ``County``, Beaverton's ``WAcnty``, Hillsboro's ``CO``): the
+    district is read off the ``of`` layer's own map, lot by lot, exactly as
+    :func:`flats.ingest.normalize.normalize` step 5b reads it -- the code
+    covering at least ``POCKET_MAP_SHARE`` of the lot, else the ruling's
+    by-hand ``lots`` reading, else nothing. quadfit's map for the ``of``
+    jurisdiction is its ``zoning_layer`` (s1's ``s1_zoning_<layer>``), the
+    same snapshot file FLATS's registry routes that layer to. A lot is
+    rewritten only where that read names a block the FLATS layer holds and
+    quadfit's rules for the ``of`` jurisdiction hold it too; any other lot
+    stays at ``zone_not_in_rules`` and FLATS answers it as before. Should the
+    two reads ever part (a lot on the share line), ``flats.ingest.assign``
+    sets the measurement aside (``pocket_zone_disagrees``).
+
+    ``zoning`` maps a quadfit zoning layer name to ``(polygons, codes)``;
+    None reads s1's stage files, and only for a layer a pocket needs.
+    """
+    from flats.encode.port_quadfit import layer_id_for
+    from flats.ingest.normalize import (
+        POCKET_MAP_SHARE,
+        assign_majority_zone,
+        pocket_of,
+        pocket_zone,
+        zone_for,
+    )
+    from flats.rules.model import POCKET_ZONE_FROM_MAP
+
+    if layers is None:
+        from flats.rules.loader import load_rules as load_layers
+
+        layers = load_layers()
+    zoning = zoning or _stage_zoning
+    slug_of: dict[str, str] = {}
+    for slug in rules.jurisdictions:
+        try:
+            slug_of[layer_id_for(slug)] = slug
+        except KeyError:
+            continue
+    layer_of = {v: k for k, v in slug_of.items()}
+
+    out: list[tuple[str, str, str] | None] = [None] * len(lots)
+    # of jurisdiction -> [(row position, ruling, code)]
+    wanted: dict[str, list[tuple[int, Any, str]]] = {}
+    for i, (juris, zone_raw) in enumerate(zip(lots["jurisdiction"], lots["zone_raw"])):
+        if not isinstance(juris, str) or not isinstance(zone_raw, str):
+            continue
+        home = rules.jurisdictions.get(juris)
+        if home is None or home.rule_for(zone_raw) is not None:
+            continue
+        layer = layers.get(layer_of.get(juris, ""))
+        if layer is None:
+            continue
+        code, held_here = zone_for(layer, zone_raw)
+        ruling = pocket_of(layer, code) if held_here is None else None
+        if ruling is None or ruling.zone != POCKET_ZONE_FROM_MAP or not ruling.of:
+            continue
+        of_slug = slug_of.get(ruling.of)
+        if of_slug is None:
+            continue
+        wanted.setdefault(of_slug, []).append((i, ruling, code))
+
+    tlids = list(lots["TLID"])
+    geoms = list(lots["geom"])
+    for of_slug, members in sorted(wanted.items()):
+        of_rules = rules.jurisdictions[of_slug]
+        read: list[str | None] = [None] * len(members)
+        if of_rules.zoning_layer:
+            zgeoms, zcodes = zoning(of_rules.zoning_layer)
+            got, share = assign_majority_zone([geoms[i] for i, _r, _c in members], zgeoms, zcodes)
+            read = [z if z and f is not None and f >= POCKET_MAP_SHARE else None for z, f in zip(got, share)]
+        measured = Counter()
+        for (i, ruling, code), raw in zip(members, read):
+            if raw is None:
+                raw = ruling.read_by_hand(tlids[i])
+            _other, held = pocket_zone(ruling, code, layers, raw)
+            if held is None or of_rules.rule_for(held) is None:
+                continue
+            out[i] = (of_slug, held, str(ruling.of))
+            measured[held] += 1
+        say(f"  map pocket: {sum(measured.values()):,} of {len(members):,} lots read off "
+            f"{of_slug}'s map ({of_rules.zoning_layer}) measured under it: "
+            + (", ".join(f"{z} {n:,}" for z, n in sorted(measured.items())) or "none"))
+    return out
+
+
 def lot_zone_rewrites(rules: Any, layers: dict[str, Any] | None = None) -> dict[tuple[str, str], str]:
     """``(quadfit jurisdiction, TLID) -> zone`` for every tax lot a FLATS layer
     assigns by hand (``lot_zones``): the lot whose zone the city's own map
@@ -154,7 +261,12 @@ def lot_zone_rewrites(rules: Any, layers: dict[str, Any] | None = None) -> dict[
 
 
 def structural_filter(
-    lots: Any, rules: Any, layers: dict[str, Any] | None = None, *, say: Any = print
+    lots: Any,
+    rules: Any,
+    layers: dict[str, Any] | None = None,
+    *,
+    say: Any = print,
+    zoning: Callable[[str], tuple[list, list[str]]] | None = None,
 ) -> tuple[Any, list[dict], Any]:
     """The structural drops, in order: ``(kept lots, funnel, dropped)``.
 
@@ -163,7 +275,9 @@ def structural_filter(
     code). ``layers`` is the FLATS corpus the pocket rulings are read from
     (:func:`pocket_rewrites`); None loads it. A pocket drops nothing, so it
     is not a funnel row (s7 prints every row as a drop): the kept lot says
-    it in ``pocket_of``, and the log names each ruling applied.
+    it in ``pocket_of``, and the log names each ruling applied. ``zoning``
+    is the map reader a ``zone: map`` pocket is read with
+    (:func:`map_pocket_rewrites`); None reads s1's stage files.
     """
     import numpy as np
     import pandas as pd
@@ -245,6 +359,18 @@ def structural_filter(
     for (j, z), (oj, oz, _lid) in sorted(rewrites.items()):
         n = sum(1 for k in keys if k == (j, z))
         say(f"  pocket: {n:,} {j} lots mapped {z!r} measured under {oj} {oz!r}")
+
+    # A pocket whose label names no district: read lot by lot off the other
+    # jurisdiction's own map (or the ruling's by-hand reading).
+    by_map = map_pocket_rewrites(lots, rules, layers, zoning, say=say)
+    hit = np.array([t is not None for t in by_map], dtype=bool)
+    if hit.any():
+        to = [t for t in by_map if t is not None]
+        lots["jurisdiction"] = lots["jurisdiction"].astype(object)
+        lots["zone_raw"] = lots["zone_raw"].astype(object)
+        lots.loc[hit, "jurisdiction"] = [t[0] for t in to]
+        lots.loc[hit, "zone_raw"] = [t[1] for t in to]
+        lots.loc[hit, "pocket_of"] = [t[2] for t in to]
 
     # Ineligible jurisdictions with NO compiled zone rules can never be
     # re-enabled by a config toggle — drop. Ineligible ones WITH rules
