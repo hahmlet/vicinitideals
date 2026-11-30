@@ -86,8 +86,9 @@ def test_the_ring_is_the_town_center_grown_a_quarter_mile() -> None:
     assert ring.buffer(1).contains(tc.buffer(QUARTER_MILE_FT - 1, quad_segs=32))
     source = json.loads((AREAS_ROOT / RING).read_text(encoding="utf-8"))["source"]
     assert source["drawn"] is True
-    assert "measured using a straight line" in _line("or/clackamas/gladstone/17.48/17.48.010.txt", 13)
-    assert source["says"] in _line("or/clackamas/gladstone/17.48/17.48.010.txt", 13)
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert "measured using a straight line" in _line("or/clackamas/gladstone/17.48/17.48.010.txt", 25)
+    assert source["says"] in _line("or/clackamas/gladstone/17.48/17.48.010.txt", 25)
 
 
 def test_both_areas_are_declared_with_a_flag_for_the_unanswered_lot() -> None:
@@ -167,8 +168,9 @@ def test_r5_takes_ten_feet_at_the_street_inside_the_town_center(rules) -> None:
     for name in ("setback_rear_ft", "setback_side_ft", "min_lot_sqft", "quadplex_allowed"):
         assert inside.get(name) == out.get(name), name
     r5 = "or/clackamas/gladstone/17.12/17.12.050.txt"
-    assert _line(r5, 27) == "10 ft within Gladstone Town Center"
-    assert _line(r5, 42) == "10 ft within Gladstone Town Center"
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert _line(r5, 29) == "10 ft within Gladstone Town Center"
+    assert _line(r5, 44) == "10 ft within Gladstone Town Center"
 
 
 def test_c2_inside_the_town_center_owes_half_of_every_frontage_at_the_street_line(rules) -> None:
@@ -181,8 +183,9 @@ def test_c2_inside_the_town_center_owes_half_of_every_frontage_at_the_street_lin
     assert inside.get("building_frontage_band_ft") == 0
     # 17.18's five-foot maximum still bounds the rest of the frontage.
     assert inside.get("setback_front_max_ft") == out.get("setback_front_max_ft") == 5
-    assert "at least 50 percent of the lot" in _line("or/clackamas/gladstone/17.21.dco.txt", 83)
-    assert "C-2 within the Gladstone Town Center" in _line("or/clackamas/gladstone/17.21.dco.txt", 25)
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert "at least 50 percent of the lot" in _line("or/clackamas/gladstone/17.21.dco.txt", 107)
+    assert "C-2 within the Gladstone Town Center" in _line("or/clackamas/gladstone/17.21.dco.txt", 17)
 
 
 def test_the_town_center_does_not_lift_the_portland_avenue_hold(rules) -> None:

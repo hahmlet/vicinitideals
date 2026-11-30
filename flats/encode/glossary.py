@@ -431,6 +431,12 @@ QUALIFIED = re.compile(
 )
 _NUMBERED = re.compile(rf"^{_SECTION}\s")
 
+#: eCode360's section heading, "§ 17.06.290. Lot, corner.", and the codifier's
+#: reference line it prints under every section.
+_SIGNED_HEADING = re.compile(rf"^§\s*{_SECTION}\.\s+(?P<rest>\S.*)$")
+_STATUTORY = re.compile(r"^statutory reference\b", re.I)
+_MEANS = re.compile(r"\bmeans\b")
+
 
 def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]:
     """A QUALIFIED heading at line ``i``, and the last line it used."""
@@ -524,19 +530,45 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]
                 )
                 spoken_for.update(range(i + 1, last + 1))
                 continue
-        stacked = _stacked(stripped)
-        if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
-            continue
-        at, raw_body = _below(lines, i)
-        body = _collapse(raw_body)
-        whole = _whole(lines, i + 2, body)
+        heading = _SIGNED_HEADING.match(stripped)
+        if heading is not None:
+            # eCode360 prints each defined word as its own section, "§ 17.06.290.
+            # Lot, corner." over a "Statutory Reference:" line and then the
+            # meaning (Gladstone since 2026-11, FOLLOWUPS 218). The term is the
+            # heading's and the body is the line under the reference, or under
+            # the heading where a section prints none. Only with the reference
+            # line or a quoted term and "means" beneath: a chapter heading such
+            # as "§ 19.201. Definitions." over its opening sentence is not an
+            # entry, nor is Cornelius's letter heading "§ 18.195.060. F
+            # definitions." over its first stacked term.
+            head = heading.group("rest")
+            at, raw_body = _below(lines, i)
+            if at >= 0 and _STATUTORY.match(raw_body):
+                at, raw_body = _below(lines, at)
+            elif not (raw_body.startswith(("“", '"')) and _MEANS.search(raw_body)):
+                continue
+            if at < 0:
+                continue
+            stacked = _stacked(head)
+            if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
+                continue
+            body = _collapse(raw_body)
+            whole = _whole(lines, at + 1, body)
+        else:
+            head = stripped
+            stacked = _stacked(stripped)
+            if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
+                continue
+            at, raw_body = _below(lines, i)
+            body = _collapse(raw_body)
+            whole = _whole(lines, i + 2, body)
         if len(whole) < MIN_BODY or NOT_A_DEFINITION.match(body):
             continue
         if APPARATUS.match(stacked.group("term")) or APPARATUS.match(body):
             continue
         if _misfiled(stacked.group("term"), body):
             continue
-        if _carries_on(stripped, body):
+        if _carries_on(head, body):
             continue
         if _stacked(body) or FURNITURE.match(body):
             # The line beneath is another term, or the page stamp between two

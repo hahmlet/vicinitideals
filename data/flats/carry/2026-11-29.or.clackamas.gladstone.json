@@ -1,0 +1,912 @@
+[
+ {
+  "field": "like",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "b9e5763a6d71ff335237f7e8514b60d246fa6636542cec9d0dd6b8a66e46f8c4",
+  "new_quote": "or/clackamas/gladstone/17.16/17.16.040.txt#L27-L29",
+  "old_fingerprint": "245781ab06ca5e9c1832052d789505530cfab02d2c4744637cc2d6f5efe00eba",
+  "old_quote": "or/clackamas/gladstone/17.16/17.16.040.txt#L15",
+  "when_key": "",
+  "zone": "C1"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "5c2da77a4808d6ac8574bd571241df6637f6a59cf1c6b278eddadb881a68f3bc",
+  "new_quote": "or/clackamas/gladstone/17.16.c-1.txt#L45-L55,L93-L95",
+  "old_fingerprint": "a3a40e3a7aebd50bd3d60b6e08a172dc61bed24b6c255bb30ed1947fcd92160e",
+  "old_quote": "or/clackamas/gladstone/17.16.c-1.txt#L41-L45,L73",
+  "when_key": "",
+  "zone": "C1"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e0ec9db4a7cea0405c0ae8d91f4f41b0ae45aa81839fbea73077cb24b3fae340",
+  "new_quote": "or/clackamas/gladstone/17.16/17.16.040.txt#L27-L29",
+  "old_fingerprint": "b8050b31e1664dd37c043487bbcf58e9b198c7a931e1a00fb5a71c387b312fd8",
+  "old_quote": "or/clackamas/gladstone/17.16/17.16.040.txt#L15",
+  "when_key": "conditional_use",
+  "zone": "C1"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "916e1986c8435baeffb9c1ffd4ce411d0f99fa90959545ceba72201c21e67ed2",
+  "new_quote": "or/clackamas/gladstone/17.16/17.16.060.txt#L15-L17",
+  "old_fingerprint": "8984bf4fbaac18cb99df897df9743bf8a8b7bcdfcdf1aa0f4846870d54e8e0f9",
+  "old_quote": "or/clackamas/gladstone/17.16/17.16.060.txt#L9",
+  "when_key": "",
+  "zone": "C1"
+ },
+ {
+  "field": "building_frontage_band_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "dfc5e4e0d0fb46ccd5053d8254af3d4de38c0754db26d330a759eed642f4ad9e",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17",
+  "old_fingerprint": "a7e141983d9bded71b25f44145f771e0d16f13c85c603c2b0bd59284e6dcbcf2",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "building_frontage_band_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "101f59508e7a20ee7a6255e06de0f8ce477c7a2d5dce20231f92cf770308e734",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L11-L17",
+  "old_fingerprint": "55c398b2b71921ab338ee724e63d459e841abef25d235fa19aa13672903c9f83",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L7-L9",
+  "when_key": "gladstone_town_center",
+  "zone": "C2"
+ },
+ {
+  "field": "building_frontage_min_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "142925eb19603f8e253e007830f1ff4dbb95f59f5679da4b09d1f3ab2bc7c6ac",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17",
+  "old_fingerprint": "785cdd6270b200b23753bfc7b70406189809ebfa6c7da0f5c6cfcf24039135db",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "building_frontage_min_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "287c40763b4b8849a121494bad3138af85cad016e34253cfcfcfd40df11a2aaa",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L105-L107",
+  "old_fingerprint": "706a6cb1147548ece5baee9989dbab289a0e251c3a8e4ec2d2b4b9527ac68f91",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L83",
+  "when_key": "gladstone_town_center",
+  "zone": "C2"
+ },
+ {
+  "field": "building_frontage_other_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "2500d66b0002f1fd5b48c8f69ce3797050939744dedd7152d29efd379deeaff5",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17",
+  "old_fingerprint": "7578ec56779e2158ca0601738de16e72ea4888ed418fdd7af765a66b82c19423",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "building_frontage_other_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "41c550cb708f9a4aeeab20eb8a33836830a76f90f2c6768d5e90721dc3abbddf",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L105-L107",
+  "old_fingerprint": "aaee474cb9ac6b72e8e8d8b3af1b412e01153f7ce4c59b8453fea9a589bf3fce",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L83",
+  "when_key": "gladstone_town_center",
+  "zone": "C2"
+ },
+ {
+  "field": "facade_glass_other_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "9dea0e1bf41b351e8250c123a74205b3e2115f6bd70ea5c4a142b5266b87fc0c",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17",
+  "old_fingerprint": "271e362865e731d18af444fa1a0a662e6e306c508d02ec21b75ea9cdf01de669",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "facade_glass_other_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "eceeb79c3841dae1c857c47d9558709123a28f73b4893a33dd7a5d0907305649",
+  "new_quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L177-L179,L181-L183",
+  "old_fingerprint": "563d2b7180ce9808e4e7d46c91fab24b5d5a6c0d131485d49711c0ce18f98938",
+  "old_quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L123,L125",
+  "when_key": "gladstone_town_center",
+  "zone": "C2"
+ },
+ {
+  "field": "like",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "5c83fbd75632c224d397f3ed8ddd636424e44b870d57fa5cc212dfb1261b4bdb",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L40-L42",
+  "old_fingerprint": "15706f2427f83b36e2fa8bdcf763831651ece941b3ead3be00e297677a02a785",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L22",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "977cd5a290334739756d7716f70538e5a8aec17e5fa603ca11ba012f385afe74",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L24-L26",
+  "old_fingerprint": "8c87716613e8ee8f667b33c219278b08ddfd2eeb212854e1bff4f55ab3590a09",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L14",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "max_height_stories",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "5385941da36d91950221b0019b43f71ba1fa2b97fee71448b2eb2f64e9c024bd",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L24-L26",
+  "old_fingerprint": "46f149f2b1c67bedd6f7a0d4ac059785ae5a7c120647a5e42901b3eee25e6a79",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L14",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "parking_front_prohibited",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "a8d2292466c251e42c0d35db5251ca2f06531f9db0a22061a84214f717e0d6c3",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.070.txt#L5",
+  "old_fingerprint": "5f9f28dceb1ed42ba23b68df0401eddf9474ec751a9e38a5680e5e19105a0b9a",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.070.txt#L3",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "parking_required_yard_prohibited",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "3ade1666c7a66c532a2046dbec7efbed914fb454f7277e6c56fad29d0921cdd9",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.070.txt#L5",
+  "old_fingerprint": "031046a274ef5a87bdf1f271c3891f8e89970064ecffa5dabd2832055836a7ac",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.070.txt#L3",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "18dd562b91b5a3b115013019b3684ecbb5d9f687f3ecc96e049fac3dedd59754",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.020.txt#L47-L53",
+  "old_fingerprint": "acd1a7061f347ccd85e648fcccf5a926f37feadb288cba0a717f11f4998f780a",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.020.txt#L25-L27",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "d49b9c04492b70270bfde76417f688bb13a3608fe3307f23327bfe4d6a69a135",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L11-L17",
+  "old_fingerprint": "f584d670d6228b97e556b8f78dea243d902080c5c04ff71a4a450470eb359b28",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L7-L9",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "setback_front_max_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e12f4bc8c29fcd5493d2a3aa699754eb49b3a6a06040eb3bed2a8d26de2f1442",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L15-L17",
+  "old_fingerprint": "9c921bd8c4de7fbaae8a41c05f75a0a6b3e9fb4d29f93146d6b341ee46961bff",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L9",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "032410d67c31d7a9dd02b7a6cda241a98bb6ef5525bfe578649ced1f9b2d0918",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L15-L17",
+  "old_fingerprint": "3a1ad064483acbf63c4a079a8faa8447e09c1a559f375cdb4936569caa92b1fe",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L9",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "00dd334b2229b70a8df7d4169cc89c4c6529c2b6f4f6a612e3fc329ad61701db",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L11-L17",
+  "old_fingerprint": "24ebb7dfea22293c9789883851220f3a8e8a11d6759d5e2fd14f021a754fc6bc",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L7-L9",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "def5dc4154fea77fea37f2f4f6aa4886453d8fd856c0d43fc1ce869a9487e707",
+  "new_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L11-L17",
+  "old_fingerprint": "30d4363cda91b4eb247d2c3be25653fe68d731b0b43e2f883af6e3ec3e383be2",
+  "old_quote": "or/clackamas/gladstone/17.18/17.18.060.txt#L7-L9",
+  "when_key": "",
+  "zone": "C2"
+ },
+ {
+  "field": "like",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "c5f2f7bc5e64e7094184b4242f4e47bfdd98a3fc2fe0df1d592c672c3db5e540",
+  "new_quote": "or/clackamas/gladstone/17.20/17.20.040.txt#L15-L17",
+  "old_fingerprint": "606e1fe3dd46f81360c12ec0e4ffb681c437d69efcfa21520ad0685475c041ef",
+  "old_quote": "or/clackamas/gladstone/17.20/17.20.040.txt#L9",
+  "when_key": "",
+  "zone": "C3"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "caaf2af36ed64596374d7a82a9227724a8c203a31810d75986ca535e4c92f76a",
+  "new_quote": "or/clackamas/gladstone/17.20.c-3.txt#L101-L115,L137,L147-L149",
+  "old_fingerprint": "f9833bac4332ad18f6c93827f0810118da9fb503ddc1c1dac84de5c436a301e8",
+  "old_quote": "or/clackamas/gladstone/17.20.c-3.txt#L69-L75,L93,L99",
+  "when_key": "",
+  "zone": "C3"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "3349da532adf2f78ba528161b8011f8fa9cc90cd89ee780efa963b6c97930d6b",
+  "new_quote": "or/clackamas/gladstone/17.20/17.20.040.txt#L15-L17",
+  "old_fingerprint": "fe322ec38aed527e1f24b4ac07ebdd4e7e14fe7a1080a1c99c3ee568d5c5bc33",
+  "old_quote": "or/clackamas/gladstone/17.20/17.20.040.txt#L9",
+  "when_key": "conditional_use",
+  "zone": "C3"
+ },
+ {
+  "field": "like",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "0f8fc8ee3a26184632ca8f0574f311eaa368add31d647c77b6475ecab313e90a",
+  "new_quote": "or/clackamas/gladstone/17.24/17.24.040.txt#L11-L13",
+  "old_fingerprint": "9fb49e959d3b7b011b96560674d91931f886e2272f063d42c55fe7b47f58e551",
+  "old_quote": "or/clackamas/gladstone/17.24/17.24.040.txt#L7",
+  "when_key": "",
+  "zone": "LI"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "b5a41f4eb609304470457413a22257f3824b96091ec5f8c87e85e00e3fffaa2c",
+  "new_quote": "or/clackamas/gladstone/17.24.li.txt#L41-L43,L77-L79,L111,L117-L119",
+  "old_fingerprint": "3904fe789635de0c7d1895ed6f7c356d3ba57e56d2d9f16fe14805326395798e",
+  "old_quote": "or/clackamas/gladstone/17.24.li.txt#L39,L57,L81,L85",
+  "when_key": "",
+  "zone": "LI"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "6c65491ba624717e6b186a240b173f3277bdd0742edb7290b47c412c337ea772",
+  "new_quote": "or/clackamas/gladstone/17.24/17.24.040.txt#L11-L13",
+  "old_fingerprint": "b3cfe5b567db047aabd001da72f8a149d2f68edbd5bdfb36a5958151864d2652",
+  "old_quote": "or/clackamas/gladstone/17.24/17.24.040.txt#L7",
+  "when_key": "conditional_use",
+  "zone": "LI"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "8ceb3e0c29905306f669510ab6e1629eff7aa64a96c7f3c69ed20664612055b0",
+  "new_quote": "or/clackamas/gladstone/17.24/17.24.060.txt#L28-L30",
+  "old_fingerprint": "fbb4e1c3eefa2494150fac6d0cba61b67c8e64092fb1b1072702af4c25356ada",
+  "old_quote": "or/clackamas/gladstone/17.24/17.24.060.txt#L16",
+  "when_key": "",
+  "zone": "LI"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "00acd045294376ac55e97704fac55f398021eb826009858a340b87d80c36de08",
+  "new_quote": "or/clackamas/gladstone/17.24/17.24.060.txt#L24-L26",
+  "old_fingerprint": "6d1b3365e2ef19576ab0e80d8b1cda160393b9c48a3737292412293d7b94d2c7",
+  "old_quote": "or/clackamas/gladstone/17.24/17.24.060.txt#L14",
+  "when_key": "",
+  "zone": "LI"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fed3686c0be6a647e0a79f191a59964954142dbb3eb9f815688554cc8fef9d27",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L44-L45",
+  "old_fingerprint": "d3f066f9e111b3877f5174d5de9aba94ecba5e0f011aae622e5e71ebe56a01f0",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L42-L43",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "b2d962cbaa4c85ea22e2472b4c0e73685df46d161f6d6a4c960785cad5566940",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L49,L51",
+  "old_fingerprint": "c5307e9fd8956887d45161c2561de7b530982d7085c323288033d60e45ab7d5d",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L47,L49",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "da7889db283182be833c7b111e311d11a8c13019c4803404256602679a72c60d",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L47-L48",
+  "old_fingerprint": "ef6ce3ef20e1865e6b80d9575f911dba3a3b73ff6feab11801e78f84a00b391a",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L45-L46",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "7a7c3e4ffe866c508506c3677f48797ec516dd139c5d5106cb5d4ecaacfffad4",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L14-L15",
+  "old_fingerprint": "fdd0282645c7817f9114cf3ecb8bff6d2ed72c0a2a9a5d3be479e7d39038c144",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L12-L13",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e22f023d9c9362204c1a959c065effcf5aa802e95c9b0ec42f35ced156068d36",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L18-L19",
+  "old_fingerprint": "78d229f8a29a5755e3dc5f8acd2fc5009a3444ad0791e440f29f82691c17e57d",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L16-L17",
+  "when_key": "unit_lots",
+  "zone": "MR"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fa96e325bd8911a18eb6ff0f2429ff6ed7bd79cadb2f7ab3b491c664727e2fae",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.020.txt#L5-L13",
+  "old_fingerprint": "a490b76455e1128b2fd735875767994b086cad7d6728fb95fea5ade2c52f41be",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.020.txt#L3-L7",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fbebe0d207985307d34bf56d3ff0560fa5c78540dbe6391e6d28fe6729bf25c6",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L24-L25",
+  "old_fingerprint": "66f670f7cc0335193a4428b9f6d329b9a7a8316b78e6cc7b61758fc51a5a6a3e",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L22-L23",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e5d0bd4cad5adcffa68984ca28aae8b20db1faf6477c2e406d02f51be161e54e",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L39-L40",
+  "old_fingerprint": "2ac52eb6c00801d46eac3389391b471ed4eef707fc74314840fdb6ba20be4776",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L37-L38",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "67c5cd32269bff43ba8e4d4d5a3a0d99a22ac5ffdb40981ddccbd1fe6c268d5e",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L29-L30",
+  "old_fingerprint": "53b7d9608bfc1670f0df0d9e1718dc324261a13c27b36877471ea5c1462a0b12",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L27-L28",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "f6f4cb0c402f7cea7097f71987a2b94cd10d89442e9fdbce84c33ec7541e0d2e",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L32",
+  "old_fingerprint": "9222f71c9929d443393dde319689464ff4816fa0dcfbffd33f50bcd243a37dd0",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L30",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "MR"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "98d34d7b57ce798beceb467027ddc3b8544a0b9833bffe4808a8f30c4062bb1b",
+  "new_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L34-L35",
+  "old_fingerprint": "fa061fa3e9d6a7633391c8a2fabdc5e96535e12a0603eeccb22c746d85e83155",
+  "old_quote": "or/clackamas/gladstone/17.14/17.14.050.txt#L32-L33",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "8c9a3e28f67d65ac745dd899fbcb2079c211c4fecc208ef646e2697307e5038c",
+  "new_quote": "or/clackamas/gladstone/17.22.op.txt#L43-L77,L297-L323,L327-L337",
+  "old_fingerprint": "50b55ce1dc43c14d552bfea37969f1a90e1c6915cfa3efea79676e4b10d9e36b",
+  "old_quote": "or/clackamas/gladstone/17.22.op.txt#L39-L55,L173-L185,L191-L195",
+  "when_key": "",
+  "zone": "OP"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "ea75e65c7fc8620b7fca8c52b027b92fa1f3f7269f4ab5ae3eec944deacb2376",
+  "new_quote": "or/clackamas/gladstone/17.26.os.txt#L23-L27,L31-L59,L63-L95",
+  "old_fingerprint": "36bf1ed3072d5cb0e29529bfe0a9f95c6eef06feafdbce060b88f3cb5ea56f8f",
+  "old_quote": "or/clackamas/gladstone/17.26.os.txt#L25-L27,L33-L47,L53-L69",
+  "when_key": "",
+  "zone": "OS"
+ },
+ {
+  "field": "max_density_du_per_acre",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "0b885c78f42122a10e8a9ac2e12c7e1ec10d0c1ea59464ac934ca0a43b089870",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L64-L65",
+  "old_fingerprint": "5affd3370df09d5882e4e53f253206f782024c48ed416b84b7477bfb7fa54bb9",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L62-L63",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "65722b144844a7b2ec4c7f1ad7f3aca50528c271a90833d77efcc6343088fd72",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L54",
+  "old_fingerprint": "6b63d95e45af9afd476cce407002321f151c7e9b165fd512351f0022da0fc230",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L52",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "max_units",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "f1ee525b0dbb4f4f0bac746ed563aae757f22edec55cfd25b3e71df8aaed37ad",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L62-L63",
+  "old_fingerprint": "30f3930f89b61a543e8afde730bbffba09b0de0ad11898fa93c12427c29c6950",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L60-L61",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "max_units",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "72df671b1fa69c947d5bcc9d63f803fffe47d09cbc3db6b509e53b0a4be9e7a7",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L62-L63",
+  "old_fingerprint": "b79209d97f4bbfb0783583f16a2bc07b2549b2584f2f37cd3d6115800f62772b",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L60-L61",
+  "when_key": "unit_lots",
+  "zone": "R10"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "67ab38947064570af7e6e283ae0a941d7d3010d8f43026e6e057c05547675627",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L11",
+  "old_fingerprint": "348bf6cd9d3484cc9579568a65620bc7396c4c666f9fc86a3016fc68069eb17f",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L9",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "384f30d1b17f13ce238a34a4e23da2001e81b6fe253da77846307aef6de56be8",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.020.txt#L1,L5,L7-L13",
+  "old_fingerprint": "169600590d1b3b271b3b91106bef72bdf6b3f3e7074080fce976c8fb476941ae",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.020.txt#L1-L7",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "ac8e6e41f46983aba00a1db8f6c6b92a413d1db4fbe50cd00b3c82245bd5871b",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L19",
+  "old_fingerprint": "668f208e9fb93a6ef0cff01d5d952694b5b5e294d7e51bbc31112aa5bd318e79",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L17",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "71a7b7859e9d221d63208dfcf581a94bb812243f4c095c51ce658a4ba5cd5239",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L47",
+  "old_fingerprint": "3b92d9d9a37dafd68e7d119361bc088f81998c40fd93e893fbc1ba0070c9c32b",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L45",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "65b0b90fb755dc55534ab4d2c2d8ac1bc28e3fa298f73c90b8d2b00b116b4ad5",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L25-L26",
+  "old_fingerprint": "db8d63df9fbbae1fbe94541f52c31a8b2bc7e774521991edb2e92d5ac35880c4",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L23-L24",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "c40ae9f3c32b058d98bb32c2484f629f381fc7abe7d1197ccb771b4789e16789",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L29",
+  "old_fingerprint": "fb73f7a074c194259b066cb6096d3aa22dd05eade123ef2f75fb1d6c99f84b5c",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L27",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "97f46d945350eb9a0e7d449231f38ff47ff0c5b18b34015a722c8edd00bd317e",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L33",
+  "old_fingerprint": "240be11690162b8141af0f948aa7e22e01ac8bde903c383e9564f37690aa4052",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L31",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "6e5130993ed269fecff75993b67f9d70b91b96848d99a2a2ca064366e7972499",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L58",
+  "old_fingerprint": "7490db8888be06604b3dc3cd76b4f8439189fd14442f20791e87631ba8733454",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L56",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e930f64d5727f9e6ed1b83d1fcddc407be8990f9721f077495abfe4a54693d03",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L13-L14",
+  "old_fingerprint": "80c9f7a9a72d4e494ea355d89434cd9935bfe58220bbd068b860fba9c7d04808",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L11-L12",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "363e989e8be96c8e91b9e5627980f5405a07aba5267dacbe94ec50c131eb239b",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L17-L19",
+  "old_fingerprint": "ffe642cfe6f0d3387a5109a341fd5c15f18bade27c832a9378ab2fc286793344",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L15-L17",
+  "when_key": "unit_lots",
+  "zone": "R5"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "27ed91865ea3af5cf05682460f516e34a62755eccde1d9c985f8b1100e0c650e",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.020.txt#L1,L5,L7-L13",
+  "old_fingerprint": "fb4d0c3b54102ba33809581094195c0c04209911c9e6f59ec28ff8dfb7e2eb0e",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.020.txt#L1-L7",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "901812836d2d31affce57aff5fb053fcc7eea6822cccc6ae25009902389bc1c6",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L27-L28",
+  "old_fingerprint": "35d317cc0604552b12884105c26c700bcc24467df95ca9dbb8581134e2e8054f",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L25-L26",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "58246adfbe4439b99820a2b19228090869a713d415e24281f0a7c31d1014e100",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L27,L29",
+  "old_fingerprint": "c6e30ad4c2a72a222103b061d59e5a6d3dc938c1fb2d40a113527abd4ec39b00",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L25,L27",
+  "when_key": "gladstone_town_center",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "aae7e6b1c2388af6195e176cef70d9fdb06635c3d13ecd93294bb9636d284777",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L51",
+  "old_fingerprint": "5c137657364e739f776233d98b663c28fb40d3d90a550f8f6e1da3637e6564df",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L49",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "83c97e00012ae10b5cac60c29b8ba4448ff47cf385786b655ed0bc36ed1a94e9",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L35-L36",
+  "old_fingerprint": "4774462afd59b83df2f80e12ca4c8742492d9b06b7026df329906201ceb2bde0",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L33-L34",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "3d380468803de6c247c5b8f1ca38d7fba247fbfa962e85988a039108b78bf503",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L39",
+  "old_fingerprint": "e634463c7cc28ddcf9dc2cc65f85ab0a865c22c7adf29363c1e2a59f2ed1e697",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L37",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "50fabef0b0913c6dc35451681af6382f63de278ce76ff5c041298c74748a661e",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L42-L43",
+  "old_fingerprint": "8f17cee64bd1d0c71fe0fd9442f5491e0cf055af6b33e778a06160a4d0ee3496",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L40-L41",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "a5e8b18dc64f414b571e93b11db6837bee32d939d4ddff12f5d53c599a63af32",
+  "new_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L42,L44",
+  "old_fingerprint": "8c1213a774348f44c720ce73fa5256e467ffde027470bea92eeabedd02b2a914",
+  "old_quote": "or/clackamas/gladstone/17.12/17.12.050.txt#L40,L42",
+  "when_key": "gladstone_town_center",
+  "zone": "R5"
+ },
+ {
+  "field": "max_density_du_per_acre",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "6b424a7966cbdfd5f97db12c7520c532a77b3479e3fb7ddae0b2452ccf4f5b0b",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L64-L65",
+  "old_fingerprint": "aa20f9467e4fd8c7c86562ae2b0d3910bf880013e02796e498f44fa87565fd89",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L62-L63",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "edded37c564dbedf23a46fd1a7a9f43f3702f62885313820145604857d79ff2a",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L54",
+  "old_fingerprint": "2e1b804588e1c2bcb6bca732b4e8c5b655791c4d5e303f585f933a95c43f7588",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L52",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "max_units",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "a2e66055dd0b995f234d255e170ce283a33efd47d48235e438accc328d460cfd",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L62-L63",
+  "old_fingerprint": "84e027312cd4320fe0aa34bd601fbdd6b97de83d5fbf38aec24eafe5d6900edb",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L60-L61",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "max_units",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fda437be7469c2146f60a0449f14db2cb838f3b0dfbadfc6334a56f2f341af69",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L59,L62-L63",
+  "old_fingerprint": "09aa8e899f366c5e32c4eb366169a6406e5b56d9973aac1346405402c7c37a08",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L57,L60-L61",
+  "when_key": "unit_lots",
+  "zone": "R7.2"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "46c8e76810b8a4d7b4c911de968f19cf5f7742d705a8f44673ab73c48a0e157b",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L11",
+  "old_fingerprint": "2cba38213cfe523e20dc4d37586738c5133ed6fab8dc196df1810d4d9bfd80e4",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L9",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "27ce5fed6b634d21bb0f2fb598aef0c3b318c6743627d5566009bc1a9badc756",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.020.txt#L1,L5,L7-L13",
+  "old_fingerprint": "b4287cc59f78bf0b2a15dcd0c5fffb400bd17be6850e067aa9dc43e479a12feb",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.020.txt#L1-L7",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "21feddc92c58f91597e676dc594f7c22374b7aca3bd2158ba6fb0d9d58e395f8",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L19",
+  "old_fingerprint": "804038908d0b6908bf42d8fde667d669847d279b9d2523a5a8564ac1e144a60a",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L17",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "7a4816eb0b2bc60e841a11b42aee0ac8aac06980121dfb83cff42b0947c966cf",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L47",
+  "old_fingerprint": "be1470049822ccfa6132737aace398eb68f3bfc9f2704cbb6e1d0cf354fe3d61",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L45",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "6450c349203bd7bf497c982233be74af9a9128e1a0090abbeec123eecb1e49b2",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L25-L26",
+  "old_fingerprint": "6d4dfa2953a9933cdfd084d776c61d0a59246e7241a0cb8c8fdf6c7236a50b79",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L23-L24",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fcf28ecff4df2cc872d58802160e5954666eee8fbc4dc54b9e67f8dfea4129af",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L29",
+  "old_fingerprint": "9eb04759ecf53a2b94e0ea575056dc04129815356994f737035a42e44600ea90",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L27",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "R7.2"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "00702b118226c5d6bc3b56d8ac535d184160d3be450fe846248226f6cc335269",
+  "new_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L33",
+  "old_fingerprint": "ee9a9387fa98fe870781cdf44134de0362f31402e4ac443dd5396030c6c62b9c",
+  "old_quote": "or/clackamas/gladstone/17.10/17.10.050.txt#L31",
+  "when_key": "",
+  "zone": "R7.2"
+ },
+ {
+  "field": "corner_access_street",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "fee20fab2458fb825436c886d8d104827329ab0d3b258c60583b64af35fff54c",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L27-L29,L47-L50",
+  "old_fingerprint": "1bcce11573b552044b15e4deb5b6d60c02c449c15eee97736c8b05da18b09e2c",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L17,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "548ef8d35cd8a94a5aef5cb7448192ff37b3c425a0ca76fe1464b780774a75a8",
+  "new_quote": "or/clackamas/gladstone/17.10.r-7.2.txt#L377-L387,L401-L403",
+  "old_fingerprint": "f2f3dafce7a50fad7e3cfda6bc39e51fe0ce1ee77e8171af61b14ba67e39f918",
+  "old_quote": "or/clackamas/gladstone/17.10.r-7.2.txt#L261-L265,L273",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e94ce7f73f060f84ca5694d15657b0123798384ec43ff48b86915dafd832a7e7",
+  "new_quote": "or/clackamas/gladstone/17.06/17.06.290.txt#L5-L8",
+  "old_fingerprint": "cf148752dbbfd7d1b1e0dc421471602238668bd3406f9f34126e9174c9266781",
+  "old_quote": "or/clackamas/gladstone/17.06/17.06.290.txt#L3-L6",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "1d6064e34e4fb84ab90df0b8faa195aa94a2aceb9de4ade952a7b7685e99ffef",
+  "new_quote": "or/clackamas/gladstone/17.06.definitions.txt#L683-L684,L728-L729",
+  "old_fingerprint": "cf5fd061a7936c3533db4b4ab79f2d6c8fb6c968c3a68bb368c6cb0474233158",
+  "old_quote": "or/clackamas/gladstone/17.06.definitions.txt#L881,L921",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_aisle_one_way_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "74e3c78a048f4ff5f4bb17aed6d9e645ca809ff01b18ea832461e62bb2ed7a5c",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L52-L55,L87-L88,L91",
+  "old_fingerprint": "e1f46d9e824de90f03bb378121c0d915c7d41de7c44a0eb3ebd7c9c4d3b54fd6",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L30-L31,L49-L50,L53",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_aisle_two_way_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "939ecd7c947578e53f3f74987474337fc8695d96b2cda1758531c752725e7f48",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L52-L55,L87-L88,L91",
+  "old_fingerprint": "b01e5526ae7618b370e22f09205048510faa5c8813c58cb3da13884a7d654e66",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L30-L31,L49-L50,L53",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "e742e30be3729f38d286d4b73a48050265d118b18589e268634c3e56d7d91c76",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L27-L29,L47-L50",
+  "old_fingerprint": "5a632b9892a8ce3cc7c92cd2ffa7101f2db98a4c6a20fc4b47b810f5962222f1",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L17,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "de6440159c8852613aa3be8ab6494b77f3fa47c0d7762e8a7248ef5dcbd44ada",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.010.txt#L7-L9,L11-L13,L15-L17,L23-L25",
+  "old_fingerprint": "fb1cd9c8db8ff58fa548ba25d8de037884cb5330cff2a8c9af77b34380f46fcf",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.010.txt#L5,L7,L9,L13",
+  "when_key": "gladstone_parking_exception_area",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_prohibited",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "3b93e7054383593527f8fc547d4de3107007494211ed3c901cb22b18703056ee",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L29,L49-L50",
+  "old_fingerprint": "766bd24b9f6ec6cafcfa684870fee59df4832e2f3bffb09899b30f9c52d0937e",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L17,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_allowed",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "60d843f28dfd021cba10f8d3df61e2f212cbb3ee79334ac864509cdb6f78be4e",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L5,L47-L50",
+  "old_fingerprint": "dd12a143f647e81fafe18fb4a539e1640d8437607aa4ca7868d8b1ed82b7163d",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L3,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_stated",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "294e5a6078f328a581fdc61e480e4863f426be9059d72473d1237c8dc89544f6",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L5,L47-L50",
+  "old_fingerprint": "fa145833df48036095901e95a585ba6ed6b3dc694721ec236645c27defd4d141",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L3,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_stall_depth_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "2c5a38dfa12fd5c785ed2f49ea0efcd28bbb2cb10bbc7869287046a1b6fd504d",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L52-L55,L87-L88,L91",
+  "old_fingerprint": "0350495608a3b6e6ebecca5f39ed9b847ee857fa6c79b75493fee7780b16015c",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L30-L31,L49-L50,L53",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_stall_width_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "1e501bb3ba325ca0130ef59ec0459d369e2dad1f0d4d4f0490e16012fed48e8e",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L52-L55,L87-L88,L91",
+  "old_fingerprint": "2112614d5a15c2ac12504a3556199c5eb9cc2431516b612612fcfaa29c3fef90",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L30-L31,L49-L50,L53",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_street_setback_ft",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "a62c8a3443a7aef5dcd06523a23d5a0288e5ebc651c198c9f1c5ba2cf9484243",
+  "new_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L27-L29,L47-L50",
+  "old_fingerprint": "f52166a3d6ed3cd51bc93ad87b757b1960c221689f2df974fedb27954454338d",
+  "old_quote": "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L3,L17,L27-L28",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

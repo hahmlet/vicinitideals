@@ -55,6 +55,39 @@ def test_a_term_alone_above_its_body_is_an_entry() -> None:
     assert got[0].text.startswith("A lot abutting")
 
 
+def test_an_ecode360_section_heading_names_its_term() -> None:
+    """Gladstone since 2026-11 (FOLLOWUPS 218): each word is its own eCode360
+    section, the heading names it in the code's filing order ("Lot, corner")
+    and a "Statutory Reference:" line sits between it and the meaning. Read
+    from the body alone the chapter fell out of alphabetical order."""
+    text = "\n".join(
+        [
+            "§ 17.06.290. Lot line, front.",
+            "",
+            "Statutory Reference: ORS Ch. 197, Ch. 227",
+            "",
+            "“Front lot line” means a lot line separating a lot from a street other than an alley.",
+        ]
+    )
+    got = read(text)
+    assert [(e.term, e.shape, e.line) for e in got] == [("Lot line, front", "stacked", 1)]
+    assert got[0].text.startswith("“Front lot line” means")
+
+
+def test_an_ecode360_letter_heading_is_not_a_term() -> None:
+    """Cornelius heads each letter "§ 18.195.060. F definitions." over its first
+    stacked term; that heading is not a word being defined."""
+    text = "\n".join(
+        [
+            "§ 18.195.060. F definitions.",
+            "",
+            '"Facing" or "surface"',
+            "means the surface of the sign upon, against or through which the message is displayed.",
+        ]
+    )
+    assert "F definitions" not in [e.term for e in read(text)]
+
+
 # --- and the things set exactly like one that are not ------------------
 
 

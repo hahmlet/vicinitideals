@@ -90,7 +90,8 @@ def test_canby_aerial_fire_road_starts_above_every_pod() -> None:
 
 
 def test_gladstone_17_06_155_is_held_as_17_06_140() -> None:
-    assert "Formerly 17.06.155." in _lines("gladstone/17.06/17.06.140.txt")[9]
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218) closes the history note with ")".
+    assert "Formerly 17.06.155)" in _lines("gladstone/17.06/17.06.140.txt")[9]
 
 
 def test_oregon_city_17_20_030_is_a_reserved_heading() -> None:

@@ -501,7 +501,8 @@ def test_a_reference_can_be_settled_by_reading_it(layers: dict[str, Layer]) -> N
     assert ruled["17.62.070"].mentions == 11
     assert ruled["17.62.070"].binding == 10
     assert "mobile home park" in ruled["17.62.070"].ruling
-    assert "17.14.040.txt#L11" in ruled["17.62.070"].ruling
+    # Re-cited 2026-11-29 (FOLLOWUPS 218, eCode360 print); the old line was a slip.
+    assert "17.14/17.14.040.txt#L19-L21" in ruled["17.62.070"].ruling
 
 
 def test_a_ruled_reference_stops_leading_the_queue(layers: dict[str, Layer]) -> None:

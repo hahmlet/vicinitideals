@@ -1,8 +1,8 @@
-17.06.210 Grade, ground level.
-
-“Ground level grade” means the average elevation of the finished ground elevation at the centers of all walls of a building, except that if a wall is parallel to and within five feet of a sidewalk, the sidewalk elevation nearest the center of the wall shall constitute the ground elevation.
+§ 17.06.210. Grade, ground level.
 
 Statutory Reference: ORS Ch. 197, Ch. 227
 
-History: Ord. 1131 §2, 1990; Ord. 1535 §1 (Exh. A), 2024.
+“Ground level grade” means the average elevation of the finished ground elevation at the centers of all walls of a building, except that if a wall is parallel to and within five feet of a sidewalk, the sidewalk elevation nearest the center of the wall shall constitute the ground elevation.
+
+(Ord. 1131 § 2, 1990; Ord. 1535 § 1 (Exh. A), 2024)
 
