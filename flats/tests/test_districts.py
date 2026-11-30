@@ -336,9 +336,9 @@ RULINGS: dict[str, dict[str, str]] = {
         # chapters print six tokens of their own, below.
         "NROZ": "overlay: Natural Resources Overlay Zone, HVMC 16.32.",
         # 2026-11-29 (FOLLOWUPS 232): 16.36 and 16.37 came into the store and
-        # name their overlays. Both are mapped only on figures the store does
-        # not trace, so a lot inside either can still screen on its base zone;
-        # the layer's 16.36/16.37 comment carries that as an open risk.
+        # name their overlays. Both are mapped only on figures; hv-trace-232
+        # (2026-11-29) holds them as drawn_areas.center_overlays (PVNC from
+        # the city's layer, CR traced), qualified_by on quadplex_allowed.
         "PVNC": (
             "overlay: Pleasant Valley Neighborhood Center Overlay Zone, HVMC "
             "16.36 (16.36.pleasant-valley-center.txt L17)."

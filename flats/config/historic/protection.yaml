@@ -385,12 +385,22 @@ state:
         - cite: flats/provenance/docs/or/washington/beaverton/70.15/70.15.10.txt#L224
           quote: "are regulated by CHAPTER 40 of the Development Code: Alteration of Landmark, Emergency Demolition of a Landmark, and Demolition of a Landmark."
     sherwood:
-      reading: doubtful
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): chapters 16.164-16.170 stored and
+      # read. Designations are listed in the Comprehensive Plan's Community
+      # Development Plan and on an official landmark map (16.166.030(C), L99-L101);
+      # neither is published, so no list is held and no lot is placed.
+      reading: protected
       why: >-
-        Sherwood defines a landmarks register, but the chapter saying what a listing does
-        is not stored
-      cite: flats/provenance/docs/or/washington/sherwood/16.10/16.10.020.txt#L76-L77
-      quote: "A property officially recognized by the City of Sherwood"
+        Sherwood's Landmarks Advisory Board decides a designated landmark's demolition
+        on its alteration standards and may deny the permit, but the list of designated
+        landmarks is not held
+      cite: flats/provenance/docs/or/washington/sherwood/sdc.16.164.landmarks.txt#L187-L189
+      quote: "approval, approval with conditions, or denial of a permit for construction, alteration, removal, or demolition of a designated landmark"
+      also:
+        - cite: flats/provenance/docs/or/washington/sherwood/sdc.16.164.landmarks.txt#L253-L254
+          quote: "or demolition of designated landmarks that are subject to this Chapter."
+        - cite: flats/provenance/docs/or/washington/sherwood/16.10/16.10.020.txt#L76-L77
+          quote: "A property officially recognized by the City of Sherwood"
     tualatin:
       own_list: true
       national_register: true

@@ -81,7 +81,7 @@ there, and the `why` travels on the YELLOW. They wait for whoever brings the loc
 | Oregon City | protected | Board may approve or deny. The overlay districts are already held; single landmarks outside them are not |
 | Happy Valley | doubtful | Names Goal 5 inventories; no demolition rule stored |
 | Beaverton | doubtful | Chapter 40 governs; its landmark sections are not stored |
-| Sherwood | doubtful | Landmarks Register defined; the landmark chapter is not stored |
+| Sherwood | protected | Landmarks Advisory Board may deny a landmark's demolition (16.168.010(2)); the designated list is not published |
 | Tualatin | doubtful | Definition only; the landmark chapter is not stored |
 
 Thin, a passing mention only: Durham 7.9.4.1, Gladstone 17.10.070, and the flood

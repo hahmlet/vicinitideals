@@ -2492,6 +2492,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-HAPPY-VALLEY-CENTER-OVERLAY:
+    description: "Inside a Happy Valley center overlay (Pleasant Valley Neighborhood Center or Carver Riverfront Center, HVMC 16.36, 16.37), or its edge cuts the lot: development there needs a master plan or a showing of the overlay's street, corridor, trail and park alignments, none of which is measured here"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the overlay's alignment figures (16.36.040-1, 16.37.040-1 and -2) and the master plan chapter (16.65): which street, corridor, trail or park ground it must give, and whether 20 percent useable open space is left"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-GLADSTONE-PARKING-EXCEPTION-AREA:
     description: "Whether the lot lies inside the Gladstone Town Center or within a quarter mile of it, where no off-street parking is required (GMC 17.48.010(1))"
     kind: categorical

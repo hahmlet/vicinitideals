@@ -1260,6 +1260,21 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "happy_valley_center_overlay",
+        "site_fact",
+        "The lot lies inside Happy Valley's Pleasant Valley Neighborhood "
+        "Center or Carver Riverfront Center overlay (HVMC 16.36, 16.37), "
+        "each drawn only on a code figure. Development there needs a master "
+        "plan (16.65: street, corridor, trail and park alignments, 20 percent "
+        "useable open space) or, in Carver under five acres, a showing of "
+        "compliance with those alignments, none of which is measured here.",
+        evidence=(
+            "the city's PVNC layer and Figure 16.37.020-1 traced beside the "
+            "city's Carver layer -- held as Happy Valley's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "gladstone_parking_exception_area",
         "site_fact",
         "The lot lies inside the Gladstone Town Center or within a quarter "
@@ -2297,6 +2312,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "fairview_outside_storefront_district",
     "gladstone_parking_exception_area",
     "gladstone_town_center",
+    "happy_valley_center_overlay",
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",

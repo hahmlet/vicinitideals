@@ -297,6 +297,21 @@ code:
   start: "OLD TOWN (OT) OVERLAY DISTRICT*"
   end: "LANDMARK REVIEW*"
   extraction: plain
+# Chapters 16.164-16.170, the landmark chapters (FOLLOWUPS 232, hv-trace-232,
+# 2026-11-29): Landmark Review, Designation, Alteration and Incentives. Read
+# whole. A designated landmark's demolition waits on the Landmarks Advisory
+# Board, which may approve, approve with conditions or deny it (16.168.010(2)),
+# on judgement standards (16.168.020). Designations are listed in the
+# Comprehensive Plan's Community Development Plan and on an official landmark
+# map (16.166.030(C)); neither is published, and the Sherwood 2040 plan
+# (Ord. 2021-012, Policy 1.8) asks for the 1989 survey to be updated "to
+# determine designated landmarks", so no list is held and no lot is placed.
+- id: "sdc.16.164.landmarks"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC Chapters 16.164-16.170 - Landmark Review, Designation, Alteration and Incentives"
+  start: "LANDMARK REVIEW*"
+  end: "RESOLUTION LIST"
+  extraction: plain
 # Ordinance 2022-004, "Amending Code Housing Choices", Exhibit 1 (the clean
 # text), as the city publishes it. The Municode PDF drops the pages that
 # carry 16.12.030 A and B and the second half of 16.14.030 A; this is the

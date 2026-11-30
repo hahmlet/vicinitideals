@@ -781,8 +781,11 @@ code:
 #     with public rights-of-way of 53 to 103 ft, trails, stubs and a park is
 #     required (16.36.030(A); 16.37.030(A) at 5 acres or more, and B holds a
 #     smaller site to the same 16.37.040 standards). The areas are drawn only
-#     on Figures 16.36.020-1 and 16.37.020-1 and are NOT TRACED: a lot inside
-#     either can still screen GREEN. Left for a tracing lane (hand-off).
+#     on Figures 16.36.020-1 and 16.37.020-1. Held since hv-trace-232
+#     (2026-11-29): drawn_areas.center_overlays (the city's PVNC layer, CR
+#     traced from its figure and held beside the city's CR layer) answers
+#     happy_valley_center_overlay, the qualified_by on quadplex_allowed in
+#     every zone that opens; an inside lot is YELLOW, never GREEN.
 - id: 16.21.district-administration
   url: https://ecode360.com/print/HA4934?guid=43524604
   title: HV LDC Chapter 16.21 - Land Use District Administration
@@ -801,6 +804,11 @@ code:
 - id: 16.37.carver-riverfront
   url: https://ecode360.com/print/HA4934?guid=43529955
   title: HV LDC Chapter 16.37 - Carver Riverfront Center Overlay Zone
+# FOLLOWUPS 232 (hv-trace-232, 2026-11-29): the master plan chapter 16.36.030(A)
+# and 16.37.030(A) send development in the PVNC and CR overlays to.
+- id: 16.65.master-plans
+  url: https://ecode360.com/print/HA4934?guid=43529979
+  title: HV LDC Chapter 16.65 - Master Plans
 - id: 16.67.plan-amendments
   url: https://ecode360.com/print/HA4934?guid=43529981
   title: HV LDC Chapter 16.67 - Comprehensive Plan Map, Specific Area Plans, Land Use District Map and Text Amendments
@@ -1218,6 +1226,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1446,6 +1462,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1672,6 +1696,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1898,6 +1930,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2115,6 +2155,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2332,6 +2380,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2638,6 +2694,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L37"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2905,6 +2969,14 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L37"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2996,6 +3068,14 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94-L95"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
     min_lot_sqft:
       value: 2000
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L271-L272"
@@ -3154,6 +3234,14 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94,L96"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
     min_lot_sqft:
       value: 3000
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L271,L273"
@@ -3316,6 +3404,14 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94,L97"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. 16.22.050(D)(2)(c), for "Attached
       # Single-Family Dwellings in the VTH District": "Hipped, gambrel, or
@@ -3647,6 +3743,14 @@ zones:
       # from the same table on 2026-09-08 as FU-10; the map spells it FU10.
       value: false
       quote: "or/clackamas/happy-valley/16.22/16.22.010.txt#L14,L16,L18-L34"
+      qualified_by:
+        # hv-trace-232 (FOLLOWUPS 232, 2026-11-29): inside the PVNC or CR
+        # overlay (drawn_areas.center_overlays) development needs a master
+        # plan or, in CR under five acres, a showing of 16.37.040's
+        # alignments; nothing here measures them, so an inside lot is held.
+        fact: happy_valley_center_overlay
+        cite: HVMC 16.37.020(A), 16.37.030(A)-(B) (CR applies to the area on Figure 16.37.020-1; development of five acres or more requires a master plan under Chapter 16.65 and 16.37.040, development under five acres must show compliance with 16.37.040's street, pedestrian corridor, Riverfront Trail and park alignments); the same for PVNC with no acreage floor at 16.36.020(A), 16.36.030(A), quoted on drawn_areas.center_overlays; and 16.65.060(C), a residential master plan keeps at least 20 percent useable open space
+        quote: "or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83"
       variants:
         # State law over the city's table (Steph 2026-09-30, FOLLOWUPS 21(b)):
         # ORS 197A.420(2) has a city over 1,000 inside Metro allow every
@@ -3992,6 +4096,38 @@ zones:
 # names; a pocket or an unencodable district gates ZONE_POCKET / ZONE_UNENCODABLE
 # in the copy instead of ZONE_NOT_ENCODED and folds away on the County copy
 # page.
+drawn_areas:
+  # hv-trace-232 (FOLLOWUPS 232, 2026-11-29). The two center overlays are
+  # drawn only on code figures (16.36.020(A), 16.37.020(A)); the zones are
+  # every block whose quadplex_allowed can open, each qualified_by this fact.
+  center_overlays:
+    condition: happy_valley_center_overlay
+    zones: [R40, R20, R15, R10, R8.5, R7, R5, MURS, SFA, MURA, VTH, FU10]
+    file: or/clackamas/happy-valley/center-overlays.geojson
+    source: >-
+      PVNC is the city's own layer, Pleasant_Valley_Downtown_Overlay
+      (services5.arcgis.com/fuVQ9NIPGnPhCBXp, item
+      9a64eac7c529491e80bbcfe642f1afe5, edited 2025-06-10), which matches
+      Figure 16.36.020-1. CR is traced from Figure 16.37.020-1 (ecode360
+      attachment HA4934--Image-9) and registered to the city's
+      Carver_Riverfront_Overlay layer (item fdc65b743f824f8386a51f55a4f9a0ab)
+      where the two agree; the layer is held beside the tracing because it
+      takes 14.2 acres in the north-west the figure leaves out and leaves out
+      3.5 acres by the OR 224 bridge the figure takes. Drawn provenance in
+      the file's source block.
+    quote: "or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L53,L71"
+    cite: HVMC 16.36.020(A), 16.36.030(A); 16.37.020(A), 16.37.030(A)-(B) (quoted on quadplex_allowed's qualified_by); 16.65.060(C)
+    note: >-
+      Inside either overlay development needs a master plan that meets
+      Chapter 16.65 and the overlay's alignment section (PVNC always, CR at
+      five acres or more), or in CR under five acres a showing of 16.37.040's
+      street, pedestrian corridor, Riverfront Trail and park alignments. The
+      rights-of-way (53 to 103 ft), corridors, trails, the park and 20
+      percent useable open space are ground nothing here measures, so an
+      inside lot is held YELLOW with FACT-HAPPY-VALLEY-CENTER-OVERLAY. A lot
+      at least 90 percent inside is in, at most 10 percent is out, and one an
+      edge cuts is unanswered and held the same way.
+
 zone_rulings:
   # MUR-M's three density tiers. Table 16.22.060-2 is headed "Development
   # Standards for MUR-M1, MUR-M2 and MUR-M3 Districts" and the MURM block's
