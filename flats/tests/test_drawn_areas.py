@@ -58,6 +58,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),
         # the complement of its shading (FOLLOWUPS 52, 2026-11-08).
         "fairview_outside_storefront_district",
+        # The Fuller Road Station Community, ZDO Map 1005-1's Station Area Boundary
+        # (FOLLOWUPS 229, clack-dedicate-229, 2026-11-29).
+        "fuller_road_station_community",
         "gladstone_parking_exception_area",
         "gladstone_town_center",
         # South Hillsboro's Town and Village Center Core Areas, Figure 12.65.930-A
@@ -107,6 +110,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # The South Hillsboro Plan District, 12.65.020.A, for 12.65.710's side and
         # rear windows (FOLLOWUPS 187, 2026-11-11).
         "south_hillsboro_plan_district",
+        # Sunnyside Village Resource Protection Areas, Map 10-SV-1 (ZDO 1002.09;
+        # FOLLOWUPS 229, 2026-11-29).
+        "sunnyside_village_resource_protection",
         "tigard_bridgeport_village",
         "troutdale_cfec_parking_area",
         "troutdale_town_center",

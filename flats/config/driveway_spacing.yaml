@@ -137,6 +137,19 @@ jurisdictions:
     # Class verbatim (the county's road inventory, county roads only). A
     # state highway or city street is not drawn and reads unread unless
     # Metro types it a minor residential street.
+    #
+    # 132ND AVENUE SOUTH OF SUNNYSIDE ROAD (FOLLOWUPS 229, 2026-11-29).
+    # Comprehensive Plan 10.MM.4.1: "No new residential driveway accesses
+    # shall be allowed on 132nd Avenue south of Sunnyside Road"
+    # (comp.10.sc-streets.txt#L3-L4). That whole stretch is one inventory
+    # line, RoadNo 22126, Class COLLECTOR (y 643,554 to 648,222 in EPSG:2913;
+    # Sunnyside Road crosses 132nd at y 648,217; the LOCAL line 22073 runs
+    # NORTH of Sunnyside, fetched 2026-11-29), so the collector row below
+    # already bars every frontage on it: a lot whose only frontage is that
+    # stretch is blocked, YELLOW with the access flag (the no-access pattern,
+    # rulings.yaml 2026-11-09-busy-road-driveway-spacing-yellow), and a lot
+    # with another street that clears takes its driveway there. Should the
+    # county ever reclass the line, the plan's ban would need its own row.
     classes:
       LOCAL: local
       CONNECTOR: connector

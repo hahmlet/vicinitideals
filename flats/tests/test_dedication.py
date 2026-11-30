@@ -1524,6 +1524,37 @@ def test_a_clackamas_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
     assert dedication.applies(CLACKAMAS)
 
 
+def test_a_cc_lot_inside_the_fuller_road_station_community_takes_type_d(rules) -> None:
+    """ZDO Map 1005-1's Station Area Boundary, traced (``drawn: true``): a CC
+    lot inside it builds its local streets to Figure 10-CRC-10's Type "D",
+    82 ft; outside, C110's URBAN COMMERCIAL 60 ft."""
+    outside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC"))
+    inside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC", ("fuller_road_station_community",)))
+    assert outside is not None and dict(outside.classes)["local"] == 30.0
+    assert inside is not None and dict(inside.classes)["local"] == 41.0
+    assert "82 '" in _clack_line("comp.10.crc10", 26)
+    area = json.loads(
+        (pathlib.Path(__file__).resolve().parents[1] / "config" / "areas" / "or" / "clackamas" / "_unincorporated"
+         / "fuller-road-station-community.geojson").read_text(encoding="utf-8")
+    )
+    assert area["source"]["drawn"] is True
+    assert area["crs"]["properties"]["name"].endswith("2913")
+
+
+def test_132nd_south_of_sunnyside_is_barred_by_its_collector_row() -> None:
+    """Comprehensive Plan 10.MM.4.1 bans new residential driveways on 132nd
+    Avenue south of Sunnyside Road. The county inventory classes that whole
+    stretch COLLECTOR, a class the spacing entry bars, so a lot fronting only
+    it is blocked (YELLOW with the access flag)."""
+    from flats.geom import driveway_spacing as ds
+
+    assert _clack_line("comp.10.sc-streets", 3).startswith("10.MM.4.1 No new residential driveway accesses")
+    assert _clack_line("comp.10.sc-streets", 4) == "Avenue south of Sunnyside Road."
+    entry = ds.load_rules()[CLACKAMAS]
+    assert entry.classes["COLLECTOR"] == "collector" and "collector" in entry.frontage
+    assert ds.chain_answer(400.0, [], "collector", entry) == ds.BLOCKED
+
+
 # --- the lot area the strip takes (FOLLOWUPS 77) ---------------------------
 
 

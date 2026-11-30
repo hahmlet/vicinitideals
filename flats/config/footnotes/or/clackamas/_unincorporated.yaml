@@ -2581,9 +2581,10 @@ notes:
 
   - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L62"
     digest: "119279a38694"
-    state: dismissed
+    state: unmeasured
+    fact: utility_easement
     reason: >-
-      the 8 ft public utility easement is IN ADDITION TO the right-of-way, so the width this value halves is unchanged by it. The easement itself is a separate charge on the lot, read and not encoded here (easements are the human-owned flats/config/easements.yaml; see the NOT ENCODED comment in the layer's road-dedication block)
+      the 8 ft public utility easement is IN ADDITION TO the right-of-way, and Roadway Standards 160.4(a) lays it "along the entire abutting right-of-way of all front lot lines" (roadway.160.txt#L24-L27); no county easement layer is held, so the easement waits on utility_easement and flats/config/easements.yaml answers it with an 8 ft street yard (coordinator-directed 2026-11-29, FOLLOWUPS 229). The width this value halves is unchanged by it
 
   - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L63"
     digest: "3483b6c4a813"
@@ -2607,4 +2608,4 @@ notes:
     digest: "b258bc412523"
     state: encoded
     encoded_as: >-
-      (defaults) row_to_centerline_local_ft, where a Comprehensive Plan figure prints a differing section: those are held as zone overrides of the same field (Sunnyside Village, the Station Community zone) and as named-street rows, each cited to its own figure. An R-zoned lot inside the Fuller Road Station Community on an unnamed local street is not held at Type D, because the Station Community boundary is a picture; recorded in the road-dedication hand-off
+      (defaults) row_to_centerline_local_ft, where a Comprehensive Plan figure prints a differing section: those are held as zone overrides of the same field (Sunnyside Village, the Station Community zone) and as named-street rows, each cited to its own figure. The Station Community's boundary (ZDO Map 1005-1) is traced, and a CC lot inside it takes Figure 10-CRC-10's section as a variant of the same field; no residential district lies inside it

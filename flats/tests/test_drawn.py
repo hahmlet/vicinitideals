@@ -107,6 +107,11 @@ def test_the_ledger_keeps_reporting_a_drawn_figure_rather_than_clearing_it() -> 
     assert set(ready.drawn) == {
         ("defaults", "parking_aisle_two_way_ft"),
         ("defaults", "parking_aisle_one_way_ft"),
+        # The collector and arterial rights-of-way, read off the Comprehensive
+        # Plan's Figure 5-1 cross-section pictures (FOLLOWUPS 229, 2026-11-29).
+        ("defaults", "row_to_centerline_collector_ft"),
+        ("defaults", "row_to_centerline_minor_arterial_ft"),
+        ("defaults", "row_to_centerline_major_arterial_ft"),
     }
     assert ready.unquoted == ()
     assert ready.stage != "unquoted"

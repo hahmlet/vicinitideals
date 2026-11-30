@@ -1355,10 +1355,12 @@ code:
 #        quadplex" (#L201), not one building. 1002.09 caps the disturbed area
 #        at 5,000 sq ft inside the VR-4/5 and VR-5/7 Resource Protection Areas
 #        of Map X-SV-1 (#L203-L207): not held; no VR lot is green today.
-#        Its successor, Map 10-SV-01 (Sunnyside Village Land Use Plan), was
-#        fetched 2026-11-29 (FOLLOWUPS 229): the text layer holds street
-#        names only and the resource areas are shading, so nothing is
-#        traced and a VR lot that opens is not held for the cap.
+#        Its successor, Map 10-SV-1 (Sunnyside Village Land Use Plan), was
+#        fetched 2026-11-29 (FOLLOWUPS 229) and its Resource Protection
+#        areas traced from the map's own clipping paths (drawn_areas
+#        sunnyside_village_resource_protection): a VR-4/5 or VR-5/7 lot
+#        inside one is held open on the cap (qualified_by on the zone's
+#        quadplex_allowed), a lot the edge cuts is unanswered.
 #   1004 Historic and Cultural Resources. Refers to 707 (zdo.1004.txt#L7);
 #        beyond it, protection of a resource "on or near the site" by
 #        restrictions that "may include" setbacks and buffers, and the County
@@ -1588,12 +1590,15 @@ defaults:
   #   132nd Avenue, no figure -- 10.MM.4 builds 132nd south of Sunnyside
   #     Road to Figure 10-SC-1, which dimensions no right-of-way
   #     (comp.10.sc1.txt#L20-L26): unstated, so the deepest.
-  # NOT ENCODED: the 8 ft public utility easement along every front lot
-  # line (roadway.160.txt#L24-L27; c110 #L62): easements are the
-  # human-owned flats/config/easements.yaml. Figure 10-SC-2 and the
+  # THE 8 FT PUBLIC UTILITY EASEMENT along every front lot line
+  # (roadway.160.txt#L24-L27; c110 #L62) is held in
+  # flats/config/easements.yaml at 8 ft on every street line, waiting on
+  # `utility_easement` (C110 note 6, footnotes register; coordinator-
+  # directed 2026-11-29). Figure 10-SC-2 and the
   # Sunnyside Village alley figure govern NEW streets only. The Fuller Road
   # Station Community's Type "D" local streets and Sunnyside Village's
-  # streets are held by zone below (SCMU; VR57, VR45, VA), and
+  # streets are held by zone below (SCMU; VR57, VR45, VA; CC inside the
+  # traced Station Area Boundary by variant), and
   # commercial zones take C110's URBAN COMMERCIAL row. Rural rows are
   # unused: no rural zone allows a quadplex. The lot-area denominator is
   # unaffected: LOT AREA is measured within lot lines (zdo.202), and the
@@ -1611,6 +1616,21 @@ defaults:
     url: https://dochub.clackamas.us/documents/drupal/fc5951b3-7eab-424c-a4d2-b484220a3ffb
     retrieved: '2026-11-29'
     quote: "or/clackamas/_unincorporated/roadway.225.txt#L7-L9,L48-L49"
+  # WHY THE RESIDENTIAL ROW, NOT THE WIDER COMMERCIAL ONE, on an R lot
+  # (coordinator, 2026-11-29: settle it from the text): a fourplex is middle
+  # housing, and urban unincorporated Clackamas is a Large City under OAR
+  # 660-046 ("unincorporated areas of counties within a metropolitan service
+  # district that are provided with sufficient urban services",
+  # or/oar.660-046-0020.txt#L72). Division 46 as LCDC adopted it on
+  # 2026-08-27, 660-046-0205(5): "A Large City may require applicants of
+  # Middle Housing to provide the same right-of-way dedications, frontage
+  # improvements, and connectivity standards that would apply to detached
+  # single-unit dwellings on the same Lot or Parcel"
+  # (or/oar.660-046.adopted-2026-08.txt#L596-L598). A house on an R lot
+  # dedicates to C110's residential section, so the quadplex does too. The
+  # subsection is new in the adoption (operative 2027-01-01; the rule in
+  # force today stops at (4)); the screen is built to the post-2027 law by
+  # standing ruling (rulings.yaml 2026-09-29-post-2027-world).
   row_to_centerline_local_ft:
     value: 54
     cite: Clackamas County Roadway Standard Drawing C110, Local/Connector Roadway Sections, URBAN right-of-way 54 ft
@@ -2885,6 +2905,14 @@ zones:
       # village zones in the same cell.
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      # ZDO 1002.09 (FOLLOWUPS 229): inside a Sunnyside Village Resource
+      # Protection Area a dwelling takes a Type I review and its buildings
+      # and yards must fit a 5,000 sq ft disturbed area. Nothing measures
+      # that area, so a lot inside the traced areas is held open.
+      qualified_by:
+        fact: sunnyside_village_resource_protection
+        cite: Clackamas ZDO 1002.09, Resource Protection Areas in the VR 4/5 and VR 5/7 Districts shown on the Sunnyside Village Land Use Plan Map, Type I review and a maximum disturbed area of 5,000 square feet containing all buildings and yard areas
+        quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L207"
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. Table 315-3, Building Design Standards, in
       # every column: "Hipped, gambrel, or gabled roofs are required. Flat
@@ -3032,6 +3060,14 @@ zones:
       # village zones in the same cell.
       value: true
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L9,L11-L22,L263-L274,L1074,L1076"
+      # ZDO 1002.09 (FOLLOWUPS 229): inside a Sunnyside Village Resource
+      # Protection Area a dwelling takes a Type I review and its buildings
+      # and yards must fit a 5,000 sq ft disturbed area. Nothing measures
+      # that area, so a lot inside the traced areas is held open.
+      qualified_by:
+        fact: sunnyside_village_resource_protection
+        cite: Clackamas ZDO 1002.09, Resource Protection Areas in the VR 4/5 and VR 5/7 Districts shown on the Sunnyside Village Land Use Plan Map, Type I review and a maximum disturbed area of 5,000 square feet containing all buildings and yard areas
+        quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L207"
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. Table 315-3, Building Design Standards, in
       # every column: "Hipped, gambrel, or gabled roofs are required. Flat
@@ -5919,13 +5955,24 @@ zones:
   CC:
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
-    # 54 ft URBAN row the residential districts take.
+    # 54 ft URBAN row the residential districts take. The CC land between 82nd
+    # Avenue and Fuller Road (Sectors 1 and 2 of Map 1005-1) lies in the Fuller
+    # Road Station Community, whose local streets are Type "D", 82 ft, as in
+    # SCMU: a `fuller_road_station_community` variant, answered by the traced
+    # Station Area Boundary (drawn_areas fuller_road_station_community).
     row_to_centerline_local_ft:
       value: 60
       cite: Clackamas County Roadway Standard Drawing C110, Local/Connector Roadway Sections, URBAN COMMERCIAL right-of-way 60 ft
       url: https://dochub.clackamas.us/documents/drupal/db482d80-83ae-4347-a179-4e147e3074a3
       retrieved: '2026-11-29'
       quote: "or/clackamas/_unincorporated/roadway.c110.txt#L33-L37,L46"
+      variants:
+        - value: 82
+          when: [fuller_road_station_community]
+          cite: Clackamas County Comprehensive Plan 10.Y.3 and Figure 10-CRC-10, Fuller Road Station Community Street Type "D", local connecting streets, Option 2 on-street diagonal parking, 82' right-of-way
+          url: https://dochub.clackamas.us/documents/drupal/78fd2c67-515a-431f-b032-c5a90aa90537
+          retrieved: '2026-11-29'
+          quote: "or/clackamas/_unincorporated/comp.10.crc10.txt#L22-L28,L33-L35"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -6524,6 +6571,57 @@ drawn_areas:
       usually the whole tax lot, so most lots are in or out; one the outline
       cuts through stays unanswered (UNKNOWN). The Barlow Road corridor is not
       in the layer and reaches no pod district (code-block note above zdo.707).
+
+  fuller_road_station_community:
+    condition: fuller_road_station_community
+    zones: [CC]
+    file: or/clackamas/_unincorporated/fuller-road-station-community.geojson
+    source: >-
+      Traced 2026-11-29 from the dash-dot Station Area Boundary of ZDO Map
+      1005-1, the Fuller Road Station Community regulating plan
+      (zdo-map-1005-1-fuller-road-regulating-plan.map-only.pdf), registered
+      to the county road centrelines and the MAX line (residuals 11 to 30 ft);
+      the same outline as Comprehensive Plan Map 10-CRC-1's Station Community,
+      which 1005.09 names. The county publishes no Station Community layer.
+      Drawn provenance in the file's source block.
+    quote: "or/clackamas/_unincorporated/1005/1005.09.txt#L3,L43-L44"
+    cite: Clackamas ZDO 1005.09 and Map 1005-1; Comprehensive Plan Map 10-CRC-1 and Figure 10-CRC-10
+    note: >-
+      The Station Community runs from 82nd Avenue to I-205 and from Johnson
+      Creek Boulevard to just north of Glencoe Road. Every SCMU lot is inside
+      it, and SCMU already takes the Type "D" local street (82 ft) outright;
+      the only other district with lots inside is CC, the 30 lots between
+      82nd Avenue and Fuller Road (Sectors 1 and 2), which take 82 ft for a
+      local street here against 60 ft elsewhere. No residential district
+      reaches it. A lot at least 90 percent inside is in, at most 10 percent
+      is out; the 7 CC slivers along the 82nd Avenue frontage that the line
+      cuts stay unanswered (FACT-FULLER-ROAD-STATION-COMMUNITY), never GREEN
+      on the narrower street.
+
+  sunnyside_village_resource_protection:
+    condition: sunnyside_village_resource_protection
+    zones: [VR57, VR45]
+    file: or/clackamas/_unincorporated/sunnyside-village-resource-protection.geojson
+    source: >-
+      Traced 2026-11-29 from Comprehensive Plan Map 10-SV-1, the Sunnyside
+      Village Land Use Plan Map (last amended 2014-10-13), the successor of
+      the Map X-SV-1 ZDO 1002.09 names: its "Resource Protection" hatch is
+      vector art clipped to each area, and the clipping paths are the areas,
+      registered to the county road centrelines (taxlot lines land a median
+      1.0 ft from the county's). The county publishes no layer. Drawn
+      provenance in the file's source block.
+    quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L205"
+    cite: Clackamas ZDO 1002.09; Comprehensive Plan Map 10-SV-1, Sunnyside Village Plan, Land Use Plan Map
+    note: >-
+      Eight polygons, 51.6 acres, along the creeks through the village. Of the
+      VR-5/7 lots near them 26 are wholly inside and 43 cut; of the VR-4/5
+      lots 12 and 14. A lot at least 90 percent inside holds
+      sunnyside_village_resource_protection and is held open on 1002.09's
+      5,000 sq ft disturbed area (quadplex_allowed's qualified_by); a lot
+      the edge cuts is unanswered (FACT-SUNNYSIDE-VILLAGE-RESOURCE-
+      PROTECTION); neither is GREEN. VA, the village's other district, is
+      not one 1002.09 names. Many of the lots inside are the subdivisions'
+      open-space tracts.
 
 neighbours:
   abuts_lower_density_zone:
