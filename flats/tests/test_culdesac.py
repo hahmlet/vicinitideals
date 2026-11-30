@@ -93,10 +93,11 @@ BY_REFERENCE = {("or/clackamas/happy-valley", "R20CC"): ("R20", 50)}
 
 #: Where the rows are printed: Happy Valley's three tables and Wilsonville's
 #: two notes, Tualatin's two tables, then the townhome rows beside them.
+#: (Wilsonville 4.127 note J moved one line with Supp. No. 7, 2026-11-29, FOLLOWUPS 218.)
 CUL_DE_SAC_LINES = (
-    "16.22.020.txt#L181", "16.22.030.txt#L176", "16.22.040.txt#L155", "4.124.txt#L122", "4.127.txt#L505-L506", "40.300.txt#L58", "41.300.txt#L59-L60", "58.800.txt#L11,L19-L21",
+    "16.22.020.txt#L181", "16.22.030.txt#L176", "16.22.040.txt#L155", "4.124.txt#L122", "4.127.txt#L506-L507", "40.300.txt#L58", "41.300.txt#L59-L60", "58.800.txt#L11,L19-L21",
 )
-TOWNHOME_LINES = ("16.22.020.txt#L183", "16.22.030.txt#L178", "16.22.040.txt#L157", "4.127.txt#L504", "#L196", "40.300.txt#L61", "41.300.txt#L54,L57")
+TOWNHOME_LINES = ("16.22.020.txt#L183", "16.22.030.txt#L178", "16.22.040.txt#L157", "4.127.txt#L505", "#L196", "40.300.txt#L61", "41.300.txt#L54,L57")
 
 
 # --- the bridge -------------------------------------------------------------

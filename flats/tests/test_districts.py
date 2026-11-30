@@ -628,6 +628,17 @@ RULINGS: dict[str, dict[str, str]] = {
         "SAP": "not-a-zone: a Specific Area Plan of the Villebois Village Master Plan (4.001 def. 301).",
         "SR": "overlay: a significant resource under the SROZ, 4.139.00 ('the significant resource (SR)').",
         "SRIR": "not-a-zone: a Significant Resource Impact Report (4.001 def. 290), an application document.",
+        # 2026-11-29, surfaced by Supp. No. 7 (FOLLOWUPS 218): the new 4.196
+        # variance text names FDA-H, and 4.132 relettered its sub-districts.
+        "FDA-H": (
+            "aliased: the Future Development Agricultural-Holding zone (4.120) "
+            "as the ordinance spells it; the map prints it with a plan letter "
+            "and the layer holds all five, FDAHC, FDAHI, FDAHP, FDAHR, FDAHV."
+        ),
+        "MS": (
+            "not-a-zone: Main Street, a Town Center sub-district (4.132, 'B. "
+            "Main Street (MS):'); the map zones the lot TC."
+        ),
     },
     "or/multnomah/_unincorporated": {
         # Three designations surfaced 2026-10-31 when FOLLOWUPS 73 batch 7 cut

@@ -111,14 +111,17 @@ def test_the_frog_pond_tables_point_at_their_own_notes(planning) -> None:
     still unanswered are a table title's superscript and a "feet4" whose notes
     are in a document this corpus does not hold -- the honest direction."""
     assert len(planning.markers) > 150
-    assert len(planning.unmarked) == 4
+    # Five since Supp. No. 7 (2026-11-29, FOLLOWUPS 218): 4.132's note 4 now
+    # reads "Reserved." and nothing in the table points at it any more.
+    assert len(planning.unmarked) == 5
     assert {m.mark for m in planning.unbodied} == {"21", "4"}
 
 
 def test_the_standards_that_were_hiding_in_the_lettered_notes(planning) -> None:
     """Table 8A's notes are the townhouse and quadplex lot standards, and
     nothing in the table cells says so except a letter."""
-    text = {b.mark: b.text for b in planning.bodies if 7237 < b.line < 7280}
+    # Lines as of Supp. No. 7 (2026-11-29, FOLLOWUPS 218).
+    text = {b.mark: b.text for b in planning.bodies if 7290 < b.line < 7330}
     assert "minimum lot size in all sub-districts is 1,500 square feet" in text["B"]
     assert "quadplexes and cottage clusters is 7,000 square feet" in text["C"]
     assert "minimum lot width is 20 feet" in text["I"]
@@ -133,9 +136,10 @@ def test_a_note_welded_to_its_first_word_is_still_a_note(planning) -> None:
     note 2, and it read as the tail of note 1 -- one body, one ruling, and a
     parking standard nobody could rule on separately. Parking is a standard
     this screen does read."""
-    parking = {b.line: b.text for b in planning.bodies if 5289 < b.line < 5293}
-    assert parking[5290] == "1/1,000 sf min. for court facilities"
-    assert parking[5291].startswith("No additional off-street parking")
+    # Lines as of Supp. No. 7 (2026-11-29, FOLLOWUPS 218).
+    parking = {b.line: b.text for b in planning.bodies if 5339 < b.line < 5343}
+    assert parking[5340] == "1/1,000 sf min. for court facilities"
+    assert parking[5341].startswith("No additional off-street parking")
 
 
 def test_and_the_lake_oswego_height_exceptions_it_also_found(store) -> None:
@@ -156,6 +160,6 @@ def test_every_wilsonville_note_that_governs_a_value_is_ruled() -> None:
     gate is a ratchet: nothing in the corpus may be blocked when the suite
     runs."""
     ruled = {row.quote for row in dispositions(WILSONVILLE) if row.state != "unread"}
-    assert f"{WILSONVILLE}/4/4.125.txt#L377" in ruled  # 4.planning.txt L5290, cut
-    assert f"{WILSONVILLE}/4/4.125.txt#L378" in ruled  # 4.planning.txt L5291
+    assert f"{WILSONVILLE}/4/4.125.txt#L377" in ruled  # 4.planning.txt L5340, cut
+    assert f"{WILSONVILLE}/4/4.125.txt#L378" in ruled  # 4.planning.txt L5341
     assert not [row for row in qualified() if row.blocking]
