@@ -1225,6 +1225,64 @@ datasets:
       pond types only: Riverine is the channel and Lake open water, both read
       through the stream maps and FEMA already.
 
+  overlay_nhd_flowline_canby:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Canby)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.72, 45.24, -122.655, 45.30]
+    serves: [or/clackamas/canby]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). The federal stream map for a city
+      with no stream layer of its own, read as a flag (overlays.yaml
+      nhd_flowline_canby). Streams, river paths and connectors; asked for by
+      the city's box, padded about 400 m.
+
+  overlay_nhd_flowline_sandy:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Sandy)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.31, 45.375, -122.22, 45.43]
+    serves: [or/clackamas/sandy]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). Buffered 80 ft for SDC 17.60.30 A.1
+      (overlays.yaml nhd_flowline_sandy).
+
+  overlay_nhd_flowline_estacada:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Estacada)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.36, 45.275, -122.305, 45.32]
+    serves: [or/clackamas/estacada]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). Currin Creek buffered 70 ft for EMC
+      16.16.040 M.1 (overlays.yaml estacada_currin_creek); every other stream
+      where it crosses or touches the lot (nhd_flowline_estacada).
+
+  overlay_nhd_river_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.72, 45.24, -122.22, 45.43]
+    serves: [or/clackamas/canby, or/clackamas/sandy, or/clackamas/estacada]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). The rivers too wide for a line, as
+      their area polygons (StreamRiver), for the three cities above.
+
   overlay_hillsboro_snro:
     kind: arcgis
     label: Hillsboro Significant Natural Resources Overlay

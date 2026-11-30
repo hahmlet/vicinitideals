@@ -432,6 +432,48 @@ PERMITS: tuple[Permit, ...] = (
         "CDC 410-4.1 B (an engineering geology report before the development application on "
         "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
     ),
+    # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
+    # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
+    Permit(
+        "nhd_flowline_canby",
+        "a stream on the federal stream map (Canby's own riparian and wetland overlays are "
+        "not read)",
+        "CMC 16.12.010 lists the Wetland (WO) and Riparian (RO) overlays, whose chapters are "
+        "not stored; the stream line crosses or touches the lot",
+    ),
+    Permit(
+        "nhd_flowline_sandy",
+        "within 80 ft of a stream on the federal stream map (Sandy's stream setback, where its "
+        "flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1-2 (80 ft from the top of bank of a fish-bearing stream, 50 ft of "
+        "another perennial one), inside the FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "sandy_nhd_river_area",
+        "within 80 ft of a river's area on the federal stream map (Sandy's stream setback, "
+        "where its flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1 (80 ft from the top of bank of a fish-bearing stream), inside the "
+        "FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "estacada_currin_creek",
+        "within 70 ft of Currin Creek on the federal stream map (Estacada allows no structure "
+        "there)",
+        "EMC 16.16.040 M.1 and 16.25.050: no structure within 70 ft of the mean high water "
+        "line of Currin Creek",
+    ),
+    Permit(
+        "nhd_flowline_estacada",
+        "a stream on the federal stream map",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
+    ),
+    Permit(
+        "nhd_river_area",
+        "a river's area on the federal stream map",
+        "Canby's riparian and wetland overlays (CMC 16.12.010) are not read; Estacada states no "
+        "width outside Currin Creek; the river's area touches the lot",
+    ),
 )
 
 BY_KEY: Mapping[str, Permit] = {p.key: p for p in PERMITS}

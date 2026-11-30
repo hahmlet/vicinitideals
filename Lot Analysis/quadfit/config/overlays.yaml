@@ -988,6 +988,94 @@ overlays:
     coverage:
       sandy: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; the FSH ground the city's zoning map adds (17.60.10 A) is not held, so it is not carved"}
 
+  # ---------------- Federal stream map (FOLLOWUPS 207 item 2) -----------------
+  # Canby, Sandy and Estacada publish no stream layer of their own, so until
+  # 2026-11-29 a lot a creek runs through graded there with no stream check
+  # but the state wetland maps and FEMA. USGS's National Hydrography Dataset
+  # (high resolution, 1:24,000; s0_acquire overlay_nhd_*) is laid over those
+  # three only, as a FLAG: a closer look, never a carve, because the line is
+  # a channel's centre at map scale and no code measures from it. A buffer is
+  # used only where the city's own code states one; elsewhere the lot is
+  # flagged where the line (or the river's area) crosses or touches it.
+  # Measured from the centreline, a width stated from the top of bank or the
+  # high-water line falls short by half the channel's width: the under-reach
+  # each grade records. A whole river is held as its area polygon, so the
+  # bank of the Willamette, Molalla, Pudding or Clackamas is the polygon's
+  # edge rather than a line in mid-channel.
+  - key: nhd_flowline_canby
+    name: "Canby stream on the federal map (NHD) -- the city's riparian and wetland overlays are not read"
+    action: flag
+    buffer_ft: 0
+    jurisdictions: [canby]
+    citation: "Canby CMC 16.12.010 lists a Wetland overlay (WO) and a Riparian overlay (RO) among its overlay zones (flats/provenance/docs/or/clackamas/canby/cmc.16.12.010.txt#L35,L37); neither chapter nor its map is stored, so the width either reaches is unread and the lot the stream line crosses or touches is a closer look. The stored chapters state no stream setback (whole-store grep 2026-11-29; the one stream sentence is the North Redwood park corridor along Willow Creek, a land-division dedication, cmc.16.13.010.txt#L41)"
+    confidence: needs_verification
+    coverage:
+      canby: {grade: C, note: "NHD HR flowlines (streams, river paths, connectors) at 1:24,000 with no buffer: under-reaches whatever width the unread RO and WO chapters set, and the line is the channel's centre. FOLLOWUPS 207 item 2"}
+  # Sandy states its widths: 80 ft from the top of bank of Tickle Creek and
+  # other fish-bearing streams, 50 ft along other perennial streams (SDC
+  # 17.60.30 A.1-2). Which streams carry fish is not on the federal map, so
+  # every stream is read at the wider 80. The setbacks bind inside the FSH
+  # overlay district alone (17.60.10 A), whose zoning-map ground is not held
+  # (sandy.yaml), so the flag says the district may reach the lot; it does
+  # not say it does.
+  - key: nhd_flowline_sandy
+    name: "Sandy stream setback on the federal map (NHD) -- 80 ft from the top of bank of a fish-bearing stream (SDC 17.60.30 A.1)"
+    action: flag
+    buffer_ft: 80
+    jurisdictions: [sandy]
+    citation: "Sandy SDC 17.60.30 A: 'Eighty feet from the top of bank of Tickle Creek and other fish-bearing streams'; 'Fifty feet from the top of bank along other perennial streams'; 17.60.10 A: the FSH overlay district is the ground on the City of Sandy Zoning Map and FEMA's special flood hazard areas, and 'This chapter does not regulate lots or parcels entirely outside the FSH Overlay District'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L336,L340,L62"
+    confidence: needs_verification
+    coverage:
+      sandy: {grade: C, note: "NHD HR flowlines buffered 80 ft, the wider of the two stated widths since fish use is not mapped here. Measured from the centreline, not the top of bank, so it falls short by half the channel's width; the FSH zoning-map ground that decides whether the setback binds is not held. FOLLOWUPS 207 item 2"}
+  - key: sandy_nhd_river_area
+    source: nhd_river_area
+    name: "Sandy stream setback from a river's area on the federal map (NHD) -- 80 ft (SDC 17.60.30 A.1)"
+    action: flag
+    buffer_ft: 80
+    jurisdictions: [sandy]
+    citation: "Sandy SDC 17.60.30 A.1: 'Eighty feet from the top of bank of Tickle Creek and other fish-bearing streams'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L336"
+    confidence: needs_verification
+    coverage:
+      sandy: {grade: C, note: "NHD HR StreamRiver area polygons buffered 80 ft from their edge, the bank at map scale. FOLLOWUPS 207 item 2"}
+  # Estacada states one width: no structure within 70 ft of the mean high
+  # water line of Currin Creek, in R-1 (EMC 16.16.040 M.1) and in NCR
+  # (16.25.050). The ban is a no-build, but the federal line is the creek's
+  # centre, not its high-water line, so it is a flag here rather than a carve
+  # on a line nobody measures from. It applies by its words in R-1 and NCR;
+  # an overlay cannot be scoped to a zone, so a lot of another zone within 70
+  # ft is a closer look it may not need (never a pass it should not have).
+  # Every other stream is flagged where it crosses or touches the lot.
+  - key: estacada_currin_creek
+    source: nhd_flowline_estacada
+    name: "Estacada Currin Creek -- no structure within 70 ft of its mean high water line (EMC 16.16.040 M.1, 16.25.050)"
+    action: flag
+    buffer_ft: 70
+    keep_where: {gnis_name: ["Currin Creek"]}
+    jurisdictions: [estacada]
+    citation: "Estacada EMC 16.16.040 (R-1) and 16.25.050 (NCR): 'Development of structures within seventy (70) feet of the mean high water line of Currin Creek is prohibited.' flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118; flats/provenance/docs/or/clackamas/estacada/16.25/16.25.050.txt#L75"
+    confidence: needs_verification
+    coverage:
+      estacada: {grade: C, note: "the NHD HR Currin Creek flowlines buffered 70 ft. Measured from the centreline, not the mean high water line, so it falls short by half the channel's width; a flag and not a carve for that reason (estacada.yaml left the buffer uncarved 2026-10-07). FOLLOWUPS 207 item 2"}
+  - key: nhd_flowline_estacada
+    name: "Estacada stream on the federal map (NHD) -- the line crosses or touches the lot"
+    action: flag
+    buffer_ft: 0
+    jurisdictions: [estacada]
+    citation: "Estacada states a stream width for Currin Creek alone (EMC 16.16.040 M.1, flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118); its wetland chapter (16.56) is the National Wetlands Inventory the statewide layer applies. A stream through the lot is still a closer look: work in the channel is state removal-fill (resource_overlays._STATE_FILL)"
+    confidence: needs_verification
+    coverage:
+      estacada: {grade: C, note: "NHD HR flowlines with no buffer: the lot the line crosses or touches. FOLLOWUPS 207 item 2"}
+  - key: nhd_river_area
+    name: "River area on the federal map (NHD) -- the Willamette, Molalla and Pudding banks at Canby, the Clackamas at Estacada"
+    action: flag
+    buffer_ft: 0
+    jurisdictions: [canby, estacada]
+    citation: "Canby: CMC 16.12.010 lists the Wetland (WO) and Riparian (RO) overlays (flats/provenance/docs/or/clackamas/canby/cmc.16.12.010.txt#L35,L37), whose chapters are not stored. Estacada: no stated width outside Currin Creek (flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118). The lot the river's area touches is a closer look"
+    confidence: needs_verification
+    coverage:
+      canby: {grade: C, note: "NHD HR StreamRiver area polygons; the lot the river's area touches. FOLLOWUPS 207 item 2"}
+      estacada: {grade: C, note: "NHD HR StreamRiver area polygons; the lot the river's area touches. FOLLOWUPS 207 item 2"}
+
   # ---------------- West Linn -----------------------------------------------
   # The most detailed environmental code in the corpus, and it answers cleanly.
   # CDC 32.030 strictly prohibits development within a Water Resource Area, and
