@@ -168,8 +168,16 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     ("Larger minimum setbacks in overlay zone and plan district supersede
     this setback"), held as setback_scenic_corridor_ft 20 taken per street
     line as the larger of it and the line's own setback.
+
+    95 -> 104 on 2026-11-29 (FOLLOWUPS 201 footnote-scope hunt): notes already
+    carried but ledgered as dismissed, and two newly carried. Troutdale six
+    (3.130 notes on the driveway-access 20 and 18 ft yards, two sentences
+    printed in 3.130.A/B/C and 3.230.B; the 18 is now carried on HDR, MU-1 and
+    MU-2), Gresham 4.0420 note 3 (RTC Stark frontage), Happy Valley 16.22.050
+    note 8 (MUR-A unit-lot height 45, new) and Cornelius 18.70.050 note 1 (CR
+    min lot qualified on flag lots).
     """
-    assert len(rows) == 95
+    assert len(rows) == 104
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

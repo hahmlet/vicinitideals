@@ -1171,8 +1171,20 @@ zones:
           when: [multi_story, abuts_nonresidential_zone]
           quote: "or/multnomah/troutdale/3.zoning-districts.txt#L684,L703,L750-L751"
     setback_street_side_ft:
-      value: 0
+      # "0 or 18, see note 1": "Street side yard setback is 18 feet if
+      # driveway access is taken from street side yard". RE-READ 2026-11-29
+      # (FOLLOWUPS 201 footnote hunt, 4.10): the screen places a corner lot's
+      # driveway on the side street unless the front is the quieter street
+      # (rulings.yaml 2026-10-05-corner-access-quieter-front), so the
+      # eighteen is carried; an alley behind leaves the zero.
+      value: 18
+      cite: TDC 3.230.B, residential uses, Street side yard "0 or 18", note 1, 18 feet if driveway access is taken from street side yard
       quote: "or/multnomah/troutdale/3/3.230.txt#L25,L42-L43,L53-L54"
+      variants:
+        - value: 0
+          when: [alley_at_rear]
+          cite: TDC 3.230.B, residential uses, Street side yard 0; the driveway is taken from the alley, not the street side yard
+          quote: "or/multnomah/troutdale/3/3.230.txt#L25,L42-L43"
     max_height_ft:
       value: 35
       quote: "or/multnomah/troutdale/3/3.230.txt#L25,L48"
@@ -1513,15 +1525,20 @@ zones:
           when: [multi_story, abuts_nonresidential_zone]
           quote: "or/multnomah/troutdale/3.zoning-districts.txt#L684,L703,L750-L751"
     setback_street_side_ft:
-      # "0 or 18, see note 1", and note 1 reads "Street side yard setback is 18
-      # feet if driveway access is taken from street side yard". That trigger
-      # is a design election rather than a fact about the lot -- where the
-      # driveway goes is decided when the pod is placed, not by the parcel --
-      # so the stated standard of zero is the base and the eighteen is a cost
-      # of one particular access layout. Recorded here because a corner lot in
-      # MU-2 whose only workable access is off the side street pays it.
-      value: 0
+      # "0 or 18, see note 1": "Street side yard setback is 18 feet if
+      # driveway access is taken from street side yard". RE-READ 2026-11-29
+      # (FOLLOWUPS 201 footnote hunt, 4.10): the screen places a corner lot's
+      # driveway on the side street unless the front is the quieter street
+      # (rulings.yaml 2026-10-05-corner-access-quieter-front), so the
+      # eighteen is carried; an alley behind leaves the zero.
+      value: 18
+      cite: TDC 3.230.B, residential uses, Street side yard "0 or 18", note 1, 18 feet if driveway access is taken from street side yard
       quote: "or/multnomah/troutdale/3/3.230.txt#L25,L42-L43,L53-L54"
+      variants:
+        - value: 0
+          when: [alley_at_rear]
+          cite: TDC 3.230.B, residential uses, Street side yard 0; the driveway is taken from the alley, not the street side yard
+          quote: "or/multnomah/troutdale/3/3.230.txt#L25,L42-L43"
     max_height_ft:
       value: 35
       quote: "or/multnomah/troutdale/3/3.230.txt#L25,L48"
@@ -2655,14 +2672,26 @@ zones:
         - value: 0
           when: [unit_lots, troutdale_town_center, alley_at_rear]
           quote: "or/multnomah/troutdale/3/3.130.txt#L56,L58-L59,L65"
-    # "10 or 18, see note 3": eighteen only "if driveway access is taken from
-    # street side yard", a choice made when the pod is placed (MU-2 reads the
-    # same note the same way).
+    # "10 or 18, see note 3": eighteen "if driveway access is taken from
+    # street side yard". RE-READ 2026-11-29 (FOLLOWUPS 201 footnote hunt,
+    # 4.8): this had read the eighteen as a choice made when the pod is
+    # placed, but the screen does not choose -- a corner lot takes its
+    # driveway off the side street unless the front is the quieter street
+    # (rulings.yaml 2026-10-05-corner-access-quieter-front), and the street
+    # side yard binds only a corner lot. So the eighteen is carried, as the
+    # Town Center columns below already do; an alley behind takes the
+    # driveway off both streets and leaves the ten. A corner lot whose front
+    # is the quieter street pays eighteen it would not owe, which is the safe
+    # way to be wrong.
     setback_street_side_ft:
-      value: 10
-      cite: TDC 3.130.C, townhouse dwellings, Street side yard (HDR)
+      value: 18
+      cite: TDC 3.130.C, townhouse dwellings, Street side yard (HDR) "10 or 18", note 3, 18 feet if driveway access is taken from street side yard
       quote: "or/multnomah/troutdale/3/3.130.txt#L56,L58-L59,L68-L69,L82"
       variants:
+        - value: 10
+          when: [alley_at_rear]
+          cite: TDC 3.130.C, townhouse dwellings, Street side yard (HDR) 10; the driveway is taken from the alley, not the street side yard
+          quote: "or/multnomah/troutdale/3/3.130.txt#L56,L58-L59,L68-L69"
         # The Town Center columns: "10 or 20 see note 2" for the quadplex and
         # "0 or 18" (note 3) for the townhouse, the larger figure "if driveway
         # access is taken from street side yard". Outside the Town Center
