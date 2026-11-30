@@ -85,6 +85,7 @@ from flats.fit.frontage import (
     _runs,
     _streets_of_run,
     building_runs_bounded,
+    drive_street_crossed,
     parking_share_bounded,
     side_street_takes_drive,
     street_chains,
@@ -4979,6 +4980,20 @@ def _screen_on(
                     parking_frontage_share_most_pct=share[2],
                     parking_frontage_run_most_ft=share[3],
                 )
+                result = screen(
+                    got, facts, design, fit, policy=policy, relief=relief, config=config
+                )
+        if (
+            "driveway_frontage_share" in result.unchecked
+            and facts.drive_street_index is None
+            and any(f.code == "MEASURE-DRIVE-STREET" for f in result.flags)
+        ):
+            # The driveway clears the cap on a longer street and not on the
+            # shortest (FOLLOWUPS 100(a)): find the street the drawn drive
+            # crosses and screen again on it.
+            crossed = drive_street_of(here, streets, design, got, fit, fitter, env)
+            if crossed is not None and _same_streets(streets, facts.street_lines_ft):
+                facts = dataclasses.replace(facts, drive_street_index=crossed)
                 result = screen(
                     got, facts, design, fit, policy=policy, relief=relief, config=config
                 )
@@ -10127,6 +10142,38 @@ def parking_frontage(
     return parking_share_bounded(
         here.lot_geom, streets, drawn.rows, drawn.building, front_deg=front_deg
     )
+
+
+def drive_street_of(
+    here: QuadfitLot,
+    streets: LotEdges | None,
+    design: Design,
+    got: ZoneResolution,
+    fit: Fit,
+    fitter: Fitter,
+    env: Envelope,
+) -> int | None:
+    """The street the drawn driveway crosses, as an index in
+    :func:`flats.fit.frontage.street_chains` order of ``streets``
+    (:func:`flats.fit.frontage.drive_street_crossed`, FOLLOWUPS 100(a)), or
+    None where it cannot be measured: no lot polygon, a court beside the
+    building or a column along an alley (no lane is drawn to a street), no
+    drawing, or a drive that does not meet one street line alone.
+
+    The plan is drawn as :func:`parking_frontage` draws it, so the drive
+    measured is the one on the plan the screen answered.
+    """
+    if here.lot_geom is None or streets is None or here.edges is None:
+        return None
+    if not fit.fits or fit.beside or fit.column:
+        return None
+    street = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges.of_class(EdgeClass.front))
+    if not street:
+        return None
+    drawn = _court_drawn(here, design, got, fit, fitter, env, street)
+    if drawn is None or drawn.lane is None:
+        return None
+    return drive_street_crossed(here.lot_geom, streets, drawn.approach, drawn.lane)
 
 
 def share_band(got: ZoneResolution) -> float | None:
