@@ -4654,3 +4654,132 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-gladstone-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Gladstone prints its only step, porch and deck allowance into a setback
+    under the accessory-structure sections (GMC 17.10.030(4), 17.12.030,
+    17.14.030). Does it cover a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Gladstone: the precast steps keep out of
+    every required setback, as since step-setbacks (2026-11-27). No screen
+    change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-happy-valley-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Happy Valley prints its only deck and stair allowance into a setback
+    under the accessory-structure section (HVMC 16.44.055.F). Does it cover
+    a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Happy Valley: the precast steps keep out of
+    every required setback. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-cornelius-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: cornelius
+    zones: [R-7, R-10, CR]
+  question: >-
+    Cornelius R-7, R-10 and CR reach CMC 18.150.010(E) (decks, porches and
+    steps in a residential yard) only through their accessory-structure
+    provisions. Does it cover a home's front steps there (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    R-7, R-10 and CR keep every setback whole for the precast steps. A-2,
+    whose setbacks apply "Except as provided in CMC 18.150.010", keeps its
+    rows. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-estacada-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada prints its only deck, porch and step allowance into a setback
+    under the accessory-structure section (EMC 16.60.030(3)). Does it cover
+    a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Estacada: the precast steps keep out of every
+    required setback. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-wood-village-precast-steps-attached
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: wood-village
+    zones: [LR 7.5, LR 12, MR 2, MR 4, TC]
+  question: >-
+    WVDC 210.330(C)(1), 220.330(B)(1) and 235.320(B)(1) let uncovered
+    stairways "which are attached to the building" into the setbacks. Do
+    factory precast steps set tight against the wall count as attached
+    (FOLLOWUPS 214)?
+  ruling: >-
+    "Yes, count as attached".
+  effect: >-
+    The precast steps take Wood Village's stair allowance: in LR 7.5, LR 12,
+    MR 2 and MR 4, 5' into the front and 2 1/2 feet into a side or rear
+    setback (the street side of a corner lot stays whole); in TC, twenty
+    percent of any setback's depth, never within three feet of a lot line.
+    Rows wv-210.330.C.1, wv-220.330.B.1, wv-235.320.B.1.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 2
+  encoded_in:
+    - flats/config/step_projections.yaml
+    - flats/rules/step_projections.py
+- id: 2026-11-30-happy-valley-center-overlays-green-flag
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Inside Happy Valley's Pleasant Valley Neighborhood Center and Carver
+    Riverfront Center overlays (HVMC 16.36, 16.37) development needs a
+    master plan, or in Carver under five acres a showing of the overlay's
+    alignments; whether state middle-housing law (OAR 660-046) lets a
+    fourplex on an existing lot skip it reads unclear. Is a lot there held
+    YELLOW, or GREEN with a flag (FOLLOWUPS 232)?
+  ruling: >-
+    "Green with a warning".
+  effect: >-
+    A lot inside either overlay, or one the overlay's line cuts, is no
+    longer held YELLOW for the master-plan / center-plan requirement alone:
+    it keeps the colour its other checks give and carries
+    HAPPY-VALLEY-CENTER-PLAN (severity 2, below the yellow line), the
+    2026-10-15-clear-objective-green-flag pattern. quadplex_allowed is no
+    longer qualified_by happy_valley_center_overlay; the screen raises the
+    flag from the drawn area (AREA_FLAGS). A lot with any other hold keeps
+    its colour.
+  source: Steph 2026-11-30 (chat), the hv-trace-232 hand-off and FOLLOWUPS 232's OAR 660-046 reading
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/happy-valley.yaml
+    - flats/config/flags.yaml
+    - flats/score/screen.py
+    - app/api/routers/ui_flats.py

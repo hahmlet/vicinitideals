@@ -1319,7 +1319,9 @@ _C: tuple[ConditionDef, ...] = (
         "each drawn only on a code figure. Development there needs a master "
         "plan (16.65: street, corridor, trail and park alignments, 20 percent "
         "useable open space) or, in Carver under five acres, a showing of "
-        "compliance with those alignments, none of which is measured here.",
+        "compliance with those alignments, none of which is measured here. "
+        "Steph 2026-11-30: the answer only carries HAPPY-VALLEY-CENTER-PLAN, "
+        "below the yellow line, so no standard leans on it.",
         evidence=(
             "the city's PVNC layer and Figure 16.37.020-1 traced beside the "
             "city's Carver layer -- held as Happy Valley's drawn_areas"

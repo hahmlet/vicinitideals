@@ -412,10 +412,19 @@ ACTIVE_USE_ILLUSTRATIVE = "ACTIVE_USE_ILLUSTRATIVE"
 #: standards turn on the traced core carries the flag, inside, outside or
 #: cut, and keeps its colour (FOLLOWUPS 147).
 CENTER_CORE_ILLUSTRATIVE = "CENTER_CORE_ILLUSTRATIVE"
+#: The lot lies in Happy Valley's Pleasant Valley Neighborhood Center or
+#: Carver Riverfront Center overlay (HVMC 16.36, 16.37), or its line cuts
+#: the lot: development there needs a master plan (16.65) or, in Carver under
+#: five acres, a showing of 16.37.040's alignments, none of it measured here.
+#: Steph 2026-11-30: "Green with a warning" -- GREEN WITH A FLAG, below the
+#: yellow line (HAPPY-VALLEY-CENTER-PLAN, FOLLOWUPS 232); a lot any other
+#: hold keeps off GREEN keeps its colour.
+HAPPY_VALLEY_CENTER_PLAN = "HAPPY_VALLEY_CENTER_PLAN"
 #: Site facts a traced area answers whose only rule here is a record below
 #: the yellow line: the fact holding raises the flag and moves no colour.
 AREA_FLAGS: dict[str, tuple[str, str]] = {
     "bethany_asc_1": ("BETHANY-ASC1-PD-CONDITIONS", BETHANY_ASC1_PD),
+    "happy_valley_center_overlay": ("HAPPY-VALLEY-CENTER-PLAN", HAPPY_VALLEY_CENTER_PLAN),
     "raleigh_hills_asc_u": ("RALEIGH-HILLS-ASC-U-CASE-74-96C", RALEIGH_HILLS_ASC_U),
     "hillsboro_active_use_street": ("HILLSBORO-ACTIVE-USE-MAP-ILLUSTRATIVE", ACTIVE_USE_ILLUSTRATIVE),
 }

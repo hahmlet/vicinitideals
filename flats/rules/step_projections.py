@@ -61,8 +61,12 @@ _PAREN = re.compile(r"\s*\(\s*\d+(?:\.\d+)?\s*[½¼¾]?\s*\)")
 _AND_HALF = re.compile(r"^([a-z-]+) and one-half(?=[\s(])")
 _FRACTION = {"½": 0.5, "¼": 0.25, "¾": 0.75}
 _NUMBER = r"(\d+(?:\.\d+)?)(?:\s*-\s*(\d+)/(\d+)|\s*([½¼¾]))?"
-_LENGTH = re.compile(rf"^(?:{_NUMBER}|([a-z-]+?))[\s-]*(feet|foot|ft\.?|inches|inch|in\.?)$")
-_SHARE = re.compile(r"^(\d+(?:\.\d+)?)\s*percent of the depth of the setback$")
+#: The unit: a word, or the foot mark a code prints after a figure ("5'",
+#: Wood Village 210.330(C)(1)).
+_LENGTH = re.compile(rf"^(?:{_NUMBER}|([a-z-]+?))[\s-]*(feet|foot|ft\.?|inches|inch|in\.?|'|’)$")
+#: "20 percent of the depth of the setback"; "twenty (20) percent of its
+#: depth" (Wood Village 235.320(B)(1)), the parenthesised numeral dropped.
+_SHARE = re.compile(r"^(\d+(?:\.\d+)?|[a-z-]+)\s*percent of (?:the depth of the setback|its depth)$")
 
 
 def _number(m: re.Match[str], first: int) -> float:
@@ -135,8 +139,14 @@ def _allowance(spec: Mapping[str, Any]) -> Allowance:
         text = str(into).strip().lower()
         if text == ENTIRE:
             entire = True
-        elif (m := _SHARE.match(text)) is not None:
-            share = float(m.group(1)) / 100.0
+        elif (m := _SHARE.match(_PAREN.sub("", text))) is not None:
+            n = m.group(1)
+            if n[0].isdigit():
+                share = float(n) / 100.0
+            elif n in _WORDS:
+                share = _WORDS[n] / 100.0
+            else:
+                raise ValueError(f"not a number: {n!r}")
         else:
             into_ft = length_ft(text)
     return Allowance(entire, into_ft, share, None if line is None else length_ft(str(line)), printed)

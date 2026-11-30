@@ -44,6 +44,7 @@ def _kept_on(jurisdiction, zone, risers, observed):
 @pytest.mark.parametrize(("printed", "ft"), [
     ("2-1/2 feet", 2.5), ("30 inches", 2.5), ("three feet", 3.0), ("three-foot", 3.0), ("2½ ft.", 2.5),
     ("36 in", 3.0), ("24 inches", 2.0), ("5 ft.", 5.0), ("4 feet", 4.0), ("thirty-six inches", 3.0),
+    ("5'", 5.0), ("2 ½ feet", 2.5),
 ])
 def test_a_printed_length_reads_as_printed(printed, ft) -> None:
     assert sp.length_ft(printed) == pytest.approx(ft)
@@ -61,7 +62,7 @@ ROWS = sp.rows()
 def test_the_file_holds_the_cities_read() -> None:
     assert {r.jurisdiction for r in ROWS} == {
         "or/multnomah/portland", "or/multnomah/_unincorporated", "or/multnomah/gresham",
-        "or/multnomah/troutdale", "or/multnomah/fairview", "or/washington/_unincorporated",
+        "or/multnomah/troutdale", "or/multnomah/fairview", "or/multnomah/wood-village", "or/washington/_unincorporated",
         "or/washington/beaverton", "or/washington/hillsboro", "or/washington/cornelius",
         "or/washington/tigard", "or/washington/durham", "or/washington/king-city", "or/washington/sherwood",
         "or/clackamas/milwaukie", "or/clackamas/sandy", "or/clackamas/_unincorporated", "or/clackamas/canby",
@@ -106,7 +107,8 @@ def test_every_printed_figure_is_printed_there(row) -> None:
         assert v.lower() in text, f"{row.id}: {v!r} not printed at {row.cite}"
     for a in row.yards.values():
         if a.share is not None:
-            assert f"{a.printed['into'].split()[0]} percent" in text
+            # As printed up to the word "percent": "20 percent", "twenty (20) percent".
+            assert a.printed["into"].lower().split(" percent")[0] + " percent" in text
 
 
 @pytest.mark.parametrize("row", ROWS, ids=lambda r: r.id)
@@ -123,10 +125,49 @@ SB = Setbacks(front_ft=10.0, side_ft=5.0, rear_ft=15.0)
 
 def test_a_city_with_no_row_keeps_every_setback_whole() -> None:
     """Gladstone's only uncovered allowance sits under its accessory uses:
-    held for Steph, so no row and every setback whole."""
+    Steph 2026-11-30, "No, keep blocked", so no row and every setback whole."""
     k = _kept("or/clackamas/gladstone", "R-7.2", range(1, 9))
     assert k.none and k.rows == ()
     assert sp.setbacks_kept(SB, k) == SB
+
+
+@pytest.mark.parametrize(("jurisdiction", "zone"), [
+    ("or/clackamas/gladstone", "R-7.2"), ("or/clackamas/happy-valley", "R5"),
+    ("or/clackamas/estacada", "R-1"), ("or/washington/cornelius", "R-7"),
+    ("or/washington/cornelius", "R-10"), ("or/washington/cornelius", "CR"),
+])
+def test_a_shed_section_allowance_does_not_reach_the_steps(jurisdiction, zone) -> None:
+    """Steph 2026-11-30 ("No, keep blocked"): a step, porch or deck allowance
+    printed only under the accessory-structure section does not cover a
+    home's front steps. No row in these places: every setback whole, at every
+    height."""
+    k = _kept(jurisdiction, zone, range(1, 13))
+    assert k.none and k.rows == ()
+    assert sp.setbacks_kept(SB, k) == SB
+
+
+def test_wood_village_precast_steps_count_as_attached() -> None:
+    """Steph 2026-11-30 ("Yes, count as attached"): WVDC 210.330(C)(1) and
+    220.330(B)(1) let attached uncovered stairways 5 ft into the front and
+    2 1/2 ft into a side or rear setback, at any height; the street side
+    stays whole. 235.320(B)(1) (TC) lets them 20 percent into every yard,
+    never within three feet of a lot line."""
+    j = "or/multnomah/wood-village"
+    for zone in ("LR 7.5", "LR7.5", "LR 12", "MR 2", "MR4"):
+        for risers in ([2], [FS.handrail_risers], [1, 8]):
+            got = sp.setbacks_kept(SB, _kept(j, zone, risers))
+            assert got.front_ft == pytest.approx(5.0), zone
+            assert got.side_ft == pytest.approx(2.5), zone
+            assert got.rear_ft == pytest.approx(12.5), zone
+            assert got.street_side_ft == pytest.approx(SB.street_side_ft or SB.front_ft), zone
+    tc = sp.setbacks_kept(SB, _kept(j, "TC", [2, FS.handrail_risers]))
+    assert tc.front_ft == pytest.approx(8.0)
+    assert tc.side_ft == pytest.approx(4.0)
+    assert tc.rear_ft == pytest.approx(12.0)
+    shallow = sp.setbacks_kept(dataclasses.replace(SB, side_ft=3.5), _kept(j, "TC", [2]))
+    assert shallow.side_ft == pytest.approx(3.0)  # the three-foot floor
+    # The zones that refuse the pod read no row.
+    assert _kept(j, "NC", [2]).none and _kept(j, "GM", [2]).none
 
 
 def test_a_zone_the_row_does_not_name_keeps_every_setback_whole() -> None:
