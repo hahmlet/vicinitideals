@@ -460,6 +460,9 @@ pytestmark = pytest.mark.unit
 # 161 -> 162 notes on 2026-11-29 (flats/docs-b1-232, FOLLOWUPS 232): the Wood Village "READ AND NOT
 # ENCODED" paragraph (210/220.340-.350, 730, 235.4xx, 420) -- every item in it is a relief or a rule
 # that cannot tighten what is held.
+# 314 -> 315 comments on 2026-11-29 (flats/mil-wl-read): Milwaukie's NOT ENCODED block for the
+# rest of 19.700 and PWS Section 5 (frontage work in the right-of-way, 5.0015, 5.0093, 19.708.5-.6,
+# the 5.0082 100 ft spacing parity rules out).
 EXPECTED = {"notes": 162, "comments": 313, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table

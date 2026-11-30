@@ -823,6 +823,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         "or/clackamas/_unincorporated/roadway.c110.txt",
         "or/clackamas/_unincorporated/roadway.c130.txt",
         "or/clackamas/_unincorporated/roadway.c140.txt",
+        # The rest of that Section 5 (5.0040-5.0093: curb return radius,
+        # sidewalk widths, accessways, street trees), stored the same way
+        # (mil-wl-read, 2026-11-29).
+        "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).
@@ -967,7 +971,9 @@ def test_a_standard_can_be_answered_with_money(layers: dict[str, Layer]) -> None
         if row.outcome == "fee_in_lieu"
     ]
     assert paid, "nothing in the corpus is ruled fee_in_lieu"
-    assert {ref for _, ref in paid} == {"11", "11.50", "102.8", "507.5.1"}
+    # 13.32, Milwaukie's Fee in Lieu of Construction, which 19.700 lets pay
+    # for the frontage improvements (mil-wl-read, 2026-11-29).
+    assert {ref for _, ref in paid} == {"11", "11.50", "102.8", "507.5.1", "13.32"}
     # One layer, and which one is the point. Portland was ruled here first and
     # the ruling went stale the same hour, because reading a chapter means
     # fetching it and a fetched chapter no longer dangles. That reading lives in
@@ -983,7 +989,9 @@ def test_a_standard_can_be_answered_with_money(layers: dict[str, Layer]) -> None
     # The fire code's water supply (FOLLOWUPS 28, 2026-10-01): an on-site
     # hydrant, or a tank where no hydrant system exists, is built and paid
     # for -- a cost, not ground -- and the state layer holds the guide.
-    assert {lid for lid, ref in paid if not ref.startswith("11")} == {"or"}
+    assert {lid for lid, ref in paid if not ref.startswith("11") and ref != "13.32"} == {"or"}
+    # Milwaukie's fee in lieu of frontage construction (mil-wl-read, 2026-11-29).
+    assert {lid for lid, ref in paid if ref == "13.32"} == {"or/clackamas/milwaukie"}
 
 
 def test_a_parking_table_cell_is_not_a_section_number() -> None:

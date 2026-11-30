@@ -559,13 +559,40 @@ crossrefs:
       manufactured homes (16/16.050.txt#L15-L23) -- detached units, not the attached pod; the
       other mentions are block length and subdivision paths (48/48.025.txt#L66, #L71;
       48/48.080.txt#L7), a plat no pod declares.
-  # 32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 32 is now held (32.water-resource-areas.txt); its
-  #   reading is still to do, so the row no longer
-  # dangles and a ruling on it would be stale. It read: outcome: fetch Chapter 32 CDC, Water Resource Area
-  #   Protection: "Any water resource or riparian area identified in the West Linn WRA Map and the adjacent
-  #   area of varying widths, established pursuant to Chapter 32 CDC, in which development activities are
-  #   restricted" (02/02.030.txt#L1519; 59/59.100.txt#L9). A mapped area with a width on the lot; neither the
-  #   chapter nor the WRA map is held. Same shape as Chapter 28.
+  # 32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 32 is now held (32.water-resource-areas.txt), so the
+  #   row no longer dangles. Read whole 2026-11-29 (mil-wl-read): the WRA is a mapped area of Table 32-2
+  #   widths (#L361-L380) that parking, driveways and structures stay out of (#L85, #L112-L114, #L211;
+  #   roads and driveways avoid it, #L398-L402), with hardship relief (#L632-L706) and a map that "does not
+  #   delineate exact boundaries" (#L710). The screen already carves the WRA layers off the lot and asks the
+  #   building, lane and court clear of them (resource_overlays west_linn_wra_*_site, plan_on_carve_checked);
+  #   nothing in the chapter adds a figure off the WRA.
+  # Chapter 32's own rows (mil-wl-read, 2026-11-29).
+  "99.035":
+    outcome: procedure
+    note: >-
+      "The Planning Director may modify the submittal requirements per CDC 99.035"
+      (32.water-resource-areas.txt#L303; the same in 28.river-protection.txt). What a WRA application
+      files.
+  "3.07":
+    outcome: narrows_only
+    note: >-
+      "Metro Code Chapter 3.07 Urban Growth Management Functional Plan -- Exempt uses and conditioned
+      activities. Where construction of a residence was completed before January 1, 2006, the owners or
+      residents shall not be restricted from engaging in any development that was allowed prior to ..."
+      (32.water-resource-areas.txt#L239; the 02/02.040.txt#L43 row is the acronym list). An exemption
+      for an existing house: it can only lift a WRA limit, which the screen keeps.
+  "92.010":
+    outcome: procedure
+    note: >-
+      "A storm detention and treatment plan and narrative statement pursuant to CDC 92.010(E)", and
+      facilities complying with the Public Works drainage standards (32.water-resource-areas.txt#L259,
+      #L357; the same in 28.river-protection.txt). A WRA permit's submittal; no width on the lot.
+  "98":
+    outcome: procedure
+    note: >-
+      "Amendments to the WRA Map may be made in accordance with the provisions of Chapters 98 and 99 CDC"
+      (32.water-resource-areas.txt#L712; the same for the zoning map, 05/05.030.txt#L8). A map
+      amendment process.
   "34": >-
     Accessory Structures, Accessory Dwelling Units, and Accessory Uses, and the twenty-two mentions
     are two sentences. Every zone chapter says "Accessory uses are allowed in this zone as provided by

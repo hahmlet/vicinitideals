@@ -136,7 +136,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import dedication
+from flats.geom import corner_radius, dedication
 from flats.geom.culdesac import CUL_DE_SAC_FACTS, observed_cul_de_sac
 from flats.geom.drawn import (
     edge_piece,
@@ -290,6 +290,7 @@ from flats.score.screen import (
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
     CLOSER_LOOK_PLAN_OFF_LOT,
     CLOSER_LOOK_PLAN_ON_CARVE,
+    CLOSER_LOOK_CORNER_RADIUS,
     CLOSER_LOOK_LEVEE_REVIEW,
     CLOSER_LOOK_STREET_THROUGH_LOT,
     DEDICATION_JOG_READ,
@@ -5487,6 +5488,89 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def corner_radius_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where its drawing stands on the corner a
+    street intersection's curb return dedicates (mil-wl-read, 2026-11-29).
+
+    Milwaukie dedicates right-of-way "at the corners of street Intersections
+    to accommodate the required turning radii" (MMC 19.708.1.D.3), beyond
+    the straight strip each line gives up (:func:`dedicated`), and no fit
+    input cuts that rounded corner: :mod:`flats.geom.corner_radius` draws it
+    at the dedicated lines. A GREEN whose building stands inside the street
+    yard measured from the arc (the deeper of the zone's front and
+    street-side yards: which one the arc takes is not read), or whose lane
+    or court stands on the dedicated corner, by more than
+    :data:`PLAN_ON_CARVE_FT`, is YELLOW with MEASURE-CORNER-RADIUS, never
+    moved toward GREEN. A corner lot with no fitting drawing, or no yard
+    read, is held too (unmeasured = the conservative answer). A lot whose
+    layer states no corner dedication, a lot that is not on a corner, and a
+    lot that is not GREEN on either reading are not asked."""
+    if Triage.green not in (s.screening.triage, s.signed.triage):
+        return s
+    rule = corner_radius.rule_for(lot.layer_id)
+    if rule is None or lot.lot_geom is None or lot.edges is None:
+        return s
+    edges = lot.edges
+    drule = dedication.rule_of(s.rules) if s.rules is not None else None
+    if drule is not None:
+        edges = dedicated(edges, s.rules, lot.zone)
+
+    def need_of(e: Any) -> float | None:
+        return None if drule is None else _line_need(drule, e, lot.zone)[0]
+
+    found = corner_radius.fillets(lot.lot_geom, edges, rule, need_of, lot.zone)
+    if not found:
+        return s
+    from shapely.geometry import Polygon
+
+    plan = s.drawing
+    sb = s.envelope.setbacks if s.envelope is not None else None
+    on: list[str] = []
+    if not plan or not plan.get("fits"):
+        on.append("no fitting plan drawn")
+    elif sb is None:
+        on.append("no street yard read")
+    else:
+        yard = max(sb.front_ft, sb.street_side_ft if sb.street_side_ft is not None else sb.front_ft)
+        for name in ("building", "lane", "court"):
+            ring = plan.get(name)
+            if not ring or len(ring) < 4:
+                continue
+            shape = Polygon(ring)
+            if not shape.is_valid:
+                shape = shape.buffer(0)
+            under = 0.0
+            for f in found:
+                area = f.barred(yard) if name == "building" else f.ground
+                inner = area.buffer(-PLAN_ON_CARVE_FT)
+                if not inner.is_empty:
+                    under = max(under, shape.intersection(inner).area)
+            if under > PLAN_ON_CARVE_MIN_SQFT:
+                on.append(f"{name} {under:,.0f} sq ft")
+    if not on:
+        return s
+    radii = sorted({f.curb_radius_ft for f in found})
+    flag = flag_plan.Flag(
+        CORNER_RADIUS,
+        flag_plan.LOT,
+        CLOSER_LOOK_CORNER_RADIUS,
+        source=(
+            f"curb return {'/'.join(f'{r:g}' for r in radii)} ft ({rule.cite}): "
+            f"drawn on the dedicated corner or its yard: {', '.join(on)}"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if CLOSER_LOOK_CORNER_RADIUS in x.reasons else (*x.reasons, CLOSER_LOOK_CORNER_RADIUS)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def levee_review_checked(s: Screened, lot: QuadfitLot, area: Any = None) -> Screened:
     """``s`` held out of GREEN where its drawn building stands inside the
     drainage districts' 100 ft levee review area (Steph 2026-11-28,
@@ -6265,6 +6349,7 @@ PLAN_ON_CARVE = "MEASURE-PLAN-ON-CARVE"
 PLAN_ON_CARVE_FT = 0.5
 #: Carved ground under the plan smaller than this is rounding, square feet.
 PLAN_ON_CARVE_MIN_SQFT = 1.0
+CORNER_RADIUS = "MEASURE-CORNER-RADIUS"
 LEVEE_REVIEW = "LEVEE-REVIEW-ZONE"
 #: The drainage districts' 100 ft levee buffer (Portland Maps
 #: PPD_Flood_and_Natural_Resources/13, under ``flats/config/areas``; the file
@@ -7536,6 +7621,8 @@ def _screen_lot_once(
         won = drawn_edge_checked(won, lot)
         won = plan_on_lot_checked(won, lot)
         won = plan_on_carve_checked(won, lot)
+        # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
+        won = corner_radius_checked(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
