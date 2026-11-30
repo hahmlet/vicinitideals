@@ -3141,9 +3141,9 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
       ``both``, ``manager``, and the both-fronts reading the unread and
       ``both_unless_no_access`` codes keep at its worst), and every street
       of a corner lot whose front is not named (``front_lot_line_corner``
-      ``both``, an alley lot). A through lot's far end the code lets the
-      owner name the rear (``owner``) is a rear yard, and a court there is
-      behind the building;
+      ``both``, an alley lot whose alley no namable front runs with). A
+      through lot's far end the code lets the owner name the rear
+      (``owner``) is a rear yard, and a court there is behind the building;
     * a private road only where the city counts it as a front lot line for
       the yards -- then it is a front edge of this reading (``private_drives
       .street``; Clackamas ZDO 202 exception 2 in the reading that takes
@@ -7538,7 +7538,10 @@ def _chose(lot: QuadfitLot, s: Screened) -> bool:
     if lot.edges is None:
         return False
     fronts = corner_fronts(
-        lot.edges, front_lot_line_rule(s.rules), min_depth_ft=front_min_depth_ft(s.rules, s.design)
+        lot.edges,
+        front_lot_line_rule(s.rules),
+        min_depth_ft=front_min_depth_ft(s.rules, s.design),
+        rear_rule=s.rules.get("rear_lot_line_corner"),
     )
     if fronts and fronts != (None,):
         many = len(fronts) > 1 or len(
@@ -7783,7 +7786,10 @@ def _screen_lot_once(
         # 2026-10-20). `manager` (Gresham's double frontage lot) is the lot
         # as cut, each street a front, flagged as a guess (Steph 2026-10-20).
         fronts: tuple[float | None, ...] = corner_fronts(
-            lot.edges, front_lot_line_rule(got), min_depth_ft=front_min_depth_ft(got, design)
+            lot.edges,
+            front_lot_line_rule(got),
+            min_depth_ft=front_min_depth_ft(got, design),
+            rear_rule=got.get("rear_lot_line_corner"),
         ) or (None,)
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
