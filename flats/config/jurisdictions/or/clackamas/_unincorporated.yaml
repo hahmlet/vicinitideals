@@ -1937,6 +1937,13 @@ defaults:
   # access only the street with the lowest functional classification from
   # which the lot has legal access", unless the Roadway Standards allow an
   # exception. 845.03 states no street of its own for a townhouse project.
+  #
+  # A through lot's two ends are ranked off the county's road inventory
+  # (street_class.py street_row_clackamas, `through_access`; lane
+  # through-drive-5, 2026-11-30), and the drawn plan says which end the drive
+  # takes: a drive off the busier road, or a road the map does not class, is
+  # held (THROUGH_ACCESS_BACK_STREET; flats.geom.corner.through_drive_held).
+  # Corner lots are not ranked by it and keep their unranked reading.
   corner_access_street:
     value: lowest_class
     cite: Clackamas ZDO 845.02(C)(3), access only from the street with the lowest functional classification

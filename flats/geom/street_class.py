@@ -146,6 +146,12 @@ class ClassSpec:
     #: code asks (:mod:`flats.geom.dedication`): its ranks feed no driveway
     #: rule and it answers no ``local_street``.
     access: bool = True
+    #: True for a map whose ranks feed the lowest-class driveway rule on a
+    #: THROUGH lot's two ends only (:attr:`flats.geom.edges.Edge.through_rank`,
+    #: :func:`through_ranks`), and nothing else: no corner-lot access, sight
+    #: triangle, frontage cap or ``local_street`` reading moves with it
+    #: (Clackamas County's road inventory, FOLLOWUPS 41 / lane through-drive-5).
+    through_access: bool = False
     #: The field holding each line's street name, for a map whose lines are
     #: matched to Metro's by NAME (:func:`_beside_named`); None (the PREFIX /
     #: STREETNAME / FTYPE layers) matches by where the line runs.
@@ -518,7 +524,14 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # second way): county roads only, the classes of Roadway Standards Table
     # 2-1. A street it does not draw ranks LOCAL only where Metro and
     # OpenStreetMap both call it local (``unlisted``); a state highway or a
-    # city street stays unread (the widest). For the dedication only.
+    # city street stays unread (the widest). For the dedication, and for a
+    # THROUGH lot's two ends (``through_access``): ZDO 845.02(C)(3) sends a
+    # lot of record "with more than one street frontage" to "the street with
+    # the lowest functional classification from which the lot has legal
+    # access" (or/clackamas/_unincorporated/845/845.02.txt#L34), and the
+    # screen holds a through lot whose drawn driveway takes the busier, or an
+    # unread, end (flats.geom.corner.through_drive_held). Corner lots keep
+    # their unranked reading.
     "street_row_clackamas": ClassSpec(
         field="Class",
         local=frozenset(),
@@ -527,6 +540,7 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         unlisted=0,
         access=False,
         dataset="street_class_clackamas",
+        through_access=True,
     ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
@@ -625,6 +639,8 @@ class ClassMap:
     key: str = ""
     #: :attr:`ClassSpec.access`.
     access: bool = True
+    #: :attr:`ClassSpec.through_access`.
+    through_access: bool = False
     #: True where the TSP lines carry a street name (:attr:`ClassSpec.name_field`)
     #: and are matched to Metro's by it (:func:`_beside_named`).
     by_name: bool = False
@@ -718,6 +734,7 @@ def build(
     access: bool = True,
     by_name: bool = False,
     unlisted_osm: bool = True,
+    through_access: bool = False,
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
@@ -742,6 +759,7 @@ def build(
         key=key,
         access=access,
         by_name=by_name,
+        through_access=through_access,
     )
 
 
@@ -831,6 +849,7 @@ def load_class_maps(
                 spec.access,
                 spec.name_field is not None,
                 spec.unlisted_osm,
+                through_access=spec.through_access,
             )
         )
     return tuple(out)
@@ -1065,6 +1084,23 @@ def street_ranks(
     on a line that is not a street or that no map serving the layer reads.
     Two maps serving one layer must agree."""
     serving = [m for m in maps if m.access and m.covers(layer_id)]
+    out: list[int | None] = []
+    for e in edges:
+        if not serving or len(e) < 5 or e[4] != STREET_CLASS:
+            out.append(None)
+            continue
+        got = {edge_rank(e, m) for m in serving}  # type: ignore[arg-type]
+        out.append(got.pop() if len(got) == 1 else None)
+    return out
+
+
+def through_ranks(
+    edges: Iterable[Sequence[object]], layer_id: str | None, maps: Sequence[ClassMap]
+) -> list[int | None]:
+    """:func:`street_ranks` off the maps read for a through lot's ends only
+    (:attr:`ClassMap.through_access`), for
+    :attr:`flats.geom.edges.Edge.through_rank`."""
+    serving = [m for m in maps if m.through_access and m.covers(layer_id)]
     out: list[int | None] = []
     for e in edges:
         if not serving or len(e) < 5 or e[4] != STREET_CLASS:

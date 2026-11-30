@@ -1215,6 +1215,12 @@ defaults:
   # 48.025(B)(5), Double-frontage lots: "When a lot or parcel has frontage
   # onto two or more streets, access shall be provided first from the street
   # with the lowest classification."
+  #
+  # A double-frontage (through) lot reads it too (lane through-drive-5,
+  # 2026-11-30): both ends are fronts (Chapter 2, no rear lot line), the drawn
+  # plan says which the drive takes, and a drive off the busier street, or a
+  # street the map does not class, is held (THROUGH_ACCESS_BACK_STREET;
+  # flats.geom.corner.through_drive_held). Ends of one class hold neither.
   corner_access_street:
     value: lowest_class
     cite: West Linn CDC 48.025(B)(5), access first from the street with the lowest classification

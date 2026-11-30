@@ -152,6 +152,11 @@ class Edge:
     #: the default, and the answer on every line that is not a street, or
     #: that no map reads -- ranks nothing.
     street_rank: int | None = None
+    #: The same rank read off a map that serves a through lot's two ends and
+    #: nothing else (:attr:`flats.geom.street_class.ClassSpec.through_access`,
+    #: Clackamas County's road inventory): read only by
+    #: :func:`flats.geom.corner.end_rank`, where :attr:`street_rank` is None.
+    through_rank: int | None = None
     #: How far the street's centreline runs from this street lot line, at
     #: the narrowest point measured (:func:`flats.geom.dedication.half_width_ft`).
     #: None -- the default, and the answer where too little of the line has a

@@ -1839,8 +1839,12 @@ _F: tuple[FieldDef, ...] = (
         "its through lots read it too (`front_lot_line_through: shortest`). "
         "Happy Valley and Milwaukie through lots (`owner`) read it per "
         "reading since 2026-11-30: a front on the busier, or an unclassed, "
-        "end is held (THROUGH_ACCESS_BACK_STREET). Not read on a lot "
-        "with one street.",
+        "end is held (THROUGH_ACCESS_BACK_STREET). Through lots whose code "
+        "leaves both ends a front (`both`, `both_unless_no_access`: Oregon "
+        "City, West Linn, Wilsonville, Portland, Fairview, unincorporated "
+        "Clackamas) read it on the drawn plan: a drive off the busier, or an "
+        "unclassed, end is held; ends of one class hold neither. Not read on "
+        "a lot with one street.",
         None,
         choices=("any", "side", "lowest_class"),
     ),

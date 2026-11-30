@@ -344,15 +344,22 @@ def end_line_ft(edges: LotEdges, end: Sequence[int], bearing: float) -> float:
     return max(proj) - min(proj)
 
 
+def _line_rank(e: Edge) -> int | None:
+    """One street line's class rank for a through lot's end: the TSP map's
+    (:attr:`~flats.geom.edges.Edge.street_rank`), else the map read for
+    through lots alone (:attr:`~flats.geom.edges.Edge.through_rank`)."""
+    return e.street_rank if e.street_rank is not None else e.through_rank
+
+
 def end_rank(edges: LotEdges, end: Sequence[int]) -> int | None:
     """The street class rank of one end of a through lot
-    (:attr:`~flats.geom.edges.Edge.street_rank`, the city's TSP map); None
+    (:func:`_line_rank`, the city's TSP map); None
     where its read edges carry two classes or cover less than
     :data:`END_RANKED_SHARE` of it -- unranked, never the quieter reading."""
     own = [edges.edges[i] for i in end]
     total = sum(e.length_ft for e in own)
-    read = [e for e in own if e.street_rank is not None]
-    ranks = {e.street_rank for e in read}
+    read = [e for e in own if _line_rank(e) is not None]
+    ranks = {_line_rank(e) for e in read}
     if total <= 0 or len(ranks) != 1 or sum(e.length_ft for e in read) < END_RANKED_SHARE * total:
         return None
     return next(iter(ranks))
@@ -442,6 +449,118 @@ def through_back_access(
         front_rank, far_rank = end_rank(edges, front), end_rank(edges, far)
         out.append(front_rank is None or far_rank is None or front_rank > far_rank)
     return tuple(out)
+
+
+#: ``front_lot_line_through`` values that leave both ends a front, or name
+#: no end the screen can tell (:data:`THROUGH_WORST`'s ``both_unless_no_access``):
+#: the reading the screen keeps does not say which street the driveway
+#: takes, so the drawn plan does (:func:`through_drive_held`). Oregon City
+#: 17.54.030(A), West Linn CDC 2 (Lot line, rear), Wilsonville 4.169(.01),
+#: Portland 33.910, Fairview's `both` districts; Clackamas ZDO 202.
+BOTH_ENDS = frozenset({"both", "both_unless_no_access"})
+
+
+def drawn_drive_end(
+    edges: LotEdges, ends: tuple[Sequence[int], Sequence[int]], drawing: object
+) -> int | None:
+    """Which end of a through lot the drawn plan's driveway takes: 0 for
+    ``ends[0]``, 1 for ``ends[1]``, None where the drawing does not say.
+
+    The drawing (:meth:`flats.fit.draw.Drawing.to_json`) stands the building
+    at the street end with its lane beside it and the court BEHIND it
+    (:func:`flats.fit.draw.draw`), so the driveway comes off the end the
+    building is nearer than the court is, and the court is nearer the other
+    end than the building is. Both must hold, and the court must lie behind
+    the building ACROSS the streets' direction more than along it: a plan
+    turned to face a side lot line (its court beside the building, as the
+    room on a wide lot allows) says nothing of which street the drive takes.
+    None where nothing was drawn, the plan did not fit, there is no court (a
+    court beside the building or no parking drawn), or any of these fails.
+    """
+    from shapely.geometry import MultiLineString, Polygon
+
+    if not isinstance(drawing, dict) or not drawing.get("fits"):
+        return None
+    ring_b, ring_c = drawing.get("building"), drawing.get("court")
+    if not ring_b or not ring_c or len(ring_b) < 4 or len(ring_c) < 4:
+        return None
+    building, court = Polygon(ring_b), Polygon(ring_c)
+    ux = sum(edges.edges[i].x2 - edges.edges[i].x1 for i in ends[0])
+    uy = sum(edges.edges[i].y2 - edges.edges[i].y1 for i in ends[0])
+    norm = math.hypot(ux, uy)
+    if norm <= 0:
+        return None
+    ux, uy = ux / norm, uy / norm
+    dx = building.centroid.x - court.centroid.x
+    dy = building.centroid.y - court.centroid.y
+    if abs(dx * ux + dy * uy) >= abs(-dx * uy + dy * ux):
+        return None
+    lines = [
+        MultiLineString([((edges.edges[i].x1, edges.edges[i].y1), (edges.edges[i].x2, edges.edges[i].y2)) for i in end])
+        for end in ends
+    ]
+    near = [building.distance(line) < court.distance(line) for line in lines]
+    if near[0] and not near[1]:
+        return 0
+    if near[1] and not near[0]:
+        return 1
+    return None
+
+
+def through_drive_held(
+    edges: LotEdges | None, rule: object, lowest_class: bool, drawing: object
+) -> bool:
+    """Whether a through lot whose code leaves both ends a front
+    (:data:`BOTH_ENDS`) is held because its drawn driveway may take the
+    wrong street (THROUGH_ACCESS_BACK_STREET).
+
+    Only where the code sends a lot with more than one street to the
+    lowest-class street (``corner_access_street: lowest_class``): Oregon
+    City 16.12.035.H, West Linn CDC 48.025(B)(5), Wilsonville PWS
+    201.2.23(f), Clackamas ZDO 845.02(C)(3), Portland TRN-10.40 D.6. Two ends
+    of the same read class are not held, whichever the drive takes. Else the
+    lot is held unless the drawn driveway (:func:`drawn_drive_end`) takes the
+    end whose class is read and lower: the busier end, an unread end, and a
+    drawing that does not say are all held -- never the quieter guess.
+
+    False where the lot is not a through lot the screen names two ends of
+    (:func:`through_ends`), and for every other rule.
+    """
+    if not lowest_class or rule not in BOTH_ENDS:
+        return False
+    ends = through_ends(edges)
+    if ends is None:
+        return False
+    assert edges is not None
+    ranks = (end_rank(edges, ends[0]), end_rank(edges, ends[1]))
+    if ranks[0] is not None and ranks[0] == ranks[1]:
+        return False
+    if ranks[0] is None or ranks[1] is None:
+        return True
+    at = drawn_drive_end(edges, ends, drawing)
+    if at is None:
+        return True
+    return ranks[at] > ranks[1 - at]
+
+
+def quieter_end_lines(
+    edges: LotEdges | None, rule: object, lowest_class: bool
+) -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines of a :data:`BOTH_ENDS` through lot's quieter end,
+    where the code sends the driveway to the lowest class and both ends'
+    classes are read and differ; empty otherwise. The screen draws the plan
+    at this end when it first drew it at the busier one."""
+    if not lowest_class or rule not in BOTH_ENDS:
+        return ()
+    ends = through_ends(edges)
+    if ends is None:
+        return ()
+    assert edges is not None
+    ranks = (end_rank(edges, ends[0]), end_rank(edges, ends[1]))
+    if ranks[0] is None or ranks[1] is None or ranks[0] == ranks[1]:
+        return ()
+    quiet = ends[0] if ranks[0] < ranks[1] else ends[1]
+    return tuple((edges.edges[i].x1, edges.edges[i].y1, edges.edges[i].x2, edges.edges[i].y2) for i in quiet)
 
 
 def through_plans(edges: LotEdges | None, rule: object) -> tuple[tuple[LotEdges, ...], bool]:
