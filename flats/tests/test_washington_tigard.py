@@ -373,7 +373,9 @@ def test_the_corner_and_the_private_road(tigard: Layer) -> None:
 
 def test_the_footnotes_are_all_ruled() -> None:
     rows = notes(TIGARD)
-    assert by_state(rows) == {"encoded": 5, "dismissed": 12}
+    # 2026-11-29 (FOLLOWUPS 232): Chapter 18.510 stored, four habitat-table
+    # notes dismissed (12 -> 16).
+    assert by_state(rows) == {"encoded": 5, "dismissed": 16}
     encoded = {(n.doc.rsplit("/", 1)[-1], n.line) for n in rows if n.state == "encoded"}
     assert encoded == {
         # The section files the three tables' notes were cut into (2026-10-24).

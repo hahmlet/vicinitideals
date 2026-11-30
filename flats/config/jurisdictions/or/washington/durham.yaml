@@ -477,6 +477,11 @@ zones:
       value: true
       cite: Durham Development Code 2.8.1.6 and Table 2.18 (Middle housing permitted outright in SDR), 2.3 (ministerial review), 12.2.22 and 12.2.29 (a Quadplex is Middle Housing)
       quote: "or/washington/durham/ddc.2.zoning-districts.txt#L23-L26,L61-L67,L81,L310-L318"
+      variants:
+        - value: false
+          when: [inside_mapped_use_area]
+          cite: Durham Development Code 2.15.1 and Table 2.18 (in the NRO, the underlying district's uses only as part of a Planned Development), 3.2 (a Planned Residential Development takes three acres)
+          quote: "or/washington/durham/ddc.2.zoning-districts.txt#L265-L272,L367-L369"
     min_lot_sqft:
       value: 10000
       cite: Durham Development Code 3.1.1, minimum lot area in the SDR district
@@ -612,7 +617,8 @@ zones:
   # (Table 2.18, L367-L369; 2.15.1, L271-L272), and a Planned Residential
   # Development takes three acres (3.2) -- not the pod on its own lot. 2.17:
   # an unlisted use "shall be deemed to be not a permitted use" (L290-L294).
-  # BPO and NRO are not on Metro's map on 2026-09-29.
+  # BPO and NRO are not on Metro's map on 2026-09-29; the NRO is traced from
+  # the city's map as drawn_areas natural_resources_overlay (2026-11-29).
   # ------------------------------------------------------------------
   IP:
     cite_default:
@@ -670,6 +676,37 @@ zones:
     notes: >-
       DRAFT. Refuses: uses only as part of a Planned Residential Development
       of three acres or more.
+
+# The overlays are not on Metro's zoning layer; the NRO is traced from the
+# city's own zoning map (FOLLOWUPS 232, 2026-11-29). BPO and MDDO lie on OP,
+# IP and MDR, which refuse the pod already, so they are not traced.
+drawn_areas:
+  natural_resources_overlay:
+    condition: inside_mapped_use_area
+    zones: [SDR]
+    file: or/washington/durham/natural-resources-overlay.geojson
+    source: >-
+      Traced from the City of Durham Zoning Map, "Plotted 8/13/2009"
+      (durham-oregon.us/wp-content/uploads/2018/09/UpdatedZoning_forWallMap.pdf),
+      the NRO's green hatch, registered to Metro RLIS's city limits (median
+      residual 1.4 ft) and grown 20 ft. Drawn provenance in the file's source
+      block.
+    quote: "or/washington/durham/ddc.2.zoning-districts.txt#L12-L14,L265-L272,L367-L369"
+    cite: Durham Development Code 2.2, 2.15, 2.15.1 and Table 2.18
+    note: >-
+      2.15.1 allows in the NRO the Natural Resources district's uses "but only
+      as part of a Planned Residential Development", and Table 2.18 "Any use
+      permitted in the underlying zoning district, but only as part of a
+      Planned Development"; a PRD takes three acres (3.2), so the pod on its
+      own lot is refused inside the overlay. This area answers SDR's
+      `inside_mapped_use_area` lever: a lot 90% or more inside is refused, a
+      lot the line cuts stays unanswered and screens unknown on the fact, and
+      one 10% or less inside reads as plain SDR. The map is 2009's and the
+      code calls it "a graphical depiction of the general location" (2.2): a
+      rezone since then is not seen, so the trace is the city's own published
+      map, not a survey. About 27 acres with the margin: the SDR ground east
+      of NR along Fanno Creek, the strips west of Arkenstone Drive and of
+      81st Place, and MDR ground along the Tualatin (refused as MDR anyway).
 
 # Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).
 clear_vision:

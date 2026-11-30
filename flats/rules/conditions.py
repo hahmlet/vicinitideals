@@ -1183,6 +1183,28 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "troutdale_airport_surface",
+        "site_fact",
+        "The pod would reach one of Troutdale Airport's imaginary surfaces "
+        "on this lot. TDC 4.114.A: \"no structure shall penetrate into the "
+        "airport imaginary surfaces as defined in Section 1.030\", and the "
+        "Airport Landing Field overlay takes in all the land beneath them "
+        "(4.110). Inside the arcs the horizontal surface is 150 ft above the "
+        "airport (188.9 ft), and beyond it the conical surface climbs 20:1, "
+        "so a two-storey building on Troutdale's hills reaches them. The "
+        "ground is traced from the FAA's runway ends and the USGS 3DEP "
+        "elevation model on the non-precision reading of 1.030 (the city's "
+        "Airport Approach and Clear Zone Map, which fixes the reading, is "
+        "not held). Nothing measures whether the city's map draws the "
+        "surfaces this far, so a lot inside or cut by the line is held, "
+        "never failed.",
+        evidence=(
+            "TDC 1.030 surfaces over the FAA runway and the 3DEP ground -- "
+            "held as Troutdale's drawn_areas airport_surface"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "hillsboro_downtown_plan_district",
         "site_fact",
         "The lot lies inside Hillsboro's Downtown Plan District, whose "
@@ -2306,6 +2328,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "sandy_bornstedt_village",
     "south_hillsboro_plan_district",
     "tigard_bridgeport_village",
+    "troutdale_airport_surface",
     "troutdale_cfec_parking_area",
     "troutdale_town_center",
     "washington_local_street_connectivity",

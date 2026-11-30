@@ -659,6 +659,12 @@ RULINGS: dict[str, dict[str, str]] = {
             "overlay: a Community Resource, a historic designation; 8.165 "
             "keeps a manufactured home from being sited next to one."
         ),
+        # 2026-11-29 (FOLLOWUPS 232), surfaced when Chapter 4 was stored.
+        "VECO": (
+            "overlay: the Vegetation Corridor and Slope District (4.300), "
+            "carved from buildable ground by quadfit's troutdale_veco off "
+            "the city's own layer."
+        ),
     },
     "or/multnomah/fairview": {
         "F-2": (

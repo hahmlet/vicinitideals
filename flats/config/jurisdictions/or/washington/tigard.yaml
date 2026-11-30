@@ -129,6 +129,27 @@ code:
   url: https://ecode360.com/print/TI5024?guid=43709542
   title: Chapter 18.930 Vision Clearance Areas
   allow_thin: true
+# Part 18.500 (FOLLOWUPS 232, fetched 2026-11-29): Chapter 18.510 Sensitive
+# Lands. READ AND NOT ENCODED HERE:
+# - 18.510.070 B.3: "Land form alterations or developments within the areas
+#   of special flood hazard are allowed only in areas designated as
+#   commercial, industrial, or parks and recreation on the comprehensive plan
+#   land use map" (tdc.18.510.sensitive-lands.txt#L317), and the special flood
+#   hazard area is the FEMA area "or 1996 flood inundation line, whichever is
+#   greater" (#L47). On residential plan ground the pod may not stand in the
+#   fringe either. The screen holds every lot that touches FEMA's area YELLOW
+#   through quadfit's fema_sfha flag (no GREEN rests on it); carving the
+#   fringe RED here as washington_flood_area and sandy_flood_area do is the
+#   coordinator's call against the 2026-10-06 fringe ruling, and needs an s5o
+#   re-run on 137. The 1996 inundation line is not held.
+# - 18.510.020 F.1.c and 18.510.070 C, D: habitable structures in natural
+#   drainageways, on slopes of 25% or more and on unstable ground take a
+#   Type II sensitive lands review (#L195) whose criteria are judgement words
+#   (#L341 on). The screen's own steep-slope cut (over 15%) is stricter on
+#   slope; drainageways and unstable ground are not held as maps here.
+- id: "tdc.18.510.sensitive-lands"
+  url: https://ecode360.com/print/TI5024?guid=43707153
+  title: Chapter 18.510 Sensitive Lands
 # READ AND NOT ENCODED (FOLLOWUPS 105, Chapter 18.420 fetched 2026-11-08 with Steph's OK; these were
 # crossref rulings until the chapter came into the store):
 # - 18.420.050, the screening standards section: roof-mounted equipment screened to S-1
