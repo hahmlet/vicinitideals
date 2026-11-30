@@ -391,6 +391,53 @@ def test_a_pocket_with_no_district_in_its_label_reads_the_other_layers_map(snaps
     assert summary["ruled_zones"] == {"or/multnomah/portland": {"pocket": {"QQ9": 1}}}
 
 
+def test_a_pocket_the_other_map_leaves_blank_takes_the_rulings_reading_by_hand(snapshot: Path, tmp_path: Path, layers, pipeline):
+    """``zone: map`` with ``lots`` (FOLLOWUPS 8(b), Beaverton's WAcnty and
+    Oregon City's County): where the other layer's own map covers less than
+    half the lot, the district the ruling read off another map for that TLID
+    answers; the other layer's map still wins where it reads one, and a lot
+    the ruling does not list stays a pocket."""
+    county = list(layers["or/multnomah/_unincorporated"].zones)
+    by_hand, on_map = county[0], county[1]
+    metro = snapshot / "rlis_zoning_metro.geojson"
+    base = json.loads(metro.read_text(encoding="utf-8"))["features"]
+    read = "A test map, read for the lot on 2026-11-30; one district covers all of it."
+    ruled = _pocket(layers, zone="map", lots={"1N1E01AA  -00300": by_hand}, lots_read=read)
+
+    summary = nz.normalize(snapshot, tmp_path / "blank", layers=ruled, pipeline=pipeline)
+    row = pd.read_parquet(tmp_path / "blank" / "lots.parquet").set_index("tlid").loc["1N1E01AA  -00300"]
+    assert (row["rules_layer"], row["zone"]) == ("or/multnomah/_unincorporated", by_hand) and pd.isna(row["gate"])
+    assert summary["pockets"] == {"or/multnomah/portland": {f"QQ9 -> or/multnomah/_unincorporated {by_hand}": 1}}
+
+    write(metro, [*base, feature("m4", square(400, 0), ZONE=on_map)])
+    nz.normalize(snapshot, tmp_path / "mapped", layers=ruled, pipeline=pipeline)
+    row = pd.read_parquet(tmp_path / "mapped" / "lots.parquet").set_index("tlid").loc["1N1E01AA  -00300"]
+    assert row["zone"] == on_map
+
+    write(metro, base)
+    other = _pocket(layers, zone="map", lots={"1N1E01AA  -99999": by_hand}, lots_read=read)
+    nz.normalize(snapshot, tmp_path / "unlisted", layers=other, pipeline=pipeline)
+    row = pd.read_parquet(tmp_path / "unlisted" / "lots.parquet").set_index("tlid").loc["1N1E01AA  -00300"]
+    assert row["gate"] == "ZONE_POCKET" and pd.isna(row["zone"])
+
+
+def test_the_three_pockets_read_by_hand_resolve_to_held_blocks(layers):
+    """The real by-hand readings (2026-11-30): every listed lot lands on a block
+    its layer holds -- a typo in a district would quietly leave it a pocket."""
+    for layer_id, code, expected in (
+        ("or/washington/beaverton", "WAcnty", 32),
+        ("or/clackamas/oregon-city", "County", 7),
+    ):
+        ruling = layers[layer_id].zone_rulings[code]
+        assert len(ruling.lots) == expected and ruling.lots_read
+        for tlid in ruling.lots:
+            other, held = nz.pocket_zone(ruling, code, layers, ruling.read_by_hand(tlid))
+            assert held is not None, (layer_id, tlid, ruling.lots[tlid])
+    nsa = layers["or/multnomah/troutdale"].zone_rulings["NSA"]
+    for read in ("GGR2", "GGC", "GSO"):
+        assert nz.pocket_zone(nsa, "NSA", layers, read)[1] == read
+
+
 def test_a_pocket_takes_the_other_layers_gates(snapshot: Path, tmp_path: Path, layers, pipeline):
     """A pocket of a layer switched off in the registry is switched off too
     (the Lake Oswego codes on the Clackamas fabric wait with the city)."""

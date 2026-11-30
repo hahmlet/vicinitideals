@@ -1863,7 +1863,7 @@ def _parse_zone_rulings(
                 f"one of {', '.join(sorted(ZONE_RULING_OUTCOMES))}"
             )
             continue
-        extra = set(why) - {"outcome", "note", "of", "zone", "observes"}
+        extra = set(why) - {"outcome", "note", "of", "zone", "observes", "lots", "lots_read"}
         if extra:
             problems.append(
                 f"{where}.zone_rulings.{code}: unexpected {', '.join(sorted(extra))}"
@@ -1898,8 +1898,37 @@ def _parse_zone_rulings(
         observes = _parse_observes(why.get("observes"), outcome, zones.get(of or ""), where=f"{where}.zone_rulings.{code}", problems=problems)
         if observes is None:
             continue
+        lots, lots_read = why.get("lots"), why.get("lots_read")
+        if lots is not None or lots_read is not None:
+            # A by-hand reading of another map, lot by lot: only where the
+            # label names no district, and never without saying which map.
+            if zone != POCKET_ZONE_FROM_MAP:
+                problems.append(
+                    f"{where}.zone_rulings.{code}: lots are read by hand only for a "
+                    f"pocket whose zone is {POCKET_ZONE_FROM_MAP}"
+                )
+                continue
+            if not isinstance(lots, dict) or not lots or not all(
+                str(k).strip() and isinstance(v, str) and v.strip() for k, v in lots.items()
+            ):
+                problems.append(f"{where}.zone_rulings.{code}: lots maps a TLID to the district a map reads on it")
+                continue
+            if not isinstance(lots_read, str) or len(lots_read.strip()) < MIN_RULING:
+                problems.append(
+                    f"{where}.zone_rulings.{code}: lots_read names the map, its date and the share "
+                    f"it covered, in at least {MIN_RULING} characters"
+                )
+                continue
+            lots = {str(k).rstrip(): v.strip() for k, v in lots.items()}
+            lots_read = " ".join(lots_read.split())
         out[code] = ZoneRuling(
-            outcome=outcome, note=" ".join(note.split()), of=of, zone=zone, observes=observes
+            outcome=outcome,
+            note=" ".join(note.split()),
+            of=of,
+            zone=zone,
+            observes=observes,
+            lots=lots or {},
+            lots_read=lots_read,
         )
     return out
 

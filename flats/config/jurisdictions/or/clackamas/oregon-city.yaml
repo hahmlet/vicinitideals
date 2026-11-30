@@ -3556,6 +3556,29 @@ zone_rulings:
       lot by lot, and a lot where no one county district covers half the
       lot (most of the 14 on the 2026-09 fabric, which has a hole there or
       only the city's polygons reaching over the line) stays a pocket.
+      Read 2026-11-30 (FOLLOWUPS 8(b)): Metro's fabric still covers none of
+      the 13 left on the 2026-11-10 snapshot. Clackamas County's own zoning
+      map does, every lot whole, and it splits them. On seven it prints a
+      county district, the one the city's "County" label says the lot keeps:
+      FU10 on six, R8.5 on one (Oregon City has no R-8.5) -- read below. On
+      six it prints a CITY district (R10 three times, R5, R6, R3.5 -- the
+      last two exist only in the city's code), so the two maps disagree
+      about whose zoning the lot carries; those stay pockets, the
+      conservative answer, until one map is corrected (they are in the
+      handoff).
+    lots_read: >-
+      Clackamas County GIS, Zoning feature service
+      (services3.arcgis.com/I2eWXOndpF9m8oKC, Zoning/FeatureServer/0, ZONE
+      field, JUR 870), queried 2026-11-30 with each lot's 2026-11-10
+      polygon: one district covers 100% of every lot below.
+    lots:
+      "22E27BC01202": FU10
+      "31E01CD00302": FU10
+      "31E12A 01900": FU10
+      "31E12BA03000": FU10
+      "32E07BD06100": FU10
+      "32E09A 00600": FU10
+      "22E29DC03300": R8.5
 
 # Which of this city's zones are a "residential zone" for the mixed-use and
 # commercial chapters' "setbacks abutting a residential zone" (17.29.050.D

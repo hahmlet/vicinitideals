@@ -363,6 +363,15 @@ class ZoneRuling(BaseModel):
     Troutdale's ``LDR-1``), or :data:`POCKET_ZONE_FROM_MAP` when the label
     names no district at all (Troutdale's ``NSA``, Oregon City's ``County``)
     and the ``of`` layer's own zoning map has to be read for each lot.
+
+    ``lots`` is, for a ``zone: map`` pocket only, a per-lot reading of another
+    map where the ``of`` layer's own map prints nothing on the lot: TLID ->
+    the district that map shows covering the lot, and ``lots_read`` names the
+    map, its date and the share it covered (Beaverton's ``WAcnty`` -- the
+    county's map drops annexed land, Metro's regional fabric keeps the
+    county district; Oregon City's ``County`` -- Metro's fabric has a hole
+    there, the county's own map does not). The of-layer's map still wins
+    where it reads a district; a lot neither reads stays a pocket.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -371,6 +380,8 @@ class ZoneRuling(BaseModel):
     note: str
     of: str | None = None
     zone: str | None = None
+    lots: dict[str, str] = Field(default_factory=dict)
+    lots_read: str | None = None
     #: For an ``alias`` only: site facts a lot holds BY BEING MAPPED with this
     #: code. Fairview's map prints ``FLX`` for the "VC flex" area that FMC
     #: 19.135.030(A)(1)(e) draws inside the VC zone, and VC's use variant is
@@ -385,6 +396,10 @@ class ZoneRuling(BaseModel):
         if self.zone == POCKET_ZONE_FROM_MAP:
             return None
         return self.zone or code
+
+    def read_by_hand(self, tlid: object) -> str | None:
+        """The district ``lots`` reads for this TLID (trailing blanks off), or None."""
+        return self.lots.get(str(tlid).rstrip()) if self.lots else None
 
 
 class SetAside(BaseModel):

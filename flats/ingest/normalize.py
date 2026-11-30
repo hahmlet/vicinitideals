@@ -264,6 +264,12 @@ def pocket_zone(
     return other, (other.holds(wanted) if wanted else None)
 
 
+def pocket_read_by_hand(ruling: ZoneRuling | None, row: dict[str, Any]) -> str | None:
+    """The district a pocket ruling's ``lots`` reads for this lot, or None --
+    used only where the other layer's own map reads nothing (step 5b)."""
+    return ruling.read_by_hand(row["tlid"]) if ruling is not None else None
+
+
 def assign_majority_zone(lot_geoms: list, zone_geoms: list, zone_codes: list) -> tuple[list, list]:
     """Vectorised majority-area zone join; ``(zone_raw, zone_frac)`` aligned with ``lot_geoms``.
 
@@ -568,19 +574,26 @@ def normalize(
     for row, flag in zip(lots, inside):
         row["inside_ugb"] = bool(flag)
 
-    # 5b. A pocket whose label names no district: the other layer's map says.
+    # 5b. A pocket whose label names no district: the other layer's map says,
+    # and where it prints nothing on the lot, the ruling's by-hand reading of
+    # another map does (``ZoneRuling.lots``).
     from_map: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_hand: dict[int, ZoneRuling] = {}
     for row in lots:
         layer = layers.get(row["jurisdiction"]) if row["jurisdiction"] else None
         code, zone = zone_for(layer, row["zone_raw"])
         ruling = pocket_of(layer, code) if zone is None else None
         if ruling is not None and ruling.zone == POCKET_ZONE_FROM_MAP and ruling.of:
             from_map[ruling.of].append(row)
+            if ruling.lots:
+                by_hand[id(row)] = ruling
     for other_id, members in sorted(from_map.items()):
         datasets = pipeline.for_layer(other_id, Provides.zoning)
         zpath = dataset_file(datasets[0].key) if datasets else None
         if zpath is None or not zpath.is_file() or not datasets[0].zone_field:
             say(f"{other_id}: no zoning map to read {len(members):,} pocket lots against")
+            for row in members:
+                row["pocket_raw"] = pocket_read_by_hand(by_hand.get(id(row)), row)
             continue
         zgeoms, zcodes = load_zoning(zpath, datasets[0].zone_field)
         read, share = assign_majority_zone([r["geom"] for r in members], zgeoms, zcodes)
@@ -590,6 +603,8 @@ def normalize(
             # a misaligned line (Oregon City's R-8 on a "County" lot), not
             # the other layer's district.
             row["pocket_raw"] = _text(zr) if zf is not None and zf >= POCKET_MAP_SHARE else None
+            if row["pocket_raw"] is None:
+                row["pocket_raw"] = pocket_read_by_hand(by_hand.get(id(row)), row)
         say(f"{other_id}: {len(members):,} pocket lots read against its own map ({datasets[0].key})")
 
     # 6. The zone the rules hold, the gate, the new codes and the ruled ones.
