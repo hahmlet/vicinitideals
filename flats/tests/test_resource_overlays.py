@@ -1316,7 +1316,7 @@ def test_sandy_s_flood_area_is_carved_like_washington_county(quadfit_specs) -> N
     of Subsection 17.60.40.B.3." in the Area of Special Flood Hazard; B.3 is a
     single-family residence or duplex, and the FSH district takes in FEMA's
     special flood hazard areas (17.60.10 A). Coordinator 2026-11-29, by
-    analogy to Steph's Washington County ruling (Steph to confirm): the
+    analogy to Steph's Washington County ruling (Steph confirmed the same day): the
     fringe is carved in Sandy, and the lot keeps fema_sfha's closer look."""
     carve, fringe = quadfit_specs["sandy_flood_area"], quadfit_specs["fema_sfha"]
     assert carve["action"] == "carve" and carve["source"] == "fema_sfha"
@@ -1337,7 +1337,8 @@ def test_sandy_s_flood_area_is_carved_like_washington_county(quadfit_specs) -> N
     register = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8"))
     [entry] = [e for e in register if e["id"] == SANDY_FLOOD_RED]
     assert entry["kind"] == "ruling" and entry["scope"] == {"county": "clackamas", "city": "sandy"}
-    assert entry["source"].startswith("coordinator 2026-11-29") and "Steph to confirm" in entry["source"]
+    # Steph confirmed the coordinator's call in chat 2026-11-29 ("Red (Recommended)").
+    assert entry["source"].startswith("Steph 2026-11-29")
 
 
 @pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])
