@@ -2312,6 +2312,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-MULTCO-STREET-WIDENING-UNMEASURED:
+    description: "Unincorporated Multnomah County deepens the street yard where the road is narrower than its class's standard width (MCC 39.4782(E), 39.4910(F)); the road width and the county standard are not measured here"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, fact]
+    path: "Read the abutting road's county functional class (EPL_Layers 46) and its right-of-way width, and compare with the class's width in the Multnomah County Design and Construction Manual Tables 2.2.1-2.2.4 (FOLLOWUPS 232); a road at or above the width adds nothing"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-DRIVEWAY-NEAR-INTERSECTION-100FT:
     description: "Durham forbids a driveway within 100 ft of a street intersection (3.7.1.7); not yet checked on this lot"
     kind: categorical

@@ -448,10 +448,12 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 162, "comments": 314, "tests": 18}
-# 161 -> 162 notes on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): unincorporated
-# Multnomah MR-4's note records 39.4910(F)'s street-widening yard as NOT ENCODED -- the
-# county TSP widths it measures against are not held (the same gap as LR's 39.4782(E)).
+EXPECTED = {"notes": 161, "comments": 313, "tests": 18}
+# 314 -> 313 comments on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): unincorporated
+# Multnomah's 39.4782(E) street-widening yard is no longer refused but HELD -- every LR and
+# MR-4 street yard carries qualified_by multco_street_widening_unmeasured (the lot YELLOW,
+# flagged by name). MR-4's 39.4910(F) note went 161 -> 162 -> 161 the same day for the same
+# reason.
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

@@ -415,3 +415,43 @@ def test_the_chapter_refused_nearly_twice_what_it_kept() -> None:
     # 10 -> 11 on 2026-10-02: parking_lot_line_buffer_ft.
     # 13 -> 14 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
     assert len(load_rules()[COUNTY].defaults) == 14
+
+
+# --- the street-widening yard (FOLLOWUPS 232, 2026-11-29) ---------------------
+
+WIDENING = "multco_street_widening_unmeasured"
+
+
+def test_the_street_widening_yard_holds_every_county_urban_lot(
+    county: Layer, store: ProvenanceStore
+) -> None:
+    """39.4782(E) (LR) and 39.4910(F) (MR-4) deepen a street yard where the
+    road is narrower than its class's county width. Neither the road's width
+    nor the county's urban standard is read here -- the manual draws its
+    urban cross sections and prints no width as text -- so both street yards
+    carry the fact, nothing answers it, and the lot is held, never GREEN."""
+    from flats.rules.conditions import CONDITIONS
+    from flats.score import flags as flag_plan
+
+    fact = CONDITIONS[WIDENING]
+    assert fact.kind == "site_fact" and fact.assume is None
+    code = flag_plan.fact_code(WIDENING)
+    assert flag_plan.registry().types[code].severity >= flag_plan.colour_rules().yellow_at_severity
+
+    ldr = " ".join(store.quote("or/multnomah/_unincorporated/39/39.4782.txt#L14-L15").split())
+    mdr = " ".join(store.quote("or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86").split())
+    for text in (ldr, mdr):
+        assert "shall be increased to provide for street widening" in text
+        assert "Transportation System Plan" in text
+    dcm = " ".join(store.quote("or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7").split())
+    assert "within the urban growth boundary" in dcm
+
+    for zone in ("MR4", "LR5", "LR7", "LR10"):
+        for field in ("setback_front_ft", "setback_street_side_ft"):
+            held = county.zones[zone].values[field]
+            assert held.qualified_by == WIDENING, (zone, field)
+        res = RuleSet(load_rules()).resolve(COUNTY, zone, ("multi_story", "attached_wall"))
+        assert WIDENING in res.unencoded, zone
+    # the Portland-administered pockets take Title 33, which has no such yard
+    for pocket in ("R5", "R7", "R10", "R20"):
+        assert county.zones[pocket].values["setback_front_ft"].qualified_by != WIDENING

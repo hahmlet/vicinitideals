@@ -445,15 +445,15 @@ readings:
       sills, chimneys and low porches project into a required yard, which can only help; (F) is
       fence height; (G) exempts chimneys and antennae from the height maximum; and (H) puts one
       unit of a two-unit dwelling on each of two lots, a different building. THE ONE THAT TIGHTENS
-      IS ALREADY ON THE RECORD AS A REFUSAL. 39.4782(E) increases the minimum yard "to provide for
-      street widening in the event a yard abuts a street having a width less than that specified
-      for the functional classification in the Multnomah County Transportation System Plan" -- it
-      reaches this pod on any LR lot, it tightens, and it is refused in this file for two reasons
-      rather than one: no field holds a setback that grows by a difference, and nothing here
-      measures the abutting right-of-way against the classification it is meant to have. The
-      sentence never says how much. Worth restating here because that is the standing rule this
-      project made about tightenings under unmeasured conditions -- they are written down, never
-      turned into a `when:` variant, because a variant that cannot fire is an amnesty.
+      IS HELD. 39.4782(E) increases the minimum yard "to provide for street widening in the event
+      a yard abuts a street having a width less than that specified for the functional
+      classification in the Multnomah County Transportation System Plan" -- it reaches this pod on
+      any LR lot and it tightens. Refused here until 2026-11-29; since then (FOLLOWUPS 232) every LR
+      street yard carries `qualified_by: multco_street_widening_unmeasured` and the lot is held
+      YELLOW with a flag naming the missing measure, because nothing here measures the abutting
+      right-of-way and the width the sentence points to is not printed as text anywhere: the 2016
+      TSP holds rural standards only, and the Design and Construction Manual's urban cross
+      sections are drawings in metres with a minimum, preferred and maximum.
     fingerprint: fcd3601a4c44b1e5
   "39.2000.definitions.txt#39.2000":
     queue: chapter
@@ -2090,6 +2090,20 @@ code:
   start: "5.I – WILLAMETTE RIVER GREENWAY"
   end: "PART 6 – COMMON DEVELOPMENT"
   extraction: plain
+# The road widths 39.4782(E) and 39.4910(F) point to (FOLLOWUPS 232,
+# 2026-11-29). The 2016 County TSP (multco.us/file/56309) prints rural
+# standards only and defers to this manual; the manual's urban cross sections,
+# Tables 2.2.1-2.2.4, are drawings in metres with a minimum, preferred and
+# maximum right-of-way and are not in the extracted text, so no width is read
+# off them. Stored for the sentence that says where the urban widths live.
+# allow_thin: a design manual, not code.
+- id: "dcm.cross-sections"
+  url: https://multco.us/file/119688/download
+  title: Multnomah County Design and Construction Manual, Part I Section 2.2 Roadway Cross Sections
+  start: "2.2 ROADWAY CROSS SECTIONS"
+  end: "2.2.3 Variance from Preferred Standards"
+  extraction: plain
+  allow_thin: true
 - id: "39.lr-5"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4818-39.4830 Urban Low Density Residential - 5 (LR-5)
@@ -2536,7 +2550,11 @@ defaults:
   # a gap in what a Value can say.
   # (or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479,L501-L530)
   #
-  # NOT ENCODED: 39.4782(E), a yard widened for a narrow street. "The minimum
+  # HELD (2026-11-29, FOLLOWUPS 232), no longer a refusal: 39.4782(E), a yard
+  # widened for a narrow street. Every LR street yard now carries
+  # `qualified_by: multco_street_widening_unmeasured`, so a lot is held YELLOW
+  # with a flag naming the missing measure until the road width and the
+  # county standard are read. "The minimum
   # yard requirement shall be increased to provide for street widening in the
   # event a yard abuts a street having a width less than that specified for the
   # functional classification in the Multnomah County Transportation System
@@ -2945,6 +2963,10 @@ zones:
       cite: MCC 39.4990(J)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L13-L18"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. `same_as` resolves against the front setback above it, and
     # the sentence carries no figure of its own for anything to be typed from.
@@ -2964,6 +2986,10 @@ zones:
       cite: MCC 39.4990(J)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L13-L18"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
     setback_rear_ft:
       value: 15
       cite: MCC 39.4990(J)
@@ -3050,15 +3076,20 @@ zones:
       screen at the sewer gate.
 
 
-      NOT ENCODED, the same gap as LR's 39.4782(E): 39.4910(F), "The minimum
+      HELD, as LR's 39.4782(E) now is (2026-11-29): 39.4910(F), "The minimum
       yard requirement shall be increased to provide for street widening in the
       event a yard abuts a street having a width less than that specified for
       the functional classification in the Multnomah County Transportation
       System Plan" (39.urban-mdr-general.txt#L81-L86). The engine has the form
       for it (flats/geom/dedication.py, row_to_centerline_*), but the county
       TSP's right-of-way widths by class are not held and the sentence states
-      no figure of its own. It tightens; the LR layer carries the same refusal
-      at `39.urban-ldr-general.txt#39.4782`.
+      no figure of its own. Nor is the width "specified ... in the Multnomah
+      County Transportation System Plan": the 2016 TSP prints rural standards
+      only and defers to the Design and Construction Manual, whose urban cross
+      sections (Tables 2.2.1-2.2.4) are drawings in metres giving a minimum,
+      preferred and maximum right-of-way, never text. So the front and street
+      side yards carry `qualified_by: multco_street_widening_unmeasured`, and
+      the lot is held YELLOW, flagged by name, until both are read.
   UF20:
     section: ["39.uf-20"]
     cite_default:
@@ -3190,6 +3221,10 @@ zones:
       cite: MCC 39.4830(H)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L13-L15"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. Added 2026-09-30 when the state middle housing path opened
     # this zone and the pipeline began laying out a court here.
@@ -3210,6 +3245,10 @@ zones:
       cite: MCC 39.4830(H)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L13-L15"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     setback_rear_ft:
       value: 15
       cite: MCC 39.4830(H)
@@ -3392,6 +3431,10 @@ zones:
       cite: MCC 39.4878(F)
       quote: "or/multnomah/_unincorporated/39/39.4878.txt#L9-L11"
       via: "or/multnomah/_unincorporated/39.lr-10.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     parking_street_setback_ft:
       same_as: setback_front_ft
       cite: MCC 39.6580(A), no required street yard used for parking, loading or maneuvering
@@ -3409,6 +3452,10 @@ zones:
       cite: MCC 39.4878(F)
       quote: "or/multnomah/_unincorporated/39/39.4878.txt#L9-L11"
       via: "or/multnomah/_unincorporated/39.lr-10.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     setback_rear_ft:
       # (F)(2) lets a corner lot's rear yard drop to 10 ft only when the
       # front is 30 and BOTH side yards are 20: a trade, not followed.
@@ -5494,6 +5541,10 @@ zones:
       value: 20
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L12-L14"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. `same_as` resolves against the front setback above it, and
     # the sentence carries no figure of its own for anything to be typed from.
@@ -5561,6 +5612,10 @@ zones:
       value: 10
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L12-L14"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
+      qualified_by:
+        fact: multco_street_widening_unmeasured
+        cite: "MCC 39.4782(E): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
+        quote: "or/multnomah/_unincorporated/39/39.4782.txt#L14-L15"
     max_coverage_pct:
       value: 40
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L11"

@@ -1926,6 +1926,27 @@ _C: tuple[ConditionDef, ...] = (
         ),
         assume=None,
     ),
+    # FOLLOWUPS 232 (2026-11-29): MCC 39.4782(E) (LR) and 39.4910(F) (MR-4).
+    ConditionDef(
+        "multco_street_widening_unmeasured",
+        "site_fact",
+        "A street lot line of the lot abuts a road narrower than the width the "
+        "Multnomah County Transportation System Plan specifies for its "
+        "functional classification, so the county's urban yard grows by the "
+        "street widening (MCC 39.4782(E) in LR-5, LR-7 and LR-10; 39.4910(F) "
+        "in MR-4). Nothing here answers it: the 2016 TSP prints no urban width "
+        "and defers to the Design and Construction Manual, whose urban cross "
+        "sections (Tables 2.2.1-2.2.4) are drawings in metres with a minimum, "
+        "preferred and maximum right-of-way, and the county's right-of-way "
+        "beside each lot is not measured. The sentence names no figure of its "
+        "own. Assumed unknown: it decides the colour.",
+        evidence=(
+            "the county functional classification layer (LandUsePlanning "
+            "EPL_Layers 46) and the abutting right-of-way width, against a "
+            "width the TSP or the DCM states in text"
+        ),
+        assume=None,
+    ),
     ConditionDef(
         "oregon_city_historic_overlay",
         "site_fact",
