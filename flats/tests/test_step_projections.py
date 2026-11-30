@@ -217,11 +217,28 @@ def test_every_row_that_holds_is_a_permission_and_the_most_generous_stands() -> 
 
 
 def test_the_specific_stairs_sentence_governs_the_side_yard() -> None:
-    """Gresham 9.0901.A.2 and Troutdale 5.020.B.2 name the stairs for the
-    front and rear only: the side yard stays whole."""
-    for j, zone, front in (("or/multnomah/gresham", "LDR-7", 0.0), ("or/multnomah/troutdale", "LDR-1", 5.0)):
-        got = sp.setbacks_kept(SB, _kept(j, zone, [2, FS.handrail_risers]))
-        assert got.front_ft == pytest.approx(front) and got.side_ft == pytest.approx(5.0)
+    """Troutdale 5.020.B.2 names the stairs for the front and rear only: the
+    side yard stays whole."""
+    got = sp.setbacks_kept(SB, _kept("or/multnomah/troutdale", "LDR-1", [2, FS.handrail_risers]))
+    assert got.front_ft == pytest.approx(5.0) and got.side_ft == pytest.approx(5.0)
+
+
+def test_gresham_stairs_go_into_the_side_yards_too() -> None:
+    """Steph 2026-11-30 (2026-11-30-gresham-stairs-side-yards): 9.0901.A.1
+    ("front, side or rear yards") governs, not A.2 ("front and rear yards
+    only"). Every yard is open to the steps, the street side as a side yard
+    (Gresham's Side Lot Line is any line not a front or rear), low or railed;
+    the street yards still stop at the assumed 8 ft utility easement."""
+    sb = dataclasses.replace(SB, street_side_ft=10.0, side_larger_ft=10.0)
+    assert {r.id for r in ROWS if r.jurisdiction == "or/multnomah/gresham"} == {"gre-9.0901.A.1"}
+    for risers in ([1], [2, FS.handrail_risers], [FS.handrail_risers + 2]):
+        k = _kept("or/multnomah/gresham", "LDR-7", risers)
+        assert k.rows == ("gre-9.0901.A.1",)
+        got = sp.setbacks_kept(sb, k)
+        assert (got.front_ft, got.street_side_ft, got.side_ft, got.side_larger_ft, got.rear_ft) == pytest.approx(
+            (0.0, 0.0, 0.0, 0.0, 0.0))
+        held = sp.setbacks_kept(sb, k, easement_ft=8.0)
+        assert (held.front_ft, held.street_side_ft, held.side_ft) == pytest.approx((8.0, 8.0, 0.0))
 
 
 def test_a_fact_the_row_turns_on_must_be_measured() -> None:

@@ -4654,3 +4654,27 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-gresham-stairs-side-yards
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham 9.0901.A names the stairs twice: A.1 lets "paved terraces, decks,
+    and stairs" project into required front, side or rear yards; A.2 lets
+    "unroofed landings and stairs" project into required front and rear
+    yards only. Which governs the side yards for the pod's precast steps?
+  ruling: >-
+    "Side yards allowed too": A.1 governs, so the steps may stand in the
+    side yards as well as the front and rear.
+  effect: >-
+    step_projections.yaml row gre-9.0901.A.1 lets the steps into the entire
+    front, street-side, side and rear yards (neither sentence prints a
+    distance). The street side counts as a side yard by Gresham's own
+    definitions (Side Lot Line: any lot line not a front or rear lot line,
+    3.0100.definitions.txt#L1352). Street yards stay floored at an assumed
+    utility or sidewalk easement as for every city. Replaces the A.2-only
+    reading that kept the side yards whole (rel14-moves F3).
+  source: Steph 2026-11-30 (chat)
+  encoded_in: [flats/config/step_projections.yaml]

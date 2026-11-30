@@ -140,7 +140,8 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   of what may stand above a height limit, so it can only let a building be taller, never shorter;
   not encoding it screens the pod against the stricter number. 9.0901(A), the projections into
   required yards, is encoded for the pod''s precast steps in flats/config/step_projections.yaml
-  (row gre-9.0901.A.2).
+  (row gre-9.0901.A.1: the stairs go into the front, side and rear yards, Steph 2026-11-30,
+  ruling 2026-11-30-gresham-stairs-side-yards).
 
 
   READ AND NOT ENCODED: 7.0420(G)(1)(b), the exemption from the rear roof height limit. The plane

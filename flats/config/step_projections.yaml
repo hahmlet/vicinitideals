@@ -21,9 +21,10 @@
 #     search the row's comment names. A section not stored is not silence.
 # Every row that holds for a unit is a permission of its own: the most generous
 # stands (flats/rules/step_projections.py Kept.yard_ft). Where a code names the
-# steps and also a general feature (Gresham 9.0901.A.1 against A.2, Troutdale
-# 5.020.B.1 against B.2), only the steps' own sentence is encoded: the
-# specific governs, the cautious side.
+# steps and also a general feature (Troutdale 5.020.B.1 against B.2), only the
+# steps' own sentence is encoded: the specific governs, the cautious side.
+# Gresham names the stairs twice (9.0901.A.1 and A.2); Steph ruled the more
+# generous A.1 governs (2026-11-30-gresham-stairs-side-yards).
 #
 # Each row:
 #   zones:    the zone codes it reaches ("all" = every zone of the city)
@@ -449,18 +450,26 @@ jurisdictions:
         - "The following building features may project into a required yard setback by no more than the amount specified below:"
         - "Fire Escapes, Landings (unroofed) and Stairs 5 ft. 2½ ft. 5 ft."
   or/multnomah/gresham:
-    # 9.0901.A.1 lets "stairs" into front, side or rear yards; A.2 limits
-    # "unroofed landings and stairs" to front and rear yards only. The
-    # specific sentence is encoded: the side yard stays whole.
-    - id: gre-9.0901.A.2
+    # 9.0901.A.1 lets "stairs" into front, side or rear yards (L13); A.2
+    # limits "unroofed landings and stairs" to front and rear yards only
+    # (L15). Steph 2026-11-30 (2026-11-30-gresham-stairs-side-yards): "Side
+    # yards allowed too" -- A.1 governs, so A.2 (front and rear, entire) adds
+    # nothing and is not encoded. Neither sentence prints a distance: entire.
+    # The street side is a side yard in Gresham's own words: "Side Lot Line.
+    # Any lot line which is not a front or rear lot line" and "Side Yard. A
+    # space extending from the front yard to the rear yard between a building
+    # and the nearest side lot line" (3.0100.definitions.txt#L1352,L2241).
+    - id: gre-9.0901.A.1
       zones: all
       yards:
         front: {into: entire}
+        street_side: {into: entire}
+        side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/gresham/9.0900.projections.txt#L12,L15"
+      cite: "or/multnomah/gresham/9.0900.projections.txt#L12-L13"
       quote:
         - "Projections into Required Yards. The following objects and structures may project into the required yard:"
-        - "Unroofed landings and stairs may project into required front and rear yards only,"
+        - "Paved terraces, decks, and stairs may project into required front, side or rear yards"
   or/multnomah/troutdale:
     # 5.020.B.1 lets decks under 24 inches into side yards 2½ ft; B.2 names
     # the stairs and gives them front and rear only. B.2 is encoded.
