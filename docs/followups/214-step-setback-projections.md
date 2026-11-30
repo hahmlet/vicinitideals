@@ -34,3 +34,8 @@ Decision pending: none; queue after the 213 release.
   A section not stored is not silent: fetch and read it.
 - A porch/deck/landing allowance counts for the steps ("Yes, count it as a porch").
 - Building on flats/step-setbacks (encoder a83bcadc); rulings go in rulings.yaml on that branch.
+
+## 2026-11-29 steps-214 lane
+BUILT flats/steps-214 47a31042 (on estacada-tsp): Portland EX, West Linn outside the Willamette Historic District,
+Hillsboro MU + South Hillsboro; area-gated step rules. Toward green only. Rides rel15. Hand-off ../vicinitideals-worktrees/steps-214.handoff.md.
+Steph questions (batch): (1) Gladstone/Happy Valley/Cornelius/Estacada allowance printed in the accessory-structure section -- count it for house steps? (2) Wood Village "attached to the building" -- do precast steps against the wall count?

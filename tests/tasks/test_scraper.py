@@ -231,6 +231,45 @@ def test_build_listing_values_maps_crexi_detail_payload_fields() -> None:
     assert values["status"] == "On-Market"
 
 
+def test_build_listing_values_reads_crexi_details_dict_when_summary_missing() -> None:
+    """Crexi dropped summaryDetails (~2026-09-11); facts now come in `details`
+    keyed by display label, with logged-out fields masked as asterisks."""
+    values = _build_listing_values(
+        source="crexi",
+        ingest_job_id=uuid4(),
+        listing_payload={
+            "id": 2780267,
+            "urlSlug": "oregon-hunters-highland",
+            "name": "Hunter's Highland",
+            "description": "Multifamily | 6.75% CAP | 23 Units",
+            "askingPrice": 3850000.0,
+            "types": ["Multifamily"],
+            "locations": [{"address": "1713 SE 9TH ST", "city": "Gresham", "state": {"code": "OR"}, "zip": "97080"}],
+            "details": {
+                "Asking Price": "$3,850,000",
+                "Square Footage": "18,200",
+                "Units": "****",
+                "Year Built": "****",
+                "Cap Rate": "*****",
+                "Stories": "2",
+                "Zoning": "TR",
+                "Lot Size (acres)": "1.15",
+                "APN": "*******",
+            },
+        },
+    )
+
+    assert values["gba_sqft"] == Decimal("18200")
+    assert values["units"] == 23  # from the short description; detail row masked
+    assert values["cap_rate"] == Decimal("0.0675")
+    assert values["stories"] == 2
+    assert values["zoning"] == "TR"
+    assert values["lot_sqft"] == Decimal("50094.000000")
+    assert values["year_built"] is None  # masked, not guessed
+    assert values["apn"] is None
+    assert values["price_per_unit"] == Decimal("3850000") / Decimal("23")
+
+
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("_no_oregon_enrichment")
 async def test_upsert_brokers_and_scraped_listings_refresh_existing_crexi_rows(

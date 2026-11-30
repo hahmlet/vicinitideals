@@ -12,6 +12,7 @@ from app.scrapers.crexi import (
     _broker_key,
     _build_proxy_url,
     _parse_summary_details,
+    summary_from_details,
 )
 
 
@@ -198,6 +199,36 @@ def test_parse_summary_details_handles_supported_value_types() -> None:
     assert summary["RentBumps"] == ["Annual", "3%"]
     assert summary["OccupancyDate"] == datetime(2026, 3, 1, 0, 0, tzinfo=UTC)
     assert summary["PriceSqFtLand"] == Decimal("22")
+
+
+def test_summary_from_details_skips_masked_and_reads_description() -> None:
+    summary = summary_from_details(
+        {
+            "description": "Multifamily | 6.75% CAP | 23 Units",
+            "details": {
+                "Square Footage": "18,200",
+                "Units": "****",
+                "Cap Rate": "*****",
+                "Lot Size (acres)": "1.15",
+                "Occupancy": "95%",
+                "Zoning": "TR",
+            },
+        }
+    )
+    assert summary["SquareFootage"] == Decimal("18200")
+    assert summary["Units"] == 23
+    assert summary["CapRate"] == Decimal("0.0675")
+    assert summary["LotSize"] == Decimal("1.15") * Decimal("43560")
+    assert summary["Occupancy"] == Decimal("0.95")
+    assert summary["Zoning"] == "TR"
+
+
+def test_summary_from_details_prefers_unmasked_detail_over_description() -> None:
+    summary = summary_from_details(
+        {"description": "Multifamily | 4 Units", "details": {"Units": "6", "Cap Rate": "5.5%"}}
+    )
+    assert summary["Units"] == 6
+    assert summary["CapRate"] == Decimal("0.055")
 
 
 @pytest.mark.asyncio

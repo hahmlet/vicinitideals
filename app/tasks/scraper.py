@@ -18,6 +18,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.config import settings
 from app.db import AsyncSessionLocal
+from app.db import engine as _db_engine
 from app.models.broker import Broker, Brokerage
 from app.services.broker_normalize import normalize_name
 from app.models.ingestion import DedupStatus, IngestJob, SavedSearchCriteria
@@ -34,7 +35,7 @@ from app.observability import (
     utc_now,
 )
 from app.scrapers.apn_utils import normalize_apn
-from app.scrapers.crexi import CrxiScraper
+from app.scrapers.crexi import CrxiScraper, summary_from_details
 from app.scrapers.geo_utils import load_all_polygons_from_db
 from app.scrapers.dedup import deduplicate_batch
 from app.scrapers.realie import detect_address_issue
@@ -42,6 +43,22 @@ from app.tasks.celery_app import celery_app
 
 logger = get_task_logger(__name__)
 SUPPORTED_SOURCES = {"crexi"}
+
+
+async def _with_fresh_pool(coro):
+    """Run a task body with the shared DB pool emptied before and after.
+
+    Celery's prefork worker reuses a process; each task's ``asyncio.run()``
+    makes a new loop, but pooled connections stay bound to the previous
+    loop -> "got Future attached to a different loop" (the nightly stale-
+    listing archive died this way after the Crexi scrape ran in the same
+    process). Same guard as app/tasks/export.py and oregon_elicense.py.
+    """
+    try:
+        await _db_engine.dispose()
+        return await coro
+    finally:
+        await _db_engine.dispose()
 
 
 @celery_app.task(name="app.tasks.scraper.scrape_listings")
@@ -52,14 +69,14 @@ def scrape_listings(
     trace_id: str | None = None,
 ) -> str:
     """Dispatch a scrape job via Celery's scraping queue."""
-    return asyncio.run(
+    return asyncio.run(_with_fresh_pool(
         _scrape_listings(
             source=source,
             search_params=search_params or {},
             triggered_by=triggered_by,
             trace_id=trace_id,
         )
-    )
+    ))
 
 
 # Source listing statuses that mean "no longer actively for sale" → archive.
@@ -79,7 +96,7 @@ def archive_stale_crexi_listings(self, dry_run: bool = False) -> dict[str, Any]:
     already linked to a Deal/Project are never auto-archived.
     """
     del self
-    return asyncio.run(_archive_stale_crexi_listings(dry_run=dry_run))
+    return asyncio.run(_with_fresh_pool(_archive_stale_crexi_listings(dry_run=dry_run)))
 
 
 async def _archive_stale_crexi_listings(dry_run: bool = False) -> dict[str, Any]:
@@ -158,7 +175,7 @@ def scrape_crexi(
 ) -> dict[str, Any]:
     """Run the dedicated Crexi ingestion flow on the scraping queue."""
     del self
-    return asyncio.run(_scrape_crexi(triggered_by=triggered_by, trace_id=trace_id, max_results=max_results))
+    return asyncio.run(_with_fresh_pool(_scrape_crexi(triggered_by=triggered_by, trace_id=trace_id, max_results=max_results)))
 
 
 async def _scrape_crexi(
@@ -1103,6 +1120,19 @@ def _to_datetime(value: Any) -> datetime | None:
 
 
 def _extract_summary_details(payload: dict[str, Any]) -> dict[str, Any]:
+    """Summary facts keyed like Crexi's old ``summaryDetails``.
+
+    ``summaryDetails`` wins where present; Crexi's newer label-keyed
+    ``details`` dict (and the short description) fill anything it lacks.
+    """
+    fallback = summary_from_details(payload)
+    primary = _extract_summary_details_primary(payload)
+    merged = dict(fallback)
+    merged.update({k: v for k, v in primary.items() if v not in (None, "", [])})
+    return merged
+
+
+def _extract_summary_details_primary(payload: dict[str, Any]) -> dict[str, Any]:
     summary = payload.get("summaryDetails") or payload.get("summary_details") or {}
     if isinstance(summary, dict):
         return summary

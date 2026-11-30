@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Factory running costs — Viciniti Deals{% endblock %}
+
+{% block head %}
+<style>
+/* Factory tab (Factory-Sim, DECISIONS O-pages): the Running Costs page as a costing sheet. Totals on
+   top; the factory you can change on the left, what it costs on the right; one column on a phone. */
+.rc { display: grid; gap: 16px; }
+.rc .soft, .rc .muted { color: var(--text-muted); }
+.rc .small { font-size: 14px; }
+.rc .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rc input, .rc select { font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 6px; }
+.rc input[type="number"] { width: 5.6em; text-align: right; }
+.rc-banner { border: 1px solid var(--danger); background: var(--danger-light); color: var(--danger); border-radius: var(--radius); padding: 10px 14px; font-weight: 600; }
+.rc-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .rc-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rc-figures .stat-card { padding: 12px 14px; }
+.rc-figures .stat-card.lead .stat-value { color: var(--accent); }
+.rc-figures .stat-value { font-variant-numeric: tabular-nums; }
+.rc .delta { font-size: 14px; min-height: 17px; display: block; }
+.rc .delta.more { color: var(--danger); } .rc .delta.less { color: var(--success); }
+.rc-notes { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; color: var(--text-muted); }
+.rc-changes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 15px; }
+.rc .chip { background: var(--warning-light); color: var(--warning); border-radius: 999px; padding: 2px 10px; font-weight: 500; }
+.rc-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .rc-layout { grid-template-columns: minmax(0, 1fr); } }
+.rc-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rc-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rc-panel h3 { margin: 0; font-size: 17px; }
+.rc-panel h4 { margin: 4px 0 0; font-size: 15px; }
+.rc-panel .note { font-size: 15px; color: var(--text-muted); margin: 0; }
+.rc-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+.rc-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.rc-seg button { border: 0; border-radius: 0; padding: 6px 14px; background: var(--surface); cursor: pointer; font: inherit; font-size: 15px; }
+.rc-seg button + button { border-left: 1px solid var(--border); }
+.rc-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.rc-step { display: inline-flex; align-items: center; gap: 4px; }
+.rc-step button { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-weight: 600; line-height: 1; cursor: pointer; }
+.rc-step output { min-width: 2ch; text-align: center; font-weight: 600; }
+.rc label.tick { display: inline-flex; align-items: center; gap: 6px; }
+.rc-people { display: flex; flex-direction: column; }
+.rc-person { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
+.rc-person.changed { box-shadow: inset 3px 0 0 var(--warning); padding-left: 10px; }
+.rc-person-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.rc-person-top .name { font-weight: 600; }
+.rc-person-top .cost { margin-left: auto; text-align: right; }
+.rc-set { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 15px; }
+.rc-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; margin: 0; }
+.rc .table-wrap { overflow-x: auto; }
+.rc .data-table td, .rc .data-table th { padding: 6px 10px; vertical-align: top; }
+.rc .data-table tr:hover td { background: inherit; cursor: default; }
+.rc .data-table tr.group td { background: var(--surface-alt); font-weight: 600; }
+.rc .data-table tr.line.off td { color: var(--text-muted); }
+.rc .tag { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.rc .data-table .note { font-size: 14px; color: var(--text-muted); }
+.rc .was { font-size: 13px; display: block; }
+.rc-bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; align-items: center; font-size: 15px; }
+.rc-bars .row { display: contents; }
+.rc-bars .track { height: 14px; position: relative; }
+.rc-bars .fill { position: absolute; inset: 0 auto 0 0; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.rc-bars .value { text-align: right; white-space: nowrap; }
+.rc-pods { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rc-legend { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
+.rc ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.rc .data-table td { font-size: 15px; }
+.rc .data-table th { font-size: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-breadcrumb">FLATS / Factory</div>
+</div>
+<div class="content">
+  <div class="rc">
+    <header style="display:grid;gap:6px">
+      <h2 style="margin:0">Factory Running Costs</h2>
+      <div class="soft small" id="rc-published">
+        {%- if published %}Inputs published {{ published.published_at.strftime('%Y-%m-%d') }}{% if published.source %} · {{ published.source }}{% endif %}{% if published.key != 'default' %} · {{ published.key }}{% endif %}{% endif -%}
+        {%- if other_keys %} · Other inputs: {% for k in other_keys %}<a href="/flats/factory?key={{ k }}">{{ k }}</a>{{ ", " if not loop.last }}{% endfor %}{% endif -%}
+      </div>
+      <p class="soft" style="margin:0;max-width:96ch">What it costs to keep the factory running, worked from the crew and the equipment
+        in the plan. Production only: rent, machine financing, building materials, delivery and site
+        work are left out.</p>
+      <p class="soft small" style="margin:0;max-width:96ch">Most figures are estimates; each line says what it rests on. Anything you
+        change here is a what-if on this page only. To make a change part of the plan, tell Claude.</p>
+    </header>
+    {% if not ws %}
+      <div class="empty-state" id="rc-none">Nothing to show: no running-cost inputs have been published{% if key != 'default' %} under {{ key }}{% endif %} yet.</div>
+    {% else %}
+      {% include "factory/_costs_ws.html" %}
+    {% endif %}
+  </div>
+</div>
+{% if ws %}
+<script>
+// The old page kept the cursor where it was when it redrew (Tab moves on to the next field, typing
+// is not lost). The workspace is swapped whole here, so do the same across the swap.
+(function () {
+  var saved = null;
+  document.body.addEventListener('htmx:beforeSwap', function (e) {
+    if (!e.detail.target || e.detail.target.id !== 'rc-ws') return;
+    var el = document.activeElement; saved = null;
+    if (!el || !el.id || el === document.body) return;
+    saved = {id: el.id};
+  });
+  document.body.addEventListener('htmx:afterSettle', function () {
+    var s = saved; saved = null; if (!s) return;
+    var el = document.getElementById(s.id); if (!el || el === document.activeElement) return;
+    el.focus({preventScroll: true});
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

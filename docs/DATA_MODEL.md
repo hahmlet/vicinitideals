@@ -1058,6 +1058,7 @@ One-line reference for the remaining tables in `Base.metadata` not given a full 
 | `saved_search_criteria` | Saved-search match criteria applied at ingest to flag matching listings (`ingestion.py`) |
 | `export_jobs` | Async investor-export job tracking: progress states + cached-build resend (`export_job.py`) |
 | `field_conflict_log` | Field-level disagreement log written during manual dedup merges (`field_conflict_log.py`) |
+| `factory.material_lists`, `factory.material_docs`, `factory.cost_inputs` | Factory pages (Factory-Sim, DECISIONS O-pages), own `factory` schema, no keys into `public` or `flats`: the buying list Factory-Sim publishes per plan (one row per full design key, version included) and Steph's Materials documents (options, suppliers, settings, per-item edits, added items; JSONB in the old page's field names). A new plan version starts empty. Shown at `/flats/plans/{design_key}/materials`, read and published through `/api/factory` (`factory.py`). `cost_inputs`: the running-cost inputs Factory-Sim publishes for the Factory tab (`/flats/factory`), one row per key (the run config, `default` for the one in force), replaced and dated on each publish; the tab's what-ifs are never saved |
 | `realie_usage` | Realie.ai monthly API call budget tracking (`realie_usage.py`) |
 | `workflow_run_manifests` | Workflow run manifest persistence for agent/test runs (`manifest.py`) |
 

@@ -150,6 +150,22 @@ async def logout() -> RedirectResponse:
     return resp
 
 
+def _invite_only_response(request: Request) -> HTMLResponse:
+    """Sign-up is invite-only (2026-11-30, after a bot opened ~100 accounts in
+    strangers' names). An account is made only from an emailed invite or an
+    organization's join link; a bare /register creates nothing, sends nothing."""
+    return templates.TemplateResponse(
+        request,
+        "auth_message.html",
+        {
+            "title": "Invite only",
+            "message": "Accounts are by invitation. Ask your organization's admin for an invite link.",
+            "success": False,
+        },
+        status_code=403,
+    )
+
+
 # ---------------------------------------------------------------------------
 # GET /register
 # ---------------------------------------------------------------------------
@@ -164,6 +180,9 @@ async def register_get(
 ) -> HTMLResponse:
     join_org = None
     prefill_email = ""
+
+    if not invite and not org:
+        return _invite_only_response(request)
 
     if invite:
         result = load_invite_token(invite)
@@ -241,6 +260,9 @@ async def register_post(
             },
             status_code=400,
         )
+
+    if not invite_token and not org_slug:
+        return _invite_only_response(request)
 
     if not name or not email or not password:
         return _err("All fields are required.")
