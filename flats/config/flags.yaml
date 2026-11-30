@@ -1369,6 +1369,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_TOUCH]
+  ACCESS-COURT-END:
+    description: "The parking court is reached straight off the side street (or a side alley), with no lane from the front, but the court as drawn, run across the lot, meets that street's lot line along less than the narrowest driveway the code allows here, so it has no way in (FOLLOWUPS 4(e)(iii))"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Check on the site plan where the side street meets the lot; a lane from the front, a shared driveway with a recorded easement or the court stood where the street meets the lot may answer it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_COURT_END]
   ACCESS-STREET-SETBACK:
     description: "The drawn drive lane runs through the 5 ft street setback Portland requires on a street line facing an RF-RM2 or RMP zone across a local service street, on a lot with more than one street frontage; 33.130.215.B.1.b(1) bars vehicle access through that setback unless that street is the site's only frontage (CM2, CM3, CE, CX; FOLLOWUPS 222). The street's TSP class and the exception on or within 100 ft of a transit street are not read, and either lifts the bar, so YELLOW, never RED"
     kind: categorical

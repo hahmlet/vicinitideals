@@ -3018,8 +3018,10 @@ zone_rulings:
       GSR: one single-family dwelling per parcel) refuse the building where
       they apply. So the lot is screened under the county's block for the
       code the county's map (Metro's fabric, "Multnomah Co.") prints on it --
-      GGR2 on most, GGC and GSO on a dozen, which the county layer holds no
-      block for and which stay pockets.
+      GGR2 on most, GGC and GSO on a dozen. Until 2026-11-30 the county layer
+      held no block for GGC or GSO and those twelve stayed pockets; MCC
+      38.3215-38.3230 (GGC) and 38.2615-38.2625 (GSO) are now encoded there,
+      and both refuse the building as GGR2 does (FOLLOWUPS 8(b)).
 
 # Which of this city's districts are "a non-residential zoning district" and
 # which "a residential zoning district" for the mixed-use chapter's setback

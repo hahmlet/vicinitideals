@@ -5256,6 +5256,57 @@ zone_rulings:
       ruled here. Second, whether the county's zoning map still shows a
       district on a lot after annexation was not checked; if it does not,
       the pocket resolves to nothing. Both are in the handoff.
+      Checked 2026-11-30 (FOLLOWUPS 8(b)): it does not. The county's land use
+      district layer (LUD) covers none of the 55 WAcnty lots by more than 5% on the
+      2026-11-10 snapshot -- annexed land drops off it. Metro's regional
+      zoning fabric still carries the county district on 33 of them, in
+      polygons whose CITY is "Beaverton" and whose ZONE is a county code
+      (TO: BUS, TO: RC, TO: R24-40, INST, AF-20), which is what 10.40.1 says
+      the lot keeps; those are read below, lot by lot, where one covers at
+      least half the lot. Not read: R5-GC (one lot, 9141 SW Canyon Rd), a
+      code no county district is spelled as, and the 22 lots no map covers
+      by half;
+      they stay pockets. The first doubt does not reach the use: 10.40.1
+      supersedes only Chapters 30-80, and the land-use lists are the county's.
+    lots_read: >-
+      Metro RLIS zoning (rlis_zoning_metro, ZONE field, snapshot 2026-11-10),
+      polygons with CITY "Beaverton"; the code covering the largest share of
+      the lot, kept only at 50% or more (0.92 to 1.0 on every lot below).
+      Metro prints the transit-oriented districts with a space after the
+      colon ("TO: BUS"); the county and this corpus spell them "TO:BUS".
+    lots:
+      "1S102CC00300": "TO:BUS"
+      "1S103BA00100": "TO:BUS"
+      "1S103BA00200": "TO:BUS"
+      "1S103BA00300": "TO:BUS"
+      "1S103BA00400": "TO:BUS"
+      "1S103BA00600": "TO:BUS"
+      "1S103BA00700": "TO:BUS"
+      "1S103BA00800": "TO:BUS"
+      "1S103BA01500": "TO:BUS"
+      "1S103BA01600": "TO:BUS"
+      "1S103BA01700": "TO:BUS"
+      "1S103BA01800": "TO:BUS"
+      "1S103BA01900": "TO:BUS"
+      "1S103BA02000": "TO:BUS"
+      "1S103BA02700": "TO:BUS"
+      "1S103BA01300": "TO:RC"
+      "1S103BA02300": "TO:RC"
+      "1S103BA02600": "TO:RC"
+      "1S126BC90000": "TO:R24-40"
+      "1N134C000201": INST
+      "1S103BA00900": INST
+      "1S103BA01000": INST
+      "1S105CB08100": INST
+      "1S105CC00400": INST
+      "1S123DC04200": INST
+      "1S124DB01800": INST
+      "1S1260000100": INST
+      "1S1260000500": INST
+      "1S1260000600": INST
+      "2S106B000202": AF-20
+      "2S2010000400": AF-20
+      "2S2010000500": AF-20
   ROW:
     outcome: unencodable
     note: >-

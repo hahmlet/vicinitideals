@@ -48,7 +48,9 @@ def edge(x1: float, y1: float, x2: float, y2: float, cls: EdgeClass, *, alley: b
     )
 
 
-def corner_lot(width: float = 50.0, depth: float = 100.0, *, north_alley: bool = False) -> LotEdges:
+def corner_lot(
+    width: float = 50.0, depth: float = 100.0, *, north_alley: bool = False, east_alley: bool = False
+) -> LotEdges:
     """A ``width`` x ``depth`` lot, one street along the south line (bearing
     0) and one along the west (bearing 90), the way s4 names it: both
     streets front, both interior lines rear."""
@@ -56,7 +58,7 @@ def corner_lot(width: float = 50.0, depth: float = 100.0, *, north_alley: bool =
         tier=Tier.corner,
         edges=(
             edge(0, 0, width, 0, EdgeClass.front),
-            edge(width, 0, width, depth, EdgeClass.rear),
+            edge(width, 0, width, depth, EdgeClass.rear, alley=east_alley),
             edge(width, depth, 0, depth, EdgeClass.rear, alley=north_alley),
             edge(0, depth, 0, 0, EdgeClass.front),
         ),
@@ -106,8 +108,11 @@ def test_the_depth_rule_fronts_the_street_that_makes_the_minimum_depth() -> None
     # Met neither way: both offered, as before -- the depth check answers
     # that lot, and the code sends a disputed front to the Manager.
     assert set(front_bearings(lot, "depth", min_depth_ft=120.0)) == {0.0, 90.0}
-    # Every other guard still holds: a lot on an alley is left unnamed.
-    assert front_bearings(corner_lot(north_alley=True), "depth", min_depth_ft=70.0) == ()
+    # On an alley only a street the alley runs behind is named (FOLLOWUPS
+    # 4(e)(ii)): the north alley stays the rear under the south front; an
+    # east alley would turn a side under it, so the lot is left as cut.
+    assert front_bearings(corner_lot(north_alley=True), "depth", min_depth_ft=70.0) == (0.0,)
+    assert front_bearings(corner_lot(east_alley=True), "depth", min_depth_ft=70.0) == ()
     # The depth is only read under `depth`: the owner's choice ignores it.
     assert set(front_bearings(lot, "owner", min_depth_ft=70.0)) == {0.0, 90.0}
 
@@ -123,9 +128,41 @@ def test_nothing_is_named_where_the_code_or_the_lot_does_not_settle_it() -> None
     # One street.
     assert front_bearings(LotEdges(Tier.clean, lot.edges, (0.0,), 50.0, 1.0), "shortest") == ()
     # An alley's line is named against either frontage and its setback
-    # resolved on that name; the front is left alone rather than renamed
-    # under the resolution.
-    assert front_bearings(corner_lot(north_alley=True), "shortest") == ()
+    # resolved on that name; a front that would rename it is left alone
+    # (test_a_corner_on_an_alley_names_only_the_street_the_alley_is_behind).
+    assert front_bearings(corner_lot(east_alley=True), "shortest") == ()
+
+
+def test_a_corner_on_an_alley_names_only_the_street_the_alley_is_behind() -> None:
+    # FOLLOWUPS 4(e)(ii), 2026-11-30. s4 calls an alley that runs with
+    # either street a rear, and the rules resolve its setback on that name.
+    # Naming the south street the front keeps the north alley the rear (it
+    # lies opposite), so the south front may be named; the west street would
+    # make it a side line the resolution never described.
+    north = corner_lot(north_alley=True)
+    assert front_bearings(north, "shortest") == (0.0,)
+    assert front_bearings(north, "owner") == (0.0,)
+    assert front_bearings(north, "entrance") == (0.0,)
+    # The code fronts the south street but the alley runs behind the west
+    # one: naming the south would make the alley a side. Left as cut.
+    east = corner_lot(east_alley=True)
+    assert front_bearings(east, "shortest") == ()
+    # The owner may take the west street, the alley then behind it.
+    assert front_bearings(east, "owner") == (90.0,)
+    # Alleys behind both streets: no front leaves both names alone.
+    assert front_bearings(corner_lot(north_alley=True, east_alley=True), "owner") == ()
+    # `worse` would try the front that turns the alley a side, and an
+    # official's rear line may be the alley's neighbour: both left as cut.
+    assert front_bearings(north, "worse") == ()
+    assert front_bearings(north, "shortest", rear_rule="director") == ()
+    # Without an alley the official's rear changes nothing here.
+    assert front_bearings(corner_lot(), "shortest", rear_rule="director") == (0.0,)
+    # The named lot keeps the alley a rear and the west street a street side.
+    named = name_front(north, 0.0)
+    assert [e.cls for e in named.edges] == [
+        EdgeClass.front, EdgeClass.side, EdgeClass.rear, EdgeClass.street_side,
+    ]
+    assert named.edges[2].alley
 
 
 def test_two_streets_is_the_one_test_and_it_measures_the_angle_both_ways_round() -> None:

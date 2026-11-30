@@ -52,10 +52,19 @@ line, not a rear one. The interior line opposite the named front stays the
 rear. A street edge that runs with neither street (a chord across the
 corner) stays a front.
 
-A lot with an alley edge is left unnamed: the alley is named rear or side
-against either frontage (:func:`flats.geom.alley.alley_lines`), the rules
-resolve the alley's setback on that name, and renaming the line under them
-would cut an envelope the resolution did not describe.
+*A lot with an alley edge* (FOLLOWUPS 4(e)(ii), 2026-11-30): the alley is
+named rear or side against either frontage
+(:func:`flats.geom.alley.alley_lines`), so an alley that runs with either
+street is a rear, and the rules resolve the alley's setback and its access
+facts on that name. Renaming the line under them would cut an envelope the
+resolution did not describe, so only a front that leaves every alley line's
+name as it is may be named: a street the alley runs with, the alley opposite
+it, which is the rear under that front too. A rule that fixes the other
+street (``shortest``, ``depth``) leaves the lot unnamed, as before; a choice
+is offered only the streets the alley runs with. ``worse`` and an official's
+rear line (:data:`REAR_DIRECTOR`) would try a reading that turns the alley
+into a side, so those lots stay unnamed. Until then every corner lot on an
+alley took the front setback along both streets.
 
 *The through lot* (FOLLOWUPS 6(i), 2026-09-29): a lot with a street along
 two opposite lines. Every street edge is a front, so until now both ends took
@@ -679,7 +688,11 @@ def depth_from(edges: LotEdges, front: float) -> float:
 
 
 def front_bearings(
-    edges: LotEdges | None, rule: object, *, min_depth_ft: float | None = None
+    edges: LotEdges | None,
+    rule: object,
+    *,
+    min_depth_ft: float | None = None,
+    rear_rule: object = None,
 ) -> tuple[float, ...]:
     """The street bearings this lot may be laid out to front, per the code.
 
@@ -693,23 +706,40 @@ def front_bearings(
     offered -- both where both are, where the zone states no depth, or
     where neither is (the depth check answers that lot, and the code sends
     a disputed front to the Manager).
+
+    On a lot with an alley edge only a street every alley line runs with is
+    offered, and none under ``worse`` or where ``rear_rule`` (the zone's
+    ``rear_lot_line_corner``) leaves the rear line to an official: see the
+    module's note on the alley.
     """
     if not is_corner(edges) or rule not in CHOICE | {"shortest", DEPTH, WORSE}:
         return ()
     assert edges is not None
-    if any(e.alley for e in edges.edges):
+    alleys = [e for e in edges.edges if e.alley]
+    if alleys and (rule == WORSE or rear_rule == REAR_DIRECTOR):
         return ()
     streets = tuple(float(b) for b in edges.front_bearings[:2])
     if rule in CHOICE or rule == WORSE:
-        return streets
-    if rule == DEPTH:
-        if not min_depth_ft:
-            return streets
-        deep = tuple(b for b in streets if depth_from(edges, b) >= float(min_depth_ft))
-        return deep or streets
-    lengths = [line_length(edges, b) for b in streets]
-    shortest = min(lengths)
-    return tuple(b for b, n in zip(streets, lengths) if n <= shortest + EQUAL_LINE_FT)
+        named = streets
+    elif rule == DEPTH:
+        deep = (
+            tuple(b for b in streets if depth_from(edges, b) >= float(min_depth_ft))
+            if min_depth_ft
+            else ()
+        )
+        named = deep or streets
+    else:
+        lengths = [line_length(edges, b) for b in streets]
+        shortest = min(lengths)
+        named = tuple(b for b, n in zip(streets, lengths) if n <= shortest + EQUAL_LINE_FT)
+    return tuple(b for b in named if all(_alley_behind(e, b) for e in alleys))
+
+
+def _alley_behind(edge: Edge, front: float) -> bool:
+    """Whether alley ``edge`` keeps its name with ``front`` named: s4 called
+    it a rear (it runs with one of the streets) and that street is ``front``,
+    so the alley lies opposite the front -- the rear line under it too."""
+    return edge.cls is EdgeClass.rear and bearing_delta(edge.bearing_deg, front) <= PARALLEL_TOL_DEG
 
 
 def name_front(edges: LotEdges, front: float) -> LotEdges:

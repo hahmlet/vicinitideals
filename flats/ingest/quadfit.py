@@ -77,6 +77,7 @@ from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
     AlleyStretch,
     StairLot,
+    court_end_opening_ft,
     court_on_stretch,
     draw,
     stretch_window,
@@ -263,6 +264,7 @@ from flats.score.room import Room, room_for
 from flats.score.paper import (
     ENTRANCE_TURN_DEG,
     _row_ft,
+    alley_fed,
     court_across,
     court_depth,
     door_limit,
@@ -293,6 +295,7 @@ from flats.score.screen import (
     AREA_REVIEWS,
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
+    CLOSER_LOOK_COURT_END,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
@@ -3155,9 +3158,9 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
       ``both``, ``manager``, and the both-fronts reading the unread and
       ``both_unless_no_access`` codes keep at its worst), and every street
       of a corner lot whose front is not named (``front_lot_line_corner``
-      ``both``, an alley lot). A through lot's far end the code lets the
-      owner name the rear (``owner``) is a rear yard, and a court there is
-      behind the building;
+      ``both``, an alley lot whose alley no namable front runs with). A
+      through lot's far end the code lets the owner name the rear
+      (``owner``) is a rear yard, and a court there is behind the building;
     * a private road only where the city counts it as a front lot line for
       the yards -- then it is a front edge of this reading (``private_drives
       .street``; Clackamas ZDO 202 exception 2 in the reading that takes
@@ -6277,6 +6280,124 @@ def drive_touch_checked(s: Screened) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+#: The flag a court fed across a side yard carries where its drawn aisle
+#: meets no line of what feeds it along a drive's width (FOLLOWUPS 4(e)(iii)).
+COURT_END = "ACCESS-COURT-END"
+
+
+def court_end_feed(
+    s: Screened,
+) -> tuple[str, tuple[tuple[float, float, float, float], ...]] | None:
+    """What feeds this plan's court across a side yard, and the lot lines
+    its aisle's end must meet: ``("street", lines)`` for a court reached
+    straight off the side street (:func:`flats.score.paper.side_street_fed`),
+    ``("alley", lines)`` for one whose aisle runs out into a side alley
+    (:func:`flats.score.paper.alley_fed`). None where the court has a lane
+    from the front (the lane is drawn and measured), a rear alley is the
+    aisle, the stalls stand in a column along the side alley (their own
+    drive) or beside the building, or the plan parks nothing.
+
+    The street lines are the corner's ``street_side`` runs; with no front
+    named (every street a front) any street the court's end meets serves,
+    as :func:`flats.fit.frontage.side_street_takes_drive` reads it. Empty
+    where the lot has no edges: nothing measured a line to meet."""
+    facts = s.lot.facts
+    if s.fit.beside or s.fit.column or facts.alley_at_rear:
+        return None
+    alley, corner = facts.alley, facts.corner
+    across = court_across(s.design, s.rules, alley, corner=corner, fix=_fix(s.fit))
+    if not (s.design.parking.parks and across.stalls) or across.lane_ft:
+        return None
+    edges = s.lot.edges.edges if s.lot.edges is not None else ()
+    if alley_fed(s.rules, alley):
+        return "alley", tuple(
+            (e.x1, e.y1, e.x2, e.y2) for e in edges if e.alley and e.cls is not EdgeClass.rear
+        )
+    if side_street_fed(s.rules, alley, corner):
+        side = _side_street_lines(s.lot)
+        if side:
+            return "street", side
+        return "street", tuple(
+            (e.x1, e.y1, e.x2, e.y2)
+            for e in edges
+            if not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
+        )
+    return None
+
+
+def court_end_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where its court is fed across a side yard and
+    the court as drawn does not reach what feeds it (FOLLOWUPS 4(e)(iii)).
+
+    A corner lot's court reached off the side street
+    (:func:`flats.score.paper.side_street_fed`) -- or a court whose aisle
+    runs out into a side alley -- is charged no lane: the screen takes it
+    that the court's end meets that line, and the drawing paves the court's
+    band clean across the lot (:func:`flats.fit.draw.draw`'s ``side_drive``).
+    Nothing checked the band ever met it: a side street that ends before
+    the rear of the lot, or a corner cut short of the court, leaves the
+    court with no way in, and the plan read GREEN. Here the drawn aisle is
+    run across the lot (:func:`flats.fit.draw.court_end_opening_ft`) and
+    must meet the feeding line along the narrowest drive any reading lets
+    this lot use (:func:`drive_width`, or a ruled narrow lane, as
+    :func:`drive_touch_checked` asks). Where it does not, the lot is YELLOW
+    with ACCESS-COURT-END, never RED: a lane from the front, a shared drive
+    or the court stood elsewhere may still answer it. A plan that shows no
+    court to measure is held too -- nothing showed the court reaching
+    anything. Never moves a lot toward GREEN."""
+    from shapely.geometry import Polygon
+
+    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
+        return s
+    feed = court_end_feed(s)
+    if feed is None:
+        return s
+    kind, lines = feed
+    width = drive_width(s.rules, s.design.parking.lane_width_ft)
+    narrow = s.rules.get("driveway_lane_narrow_ft")
+    if isinstance(narrow, (int, float)) and not isinstance(narrow, bool):
+        width = min(width, float(narrow))
+    plan = s.drawing or {}
+    ring, court = plan.get("building"), plan.get("court")
+    ground = s.lot.lot_geom
+    what = "side street" if kind == "street" else "side alley"
+    if not (ring and len(ring) >= 4 and court and len(court) >= 4):
+        source = f"the court is fed off the {what} and no court is drawn to measure"
+    elif ground is None or ground.is_empty or not lines:
+        source = f"the court is fed off the {what} and no {what} line is measured"
+    else:
+        gap = s.design.parking.building_gap_ft
+        if (stated := s.rules.get("parking_building_buffer_ft")) is not None:
+            gap = max(gap, float(stated))
+        stall = s.design.parking.stall_depth_ft
+        stated = s.rules.get("parking_stall_depth_ft")
+        if isinstance(stated, (int, float)) and not isinstance(stated, bool):
+            stall = max(stall, float(stated))
+        opening = court_end_opening_ft(
+            Polygon(ring), Polygon(court), ground, lines, gap_ft=gap, stall_ft=stall
+        )
+        if opening + COURT_END_TOL_FT >= width:
+            return s
+        source = (
+            f"the court is fed off the {what}; its drawn aisle meets that line along "
+            f"{opening:.1f} ft; the narrowest drive allowed here is {width:g} ft"
+        )
+    flag = flag_plan.Flag(COURT_END, flag_plan.LOT, CLOSER_LOOK_COURT_END, source=source)
+
+    def ask(x: Screening) -> Screening:
+        if x.triage is not Triage.green:
+            return x
+        reasons = x.reasons if CLOSER_LOOK_COURT_END in x.reasons else (*x.reasons, CLOSER_LOOK_COURT_END)
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+#: Raster slack on a drawn court's opening: the page's rings are rounded.
+COURT_END_TOL_FT = 0.2
+
+
 DRIVEWAY_SIDEWALK = "ACCESS-DRIVEWAY-SIDEWALK-TYPE"
 #: The lane misses even the smaller figure where the place's code offers a way
 #: out the screen cannot weigh (Gladstone PWDS 5.0070(D)(5): "unless a shared
@@ -7591,7 +7712,10 @@ def _chose(lot: QuadfitLot, s: Screened) -> bool:
     if lot.edges is None:
         return False
     fronts = corner_fronts(
-        lot.edges, front_lot_line_rule(s.rules), min_depth_ft=front_min_depth_ft(s.rules, s.design)
+        lot.edges,
+        front_lot_line_rule(s.rules),
+        min_depth_ft=front_min_depth_ft(s.rules, s.design),
+        rear_rule=s.rules.get("rear_lot_line_corner"),
     )
     if fronts and fronts != (None,):
         many = len(fronts) > 1 or len(
@@ -7836,7 +7960,10 @@ def _screen_lot_once(
         # 2026-10-20). `manager` (Gresham's double frontage lot) is the lot
         # as cut, each street a front, flagged as a guess (Steph 2026-10-20).
         fronts: tuple[float | None, ...] = corner_fronts(
-            lot.edges, front_lot_line_rule(got), min_depth_ft=front_min_depth_ft(got, design)
+            lot.edges,
+            front_lot_line_rule(got),
+            min_depth_ft=front_min_depth_ft(got, design),
+            rear_rule=got.get("rear_lot_line_corner"),
         ) or (None,)
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
@@ -8144,6 +8271,9 @@ def _screen_lot_once(
         # A street drawn through the lot, near the plan (rel11 G2).
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))
         won = drive_touch_checked(won)
+        # A court fed across a side yard whose drawn aisle meets no street
+        # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
+        won = court_end_checked(won)
         # A lane through a street setback the code bars access through
         # (Portland 33.130.215.B.1.b; FOLLOWUPS 222).
         won = access_setback.checked(won)

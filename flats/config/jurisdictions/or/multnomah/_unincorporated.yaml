@@ -2262,6 +2262,21 @@ code:
   start: "38.3000- PURPOSES"
   end: "38.3200- PURPOSES"
   extraction: plain
+# Two more Gorge parts, added 2026-11-30 (FOLLOWUPS 8(b)): the county map
+# prints GGC on eleven of Troutdale's National Scenic Area lots and GSO on
+# one, which Troutdale's `NSA` pocket ruling screens under this layer.
+- id: "38.commercial"
+  url: https://multco-web7-psh-files-usw2.s3-us-west-2.amazonaws.com/s3fs-public/county-attorney/documents/ch38.pdf
+  title: MCC 38.3200-38.3295 Gorge General Commercial (GGC)
+  start: "38.3200- PURPOSES"
+  end: "38.3295 SIGNS"
+  extraction: plain
+- id: "38.openspace"
+  url: https://multco-web7-psh-files-usw2.s3-us-west-2.amazonaws.com/s3fs-public/county-attorney/documents/ch38.pdf
+  title: MCC 38.2600-38.2695 Gorge General Open Space (GGO) and Gorge Special Open Space (GSO)
+  start: "38.2600- PURPOSES"
+  end: "38.2800- PURPOSES"
+  extraction: plain
 defaults:
   entrance_faces_street:
     value: not_required
@@ -6118,6 +6133,56 @@ zones:
       Encoded 2026-09-20 from MCC 38.3015-38.3060. One house per parcel is
       the whole of household living in the Gorge's residential districts,
       and the map prints the county's GGR-2 without its hyphen.
+  # === Two more Gorge districts, 2026-11-30 (FOLLOWUPS 8(b)) ================
+  #
+  # Troutdale's `NSA` pocket ruling screens its National Scenic Area lots
+  # under this layer with the district the county's map prints; on the
+  # 2026-11-10 fabric that is GGC on eleven lots along the Historic Columbia
+  # River Highway and GSO on one (1N3E25D -00400, 72% GSO). Neither was held,
+  # so all twelve stayed ZONE_POCKET. Both refuse the building, as GGR2 does.
+  GGC:
+    section: ["38.commercial"]
+    cite_default:
+      cite: MCC 38.3215 (Uses), 38.3220 (Allowed Uses), 38.3225(A) (Review
+        Uses), 38.3230 (Conditional Uses)
+      url: https://multco-web7-psh-files-usw2.s3-us-west-2.amazonaws.com/s3fs-public/county-attorney/documents/ch38.pdf
+      retrieved: '2026-11-30'
+    quadplex_allowed:
+      # Gorge General Commercial. 38.3215 closes the list to 38.3220-38.3295;
+      # 38.3220 admits without review only the 38.1005 list, which holds no
+      # new dwelling (a grep of 38.1005-38.1010 in the whole chapter finds
+      # only repair of "existing structures, including ... dwellings" and
+      # work "accessory to an existing dwelling"); the one home on the review
+      # list is 38.3225(A), "One single-family dwelling on a legally created
+      # and existing parcel"; the conditional list (bed and breakfast inns,
+      # restaurants, gift shops, utilities, home occupations, special uses in
+      # historic buildings) holds no household living.
+      value: false
+      quote: "or/multnomah/_unincorporated/38.commercial.txt#L21,L23-L26,L30,L32-L33,L43,L45-L47,L49-L53,L189,L191-L193,L195-L196,L198,L200,L202,L205-L207,L209-L210"
+    notes: >-
+      Encoded 2026-11-30 from MCC 38.3215-38.3230. A commercial district in
+      name; for housing it is the residential districts' one house per
+      parcel.
+  GSO:
+    section: ["38.openspace"]
+    cite_default:
+      cite: MCC 38.2615 (Uses), 38.2620 (Allowed Uses), 38.2625(D) (Review
+        Uses on GSO)
+      url: https://multco-web7-psh-files-usw2.s3-us-west-2.amazonaws.com/s3fs-public/county-attorney/documents/ch38.pdf
+      retrieved: '2026-11-30'
+    quadplex_allowed:
+      # Gorge Special Open Space. 38.2615 closes the list to 38.2620-38.2695;
+      # 38.2620 admits only the 38.1005(B) list (repair of existing
+      # structures, no new dwelling); the GSO review list, 38.2625(D), allows
+      # changes to existing uses, resource enhancement, low-intensity
+      # recreation and public utilities, only "when consistent with an open
+      # space plan approved by the U.S. Forest Service". The part has no
+      # conditional-use list and no word for a dwelling anywhere in it.
+      value: false
+      quote: "or/multnomah/_unincorporated/38.openspace.txt#L20,L22-L25,L29,L31-L33,L258-L264"
+    notes: >-
+      Encoded 2026-11-30 from MCC 38.2615-38.2625. Open space; nothing is
+      built here but what serves the open space.
 
 # Map codes this layer does not hold as zone blocks, ruled once (2026-09-20,
 # Steph's rule: read every code, write the reason down, never show it again;
