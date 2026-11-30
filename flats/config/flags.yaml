@@ -722,6 +722,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-SPRINGWATER-STRIP:
+    description: "The drawn building, lane, court or drive stands within 20 ft of a lot line abutting the Springwater Corridor, or nothing drew the plan clear of it: PCC 33.537.130 keeps motor vehicle areas 20 ft off that line (C.1.a) and buildings and paving behind a landscaped buffer, 20 ft in R zones and 10 ft in C, E and I zones (C.2.a; or/multnomah/portland/33.537.txt#L271-L273,L283-L296). Another placement may stand clear"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Search the placements for one clear of the strip (flats.geom.springwater)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-STREET:
     description: "The driveway is too wide for the frontage cap on the lot's shortest street and fits it on a longer one; which street the drive takes is not drawn"
     kind: categorical

@@ -85,6 +85,7 @@ from flats.fit.frontage import (
     _runs,
     _streets_of_run,
     building_runs_bounded,
+    drive_street_crossed,
     parking_share_bounded,
     side_street_takes_drive,
     street_chains,
@@ -137,6 +138,7 @@ from flats.geom.corner import (
     two_streets,
 )
 from flats.geom import corner_radius, dedication
+from flats.geom import springwater
 from flats.geom.culdesac import CUL_DE_SAC_FACTS, observed_cul_de_sac
 from flats.geom.drawn import (
     edge_piece,
@@ -293,6 +295,7 @@ from flats.score.screen import (
     CLOSER_LOOK_PLAN_ON_CARVE,
     CLOSER_LOOK_CORNER_RADIUS,
     CLOSER_LOOK_LEVEE_REVIEW,
+    FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
@@ -1588,6 +1591,11 @@ class QuadfitLot:
     #: :mod:`flats.geom.named_street`); taken off like the carve. None
     #: elsewhere.
     reach_off: Any = None
+    #: The Springwater Corridor's 20 ft strip along the lot lines that abut
+    #: it (PCC 33.537.130, :func:`flats.geom.springwater.strip`); taken off
+    #: like the carve, and the drawn plan checked clear of it. None where
+    #: the lot does not abut the corridor or could not be measured.
+    corridor_off: Any = None
     #: The ground too steep to build or park on (:func:`with_steep`, Steph
     #: 2026-10-04): taken off the envelope and the court's ground like the
     #: carve, but not off the yard an outdoor area may use -- a code's open
@@ -2320,7 +2328,13 @@ def envelope_for(
     if on_lot is not None and strip > 0:
         # No line named: keep the strip off every line (conservative).
         on_lot = on_lot.buffer(-strip)
-    fallback = None if lot.envelope is None else _less_carve(_less_carve(lot.envelope, lot.steep), lot.reach_off)
+    fallback = (
+        None
+        if lot.envelope is None
+        else _less_carve(
+            _less_carve(_less_carve(lot.envelope, lot.steep), lot.reach_off), lot.corridor_off
+        )
+    )
     quadfit = Envelope(
         fallback, lot.facts.envelope_rear_ft, "quadfit", ground=on_lot, yards_read=False
     )
@@ -2419,8 +2433,9 @@ def _taken(lot: QuadfitLot, steep: Any = None) -> Any:
     (``steep``, or the lot's own where the caller hands none)."""
     steep = lot.steep if steep is None else steep
     carve = lot.carve
-    if lot.reach_off is not None:
-        carve = lot.reach_off if carve is None or carve.is_empty else carve.union(lot.reach_off)
+    for off in (lot.reach_off, lot.corridor_off):
+        if off is not None:
+            carve = off if carve is None or carve.is_empty else carve.union(off)
     if steep is None or steep.is_empty:
         return carve
     if carve is None or carve.is_empty:
@@ -2721,6 +2736,30 @@ def plat_origin_of(row: Mapping[str, Any]) -> str | None:
     return got if layer.startswith("or/washington/") else None
 
 
+def _corridor_off(
+    layer_id: str | None,
+    row: Mapping[str, Any],
+    observed: dict[str, bool],
+    lot_geom: Any,
+    edges: LotEdges | None,
+    layers: Mapping[str, Layer] | None,
+) -> Any:
+    """The Springwater Corridor's strip on a Portland lot the Johnson Creek
+    trace holds (:func:`flats.geom.springwater.strip`), or None. Where it is
+    measured the strip stands for the setback and the observed
+    ``pdx_johnson_creek_unmeasured`` is answered False in place: the lot is
+    fitted with the strip off and its drawn plan checked clear of it
+    (FOLLOWUPS 58). The townhouse form's land-division rules still fold into
+    the fact (:data:`flats.rules.conditions.LAND_DIVISION_FOLDS`)."""
+    if layer_id != springwater.PORTLAND or observed.get(springwater.FACT) is not True:
+        return None
+    lines = [] if edges is None else [(e.x1, e.y1, e.x2, e.y2) for e in edges.edges]
+    got = springwater.strip(lot_geom, lines, screened_zone(row, layers))
+    if got is not None:
+        observed[springwater.FACT] = False
+    return got
+
+
 def lot_from_row(
     row: Mapping[str, Any],
     layers: Mapping[str, Layer] | None = None,
@@ -2886,6 +2925,7 @@ def lot_from_row(
         layer_id: str | None = layer_id_for(juris)
     except KeyError:
         layer_id = None
+    corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
     wkb = row.get("wkb")
     envelope = shapely.from_wkb(wkb) if wkb else None
     carve_wkb = row.get("carve_wkb")
@@ -2904,6 +2944,7 @@ def lot_from_row(
         public_beside=_public_beside(row),
         carve=shapely.from_wkb(carve_wkb) if carve_wkb else None,
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
+        corridor_off=corridor_off,
         rear_runs=(
             rear_cover_runs(
                 raw_edges,
@@ -5204,6 +5245,16 @@ def _screen_on(
                 result = screen(
                     got, facts, design, fit, policy=policy, relief=relief, config=config
                 )
+        if here.corridor_off is not None and _fit_stands(result):
+            # The Springwater Corridor's strip is off the envelope; the drawn
+            # plan, the drive's run to the street with it, must stand clear
+            # of it too (PCC 33.537.130, FOLLOWUPS 58).
+            drawing = _court_drawn(here, design, got, fit, fitter, env, _street_lines(here))
+            if springwater.breached(here.corridor_off, drawing, here.lot_geom):
+                facts = dataclasses.replace(facts, corridor_strip_failed=True)
+                result = screen(
+                    got, facts, design, fit, policy=policy, relief=relief, config=config
+                )
         if "open_space_shape" in result.unchecked:
             # The screen's window could not prove the outdoor square; measure it
             # on the lot's own ground and screen again on the answer.
@@ -5231,6 +5282,20 @@ def _screen_on(
                     parking_frontage_share_most_pct=share[2],
                     parking_frontage_run_most_ft=share[3],
                 )
+                result = screen(
+                    got, facts, design, fit, policy=policy, relief=relief, config=config
+                )
+        if (
+            "driveway_frontage_share" in result.unchecked
+            and facts.drive_street_index is None
+            and any(f.code == "MEASURE-DRIVE-STREET" for f in result.flags)
+        ):
+            # The driveway clears the cap on a longer street and not on the
+            # shortest (FOLLOWUPS 100(a)): find the street the drawn drive
+            # crosses and screen again on it.
+            crossed = drive_street_of(here, streets, design, got, fit, fitter, env)
+            if crossed is not None and _same_streets(streets, facts.street_lines_ft):
+                facts = dataclasses.replace(facts, drive_street_index=crossed)
                 result = screen(
                     got, facts, design, fit, policy=policy, relief=relief, config=config
                 )
@@ -5764,6 +5829,74 @@ def corner_radius_checked(s: Screened, lot: QuadfitLot) -> Screened:
 
     def ask(x: Screening) -> Screening:
         reasons = x.reasons if CLOSER_LOOK_CORNER_RADIUS in x.reasons else (*x.reasons, CLOSER_LOOK_CORNER_RADIUS)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+SPRINGWATER_STRIP = "MEASURE-SPRINGWATER-STRIP"
+
+
+def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the plan it ends on stands in the
+    Springwater Corridor's strip (:attr:`QuadfitLot.corridor_off`, PCC
+    33.537.130; FOLLOWUPS 58).
+
+    The screen checks the fit's first drawing against the strip
+    (:func:`flats.geom.springwater.breached`); the chain after it may stand
+    the plan elsewhere (a turned court, the fire route, a flatter spot), and
+    a court or lane drawn into a yard lies outside the envelope the strip
+    was taken off. So the plan the lot ends on is measured again, last, as
+    :func:`plan_on_carve_checked` measures the carve: its building, lane,
+    court and the drive out to the street (:func:`_front_drives`). A GREEN
+    with any of them more than :data:`flats.geom.springwater.TOL_SQFT` in the
+    strip, or with no fitting plan drawn, is YELLOW with
+    MEASURE-SPRINGWATER-STRIP (``FACT_UNOBSERVED``: another placement may
+    stand clear), never moved toward GREEN. A YELLOW or RED is left as it
+    is, and a lot without the strip is not asked."""
+    off = lot.corridor_off
+    if off is None or off.is_empty:
+        return s
+    if Triage.green not in (s.screening.triage, s.signed.triage):
+        return s
+    from shapely.geometry import Polygon
+
+    plan = s.drawing
+    on: list[str] = []
+    if not plan or not plan.get("fits"):
+        on.append("no fitting plan drawn")
+    else:
+        for name in ("building", "lane", "court"):
+            ring = plan.get(name)
+            if not ring or len(ring) < 4:
+                continue
+            shape = Polygon(ring)
+            if not shape.is_valid:
+                shape = shape.buffer(0)
+            under = shape.intersection(off).area
+            if under > springwater.TOL_SQFT:
+                on.append(f"{name} {under:,.0f} sq ft")
+        under = max((d.intersection(off).area for d in _front_drives(s, lot, plan)), default=0.0)
+        if under > springwater.TOL_SQFT:
+            on.append(f"drive {under:,.0f} sq ft")
+    if not on:
+        return s
+    flag = flag_plan.Flag(
+        SPRINGWATER_STRIP,
+        flag_plan.LOT,
+        FACT_UNOBSERVED,
+        source=(
+            f"in the Springwater Corridor's {springwater.STRIP_FT:g} ft strip "
+            f"({springwater.QUOTE}): {', '.join(on)}"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED)
         triage = Triage.yellow if x.triage is Triage.green else x.triage
         flags = x.flags
         if not any(f.code == flag.code for f in flags):
@@ -7825,6 +7958,7 @@ def _screen_lot_once(
         won = plan_on_carve_checked(won, lot)
         # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
         won = corner_radius_checked(won, lot)
+        won = springwater_checked(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
@@ -10473,6 +10607,38 @@ def parking_frontage(
     return parking_share_bounded(
         here.lot_geom, streets, drawn.rows, drawn.building, front_deg=front_deg
     )
+
+
+def drive_street_of(
+    here: QuadfitLot,
+    streets: LotEdges | None,
+    design: Design,
+    got: ZoneResolution,
+    fit: Fit,
+    fitter: Fitter,
+    env: Envelope,
+) -> int | None:
+    """The street the drawn driveway crosses, as an index in
+    :func:`flats.fit.frontage.street_chains` order of ``streets``
+    (:func:`flats.fit.frontage.drive_street_crossed`, FOLLOWUPS 100(a)), or
+    None where it cannot be measured: no lot polygon, a court beside the
+    building or a column along an alley (no lane is drawn to a street), no
+    drawing, or a drive that does not meet one street line alone.
+
+    The plan is drawn as :func:`parking_frontage` draws it, so the drive
+    measured is the one on the plan the screen answered.
+    """
+    if here.lot_geom is None or streets is None or here.edges is None:
+        return None
+    if not fit.fits or fit.beside or fit.column:
+        return None
+    street = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges.of_class(EdgeClass.front))
+    if not street:
+        return None
+    drawn = _court_drawn(here, design, got, fit, fitter, env, street)
+    if drawn is None or drawn.lane is None:
+        return None
+    return drive_street_crossed(here.lot_geom, streets, drawn.approach, drawn.lane)
 
 
 def share_band(got: ZoneResolution) -> float | None:

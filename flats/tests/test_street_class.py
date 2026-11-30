@@ -197,7 +197,14 @@ def test_every_ranking_map_starts_local_at_zero_and_ranks_no_proposal() -> None:
     for key, spec in CLASS_MAPS.items():
         # A spec reading another's layer (street_row_milwaukie) names it.
         source = spec.dataset or key
-        assert source in datasets and datasets[source].serves, key
+        if spec.traced:
+            # A picture traced into the repository (Happy Valley's TSP
+            # Figure 8-3) names the places it serves itself.
+            from flats.rules.loader import AREAS_ROOT
+
+            assert spec.serves and (AREAS_ROOT / spec.traced).is_file(), key
+        else:
+            assert source in datasets and datasets[source].serves, key
         if spec.every_line is not None:
             # A route map: every line drawn ranks the same.
             assert spec.every_line == 0 and not spec.rank, key

@@ -928,6 +928,13 @@ COURT_UNDRIVEN = "court_undriven"
 #: need not cross, and never a pass.
 DRIVE_STREET = "drive_street"
 
+#: The drawn plan stands in the Springwater Corridor's 20 ft strip along a
+#: lot line abutting the corridor (PCC 33.537.130,
+#: :func:`flats.geom.springwater.breached`; :attr:`LotFacts.corridor_strip_failed`).
+#: Joins ``_checks``'s ``unmeasured``, so it reports as ``FACT_UNOBSERVED``:
+#: another placement may stand clear, so a question, never a red.
+SPRINGWATER_STRIP = "springwater_strip"
+
 #: A drive that may cross a street setback the code bars vehicle access
 #: through (Portland 33.130.215.B.1.b, FOLLOWUPS 222): the setback facing an
 #: RF-RM2/RMP zone across the street, unless that street is the site's only
@@ -1316,6 +1323,13 @@ class LotFacts:
     #: and the screen does not draw that: the cap is a question
     #: (:data:`DRIVE_STREET`). None where nothing measured the streets.
     street_line_max_ft: float | None = None
+    #: The street the drawn driveway crosses, as an index into
+    #: :attr:`street_lines_ft` (:func:`flats.fit.frontage.drive_street_crossed`,
+    #: FOLLOWUPS 100(a)): where the cap refuses the drive on the shortest
+    #: street and allows it on a longer one, the cap is read on this street
+    #: instead of asked (:data:`DRIVE_STREET`). None where nothing drew the
+    #: drive to one street line, which keeps the question.
+    drive_street_index: int | None = None
     #: Every one of the lot's streets, in feet, measured as
     #: ``street_line_min_ft`` is, in :func:`flats.fit.frontage.street_chains`
     #: order: what a building share of each street's frontage is read
@@ -1600,6 +1614,11 @@ class LotFacts:
     #: measured it, which is every caller but the bridge. Holds the lot out of
     #: GREEN and moves no setback.
     rear_court_short: bool = False
+    #: The drawn plan stands in the Springwater Corridor's strip
+    #: (:data:`SPRINGWATER_STRIP`), or nothing drew it clear, on a lot whose
+    #: abutting line the bridge measured (:func:`flats.geom.springwater.strip`).
+    #: False where nothing measured it: the lot's own fact then holds it.
+    corridor_strip_failed: bool = False
     #: The drawn court stands between the building and a line whose yard it
     #: may not use -- a front lot line, a private road, every street where the
     #: code bans parking between the building and the street
@@ -1870,6 +1889,37 @@ _PRIVATE_DRIVE_CAP_JURISDICTIONS = frozenset({
     "or/washington/beaverton",
     "or/washington/sherwood",
 })
+
+
+def _drive_street_cap_line(rules: ZoneResolution, lot: LotFacts) -> float | None:
+    """The street line the drawn driveway crosses, bounded by the lot's
+    frontage as :func:`_driveway_cap_frontages` bounds it, where the code
+    lets the drive take that street (FOLLOWUPS 100(a)); None otherwise.
+
+    A code that names no street (or ``any``) lets the drive take whichever
+    it crosses. One that sends it to the lowest-class street
+    (``lowest_class``, or the ``front`` :func:`flats.geom.street_class.measured_access`
+    makes of it) lets it take the crossed street only where every street is
+    ranked and the crossed one is the lowest: the drawing picks a street,
+    the code picks the street, and an unranked lot keeps its question. A
+    side-street rule (``side``) keeps it too: the drawing does not say which
+    street the building faces.
+    """
+    index = lot.drive_street_index
+    lines = lot.street_lines_ft
+    if index is None or not 0 <= index < len(lines) or lines[index] <= 0.0:
+        return None
+    access = rules.get("corner_access_street")
+    if access in ("lowest_class", "front"):
+        ranks = lot.street_line_ranks
+        if len(ranks) != len(lines) or any(r is None for r in ranks):
+            return None
+        if ranks[index] != min(r for r in ranks if r is not None):
+            return None
+    elif access not in (None, "any"):
+        return None
+    limit = lot.frontage_ft if lot.frontage_ft > 0.0 else None
+    return min(lines[index], limit) if limit is not None else lines[index]
 
 
 def _driveway_cap_frontages(rules: ZoneResolution, lot: LotFacts) -> tuple[float, ...]:
@@ -2371,12 +2421,19 @@ def _checks(
             line = min(frontages)
             longest = max(frontages)
             if longest > line and drive > share / 100.0 * line:
-                if drive <= share / 100.0 * longest:
+                crossed = _drive_street_cap_line(rules, lot)
+                if drive > share / 100.0 * longest:
+                    line = longest
+                elif crossed is not None and drive <= share / 100.0 * crossed:
+                    # The drawn drive crosses a street whose cap it meets
+                    # (FOLLOWUPS 100(a)): read on that street. A crossed
+                    # street it misses keeps the question -- another
+                    # placement may take the longer street.
+                    line = crossed
+                else:
                     unchecked.append("driveway_frontage_share")
                     unmeasured.add(DRIVE_STREET)
                     line = None
-                else:
-                    line = longest
             if line is not None:
                 check(
                     "driveway_frontage_share",
@@ -2960,6 +3017,8 @@ def _checks(
             check(SITE_GRADE_CHECK, lot.site_grade_pct, ruling.grade_red_over_pct, is_maximum=True)
     elif lot.site_grade_tried:
         unmeasured.add(SITE_GRADE)
+    if lot.corridor_strip_failed:
+        unmeasured.add(SPRINGWATER_STRIP)
 
     # The front doors (FOLLOWUPS 153): a fit that stands the building turned,
     # its doors off the street, where nobody has read whether the code lets
@@ -5631,6 +5690,7 @@ _MEASURED_FLAG: dict[str, str] = {
     SITE_GRADE: "MEASURE-SITE-GRADE",
     COURT_UNDRIVEN: "MEASURE-COURT-TURNS",
     DRIVE_STREET: "MEASURE-DRIVE-STREET",
+    SPRINGWATER_STRIP: "MEASURE-SPRINGWATER-STRIP",
     DRIVE_SETBACK_STREET: "MEASURE-DRIVE-SETBACK-STREET",
     LOT_OF_RECORD_CONDITION: "MEASURE-LOT-OF-RECORD",
     BUILDING_FRONTAGE: "MEASURE-BUILDING-FRONTAGE",

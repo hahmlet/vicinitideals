@@ -60,6 +60,9 @@ MAX_CANDIDATES = 4000
 #: How far past the room a side drive's pavement is drawn each way: longer
 #: than any lot is wide, so the lot polygon is what ends it.
 SIDE_DRIVE_REACH_FT = 5000.0
+#: How far past the room's street end the lane is run on to find the street
+#: it meets (:attr:`Drawing.approach`): longer than any lot.
+APPROACH_REACH_FT = 5000.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +96,13 @@ class Drawing:
     #: The room is short of the plan by no more than the fit's tolerance
     #: (``short_ft``): a fit the screen passed tight, drawn where it stands.
     tight: bool = False
+    #: The lane run on straight past the room's street end, far beyond any
+    #: lot line, as wide as the lane and overlapping its first half foot:
+    #: where the drawn driveway goes on to the street. The lot clips it, and
+    #: the street line it meets is the one the drive crosses
+    #: (:func:`flats.fit.frontage.drive_street_crossed`, FOLLOWUPS 100(a)).
+    #: None where no lane is drawn. Never drawn on the page.
+    approach: BaseGeometry | None = None
 
     def to_json(self, envelope: BaseGeometry | None = None) -> dict:
         """Rings of ``[x, y]`` pairs, rounded, for the lot page.
@@ -1447,6 +1457,7 @@ def draw(
     room = shapely.box(x0, y0, x0 + across, y0 + room_deep)
     building = band(0.0, deep_b, bx0, bx0 + across_b)
     lane = band(0.0, deep_b, lx0, lx0 + lane_ft) if lane_ft > 0 and not beside_band_ft else None
+    approach = band(-APPROACH_REACH_FT, 0.5, lx0, lx0 + lane_ft) if lane is not None else None
     if beside_band_ft > 0:
         court = band(0.0, beside_len_ft, lx0, lx0 + beside_band_ft)
     elif court_depth_ft > 0:
@@ -1493,6 +1504,7 @@ def draw(
         room=world(room),
         building=world(building),
         lane=world(lane),
+        approach=world(approach),
         court=world(court),
         fits=fits,
         paved=tuple(paved),

@@ -679,6 +679,21 @@ definitions:
     cite: "HV LDC 16.12.030, Corner lot"
 
 code:
+# The March 2023 Transportation System Plan, Chapter 8's functional
+# classification: Table 8-2 (the classes, busiest first) through Figure 8-3
+# (the map, dated Feb 2023, and its legend). 16.44.120.B.4.b.iv sends a lot
+# with more than one frontage to "the street with the lowest street
+# classification in the Transportation System Plan"; this is where the class
+# is. Figure 8-3 is traced in flats/config/areas/or/clackamas/happy-valley/
+# street-class.geojson (FOLLOWUPS 100(b), 2026-11-29).
+- id: "tsp.functional-class"
+  url: https://www.happyvalleyor.gov/wp-content/uploads/2023/02/EXH-E-City-of-Happy-Valley-Transportation-System-Plan-TSP-Update-March-2023.pdf
+  title: "Transportation System Plan (March 2023) - Chapter 8 Functional Classification, Table 8-2 and Figure 8-3"
+  start: "Table 8-2: Access Spacing Standards for City Street Facilities"
+  nth: 2
+  end: "Sunrise Project Interchange Management Areas"
+  extraction: plain
+  allow_thin: true
 - id: "16.72.nonconforming"
   url: https://ecode360.com/print/HA4934?guid=43529984
   title: "HV LDC Chapter 16.72 - Nonconforming Uses, Structures and Lots"
@@ -1091,9 +1106,11 @@ defaults:
   # and parcels with more than one frontage shall access the street with the
   # lowest street classification in the Transportation System Plan." B.4.b
   # governs "Development with access directly from a public or private
-  # street". Happy Valley has no class map in this pipeline, so a corner lot
-  # here is an unranked corner: yellow under the 2026-10-09 ruling, never a
-  # guessed street.
+  # street". The TSP's Figure 8-3 is traced onto Metro's centrelines
+  # (street_class_happy_valley, FOLLOWUPS 100(b), 2026-11-29), so a corner
+  # whose streets it ranks takes the lowest; a street it does not rank (built
+  # since, a private road) leaves an unranked corner: yellow under the
+  # 2026-10-09 ruling, never a guessed street.
   #
   # NOT ENCODED, conservative: B.4 says "This section is not applicable to
   # middle housing child lots", so a pod divided onto unit lots would be free
