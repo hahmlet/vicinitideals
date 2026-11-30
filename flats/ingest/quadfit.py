@@ -1191,6 +1191,88 @@ def traced_permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     return _traced_on(row)[0]
 
 
+#: Clackamas County's High, Moderate and Low habitat conservation areas near
+#: every lot s5o flags ``clackamas_hca``, and the ground they were clipped to
+#: (``scripts/flats_clackamas_hca_near.py``), under ``flats/config/areas``.
+HCA_NEAR_FILE = "or/clackamas/_unincorporated/zdo-706-hca-near-flagged-lots.geojson"
+#: ZDO 706.02(A): the HCA District is "all parcels containing a Habitat
+#: Conservation Area (HCA)" and "any area that is less than 100 feet outside
+#: the boundary of an HCA" (flats/provenance/docs/or/clackamas/_unincorporated/zdo.706.txt#L7).
+HCA_DISTRICT_FT = 100.0
+#: The file's coordinates are rounded to 0.1 ft; a lot is asked to stand this
+#: much further off than the district's 100 ft.
+HCA_ROUNDING_FT = 0.5
+
+
+@functools.lru_cache(maxsize=1)
+def _hca_near() -> tuple[Any, Any]:
+    """The held HCAs (one prepared geometry) and the coverage they were clipped
+    to, from :data:`HCA_NEAR_FILE`."""
+    import shapely
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    data = json.loads((AREAS_ROOT / HCA_NEAR_FILE).read_text(encoding="utf-8"))
+    hcas, cover = [], []
+    for f in data["features"]:
+        role = (f.get("properties") or {}).get("role")
+        geom = shape(f["geometry"]).buffer(0)
+        (cover if role == "coverage" else hcas if role == "hca" else []).append(geom)
+    hca = shapely.union_all(hcas) if hcas else shapely.Polygon()
+    area = shapely.union_all(cover) if cover else shapely.Polygon()
+    shapely.prepare(hca)
+    shapely.prepare(area)
+    return hca, area
+
+
+def clackamas_hca_released(row: Mapping[str, Any]) -> bool:
+    """Whether a lot s5o flags ``clackamas_hca`` stands outside ZDO 706's HCA
+    District, so Section 706 asks nothing of it (FOLLOWUPS 58, 2026-11-29).
+
+    The flag fires on a touch of any polygon of Metro's Title 13 layer,
+    ``NO HCA`` ones included (quadfit's ``clackamas_hca`` overlay keeps every
+    value; its carve ``clackamas_hca_core`` keeps High, Moderate and Low). The
+    district is a parcel holding an HCA and any area under 100 ft outside one
+    (706.02(A), zdo.706.txt#L7); the construction management plan, the map
+    verification and the development permit are all owed only in it
+    (706.06, zdo.706.txt#L174-L186). Released only where every answer is
+    measured: the lot holds no High, Moderate or Low HCA (shrunk by
+    :data:`flats.geom.drawn.TOUCH_SHRINK_FT`, as s5o's flag is), stands
+    :data:`HCA_DISTRICT_FT` plus :data:`HCA_ROUNDING_FT` from every one, and
+    that whole reach lies inside the file's coverage. A lot with no shape, or
+    one the file does not cover, keeps its flag."""
+    value = row.get("ovl_clackamas_hca")
+    if value is None or isinstance(value, float) and math.isnan(value) or not value:
+        return False
+    lot_wkb = row.get("lot_wkb")
+    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
+        return False
+    import shapely
+
+    lot = shapely.from_wkb(bytes(lot_wkb))
+    if lot is None or lot.is_empty:
+        return False
+    lot = lot if lot.is_valid else lot.buffer(0)
+    hca, cover = _hca_near()
+    reach = HCA_DISTRICT_FT + HCA_ROUNDING_FT
+    if not cover.covers(lot.buffer(reach)):
+        return False
+    if touches_area(lot, hca):
+        return False
+    return bool(hca.is_empty or lot.distance(hca) >= reach)
+
+
+def held_permits_on(row: Mapping[str, Any]) -> tuple[str, ...]:
+    """Every permit area the lot is held for (:func:`flats.rules.resource_overlays.permits_on`
+    and :func:`traced_permits_on`), less the HCA flag on a lot outside ZDO
+    706's district (:func:`clackamas_hca_released`)."""
+    keys = permits_on(row)
+    if "clackamas_hca" in keys and clackamas_hca_released(row):
+        keys = tuple(k for k in keys if k != "clackamas_hca")
+    return keys + traced_permits_on(row)
+
+
 def open_space_on(row: Mapping[str, Any]) -> tuple[str, ...]:
     """The keys of the mapped open space this lot touches, where a standing
     ruling makes touching it RED outright
@@ -2636,7 +2718,7 @@ def lot_from_row(
         net_deductions=measured_deductions(row) or None,
         # A permit to build on mapped stream, wetland, habitat or flood
         # ground: a closer look (FOLLOWUPS 42(b)/(c)).
-        resource_permits=permits_on(row) + traced_permits_on(row),
+        resource_permits=held_permits_on(row),
         # Mapped open space the lot touches: RED outright (Steph 2026-11-18).
         open_space=open_space_on(row),
         corner_read_as_bend=bend,

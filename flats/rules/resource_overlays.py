@@ -175,7 +175,10 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "clackamas_hca",
         "a Clackamas County habitat conservation area",
-        "ZDO 706.05 prohibits no dwelling; 706.06/706.10 require an HCA development permit",
+        "ZDO 706.02(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
+        "(a lot 100 ft or more from every High, Moderate or Low HCA is released, "
+        "flats.ingest.quadfit.clackamas_hca_released); 706.05 prohibits no dwelling; "
+        "706.06/706.10 require a construction management plan and an HCA development permit",
     ),
     Permit(
         "clackamas_wqra",
