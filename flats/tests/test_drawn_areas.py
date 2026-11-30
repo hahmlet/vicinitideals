@@ -117,6 +117,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # FOLLOWUPS 229, 2026-11-29).
         "sunnyside_village_resource_protection",
         "tigard_bridgeport_village",
+        # Troutdale Airport's TDC 1.030 surfaces over the FAA runway and 3DEP ground
+        # (FOLLOWUPS 232, 2026-11-29).
+        "troutdale_airport_surface",
         "troutdale_cfec_parking_area",
         "troutdale_town_center",
         # Raleigh Hills - Garden Home and Bull Mountain, Maps 5.1 and 8.1

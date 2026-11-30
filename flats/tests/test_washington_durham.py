@@ -67,7 +67,11 @@ def test_only_sdr_admits_the_pod(durham: Layer) -> None:
     }
     assert admitted == {"SDR"}
     use = durham.zones["SDR"].values["quadplex_allowed"]
-    assert use.variants == ()
+    # 2026-11-29 (FOLLOWUPS 232): the NRO, traced from the city's zoning map,
+    # refuses the pod on SDR ground inside it (2.15.1, Table 2.18).
+    (nro,) = use.variants
+    assert nro.value is False and nro.when == ("inside_mapped_use_area",)
+    assert "only as part of a Planned Residential Development" in _text(nro.prov.quote)
     text = _text(use.prov.quote)
     assert "2.8.1 Uses permitted outright in the SDR district include:" in text
     assert "2.8.1.6 Middle housing" in text

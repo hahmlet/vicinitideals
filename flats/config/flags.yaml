@@ -2477,6 +2477,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-TROUTDALE-AIRPORT-SURFACE:
+    description: "Whether the pod would reach one of Troutdale Airport's imaginary surfaces here (TDC 4.114.A: no structure may penetrate them; 1.030 defines them). Traced from the FAA's runway ends and the USGS ground model on the stricter non-precision reading: the lot holds ground where the ground plus the pod's 20 ft rises above the lowest surface, or the line cuts it"
+    kind: categorical
+    risk: possible
+    severity: 7
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Get the City of Troutdale's Airport Approach and Clear Zone Map (TDC 4.110) and the Port of Portland's Part 77 surfaces for TTD, and survey the pad's elevation; or ask the FAA for a 7460-1 determination"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-TROUTDALE-CFEC-PARKING-AREA:
     description: "Whether the lot lies inside Troutdale's Town Center or within a quarter mile of it, where no off-street parking is required (TDC 9.035)"
     kind: categorical
