@@ -1066,6 +1066,38 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch28-river-protection-hca.geojson",
     ),
+    # Sandy's Flood and Slope Hazard overlay (SDC 17.60; overlays-204,
+    # FOLLOWUPS 204, 2026-11-30). 17.60.10: "This chapter does not regulate
+    # development on lots or parcels entirely outside the FSH Overlay
+    # District" (17.60/17.60.10.txt#L6), so a lot any part of which it
+    # reaches is regulated, and "No development shall occur within the FSH
+    # overlay district without first obtaining City approval" (#L18). Inside
+    # it the restricted development areas (the stream and wetland buffers and
+    # the slopes over 25 percent, 17.60.20 A, #L8) take only listed uses, a
+    # house or a duplex among them, not the fourplex (#L32, #L60); development
+    # wholly outside them is a Type II review on a third-party-reviewed site
+    # study (17.60.40 B.7, #L62), anything else Type III (#L72), and the
+    # authority may deny (17.60.60, #L4). Where the restricted areas fall on
+    # the lot nobody has measured, so the closer look: YELLOW, never GREEN.
+    # The flood fringe inside the district is carved RED on its own
+    # (sandy_flood_area, ruling 2026-11-29-sandy-flood-area-red). The file is
+    # the city's FSH layer as published.
+    Traced(
+        "sandy_fsh_overlay",
+        "Sandy's Flood and Slope Hazard overlay (stream and wetland buffers, slopes over 25 percent) "
+        "reaches this lot, so building here needs the city's approval after a site study, and inside "
+        "the overlay's restricted areas only a house or a duplex may be built; nobody has measured "
+        "where those areas fall on this lot",
+        "SDC 17.60.10 and 17.60.10 A (the FSH Overlay District is the area on the City of Sandy Zoning "
+        "Map and FEMA's flood areas; the chapter does not regulate lots entirely outside it); 17.60.10 "
+        "B (no development within the district without City approval); 17.60.20 A-B (restricted "
+        "development areas, where permitted uses are limited to a list whose only new home is a "
+        "single-family residence or duplex); 17.60.40 B.7, C "
+        "(Type II only for development completely outside restricted development areas, Type III for "
+        "all other); 17.60.60 (approve, approve with conditions, or deny)",
+        jurisdiction="sandy",
+        file="or/clackamas/sandy/fsh-overlay-17-60.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.
