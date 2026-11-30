@@ -29,10 +29,17 @@ import yaml  # noqa: E402
 from flats.designs.model import Design  # noqa: E402
 from flats.fit.draw import draw  # noqa: E402
 from flats.fit.rectangle import Fitter  # noqa: E402
-from flats.ingest.quadfit import L_COURT_UNDRAWN, l_court_checked  # noqa: E402
+from flats.ingest import quadfit  # noqa: E402
+from flats.ingest.quadfit import (  # noqa: E402
+    L_COURT_UNDRAWN,
+    court_short,
+    l_court_checked,
+    l_court_kept,
+)
 from flats.score import screen as sc  # noqa: E402
 from flats.score.paper import court_across, court_depth  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_L_COURT_UNDRAWN, Triage  # noqa: E402
+from flats.score.slack import CheckResult, Verdict  # noqa: E402
 from flats.tests.test_plan_on_lot import _green  # noqa: E402
 from flats.tests.test_quadfit_bridge import (  # noqa: E402
     corpus,  # noqa: F401  (fixture)
@@ -84,7 +91,8 @@ def _fit(env, *, l_court: bool = True):
     was = sc.L_COURT
     sc.L_COURT = l_court
     try:
-        return sc.fit_for(Fitter(env, angles=[0.0, 90.0]), D, R)
+        with sc.l_court_pass():
+            return sc.fit_for(Fitter(env, angles=[0.0, 90.0]), D, R)
     finally:
         sc.L_COURT = was
 
@@ -159,6 +167,14 @@ def test_a_court_centred_on_the_strip_is_no_l() -> None:
 def test_the_l_is_off_when_switched_off() -> None:
     env = _envelope(0.0)
     assert _fit(env, l_court=False).court_shape == "rect"
+
+
+def test_the_l_is_searched_only_inside_its_pass() -> None:
+    # The bridge screens the rectangle whole first; a fit asked outside the
+    # L pass is the rectangle's, whoever asks.
+    env = _envelope(0.0)
+    assert sc.fit_for(Fitter(env, angles=[0.0, 90.0]), D, R).court_shape == "rect"
+    assert _fit(env).court_shape == "L"
 
 
 def test_the_l_is_tried_only_past_the_fit_tolerance() -> None:
@@ -251,3 +267,104 @@ def test_the_l_is_driven_like_the_rectangle() -> None:
     assert fit.court_shape == "L"
     assert not fit.column and not fit.beside
     assert fit.court_fix is not None
+
+
+# --- the rectangle's answer first ------------------------------------------
+
+
+def _as(s, triage, *, short: bool, l_shape: bool = False):
+    fit_check = CheckResult(
+        check="fit_ft",
+        observed=40.0,
+        threshold=60.0 if short else 30.0,
+        is_maximum=False,
+        slack=-20.0 if short else 10.0,
+        tolerance=0.5,
+        verdict=Verdict.fails if short else Verdict.passes,
+    )
+
+    def to(x):
+        return dataclasses.replace(x, triage=triage, checks=(fit_check,))
+
+    fit = dataclasses.replace(
+        s.fit, slack_ft=15.0, court_across_ft=36.0 if l_shape else None
+    )
+    return dataclasses.replace(s, fit=fit, screening=to(s.screening), signed=to(s.signed))
+
+
+def test_only_a_court_miss_is_screened_again(corpus, policies) -> None:  # noqa: F811
+    _, s = _green(corpus, policies)
+    assert court_short(_as(s, Triage.red, short=True))
+    assert not court_short(_as(s, Triage.red, short=False))
+    # A strip that does not stand is no L's to rescue.
+    no_strip = _as(s, Triage.red, short=True)
+    no_strip = dataclasses.replace(no_strip, fit=dataclasses.replace(no_strip.fit, slack_ft=-1.0))
+    assert not court_short(no_strip)
+
+
+def _by_triage(monkeypatch) -> None:
+    # Stand-in map colour: the test's lots carry their colour as a triage
+    # (UNKNOWN shows YELLOW, as the flag plan shows it).
+    shown = {Triage.green: 0, Triage.yellow: 1, Triage.unknown: 1, Triage.red: 2}
+    monkeypatch.setattr(quadfit, "_l_colour", lambda x: shown[x.triage])
+
+
+@pytest.mark.parametrize(
+    ("rect", "ell", "kept"),
+    [
+        (Triage.red, Triage.green, "L"),
+        (Triage.red, Triage.yellow, "L"),
+        (Triage.red, Triage.unknown, "L"),
+        (Triage.yellow, Triage.green, "L"),
+        (Triage.unknown, Triage.green, "L"),
+        (Triage.red, Triage.red, "rect"),
+        (Triage.yellow, Triage.unknown, "rect"),
+        (Triage.unknown, Triage.yellow, "rect"),
+        (Triage.yellow, Triage.red, "rect"),
+        (Triage.unknown, Triage.red, "rect"),
+        (Triage.yellow, Triage.yellow, "rect"),
+        (Triage.green, Triage.green, "rect"),
+    ],
+)
+def test_the_l_is_kept_only_where_it_does_better(  # noqa: F811
+    corpus, policies, monkeypatch, rect, ell, kept
+) -> None:
+    _by_triage(monkeypatch)
+    _, s = _green(corpus, policies)
+    r = _as(s, rect, short=True)
+    e = _as(s, ell, short=False, l_shape=True)
+    got = l_court_kept(r, e)
+    assert (got is e) == (kept == "L")
+    assert got is e or got is r
+
+
+def test_the_unsigned_colour_may_not_get_worse(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    _by_triage(monkeypatch)
+    _, s = _green(corpus, policies)
+    r = _as(s, Triage.red, short=True)
+    r = dataclasses.replace(r, screening=dataclasses.replace(r.screening, triage=Triage.green))
+    e = _as(s, Triage.green, short=False, l_shape=True)
+    e = dataclasses.replace(e, screening=dataclasses.replace(e.screening, triage=Triage.yellow))
+    assert l_court_kept(r, e) is r
+
+
+def test_the_real_colour_is_the_flag_plans(corpus, policies) -> None:  # noqa: F811
+    # Without the stand-in the chooser reads the map colour: a green plan
+    # has no bind and no flag, so an L that is also green is not better.
+    _, s = _green(corpus, policies)
+    r = _as(s, Triage.red, short=True)
+    e = _as(s, Triage.green, short=False, l_shape=True)
+    assert r.signed.colour is e.signed.colour
+    assert l_court_kept(r, e) is r
+
+
+def test_a_plan_that_does_not_miss_on_its_court_keeps_it(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    _by_triage(monkeypatch)
+    _, s = _green(corpus, policies)
+    r = _as(s, Triage.unknown, short=False)
+    e = _as(s, Triage.green, short=False, l_shape=True)
+    assert l_court_kept(r, e) is r
+    # Nor is a better answer taken that does not stand on an L.
+    r = _as(s, Triage.red, short=True)
+    assert l_court_kept(r, _as(s, Triage.green, short=False)) is r
+    assert l_court_kept(r, None) is r

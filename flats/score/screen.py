@@ -55,6 +55,8 @@ bound it is -- enough to fail a lot, never to pass one.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
 import enum
 import math
@@ -3600,6 +3602,28 @@ COURT_SHAPED = frozenset(
 #: built; the switch exists so a test can prove that (no lot that passes
 #: today changes), never to turn the L off in a run.
 L_COURT = True
+#: The L is searched only inside :func:`l_court_pass`: the bridge screens
+#: every lot with the rectangle first, whole -- both forms, the side-door
+#: and narrow-lane searches, the foundation -- and only a lot whose kept
+#: plan still misses on its court is screened again with the L
+#: (:func:`flats.ingest.quadfit.screen_lot`). Outside a pass the fit is the
+#: rectangle's, so no caller meets an L it did not ask for.
+_L_PASS: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_l_court_pass", default=False)
+
+
+@contextlib.contextmanager
+def l_court_pass():
+    """Search the L court (:func:`fit_for`) inside this block."""
+    token = _L_PASS.set(True)
+    try:
+        yield
+    finally:
+        _L_PASS.reset(token)
+
+
+def l_court_live() -> bool:
+    """Whether :func:`fit_for` tries the L court here."""
+    return L_COURT and _L_PASS.get()
 #: How far short of its court the rectangle must fall before the L is tried,
 #: in feet: the ``fit_ft`` tolerance in ``flats/config/slack.yaml`` (a miss
 #: inside it is already GREEN with ``tight_fit``, Steph 2026-09-25), so a lot
@@ -3634,7 +3658,7 @@ def _l_court(
     keeps the rectangle too, so the partial-alley stretch and the column
     (FOLLOWUPS 3(c)) never meet an L.
     """
-    if not (L_COURT and design.parking.parks) or alley is not None:
+    if not (l_court_live() and design.parking.parks) or alley is not None:
         return None
     across = court_across(design, rules, alley, corner=corner)
     for option in menu if menu is not None else (across.fixes or (across.fix,)):
@@ -4407,7 +4431,7 @@ def fit_for(
             lot_width_ft=lot_width_ft,
             menu=menu,
         )
-        if L_COURT and not fit.beside and room < -L_TRY_BELOW_FT
+        if l_court_live() and not fit.beside and room < -L_TRY_BELOW_FT
         else None
     )
     # And how many more the lot seats, floor to preferred: the number the

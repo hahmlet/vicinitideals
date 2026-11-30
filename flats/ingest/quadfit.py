@@ -254,6 +254,7 @@ from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, RED_COLUMNS
 from flats.score.configure import Configuration, configure
 from flats.score import flags as flag_plan
 from flats.score import margins as margin_record
+from flats.score import screen as screen_mod
 from flats.score.relief import ReliefPolicy
 from flats.score.room import Room, room_for
 from flats.score.paper import (
@@ -7302,14 +7303,65 @@ def screen_lot(
 
     Last, once, on the answer all of that kept: the six-step cap at the
     doors and the room for their steps (:func:`foundation_checked`)."""
-    got = _screen_lot_plain(
-        lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
+    def once() -> list[Screened]:
+        got = _screen_lot_plain(
+            lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+        return foundation_checked(
+            lot, designs, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    # The rectangle first, whole; the L only for a plan that still misses
+    # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
+    rect = once()
+    if not screen_mod.L_COURT or not any(court_short(s) for s in rect):
+        return rect
+    with screen_mod.l_court_pass():
+        ell = {s.design.id: s for s in once()}
+    return [l_court_kept(s, ell.get(s.design.id)) for s in rect]
+
+
+def _l_colour(x: Screening) -> int:
+    """The map colour of ``x`` for :func:`l_court_kept`, best first (the
+    flag plan's colour, :attr:`flats.score.screen.Screening.colour`)."""
+    return _COLOUR[x.colour]
+
+
+def court_short(s: Screened) -> bool:
+    """``s`` misses on its court's depth (the ``fit_ft`` check, outside its
+    tolerance) on a lot whose building strip itself stands -- the plan an L
+    court (:meth:`flats.fit.rectangle.Fitter.fit_l`) might rescue."""
+    return (
+        s.fit is not None
+        and s.fit.court_across_ft is None
+        and s.fit.slack_ft is not None
+        and s.fit.slack_ft >= 0
+        and any(
+            c.check == "fit_ft" and c.verdict is CheckVerdict.fails for c in s.signed.checks
+        )
     )
-    return foundation_checked(
-        lot, designs, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
-    )
+
+
+def l_court_kept(rect: Screened, ell: Screened | None) -> Screened:
+    """The rectangle's answer, or the L's where that is strictly better.
+
+    The L is a rescue for a lot the rectangle refuses on its court (Steph
+    2026-11-30), never a second opinion on one it answers: a lot whose kept
+    plan does not miss on its court keeps it, whatever the L pass found;
+    and an L that colours the lot no better -- one whose drawn plan then
+    fails something the rectangle never reached -- leaves the rectangle's
+    answer, so the L only ever moves a lot toward GREEN. The L's own
+    answer must stand on an L (``fit.court_across_ft``) and be the better
+    colour on the map: signed strictly better, unsigned no worse."""
+    if ell is None or not court_short(rect) or ell.fit is None or ell.fit.court_across_ft is None:
+        return rect
+    if _l_colour(ell.signed) >= _l_colour(rect.signed):
+        return rect
+    if _l_colour(ell.screening) > _l_colour(rect.screening):
+        return rect
+    return ell
 
 
 def _screen_lot_plain(
