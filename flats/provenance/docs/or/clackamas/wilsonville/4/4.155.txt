@@ -6,10 +6,10 @@ C. The view from the public right-of-way and adjoining properties is critical to
 Where developments are located in key locations such as near or adjacent to the I-5 interchanges, or involve large expanses of asphalt, they deserve community concern and attention.
 (.02) General Provisions:
 A. When off-street parking is provided, the provision and maintenance of the off-street parking spaces is a continuing obligation of the property owner.
-The standards set forth herein shall be considered by the Development Review Board as minimum criteria.
+The standards set forth herein shall be considered by the review authority as minimum criteria.
 B. No area shall be considered a parking space unless it can be shown that the area is accessible and usable for that purpose, and has maneuvering area for the vehicles, as determined by the Planning Director.
 C. When calculating vehicle parking maximums or bicycle parking requirements in Table 5 for a development with multiple uses, the requirement shall be the sum of the requirements of the several uses computed separately.
-D. To minimize land dedicated to parking, owners of two or more uses, structures, or lots may and are encouraged to utilize jointly the same parking area..
+D. To minimize land dedicated to parking, owners of two or more uses, structures, or lots may and are encouraged to utilize jointly the same parking area.
 E. The conducting of any business activity shall not be permitted in parking areas, unless a temporary use permit is approved pursuant to Section 4.163.
 F . Redevelopment of existing parking areas to other uses is allowed.
 Redevelopment is encouraged.
@@ -152,7 +152,7 @@ A. Required Bicycle Parking—General Provisions:
 2. Bicycle parking spaces are not required for accessory buildings.
 If a primary use is listed in Table 5, bicycle parking is not required for the accessory use.
 3. When there are two or more primary uses on a site, the required bicycle parking for the site is the sum of the required bicycle parking for the individual primary uses.
-4. Bicycle parking space requirements may be waived by the Development Review Board per Section 4.118(.03)A.9. and 10.
+4. Bicycle parking space requirements may be waived by the review authority per Section 4.119.
 B. Standards for Required Bicycle Parking:
 1. Each space must be at least two feet by six feet in area and be accessible without moving another bicycle.
 2. An aisle at least five feet wide shall be maintained behind all required bicycle parking to allow room for bicycle maneuvering.
@@ -199,12 +199,6 @@ c. Institutions
 1. Welfare or correctional institution
 No Limit 1 per 50 beds
 Min. of 2
-TABLE 5: PARKING STANDARDS
-USE
-PARKING
-MAXIMUMS
-BICYCLE
-MINIMUMS
 2. Convalescent hospital, nursing home, sanitar-ium, rest home, home for the aged
 No Limit 1 per 6,000 sq. ft.
 Min. of 2
@@ -242,6 +236,12 @@ Min. of 2
 1.5 per 1,000 sq. ft. 1 per court
 Min. of 2
 e. Commercial
+TABLE 5: PARKING STANDARDS
+USE
+PARKING
+MAXIMUMS
+BICYCLE
+MINIMUMS
 1. Retail store except su-permarkets and stores selling bulky merchandise and grocery stores
 1,500 sq. ft. gross floor area or less
 5 per 1,000 sq. ft. 1 per 4,000 sq. ft.
@@ -264,12 +264,6 @@ Min. of 2
 6. Medical and dental office or clinic area
 5 per 1,000 sq. ft. 1 per 5,000 sq. ft.
 Min. of 2
-TABLE 5: PARKING STANDARDS
-USE
-PARKING
-MAXIMUMS
-BICYCLE
-MINIMUMS
 7. Eating or drinking establishments
 
 Fast food (with drive-thru)
@@ -304,7 +298,6 @@ Less than 5,000 0
 2. Restaurants, office buildings, hotels, motels, hospitals and institutions, schools and colleges, public buildings, recreation or entertainment facilities, and any similar use which has a gross floor area of 30,000 square feet or more, shall provide off-street truck loading or unloading berths in accordance with the following table:
 Square feet of Floor Area Number of Berths Required
 Less than 30,000 0
-Square feet of Floor Area Number of Berths Required
 30,000—100,000 1
 100,000 and over 2
 3. A loading berth shall contain space 12 feet wide, 35 feet long, and have a height clearance of 14 feet.
@@ -327,4 +320,4 @@ B. Of the total spaces available for employee, student, and commuter parking, at
 C. Carpool and vanpool parking spaces shall be located closer to the main employee, student or commuter entrance than all other parking spaces with the exception of ADA parking spaces.
 D. Required carpool/vanpool spaces shall be clearly marked "Reserved - Carpool/Vanpool Only."
 (Ord. No. 536, 1-7-2002; Ord. No. 538, 2-21-2002; Ord. No. 548, 10-9-2002; Ord. No. 674 11-16-2009;
-Ord. No. 719, 6-17-2013; Ord. No. 825, 10-15-2018; Ord. No. 835, 6-5-2019; Ord. No. 899, § 2(Exh. A), 8-4-2025)
+Ord. No. 719, 6-17-2013; Ord. No. 825, 10-15-2018; Ord. No. 835, 6-5-2019; Ord. No. 899, § 2(Exh. A), 8-4-2025; Ord. No. 903, 6-15-2026)

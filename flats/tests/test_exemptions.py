@@ -270,7 +270,12 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 487, "numeric": 283, "marker": 0, "dash": 2, "silent": 7}
+EXPECTED = {"stated": 487, "numeric": 282, "marker": 0, "dash": 2, "silent": 8}
+# 283 -> 282 numeric, 7 -> 8 silent on 2026-11-29 (FOLLOWUPS 218, Gladstone on eCode360):
+# parking_side_prohibited read "numeric" only because its quote opened on the list label
+# "(2) Parking."; eCode360 prints the label on its own line, a bare "(2)" reads as a note
+# marker, so the quote now skips the labels (17.48/17.48.040.txt#L29,L49-L50) and the
+# rule it cites spells its figures ("four inches", "five feet"): silent, which it always was.
 # 272 -> 279 numeric on 2026-11-18 (flats/commercial-fixes, FOLLOWUPS 203): Gresham's seven
 # Downtown sub-districts (DCC, DTM, DMU, DEM, DCL, DRL-1, DRL-2) hold
 # ground_floor_commercial_min_pct exempt: true off the stretches GDC 4.1121(A) names "in the

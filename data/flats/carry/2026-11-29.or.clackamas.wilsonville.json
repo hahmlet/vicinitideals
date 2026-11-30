@@ -1,0 +1,472 @@
+[
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "3bc11b77a0c727d4c2af3e84699f502918a0d29bf453cad00a7d86f93a6e94bc",
+  "new_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49",
+  "old_fingerprint": "dae16f3553cc45740eb43ce8b8bb6d47062ffa242e4d7ac0e0a99eab82bc2975",
+  "old_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51",
+  "when_key": "",
+  "zone": "FDAHC"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "58c646c3ca810d249a6290d3cbe410d59db65e32e30baa79434440888703303f",
+  "new_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49",
+  "old_fingerprint": "bf989d29238c76a74226ecf1af8b8362b6be6921057f8b443751e8e44f954cf7",
+  "old_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51",
+  "when_key": "",
+  "zone": "FDAHI"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "5b2a7b60bad5f3102935792a484dd37097f271a7fd21d6d57212c532061cde6c",
+  "new_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49",
+  "old_fingerprint": "89f8d66865e430651628f902939c67e5f630a5bad2759df41929c7f4432c143b",
+  "old_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51",
+  "when_key": "",
+  "zone": "FDAHP"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "6dac16b2e6d95df5618a8947227b7f365dbf5cc502d0f5e76ab65e17c5aacfa8",
+  "new_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49",
+  "old_fingerprint": "5cc6db2fdfbce7bd87e6996e485292d69821fadfce13eada9e1486b65d1cca0d",
+  "old_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51",
+  "when_key": "",
+  "zone": "FDAHR"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "23e5d963334401371e7fb36e8f140a9dca99b479f30b4cef7a7e76c27cf17d0d",
+  "new_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49",
+  "old_fingerprint": "ba9f1fd96c6a5eed47eac329f00fd2d70458c8be8a5093527a058a5478d0796f",
+  "old_quote": "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51",
+  "when_key": "",
+  "zone": "FDAHV"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "9582c1bfe1ebc21b38afaacf17ad298ba9c048bf63c692c849785248e11ce3e8",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4546-L4548",
+  "old_fingerprint": "cce2febd3c078f7d66a9a2ddbb4466b4fa2b4df173cbef70971fc03c2bf40837",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4496-L4498",
+  "when_key": "",
+  "zone": "OTR"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "9c99b821fed5e938cbf1dbf21201b98647b493628c653469d39c4836c8d2bf8c",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L9540-L9543,L9573,L10491-L10500,L10512-L10514,L10529,L10536-L10537",
+  "old_fingerprint": "2baf32eab0ca8547d15b807a5c6c23f0ce032e92c5d21544ffd68a9cd78de5d1",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L9465-L9468,L9498,L10416-L10425,L10437-L10439,L10454,L10461-L10462",
+  "when_key": "",
+  "zone": "PDI-RSIA"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "77cc7d64a21852b48d3764dcdb89c0025e48963f579593d86bc6f60488565d46",
+  "new_quote": "or/clackamas/wilsonville/4/4.122.txt#L57-L65",
+  "old_fingerprint": "cef231103c803c8124800952e56bf29ce514301f7bf1d22fae0f4929c5996303",
+  "old_quote": "or/clackamas/wilsonville/4/4.122.txt#L58-L66",
+  "when_key": "",
+  "zone": "R"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "35b63b4a27c113b1e955f833b1d0d98fe7f4aff412a30ebc156fe2e543a0b3cf",
+  "new_quote": "or/clackamas/wilsonville/4/4.122.txt#L56",
+  "old_fingerprint": "c07005b3ca4980e82c7d7200c067cddbe5576d9dc65cd82cf9837b5de33c6340",
+  "old_quote": "or/clackamas/wilsonville/4/4.122.txt#L57",
+  "when_key": "",
+  "zone": "R"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "1fc75a147cb5d7dbaf97d0164349bcd7082caf6b6e5c1e135e5bd7f6fd73bb8f",
+  "new_quote": "or/clackamas/wilsonville/4/4.122.txt#L55",
+  "old_fingerprint": "549fccdfeb44975237eeddb214787d2814084a0ce479d82d4dcc9515d0ada188",
+  "old_quote": "or/clackamas/wilsonville/4/4.122.txt#L56",
+  "when_key": "",
+  "zone": "R"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "71baa78922832efb6ad70d39f63783ffcedfc4e3251c50558709d8bcdd2996d9",
+  "new_quote": "or/clackamas/wilsonville/4/4.122.txt#L50-L52",
+  "old_fingerprint": "871cf0553361243b023919e84b63d4af138f162a44e8d7877976da93a9f16b89",
+  "old_quote": "or/clackamas/wilsonville/4/4.122.txt#L51-L53",
+  "when_key": "",
+  "zone": "R"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "1a40a62babf9083a3ba08e8b7c88c40e8c07178ab1ba7844fef5ecbc48d6f9c2",
+  "new_quote": "or/clackamas/wilsonville/4/4.122.txt#L54",
+  "old_fingerprint": "3faa2172bda6860956ea242bf23c214c915b2ab64ab249512c7777378c2ba49a",
+  "old_quote": "or/clackamas/wilsonville/4/4.122.txt#L55",
+  "when_key": "unit_lots",
+  "zone": "R"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "98c33931738aafaf0528432d62749d6f0e327c67bb7fde209582821e7443595e",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4459-L4463",
+  "old_fingerprint": "62eac500db21a8b46b1c2d6a5d29ed019a97f7138b193e7a7dacc59421111a36",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4408-L4412",
+  "when_key": "",
+  "zone": "R"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "fe75f7b9554078da2d9207ca35080cdd88892b8151ecba4ba5aff761f5329ec6",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "a7abb752042c062d7c73ea978ecff803cadf19bc707f247ecf9756ee68e643bb",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_average_lot_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "8c3900fd7abd33d7d10acb6210811a3b553a77e4472a326d12ee6759c8ee378a",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "f2287e6008a8361dc5d28dbbb5965dde34b438b509a0961ac1e6a1cd7265f96a",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_average_lot_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "106894edf6a003a991e195169b3bd87731e6094e8237ffccbe0043bea083c199",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L505",
+  "old_fingerprint": "5fd88d82afc480b071fdf1093b1d61ee71c56c9da206076c83be46cb3219d233",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L504",
+  "when_key": "unit_lots",
+  "zone": "RN"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "2ec508ae6448e451cac587de70ad845a2727b64b92af8a7f50217f9eb6a28603",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "0371b767a079ff781825ceca63f69b51331b66d6dbe0118f7e0c81b49ff93d21",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "54410fb062402098648abab838b6910533b794fcece93a76268b3a7bffde0ca5",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L506-L507",
+  "old_fingerprint": "cd4c05110843be3363e6bf4cf6d21c7ad691d9dd92682849d058601bfe0c0115",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L505-L506",
+  "when_key": "fronts_cul_de_sac",
+  "zone": "RN"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "584148974bf420341925cd104ea12b7bbf64c0579dd97c0eaf59beaf25427372",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L505",
+  "old_fingerprint": "375b9cef45933fc4d1b1fc52724c63226dc7f5e1c642aadc1eb9e2e1f1007c2a",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L504",
+  "when_key": "fronts_cul_de_sac+unit_lots",
+  "zone": "RN"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "1c2c0919aa923d9caeb196a2078f8bf5df97152190a866ecbf5c4188002abf3b",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L505",
+  "old_fingerprint": "efeab935e61a2dff205af8f92fcd8cece9bef1d3c238b1609d9da4f4cda738c0",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L504",
+  "when_key": "unit_lots",
+  "zone": "RN"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "2ad0b2bb9c05f5f3227019a1db4b11e48e892acb532edb00ba22ba1ae0d83a7b",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "8154e7da65890de08f86d28e065a89a348947157258fda64798ddbd82e04f7de",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "cd33bf164b2835fe2cc36975773b305d3374d96fd29770f5144ed7c7b03902c8",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "752cdca1679e1a3dcf3fc4b2c388bf8e0dd7e567a69f9cb74923d9c4a2dc11c1",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "f36b8686cce0158926dec5f00f675ed047d25eb37612e22a0b17b83d117dbcef",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L496",
+  "old_fingerprint": "ba0594e2ee823dc8180de1f7cdc58fb4d058f92433676fff60b247ea22d642a0",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L495",
+  "when_key": "unit_lots",
+  "zone": "RN"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "c5b4d1241385327a9b057728aa6ead0da4b74220f316887198b8963e819ff797",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "dde9ed7674292f0701961e06185cd5a2cfef13efc7426a376320921d14206361",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "6fb27ee66cc015e9d2edc27808cf275ee809a07b50bf3ccc1503f771e74a9985",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L505",
+  "old_fingerprint": "233777bf0f2f7d2fa2b243f3244e87c602c447c2524ca6b19451f12d2635cde1",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L504",
+  "when_key": "unit_lots",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "b7f4965783bcb9988448a50fa092ea2e67c68a656a339d8c328149fc16193c58",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "e4ede3b11d919926b9608a1a1a6e890a36be2a1450df02d5c4e1d4adeccac503",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "78c05f22c5ec8661ed0c3e469c63023fe4bd9cff8179cdc2571e5995a1c55b70",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "119a0682461ae161e9b95ce02adde7e6cc7e357e1c7d3d30f9273f91eb7885e0",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "d505ab7dd042b20116c973a12604d064e41c835dd680d670944b8e19d8c29c25",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L502-L503",
+  "old_fingerprint": "e1a34fb8b30d919a166094408e9139571ea693366a029a1a7b5416e3854118ea",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L501-L502",
+  "when_key": "abuts_alley",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "9a644c70f0b15da265271510d84aeb8a090c84cedc0aff334c706387272a91e4",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "328a10a43aa518355ac6e015d0eee4412327545d0333bfa2b27eb8a79c30c09f",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "8b4767a430607c4f0b67d4a8abdc63368f575209325818330f3e8610f46b47a5",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L511",
+  "old_fingerprint": "ed569f59ec806ff2aec9cd4356e8496a96cca1b29e60037d621cf33c27519176",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L510",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "91b639aade26d08f6e30a7d1b6650c41310f0701eccf1550c3ef3cdf293bab60",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L511",
+  "old_fingerprint": "015a6054f1790d3cab8d7007f89a5ee773b004cbdbab429181f9467c4550d30d",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L510",
+  "when_key": "corner_lot",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_side_total_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "cb27ac5265ee13b4d92187e760f20cffef3789dbe8d7b2c629ba9d07eaa939bb",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L511",
+  "old_fingerprint": "4698301defd9ada758da81fcc8cf09c1799986b8d7e8b6ef9f5a04d01431d3a4",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L510",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "179bb5bf3e0997b5363b72b6e93738763c4b5d6400d31b0a89cb7bd683381c6c",
+  "new_quote": "or/clackamas/wilsonville/4/4.127.txt#L439-L493",
+  "old_fingerprint": "505bdb7e01fb42ff3c1f314ef940548111057110e4b579b67ac64e2d7816dc9e",
+  "old_quote": "or/clackamas/wilsonville/4/4.127.txt#L438-L492",
+  "when_key": "",
+  "zone": "RN"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "d3940d07c4187f774e5c05f24e6e241b610e002f5e5ffae8da0d4e95055d3af1",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8368,L8370",
+  "old_fingerprint": "fb443e8752b57032edbd13d4fe8ff771c03abae5dcdfcea7fd28b0039e00f8e1",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8314,L8318",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "9908bd35ea0500825bffd6a402ca5cf221381195c3ae8f4b0f4c2833aabb458e",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L184,L193",
+  "old_fingerprint": "c44208057c1441d8d1db2d3cb991e14b27729a12f76f6baa98387912fc9c97b7",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L183,L193",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "c96b1fe89d7869cac768c5292512f2ac2e7cd3a018a3e980cca4f3795b34c9aa",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L193,L1027,L1030",
+  "old_fingerprint": "520b6d44054335544fdd143f3da2f2c4d5bdc0d7d35e9c0604e7407615996829",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L193,L1019,L1022",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "f24815993be121ff545025069bc79e456bc52fe5a7802842108870c97f50b9cd",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L4843-L4848",
+  "old_fingerprint": "3da2b5a6a4220524ca5b68600040f73aa7b21c553f6cc0266e8a975b87b97476",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L4793-L4798",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "roof_style_book_unread",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "f987383a86e15657bb8c7841ca5f488bc1ac410e75cdbfb2b501863965a6c536",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L748-L750,L1034-L1035",
+  "old_fingerprint": "9a89bc91937ce063c059b34318a8bba140ab57a2ad76855038d25399d02c1015",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L743,L1026-L1027",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "1b30d85eb1ce2f076f0418dba912582af623576a36a84a216d580e8ce71ed6fd",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L186",
+  "old_fingerprint": "61a527c38927492b84c293a487be83fe51fb75ea922aa480997c16b2d7008f32",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L184-L185",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "setback_front_max_streets",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "89929da705347aec876f9553123516d1cda8028b16179ab1019d2b7adc9aca29",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L163-L164,L180,L187-L190",
+  "old_fingerprint": "9ecbd1d6b843299808240f2f4f5ef6322d5a8188ac10915af587d15e01c907ff",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L163-L164,L180,L187",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "af5c629ba5981033204a9a5fe6ce049f5625f3856766c87a7223fee36baf83d5",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L168-L169,L180,L191-L192",
+  "old_fingerprint": "06933eefe8be54ef478724d7d24ab61bd3a48e0ea4829e6170f45b2a62654eaa",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L168-L169,L180,L192",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "setback_side_total_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "1ea801f56eb91b971873ea761d6fca1a15cc4756cf5afa012fa4364470077896",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L191-L192",
+  "old_fingerprint": "37a3686e185eb6a4b9a374bee59b637821848512b75773a0c33eeb4078fff26f",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L192",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "14901b05dd1d9f912a7686f69f826304beebde9541f7ce80d1ed1cd3c501c48d",
+  "new_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L186",
+  "old_fingerprint": "34acee789766f6d36bdf9f575dde7d333c87867d9293bcc8ebf76523921732d1",
+  "old_quote": "or/clackamas/wilsonville/4/4.125.txt#L180,L184-L185",
+  "when_key": "",
+  "zone": "V"
+ },
+ {
+  "field": "driveway_approach_max_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "ef16be192a5221d626df14699eff7693d5c60d86b7c0959b59035ab962de557a",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L3572-L3594",
+  "old_fingerprint": "f59a9d0499bbd034fc7842457630a8d3e7a7eb5a806b65ebc3f3c41e51e0ac45",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L3545-L3567",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "156ecdfdce6c99398ff05333c612bba7840d06fb12d05f4aec7464eac057008c",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L1792-L1794,L15294-L15295,L15443-L15444",
+  "old_fingerprint": "64e618656d2fb98c4080bd2eae59c725f0bdbe1b3da2f9f574b749c09f3cfeeb",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L1783-L1785,L15218-L15219,L15367-L15368",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_maneuvering_max_width_ft",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "5f880ed9dba3de1dc86b8dec09a6b67d32418ab80ca18747256cbfe69351f08f",
+  "new_quote": "or/clackamas/wilsonville/4.planning.txt#L3649-L3685",
+  "old_fingerprint": "6ab919dbe3024b9f5b830ddff24f561b903b66d8556119e5d95fee7d4c418a2e",
+  "old_quote": "or/clackamas/wilsonville/4.planning.txt#L3622-L3658",
+  "when_key": "unit_lots",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_allowed",
+  "layer": "or/clackamas/wilsonville",
+  "new_fingerprint": "07c0e37666899234bd64f57f2e2a98b638c52e042ffad9e5286b165326bee54c",
+  "new_quote": "or/clackamas/wilsonville/4/4.001.txt#L709-L710,L714",
+  "old_fingerprint": "02387bee4fe848b0f99dd8be21bae06d3c2e5ce1533d638691eef6718ab22b3c",
+  "old_quote": "or/clackamas/wilsonville/4/4.001.txt#L704-L705,L709",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

@@ -39,10 +39,10 @@ B. Outright Permitted Uses in the 100-year Flood Plain:
 A. Any development except as specified in subsection (.03), above, that is otherwise permitted within the Zoning District provided such development is consistent with the Flood Plain Standards.
 B. All subdivisions and land partitions.
 C. Installation of dikes to provide buildable or usable property, provided that said dikes do not conflict with the policies of the Comprehensive Plan and this Section.
-(.05) Prohibited Uses in the 100-year Flood Plain :
+(.05) Prohibited Uses in the 100-year Flood Plain:
 A. Any use or building which stores or otherwise maintains hazardous materials, chemicals, explosives or any other similar materials.
 B. Storage of any materials that are not properly anchored, enclosed or protected to prevent movement or flotation beyond the property lines.
-C. Critical Facility .
+C. Critical Facility.
 Construction of new critical facilities shall be, to the extent possible, located outside the limits of the Special Flood Hazard Area (SFHA) (100-year floodplain).
 Construction of new critical facilities shall be permissible within the SFHA if no feasible alternative site is available.
 Critical facilities constructed within the SFHA shall have the lowest floor elevated three feet or to the height of the 500-year flood, whichever is higher.
@@ -56,16 +56,16 @@ B. Duties and Responsibilities of the Community Development Director:
 a. Review all Development Permits to determine that the permit requirements of this ordinance have been satisfied.
 b. Review all Development Permits to determine that all necessary permits have been obtained from those Federal, State or local government agencies from which prior approval is required.
 Notify the State Department of Land Conservation and Development and FEMA of final permit decision.
-c. Review all Development Permits to determine if the proposed development is located in the floodway .
+c. Review all Development Permits to determine if the proposed development is located in the floodway.
 If located in the floodway, assure that the encroachment limitations of subsection (.07)(H) are met.
-C. The Permit process for developments not regulated by Section 4.l40 shall be as follows:
-l. Pre-application conference with the Planning Department in accordance with the procedures set forth in Section 4.008.
-2. A complete application in accordance with this Section shall be submitted to the Community Development Director.
-3. Within 30 days of complete application, the Community Development Director shall approve or deny the application based on the following Findings:
+C. The Permit process for developments not regulated by Section 4.140 shall be as follows:
+1. Pre-application conference with the Planning Department in accordance with the procedures set forth in Section 4.008.
+2. A complete application in accordance with this Section shall be submitted.
+3. The Community Development Director shall approve or deny the application based on the following Findings:
 a. Reports from the City Engineer and Planning Director as to the applicant's submittal documents' compliance with this Section, including recommendations.
 b. The proposed development's compliance with other provisions of the Comprehensive Plan and Zoning Regulations.
-D. The decision of the Community Development Director may be appealed to the Development Review Board, upon written notice to the City Recorder within ten calendar days of the date of final decision.
-Upon appeal, the Board shall hear the matter in accordance with Section 4.022
+D. The decision of the Community Development Director may be appealed to the Development Review Board, upon written notice to the City Recorder within 14 calendar days of the date of final decision.
+Upon appeal, the Board shall hear the matter in accordance with Section 4.022.
 E. Any flood plain development proposed for property regulated under Section 4.l40 shall be considered by the Development Review Board and the Community Development Director as part of the Planned Development Permit process.
 F . Submittal requirement:.
 1. A field survey in relation to mean sea level by a licensed surveyor or civil engineer of the actual location of the 100-year flood plain, fringe, floodway and the lowest habitable finished floor elevations, including basements, of all existing structures.
@@ -77,7 +77,7 @@ G. Use and Interpretation of Base Flood Data and maps:
 2. The Community Development Director shall make the final interpretation of the exact 100-year flood plain boundaries on the FIRM and the Floodway Map.
 Appeals shall be granted consistent with the Standards of the rules and regulations of the National Flood Insurance Program and pursuant to WC 4.172(.08) Appeal Board.
 H. Monumentation and Recordation:
-1. Prior to issuance of a Flood Plain Permit, the Community Development Director shall cause the placement of an elevation marker, set at two feet above the 100-year flood elevation, on the subject property .
+1. Prior to issuance of a Flood Plain Permit, the Community Development Director shall cause the placement of an elevation marker, set at two feet above the 100-year flood elevation, on the subject property.
 The marker shall be properly identified and permanently monumented in concrete.
 2. A Site Plan or map showing the location and elevation of the monument shall be submitted to and maintained on file by the Community Development Director.
 3. Prior to issuance of an Occupancy Permit, for any structure within the 100-year flood plain, the Community Development Director shall insure by signature of a licensed surveyor or civil engineer (elevation certificate) that the finished floor elevation of commercial, industrial and public buildings are one and one-half feet above the
@@ -94,7 +94,7 @@ A. Anchoring requirements:
 1. All new construction and substantial improvements shall be anchored to prevent flotation, collapse or lateral movement of the structure.
 2. All manufactured homes must likewise be anchored to prevent flotation, collapse or lateral movement, and shall be installed using methods and practices that minimize flood damage.
 Anchoring methods may include, but are not limited to, use of over-the-top of frame ties to ground anchors (Reference FEMA's "Manufactured Home Installation in Flood Hazard Areas" guidebook for additional techniques).
-3. All recreational vehicles must either be elevated two feet or more above the 100-year flood elevation and anchored in accordance with paragraph 2, above, or be on the site for less than 180 consecutive days and be fully licensed and highway ready .
+3. All recreational vehicles must either be elevated two feet or more above the 100-year flood elevation and anchored in accordance with paragraph 2, above, or be on the site for less than 180 consecutive days and be fully licensed and highway ready.
 A recreational vehicle is ready for highway use if its wheels are in place and it is attached to the site only by quick disconnect type utilities and security devices and has no permanently attached additions.
 B. Construction materials and methods:
 1. All new construction and substantial improvements shall be constructed with materials and utility equipment resistant to flood damage.
@@ -103,8 +103,8 @@ B. Construction materials and methods:
 4. Below-grade crawl spaces:
 a. Below-grade crawlspaces are allowed subject to the following standards as found in FEMA Technical Bulletin 11-01, Crawlspace Construction for Buildings
 Located in Special Flood Hazard Areas:
-i. The building must be designed and adequately anchored to resist flotation, collapse, and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy .
-Hydrostatic loads and the effects of buoyancy can usually be addressed through the required openings stated in Section B below .
+i. The building must be designed and adequately anchored to resist flotation, collapse, and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+Hydrostatic loads and the effects of buoyancy can usually be addressed through the required openings stated in Section B below.
 Because of hydrodynamic loads, crawlspace construction is not allowed in areas with flood velocities greater than five feet per second unless the design is reviewed by a qualified design professional, such as a registered architect or professional engineer.
 Other types of foundations are recommended for these areas.
 ii. The crawlspace is an enclosed area below the base flood elevation (BFE) and, as such, must have openings that equalize hydrostatic pressures by allowing the automatic entry and exit of floodwaters.
@@ -145,14 +145,14 @@ c. Openings may be equipped with screens, louvers, or other coverings or devices
 F . Nonresidential Construction:
 1. New construction and substantial improvement of any commercial, industrial or other nonresidential structure shall either have the lowest finished floor, including basement, elevated one and one-half feet above the 100-year flood elevation; or, together with attendant utility and sanitary facilities, shall:
 a. Be floodproofed so that below the base flood level the structure is water-tight with walls substantially impermeable to the passage of water.
-b. Have structural components capable of resisting hydrostatic and hydrodynamic loads and effects of buoyancy .
+b. Have structural components capable of resisting hydrostatic and hydrodynamic loads and effects of buoyancy.
 c. Be certified by a registered professional engineer or architect that the standards of this subsection are satisfied.
 Floodproofing certifications are required to be provided to the Community Development Director.
 d. Nonresidential structures that are elevated, not flood-proofed, must meet the same standards for space below the lowest floor as prescribed for residential construction, above.
 e. Applicants floodproofing nonresidential buildings shall be notified that flood insurance premiums will be based on rates that are one foot below the flood-proofed level (e.g., a building constructed to the base flood level will be rated as one foot below that level).
 2. Manufacture homes shall meet the requirements of Section 4.172(.07)(E)(3).
 G. Before Regulatory Floodway.
-In areas where a regulatory floodway has not been designated, no new construction, substantial improvements, or other development (including fill) shall be permitted within Zone AE on the community's FIRM, unless it is demonstrated that the cumulative effect of the proposed development, when combined with all other existing and anticipated development, will not increase the water surface elevation of the base flood more than one foot at any point within the community .
+In areas where a regulatory floodway has not been designated, no new construction, substantial improvements, or other development (including fill) shall be permitted within Zone AE on the community's FIRM, unless it is demonstrated that the cumulative effect of the proposed development, when combined with all other existing and anticipated development, will not increase the water surface elevation of the base flood more than one foot at any point within the community.
 H. Floodways:
 1. Located within the flood plain are areas designated as floodways.
 Since the floodway is an extremely hazardous area due to the velocity of flood waters which carry debris, potential projectiles, and erosion potential, the following provisions apply:
@@ -192,4 +192,4 @@ D. In acting upon such applications, the Development Review Board shall consider
 E. Upon consideration of the factors of Sections 4.035, 4.184, and 4.196 and the purposes of this ordinance, the Development Review Board may attach such conditions to the granting of permits as it deems necessary to further the purposes of this ordinance and to protect lives or property.
 F . The Community Development Director shall maintain the records of all appeal actions and report any variances to the Federal Insurance Administration upon request.
 (.09) Conflicts. If any provisions of Section 4.172 conflict with any other Sections of this Code, the most restrictive shall apply.
-(Ord. No. 3l6, 7-6-1987; Ord. No. 647, 4-21-2008; Ord. No. 686, 11-1-2010; Ord. No. 899, § 2(Exh. A), 8-4-2025)
+(Ord. No. 3l6, 7-6-1987; Ord. No. 647, 4-21-2008; Ord. No. 686, 11-1-2010; Ord. No. 899, § 2(Exh. A), 8-4-2025; Ord. No. 903, 6-15-2026)

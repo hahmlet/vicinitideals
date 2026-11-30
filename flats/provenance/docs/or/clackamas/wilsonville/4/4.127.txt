@@ -20,6 +20,7 @@ ii. triplexes are permitted only on corner lots, and quadplexes are not permitte
 iii. only two-unit cluster housing is permitted except on corner lots where three-unit cluster housing is permitted.
 b. Multi-family dwelling units are not permitted within the Frog Pond West Neighborhood, consistent with the Frog Pond West Master Plan.
 2. In the Frog Pond East and South Neighborhoods, the extent and mix of different types of dwelling units is limited and controlled by the variety standards in Subsection (.06) C.—E. and related standards.
+
 3. Multi-family dwelling units are only allowed in the Commercial Main Street Area in the Frog Pond East Neighborhood if contained within a mixed-use development.
 The
 Commercial Main Street Area is as described in Subsection (.07) A. 1. and shown in
@@ -685,7 +686,7 @@ provide a terminal vista on the north end of SW 60th Avenue and may provide a te
 Park features and amenities shall be consistent with the description on Page 78.
 g. A "Main Street Gateway" feature shall be provided on SW Brisband Street at SW Stafford Road.
 The feature shall:
-i. be at least 20 feet in height so as to be visible from a distance, the Development Review Board may approve height shorter than 20 feet upon the finding that the gateway feature remains clearly and prominently visible from 1,000 feet away;
+i. be at least 20 feet in height so as to be visible from a distance, the review authority may approve height shorter than 20 feet upon the finding that the gateway feature remains clearly and prominently visible from 1,000 feet away;
 ii. be at least three feet in width and length, on average;
 iii. incorporate both sides of SW Brisband Street or be centered within the round-a-bout;
 iv. include materials and other design elements representative of Frog Pond
@@ -695,8 +696,7 @@ v. be professionally designed by a professional(s) with experience designing suc
 An affidavit of such professional's credentials shall be included in the development application material.
 vi. The "Main Street Gateway" design is subject to Site Design Review.
 Additionally, the design is encouraged, but not required, to be coordinated with and reviewed by the Arts, Cultural, and Heritage Commission.
-Any review comments by the Arts, Cultural, and Heritage Commission shall be forwarded to the Development Review Board as part of the record for Site
-Design Review.
+Any review comments by the Arts, Cultural, and Heritage Commission shall be forwarded to the review authority as part of the record for Site Design Review.
 (.09) Open Space:
 A. Purpose. The purposes of these standards for the Residential Neighborhood Zone are to:
 1. Provide light, air, open space, and useable recreation facilities to occupants of each residential development.
@@ -706,18 +706,18 @@ For Neighborhood Zones which are subject to adopted legislative master plans, th
 These standards supersede the Open Space requirements in WC Section 4.113(.01).
 B. Within the Frog Pond West Neighborhood, the following standards apply:
 1. Properties within the R-10 Large Lot sub-districts and R-7 Medium Lot sub-districts are exempt from the requirements of this section.
-If the Development Review Board finds, based upon substantial evidence in the record, that there is a need for open space, they may waive this exemption and require open space proportional to the need.
+If the review authority finds, based upon substantial evidence in the record, that there is a need for open space, they may waive this exemption and require open space proportional to the need.
 2. For properties within the R-5 Small Lot sub-districts, Open Space Area shall be provided in the following manner:
 a. Ten percent of the net developable area shall be in open space.
 Net developable area does not include land for non-residential uses, SROZ-regulated lands, streets and private drives, alleys and pedestrian connections.
-Open space must include at least 50 percent usable open space as defined by this Code and other like space that the Development Review Board finds will meet the purpose of this section.
-b. Natural resource areas such as tree groves and/or wetlands, and unfenced low impact development storm water management facilities, may be counted toward the ten percent requirement at the discretion of the Development Review Board.
+Open space must include at least 50 percent usable open space as defined by this Code and other like space that the review authority finds will meet the purpose of this section.
+b. Natural resource areas such as tree groves and/or wetlands, and unfenced low impact development storm water management facilities, may be counted toward the ten percent requirement at the discretion of the review authority.
 Fenced storm water detention facilities do not count toward the open space requirement.
 Pedestrian connections may also be counted toward the ten percent requirement.
-c. The minimum land area for an individual open space is 2,000 square feet, unless the Development Review Board finds, based on substantial evidence in the record, that a smaller minimum area adequately fulfills the purpose of this Open Space standard.
-d. The Development Review Board may reduce or waive the usable open space requirement in accordance with Section 4.118(.03).
-The Board shall consider substantial evidence regarding the following factors: the walking distance to usable open space adjacent to the subject property or within 500 feet of it; the amount and type of open space available adjacent or within 500 feet of the subject property, including facilities which support creative play.
-e. The Development Review Board may specify the method of assuring the long-term protection and maintenance of open space and/or recreational areas.
+c. The minimum land area for an individual open space is 2,000 square feet, unless the review authority finds, based on substantial evidence in the record, that a smaller minimum area adequately fulfills the purpose of this Open Space standard.
+d. The review authority may reduce or waive the usable open space requirement in accordance with Section 4.119.
+The review authority shall consider substantial evidence regarding the following factors: the walking distance to usable open space adjacent to the subject property or within 500 feet of it; the amount and type of open space available adjacent or within 500 feet of the subject property, including facilities which support creative play.
+e. The review authority may specify the method of assuring the long-term protection and maintenance of open space and/or recreational areas.
 Where such protection or maintenance are the responsibility of a private party or homeowners' association, the City Attorney shall review any pertinent bylaws, covenants or agreements prior to recordation.
 C. Within the Frog Pond East and South Master Plans open space shall be provided consistent with the requirements in Subsection 4.113(.01)C.—F ., and designed and located according to the following criteria:
 1. Green Focal Points. For the East and South Neighborhoods, Green Focal Points are intended to serve as central neighborhood destinations or gathering places that contribute to neighborhood character and identity.
@@ -731,14 +731,14 @@ a. Location requirements by Subdistrict:
 • Subdistrict E1: Green Focal Point to be located north of the Frog Pond
 Grange building or in the tree grove near the existing home at 27480 SW
 Stafford Road.
-•  Subdistrict E3: A Green Focal Point to be located at trailhead adjacent to
+• Subdistrict E3: A Green Focal Point to be located at trailhead adjacent to
 SROZ leading to the south.
-•  Subdistrict E4: A plaza space to be integrated with the Brisband Street
+• Subdistrict E4: A plaza space to be integrated with the Brisband Street
 Main Street mixed-use development.
-•  Subdistrict S2: A Green Focal Point to be located and aligned with terminus of future extension of SW Hazel Street.
-•  Subdistrict S3: A Green Focal Point to be located near northern end of
+• Subdistrict S2: A Green Focal Point to be located and aligned with terminus of future extension of SW Hazel Street.
+• Subdistrict S3: A Green Focal Point to be located near northern end of
 Kruse Creek.
-•  If Subdistrict is not listed above, a Green Focal Point is still required, but there is no special locational requirement.
+• If Subdistrict is not listed above, a Green Focal Point is still required, but there is no special locational requirement.
 b. Direct access to one or more Green Focal Points shall be provided from each residential lot in the neighborhood.
 Direct access, for the purpose of this requirement, means: a pedestrian would need to travel on no more than two different streets to reach a green focal point from the lot frontage of the home to an open space frontage.
 2. East Neighborhood Park. See Subsection 4.127(.08)F .1.f. above.
@@ -747,7 +747,7 @@ A. Purpose. These standards are intended to regulate and guide development to cr
 B. Blocks, access and connectivity shall comply with adopted legislative master plans:
 1. Within the Frog Pond West Neighborhood, streets shall be consistent with Figure 18, Street Demonstration Plan, in the Frog Pond West Master Plan.
 The Street Demonstration Plan is intended to be guiding, not binding.
-Variations from the Street Demonstration Plan may be approved by the Development Review Board, upon finding that one or more of the following justify the variation: barriers such as existing buildings and topography; designated Significant Resource Overlay Zone areas; tree groves, wetlands or other natural resources; existing or planned parks and other active open space that will serve as pedestrian connections for the public; alignment with property lines and ownerships that result in efficient use of land while providing substantially equivalent connectivity for the public; and/or site design that provides substantially equivalent connectivity for the public.
+Variations from the Street Demonstration Plan may be approved by the review authority, upon finding that one or more of the following justify the variation: barriers such as existing buildings and topography; designated Significant Resource Overlay Zone areas; tree groves, wetlands or other natural resources; existing or planned parks and other active open space that will serve as pedestrian connections for the public; alignment with property lines and ownerships that result in efficient use of land while providing substantially equivalent connectivity for the public; and/or site design that provides substantially equivalent connectivity for the public.
 2. In the Frog Pond East and South Neighborhoods, or if a legislative master plan does not provide sufficient guidance for a specific development or situation, the block and access standards in Section 4.124(.09) apply.
 (.11) Signs. Per the requirements of Sections 4.156.01 through 4.156.11 and applicable provisions from adopted legislative master plans.
 (.12) Parking. Per the requirements of Section 4.155 and applicable provisions from adopted legislative master plans.
@@ -796,9 +796,10 @@ This standard does not apply to garage entries that do not face the street.
 A. Purpose. These standards:
 1. Support consistent quality standards so that each home contributes to the quality and cohesion of the larger neighborhood and community.
 2. Support the creation of architecturally varied structures, blocks and neighborhoods, whether a neighborhood develops all at once or one lot at a time, avoiding homoge-neous street frontages that detract from the community's appearance.
-B. Applicability. In the Frog Pond West Neighborhood standards C. through G. apply to all façades facing streets, pedestrian connections, parks, open space tracts, the Boeckman Trail, or elsewhere as required by this Code or the Development Review Board.
+B. Applicability. In the Frog Pond West Neighborhood standards C. through G. apply to all façades facing streets, pedestrian connections, parks, open space tracts, the Boeckman Trail, or elsewhere as required by this Code or review authority.
 Exemptions from these standards include: (1) Additions or alterations adding less than 50 percent to the existing floor area of the structure; and, (2) Additions or alterations not facing a street, pedestrian connection, park, or open space tract.
-In the Frog Pond East and South Neighborhoods, the standards in C. through G. do not apply.
+In the Frog Pond East and South Neighborhoods, the standards in
+C. through G. do not apply.
 Rather, design standards in 4.113(.14) apply to all public-facing facades in the Frog Pond East and South Neighborhoods.
 C. Windows. The standards for minimum percentage of façade surface area in windows are below.
 These standards apply only to facades facing streets, pedestrian connections, parks, and open space tracts.
@@ -817,7 +818,7 @@ Glass block does not meet this standard.
 Windows in garage doors and other doors count toward this standard.
 5. Street-facing facades along Boeckman Road and Stafford Road must meet the standards for front facades.
 D. Articulation. Plans for residential buildings shall incorporate design features such as varying rooflines, offsets, balconies, projections (e.g., overhangs, porches, or similar features), recessed or covered entrances, window reveals, or similar elements that break up otherwise long, uninterrupted elevations.
-Such elements shall occur at a minimum interval of 30 feet on façades facing streets, pedestrian connections, parks, open space tracts, or elsewhere as required by this Code or the Development Review Board.
+Such elements shall occur at a minimum interval of 30 feet on façades facing streets, pedestrian connections, parks, open space tracts, or elsewhere as required by this Code or the review authority.
 Where a façade governed by this standard is less than 30 feet in length, at least one of the above-cited features shall be provided.
 E. Residential Design Menu.
 Residential structures shall provide a minimum of five of the design elements listed below for front façades and façades facing Boeckman Road and Stafford Road, unless otherwise specified by the code.
@@ -875,14 +876,15 @@ Rear yards and rear fences may generally not face the schools or
 parks, unless approved through the waiver process of 4.118 upon a finding that there is no practicable alternative due to the size, shape or other physical constraint of the subject property.
 (.19)—(.21) Reserved.
 (.22) Consideration of Waivers in the Frog Pond East and South Neighborhoods.
-A. Applicants for development in the Frog Pond East and South Neighborhoods may request waivers to applicable development and design standards in Section 4.127 pursuant to Section 4.118(.03), provided the criteria in subsection B. are met.
+A. Applicants for development in the Frog Pond East and South Neighborhoods may request waivers to applicable development and design standards in Section 4.127 pursuant to Section 4.119, provided the criteria in subsection B. are met.
 Waivers are typically applied for with a Stage II final plan.
 However, when a Stage I approval is requested prior to submission of a Stage II final plan in the Frog Pond East and South Neighborhoods, the applicant may elect to request a waiver or waivers related to standards impacting lot size or dimension, housing variety, the size or location of parks or open space, or the location of streets or pathways in conjunction with the Stage I approval, if the applicant can demonstrate each requested waiver would directly impact site layout.
 In such case, a Stage II final plan for the same development area may not be applied for until there is a final decision on the Stage I and associated waivers.
 Each approved Stage I waiver shall expire unless a Stage II final plan consistent with the approved Stage I waiver is submitted within two years.
-B. In addition to the waiver criteria in Sections 4.118 and 4.140 and applicable Site Design Review standards, when reviewing a waiver for development within the Frog Pond East and South Neighborhoods the Development Review Board's decision shall be based on the following criteria, which reflects guidance in the Frog Pond East and South Master Plan:
+B. In addition to the waiver criteria in Sections 4.119 and 4.140 and applicable Site Design Review standards, when reviewing a waiver for development within the Frog Pond East and South Neighborhoods the review authority's decision shall be based on the following criteria, which reflects guidance in the Frog Pond East and South Master Plan:
 1. The development enabled by the waiver is complementary and compatible with development that would typically be built within the subject Urban Form Type as described in Chapter 6 of the Frog Pond East and South Master Plan including structures that match the relevant urban form descriptions on pages 57-59 of the Master Plan and maintaining the transect of urban form shown in Figure 15.
-Land Use and Urban Form Plan.
+Land Use and Urban
+Form Plan.
 a. In making findings regarding the waiver criteria in Section 4.140, further direction from Chapter 6 of the Master Plan to be considered includes, but is not limited to, increasing opportunities for affordable housing choices with a focus on exceeding minimum requirements for middle housing, mobility-ready units, and small units as established in Table 6B; improving transitions between different urban forms; and maximizing amenities available to residents and visitors (e.g., additional plazas, active recreation spaces, green focal points, and other gathering opportunities).
 2. The waiver continues to support a wide variety of housing throughout the Frog Pond East and South Neighborhoods including not reducing the Minimum Number of
 Units of any requirement in Table 6B by the greater of five units or 20 percent.
@@ -973,16 +975,17 @@ For facades facing SW Brisband Street, SW
 Stafford Road, and SW 63rd Avenue elevations within the building setback shall include a minimum percentage of the ground floor wall area with windows, display areas or doorway openings.
 The ground floor wall area shall be measured from two feet above grade to ten feet above grade for the entire width of the street-facing elevation.
 The ground floor window requirement shall be met within the ground floor wall area; glass doorway openings to ground level may be counted toward meeting the requirement.
-
 ii. Building Facades: Public-facing facades shall extend no more than 50 feet without providing at least one of the following features: (a) a variation in building materials; (b) a building off-set of at least one foot; (c) a wall area that is entirely separated from other wall areas by a projection, such as an arcade; or (d) by other design features that reflect the building's structural system (See Figure B-23).
 No building façade shall extend for more than
 300 feet without a pedestrian connection between or through the building.
-Figure A-23. Window Placement and Percentage of Facade
+
 iii. Weather Protection: Building facades facing SW Brisband Street shall provide weather protection as follows:
 • A projecting facade element (awning, canopy, arcade, or marquee) must be provided along at least 50 percent of the façade.
 • All weather protection must comply with the Oregon Structural Specialty
 Code in effect at the time of application for projections or encroachments into the public right-of-way.
 • Weather protection shall be maintained and in good condition.
+Figure A-23. Window Placement and Percentage of Facade
+Figure B-23. Building Facade Articulation
 • Weather protection features shall project at least five feet from the building façade.
 • Marquees shall have a minimum ten-foot clearance from the bottom of the marquee to the sidewalk.
 Canopies and awnings shall have a minimum eight-foot clearance from the bottom of the awning or canopy to the sidewalk.
@@ -999,7 +1002,6 @@ Use of brick and natural materials (wood) is encouraged.
 v. Roofs and roof lines.
 Except in the case of a building entrance feature, roofs shall be designed as an extension of the primary materials used for the building and should respect the building's structural system and architectural style.
 False fronts and false roofs are not permitted.
-Figure B-23. Building Facade Articulation
 vi. Rooftop features/equipment screening:
 • The following rooftop equipment does not require screening:
 • Solar panels, wind generators, and green roof features;
@@ -1017,15 +1019,17 @@ Building projections are allowed as follows (see Figure C-23):
 • Architectural elements such as eaves and cornices may project up to one foot from the face of the building.
 • Bay windows and balconies may project up to four feet from the face of the building.
 Balconies that project into the right-of-way shall have a minimum vertical clearance of ten feet from sidewalk grade or be mounted at the floor elevation, whichever is greater.
+
 (.24) Special, Specific Land Use Considerations.
 A. Frog Pond Grange Property.
 This special consideration pertains to an area described as: the western half of the area of Subdistrict E1 north of the framework street that is an extension of SW Frog Pond Lane and west of the framework street extending across the BPA easement.
 See Figure A-24 for locational reference.
 The community supports preservation, reuse, and adjacent uses supportive of the current Frog Pond Grange building.
 The Frog Pond East and South Master Plan identifies the long-term use of the subject area as maintaining the existing civic/meeting/event space use or substantially similar use with surrounding open space.
-Any substantial change of use shall require an amendment to the Frog Pond East and South Master Plan.
-Preservation of the existing building, substantially similar in design to that existing as of the 2022 adoption of the Frog Pond East and South Master Plan, is required on the site unless approved by the Development Review Board with findings providing substantial evidence that preservation is not feasible due to structural issues with the building that are not feasible, either economically or technically, to repair.
+Any substantial change of use shall require an amendment to the Frog Pond East and South
 Figure C-23. Building Projections
+Master Plan. Preservation of the existing building, substantially similar in design to that existing as of the 2022 adoption of the Frog Pond East and South Master Plan, is required on the site unless approved by the review authority with findings providing substantial evidence that preservation is not feasible due to structural issues with the building that are not feasible, either economically or technically, to repair.
+
 B. Treed area on south side of SW Kahle Road.
 This special consideration pertains to an area described as a treed area south of SW Kahle Road between Subdistricts E2 and E3 and bounded on both side by creeks.
 See Figure B-24 for locational reference.
@@ -1033,8 +1037,6 @@ An applicant may request the subject area not be included in the SROZ based on f
 If it is found the area is not to be in the SROZ the Urban Form Type 3 shall apply.
 There is no minimum unit count and the area would not be considered part of a subdistrict.
 There would be no housing variety requirement applied.
-
-(Ord. No. 806, 7-17-2017; Ord. No. 892, § 2(Exhs.
-A, B), 12-2-2024)
 Figure A-24
-Figure B-24
+(Ord. No. 806, 7-17-2017; Ord. No. 892, § 2(Exhs.
+A, B), 12-2-2024; Ord. No. 903, 6-15-2026)

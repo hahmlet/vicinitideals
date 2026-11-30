@@ -55,6 +55,39 @@ def test_a_term_alone_above_its_body_is_an_entry() -> None:
     assert got[0].text.startswith("A lot abutting")
 
 
+def test_an_ecode360_section_heading_names_its_term() -> None:
+    """Gladstone since 2026-11 (FOLLOWUPS 218): each word is its own eCode360
+    section, the heading names it in the code's filing order ("Lot, corner")
+    and a "Statutory Reference:" line sits between it and the meaning. Read
+    from the body alone the chapter fell out of alphabetical order."""
+    text = "\n".join(
+        [
+            "§ 17.06.290. Lot line, front.",
+            "",
+            "Statutory Reference: ORS Ch. 197, Ch. 227",
+            "",
+            "“Front lot line” means a lot line separating a lot from a street other than an alley.",
+        ]
+    )
+    got = read(text)
+    assert [(e.term, e.shape, e.line) for e in got] == [("Lot line, front", "stacked", 1)]
+    assert got[0].text.startswith("“Front lot line” means")
+
+
+def test_an_ecode360_letter_heading_is_not_a_term() -> None:
+    """Cornelius heads each letter "§ 18.195.060. F definitions." over its first
+    stacked term; that heading is not a word being defined."""
+    text = "\n".join(
+        [
+            "§ 18.195.060. F definitions.",
+            "",
+            '"Facing" or "surface"',
+            "means the surface of the sign upon, against or through which the message is displayed.",
+        ]
+    )
+    assert "F definitions" not in [e.term for e in read(text)]
+
+
 # --- and the things set exactly like one that are not ------------------
 
 
@@ -628,6 +661,22 @@ def test_a_quoted_term_closed_by_a_dash_is_a_stacked_entry() -> None:
 
     assert [(e.term, e.shape, e.line) for e in got] == [("Rowhouse", "stacked", 1)]
     assert got[0].text.startswith("A type of attached housing")
+
+
+def test_a_short_stacked_meaning_read_to_its_stop_is_an_entry() -> None:
+    """Gladstone 17.27.090(25) on eCode360: the quoted term alone on its line
+    and "means the same as “bank-full stage.”" beneath, 37 characters. Under
+    the floor, but quoted, opened by the verb and closed by a stop, so it is a
+    finished meaning. Without the stop it is a fragment and stays out."""
+    got = read("\n".join(["“Top of bank”", "means the same as “bank-full stage.”"]))
+
+    assert [(e.term, e.shape, e.line) for e in got] == [("Top of bank", "stacked", 1)]
+
+    cut = read("\n".join(["“Top of bank”", "means the same as the"]))
+    assert cut == []
+
+    bare = read("\n".join(["Top of bank", "means the same as bankfull."]))
+    assert bare == []
 
 
 def test_tigards_chapter_is_read_whole_with_its_nouns(corpus: list[Chapter]) -> None:

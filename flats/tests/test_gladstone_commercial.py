@@ -60,8 +60,9 @@ def test_mr_and_c2_are_outright(layer, rules) -> None:
         got = rules.resolve(G, z, POD)
         assert got.values["quadplex_allowed"].value is True
         assert got.missing_required == ()
-    assert "17.14/17.14.020.txt#L3-L7" in _quote(layer, "MR", "quadplex_allowed")
-    assert "17.18/17.18.020.txt#L25-L27" in _quote(layer, "C2", "quadplex_allowed")
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert "17.14/17.14.020.txt#L5-L13" in _quote(layer, "MR", "quadplex_allowed")
+    assert "17.18/17.18.020.txt#L47-L53" in _quote(layer, "C2", "quadplex_allowed")
 
 
 @pytest.mark.parametrize("zone", RED)
@@ -107,14 +108,14 @@ def test_mr_numbers_and_quotes(layer, rules) -> None:
     unit = rules.resolve(G, "MR", (*POD, "unit_lots")).values
     assert unit["setback_side_ft"].value == 0
     assert unit["min_lot_sqft"].value == 4800  # 1,200 x 4 lots
-    for field, line in (
-        ("setback_front_ft", "L22-L23"),
-        ("setback_side_ft", "L27-L28"),
-        ("setback_rear_ft", "L37-L38"),
-        ("setback_street_side_ft", "L32-L33"),
-        ("min_lot_sqft", "L12-L13"),
-        ("max_height_ft", "L42-L43"),
-        ("min_landscaped_pct", "L45-L46"),
+    for field, line in (  # eCode360 print since 2026-11-29 (FOLLOWUPS 218)
+        ("setback_front_ft", "L24-L25"),
+        ("setback_side_ft", "L29-L30"),
+        ("setback_rear_ft", "L39-L40"),
+        ("setback_street_side_ft", "L34-L35"),
+        ("min_lot_sqft", "L14-L15"),
+        ("max_height_ft", "L44-L45"),
+        ("min_landscaped_pct", "L47-L48"),
     ):
         assert f"17.14/17.14.050.txt#{line}" in _quote(layer, "MR", field), field
     assert layer.zones["MR"].values["min_density_du_per_acre"].measured_on == "net_developable_area"
@@ -131,8 +132,9 @@ def test_c2_numbers_and_quotes(layer, rules) -> None:
     # Lot area is R-5's, by 17.18.060(5)(a), and nothing else is borrowed.
     assert v["min_lot_sqft"].value == 7000
     assert rules.resolve(G, "C2", (*POD, "unit_lots")).values["min_lot_sqft"].value == 6000  # 1,500 x 4
-    assert "17.18/17.18.060.txt#L9" in _quote(layer, "C2", "setback_front_max_ft")
-    assert "17.18/17.18.060.txt#L14" in _quote(layer, "C2", "max_height_ft")
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert "17.18/17.18.060.txt#L15-L17" in _quote(layer, "C2", "setback_front_max_ft")
+    assert "17.18/17.18.060.txt#L24-L26" in _quote(layer, "C2", "max_height_ft")
     assert "Portland Avenue" in (layer.zones["C2"].notes or "")
 
 

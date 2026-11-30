@@ -99,7 +99,7 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   open questions, both written into the zone.
 
   Section 4.132, the Town Center Zone, is 59 lots and a decided RED rather than a gap. Its only
-  residential permitted use is Multiple-family Dwelling Units, which 4.001(96) defines as excluding
+  residential permitted use is Multiple-family Dwelling Units, which 4.001(97) defines as excluding
   middle housing. The eight Town Center footnotes ruled on 2026-08-22 were dismissed on the zone
   being absent and have been reopened and re-ruled on the prohibition instead. The fourteen Table 8B
   and 8C notes are untouched -- they belong to RN, which this layer has always held.
@@ -121,7 +121,7 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   permits a quadplex in is inside it. Written down because a thirty-foot floor is the shape that
   would turn a GREEN into a RED without any field noticing, and because an earlier survey of this
   standard recorded it as a TOWN CENTRE table, which it is not -- the CC is Coffee Creek.
-  (or/clackamas/wilsonville/4.planning.txt#L67,L9541,L10045-L10047.)'
+  (or/clackamas/wilsonville/4.planning.txt#L68,L9616,L10120-L10122.)'
 ingest:
   geoid: null
   juris_city_codes:
@@ -210,7 +210,7 @@ readings:
       parking area's landscaping rather than a share of the lot". It is the other way round.
       4.155(.03)B.1 reads "At least 10% of each parking area shall be landscaped ... This
       landscaping shall count towards the 15 percent total landscaping required in Section
-      4.176.03 for the site development" (L13182-L13185). Ten percent is the parking area's
+      4.176.03 for the site development" (L13266-L13269). Ten percent is the parking area's
       share; fifteen percent is the site's, it is stated in 4.176(.03), and it is now encoded as
       a layer default. Nothing in 4.155 changes, but the reason had to, because a dismissal that
       argues from a swapped denominator would have gone on closing the number every time it was
@@ -323,14 +323,14 @@ readings:
       foot porch, an entrance within 45 degrees of the street, windows over 15 percent of each
       public-facing facade. Every one of them is a facade treatment or a menu, and none changes
       the rectangle the pod occupies. (.15) is Design Standards for Multi-Family Housing and
-      4.001(96) puts middle housing outside that term. (.10) is accessory dwelling units, (.12)
+      4.001(97) puts middle housing outside that term. (.10) is accessory dwelling units, (.12)
       bed and breakfasts, (.07) fences, (.11) a reduced-setback agreement between neighbours,
       which relaxes. THE OPEN SPACE SENTENCE IS THE FIND. (.01)C requires open space "equal to 25
       percent of the size of the Gross Development Area", and this layer's standing note said in
       as many words that nothing in 4.113 states an open space minimum. That claim has been
       corrected in the layer rather than left standing, because a claim of silence is the one kind
       nobody re-reads. It still does not reach a build on a lot of record, but for a reason about
-      the denominator: 4.001(84) defines Gross Development Area as the area of a Stage I Master
+      the denominator: 4.001(85) defines Gross Development Area as the area of a Stage I Master
       Plan, or where none is required a Tentative Plat, and a quadplex on an existing lot files
       neither. (.01)B.2 fixes the amount at Stage II Final Plan review, (.01)D.2 counts only land
       owned by the City, a homeowners' association or a Multi-family owner, and (.01)D.1 wants
@@ -401,7 +401,7 @@ readings:
       list names it. TC is a decided RED and the argument was made the way this corpus requires
       rather than off the use list alone: 4.132 runs 953 lines and never says quadplex, middle
       housing, townhouse or duplex once; its single residential permitted use is Multiple-family
-      Dwelling Units; and 4.001(96) defines that term to exclude middle housing while 4.001(181)
+      Dwelling Units; and 4.001(97) defines that term to exclude middle housing while 4.001(182)
       puts the quadplex inside it. The state mandate does not reopen it either, because Town
       Center permits no detached single-family dwelling for middle housing to attach to. So every
       measurement on this card is a standard for a building that may not be built here. They are
@@ -992,7 +992,7 @@ definitions:
       clause (2), a shortest lot line abutting a tract with a non-vehicular
       pathway, is unmeasurable from any layer held
     quote: "or/clackamas/wilsonville/4/4.001.txt#L283-L284"
-    cite: "Wilsonville Planning and Land Development Ordinance 4.001(157), Lot, Corner"
+    cite: "Wilsonville Planning and Land Development Ordinance 4.001(158), Lot, Corner"
 
 code:
   # Municode client 4976, publication 1951. The library page is a JavaScript
@@ -1010,7 +1010,7 @@ code:
     # Section 4.001, "Definitions", opens the chapter and runs to Section
     # 4.002. The chapter is named for planning rather than for words, so
     # the glossary inside it was invisible.
-    definitions_at: L232-L1674
+    definitions_at: L233-L1683
   # THE MANUAL THE AISLE REFUSAL POINTED AT, fetched 2026-09-01. Section
   # 4.113(.14)D.4.c.ii is the only sentence in Chapter 4 that sends this
   # building to the Public Works Standards, and the layer's parking note had
@@ -1073,8 +1073,8 @@ defaults:
   # So these are layer defaults rather than per-zone values.
   parking_max_per_unit:
     # Row a.1 of Table 5 is "Single-family dwelling units, middle housing" and
-    # its maximum reads "No Limit". 4.001(181) defines Middle Housing as the
-    # class containing quadplexes and townhouses, and 4.001(251) defines a
+    # its maximum reads "No Limit". 4.001(182) defines Middle Housing as the
+    # class containing quadplexes and townhouses, and 4.001(252) defines a
     # quadplex as four attached dwelling units on a single lot, which is this
     # product exactly.
     #
@@ -1084,7 +1084,7 @@ defaults:
     # visible rather than asserted. It does not change the answer: the catalog
     # pod asks 1.5 stalls per unit and 2.0 is above it either way.
     exempt: true
-    cite: Wilsonville Development Code 4.155(.04) Table 5, row a.1 + 4.001(181), (251)
+    cite: Wilsonville Development Code 4.155(.04) Table 5, row a.1 + 4.001(182), (252)
     url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.155GERE
     retrieved: '2026-08-22'
     quote: "or/clackamas/wilsonville/4/4.155.txt#L176-L184,L186-L188"
@@ -1112,26 +1112,26 @@ defaults:
   # above are `exempt` -- and it still dimensions every space in the city.
   #
   # The dimensions are in the definitions, not in the parking chapter.
-  # 4.001(220) defines a Parking Space as "a permanently surfaced and marked
+  # 4.001(221) defines a Parking Space as "a permanently surfaced and marked
   # area not less than nine feet wide and 18 feet long, excluding paved area
   # necessary for access". A definition is a citywide standard by another
   # name, which is why these are layer defaults: Table 5 in 4.155 counts
   # spaces and never measures one.
   parking_stall_width_ft:
     value: 9
-    cite: Wilsonville Development Code 4.001(220), Parking Space
+    cite: Wilsonville Development Code 4.001(221), Parking Space
     url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.001DE
     retrieved: '2026-08-26'
     quote: "or/clackamas/wilsonville/4/4.001.txt#L393"
   parking_stall_depth_ft:
     value: 18
-    cite: Wilsonville Development Code 4.001(220), Parking Space
+    cite: Wilsonville Development Code 4.001(221), Parking Space
     url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.001DE
     retrieved: '2026-08-26'
     quote: "or/clackamas/wilsonville/4/4.001.txt#L393"
   #
   # NOT ENCODED: the aisle. Chapter 4 dimensions a standard space, a compact
-  # space (7 ft 6 in by 15 ft, 4.001(222)) and a motorcycle space, and states
+  # space (7 ft 6 in by 15 ft, 4.001(223)) and a motorcycle space, and states
   # no drive-aisle width anywhere -- the only aisle sentences in the chapter
   # say where an aisle may go, never how wide it is. So this layer holds a
   # stall and no aisle, which is not the same as an aisle of zero, and the
@@ -1234,7 +1234,7 @@ defaults:
     cite: Wilsonville Development Code 4.113(.14)D.4, total width of all driveway approaches per frontage
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-08-27'
-    quote: "or/clackamas/wilsonville/4.planning.txt#L3545-L3567"
+    quote: "or/clackamas/wilsonville/4.planning.txt#L3572-L3594"
   # D.3, Garages and Off-Street Parking Areas: "The combined width of all
   # garages (measured from the interior of the garage door frame) and outdoor
   # on-site parking and maneuvering areas shall not exceed a total of 50
@@ -1295,7 +1295,7 @@ defaults:
   # street frontage and states no side-yard ban, so the base is exempt for the
   # reason `parking_front_prohibited` is. On four lots E.5.c.i, Shared Access,
   # is the model-code sentence, on the branch a project reaches when it does
-  # not meet a. or b., and 4.001(371) makes a side yard "any yard abutting a
+  # not meet a. or b., and 4.001(376) makes a side yard "any yard abutting a
   # side lot line" where a yard is the open space on the lot, so a court
   # beside the building is in it.
   parking_side_prohibited:
@@ -1315,15 +1315,15 @@ defaults:
   # units), cottage clusters, and the Town Center and Frog Pond setbacks
   # (4.127, 4.132). Nothing for a quadplex at an interior side. 4.155.G
   # asks a six-foot screen, no width (4.155.txt#L17-L18). JUDGEMENT:
-  # 4.001(368) keeps a yard "unobstructed other than by landscaping or
+  # 4.001(373) keeps a yard "unobstructed other than by landscaping or
   # permitted fences from the ground upward", which a reader could take
   # to bar a parked car; held silent, which can only make yellow.
   parking_side_yard_allowed:
     value: lane_and_court
-    cite: WC 4.001(368) Yard, open space between a structure and a lot line; no section places quadplex parking in or out of an interior side yard
+    cite: WC 4.001(373) Yard, open space between a structure and a lot line; no section places quadplex parking in or out of an interior side yard
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-08-27'
-    quote: "or/clackamas/wilsonville/4/4.001.txt#L704-L705,L709"
+    quote: "or/clackamas/wilsonville/4/4.001.txt#L709-L710,L714"
     variants:
       - value: lane
         when: [unit_lots]
@@ -1369,13 +1369,13 @@ defaults:
   # the preferred stall band, then the court least exposed to a street) says
   # how to choose.
   #
-  # 4.001(161), Lot Line, Front: "In the case of a Corner Lot, the shortest
+  # 4.001(162), Lot Line, Front: "In the case of a Corner Lot, the shortest
   # lot line along a tract with a pathway, street, or private drive is the
-  # front lot line." 4.001(121), the solar-access copy, says narrowest. Fixed
+  # front lot line." 4.001(122), the solar-access copy, says narrowest. Fixed
   # by the plat.
   front_lot_line_corner:
     value: shortest
-    cite: Wilsonville Development Code 4.001(161), Lot Line, Front, the shortest street lot line on a corner lot
+    cite: Wilsonville Development Code 4.001(162), Lot Line, Front, the shortest street lot line on a corner lot
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-08-27'
     quote: "or/clackamas/wilsonville/4/4.001.txt#L288-L291"
@@ -1383,7 +1383,7 @@ defaults:
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
   #
-  # 4.001(161) names ONE front on a through lot -- "the narrowest boundary
+  # 4.001(162) names ONE front on a through lot -- "the narrowest boundary
   # line abutting a street", then the lower-class street, then the plat --
   # but 4.169(.01) makes the setback both ways: "Buildings on double
   # frontage lots (i.e., through lots) and corner lots must meet the front
@@ -1424,7 +1424,7 @@ defaults:
       - value: 12
         when: [unit_lots]
         cite: Wilsonville Development Code 4.113(.14)E.5.b, outdoor on-site parking and maneuvering areas on a townhouse lot
-        quote: "or/clackamas/wilsonville/4.planning.txt#L3622-L3658"
+        quote: "or/clackamas/wilsonville/4.planning.txt#L3649-L3685"
   #
   # NOT ENCODED: any private open space standard. Wilsonville states one and
   # it is not this building's. Section 4.125(.08), Open Space, sits inside
@@ -1438,12 +1438,12 @@ defaults:
   # 4.113 IS NOT SILENT, and the sentence above used to say it was. Corrected
   # 2026-09-09 while reading the 4.113 card: Subsection (.01)C states "the
   # minimum open space area required in a development is an area equal to 25
-  # percent of the size of the Gross Development Area" (L2958-L2959), and
+  # percent of the size of the Gross Development Area" (L2985-L2986), and
   # (.01)B.1 applies it to "all residential development" with two exceptions,
   # neither of them this building. It is still not a number this screen holds,
   # but for a reason about the denominator rather than about silence, and the
   # reason has to be on the record because a claim of silence is the one thing
-  # nobody re-reads. GROSS DEVELOPMENT AREA IS NOT A LOT: 4.001(84) defines it
+  # nobody re-reads. GROSS DEVELOPMENT AREA IS NOT A LOT: 4.001(85) defines it
   # as "the total or entire area of a Stage I Master Plan, or if no Stage I
   # Master Plan is required a Tentative Plat", less SROZ and BPA easement land
   # (L528-L531). A quadplex built on a lot of record files neither, so there is
@@ -1451,7 +1451,7 @@ defaults:
   # (.01)B.2 fixes the amount "at the time of Stage II Final Plan review",
   # (.01)D.2 counts only open space owned by the City, a homeowners'
   # association, or the property owner for Multi-family Development -- and
-  # 4.001(96) puts middle housing outside Multi-family -- and (.01)D.1 asks
+  # 4.001(97) puts middle housing outside Multi-family -- and (.01)D.1 asks
   # each counted piece to be at least 1,000 square feet, which is an amenity
   # for a neighbourhood rather than a yard on a lot.
   #
@@ -1476,13 +1476,13 @@ defaults:
   #
   # THE OPERATIVE SENTENCE is 4.176(.03): "Not less than 15 percent of the
   # total lot area, shall be landscaped with vegetative plant materials"
-  # (L15367-L15368). The section it sits in says who it is for in its own
+  # (L15443-L15444). The section it sits in says who it is for in its own
   # first line -- 4.176(.01), "landscaping and screening standards and
-  # regulations for use throughout the City" (L15218-L15219) -- and the
+  # regulations for use throughout the City" (L15294-L15295) -- and the
   # City's own summary of its review process says the same thing in the
   # plainest words in the document: "For all projects, at least 15 percent of
   # the net site area must be landscaped including vegetative plant
-  # materials" (4.008(.02)D, L1783-L1785). That last one is a summary
+  # materials" (4.008(.02)D, L1792-L1794). That last one is a summary
   # paragraph and is carried as corroboration rather than as the standard,
   # because a paragraph describing the code is not the code.
   #
@@ -1514,11 +1514,11 @@ defaults:
   # THREE MORE PLACES RESTATE THE NUMBER, which is what settled it. 4.155(.03)
   # B.1 says the ten percent parking-area landscaping "shall count towards the
   # 15 percent total landscaping required in Section 4.176.03 for the site
-  # development" (L13184-L13185) -- a cross-reference that has to be talking
+  # development" (L13268-L13269) -- a cross-reference that has to be talking
   # about ordinary lots, because parking areas over 650 square feet are what
   # trigger it. 4.138(.05)B repeats fifteen percent for the Old Town overlay
-  # (L11420). And Town Center's own table prints a "Minimum landscaping" row
-  # at 10, 15, 10 and 10 percent across its four sub-districts (L8735), which
+  # (L11495). And Town Center's own table prints a "Minimum landscaping" row
+  # at 10, 15, 10 and 10 percent across its four sub-districts (L8782), which
   # is the one place in the city the number is not fifteen -- TC is not
   # encoded away from this default because TC holds quadplex_allowed: false
   # and no screen ever reaches it, and picking one of four columns off a table
@@ -1528,7 +1528,7 @@ defaults:
   # WHAT IT DOES NOT CARRY: the distribution. The same subsection asks the
   # landscaping to be "located in at least three separate and distinct areas
   # of the lot, one of which must be in the contiguous frontage area"
-  # (L15369-L15371). That is a shape test on where the fifteen percent sits,
+  # (L15445-L15447). That is a shape test on where the fifteen percent sits,
   # not on how much of it there is, and no field in this registry holds a
   # placement rule of that kind. A pod with a parking court behind it and a
   # planted frontage almost certainly satisfies it; "almost certainly" is why
@@ -1538,7 +1538,7 @@ defaults:
     cite: Wilsonville Development Code 4.176(.03) Landscape Area, applicability at 4.176(.01); summarised at 4.008(.02)D
     url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.176LASCBU
     retrieved: '2026-09-09'
-    quote: "or/clackamas/wilsonville/4.planning.txt#L1783-L1785,L15218-L15219,L15367-L15368"
+    quote: "or/clackamas/wilsonville/4.planning.txt#L1792-L1794,L15294-L15295,L15443-L15444"
 
 zones:
   R:
@@ -1583,13 +1583,13 @@ zones:
           cite: WC 4.122(.02) Table 1 (the 2-3 row, a maximum of 3) and note c (townhouses, four times the Table 1 maximum or 25 net, whichever is less)
           quote: "or/clackamas/wilsonville/4/4.122.txt#L6,L8-L9,L15-L16"
     quadplex_allowed:
-      # 4.122(.04)B permits "Middle Housing"; 4.001(181) is where that term is
+      # 4.122(.04)B permits "Middle Housing"; 4.001(182) is where that term is
       # defined as the class containing quadplexes. The quote reads both, so
       # the citation names both -- a reviewer sent only to 4.122 finds a
       # permitted use whose meaning is somewhere else entirely.
-      cite: Wilsonville Development Code 4.122(.04)B (R Zone permitted uses) + 4.001(181) definition of Middle Housing; Ord. 841
+      cite: Wilsonville Development Code 4.122(.04)B (R Zone permitted uses) + 4.001(182) definition of Middle Housing; Ord. 841
       value: true
-      quote: "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4408-L4412"
+      quote: "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4459-L4463"
     max_height_ft:
       # 4.122(.05)E, the R zone's own lot standards, states it in a sentence
       # of its own: "Maximum building or structure height: 35 feet." No
@@ -1599,7 +1599,7 @@ zones:
       # project's purposes. Now it points at one.
       value: 35
       cite: Wilsonville Development Code 4.122(.05)E (R Zone lot standards)
-      quote: "or/clackamas/wilsonville/4/4.122.txt#L57"
+      quote: "or/clackamas/wilsonville/4/4.122.txt#L56"
       via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
     setback_front_ft:
       value: 15
@@ -1679,14 +1679,14 @@ zones:
           via: "or/clackamas/wilsonville/4/4.113.txt#L1"
     min_lot_sqft:
       value: 7000
-      quote: "or/clackamas/wilsonville/4/4.122.txt#L51-L53"
+      quote: "or/clackamas/wilsonville/4/4.122.txt#L50-L52"
       via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
       variants:
         # 4.122(.06)C.4. R states a per-lot townhouse minimum and, unlike
         # OTR, no cumulative figure for a row of them.
         - value: 1250
           when: [unit_lots]
-          quote: "or/clackamas/wilsonville/4/4.122.txt#L55"
+          quote: "or/clackamas/wilsonville/4/4.122.txt#L54"
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
     min_lot_width_ft:
       value: 60
@@ -1699,7 +1699,7 @@ zones:
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
     min_lot_depth_ft:
       value: 70
-      quote: "or/clackamas/wilsonville/4/4.122.txt#L56"
+      quote: "or/clackamas/wilsonville/4/4.122.txt#L55"
       via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
     min_frontage_ft:
       value: 30
@@ -1723,20 +1723,20 @@ zones:
       # always knows lot area, so the base is a backstop rather than an
       # answer.
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.122.txt#L58-L66"
+      quote: "or/clackamas/wilsonville/4/4.122.txt#L57-L65"
       via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
       variants:
         - value: 50
           band: {measure: lot_sqft, at_most: 7000}
-          quote: "or/clackamas/wilsonville/4/4.122.txt#L58-L66"
+          quote: "or/clackamas/wilsonville/4/4.122.txt#L57-L65"
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
         - value: 45
           band: {measure: lot_sqft, more_than: 7000, at_most: 8000}
-          quote: "or/clackamas/wilsonville/4/4.122.txt#L58-L66"
+          quote: "or/clackamas/wilsonville/4/4.122.txt#L57-L65"
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
         - value: 40
           band: {measure: lot_sqft, more_than: 8000, at_most: 12000}
-          quote: "or/clackamas/wilsonville/4/4.122.txt#L58-L66"
+          quote: "or/clackamas/wilsonville/4/4.122.txt#L57-L65"
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
         # The code writes this row "more than 12,000 sf and less than 20,000
         # sf". This band read `at_most: 19999` and said the grammar had no
@@ -1747,7 +1747,7 @@ zones:
         # Found 2026-09-07 by the footnote-application check.
         - value: 25
           band: {measure: lot_sqft, more_than: 12000, less_than: 20000}
-          quote: "or/clackamas/wilsonville/4/4.122.txt#L58-L66"
+          quote: "or/clackamas/wilsonville/4/4.122.txt#L57-L65"
           via: "or/clackamas/wilsonville/4/4.122.txt#L1-L3"
     notes: 'quadfit confidence: verified | Permits Middle Housing outright. Setbacks per 4.113(.02): lots
       <=10,000sf get 15/5/15 (2-story side=7, rear=20); lots >10,000sf get 20/10/20. Quadplex min lot
@@ -1759,11 +1759,11 @@ zones:
       url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.123OLTOREOTZO
       retrieved: '2026-07-28'
     quadplex_allowed:
-      # 4.123(.03)B, same term, same definition in 4.001(181).
-      cite: Wilsonville Development Code 4.123(.03)B (OTR permitted uses) + 4.001(181) definition of Middle Housing; Ord. 841
+      # 4.123(.03)B, same term, same definition in 4.001(182).
+      cite: Wilsonville Development Code 4.123(.03)B (OTR permitted uses) + 4.001(182) definition of Middle Housing; Ord. 841
       value: true
-      quote: "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4496-L4498"
-      via: "or/clackamas/wilsonville/4.planning.txt#L233-L236"
+      quote: "or/clackamas/wilsonville/4.planning.txt#L874-L875,L4546-L4548"
+      via: "or/clackamas/wilsonville/4.planning.txt#L234-L237"
     # THE DESIGN BOOK, read 2026-10-22 (design-districts chunk 3). New middle
     # housing "shall meet all design standards for the applicable
     # architectural style", and the book offers three: Western Farmhouse
@@ -2043,7 +2043,7 @@ zones:
     # AT THE BUILDING LINE the table names (4.001(42), "parallel to the front
     # lot line"; on a vacant lot the front setback line), quadfit
     # `lot_width_measure: building_line`, as Gresham's tables are read: the
-    # table is the more specific statement than 4.001(165)'s mean. Until
+    # table is the more specific statement than 4.001(166)'s mean. Until
     # 2026-11-29 it was the mean, which passes a lot narrow at the street.
     min_lot_width_ft:
       value: 80
@@ -2922,27 +2922,27 @@ zones:
       # a quadplex figure for -- it states 7,000 for R-5 and R-7 only, so the
       # single-family base governs in R-10 and it is the larger number besides.
       value: 8000
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         # Note B, townhouses in all sub-districts.
         - value: 1500
           when: [unit_lots]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L495"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L496"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     min_lot_width_ft:
       value: 40
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         # Note I, townhouses in all sub-districts.
         - value: 20
           when: [unit_lots]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L505"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     min_average_lot_width_ft:
       # This table prints "lot width" and names no line, so the code's own
-      # definition measures it: 4.001(165), "the mean horizontal distance
+      # definition measures it: 4.001(166), "the mean horizontal distance
       # between the side lot lines" (4.001.txt#L297) -- an average. From
       # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
       # building line, the line the R, OTR and PDR tables name, so the mean is
@@ -2950,19 +2950,19 @@ zones:
       # holds the lot (screen LOT_WIDTH_LINE, flag MEASURE-LOT-WIDTH-LINE,
       # coordinator 2026-11-29): never a pass, never a red.
       value: 40
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
       via: "or/clackamas/wilsonville/4/4.001.txt#L297"
       variants:
         - value: 20
           when: [unit_lots]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L505"
           via: "or/clackamas/wilsonville/4/4.001.txt#L297"
     min_lot_depth_ft:
       # The one column where all three rows agree, so the sub-district
       # question does not reach it.
       value: 60
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     min_frontage_ft:
       # Restored, and it is the same column as lot width rather than a column
       # of its own: the header reads "Min. Lot Width I, J, N" and both of those
@@ -2979,39 +2979,39 @@ zones:
       # would waive this entirely. A lot the screen has not proven on a bulb
       # still owes 40.
       value: 40
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         # Note J: "May be reduced to 24' when the lot fronts a cul-de-sac."
         - value: 24
           when: [fronts_cul_de_sac]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L505-L506"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L506-L507"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
         - value: 20
           when: [unit_lots]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L505"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
         # Note I gives a townhouse 20 whatever it fronts, and a relief cannot
         # tighten it. Spelled out so the two one-condition rows do not tie.
         - value: 20
           when: [unit_lots, fronts_cul_de_sac]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L504"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L505"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     max_coverage_pct:
       # 40 is R-10. The three rows read 40 / 45 / 60 and the file used to hold
       # the 60 -- the loosest end of a twenty-point spread -- as the zone's one
       # figure, which is the exact shape that turns a lot green by mistake.
       value: 40
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_front_ft:
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_rear_ft:
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_side_ft:
       # Table 8A prints "(note)" in this column and hands it to note M, which
       # is three rules: 5 ft on an ordinary lot, 10 ft a side (20 combined) on
@@ -3020,17 +3020,17 @@ zones:
       # band fires on area alone -- which is the stricter reading, since a wide
       # lot inside the band gets the deeper yard either way.
       value: 5
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         - value: 10
           band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
         - value: 10
           when: [corner_lot]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_side_total_ft:
       # The third rule in note M, and the one the per-side numbers cannot
       # carry: on a lot over 10,000 sq ft the two side yards must add up to
@@ -3041,34 +3041,34 @@ zones:
       # same reason it is dropped on setback_side_ft: area alone is the
       # stricter reading.
       exempt: true
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         - value: 20
           band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L510"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_street_side_ft:
       # 4.169(.01): corner lots "must meet the front yard setback for
       # principal buildings on both streets" (4.169.txt#L2). This zone prints
-      # its own street-side yard (10 ft, 4.127.txt#L510); whether 4.169 reaches past it is
+      # its own street-side yard (10 ft, 4.127.txt#L511); whether 4.169 reaches past it is
       # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
       # printed figure and the front is held (coordinator 2026-11-29). Moot
       # today: no lot in this zone is green.
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
       via: "or/clackamas/wilsonville/4/4.169.txt#L2"
     setback_garage_entrance_ft:
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L438-L492"
-      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
       variants:
         # Note G: 18 ft to a garage door facing an alley, to leave a parking
         # apron. Same 18 the table's own alley column prints.
         - value: 18
           when: [abuts_alley]
-          quote: "or/clackamas/wilsonville/4/4.127.txt#L501-L502"
-          via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
+          quote: "or/clackamas/wilsonville/4/4.127.txt#L502-L503"
+          via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     notes: 'REBUILT 2026-08-16 on Table 8A, which is the table that governs: 4.127(.05)C says the lot
       and development standards for Frog Pond West "are established by Table 8A", and 4.113(.02) --
       where every setback here used to come from -- applies only "unless otherwise provided for by the
@@ -3142,16 +3142,16 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/1951
       retrieved: '2026-08-27'
       quote: "or/clackamas/wilsonville/4/4.113.txt#L239-L242"
-      via: "or/clackamas/wilsonville/4/4.125.txt#L1-L2"
+      via: "or/clackamas/wilsonville/4/4.125.txt#L1-L3"
     roof_style_book_unread:
       # Roof re-read (roof-rereads, FOLLOWUPS 181(b), 2026-11-11). Middle
       # housing on a built Villebois lot goes through 4.125(.23); its (C)
       # binds the Architectural Pattern Book, and a factory-built pod matches
       # none of the book's unit types, so "only the Architectural Styles,
-      # Architectural Patterns ... and Fencing must be complied with" (L1027).
+      # Architectural Patterns ... and Fencing must be complied with" (L1035).
       # The Pattern Book "shall apply to all development outside of the
-      # Village Center Boundary" (L743); inside it the Village Center
-      # Architectural Standards bind (L958). Neither book is stored (looked
+      # Village Center Boundary" (L749); inside it the Village Center
+      # Architectural Standards bind (L965). Neither book is stored (looked
       # for online 2026-11-10 and 11-11, not published), so whether a style
       # allows a flat roof is unread. The earlier note on (.23)(C) below
       # ("None of it is an envelope") predates the 2026-10-21 flat-roof
@@ -3161,8 +3161,8 @@ zones:
       cite: "Wilsonville WC 4.125(.23)(C): where the structure matches no Pattern Book unit type, the Architectural Styles must be complied with; the Pattern Book applies outside the Village Center"
       url: https://api.municode.com/PublicationPdfDownload/1951
       retrieved: '2026-08-27'
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L743,L1026-L1027"
-      via: "or/clackamas/wilsonville/4/4.125.txt#L1018"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L748-L750,L1034-L1035"
+      via: "or/clackamas/wilsonville/4/4.125.txt#L1021"
     section: ["4.125", "4.001"]
     cite_default:
       cite: Wilsonville Development Code 4.125 (V—Village Zone) Table V-1, as applied to a quadplex
@@ -3180,30 +3180,32 @@ zones:
       # vacant lot does not reach it. What reaches a vacant lot is (.18)(B):
       # "All development within the Village zone shall be subject to" a
       # Specific Area Plan, a Preliminary Development Plan and a Final
-      # Development Plan, each before the Development Review Board. The
-      # code states no quadplex standard on that path -- see the notes --
+      # Development Plan -- since Supp. No. 7 (Ord. 903, 2026) each a Class II
+      # review by the Planning Director for residential development, where it
+      # was the Development Review Board before. The code still states no
+      # quadplex standard on that path -- see the notes (re-read 2026-11-29) --
       # so off the roll a vacant lot (no_existing_dwelling True) is held
       # open by name, a lot with a home (False) keeps (.23)'s answer, and a
       # lot the roll does not settle is held as unobserved.
       value: true
-      quote: "or/clackamas/wilsonville/4.planning.txt#L4793-L4798"
+      quote: "or/clackamas/wilsonville/4.planning.txt#L4843-L4848"
       qualified_by:
         fact: no_existing_dwelling
-        cite: Wilsonville Development Code 4.125(.23), middle housing standards "For lots previously developed with at least one residential unit"; a vacant lot is developed through 4.125(.18)(B), SAP, PDP and FDP approval by the Development Review Board, consistent with the approved SAP and Pattern Book (.18)(K)(1)(c)-(d), with conditions the Board may impose (.18)(K)(5), and FDP review under 4.421
+        cite: Wilsonville Development Code 4.125(.23), middle housing standards "For lots previously developed with at least one residential unit"; a vacant lot is developed through 4.125(.18)(B), SAP, PDP and FDP approval (for residential development a Class II review by the Planning Director), consistent with the approved SAP and Pattern Book (.18)(K)(1)(c)-(d), with modifications or conditions the review authority may impose (.18)(K)(5)
         # (.18)(B)'s "All development within the Village zone shall be subject
-        # to" (L5801-L5805) is not quoted here: the routing ledger files those
-        # lines under 4.140, off L5794's "4.140(.02) through (.06)", and a
+        # to" (L5852-L5857) is not quoted here: the routing ledger files those
+        # lines under 4.140, off L5845's "4.140(.02) through (.06)", and a
         # quote there would close the 4.001 -> 4.140 row nobody has followed.
-        quote: "or/clackamas/wilsonville/4/4.125.txt#L957-L958,L962,L1013-L1014"
+        quote: "or/clackamas/wilsonville/4/4.125.txt#L964-L965,L969,L1021-L1022"
     min_lot_sqft:
       # THE ONLY NUMBER IN THIS ZONE WRITTEN FOR A QUADPLEX, and it is not in
       # Table V-1. Table V-1 has no middle-housing row at all -- its building
       # types are Commercial, Hotels, Mixed Use, Multi-Family Dwellings, Row
       # Houses, and "Single-Family Dwellings and Duplexes". A reader looking
       # for a quadplex there finds nothing and would reach for the Multi-Family
-      # row, which is the wrong row: 4.001(96) defines a Multiple-Family
+      # row, which is the wrong row: 4.001(97) defines a Multiple-Family
       # dwelling unit as multiple units on one lot "where ... the dwelling
-      # units are not middle housing", and 4.001(181) puts quadplexes inside
+      # units are not middle housing", and 4.001(182) puts quadplexes inside
       # middle housing. Wilsonville has defined the pod OUT of its own
       # multi-family row.
       #
@@ -3217,13 +3219,13 @@ zones:
       # this one figure replaces that row's 2,250.
       value: 7000
       cite: Wilsonville Development Code 4.125(.23)(B)(3)
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L193,L1019,L1022"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L193,L1027,L1030"
     min_lot_width_ft:
       value: 35
       quote: "or/clackamas/wilsonville/4/4.125.txt#L141-L145,L180"
     min_average_lot_width_ft:
       # This table prints "lot width" and names no line, so the code's own
-      # definition measures it: 4.001(165), "the mean horizontal distance
+      # definition measures it: 4.001(166), "the mean horizontal distance
       # between the side lot lines" (4.001.txt#L297) -- an average. From
       # 2026-11-29 (FOLLOWUPS 232) the screen's lot width is taken at the
       # building line, the line the R, OTR and PDR tables name, so the mean is
@@ -3252,7 +3254,7 @@ zones:
       # the relief never fires and every Village lot is screened at 20. If the
       # functional-classification layer ever lands, this loosens by eight feet.
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L184-L185"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L186"
       variants:
         - value: 12
           when: [local_street]
@@ -3267,7 +3269,7 @@ zones:
     setback_front_max_streets:
       value: front
       cite: Wilsonville Development Code Table V-1, front minimum and maximum setbacks, and note 10 for Village Center lots fronting multiple streets
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L163-L164,L180,L187"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L163-L164,L180,L187-L190"
     setback_rear_ft:
       # Note 13 is the measurement rule and it matters on an alley lot: "On
       # lots with alleys, Rear Setback shall be measured from the rear lot line
@@ -3282,7 +3284,7 @@ zones:
       # which category a lot is in. A loosening on an unknown is not a
       # loosening.
       value: 5
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L168-L169,L180,L192"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L168-L169,L180,L191-L192"
     setback_side_total_ft:
       # The other half of note 15, and the half that tightens: "On Estate Lots
       # and Large Lots with frontage 70 ft. or wider, the minimum combined side
@@ -3306,7 +3308,7 @@ zones:
       variants:
         - value: 15
           band: {measure: lot_width_ft, at_least: 70}
-          quote: "or/clackamas/wilsonville/4/4.125.txt#L192"
+          quote: "or/clackamas/wilsonville/4/4.125.txt#L191-L192"
     setback_street_side_ft:
       # Table V-1 has no street-side column, so on a local street a corner lot
       # takes the ordinary 5-foot side yard. Note 6 writes the collector case:
@@ -3316,13 +3318,13 @@ zones:
       #
       # 4.169(.01): corner lots "must meet the front yard setback for
       # principal buildings on both streets" (4.169.txt#L2). This zone prints
-      # its own street-side yard (15, and 5 on a local street, 4.125.txt#L184-L185 and #L168-L169); whether 4.169 reaches past it is
+      # its own street-side yard (15, and 5 on a local street, 4.125.txt#L183-L186 and #L168-L169); whether 4.169 reaches past it is
       # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
       # printed figure and the front is held (coordinator 2026-11-29). Moot
       # today: no lot in this zone is green.
       # The front is 20, and 12 on a local street, so those are held.
       value: 20
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L184-L185"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L186"
       via: "or/clackamas/wilsonville/4/4.169.txt#L2"
       variants:
         - value: 12
@@ -3343,7 +3345,7 @@ zones:
       # adds ten points where a detached accessory building is built, and is
       # not taken -- it is a loosening, and the pod has no outbuilding.
       value: 45
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L183,L193"
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L184,L193"
     # The layer holds this from 4.113(.14)(D)(4)(c)(i), and the Village Zone
     # states its own copy at 4.125(.05)(B) with fewer conditions -- no second
     # frontage, no paved surface: "All lots with access to a public street,
@@ -3365,8 +3367,8 @@ zones:
       row, because 4.125(.23)(B) says so in as many words -- "The standards of Table V-1 for
       single-family dwellings apply with the following exceptions" -- with the one exception that
       moves, a 7,000 square foot minimum lot for quadplexes. The noun question that has cost this
-      corpus a week in three other cities does not arise here: 4.001(96) defines a Multiple-Family
-      dwelling unit as one that is NOT middle housing, and 4.001(181) puts the quadplex in middle
+      corpus a week in three other cities does not arise here: 4.001(97) defines a Multiple-Family
+      dwelling unit as one that is NOT middle housing, and 4.001(182) puts the quadplex in middle
       housing, so the Multi-Family row of Table V-1 is closed to the pod by definition rather than by
       elimination. Table V-1 has no middle-housing row of its own, and note 21 sends the reader to
       (.23) to find out why.
@@ -3439,27 +3441,27 @@ zones:
       A VACANT LOT IS NOT ON THE (.23) ROUTE, 2026-10-21 (FOLLOWUPS 110, read by Claude; not a Steph
       ruling, so not in rulings.yaml). (.23) is headed "Redevelopment to Add Middle Housing Units" and
       opens "For lots previously developed with at least one residential unit in the Village Zone, the
-      following standards apply for adding additional residential units" (L6439-L6441). Its own list
+      following standards apply for adding additional residential units" (L6494-L6496). Its own list
       of what it covers -- "replacement of residential structures, adding new residential structures,
       expanding existing residential structures, or adding units within a residential structure" --
       presumes a home already there. Until 2026-10-21 every V lot was screened on it, and run 81 had
       two vacant lots green on it (31W15AC02800, 31W15AC03623, roll LANDUSE VAC, $0 building).
 
       What governs a vacant lot, read through the whole of 4.125: the quadplex is still a listed use
-      ((.02)C, L4798; row houses D, L4799), but Table V-1 has no row for it (note 21, L5050, points back to (.23)), the
-      Multi-Family row is closed to it by 4.001(96), and no other sentence in the document states a
+      ((.02)C, L4848; row houses D, L4849), but Table V-1 has no row for it (note 21, L5100, points back to (.23)), the
+      Multi-Family row is closed to it by 4.001(97), and no other sentence in the document states a
       lot size, width or yard for a quadplex in the Village. The path is (.18)(B): "All development
-      within the Village zone shall be subject to the following processes" -- SAP, PDP and FDP, each
-      before the Development Review Board (L5801-L5806). The PDP must be "consistent with the approved
-      Specific Area Plan" and "the approved Architectural Pattern Book" ((.18)(K)(1)(c)-(d),
-      L6318-L6320), the Board "may require modifications to the PDP, or otherwise impose such
-      conditions as it may deem necessary" ((.18)(K)(5), L6332-L6333), and the FDP goes to 4.421,
-      whose standards "shall not be regarded as inflexible requirements" (L17467). The approved FDP
-      "shall restrict the nature, location and design of all uses" ((.20), L6422-L6423), and
+      within the Village zone shall be subject to the following processes" -- SAP, PDP and FDP
+      (L5852-L5874), and "To be developed, a site must be included in an approved SAP" (L5855-L5856).
+      The PDP must be "consistent with the approved Specific Area Plan" and "the approved
+      Architectural Pattern Book" ((.18)(K)(1)(c)-(d), L6372-L6374), the review authority "may
+      require modifications to the PDP, or otherwise impose such conditions as it may deem necessary"
+      ((.18)(K)(5), L6386-L6387), and the FDP is Site Design Review under 4.421. The approved FDP
+      "shall restrict the nature, location and design of all uses" ((.20), L6478-L6479), and
       changing it other than in a minor way goes back through the same process. Row houses (four
-      attached townhouses on their own lots, 4.001(266)) do have a Table V-1 row, but which lots are
+      attached townhouses on their own lots, 4.001(269)) do have a Table V-1 row, but which lots are
       row-house lots, and how many units of each type, is the approved SAP and Pattern Book''s to say
-      ((.18)(D)(2)(c), L5889-L5892), and nothing here holds those plans.
+      ((.18)(D)(2)(c), L5944-L5947), and nothing here holds those plans.
 
       Under the standing rules that is a judgement review (Steph 2026-10-14, three tiers) with no
       clear quadplex standard to judge the lot by -- the case the 2026-10-15 ORS 197A.400 ruling
@@ -3468,24 +3470,46 @@ zones:
       `no_existing_dwelling`, read off the assessor roll (flats.geom.roll.no_existing_dwelling): a
       vacant lot is held open with FACT-NO-EXISTING-DWELLING (yellow at best), a lot with a home keeps
       (.23)''s answer, and a lot the roll does not settle is held as unobserved. Nothing here is
-      stricter than the code for a built lot, and nothing a vacant lot fails becomes a pass.'
+      stricter than the code for a built lot, and nothing a vacant lot fails becomes a pass.
+
+      RE-READ 2026-11-29 AGAINST SUPP. NO. 7 (Ord. 903 of 2026-06-15; FOLLOWUPS 218, read by Claude,
+      not a Steph ruling). The path is less discretionary than the note above was first written
+      against, and the answer does not move. What changed: for residential development the SAP, the
+      PDP and the FDP are each "a Class II review by the Planning Director" (L5856-L5857,
+      L5859-L5860, L5873-L5874), where each was before the Development Review Board; the Board''s
+      powers in (.18)(K) now belong to "the review authority" (L6386); and 4.421 is retitled "Site
+      Design Standards" (L17540), its residential limb A sending each subject to a set section
+      (4.176, 4.600-4.640.20, 4.171, 4.139, 4.154, 4.155, 4.177, 4.113(.05), 4.300-4.320, 4.156;
+      L17546-L17567). The sentence the note used to quote, "These standards shall not be regarded as
+      inflexible requirements", is gone. What did not change: a vacant site must still be in an
+      approved SAP, the PDP must still be consistent with the approved SAP and Pattern Book, the
+      review authority may still "require modifications to the PDP, or otherwise impose such
+      conditions as it may deem necessary", (.23) still opens "For lots previously developed"
+      (L6494), Table V-1 still has no quadplex row, and no sentence states a lot size, width or yard
+      for a quadplex on a vacant Village lot. Ord. 903 also names the refinement process "the City''s
+      discretionary review process for residential development in the Village Zone in accordance
+      with State law" (L6164-L6165). A Class II review that may still add conditions is the
+      review-tiers YELLOW at best, and the 2026-10-15 clear-and-objective ruling lifts that inside a
+      UGB only where there are clear standards to judge the lot by; for a vacant lot those standards
+      are in an approved SAP and Pattern Book this layer does not hold (FOLLOWUPS 153). So the
+      qualifier stays on `no_existing_dwelling` and no lot moves.'
   TC:
     section: ["4.132", "4.001"]
     cite_default:
-      cite: Wilsonville Development Code 4.132 (Town Center Zone) (.02) and (.03), with 4.001(96)
+      cite: Wilsonville Development Code 4.132 (Town Center Zone) (.02) and (.03), with 4.001(97)
       url: https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.132TOCEZO
       retrieved: '2026-09-01'
     quadplex_allowed:
       # The same definition that opened the Village Zone closes this one.
       # 4.132(.02) is the list of uses permitted anywhere in Town Center and
       # its only residential entry is B, "Multiple-family Dwelling Units".
-      # 4.001(96) defines that term as multiple units on one lot "where units
+      # 4.001(97) defines that term as multiple units on one lot "where units
       # are not an accessory dwelling unit AND THE DWELLING UNITS ARE NOT
-      # MIDDLE HOUSING", and 4.001(181) puts the quadplex inside middle
+      # MIDDLE HOUSING", and 4.001(182) puts the quadplex inside middle
       # housing. So the one residential use Town Center permits is the one
       # this product is not.
       value: false
-      quote: "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8314,L8318"
+      quote: "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8368,L8370"
     notes: 'THE OTHER HALF OF THE UNENCODED-ZONE GAP, read 2026-09-01 with the Village Zone. TC is 59
       lots against V''s 2,508, and like V it was invisible rather than red -- no entry, so its lots
       never reached the fit stage.
@@ -3558,11 +3582,11 @@ zones:
       # the section, the WCF height rule and the treatment plant. 98 lots
       # under the R letter, 154 under all five.
       value: false
-      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51"
+      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49"
       via: "or/clackamas/wilsonville/4/4.120.txt#L2"
     notes: >-
       Encoded 2026-09-20 from 4.120. The 30,000 sq ft minimum lot and the
-      75 ft frontage (L4335, L4346) are the holding zone's, written so the
+      75 ft frontage (L4386, L4395) are the holding zone's, written so the
       land is not cut up before it is rezoned; a lot leaves FDA-H by a zone
       change under the Comprehensive Plan, and the middle housing question
       is asked of the zone it lands in. THE STATE MANDATE IS THE OPEN
@@ -3587,7 +3611,7 @@ zones:
       # The same zone as FDAHR below: the ordinance has one FDA-H zone and
       # the map appends the plan's future designation. One lot.
       value: false
-      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51"
+      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49"
       via: "or/clackamas/wilsonville/4/4.120.txt#L2"
     notes: >-
       Encoded 2026-09-20 from 4.120 with FDAHR; read that block. Plan-designated commercial land; the state middle-housing mandate does not reach it.
@@ -3603,7 +3627,7 @@ zones:
       # The same zone as FDAHR below: the ordinance has one FDA-H zone and
       # the map appends the plan's future designation. 47 lots.
       value: false
-      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51"
+      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49"
       via: "or/clackamas/wilsonville/4/4.120.txt#L2"
     notes: >-
       Encoded 2026-09-20 from 4.120 with FDAHR; read that block. Plan-designated industrial land; the state middle-housing mandate does not reach it.
@@ -3619,7 +3643,7 @@ zones:
       # The same zone as FDAHR below: the ordinance has one FDA-H zone and
       # the map appends the plan's future designation. Four lots.
       value: false
-      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51"
+      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49"
       via: "or/clackamas/wilsonville/4/4.120.txt#L2"
     notes: >-
       Encoded 2026-09-20 from 4.120 with FDAHR; read that block. Plan-designated public land; the state middle-housing mandate does not reach it.
@@ -3635,7 +3659,7 @@ zones:
       # The same zone as FDAHR below: the ordinance has one FDA-H zone and
       # the map appends the plan's future designation. Four lots.
       value: false
-      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L15-L16,L50-L51"
+      quote: "or/clackamas/wilsonville/4/4.120.txt#L1-L9,L14-L15,L48-L49"
       via: "or/clackamas/wilsonville/4/4.120.txt#L2"
     notes: >-
       Encoded 2026-09-20 from 4.120 with FDAHR; read that block. Plan-designated village land -- the V Zone that follows it refuses the building in its own words (4.125), so the answer is the same on either side of the zone change.
@@ -3663,7 +3687,7 @@ zones:
       quote: "or/clackamas/wilsonville/4/4.131.txt#L1-L11,L45-L46"
     notes: >-
       Encoded 2026-09-20 from 4.131(.01). Whole-section grep of 4.131
-      (L8183-L8267) for dwelling, residential, housing: the two block-and-
+      (L8236-L8321) for dwelling, residential, housing: the two block-and-
       access paragraphs at (.03) and nothing else; the section never says
       quadplex, townhouse, duplex or middle housing. The zone is governed by
       the Planned Development Regulations (4.140), a master-plan process
@@ -3692,7 +3716,7 @@ zones:
       # stand-alone residential building through. T, "other similar uses"
       # in the Planning Director's judgment "consistent with the purpose of
       # the PDI Zone", is a similar-use finding about industry. Whole-
-      # section grep of 4.135 (L10260-L10415) for dwelling, residential,
+      # section grep of 4.135 (L10335-L10490) for dwelling, residential,
       # housing: the performance standards' rules about NEIGHBOURING
       # residential districts (noise, loading, lighting) and nothing else.
       # 275 lots -- the largest code on Wilsonville's map.
@@ -3724,7 +3748,7 @@ zones:
       # accessory uses. Conditional: picnic grounds, sewage and water
       # treatment, storage yards, zoo, cemetery, private schools, military
       # bases. No dwelling on either list; whole-section grep of 4.136
-      # (L10610-L10665) for dwelling, residential, housing: nothing. 19
+      # (L10685-L10740) for dwelling, residential, housing: nothing. 19
       # lots.
       value: false
       quote: "or/clackamas/wilsonville/4/4.136.txt#L1-L27"
@@ -3766,12 +3790,12 @@ zones:
       # The Coffee Creek Industrial Design Overlay sits on this zone and
       # takes its uses from 4.135.5(.03) (4.134(.04)). 10 lots.
       value: false
-      quote: "or/clackamas/wilsonville/4.planning.txt#L9465-L9468,L9498,L10416-L10425,L10437-L10439,L10454,L10461-L10462"
+      quote: "or/clackamas/wilsonville/4.planning.txt#L9540-L9543,L9573,L10491-L10500,L10512-L10514,L10529,L10536-L10537"
     notes: >-
       Ruled 2026-10-01 from 4.135.5(.03). Whole-section grep of 4.135.5
-      (L10416-L10609) for dwelling, residential, housing, household: (.03)J
+      (L10491-L10684) for dwelling, residential, housing, household: (.03)J
       and four performance-standard lines about NEIGHBOURING residential
-      districts (L10495, L10497, L10502, L10532), nothing else. J is a cap, not
+      districts (L10570, L10572, L10577, L10607), nothing else. J is a cap, not
       a prohibition, and "total floor area" is not tied to a lot -- (.03)I.2
       ties the office cap to "total floor area within a project site". Read
       across a master-planned industrial site, a residential building could
@@ -3798,13 +3822,13 @@ zones:
       # and prisons and other correctional facilities. Conditional: public
       # parks, trails, a water treatment plant and reservoir, military bases.
       # No dwelling on either list; whole-section grep of 4.136.5
-      # (L10666-L10700) for dwelling, residential, housing, household:
-      # nothing. 7 lots. L10671-L10673 (use B, prisons, and the tails of
-      # A and B) are left out of the quote on purpose: L10671 prints
+      # (L10741-L10775) for dwelling, residential, housing, household:
+      # nothing. 7 lots. L10746-L10748 (use B, prisons, and the tails of
+      # A and B) are left out of the quote on purpose: L10746 prints
       # "Section 4.400." alone on a line, the routing ledger's heading reader
       # takes it for a heading, and a quoted line under it would count as a
       # value read from 4.400 -- closing the two open "-> 4.400" rows with
-      # nobody having read 4.400. The purpose clause (L10667-L10668) names
+      # nobody having read 4.400. The purpose clause (L10742-L10743) names
       # the corrections use the quote no longer shows.
       value: false
       quote: "or/clackamas/wilsonville/4.136/4.136.5.txt#L1-L4,L7-L10"
@@ -3825,29 +3849,29 @@ crossrefs:
     note: >-
       Section 6409(a) of the federal Spectrum Act: "a Section 6409(a) Co-Location/Modification
       Permit constitutes a federally-mandated modification to the underlying permit or approval
-      for the subject tower or base station" (4/4.813.txt#L4; 4.planning.txt#L19092). Wireless
+      for the subject tower or base station" (4/4.813.txt#L4; 4.planning.txt#L19184). Wireless
       towers.
   "6.200":
     outcome: procedure
     note: >-
       Nuisance abatement, "as provided in WC 6.200 et seq.", in the tree removal chapter
-      (4.planning.txt#L17815, #L17817, #L17941). Enforcement; trees themselves hold no lot
+      (4.planning.txt#L17912, #L17914, #L18033). Enforcement; trees themselves hold no lot
       (rulings.yaml 2026-11-01-trees-ignored-entered-per-lot).
   "6.204":
     outcome: other_building
     note: >-
       Noise control: uses must meet DEQ "and W.C. 6.204 governing noise control"
-      (4.planning.txt#L10355, #L10526, #L18617). An operating limit, takes no ground.
+      (4.planning.txt#L10430, #L10601, #L18709). An operating limit, takes no ground.
   "6.150":
     outcome: other_building
     note: >-
       "Signs allowed in Subsections 6.150(1) and (2) Wilsonville Code for special events"
-      (4.planning.txt#L14026, #L14316). Signs.
+      (4.planning.txt#L14106, #L14396). Signs.
   "1.012":
     outcome: procedure
     note: >-
-      "Fines for a violation shall be imposed according to WC 1.012." (4.planning.txt#L18301,
-      #L14417). Enforcement.
+      "Fines for a violation shall be imposed according to WC 1.012." (4.planning.txt#L18391,
+      #L14497). Enforcement.
   # FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer.
   "2.190":
     outcome: procedure
@@ -3879,11 +3903,11 @@ private_drives:
   street: true
   quote: "or/clackamas/wilsonville/4/4.001.txt#L283"
   says: "each abut a street or private drive"
-  cite: "WDC 4.001(157), (161), (312)"
+  cite: "WDC 4.001(158), (162), (315)"
   note: >-
     A corner lot is two intersecting lot lines that each abut "a street or
-    private drive"; the front lot line (161) and the front and side yards read
-    the same words, and 4.001(312) makes a private street the same as a private
+    private drive"; the front lot line (162) and the front and side yards read
+    the same words, and 4.001(315) makes a private street the same as a private
     drive. A drive bounded on two sides by a single lot is excluded, which is
     the drive on the lot's own land, screened both ways anyway.
 
@@ -3897,7 +3921,7 @@ clear_vision:
     - 450
     eye_back_ft: 15
     basis: travel_lane
-    quote: or/clackamas/wilsonville/4.planning.txt#L15699-L15702
+    quote: or/clackamas/wilsonville/4.planning.txt#L15775-L15778
     says: A clear vision area which meets the Public
     source: data/flats/books/sight-manuals/wilsonville/pws.txt#L3140-L3178
     cite: WC 4.177(E); PWS 201.2.22
