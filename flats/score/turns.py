@@ -69,8 +69,9 @@ lot's court reached straight off the side street, or one whose aisle runs
 out into a side alley, has no lane -- its aisle runs on across the side yard
 -- but its far end is the same dead end. It is asked too, as a shape with
 ``lane_ft`` and ``gap_ft`` 0 (:attr:`flats.fit.turning.Court.end_fed`), and
-given room the same three ways. Until then nobody asked, and an end-on
-court exactly the row's width read GREEN on that silence.
+given room the same three ways, each alone (never the mixed fix,
+:func:`mixed_wanted`). Until then nobody asked, and an end-on court exactly
+the row's width read GREEN on that silence.
 
 **What it does not ask.** A court fed from an alley behind it (the row backs
 into it, or meets it along the row), a court beside the building (its aisle
@@ -200,10 +201,21 @@ def solve(
     return hi * step
 
 
-def mixed_wanted(held: dict[str, object]) -> list[int]:
+def mixed_wanted(held: dict[str, object], shape: Shape | None = None) -> list[int]:
     """The deepenings short of the aisle's own answer a mixed fix is asked
     for: every whole foot from 1, where the aisle alone and the dead end
-    alone both answer and neither is zero."""
+    alone both answer and neither is zero.
+
+    Not for a court fed at its end (``lane_ft`` 0; ``shape``, or the row's
+    own ``"shape"`` key): each of its failing searches is ten minutes, and
+    the mixed rows are some thirty of them a shape (2026-11-30). Not asked,
+    not offered (:func:`fixes`): a lot that would hold only a part-deeper
+    aisle with a dead end reads as one neither alone saves -- a yellow or
+    red too many, never a green too many."""
+    if shape is None and isinstance(key := held.get("shape"), str):
+        shape = parse(key)
+    if shape is not None and not shape.lane_ft:
+        return []
     aisle, dead = held.get("aisle_ft"), held.get("dead_end_ft")
     if not isinstance(aisle, float) or not isinstance(dead, float) or not aisle or not dead:
         return []
@@ -467,7 +479,7 @@ def main(argv: list[str] | None = None) -> int:
                 for s in shapes:
                     held = known[s.key]
                     asked = dict(held.get("mixed") or {})  # type: ignore[call-overload]
-                    for aisle in mixed_wanted(held):
+                    for aisle in mixed_wanted(held, s):
                         if str(aisle) not in asked:
                             todo.append((s, "mixed", aisle, held["dead_end_ft"]))
             # Written after every answer: a search that dies keeps what it found.

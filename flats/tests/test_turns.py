@@ -180,6 +180,11 @@ def test_a_mixed_fix_is_asked_only_between_two_answers() -> None:
     assert turns.mixed_wanted({"aisle_ft": None, "stall_ft": None, "dead_end_ft": 20.0}) == []
     assert turns.mixed_wanted({"aisle_ft": 1.0, "stall_ft": 0.5, "dead_end_ft": 1.0}) == []
     assert turns.mixed_wanted(dict.fromkeys(LEVERS, 0.0)) == []
+    # A court fed at its end is asked the three levers alone (2026-11-30).
+    held = {"aisle_ft": 4.0, "stall_ft": 2.0, "dead_end_ft": 13.0}
+    assert turns.mixed_wanted(held, END) == []
+    assert turns.mixed_wanted({**held, "shape": END.key}) == []
+    assert turns.mixed_wanted({**held, "shape": OWN.key}) == [1, 2, 3]
 
 
 def test_a_deeper_aisle_is_charged_as_depth_and_paved(monkeypatch: pytest.MonkeyPatch) -> None:
