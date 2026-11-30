@@ -998,7 +998,15 @@ code:
 #   layer touches no green (overlay inventory, run 128). Drainage hazard
 #   areas are mapped only on the Army
 #   Corps "Floodplain Series" of 1974-1983, "on file" at the county
-#   (#L36-L46): not held, not published. 421-3.1's engineer's delineation
+#   (#L36-L46): not held, not published (county, Metro and CWS services
+#   searched 2026-11-29, FOLLOWUPS 228). A drainage hazard area is the
+#   25-year flood ground outside FEMA's base flood area
+#   (cdc.106.definitions.txt#L414-L416); the county answers each lot on a
+#   Drainage Hazard Area Information Request. So a lot within 250 ft of a
+#   mapped stream, the reach 421-3.1 gives a mapped boundary (#L189-L206),
+#   is YELLOW with that note (quadfit washington_drainage_hazard, _metro,
+#   _nhd, flags only; ruling 2026-11-29-washington-drainage-hazard-yellow-note,
+#   coordinator to confirm). 421-3.1's engineer's delineation
 #   within 250 ft of a mapped boundary (#L189-L196) is paperwork. 421 also
 #   lowers density's base area, which can only narrow (middle housing
 #   density is exempt).

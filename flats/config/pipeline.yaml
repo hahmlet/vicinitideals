@@ -1447,6 +1447,36 @@ datasets:
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
 
+  # CDC 421 drainage hazard areas (FOLLOWUPS 228): the county publishes no
+  # map of them, so three stream maps stand in, each buffered 250 ft in
+  # quadfit (overlays.yaml washington_drainage_hazard, _metro, _nhd; ruling
+  # 2026-11-29-washington-drainage-hazard-yellow-note). Flags only.
+  overlay_washington_drainage_hazard:
+    kind: arcgis
+    label: Washington County streams (the county's floodplain-research map)
+    provides: overlay
+    geometry: polyline
+    url: https://gispub.co.washington.or.us/server/rest/services/Intermap/GeosearchFloodplain/MapServer/0
+    fields: [CLASS]
+    serves: [or/washington/_unincorporated]
+  overlay_washington_drainage_hazard_metro:
+    kind: arcgis
+    label: Metro RLIS streams (lines)
+    provides: overlay
+    geometry: polyline
+    url: https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Streams_line/FeatureServer/0
+    fields: [CLASS]
+    serves: [or/washington/_unincorporated]
+  overlay_washington_drainage_hazard_nhd:
+    kind: arcgis
+    label: USGS NHDPlus HR network flowlines, urban Washington County
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer/3
+    fields: [ftype, fcode, gnis_name]
+    bbox_4326: [-123.05, 45.30, -122.70, 45.62]
+    serves: [or/washington/_unincorporated]
+
   overlay_tualatin_nrpo:
     kind: arcgis
     label: Tualatin natural resource protection overlay district
