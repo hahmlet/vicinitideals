@@ -448,7 +448,10 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 161, "comments": 314, "tests": 18}
+# 314 -> 315 comments on 2026-11-29 (flats/clack-dedicate-229, FOLLOWUPS 229): Clackamas
+# Roadway Standards 160.4(a)'s 8 ft public utility easement along every front lot line, read
+# and not encoded (easements are the human-owned flats/config/easements.yaml).
+EXPECTED = {"notes": 161, "comments": 315, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

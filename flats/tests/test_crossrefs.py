@@ -808,6 +808,13 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 222, 2026-11-28).
         "or/clackamas/west-linn/tsp.cross-sections.txt",
         "or/clackamas/milwaukie/pws.5-transportation.txt",
+        # The county Roadway Standards' typical sections C110, C130 and C140,
+        # which Table 2-3 sizes a half-street dedication by: engineering
+        # drawings with a sheet number and no chapter, like P100 and P200
+        # (clack-dedicate-229, FOLLOWUPS 229, 2026-11-29).
+        "or/clackamas/_unincorporated/roadway.c110.txt",
+        "or/clackamas/_unincorporated/roadway.c130.txt",
+        "or/clackamas/_unincorporated/roadway.c140.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).

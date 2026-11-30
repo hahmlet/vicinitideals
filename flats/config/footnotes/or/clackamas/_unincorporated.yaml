@@ -2543,3 +2543,68 @@ notes:
     state: dismissed
     reason: >-
       extends Subsection 1002.09 to accessory structures; the pod is the primary dwelling and 1002 is not what the 1009 exemption rests on
+
+  # --- Roadway Standards drawing C110, Local/Connector Roadway Section (FOLLOWUPS 229,
+  # clack-dedicate-229, 2026-11-29) ---
+  # Quoted for its right-of-way column: URBAN 54 (the local width) and URBAN
+  # COMMERCIAL 60 (the commercial zones' local width). Its ten notes, read whole.
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L55"
+    digest: "41160f7404d0"
+    state: dismissed
+    reason: >-
+      points to drawing C100 for the pavement's structural section, which is below the surface and does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L56"
+    digest: "80426ed2f637"
+    state: dismissed
+    reason: >-
+      a road's maximum grade, a design limit on the roadway itself; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L57"
+    digest: "c6b328533916"
+    state: dismissed
+    reason: >-
+      the roadway's cross slope, a design limit on the pavement; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L58"
+    digest: "f04b6ba7bccc"
+    state: dismissed
+    reason: >-
+      slopes inside the roadside clear zone (Section 245), a design limit on the road's edge; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L59"
+    digest: "f8786bacebd9"
+    state: dismissed
+    reason: >-
+      gravel shoulders, allowed on RURAL sections only; the values held are the URBAN and URBAN COMMERCIAL rows, which have curbs and no shoulder
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L62"
+    digest: "119279a38694"
+    state: dismissed
+    reason: >-
+      the 8 ft public utility easement is IN ADDITION TO the right-of-way, so the width this value halves is unchanged by it. The easement itself is a separate charge on the lot, read and not encoded here (easements are the human-owned flats/config/easements.yaml; see the NOT ENCODED comment in the layer's road-dedication block)
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L63"
+    digest: "3483b6c4a813"
+    state: dismissed
+    reason: >-
+      sends sidewalk width to ZDO 1007, and Table 1007-1 (zdo.1007.txt#L185-L189) asks 5 ft on a local or connector street beside residential and 7 ft beside commercial -- the 5 ft and 7 ft the URBAN and URBAN COMMERCIAL rows already carry inside their 54 and 60 ft, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which these two are not
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L65"
+    digest: "4fa37c3cabbf"
+    state: dismissed
+    reason: >-
+      slope behind the curb to the back of the easement, a grading limit; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L67"
+    digest: "0022e6be2d8e"
+    state: dismissed
+    reason: >-
+      URBAN ALTERNATE 1 and 2 are the narrower 48 and 42 ft sections, available only with engineering approval under Section 215 -- a relief by approval, not by right. The value holds the standard URBAN row, the wider one, which is the direction that keeps the dedication
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L69"
+    digest: "b258bc412523"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_local_ft, where a Comprehensive Plan figure prints a differing section: those are held as zone overrides of the same field (Sunnyside Village, the Station Community zone) and as named-street rows, each cited to its own figure. An R-zoned lot inside the Fuller Road Station Community on an unnamed local street is not held at Type D, because the Station Community boundary is a picture; recorded in the road-dedication hand-off

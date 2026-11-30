@@ -1260,7 +1260,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: (flats/geom/dedication.py); quadfit has no street lines to charge it on.
     #: Counted where a ZONE states it (Washington County's twelve middle-housing
     #: districts); the cities state theirs once, in the layer defaults.
-    "row_to_centerline_local_ft": 13,
+    #: 13 -> 23 on 2026-11-29 (flats/clack-dedicate-229, FOLLOWUPS 229): Clackamas
+    #: County's VR57, VR45, VA (Sunnyside Village 63 ft), SCMU (Type D 82 ft) and
+    #: RTL, CC, C3, OC, RCC, RCO (URBAN COMMERCIAL 60 ft) state a local width.
+    "row_to_centerline_local_ft": 23,
     "row_to_centerline_neighborhood_route_ft": 13,
     "row_to_centerline_collector_ft": 12,
     "row_to_centerline_arterial_ft": 12,
