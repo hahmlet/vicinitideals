@@ -24,6 +24,13 @@ ingest:
 # way that moves a figure the layer holds; the floodplain chapter is the
 # one that can take ground from a lot, and it only narrows.
 crossrefs:
+  # --- FOLLOWUPS 105 round 7 (2026-11-30) ---
+  "16.60.050":
+    outcome: misread
+    note: >-
+      Not a reference: the editor's note under 16.60.040 recording that Ord. 2011-003 repealed
+      "former Ch. 16.60, §§ 16.60.010~ 16.60.050" and adopted the present chapter
+      (sdc.16.60.yards.txt#L36-L38). The present chapter is held whole.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.84":
     outcome: other_path

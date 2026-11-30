@@ -1606,6 +1606,17 @@ definitions:
     cite: "PCC 33.910, Lot-Related Definitions, Corner Lot"
 
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "33.258":
+    outcome: other_path
+    note: >-
+      Nonconforming Situations, cited for what is already on a site: "Existing uses in categories
+      listed as prohibited may be subject to the regulations of Chapter 33.258"
+      (33.110/33.110.100.txt#L70, 33.100/33.100.100.txt#L55, 33.150.txt#L329-L330) and "Existing
+      development that does not conform to the development standards of this chapter may be
+      subject to the regulations of Chapter 33.258" (33.150.txt#L1010-L1011). The screen places
+      new development that must meet the standards itself; continuing a nonconforming use or
+      building is a branch it never takes. The 33.258 subsections stay as they are in the queue.
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "33.245.040":
     outcome: narrows_only

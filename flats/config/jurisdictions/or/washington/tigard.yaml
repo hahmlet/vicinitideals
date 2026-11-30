@@ -158,6 +158,22 @@ code:
 # - 18.420.060, site tree canopy (L269 on): trees are ignored and entered per lot (Steph
 #   2026-11-01).
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30): binding rows, ruled from the citing line and 18.30.
+  "18.220":
+    outcome: other_building
+    note: >-
+      Accessory Dwelling Units, the "Applicable Chapter" cell of the ADU row in the housing-types
+      table (18.110/18.110.040.txt#L38). An ADU is a unit "on the same lot with a primary
+      dwelling unit or units" (tdc.18.30.definitions.txt#L989); the pod is a rowhouse
+      development (18.280), a different row of the same table.
+  "18.290":
+    outcome: other_building
+    note: >-
+      Small Form Residential (18.110/18.110.040.txt#L45; 18.640/18.640.060.txt#L30, L55;
+      18.640/18.640.070.txt#L92). 18.30 defines it as one house "or up to three attached dwelling
+      units" and says it "does not include ... dwelling units in cottage cluster, courtyard unit,
+      quad, or rowhouse developments" (tdc.18.30.definitions.txt#L1040-L1041). Four attached
+      units are a rowhouse development here, screened under 18.280.
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "18.40.10":
     outcome: misread

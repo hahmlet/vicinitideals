@@ -444,6 +444,14 @@ readings:
       addressed to a subdivision rather than to a building.
     fingerprint: 426989dc0589940f
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "16.6":
+    outcome: procedure
+    note: >-
+      "Following master plan approval, detailed development plans are subject to design review
+      and other applicable review processes of Article 16.6" (16.36.pleasant-valley-center.txt#L83,
+      16.37.carver-riverfront.txt#L95). Review processes after a master plan; no standard in the
+      citing sentence.
 
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows -------------------
   # Ruled from the citing sentence; the target is not held.
