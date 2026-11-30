@@ -535,6 +535,66 @@ PERMITS: tuple[Permit, ...] = (
             ("washington_drainage_hazard_nhd", "the USGS stream map"),
         )
     ),
+    # The water areas five cities' codes say their own maps leave out
+    # (offmap-hunt, 2026-11-30): Gladstone, Happy Valley, Milwaukie, West
+    # Linn and Troutdale make the text, not the map, the boundary, and their
+    # tables reach 200 ft from a stream or wetland on steep ground. The
+    # federal stream map and both wetland inventories are held at that
+    # widest corridor, because the class and the slope are not measured.
+    *(
+        Permit(
+            key,
+            f"within 200 ft of {source} (the city's water quality area reaches up to 200 ft "
+            "from a stream or wetland on steep ground, and its own map does not show every "
+            "one: a boundary verification or delineation decides it)",
+            "Gladstone 17.27.020(5) ('the map is reference only, there may be water features "
+            "not shown on the map'), Table 1; Happy Valley 16.34.020.A (the zone applies 'within "
+            "200 feet of a Protected Water Feature'), Table 16.34.060-1; Milwaukie 19.402.15 "
+            "('the NR Map is a general indicator'), Table 19.402.15; West Linn 32.020.A ('all "
+            "verified, unmapped WRAs'), Table 32-2; Troutdale 4.311 ('Title 3 and Title 13 maps "
+            "are used as reference only'), 4.316: each a corridor of 15 to 200 ft by the "
+            "feature's class and the slope beside it, neither measured here",
+        )
+        for key, source in (
+            ("title3_offmap_nhd", "a stream on the federal stream map"),
+            ("title3_offmap_nhd_area", "a river's area on the federal stream map"),
+            ("title3_offmap_nwi", "a wetland on the National Wetlands Inventory"),
+            ("title3_offmap_lwi", "a wetland on the state's local wetland inventory"),
+        )
+    ),
+    Permit(
+        "fairview_nrl_nhd",
+        "within 80 ft of a stream on the federal stream map (Fairview's natural resource map "
+        "is only a general indicator, and its creek corridors reach 80 ft from the centreline)",
+        "FMC 19.106.080.A (the map 'is a general indicator of protected resources'; the actual "
+        "resource protection areas follow Table 19.106.080(A), widest 80 ft each side of the "
+        "creek's centreline)",
+    ),
+    # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30):
+    # CWS counts any wetland, stream, spring, lake or pond as a Sensitive Area
+    # by what it is, wants a site assessment for one within 200 ft of the
+    # site, and runs the corridor to 200 ft beside steep ground. The federal
+    # stream map and both wetland inventories are held at that widest width.
+    *(
+        Permit(
+            key,
+            f"within 200 ft of {source} (Clean Water Services' corridor reaches up to 200 ft "
+            "from a stream or wetland on steep ground, and any one within 200 ft of the site, "
+            "mapped or not, needs a site assessment: its Service Provider Letter decides it)",
+            "Clean Water Services Design and Construction Standards 1.03.65 (a Sensitive Area is "
+            "any wetland, river, stream, spring, lake or pond), 3.02.2(a) ('If Water Quality "
+            "Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard "
+            "Site Assessment is required'), Table 3-1 (a corridor of 0 to 125 ft on ground under "
+            "25 percent slope, to 200 ft beside steeper ground, by the feature's type, neither "
+            "measured here)",
+        )
+        for key, source in (
+            ("cws_offmap_nhd", "a stream on the federal stream map"),
+            ("cws_offmap_nhd_area", "a river's area on the federal stream map"),
+            ("cws_offmap_nwi", "a wetland on the National Wetlands Inventory"),
+            ("cws_offmap_lwi", "a wetland on the state's local wetland inventory"),
+        )
+    ),
     # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
     # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
     Permit(

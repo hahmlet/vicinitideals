@@ -1034,7 +1034,9 @@ code:
 #   Wildlife Habitat admits only listed uses, a detached dwelling or duplex
 #   among them and not the pod (cdc.422.significant-natural-resources.txt
 #   #L384-L409); its boundary is the CWS vegetated corridor's
-#   (#L309-L317), carved by `washington_cws_corridor_core`, and the 2024
+#   (#L309-L317), carved by `washington_cws_corridor_core` (since 2026-11-30
+#   also a 200 ft flag around NWI and LWI wetlands, quadfit cws_offmap_nwi/_lwi:
+#   CWS ch3 #L200-L202, #L253-L284; streams are drainage_hazard_nhd's), and the 2024
 #   adopted SNR map touches no green. Upland Wildlife Habitat is tree
 #   retention on a Type II or a Detailed Environmental Report on a Type III
 #   (#L533-L562, L689, L776), exempt on lots of half an acre or less

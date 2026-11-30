@@ -335,6 +335,37 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.75, 45.325, -122.485, 45.47)},
+    # The water areas five cities' codes say their own maps leave out
+    # (offmap-hunt, 2026-11-30; overlays.yaml title3_offmap_*, and
+    # fairview_nrl_nhd at 80 ft). One box over Gladstone, Happy Valley,
+    # Milwaukie, West Linn, Troutdale and Fairview: the extent of every lot
+    # the pdxflood splice holds in them (-122.677..-122.373, 45.340..45.560),
+    # padded about 400 m.
+    "overlay_title3_offmap_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    "overlay_title3_offmap_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30;
+    # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
+    # Washington County run; here so a standalone s0 builds the same tree.
+    # One box over every lot the pdxflood splice holds in the CWS cities and
+    # unincorporated Washington County, padded about 400 m.
+    "overlay_cws_offmap_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+    "overlay_cws_offmap_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-123.077, 45.338, -122.740, 45.584)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas

@@ -1270,6 +1270,13 @@ RULINGS: dict[str, dict[str, str]] = {
             "Act of 1966, cited in the rule's definition of a National Register "
             "Resource (oar.660-023-0200.txt#L26)."
         ),
+        # 2026-11-30, cws-buffers: Clean Water Services' D&C Standards stored
+        # at the state root (a county service district, as TVF&R's guide).
+        "IGA": (
+            "not-a-zone: Inter-Governmental Agreement, the District/City "
+            "agreement under which a city runs CWS's program "
+            "(cws.dc-standards.ch1.txt#L176)."
+        ),
     },
 }
 

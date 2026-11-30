@@ -879,6 +879,12 @@ defaults:
 # overlays, which cite CWS R&O 19-5 as amended by 19-22; the current R&O
 # text sits behind a browser check (not bypassed, 2026-11-29), so a setback
 # measured from the buffer edge is still not held.
+# Since 2026-11-30 (cws-buffers) the CWS text is stored (or/cws.dc-standards.ch3.txt,
+# the Internet Archive's copy; ch1 for the definitions): a Sensitive Area is any wetland,
+# stream, spring, lake or pond, mapped or not (ch1 #L669-L689), a site assessment is
+# needed for one within 200 ft (ch3 #L200-L202), and Table 3-1 runs the corridor to
+# 200 ft beside steep ground (#L253-L284). A lot within 200 ft of a stream on the
+# federal map or a wetland on either inventory is flagged (quadfit cws_offmap_*).
 #
 # NOT ENCODED: the open space of 300 square feet a unit "Within residential
 # developments containing 20 or more lots or units" (R-7 L328, A-2 L250).

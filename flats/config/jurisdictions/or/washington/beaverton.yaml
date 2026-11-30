@@ -867,6 +867,12 @@ defaults:
 # (bdc.90.definitions.txt#L44-L46); the vegetated corridors behind them are
 # Clean Water Services' Design and Construction Standards, not the BDC.
 # Overlay work.
+# Since 2026-11-30 (cws-buffers) the CWS text is stored (or/cws.dc-standards.ch3.txt,
+# the Internet Archive's copy; ch1 for the definitions): a Sensitive Area is any wetland,
+# stream, spring, lake or pond, mapped or not (ch1 #L669-L689), a site assessment is
+# needed for one within 200 ft (ch3 #L200-L202), and Table 3-1 runs the corridor to
+# 200 ft beside steep ground (#L253-L284). A lot within 200 ft of a stream on the
+# federal map or a wetland on either inventory is flagged (quadfit cws_offmap_*).
 #
 # THE ANNEXATION CONDITION (UPAA §V.D). "When partially completed
 # developments ... are annexed to the CITY after receiving development

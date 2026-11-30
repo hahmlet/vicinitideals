@@ -574,6 +574,11 @@ crossrefs:
   #   building, lane and court clear of them (resource_overlays west_linn_wra_*_site, plan_on_carve_checked);
   #   nothing in the chapter adds a figure off the WRA.
   # Chapter 32's own rows (mil-wl-read, 2026-11-29).
+  # 32.020.A: the chapter "also applies to all verified, unmapped WRAs" (#L71), and the WRA
+  # Map "is not intended to delineate the exact WRA boundaries" (#L710). Since 2026-11-30
+  # (offmap-hunt) the federal stream map and both wetland inventories are flagged at Table
+  # 32-2's widest fixed width, row C's 200 ft (#L367): quadfit title3_offmap_nhd, _nhd_area,
+  # _nwi, _lwi. A flag, not a carve: the stream is not verified until the city says so.
   "99.035":
     outcome: procedure
     note: >-
