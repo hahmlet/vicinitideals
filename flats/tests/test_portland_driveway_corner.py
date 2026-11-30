@@ -389,11 +389,18 @@ def _signal_read(w: float, signals) -> tuple[str, str]:
     )
 
 
+def _city(margin: float = 2000.0):
+    from shapely.geometry import box
+
+    return box(X0 - margin, Y0 - margin, X0 + margin, Y0 + margin)
+
+
 def test_signals_read_off_the_map() -> None:
     from shapely.geometry import Point
 
-    at_corner = ds.SignalPoints.build([Point(X0 - 15, Y0 - 25)])
-    far_off = ds.SignalPoints.build([Point(X0 - 20, Y0 - 2000)])
+    city = _city()
+    at_corner = ds.SignalPoints.build([Point(X0 - 15, Y0 - 25)], city)
+    far_off = ds.SignalPoints.build([Point(X0 - 20, Y0 - 1500)], city)
     # 160 ft from 20 ft past the cross street's centreline.
     assert _signal_read(160.0, None)[0] == ds.UNREAD
     assert _signal_read(160.0, far_off)[0] == ds.CLEAR
@@ -401,9 +408,50 @@ def test_signals_read_off_the_map() -> None:
     assert _signal_read(100.0, at_corner)[0] == ds.BLOCKED
 
 
+def test_no_signal_is_unsignalized_only_where_the_maps_cover_every_agency() -> None:
+    # FOLLOWUPS 227, 2026-11-29 (coordinator): a signal another agency runs
+    # (a neighbour city, ODOT) is not in PBOT's map, so its absence there
+    # never reads unsignalized: the stricter (signalized) figure passes.
+    from shapely.geometry import LineString as Line
+    from shapely.geometry import Point, box
+
+    corner = (X0 - 20, Y0 - 20)
+    nothing = [Point(X0 - 20, Y0 - 1500)]
+    city = _city()
+    # Well inside the city, off any state route: unsignalized.
+    assert ds.SignalPoints.build(nothing, city).settle(corner) is False
+    # No city limit read: never unsignalized.
+    assert ds.SignalPoints.build(nothing).settle(corner) is None
+    # Within 50 ft of the city limit, or past it.
+    edge = box(X0 - 60, Y0 - 2000, X0 + 2000, Y0 + 2000)
+    assert ds.SignalPoints.build(nothing, edge).settle(corner) is None
+    outside = box(X0 + 500, Y0, X0 + 2000, Y0 + 2000)
+    assert ds.SignalPoints.build(nothing, outside).settle(corner) is None
+    # By a state route: unsignalized only with the state's signals read.
+    route = [Line(((X0 - 2000, Y0 - 25), (X0 + 2000, Y0 - 25)))]
+    assert ds.SignalPoints.build(nothing, city, route, routes_covered=False).settle(corner) is None
+    assert ds.SignalPoints.build(nothing, city, route, routes_covered=True).settle(corner) is False
+    # State routes declared but not read: never unsignalized.
+    assert ds.SignalPoints.build(nothing, city, None).settle(corner) is None
+    # A signal on the map settles it signalized wherever it stands.
+    near = [Point(X0 - 15, Y0 - 25)]
+    assert ds.SignalPoints.build(near).settle(corner) is True
+    # And the lot reads as it would signalized: 160 ft is not enough.
+    assert _signal_read(160.0, ds.SignalPoints.build(nothing, edge))[0] == ds.UNREAD
+
+
+def test_portlands_signal_maps_cover_odot_and_the_city_limit() -> None:
+    sig = ds.load_rules()[PORTLAND].signals
+    assert sig.map == "signals_portland" and sig.also == ("signals_odot",)
+    assert sig.covered == "city_limits_portland"
+    assert sig.state_routes == "state_highways_odot" and sig.state_map == "signals_odot"
+
+
 def test_the_signal_map_is_a_snapshot_the_bridge_needs(tmp_path) -> None:
-    assert "signals_portland" in ds.missing(tmp_path)
+    for key in ("signals_portland", "signals_odot", "city_limits_portland", "state_highways_odot"):
+        assert key in ds.missing(tmp_path)
     assert ds.load_signals(tmp_path, "signals_portland") is None
+    assert ds.load_signals(tmp_path, ds.load_rules()[PORTLAND].signals) is None
 
 
 # --- the top of a "T" (D.1, #L50) -----------------------------------------
@@ -472,3 +520,33 @@ def test_the_t_relief_is_not_taken_where_any_part_is_unmeasured() -> None:
     assert _t_lot(32.0, stem_north=True)[0] != ds.CLEAR
     # Not two Local Service streets.
     assert _t_lot(32.0, front_code="NC")[0] != ds.CLEAR
+
+
+def _write(path, geoms) -> None:
+    from shapely.geometry import mapping
+
+    feats = [{"type": "Feature", "properties": {}, "geometry": mapping(g)} for g in geoms]
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
+
+
+def test_the_loader_reads_ownership_coverage_from_the_snapshot(tmp_path) -> None:
+    from shapely.geometry import LineString as Line
+    from shapely.geometry import Point
+
+    sig = ds.load_rules()[PORTLAND].signals
+    corner = (X0 - 20, Y0 - 20)
+    _write(tmp_path / "signals_portland.geojson", [Point(X0 - 20, Y0 - 1500)])
+    _write(tmp_path / "city_limits_portland.geojson", [_city()])
+    _write(tmp_path / "state_highways_odot.geojson", [Line(((X0 - 2000, Y0 - 25), (X0 + 2000, Y0 - 25)))])
+    # A state route at the corner and no ODOT signal map: not settled.
+    assert ds.load_signals(tmp_path, sig).settle(corner) is None
+    # ODOT's map read, with no signal there: unsignalized.
+    _write(tmp_path / "signals_odot.geojson", [])
+    assert ds.load_signals(tmp_path, sig).settle(corner) is False
+    # ODOT's map with a signal there: signalized.
+    _write(tmp_path / "signals_odot.geojson", [Point(X0 - 18, Y0 - 24)])
+    assert ds.load_signals(tmp_path, sig).settle(corner) is True
+    # No city limit in the snapshot: never unsignalized.
+    _write(tmp_path / "signals_odot.geojson", [])
+    (tmp_path / "city_limits_portland.geojson").unlink()
+    assert ds.load_signals(tmp_path, sig).settle(corner) is None

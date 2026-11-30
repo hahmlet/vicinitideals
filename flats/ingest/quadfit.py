@@ -3657,8 +3657,9 @@ def with_driveway_spacing(
     signals: dict[str, driveway_spacing.SignalPoints | None] = {}
     widths = None
     if sources is not None:
-        for key in sorted({rules[_layer_id(r)].signals.map for r in reached if rules[_layer_id(r)].signals}):
-            signals[key] = driveway_spacing.load_signals(sources, key)
+        specs = {rules[_layer_id(r)].signals.map: rules[_layer_id(r)].signals for r in reached if rules[_layer_id(r)].signals}
+        for key in sorted(specs):
+            signals[key] = driveway_spacing.load_signals(sources, specs[key])
         if any(rules[_layer_id(r)].t_intersection is not None for r in reached):
             from flats.geom.curbs import load as load_street_edges
 

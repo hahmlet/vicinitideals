@@ -73,10 +73,13 @@ there, and never fails on that ground alone.
 **Two figures by a condition** (an intersection rule's ``fail_figure_ft``).
 Portland's TRN-10.40 Table 1 prints a District Collector's and a Major City
 Traffic street's separation twice, for a signalized and an unsignalized
-intersection. An entry's ``signals`` map settles it (:class:`SignalPoints`: a
+intersection. An entry's ``signals`` maps settle it (:class:`SignalPoints`: a
 signal within :data:`SIGNAL_REACH_FT`, the signalized figure; none, the
-unsignalized); where it is not settled a pass clears the larger, a miss is
-short of the smaller, and between them the frontage is unread.
+unsignalized, but only where the maps cover whoever would run a signal
+there: inside the ``covered`` area by more than the reach, and, by a state
+route, only with the state's own signal map loaded). Where it is not
+settled a pass clears the larger, a miss is short of the smaller, and
+between them the frontage is unread.
 
 **The top of a "T"** (an entry's ``t_intersection``; TRN-10.40 D.1). A
 driveway may sit at the top of a "T" of two Local Service streets, aligned
@@ -246,12 +249,28 @@ class TIntersection:
 
 @dataclass(frozen=True)
 class Signals:
-    """The signal map that settles which of an intersection rule's two
+    """The signal maps that settle which of an intersection rule's two
     figures applies (``figure_ft`` signalized, ``fail_figure_ft``
-    unsignalized; Portland TRN-10.40 Table 1)."""
+    unsignalized; Portland TRN-10.40 Table 1).
+
+    ``map`` and ``also`` are the signal datasets. ``covered`` is the area
+    (a polygon dataset) inside which ``map`` holds every signal not on a
+    state route: a corner within :data:`SIGNAL_REACH_FT` of its edge, or
+    beyond it, may be another agency's signal, and is never read
+    unsignalized. ``state_routes`` are the state highways (a line dataset)
+    and ``state_map`` the state's own signal dataset (one of ``also``): a
+    corner by a state route reads unsignalized only where that map is
+    loaded and shows none. FOLLOWUPS 227, 2026-11-29."""
 
     map: str
     cite: str
+    also: tuple[str, ...] = ()
+    covered: str = ""
+    state_routes: str = ""
+    state_map: str = ""
+
+    def datasets(self) -> tuple[str, ...]:
+        return tuple(k for k in (self.map, *self.also, self.covered, self.state_routes) if k)
 
 
 @dataclass(frozen=True)
@@ -268,17 +287,40 @@ class UnlistedDefault:
 
 @dataclass(frozen=True)
 class SignalPoints:
-    """The traffic signals of one snapshot, indexed."""
+    """The traffic signals of one snapshot, indexed, with where they are
+    known to be every signal (:class:`Signals`).
+
+    ``inner`` is the covered area shrunk by :data:`SIGNAL_REACH_FT` (None:
+    nowhere is covered, so no corner reads unsignalized). ``routes`` are the
+    state routes' lines (None: not read, so every corner might be on one);
+    ``routes_covered`` whether the state's signal map is loaded."""
 
     geoms: tuple[Any, ...]
     tree: Any
+    inner: Any = None
+    routes: Any = None
+    routes_covered: bool = False
 
     @classmethod
-    def build(cls, points: Sequence[Any]) -> SignalPoints:
+    def build(
+        cls,
+        points: Sequence[Any],
+        covered: Any = None,
+        routes: Sequence[Any] | None = (),
+        routes_covered: bool = False,
+    ) -> SignalPoints:
         import shapely
 
         kept = tuple(g for g in points if g is not None and not g.is_empty)
-        return cls(kept, shapely.STRtree(kept) if kept else None)
+        inner = None
+        if covered is not None and not covered.is_empty:
+            inner = covered.buffer(-SIGNAL_REACH_FT)
+            shapely.prepare(inner)
+        lines = None
+        if routes is not None:
+            held = tuple(g for g in routes if g is not None and not g.is_empty)
+            lines = shapely.STRtree(held) if held else ()
+        return cls(kept, shapely.STRtree(kept) if kept else None, inner, lines, routes_covered)
 
     def near(self, point: tuple[float, float]) -> bool:
         """Whether a signal stands within :data:`SIGNAL_REACH_FT` of ``point``."""
@@ -287,6 +329,24 @@ class SignalPoints:
         from shapely.geometry import Point
 
         return len(self.tree.query(Point(point), predicate="dwithin", distance=SIGNAL_REACH_FT)) > 0
+
+    def settle(self, point: tuple[float, float]) -> bool | None:
+        """True where a signal stands within reach; False only where no
+        signal does and the maps cover every agency that could run one
+        there; else None (not settled: the stricter figure passes)."""
+        if self.near(point):
+            return True
+        from shapely.geometry import Point
+
+        here = Point(point)
+        # Near or past the covered area's edge: a neighbour's signal.
+        if self.inner is None or self.inner.is_empty or not self.inner.contains(here):
+            return None
+        if self.routes is None:
+            return None
+        if self.routes != () and len(self.routes.query(here, predicate="dwithin", distance=SIGNAL_REACH_FT)) > 0:
+            return False if self.routes_covered else None
+        return False
 
 
 @dataclass(frozen=True)
@@ -523,7 +583,18 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
     signals = None
     if raw.get("signals"):
         g = raw["signals"]
-        signals = Signals(str(g["map"]), str(g["cite"]))
+        signals = Signals(
+            str(g["map"]),
+            str(g["cite"]),
+            tuple(str(k) for k in g.get("also") or ()),
+            str(g.get("covered") or ""),
+            str(g.get("state_routes") or ""),
+            str(g.get("state_map") or ""),
+        )
+        if signals.state_map and signals.state_map not in signals.also:
+            raise ValueError(f"{layer}: signals state_map not among its maps")
+        if bool(signals.state_routes) != bool(signals.state_map):
+            raise ValueError(f"{layer}: signals state_routes and state_map go together")
         if not any(r.fail_figure_ft is not None for r in rules):
             raise ValueError(f"{layer}: signals without a rule of two figures")
     default = None
@@ -668,7 +739,7 @@ def missing(sources: Path) -> tuple[str, ...]:
     # A traced map is held in the repository, not the snapshot.
     wanted = {k for k in wanted_maps() if not getattr(spec_of(k), "traced", "")}
     wanted |= {r.industrial.zoning for r in load_rules().values() if r.industrial}
-    wanted |= {r.signals.map for r in load_rules().values() if r.signals}
+    wanted |= {k for r in load_rules().values() if r.signals for k in r.signals.datasets()}
     return tuple(k for k in sorted(wanted) if not _dataset_path(sources, manifest, k).is_file())
 
 
@@ -1014,7 +1085,7 @@ def read_lot(
         for j in found:
             cross = cross_class(network, j.others, j.point, cmap, rules, industrial)
             signalized = (
-                signals.near(j.point)
+                signals.settle(j.point)
                 if rules.signals is not None and signals is not None and cross is not None
                 else None
             )
@@ -1130,20 +1201,44 @@ def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | No
     return half if half > 0.0 else None
 
 
-def load_signals(sources: Path, key: str) -> SignalPoints | None:
-    """The signals of the snapshot's ``key`` dataset; None where it is
-    missing (no intersection is then settled)."""
+def load_signals(sources: Path, spec: Signals | str) -> SignalPoints | None:
+    """The signals of the snapshot's signal datasets (``spec``, or one key);
+    None where the main one is missing (no intersection is then settled).
+    A missing covered area or state signal map settles no corner it would
+    have covered; missing state routes leave every corner unsettled but a
+    signalized one."""
+    from shapely import union_all
     from shapely.geometry import shape
 
     from flats.geom.street_class import _dataset_path
     from flats.ingest.delta import iter_features
 
+    if isinstance(spec, str):
+        spec = Signals(spec, "")
     manifest_path = sources / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    path = _dataset_path(sources, manifest, key)
-    if not path.is_file():
+
+    def shapes(key: str) -> list[Any] | None:
+        path = _dataset_path(sources, manifest, key)
+        if not key or not path.is_file():
+            return None
+        return [shape(f["geometry"]) for f in iter_features(path) if f.get("geometry")]
+
+    points = shapes(spec.map)
+    if points is None:
         return None
-    return SignalPoints.build([shape(f["geometry"]) for f in iter_features(path) if f.get("geometry")])
+    loaded = {spec.map}
+    for key in spec.also:
+        more = shapes(key)
+        if more is not None:
+            points += more
+            loaded.add(key)
+    area = shapes(spec.covered) if spec.covered else None
+    covered = union_all(area) if area else None
+    routes: list[Any] | None = ()
+    if spec.state_routes:
+        routes = shapes(spec.state_routes)
+    return SignalPoints.build(points, covered, routes, bool(spec.state_map) and spec.state_map in loaded)
 
 
 def lowest_frontages(classes: Sequence[str | None], lowest: LowestOnly) -> list[int] | None:

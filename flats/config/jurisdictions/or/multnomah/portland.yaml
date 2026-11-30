@@ -2790,8 +2790,9 @@ defaults:
   # drive can take. Its D.1 Table 1 separation from the property corner
   # (25 ft on a Local Service street, 50 ft Traffic Access or Neighborhood
   # Collector, 50/75 ft District Collector and 75/150 ft Major City Traffic,
-  # unsignalized/signalized; PBOT's signal inventory, signals_portland,
-  # settles which) and D.6 access only from the lowest-classified street are
+  # unsignalized/signalized; PBOT's and ODOT's signal inventories
+  # settle which, inside the city limit and off state routes they cover)
+  # and D.6 access only from the lowest-classified street are
   # measured on the TSP's traffic classes (FOLLOWUPS 227:
   # flats/config/driveway_spacing.yaml, pipeline.yaml street_class_portland,
   # and `corner_access_street: lowest_class` below); a street the TSP map

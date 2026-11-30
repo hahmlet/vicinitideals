@@ -70,6 +70,10 @@
 # settles a rule of two figures: a signal within 50 ft of the intersection,
 # `figure_ft` (signalized) both ways; none, `fail_figure_ft` (unsignalized)
 # both ways. Unsettled (no snapshot, the cross street unread) as above.
+# Read unsignalized only where the maps cover whoever could run a signal
+# there: inside `covered` (a polygon dataset) by more than 50 ft, and within
+# 50 ft of a `state_routes` line only with `state_map` (one of `also`, the
+# state's signal map) loaded. Elsewhere unsettled: the larger figure passes.
 # `t_intersection` (Portland TRN-10.40 D.1): a driveway on a `driveway_on`
 # street may sit at the top of a "T" with a `cross` street, inside the stem's
 # pavement prolonged, in place of that intersection's separation; taken
@@ -1021,8 +1025,12 @@ jurisdictions:
     # Signalized or Unsignalized. PBOT's signal inventory (pipeline.yaml
     # signals_portland, `signals`) settles it: a signal within 50 ft of the
     # intersection, the signalized figure (75 ft, 150 ft); none, the
-    # unsignalized one (50 ft, 75 ft). Where it does not settle it (no
-    # snapshot, a cross street the TSP map does not read) a pass clears the
+    # unsignalized one (50 ft, 75 ft), but only where no other agency could
+    # run the signal unseen: more than 50 ft inside the city limit, and by a
+    # state route only with ODOT's own inventory read too (signals_odot,
+    # state_highways_odot). Where it does not settle it (no snapshot, a
+    # cross street the TSP map does not read, the city's edge, a state route
+    # without ODOT's signals) a pass clears the
     # signalized figure, a miss is short of the unsignalized one centreline
     # to centreline, and between them the frontage is unread
     # (`fail_figure_ft`).
@@ -1091,7 +1099,11 @@ jurisdictions:
       quote: or/multnomah/portland/tsp-traffic-classifications.txt#L175-L177
     signals:
       map: signals_portland
-      cite: PBOT traffic signal inventory, a signal within 50 ft of the intersection makes it signalized for TRN-10.40 Table 1
+      also: [signals_odot]
+      covered: city_limits_portland
+      state_routes: state_highways_odot
+      state_map: signals_odot
+      cite: PBOT and ODOT traffic signal inventories, a signal within 50 ft of the intersection makes it signalized for TRN-10.40 Table 1; unsignalized only inside the city limit by more than 50 ft and, by a state route, with ODOT's signals read
     t_intersection:
       driveway_on: [local_service]
       cross: [local_service]
