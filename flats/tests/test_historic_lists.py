@@ -33,12 +33,15 @@ HISTORIC_DIR = ROOT / "flats" / "config" / "historic"
 # (3 points in the street whose own taxlot is gone), Milwaukie's layer (every row
 # draws its lot) and Washington County's Goal 5 layer (40 records gone, removed, or
 # naming no lot the table holds).
+# 2026-11-29 (docs-b1-232, FOLLOWUPS 232): Tualatin's TDC 68.040(4) landmark list,
+# twenty rows, every one placed (285 -> 305 rows).
 UNMATCHED: dict[str, int] = {
     "beaverton": 3,
     "gresham": 0,
     "milwaukie": 0,
     "tigard": 2,
     "troutdale": 3,
+    "tualatin": 0,
     "washington-county": 40,
     "west-linn": 0,
     "nps-2026-11-06": 1,
@@ -126,7 +129,7 @@ def test_historic_list_csvs_parse_with_expected_columns() -> None:
 def test_every_list_has_a_reading_and_every_row_loads() -> None:
     policy = hl.load_policy()
     assert {p.stem for p in HISTORIC_DIR.glob("*.csv")} == set(policy)
-    assert sum(x.list_name in policy for x in hl.load_lists()) == 285
+    assert sum(x.list_name in policy for x in hl.load_lists()) == 305
 
 
 def test_a_list_row_with_no_lot_is_reported_not_dropped(tmp_path) -> None:
@@ -222,6 +225,7 @@ def test_only_the_codes_that_clearly_protect_read_protected() -> None:
         "gresham": hl.PROTECTED,
         "west-linn": hl.PROTECTED,
         "troutdale": hl.PROTECTED,
+        "tualatin": hl.PROTECTED,
         "tigard": hl.DOUBTFUL,
         "washington-county": hl.DOUBTFUL,
         "beaverton": hl.DOUBTFUL,

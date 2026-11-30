@@ -754,6 +754,28 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "airport_imaginary_surface_unmeasured",
+        "site_fact",
+        "The pod's roof would rise into an airport's imaginary surfaces, which "
+        "a city airport overlay forbids outright. Wood Village 410.070(A): "
+        "\"no structure shall penetrate into the Airport Imaginary Surfaces\" "
+        "of Troutdale Airport, the lowest of which over the city is the "
+        "horizontal plane 150 ft above the airport elevation (410.030(F)). "
+        "Ground in the Town Center stands within a few tens of feet of that "
+        "plane on the 10 m elevation model, so a two-storey roof can reach it. "
+        "Three things nothing here holds: the Port of Portland's Master Height "
+        "Restriction Map the overlay is drawn from (410.010), the runway's "
+        "class (which sets 5,000 or 10,000 ft arcs), and the airport elevation "
+        "the code names but does not print. Assumed unknown, which caps the "
+        "verdict.",
+        evidence=(
+            "the Port of Portland Master Height Restriction Map for Troutdale "
+            "Airport, or the runway ends, class and airport elevation, cut "
+            "against ground elevation plus the pod's height"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "established_residential_area",
         "site_fact",
         "The lot sits in an area platted before a stated date, and an existing "

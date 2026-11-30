@@ -173,6 +173,37 @@ lists:
     applies: flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2706
     applies_quote: "This review applies to all resources determined to be \"significant\" or \"contributing\" on the inventory."
 
+  tualatin:
+    # TDC 68.040(4), the City's Designated Landmark List: twenty rows, each with
+    # an address and a 1990s tax lot (FOLLOWUPS 232, docs-b1-232, 2026-11-29).
+    county: washington
+    cities: [TUALATIN]
+    reading: protected
+    why: >-
+      demolishing a landmark is a Type II case that must be granted only if the landmark
+      is no longer historically or architecturally significant, or the benefits of the
+      new use outweigh its value to the community, weighed on the public welfare and the
+      owner's economic return; then a 120-day delay and a 90-day sale listing follow
+    cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L261-L267
+    quote: "(b) A Landmark Demolition Permit must be granted if the applicant demonstrates at least one"
+    also:
+      - cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L236-L237
+        quote: "A Permit for Demolition of a Landmark is a Type II procedure under TDC"
+      - cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L25-L26
+        quote: "(2) A designated landmark, or part thereof, must not be demolished, relocated or altered, or new"
+    # 68.100(6) keeps an objecting owner off the list; 68.125(5)(b) takes a
+    # listing off only for the owner at designation who objected or could not.
+    owner_consent: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L220-L222
+    owner_quote: "the City must not include the property"
+    not_buildings:
+      # Row 10 is a cemetery.
+      ids: ["10"]
+      why: >-
+        the landmark is a cemetery, not a building: the ruling speaks of buildings, and
+        whether the pod can stand clear of it is not measured
+      cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L121
+      quote: "Winona Cemetery (1900) 9900 SW Tualatin Road (2S123BA, 2700)"
+
 # The state's lists (flats/config/historic/state/). The Historic Sites layer is an
 # inventory: `nrStat` and `elig` tell a listed resource from a surveyed one, and
 # flats/geom/historic_lists.py shpo_class reads them.
@@ -334,10 +365,14 @@ state:
     happy-valley:
       reading: doubtful
       why: >-
-        Happy Valley's stored code names historic landmarks on its Goal 5 inventories,
-        but holds no rule on demolishing one
-      cite: flats/provenance/docs/or/clackamas/happy-valley/16.25/16.25.005.txt#L528
-      quote: "Resources such as historic landmarks, significant trees and sensitive natural resources"
+        Happy Valley's City Council hears a designated feature's demolition, but where the
+        owner shows an unfair economic burden it may only hold it 120 days, and then the
+        application shall be approved; its list of designated features is not held
+      cite: flats/provenance/docs/or/clackamas/happy-valley/16.33.historic-properties.txt#L185
+      quote: "it shall be approved"
+      also:
+        - cite: flats/provenance/docs/or/clackamas/happy-valley/16.33.historic-properties.txt#L109
+          quote: "No demolition of any designated feature or any potential resource shall occur unless approved by the City Council in an advertised public hearing."
     beaverton:
       reading: doubtful
       why: >-
@@ -357,9 +392,7 @@ state:
       cite: flats/provenance/docs/or/washington/sherwood/16.10/16.10.020.txt#L76-L77
       quote: "A property officially recognized by the City of Sherwood"
     tualatin:
-      reading: doubtful
-      why: >-
-        Tualatin's stored code defines a landmark's relocation, but the chapter saying
-        what a listing does is not stored
-      cite: flats/provenance/docs/or/clackamas/tualatin/31/31.060.txt#L119
-      quote: "Relocating a landmark from its existing parcel to another parcel"
+      own_list: true
+      national_register: true
+      cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L137-L138
+      quote: "National Register Resources must be protected regardless of whether the resources are also"

@@ -622,6 +622,34 @@ code:
     # the 31.definitions slice opens on, so it never held them. Prose about
     # words; one number (the ten-foot triangular rear line).
     allow_thin: true
+  # FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the rest of Chapter 31 that no
+  # slice held -- 31.010 to 31.060 from "Abutting" down to "Lot Line", and the
+  # stretch between "Lot Line Adjustment." and "Lot Types:" -- and Chapter 68,
+  # Historic Preservation, whose 68.040 landmark list names tax lots
+  # (flats/config/historic/tualatin.csv). The chapter-31 body repeats its
+  # contents' first line, so the second "TDC 31.010." is the text.
+  - id: "31.definitions-a"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC Chapter 31 - General Provisions and Definitions (31.010 to Lot Line)"
+    start: "TDC 31.010."
+    nth: 2
+    end: "Lot Line. The property line"
+    extraction: plain
+    allow_thin: true
+  - id: "31.definitions-lla"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC 31.060 Definitions - Lot Line Adjustment to Lot Types"
+    start: "Lot Line Adjustment."
+    end: "Lot Types:"
+    extraction: plain
+    allow_thin: true
+  - id: "68.historic-preservation"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC Chapter 68 - Historic Preservation"
+    start: "CHAPTER 68"
+    end: "CHAPTER 69"
+    extraction: plain
+    allow_thin: true
   - id: "40-41.residential"
     url: https://api.municode.com/PublicationPdfDownload/1818
     title: "Chapters 40-41 - Low and Medium Low Density Residential (RL, RML)"

@@ -45,7 +45,10 @@ or/clackamas/tualatin:
     31.definitions: "31.060"
   # The four lot-line definitions of 31.060 (FOLLOWUPS 232, 2026-11-29),
   # stored as their own twelve-line slice above "Lot Types:"; no heading in it.
-  uncut: [31.lot-lines]
+  # The rest of Chapter 31 and Chapter 68 (FOLLOWUPS 232, docs-b1-232) are
+  # stored as slices of their own and left whole rather than recut, so no
+  # section file collides with the 31/ cut of 31.definitions.
+  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla, 68.historic-preservation]
   # The Municode footer "TDC40:4Supp. No. 12" (chapter:page, then the
   # supplement), the running header "TDC 40.220 TUALATIN DEVELOPMENT CODE",
   # and the chapter-title header the extraction glues to its number, "TDC

@@ -242,6 +242,20 @@ code:
   end: "Chapter 16.62"
   extraction: plain
   allow_thin: true
+# Chapter 16.142 Wetland, Habitat and Natural Areas (the brief's "16.144.030":
+# Ord. 2023-002 renumbered 16.144 to 16.142), read 2026-11-29 for FOLLOWUPS
+# 232. 16.142.010 reaches sites on the City Wetland Inventory, the Natural
+# Resource Inventory or Metro's habitat map, which quadfit's CWS corridor and
+# washington_habitat layers already carve and flag; 16.142.030's exceptions
+# only loosen (a smaller lot, a 30 percent setback cut to 5 ft, density and
+# parking credits in exchange for protection).
+- id: "sdc.16.142.wetland-habitat"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC Chapter 16.142 - Wetland, Habitat and Natural Areas"
+  start: "WETLAND, HABITAT AND NATURAL AREAS*"
+  end: "Chapter 16.144"
+  extraction: plain
+  allow_thin: true
 - id: "sdc.16.58.vision-clearance"
   url: https://api.municode.com/PublicationPdfDownload/3865
   title: "SZCDC Chapter 16.58 - Vision Clearance and Fence Standards"
@@ -391,6 +405,33 @@ private_drives:
     L170); a drive through the lot itself is screened both ways anyway.
 
 defaults:
+  lot_of_record_relief:
+    # FOLLOWUPS 232 (docs-b1-232, 2026-11-29). 16.60.040(A): a lot "recorded or
+    # platted prior to the effective date of this Code" that misses an area or
+    # dimension "may be put to a use permitted outright, subject to the other
+    # requirements of the zone". Every taxlot is a lot of record (rulings.yaml
+    # 2026-10-21-existing-taxlots-are-lots-of-record), but this one turns on a
+    # date the parcel history we hold does not give, so the relief can only
+    # make a lot YELLOW (MEASURE-LOT-OF-RECORD), never GREEN. B.1 stops it at
+    # 3,200 sq ft for anything but a townhome, and the single-lot pod is a
+    # quadplex. B.2's infill yards and 16.68 only loosen.
+    value: lot_standards
+    cite: "Sherwood SZCDC 16.60.040(A): a lot recorded or platted prior to the effective date of this Code with an area or dimension which does not meet the requirements of this Code may be put to a use permitted outright"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L31-L35"
+  lot_of_record_condition:
+    value: creation_date
+    cite: "Sherwood SZCDC 16.60.040(A): recorded or platted prior to the effective date of this Code"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L32"
+  lot_of_record_floor_sqft:
+    value: 3200
+    cite: "Sherwood SZCDC 16.60.040(B)(1): a dwelling cannot be built on a lot with less area than thirty-two hundred (3,200) square feet, except for townhomes"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L42-L46"
   entrance_faces_street:
     value: required
     cite: "Sherwood SZCDC 16.14 residential design: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -586,6 +627,15 @@ defaults:
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L9-L11,L33-L35,L285-L288"
   front_lot_line_corner:
+    # 16.60, read whole 2026-11-29 (FOLLOWUPS 232), changes nothing here.
+    # 16.60.010 makes a through lot's front the street it takes vehicle access
+    # from (sdc.16.60.yards.txt#L9-L11); 16.60.020 lets a corner lot take its
+    # short street side as the front, with the long street side then holding
+    # the zone's front yard (#L14-L20) -- both choices the owner may make, and
+    # `both` already holds the deeper yard on every street line, which no
+    # choice can beat. 16.60.020(A)'s 25 ft front (#L16-L18) is the price of
+    # that election only, and the screen does not take it. 16.60.030(B)'s 3 ft minimum where no side or rear yard is
+    # required (#L28-L29) is under every residential side yard held.
     value: both
     cite: Sherwood SZCDC 16.10.020, Lot Line, Front (as many front lines as there are street frontages)
     url: https://api.municode.com/PublicationPdfDownload/3865

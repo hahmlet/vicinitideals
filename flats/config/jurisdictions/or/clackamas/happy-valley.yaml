@@ -760,6 +760,47 @@ code:
   # That guid is Article 16.3 whole -- every overlay chapter through 16.37 --
   # so the slice stops where 16.32 begins.
   end: "Chapter 16.32."
+# FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the overlay chapters the
+# completeness report found unheld, and 16.21, which this file already quoted
+# ("The use of land is limited to the uses allowed...") without holding it.
+# Read whole the same day:
+#   16.21 -- the district map, classification and boundary rules; no number.
+#   16.33 -- a designated feature's demolition waits on a City Council hearing
+#     (16.33.050(C), #L109), approved only on an error, a lost significance or
+#     an owner's unfair economic burden (E, #L173-L185); on the last the
+#     Council may hold it 120 days and then "it shall be approved". The same
+#     suspend-then-issue shape as Milwaukie's, so protection.yaml keeps Happy
+#     Valley "doubtful", now on the chapter itself. Designation is by plan
+#     amendment (16.33.030(A)) and no list is held, so it moves no lot.
+#   16.35 -- the FEMA 100-year floodplain (16.35.020(A), #L31): balanced cut
+#     and fill, a floor 1 ft over the design flood (16.35.040(A)(7), #L106), Type II
+#     environmental review. Screened already by quadfit's fema_floodway carve
+#     and fema_sfha flag, which run in every jurisdiction.
+#   16.36 / 16.37 -- the Pleasant Valley Neighborhood Center and Carver
+#     Riverfront Center overlays (Ord. 573, 2023). Inside them a master plan
+#     with public rights-of-way of 53 to 103 ft, trails, stubs and a park is
+#     required (16.36.030(A); 16.37.030(A) at 5 acres or more, and B holds a
+#     smaller site to the same 16.37.040 standards). The areas are drawn only
+#     on Figures 16.36.020-1 and 16.37.020-1 and are NOT TRACED: a lot inside
+#     either can still screen GREEN. Left for a tracing lane (hand-off).
+- id: 16.21.district-administration
+  url: https://ecode360.com/print/HA4934?guid=43524604
+  title: HV LDC Chapter 16.21 - Land Use District Administration
+  # Read 2026-11-29: four short sections (map, classification, boundaries),
+  # no dimensioned standard, hence thin.
+  allow_thin: true
+- id: 16.33.historic-properties
+  url: https://ecode360.com/print/HA4934?guid=43529951
+  title: HV LDC Chapter 16.33 - Historic Properties Overlay Zone
+- id: 16.35.flood-management
+  url: https://ecode360.com/print/HA4934?guid=43529953
+  title: HV LDC Chapter 16.35 - Flood Management Overlay Zone
+- id: 16.36.pleasant-valley-center
+  url: https://ecode360.com/print/HA4934?guid=43529954
+  title: HV LDC Chapter 16.36 - Pleasant Valley Neighborhood Center Overlay Zone
+- id: 16.37.carver-riverfront
+  url: https://ecode360.com/print/HA4934?guid=43529955
+  title: HV LDC Chapter 16.37 - Carver Riverfront Center Overlay Zone
 - id: 16.67.plan-amendments
   url: https://ecode360.com/print/HA4934?guid=43529981
   title: HV LDC Chapter 16.67 - Comprehensive Plan Map, Specific Area Plans, Land Use District Map and Text Amendments
@@ -3580,7 +3621,8 @@ zones:
   # code prints as its own row wherever it means it (16.22.050's attached
   # districts) and leaves out where it does not. 16.21.020 closes the lists:
   # "The use of land is limited to the uses allowed by the applicable land
-  # use district and/or overlay zone." Where a commercial table does admit
+  # use district and/or overlay zone." (16.21.district-administration.txt#L23,
+  # held since 2026-11-29.) Where a commercial table does admit
   # housing it is upstairs -- "residential uses on upper floors of mixed use
   # buildings" -- or freestanding only when a nonresidential use occupies
   # the street side of the same parcel, which a four-unit building on its
