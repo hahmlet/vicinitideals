@@ -701,8 +701,9 @@ drawn_areas:
       own lot is refused inside the overlay. This area answers SDR's
       `inside_mapped_use_area` lever: a lot 90% or more inside is refused, a
       lot the line cuts stays unanswered and screens unknown on the fact, and
-      one 10% or less inside reads as plain SDR. The map is 2009's and the
-      code calls it "a graphical depiction of the general location" (2.2): a
+      one 10% or less inside reads as plain SDR. The map is 2009's (plotted 8/13/2009), the
+      city's adopted published map, taken as the boundary (coordinator
+      2026-11-29); the code calls it "a graphical depiction of the general location" (2.2): a
       rezone since then is not seen, so the trace is the city's own published
       map, not a survey. About 27 acres with the margin: the SDR ground east
       of NR along Fanno Creek, the strips west of Arkenstone Drive and of

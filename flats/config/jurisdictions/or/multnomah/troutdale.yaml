@@ -3148,7 +3148,12 @@ drawn_areas:
       about 1,040. The city's Airport Approach and Clear Zone Map, which
       says which reading the overlay draws, is not held, so the stricter
       one is traced and a lot it reaches is held on max_height_ft
-      (qualified_by), never failed. MU-1, MU-2 and MU-3 ground reaches no
+      (qualified_by), never failed. Searched for the map 2026-11-29 (city
+      GIS, Metro RLIS, Multnomah County, the Port's 2016 master plan
+      report): not published. The Port's report designates the runway
+      "RDC B-II-Visual" (as the FAA files it, B(V)), which points to the
+      visual reading; held to the stricter one until the city's map is in
+      hand (the file's source block lists what was tried). MU-1, MU-2 and MU-3 ground reaches no
       surface on either reading, and the approach safety zones and clear
       zones (4.112-4.114.C) fall on GI and OS land only.
 
