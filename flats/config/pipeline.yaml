@@ -1836,6 +1836,14 @@ hazard_notes:
       class_field: Value
       #: Statewide_Landslide_Susceptibility_Overview_metadata.xml, attribute
       #: Description: "1=Low, 2=Moderate, 3=High, 4=Very high".
+      #: Value 0 (20 lots' worst cell, hazard-notes hand-off) has no class:
+      #: re-read 2026-11-29 (FOLLOWUPS 202 point 6), the metadata
+      #: (pubs.oregon.gov/dogami/SLIDO/4.5/XML/..._Overview_metadata.xml) and
+      #: the O-16-02 report both give four classes only ("Each 10-meter cell
+      #: ... can be either Low, Moderate, High, or Very High"). So 0 stays out
+      #: of this list: its note reads "not in the publication's legend" at
+      #: level undetermined, and the foundation reads it as unread ground
+      #: (flats/foundation/inputs.py hazard_facts), never as low.
       classes:
         - {code: "1", label: Low, level: low}
         - {code: "2", label: Moderate, level: moderate}

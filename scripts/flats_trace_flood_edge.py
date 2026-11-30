@@ -190,6 +190,9 @@ def main() -> int:
     near = shapely.intersects(geoms, city.buffer(args.band_ft))
     geoms = geoms[near]
     props = [f["properties"] for f, k in zip(sf, near) if k]
+    if not len(geoms):
+        log("no mapped flood area near", args.place, "- nothing to trace")
+        return 0
     tree = shapely.STRtree(geoms)
     U = shapely.union_all(geoms)
     log("sfha features near", args.place, len(geoms))
@@ -411,12 +414,17 @@ def main() -> int:
             "traced": f"{date.today().isoformat()} by scripts/flats_trace_flood_edge.py",
             "mapped_area": f"FEMA NFHL special flood hazard area as quadfit holds it ({Path(args.sfha).name}, {len(geoms)} features near {args.place})",
             "bfe": f"NFHL MapServer layer 16 BFE lines ({len(lines)}, units {sorted(map(str, units))}); static BFE for AH; boundary ground where FEMA gives none",
-            "ground": "USGS 1 m lidar DEM (lowest of each 2 x 2 m block), 10 m DEM where no lidar",
+            "ground": (
+                f"USGS 1 m lidar DEM (lowest of each block of a {cell:g} m cell), 10 m DEM where no lidar"
+                if stats["lidar"] else
+                "USGS 10 m DEM only (no 1 m lidar on the scan host covers this band), bilinear to the grid; "
+                "a cell no DEM covers is taken as low"
+            ),
             "tolerance_ft": {"lidar": args.tol_ft, "coarse": args.tol_coarse_ft},
             "band_ft": args.band_ft, "cell_m": cell, "stats": stats,
             "clip": f"{Path(args.zoning).name} ({len(z)} polygons), grown 300 ft",
             **({"no_bfe_ring_ft": args.no_bfe_ring_ft} if args.no_bfe_ring_ft > 0 else {}),
-            "edge": f"each feature's EDGE_FT {args.edge_ft} is one 2 m grid cell: the traced edge is good to a cell; outlines are grown 4 ft and holes filled before a 3.5 ft simplify, on a 1 ft grid",
+            "edge": f"each feature's EDGE_FT {args.edge_ft} is one {cell:g} m grid cell: the traced edge is good to a cell; outlines are grown 4 ft and holes filled before a 3.5 ft simplify, on a 1 ft grid",
         },
         "features": feats,
     }

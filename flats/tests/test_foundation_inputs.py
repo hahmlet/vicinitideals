@@ -295,6 +295,29 @@ def test_hazard_facts_read_slides_liquefaction_and_flood() -> None:
     assert gone["slide_top"] is None and gone["slide_mapped"] is None and gone["flood_100"] is None
 
 
+def test_an_overview_value_outside_its_legend_is_unread_ground() -> None:
+    """The statewide overview's legend is 1 Low to 4 Very high (SLIDO-4.5
+    metadata, O-16-02); a footprint on a cell of value 0 off the detailed map
+    is not known to be low, so the landslide test is unread and the ground
+    class with it (FOLLOWUPS 202 point 6), never a quiet FIRM."""
+    have = set(fin.HAZARD_KEYS)
+    off_detail = [
+        _row("landslide_shallow", "outside", None, share=1.0),
+        _row("landslide_overview", "class", "0", None, 0.3),
+        _row("landslide_overview", "class", "2", "Moderate", 0.7),
+    ]
+    out = fin.hazard_facts(off_detail, have, scarp_within_100ft=False)
+    assert out["slide_top"] is None and out["susc_overview_unlisted_share"] == 0.3
+    assert "outside its legend" in out["slide_top_why"]
+    _g, unread, _pan = fin.ground_class({**NO_HAZARD, "slide_top": None, "soil_no_data": False})
+    assert "HAZ-SLIDE" in unread  # model_inputs then writes UNREAD, "not sorted"
+    # a Very high cell beside it still answers; the detailed map covering it all, too
+    hot = fin.hazard_facts([*off_detail, _row("landslide_overview", "class", "4", "Very high", 0.1)], have, scarp_within_100ft=False)
+    assert hot["slide_top"] is True
+    covered = fin.hazard_facts([_row("landslide_shallow", "class", "1", "Low"), _row("landslide_overview", "class", "0", None)], have, scarp_within_100ft=False)
+    assert covered["slide_top"] is False
+
+
 def test_nfhl_answers_flood_only_where_the_held_layer_does_not() -> None:
     unmapped = {"fema_zone": "not mapped", "flood_100": None}
     assert fin.with_nfhl(unmapped, [])["flood_100"] is None

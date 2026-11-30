@@ -894,6 +894,11 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
+        "pdx_flood_edge_wide": "",
+        "gresham_flood_edge": "",
+        "beaverton_flood_edge": "",
+        "oregon_city_flood_metro": "",
+        "gladstone_flood_metro": "",
     }
     import flats.score.screen as screened
 
@@ -977,6 +982,159 @@ def test_a_portland_lot_on_the_traced_flood_edge_is_a_closer_look() -> None:
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert got.reasons == (CLOSER_LOOK_RESOURCE,)
     assert "FEMA" in AREAS["pdx_flood_edge"].words and "survey" in AREAS["pdx_flood_edge"].words
+
+
+# --- the same edge past Portland's band, and in Gresham and Beaverton (FOLLOWUPS 202) ---
+
+#: key -> (jurisdiction, file, words the stored quote holds, EDGE_FT, HOW)
+EDGE_TRACES = {
+    "pdx_flood_edge_wide": (
+        "portland", "or/multnomah/portland/flood-edge-24-50-050-wide.geojson",
+        "the boundary of the special flood hazard area will be extended until it intercepts the elevation "
+        "contour equal to the base flood elevation", {20.0}, {"dem_trace"},
+    ),
+    "gresham_flood_edge": (
+        "gresham", "or/multnomah/gresham/flood-edge-5-0103.geojson",
+        "The Manager shall determine the exact location of the boundaries of the areas of special flood "
+        "hazards (for example, where there appears to be a conflict between a mapped boundary and actual "
+        "field conditions)", {20.0}, {"dem_trace"},
+    ),
+    "beaverton_flood_edge": (
+        "beaverton", "or/washington/beaverton/flood-edge-60-10-10.geojson",
+        "a site where a floodplain is unclear or lacks an established elevation", {7.0, 0.0},
+        {"dem_trace", "no_bfe_ring"},
+    ),
+}
+
+
+@pytest.mark.parametrize("key", sorted(EDGE_TRACES))
+def test_the_other_flood_edges_are_traced_the_same_way_and_say_so(key) -> None:
+    """Gresham (GDC 5.0103) and Beaverton (BDC 60.10.10.1-2) send a conflict
+    between FEMA's line and the ground to the city; Portland's 24.50.050
+    extension runs past the 1,000 ft band it was first traced in. Each is
+    traced as pdx_flood_edge is, a closer look, and the file says how; a
+    tracing on the 10 m DEM says so and carries its wider edge."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    city, file, said_words, edges, hows = EDGE_TRACES[key]
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.jurisdiction == city and area.file == file and area.red_ruling == ""
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite and "survey" in area.words
+    assert AREAS[key] is area and key not in BY_KEY
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"] and not doc.get("drawn")
+    src = doc["source"]
+    assert {"rule", "quote", "says", "traced", "mapped_area", "bfe", "ground", "tolerance_ft", "edge", "clip"} <= set(src)
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said and said_words in said
+    assert src["stats"]["low"] > 0 and src["stats"]["none"] == 0
+    assert ("10 m DEM only" in src["ground"]) == (src["stats"]["lidar"] == 0)
+    feats = doc["features"]
+    assert {f["properties"]["EDGE_FT"] for f in feats} == edges
+    assert {f["properties"]["HOW"] for f in feats} == hows
+    for f in feats[:300]:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    if key == "beaverton_flood_edge":
+        ring = [f for f in feats if f["properties"]["HOW"] == "no_bfe_ring"]
+        assert ring and {f["properties"]["RING_FT"] for f in ring} == {50.0}
+        assert "no_bfe_ring" in src
+
+
+#: The GREENs FOLLOWUPS 202 read as wrong (quadfit s2 lot shapes, EPSG:2913,
+#: to 0.1 ft): Gresham 1S3E10CA -12200, 4.5 ft off an AE line on ground
+#: below its BFE of 304 ft; Beaverton 1S116DA06200, ground 199.04 ft at an AE
+#: BFE of 199; 1S116AC05500 and 1S116AC05900 beside Zone A, which has no BFE;
+#: Portland 1S2E14DC -00100, 1,113 ft from FEMA's area, past the first band.
+EDGE_GREENS = {
+    "1S3E10CA  -12200": ("gresham", "gresham_flood_edge", (
+        "POLYGON ((7707759.2 671999.3, 7707723.6 672045.3, 7707686.6 672090.3, 7707648.4 672134.2, "
+        "7707988.9 672138.3, 7708046.8 672002.4, 7707759.2 671999.3))")),
+    "1S116DA06200": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7609744.3 670304.3, 7609708.9 670438.2, 7609904.3 670404, 7609918.4 670350.8, "
+        "7609744.3 670304.3))")),
+    "1S116AC05500": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7608032.3 671692.2, 7608085.6 671614.6, 7607964.7 671619.9, 7607971.8 671782, "
+        "7607973.3 671841.1, 7607973.3 671841.7, 7607973.3 671842.2, 7607973.4 671842.7, 7607973.5 671843.2, "
+        "7607973.7 671843.6, 7607973.9 671844.1, 7607974.1 671844.5, 7607974.4 671845, 7607974.7 671845.4, "
+        "7607975.1 671845.7, 7607975.5 671846.1, 7607975.9 671846.4, 7607976.3 671846.6, 7607976.7 671846.9, "
+        "7607977.2 671847.1, 7607977.7 671847.2, 7607978.2 671847.3, 7607978.7 671847.4, 7607979.2 671847.4, "
+        "7607979.7 671847.4, 7607980.2 671847.4, 7607980.7 671847.2, 7607981.2 671847.1, 7607981.7 671846.9, "
+        "7607982.1 671846.7, 7607982.6 671846.4, 7607983 671846.1, 7608088.2 671762.8, 7608032.3 671692.2))")),
+    "1S116AC05900": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7608096.2 671193.7, 7607964.3 671199.5, 7607962.8 671199.6, 7607961.3 671199.9, "
+        "7607959.9 671200.2, 7607958.5 671200.7, 7607957.1 671201.3, 7607955.8 671202.1, 7607954.5 671202.9, "
+        "7607953.4 671203.8, 7607954.2 671222.2, 7607947.3 671222.5, 7607950.7 671300.2, 7608100.6 671293.6, "
+        "7608096.2 671193.7))")),
+    "1S2E14DC  -00100": ("portland", "pdx_flood_edge_wide", (
+        "POLYGON ((7683582.3 667231.4, 7683466.6 667230.4, 7683468.9 667376.2, 7683586.6 667372.9, "
+        "7683582.3 667231.4))")),
+}
+
+
+@pytest.mark.parametrize("tlid", sorted(EDGE_GREENS))
+def test_the_flood_edge_greens_are_a_closer_look(tlid) -> None:
+    """Each was GREEN; each is reached by its city's traced flood edge, so
+    each is YELLOW, never RED. Another city's lot, or one with no shape:
+    nothing."""
+    import shapely
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+
+    city, key, wkt = EDGE_GREENS[tlid]
+    on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
+    assert key in traced_permits_on(on) and open_space_on(on) == ()
+    assert traced_permits_on({**on, "jurisdiction": "tualatin"}) == ()
+    assert traced_permits_on(row(jurisdiction=city)) == ()
+    facts = lot_from_row(on).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+
+
+@pytest.mark.parametrize(("key", "file", "where", "fields", "says"), [
+    (
+        "oregon_city_flood_metro", "or/clackamas/oregon-city/17.42-metro-flood.geojson", "FEMA=1 OR FLOOD96=1",
+        {"FEMA", "FLOOD96", "FEMA+FLOOD96"},
+        "the water quality and flood management areas maps",
+    ),
+    (
+        "gladstone_flood_metro", "or/clackamas/gladstone/17.29-metro-flood.geojson", "FLOOD96=1",
+        {"FLOOD96", "FEMA+FLOOD96"},
+        "Flood management areas also include lands that have physical or documented evidence of flooding "
+        "within recorded history, including areas of inundation for the February 1996 flood",
+    ),
+])
+def test_oregon_city_and_gladstone_take_metro_s_1996_flood_map(key, file, where, fields, says) -> None:
+    """OCMC 17.42.020.B and GMC 17.29.030(3) put the February 1996 flood (and,
+    in Oregon City, the water quality and flood management areas maps) in the
+    flood management area; quadfit measured FEMA's line alone. Each file is
+    Metro's Title 3 layer as published, EDGE_FT 0; Gladstone's only its 1996
+    flood, the part the section names."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.file == file and area.red_ruling == ""
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    src = doc["source"]
+    assert "Title_3_Land" in src["layer"] and src["where"].startswith(where)
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said and says in said
+    feats = doc["features"]
+    assert {f["properties"]["FIELDS"] for f in feats} == fields
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
 
 
 # --- Gresham Development Code Article 5 (FOLLOWUPS 222, read 2026-11-28) ---
