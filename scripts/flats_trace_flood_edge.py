@@ -33,6 +33,20 @@ How (all choices lean toward more of the lot being in the flood area):
   levee for one, is not reached, and a creek's upstream BFE does not run
   down its valley.
 
+Other cities (FOLLOWUPS 202, 2026-11-29): Gresham (GDC 5.0103) and Beaverton
+(BDC 60.10.10.2) send the same conflict, "a mapped boundary and actual field
+conditions", to the city, which sets the boundary from the flood study's
+elevations; the same trace is the closer look there.  ``--name``, ``--place``,
+``--rule``, ``--quote`` and ``--says`` write the city's own words into the
+file, and ``--zoning`` is that city's quadfit zoning (or any part of it: the
+trace is clipped to it, so a city can be run in pieces and the pieces' files
+merged).  ``--no-bfe-ring-ft`` adds, beside the trace, a ring that wide round
+every mapped Zone A and AO polygon, for a code that asks for an engineer's
+base flood elevation wherever FEMA gives none (Beaverton 60.10.10.2: "a site
+where a floodplain is unclear or lacks an established elevation"): there
+the ground cannot settle the edge, so the ring is the closer look; its
+features say ``HOW`` ``no_bfe_ring``.
+
 Run on the scan host where quadfit's raw layers live; light (nice 19).
 """
 
@@ -150,6 +164,17 @@ def main() -> int:
     ap.add_argument("--cell-m", type=float, default=2.0)
     ap.add_argument("--edge-ft", type=float, default=7.0)
     ap.add_argument("--samples", help="also write the boundary samples here (.npz)")
+    ap.add_argument("--name", default="portland_flood_edge_24_50_050", help="the FeatureCollection's name")
+    ap.add_argument("--place", default="Portland", help="the city, in the file's own words")
+    ap.add_argument("--rule", default="PCC 24.50.050 flood hazard area edge extension")
+    ap.add_argument("--quote", default="or/multnomah/portland/24.50.txt#L155", help="the stored code line it rests on")
+    ap.add_argument(
+        "--says",
+        default="the boundary of the special flood hazard area will be extended until it intercepts the elevation contour equal to the base flood elevation",
+        help="words found verbatim at --quote",
+    )
+    ap.add_argument("--window-cells", type=int, default=1024, help="grid cells per window side (smaller: less memory)")
+    ap.add_argument("--no-bfe-ring-ft", type=float, default=0.0, help="ring round mapped Zone A/AO (0: none)")
     args = ap.parse_args()
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
@@ -159,7 +184,7 @@ def main() -> int:
 
     z = pq.read_table(args.zoning, columns=["wkb"]).column("wkb").to_pylist()
     city = shapely.union_all(shapely.make_valid(shapely.from_wkb(z))).buffer(300)
-    log("portland area sq mi", round(city.area / 5280**2, 1))
+    log(args.place, "area sq mi", round(city.area / 5280**2, 1))
     sf = json.loads(Path(args.sfha).read_text())["features"]
     geoms = shapely.make_valid(np.array([shape(f["geometry"]) for f in sf]))
     near = shapely.intersects(geoms, city.buffer(args.band_ft))
@@ -167,7 +192,7 @@ def main() -> int:
     props = [f["properties"] for f, k in zip(sf, near) if k]
     tree = shapely.STRtree(geoms)
     U = shapely.union_all(geoms)
-    log("sfha features near portland", len(geoms))
+    log("sfha features near", args.place, len(geoms))
     band = U.buffer(args.band_ft).difference(U).intersection(city)
     reach = city.buffer(args.band_ft)
 
@@ -233,7 +258,7 @@ def main() -> int:
 
     # windows over the band, UTM 2 m grid aligned to whole windows; each is filled with a margin
     # wider than the band, so flood ground entering it from a neighbour's mapped area is reached
-    cell, n = args.cell_m, 1024
+    cell, n = args.cell_m, args.window_cells
     marg = int(math.ceil(args.band_ft / FT_PER_M / cell)) + 40
     N = n + 2 * marg
     band_u = stransform(to_utm.transform, band)
@@ -353,20 +378,40 @@ def main() -> int:
             },
             "geometry": mapping(shapely.set_precision(cf, 1.0)),
         })
+    if args.no_bfe_ring_ft > 0:
+        # Zone A / AO: FEMA states no base flood elevation, so the code's engineer sets one; the
+        # ring round the mapped polygon is where the ground cannot say which side a lot is on
+        nob = [g for g, p in zip(geoms, props) if p.get("FLD_ZONE") in ("A", "AO")]
+        if nob:
+            ring = shapely.union_all(nob).buffer(args.no_bfe_ring_ft).difference(U).intersection(city)
+            for c in shapely.get_parts(ring):
+                if c.is_empty or c.area < 1:
+                    continue
+                feats.append({
+                    "type": "Feature",
+                    "properties": {
+                        "EDGE_FT": 0.0, "HOW": "no_bfe_ring", "ZONES": "A,AO", "BFE_FROM": "none",
+                        "BFE_FT_MAX": None, "AREA_SQFT": round(c.area), "REACHES_BAND_EDGE": False,
+                        "RING_FT": args.no_bfe_ring_ft,
+                    },
+                    "geometry": mapping(shapely.set_precision(c, 1.0)),
+                })
     doc = {
         "type": "FeatureCollection",
-        "name": "portland_flood_edge_24_50_050",
+        "name": args.name,
         "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::2913"}},
         "source": {
-            "rule": "PCC 24.50.050 flood hazard area edge extension",
-            "quote": "or/multnomah/portland/24.50.txt#L155",
-            "says": "the boundary of the special flood hazard area will be extended until it intercepts the elevation contour equal to the base flood elevation",
+            "rule": args.rule,
+            "quote": args.quote,
+            "says": args.says,
             "traced": f"{date.today().isoformat()} by scripts/flats_trace_flood_edge.py",
-            "mapped_area": f"FEMA NFHL special flood hazard area as quadfit holds it ({Path(args.sfha).name}, {len(geoms)} features near Portland)",
+            "mapped_area": f"FEMA NFHL special flood hazard area as quadfit holds it ({Path(args.sfha).name}, {len(geoms)} features near {args.place})",
             "bfe": f"NFHL MapServer layer 16 BFE lines ({len(lines)}, units {sorted(map(str, units))}); static BFE for AH; boundary ground where FEMA gives none",
             "ground": "USGS 1 m lidar DEM (lowest of each 2 x 2 m block), 10 m DEM where no lidar",
             "tolerance_ft": {"lidar": args.tol_ft, "coarse": args.tol_coarse_ft},
             "band_ft": args.band_ft, "cell_m": cell, "stats": stats,
+            "clip": f"{Path(args.zoning).name} ({len(z)} polygons), grown 300 ft",
+            **({"no_bfe_ring_ft": args.no_bfe_ring_ft} if args.no_bfe_ring_ft > 0 else {}),
             "edge": f"each feature's EDGE_FT {args.edge_ft} is one 2 m grid cell: the traced edge is good to a cell; outlines are grown 4 ft and holes filled before a 3.5 ft simplify, on a 1 ft grid",
         },
         "features": feats,
