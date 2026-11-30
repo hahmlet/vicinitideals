@@ -932,6 +932,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
         "west_linn_river_protection": "",
+        "sandy_fsh_overlay": "",
         "pdx_flood_edge_wide": "",
         "gresham_flood_edge": "",
         "beaverton_flood_edge": "",
@@ -1607,6 +1608,88 @@ def test_sandy_s_flood_area_is_carved_like_washington_county(quadfit_specs) -> N
     assert entry["kind"] == "ruling" and entry["scope"] == {"county": "clackamas", "city": "sandy"}
     # Steph confirmed the coordinator's call in chat 2026-11-29 ("Red (Recommended)").
     assert entry["source"].startswith("Steph 2026-11-29")
+
+
+SANDY_FSH_FILE = "or/clackamas/sandy/fsh-overlay-17-60.geojson"
+
+
+def test_sandy_s_fsh_overlay_is_the_city_layer_and_held_as_a_closer_look() -> None:
+    """SDC 17.60.10: the chapter regulates lots the FSH Overlay District
+    reaches, and its restricted development areas take a house or a duplex,
+    not the fourplex (overlays-204, FOLLOWUPS 204). The file is the city's
+    zoning-map layer as published, EDGE_FT 0. No ruling makes it RED."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "sandy_fsh_overlay"]
+    assert area.jurisdiction == "sandy" and area.file == SANDY_FSH_FILE
+    assert area.red_ruling == ""
+    assert "17.60.10" in area.cite and "17.60.40 B.7" in area.cite and "17.60.60" in area.cite
+    doc = json.loads((AREAS_ROOT / SANDY_FSH_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    said = " ".join(store.quote(src["quote"]).split())
+    assert src["says"] in said
+    assert "Zoning_Web_Map_WFL1/FeatureServer/5" in src["layer"] and src["count"] == 18
+    sec = "or/clackamas/sandy/17.60"
+    assert "No development shall occur within the FSH overlay district" in store.quote(f"{sec}/17.60.10.txt#L18")
+    assert "Permitted uses within restricted development areas are limited" in store.quote(
+        f"{sec}/17.60.20.txt#L32"
+    )
+    assert "single-family residence or duplex" in store.quote(f"{sec}/17.60.20.txt#L60")
+    assert "completely outside restricted development areas" in store.quote(f"{sec}/17.60.40.txt#L62")
+    assert "or deny" in store.quote(f"{sec}/17.60.60.txt#L4")
+    feats = doc["features"]
+    assert len(feats) == 18 and {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    acres = sum(shape(f["geometry"]).area for f in feats) / 43_560
+    assert 480 < acres < 500
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_a_sandy_lot_the_fsh_overlay_reaches_is_a_closer_look_and_never_green() -> None:
+    """A Sandy lot any part of which the overlay reaches: YELLOW, never RED.
+    Another city's lot on the same ground, or a Sandy lot well clear: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / SANDY_FSH_FILE).read_text(encoding="utf-8"))
+    key = "sandy_fsh_overlay"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "sandy")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    part = max(getattr(whole, "geoms", [whole]), key=lambda q: q.area)
+    p = part.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert key in traced_permits_on(lot(inside))
+    assert key not in traced_permits_on(lot(inside, jurisdiction="estacada"))
+    # A lot only its corner reaches is still reached: 17.60.10 regulates any
+    # lot not entirely outside the district.
+    bx = part.exterior.coords[0]
+    corner = box(bx[0] - 99, bx[1] - 99, bx[0] + 1, bx[1] + 1)
+    assert corner.intersects(whole) and not corner.within(whole)
+    assert key in traced_permits_on(lot(corner))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert not whole.intersects(far)
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(lot(inside)).facts
+    assert key in facts.resource_permits
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
 @pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])

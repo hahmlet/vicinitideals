@@ -326,6 +326,9 @@ state:
       cite: flats/provenance/docs/or/clackamas/wilsonville/4/4.171.txt#L105
       quote: "Demolition or alteration of any structure, or any change in any site or object which has been designated as a cultural resource, is prohibited unless it is determined"
     estacada:
+      # overlays-204 (FOLLOWUPS 204, 2026-11-30): the city publishes no inventory
+      # (city site, ArcGIS org, the 2024 Comprehensive Plan searched); the state's
+      # SHPO list places the lots it names.
       reading: doubtful
       why: >-
         Estacada's committee reviews demolishing a resource on the city's inventory, but
@@ -389,6 +392,12 @@ state:
       # read. Designations are listed in the Comprehensive Plan's Community
       # Development Plan and on an official landmark map (16.166.030(C), L99-L101);
       # neither is published, so no list is held and no lot is placed.
+      # overlays-204 (FOLLOWUPS 204, 2026-11-30) looked again: the city site, its
+      # ArcGIS org and web maps and the 2040 Comprehensive Plan
+      # hold no designated list or landmark map. The 1989 cultural resource survey
+      # is an inventory, not a designation (16.166.020(B) applies 16.168 to
+      # designated landmarks only), and its entries are on the state's SHPO list
+      # (flats/config/historic/state), which already places them.
       reading: protected
       why: >-
         Sherwood's Landmarks Advisory Board decides a designated landmark's demolition

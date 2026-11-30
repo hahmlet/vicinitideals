@@ -49,7 +49,12 @@ notes: >-
   setbacks) are those "shown on the City of Sandy Zoning Map"
   (sdc.17.60.txt#L141) and no tracing of them is held, so that tightening is
   NOT MEASURED. It is a gap, not a reading: nothing here guesses the
-  restricted area.
+  restricted area. Closed by a hold since overlays-204 (FOLLOWUPS 204,
+  2026-11-30): the restricted development areas lie "within the FSH overlay
+  district" (17.60/17.60.20.txt#L8), and the district as the city's layer
+  draws it is held (flats/rules/resource_overlays.py, sandy_fsh_overlay), so
+  every lot that could carry restricted area, and so the tighter formula, is
+  YELLOW, never GREEN.
 
   THE FLOOD BAN IS READ AND CARVED RED (FOLLOWUPS 232, 2026-11-29). 17.60
   permits "No new residential structures ... with the exception of
@@ -665,8 +670,24 @@ defaults:
 # - Density rounding (17.30.20 D) and the 1.5 times density transfer from
 #   flood and slope restricted areas (17.30.20 B).
 # - Vision clearance (17.74.30, 17.98.110), measured from curb lines.
-# - Overlays: Flood Slope Hazard and Cultural and Historic Resource: not held
-#   by FLATS for Sandy. The Specific Area Plan overlay (Bornstedt Village,
+# - Overlays. Flood and Slope Hazard (17.60): HELD since overlays-204
+#   (FOLLOWUPS 204, 2026-11-30) from the city's FSH Overlay layer
+#   (Zoning_Web_Map_WFL1 layer 5, 18 polygons, 489 acres): a lot the district
+#   reaches needs City approval (Type II after a site study, Type III
+#   otherwise) and its restricted development areas take only a house or a
+#   duplex, so it is a closer look, YELLOW (resource_overlays.py,
+#   sandy_fsh_overlay); FEMA's flood area inside it is carved RED apart.
+#   Hillside Development (17.56, read 2026-11-30): it applies to slopes over
+#   25 percent and the land 25 ft from their top and toe (17.56.10,
+#   17.56.30.A), and its one clear and objective bar, "No development ...
+#   within areas with slopes greater than 25 percent" (17.56.50.C.1.a), the
+#   slope screen already meets (ground over 15 percent is off the building and
+#   court, flats/config/slope.yaml); the rest is the studies 17.56 asks for.
+#   The city's hillside map is not published as a layer. Cultural and
+#   Historic Resource (17.62): a designation is a zone change (17.62.20), the
+#   city publishes no list and its zoning layer carries no CHR code;
+#   flats/config/historic/protection.yaml reads Sandy protected and the
+#   state's SHPO list places the lots it names. The Specific Area Plan overlay (Bornstedt Village,
 #   17.54) IS held since 2026-10-31: its row-house lot widths, inside the line
 #   traced from the 2026 zoning map (drawn_areas). Its access rules add
 #   nothing the zones do not already ask: lots under 40 ft of frontage take

@@ -354,12 +354,22 @@ defaults:
 #   the statewide wetland layer FLATS already applies is the same map.
 # - Historic Resources overlay (16.48, L3099-L3125): it applies to
 #   structures on the city's inventory of historic structures, which is a
-#   list of buildings, not a map of lots. Not screened.
+#   list of buildings, not a map of lots. The city publishes no inventory
+#   (searched 2026-11-30, FOLLOWUPS 204: the 2024 comprehensive plan, the
+#   city site and its ArcGIS org); flats/config/historic/protection.yaml
+#   reads Estacada "doubtful" and the state's SHPO list places the lots it
+#   names. Not screened beyond that.
 # - Airport Safety and Compatibility overlay (16.54): housing is prohibited
 #   in the runway protection zone, limited in approach surfaces (1 to 4 units
 #   an acre, L3534 and note 8 at L3563) and barred in the transitional
-#   surface (note 12, L3577). No map of the zones is stored. HUMAN_TODO 30. Until then a lot
-#   inside them is not detected.
+#   surface (note 12, L3577). No published map draws the zones (HUMAN_TODO
+#   30). HELD since overlays-204 (FOLLOWUPS 204, 2026-11-30):
+#   drawn_areas.airport_safety_overlay builds the runway protection zone,
+#   approach surface, a bound on the transitional surface and the 5,000 ft
+#   direct impact area from 16.08.010's definitions on the FAA's runway
+#   polygon, grown 25 ft, and answers estacada_airport_overlay, the
+#   qualified_by on quadplex_allowed in every zone that opens; a lot inside
+#   or cut is YELLOW, never GREEN.
 # - Public-utility-easement width on a side line (greater than 5 ft when an
 #   easement exists there, L848): the width is on the plat, not on any county
 #   map, and flats/config/easements.yaml takes only street yards on Steph's
@@ -401,6 +411,14 @@ zones:
       value: true
       cite: Estacada EMC 16.32.020, fourplex and commonwall dwellings permitted outright
       quote: "or/clackamas/estacada/16.32/16.32.020.txt#L15,L17"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
     min_lot_sqft:
       per_dwelling: 2500
       cite: Estacada EMC 16.32.040 (A), duplex, triplex or fourplex 2,500 square feet per dwelling unit
@@ -484,6 +502,14 @@ zones:
       value: true
       cite: Estacada EMC 16.37.020, fourplex and commonwall dwellings permitted outright
       quote: "or/clackamas/estacada/16.37/16.37.020.txt#L41,L45"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
     min_lot_sqft:
       per_dwelling: 2500
       cite: Estacada EMC 16.37.060 (A), triplex or fourplex 2,500 square feet per dwelling unit
@@ -590,6 +616,14 @@ zones:
       value: false
       cite: Estacada EMC 16.24.020 and 16.24.030 (A), a fourplex on one lot is only the R-2 conditional use (16.20.030 (B)); commonwall dwellings and five-unit multi-family are outright
       quote: "or/clackamas/estacada/emc.16.zones.txt#L444,L606"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
       variants:
         - value: true
           when: [unit_lots]
@@ -698,6 +732,14 @@ zones:
       value: false
       cite: Estacada EMC 16.20.020 and 16.20.030 (B), triplex and commonwall up to three units are outright; middle housing with four dwelling units is a conditional use
       quote: "or/clackamas/estacada/emc.16.zones.txt#L426,L428,L444"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
       variants:
         - value: true
           when: [conditional_use]
@@ -724,6 +766,14 @@ zones:
       value: false
       cite: Estacada EMC 16.25.020, a triplex, fourplex or three-plus-unit commonwall row is outright only within 200 feet of Eagle Creek Road, Hinman Road or a major collector or higher street
       quote: "or/clackamas/estacada/16.25/16.25.020.txt#L17"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
       variants:
         - value: true
           when: [near_named_street_200ft]
@@ -832,6 +882,14 @@ zones:
       value: false
       cite: Estacada EMC 16.26.020 (D), a fourplex is outright only if no ground floor residential fronts Broadway, Main or OR 224, none sits south of OR 224, and density is at least sixteen units an acre
       quote: "or/clackamas/estacada/16.26/16.26.020.txt#L11,L13-L14,L16"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
       variants:
         - value: true
           when: [inside_mapped_use_area]
@@ -967,6 +1025,14 @@ zones:
       value: false
       cite: Estacada EMC 16.28.030, multi-family dwelling, triplex or fourplex is a conditional use
       quote: "or/clackamas/estacada/16.28/16.28.030.txt#L33"
+      qualified_by:
+        # overlays-204 (FOLLOWUPS 204, 2026-11-30): in or near Valley View
+        # Airport's safety overlay (drawn_areas.airport_safety_overlay, built
+        # from the code's surface definitions) housing is barred, capped or
+        # limited by an unstated rule; an inside or cut lot is held.
+        fact: estacada_airport_overlay
+        cite: EMC 16.54.050 Table 1 (Residential N in the runway protection zone, L in the approach surface and the airport direct impact area, P in the secondary impact area; L is allowed only under limited circumstances described under the corresponding number, and the direct impact area's L has none) and its notes 1 (no structures in the runway protection zone), 7 and 8 (residential outside approach surfaces unless no practicable alternative; 1, 2 and 4 units an acre within 500, 1,500 and 3,000 ft of the zone's outer edge) and 12 (no residential use in the transitional surface); the areas are defined at 16.08.010, quoted on drawn_areas.airport_safety_overlay
+        quote: "or/clackamas/estacada/16.54/16.54.050.txt#L9,L12,L27,L45,L47,L64"
       variants:
         - value: true
           when: [conditional_use]
@@ -1143,6 +1209,39 @@ drawn_areas:
       kept (29 of them small enough, at or under 10,890 sq ft, for four
       homes to reach sixteen an acre). Lots touching Currin or Acacia are
       dropped for 16.26.040 (H)(2), whose access plan is not stored.
+
+  airport_safety_overlay:
+    condition: estacada_airport_overlay
+    zones: [C-2, CMU, R-3, R-2, NCR, D, C-1]
+    file: or/clackamas/estacada/asc-airport-overlay-hold.geojson
+    source: >-
+      Built 2026-11-30 (overlays-204, drawn: true) from 16.08.010's
+      definitions on the FAA ADDS polygon of Valley View's runway 16/34
+      (OBJECTID 12640, 3,780 by 32 ft, asphalt): the primary surface 200 ft
+      past each end and 250 ft wide (a utility runway); the runway protection
+      zone 1,000 ft long, 250 to 700 ft wide; the approach surface 5,000 ft
+      long, 250 to 1,250 ft wide; a bound on the transitional surface (the
+      primary and approach surfaces grown 1,050 ft, the run of a 7:1 slope to
+      the 150 ft horizontal surface); and the direct impact area within
+      5,000 ft of the runway. Every part is grown 25 ft because the runway
+      ends come off the FAA's polygon, not a survey. Drawn provenance in the
+      file's source block. No published map draws the overlay (the city's
+      zoning map is January 2023, before Ord. 2023-007; HUMAN_TODO 30).
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L42,L466-L468"
+    cite: EMC 16.08.010 (airport direct impact area; Valley View Airport runway protection zone; approach, primary and transitional surfaces); 16.54.050 Table 1 and notes 1, 7, 8, 12 (quoted on quadplex_allowed's qualified_by)
+    note: >-
+      Inside the overlay a dwelling is barred in the runway protection zone
+      and the transitional surface, capped at 1 to 4 units an acre in the
+      approach surface, and in the direct impact area allowed only under
+      limited circumstances the table's key sends to a numbered note the
+      Residential row does not carry, so the limit there is unread. None of
+      it is measured, so a lot at least 90 percent inside is held YELLOW with
+      FACT-ESTACADA-AIRPORT-OVERLAY, one the edge cuts is unanswered and
+      held the same way, and one at most 10 percent inside is out (a plan on
+      its inside piece is DISTRICT-EDGE). The secondary impact area
+      (5,000-10,000 ft) permits housing; the horizontal and conical surfaces
+      limit height at 150 ft over the airport and allow 35 ft above ground
+      where terrain is higher (16.54.030(B)), over the pod's height.
 
 # Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).
 clear_vision:
