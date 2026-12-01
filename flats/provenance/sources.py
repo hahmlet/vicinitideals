@@ -79,6 +79,7 @@ OFFICIAL: frozenset[str] = frozenset(
         "ci.oswego.or.us",
         "cityoffairview-or.gov",
         "troutdaleoregon.gov",
+        "oregonmetro.gov",  # Metro, the regional government (Metro Code 3.08)
         "ci.wood-village.or.us",  # redirects to woodvillageor.gov
         "woodvillageor.gov",
         "milwaukieoregon.gov",
