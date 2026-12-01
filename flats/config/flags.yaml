@@ -1415,7 +1415,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ALLEY_STREET]
   SINGLE-HOUSE-SETBACKS:
-    description: "The plan fits at the quadplex table's setbacks (Troutdale TDC 3.130.B) but not at the deeper single-house front and rear yards (3.130.A: front 20, rear 15 or 20) the code may also owe: 8.120.B.1.a.ii holds a triplex or quadplex to 'All other clear and objective development standards that apply to detached single-family dwellings in the same zone (including ... minimum and maximum setbacks ...), unless those standards conflict with this Code'. Whether the quadplex table conflicts with, and so displaces, the single-house one is open. Steph 2026-11-30 (rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow): a lot that passes only on the quadplex figures is YELLOW, never GREEN, the 2026-11-05 Troutdale parking precedent"
+    description: "The plan fits at the quadplex table's setbacks (Troutdale TDC 3.130.B) but not at the deeper single-house front and rear yards (3.130.A: front 20, rear 15 or 20) the code may also owe: 8.120.B.1.a.ii holds a triplex or quadplex to 'All other clear and objective development standards that apply to detached single-family dwellings in the same zone (including ... minimum and maximum setbacks ...), unless those standards conflict with this Code'. Whether the quadplex table conflicts with, and so displaces, the single-house one is open. Steph 2026-11-30 (rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow): a lot that passes only on the quadplex figures is YELLOW, never GREEN, the 2026-11-05 Troutdale parking precedent. In MDR (TC) the same reading asks 20 ft of frontage where the quadplex table asks 16 (3.130.A L12 against 3.130.B L42); a lot that meets 16 and not 20 is held here too (coordinator 2026-11-30, rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow)"
     kind: categorical
     risk: possible
     severity: 4
@@ -1423,7 +1423,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Ask whether 3.130.B conflicts with 3.130.A under 8.120.B.1.a.ii; until then plan the building and court at the single-house front and rear yards, or plat the lot as townhouses (8.130, 3.130.C), which owe no single-house yard"
+    path: "Ask whether 3.130.B conflicts with 3.130.A under 8.120.B.1.a.ii; until then plan the building and court at the single-house front and rear yards (and, in MDR (TC), on 20 ft of frontage), or plat the lot as townhouses (8.130, 3.130.C), which owe no single-house yard"
     priority: next
     status: pending
     approved_by: null

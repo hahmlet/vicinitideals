@@ -880,8 +880,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -1069,8 +1074,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -1258,8 +1268,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -1447,8 +1462,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -1624,8 +1644,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -1819,8 +1844,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'
@@ -2036,8 +2066,13 @@ zones:
       # substitute, so
       # the check fails, RED. Set where 18.280 binds rowhouse development
       # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
-      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
-      # instead, so it is a possible false RED, never a false GREEN.
+      # TMU (18.280.020.C). Steph 2026-11-30: the apartment election
+      # (18.280.020.A, L7) is not the pod's path, and Bridgeport Village
+      # (18.620, which asks the same 48 sq ft porch, 18.620.080.txt L17) and
+      # the River Terrace Boulevard frontages stay RED (rulings.yaml
+      # 2026-11-30-tigard-no-apartment-election, 2026-11-30-tigard-plan-district-
+      # porch-red); the coordinator: the building has no balcony (2026-11-30-
+      # tigard-no-balcony-substitute).
       value: 48
       cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
       retrieved: '2026-11-30'

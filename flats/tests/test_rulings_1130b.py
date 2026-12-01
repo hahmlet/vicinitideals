@@ -271,3 +271,73 @@ def test_every_new_reason_and_flag_is_registered() -> None:
     text = (ROOT / "app" / "api" / "routers" / "ui_flats.py").read_text(encoding="utf-8")
     for reason in (CLOSER_LOOK_SINGLE_HOUSE_SETBACKS, FRONT_YARD_AVERAGING, CLOSER_LOOK_ALLEY_STREET):
         assert f'"{reason}":' in text
+
+
+# --- the lane's follow-up answers, 2026-11-30 ----------------------------------------
+
+DOCS = ROOT / "flats" / "provenance" / "docs" / "or"
+
+
+def _line(rel: str, n: int) -> str:
+    return (DOCS / rel).read_text(encoding="utf-8").splitlines()[n - 1]
+
+
+@pytest.mark.parametrize("zone", ["MUC", "MUR", "RES-D", "RES-E"])
+def test_tigard_s_apartment_election_is_not_the_pod_s_path(corpus, zone) -> None:  # noqa: F811
+    # Q1, Steph 2026-11-30: 18.280.020.A's election of 18.230 is not taken;
+    # where apartments are allowed the porch still binds, so the lot stays RED.
+    assert "elect to apply the standards of Chapter 18.230" in _line(
+        "washington/tigard/18.280/18.280.020.txt", 7
+    )
+    assert corpus.resolve(TIGARD, zone).get("front_porch_min_sqft") == 48
+    ruled = entry("2026-11-30-tigard-no-apartment-election")
+    assert ruled.source.startswith("Steph 2026-11-30") and ruled.scope.city == "tigard"
+
+
+def test_tigard_s_plan_districts_stay_red_on_the_porch(corpus) -> None:  # noqa: F811
+    # Q2, Steph 2026-11-30: Bridgeport Village (MUC) and the River Terrace
+    # Boulevard frontages keep the porch; Bridgeport asks one itself.
+    assert "porches that are at least 48 square feet" in _line(
+        "washington/tigard/18.620/18.620.080.txt", 17
+    )
+    assert "rowhouse" in _line("washington/tigard/18.640/18.640.060.txt", 29)
+    assert corpus.resolve(TIGARD, "MUC").get("front_porch_min_sqft") == 48
+    got = run(facts(), rules(front_porch_min_sqft=48))
+    assert got.colour is Colour.red
+    ruled = entry("2026-11-30-tigard-plan-district-porch-red")
+    assert ruled.source.startswith("Steph 2026-11-30") and ruled.scope.city == "tigard"
+    balcony = entry("2026-11-30-tigard-no-balcony-substitute")
+    assert balcony.source.startswith("coordinator call 2026-11-30")
+
+
+def test_troutdale_mdr_town_center_holds_the_single_house_frontage(corpus) -> None:  # noqa: F811
+    # Q5, coordinator 2026-11-30: 3.130.A prints 20 ft in MDR (TC), 3.130.B 16.
+    assert _line("multnomah/troutdale/3/3.130.txt", 12).split()[-6:] == ["20", "20", "20", "20", "N/A", "20"]
+    assert _line("multnomah/troutdale/3/3.130.txt", 42).split()[-6:] == ["20", "20", "20", "16", "N/A", "20"]
+    tc = corpus.resolve(TROUTDALE, "MDR", ("troutdale_town_center",))
+    assert tc.get("min_frontage_ft") == 16
+    assert setback_doubts(tc)["min_frontage_ft"] == 20.0
+    # Outside the Town Center the two tables agree: nothing to raise.
+    assert "min_frontage_ft" not in setback_doubts(corpus.resolve(TROUTDALE, "MDR"))
+    # The townhouse plat owes no single-house figure.
+    plat = corpus.resolve(TROUTDALE, "MDR", ("unit_lots", "troutdale_town_center"))
+    assert plat.get("min_frontage_doubt_ft") is None
+    ruled = entry("2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow")
+    assert ruled.source.startswith("coordinator call 2026-11-30")
+
+
+def test_the_raised_rules_lift_the_frontage_too() -> None:
+    from flats.ingest.quadfit import _Raised
+
+    @dataclasses.dataclass(frozen=True)
+    class R:
+        value: object
+
+    @dataclasses.dataclass(frozen=True)
+    class Z:
+        values: dict
+
+    base = SimpleNamespace(resolve=lambda *a, **k: Z({"min_frontage_ft": R(16), "setback_front_ft": R(10)}))
+    got = _Raised(base, {"min_frontage_ft": 20.0}).resolve("x")
+    assert got.values["min_frontage_ft"].value == 20.0
+    assert got.values["setback_front_ft"].value == 10

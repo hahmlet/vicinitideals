@@ -4810,13 +4810,12 @@
     porch check (front_porch_sqft) fails against the pod's none and no
     zoning relief reaches it, RED on every lot whose rowhouse path is the
     one screened -- in Tigard that is every lot in those zones, on one lot
-    or on unit lots. Not set in MU-CBD or TMU (18.280.020.C). Recorded, not
-    taken: a balcony on the entrance facade may substitute (18.280.040.I.1-4)
-    and the design states none; an applicant may elect the apartment
-    standards (18.230) where apartments are allowed (18.280.020.A), a branch
-    the screen does not take; Bridgeport Village (MUC, 18.620) and River
-    Terrace Boulevard facades (18.640.060.B) may displace the chapter, so a
-    lot there is a possible false RED. Before it, those lots were GREEN with
+    or on unit lots. Not set in MU-CBD or TMU (18.280.020.C). The three
+    branches this lane recorded are settled: the apartment election is not
+    the pod's (2026-11-30-tigard-no-apartment-election), Bridgeport Village
+    and the River Terrace Boulevard frontages stay RED
+    (2026-11-30-tigard-plan-district-porch-red), and the building has no
+    balcony to substitute (2026-11-30-tigard-no-balcony-substitute). Before it, those lots were GREEN with
     the porch unread (tigard.yaml NOT ENCODED note). Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml, flats/rules/fields.py]
@@ -4846,7 +4845,9 @@
     ALLEY-AS-STREET (CLOSER_LOOK_ALLEY_STREET). A private drive on a tract
     was already a street here (private_drives, street true), read in full,
     and a shared driveway on an easement is screened both ways with the
-    worse kept; both are left as they were. Not live until released.
+    worse kept; both are left as they were. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/clackamas/happy-valley.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
 - id: 2026-11-30-alley-as-street-yellow-wood-village
@@ -4935,9 +4936,14 @@
     (CLOSER_LOOK_SINGLE_HOUSE_SETBACKS) where that second screen is not
     GREEN, or was not fitted on FLATS' own envelope. HDR has no single-house
     column (N/A) and HDR (TC) prints the same front and rear in both tables,
-    so neither is touched. Recorded, not taken: MDR (TC)'s single-house
-    frontage (20 ft) is wider than its quadplex one (16 ft), a lot dimension
-    the same clause may reach. Not live until released.
+    so neither is touched. MDR (TC)'s single-house frontage (20 ft against
+    the quadplex 16) rides the same second screen
+    (2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow, a coordinator
+    call). Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
 - id: 2026-11-30-wilsonville-front-yard-averaging-flag
@@ -4966,3 +4972,96 @@
     taken. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml, flats/rules/fields.py, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+- id: 2026-11-30-tigard-no-apartment-election
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    "An applicant may elect to apply the standards of Chapter 18.230,
+    Apartments, when proposing rowhouse development in base zones where
+    apartment development is allowed" (TDC 18.280.020.A,
+    tigard/18.280/18.280.020.txt#L7). The apartment standards ask no porch.
+    Is that path open to the pod, so a lot where apartments are allowed
+    escapes the rowhouse porch (2026-11-30-tigard-rowhouse-porch-red)?
+  ruling: >-
+    No: the apartment path is not available for the pod; those lots stay RED.
+  effect: >-
+    None in config: the screen never took the election, so
+    front_porch_min_sqft 48 stands in every zone 18.280.020.A names and the
+    lot is RED on the porch. Settles the first branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+- id: 2026-11-30-tigard-plan-district-porch-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+  question: >-
+    Bridgeport Village's standards apply "In addition to other applicable
+    standards of this title" to "all development located within the
+    Bridgeport Village Plan District" (TDC 18.620.020,
+    tigard/18.620/18.620.020.txt#L5,L11), and River Terrace Boulevard's to
+    "all apartment, rowhouse, and small form residential development" on lots
+    abutting it (18.640.060, 18.640/18.640.060.txt#L7,L29). Do they displace
+    the rowhouse porch, so a lot there is not RED on it?
+  ruling: >-
+    No: Bridgeport Village and the River Terrace Boulevard frontages stay RED.
+  effect: >-
+    None in config: front_porch_min_sqft 48 stands on those lots (MUC for
+    Bridgeport; the River Terrace lots under their base zone). Bridgeport asks
+    a porch itself, "First-story dwelling units must include porches that are
+    at least 48 square feet in area with no dimension less than 6 feet"
+    (18.620/18.620.080.txt#L17). Settles the second branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+- id: 2026-11-30-tigard-no-balcony-substitute
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    TDC 18.280.040.I lets a balcony on the entrance facade stand in for the
+    48 sq ft porch (I.1-I.4, tigard/18.280/18.280.040.txt#L166). The design
+    states no balcony. May the screen assume one?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling: the building is fixed;
+    assume it has no front balcony.
+  effect: >-
+    None in config: the porch check fails against the pod's none and no
+    balcony is credited (2026-11-30-tigard-rowhouse-porch-red). Not live until
+    released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 3)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+- id: 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [MDR]
+  question: >-
+    Inside the Town Center, MDR (TC)'s single-house table prints 20 ft of
+    minimum frontage (TDC 3.130.A, troutdale/3/3.130.txt#L12) and its
+    quadplex table 16 (3.130.B, #L42); 8.120.B.1.a.ii holds a quadplex to the
+    single-house "lot size and dimensions" too (8/8.120.txt#L12). Is a lot
+    that meets 16 but not 20 GREEN?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling, in the spirit of
+    2026-11-30-troutdale-single-house-setbacks-yellow: such a lot is YELLOW.
+  effect: >-
+    New field min_frontage_doubt_ft 20 in MDR (both MDR columns of 3.130.A
+    print 20), exempt on unit_lots (8.130.B.1.b); it raises anything only
+    inside the Town Center (troutdale_town_center), where min_frontage_ft is
+    16. The bridge's single_house_checked second screen raises the frontage
+    with the yards and holds a GREEN that misses YELLOW with
+    SINGLE-HOUSE-SETBACKS. Not live until released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 5)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]

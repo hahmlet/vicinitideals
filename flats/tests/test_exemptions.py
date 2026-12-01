@@ -270,7 +270,9 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 487, "numeric": 288, "marker": 0, "dash": 2, "silent": 8}
+EXPECTED = {"stated": 487, "numeric": 289, "marker": 0, "dash": 2, "silent": 8}
+# 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):
+# min_frontage_doubt_ft in MDR is exempt: true on unit_lots, as the two yards above.
 # 282 -> 288 numeric on 2026-11-30 (rulings-1130b, Steph 2026-11-30 Troutdale ruling):
 # setback_front_doubt_ft and setback_rear_doubt_ft in LDR-1, LDR-2 and MDR are exempt: true
 # on unit_lots, the townhouse plat 8.130.B.1.b holds to 3.130.C with no single-family clause

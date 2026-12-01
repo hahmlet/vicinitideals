@@ -214,11 +214,15 @@ def alley_read_as_street(rules: ZoneResolution) -> bool:
 SETBACK_DOUBT_FIELDS: dict[str, str] = {
     "setback_front_ft": "setback_front_doubt_ft",
     "setback_rear_ft": "setback_rear_doubt_ft",
+    # Troutdale MDR (TC): the single-house frontage, 20 ft against the
+    # quadplex table's 16 (coordinator 2026-11-30, the same clause).
+    "min_frontage_ft": "min_frontage_doubt_ft",
 }
 
 
 def setback_doubts(rules: ZoneResolution) -> dict[str, float]:
-    """The setbacks the stricter reading raises, each at its doubt figure:
+    """The setbacks (and Troutdale MDR (TC)'s frontage) the stricter reading
+    raises, each at its doubt figure:
     only where the doubt is a number above the yard the resolution holds (an
     exempt or absent yard counts as 0). Empty where no doubt reaches the lot
     -- a doubt switched off for the configuration (Troutdale's townhouse plat,

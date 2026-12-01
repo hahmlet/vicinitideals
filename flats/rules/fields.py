@@ -104,6 +104,7 @@ _LABELS: dict[str, str] = {
     "alley_read_as_street": "the code's \"street\" includes an alley",
     "setback_front_doubt_ft": "possible stricter front setback (single-house figure)",
     "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
+    "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
     "front_yard_averaging": "front setback set by the neighbours' front yards",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
@@ -978,6 +979,19 @@ _F: tuple[FieldDef, ...] = (
         "quadplex table's 10 (3.130.B), read only as a second screen that "
         "can hold a GREEN YELLOW (Steph 2026-11-30). Optional: absent means "
         "no stricter reading is held.",
+        False,
+    ),
+    FieldDef(
+        "min_frontage_doubt_ft",
+        "length_ft",
+        "The frontage twin of ``setback_front_doubt_ft``: Troutdale's "
+        "single-house minimum frontage (TDC 3.130.A), read through "
+        "8.120.B.1.a.ii beside the quadplex table's (3.130.B). Only MDR (TC) "
+        "prints a narrower quadplex figure (16 against 20); a lot that meets "
+        "16 and not 20 is held YELLOW with SINGLE-HOUSE-SETBACKS by the "
+        "bridge's second screen (coordinator 2026-11-30, in the spirit of "
+        "Steph's 2026-11-30 Troutdale ruling). Optional: absent means no "
+        "stricter reading is held.",
         False,
     ),
     FieldDef(
@@ -2751,6 +2765,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # Troutdale's single-house setbacks, a second screen only (8.120.B.1.a.ii).
         "setback_front_doubt_ft",
         "setback_rear_doubt_ft",
+        "min_frontage_doubt_ft",
         # Wilsonville's front-yard averaging (4.182), a flag only.
         "front_yard_averaging",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk

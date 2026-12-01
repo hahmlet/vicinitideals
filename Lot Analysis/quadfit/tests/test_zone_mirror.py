@@ -1220,6 +1220,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.
     "setback_front_doubt_ft": 3,
     "setback_rear_doubt_ft": 3,
+    # 2026-11-30 (rulings-1130b, coordinator call): MDR's single-house frontage, 20 ft,
+    # raises anything only inside the Town Center, where the quadplex table prints 16.
+    "min_frontage_doubt_ft": 1,
     # 2026-11-30 (rulings-1130b): Tigard's rowhouse porch, 48 sq ft (TDC 18.280.040.I) in
     # RES-A to RES-E, MUC and MUR; the pod has none, RED in FLATS. quadfit has no porch column.
     "front_porch_min_sqft": 7,

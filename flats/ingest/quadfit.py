@@ -8387,7 +8387,9 @@ def single_house_checked(
     own envelope, holds the lot YELLOW with SINGLE-HOUSE-SETBACKS -- never
     RED and never moved toward GREEN. A lot not GREEN is not read again; a
     configuration the doubt does not reach (the townhouse plat, 8.130.B.1.b)
-    resolves no doubt and is not read again either."""
+    resolves no doubt and is not read again either. Troutdale MDR (TC)'s
+    single-house frontage (20 ft against the quadplex 16, 3.130.A/B) rides
+    the same second screen (coordinator 2026-11-30)."""
     if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
         return s
     yards = setback_doubts(s.rules)
@@ -8405,7 +8407,8 @@ def single_house_checked(
         and alt.signed.colour is flag_plan.Colour.green
     ):
         return s
-    raised = ", ".join(f"{k.removeprefix('setback_').removesuffix('_ft')} {v:g} ft" for k, v in sorted(yards.items()))
+    named = {"setback_front_ft": "front", "setback_rear_ft": "rear", "min_frontage_ft": "frontage"}
+    raised = ", ".join(f"{named.get(k, k)} {v:g} ft" for k, v in sorted(yards.items()))
     where = (
         f"the plan is {alt.signed.colour.value.upper()} with the single-house yards ({raised})"
         if measured

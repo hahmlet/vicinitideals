@@ -2366,6 +2366,25 @@ zones:
           when: [unit_lots]
           cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
           quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
+    # SINGLE-HOUSE FRONTAGE, the same second screen (coordinator 2026-11-30,
+    # rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow, in
+    # the spirit of Steph's single-house ruling above). 3.130.A prints 20 ft of
+    # frontage in both MDR columns (L12); 3.130.B prints 20 in MDR and 16 in
+    # MDR (TC) (L42). Only inside the Town Center does the quadplex figure fall
+    # below the single-house one, so only there does the doubt raise anything:
+    # a lot that meets 16 and not 20 is held YELLOW. Not on the townhouse plat
+    # (8.130.B.1.b), which holds 20 ft through Chapter 7 already.
+    min_frontage_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Minimum lot frontage, MDR and MDR (TC) columns, read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L5-L6,L12"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per
