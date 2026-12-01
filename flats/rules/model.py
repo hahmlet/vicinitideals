@@ -3002,20 +3002,52 @@ class CodeDocument(BaseModel):
     #: id would give one sentence two citations.
     definitions_at: str = ""
 
+    #:
+    #: Several ranges, comma-separated, where a chapter prints more than one
+    #: glossary and they do not read as one alphabet: King City's 16.24.020
+    #: (the alphabet) and 16.24.030 (land use types, sorted by category), whose
+    #: "single-family attached ... Also referred to as a townhome or townhouse"
+    #: sat outside the one range a span could hold (FOLLOWUPS 232). Each range
+    #: is read as a glossary of its own. A range followed by "by category" is
+    #: a list the codifier sorted by kind rather than by letter, so it is not
+    #: judged by the alphabet: "L20-L1117, L1119-L1512 by category".
+
     @field_validator("definitions_at")
     @classmethod
     def _span_is_a_line_range(cls, raw: str) -> str:
         if not raw:
             return raw
-        match = re.fullmatch(r"L(\d+)-L(\d+)", raw.strip())
-        if match is None:
-            raise ValueError(
-                f"definitions_at {raw!r}: expected a line range like 'L834-L4015'"
-            )
-        first, last = int(match.group(1)), int(match.group(2))
-        if first < 1 or last < first:
-            raise ValueError(f"definitions_at {raw!r}: not a range")
-        return raw.strip()
+        last_end = 0
+        for part in raw.split(","):
+            match = re.fullmatch(r"L(\d+)-L(\d+)(?:\s+by category)?", part.strip())
+            if match is None:
+                raise ValueError(
+                    f"definitions_at {raw!r}: expected a line range like 'L834-L4015'"
+                )
+            first, last = int(match.group(1)), int(match.group(2))
+            if first < 1 or last < first or first <= last_end:
+                raise ValueError(f"definitions_at {raw!r}: not a range")
+            last_end = last
+        return ", ".join(part.strip() for part in raw.split(","))
+
+    @property
+    def definition_spans(self) -> tuple[tuple[int, int], ...]:
+        """``definitions_at`` as 1-based inclusive (first, last) line pairs."""
+        out: list[tuple[int, int]] = []
+        for part in self.definitions_at.split(",") if self.definitions_at else ():
+            first, _, last = part.strip().split()[0].partition("-")
+            out.append((int(first.lstrip("L")), int(last.lstrip("L"))))
+        return tuple(out)
+
+    @property
+    def spans_by_category(self) -> frozenset[tuple[int, int]]:
+        """The ranges marked "by category": sorted by kind, not by letter."""
+        parts = self.definitions_at.split(",") if self.definitions_at else []
+        return frozenset(
+            span
+            for span, part in zip(self.definition_spans, parts)
+            if part.strip().endswith("by category")
+        )
 
     @model_validator(mode="after")
     def _id_is_a_filename(self) -> CodeDocument:
