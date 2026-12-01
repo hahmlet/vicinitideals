@@ -349,6 +349,14 @@ CLOSER_LOOK_PLAN_OFF_LOT = "CLOSER_LOOK_PLAN_OFF_LOT"
 #: ``side_yard_court_overlap_ft``) were measured against no carve. Never
 #: GREEN on that drawing.
 CLOSER_LOOK_PLAN_ON_CARVE = "CLOSER_LOOK_PLAN_ON_CARVE"
+#: A plan that would be GREEN whose kept drawing is missing, did not fit, or
+#: shows no building or no parking court
+#: (:func:`flats.ingest.quadfit.plan_drawn_checked`). The court's front yard
+#: and building lines, the alley stretch, the turned door, the sight areas,
+#: the lot line and the drive are read only on a fitting drawing and pass
+#: where there is none: unread is the conservative answer. Never GREEN
+#: without a drawing.
+CLOSER_LOOK_PLAN_UNDRAWN = "CLOSER_LOOK_PLAN_UNDRAWN"
 #: The drawn building stands inside its street yard measured from the
 #: rounded property line a street corner's curb return dedicates, or the
 #: drawn lane or court on that dedicated corner, or nothing fitting was
@@ -6486,6 +6494,7 @@ __all__ = [
     "CLOSER_LOOK_DISTRICT_EDGE",
     "CLOSER_LOOK_PLAN_OFF_LOT",
     "CLOSER_LOOK_PLAN_ON_CARVE",
+    "CLOSER_LOOK_PLAN_UNDRAWN",
     "CLOSER_LOOK_CORNER_RADIUS",
     "CLOSER_LOOK_LEVEE_REVIEW",
     "CLOSER_LOOK_POCKET_CITY_CODE",

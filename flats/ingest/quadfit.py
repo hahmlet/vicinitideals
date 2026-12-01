@@ -303,6 +303,7 @@ from flats.score.screen import (
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
     CLOSER_LOOK_PLAN_OFF_LOT,
     CLOSER_LOOK_PLAN_ON_CARVE,
+    CLOSER_LOOK_PLAN_UNDRAWN,
     CLOSER_LOOK_CORNER_RADIUS,
     CLOSER_LOOK_LEVEE_REVIEW,
     CLOSER_LOOK_POCKET_CITY_CODE,
@@ -5832,6 +5833,59 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def _undrawn(plan: Mapping[str, Any] | None) -> str | None:
+    """What a kept drawing lacks for the drawn-plan checks to read it, or
+    None where it fits and shows a building and a parking court."""
+    if not plan:
+        return "no plan drawn"
+    if not plan.get("fits"):
+        return "no fitting plan drawn"
+    lacks = [
+        name
+        for name, ring in (("building", plan.get("building")), ("parking court", plan.get("court")))
+        if not (ring and len(ring) >= 4)
+    ]
+    return f"no {' or '.join(lacks)} drawn" if lacks else None
+
+
+def plan_drawn_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where the drawing it kept is missing, did not
+    fit, or shows no building or no parking court (undrawn-greens,
+    2026-11-30).
+
+    The checks that read the drawn plan -- the court in a front yard or
+    ahead of a building line (:func:`court_in_front_yard`, FOLLOWUPS 142 and
+    223), the alley stretch (:func:`court_off_stretch`), the turned door
+    (:func:`drawn_door_turned`), the sight areas, the plan on the lot, the
+    drive's touch and its lot line -- each pass a lot with nothing fitting
+    drawn, so a GREEN there rests on rules nobody read. Run on the colour
+    that stands, after them: a lot GREEN on either reading (its triage or
+    the map's colour) with such a drawing is YELLOW with
+    MEASURE-PLAN-UNDRAWN; a YELLOW or RED lot is not asked. Nothing moves
+    toward GREEN."""
+    if Triage.green not in (s.screening.triage, s.signed.triage) and not _map_green(s):
+        return s
+    lacks = _undrawn(s.drawing)
+    if lacks is None:
+        return s
+    flag = flag_plan.Flag(
+        PLAN_UNDRAWN,
+        flag_plan.LOT,
+        CLOSER_LOOK_PLAN_UNDRAWN,
+        source=f"{lacks}: the drawn-plan checks were not read",
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if CLOSER_LOOK_PLAN_UNDRAWN in x.reasons else (*x.reasons, CLOSER_LOOK_PLAN_UNDRAWN)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def corner_radius_checked(s: Screened, lot: QuadfitLot) -> Screened:
     """``s`` held out of GREEN where its drawing stands on the corner a
     street intersection's curb return dedicates (mil-wl-read, 2026-11-29).
@@ -7037,6 +7091,7 @@ PLAN_OFF_LOT_FT = 1.0
 #: Ground past that line smaller than this is rounding, square feet.
 PLAN_OFF_LOT_MIN_SQFT = 1.0
 PLAN_ON_CARVE = "MEASURE-PLAN-ON-CARVE"
+PLAN_UNDRAWN = "MEASURE-PLAN-UNDRAWN"
 #: How far into carved ground a drawn part may stand before it is on it,
 #: feet: one raster cell (0.5 ft), which also covers the drawing's 0.1 ft
 #: rounding of its rings along a carve edge the room abuts.
@@ -8471,6 +8526,8 @@ def _screen_lot_once(
             won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, bound=bound, terrain=terrain,
         )
+        # No GREEN without a drawn building and court (undrawn-greens).
+        won = plan_drawn_checked(won)
         # Records for the bound, last, on the colour that stands (rel11 G1).
         won = marks_checked(won, lot)
         # The reading this pass was handed, for the six-step cap, which is
