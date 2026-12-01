@@ -984,6 +984,34 @@ readings:
       50-foot ceiling is twice the pod's height and the 200 square feet is an area cap on a
       structure the pod does not include. The conditional-use limb is discretion in any case.
     fingerprint: f055033833a124b1
+  "4.136.txt#4.136":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L30,31,32,33 (not the pod): PF: institutional.
+    fingerprint: eeaabbebc57a8ebd
+  "4.136.5.txt#4.136.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L14,15 (not the pod): PF-C: institutional.
+    fingerprint: 1e8d22176de00fcf
+  "4.156.03.txt#4.156.03":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L25 (not the pod): landscaping, lighting, flood, sign or storage detail.
+    fingerprint: d6043ae816f48ef8
+  "4.199.50.txt#4.199.50":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L17 (not the pod): landscaping, lighting, flood, sign or storage detail.
+    fingerprint: 17a7d235b102874b
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a

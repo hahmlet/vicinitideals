@@ -1227,8 +1227,11 @@ readings:
       9.0831's requirements for parking-structure or long-term bicycle-parking security. A rule
       about staffing a garage. The pod has no attendant, no security guard and no parking
       structure, and this layer's aisle comment already sets aside Table 9.0861, the parking
-      STRUCTURE matrix, for the same reason: a rear court is not a garage.
-    fingerprint: 2b131229c28d3e0c
+      STRUCTURE matrix, for the same reason: a rear court is not a garage. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L24,26 (not the pod): bicycle rack outlet. The earlier reading stands for the
+      rest.
+    fingerprint: 13be79eb87058d13
   "9.0800.parking.txt#9.0851":
     queue: nofield
     outcome: other_building

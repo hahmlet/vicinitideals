@@ -25,6 +25,59 @@ ingest:
 # 2026-09-29. Four were Municode page footers; since the 2026-10-24 section
 # cut those footers are page furniture, out of the readable text, and their
 # rulings went with them. The rest name chapters the pod's path does not reach.
+readings:
+  "16.108.040.txt#16.108.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3,4,8,9,10 (not the pod): CF: quadplex not permitted.
+    fingerprint: 29c2a89c2ba56788
+
+  "16.112.040.txt#16.112.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3,4,8,9 (not the pod): zone where a quadplex is not permitted.
+    fingerprint: 10e9ae59185643eb
+  "16.132.020.txt#16.132.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L8 (not the pod): parking detail (EV capacity, compact share, employee
+      parking).
+    fingerprint: 817d68e741b750b2
+  "16.132.050.txt#16.132.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L26 (not the pod): parking detail (EV capacity, compact share, employee
+      parking).
+    fingerprint: 658d42764c80f37f
+  "16.80.060.txt#16.80.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L15 (not the pod): projection allowance; loosens.
+    fingerprint: 13883ac6738c296c
+  "16.88.040.txt#16.88.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): planned unit development density.
+    fingerprint: 0770b9625c3a85d1
+  "kcc.16.124.landscaping.txt#16.124.130":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L303 (not the pod): definition or landscaping text.
+    fingerprint: e6722c1c7d178d16
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":

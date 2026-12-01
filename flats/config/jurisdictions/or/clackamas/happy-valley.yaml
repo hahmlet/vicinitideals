@@ -185,8 +185,11 @@ readings:
       feet and affordable housing are exempt from minimum parking, and the electric-vehicle
       capacity rule reaches only new buildings of five or more dwellings and leaves townhouses
       out. The residential rows of the same table are encoded (minimum 1 per dwelling, maximum 2.0
-      per non-studio unit for the quadplex row).
-    fingerprint: b094257ca8f87afb
+      per non-studio unit for the quadplex row). FOLLOWUPS 240 (2026-11-30): the card moved
+      because the reader now sees numbers written in words; the new lines read: L481 (not the
+      pod): landscaping, screening, gates, carpool share; not the building. The earlier reading
+      stands for the rest.
+    fingerprint: ebcdc496d2985b7e
   "16.22.residential.txt#16.22.010":
     queue: missed
     outcome: not_here
@@ -368,8 +371,10 @@ readings:
       on its own terms this does not fire -- and even where it does, what it requires is a buffer
       planted along the edge of an area the stalls and aisle have already sized. Recorded rather
       than skipped because "within 100 feet of any property line" reads like a setback and is a
-      trigger for planting.
-    fingerprint: 8ccde37daff14aec
+      trigger for planting. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L24,25,124,213,222 (not the pod): landscaping,
+      screening, gates, carpool share; not the building. The earlier reading stands for the rest.
+    fingerprint: 1584441c15528dfe
   "16.42.landscaping.txt#16.42.050":
     queue: nofield
     outcome: design
@@ -396,8 +401,10 @@ readings:
       Outdoor bicycle spaces must be visible from the building entrance or the right-of-way and
       within 50 feet of the public entrance. A rack's placement, ruled the same way in Portland,
       Milwaukie, Wilsonville and Fairview in this pass. No field in this registry measures a
-      bicycle space.
-    fingerprint: 1f8410a8ab090278
+      bicycle space. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L47,49 (not the pod): landscaping, screening,
+      gates, carpool share; not the building. The earlier reading stands for the rest.
+    fingerprint: 8486ded8753b22f8
   "16.63.land-divisions.txt#16.63.020":
     queue: nofield
     outcome: other_stage
@@ -443,6 +450,29 @@ readings:
       larger than most lots this screen looks at, which is itself the tell that the requirement is
       addressed to a subdivision rather than to a building.
     fingerprint: 426989dc0589940f
+  "16.34.050.txt#16.34.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L30 (not the pod): HCA maximum density; overlay.
+    fingerprint: f8451dfd70468d51
+  "16.42.050.txt#16.42.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L138 (not the pod): landscaping, screening, gates, carpool share; not the
+      building.
+    fingerprint: ed9f1abcdf55d2b6
+  "16.63.050.txt#16.63.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L58 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 7a4201e09d024fad
 crossrefs:
 
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows -------------------

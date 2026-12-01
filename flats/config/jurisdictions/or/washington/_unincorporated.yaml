@@ -12,6 +12,52 @@ ingest:
   juris_city_codes:
   - UNINCORPORATED
   - ''
+readings:
+  "302-1.txt#302-1":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): district purpose statement.
+    fingerprint: a0dffdbecafd876d
+
+  "303-1.txt#303-1":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): district purpose statement.
+    fingerprint: aa1b7ff673eba16a
+  "304-1.txt#304-1":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): district purpose statement.
+    fingerprint: cf7ce31f7fd25409
+  "391-5.txt#391-5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L12,20 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: affb6f142120a6d8
+  "392-7.txt#392-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L33,38 (not the pod): bonus density open space; an option that is never
+      required.
+    fingerprint: 4c29b88ae0fbefca
+  "300-5.txt#300-5":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L11 (not the pod): worked example of density arithmetic.
+    fingerprint: 6086394d973d26b0
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).

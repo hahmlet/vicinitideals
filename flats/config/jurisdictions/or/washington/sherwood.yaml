@@ -23,6 +23,15 @@ ingest:
 # 2026-09-29, each read where it is printed. None is on the pod's path in a
 # way that moves a figure the layer holds; the floodplain chapter is the
 # one that can take ground from a lot, and it only narrows.
+readings:
+  "16.50.060.txt#16.50.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): small structures and decks.
+    fingerprint: 08db80206ff1c37d
+
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.84":

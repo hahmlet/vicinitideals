@@ -30,6 +30,84 @@ ingest:
   geoid: null
   juris_city_codes:
   - CORNELIUS
+readings:
+  "18.145.070.txt#18.145.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L5,9,17 (not the pod): names another use, structure or element
+      (accessory, fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 7b9da8894cb98372
+
+  "18.150.020.txt#18.150.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L13,17,21 (not the pod): names another use, structure or element
+      (accessory, fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: e76aedfc839963b1
+  "18.70.060.txt#18.70.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L107,143 (not the pod): parking lot landscaping for multi-family of five
+      or more.
+    fingerprint: c773cbff2468a722
+  "18.150.030.txt#18.150.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L38 (not the pod): planting size.
+    fingerprint: 958ea46b9e7c18af
+  "18.150.040.txt#18.150.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: ec6929cc43509480
+  "18.150.060.txt#18.150.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L17 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 1cbe49a3f9d78810
+  "18.195.060.txt#18.195.060":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L33 (not the pod): worked example of a FAR.
+    fingerprint: 049d1a5a4c8f043c
+  "18.25.060.txt#18.25.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L59 (not the pod): sidewalk construction along the frontage; public
+      improvement.
+    fingerprint: ec6f94d01acc02d1
+  "18.60.070.txt#18.60.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L10 (not the pod): on-street parking credit; loosens.
+    fingerprint: 46ac1a59fc90284a
+  "18.75.070.txt#18.75.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L10 (not the pod): on-street parking credit; loosens.
+    fingerprint: 46ac1a59fc90284a
 crossrefs:
   # FOLLOWUPS 105 round 5 (2026-11-13).
   "18.175":

@@ -207,8 +207,11 @@ readings:
       The RMP zone description: allowed density up to 29 units per acre, allowed housing
       manufactured dwelling parks. RMP is encoded here as refusing this use, and the sentence
       names the housing type in its own second clause. A density ceiling for a manufactured
-      dwelling park is not a ceiling on anything this screen places.
-    fingerprint: e09b06f66b3127d9
+      dwelling park is not a ceiling on anything this screen places. FOLLOWUPS 240 (2026-11-30):
+      the card moved because the reader now sees numbers written in words; the new lines read:
+      L12,18 (not the pod): zone characteristics statement. The earlier reading stands for the
+      rest.
+    fingerprint: 8d81ee360712940c
   "33.120.txt#33.120.210":
     queue: missed
     outcome: not_here
@@ -1579,6 +1582,13 @@ readings:
       cross-references Chapter 33.274, Colleges. Every operand is a share of a CAMPUS floor area,
       a quantity a four-unit pod does not have, and all of them are maxima.
     fingerprint: 5ef03b8edc375821
+  "33.555.txt#33.555.230":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L157 (not the pod): application contour interval.
+    fingerprint: 5dafcce6787ec333
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages

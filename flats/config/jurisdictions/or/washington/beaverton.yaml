@@ -16,6 +16,15 @@ ingest:
   geoid: null
   juris_city_codes:
   - BEAVERTON
+readings:
+  "bdc.60.10.floodplain.txt#60.10.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L156 (not the pod): definition text (flood, telecom support structures).
+    fingerprint: 31049f723338d261
+
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":

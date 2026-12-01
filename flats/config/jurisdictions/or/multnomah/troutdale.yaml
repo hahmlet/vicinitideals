@@ -442,6 +442,13 @@ readings:
       33.266.310 states the same family at 20,000 square feet and was ruled the same way on the
       chapter card.
     fingerprint: e45d616577d987a8
+  "4.zoning-district-overlays.txt#4.640":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L1392 (not the pod): GC overlay; GC quadplex not permitted.
+    fingerprint: b292fc8b4bd932d7
 crossrefs:
 
   # --- the conditional use chapter, which is not the pod''s path -----------

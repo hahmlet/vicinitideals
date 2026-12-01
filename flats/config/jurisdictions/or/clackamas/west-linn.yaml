@@ -272,8 +272,10 @@ readings:
       not exceed fifty percent, accessory structures under a hundred and twenty square feet and
       ten feet in height, freestanding art and statuary over ten feet tall. None of them states
       the height of a dwelling, and the section decides which permit an application runs on rather
-      than what may be built.
-    fingerprint: 4e88489624b28ce6
+      than what may be built. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now
+      sees numbers written in words; the new lines read: L75,89 (not the pod): historic skylights.
+      The earlier reading stands for the rest.
+    fingerprint: 31bd885da121028d
   "25.070.txt#25.070":
     queue: condition
     outcome: applies
@@ -447,6 +449,65 @@ readings:
       intersection, so encoding it would mean charging every lot in the city for a corner lot's
       problem.
     fingerprint: a1175ad68dea3420
+  "41.005.txt#41.005":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L6,8,20 (not the pod): how height is measured on sloped lots; a method,
+      not a limit (the pod's height dial covers it).
+    fingerprint: ce73a2eb63b91cc8
+  "38.yards.txt#38.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L51,53,55,65 (not the pod): projection allowance or zero-setback zones;
+      loosens.
+    fingerprint: 546bed2839c8d795
+  "27.flood-management.txt#27.045":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L97 (not the pod): flood; overlay.
+    fingerprint: 06718a30e1c7a7b0
+  "27.flood-management.txt#27.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L309 (not the pod): flood; overlay.
+    fingerprint: 9995663ad14abb7a
+  "38.yards.txt#38.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L19 (not the pod): projection allowance or zero-setback zones; loosens.
+    fingerprint: cc42f774a6132eea
+  "41.010.txt#41.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L5 (not the pod): permissive slope exception (garage at 3 ft).
+    fingerprint: c0ea37a4479b1660
+  "42.clear-vision.txt#42.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L19 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 957807a0f9f4af1d
+  "48.080.txt#48.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): multifamily pedestrian connection.
+    fingerprint: e47a3b2b945aa88f
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater

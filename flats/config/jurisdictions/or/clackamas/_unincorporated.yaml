@@ -340,8 +340,11 @@ readings:
       side lot line, and none within 10 feet of a front lot line or in front of the nearest
       dwelling's facade -- because a rule of that shape would take real area out of a small lot.
       It governs cottage clusters. The quadplex's own standards are in 845.02, a different
-      subsection with a different card.
-    fingerprint: fb86893d69e4b2dd
+      subsection with a different card. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read: L21,81,98 (not the pod):
+      cottage cluster standard (845.04); the pod is not a cottage cluster. The earlier reading
+      stands for the rest.
+    fingerprint: 7b311b069d11aa7d
   "zdo.510.txt#510.05":
     queue: condition
     outcome: applies
@@ -611,6 +614,38 @@ readings:
       the ZDO 1005.02(E) question over 31,451 lots, and a card that closes here should not be
       mistaken for that chapter being finished.
     fingerprint: b52241822f35253a
+  "zdo.1009.txt#1009.06":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L258,260 (not the pod): waiver note for districts with no front setback;
+      loosens.
+    fingerprint: a98dd0378ffa6aab
+  "zdo.1009.txt#1009.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L330,332 (not the pod): waiver note for districts with no front setback;
+      loosens.
+    fingerprint: e030dd5d0db1124f
+  "zdo.703.txt#703.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L355,485 (not the pod): floodplain crawlspace / critical facilities;
+      flood is screened as an overlay.
+    fingerprint: 3496752fd97bd6b7
+  "zdo.202.definitions.txt#202":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L639 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 4933cd18892358e1
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---------------------
   # Ruled from the citing sentence; the target section is not held. Each is a use-table
