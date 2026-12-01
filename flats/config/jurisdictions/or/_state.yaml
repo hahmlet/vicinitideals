@@ -231,6 +231,9 @@ code:
 - id: cws.dc-standards.ch1
   url: http://web.archive.org/web/20250523143755id_/https://cleanwaterservices.org/wp-content/uploads/2022/06/final-chapter-1.pdf
   title: Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22), Chapter 1 General Requirements and Administrative Provisions (definitions) (Internet Archive copy, 2025-05-23)
+  # Section 1.03, "Definitions", runs from L78 to Section 1.04 at L831; the rest of
+  # Chapter 1 is administration, read as fourteen terms out of order (rel16 pack, 2026-11-30).
+  definitions_at: L78-L830
 # The 2022-code edition, superseded by the one above. Kept: rulings dated
 # before 2026-11-27 (rulings.yaml) quote its lines as the text they were made on.
 - id: ofc.2022.applications-guide
