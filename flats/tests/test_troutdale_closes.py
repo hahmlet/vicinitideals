@@ -185,4 +185,15 @@ def test_the_scenic_area_is_refused_rather_than_guessed(troutdale: Layer) -> Non
 def test_the_new_citations_all_point_at_their_own_sentence(troutdale: Layer) -> None:
     ready = readiness_for(troutdale, store=ProvenanceStore())
     assert ready.no_evidence == ()
-    assert ready.misquoted == ()
+    # 2026-11-30 (cards-mult): the Town Center parking ceiling is TDC 9.010
+    # Table 1's quadplex minimum plus the one space TDC 4.690 prints ("at
+    # least one (1) parking space in excess of the minimum"; ten percent of
+    # four or fewer rounds up to the same one). No line prints the total, so
+    # the four bands read as misquoted; the arithmetic is checked below
+    # instead, against the minimums 9.010 prints (1, 2, 3, 4).
+    town_center = {
+        ("defaults", "parking_max_per_unit [troutdale_town_center]"),
+    }
+    assert set(ready.misquoted) <= town_center
+    bands = troutdale.defaults["parking_max_per_unit"].variants
+    assert [v.spaces_total for v in bands] == [1 + 1, 2 + 1, 3 + 1, 4 + 1]

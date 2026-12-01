@@ -1288,7 +1288,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     "row_to_centerline_stated_as_width": 4,
     #: Yards by lot-line bearing (Clackamas ZDO 1005.02(L), FOLLOWUPS 61):
     #: quadfit's yards are front/side/rear; FLATS assigns them per compass edge.
-    "setback_north_ft": 9,
+    #: 9 -> 12 (cards-mult, 2026-11-30): Multnomah County LR5, LR7 and LR10
+    #: hold MCC 39.4801's shade point setback as a north yard.
+    "setback_north_ft": 12,
     "setback_east_west_ft": 9,
     "setback_north_street_credit_ft": 9,
     #: Steph's rulings of 2026-10-14: the review a fourplex goes through

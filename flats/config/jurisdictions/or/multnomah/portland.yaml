@@ -1589,6 +1589,264 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L157 (not the pod): application contour interval.
     fingerprint: 5dafcce6787ec333
+  "33.218.txt#33.218":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 66 unread lines. The chapter
+      is an elective clear-and-objective alternative to historic resource review, used only in
+      Conservation Districts and Landmarks (33.445.txt#L1768-L1773, L1784-L1786). A corpus grep
+      finds only 33.445 and 33.545 (materials) citing 33.218. Those lots already carry
+      PDX-COMMUNITY-DESIGN-STANDARDS, YELLOW (flags.yaml#L1628-L1629, pdx_overlays.py#L1222). That
+      flag names the 25 ft, Piedmont (L308) and roof clauses (L390, L397-L401, L1123-L1127).
+      Design details per 2026-10-14-unchecked-design-details: L134-L152, L181, L206-L241, L297,
+      L372, L428-L450, L503, L524, L534, L1039, L1130-L1171. No garage: L163-L167, L466-L472.
+      Other building or stage: L178, L460, L699-L731, L784, L856, L1178, L1271-L1362 (I zones).
+      Solar: L248-L259. Never reached by a 20 ft pod: L365, L374. L596 exempts flat roofs.
+      L1022-L1026 can be avoided by choosing 33.218.110 (33.218.txt#L873-L874). Central City lots
+      cannot use the chapter (33.445.txt#L1788-L1790). The two triaged solar lines still stand.
+    fingerprint: cc5d139d28be1a73
+  "33.510.txt#33.510":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 116 unread lines. Every
+      Central City lot is already held YELLOW on plan_district_unmeasured
+      (portland.yaml#L8664-L8671), so nothing here can make a false GREEN. Lines that reach the
+      pod ride that hold, as York's surface-parking rule does (portland.yaml#L8712-L8713): L1362,
+      L1619, L1698, L1967-L1973, L2264, L2949. So does the surface-parking ban at 33.510.txt#L2730
+      (not on the card). The hold's cite omits 33.510.215 and 263. Other use or procedure:
+      L216-L389, L474-L615, L1989, L2621, L2651. Bonus or transfer menus: L832-L894, L1087-L1162,
+      L1270-L1278. Never reached: L1357 (pod walls clear 15 ft), L1611, L1625, L1715, L1859,
+      L2016-L2066 (50,000 sq ft trigger, 33.510.txt#L1859-L1863). Greenway planting or lighting,
+      no ground: L2082-L2253. Master plan stage: L2427-L2482. L136 needs non-residential uses
+      (33.510.txt#L135). L2725: carpool rules exempt Residential (33.510.txt#L2718-L2719).
+      Followed: 33.510.215, 253.E.5.g(5), 205; 33.475 per portland.yaml#L2243-L2248; 33.272 is not
+      in the corpus. Triaged L2720 still stands.
+    fingerprint: 74ede9a2b13d08e4
+  "33.110.245.txt#33.110.245":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 22 unread lines. 33.110.245
+      governs detached and connected accessory structures only (33.110.245.txt#L5, L19, L73, L98,
+      L107); the pod is the primary building and this screen proposes no accessory structure. L26,
+      L75, L99, L108: 20 ft height caps on covered accessories, uncovered vertical and horizontal
+      structures and detached mechanical equipment. L29, L31-L40, L80-L87, L101, L103, L110:
+      permissions for accessories to stand in setbacks, with their conditions (40 ft from the
+      front line, 24 x 24 ft, 15 or 10 ft high, 5 ft dormers). These loosen; they never bind. L43,
+      L46: coverage caps on accessories, not the dwelling. L48, L67: design standards for
+      accessories over 15 ft. L93: EV charger post within 5 ft of a vehicle area, an accessory the
+      pod does not place. Cross-references followed: 33.110.250 garages (ruling
+      2026-09-08-pod-has-no-garage), 33.700.060 covenant (procedure), 33.110.275 fences
+      (portland.yaml#L69). 33.205, 33.248 and 33.299 are not in the corpus and are reached only
+      through accessory lines. Same answer as the 33.110.250 card (portland.yaml#L320).
+    fingerprint: 10e28a904b582dd2
+  "33.120.280.txt#33.120.280":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 21 unread lines. 33.120.280
+      governs detached accessory structures in the multi-dwelling zones (33.120.280.txt#L6, L22,
+      L80, L107, L117). The pod is the primary building and no accessory is placed. L30, L83,
+      L109, L119: 20 ft height caps on accessories to a house, attached house, duplex, attached
+      duplex or manufactured home, a list a fourplex is not on. L33, L35-L38, L44, L88-L95, L111,
+      L113: permissions to stand in setbacks, with their conditions (10 ft from a street line, 24
+      x 24 ft, 15 ft, 5 ft dormers). These loosen. L47: caps coverage of accessories only. L53,
+      L72: design standards for tall accessories, with eaves as a menu. L101: EV charger post
+      within 5 ft of a vehicle area. Cross-references followed: 33.120.283 garages (ruling
+      2026-09-08-pod-has-no-garage), 33.120.285 fences, 33.700.060 (procedure). 33.205, 33.248 and
+      33.299 are not in the corpus. Same reading as the 33.120.283 card (portland.yaml#L348). The
+      garage card under key 33.120.txt#33.120.280 (portland.yaml#L1041) is a different text and
+      still stands.
+    fingerprint: 34d78933e1304b40
+  "33.120.270.txt#33.120.270":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 26 unread lines. 33.120.270
+      lists alternative development options, each one a choice the applicant may take
+      (33.120.270.txt#L14). L27: coverage for an attached housing project, where each attached
+      house is on its own lot. That is a land-division form; the pod stands on one lot. L31:
+      reduced side setbacks for detached houses in a land division. Other stage and other
+      building. L53-L154: the cottage cluster option (L48, RM1 only): site size 5,000 to 40,000 sq
+      ft, 36 ft width, 1,400 sq ft average floor area, 25 ft height, 6 ft separation, 900 sq ft
+      coverage per unit, 150/200 sq ft common area, 450 sq ft and 15 ft areas, orientation, 15
+      percent windows, visitability with its slope exemptions. A cottage cluster is a different
+      building. L53, L63, L94 and L122 are adjustment windows (ruling 2026-10-02-no-variances).
+      Cross-references followed: 33.930.100 lot width (measurement), 33.120.231 entrances
+      (portland.yaml#L963), 33.120.280 (card above). 33.612 and 33.270 are not in the corpus and
+      are reached only by options. The earlier ruling on 33.120.txt#33.120.270
+      (portland.yaml#L128, not_here) stands for this text.
+    fingerprint: 906df349746573a6
+  "33.910.030.txt#33.910.030":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 16 unread lines. These are
+      definitions; a definition binds only through the standard that uses it. L58-L60 (building
+      coverage counts decks over 6 ft and eaves deeper than 2 ft) reach max_coverage_pct. The pod
+      as stated carries neither: pod80x25.yaml states an 80 x 25 footprint, a flat roof, and no
+      deck or eave. So coverage is the footprint the screen already charges. L288, L292, L342,
+      L466, L467 leave low-ceiling, basement, attic and porch area out of floor area, gross area
+      and living area. They can only lower a FAR. L500 (corner lot by a 120-degree bend) and L970
+      (street-facing facade at 45 degrees) are the words behind conditions the layer already
+      computes, not new gates. Other things: L305 food buying club, L644 Willamette ordinary low
+      water datum (river overlays, ruled at portland.yaml#L2240-L2247), L756 regional attractor,
+      L779 attached duplex wall share, L1046 radio tower, L1135 utility trailer. The earlier
+      ruling on 33.910.definitions.txt#33.910 (portland.yaml#L538, nothing_here) covers the same
+      sentences and still stands.
+    fingerprint: b2ab6fa91a39cfda
+  "33.110.215.txt#33.110.215":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 7 unread lines. Every one is
+      an exception to the height limit, and each lets a building go higher. L15-L16: chimneys and
+      similar items 3 ft or less may rise 5 ft above the roof; larger ones stay under the limit.
+      The pod carries none. L20: a dormer width condition; the flat-roofed pod has no dormers.
+      L26: solar panels on a flat roof may rise 5 ft above it, a permission. L36, L40, L42: steep
+      lots of 20 percent or more. Downhill, the limit is "the higher of" 23 ft above the street or
+      the normal limit, so it is a floor under the ordinary limit, not a cap. Uphill sends you to
+      33.110.220.D, which I followed: D is "Exceptions to the required setbacks"
+      (33.110.220.txt#L42), and D.4 is an optional front-setback cut paid for by lowering the
+      height (L53-L63). Both ways, the applicant "may" (L42). Also followed: 33.930 (measurement
+      only), and the B pointers (L10-L13) to 33.110.245 (card above), 33.110.255 small flag lots
+      (held on fact pdx_flag_lot, portland.yaml#L2973-L2977) and 33.110.270. The
+      33.110.txt#33.110.270 ruling (portland.yaml#L264, never) read these same sentences and still
+      stands.
+    fingerprint: ecc1754f334af461
+  "33.110.220.txt#33.110.220":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 15 unread lines. Every one is
+      an extension or exception that lets something into a required setback or cuts one; none adds
+      depth. L18-L19, L24-L25, L27: chimneys, decks, bays (12 ft, 30 percent) and eaves may go 20
+      percent or 2 ft into a setback if they stay 3 ft from the line. The 3 ft limits a projection
+      the pod does not make; pod80x25.yaml states no bays or eaves. L31-L33, L37: low planters,
+      cisterns, decks and entry bridges may sit anywhere in a setback. L54, L56: steep lots may
+      cut the front setback to 10 ft in RF to R7, an option (D.4). L67, L70: established building
+      lines let an existing nonconforming wall set a reduced line with a 3 ft floor, a relaxation
+      for existing buildings. L80, L83: setback cuts for existing buildings in a land division.
+      Other stage. Cross-references followed: 33.930 (averaging, slope measurement), 33.110.245
+      (card above), 33.110.275 (portland.yaml#L69). 33.205 is not in the corpus. The front, side
+      and rear setbacks are held from Table 110-4 (e.g. portland.yaml#L2968), and the alley line
+      D.9 is held (portland.yaml#L2964-L2965).
+    fingerprint: 201084e0475922e9
+  "33.120.220.txt#33.120.220":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 24 unread lines. The section's
+      one tightening, the Eastern Pattern Area rear setback of 25 percent of site depth
+      (33.120.220.txt#L25-L28), is not on this card. It is now held on RM1 to RM4
+      (portland.yaml#L4197-L4200, L4543), with its vehicle-area half at portland.yaml#L4229-L4230
+      (ruling 2026-11-04-pdx-epa-rear-parking-half-area). So the need_a_field find on
+      33.120.txt#33.120.220 (portland.yaml#L701) has been encoded. L32: the common-area exemption
+      from that setback. The yaml declines it (portland.yaml#L4192-L4194), the conservative side.
+      L38, L44-L47, L49: setback cuts for a raised ground floor, a courtyard or a commercial
+      ground floor. All options. L63-L64: an indoor-common-area-only building in the Eastern
+      Pattern Area rear setback. Other building. L71: window setback that comes only with the
+      Inner Pattern corridor relaxation (L69); moot when the relaxation is declined, since RM2
+      side is 5 ft (portland.yaml#L4514). L90-L95: when a porch may count toward the maximum
+      setback. An option. L145-L166: projections. L177: garage entrance (ruling
+      2026-09-08-pod-has-no-garage; 18 ft held, portland.yaml#L4593). Followed: 33.266 parking
+      setbacks, 33.120.283, 33.120.280, 33.120.285, 33.910 garage entrance. 33.205 is not in the
+      corpus.
+    fingerprint: cfc4ff11629e72c3
+  "33.508.txt#33.508.230":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 8 unread lines. 33.508.230.C
+      binds all development in Subdistrict A of the Cascade Station/Portland International Center
+      plan district (33.508.txt#L372, L382). The plan district prohibits Household Living outright
+      (33.508.txt#L135-L137). The yaml records it as EG2 and IG2 land only, RED on the base zone,
+      with no lot screened (portland.yaml#L2248-L2251). L387, L394-L395: minimum building heights
+      of 25 ft and 18 ft for office, mixed and retail buildings. L405-L416: ground-floor window
+      coverage (40 percent of length, 20 percent of wall up to 9 ft, sills no more than 3 ft up)
+      on street facades within 50 ft of the curb, a design standard. Nothing here can reach a
+      dwelling. The 2027 deletion of the Household Living ban by Ord. 192241 (noted at
+      portland.yaml#L2249-L2250) does not change this, because the base zones still refuse the use
+      (EG2 and IG2 quadplex_allowed false). Figures 508-1, 508-4 and 508-5 are not needed.
+    fingerprint: f7196dd37a2f2e97
+  "33.515.txt#33.815.301":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. L100 and L103
+      are standards for office uses (research and development, data processing, operation centres)
+      in the Industrial Business Opportunity subdistrict of Columbia South Shore. They are
+      reviewed as Type II conditional uses (33.515.txt#L83-L96), and L98-L103 limit them to
+      single-tenant or industrial flex-space buildings: half the floor area built for industry,
+      two storeys, 15 ft ceilings, loading docks. A different use in industrial land where the
+      layer refuses a fourplex (IG2, EG2 quadplex_allowed false). The card key names 33.815.301,
+      the conditional-use criteria cited at L86. 33.815 is not in the corpus (a grep of the
+      portland docs folder finds the number only in 33.515.txt), and it is reached only through a
+      conditional use this screen never takes. The rules of this chapter that do reach the pod
+      (the Airport Way setback and archaeology rule) are held on the plan-district hold
+      (portland.yaml#L2163-L2168).
+    fingerprint: 265b278d9e8392a9
+  "33.266.110.txt#33.266.110":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 3 unread lines. 33.266.110.C
+      applies "For Commercial Parking uses and for sites with 5 or more dwelling units"
+      (33.266.110.txt#L12), and C.2 repeats "In buildings with five or more dwelling units" (L16).
+      The pod has four. L13 is the Commercial Parking rung (20 percent of spaces conduit-ready),
+      another use. L17 and L18 are the dwelling-unit rungs (100 percent of 1-6 spaces, or 50
+      percent or six above that), inside a gate the pod never passes. Even where it applied,
+      conduit next to a stall is a cost, not a dimension, and takes no ground. The earlier ruling
+      on 33.266.txt#33.266.110 (portland.yaml#L847, other_building) read the same text and still
+      stands; the comment at portland.yaml#L2372 agrees.
+    fingerprint: 9a3e01c692780028
+  "33.597.txt#33.597.265":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 10 unread lines. 33.597.265
+      sets outdoor area for dwellings in the York plan district. L660-L661: 36 sq ft per unit on
+      sites of 20,000 sq ft or less, except in Subdistricts B and D. L663-L664: 48 sq ft per unit
+      on larger sites and in B and D. These do reach a fourplex, and the EX block holds no outdoor
+      area. But every EX lot in York (Subdistricts B, D, E and F, checked against the zoning layer
+      in plan-district-unmeasured-lots.geojson) is already held off GREEN on fact
+      pdx_plan_district_unmeasured (portland.yaml#L7818-L7821, L2257-L2259). The rule behind that
+      hold is 33.597.135: at least .5 sq ft of non-residential floor area per sq ft of site,
+      adjustments prohibited (33.597.txt#L87-L88, L109, L112-L113, L185-L186). An all-residential
+      market-rate pod can never meet it. That hold is stricter than 144 or 192 sq ft of outdoor
+      area, so nothing is lost. L667 (24 sq ft in D after a park dedication) loosens. L700-L701
+      let a private area enter setbacks. L705-L707 size a common area, one route of a menu
+      (L689-L693). If the York hold is ever lifted, the 36/48 band has to come with it.
+    fingerprint: 14c207b1ed9a7200
+  "33.130.030.txt#33.130.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 33.130.030 is
+      "Characteristics of the Zones" (33.130.030.txt#L1), a purpose description. L14 says CM1
+      suits centres where 1 to 2 storey storefront buildings are predominant. L17 says CM1
+      buildings "will generally be up to three stories tall". Both describe intent and require
+      nothing; the CM1 height limit is held from the development standards. The already-triaged
+      L22 and L28 are the same shape for CM2 and CM3. The earlier ruling on 33.130.txt#33.130.030
+      (portland.yaml#L1211, not_a_statement) still stands for this text. No cross-references.
+    fingerprint: d3ef65ccfce533b4
+  "33.564.txt#33.564.370":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. L155-L156 are
+      one of four example methods under the Pleasant Valley housing variety approval criterion: 30
+      percent of proposed lots larger than 7,500 sq ft. That criterion "applies to land divisions
+      and Planned Developments in the R7 zone" (33.564.txt#L150-L151), and it is met "to the
+      extent practicable" by any of the methods (L152-L161). It is a land-division approval
+      criterion and a menu, and never applies to one pod on one existing lot. The already-triaged
+      L157 and L160 are the other methods. The reading of the chapter in the yaml
+      (portland.yaml#L2252-L2256) agrees: the district is RF and OS land, RF refuses the fourplex,
+      and the fourplex ban in 33.564.360 runs through a planned development
+      (33.564.txt#L136-L143). No cross-reference on these lines.
+    fingerprint: e9156a55a9248d3d
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages
@@ -2976,6 +3234,25 @@ zones:
         cite: PCC 33.110.255.B (flag lots) -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
         quote: "or/multnomah/portland/33.110/33.110.255.txt#L9-L29,L38-L47"
   R20:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R20 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    # 33.110.210.B limits the ratio to lots under 10,000 sq ft in R10 and
+    # R20. Held on every lot anyway: at 10,000 sq ft the pod is 0.4, so the
+    # limb can never change a verdict.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R20 column; 33.110.210.B
+      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     entrance_faces_street:
       value: not_required
       cite: "Portland PCC 33.110.230.B.1: the main entrance standards apply in the R10 through R2.5 zones (FOLLOWUPS 153)"
@@ -3127,6 +3404,25 @@ zones:
           quote: "or/multnomah/portland/33.110/33.110.220.txt#L88"
           via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
   R10:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R10 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    # 33.110.210.B limits the ratio to lots under 10,000 sq ft in R10 and
+    # R20. Held on every lot anyway: at 10,000 sq ft the pod is 0.4, so the
+    # limb can never change a verdict.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R10 column; 33.110.210.B
+      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
       url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
@@ -3271,6 +3567,22 @@ zones:
           quote: "or/multnomah/portland/33.110/33.110.220.txt#L88"
           via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
   R7:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R7 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R7 column; 33.110.210.B
+      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
       url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
@@ -3531,6 +3843,22 @@ zones:
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
   R5:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.8 to 1 in R5 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    max_far:
+      value: 0.8
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R5 column; 33.110.210.B
+      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
       url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
@@ -3751,6 +4079,22 @@ zones:
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
   R2.5:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 1 to 1 in R2.5 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    max_far:
+      value: 1.0
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R2.5 column; 33.110.210.B
+      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
       url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf

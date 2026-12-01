@@ -737,6 +737,244 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L282 (not the pod): permits a projection or option; loosens, never binds.
     fingerprint: 977ccaadb7fbf7ce
+  "19.65.090.txt#19.65.090":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 20 unread lines. 19.65.090 is
+      TCC's design section, and TCC IS screened for the pod (fairview.yaml L2543-L2553: quadplex
+      true outside the storefront district or with a mixed use), so the earlier ruling's use-gate
+      reason no longer holds. The outcome stands on applicability: 19.65.090(A) reaches 'Three or
+      more attached townhomes on their own lots', 'quadplex developments with more than one
+      building' and 'Multi-unit housing' (19.65/19.65.090.txt#L10-L18). The pod is one 4-unit
+      building on one lot: a quadplex ('four dwelling units on a lot', 19.13/19.13.170.txt#L3),
+      not multi-unit (5+ units, 19.13/19.13.130.txt#L48; grep of 19.13 finds no 'multi-unit
+      housing' definition; TCC table lists quadplexes apart, 19.65.txt#L83-L86). So L79-L80 (10 ft
+      residential ground floor; the pod's 9 ft 2 in would fail) do not reach it; fairview.yaml
+      L2683-L2690 reads the same. L91-L201, L309: design standards. L350-L384, incl. L357-L358 (12
+      ft): P-menu points, elective. Followed: 19.13.170, 19.13.130, 19.65.020 table,
+      19.163.030(E)(1) (landscape). Item 5 of the same list, commercial and mixed use buildings
+      subject to site design review (19.65/19.65.090.txt#L24-L26), reaches the pod only on the
+      mixed_use path, an elective the scan never elects (flats/score/configure.py, nothing elected
+      by default); were it ever elected, L79-L80 would hold its ground floor to 12 ft commercial
+      or 10 ft residential against the pod's 9 ft 2 in.
+    fingerprint: d9e2bfb045021cbd
+  "19.30.080.txt#19.30.080":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 7 unread lines. 19.30.080 is
+      special standards for ADUs, manufactured homes, care homes, institutional uses, accessory
+      structures and B&Bs (19.30/19.30.080.txt#L1-L4). L23: detached ADU height 20 ft (cross-ref
+      FMC 19.13.020, the height datum, already ruled in fairview.yaml L189-L202). L113, L135,
+      L147, L155, L159, L163: accessory-structure placement, size and height
+      (19.30.080.txt#L77-L80). The pod is the primary structure, one building with no garage
+      (rulings 2026-09-08-pod-has-no-garage) and no ADU. Earlier ruling (fairview.yaml L317-L330,
+      never) still stands.
+    fingerprint: da118c750d0c6fde
+  "19.115.040.txt#19.115.040":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. VSF
+      development standards. L95, L100: detached garage setbacks; the pod has no garage (rulings
+      2026-09-08-pod-has-no-garage). L58, L64: on a lot abutting Fairview Creek the rear line is
+      the centerline and the rear setback 50 ft; Clear Creek 37.5 ft
+      (19.115/19.115.040.txt#L58,L64). Real standards in a zone screened for the pod (VSF quadplex
+      true, fairview.yaml L3074), but they can never decide a colour: VSF requires a 4:12 pitched
+      roof (fairview.yaml L3081-L3089) and the flat-roof pod is RED there (rulings
+      2026-10-21-pod-roof-flat). The earlier ruling (never) stands, but its stated reason is weak:
+      19.106.050(B) bars development 'within 70 feet of the corridor centered on the creek' with
+      'the other 15 feet remaining on either side' (19.106/19.106.050.txt#L11-L12), i.e. 35 ft
+      each side, narrower than 50, not wider. Followed: 19.106.050.
+    fingerprint: b75b6d45f6e947f8
+  "19.163.050.txt#19.163.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 19.163.050 is
+      fences and walls (19.163/19.163.050.txt#L1-L7). L43: recreational court fence up to 12 ft;
+      L67: electric fence max 10 ft, industrial and agricultural zones only (L63). Fence heights
+      on uses the pod does not include; neither touches building height or placement. Cross-refs
+      followed: 19.163.030 (buffers) and 19.162.020 vision clearance (both cards in this batch).
+      Earlier ruling (fairview.yaml L91-L98, not_here) stands.
+    fingerprint: e7bf058c1bfcfb42
+  "19.164.040.txt#19.164.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. L16:
+      short-term bike parking for multi-unit dwellings (5+ units, 19.13/19.13.130.txt#L48); L31:
+      same for commercial/office/institutional. The section itself exempts the pod: 'This section
+      does not apply to single-unit, duplexes, triplexes, quadplexes, townhomes'
+      (19.164/19.164.040.txt#L65). The earlier ruling (fairview.yaml L115-L125, not_here) stands,
+      on a stronger footing than its note gives: the pod owes no bike spaces at all, not four
+      indoor ones.
+    fingerprint: 68b691e786030c80
+  "19.140.090.txt#19.140.090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 5 unread lines. Village
+      general standards, bike parking. Required counts reach only 'Multi-unit dwelling' and
+      commercial uses (19.140/19.140.090.txt#L9,L13); a multi-unit dwelling is 5+ units
+      (19.13/19.13.130.txt#L48) and the citywide rule exempts quadplexes
+      (19.164/19.164.040.txt#L65). L33, L37, L41: space and aisle sizes for required spaces; L49,
+      L53: covered/enclosed shares above 7 and 15 required spaces. None is required for the pod.
+      The village zones are also screened only through unit-lot or mapped variants (fairview.yaml
+      L2713-L2719, L2809-L2814). Earlier ruling (fairview.yaml L425, nothing_here) stands.
+    fingerprint: 284f1a0252b521b4
+  "19.140.020.txt#19.140.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread line. 19.140.020 is
+      titled 'On-site pedestrian ways for commercial, multi-unit dwellings, institutional and
+      office development' (19.140/19.140.020.txt#L1); the pod is a quadplex, not a multi-unit
+      dwelling (5+, 19.13/19.13.130.txt#L48). L14: pedestrian-way lighting no taller than 20 ft, a
+      lighting design detail. Earlier ruling (fairview.yaml L415, nothing_here) stands.
+    fingerprint: fa6ee68e733dbb5c
+  "19.140.070.txt#19.140.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread line. 19.140.070 is
+      landscape planting standards for VTH and VA (19.140/19.140.070.txt#L3). L11: a deciduous
+      tree must be 2 in caliper and 10 ft tall at planting. A nursery-stock size, not a dimension
+      of the building or the lot; VTH refuses the pod (fairview.yaml L3259) and VA admits it only
+      on unit lots with a conditional use and a pitched roof (L2883-L2894). Earlier ruling
+      (fairview.yaml L569, nothing_here) stands.
+    fingerprint: 2b53a7663f0987bf
+  "19.70.060.txt#19.70.060":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 19.70.060 is
+      CC height: L8 max 45 ft, L16 a conditional-use option to 55 ft
+      (19.70/19.70.060.txt#L3,L8,L16). CC refuses the pod at the use gate with no variant
+      (fairview.yaml L1401-L1402), and L16 only loosens. Cross-ref FMC 19.13.020 (height method)
+      already ruled (fairview.yaml L189-L202). Earlier ruling (fairview.yaml L224-L231, never)
+      stands.
+    fingerprint: 0c39ec6b2b170360
+  "19.80.050.txt#19.80.050":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 19.80.050 is
+      Light Industrial height: L7 three storeys or 45 ft, L11 a conditional-use option to 55 ft
+      (19.80/19.80.050.txt#L7,L11). LI refuses the pod; 19.80.020(C) expressly prohibits new
+      housing (fairview.yaml L1366-L1374). L11 only loosens. Cross-ref FMC 19.13.020 already
+      ruled. Earlier ruling (fairview.yaml L232-L241, never) stands.
+    fingerprint: 523ffb5001a4d10a
+  "19.30.090.txt#19.30.090":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 19.30.090 is
+      the RM district's multi-unit standards (19.30/19.30.090.txt#L1-L12). Its 10 percent common
+      open space is held for the pod on Steph's conservative ruling (rulings
+      2026-09-08-fairview-open-space; fairview.yaml L2095-L2128). L26: each ground-floor unit
+      needs a patio or deck of at least 48 sq ft. Even on that conservative reading it is design:
+      48 sq ft at grade sits inside each 20 ft unit's 10 ft RM front yard (fairview.yaml L2241) or
+      the rear yard and takes no buildable area. L31: balconies for 50 percent of upper-floor
+      units; every pod unit has its entrance at grade, so by L27 and L32 all are ground-floor
+      housing and none is upper-floor. Earlier ruling (fairview.yaml L593-L602, design) stands.
+    fingerprint: ee1d0f6c432ed8c5
+  "19.106.040.txt#19.106.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 5 unread lines. 19.106.040 is
+      the resource protection area rules; the protection areas themselves are carved by the
+      overlay layer (fairview.yaml L54-L76). L142, L350: rows of the activity table (invasive
+      removal permitted; wide pathways Type II/III), procedure. L568: transferred densities may
+      adjust dimensional standards by 20 percent, a relaxation. L573: FAR transfer credit on
+      commercial/industrial land, a credit. L703: mitigation planting for development within 10 ft
+      of the 40 ft RPA edge; mitigation is planting, sited in the RPA first
+      (19.106/19.106.040.txt#L755), not a bar on building. Earlier ruling (fairview.yaml L447,
+      nothing_here) stands.
+    fingerprint: 869fbd71bbd71efe
+  "19.162.020.txt#19.162.020":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 3 unread lines. 19.162.020 is
+      access and circulation. L168: block length 530 ft for land divisions and large site
+      developments (19.162/19.162.020.txt#L156), another stage. L215: 24 ft driveway for
+      multiple-unit uses over eight units or parking areas of 16+ spaces; the pod has four units
+      and four stalls. L219: access widths for 'all other uses'; the quadplex has its own row at
+      L207 (10 to 24 ft), held at fairview.yaml L1122-L1149. Standing ruling
+      2026-11-14-fairview-hold-every-corner already governs this section's corner driveway rule.
+      Earlier ruling (fairview.yaml L359, never) stands.
+    fingerprint: 77abcaa65977d58e
+  "19.106.060.txt#19.106.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread line. 19.106.060
+      applies only to Fairview Lake and its 50 ft buffer (19.106/19.106.060.txt#L3-L4), which the
+      overlay layer carves (fairview.yaml L58-L60). L68 lists decks in the buffer as an
+      alteration, capped at 20 percent of lot width, which is an accessory structure the pod does
+      not include. Earlier ruling (fairview.yaml L468, nothing_here) stands.
+    fingerprint: 5a93c442ac32798a
+  "19.163.030.txt#19.163.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. 19.163.030(C)
+      landscape percentages by district (19.163/19.163.030.txt#L14-L38). L26 GI 10 percent, L30 LI
+      10 percent, L34 CC 5 percent: all three districts refuse the pod (fairview.yaml L1366-L1368,
+      L1382-L1384, L1401-L1402). L38 Neighborhood commercial 10 percent: this layer has no NC zone
+      (grep of fairview.yaml for an NC zone key finds none). The rows that do reach the pod's
+      zones (residential 20 percent L18, TCC 5 percent L22) are not on this card; TCC's is held at
+      fairview.yaml L2622-L2627.
+    fingerprint: 57ca101adda1c33f
+  "19.105.020.txt#19.105.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread line. 19.105.020 is
+      the floodplain chapter's definitions. L190 is part of the definition of 'Recreational
+      vehicle': 'Four hundred square feet or less when measured at the largest horizontal
+      projection' (19.105/19.105.020.txt#L182-L190). A definition of a vehicle, not a standard,
+      and not the pod.
+    fingerprint: 8e5ed177ab4a21ed
+  "19.150.020.txt#19.150.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread line. Chapter 19.150
+      applies in VO, VC and VMU (19.150.txt chapter heading). L17: 'The maximum width for a
+      driveway shall be 35 feet' (19.150/19.150.020.txt#L17). A maximum the pod's drive never
+      approaches: the citywide quadplex row caps it at 24 ft, already held (fairview.yaml
+      L1144-L1149). VO refuses the pod (L3025), VC and VMU admit it only through
+      unit-lot/conditional variants, and VMU requires a pitched roof (L2724). Earlier ruling
+      (fairview.yaml L675, other_building) stands.
+    fingerprint: a859d15c7ea53533
+  "19.30.050.txt#19.30.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 7 unread lines. 19.30.050 is
+      design standards for townhouses, and a townhouse is a unit 'located on an individual lot or
+      parcel' (19.13/19.13.200.txt#L9); the pod on one lot is a quadplex under 19.30.040, whose
+      entry rule is already held (fairview.yaml L986-L995). L23 (45 degree entry) and L36 (25 sq
+      ft porch): options in an entry menu, which loosen. L48, L56, L64, L68: unit-definition menu
+      items (dormer, bay, recess, covered entry), design. L153: 3 ft hard-surfaced path to the
+      street, design that fits in the front yard. The L23 cross-reference reads 'GMC 19.30.040
+      Figure 2', apparently a typo for FMC; the figure is an image, not text in the corpus.
+      Earlier ruling (fairview.yaml L700-L709, design) does not conflict.
+    fingerprint: fe4dd0a92fb01d91
+  "19.70.030.txt#19.70.030":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. 19.70.030 is
+      Corridor Commercial setbacks: L20 maximum front setback 20 ft, L33 a 15 ft rear setback
+      where the building abuts a residential district (19.70/19.70.030.txt#L20,L33). CC refuses
+      the pod at the use gate with no variant (fairview.yaml L1401-L1402), so neither can reach
+      it. Cross-refs to 19.162 and 19.163 (L41) are cards in this batch.
+    fingerprint: b328e594e2889e00
 crossrefs:
   "19.170":
     outcome: other_path
