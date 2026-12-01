@@ -2,6 +2,7 @@ layer,bucket,field,path,line,section,repeats,text
 or,unfielded,,or/cws.dc-standards.ch1.txt,126,,1,25%. Break in slope is also commonly referred to as top of ravine in steeply
 or,unfielded,,or/cws.dc-standards.ch1.txt,241,,1,100-year floodplain that are damaged beyond more than 50% of
 or,unfielded,,or/cws.dc-standards.ch1.txt,242,,1,the value or proposed to be improved by more than 50% of their
+or,unfielded,,or/cws.dc-standards.ch1.txt,361,,1,flood levels by more than one foot.
 or,unfielded,,or/cws.dc-standards.ch3.txt,148,,1,"within 200 feet of the site, then no further site assessment or service"
 or,unfielded,,or/cws.dc-standards.ch3.txt,151,,1,"they are subsequently discovered on, or within 200 feet of, the site."
 or,unfielded,,or/cws.dc-standards.ch3.txt,181,,1,"200 feet of the site, then further site assessment may be required."
@@ -1141,6 +1142,27 @@ or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/pwds.5.streets.txt,617,
 or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/pwds.5.streets.txt,618,5.0110,1,2. Maximum cross-slope of pavement is 5%.
 or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/pwds.5.streets.txt,619,5.0110,1,3. Maximum differential in top of curb elevation from one side to the other is 1 ft.
 or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/pwds.5.streets.txt,627,5.0120,1,1. The median must be set back at least 2 ft. from the median lane on both sides.
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,26,,1,Arterial 11-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,27,,1,Collector 10-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,28,,1,Local 10-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,30,,1,Arterial 7-8 feet in Commercial Zones
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,31,,1,Collector 7-8 feet in Commercial Zones
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,32,,1,Local 7-8 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,34,,1,Arterial 6-7 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,35,,1,Collector 5-6 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,37,,1,"Arterial 6 feet, 10-12 feet in Commercial Zones"
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,38,,1,"Collector 6 feet, 8-20 feet in Commercial Zones"
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,39,,1,Local 6 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,40,,1,Landscape Strips Can be included on all streets 5-6 feet typical
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,64,,1,Vehicle Lanes 11-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,65,,2,On-Street Parking 7-8 feet in Commercial Zones1
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,66,,1,Bike Lanes 6-7 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,67,,1,Sidewalks 6 feet; 10-12 feet in Commercial Zones
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,69,,2,Median/Center Turn Lane 13-14 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,88,,1,Vehicle Lanes 10-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,91,,1,Sidewalks 6 feet; 8-19-feet in commercial Zones
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,115,,1,Vehicle Lane Widths 10-12 feet
+or/clackamas/gladstone,unfielded,,or/clackamas/gladstone/tsp.2017.cross-sections.txt,117,,1,Sidewalks 6 feet
 or/clackamas/gladstone,unread,max_units,or/clackamas/gladstone/17.06/17.06.148.txt,3,17.06.148,1,“Cottage cluster” means a grouping of no fewer than four detached dwelling units per acre with a footprint of less than 900 square feet each that includes a common courtyard on a single lot or on indi
 or/clackamas/gladstone,unread,max_units,or/clackamas/gladstone/17.06/17.06.435.txt,5,17.06.435,1,“Recreation vehicle” means a vacation trailer or self-propelled vehicle or structure equipped with wheels for highway use which is intended for human occupancy and is being used for recreation or vaca
 or/clackamas/gladstone,unread,max_units,or/clackamas/gladstone/17.06/17.06.491.txt,6,17.06.491,1,Up to 15 percent of the total number of dwelling units may be provided as single-household units or duplex units with full kitchens.
@@ -1248,6 +1270,8 @@ or/clackamas/gladstone,unread,parking_min_per_unit,or/clackamas/gladstone/17.48/
 or/clackamas/gladstone,unread,parking_min_per_unit,or/clackamas/gladstone/17.48/17.48.050.txt,87,17.48.050,1,Bicycle parking spaces must be at least six feet long and two feet wide.
 or/clackamas/gladstone,unread,parking_min_per_unit,or/clackamas/gladstone/17.48/17.48.050.txt,88,17.48.050,1,An aisle five feet wide for bicycle maneuvering must be provided;
 or/clackamas/gladstone,unread,parking_min_per_unit,or/clackamas/gladstone/17.48/17.48.060.txt,5,17.48.060,1,"New industrial, institutional and office developments requiring full site design review, including government offices, with 50 or more employee parking spaces, shall designate at least 10 percent of t"
+or/clackamas/gladstone,unread,parking_min_per_unit,or/clackamas/gladstone/17.50.circulation.txt,283,17.50.040,1,Alleys. Alleys may be provided in commercial and industrial districts unless other permanent provisions for access to off-street parking and loading facilities are made as approved by the Planning Com
+or/clackamas/gladstone,unread,min_lot_sqft,or/clackamas/gladstone/17.50.circulation.txt,287,17.50.040,1,"Private Streets. Private streets may serve development where a finding can be made that such streets are of adequate width, alignment, grade and restricted length to afford the same degree of public s"
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,125,17.76.040,1,"Average of Adjacent Front Setbacks. If there are buildings on both abutting lots which are within one hundred feet (100’) of the intervening lot, and the buildings have front setbacks of less than the"
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,129,17.76.040,1,"Related to Abutting Front Setbacks. If there is a building on one (1) abutting lot which is within one hundred feet (100’) of the lot, and this building has a front setback of less than the minimum fo"
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,137,17.76.040,1,Front Setbacks from Private Streets or Flag Lot Accesses. Where the front lot line of a lot in an R-5 or R-7.2 zoning district abuts a private street or the narrow deeded strip of land or easement pro
@@ -2975,6 +2999,7 @@ or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,28,17.98.80,
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,31,17.98.80,1,"1,100 feet n/a"
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,34,17.98.80,1,800 feet n/a
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,39,17.98.80,1,350 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.cross-sections.txt,51,,1,D Includes 0.5’ curb
 or/clackamas/sandy,unread,max_units,or/clackamas/sandy/17.10/17.10.30.txt,434,17.10.30,1,Half-street improvement: A one-half-street improvement includes curb and pavement two feet beyond the centerline of the right-of-way.
 or/clackamas/sandy,unread,max_height_ft,or/clackamas/sandy/17.10/17.10.30.txt,448,17.10.30,1,The elevation of the highest adjoining sidewalk or ground surface within a five-foot horizontal distance of the exterior wall of the building when such sidewalk or ground surface is not more than ten 
 or/clackamas/sandy,unread,max_units,or/clackamas/sandy/17.10/17.10.30.txt,772,17.10.30,1,"Row house: More than two attached units, often with two stories and with ground floor access, on individual lots."
@@ -3918,10 +3943,8 @@ or/clackamas/west-linn,unread,max_units,or/clackamas/west-linn/46/46.150.txt,215
 or/clackamas/west-linn,unread,max_units,or/clackamas/west-linn/48/48.030.txt,25,48.030,1,"1. One single-family residence, including residences with an accessory dwelling unit as defined in CDC 02.030, shall provide a driveway with 10 feet of unobstructed horizontal clearance."
 or/clackamas/west-linn,unread,setback_garage_entrance_ft,or/clackamas/west-linn/48/48.030.txt,36,48.030,1,"4. The driveway shall include a minimum of 20 feet in length between the garage door and the back of sidewalk, or, if no sidewalk is proposed, to the paved portion of the right-of-way."
 or/clackamas/west-linn,unread,open_space_min_pct,or/clackamas/west-linn/48/48.080.txt,3,48.080,1,"A. Within all multifamily developments, each residential dwelling shall be connected to vehicular parking stalls, common open space, and recreation facilities by a pedestrian pathway system having a m"
-or/clackamas/west-linn,unread,open_space_min_pct,or/clackamas/west-linn/54.landscaping.txt,41,54.020,1,"1. Residential uses (non-single-family). A minimum of 25 percent of the gross site area including parking, loading and service areas shall be landscaped, and may include the open space and recreation "
 or/clackamas/west-linn,unread,parking_min_per_unit,or/clackamas/west-linn/54.landscaping.txt,47,54.020,1,"a. There shall be one shade tree planted for every eight parking spaces, except as required under subsection (B)(3)(d) of this section. Shade trees are defined as medium to large trees with a canopy, "
 or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/54.landscaping.txt,65,54.020,1,"2) Shrubs, not to reach a height greater than three feet, six inches, spaced no more than five feet apart on the average; and"
-or/clackamas/west-linn,unread,min_frontage_ft,or/clackamas/west-linn/54.landscaping.txt,69,54.020,1,"i. If over 50 percent of the lineal frontage of the main street or arterial adjacent to the development site comprises parking lot, the landscape strip between the right-of-way and parking lot shall b"
 or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/59/59.050.txt,15,59.050,1,"One ground-mounted sign is permitted in the front yard with a maximum size of 16 square feet, a maximum height of four feet, and a minimum setback of five feet from the right-of-way."
 or/clackamas/west-linn,unread,setback_side_ft,or/clackamas/west-linn/59/59.070.txt,37,59.070,1,"Front, rear, and side yard setbacks for a cottage cluster project are 10 ft. There are no additional setbacks for individual structures on individual lots, but minimum distance between structures shal"
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/4.135/4.135.5.txt,16,4.135.5,1,"3. Retail uses not to exceed 3,000 square feet of indoor and outdoor sales, service, or inventory storage area for a single building or 20,000 square feet of indoor and outdoor sales, service or inven"
@@ -5669,8 +5692,6 @@ or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4792.
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4793.txt,5,39.4793,1,"(A) Density and Cost - If the design standard in MCC 39.4791 is applied, either the resulting density is less than that proposed, or on-site site development costs (e.g. grading, water, storm drainage"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4793.txt,8,39.4793,1,(1) The portion of the site for which the adjustment is sought has a natural grade that is sloped 10 percent or more and is oriented greater than 45 degrees east or west of true south based on a topog
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4793.txt,20,39.4793,1,(C) Existing Shade ¬ Non-exempt trees at least 30 feet tall and more than 6 inches in diameter measured 4 feet above the ground have a crown cover over at least 80 per cent of the lot and at least 50 
-or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4801.txt,5,39.4801,1,"If necessary, interpolate between the 5 foot dimensions listed in Table A."
-or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4801.txt,31,39.4801,1,"N = the north-south lot dimension, provided that a north-south lot dimension more than 90 feet shall use a value of 90 feet for this section."
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4801.txt,33,39.4801,1,"(B) Performance Option - The proposed structure, or applicable nonexempt vegetation, will shade not more than 20 percent of the south-facing glazing of existing habitable structure(s), or, where appli"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4802.txt,15,39.4802,1,(C) Slope - The site has an average slope that exceeds 20 percent in a direction greater than 45 degrees east or west of true south based on a topographic survey by a licensed professional land survey
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.4802.txt,19,39.4802,1,(3) Less than 20 square feet of south-facing glazing.
@@ -7087,7 +7108,6 @@ or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1452
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1487,4.1152,1,Developments shall employ design foot height limit within 50 feet of sub- districts that have a
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1488,4.1152,1,strategies and incorporate maximum height limit of 45 feet or less.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1566,4.1152,1,"industrial, and institutional spaces ground-floor heights shall be a minimum of 12 feet from the"
-or/multnomah/gresham,unread,max_units,or/multnomah/gresham/4/4.1152.txt,1586,4.1152,1,scale and building articulation. dwelling units from the next dwelling unit by a minimum 2 feet in exterior wall offset.
 or/multnomah/gresham,unread,max_units,or/multnomah/gresham/4/4.1152.txt,1589,4.1152,1,Figure 4.1152(B)(1)(S10). Townhouse units 1 & 2 are offset from the abutting townhouse units by a minimum of 2 feet.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1615,4.1152,1,"c. d., and e. Parapets shall not be c. Parapets must be a minimum 3 feet in height with a"
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1152.txt,1721,4.1152,1,strategies which highlight these a. Oversized entry door(s) of a minimum height of 8 feet .
@@ -7152,7 +7172,6 @@ or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1632
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1702,4.1252,1,Figure 4.1252(A)(7)(S3). Light fixtures do not exceed 25 feet in height and are weather and vandalism resistant.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1705,4.1252,1,Light Fixtures. Light fixtures shall not exceed 25 feet in height.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1749,4.1252,1,Buildings 5 stories or greater in height
-or/multnomah/gresham,unread,max_units,or/multnomah/gresham/4/4.1252.txt,1861,4.1252,1,scale and building articulation. units from the next dwelling unit by a minimum 2 feet in exterior wall offset.
 or/multnomah/gresham,unread,max_units,or/multnomah/gresham/4/4.1252.txt,1864,4.1252,1,Figure 4.1252(B)(1)(S9). Units in a townhouse development are offset by a minimum of two feet from abutting units.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1892,4.1252,1,Parapets shall not be excessively b. Parapets shall be a minimum of 2 feet in height and a
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/4/4.1252.txt,1893,4.1252,1,tall and dominate the façade or maximum of 8 feet in height.
@@ -7314,7 +7333,6 @@ or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,1570
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,1598,7.0512,1,Evergreen trees shall be a minimum of 6 feet in height at time of planting.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,1671,7.0512,1,Light Fixtures. Light fixtures shall not exceed 25 feet in height.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,1719,7.0512,1,Buildings 5 stories or greater in height
-or/multnomah/gresham,unread,max_units,or/multnomah/gresham/7/7.0512.txt,1834,7.0512,1,scale and building articulation. dwelling units from the next dwelling unit by a minimum 2 feet in exterior wall offset.
 or/multnomah/gresham,unread,max_units,or/multnomah/gresham/7/7.0512.txt,1837,7.0512,1,Figure 7.0512(B)(7)(S10). Units are offset from abutting units by a minimum 2 feet.
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,1970,7.0512,1,strategies which highlight these a. Oversized entry door(s) of a minimum height of 8 feet .
 or/multnomah/gresham,unread,max_height_ft,or/multnomah/gresham/7/7.0512.txt,2111,7.0512,1,Fencing or the stone wall shall not exceed 4 feet in height and shall include a minimum 18 inches of landscaping between the fence or wall and the street facing sidewalk.
@@ -9976,9 +9994,6 @@ or/multnomah/troutdale,unread,max_height_ft,or/multnomah/troutdale/4.zoning-dist
 or/multnomah/troutdale,unread,setback_front_ft,or/multnomah/troutdale/4.zoning-district-overlays.txt,1458,4.680,1,"square feet or greater in area or 30 feet or wider at the front setback line,"
 or/multnomah/troutdale,unread,setback_garage_entrance_ft,or/multnomah/troutdale/4.zoning-district-overlays.txt,1462,4.680,1,i. The garage door width is fifty percent (50%) or less of the width of the
 or/multnomah/troutdale,unread,setback_front_ft,or/multnomah/troutdale/4.zoning-district-overlays.txt,1477,4.680,1,"wide at the front setback line, or on lots having a slope of twenty percent (20%)"
-or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/4.zoning-district-overlays.txt,1511,4.690,1,"of off-street parking by more than ten percent (10%); however, each use shall be allowed at least one"
-or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/4.zoning-district-overlays.txt,1514,4.690,1,parking spaces as indicated for that use within Chapter 9 of this Code by more than ten percent
-or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/4.zoning-district-overlays.txt,1515,4.690,1,"(10%). In computing the maximum number of off-street parking spaces allowed, if the ten percent"
 or/multnomah/troutdale,unread,min_lot_sqft,or/multnomah/troutdale/5.010.accessory-structures.txt,25,5.010,1,"b. Twenty-five percent (25%) of the gross lot area, or fifty percent (50%) of the"
 or/multnomah/troutdale,unread,max_height_ft,or/multnomah/troutdale/5.010.accessory-structures.txt,27,5.010,1,c. Twenty (20) feet in height.
 or/multnomah/troutdale,unread,max_height_ft,or/multnomah/troutdale/5.010.accessory-structures.txt,28,5.010,1,d. Ten (10) feet in height or two hundred (200) square feet in size if located within
@@ -10744,8 +10759,6 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.c
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,45,,1,within 50 feet of the side of the building that faces the public street.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,75,,1,"(1) Total area shall be, at a minimum, 150 square feet."
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.380.convenient-access-transit.txt,87,,1,"a total area of, at a minimum, 300 square feet, and includes at a minimum,"
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,30,,1,individual lots and other than Middle 15%
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,33,,1,All other residential development 25%
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,40,,1,15% of the land area.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,42,,1,"B. For developed areas where 15% of the land area is not landscaped, where"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.407.landscape-design.txt,44,,1,landscaping shall be provided until the 15% requirement is satisfied:
@@ -11223,7 +11236,6 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2138,,1,100 feet of building
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2143,,2,every 100 feet of
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2176,,1,102 feet but street trees and street furnishings will help
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2264,,2,53 feet from centerline.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2305,,1,"exceed 530 feet in conjunction with the pedestrian accessway shown on the Parks,"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2313,,1,"uniform, with a maximum variation of 10%."
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.north-bethany-subarea.txt,2335,,1,paved width. These accessways shall have a minimum right-of-way width of 20 feet.
@@ -11872,7 +11884,6 @@ or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,491,430-84.5,1,(b) A minimum of 50% of cottage units within a cluster must be
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,594,430-84.5,1,Driveways and drive aisles are permitted within five feet of
 or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.431.transit-design.txt,611,431,1,75% of the wall length within the first 10 feet of wall height. Required
-or/washington/_unincorporated,unread,parking_min_per_unit,or/washington/_unincorporated/cdc.431.transit-design.txt,762,431,1,(2) Garages and off-street parking areas shall be set back at least 5 feet
 or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.431.transit-design.txt,814,431,1,shall not exceed 16 feet in width nor exceed 8 feet in height.
 or/washington/_unincorporated,unread,max_height_ft,or/washington/_unincorporated/cdc.431.transit-design.txt,832,431,1,parallel to and not nearer than two feet from the right-of-way
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/cdc.431.transit-design.txt,935,431,1,(b) For apartment units exceeding 500 square feet in floor area: 75
@@ -12200,11 +12211,9 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/70.15/70.15.25.txt,33
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.15/70.15.25.txt,35,70.15.25,1,Type B 60%
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.15/70.15.25.txt,37,70.15.25,1,Type C 60%
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,60,70.20.05,1,"S4. New multi-use paths shall be a minimum of 14 feet wide unobstructed, located within a minimum 20-foot-wide right of way"
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,63,70.20.05,1,"Where there is no planned or existing intersection to align with, the connection shall be within 25 feet of the location identified on the map."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,75,70.20.05,1,"a. If the stream is daylit, the stream-side edge of path shall be no greater than 50 feet horizontal from the path side two year ordinary high water mark."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,76,70.20.05,1,"b. If the stream is underground, the path centerline shall be no greater than 25 feet from the stream centerline."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,133,70.20.05,1,70.20.10.3 and 70.20.10.4 if the recesses do not exceed 2 feet beyond the maximum setback; and
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,190,70.20.05,1,"a. A hardscaped area, excluding asphalt, at the intersection, no smaller than 10 feet by 10 feet measured from the property corner, and a footprint of 400 square feet including the immediately abuttin"
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,221,70.20.05,1,"III. If the area between the building facade and lot line is greater than 24 inches, at least 50 percent of the setback area shall be paved."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,227,70.20.05,1,2 feet that contain living plant material.
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,228,70.20.05,1,Raised planters shall not reduce the pedestrian way to narrower than 5 feet and shall not obstruct Americans with Disabilities
@@ -12234,8 +12243,6 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,52
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,535,70.20.05,1,40 percent of the trees can be of one species; and
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,537,70.20.05,1,75 percent can be of one species.
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,539,70.20.05,1,S6. A minimum of 25 percent of landscape plantings shall be drought-resistant species.
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,561,70.20.05,1,"S9. Development on sites that abut a residentially zoned property located outside of the Regional Center shall provide a 10 foot landscape buffer, measured from the shared property line."
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,588,70.20.05,1,"b. The island shall have a minimum area of 70 square feet, shall be curbed, and a minimum width of 6 feet, measured from the interior curb face."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,591,70.20.05,1,"If a pole-mounted light is proposed to be installed within a landscaped planter island, and an applicant demonstrates that there is a physical conflict for siting the tree and the pole-mounted light t"
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,593,70.20.05,1,I. Trees are spaced a maximum of 30 feet on center on a minimum of one side of the walkway.
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.05.txt,602,70.20.05,1,50 percent of the total number of trees within required landscaped islands.
@@ -12263,9 +12270,6 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,23
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,240,70.20.10,1,"50% of the top element must be visible from a viewpoint of five feet above grade plane at a distance of 50 feet away, measured from the primary facade plane; or"
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,243,70.20.10,1,"G3. For buildings taller than 30 feet, measured from grade plane to eave or top of parapet, with ground-floor commercial uses, building facades facing the right of way, any internal drive or any inter"
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,260,70.20.10,1,"I. Ground-floor: Unless another standard requires greater glazing, a minimum of 40% of the ground- floor facade shall be glazed; and"
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,261,70.20.10,1,"II. Upper-floors: Unless another standard requires greater glazing, minimum of 25% of the upper-floor facade area shall be glazed, excluding roof shapes and a parapets."
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,263,70.20.10,1,"I. Unless another standard requires greater glazing, a minimum of 25% of the ground floor facade and 25% of the total facade shall be glazed, excluding roof shapes and parapets."
-or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,268,70.20.10,1,"S6. For all facades not visible from a public street or primary internal drive, a minimum of 20% of the total facade area shall be glazed."
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,271,70.20.10,1,"S7. Unless another standard requires greater glazing, facades within 15 feet of an on-site pedestrian connection shall a minimum of 20% of the ground floor facade and 20% of the total facade area shal"
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,273,70.20.10,1,S8. Windows up to 60 feet above the ground floor shall be treated with one of the following bird-safe design techniques:
 or/washington/beaverton,unfielded,,or/washington/beaverton/70.20/70.20.10.txt,298,70.20.10,1,a. Individual residential entries: 5 feet in width
@@ -14136,8 +14140,6 @@ or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,254,16.114.120,1,Figure 16.114-24 20.0—34.5 feet NA NA NA NA 1+ 14—20 feet
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,283,16.114.120,1,iv. No on-street parking is permitted within thirty feet of an intersection.
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,288,16.114.120,1,iv. No on-street parking is permitted within 30 feet of an intersection.
-or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,322,16.114.120,1,3. Walkways shall be constructed with a hard surface material and shall be no less than five feet wide.
-or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,325,16.114.120,1,"4. Dwelling, multi, mixed-use, and commercial developments shall provide on-site bicycle and pedestrian connections every three hundred thirty feet of block length where block lengths exceed five hund"
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,341,16.114.120,1,"Dwelling, single detached or attached 1 10 ft. 10 ft."
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,342,16.114.120,1,"Dwellings, multi 1 30 ft. 15 ft. for 1-way 20 ft. for 2-way"
 or/washington/king-city,unfielded,,or/washington/king-city/16.114/16.114.120.txt,343,16.114.120,1,Curbs and 5 ft. Walkway Required
