@@ -6410,7 +6410,11 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     said = (
         f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
         + (f", at most {reach:.1f} ft with the plan slid away from it" if reach is not None else "")
-        + f"; the code asks {least:g} or {most:g} ft by {place.unmeasured} ({place.quote})"
+        + (
+            f"; the code asks {least:g} ft ({place.quote})"
+            if least == most
+            else f"; the code asks {least:g} or {most:g} ft by {place.unmeasured} ({place.quote})"
+        )
         + (
             f"; short of {least:g} ft by {least - best:.1f} ft, inside the fit's half-foot tolerance:"
             " a survey decides"

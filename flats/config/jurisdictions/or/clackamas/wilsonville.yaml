@@ -1012,6 +1012,369 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L17 (not the pod): landscaping, lighting, flood, sign or storage detail.
     fingerprint: 17a7d235b102874b
+  "4.127.txt#4.127":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 4.127 is RN
+      (Frog Pond). RN holds quadplex_allowed false on (.02)B.1.a.ii, which is Frog Pond West only;
+      East/South allow quadplexes ((.02)B.2, Table 6C, (.06)F). The yaml (2026-10-01) says all 581
+      RN lots are West, so no lot moves today. Unread lines: subdistrict and Urban Form boundary
+      prose (L68-L424), Table 6B mix rules (L260-L322), Table 8A notes on triplexes,
+      multi-building coverage and porches (L498-L501), garage rules (L593-L595, L638, L784-L793),
+      design menus (L800-L872), waivers (L890-L894), Commercial Main Street (L904-L1021). Table
+      8B/8C bind East/South lots: UF3 front 20 (L639) and UF1 coverage 80 are held or stricter
+      (front 20, coverage 40); UF3 side 10 over 25 ft (L584) and the 8C front maximums (L618,
+      L628) are not. Turns on unmeasured facts: which Frog Pond neighbourhood and Urban Form Type
+      the lot is in.
+    fingerprint: a7f812fc5795b727
+  "4.113.txt#4.113":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 4.113
+      citywide residential standards. Unread lines: (.01) open space at 25 percent of Gross
+      Development Area (L12-L27). 4.001(85) makes that a Stage I plan or tentative plat, which a
+      lot-of-record build does not file; the yaml already records this, and notes the split-plat
+      question as open. Also stormwater facility siting (L100-L111; the 5 ft at L107 is a
+      condition on an optional yard facility), ADU (L152-L153), bed and breakfast (L228-L230),
+      (.14) facade variety, articulation and window menus (L256-L337), townhouse entry, window and
+      unit-definition options (L378-L398), cottage clusters (L440-L505), cluster housing
+      (L530-L555; its 50 percent parking twin of D.3 is held at 50), additions (L568), and (.15)
+      multi-family, which excludes middle housing (L587-L631). None changes the pod fit beyond
+      what the yaml holds.
+    fingerprint: 68d5649cd35f7bfc
+  "4.137.2.txt#4.137.2":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Solar Balance
+      Point Standards. L4 limits the whole section to building permits in an S (solar access)
+      Overlay Zone. The unread lines are the Table 2 interpolation rule and N capped at 90 ft
+      (L19, L26), the performance option (L49), the insignificant-benefit and physical-condition
+      exemptions (L67-L75), Table 3 shadow heights (L101, L105), and the (.10) setback adjustments
+      (L130-L144), which only RELAX yards in PDR-7-S, PDR-4-S and PDR-1-S. The yaml layer note and
+      the 4.planning reading already hold this: the shade point cap could refuse the pod where it
+      reaches, but no Wilsonville zone label carries the S suffix (guarded by a test), and an S
+      label would be refused, not given a setback. Nothing here changes the answer.
+    fingerprint: ea5d3dd771a6ee44
+  "4.184.txt#4.184":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Conditional
+      Use Permits. L17-L21 are (.04) churches (10,000 sq ft, 100 ft frontage, 50% coverage, 50 ft
+      height, 125 ft depth); L27 is (.05) schools (50 ft yards); L39-L46 are (.07) service
+      stations (front setbacks, 100 ft frontage, 12,000 sq ft); L70-L71 are service-station
+      planting. Every figure is chosen by a conditional use this screen never places (churches,
+      schools, gas stations), and a CUP is discretionary anyway. The yaml's 4.planning#4.184 and
+      #4.113 readings already name these church lines as 4.184(.04). Nothing reaches a quadplex.
+    fingerprint: dc03b521fc00329d
+  "4.176.txt#4.176":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Landscaping,
+      screening and buffering. The unread lines are planting specs: the increment rule (L23),
+      General/Low/High screen, berm, wall and fence materials (L32-L82), ground cover spacing
+      (L124), the over-24 ft building trigger letting the Director require larger plants
+      (L143-L152; a may, about nursery stock, not lot area) and street tree species (L163, L167).
+      None measures the building or takes ground beyond what is held. The one lot-measuring line
+      in 4.176, (.03) 15% of total lot area (L93), is already held as layer default
+      min_landscaped_pct 15. Nothing on the card can change the pod's answer.
+    fingerprint: f2bf3f452f9f7f7f
+  "4.803.txt#4.803":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Wireless
+      communication facility review standards. L10 is the 50 ft tower height in R, PDR and FDA-H
+      zones; L21-L22 are WCF equipment buildings (12 ft, 200 sq ft); L35 antenna projection (2
+      ft); L54 tower painting over 200 ft; L72 plant height near guy wires (20 ft); L87 guyed
+      tower separation from other uses (breakpoint or 25 ft). Every line measures a wireless
+      facility, which this screen never places, and none can bind a four-unit townhome. Same
+      answer as the yaml's 4.planning#4.803 reading.
+    fingerprint: 948f038b9f70c54d
+  "old-town-residential-design-standards.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Old Town
+      Residential Design Standards Book (OTR). Held: height 25 for quadplexes (L331;
+      L262/L290-L292/L329 style caps are looser or excepted), setbacks 15/5/15 and street side 15
+      (diagram prints 10, L449/L481), coverage 40 (L522), roof 4 in 12. Not binding: style text
+      (L201, L246), context steps overridden for quadplexes (L214-L215), dormers (L256), ADU
+      (L406-L407), garages and driveways (L483-L513; no garage), cottage clusters (L500). NOT
+      HELD: L518-L519, on lots over 75 ft wide a single street-facing facade may not exceed 60
+      percent of lot width; the pod's 80 ft door face must face the street. Also each style
+      requires a street-facing porch at least 6x6 (L277, L310, L341): ruling needed. Both moot
+      today: OTR is RED on the flat roof (min_roof_pitch_in_12 4).
+    fingerprint: 3c177677e7d19f7e
+  "4.120.txt#4.120":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Section
+      4.120, FDA-H Future Development Agricultural-Holding zone. L20 is the 45 ft separation for
+      parks and pools; L29-L39 are the FDA-H dimensional standards (30,000 sq ft lot, 30 ft yards,
+      garage 20 ft behind a sidewalk, 75 ft frontage, 35 ft height, accessory exemptions); L53 is
+      block perimeter. FDA-H permits one single-family dwelling per lot (L8) and the yaml holds
+      quadplex_allowed: false on all five FDAH map codes. A standard for a zone where the pod may
+      not be built does not bind; matches the yaml's 4.planning#4.120 reading.
+    fingerprint: 01fa6ca91d2dfce0
+  "4.132.txt#4.132":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Town Center.
+      TC holds quadplex_allowed: false: its only residential use is Multiple-family Dwelling
+      Units, which 4.001(97) defines to exclude middle housing. The unread lines are sub-district
+      descriptions (L22, L24), large-retail permissions (L44, L55), sidewalk widths (L111-L117),
+      build-to frontage and parking placement (L153-L157, L288-L316), block and driveway spacing
+      (L181-L185), Table 2 setbacks, two-storey minimum and floor heights (L205-L244), plaza,
+      window, facade, roof and parking-structure design (L328-L455) and street connectivity
+      (L481-L511). All bind only a building TC permits. Accuracy note: the yaml TC note says 4.132
+      never says townhouse, but L16 (N-MU purpose text) says townhomes; the use list still adds no
+      housing type, so no colour moves.
+    fingerprint: fc936ae769e3a065
+  "4.001.txt#4.001":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Definitions
+      section. The unread lines are definitions or parts of them: ADU at 800 sq ft (L14), alley
+      typically no more than 20 ft (L22), antenna (L27), APTH 50 ft (L39), shallow flooding (L45),
+      BIDU and live-work units (L86, L276), cottage cluster footprint (L105), common residential
+      areas (L120), woodlot (L131), floodway (L192), Frog Pond South boundary (L204), luminaire
+      terms (L244, L517-L520), compact space 7.5x15 (L396; a relaxation, the layer holds 9x18), RV
+      (L460), shade point and solar terms (L504-L512, L590), ground sign (L546), a street needs 20
+      ft of right-of-way (L604), substantial improvement (L622). None states a standard that binds
+      the pod; consistent with the yaml's 4.planning#4.001 reading.
+    fingerprint: 62653a229f26b333
+  "4.124.txt#4.124":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Standards for
+      all PDR zones. Unread: accessory building setback relief (L20); Neighborhood Commercial
+      Center site cap (L40); Table 1 PDR-7 minimum density of 80% of max (L64), which works on
+      Stage I unit counts, not on a lot; the Table 2 header (L85; the table is held per zone: PDR1
+      20,000/80/100/20%, PDR2-6 7,000, 35 ft height); the (.08) minimum-density adjustments that
+      let a subdivision shrink lots, width and depth by 20% (L126-L128, a relaxation for land
+      division); subdivision open space of 2,000/1,000 sq ft (L133-L134); block perimeter in new
+      land divisions (L136). None is a lot-of-record standard the yaml misses.
+    fingerprint: a5ee814de0cf4eea
+  "4.156.08.txt#4.156.08":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Sign
+      regulations in the PDC, TC, PDI and PF zones: freestanding sign heights of 20 ft and the I-5
+      increase (L5-L6), sign area tables by floor area and tenant count (L12-L31), sign placement
+      from property line (L40), building sign area by facade length (L51-L70), blade sign
+      clearance (L95) and fuel price signs (L98). Every figure measures a sign, in zones where the
+      pod is not permitted (PDC, TC, PDI, PF all hold quadplex_allowed false). Same answer as the
+      yaml's 4.planning#4.156.08 reading.
+    fingerprint: de8281df1f74e0d8
+  "4.123.txt#4.123":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Old Town
+      Residential zone. L4 sets 7.5 units per acre max on Gross Development Area, and L6 says
+      middle housing other than townhouses counts as one unit per lot, so a quadplex on one lot is
+      never density-bound; L7 25 units per acre is the townhouse split-plat path. L41 exempts
+      sheds under 120 sq ft/10 ft from the book; L45 and L50 are OTR ADU size (600 sq ft) and
+      garage-ADU height (20 ft). OTR binding figures (7,000 sq ft, 35 ft width and frontage, the
+      book height, setbacks, coverage, roof) are held in the OTR block. Nothing on the card is
+      missed.
+    fingerprint: e647b33a75926bfd
+  "4.138.txt#4.138":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Old Town
+      Overlay. L34 (shed exemption), L39 and L44 (ADU size and height) are (.04) accessory/ADU
+      lines. L49-L147 are (.05) Standards for Development Subject to Site Design Review, which
+      (.03)A limits to commercial, industrial, public facility, multi-family and mixed-use
+      buildings (middle housing only on the applicant's election): garage 20 ft from a sidewalk
+      (L49), Boones Ferry frontage and parking (L67, L69), windows (L123, L126), walkways (L134,
+      L147), lighting (L138-L139). Middle housing goes to (.04) and the book, which the OTR block
+      encodes; the yaml 4.138 reading confirms the overlay holds only OTR lots plus PDC, PDI and
+      FDA-H (all closed to the pod).
+    fingerprint: 7787ee5a5cbbbe99
+  "4.156.05.txt#4.156.05":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Signs exempt
+      from sign permits: L7 caps an exempt flag at 30 ft in height (two per site) and L14 allows a
+      three square foot name plate per occupant. Both measure a sign or a flagpole, not a building
+      or a lot, and neither can make a four-unit townhome fail. Same answer as the yaml's
+      4.planning#4.156.05 reading.
+    fingerprint: b53343e81d959912
+  "4.801.txt#4.801":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Wireless
+      facility application requirements. L45 caps wireless facilities in the right-of-way at 50
+      ft; L47 limits a small wireless facility collocated on an existing right-of-way structure to
+      50 ft or 10% above it; L69 asks for co-location documentation within 1,000 ft. All three are
+      about a wireless facility in or near the public right-of-way, which the screen never places
+      and which cannot bind the pod. Same answer as the yaml's 4.planning#4.801 reading.
+    fingerprint: e3f96183efe0a938
+  "4.155.txt#4.155":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Parking,
+      loading and bicycle parking. L19 (bumper curb) starts at parking lots over 650 sq ft
+      excluding access; the pod's four 9x18 stalls are 648 sq ft. L55-L56 parking landscaping
+      counts inside the 15% already held as min_landscaped_pct. L29 is garages (pod has none).
+      L35-L44 are shared visitor parking relaxations. L67-L105 are tree shading and large-lot
+      (200+ space) rules. L123 EV-ready starts at five units on a lot; L163/L169 bike rules are
+      multi-family; L203-L288 are Table 5 rows for other uses (middle housing: No Limit; parking
+      min/max held exempt); L298/L303 are loading berths. Nothing reaches the pod beyond what is
+      held.
+    fingerprint: 76fc666f1fc730f5
+  "4.125.txt#4.125":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Village (V)
+      zone. Unread lines: block and street spacing (L109-L110), fence example (L119), recreation
+      area for multi-family/mixed use (L134-L135), bicycle parking (L239-L257), street
+      intersection, grade and curve design (L398-L421), SFD-with-ADU depth (L475), store size caps
+      (L481-L483), fence steps (L533), SAP/PDP submission and refinement thresholds (L699-L993).
+      L382-L383, 25% open space excluding yards, is written up in the V block as NOT ENCODED (met
+      communally within approved multi-phase SAPs). V cannot go GREEN today:
+      roof_style_book_unread holds YELLOW and vacant lots are qualified on no_existing_dwelling.
+      Nothing here moves a colour beyond what is held.
+    fingerprint: d7e78adc8b153261
+  "4.156.02.txt#4.156.02":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Sign permits
+      and adjustments: L34 is a trademark-logo cap-height adjustment, L36 a lateral sign
+      relocation limit (50% of sign length or 10 ft), L82 the DRB sign waiver with a 35 ft ceiling
+      on sign height, and L89 the administrative sign variance limit of 20% of area, height or
+      setback. Each is about a sign, not a building, and none can make the pod fail. Same answer
+      as the yaml's 4.planning#4.156 reading.
+    fingerprint: fcdeefb4e11b42e1
+  "4.179.txt#4.179":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Mixed solid
+      waste and recyclables storage. The section title and (.01) limit it to new multi-family
+      residential and non-residential buildings. L12 sets 50 sq ft of storage for multi-family
+      buildings of five to ten units; L15-L18 set storage per 1,000 sq ft for office, retail,
+      warehouse and other non-residential floor area. The pod is four units of middle housing,
+      which 4.001(97) keeps out of multi-family, and it is not non-residential, so no line reaches
+      it.
+    fingerprint: 17cce069dea97d56
+  "4.135.5.txt#4.135.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: PDI-RSIA, the
+      Regionally Significant Industrial Area zone. L16 caps retail floor area at 3,000 sq ft per
+      building and 20,000 combined; L37 keeps night-operation openings 100 ft from residential
+      districts; L78 is a land-division condition that 40% of a lot carved from a 50+ acre parcel
+      be industrial. Industrial land and floor-area rules; the yaml holds PDI-RSIA
+      quadplex_allowed: false, so nothing reaches the pod.
+    fingerprint: 773199c0fcc40c6b
+  "4.172.txt#4.172":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Flood plain
+      regulations, all inside FIRM flood areas: exempt repairs (L37), elevation marker and lowest
+      floor two feet above the 100-year flood (L80, L84, L138), RVs (L97), crawlspace and flood
+      vent construction (L108-L127, L142), manufactured homes (L144), floodproofing insurance
+      (L152), Zone AE without floodway (L155), and non-residential parking above flood (L165).
+      These are construction and permit details for building in a mapped flood area. Where the
+      flood area is, and what it does to a lot, is held by the statewide FEMA flood overlay
+      (flats/rules/resource_overlays.py), not a zone field; nothing here sizes the lot or
+      envelope.
+    fingerprint: 48118d1b0afc3bc3
+  "4.137.5.txt#4.137.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Screening and
+      Buffering (SB) Overlay. L14 requires a 10 ft deep landscaped strip along street frontages of
+      land zoned PDC facing residential land. It is a commercial-property standard (subsection A,
+      Commercial Properties), PDC holds quadplex_allowed: false, and (.02) applies the overlay to
+      nonresidential zones next to residential zones. It does not reach a quadplex lot.
+    fingerprint: 2bf0583fdda84929
+  "4.122.txt#4.122":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: R zone. L40
+      is the accessory building side-yard floor (3 ft unless a reduced setback agreement); L53 is
+      the 10,000 sq ft minimum for multi-family development (the quadplex figure is 7,000, held at
+      R min_lot_sqft 7000); L69-L71 are block perimeter, street spacing and block length for new
+      land divisions. Accessory buildings and multi-family are other buildings, and the block
+      rules apply when land is divided, not to a lot of record. R binding figures (60 ft width, 30
+      ft frontage, 7,000 sq ft, 70 ft depth, 35 ft height, coverage) are held.
+    fingerprint: f58dbf6b57802f06
+  "4.430.txt#4.430":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Solid waste
+      and recycling area design. (.01) makes these standards apply to the requirements of Section
+      4.179, which covers new multi-family (five or more units) and non-residential buildings. L24
+      is the 10 ft horizontal and 8 ft vertical clearance for a covered storage area. The pod is
+      four units of middle housing and needs no 4.179 enclosure, so the clearance never applies.
+    fingerprint: cd8e2ef1e7b1278e
+  "4.156.09.txt#4.156.09":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Temporary
+      signs in all zones: L4 allows up to two temporary signs totalling 24 sq ft per lot, L9 caps
+      an opening banner at 32 sq ft per face. Sign allowances, not building or lot standards; same
+      answer as the yaml's 4.planning#4.156.09 reading. Nothing reaches the pod's fit.
+    fingerprint: e4477129e3a50bf4
+  "4.135.txt#4.135":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: PDI, the
+      Planned Development Industrial zone. L22-L23 cap retail and combined service/retail floor
+      area at 5,000 sq ft per building and 20,000 combined; L39 keeps night-operation openings 100
+      ft from residential districts. Industrial floorplates and use separation; the yaml holds PDI
+      quadplex_allowed: false, so none of it reaches a quadplex. Agrees with the yaml's
+      4.planning#4.135 reading.
+    fingerprint: 6d50dd6a32b33f09
+  "4.177.txt#4.177":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Street
+      improvement standards. L21 limits new dead-end streets to 200 ft; L36 requires 12 ft
+      vertical clearance over streets and access drives (the pod builds nothing over its drive);
+      L41 is interim arterial pavement; L94 lets secondary or emergency access lanes be 12 ft with
+      Fire District approval (a relaxation; fire access is held by the fire lane check). These
+      design the street a development builds. The parts of 4.177 that reach a lot of record,
+      dedication and the arterial special setback, are already encoded as layer defaults
+      (arterial_setback_from_centerline_ft 55).
+    fingerprint: 238e0c26136aa521
+  "4.237.txt#4.237":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Land division
+      general requirements. L19 sets the width of a mid-block public pathway required through a
+      long block or to a cul-de-sac: 10 ft, or 6 ft if not needed for bikes. It is a requirement
+      on a land division (blocks, easements, pathways), not on a building placed on an existing
+      lot of record, so it cannot bind the pod's fit.
+    fingerprint: a8f5c22e2ed5d130
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a

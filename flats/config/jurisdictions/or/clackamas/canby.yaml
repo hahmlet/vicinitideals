@@ -61,6 +61,159 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L5 (not the pod): conditional height increase; loosens.
     fingerprint: a728a4907e01b403
+  "cfd.conditions-of-construction.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Canby Fire
+      District guide. L117 (turnaround past 300 ft) is held: fire_roads.yaml dead_end_ft
+      or/clackamas/canby 300, ruling 2026-11-10-canby-fire-dead-end-300. L169-L172 are gate widths
+      and setbacks; the pod has no gate. L250, L260, L268, L272 are aerial-apparatus roads, needed
+      only above 30 ft to eave or parapet (L234-L239); the pod is 25-30 ft, never more than 30.
+      L94 (26 ft within 20 ft of a hydrant) is the state guide's own rule (ofc.2025 guide L172),
+      and hydrant positions are not measured. L85 is the open one: Canby prints a 26 ft driving
+      surface for EVERY fire access road (L83-L84). The state guide prints 20 ft, and
+      fire_roads.yaml narrow_row clear_ft holds 20. That is stricter and not held. It is district
+      practice, like the 300 ft that Steph accepted, so a ruling is needed (see misses).
+    fingerprint: 7cabca31a34b715e
+  "cmc.16.20.030.txt#16.20.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: R-2
+      development standards. L23 (D)(5)(a) is the landscaping, fence and tree planting inside the
+      15-ft buffer next to R-1/R-1.5. That is landscaping detail. The buffer width itself is held:
+      canby.yaml R-2 setback_side_ft and setback_rear_ft variants 15 when
+      abuts_lower_density_zone, with the 1:1 step-back. L45 (E)(4) caps building length at 120 ft;
+      the pod is 80 ft, so it never binds (the yaml's NOT ENCODED block says the same). L61 (G)(4)
+      asks recreation space only of multi-family developments over ten units; the pod is four. No
+      line binds the pod.
+    fingerprint: 674e45353f8aed77
+  "cmc.16.76.010.txt#16.76.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.76.010
+      sets the minimum requirements for a residential planned unit development. L5 asks for 15
+      percent open space of a PUD's gross area. L23 is a PUD density bonus of up to 20 percent,
+      which loosens. L33 is one criterion of that bonus (5 percent single-story accessible units).
+      The pod is screened as one building on one existing lot in R-1.5, R-2, C-R or C-1 TC, not as
+      a PUD, so none of this reaches it. The base density is held separately (R-1.5 max 13). No
+      binding standard here.
+    fingerprint: 79ad6c1baa61749e
+  "cmc.16.16.030.txt#16.16.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.030 is
+      the R-1 development standards. The pod is not permitted in R-1: canby.yaml R-1
+      quadplex_allowed false (16.16.010 lists single-family, duplex and cottage cluster, and
+      townhouses only inside a PUD). L7 is the single-family lot area (7,000-10,000), L13 R-1
+      density 6/acre, L19 lot averaging in a land division, L41 the 7 ft interior yard, L49 the 35
+      ft height, and L79 townhouse groups of six in a PUD. All of them govern a zone where the pod
+      is refused at the use gate, so none binds it. The earlier lane triaged the rest of the card
+      the same way (R-1: quadplex not permitted).
+    fingerprint: ae405770ddd4cfb1
+  "cmc.16.18.030.txt#16.18.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L23 is
+      16.18.030 (B)(1)(a), R-1.5 lot-area exceptions. The Planning Commission may allow lots
+      outside the 5,000-6,500 range in a subdivision or partition if the average of all lots and
+      open-space tracts created stays within 5,000-6,500 sq ft. That is a land-division averaging
+      rule about creating new lots. The pod goes on an existing GIS tax lot, which is a legal lot
+      of record. The lot area the pod is tested against is held separately: R-1.5 min_lot_sqft
+      5,000 (L7), 3,000 on unit lots (L11). So this line belongs to another stage (land division),
+      not to the pod's fit.
+    fingerprint: 32ca2ae2f7ea4c03
+  "cmc.16.28.030.txt#16.28.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.28.030 is
+      the C-2 development standards. The pod is not permitted in C-2: canby.yaml C-2
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (none, except ten feet abutting a residential zone,
+      L13, L15) and the 45 ft height for all other structures (L21). None of these lines governs a
+      zone where the pod can stand, so nothing binds it.
+    fingerprint: ece54b0f6f469bcc
+  "cmc.16.32.030.txt#16.32.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.32.030 is
+      the M-1 development standards. The pod is not permitted in M-1: canby.yaml M-1
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (ten feet abutting a residential zone, L13, L15), the
+      freestanding sign height (L19) and the 45 ft height (L21). M-1 lists only a caretaker's
+      dwelling (16.32.010 D). None of these lines governs a zone where the pod can stand, so
+      nothing binds it.
+    fingerprint: 24aee3558ef9b654
+  "cmc.16.34.030.txt#16.34.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.34.030 is
+      the M-2 development standards. The pod is not permitted in M-2: canby.yaml M-2
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the street yard (10/20 ft, L11), the interior and rear yards (twenty feet abutting
+      a residential zone, L13, L15), the sign height (L19) and the 45 ft height (L21). M-2 lists
+      no dwelling. None of these lines governs a zone where the pod can stand, so nothing binds
+      it.
+    fingerprint: 70fe65e22745be18
+  "cmc.16.16.020.txt#16.16.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.020
+      lists the R-1 conditional uses. L31 (N) allows zero-lot-line development 'for uses otherwise
+      allowed', with a 7 ft side yard next to housing with standard setbacks, plus an easement. In
+      R-1 the pod is not an otherwise-allowed use: canby.yaml R-1 quadplex_allowed false
+      (16.16.010 has no three- or four-family dwelling, and townhouses only in a PUD). The 7 ft
+      figure is also the side yard already held in every zone where the pod is permitted (R-1.5,
+      R-2, C-R, C-1 TC setback_side_ft 7). Nothing binds the pod here.
+    fingerprint: c955099976a97b1f
+  "cmc.16.22.030.txt#16.22.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: C-1
+      development standards. In C-1 the pod is permitted only in the Downtown Canby Overlay's
+      Transitional Commercial sub-area (16.41.030 A), on R-2 standards with the overlay's
+      16.41.050 over them. L11 asks for a street yard of ten feet where the lot adjoins a
+      residential zone. In TC, Table 1 prints a 0 ft minimum and a 15 ft maximum, with 60 percent
+      of each frontage built at the minimum. 16.41.050 says the DCO standards supersede the base
+      zone where they conflict (cmc.16.41.050.txt#L3). The yaml holds C-1 setback_front_ft 0,
+      setback_front_max_ft 15 and parking_street_setback_ft 15, so L11 is displaced there. L19 is
+      sign height. L21's 45 ft is looser than the 35 ft held (R-2 by 16.41.030 A). Nothing unheld
+      binds.
+    fingerprint: 78fee4ea26859581
+  "cmc.16.24.030.txt#16.24.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: C-R
+      development standards. C-R takes R-1.5's uses and standards (16.24.010 A; canby.yaml C-R
+      like R-1.5), with C-R's stricter figures laid over them. L11, the 20 ft street yard, is
+      held: R-1.5 setback_front_ft 20 and setback_street_side_ft 20, inherited by C-R (the C-R
+      notes say the street yard already meets C-R's). L19 is freestanding sign height, another
+      structure. L21's 45 ft for all other structures is looser than R-1.5's 35 ft, which C-R
+      keeps. No line needs a field. The one line that is not held is a sign rule, hence
+      other_building.
+    fingerprint: f92d4d7595df9b78
+  "cmc.16.30.030.txt#16.30.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.30.030 is
+      the C-M development standards. The pod is not permitted in C-M: canby.yaml C-M
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (ten feet abutting a residential zone, L13, L15), the
+      sign height (L19) and the 45 ft height (L21). C-M excludes dwelling units except a
+      caretaker's (16.30.010 A, C). None of these lines governs a zone where the pod can stand, so
+      nothing binds it.
+    fingerprint: 4ea32506424eacdc
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section

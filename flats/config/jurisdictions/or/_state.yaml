@@ -15,12 +15,22 @@ notes: >-
 readings:
   "oar.660-046-0220.txt#660-046-0220":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      The state siting rule for Large Cities. OAR 660-046-0020(8) makes its reach depend on
-      jurisdiction status; the old hierarchy applied this value by default to every city.
-      Estacada is now marked outside that class, while every other jurisdiction keeps prior
-      behavior. Of the five statements on this card,
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
+      the full card. The prior note's reading stands; only its outcome changes. L61 (height) is a
+      floor under a city's maximum: not below 25 ft or two stories, and parity with detached
+      houses. It limits what a Large City may impose, so it can only raise a ceiling, never bind
+      the pod. L76 is the triplex tier; the quadplex tiers are held as the preempts: cap in
+      _state.yaml. L118 (20 ft frontage cap), L166 (cottage setbacks) and L169 (900 sf cottage
+      footprint) are caps for townhouses and cottage clusters. The prior 'applies' concerned the
+      model having no floor shape, not a miss, and leaving a relief unencoded is conservative. One
+      fact the prior count missed: Gresham LDR-5/LDR-7/LDR-PV/TLDR/TR carry a 22 ft flag-lot
+      height (4.0136.A.3.a) that this floor could lift. That is a possible gain, not a false
+      GREEN. Earlier reading (applies), kept for the record: The state siting rule for Large
+      Cities. OAR 660-046-0020(8) makes its reach depend on jurisdiction status; the old hierarchy
+      applied this value by default to every city. Estacada is now marked outside that class,
+      while every other jurisdiction keeps prior behavior. Of the five statements on this card,
       three are other building types and two are answered by arithmetic rather than by reading.
       Line 76 is the TRIPLEX parking tier, three spaces at 5,000 square feet; the quadplex tier is
       four lines further down and is already encoded here in full, one space under 3,000, two to
@@ -45,8 +55,7 @@ readings:
       one to express a rule that moves nothing today is a change with no evidence behind it; the
       day a zone is encoded below 26 feet, this sentence is what rescues it and the shape is owed
       then. The card stays open holding that.
-    fingerprint: 14ec08a20c07666e
-
+    fingerprint: 5af42ba0700195e4
   "oar.660-046-0020.txt#660-046-0020":
     queue: chapter
     outcome: nothing_here
@@ -65,6 +74,63 @@ readings:
       and that limitation is already written into the unincorporated Multnomah parking note.
       Nothing on this card changes it.
     fingerprint: c0ba9aa075b8d890
+  "oar.660-047.draft-v5.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Division 47
+      (Oregon Homes) is a DRAFT (v5) and an opt-in path: 0020(3) keeps the applicant's right to
+      use the otherwise applicable standards. L62 caps buildable area at 2,200 sf per unit (pod
+      ~1,000 sf a home). L75-L77 are the Oregon Homes Lot eligibility tests (1,500-20,000 sf,
+      slope under 15 pct). L211 is one of four entry-orientation choices. L222 is the 50 pct
+      garage/parking frontage cap. L230 is trash storage for developments over four units. L237 is
+      the 10 pct variance allowance. L273 is the 15 pct outdoor-area rule, and L291 one item of a
+      garden menu. Every line governs only an application filed under the Oregon Homes program,
+      which the pod's ordinary path never invokes, so none is a standard on the lot. _state.yaml
+      stores the doc and encodes nothing from it.
+    fingerprint: 286b2e244f201625
+  "oar.660-046.adopted-2026-08.txt#660-046":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Four lines of
+      Division 46 as adopted 2026-08. L222 is the Cottage Cluster definition (average floor area
+      up to 1,400 sf), and L753 is the cottage-cluster unit-size rule. Both are a different
+      building. L665 is the TRIPLEX parking tier (one space under 3,000 sf). L675 is the quadplex
+      tier, four spaces at 7,000 sf and up. It caps what a Large City may require; it is not a
+      standard on the lot. _state.yaml already carries it as parking_min_per_unit spaces_total 4,
+      preempts: cap, large_city_only, with the 1/2/3 lower bands as variants. Nothing here binds
+      the pod's fit; the only quadplex line is already held as the state cap.
+    fingerprint: f455ad32b41c5938
+  "ofc.2022.applications-guide.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: The
+      superseded 2022 edition of Clackamas Fire's guide. L139 (26 ft width for dead-end roads over
+      500 ft), L169 (13 ft 6 in clearance), L199 (28/48 ft radius), L206 (gate 30 ft back) and
+      L218 (no-parking posting) set how a fire road on the site must be built. The screen builds
+      none and reads streets through fire_roads.yaml (crossrefs 503.2.5, 503.2.1, 503.2.4, 503.5,
+      503.3 are other_path). L175 (aerial road for buildings over 30 ft) never reaches the pod at
+      25-30 ft. L250 and L291-L314 cover fire flow and hydrant spacing: water infrastructure and
+      cost, not ground (crossrefs 102.8, 507.5.1 are fee_in_lieu). L414 (radio coverage, 50,000
+      sf) never reaches the pod. The one siting rule, 503.1.1's 150 ft, is held as
+      fire_access_max_ft from the 2025 edition.
+    fingerprint: 70d828d1b54f0dca
+  "ofc.2025.applications-guide.txt#":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: The current
+      2025 edition, which fire_access_max_ft cites. The unread lines restate the 2022 guide. L142
+      (26 ft width for dead-end roads over 500 ft), L173 (13 ft 6 in clearance), L205 (28/48 ft
+      radius) and L225 (fire lane posting) set how a fire road on the site must be built, which
+      the screen never does; streets are read through fire_roads.yaml (crossrefs 503.2.5, 503.2.1,
+      503.2.4, 503.3 other_path). L179 (aerial road for buildings over 30 ft) does not reach a pod
+      of 25-30 ft. L257 and L304-L328 are fire flow and the hydrant table and footnotes: water
+      infrastructure and cost, not ground (102.8, 507.5.1 fee_in_lieu). L429 (radio coverage,
+      50,000 sf) never reaches. No line states a figure that binds the pod and is missing.
+    fingerprint: b6a3821adbc1f6c5
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large

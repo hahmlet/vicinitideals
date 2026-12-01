@@ -452,6 +452,120 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L71 (not the pod): fence and wall heights.
     fingerprint: 052be9d4ec1eac76
+  "17.14.030.txt#17.14.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Two unread
+      lines of MR's accessory-use section 17.14.030. L27 is the 450 sq ft floor-area cap on the
+      one accessory structure whose side or rear setback may drop to zero, a detached accessory
+      building the pod does not have. L41 sets 15 ft front and street side setbacks for uncovered
+      courtyards, patios and decks more than 30 inches high (L40-L42; 30 inches or less need
+      none). The pod has no raised deck (slab 8 in above ground, ruling
+      2026-11-12-pod-height-19ft-1in-no-parapet), and even a raised patio would sit inside a
+      figure looser than the building's own MR front and street side of 20 ft that the yaml holds.
+      Nothing here binds.
+    fingerprint: 5a668c335b3039c3
+  "17.20.050.txt#17.20.050":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.20.050 is
+      the C-3 dimensional block. A dwelling in C-3 is the conditional use 'Dwellings, subject to
+      GMC Sections 17.14.050(1) through (5)' (17.20.040 L17), opened by the conditional_use
+      variant, and the yaml's C3 block takes MR's table by like: MR. The binding unread lines are
+      held at the same figure: L9 front 20 where the line abuts or faces a residential zone, held
+      as MR setback_front_ft 20 on every lot; L13 street side 20 on the same condition, held as MR
+      setback_street_side_ft 20; L29 height 35, held as MR max_height_ft 35. C-3's own no-minimum
+      side and rear (L17) are looser than MR's 5 and 15. L50 and L54 (500 sq ft per unit, 100 ft
+      frontage) are for hotels and motels only.
+    fingerprint: 668589e158d76594
+  "17.14.050.txt#17.14.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Two unread
+      lines of the MR dimensional table 17.14.050. L28 is the note printed under each setback row
+      that 'Cottage cluster minimum setbacks can be reduced to five feet' with 150 sq ft per unit
+      of common courtyard, a relaxation for a housing type the screen does not place. L62
+      (17.14.050(1)) makes every PUD with residential uses mix two or more middle-housing types
+      for 25 percent of the units, a condition on a planned unit development the pod is not. The
+      MR rows that bind (5,000 sq ft, front 20, side 5, street side 20, rear 15, 35 ft, 20 percent
+      vegetation, density cap 25) are already held.
+    fingerprint: 76b7ba91d4a40072
+  "17.16.060.txt#17.16.060":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.16.060 is
+      the C-1 dimensional block. A dwelling in C-1 is the conditional use 'subject to GMC Sections
+      17.10.050(1) through (4)' (R-7.2's table), opened by the conditional_use variant; the yaml's
+      C1 block is like: R7.2 with C-1's 15 ft side yard laid over it. Each unread line is
+      conditional on abutting or facing a residential zone, and each is held at that figure
+      unconditionally: L9 front 20 (R7.2 setback_front_ft 20), L13 rear 15 where abutting
+      residential (R7.2 setback_rear_ft 15), L21 street side 20 (R7.2 setback_street_side_ft 20),
+      and L33 height 35 (R7.2 max_height_ft 35). Ord. 1545's R-7.2 keeps the same four figures. No
+      condition here can change the pod's answer.
+    fingerprint: 90a7b23ee7f5f2ea
+  "17.14.055.txt#17.14.055":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.14.055 is
+      headed 'Cottage cluster standards' and opens 'The following dimensional standards apply to
+      cottage cluster development in the MR zone' (L1-L3). Every unread line belongs to that
+      housing type: L21 average cottage floor area 1,400 sq ft, L51 and L117 four-foot paths to
+      the courtyard, L78 15 ft minimum courtyard width, L129 parking not within 20 ft of a street
+      line, L138 parking not within 10 ft of other property lines, L163 detached garages 400 sq
+      ft, L167 garage doors no wider than 20 ft. The pod is four attached units, not detached
+      cottages around a courtyard, so none reaches it. MR's own rows and the 5 ft parking buffer
+      of 17.48.040 are held.
+    fingerprint: b7e8ca9f512b5e0e
+  "17.21.dco.txt#17.21.080":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line: 17.21.080(1)(b) L355 in the Downtown Core Overlay, one of three ways surface parking
+      'must be screened from the public right-of-way' -- 'Raised planter walls planted with a
+      minimum 80 percent evergreen shrubs not exceeding a total combined height of three feet'.
+      The alternatives are low walls up to three feet or landscape plantings (L351-L359). It is a
+      choice of screening treatment with a height cap, not a width or a setback, so it takes no
+      measured ground; a measurable detail the screen does not check does not hold a lot off GREEN
+      (ruling 2026-10-14-unchecked-design-details). The overlay's binding share and glass are held
+      as C-2 town-center variants.
+    fingerprint: 778919c681327f8e
+  "17.22.070.txt#17.22.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Two unread
+      lines of the Office Park (OP) development standards 17.22.070: L33 caps a freestanding
+      identification sign at 50 sq ft and L70 a monument sign at 16 sq ft. Both are signs, not the
+      building; and OP is refused for the pod in the yaml (OP quadplex_allowed false). Nothing
+      here binds.
+    fingerprint: a163747d3408e5e6
+  "17.24.060.txt#17.24.060":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line: 17.24.060(1) L9, 'The maximum building height shall be 35 feet' in LI, with sprinkler
+      and fire-department increases (L12-L22) that only loosen. A dwelling in LI is the
+      conditional use subject to MR's 17.14.050 (17.24.040 L11-L13), opened by the conditional_use
+      variant, and the LI block is like: MR, which holds max_height_ft 35. The pod (20 ft, ruling
+      2026-11-12-single-design-80x25-20ft) clears it. Held at the same figure.
+    fingerprint: edd21f4c89b34d53
+  "17.29.150.txt#17.29.150":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line in the flood-management definitions 17.29.150: L162 is part (b) of the definition of
+      'Recreational vehicle' -- 'Four hundred square feet or less when measured at the largest
+      horizontal projection'. It defines a vehicle, not a standard on a lot or a building, and the
+      pod is not a recreational vehicle. Nothing in it binds the pod's fit.
+    fingerprint: 425ce4e834f70d2e
 definitions:
   # "'Corner lot' means the total area of a lot abutting on two or more streets,
   # other than an alley, at their intersection."
