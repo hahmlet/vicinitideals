@@ -182,6 +182,7 @@ the full one.)
 ## 3. Copilot queue -- low priority, not time-sensitive
 
 ## 4. Someday (Steph 2026-11-29) -- almost never done
+- [Claude] HV/Wood Village/King City: a lot RED only because its private drive counts as a street stays RED; 11-30 alley-as-street ruling softened alleys to YELLOW only (Y/R only; rulings-1130b hand-off Q4).
 
 199. [Claude] [scan: NO] **Ground levels and soil per lot for the foundation agent (FD2/FD5)** -- FULL report issued 11-19 (fd5-pass2-summary.md + fd2_lots.csv, 195 columns; stage B flattest position and soil rating reasons in; flats/fd2-pass1 56806fe1, not merged). Only left: re-run the file after rel10 ships; basements not held by decision. [file](followups/199-ground-levels-under-building.md)
 152. [Claude] [Steph] **ci-runner: optional OOM protection for its Postgres** -- run cap + Postgres check shipped (70c1cb75); only the optional OOMScoreAdjust=-900 unit setting on 138 is left, Steph's call (only if Postgres is OOM-killed again). [file](followups/152-ci-runner-overload.md)
