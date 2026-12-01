@@ -916,6 +916,7 @@ def _says(
             bag,
             *(_bag(n) for n in _alternatives(head, inner)),
             *(_bag(n) for n in _either(head)),
+            *(_bag(n) for n in _aka(found.text)),
         ]
         if inner and _bag(head) in bags and any(_contains(_seq(s), our_seq) for s in inner):
             seen.add(found.cite)
@@ -942,7 +943,13 @@ def _says(
         extra = _bag(_parts(d.term)[0]) - bags[0]
         return 0 if extra and extra <= prefer else 1
 
-    exact = sorted(exact, key=lambda d: (spelled(d), preferred(d)))
+    # A pointer goes after an entry that states the meaning: Tigard files
+    # "Lot Width - See Lot-Related Definitions" above the '"Lot width" -' it
+    # sends to, and the card led with the hand-off (FOLLOWUPS 232).
+    def pointer(d: Definition) -> int:
+        return 1 if _POINTER.search(d.term) else 0
+
+    exact = sorted(exact, key=lambda d: (spelled(d), pointer(d), preferred(d)))
     near = sorted(near, key=lambda d: (0 if headed(d.term, term) else 1, preferred(d)))
     return first + exact, near
 
@@ -971,16 +978,67 @@ def headed(entry_term: str, term: str) -> bool:
     trunk, and standing "defined" on it hid that the city's own entry had
     gone unread).
     """
-    text = _PAREN.sub(" ", _POINTER.sub("", entry_term))
+    bare = _POINTER.sub("", entry_term)
+    text = _PAREN.sub(" ", bare)
     if term in _ADJECTIVES:
         stems = _seq(text)
         return any(seq and _contains(stems, seq) for seq in _seqs(term))
     if "," in text:
         before, _, after = text.partition(",")
         text = f"{after} {before}"
-    core = _PREPOSITION.split(text, maxsplit=1)[0]
-    stems = _seq(core)
-    return any(seq and stems[-len(seq) :] == seq for seq in _seqs(term))
+    seqs = _seqs(term)
+    if _heads(text, seqs):
+        return True
+    # One heading naming two things is read as two names, but a name reached
+    # only through the split must BE the word, not end in it: "Townhouse or
+    # townhome" names the townhouse, and "Mobile home accessory building or
+    # structure" is not Cornelius defining a building.
+    if any(_heads(alt, seqs, whole=True) for alt in _ALTERNATE.split(text)):
+        return True
+    # A parenthetical names the entry a second time when it says so with "or"
+    # (Washington County 106-211 "Townhouses (or attached dwelling units on
+    # separate lots)"), or when the heading outside it is only the class
+    # noun: Happy Valley's "Dwelling, four-family (quadplex)", Multnomah's
+    # "Dwelling (Duplex or Two-Unit)". Otherwise it is as often a qualifier
+    # ("Ridge line (building)") and is not read as the entry's name.
+    generic = bool(_seq(text)) and _seq(text)[-1] in _CLASS_NOUNS
+    for inner in _PAREN.findall(bare):
+        if not (_OR.match(inner) or generic):
+            continue
+        if any(_heads(alt, seqs, whole=True) for alt in _ALTERNATE.split(_OR.sub("", inner))):
+            return True
+    return False
+
+
+#: Where one heading names two things: "Townhouse or townhome", "Setback/setback
+#: yard", "Dwelling, four-household or quadplex". Each is the entry's name.
+_ALTERNATE = re.compile(r"\s+or\s+|\s*/\s*", re.I)
+
+#: The class a housing word is a kind of. "Dwelling, Townhouse" is the
+#: townhouse, "Quadplex residential units" the quadplex, "Townhouse Structure"
+#: the townhouse; the head noun read literally was "dwelling", and every
+#: Cornelius, Troutdale and Gladstone card for the housing types the pod is
+#: read as said "silent" over the code's own entry (FOLLOWUPS 232,
+#: 2026-11-30). Stems, as :func:`_seq` gives them.
+_CLASS_NOUNS = frozenset({"dwelling", "unit", "residential", "structure"})
+
+
+def _heads(text: str, seqs: Sequence[tuple[str, ...]], *, whole: bool = False) -> bool:
+    """Whether one name's head noun is the word, after its class nouns.
+
+    ``whole`` asks that the name, its class nouns aside, be the word itself.
+    """
+    stems = list(_seq(_PREPOSITION.split(text, maxsplit=1)[0]))
+    while stems:
+        if any(
+            seq and (tuple(stems) == seq if whole else tuple(stems[-len(seq) :]) == seq)
+            for seq in seqs
+        ):
+            return True
+        if stems[-1] not in _CLASS_NOUNS:
+            return False
+        stems.pop()
+    return False
 
 
 def defines(term: str, exact: Sequence[Definition], near: Sequence[Definition]) -> bool:
@@ -1007,6 +1065,27 @@ def _either(head: str) -> list[str]:
 #: A parenthetical in a glossary heading.
 _PAREN = re.compile(r"\(([^()]*)\)")
 _OR = re.compile(r"^\s*or\s+", re.I)
+
+
+#: A meaning that names its entry a second time: King City's "Dwelling,
+#: single-family attached" ends "Also referred to as a townhome or
+#: townhouse." (kcc.16.24.definitions.txt#L1209-L1214), and the card for
+#: *townhouse* read silent over it (FOLLOWUPS 232).
+_AKA = re.compile(
+    r"\balso\s+(?:referred\s+to|known)\s+as\s+(?P<names>[^.;:()]{2,80})", re.I
+)
+_ARTICLE = re.compile(r"^\s*(?:an?|the)\s+", re.I)
+
+
+def _aka(text: str) -> list[str]:
+    """The other names a meaning gives its own entry."""
+    out: list[str] = []
+    for m in _AKA.finditer(text or ""):
+        for name in re.split(r"\s+or\s+|\s*,\s*", m.group("names")):
+            name = _ARTICLE.sub("", name).strip(" \"'“”‘’")
+            if name:
+                out.append(name)
+    return out
 
 
 def _parts(term: str) -> tuple[str, list[str]]:

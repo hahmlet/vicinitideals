@@ -115,12 +115,28 @@ _DEFINITION = re.compile(r"^(?:means|refers to|shall mean)\b", re.I)
 #: Canby prints its driveway spacing as "50'", a unit this pattern did not
 #: know. A foot mark is a prime or an apostrophe after the digits and before
 #: no letter, which "1990's" is not.
-MEASURE = re.compile(
-    r"\(?\d[\d,]*(?:\.\d+)?\)?\s*(?:(?:ft\.?|feet|foot|percent|percentage points|"
+#:
+#: A number written in words is the 2026-11-30 repair (FOLLOWUPS 232). Canby's
+#: C-R zone keeps "ten feet where adjoining a residential zone" for its
+#: interior and rear yards (cmc.16.24.030.txt#L13,L15), and the pattern wanted
+#: a digit, so neither line could be listed. Corpus-wide 4,373 printed lines
+#: state a measure only in words -- "set back at least eight feet", "limited
+#: to ten feet in height", "twenty - four feet wide".
+_WORD_NUMBER = (
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
+    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
+)
+_UNIT = (
+    r"(?:ft\.?|feet|foot|percent|percentage points|"
     r"sq\.?\s*ft|square feet|stories|storeys|degrees?|units? per acre|du/acre)\b"
+)
+MEASURE = re.compile(
+    rf"\(?\d[\d,]*(?:\.\d+)?\)?\s*(?:{_UNIT}"
     r"|%|(?<=\d)[′'’](?![A-Za-z′'’]))"
     r"|\((?:ft|feet|percent|degrees|square feet|acres|stories|storeys|"
-    r"dwelling units per acre|units per acre)\)",
+    r"dwelling units per acre|units per acre)\)"
+    rf"|\b{_WORD_NUMBER}(?:(?:\s*-\s*|\s+(?:and\s+)?){_WORD_NUMBER})*[\s-]+{_UNIT}",
     re.I,
 )
 

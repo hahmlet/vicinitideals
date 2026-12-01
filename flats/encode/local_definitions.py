@@ -171,11 +171,11 @@ def _term_ok(term: str) -> bool:
 
 
 def scan(
-    lines: Sequence[str], *, jurisdiction: str, doc: str, skip: tuple[int, int] | None = None
+    lines: Sequence[str], *, jurisdiction: str, doc: str, skip: Skip = None
 ) -> list[Local]:
     """Every local definition in one stored document's lines.
 
-    ``skip`` is a 1-based inclusive span already read as the main chapter.
+    ``skip`` is a 1-based inclusive span (or several) already read as the main chapter.
     """
     scope = Path(doc).stem
     out: list[Local] = []
@@ -183,7 +183,7 @@ def scan(
     block_end = -1
     for i, raw in enumerate(lines):
         n = i + 1
-        if skip and skip[0] <= n <= skip[1]:
+        if _skipped(skip, n):
             continue
         line = raw.strip()
         if not line:
@@ -229,7 +229,7 @@ def _one_line(line: str) -> tuple[str | None, str]:
 _LETTERED = re.compile(r"^\s*(?P<mark>[A-Z])\.\s+(?P<title>[A-Z][A-Za-z ,()&/\-]{2,60})$")
 
 
-def _block_end(lines: Sequence[str], start: int, skip: tuple[int, int] | None, scope: str = "") -> int:
+def _block_end(lines: Sequence[str], start: int, skip: Skip, scope: str = "") -> int:
     """Where a local definitions block stops: the next section, the next
     lettered sibling heading, the main-chapter span, or ``BLOCK_MAX``."""
     head = lines[start].strip()
@@ -237,7 +237,7 @@ def _block_end(lines: Sequence[str], start: int, skip: tuple[int, int] | None, s
     here = first.group("num") if first else scope
     lettered = _LETTERED.match(head.rstrip(".:"))
     for j in range(start + 1, min(len(lines), start + BLOCK_MAX)):
-        if skip and skip[0] <= j + 1 <= skip[1]:
+        if _skipped(skip, j + 1):
             return j
         line = lines[j].strip()
         m = _section(line)
@@ -280,21 +280,22 @@ def _main(layers: Mapping) -> tuple[MainIndex, set[str], dict[str, tuple[int, in
     """Main-chapter entries by (layer, key); docs read whole; docs read in a span."""
     entries: MainIndex = {}
     whole: set[str] = set()
-    spans: dict[str, tuple[int, int]] = {}
+    spans: dict[str, tuple[tuple[int, int], ...]] = {}
     cut = splits(ProvenanceStore(DOCS))
     for layer in layers.values():
         for doc in declared_all(layer):
             name = f"{layer.layer}/{doc.id}.txt"
             if doc.definitions_at:
-                a, _, b = doc.definitions_at.partition("-")
-                span = (int(a.lstrip("L")), int(b.lstrip("L")))
-                spans[name] = span
+                held = doc.definition_spans
+                spans[name] = held
                 proof = cut.get(name)
                 if proof is not None:
-                    spans[proof.proof] = span
+                    spans[proof.proof] = held
                     # The span's own section files are the main chapter too.
                     whole.update(
-                        proof.path(s) for s in proof.sections if s.first <= span[1] and s.last >= span[0]
+                        proof.path(s)
+                        for s in proof.sections
+                        if any(s.first <= b and s.last >= a for a, b in held)
                     )
                 continue
             whole.add(name)
@@ -308,6 +309,18 @@ def _main(layers: Mapping) -> tuple[MainIndex, set[str], dict[str, tuple[int, in
             if e.doc not in spans:
                 whole.add(e.doc)
     return entries, whole, spans
+
+
+Skip = tuple[int, int] | Sequence[tuple[int, int]] | None
+
+
+def _skipped(skip: Skip, n: int) -> bool:
+    """Whether 1-based line ``n`` is inside a span already read as the main chapter."""
+    if not skip:
+        return False
+    if isinstance(skip[0], int):
+        return skip[0] <= n <= skip[1]  # type: ignore[operator]
+    return any(a <= n <= b for a, b in skip)  # type: ignore[misc]
 
 
 #: Filled by `corpus`: named definitions chapters no layer declares.

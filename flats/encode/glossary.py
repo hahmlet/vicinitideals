@@ -621,7 +621,19 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool
                 and _MEANS.match(body) is not None
                 and whole.rstrip("”\"").endswith(".")
             )
-        if (len(whole) < MIN_BODY and not whole_but_short) or NOT_A_DEFINITION.match(body):
+        # A term the codifier marked is over its meaning by the codifier's own
+        # say-so, whatever word the meaning opens with. Tigard's '"Lot width" -'
+        # opens "For lots with straight front lot lines, lot width is ..." and
+        # the "for" that marks a standard dropped the city's own definition, so
+        # the word card led with the pointer "Lot Width - See Lot-Related
+        # Definitions" and the measuring point went unread (FOLLOWUPS 232,
+        # 18.30/18.30.020.txt#L542-L543).
+        # A marked "See ..." is still a pointer (Tigard's "Special flood hazard
+        # area" - 'See "Area of special flood hazard" above').
+        marked = bool(_MARKED.search(stripped)) and not body.lower().startswith("see ")
+        if (len(whole) < MIN_BODY and not whole_but_short) or (
+            NOT_A_DEFINITION.match(body) and not marked
+        ):
             continue
         if APPARATUS.match(stacked.group("term")) or APPARATUS.match(body):
             continue
@@ -989,7 +1001,7 @@ def read_all(layer: Layer) -> list[Chapter]:
     for doc in declared_all(layer):
         path = stored.get(doc.id)
         if path is not None:
-            out.append(_read_one(layer, doc, path))
+            out.extend(_read_one(layer, doc, path, span) for span in _spans(doc))
             continue
         # A declared chapter cut into section files is read in its sections,
         # so every entry is quoted where a citation of it points. A span is
@@ -998,7 +1010,7 @@ def read_all(layer: Layer) -> list[Chapter]:
         if proof is None:
             continue
         if doc.definitions_at:
-            out.append(_read_one(layer, doc, DOCS / proof.proof))
+            out.extend(_read_one(layer, doc, DOCS / proof.proof, span) for span in _spans(doc))
             continue
         # One chapter, read section by section: the entries are quoted where
         # they stand, and the order and density are asked of the chapter.
@@ -1084,25 +1096,38 @@ def _per_section(
     return out
 
 
-def _read_one(layer: Layer, doc: CodeDocument, path: Path) -> Chapter:
+def _spans(doc: CodeDocument) -> tuple[tuple[int, int] | None, ...]:
+    """Each glossary a document declares, or the whole document (None)."""
+    return doc.definition_spans or (None,)
+
+
+def _read_one(
+    layer: Layer, doc: CodeDocument, path: Path, span: tuple[int, int] | None = None
+) -> Chapter:
     name = path.relative_to(DOCS).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     offset = 0
-    if doc.definitions_at:
+    if span is None and doc.definitions_at:
+        span = doc.definition_spans[0]
+    if span is not None:
         # The glossary is a chapter of a larger document, so the scan is
         # bounded and every entry's line number is still the line in the file
         # a reviewer will open. An offset rather than a re-fetch: the same
         # sentence under two document ids would be the same rule with two
         # citations, and the drift check would then have two answers.
-        first, last = _span(doc.definitions_at)
+        first, last = span
         text = "\n".join(text.splitlines()[first - 1 : last])
         offset = first - 1
     entries = _entries(text, layer=layer.layer, doc=name, offset=offset, lettered=bool(doc.definitions_at))
+    # A list the codifier sorted by kind is not asked for an alphabet: King
+    # City's 16.24.030 runs residential, then commercial, then community uses
+    # (FOLLOWUPS 232). The span is a reader's declaration that it was read.
+    by_kind = span is not None and span in doc.spans_by_category
     return Chapter(
         layer=layer.layer,
         doc=name,
         entries=tuple(entries),
-        disorder=tuple(_disorder(entries)),
+        disorder=() if by_kind else tuple(_disorder(entries)),
         lines=len(text.splitlines()),
         pointers=tuple(_pointers(text, layer=layer.layer, doc=name, offset=offset)),
     )

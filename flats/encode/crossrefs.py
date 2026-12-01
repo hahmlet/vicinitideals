@@ -353,7 +353,17 @@ def _unchromed(text: str) -> list[str]:
     """The document's lines with its navigation block blanked, numbering kept."""
     lines = text.splitlines()
     skip = chrome(lines)
-    return [("" if i in skip else line) for i, line in enumerate(lines)]
+    return [("" if i in skip else _GAPPED.sub(r"\g<1>\g<2>", line)) for i, line in enumerate(lines)]
+
+
+#: A section number the layout extraction tore at a column gap. Clackamas
+#: County's Roadway Standards print "per Section 2         95.17.1" for
+#: 295.17.1 and "Section 1                     60.5" for 160.5
+#: (roadway.295.txt#L220, roadway.225.txt#L8), and the ledger filed the tail
+#: as a section 95.17.1 that does not exist (FOLLOWUPS 232). Healed only
+#: after the word "Section", where a lone digit and then a wide gap is never
+#: a list.
+_GAPPED = re.compile(r"(\bSections?\s+\d{1,2})\s{3,}(\d{2}\.\d)")
 
 
 #: Not a measurement: what may not follow a bare number for it to be a section.
@@ -430,6 +440,16 @@ NAMED: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(r"\bMedium and High Density Residential Base [Zz]ones General Provisions\b"),
         "Medium and High Density Residential Base Zones General Provisions",
+    ),
+    # A standard pointed at and never named: Fairview's and Troutdale's
+    # improved alley is one "that meets the jurisdiction's standards for width
+    # and pavement" (19.30/19.30.040.txt#L147, 8/8.120.txt#L72), and whether
+    # it is improved decides where access must come from (FOLLOWUPS 232). No
+    # document answers to the phrase, so the row stays open until someone
+    # says which standard it is.
+    (
+        re.compile(r"\bjurisdiction['’]s\s+standards\b", re.I),
+        "the jurisdiction's standards (unnamed)",
     ),
 )
 #: "Table A", a table lettered rather than numbered. Cornelius's
