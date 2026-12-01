@@ -963,6 +963,14 @@ siteplan:
       alley_access_required: true
       front_lot_line_corner: shortest
       corner_access_street: lowest_class
+      # CDC 54.020(B)(3)(h)-(i) (west-linn/54.landscaping.txt#L61,L69): parking
+      # set back from the right-of-way behind a 10 ft landscaped strip, 15 ft
+      # where parking lot is over half the main street's frontage. Which street
+      # is the main one and the court's share of it are not measured, so 15 on
+      # every street line (conservative). FLATS holds it `unless: [unit_lots]`
+      # (west-linn.yaml defaults); this file has no path, so it charges every
+      # West Linn lot -- the stricter side. Hand-kept, 2026-11-30 (cards-clack-2).
+      parking_street_setback_ft: 15
       cite: West Linn CDC 48.030(E) service drive widths; 48.060(A) and (B) curb cut; 48.025(B)(3)(a) Option 1 alley access
     # Read with the geometry above, out of two chapters. TDC 9.080(A): a
     # driveway to an off-street parking area is improved at 20 feet two-way

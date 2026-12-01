@@ -36,6 +36,11 @@ one. Two kinds of street are not, by the fire code's own words:
   third (:attr:`Piece.row`), which the screen holds YELLOW with
   FIRE-NARROW-STREET. A recorded pavement width of 20 feet or more beside it
   (:mod:`flats.geom.curbs`) governs, and the street reads as before.
+  A place whose fire authority prints a wider road states its own clear
+  width (``narrow_row.clear_ft_by_layer``): Canby takes the Canby Fire
+  District's 26 feet (coordinator 2026-11-30, rulings.yaml
+  ``2026-11-30-canby-fire-road-26``), and its lots read a network cut of
+  their own (:attr:`FireRoadRules.row_by_layer`, :meth:`Network.at`).
 
 A city's adopted fire code amendment states its own length, and the stated
 number governs its lots: Portland's 31.30.010.B lets a dead end run "more
@@ -67,7 +72,7 @@ from __future__ import annotations
 
 import heapq
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -277,21 +282,24 @@ def row_spans(
     lots: np.ndarray,
     row_ft: float,
     edges: object = None,
+    paved_ft: float = MIN_WIDTH_FT,
 ) -> list[tuple[float, float]]:
     """The stretches of ``line`` whose gap between the private lots is under
     ``row_ft`` (:attr:`FireRoadRules.row_ft`: too narrow to hold the 20 ft
     road and its curbs) and beside which ``edges``
-    (:class:`flats.geom.curbs.StreetEdges`) records no pavement
-    :data:`MIN_WIDTH_FT` wide or more. Includes the :func:`narrow_spans`
-    stretches, which :func:`_split` gives precedence."""
+    (:class:`flats.geom.curbs.StreetEdges`) records no pavement ``paved_ft``
+    (the road's clear width; :data:`MIN_WIDTH_FT` where the place states
+    none) wide or more. Includes the :func:`narrow_spans` stretches, which
+    :func:`_split` gives precedence."""
     at, gap = _gaps(line, tree, lots, max(row_ft, MIN_WIDTH_FT))
     held = gap < row_ft
     if edges is not None and getattr(edges, "_widths", None) is not None and held.any():
         idx = np.flatnonzero(held)
         xy = shapely.get_coordinates(shapely.line_interpolate_point(line, at[idx]))
         width = edges._width(xy, np.asarray([line] * len(idx), dtype=object))
-        # A recorded pavement 20 ft or more governs; NaN (none) stays held.
-        held[idx[np.nan_to_num(width, nan=-1.0) >= MIN_WIDTH_FT]] = False
+        # A recorded pavement of the clear width or more governs; NaN (none)
+        # stays held.
+        held[idx[np.nan_to_num(width, nan=-1.0) >= paved_ft]] = False
     return _runs(at, held, line.length)
 
 
@@ -477,10 +485,12 @@ def build(
     release: frozenset[str] = frozenset({DEAD_END, DEAD_END_UNSURE}),
     row_ft: float | None = None,
     edges: object = None,
+    paved_ft: float = MIN_WIDTH_FT,
 ) -> list[Piece]:
     """:func:`build_all` for one dead-end length."""
     return build_all(
-        lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft, edges=edges
+        lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft,
+        edges=edges, paved_ft=paved_ft,
     )[dead_end_ft]
 
 
@@ -495,6 +505,7 @@ def build_all(
     release: frozenset[str] = frozenset({DEAD_END, DEAD_END_UNSURE}),
     row_ft: float | None = None,
     edges: object = None,
+    paved_ft: float = MIN_WIDTH_FT,
 ) -> dict[float, list[Piece]]:
     """The truck roads ``lines`` (their RLIS TYPE in ``kinds``) in pieces,
     each standing or walked, for each dead-end length in ``lengths`` (the
@@ -514,7 +525,8 @@ def build_all(
     right-of-way is under it and whose pavement ``edges`` does not record
     20 ft wide (:func:`row_spans`): :data:`NARROW_ROW`, still part of the
     network (its dead ends and cut-offs read as before) but walked on every
-    reading but :attr:`Piece.row`. None marks none."""
+    reading but :attr:`Piece.row`. None marks none. ``paved_ft`` is the
+    recorded pavement width that clears such a stretch (:func:`row_spans`)."""
     lots = np.asarray([g for g, p in zip(fabric, private) if p], dtype=object)
     tree = shapely.STRtree(lots)
     every = shapely.STRtree(np.asarray(list(fabric), dtype=object))
@@ -529,7 +541,7 @@ def build_all(
                 continue
             part = LineString(np.asarray(part.coords)[:, :2])
             spans = narrow_spans(part, tree, lots)
-            rows = row_spans(part, tree, lots, row_ft, edges) if row_ft else []
+            rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
             for seg, kind in _split(part, spans, rows):
                 pieces.append((seg, kind == NARROW, int(k)))
                 held.append(NARROW_ROW if kind == NARROW_ROW else "")
@@ -765,18 +777,26 @@ def _distances(
     return dist
 
 
-def write(pieces: Sequence[Piece] | Mapping[float, Sequence[Piece]], path: Path) -> Path:
-    """Write the pieces, one set per dead-end length (a bare sequence is
-    the state's :data:`DEAD_END_FT`)."""
+#: A network cut's key in :func:`write` and :func:`load_all`: its dead-end
+#: length, or ``(dead-end length, right-of-way)`` for a cut made at a place's
+#: own narrow-street width (:attr:`FireRoadRules.row_by_layer`).
+CutKey = float | tuple[float, float]
+
+
+def write(pieces: Sequence[Piece] | Mapping[CutKey, Sequence[Piece]], path: Path) -> Path:
+    """Write the pieces, one set per cut (:data:`CutKey`; a bare sequence
+    is the state's :data:`DEAD_END_FT`)."""
     import pandas as pd
 
     by_ft = pieces if isinstance(pieces, Mapping) else {DEAD_END_FT: pieces}
     frames = []
-    for ft, got in by_ft.items():
+    for key, got in by_ft.items():
+        ft, row = (key[0], key[1]) if isinstance(key, tuple) else (key, math.nan)
         frames.append(
             pd.DataFrame(
                 {
                     "dead_end_ft": [float(ft)] * len(got),
+                    "row_ft": [float(row)] * len(got),
                     "wkb": shapely.to_wkb(np.asarray([p.geom for p in got], dtype=object)),
                     "stand": [p.stand for p in got],
                     "walk0": [p.walk0 for p in got],
@@ -821,15 +841,17 @@ class Roads:
     row: Walks | None = None
 
 
-def load_all(path: Path) -> dict[float, Roads]:
-    """Every dead-end length :func:`write` wrote."""
+def load_all(path: Path) -> dict[CutKey, Roads]:
+    """Every cut :func:`write` wrote, by :data:`CutKey`."""
     import pandas as pd
 
     frame = pd.read_parquet(path)
     if "dead_end_ft" not in frame.columns:
         frame["dead_end_ft"] = DEAD_END_FT
-    out: dict[float, Roads] = {}
-    for ft, part in frame.groupby("dead_end_ft", sort=True):
+    if "row_ft" not in frame.columns:
+        frame["row_ft"] = math.nan
+    out: dict[CutKey, Roads] = {}
+    for (ft, row_ft), part in frame.groupby(["dead_end_ft", "row_ft"], sort=True, dropna=False):
         geoms = shapely.from_wkb(part["wkb"].to_numpy())
         walks = Walks(
             part["stand"].to_numpy(dtype=bool),
@@ -854,7 +876,8 @@ def load_all(path: Path) -> dict[float, Roads]:
             if "row" in part.columns
             else freed
         )
-        out[float(ft)] = Roads(shapely.STRtree(geoms), geoms, walks, freed, row)
+        key: CutKey = float(ft) if math.isnan(row_ft) else (float(ft), float(row_ft))
+        out[key] = Roads(shapely.STRtree(geoms), geoms, walks, freed, row)
     return out
 
 
@@ -879,6 +902,11 @@ class FireRoadRules:
     #: its curbs (``narrow_row``, derived from its printed parts); None
     #: where the register states none.
     row_ft: float | None = None
+    #: A place's own narrow-street reading where its fire authority prints a
+    #: wider road (``narrow_row.clear_ft_by_layer``): layer id to
+    #: ``(right-of-way, clear width)``, the right-of-way derived as
+    #: :attr:`row_ft` is, from the place's clear width and the same curbs.
+    row_by_layer: Mapping[str, tuple[float, float]] = field(default_factory=dict)
 
     def dead_end_ft(self, layer_id: str | None) -> float:
         """The length the lot's place states; the state's where it states
@@ -888,6 +916,20 @@ class FireRoadRules:
     @property
     def lengths(self) -> tuple[float, ...]:
         return tuple(sorted({self.default_ft, *self.by_layer.values()}))
+
+    def row_at(self, layer_id: str | None) -> tuple[float, float] | None:
+        """The place's own ``(right-of-way, clear width)``; None where it
+        reads the register's own (:attr:`row_ft`)."""
+        return self.row_by_layer.get(layer_id or "")
+
+    @property
+    def cuts(self) -> dict[tuple[float, float], tuple[float, ...]]:
+        """The extra network cuts the places' own widths need:
+        ``(right-of-way, clear width)`` to the dead-end lengths cut at it."""
+        out: dict[tuple[float, float], set[float]] = {}
+        for layer, row in self.row_by_layer.items():
+            out.setdefault(row, set()).add(self.dead_end_ft(layer))
+        return {row: tuple(sorted(fts)) for row, fts in sorted(out.items())}
 
 
 #: The switch's two settings.
@@ -918,7 +960,8 @@ def rules(path: Path = CONFIG) -> FireRoadRules:
         raise ValueError(f"{path}: long_dead_end must be one of {LONG_DEAD_END}, not {switch!r}")
     # An end whose room is unclear is never RED: it is a question either way.
     release = frozenset({DEAD_END_UNSURE, DEAD_END} if switch == "yellow" else {DEAD_END_UNSURE})
-    return FireRoadRules(default, by_layer, release, _row_ft(data.get("narrow_row"), path))
+    row = data.get("narrow_row")
+    return FireRoadRules(default, by_layer, release, _row_ft(row, path), _row_by_layer(row, path))
 
 
 #: The printed parts of :attr:`FireRoadRules.row_ft`.
@@ -939,12 +982,33 @@ def _row_ft(entry: Mapping[str, object] | None, path: Path) -> float | None:
     return parts["clear_ft"] + 2.0 * (parts["curb_ft"] + parts["edge_ft"])
 
 
+def _row_by_layer(entry: Mapping[str, object] | None, path: Path) -> dict[str, tuple[float, float]]:
+    """``narrow_row.clear_ft_by_layer``: each place's own clear width, with
+    the right-of-way it needs derived from the register's curb and strip.
+    Each width must quote its stored line."""
+    if not entry or not entry.get("clear_ft_by_layer"):
+        return {}
+    parts = {key: entry.get(key) for key in ("curb_ft", "edge_ft")}
+    if not all(isinstance(p, Mapping) for p in parts.values()):
+        raise ValueError(f"{path}: narrow_row.clear_ft_by_layer needs curb_ft and edge_ft")
+    sides = sum(float(p["value"]) for p in parts.values())  # type: ignore[index]
+    by_layer = entry["clear_ft_by_layer"]
+    assert isinstance(by_layer, Mapping)
+    out: dict[str, tuple[float, float]] = {}
+    for layer, part in by_layer.items():
+        if not isinstance(part, Mapping) or not part.get("quote"):
+            raise ValueError(f"{path}: narrow_row.clear_ft_by_layer.{layer} has no stored quote")
+        clear = float(part["value"])
+        out[str(layer)] = (clear + 2.0 * sides, clear)
+    return out
+
+
 @dataclass(frozen=True)
 class Network:
     """A run's truck roads, every length its places state; :meth:`at`
     picks a lot's."""
 
-    by_ft: Mapping[float, Roads]
+    by_ft: Mapping[CutKey, Roads]
     rules: FireRoadRules
     #: The street edges (curbs and widths) the hose is measured from.
     edges: object = None
@@ -954,6 +1018,15 @@ class Network:
 
     def at(self, layer_id: str | None) -> Roads:
         ft = self.rules.dead_end_ft(layer_id)
+        row = self.rules.row_at(layer_id)
+        if row is not None:
+            # A place with its own narrow-street width reads its own cut; a
+            # file built without it would read the state's narrower road and
+            # could clear a street the place's fire authority does not.
+            got = self.by_ft.get((ft, row[0]))
+            if got is None:
+                raise KeyError(f"fire roads hold no {ft:g} ft / {row[0]:g} ft cut for {layer_id}: rebuild them")
+            return got
         return self.by_ft.get(ft) or self.by_ft[self.rules.default_ft]
 
 

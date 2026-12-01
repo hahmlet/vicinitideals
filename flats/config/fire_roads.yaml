@@ -84,3 +84,23 @@ narrow_row:
     value: 0.5
     cite: "Oregon City Municipal Code 16.12, street design standards table notes"
     quote: "or/clackamas/oregon-city/16.12.streets.txt#L418"
+  # A place whose fire authority prints a wider road than the state's 20 ft
+  # reads its own clear width; the right-of-way is derived the same way, from
+  # that width and the curb and strip above. Canby: the Canby Fire District's
+  # Conditions of Construction (rev 10.28), the same guide whose 300 ft dead
+  # end Steph took for Canby (rulings.yaml 2026-11-10-canby-fire-dead-end-300),
+  # prints "an unobstructed driving surface width of not less than 26 feet,
+  # exclusive of shoulders" for fire apparatus access roads (OFC D103.1). That
+  # paragraph carries no height or apparatus condition. Its one way down, the
+  # note's 12 ft surface (still 20 ft unobstructed), is for "two or less
+  # dwelling units" (#L87-L89): the pod is four. The guide's other 26 ft
+  # figures -- aerial apparatus roads for buildings over 30 ft (#L234-L251)
+  # and within 20 ft of a hydrant (#L92-L95) -- add nothing for a 20 ft pod.
+  # 26 + 2 x (0.5 + 0.5) = 28 ft of right-of-way. Coordinator 2026-11-30
+  # (rulings.yaml 2026-11-30-canby-fire-road-26). City of Canby only, as the
+  # 300 ft: the district's rural area keeps the state's width.
+  clear_ft_by_layer:
+    or/clackamas/canby:
+      value: 26
+      cite: "Canby Fire District, Conditions of Construction rev 10.28, fire apparatus access road width (OFC D103.1)"
+      quote: "or/clackamas/canby/cfd.conditions-of-construction.txt#L83-L85,L87-L89"

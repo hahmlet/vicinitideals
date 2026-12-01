@@ -119,6 +119,202 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L7 (not the pod): landscaping, screening, park structures, carpool.
     fingerprint: f81b52e04d5fff17
+  "17.90.120.txt#17.90.120":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.90.120 is
+      the design standards for C-2, I-1 and non-residential uses in residential zones. The pod is
+      not permitted in those zones: sandy.yaml C-1, C-2, C-3 and I-1 quadplex_allowed false,
+      housing only above a commercial business. The pod is a residential use, so the clause on
+      non-residential uses in residential zones does not catch it either. The unread lines are
+      parking behind buildings and 10 ft from the right-of-way (L23), permeable stalls above 150
+      spaces (L66), shelter depth (L115), the dormer count by roof length (L261-L263), parapet
+      variation (L313), the 50 percent street frontage (L337), the glazing share by building size
+      (L394-L396), upper-story windows for non-residential buildings (L425), and the C-2
+      residential outdoor area and recreation (L624, L652, L667). None governs the pod.
+    fingerprint: 8ab9272987121343
+  "17.90.110.txt#17.90.110":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.90.110 is
+      the design standards for C-1 and C-3 (Downtown and Village Commercial). The pod is not
+      permitted in those zones: sandy.yaml C-1, C-2, C-3 and I-1 quadplex_allowed false, housing
+      only above a commercial business. The pod is a residential use, so the clause on
+      non-residential uses in residential zones does not catch it either. The unread lines are
+      parking behind buildings and 10 ft from the right-of-way (L23), shelter depth (L113), the
+      dormer count (L256-L258), parapet length and height (L308, L312), the 50 percent frontage
+      within ten feet of the sidewalk (L332), the ground-floor glazing (L389-L390), upper-story
+      windows (L419), and the residential outdoor area and recreation figures (L583, L611, L626).
+      All of them govern C-1/C-3 development. None binds the pod.
+    fingerprint: b10c5751004c0f5f
+  "17.74.40.txt#17.74.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.74.40
+      regulates fences, walls and hedges. L31 says deciduous trees spaced at least 15 ft apart may
+      grow to any height, an exception to the hedge height rule in clear vision areas. L73 lets a
+      recreational court be fenced with wire up to 12 ft if no part of the fence is within 20 ft
+      of a street. Both govern vegetation or accessory fencing, not the pod's building, court or
+      drive. The 35 ft height the card matched is the building limit and has nothing to do with
+      these lines. Nothing binds the pod.
+    fingerprint: 0130b15538ff5262
+  "17.74.20.txt#17.74.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.74.20
+      A, Table 17.74.20, lists how far building features may project into required yards: 5 ft
+      into the front and rear, 2.5 ft into the side, for appendages, awnings, chimneys, decks,
+      eaves, stairs, planters, porches and bay windows (L11-L20). Footnotes [2] and [3] keep decks
+      and roofed porches 5 or 10 ft off the rear line; the earlier lane triaged those as
+      loosening. Every row is a permission to encroach, so it only loosens the yards held in
+      sandy.yaml (front 20/10, rear 15, side 5). The pod is screened on its 80 x 25 ft finished
+      footprint with no projection taken. Nothing binds.
+    fingerprint: 63304ceaeea3213e
+  "17.90.130.txt#17.90.130":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.90.130
+      is the design standards for the Light Industrial (I-2) and General Industrial (I-3)
+      districts. L22 allows one access point per lot, more if frontage is 150 ft or over. L147
+      asks for evergreen screening trees 8 ft at planting, growing to 30 ft, in a 20 ft buffer.
+      The pod is not permitted in I-2 or I-3 (sandy.yaml I-2, I-3 quadplex_allowed false; the
+      industrial districts allow no dwelling). Neither line can reach the pod, at any size.
+    fingerprint: 0f3a86200c3f00c7
+  "17.10.30.txt#17.10.30":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.10.30
+      is the definitions. L921 defines a tree as a woody perennial plant that can reach a mature
+      height above 16 ft. It is a definition of a plant. It sets no dimension on a building, lot,
+      court or drive. The 35 ft height the card matched is the building limit, and the 16 ft here
+      has nothing to do with it. The line can never change the pod's answer. The rest of the card
+      was triaged earlier as definition text.
+    fingerprint: 8526923d63c72f1e
+  "17.98.160.txt#17.98.160":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.98.160
+      sets bicycle parking standards for multi-family developments, among others. The pod on one
+      lot in R-2/R-3 is multi-family. L13 puts the nearest bicycle space within 50 ft of a primary
+      entrance. A rack of 2.5 x 6 ft spaces (L45) set beside the 80 ft building always meets that
+      on any lot where the pod and its court fit, so it cannot make the pod fail. It is an
+      adaptable detail under ruling 2026-10-14-unchecked-design-details. L76 asks for 25 percent
+      covered spaces only above 20 required spaces, far beyond four homes. The car parking figure
+      the card matched (2 per unit) is a different standard. Nothing binds.
+    fingerprint: 185b13132b37f75b
+  "17.90.160.txt#17.90.160":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.90.160
+      adds multi-family requirements in residential zones. It reaches the one-lot path only; row
+      houses on unit lots are not multi-family (ruling
+      2026-10-22-sandy-row-houses-not-multi-family). L51 is one option in the 30 ft facade-offset
+      menu. L67 asks for a 48 sq ft private outdoor area at each ground-level unit. L72 asks the
+      same of units above ground level, and the pod's two-storey homes each have a ground floor.
+      L95 and L104 ask for recreation areas only above five units. L133-L145 are lighting levels.
+      All of these are measurable design details the pod adapts to; unchecked ones do not block
+      GREEN (ruling 2026-10-14-unchecked-design-details), and sandy.yaml's NOT ENCODED block lists
+      them. The binding parts (A.1 roof pitch, F parking share) are already held.
+    fingerprint: b9946f0f5fae735c
+  "17.30.20.txt#17.30.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.30.20
+      B.2 (L31) sets the minimum units as the unrestricted site area (USA = net site area less
+      restricted development areas, L24-L26) times the zone's minimum density. sandy.yaml holds
+      min_density_du_per_acre (R-1 5, R-2 8, R-3 10) on net_developable_area with nothing
+      subtracted (less: []), i.e. on the whole net site area. USA is never larger than NSA, so the
+      yaml's minimum is the same or stricter for the pod. The B.3 maximum tightening is recorded
+      in the yaml notes as NOT MEASURED; that is not this line. Held stricter, so nothing unheld
+      binds.
+    fingerprint: 0cf6e3bb8905d9c7
+  "17.84.30.txt#17.84.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.84.30
+      A.3 sets street sidewalk improvements to city standards. Where they are part of a
+      discretionary review, the Director may reduce them in a stated order; L31 (b) lets the
+      sidewalk narrow to no less than four feet. That is a public-right-of-way frontage
+      improvement and a relief that loosens. It places nothing on the lot and sets no yard, court
+      or drive dimension for the pod. Nothing binds.
+    fingerprint: 8aa652ad47a8f066
+  "17.92.50.txt#17.92.50":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.92.50
+      sets the types and sizes of plant materials. L25 (E) says coniferous trees must be at least
+      five feet tall when planted. That is a nursery-stock size in landscaping. It does not change
+      how much landscaped area is required (held as min_landscaped_pct, e.g. R-2 25) or where the
+      building, court or drive can stand. Nothing binds the pod.
+    fingerprint: feef77c649c81d07
+  "17.92.90.txt#17.92.90":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.92.90
+      governs screening by hedges, fences, walls and berms. L12 (B) says landscaping used for
+      required screening must be at least six feet tall and 80 percent opaque within two years.
+      That is a quality standard for screening plants, not a dimension on the building, court or
+      drive. The 35 ft building height the card matched has nothing to do with it. Nothing binds.
+    fingerprint: 341d3e8011cdf8ec
+  "17.96.40.txt#17.96.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.96 is
+      the manufactured dwelling park chapter (17.96.00, 17.96.10: one acre minimum park, 2,000 sq
+      ft spaces). 17.96.40 A.2.b (L49) asks that at least 25 percent of manufactured homes
+      abutting a street be oriented perpendicular to the others. It governs the layout of homes in
+      a manufactured dwelling park. The pod is a single factory-built four-unit townhome building
+      on its own lot, not a park, so nothing here reaches it.
+    fingerprint: 0f1d674defd8fd62
+  "17.74.30.txt#17.74.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.74.30
+      sets the vision clearance triangle, formed along the curb lines: 20 ft where a street meets
+      an alley (L16) and 30 ft where two streets meet (L17). Both figures are held in sandy.yaml
+      clear_vision corner, legs_ft 30 and alley_legs_ft 20, basis curb (quote 17.74.30 L6-L17,
+      ruling 2026-11-09-curb-position-middle-way), drawn by flats/geom/sight_triangle.py. The
+      older NOT ENCODED note about vision clearance predates that block. Held at the same figures,
+      so no unheld standard remains.
+    fingerprint: 84f9fefa1672bb0b
+  "17.90.40.txt#17.90.40":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.90.40
+      sets the type of design review. L23 and L27 are A.4 and A.5. They let building additions
+      under 1,000 sq ft in C-1/C-3, or under 3,000 sq ft in C-2/I-1/I-2, take a Type I review.
+      They concern additions to existing commercial or industrial buildings in zones where the pod
+      is not permitted. The pod is a new four-unit building in R-1, R-2 or R-3; its review is the
+      Type II path (17.90.40 B), held as review_discretion conditions. These lines are about
+      another building, not the pod.
+    fingerprint: 19be783efe5e4ca0
+  "17.96.30.txt#17.96.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: SDC 17.96.30
+      sets setbacks for a manufactured dwelling park's perimeter. L11 (B) asks for an average 20
+      ft setback along the public street between the right-of-way and any dwelling or accessory
+      park structure, with a minimum equal to the district's front yard. It is in Chapter 17.96,
+      manufactured dwelling parks (17.96.00 intent; 17.96.10 one acre minimum). The pod is not a
+      manufactured dwelling park, so it does not reach the pod. The pod's own front yard is held
+      separately (sandy.yaml 20, or 10 on a local street).
+    fingerprint: 69bf1c7c6152c14e
 code:
 # Sandy Development Code (Title 17 of the Sandy Municipal Code), the
 # city's adopted code as Municode publishes it (Supplement 5, through

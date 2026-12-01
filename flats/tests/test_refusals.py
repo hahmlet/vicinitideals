@@ -488,7 +488,11 @@ pytestmark = pytest.mark.unit
 # ruling went stale when Chapter 17.50 was fetched for the road dedication; its reasoning moved
 # into a READ AND NOT ENCODED comment beside the chapter's code entry (with 17.50.020(6)'s walkway).
 # Summed 2026-11-30 (rel16 pack round 2, +dedicate-sandy-glad); recomputed on the merged tree at the end.
-EXPECTED ={"notes": 163, "comments": 318, "tests": 18}
+# 162 -> 161 notes and 315 -> 314 comments on 2026-11-30 (flats/cards-clack-2): Oregon City MUC-2's
+# note no longer refuses 17.29.060.G.3 (encoded as setback_street_side_max_ft), and West Linn's
+# comment no longer refuses 54.020(B)(3)(h)'s street strip (encoded as parking_street_setback_ft).
+# Summed 2026-11-30 (rel16 pack round 2, +cards-clack-2); recomputed on the merged tree at the end.
+EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

@@ -22,6 +22,175 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 
+readings:
+  "16.76.010.txt#16.76.010":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Unread lines
+      are the 16.76.010 table rows and side rules that do not reach a fourplex: L49-L117 are
+      non-residential parking ratios (bank, clinic, studio, bulk retail, repair, gym, warehouse);
+      L220-L236 are non-residential bicycle rows; L12 lets parking sit on the same lot or within
+      150 ft (permissive; the pod parks on its own lot); L123 and L128 are Downtown reliefs (no
+      minimum near Broadway, 20 percent on-street credit) that the yaml deliberately does not take
+      (D zone notes); L150 is the size of an on-street space claimed under the commonwall credit,
+      a relief not taken; L208 is a bicycle maneuvering aisle, and bicycle parking for a fourplex
+      (not 'Multifamily', 5+ units per 16.08) can sit inside the building. Held:
+      parking_min_per_unit 1.5 (2 on unit lots) from L66-L71. Nothing loosens or tightens the held
+      figures.
+    fingerprint: 9bf10ff4e4f35b43
+
+  "16.20.040.txt#16.20.040":
+    queue: missed
+    outcome: encode
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.20.040 is
+      the R-2 standards block. R-2 admits the pod only as the conditional use 'middle housing
+      types with four dwelling units' (16.20.030 L7), opened by the conditional_use variant under
+      ruling 2026-10-15-clear-objective-green-flag, and the yaml holds no R-2 dimension at all
+      (R-2 notes: 'no dimensional standard is encoded for this zone yet, so its lots read
+      UNKNOWN'). So the binding rows are not held: L10/L11 2,500 sq ft per dwelling (per lot on
+      unit lots), L26 front 15, L36 side 5, L34 side 10 on the free sides of a four-unit
+      commonwall row, L48 rear 15, L72 height 35, L78 coverage 55 and L80 70 per commonwall lot.
+      L17 flag-lot frontage 25 needs R-2 added to flag_lot.yaml's Estacada zones. Not a false
+      GREEN today (UNKNOWN); encoding would let R-2 lots screen. Non-binding: L9 single-family,
+      L12 cottage cluster, L15 conversion, L30/L38 zero common side, L60 fences.
+    fingerprint: 8dde4f92c5b3e037
+  "16.33.030.txt#16.33.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.33.030 is
+      the Mill Area Mixed Use (MMU) standards block. The yaml refuses the pod in MMU: 'before
+      development a Facilities Plan and a City Council Master Development Plan must be approved'
+      (MMU quadplex_allowed false, quoting emc.16.zones.txt#L1736,L1929; 16.33.020 L3 confirms the
+      10-acre master plan). So none of the unread rows reach a lot the screen can pass: L31-L34
+      lot-area rows (4,000 single-family; 2,500 per fourplex unit; 2,500/1,500 commonwall; cottage
+      cluster), L49 front 15, L51/L53 side 5 and zero common side, L64 rear 15, L76/L78 fences,
+      L90 height 65, L94 five percent landscaping. They would matter only if MMU were opened, and
+      they match the CMU figures the yaml already holds.
+    fingerprint: 7de5b2bc10ff7993
+  "16.60.010.txt#16.60.010":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line: 16.60.010(2) L5, a clear vision area 'shall contain no planting, fence, wall, sign,
+      banner, structure or temporary or permanent obstruction exceeding 2.5 feet ... measured from
+      the top of the curb'. The triangle is the 16.08.010 definition (15 ft legs, L99) applied at
+      street corners and private-road intersections (L3). The yaml holds it: clear_vision.corner
+      legs_ft 15, quote 16.08.010.txt#L99, vehicles true with vehicles_quote
+      16.60/16.60.010.txt#L5, ruling 2026-11-09-curb-position-middle-way. Every figure on the card
+      is held at the same value.
+    fingerprint: d016c9dd6d5fdaaf
+  "16.16.040.txt#16.16.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.040 is
+      the R-1 standards block, and the yaml refuses the pod in R-1: 'the outright list stops at a
+      duplex and commonwall dwellings up to two units' (16.16.020 L15,L17), with no conditional or
+      unit-lots variant. So every unread row governs the buildings R-1 does allow, not the pod: L7
+      7,500 sq ft lot, L9 flag-lot frontage 25, L18 front 20, L22/L28 zero common side, L26 side
+      5, L39 rear 15, L51 fences, L64 height 35, L70/L72 coverage 55 and 70, and L82/L84 two items
+      of the 16.16.040(11) facade menu (covered porch, recessed entry), a choose-three design list
+      that 16.16.040 applies only in R-1 (grep: no other chapter cites it). None of it can change
+      a pod answer.
+    fingerprint: 79c738cdd7b21a9f
+  "16.42.040.txt#16.42.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.42.040 is
+      the Airport (A-P) standards block. The yaml refuses the pod in A-P: 'the outright uses are
+      aviation uses with a caretaker's residence, on lots of at least fifty acres'
+      (emc.16.zones.txt#L2897,L2945; 16.42.040 L7 fifty acres). So none of the unread rows reach a
+      lot the screen can pass: L9 flag-lot frontage 25, L24 five percent landscaping and L26
+      outdoor-storage screening (both for non-residential uses, L19), L35 front 20 and L39 zero
+      common side and L50 rear 15 for residential uses, L58 fences, L67 height 35, L70 coverage 20
+      percent. Nothing here binds the pod.
+    fingerprint: 534f51bdecedc80a
+  "16.24.040.txt#16.24.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Four unread
+      lines of the R-3 block, where the pod is admitted on unit lots and by the conditional_use
+      variant. L11 is the cottage-cluster lot area, a housing type the screen does not place. L38
+      is the zero setback on the common side of attached dwellings, a relaxation the yaml carries
+      only where a party wall stands. L69 is the seven-foot fence-permit height, a fence not the
+      building. L18, 'Minimum lot frontage for a flag lot shall be twenty-five (25) feet', is held
+      more strictly: flag_lot.yaml lists R-3 under Estacada's flag_lot_by_code fact (definition
+      16.08.010 L189-L191, staff at least 25 ft), and min_lot_sqft is qualified_by that fact, so a
+      lot not shown ordinary never reaches GREEN. The R-3 rows that bind (2,500 per unit, 15/5/15,
+      10 on four-unit free sides, 35 ft, 55/70 percent) are already held.
+    fingerprint: 02b7798847648191
+  "16.32.040.txt#16.32.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Four unread
+      lines of the C-2 block (16.32.040), where a fourplex is outright. L10 is the cottage-cluster
+      lot area, a housing type the screen does not place. L30 is the zero setback on the common
+      side of a commonwall dwelling, a relaxation. L58 requires a solid fence or wall of at least
+      six feet along a C-2 line that is the boundary with a residential district, and L60 caps
+      fences at seven feet without a building permit: both govern a fence on the line, which takes
+      no ground from the building, court or drive. The C-2 figures that bind (2,500 per unit,
+      front/street side/rear 15, side 5, 45 ft, 5 percent landscaping) are already held in the
+      yaml.
+    fingerprint: afc24b7316f2cedb
+  "16.37.060.txt#16.37.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Four unread
+      lines of the CMU block (16.37.060), where a fourplex is outright. L10 is the cottage-cluster
+      lot area, a housing type the screen does not place. L26 is the zero setback on the common
+      side of a commonwall dwelling, a relaxation. L49 requires a solid fence or wall of at least
+      six feet on a CMU line that is the boundary with a residential district, and L51 caps fences
+      at seven feet without a building permit: both are fences on the line and take no ground from
+      the building, court or drive. The CMU figures that bind (2,500 per unit, front/street
+      side/rear 15, side 5, 65 ft) are already held.
+    fingerprint: ce585fadec653e06
+  "16.52.050.txt#16.52.050":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line: 16.52.050(B)(6)(2) L35, 'Minimum front yard setback is twenty (20) feet', inside the
+      planned development (P-D overlay) section. 16.52.050 opens 'Before approval of a P-D overlay
+      zone application, the planning commission shall determine' and (B) 'In considering a
+      proposed planned unit development'; 16.52.020 makes a planned development a three-step
+      council approval (overlay and concept plan, detailed plan or preliminary plat, final plat).
+      The 20 ft row is a term of that discretionary land-division path, which the screen never
+      takes (the pod is placed on the base-zone standards, front 15 in C-2, CMU, R-3, NCR). The
+      yaml holds no P-D overlay. It binds only a pod built under an approved planned development,
+      a different stage.
+    fingerprint: 69c9a49a04f646ba
+  "16.25.050.txt#16.25.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Three unread
+      lines of the NCR block (16.25.050). L11 is the cottage-cluster lot area (2,500 per cottage),
+      a housing type the screen does not place. L29 is the zero setback on the common side of a
+      commonwall dwelling, a relaxation. L52 caps fences at seven feet without a building permit,
+      a fence and not the building. The NCR figures that bind the pod (2,500 per unit,
+      front/street side/rear 15, side 5, 35 ft, the 200 ft named-street band under ruling
+      2026-10-08-estacada-ncr-named-streets) are already held in the yaml.
+    fingerprint: 74f8e7f9997d61ed
+  "16.60.030.txt#16.60.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line: 16.60.030(1) L6, 'An accessory structure not used for human habitation and separated
+      from the main building may be located up to five feet from a rear property line if the
+      structure is no more than fifteen (15) feet in height'; L7 sends taller accessory structures
+      back to the zone setbacks. It is a relaxation for a detached accessory structure; the pod is
+      the main building and carries no accessory structure. The zone rear setbacks the pod meets
+      (15 ft in C-2, CMU, R-3, NCR; 10 in D) are held.
+    fingerprint: 458b386a0b93dc45
 code:
 - id: "emc.16.84.040"
   url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT

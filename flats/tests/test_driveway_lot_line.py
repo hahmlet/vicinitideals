@@ -237,6 +237,39 @@ def test_gladstone_measures_side_lines_only(corpus, policies) -> None:  # noqa: 
     assert driveway_lot_line_checked(s) is s
 
 
+# --- Oregon City (cards-clack 2026-11-30): OCMC 16.12.035.A note 2 -----------
+
+
+def test_oregon_city_s_figure_is_the_printed_five_feet_in_every_zone() -> None:
+    place = dll.place_for("or/clackamas/oregon-city", "R-5")
+    assert place is not None and dll.place_for("or/clackamas/oregon-city", "MUC-2") is place
+    assert place.figures_ft == (5.0,) and place.unmeasured == ""
+    assert place.lines == frozenset({"side"}) and place.miss == "yellow"
+    path, line = place.quote.split("#L")
+    said = (STORE / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
+    assert "All driveways, except for shared driveways, shall be placed a minimum of five feet from the property line" in said
+
+
+def _oregon_city(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
+    return _beaverton(corpus, policies, building_x0, lane_x0, zone="R-5", layer="or/clackamas/oregon-city", **kw)
+
+
+def test_oregon_city_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _oregon_city(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_oregon_city_short_of_five_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
+    s = _oregon_city(corpus, policies, 8, 90)  # 1 ft drawn, 3 ft room: 4
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    assert CLOSER_LOOK_DRIVEWAY_LOT_LINE in got.signed.reasons
+    assert DRIVEWAY_LOT_LINE not in got.signed.reasons
+    assert flags(got) == []  # one figure: nothing unmeasured picks between two
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 5 ft (or/clackamas/oregon-city/16.12/16.12.035.txt#L20)" in said
+
+
 # --- bvt-drive-side: other placements, the slide's stop, the reason shown ------
 #
 # rel10 move read (rel10-full-moves.findings.md, findings 1 and 2): 31 Beaverton

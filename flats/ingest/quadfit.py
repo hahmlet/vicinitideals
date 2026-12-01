@@ -324,6 +324,7 @@ from flats.score.screen import (
     STEEP_GROUND,
     STREET_LINE_LIMITED_WAY,
     STREET_RANK_UNKNOWN,
+    STREET_SIDE_MAX,
     STREET_UNCONFIRMED,
     STRIP_FIELD,
     THROUGH_ACCESS_BACK_STREET,
@@ -6759,7 +6760,11 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     said = (
         f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
         + (f", at most {reach:.1f} ft with the plan slid away from it" if reach is not None else "")
-        + f"; the code asks {least:g} or {most:g} ft by {place.unmeasured} ({place.quote})"
+        + (
+            f"; the code asks {least:g} ft ({place.quote})"
+            if least == most
+            else f"; the code asks {least:g} or {most:g} ft by {place.unmeasured} ({place.quote})"
+        )
         + (
             f"; short of {least:g} ft by {least - best:.1f} ft, inside the fit's half-foot tolerance:"
             " a survey decides"
@@ -9655,7 +9660,7 @@ def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = Fals
 
 #: The checks measured on the drawn plan itself: a building moved after the
 #: first drawing is measured again on them (:func:`_redrawn`).
-DRAWN_CHECKS: frozenset[str] = frozenset({FRONT_MAX, BUILDING_SHARE})
+DRAWN_CHECKS: frozenset[str] = frozenset({FRONT_MAX, BUILDING_SHARE, STREET_SIDE_MAX})
 
 
 def _drawn_share(s: Screened) -> tuple[float, ...] | None:
@@ -12071,17 +12076,26 @@ def build_fire_roads(
     # And the streets too narrow for the road and its curbs, where no
     # pavement width is recorded (rulings.yaml
     # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row).
-    by_ft = fire_roads.build_all(
+    by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
         row_ft=ruled.row_ft, edges=edges,
-    )
+    ))
+    # A place whose fire authority prints a wider road reads a cut of its own
+    # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
+    # 26 ft, rulings.yaml 2026-11-30-canby-fire-road-26).
+    for (row_ft, clear_ft), fts in ruled.cuts.items():
+        for ft, pieces in fire_roads.build_all(
+            lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
+            row_ft=row_ft, edges=edges, paved_ft=clear_ft,
+        ).items():
+            by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():
         walked: dict[str, int] = {}
         for piece in pieces:
             if not piece.stand:
                 walked[piece.why] = walked.get(piece.why, 0) + 1
         log(
-            f"bridge: fire roads at {ft:g} ft dead ends -- {len(lines):,} truck centrelines in "
+            f"bridge: fire roads at {_cut_words(ft)} -- {len(lines):,} truck centrelines in "
             f"{len(pieces):,} pieces; walked: {', '.join(f'{k} {v:,}' for k, v in sorted(walked.items())) or 'none'}"
         )
     fire_roads.write(by_ft, out)
@@ -12089,6 +12103,13 @@ def build_fire_roads(
         kept.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(out, kept)
     return out
+
+
+def _cut_words(key: Any) -> str:
+    """A fire-road cut's key (:data:`flats.fit.fire_roads.CutKey`) in words."""
+    if isinstance(key, tuple):
+        return f"{key[0]:g} ft dead ends, {key[1]:g} ft narrow right-of-way"
+    return f"{key:g} ft dead ends"
 
 
 def terrain_at(raw: Path) -> Any:

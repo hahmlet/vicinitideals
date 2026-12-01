@@ -216,36 +216,46 @@ readings:
     fingerprint: 39b63ce573f62267
   "16.22.050.txt#16.22.050":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
-      Left open on one row, and the row is a real one. Table 16.22.050-2 governs SFA, MUR-A and
-      VTH -- all three permit a quadplex and all three are encoded here -- and its last row reads
-      "Shared outdoor recreation areas: 400 sq. ft./unit provided in accordance with Section
-      16.42.080", printed identically in all three columns. Four units is 1,600 square feet of the
-      site, which on a 5,000-foot lot is a third of it, so this is a fitment standard and not a
-      landscaping nicety. It cannot be closed either way today. Section 16.42.080's own first
-      sentence says "the standards of this section apply to subdivisions of 30 or more units", and
-      its tract standard asks each recreation area to be 100 feet by 100 -- ten thousand square
-      feet, which nothing sized at 1,600 could ever satisfy. Read alone that would close the row.
-      But 16.42.080.B exempts "multifamily housing subject to the outdoor recreation area
-      requirements of Section 16.44.010(C)(9)", and Chapter 16.44 was not in the store when this
-      was first read. So the table pointed at a section written for subdivisions, which in turn
-      pointed at a chapter nobody here had read. The chapter has since been fetched (2026-10-15)
-      and does not settle it: the recreation
-      standard is now 16.44.010.B.9, written for "Multifamily residential development ...
-      containing more than five dwelling units", and 16.12 defines multifamily as five or more
-      families, so the exemption in 16.42.080.B never reaches a fourplex. That leaves the row
-      pointing only at a section addressed to subdivisions of 30 or more units; whether the
-      table's own 400 feet binds a four-unit lot anyway is the open question, and it stays a
-      question rather than a dismissal. The other statements on this card are answered and none of them reaches
-      this building: footnote 8 caps single-family DETACHED floor area at 2,000 square feet in
-      MUR-A inside the Town Center Plan Area; footnote 3 sets 20-foot setbacks for public and
-      institutional uses in SFA and a 10-foot perimeter for cottage clusters; footnote 8 again
-      gives single-family detached and attached 45 feet at the front elevation and 49 at the side
-      and rear, which is a housing type this screen does not place; and 16.22.050's
-      accessory-structure block governs sheds. VTH's 18-foot maximum front setback, which is the
-      one genuinely binding number in the same table, is already encoded from L998,L1001.
-    fingerprint: 2a18e257e2299291
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
+      the full card. The prior cant_tell rested on L328, Table 16.22.050-2: shared outdoor
+      recreation areas, 400 sq. ft./unit provided in accordance with Section 16.42.080. Followed
+      to 16.42.080: (A) says its standards apply to subdivisions of 30 or more units
+      (16.42/16.42.080.txt#L5), and its tracts must be 100 by 100 ft with street frontage. A row
+      provided in accordance with a section limited to 30-unit subdivisions does not reach a
+      four-unit lot or a four-lot plat. No site fact is involved, so cant_tell does not fit; the
+      yaml top note (1) reads it the same way. Other lines: L249 detached houses, L341 and
+      L381-L393 public and institutional setbacks, L364 detached-house coverage, L449-L489 VTH
+      accessory structures and ADUs. Nothing binds the pod. Earlier reading (cant_tell), kept for
+      the record: Left open on one row, and the row is a real one. Table 16.22.050-2 governs SFA,
+      MUR-A and VTH -- all three permit a quadplex and all three are encoded here -- and its last
+      row reads "Shared outdoor recreation areas: 400 sq. ft./unit provided in accordance with
+      Section 16.42.080", printed identically in all three columns. Four units is 1,600 square
+      feet of the site, which on a 5,000-foot lot is a third of it, so this is a fitment standard
+      and not a landscaping nicety. It cannot be closed either way today. Section 16.42.080's own
+      first sentence says "the standards of this section apply to subdivisions of 30 or more
+      units", and its tract standard asks each recreation area to be 100 feet by 100 -- ten
+      thousand square feet, which nothing sized at 1,600 could ever satisfy. Read alone that would
+      close the row. But 16.42.080.B exempts "multifamily housing subject to the outdoor
+      recreation area requirements of Section 16.44.010(C)(9)", and Chapter 16.44 was not in the
+      store when this was first read. So the table pointed at a section written for subdivisions,
+      which in turn pointed at a chapter nobody here had read. The chapter has since been fetched
+      (2026-10-15) and does not settle it: the recreation standard is now 16.44.010.B.9, written
+      for "Multifamily residential development ... containing more than five dwelling units", and
+      16.12 defines multifamily as five or more families, so the exemption in 16.42.080.B never
+      reaches a fourplex. That leaves the row pointing only at a section addressed to subdivisions
+      of 30 or more units; whether the table's own 400 feet binds a four-unit lot anyway is the
+      open question, and it stays a question rather than a dismissal. The other statements on this
+      card are answered and none of them reaches this building: footnote 8 caps single-family
+      DETACHED floor area at 2,000 square feet in MUR-A inside the Town Center Plan Area; footnote
+      3 sets 20-foot setbacks for public and institutional uses in SFA and a 10-foot perimeter for
+      cottage clusters; footnote 8 again gives single-family detached and attached 45 feet at the
+      front elevation and 49 at the side and rear, which is a housing type this screen does not
+      place; and 16.22.050's accessory-structure block governs sheds. VTH's 18-foot maximum front
+      setback, which is the one genuinely binding number in the same table, is already encoded
+      from L998,L1001.
+    fingerprint: f1346893ad89344f
   "16.12.definitions.txt#16.12.030":
     queue: chapter
     outcome: nothing_here
@@ -473,6 +483,143 @@ readings:
       written in words). L58 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
     fingerprint: 7a4201e09d024fad
+  "16.44.055.txt#16.44.055":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.055
+      governs accessory uses and structures. L15 and L19 cap fence and wall heights (8 ft behind
+      the building, 4 ft in front); L101 lets retaining walls wholly below the right-of-way reach
+      25 ft (a relaxation; the pod carries no retaining wall and slope is screened separately);
+      L126, L134, L138 and L143 are the accessory-structure rules (headings, 3 ft side and rear
+      for sheds up to 14 ft, accessory height at half the primary or 26 ft). None reaches the
+      pod's building, court or drive. L25 keeps corner-lot vision clear between 2.5 and 10 ft per
+      the Engineering Design and Standards Manual: held as clear_vision.corner, legs 25 ft from
+      the EDM, vehicles true. Nothing conditional here changes the answer.
+    fingerprint: fcaaab6abc87f97c
+  "16.12.030.txt#16.12.030":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.12.030 is
+      the definitions chapter. The unread lines define words: L123 counts roofs 30 ft above street
+      grade among alternative antenna supports (wireless); L259 and L824 leave unenclosed porches
+      out of building area and floor area (only lowers a measure); L464 decorative rock; L639 a
+      quadplex's units share a common wall of at least 20 ft, and L657 a townhouse shares walls of
+      at least 20 ft -- the pod's party walls are its 25 ft depth, so it meets both definitions as
+      the yaml already assumes; L1783 projecting sign; L1878 to L2058 wireless facility
+      thresholds; L1910 steep slopes are 15 percent or more, see Chapter 16.32, the overlay the
+      yaml already flags (REVIEW) with the slope screen; L2183 excludes slopes over 25 percent and
+      wetlands from usable open space, a measure the yaml deliberately does not encode. None
+      changes a held figure.
+    fingerprint: 6225134a2531012a
+  "16.25.010.txt#16.25.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.25.010 is
+      the industrial districts section (EC and IC). The yaml refuses the pod in both: EC allows
+      residential only in mixed-use form and IC marks new residential uses not permitted, so both
+      blocks carry quadplex_allowed false. None of the unread lines reaches a lot the screen can
+      pass: L186 caps an accessory use at 20 percent of site area; L255-L266 are the EC/IC table
+      (coverage 85/75 percent, open space 15 percent, front 10, rear 10/20/50, side 0/10/20/50,
+      height 45); L270 raises side and rear by half a foot per foot above 20 ft; L274 allows 55 ft
+      mixed-use height in Rock Creek; L320 and L328 are the IC masonry wall and tree buffer
+      against residential districts. Nothing binds the pod.
+    fingerprint: 6e6a199565c53516
+  "16.44.020.txt#16.44.020":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Two unread
+      lines of 16.44.020, the wireless communication facility (WCF) standards. L115 is a table
+      note permitting WCF outright in the industrial districts up to 200 ft; L476 lets an antenna
+      attached to an existing support structure add 20 ft to its overall height. Both govern
+      towers and antennas, not a dwelling, and neither touches the residential building heights
+      the yaml holds for the zones where the pod is allowed. Nothing on this card binds the pod.
+    fingerprint: 0b19c30a30a2881f
+  "16.44.060.txt#16.44.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.060 is
+      the affordable-housing density bonus. L6, L49, L57, L59 and L80 describe the incentives: up
+      to 25 percent more dwelling units, combinations of extra units and other incentives of equal
+      value, and a higher bonus up to 35 percent when 25 percent of units go to low-income and 10
+      percent to very-low-income households. They only add units for a qualifying affordable
+      project; they never reduce what the pod may build. The pod is screened as market-rate
+      housing (ruling 2026-10-19-page-check-market-rate), so these rows describe a different kind
+      of project and need no field.
+    fingerprint: f0d550e8e2bf0aac
+  "16.44.010.txt#16.44.010":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.010
+      holds the multifamily design standards. Happy Valley defines multifamily as five or more
+      units, and the pod is four, so the section does not reach it read literally. L164 is a
+      facade recess of 4 ft; L182 and L187 require a private outdoor area of 48 sq ft per
+      ground-level or upper unit; L204 requires shared recreation areas for multifamily
+      developments of more than five units. Each is a design or amenity rule for a 5+ unit
+      building, and the last also names its own size trigger the pod never reaches.
+    fingerprint: aea0267bdfb13057
+  "16.42.060.txt#16.42.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line of 16.42.060: L13 says landscaping used for required screening must be at least 6 ft
+      tall and 80 percent opaque. It sets how a screen is planted once screening is required; it
+      is landscaping detail, not a dimension that moves the building, court or drive on the lot.
+      Under ruling 2026-10-14-unchecked-design-details this kind of planting detail is left for
+      design and does not change the colour.
+    fingerprint: 6484c9561566f461
+  "16.44.120.txt#16.44.120":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.120
+      sets residential design standards for street-facing units. L10 exempts dwelling units more
+      than 100 ft from the public right-of-way. L39, L63 and L111 are items on a menu of design
+      elements a unit picks from: a roof dormer at least 4 ft wide, a porch at least 4 ft deep and
+      40 sq ft, a garage recessed 2 ft behind the living space (the pod has no garage). A menu of
+      facade choices is a design detail; ruling 2026-10-14-unchecked-design-details leaves these
+      to design without changing the colour.
+    fingerprint: d468b13d0828f304
+  "16.35.flood-management.txt#16.35.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line of the flood management chapter, 16.35.040: L86 limits excavation in the floodplain to
+      no more than 50 percent more area than fill (balanced cut and fill). It governs grading
+      within the regulated floodplain, which the yaml note on 16.35 says is screened already by
+      the fema_floodway carve and fema_sfha flag in every jurisdiction, and it sets no setback,
+      height, coverage or parking figure for the pod. Nothing binding here is unheld.
+    fingerprint: d8a707ae11ef6e63
+  "16.44.070.txt#16.44.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.070
+      governs the keeping of livestock and other animals. L12 to L20 are its table of minimum lot
+      areas by animal count: 40,000 sq ft for one or two large animals, 60,000 for three, 80,000
+      for four, 95,000 plus 15,000 per animal over five, 10,000 per smaller animal, and 10,000 or
+      15,000 plus 5,000 per llama over three. These say how much land a lot needs before animals
+      may be kept on it; they do not govern a dwelling, its setbacks or its parking, so nothing
+      here touches the pod or needs a screen field.
+    fingerprint: 70be6ff32096f045
+  "16.44.080.txt#16.44.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.080
+      sets standards for neighborhood commercial uses. The unread lines L58, L62, L66 and L70 are
+      that use's building setbacks: front 20 ft, rear 10 ft, side 10 ft, street side 8 ft. They
+      govern a commercial building, not a residential one, so they do not reach the pod; the pod's
+      setbacks in each residential zone come from the zone tables the yaml already holds. No field
+      is needed.
+    fingerprint: 99e74d2f89755edf
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "16.6":

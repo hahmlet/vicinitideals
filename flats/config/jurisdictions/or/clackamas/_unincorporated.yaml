@@ -646,6 +646,231 @@ readings:
       written in words). L639 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
     fingerprint: 4933cd18892358e1
+  "513.04.txt#513.04":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 513.04 holds
+      the dimensional tables for RTC and RC, the rural tourist and rural commercial districts
+      (Table 513-2, and Table 513-3 for Government Camp). The pod is not permitted in either.
+      Table 513-1's only dwelling row is 'Dwellings, Detached Single-Family' (L46-L48), with no
+      triplex, quadplex, townhouse or multifamily row. The yaml holds RC as quadplex_allowed false
+      and does not encode RTC. So L271 (resort units per acre), L306-L308 and L316 (Table 513-2
+      setbacks), L336-L344 (Government Camp setbacks, 70 ft height, floor space caps) and notes
+      L357 and L359 govern districts where the building cannot go. None can bind the pod.
+    fingerprint: 893d8994c074e4f5
+  "315.04.txt#315.04":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Read Tables
+      315-2, 315-3, 315-4 and notes in full. L1086 sets townhouse lots at 3,630/2,420 sf in
+      MR-1/MR-2; these are unit lots, and the yaml holds 7,000 (845.01). L1160-L1164 are R-7 to
+      R-20 DLA/minimum lot sizes. Note 1 (L1271-L1272) lets a lot of record be built, with only
+      Section 800's minimum applying (845.01, 7,000, held). L1322-L1327 are VR DLA and maximum lot
+      sizes, which note 1 (L1499-L1500) waives for a lot of record. L1281 (PUD coverage), L1537
+      (max-front exemption) and L1655 (projections) only loosen. L1176, L1302-L1303, L1446, L1452,
+      L1485-L1493, L1550 and L1670 are accessory buildings; L1285, L1647, L1665 pools; L1295,
+      L1643, L1645 other dwellings; L1342 subdivision alley share; L1649 corner townhouses. No
+      line binds the pod beyond the 7,000 sf and setbacks already held.
+    fingerprint: 8f14150b2dfb485b
+  "1015.02.txt#1015.02":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L9 sets the
+      minimum stall at 8.5 x 16 ft; the yaml holds 9 x 18 (1015.02(A)(4)), stricter. L11-L12
+      require a quarter of spaces to be compact; that only allows smaller stalls, never more
+      ground, and the yaml already discusses it. L70 and L111-L205 are commercial and industrial
+      rows of Table 1015-1. L221 and L228 are the detached house and townhouse rows; the pod is
+      the Quadplex row, 0 inside the UGB (held, parking_min_per_unit 0). L237 (covered parking
+      above 3,500 ft) is refused in the yaml, but every zone where the yaml allows a quadplex is
+      an urban district inside the Metro UGB, far below 3,500 ft; MRR, where it could reach, is
+      not encoded. L257 (shared-parking cut) and L268 (motorcycle spaces) only loosen.
+    fingerprint: 7fb3947d4053a7f9
+  "510.05.txt#510.05":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Table 510-2
+      and notes. The pod is X in NC and C-2. PMU is red in the yaml (Table 510-3 program). OA
+      allows it only inside another building (held false). In RTL, CC, C-3 and OC a freestanding
+      quadplex takes the HDR District's standards (Table 510-1 note 15); RCC and RCO take RCHDR's
+      (note 13). The yaml encodes them that way, so their Table 510-2 cells never reach the pod.
+      L1394 (SCMU 100 ft frontage) applies only to land divisions (note 5). L1399-L1444 are
+      NC/C-2/RCC/PMU/OA/OC/RCO setback cells, and L1471 is NC floor area. L1531 and L1542-L1564
+      are notes on rear/side setbacks and height near residential for those same columns. L1582
+      and L1595 are the PMU program. SCMU's own cells point to 1005.09. Nothing binds the pod.
+    fingerprint: fb3f1b83c8dd682b
+  "1015.03.txt#1015.03":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Bicycle
+      parking. Table 1015-3's residential row names only 'Quadplexes not approved pursuant to
+      Section 845 and Multifamily Dwellings' (L53), and (H) repeats the carve-out (L47). The pod
+      is an 845 quadplex, so it owes no bicycle spaces. With none required, L7 (75 pct within 50
+      ft of an entrance), L17 (covered share), L22 (enclosed share) and L32 (5 ft maneuvering
+      aisle) have nothing to apply to, and they are rack details, not lot geometry. L58-L59 are
+      retail rows, and L63 (20 pct outside the UGB) is a relaxation. The yaml's reading of the
+      same section from zdo.1015.txt (outcome not_here) agrees. Nothing binds the pod.
+    fingerprint: 63008a2856b89953
+  "1005.09.txt#1005.09":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Fuller Road
+      Station Community (SCMU). On a Type A street (Map 1005-1) a building within 40 ft must use
+      Landscape, Linear or Forecourt frontage (Table 1005-1). Landscape, whose 10-15 ft band the
+      yaml holds, requires a 15 ft floor-to-ceiling ground floor (L171) and a 40 ft deep building
+      (L173). Linear and Forecourt require 12 ft floor-to-floor for residential (L217, L275). The
+      pod's ground storey (12 ft in the brief, 9 ft 2 in in pod80x25 v3) cannot give 15 ft of
+      ceiling, so on A streets only Linear/Forecourt remain. SCMU holds no min_ground_story_ft and
+      no depth field. On B, C and D streets Porch/Stoop has no such floor. The deciding site fact,
+      the street type of the frontage, is unmeasured (yaml SCMU notes). Masked today: SCMU reds on
+      min_building_height 20 against 19 ft 1 in. L161 and L390 are fences.
+    fingerprint: 04ddc9d705f7bb5e
+  "1005.05.txt#1005.05":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 1005.05 is a
+      menu: development shall comply with a minimum of one of the listed techniques per 20,000 sf
+      of site area, at least one and at most five (L3-L4). The unread lines are menu items. L32
+      and L34 are porous pavement for 75 pct of walkways or parking. L72-L76 are 75 pct (25 pct
+      outside the UGB) of street frontage at the minimum front setback line, with up to 20 ft more
+      for pedestrian amenities. L78 is buildings at or within 10 ft of the side setback line. An
+      applicant can satisfy the section with any one of 24 items, such as a solar system or a
+      high-albedo roof, so no single item is a standard the pod must meet. The frontage share that
+      does bind is 1005.02(E)'s 50 pct, held as building_frontage_min_pct 50. Nothing here can
+      change the pod's answer.
+    fingerprint: d1b5c645247a3045
+  "316.04.txt#316.04":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Table 316-2
+      covers the rural residential and future urban districts (RA-1, RA-2, RR, RRFF-5, FF-10,
+      FU-10). Table 316-1 permits no quadplex in any of them: its dwelling rows run to Duplexes (C
+      in one column, X in the rest), with no triplex, quadplex or townhouse row. The yaml holds
+      RRFF5, FU10, RA1, RA2 and FF10 as quadplex_allowed false and encodes nothing dimensional
+      because the figures are moot; RR is not encoded. So L691-L694 (30/15 ft fronts and rears,
+      10/5 ft sides, RR's 40 pct coverage), L718 (PUD front), L720 (corner lot above 3,500 ft) and
+      L727 (accessory rear setback) govern districts where the pod cannot go.
+    fingerprint: 88e9730ca996713b
+  "602.05.txt#602.05":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 602.05
+      applies in the BP, LI and GI Districts (L3), the industrial districts. A dwelling appears in
+      Table 602-1 only if developed as affordable housing under ORS 197A.445(1) and Section 846,
+      and the yaml holds BP, LI and GI as quadplex_allowed false. L24 and L53 (outdoor display
+      15/10 ft from the front line), L63 (storage fence 6-10 ft), L409 (20 ft front setbacks),
+      L418 (20,000 sf lot size with design review) and L426-L427 (silo and tower setbacks) govern
+      industrial operations or industrial lots where the pod is not permitted. None can bind the
+      pod.
+    fingerprint: 129defb80b21600f
+  "1005.02.txt#1005.02":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L46 is
+      1005.02(E)(1): where the minimum front setback is under 20 ft, it may be increased to a
+      maximum of 20 ft provided pedestrian amenities are developed in the front setback area. It
+      relaxes the frontage rule above it (L44: inside the UGB, 50 pct of street frontage built at
+      the minimum front setback line). The yaml holds that rule as building_frontage_min_pct 50
+      with building_frontage_band_ft at the minimum setback (15 in PMD, MR-1, MR-2, HDR; 10 in
+      VA). L46 lets the band widen to 20 ft, so it can only add placements. Leaving it unencoded
+      is conservative; it can never bind the pod.
+    fingerprint: a9c7d3850cba2eb6
+  "1005.03.txt#1005.03":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L135 is
+      1005.03(K)(1)(c)(i): in the BP, LI and GI Districts, silos, towers and other specialized
+      storage or processing structures are allowed without a conditional use if less than 12 ft in
+      height, behind the building and screened. It concerns industrial accessory structures in
+      industrial districts, which the yaml holds quadplex_allowed false. It is not a height limit
+      on a dwelling and cannot reach the pod, whose height in permitted zones is held as
+      max_height_ft 35/45 or exempt.
+    fingerprint: f946cc6123d6f4cf
+  "zdo.1009.txt#1009.04":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 1009.04
+      Screening and Buffering. L214 asks for a sight-obscuring fence 6-10 ft high around stored
+      material or equipment, which the pod does not have. L220 and L234 are two of four buffering
+      methods: a 15 ft landscaped strip, a berm, a 5 ft strip with a 6 ft wall, or another method
+      that provides an adequate buffer (L242). Buffering is asked only between dissimilar
+      adjoining uses (L216). With an open fourth method, no strip width is fixed, and a
+      residential pod among residential uses is not the dissimilar case. This is landscaping and
+      screening treatment, not a fitment dimension. The yaml's lot-line strip
+      (parking_lot_line_buffer_ft, 1009.03(B)) is a separate rule.
+    fingerprint: a22378e1c87dcafa
+  "511.04.txt#511.04":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 511.04 holds
+      the dimensional standards for the VCS District. L9 sets VCS's maximum building height at 35
+      ft. The triaged line L7 records that a quadplex is not permitted in VCS (Table 511-1 allows
+      it only as affordable housing), and the yaml holds VCS as quadplex_allowed false. A height
+      limit where the building cannot be placed binds nothing. Even if it applied, 35 ft equals
+      the R-district ceiling the yaml holds, and the pod (25-30 ft) clears it.
+    fingerprint: 9c524575dcdf8962
+  "845.03.txt#845.03":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 845.03
+      governs Townhouses, each unit on its own lot. The pod is four units on one lot, a quadplex
+      under 845.02, and its entry orientation is already held (triaged L10). The unread lines are
+      alternatives within design menus. L22 (porch of at least 25 sf) is one of four ways an
+      entrance may satisfy entry orientation. L29, L33, L37 and L39 (4 ft dormer, 2 ft bay, 3 ft
+      recessed entry, 4 ft covered entry) are four of the 'unit definition' features, any one of
+      which suffices. None takes ground the pod's footprint cannot give; each is a facade feature
+      chosen at design. Nothing here can change the pod's answer.
+    fingerprint: 766803d7c005c6e1
+  "zdo.703.txt#703.05":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L137 belongs
+      to 703.05's definitions, item EE, Recreational Vehicle: built on a single chassis, 400 sf or
+      less at the largest horizontal projection, self-propelled or towable, not designed as a
+      permanent dwelling (L133-L141). It is a definition used in the Floodplain Management
+      District rules and describes a vehicle, not the pod. The floodplain itself is held
+      elsewhere: 845.01 prohibits middle housing in the FMD, applied by the Clackamas
+      flood-ban-red ruling and the FMD overlay. Nothing on this card binds the pod.
+    fingerprint: 7cb94ae9a6b75303
+  "zdo.706.txt#706.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 706.10 HCA
+      development permits. L540 is Table 706-3: High HCA on urban low density property may be
+      disturbed up to 50 pct of the property, at most 5,000 sf. L550-L552 are Table 706-4 for
+      other property inside the UGB (10/15/50 pct of High/Moderate/Low HCA). L703 and L707 are
+      rows of Table 706-7, ecological functions used outside the UGB. The caps bind wherever an
+      HCA is mapped, but they are held through the overlay rather than as zone fields:
+      resource_overlays.py flags clackamas_hca as a permit (YELLOW) and carves the Clackamas
+      habitat cap so the pod is placed off it. A lot 100 ft or more from every HCA is released
+      (yaml L1381-L1390). No unheld standard here.
+    fingerprint: 3a08d816be99c800
+  "zdo.709.txt#709.07":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L244 sits in
+      709.07's submittal requirements for the Water Quality Resource Area District: the site plan
+      shall be drawn at a scale of no less than one inch equaling 20 feet. It governs how an
+      application drawing is prepared and takes nothing from the lot. The WQRA itself is held
+      elsewhere: clackamas_wqra is flagged as a permit overlay (resource_overlays.py; yaml
+      L1391-L1405). This line states no standard that could bind the pod.
+    fingerprint: a51e57e6096f986d
 crossrefs:
   # --- FOLLOWUPS 105 (2026-11-30): Metro Code 3.08.110(E), fetched and read ----
   "3.08.110":

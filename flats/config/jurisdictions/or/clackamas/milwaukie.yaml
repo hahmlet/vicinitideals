@@ -755,6 +755,46 @@ readings:
       written in words). L1301 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
     fingerprint: 744a347276bdf6d3
+  "19.508.4.txt#19.508.4":
+    queue: condition
+    outcome: applies
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: DMU design
+      elements. In DMU the pod is permitted only as townhouses on unit lots, and townhouses take
+      only elements A, E and M, plus 19.505.5 (19.508.2.A.2, 19.508.2.txt#L17-L33). So the B, C,
+      D, G-L and N lines (L194-L1319, L1481-L1485) do not reach it. Where they would, they are
+      design or heights above 35/45 ft. L575 is for nonresidential buildings, L90 for Main Street,
+      and L1365-L1394 are plaza design details. Element A does bind. L35 sets 50 percent frontage
+      occupancy on tertiary streets, and milwaukie.yaml DMU holds no building_frontage_min_pct
+      (the notes call it unencoded, with no field, but that field now exists). L59 asks for a 0-2
+      ft build-to on the mapped block faces, where the yaml holds only setback_front_max_ft 10. No
+      false GREEN today: the DMU variant needs inside_mapped_use_area.
+    fingerprint: 5f66badc08ed02c7
+  "12.24.030.txt#12.24.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: MMC 12.24.030
+      sets the clear vision area requirements: what may stand in the triangle at driveways and
+      corners. L16 lets open wire fencing that blocks 10 percent of sight or less rise to six feet
+      inside it. That is a fence rule. The pod places no fence, and L16 loosens the 3 ft
+      obstruction limit for wire fences in any case. The triangle itself is held in milwaukie.yaml
+      clear_vision (AASHTO sight distance, ruling 2026-11-10-milwaukie-clear-vision-aashto-held).
+      The 45/35 ft heights the card matched are building heights and have nothing to do with a
+      fence. Nothing binds the pod.
+    fingerprint: db98e047feb4ecd2
+  "16.32.tree-code.txt#16.32.042":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: MMC 16.32.042
+      D sets how tree canopy credits are counted toward the 40 percent canopy rule for development
+      in residential zones. L783 (D.1.b) credits 75 percent of the future mature crown area of
+      planted on-site trees. That is a counting rule for landscaping. The canopy requirement it
+      serves can be met by planting or by fee in lieu (16.32.042 E, L839-L843), so it cannot keep
+      the pod off a lot, and a planted tree's crown is not a siting constraint on the building.
+      Nothing binds.
+    fingerprint: 18bd70dee4d9e549
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "19.904":
