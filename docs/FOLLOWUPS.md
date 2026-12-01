@@ -154,6 +154,8 @@ the full one.)
 
 239. [Claude] [scan: YES, Y/R->G] **Gladstone clear-vision corner by street width** -- needs a safe full-ROW measure; all corners held at 40 ft today. [file](followups/239-gladstone-sight-by-street-width.md)
 
+240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- found by blindspots-3; triage in progress. [file](followups/240-missed-word-measures.md)
+
 ## 2. Waiting on Steph
 
 238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
