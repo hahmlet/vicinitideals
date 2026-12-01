@@ -301,6 +301,31 @@ private_drives:
     car comes in off the private way; and the corner test stays public-only.
 
 defaults:
+  # ALLEY READ AS A STREET (Steph 2026-11-30, rulings.yaml
+  # 2026-11-30-alley-as-street-yellow-king-city; the Milwaukie ruling of
+  # 2026-11-28 extended). KCMC 16.24.020 defines "Street" a second time as "a
+  # way which provides access to property, or provides travel between places
+  # by means of vehicles or other modes" (L958-L962), beside "'Road' or
+  # 'street' means a public or private way that is created to provide access
+  # for persons to one or more lots" (L589-L591). The code does not define an
+  # alley. An alley or a shared drive is a way that provides access to
+  # property, and a front lot line "abuts a street" (L464-L465), so it may
+  # add a front -- and the front's 26 ft maximum on that side too. The screen
+  # reads an alley as an alley, so a lot that abuts one is held YELLOW with
+  # ALLEY-AS-STREET, never RED on this alone. A mapped private drive is
+  # already a street here (`private_drives`).
+  alley_read_as_street:
+    value: false
+    cite: KCMC 16.24.020, Street; a lot with no alley has no line the alley reading reaches
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-11-30'
+    quote: "or/washington/king-city/kcc.16.24.definitions.txt#L958-L962"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "KCMC 16.24.020, Street, \"a way which provides access to property\"; Lot line, a front lot line abuts a street"
+        quote: "or/washington/king-city/kcc.16.24.definitions.txt#L958-L962"
+        via: "or/washington/king-city/kcc.16.24.definitions.txt#L464-L465,L589-L591"
   # ADDITIONAL YARD FROM THE CENTRE LINE (16.80.060 A; see the note above
   # the zones). Pacific Highway (99W) is "as determined by the Oregon
   # Department of Transportation" (L5-L6): the code names the street and

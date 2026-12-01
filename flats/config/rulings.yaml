@@ -4846,3 +4846,295 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
     - flats/config/areas/or/washington/_unincorporated/washington-special-area-streets-tod.geojson
+- id: 2026-11-30-tigard-rowhouse-porch-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    Tigard asks "Each rowhouse in a grouping must include a porch that is a
+    minimum of 48 square feet in area with no horizontal dimension less than
+    six feet" (TDC 18.280.040.I, tigard/tdc.18.280.rowhouses.txt#L213,
+    18.280/18.280.040.txt#L166), and the pod is a rowhouse development here
+    (18.30). The chapter binds rowhouse development in RES-A to RES-E, MUC
+    and MUR (18.280.020.A, 18.280/18.280.020.txt#L5). The pod has no porch
+    (2026-11-08-no-porch-end-door). Does that make the lot RED, as Oregon
+    City's porch does (2026-11-28-oregon-city-south-end-porch-red), FOLLOWUPS
+    232?
+  ruling: >-
+    "RED, like Oregon City": the pod has no porch, so it fails. This narrows
+    2026-10-14-unchecked-design-details (porch area does not block green) for
+    this standard and place only.
+  effect: >-
+    front_porch_min_sqft 48 (as printed) in RES-A to RES-E, MUC and MUR, the
+    zones 18.280.020.A names (beside flat_roof_cornice_min_in); the screen's
+    porch check (front_porch_sqft) fails against the pod's none and no
+    zoning relief reaches it, RED on every lot whose rowhouse path is the
+    one screened -- in Tigard that is every lot in those zones, on one lot
+    or on unit lots. Not set in MU-CBD or TMU (18.280.020.C). The three
+    branches this lane recorded are settled: the apartment election is not
+    the pod's (2026-11-30-tigard-no-apartment-election), Bridgeport Village
+    and the River Terrace Boulevard frontages stay RED
+    (2026-11-30-tigard-plan-district-porch-red), and the building has no
+    balcony to substitute (2026-11-30-tigard-no-balcony-substitute). Before it, those lots were GREEN with
+    the porch unread (tigard.yaml NOT ENCODED note). Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml, flats/rules/fields.py]
+
+- id: 2026-11-30-alley-as-street-yellow-happy-valley
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Happy Valley defines Street as "A public right-of-way or private tract
+    ... for motor vehicle ... access to abutting property" and lists "7.
+    Alley" among the street types (HVMC 16.12.030,
+    happy-valley/16.12/16.12.030.txt#L1955-L1958,L1987-L1989). A front lot
+    line "abuts a street" (#L1050) and a through lot has frontage on more
+    than one street (#L1090-L1092); only the street lot line excludes lines
+    that abut an alley (#L1065). Does an alley or a shared drive count as a
+    "street", adding street setbacks on that side (FOLLOWUPS 232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone; a lot it does not touch keeps its colour. Extends
+    2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on Happy Valley's defaults, true on a lot that
+    abuts an alley (abuts_alley); the screen holds such a lot YELLOW with
+    ALLEY-AS-STREET (CLOSER_LOOK_ALLEY_STREET). A private drive on a tract
+    was already a street here (private_drives, street true), read in full,
+    and a shared driveway on an easement is screened both ways with the
+    worse kept; both are left as they were. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/happy-valley.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-alley-as-street-yellow-wood-village
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: wood-village
+  question: >-
+    Wood Village holds two STREET definitions: the subdivision one includes
+    "'lane', 'avenue', 'alley'" and calls an alley "A narrow street" (WVDC
+    720.030, wood-village/720.030.definitions.txt#L486,L488); the
+    transportation one says "street does not include alleys" (#L526), as the
+    street lot line does (#L280). A front lot line "abuts a street" (#L268)
+    and a corner lot has frontage on more than one intersecting street
+    (#L250). Does an alley or a shared drive count as a "street" (FOLLOWUPS
+    232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone. Extends 2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on Wood Village's defaults, true on a lot that
+    abuts an alley; YELLOW with ALLEY-AS-STREET. The corner test keeps
+    alleys out (corner_lot) as before. A private right-of-way was already a
+    street (private_drives, street true) and is left as it was. Not live
+    until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/wood-village.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-alley-as-street-yellow-king-city
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: king-city
+  question: >-
+    King City defines "Street" a second time as "a way which provides access
+    to property, or provides travel between places by means of vehicles or
+    other modes" (KCMC 16.24.020, king-city/kcc.16.24.definitions.txt#L958-L962),
+    beside "'Road' or 'street' means a public or private way that is created
+    to provide access for persons to one or more lots" (#L589-L591), and
+    defines no alley. A front lot line "abuts a street" (#L464-L465). Does an
+    alley or a shared drive count as a "street", making another front with
+    its 26 ft maximum (FOLLOWUPS 232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone. Extends 2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on King City's defaults, true on a lot that abuts
+    an alley; YELLOW with ALLEY-AS-STREET. A mapped private drive was already
+    a street here (private_drives, street true) and is left as it was. Not
+    live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/washington/king-city.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-troutdale-single-house-setbacks-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [LDR-1, LDR-2, MDR]
+  question: >-
+    TDC 8.120.B.1.a.ii holds a triplex or quadplex to "All other clear and
+    objective development standards that apply to detached single-family
+    dwellings in the same zone (including, but not limited to, lot size and
+    dimensions, minimum and maximum setbacks, and building height), unless
+    those standards conflict with this Code" (troutdale/8/8.120.txt#L12).
+    The single-house table (3.130.A, 3/3.130.txt#L14,L20) prints a 20 ft
+    front (MDR "10 or 20") and a "15 or 20" rear yard; the screen reads the
+    quadplex table (3.130.B, #L44,L49), 10 and 10 (troutdale.yaml LDR-1 to
+    MDR). Is a lot that passes only on the quadplex figures GREEN (FOLLOWUPS
+    232)?
+  ruling: >-
+    "YELLOW, like the Troutdale parking ruling": a lot that passes only on
+    the quadplex figures is YELLOW with a flag that the stricter reading is
+    open, never GREEN (2026-11-05-troutdale-parking-abutting-setback).
+  effect: >-
+    New fields setback_front_doubt_ft and setback_rear_doubt_ft, 20 and 20
+    (the larger limb of each printed figure), in LDR-1, LDR-2 and MDR,
+    exempt on the townhouse plat (unit_lots: 8.130.B.1.b holds townhouse
+    projects to 3.130.C with no single-family clause). The quadplex figures
+    stay the screen's; the bridge screens a GREEN plan again the whole way
+    with the yards raised (flats.ingest.quadfit.single_house_checked) and
+    holds it YELLOW with SINGLE-HOUSE-SETBACKS
+    (CLOSER_LOOK_SINGLE_HOUSE_SETBACKS) where that second screen is not
+    GREEN, or was not fitted on FLATS' own envelope. HDR has no single-house
+    column (N/A) and HDR (TC) prints the same front and rear in both tables,
+    so neither is touched. MDR (TC)'s single-house frontage (20 ft against
+    the quadplex 16) rides the same second screen
+    (2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow, a coordinator
+    call). Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-wilsonville-front-yard-averaging-flag
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: wilsonville
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V]
+  question: >-
+    WC 4.182: "In any residential zone" where two existing front yards on
+    adjoining lots or within 150 ft on the same block front average more or
+    less than the code's front yard, "the front yard depth shall not be less
+    than the average depth, nor more than the greater depth, of existing
+    front yards on at least two adjoining lots within 150 feet"
+    (wilsonville/4/4.182.txt#L2-L3). The neighbours' front yards are not
+    measured, so the screen does not check it. Which front setback holds,
+    and is the lot held back from GREEN (FOLLOWUPS 232)?
+  ruling: >-
+    "GREEN with a warning flag": add a flag and keep the colour.
+  effect: >-
+    New field front_yard_averaging, true in Wilsonville's residential zones
+    (R, OTR, PDR1 to PDR6, RN, V); the screen raises FRONT-YARD-AVERAGING
+    (FRONT_YARD_AVERAGING, severity 2, below the yellow line) and moves no
+    colour. The corner-lot reduction (4.182, #L4) is a relaxation and is not
+    taken. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml, flats/rules/fields.py, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-tigard-no-apartment-election
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    "An applicant may elect to apply the standards of Chapter 18.230,
+    Apartments, when proposing rowhouse development in base zones where
+    apartment development is allowed" (TDC 18.280.020.A,
+    tigard/18.280/18.280.020.txt#L7). The apartment standards ask no porch.
+    Is that path open to the pod, so a lot where apartments are allowed
+    escapes the rowhouse porch (2026-11-30-tigard-rowhouse-porch-red)?
+  ruling: >-
+    No: the apartment path is not available for the pod; those lots stay RED.
+  effect: >-
+    None in config: the screen never took the election, so
+    front_porch_min_sqft 48 stands in every zone 18.280.020.A names and the
+    lot is RED on the porch. Settles the first branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-tigard-plan-district-porch-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+  question: >-
+    Bridgeport Village's standards apply "In addition to other applicable
+    standards of this title" to "all development located within the
+    Bridgeport Village Plan District" (TDC 18.620.020,
+    tigard/18.620/18.620.020.txt#L5,L11), and River Terrace Boulevard's to
+    "all apartment, rowhouse, and small form residential development" on lots
+    abutting it (18.640.060, 18.640/18.640.060.txt#L7,L29). Do they displace
+    the rowhouse porch, so a lot there is not RED on it?
+  ruling: >-
+    No: Bridgeport Village and the River Terrace Boulevard frontages stay RED.
+  effect: >-
+    None in config: front_porch_min_sqft 48 stands on those lots (MUC for
+    Bridgeport; the River Terrace lots under their base zone). Bridgeport asks
+    a porch itself, "First-story dwelling units must include porches that are
+    at least 48 square feet in area with no dimension less than 6 feet"
+    (18.620/18.620.080.txt#L17). Settles the second branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-tigard-no-balcony-substitute
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    TDC 18.280.040.I lets a balcony on the entrance facade stand in for the
+    48 sq ft porch (I.1-I.4, tigard/18.280/18.280.040.txt#L166). The design
+    states no balcony. May the screen assume one?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling: the building is fixed;
+    assume it has no front balcony.
+  effect: >-
+    None in config: the porch check fails against the pod's none and no
+    balcony is credited (2026-11-30-tigard-rowhouse-porch-red). Not live until
+    released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 3)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [MDR]
+  question: >-
+    Inside the Town Center, MDR (TC)'s single-house table prints 20 ft of
+    minimum frontage (TDC 3.130.A, troutdale/3/3.130.txt#L12) and its
+    quadplex table 16 (3.130.B, #L42); 8.120.B.1.a.ii holds a quadplex to the
+    single-house "lot size and dimensions" too (8/8.120.txt#L12). Is a lot
+    that meets 16 but not 20 GREEN?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling, in the spirit of
+    2026-11-30-troutdale-single-house-setbacks-yellow: such a lot is YELLOW.
+  effect: >-
+    New field min_frontage_doubt_ft 20 in MDR (both MDR columns of 3.130.A
+    print 20), exempt on unit_lots (8.130.B.1.b); it raises anything only
+    inside the Town Center (troutdale_town_center), where min_frontage_ft is
+    16. The bridge's single_house_checked second screen raises the frontage
+    with the yards and holds a GREEN that misses YELLOW with
+    SINGLE-HOUSE-SETBACKS. Not live until released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 5)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+

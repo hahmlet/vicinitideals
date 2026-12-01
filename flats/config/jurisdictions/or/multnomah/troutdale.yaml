@@ -1860,6 +1860,43 @@ zones:
       which a 26-foot pod never reaches; and the 60,000 sq ft footprint
       maximum.
   LDR-1:
+    # SINGLE-HOUSE SETBACKS, a second screen only (Steph 2026-11-30,
+    # rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow; the
+    # 2026-11-05 parking precedent). 8.120.B.1.a.ii holds a quadplex to "All
+    # other clear and objective development standards that apply to detached
+    # single-family dwellings in the same zone (including ... minimum and
+    # maximum setbacks ...), unless those standards conflict with this Code"
+    # (8/8.120.txt L12). The single-house table, 3.130.A, prints a 20 ft
+    # front yard (L14) and a "15 or 20" rear yard (L20; note 3, L32, twenty where the drive is
+    # off the rear yard; note 4, L33, twenty where it is off a side yard),
+    # against 3.130.B's 10 and 10. The larger limb is held: the pod's drive
+    # runs down a side yard to the court. The quadplex figures stay the
+    # screen's; a GREEN plan is screened again at these and held YELLOW with
+    # SINGLE-HOUSE-SETBACKS where it misses (flats.ingest.quadfit.
+    # single_house_checked). Not on the townhouse plat: 8.130.B.1.b holds
+    # townhouse projects to 3.130.C and carries no single-house clause.
+    setback_front_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Front yard, read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L14-L15"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
+    setback_rear_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Rear yard 15 or 20 (notes 3 and 4), read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L20-L21,L32-L33"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per
@@ -2045,6 +2082,43 @@ zones:
       5.010), neither of which the pod turns on, and the zero-lot-line note under 3.130.A, which
       belongs to the duplex table.'
   LDR-2:
+    # SINGLE-HOUSE SETBACKS, a second screen only (Steph 2026-11-30,
+    # rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow; the
+    # 2026-11-05 parking precedent). 8.120.B.1.a.ii holds a quadplex to "All
+    # other clear and objective development standards that apply to detached
+    # single-family dwellings in the same zone (including ... minimum and
+    # maximum setbacks ...), unless those standards conflict with this Code"
+    # (8/8.120.txt L12). The single-house table, 3.130.A, prints a 20 ft
+    # front yard (L14) and a "15 or 20" rear yard (L20; note 3, L32, twenty where the drive is
+    # off the rear yard; note 4, L33, twenty where it is off a side yard),
+    # against 3.130.B's 10 and 10. The larger limb is held: the pod's drive
+    # runs down a side yard to the court. The quadplex figures stay the
+    # screen's; a GREEN plan is screened again at these and held YELLOW with
+    # SINGLE-HOUSE-SETBACKS where it misses (flats.ingest.quadfit.
+    # single_house_checked). Not on the townhouse plat: 8.130.B.1.b holds
+    # townhouse projects to 3.130.C and carries no single-house clause.
+    setback_front_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Front yard, read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L14-L15"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
+    setback_rear_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Rear yard 15 or 20 (notes 3 and 4), read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L20-L21,L32-L33"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per
@@ -2260,6 +2334,63 @@ zones:
       5.010), neither of which the pod turns on, and the zero-lot-line note under 3.130.A, which
       belongs to the duplex table.'
   MDR:
+    # SINGLE-HOUSE SETBACKS, a second screen only (Steph 2026-11-30,
+    # rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow; the
+    # 2026-11-05 parking precedent). 8.120.B.1.a.ii holds a quadplex to "All
+    # other clear and objective development standards that apply to detached
+    # single-family dwellings in the same zone (including ... minimum and
+    # maximum setbacks ...), unless those standards conflict with this Code"
+    # (8/8.120.txt L12). The single-house table, 3.130.A, prints a "10 or
+    # 20" front yard (L14-L15; note 1, "may be reduced if driveway access is
+    # taken from rear yard", L26) and a "15 or 20" rear yard (L20; note 3, L32, twenty where the drive is
+    # off the rear yard; note 4, L33, twenty where it is off a side yard),
+    # against 3.130.B's 10 and 10. The larger limb is held: the pod's drive
+    # runs down a side yard to the court. The quadplex figures stay the
+    # screen's; a GREEN plan is screened again at these and held YELLOW with
+    # SINGLE-HOUSE-SETBACKS where it misses (flats.ingest.quadfit.
+    # single_house_checked). Not on the townhouse plat: 8.130.B.1.b holds
+    # townhouse projects to 3.130.C and carries no single-house clause.
+    setback_front_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Front yard, read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L14-L15"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
+    setback_rear_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Rear yard 15 or 20 (notes 3 and 4), read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L6,L20-L21,L32-L33"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
+    # SINGLE-HOUSE FRONTAGE, the same second screen (coordinator 2026-11-30,
+    # rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow, in
+    # the spirit of Steph's single-house ruling above). 3.130.A prints 20 ft of
+    # frontage in both MDR columns (L12); 3.130.B prints 20 in MDR and 16 in
+    # MDR (TC) (L42). Only inside the Town Center does the quadplex figure fall
+    # below the single-house one, so only there does the doubt raise anything:
+    # a lot that meets 16 and not 20 is held YELLOW. Not on the townhouse plat
+    # (8.130.B.1.b), which holds 20 ft through Chapter 7 already.
+    min_frontage_doubt_ft:
+      value: 20
+      cite: "TDC 3.130.A, single-family detached, Minimum lot frontage, MDR and MDR (TC) columns, read through 8.120.B.1.a.ii"
+      retrieved: '2026-11-30'
+      quote: "or/multnomah/troutdale/3/3.130.txt#L3,L5-L6,L12"
+      via: "or/multnomah/troutdale/8/8.120.txt#L10,L12"
+      variants:
+        - exempt: true
+          when: [unit_lots]
+          cite: "TDC 8.130.B.1.b, townhouse projects meet the 3.130.C table, Division 8.000, Chapter 7 and 8.130.B; no single-family clause"
+          quote: "or/multnomah/troutdale/8/8.130.txt#L15-L19"
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per

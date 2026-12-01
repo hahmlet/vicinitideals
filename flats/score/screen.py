@@ -210,6 +210,43 @@ def alley_read_as_street(rules: ZoneResolution) -> bool:
     return rules.get("alley_read_as_street") is True
 
 
+#: The setbacks a stricter single-house reading may raise, each with the
+#: field that holds its doubt figure (Troutdale TDC 8.120.B.1.a.ii, Steph
+#: 2026-11-30, rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow).
+SETBACK_DOUBT_FIELDS: dict[str, str] = {
+    "setback_front_ft": "setback_front_doubt_ft",
+    "setback_rear_ft": "setback_rear_doubt_ft",
+    # Troutdale MDR (TC): the single-house frontage, 20 ft against the
+    # quadplex table's 16 (coordinator 2026-11-30, the same clause).
+    "min_frontage_ft": "min_frontage_doubt_ft",
+}
+
+
+def setback_doubts(rules: ZoneResolution) -> dict[str, float]:
+    """The setbacks (and Troutdale MDR (TC)'s frontage) the stricter reading
+    raises, each at its doubt figure:
+    only where the doubt is a number above the yard the resolution holds (an
+    exempt or absent yard counts as 0). Empty where no doubt reaches the lot
+    -- a doubt switched off for the configuration (Troutdale's townhouse plat,
+    8.130.B.1.b) is absent from the resolution and reaches nothing."""
+    out: dict[str, float] = {}
+    for yard, field in SETBACK_DOUBT_FIELDS.items():
+        doubt = rules.get(field)
+        if not isinstance(doubt, (int, float)) or isinstance(doubt, bool):
+            continue
+        held = rules.get(yard)
+        held_ft = float(held) if isinstance(held, (int, float)) and not isinstance(held, bool) else 0.0
+        if float(doubt) > held_ft:
+            out[yard] = float(doubt)
+    return out
+
+
+def front_yard_averaging(rules: ZoneResolution) -> bool:
+    """Whether the code sets the front yard from the neighbours' front yards
+    (:data:`FRONT_YARD_AVERAGING`; Wilsonville WC 4.182)."""
+    return rules.get("front_yard_averaging") is True
+
+
 def ground_floor_commercial_owed(rules: ZoneResolution) -> float | None:
     """The ground-floor commercial share the code asks of this lot, percent;
     None where it asks none. The pod's ground floor is all homes."""
@@ -560,6 +597,22 @@ CLOSER_LOOK_ROOF_GARDEN = "CLOSER_LOOK_ROOF_GARDEN"
 #: as an alley, so a lot that abuts one is held YELLOW with ALLEY-AS-STREET
 #: (``alley_read_as_street``), never GREEN and never RED on this alone.
 CLOSER_LOOK_ALLEY_STREET = "CLOSER_LOOK_ALLEY_STREET"
+#: The plan fits at the quadplex table's setbacks but misses at the stricter
+#: single-house figures the code may also owe (Troutdale TDC 8.120.B.1.a.ii:
+#: a quadplex meets "All other clear and objective development standards that
+#: apply to detached single-family dwellings in the same zone (including ...
+#: minimum and maximum setbacks ...)"). Steph 2026-11-30, rulings.yaml
+#: 2026-11-30-troutdale-single-house-setbacks-yellow, the 2026-11-05 Troutdale
+#: parking precedent: YELLOW with SINGLE-HOUSE-SETBACKS, never GREEN and never
+#: RED on this alone. Set by the bridge's second screen
+#: (:func:`flats.ingest.quadfit.single_house_checked`).
+CLOSER_LOOK_SINGLE_HOUSE_SETBACKS = "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS"
+#: The code sets the front yard from the existing front yards of the
+#: neighbouring lots on the block front (Wilsonville WC 4.182), which nothing
+#: here measures. Steph 2026-11-30, rulings.yaml
+#: 2026-11-30-wilsonville-front-yard-averaging-flag: GREEN with a warning --
+#: FRONT-YARD-AVERAGING, below the yellow line; the colour is not moved.
+FRONT_YARD_AVERAGING = "FRONT_YARD_AVERAGING"
 SIDE_YARD_PARKING_SILENT = (
     "The code neither allows nor forbids parking in the side yard; "
     "see rulings.yaml 2026-11-05-side-yard-parking-silent-codes."
@@ -6279,6 +6332,12 @@ def _account(
             CLOSER_LOOK_ALLEY_STREET,
             source=_cite(rules, "alley_read_as_street"),
         )
+    if front_yard_averaging(rules):
+        flag(
+            "FRONT-YARD-AVERAGING",
+            FRONT_YARD_AVERAGING,
+            source=_cite(rules, "front_yard_averaging"),
+        )
     missing = approaches_missing(rules, design)
     if missing:
         flag(
@@ -6441,6 +6500,11 @@ __all__ = [
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
     "CLOSER_LOOK_ALLEY_STREET",
+    "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS",
+    "FRONT_YARD_AVERAGING",
+    "SETBACK_DOUBT_FIELDS",
+    "setback_doubts",
+    "front_yard_averaging",
     "DRIVEWAY_LOT_LINE",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",

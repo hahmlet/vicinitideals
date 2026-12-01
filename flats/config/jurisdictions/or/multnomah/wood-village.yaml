@@ -412,7 +412,12 @@ definitions:
   #
   # ALLEYS ARE OUT, and the code says so twice: "street does not include
   # alleys" in the STREET definition, and "Street lot line does not include lot
-  # lines that abut an alley" in the STREET LOT LINE one.
+  # lines that abut an alley" in the STREET LOT LINE one. But a second STREET
+  # definition, in the subdivision block, includes "'alley'" (L486) and calls
+  # an alley "A narrow street" (L488). Steph 2026-11-30 (rulings.yaml
+  # 2026-11-30-alley-as-street-yellow-wood-village): the corner test keeps alleys
+  # out, and a lot on an alley is held YELLOW with ALLEY-AS-STREET
+  # (`alley_read_as_street` in `defaults:`).
   #
   # PRIVATE DRIVES ARE IN, which is a reading and worth naming as one. Every
   # other layer in this corpus leaves `drives_count` false except Wilsonville,
@@ -980,6 +985,30 @@ crossrefs:
     A commercial standard about a use this screen does not place.
 
 defaults:
+  # ALLEY READ AS A STREET (Steph 2026-11-30, rulings.yaml
+  # 2026-11-30-alley-as-street-yellow-wood-village; the Milwaukie ruling of
+  # 2026-11-28 extended). WVDC 720.030 holds two STREET definitions. The
+  # subdivision and land partition one includes "'lane', 'avenue', 'alley'"
+  # (L486) and calls an alley "A narrow street" (L488); the transportation
+  # one says "street does not include alleys" (L526), as the street lot line
+  # does (L280). A front lot line "abuts a street" (L268) and a corner lot has
+  # "frontage on more than one intersecting street" (L250), so under the first
+  # an alley may add a front, a corner or a street side yard (LR: 10 ft side,
+  # 20 ft rear on a corner). The screen reads an alley as an alley, so a lot
+  # that abuts one is held YELLOW with ALLEY-AS-STREET, never RED on this
+  # alone. A private right-of-way is already a street (`private_drives`).
+  alley_read_as_street:
+    value: false
+    cite: WVDC 720.030, STREET; a lot with no alley has no line the alley reading reaches
+    url: https://woodvillage.municipal.codes/WVDC/720.030
+    retrieved: '2026-11-30'
+    quote: "or/multnomah/wood-village/720.030.definitions.txt#L486"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "WVDC 720.030, STREET (subdivision and land partition), \"including the term ... 'alley'\"; Alley, \"A narrow street\"; against STREET (transportation), \"street does not include alleys\""
+        quote: "or/multnomah/wood-village/720.030.definitions.txt#L486,L488"
+        via: "or/multnomah/wood-village/720.030.definitions.txt#L250,L268,L280,L526"
   # Table 350-1A is headed "Minimum Required Parking Spaces in All Zones" and
   # is stated by use category rather than by district, so it belongs to the
   # layer rather than to any zone. Household Living, "1 - 4 units": one space

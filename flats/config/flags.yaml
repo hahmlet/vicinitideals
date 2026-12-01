@@ -1460,7 +1460,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVEWAY_LOT_LINE]
   ALLEY-AS-STREET:
-    description: "Milwaukie's code defines a street to include an alley (MMC 19.201, Street: 'includes the terms ... alley'), and Steph ruled it read literally (2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley): this lot's alley line may make it a through lot (19.201, frontage on 2 streets) or give it a street side yard (19.201), and a court between the building and the alley may be parking 'directly between the facade of a primary building(s) and an abutting street right-of-way' (19.505.3.D.4.a). The screen reads the alley as an alley"
+    description: "The city's code may count this lot's alley as a street, and the screen reads the alley as an alley. Milwaukie defines a street to include an alley (MMC 19.201, Street: 'includes the terms ... alley'), and Steph ruled it read literally (2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley): this lot's alley line may make it a through lot (19.201, frontage on 2 streets) or give it a street side yard (19.201), and a court between the building and the alley may be parking 'directly between the facade of a primary building(s) and an abutting street right-of-way' (19.505.3.D.4.a). Happy Valley (HVMC 16.12.030, Street, type 7 Alley), Wood Village (WVDC 720.030, the subdivision STREET 'including the term ... alley') and King City (KCMC 16.24.020, Street, 'a way which provides access to property') read the same way (Steph 2026-11-30, rulings.yaml 2026-11-30-alley-as-street-yellow-happy-valley, -wood-village and -king-city): the alley may add a front, a through-lot rear or a street side yard"
     kind: categorical
     risk: possible
     severity: 4
@@ -1468,12 +1468,43 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Read the lot against every Milwaukie rule that turns on 'street' with the alley counted as one (front and rear lot lines, street side yard setback, parking between the facade and the alley), and re-plan the court if it stands between the building and the alley"
+    path: "Read the lot against every rule of the city's code that turns on 'street' with the alley counted as one (front and rear lot lines, street side yard setback, parking between the facade and the alley), and re-plan the court if it stands between the building and the alley"
     priority: next
     status: pending
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ALLEY_STREET]
+  SINGLE-HOUSE-SETBACKS:
+    description: "The plan fits at the quadplex table's setbacks (Troutdale TDC 3.130.B) but not at the deeper single-house front and rear yards (3.130.A: front 20, rear 15 or 20) the code may also owe: 8.120.B.1.a.ii holds a triplex or quadplex to 'All other clear and objective development standards that apply to detached single-family dwellings in the same zone (including ... minimum and maximum setbacks ...), unless those standards conflict with this Code'. Whether the quadplex table conflicts with, and so displaces, the single-house one is open. Steph 2026-11-30 (rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow): a lot that passes only on the quadplex figures is YELLOW, never GREEN, the 2026-11-05 Troutdale parking precedent. In MDR (TC) the same reading asks 20 ft of frontage where the quadplex table asks 16 (3.130.A L12 against 3.130.B L42); a lot that meets 16 and not 20 is held here too (coordinator 2026-11-30, rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Ask whether 3.130.B conflicts with 3.130.A under 8.120.B.1.a.ii; until then plan the building and court at the single-house front and rear yards (and, in MDR (TC), on 20 ft of frontage), or plat the lot as townhouses (8.130, 3.130.C), which owe no single-house yard"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_SINGLE_HOUSE_SETBACKS]
+  FRONT-YARD-AVERAGING:
+    description: "Wilsonville WC 4.182: in any residential zone, where at least two existing front yards on adjoining lots or within 150 feet on the same block front average more or less than the code's front yard, 'the front yard depth shall not be less than the average depth, nor more than the greater depth, of existing front yards on at least two adjoining lots within 150 feet'. The neighbours' front yards are not measured here, so the required front yard may be deeper than the one screened. Steph 2026-11-30 (rulings.yaml 2026-11-30-wilsonville-front-yard-averaging-flag): GREEN with a warning; the colour is not moved"
+    kind: categorical
+    risk: unlikely
+    # Steph 2026-11-30: green with a warning, below the yellow line.
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Measure the front yards of the adjoining lots within 150 feet on the same block front; where two or more average deeper than the zone's front yard, re-plan the building at that average"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FRONT_YARD_AVERAGING]
   # --- Portland's overlays (flats/geom/pdx_overlays.py, FOLLOWUPS 109) ------
   PDX-MAIN-STREET-TRANSIT:
     description: "The townhouse form on a lot in Portland's Centers Main Street overlay (\"m\"): PCC 33.415.300.B bars \"Houses, attached houses, and duplexes\" within 100 ft of a transit street, and four homes each on its own lot are attached houses unless the lots come from a middle housing land division (33.910). No map of the city's transit streets is held, so every street is taken as one. The apartment form (a fourplex) is not barred."
