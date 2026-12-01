@@ -267,9 +267,17 @@ def test_beaverton_commercial_and_multiple_use_zones_ask_30(corpus, zone) -> Non
     assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") == 30
 
 
-@pytest.mark.parametrize("zone", ["RC-BC", "RC-OT", "RC-MU", "RC-DT", "MR", "RMA"])
-def test_beaverton_downtown_and_residential_zones_do_not(corpus, zone) -> None:
+@pytest.mark.parametrize("zone", ["MR", "RMA"])
+def test_beaverton_residential_zones_do_not(corpus, zone) -> None:
     assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") is None
+
+
+@pytest.mark.parametrize("zone", ["RC-BC", "RC-OT", "RC-MU", "RC-DT"])
+def test_beaverton_downtown_asks_25_under_its_own_table(corpus, zone) -> None:
+    # Downtown is exempt from 60.05 (70.05.15.7) but its own Table 70.20.10.4.A
+    # S5.b/S6 glazes residential facades: 25 percent, the stricter of the two
+    # rows (cards-wash, 2026-11-30).
+    assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") == 25
 
 
 OREGON_CITY = "or/clackamas/oregon-city"

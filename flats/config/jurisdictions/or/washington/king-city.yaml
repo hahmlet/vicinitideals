@@ -78,6 +78,208 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L303 (not the pod): definition or landscaping text.
     fingerprint: e6722c1c7d178d16
+  "16.102.040.txt#16.102.040":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. Every older line (L13-L91) is the NMU
+      dimensional table: lot width and depth, setbacks, garage, landscaping, height, density and
+      live-work rows. NMU refuses the pod (16.102.020 names a duplex and multi-family, no
+      fourplex; king-city.yaml NMU quadplex_allowed false), so no condition reaches an encoded
+      pod. New word-number lines L92 as triaged in missed_reading_2026_11_30.
+    fingerprint: f36b875ce05d8ca5
+  "16.102.060.txt#16.102.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5-L12 (not the pod): NMU mixed-use and
+      commercial street frontage zones. L55 (not the pod): kitchen exhaust distance. NMU refuses
+      the pod (king-city.yaml NMU quadplex_allowed false). New word-number lines L41, L48, L49 as
+      triaged in missed_reading_2026_11_30.
+    fingerprint: ebd2df6d0abd239c
+  "16.114.060.txt#16.114.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L84-L93, L151-L166 (design): articulation
+      and detailed-design menus, one choice of many, not modelled. L120-L126 (not the pod): Table
+      16.114-6 frontage, ground floor and weather protection bind Dwelling, multi, mixed-use and
+      commercial (ruling 2026-10-21-frontage-share-measured-as-coded). L173-L177 (design):
+      transitional stairs or 6 ft porch, both allowed into the front yard and kept 4 ft off the
+      line, inside the 10 ft yard held. New word-number lines L49, L51, L96, L99, L103, L110,
+      L129, L167, L182, L186, L187 as triaged in missed_reading_2026_11_30.
+    fingerprint: 5fe99039d81c3e5c
+  "16.114.090.txt#16.114.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L30-L125 (procedure): HCA applicability,
+      exemptions, submittals, notice and construction plans. L128, L190-L192 (not credited): HCA
+      siting and the Table 16.114-9 disturbance allowance (ruling
+      2026-10-06-hca-allowance-declined; overlay recorded unmeasured, yaml L1719-L1721). L134
+      (held): 25% slope avoidance, stricter in slope.yaml 15% RED (ruling
+      2026-10-04-slope-grade-bands). L241, L250: mitigation and adjustment. New word-number lines
+      L85, L87, L149, L150, L151 as triaged in missed_reading_2026_11_30.
+    fingerprint: 8ada1aa13ae14841
+  "16.114.110.txt#16.114.110":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L45 (not the pod): Town Center urban
+      plazas at named River Terrace Boulevard intersections, part of the district public park
+      plan, not a standard on a lot. New word-number lines L78, L79 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 7e590eb3c1623374
+  "16.114.120.txt#16.114.120":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L48-L75 (not the pod): backbone street
+      alignment, intersections, block length and accessway spacing. L95-L254, L283, L288 (not the
+      pod): Table 16.114-11 street sections and narrow-street parking; no lot setback is printed
+      (the yaml holds 16.80.060 A's centreline strip). L325, L342-L348 (not the pod):
+      multi-dwelling and non-residential rows. L341 (never binds): 10 ft single-attached drive.
+      L318-L324 (now held): H.1-H.3's 5 ft walkway between buildings, entrances and parking,
+      encoded by cards-wash as driveway_walkway_ft 5 in KTTC, KTBB, KTC and KTRC. New word-number
+      lines L323 as triaged in missed_reading_2026_11_30.
+    fingerprint: 9eebd66a60a0718b
+  "16.114.130.txt#16.114.130":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L28-L46 (not the pod): commercial and
+      institutional parking maximums; the fourplex row is Not Applicable. L95-L100 (not the pod):
+      angled and compact stall rows; the 90-degree standard row is held in the defaults. L128-L148
+      (not the pod): bicycle counts and location, which Table 16.114-15 makes Not Applicable to a
+      fourplex. New word-number lines L65, L66, L76, L79, L80, L152, L153, L155, L157, L158 as
+      triaged in missed_reading_2026_11_30.
+    fingerprint: 84aee6a892914349
+  "16.132.030.txt#16.132.030":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L22-L23 (held): walkways reaching parking
+      must be 4 ft wide and curbed or kept 3 ft apart. The only walk the townhouse path must build
+      is the 16.136.030 A walkway on one side of the drive, inside the 30 ft strip the yaml holds
+      in R-9, R-12, R-15, R-24 and AT (24 ft paved), leaving 6 ft for the curbed 4 ft walk.
+      Kingston Terrace exempts 16.132. New word-number lines L6, L28, L29 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: ce12e7148032bc16
+  "16.132.060.txt#16.132.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13 (design): parking-lot luminaire cutoff
+      angle, a fixture choice that takes no ground. New word-number lines L20, L21, L27 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: d45de578a53a0442
+  "16.132.080.txt#16.132.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L6 (not the pod): a 5 ft bicycle aisle,
+      owed only where bicycle parking is required; 16.132.070 requires none for single-family
+      attached dwellings (the townhouse path) and Kingston Terrace exempts 16.132 (16.114.020
+      L16). New word-number lines L5, L8, L10, L16 as triaged in missed_reading_2026_11_30.
+    fingerprint: c478abb3fd81f121
+  "16.132.090.txt#16.132.090":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3-L7 (not the pod): window share, sill
+      height and exit warning signals for parking structures; the pod parks in an open rear court.
+      New word-number lines L5 as triaged in missed_reading_2026_11_30.
+    fingerprint: 5bdcdc6405162ff7
+  "16.136.030.txt#16.136.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13-L15, L28, L39 (not the pod): one- and
+      two-lot rows and the 1-2 and 100+ multi-family rows. L30-L33 (held): the 3-99 multi-family
+      strip and paving sit within the 30 ft strip the yaml holds for the townhouse path in R-9,
+      R-12, R-15, R-24 and AT. L46-L47 (not the pod): turnaround sizes for the over-150 ft drive
+      of L45. Kingston Terrace exempts 16.136.030. New word-number lines L45 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: be5cad920a6c4132
+  "16.144.030.txt#16.144.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L8 (held): 35 ft clear vision at
+      intersections on Pacific Highway, Beef Bend, Roy Rogers, Elsner, 131st and Fischer;
+      king-city.yaml clear_vision carries 35 as the long leg for corners and drives (curb basis,
+      ruling 2026-11-09-curb-position-middle-way). New word-number lines L17, L18 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: ecf673739cc834a8
+  "16.146.030.txt#16.146.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L9 (not the pod): proposed lots of up to
+      20,000 sq ft holding existing homes come out of site size, which can only lower a
+      minimum-density count; a land-division case, and Kingston Terrace exempts 16.146 (16.114.020
+      L28). New word-number lines L15, L16 as triaged in missed_reading_2026_11_30.
+    fingerprint: 917ea2ea0c25aa82
+  "16.84.060.txt#16.84.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L19-L68 (not the pod): cottage cluster
+      orientation, courtyard, path, window, parking screening and garage standards; 16.84.060
+      governs cottage clusters only (the one 16.84 section Table 16.114-1 keeps in Kingston
+      Terrace, for clusters). New word-number lines L8, L11, L12, L14, L55, L59, L69 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 7a446ef39e6559d5
+  "kcc.16.124.landscaping.txt#16.124.110":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L213, L225 (inside held strip): tree
+      heights and spacing within the 16.124.110 buffer the yaml holds as
+      parking_lot_line_buffer_ft. L250-L252 (not the pod): the 10 ft buffers of Table 16.124.F-1
+      around parking that serves multi, mixed-use, commercial or institutional uses; the yaml
+      reads F as not reaching the stalls of a fourplex (L482-L484). New word-number lines L220,
+      L222 as triaged in missed_reading_2026_11_30.
+    fingerprint: 525a77d55d5700c9
+  "kcc.16.124.landscaping.txt#16.124.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L293 (not the pod): two-column line. Left:
+      fences on corner lots keep the 16.144.030 clear area. Right: 6 ft landscape islands under
+      16.124.140 A, for parking in the limited commercial zone at one tree per ten stalls, which
+      the 4-6 stalls of the pod never reach. New word-number lines L287, L292 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 2ffc44f92f87f364
+  "kcc.16.124.landscaping.txt#16.124.140":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L316-L345 (design): 16.124.140 B
+      tree-canopy credit and the 30 percent canopy over parking, plus 16.124.150 reseeding rates
+      in the right column. Canopy hangs over the stalls and claims no ground the court or building
+      needs, as the Tualatin 30 percent canopy rule was read (tualatin.yaml L1260-L1265). New
+      word-number lines L338 as triaged in missed_reading_2026_11_30.
+    fingerprint: 2b1782002bfa9491
+  "kcc.16.24.definitions.txt#16.140":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L156 (definition): the floodplain term
+      below-grade crawl space (interior grade no more than two feet below outside grade); it
+      defines a word and sets no standard. New word-number lines L160 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 56418f0c668393c5
+  "kcc.16.24.definitions.txt#16.24.020":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L248, L367 (definition): floodway and
+      substantial improvement. L533-L534 (definition): patio enclosure. L587 (definition):
+      riparian area. L829-L916 (definition): solar terms for Chapters 16.116 and 16.204 (northern
+      lot line, shade point, south, sunchart); they define words and bind nothing. New word-number
+      lines L758, L866, L867, L1001, L1010, L1012, L1196 as triaged in missed_reading_2026_11_30.
+    fingerprint: ed7c49000c42164e
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":
@@ -1775,6 +1977,19 @@ zones:
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
           quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+    driveway_walkway_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
+      # all "Development within Kingston Terrace", not only the multi-dwelling
+      # rows Table 16.114-5 note [2]i names: walkways join the buildings and
+      # ground-floor entrances to the parking areas (H.1), are kept apart from
+      # parking and maneuvering areas (H.2) and are at least five feet wide
+      # (H.3). The pod's doors face the street and its court is behind it, so
+      # the walk runs beside the drive: the lane is that much wider. The seven
+      # feet where stalls overhang a walk is a court-edge walk the drive-side
+      # route does not need.
+      value: 5
+      cite: "King City KCMC 16.114.120 H.1-H.3, development within Kingston Terrace provides on-site pedestrian walkways connecting buildings, entrances and parking areas, separated from parking and maneuvering areas, no less than five feet wide"
+      quote: "or/washington/king-city/16.114/16.114.120.txt#L318-L322,L324"
     min_lot_sqft:
       value: 1500
       cite: King City KCMC 16.114.050 Table 16.114-4, Minimum lot size (note 16 read the stricter way)
@@ -1927,6 +2142,19 @@ zones:
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
           quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+    driveway_walkway_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
+      # all "Development within Kingston Terrace", not only the multi-dwelling
+      # rows Table 16.114-5 note [2]i names: walkways join the buildings and
+      # ground-floor entrances to the parking areas (H.1), are kept apart from
+      # parking and maneuvering areas (H.2) and are at least five feet wide
+      # (H.3). The pod's doors face the street and its court is behind it, so
+      # the walk runs beside the drive: the lane is that much wider. The seven
+      # feet where stalls overhang a walk is a court-edge walk the drive-side
+      # route does not need.
+      value: 5
+      cite: "King City KCMC 16.114.120 H.1-H.3, development within Kingston Terrace provides on-site pedestrian walkways connecting buildings, entrances and parking areas, separated from parking and maneuvering areas, no less than five feet wide"
+      quote: "or/washington/king-city/16.114/16.114.120.txt#L318-L322,L324"
     min_lot_sqft:
       value: 1500
       cite: King City KCMC 16.114.050 Table 16.114-4, Minimum lot size (note 16 read the stricter way)
@@ -2037,6 +2265,19 @@ zones:
       cite: King City KCMC 16.114.040 Table 16.114-2 (Duplex, Triplex, Fourplex Y) and 16.114.150 B.2 (middle housing on an existing lot allowed outright)
       quote: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L114-L118,L142-L150,L3007-L3019"
       via: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L108-L110"
+    driveway_walkway_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
+      # all "Development within Kingston Terrace", not only the multi-dwelling
+      # rows Table 16.114-5 note [2]i names: walkways join the buildings and
+      # ground-floor entrances to the parking areas (H.1), are kept apart from
+      # parking and maneuvering areas (H.2) and are at least five feet wide
+      # (H.3). The pod's doors face the street and its court is behind it, so
+      # the walk runs beside the drive: the lane is that much wider. The seven
+      # feet where stalls overhang a walk is a court-edge walk the drive-side
+      # route does not need.
+      value: 5
+      cite: "King City KCMC 16.114.120 H.1-H.3, development within Kingston Terrace provides on-site pedestrian walkways connecting buildings, entrances and parking areas, separated from parking and maneuvering areas, no less than five feet wide"
+      quote: "or/washington/king-city/16.114/16.114.120.txt#L318-L322,L324"
     min_lot_sqft:
       value: 2400
       cite: King City KCMC 16.114.050 Table 16.114-4, Minimum lot size
@@ -2147,6 +2388,19 @@ zones:
       cite: King City KCMC 16.114.040 Table 16.114-2 (Duplex, Triplex, Fourplex Y) and 16.114.150 B.2 (middle housing on an existing lot allowed outright)
       quote: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L114-L118,L142-L150,L3007-L3019"
       via: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L108-L110"
+    driveway_walkway_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
+      # all "Development within Kingston Terrace", not only the multi-dwelling
+      # rows Table 16.114-5 note [2]i names: walkways join the buildings and
+      # ground-floor entrances to the parking areas (H.1), are kept apart from
+      # parking and maneuvering areas (H.2) and are at least five feet wide
+      # (H.3). The pod's doors face the street and its court is behind it, so
+      # the walk runs beside the drive: the lane is that much wider. The seven
+      # feet where stalls overhang a walk is a court-edge walk the drive-side
+      # route does not need.
+      value: 5
+      cite: "King City KCMC 16.114.120 H.1-H.3, development within Kingston Terrace provides on-site pedestrian walkways connecting buildings, entrances and parking areas, separated from parking and maneuvering areas, no less than five feet wide"
+      quote: "or/washington/king-city/16.114/16.114.120.txt#L318-L322,L324"
     min_lot_sqft:
       value: 2400
       cite: King City KCMC 16.114.050 Table 16.114-4, Minimum lot size

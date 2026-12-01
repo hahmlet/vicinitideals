@@ -25,6 +25,97 @@ readings:
       written in words). L156 (not the pod): definition text (flood, telecom support structures).
     fingerprint: 31049f723338d261
 
+  "60.05.25.txt#60.05.25":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L15, L248 (not the pod): Compact Detached
+      open space. L22-L201 (not the pod): subsection 3 serves 8+ units, non-residential or mixed
+      use (#L18); the pod takes 2.A, held at 15 percent. L128-L133: plant specs. L261-L398, L564:
+      walls, fences, other-use buffers and planting; middle housing reads N/A (crossref
+      60.05.25.13). L588-L589 (held): Cooper Mountain share within held open_space_min_pct 15.
+      L592-L616: method lines, CM-CS plaza. New word-number lines L251, L253, L277 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 6250a2ddc25df026
+  "60.05.30.txt#60.05.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. All older lines are lighting: L16-L23 and
+      L203-L228 luminaire pole and wall heights; L46-L48 cutoff rules; L66-L73 public recreation
+      and Cooper Mountain park lighting; L88-L93 trail lighting; L105-L123 Natural Area
+      foot-candles and fixture heights. None sets a dimension, siting or parking standard for the
+      building. New word-number lines L94 as triaged in missed_reading_2026_11_30.
+    fingerprint: c8e0c05ca9c8d938
+  "60.05.60.txt#60.05.60":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L327 (missed): 25 ft Cooper Mountain
+      Nature Park buffer, yaml NOT ENCODED, boundary unmeasured. Held: L308 (CM-RM tract
+      qualifier), L382 and L852 (50 percent frontage), L398 and L876 (3/6 ft driveway, ruling
+      2026-11-28), L421-L424 (32 ft approaches), L640-L644 (S4 bands), L777 (CM-RM 15). Not
+      binding: small-scale commercial L66-L158, L592-L609; windows L97-L108, L617-L627; trees with
+      fee-in-lieu L179-L234, L670-L720; buffer planting, grading, lighting, waste, screening,
+      loosenings; cottage clusters L1019-L1499. New word-number lines L457, L460, L912 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 95749771ef2b2569
+  "60.30.10.txt#60.30.10":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L203: maximum parking for small-scale
+      commercial uses. L267, L306, L335: commercial and places-of-assembly table rows. L416-L417:
+      compact spaces for non-residential uses only; residential spaces are standard size (#L414).
+      None reaches the pod. New word-number lines L424 as triaged in missed_reading_2026_11_30.
+    fingerprint: ae59aa73a4d5b8d6
+  "60.55.25.txt#60.55.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L76: pedestrian connections within 200
+      feet of a Major Transit Stop reach commercial and institution buildings only (#L75), not the
+      pod. New word-number lines L66 as triaged in missed_reading_2026_11_30.
+    fingerprint: 1b17fc219a168297
+  "70.20.05.txt#70.20.05":
+    queue: missed
+    outcome: encode
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. Missed: L60-L63 14 ft multi-use path in 20
+      ft right of way on mapped Future Connections; L190 10x10 ft corner hardscape at eight named
+      intersections; L561 (now held for the court) the S9 10 ft buffer, encoded by cards-wash as
+      parking_lot_line_buffer_ft 5 (S5.c) and 10 beside a residential zone; the drive lane in it
+      is not modelled; L588 70 sq ft, 6 ft island at each parking row end. Not binding: L75-L76
+      path detail, L133-L137 loosenings, L168 multi-building, L221-L243 setback treatment,
+      L274-L352 encroachments, fences, walkways, paving, L414-L476 screening and 1 acre sites,
+      L497-L602 planting specs. New word-number lines L595 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: b97416dc681487ef
+  "70.20.10.txt#70.20.10":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L257-L269 (now held): S5.b and S6
+      residential glazing, 25 percent on street-visible facades and 20 on all others, encoded by
+      cards-wash as facade_glass_other_pct 25 in RC-BC, RC-OT, RC-MU and RC-DT (the shared-line
+      exemption is not modelled, the conservative side). L50-L243 (thresholds never reached): 200
+      ft facades, 30 ft buildings, step-downs above 45 ft, S10 transition. L260-L385, L439-L482,
+      L612-L743, L787-L808: non-residential, design menus, frontage options, roofs, structured
+      parking, materials, historic facades. L516-L600: 12+ units, PAOS, community room. New
+      word-number lines L412-L457 as triaged in missed_reading_2026_11_30.
+    fingerprint: 061395447bff57e6
+  "bdc.90.definitions.txt#":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. All older lines are definitions: arcade
+      and canopy clearance (L139, L382), transit-stop distance (L162), cutoff luminaire (L581),
+      DBH and root zone (L658, L2246), cottage cluster and townhouse (L755, L804), floor area
+      exclusions (L1064-L1066), grade and grade plane (L1129, L1138), corner lot (L1414), Parks
+      Overlay developable-area slope deductions for alternative park locations (L1815-L1816,
+      20.22.45.3.C), wireless modifications (L2527-L2544). None is a standard. New word-number
+      lines L243, L2529 as triaged in missed_reading_2026_11_30.
+    fingerprint: 872cd06481069650
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
@@ -4413,6 +4504,37 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.1.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L239-L247,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4608,6 +4730,37 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.2.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L307-L308,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4802,6 +4955,37 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.3.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L372-L373,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -5008,6 +5192,37 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.4.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L432-L433,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
