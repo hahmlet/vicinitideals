@@ -3696,6 +3696,22 @@ zones:
   # Reserves (L2673-L2677). Both are drawn on the plan's maps; no map is
   # held. Overlay work.
   R-6 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -3780,6 +3796,22 @@ zones:
       DRAFT. North Bethany R-6: the Middle Housing uses and density of
       390-8, the dimensions of R-6 (303-7) by 390-8.7.
   R-9 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -3949,6 +3981,22 @@ zones:
       Housing path is open only on lots a subdivision approved for a
       detached house.
   R-15 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -4055,6 +4103,22 @@ zones:
       DRAFT. North Bethany R-15: the Middle Housing uses and density of
       390-10, the dimensions of R-15 (305-7) by 390-10.6.
   R-24 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       value: unclear
       cite: "Washington County CDC 390 North Bethany: A primary building entrance that is oriented to, and visible from, the street, on multi-dwelling buildings; whether it reaches a quadplex is unsettled (FOLLOWUPS 153)"

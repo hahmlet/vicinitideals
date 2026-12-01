@@ -154,6 +154,7 @@ _LABELS: dict[str, str] = {
     "parking_side_yard_allowed": "parking allowed in one side yard",
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
+    "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -1931,6 +1932,22 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "parking_row_end_island_ft",
+        "length_ft",
+        "Least width of the planted island a code asks at EACH END of a "
+        "parking row, and one more for every 10 contiguous spaces past the "
+        "first ten. Beaverton Downtown Table 70.20.05.8.A S10: \"Landscape "
+        "islands shall be provided at a rate of one for every 10 contiguous "
+        "parking spaces and at the end of each parking row\", each \"a "
+        "minimum area of 70 square feet ... and a minimum width of 6 "
+        "feet\". Charged as length along the row (`paper.court_across`): "
+        "both ends, read as two islands (the stricter reading of \"the "
+        "end\"), at this width; standing one stall deep, an island of 6 ft "
+        "already passes 70 square feet. Optional: absent means no island is "
+        "asked.",
+        False,
+    ),
+    FieldDef(
         "fire_access_max_ft",
         "length_ft",
         "How far a fire apparatus road may stand from the farthest part of "
@@ -2809,6 +2826,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_side_yard_allowed",
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",
+        "parking_row_end_island_ft",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

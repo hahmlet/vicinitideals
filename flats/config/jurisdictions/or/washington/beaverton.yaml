@@ -4460,6 +4460,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.1.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L23,L25-L33"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 12
       cite: "Beaverton BDC Table 70.15.10.1.B, Front setback with ground floor residential units (maximum)"
@@ -4493,6 +4499,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.1.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L23,L25-L32,L36"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4512,7 +4524,11 @@ zones:
       # the Regional Center (abuts_residential_zone's true side is exactly the
       # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
       # frontages; an alley line is held to the strip anyway (conservative).
-      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
       value: 5
       cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
@@ -4534,6 +4550,16 @@ zones:
       value: 25
       cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
       quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
@@ -4692,6 +4718,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.2.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L80,L82-L83"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 16
       cite: "Beaverton BDC Table 70.15.10.2.B, Front setback with ground floor residential units (maximum)"
@@ -4719,6 +4751,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.2.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L80,L82,L86"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4738,7 +4776,11 @@ zones:
       # the Regional Center (abuts_residential_zone's true side is exactly the
       # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
       # frontages; an alley line is held to the strip anyway (conservative).
-      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
       value: 5
       cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
@@ -4760,6 +4802,16 @@ zones:
       value: 25
       cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
       quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
@@ -4915,6 +4967,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.3.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L133,L135-L136"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 16
       cite: "Beaverton BDC Table 70.15.10.3.B, Front setback with ground floor residential units (maximum)"
@@ -4944,6 +5002,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.3.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L133,L135,L139"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4963,7 +5027,11 @@ zones:
       # the Regional Center (abuts_residential_zone's true side is exactly the
       # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
       # frontages; an alley line is held to the strip anyway (conservative).
-      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
       value: 5
       cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
@@ -4985,6 +5053,16 @@ zones:
       value: 25
       cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
       quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
@@ -5155,6 +5233,12 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.15.10.4.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L183,L185-L186"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 20
       cite: "Beaverton BDC Table 70.15.10.4.B, Front setback with ground floor residential units (maximum)"
@@ -5181,6 +5265,12 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.15.10.4.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L183,L185,L189"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -5200,7 +5290,11 @@ zones:
       # the Regional Center (abuts_residential_zone's true side is exactly the
       # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
       # frontages; an alley line is held to the strip anyway (conservative).
-      # The drive lane inside the S9 buffer is not modelled (cards-wash handoff).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
       value: 5
       cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
@@ -5222,6 +5316,16 @@ zones:
       value: 25
       cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
       quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
@@ -5484,6 +5588,53 @@ zone_rulings:
 
 # Areas the city's own layers trace (flats/geom/drawn.py). FOLLOWUPS 204 item 4.
 drawn_areas:
+  beaverton_downtown_connections_unmeasured:
+    condition: beaverton_downtown_connections_unmeasured
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+    file: or/washington/beaverton/downtown-connections-unmeasured.geojson
+    source: >-
+      BDC Figure 70.20.05.3.1 Future Connections (PDF page 562): its six purple
+      large blocks and its orange area determined at time of development,
+      traced by colour on the base map the Active Frontage trace registered
+      (affine reused, about 4.88 ft a pixel). Drawn provenance in the file's
+      source block (traced 2026-11-30, cards-wash).
+    quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L54,L62-L63"
+    cite: BDC Table 70.20.05.3.A S1-S5, through 70.15.05
+    note: >-
+      Coordinator call 2026-11-30 (not a Steph ruling): where one of these
+      Downtown standards could bind a lot and the screen cannot check it, the
+      lot is YELLOW with a flag, never GREEN, and only there. S1 builds and
+      S2 dedicates the streets and public paths the figure draws, S4 makes a
+      new path 14 ft wide in a 20 ft right of way and S5 puts it within 25 ft
+      of the mapped spot: the large blocks and the area left to development
+      are where that can fall. Asked as a share: a lot on a block is held
+      (setback_front_ft's qualifier, FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED),
+      one the traced edge cuts is unknown and held, one wholly off is not.
+  beaverton_downtown_corner_enhancement:
+    condition: beaverton_downtown_corner_enhancement
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+    file: or/washington/beaverton/downtown-corner-enhancement.geojson
+    # Any portion of the lot within 100 ft of a crossing of the two named
+    # centrelines: every corner lot of the intersection, and no lot further
+    # along the block. 100 ft is a judgement (the code names the corner, not
+    # a distance), on the wide side.
+    within_ft: 100
+    source: >-
+      BDC Figure 70.20.05.4.2 Pedestrian Enhancement Locations (PDF page 569)
+      and the eight intersections Table 70.20.05.4.A S4 names: a 0.1 ft stub
+      at each crossing of the two named RLIS centrelines (the street-type
+      trace's lines and the 2026-11-13 downtown fetch), the two on Farmington
+      moved 70 ft south of its centreline so the reach stops inside its
+      right-of-way (south side only). Each crossing lies within 4.6-81 ft of
+      the figure's square (Westgate/Dawson's offset crossing the 81).
+    quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
+    cite: BDC Table 70.20.05.4.A S4, through 70.15.05
+    note: >-
+      Coordinator call 2026-11-30 (not a Steph ruling). S4 asks the corner of
+      each named intersection for a hardscaped 10 by 10 ft area of 400 sq ft
+      with the sidewalk, open space, or a 20 ft building-to-curb distance;
+      nothing here places it. A lot the reach meets is held on
+      setback_street_side_ft's qualifier, FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT.
   beaverton_significant_grove:
     condition: beaverton_significant_grove
     zones: [MR, RMA, RMB, RMC, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S, RC-BC, RC-OT, RC-MU, RC-DT]

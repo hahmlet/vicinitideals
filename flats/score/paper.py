@@ -1187,6 +1187,10 @@ class Across:
     lane_ft: float = 0.0
     #: One stall's width in this zone -- what one more seat costs across.
     stall_ft: float = 0.0
+    #: Planted islands at the row's ends (``parking_row_end_island_ft``),
+    #: already inside ``width_ft``; a court beside the building adds them to
+    #: its length.
+    island_ends_ft: float = 0.0
     #: The most stalls this zone lets the design draw: its preferred count,
     #: cut to the cap. Where the seat count reported beside the colour
     #: stops; never what a lot is charged for.
@@ -1383,6 +1387,13 @@ def court_across(
                     turns = bool(offered)
                 if offered:
                     chosen = fix if fix is not None and fix in offered else offered[0]
+    ends_ft = 0.0
+    if stalls > 0 and (island_end := _number(rules, "parking_row_end_island_ft")) is not None and island_end > 0:
+        # Planted islands at each end of the row and one per 10 contiguous
+        # spaces past the first ten (Beaverton 70.20.05.8.A S10, 6 ft wide):
+        # charged as length along the row, so the court is that much longer.
+        used.append("parking_row_end_island_ft")
+        ends_ft = island_end * (2 + (stalls - 1) // 10)
     if lane and (walk := _number(rules, "driveway_walkway_ft")) is not None:
         # Durham 3.7.1.6: the access way carries "a pedestrian access on one
         # side at least an additional 5 feet wide", so the lane down the
@@ -1392,9 +1403,10 @@ def court_across(
     stall += chosen.stall_ft
     return Across(
         stalls=stalls,
-        width_ft=stalls * stall + chosen.dead_end_ft,
+        width_ft=stalls * stall + chosen.dead_end_ft + ends_ft,
         lane_ft=lane,
         stall_ft=stall,
+        island_ends_ft=ends_ft,
         most=most,
         from_code=tuple(used),
         fix=chosen,
@@ -1587,7 +1599,7 @@ def side_court(
             return None
     return Beside(
         band_ft=gap + aisle + stall,
-        length_ft=back + count * across.stall_ft,
+        length_ft=back + count * across.stall_ft + across.island_ends_ft,
         stalls=count,
         within_building=ban and not corner,
         aisle_ft=aisle,

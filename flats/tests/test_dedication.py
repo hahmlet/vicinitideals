@@ -1754,7 +1754,10 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # Elm St, SE Maple Ct, NE Birchwood Ln) are read for their quadrant.
     # 58 -> 60 on 2026-11-29 (FOLLOWUPS 205 item 5): the Padgett row held on
     # NW 10th Ave (Padgett to Donelson) and NW Donelson St.
-    assert len(got) == 60
+    # 60 -> 61 on 2026-11-30 (cards-wash, coordinator call
+    # 2026-11-30-north-bethany-springville-53ft): North Bethany's
+    # NW Springville Road row, read for its compass word.
+    assert len(got) == 61
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
