@@ -154,7 +154,7 @@ the full one.)
 
 239. [Claude] [scan: YES, Y/R->G] **Gladstone clear-vision corner by street width** -- needs a safe full-ROW measure; all corners held at 40 ft today. [file](followups/239-gladstone-sight-by-street-width.md)
 
-240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- found by blindspots-3; triage in progress. [file](followups/240-missed-word-measures.md)
+240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- triage DONE 8c710648 (0 encoded); 327 cards / 3,707 older lines being read (cards-clack/wash/mult). [file](followups/240-missed-word-measures.md)
 
 ## 2. Waiting on Steph
 

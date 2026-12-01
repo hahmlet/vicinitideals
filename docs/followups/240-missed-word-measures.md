@@ -8,3 +8,5 @@ City. These are unruled. Each row is a measure beside a field the screen uses. M
 not-our-building rules, but any binding standard the screen doesn't hold is a false-GREEN risk.
 NEXT: triage the rows (already encoded / not the pod / possible missed standard), then encode the real ones. Regenerate
 the ledger on the branch first.
+
+**11-30 triage DONE** (flats/missed-words-240 8c710648): of 981 rows, 951 don't apply to the pod, 29 are already held, and 1 is a possible miss (Cornelius CMU 18.60.060(A), parked until CMU dimensions are encoded). Left: 327 mixed cards with 3,707 older unread lines, now being read in three lanes: cards-clack, cards-wash, cards-mult.
