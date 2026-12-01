@@ -241,3 +241,50 @@ def test_portland_and_its_pockets_say_building_lines_and_milwaukie_does_not(corp
     assert corpus.resolve("or/clackamas/milwaukie", "R-MD").get(
         "parking_behind_building_lines"
     ) is None
+
+
+def test_a_corner_rear_court_that_crossed_the_side_street_building_line_now_does_not() -> None:
+    """FOLLOWUPS 223 end to end, on the drawing's own lot: a corner lot, the
+    front street on the south, the side street on the east. Stood without
+    the building lines (a step that does not name the side street), the
+    building takes the west flank and the rear court, which stands the
+    room's whole width, reaches 12 ft nearer the side street than the
+    building's closest portion: in front of the side street building line
+    (PCC 33.266.120.C.1.a(1), 33.266.120.txt#L17; 33.910.030.txt#L61), and
+    the lot is held. Redrawn behind :func:`court_behind_lines` -- what
+    :func:`flats.ingest.quadfit.drawing_for` passes ``draw`` -- the building
+    takes the side street's flank, the lane the inner one, and the same
+    court is behind every street's building line: not held. The lane is
+    the driveway C.1.a(2) allows to such parking (33.266.120.txt#L18)."""
+    fitter, fit = _fit()
+    edges = _edges(
+        (*SOUTH, F), (*EAST, SS), (70.0, 150.0, -10.0, 150.0, R), (*WEST, S)
+    )
+    rules = _Rules({"parking_front_prohibited": True, "parking_behind_building_lines": True})
+
+    def screened(drawn):
+        return SimpleNamespace(
+            lot=SimpleNamespace(edges=edges, access=()),
+            rules=rules,
+            street_edges=None,
+            drawing={
+                "fits": drawn.fits,
+                "building": _ring(drawn.building),
+                "court": _ring(drawn.court),
+            },
+        )
+
+    lines = court_behind_lines(screened(_plan(fitter, fit)))
+    assert set(lines) == {SOUTH, EAST}
+    crossed = _plan(fitter, fit)
+    assert crossed.fits
+    assert crossed.court.bounds[2] - crossed.building.bounds[2] > COURT_BUILDING_LINE_SLIVER_FT
+    assert court_between(crossed.building, crossed.court, (EAST,), building_line=True)
+    assert court_in_front_yard(screened(crossed))
+    clipped = _plan(fitter, fit, behind=lines)
+    assert clipped.fits
+    assert clipped.building.bounds[2] >= clipped.court.bounds[2] - 1.0
+    assert not court_between(clipped.building, clipped.court, lines, building_line=True)
+    assert not court_in_front_yard(screened(clipped))
+    # The lane runs on the inner flank, not between the building and the side street.
+    assert clipped.lane.bounds[2] <= clipped.building.bounds[0] + 1.0
