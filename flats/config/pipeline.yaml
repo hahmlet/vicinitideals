@@ -930,7 +930,12 @@ datasets:
       list, and since FOLLOWUPS 229 for ZDO 1007's road dedication, as
       flats/geom/street_class.py's street_row_clackamas (dedication only,
       access false), whose Metro streets also give the county layer's
-      half-widths. No corner-lot or access reading moves with it.
+      half-widths. Read a third way since 2026-11-30 (lane
+      dedicate-sandy-glad) as street_row_clackamas_city, for Gladstone's and
+      Sandy's dedications: it ranks nothing it draws, so only a street it
+      leaves out that Metro and OpenStreetMap both call local reads. serves
+      stays the county's: listing the cities would bring the county's access
+      spacing to them. No corner-lot or access reading moves with it.
 
   street_class_tualatin:
     kind: arcgis

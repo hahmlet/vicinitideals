@@ -340,6 +340,18 @@ defaults:
     url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
     retrieved: '2026-11-29'
     quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L454"
+  # THE FOUR-LOT DRIVE AND THE YARDS, read 2026-11-30 (lane dedicate-sandy-glad).
+  # private_drives above makes a private drive the lot ABUTS a street for the
+  # yards. The pod's own drive on the four-lot path is a Private road too (L452),
+  # and "Any yard ... abutting on a street other than an alley" is a front yard
+  # (L477), measured from the lot line (L474). The code lets that road be
+  # "created by deed or easement" (16.08/16.08.010.txt#L452) and nothing in Title
+  # 16 asks it be a separate tract (whole-folder grep for "tract", "private
+  # road", "private street", 2026-11-30). Steph 2026-11-30
+  # (2026-11-30-estacada-shared-drive-easement): an easement across the lots is
+  # fine, so no lot line follows the drive and the unit lots take no front yard
+  # along it. Nothing encoded; the 20 ft width and the judgement review above
+  # stand.
 
 # CHECKED 2026-10-08 (Steph: "add those checks"):
 # - Minimum residential density (16.60.070): encoded for CMU only, 15 du per

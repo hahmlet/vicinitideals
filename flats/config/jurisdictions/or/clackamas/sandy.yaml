@@ -301,6 +301,18 @@ code:
   title: "SDC Chapter 17.84 Improvements Required With Development"
   extraction: plain
   allow_thin: true
+# Stored 2026-11-30 for the road dedication (flats/geom/dedication.py, lane
+# dedicate-sandy-glad): 17.84.50 F.7.f sends right-of-way widths to "the 2023
+# City of Sandy Transportation System Plan, Figures 18 through 24 and Table 4"
+# (the adopted plan numbers the cross-section figures 14 to 18; Table 4 is
+# the one table).
+- id: "tsp.2023.cross-sections"
+  url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+  title: "Sandy Transportation System Plan (2023) - Typical Street Cross Section Standards, Table 4"
+  start: "typical street cross"
+  end: "shared-use paths"
+  extraction: plain
+  allow_thin: true
 - id: "sdc.17.86"
   url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.86PAOPSP
   title: "SDC Chapter 17.86 Parkland And Open Space"
@@ -706,6 +718,52 @@ defaults:
 #   and the historic-road boulevard take it from a side street, an alley or
 #   a shared private driveway (17.54.120) -- the pod's one drive serving
 #   four homes is that shared driveway, the reading above.
+
+  # ---- Road dedication, SDC 17.84 and TSP (2023) Table 4, read 2026-11-30 ----
+  #
+  # Ruling 2026-10-14-road-dedication: the road strip a city takes comes off the
+  # buildable area. 17.84.10 exempts only "Single family residential, accessory
+  # dwelling unit, and duplex development on existing lots with existing public
+  # improvements" (17.84/17.84.10.txt#L4): four homes are not exempt. The
+  # dwellings track, 17.84.50 F, improves an abutting street "along the full
+  # frontage" (17.84/17.84.50.txt#L232-L234,L273) and F.7.f sets "Right-of-way
+  # and improvement widths ... as specified by the 2023 City of Sandy
+  # Transportation System Plan, Figures 18 through 24 and Table 4", exceptions
+  # only through Chapter 17.66 (L366-L367); 17.84.90 E requires dedications
+  # where an adjacent right-of-way is "of insufficient width to meet the
+  # standards identified in this chapter" (17.84/17.84.90.txt#L34-L35). Table 4
+  # prints a Standard and a Minimum per class; the Minimum is note B's 17.66
+  # route, so the screen takes the Standard. US 26 (a Principal Arterial, to
+  # ODOT's manual, tsp.2023.cross-sections.txt#L19-L21) has no row. No city
+  # class map is held (TSP Figure 13 is a picture): only a street Metro and
+  # OpenStreetMap both call local reads the Local row; every other line takes
+  # the widest and holds the lot (flats/geom/dedication.py WIDTHS_UNREAD).
+  # Sandy's zones are all review_discretion: conditions, so no lot here is
+  # GREEN to lose; the strip can only turn a YELLOW RED.
+  row_to_centerline_every_street_width_ft:
+    value: 86
+    cite: "Sandy TSP (2023) Table 4, Total ROW, MINOR ARTERIAL - STANDARD 86, the widest the table prints; taken by a street line whose class the screen cannot read (SDC 17.84.50 F.7.f, 17.84.90 E)"
+    url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/sandy/tsp.2023.cross-sections.txt#L39-L42"
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["MINOR ARTERIAL – STANDARD", 86]
+      - ["MINOR ARTERIAL – MINIMUM", 66]
+      - ["COLLECTOR – STANDARD", 82]
+      - ["COLLECTOR – MINIMUM", 58]
+      - ["LOCAL", 54]
+      - ["JUNKER STREET", 26.5]
+    cite: "Sandy TSP (2023) Table 4, Cross-Section Standards, Total ROW as printed (a class's Standard and Minimum read as one class, the wider taken; note B: minimum designs only per Section 17.66; JUNKER STREET is one named street, not read)"
+    url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/sandy/tsp.2023.cross-sections.txt#L39-L49"
+  row_to_centerline_class_by:
+    value: sandy
+    cite: "SDC 17.84.50 F.7.f, right-of-way widths as specified by the 2023 TSP's figures and Table 4, by street class. The TSP's class map (Figure 13) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads LOCAL (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.84IMREDE
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/sandy/17.84/17.84.50.txt#L232-L234,L366-L367"
 
 zones:
   R-1:

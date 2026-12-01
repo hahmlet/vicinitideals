@@ -1,0 +1,55 @@
+typical street cross
+section standards
+Figures 15 to 18 and Table 4 include standard cross-section types for
+city roadways, with guidelines for constrained areas where design
+elements may need to be reduced shown.
+Figure 14 shows the cross-section options for local streets. Local
+streets should be designed so that moving cars must occasionally yield
+between parked cars before moving forward, as shown in the sidebar
+images, allowing for the development of narrow streets, encouraging
+vehicles to move slower, and allowing for periodic areas where a
+20-foot-wide clear area is available for parking of fire apparatus. Local
+streets require placement of no-parking locations (i.e., driveways, fire
+hydrants, mailboxes) at appropriate intervals to provide the needed
+gaps for queuing opportunities. Also, parking near intersections on
+narrow streets should not be permitted because it can interfere with the
+turning movements of large vehicles. The Junker Street Circulation Plan
+(2021) identifies specific cross section standards for Junker Street.
+A separate cross section is included in Figure 18 .
+Design standards for Principal Arterials in Sandy (US 26) are controlled
+by the Blueprint for Urban Design in the Oregon Highway Design
+Manual and are not completely duplicated in the TSP.
+535. the standards
+figure 14
+Local Street – Yielding Traffic Behavior
+
+545. the standards
+figure 15
+Minor Arterial Cross Section
+figure 16
+Cross-section of Collector
+555. the standards
+figure 18
+figure 17
+Cross-section of Local Street
+Cross-section of Junker Street
+
+565. the standards
+city facility
+TAbLE 4. CROSS-SECTION STANDARDS
+CROSS-SECTION TOTAL ROW SIDEWALK PLANTER
+STRIP PARKING bIKE LANE TRAVEL LANE CENTER LANE
+MINOR ARTERIAL – STANDARD 86 6.5C 5.5D 8G 6 11 12
+MINOR ARTERIAL – MINIMUM b 66 6.5C 5.5D - 6 11 8
+COLLECTOR – STANDARD 82 6.5C 5.5D 8 6 11 8
+COLLECTOR – MINIMUM b 58 6.5C 5.5D - 6 11 -
+LOCAL 54 6.5C 5.5D 7 - 16A -
+JUNKER STREET 26.5 5.5AC 1ACD 7A - 13A 5
+A Not directional, this element only appears once in the cross section
+B Minimum cross section designs can be applied per Section 17.66.00 SMC
+C Includes 0.5’ monument strip
+D Includes 0.5’ curb
+E All dimensions in feet
+F As shared use path
+G Parking is optional
+575. the standards

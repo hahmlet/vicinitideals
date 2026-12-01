@@ -129,3 +129,29 @@ def test_a_lot_whose_lines_are_unread_is_held(corpus, policies) -> None:  # noqa
     (flag,) = held(got)
     assert "unread" in flag.source
     assert got.signed.triage is Triage.yellow
+
+
+# --- Gladstone and Sandy (lane dedicate-sandy-glad, 2026-11-30): only a quiet
+# street reads a class; every other line holds the lot.
+
+CITY_ROW = "street_row_clackamas_city"
+
+
+@pytest.mark.parametrize(("jurisdiction", "zone", "layer", "words"), [
+    ("gladstone", "R7.2", "or/clackamas/gladstone", "GMC 17.50.040(1)(a)"),
+    ("sandy", "R-1", "or/clackamas/sandy", "SDC 17.84.50 F.7.f"),
+])
+def test_a_gladstone_or_sandy_green_off_a_quiet_street_is_held(
+    corpus, policies, jurisdiction, zone, layer, words  # noqa: F811
+) -> None:
+    lot, s = _screened(corpus, policies, jurisdiction, zone)
+    assert lot.layer_id == layer
+    got = row_width_unread_checked(s, _lines(lot, road_classes=((CITY_ROW, None),)))
+    (flag,) = held(got)
+    assert words in flag.source
+    assert got.signed.triage is Triage.yellow
+    # A quiet street reads the Local row: untouched.
+    assert row_width_unread_checked(s, _lines(lot, road_classes=((CITY_ROW, "local"),))) is s
+    # A private road is held even where it reads local.
+    private = _lines(lot, road_classes=((CITY_ROW, "local"),), road_private=True)
+    assert held(row_width_unread_checked(s, private))

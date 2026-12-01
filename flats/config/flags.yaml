@@ -1325,7 +1325,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_STREET_THROUGH_LOT]
   MEASURE-ROW-WIDTH-UNREAD:
-    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29)"
+    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29). Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to the TSP's width by class (Table 16, Table 4) and publish no class map: only a street Metro and OpenStreetMap both call local reads the Local row, and any other line -- a county road, a state highway, a collector or arterial, a private road -- is held the same way (lane dedicate-sandy-glad, 2026-11-30)"
     kind: categorical
     risk: possible
     severity: 4

@@ -94,6 +94,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # Estacada's own site: its 2024 TSP (Ord. 2023-007), whose Figure 12
         # classes the streets EMC 16.116.030 spaces driveways by.
         "cityofestacada.org",
+        # Sandy's own site: its 2023 TSP, whose Table 4 prints the right-of-way
+        # widths SDC 17.84.50 F.7.f dedicates to (lane dedicate-sandy-glad).
+        "ci.sandy.or.us",
         # Not rivergroveoregon.gov, which was guessed here and resolves
         # nowhere. Thirty Rivergrove and Wood Village values were reading as
         # unknown-authority for that reason alone — a typo in this set is

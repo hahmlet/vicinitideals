@@ -526,13 +526,15 @@ _F: tuple[FieldDef, ...] = (
         "class picks a row_to_centerline_every_street_width_by_class row), "
         "Clackamas County's road inventory for its unincorporated districts, and "
         "Multnomah County's Road Functional Classification for its urban "
-        "MR-4 and LR districts. Picks the map "
+        "MR-4 and LR districts, and for Gladstone and Sandy (no class map "
+        "held) the quiet streets Metro and OpenStreetMap both call local. Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
         choices=(
             "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
             "clackamas_county", "multnomah_county", "gresham", "wilsonville",
+            "gladstone", "sandy",
         ),
     ),
     FieldDef(

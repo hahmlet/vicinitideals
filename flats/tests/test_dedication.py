@@ -1409,6 +1409,8 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
     assert stating == {
         WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, CLACKAMAS,
         MULTCO, GRESHAM, "or/clackamas/wilsonville",
+        # + Gladstone and Sandy, 2026-11-30 (lane dedicate-sandy-glad).
+        "or/clackamas/gladstone", "or/clackamas/sandy",
     }
     reached = set(stating)
     for lid, layer in layers.items():
@@ -2387,3 +2389,132 @@ def test_wilsonville_row_map_is_the_citys_own_streets() -> None:
     assert spec.access is False and spec.dataset == "street_class_wilsonville"
     assert spec.keep == {"Jurisdiction": frozenset({"COW"})}
     assert dedication.applies(WILSONVILLE)
+
+
+# --- Gladstone GMC 17.50.040 and Sandy SDC 17.84.50 F.7.f, the TSP's width by
+# class, read off quiet streets only (lane dedicate-sandy-glad, 2026-11-30).
+
+GLADSTONE = "or/clackamas/gladstone"
+SANDY = "or/clackamas/sandy"
+CITY_ROW = "street_row_clackamas_city"
+_DOCS = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas"
+
+
+def _doc_line(path: str, n: int) -> str:
+    return " ".join(_DOCS.joinpath(path).read_text(encoding="utf-8").splitlines()[n - 1].split())
+
+
+def test_the_gladstone_and_sandy_widths_are_the_stored_ones() -> None:
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 22) == "Arterial 46-76 feet; 46-88 feet in Commercial Zones"
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 23) == "Collector 46-74 feet; 46-90 feet in Commercial Zones"
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 24) == "Local 34-64 feet"
+    assert "Table 16" in _doc_line("gladstone/17.50.circulation.txt", 219)
+    assert "additional right-of-way" in _doc_line("gladstone/17.50.circulation.txt", 263)
+    assert "GMC Chapter 17.50" in _doc_line("gladstone/amended/ord1545.txt", 231)
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 42).startswith("MINOR ARTERIAL – STANDARD 86 ")
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 44).startswith("COLLECTOR – STANDARD 82 ")
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 46).startswith("LOCAL 54 ")
+    assert "Table 4" in _doc_line("sandy/17.84/17.84.50.txt", 366)
+    assert "dedications shall be required" in _doc_line("sandy/17.84/17.84.90.txt", 34)
+
+
+def _city(cls: str | None) -> dict[str, str | None]:
+    return {CITY_ROW: cls}
+
+
+@pytest.mark.parametrize(
+    "layer, zone, cls, half, due",
+    [
+        # Gladstone's Local at the bottom of its range, 34 ft (Steph
+        # 2026-11-30): a 50 ft street gives up nothing, a 30 ft one 2 ft.
+        (GLADSTONE, "R7.2", "local", 25.0, 0.0),
+        (GLADSTONE, "R5", "local", 15.0, 2.0),
+        (GLADSTONE, "MR", "local", 17.0, 0.0),
+        # Any line the screen cannot class takes the widest: 76, or 90 in
+        # the Commercial Zones.
+        (GLADSTONE, "R7.2", None, 25.0, 13.0),
+        (GLADSTONE, "C2", None, 25.0, 20.0),
+        (GLADSTONE, "C2", "local", 15.0, 2.0),
+        # Sandy's LOCAL 54: a 50 ft street gives up 2 ft; unread, 86.
+        (SANDY, "R-1", "local", 25.0, 2.0),
+        (SANDY, "R-2", "local", 27.0, 0.0),
+        (SANDY, "R-3", None, 25.0, 18.0),
+    ],
+)
+def test_a_gladstone_or_sandy_lot_gives_up_its_strip(rules, layer, zone, cls, half, due) -> None:
+    assert dedication.applies(layer)
+    assert strip(rules, layer, zone, half, classes=_city(cls)) == pytest.approx(due)
+
+
+def test_a_gladstone_or_sandy_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
+    assert strip(rules, GLADSTONE, "R7.2", None, classes=_city("local")) == 17.0
+    assert strip(rules, SANDY, "R-1", None, classes=_city("local")) == 27.0
+
+
+def test_gladstone_and_sandy_every_zone_reads_the_city_rows(rules, layers) -> None:
+    for layer, by, deepest in ((GLADSTONE, "gladstone", 38.0), (SANDY, "sandy", 43.0)):
+        for zone in layers[layer].zones:
+            rule = dedication.rule_of(rules.resolve(layer, zone))
+            assert rule is not None and rule.class_by == by, (layer, zone)
+            if layer == GLADSTONE and zone in ("C1", "C2", "C3"):
+                assert rule.deepest() == 45.0, zone
+            else:
+                assert rule.deepest() == deepest, (layer, zone)
+
+
+def test_the_city_row_map_ranks_only_a_quiet_street() -> None:
+    spec = CLASS_MAPS[CITY_ROW]
+    assert spec.dataset == "street_class_clackamas" and not spec.access
+    # Every county road it draws is unread; an undrawn street ranks local
+    # only where Metro and OpenStreetMap agree.
+    assert dict(spec.rank) == {} and spec.unlisted == 0 and spec.unlisted_osm
+    assert dedication.BUCKETS[CITY_ROW] == {0: "local"}
+    assert dedication.READS[CITY_ROW] == (GLADSTONE, SANDY)
+    assert dedication.STREETS_FROM[GLADSTONE] == CITY_ROW == dedication.STREETS_FROM[SANDY]
+    assert dedication.CLASS_BY_MAP["gladstone"] == CITY_ROW == dedication.CLASS_BY_MAP["sandy"]
+    for layer in (GLADSTONE, SANDY):
+        held = dedication.widths_unread(layer)
+        assert held is not None and held[0] == CITY_ROW
+
+
+def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> None:
+    """Steph 2026-11-30 (2026-11-30-gladstone-narrowest-width): a read class
+    takes the bottom of its Table 16 range; an unread one keeps the widest."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-gladstone-narrowest-width"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "gladstone"}
+    assert "Steph 2026-11-30" in ruling["source"]
+    assert "lesser standards than the maximum" in _doc_line("gladstone/tsp.2017.cross-sections.txt", 11)
+    for zone in ("R7.2", "R5", "MR", "C1", "C2", "C3"):
+        rule = dedication.rule_of(rules.resolve(GLADSTONE, zone))
+        assert rule.floor_for(_city("local")) == 17.0, zone
+        assert dict(rule.floor_rows) == {
+            (CITY_ROW, "arterial"): 23.0, (CITY_ROW, "collector"): 23.0, (CITY_ROW, "local"): 17.0,
+        }, zone
+        assert rule.floor_for(_city(None)) == (45.0 if zone.startswith("C") else 38.0), zone
+
+
+def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
+    """Steph 2026-11-30 (2026-11-30-estacada-shared-drive-easement): the four
+    lots' drive may be an easement across them, so it sets no yard; the code
+    lets a private road be made "by deed or easement" and asks no tract. The
+    four-lot form keeps the private road's 20 ft and its judgement review,
+    and states nothing more about the drive."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-estacada-shared-drive-easement"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "estacada"}
+    assert "deed or easement" in _doc_line("estacada/16.08/16.08.010.txt", 452)
+    one = rules.resolve("or/clackamas/estacada", "R-1")
+    four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
+    added = {k for k in four.values if four.get(k) != one.get(k)}
+    assert added == {
+        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion", "parking_min_per_unit",
+    }
