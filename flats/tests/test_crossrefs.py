@@ -721,8 +721,13 @@ def test_the_fields_are_carried_into_the_ledger(
     row = next(r for r in back if r["ref"] == "10.0420")
     # min_frontage_line joined 2026-11-10 (corner-min-frontage, FOLLOWUPS 175:
     # which line the frontage minimum is measured on; rel7 assembly).
-    assert row["fields"] == "quadplex_allowed min_frontage_ft min_frontage_line min_lot_width_ft"
-    assert row["slack_fields"] == "min_frontage_ft min_lot_width_ft"
+    # townhouse_offset_every_units joined 2026-11-30 (cards-mult, Gresham townhouse offset;
+    # rel16 pack round 2): a quote of the new field sits near a 10.0420 mention.
+    assert row["fields"] == (
+        "quadplex_allowed min_frontage_ft min_frontage_line min_lot_width_ft"
+        " townhouse_offset_every_units"
+    )
+    assert row["slack_fields"] == "min_frontage_ft min_lot_width_ft townhouse_offset_every_units"
     assert row["outcome"] == "other_building"
 
 

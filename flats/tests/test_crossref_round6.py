@@ -218,5 +218,9 @@ def test_tualatin_cell_only_rulings_are_seen_through_the_cells(layers) -> None:
     from flats.encode.crossrefs import stale_rulings
 
     tualatin = layers["or/clackamas/tualatin"]
-    assert {"34.100", "34.190"} <= set(stale_rulings(tualatin, cells={}))
+    # 2026-11-30 (rel16 pack round 2): flats/mcc-linebreak (5e4ab6ab) reads a
+    # reference wrapped after a code abbreviation ("subject to TDC" / "34.190"),
+    # so the plain-text pass now sees both and the cells are no longer needed
+    # for them. Was: assert {"34.100", "34.190"} <= set(stale_rulings(tualatin, cells={})).
+    assert stale_rulings(tualatin, cells={}) == []
     assert stale_rulings(tualatin) == []
