@@ -5138,3 +5138,55 @@
   source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 5)
   encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
 
+- id: 2026-11-30-troutdale-ttd-visual-runway
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [LDR-1, LDR-2, MDR, HDR]
+  question: >-
+    TDC 4.114.A bars any structure from the airport imaginary surfaces of
+    TDC 1.030 (4.zoning-district-overlays.txt#L258-L260; the overlay takes in
+    the land beneath them, 4.110, #L199-L201), and 1.030 sizes those surfaces
+    by runway kind -- 5,000 ft arcs and a 20:1 approach 5,000 ft long for a
+    visual runway, 10,000 ft arcs and a 34:1 approach 10,000 ft long for a
+    non-precision instrument one (1/1.030.txt#L6, #L10, #L18, #L20,
+    #L29-L30). Troutdale's code never says which kind Troutdale Airport's
+    runway 7/25 is, nor defines a visual runway, and the city's Airport
+    Approach and Clear Zone Map (4.110) is not published. Is runway 7/25 a
+    visual runway?
+  ruling: >-
+    Treat Troutdale Airport runway 7/25 as a "visual" runway for Troutdale's
+    airport overlay (TDC 4.114.A, 4.110), using the federal meaning in
+    14 CFR 77.3, since Troutdale's code never defines "visual".
+  effect: >-
+    The traced surfaces (troutdale.yaml drawn_areas airport_surface,
+    areas/or/multnomah/troutdale/airport-surface.geojson) are the visual,
+    other-than-utility ones of 1.030 and 14 CFR 77.19 (faa/14cfr.77.19.txt
+    #L7, #L21, #L35, #L47): a 500 ft primary surface, a 20:1 approach
+    5,000 ft long widening to 1,500 ft, 5,000 ft horizontal arcs and the
+    4,000 ft conical. Why visual: 77.3 makes a visual runway one with no
+    straight-in instrument approach and no instrument designation on a plan
+    (faa/14cfr.77.3.txt#L31); the FAA's only procedure for TTD is the
+    circling-only RNAV (GPS)-A (faa/dtpp.TTD.2612.txt#L533,
+    faa/dtpp.2612.00649RA.rnav-gps-a.txt#L62), and the Port's 2016 master
+    plan report designates the runway "RDC B-II-Visual", says it "will
+    remain" so and plans only a visual approach
+    (port/ttd-pac-report.txt#L2797-L2798, #L2779, #L1491; the 3/4-mile
+    instrument approach was Alternative D's, not carried forward, #L1499,
+    #L2760). Why other than utility: the FAA files the runway Part 77 B(V),
+    other than utility (NASR APT_RWY_END, effective 2026-11-26, in the
+    trace's source block), and where utility (77.3 #L29, propeller aircraft
+    of 12,500 lb or less) cannot be ruled out from stored text the larger
+    size is taken: 1,500 ft at the approach's end and a 500 ft primary
+    surface against 1,250 and 250. Residential ground the 20 ft pod carries into a
+    surface falls from about 1,039 acres to about 432 (LDR-1, LDR-2, MDR,
+    HDR); a lot still inside is held YELLOW on max_height_ft, never failed.
+    FOLLOWUPS 232.
+  source: Steph 2026-11-30 (chat); evidence stored on flats/credit-ttd-pac (76f36534b)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/troutdale.yaml
+    - flats/config/areas/or/multnomah/troutdale/airport-surface.geojson
+    - flats/rules/conditions.py
+

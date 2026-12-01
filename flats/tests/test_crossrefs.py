@@ -865,12 +865,18 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # resolution and order numbered by its own chapters, not a city's code.
         "or/cws.dc-standards.ch1.txt",
         "or/cws.dc-standards.ch3.txt",
-        # Troutdale Airport's federal surfaces (credit-ttd-approach, 49f102bb; set
-        # in the rel16 pack 2026-11-30): 14 CFR 77.3 and 77.19 and the FAA approach
-        # plate, federal rules and a chart, not a codified chapter.
+        # The evidence for Troutdale's visual-runway ruling (rulings.yaml
+        # 2026-11-30-troutdale-ttd-visual-runway; FOLLOWUPS 232): two
+        # sections of a federal regulation (14 CFR 77.3, 77.19), the FAA's
+        # chart list for TTD, and the Port's 2016 master plan report -- none a
+        # codified chapter of the Troutdale code. Metro Code 3.08, which ZDO
+        # 1007 points to, is a chapter of another government's code, claiming
+        # no section of the county's (credit-ttd-pac, 2026-11-30).
         "or/multnomah/troutdale/faa/14cfr.77.3.txt",
         "or/multnomah/troutdale/faa/14cfr.77.19.txt",
         "or/multnomah/troutdale/faa/dtpp.TTD.2612.txt",
+        "or/multnomah/troutdale/port/ttd-pac-report.txt",
+        "or/metro/metro-code.3.08.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).

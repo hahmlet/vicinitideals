@@ -3320,35 +3320,45 @@ drawn_areas:
     file: or/multnomah/troutdale/airport-surface.geojson
     source: >-
       Computed 2026-11-29 from the FAA's runway ends and elevations for
-      TTD 07/25 (NASR effective 2026-11-26) and the USGS 3DEP ground model:
-      the ground where a 20 ft building would rise above the lowest TDC
-      1.030 surface, on the non-precision reading (10,000 ft arcs, a 34:1
-      approach). Drawn provenance in the file's source block.
+      TTD 07/25 (NASR effective 2026-11-26) and the USGS 3DEP ground model,
+      narrowed 2026-11-30 to the visual-runway reading: the ground where a
+      20 ft building would rise above the lowest TDC 1.030 surface (5,000 ft
+      arcs, a 20:1 approach 5,000 ft long widening to 1,500 ft, a 500 ft
+      primary surface). Drawn provenance in the file's source block.
     quote: "or/multnomah/troutdale/4.zoning-district-overlays.txt#L199-L201,L258-L260"
-    cite: TDC 4.110, 4.114.A and D; 1.030
+    cite: "TDC 4.110, 4.114.A and D; 1.030; 14 CFR 77.3 and 77.19 (visual runway, rulings.yaml 2026-11-30-troutdale-ttd-visual-runway)"
     note: >-
       The Airport Landing Field overlay takes in "all of the land lying
       beneath the airport imaginary surfaces" (4.110), and 4.114.A lets no
       structure penetrate them. The horizontal surface sits 150 ft above
       the airport (188.9 ft) and the conical climbs 20:1 beyond it, and
-      Troutdale's residential hills stand well above that: on the visual
-      reading the FAA files (Part 77 B(V)) about 435 acres of LDR-1, LDR-2,
-      MDR and HDR ground reach a surface, on the non-precision reading
-      about 1,040. The city's Airport Approach and Clear Zone Map, which
-      says which reading the overlay draws, is not held, so the stricter
-      one is traced and a lot it reaches is held on max_height_ft
-      (qualified_by), never failed. Searched for the map 2026-11-29 (city
-      GIS, Metro RLIS, Multnomah County, the Port's 2016 master plan
-      report): not published. The Port's report designates the runway
-      "RDC B-II-Visual" (as the FAA files it, B(V)), which points to the
-      visual reading; held to the stricter one until the city's map is in
-      hand (the file's source block lists what was tried). MU-1, MU-2 and MU-3 ground reaches no
-      surface on either reading, and the approach safety zones and clear
-      zones (4.112-4.114.C) fall on GI and OS land only. Every residential
-      cell the pod reaches is under the horizontal surface (about 903 acres on
-      the stricter reading) or the conical (about 139); the approach and
-      transitional surfaces reach no residential ground (3DEP ground plus the
-      20 ft pod, checked 2026-11-29).
+      Troutdale's residential hills stand well above that. 1.030 sizes the
+      surfaces by runway kind and never says which kind TTD 07/25 is, nor
+      defines a visual runway; Steph ruled 2026-11-30 that it is a visual
+      runway on 14 CFR 77.3's meaning (faa/14cfr.77.3.txt#L31: no
+      straight-in instrument approach and no instrument designation on a
+      plan): the FAA publishes only the circling RNAV (GPS)-A
+      (faa/dtpp.TTD.2612.txt#L533, faa/dtpp.2612.00649RA.rnav-gps-a.txt#L62),
+      and the Port's master plan report designates the runway "RDC
+      B-II-Visual" and says it "will remain" so (port/ttd-pac-report.txt
+      #L2797-L2798, #L2779; preferred Alternative C "Visual approach"
+      #L1491). Other than utility, as the FAA files it (Part 77 B(V), NASR
+      in the file's source block), which is also the larger of the two
+      visual sizes (a utility runway, 77.3 #L29, would take 1,250 ft and
+      250 ft): 1.030 #L6, #L10, #L18, #L20, #L29-L30, the same figures
+      as 77.19 (faa/14cfr.77.19.txt#L7, #L21, #L35, #L47). On that reading
+      about 432 acres of LDR-1, LDR-2, MDR and HDR ground reach a surface
+      (LDR-1 134, LDR-2 107, MDR 133, HDR 59: conical about 368, horizontal
+      about 64); the non-precision trace it replaces held about 1,039. A
+      lot the trace reaches is held on max_height_ft (qualified_by), never
+      failed. The city's Airport Approach and Clear Zone Map is still not
+      held (searched 2026-11-29: city GIS, Metro RLIS, Multnomah County, the
+      Port's 2016 report; the file's source block lists what was tried).
+      MU-1, MU-2 and MU-3 ground reaches no surface, and the approach
+      safety zones and clear zones (4.112-4.114.C) fall on GI and OS land
+      only. The approach and transitional surfaces reach no residential
+      ground (3DEP ground plus the 20 ft pod, checked 2026-11-29 on the
+      wider reading).
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.

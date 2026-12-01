@@ -2614,7 +2614,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-TROUTDALE-AIRPORT-SURFACE:
-    description: "Whether the pod would reach one of Troutdale Airport's imaginary surfaces here (TDC 4.114.A: no structure may penetrate them; 1.030 defines them). Traced from the FAA's runway ends and the USGS ground model on the stricter non-precision reading: the lot holds ground where the ground plus the pod's 20 ft rises above the lowest surface, or the line cuts it"
+    description: "Whether the pod would reach one of Troutdale Airport's imaginary surfaces here (TDC 4.114.A: no structure may penetrate them; 1.030 defines them). Traced from the FAA's runway ends and the USGS ground model on the visual-runway reading (Steph 2026-11-30, rulings.yaml 2026-11-30-troutdale-ttd-visual-runway): the lot holds ground where the ground plus the pod's 20 ft rises above the lowest surface, or the line cuts it"
     kind: categorical
     risk: possible
     severity: 7
