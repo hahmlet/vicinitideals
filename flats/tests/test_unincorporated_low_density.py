@@ -219,6 +219,9 @@ def test_the_larger_zone_states_its_dimensions_once_the_state_opens_it(uninc: La
         "row_to_centerline_major_collector_ft": 97.441,
         "row_to_centerline_neighborhood_collector_ft": 71.85,
         "row_to_centerline_local_ft": 67.913,
+        # MCC 39.4801(A) shade point height, held as a 20 ft north yard
+        # (cards-mult, 2026-11-30).
+        "setback_north_ft": 20,
     }
     assert "two-unit dwelling" in (uninc.zones["LR10"].notes or "")
     assert "Part 7" in (uninc.zones["LR10"].notes or "")

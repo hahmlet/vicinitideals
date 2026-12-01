@@ -1535,6 +1535,112 @@ readings:
       Standard Arterial's curb return, 45 feet from any other street, residential column, and an
       arterial frontage held unread for the queue-length rule.
     fingerprint: 1556a05d4b0cf386
+  "4.1252.txt#4.1252":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 212 unread lines. Headings
+      decide reach (4.1202(B) applies 4.1252 to townhouses): All Development excludes townhouses
+      unless noted (4/4.1252.txt#L3), and multi-family is five or more units on one lot
+      (3/3.0103.txt#L291-L296), Townhouse Style included (L1129-L1130). The CN zones take the pod
+      only as townhouses on unit lots (gresham.yaml L5619-L5636), so the All Development,
+      Commercial and Multi-Family lines of A.1-A.7 and B.1-B.7 do not bind. Townhouse lines: L794
+      and L2677 already held (gresham.yaml L2303-L2306, L5614); L842 held stricter (L2166-L2177);
+      L805/L807 front-access option; L540/L808 garages; L539, L1891-L1905, L2457-L2465, L2670,
+      L2987 design menus or details (ruling 2026-10-14-unchecked-design-details). Open: L1861 (S9)
+      requires a 2 ft full-height offset every two units (4/4.1252.txt#L1859-L1862); deviating
+      sends the application to the Discretionary Track (4/4.1250.txt#L16-L17). No field holds it.
+      The earlier ruling (old key, gresham.yaml L956-L990, use out) no longer stands since the
+      2026-10-28 CN townhouse opening; the triaged L1864 reason is also stale. Followed 4.1202,
+      4.1250, 3.0103, 9.0802. This is live: the scan screens the pod as four townhouses on unit
+      lots where only that form clears a lot (flats/ingest/quadfit.py townhouse, Steph
+      2026-10-15), and the CN zones open only that way, so S9 reaches lots that can read GREEN
+      today. Whether a 2 ft offset every two homes is a design detail the pod can be adapted to
+      (rulings.yaml 2026-10-14-unchecked-design-details) or a footprint it cannot take is a
+      question for Steph, listed and not decided.
+    fingerprint: 43b62d4d1b795acb
+  "7.0420.txt#7.0420":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 24 unread lines. Earlier
+      ruling (old key 7.0400...#7.0420, gresham.yaml L824-L955, never) still stands for the new
+      text. L33, L35: gravel-driveway concession terms (relaxation). L38, L41: Hillside shared
+      driveways, which serve two or more lots (3/3.0103.txt#L266); the pod drive serves one. L51,
+      L65: garage options; the pod has none. L63: walkway design detail (gresham.yaml L1210). L73,
+      L75: open-space credit menu that only relieves; 15% held (L2358-L2363). L78, L81: tree
+      planting. L93-L122: (F) sustainable-design option menu. L142-L152: (H) side-wall menu where
+      clear glass on 10% satisfies it (gresham.yaml L849-L856; ruling
+      2026-11-12-gresham-glass-each-facade). L154: 17% street glazing, ruling
+      2026-10-14-unchecked-design-details. L171: J.1.b menu. Followed 3.0103 and 9.0824.
+    fingerprint: 2ea083fc88ca01c6
+  "3.0103.txt#3.0103":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 11 unread lines. Earlier
+      ruling (3.0100.definitions.txt#3.0103, gresham.yaml L567) still stands. L570, the
+      inside-curve corner lot clause, is already held in definitions.corner_lot (gresham.yaml
+      L1537-L1561). L428, L433, L455: floor-area exclusions, an FAR example and the grade
+      definition, read under the 3.0100 ruling (gresham.yaml L637-L660). L38, L275: affordable
+      multi-family and cottage definitions (other building). L1028, L1042: signs. L1091: basement
+      test (pod has none). L1111: floodplain substantial improvement of existing structures (other
+      stage). L1191: tree definition.
+    fingerprint: b683b01614998544
+  "4.0430.txt#4.0430":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 6 unread lines. L114 front
+      facade 5 ft is already held (RTC gresham.yaml L9846-L9850; CMF L8648-L8673). L151 ten
+      stories is held stricter (RTC 4 stories, L9759-L9765). L162 note 14 sends CMF corridor
+      middle housing to the residential tables; held as civic_corridor variants (L8636-L8645,
+      L8661-L8673; ruling 2026-10-20-gresham-cmf-corridor-mapped). L50: zero commercial setbacks,
+      never bind. L115: porch (pod has none, ruling 2026-11-08-no-porch-end-door). L116: garage
+      (pod has none). Duplicate.
+    fingerprint: 24ebc8cac490adba
+  "9.0823.txt#9.0823":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 6 unread lines. 9.0823 lands
+      only on parking lots and maneuvering areas (9/9.0823.txt#L3). Parking areas for single
+      detached dwellings and middle housing are not parking lots (3/3.0103.txt#L711), held in the
+      defaults (gresham.yaml L2458-L2465), with the unit_lots shared-court judgement at
+      L2476-L2479. L13, L16: planting specs. L28: one option of the perimeter screening menu. L38:
+      only where clusters need separating. L41: island size. L50: lots over half an acre (L49),
+      never reached. Earlier ruling (9.0800...#9.0823, gresham.yaml L1198, design) stands; the
+      branch question stays with the open 9.0822 card (L1102-L1142). Followed 3.0103, 9.0802(F),
+      9.0824.
+    fingerprint: 4006fc6b08eba1b6
+  "9.0832.txt#9.0832":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread lines. L20 is the 7
+      ft clearance for covered bicycle parking (9/9.0832.txt#L20), another element. Bicycle
+      parking was read and deliberately not encoded (gresham.yaml L101-L109), and the triaged
+      L22-L23 space sizes are the same element. Other building element.
+    fingerprint: b9ef8315a4aa9d09
+  "10.1102.txt#10.1102":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 1 unread lines. L5
+      (10/10.1102.txt#L5) lets enlargements of existing dwellings and accessory structures reach
+      45 ft; it relieves, and the pod is a new structure governed by the triaged L4. Earlier
+      ruling (10.1100...#10.1102, gresham.yaml L1066, nothing_here) still stands.
+    fingerprint: e46cfc1644018bd3
+  "4.0132.txt#4.0132":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 2 unread lines. L7 and L9
+      belong to the zero-lot-line option for detached dwellings (4/4.0132.txt#L7-L9), another
+      building type; the 5 ft interior side figure in L9 is held anyway in LDR-5, LDR-7, TLDR and
+      TR (gresham.yaml L2724, L2979, L3249, L3487). Earlier ruling (4.0100...#4.0132, gresham.yaml
+      L1340, other_building) still stands.
+    fingerprint: 1a8b1a5ab94dbb04
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta
@@ -2053,6 +2159,37 @@ code:
     title: "Public Works Standards (July 2026), whole manual"
     extraction: plain
 defaults:
+  # TOWNHOUSE OFFSET (Steph 2026-11-30, rulings.yaml
+  # 2026-11-30-gresham-townhouse-offset-red; cards-mult). Three design
+  # districts print the same standard, word for word, for a building of four
+  # or more townhouses: "offset every two dwelling units from the next
+  # dwelling unit by a minimum 2 feet in exterior wall offset. The offset
+  # shall be for the full height of the building." The pod's four homes
+  # share one straight front, so wherever it reaches, RED. The only way past
+  # it in each district is the Discretionary Track (choosing the G guideline
+  # instead of the S standard), which is not credited: 4.1250(B)(1),
+  # 4.1150(B)(1), 7.0510(A)(1). Reach:
+  #   * Rockwood Design District (7.0502(A) lists Townhouses; (B) takes
+  #     quadplexes out): the variant below, unit lots inside the traced
+  #     district only.
+  #   * Civic Neighborhood (4.1202(B) lists Townhouses) and Downtown (4.1102(B)
+  #     lists Townhouse Developments; (C) takes quadplexes out, and DRL-1/DRL-2
+  #     townhouses to 7.0431): on each CN and Downtown zone's unit-lot form.
+  # NOT the menus: 4.1252(B) L2462, 4.1152(B) L2234, 7.0512(B) L2400 and
+  # 7.0431 L95 each offer a 2 ft facade offset as item d. of a "one of the
+  # following" list, which is a choice, not a standard on the footprint.
+  townhouse_offset_every_units:
+    exempt: true
+    cite: "GDC 7.0502(A)-(B), 4.1102(B)-(C) and 4.1202(B): the offset standard reaches townhouses in the Rockwood Design District, Downtown (outside DRL-1 and DRL-2) and Civic Neighborhood only, and no quadplex on one lot"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-7.0500.pdf
+    retrieved: '2026-08-21'
+    quote: "or/multnomah/gresham/7/7.0502.txt#L2,L7,L11-L12"
+    variants:
+      - value: 2
+        when: [unit_lots, rockwood_design_district]
+        cite: "GDC 7.0512(B)(7)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+        quote: "or/multnomah/gresham/7/7.0512.txt#L1816,L1831-L1835"
+        via: "or/multnomah/gresham/7/7.0502.txt#L2,L7"
   # ROAD DEDICATION (lane pws-gw, 2026-11-29; rulings.yaml
   # 2026-10-14-road-dedication: the strip comes off the buildable area, an
   # unranked street at its worst case). A quadplex or townhouse on a lot
@@ -5617,6 +5754,17 @@ zones:
       url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
       retrieved: '2026-08-19'
       quote: "or/multnomah/gresham/4/4.1252.txt#L7,L2661,L2664,L2674"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1252(B)(1)(S9), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1252.txt#L1845,L1858-L1862"
+      via: "or/multnomah/gresham/4/4.1202.txt#L6,L10"
     quadplex_allowed:
       # Table 4.1220(A): NP for a quadplex in all three Civic Neighborhood
       # columns (L200) and P for a townhouse in all three (L201).
@@ -5765,6 +5913,17 @@ zones:
       url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
       retrieved: '2026-08-19'
       quote: "or/multnomah/gresham/4/4.1252.txt#L7,L2661,L2664,L2674"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1252(B)(1)(S9), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1252.txt#L1845,L1858-L1862"
+      via: "or/multnomah/gresham/4/4.1202.txt#L6,L10"
     quadplex_allowed:
       # Table 4.1220(A): NP for a quadplex in all three Civic Neighborhood
       # columns (L200) and P for a townhouse in all three (L201).
@@ -5913,6 +6072,17 @@ zones:
       url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
       retrieved: '2026-08-19'
       quote: "or/multnomah/gresham/4/4.1252.txt#L7,L2661,L2664,L2674"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1252(B)(1)(S9), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1200.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1252.txt#L1845,L1858-L1862"
+      via: "or/multnomah/gresham/4/4.1202.txt#L6,L10"
     quadplex_allowed:
       # Table 4.1220(A): NP for a quadplex in all three Civic Neighborhood
       # columns (L200) and P for a townhouse in all three (L201).
@@ -6744,6 +6914,17 @@ zones:
           when: [unit_lots]
           cite: GDC 4.1152(A)(4)(S14)(a)(ii), a townhouse project with a corner lot takes access from a single driveway approach on the side of the corner lot
           quote: "or/multnomah/gresham/4/4.1152.txt#L7,L715,L718-L721,L727"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1152(B)(1)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1100.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1152.txt#L1570,L1583-L1587"
+      via: "or/multnomah/gresham/4/4.1102.txt#L7,L12-L13"
     quadplex_allowed:
       # Table 4.1120 reads L1 in this column, not P: the use is LIMITED,
       # and note 1(b) states the limit as three gates that must all hold --
@@ -7197,6 +7378,17 @@ zones:
           when: [unit_lots]
           cite: GDC 4.1152(A)(4)(S14)(a)(ii), a townhouse project with a corner lot takes access from a single driveway approach on the side of the corner lot
           quote: "or/multnomah/gresham/4/4.1152.txt#L7,L715,L718-L721,L727"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1152(B)(1)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1100.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1152.txt#L1570,L1583-L1587"
+      via: "or/multnomah/gresham/4/4.1102.txt#L7,L12-L13"
     quadplex_allowed:
       # Table 4.1120 reads L1 in this column, not P. Note 1(a) states the
       # limit: a lot of record 6,500 sq ft or smaller with 70 feet of street
@@ -7646,6 +7838,17 @@ zones:
           when: [unit_lots]
           cite: GDC 4.1152(A)(4)(S14)(a)(ii), a townhouse project with a corner lot takes access from a single driveway approach on the side of the corner lot
           quote: "or/multnomah/gresham/4/4.1152.txt#L7,L715,L718-L721,L727"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1152(B)(1)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1100.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1152.txt#L1570,L1583-L1587"
+      via: "or/multnomah/gresham/4/4.1102.txt#L7,L12-L13"
     quadplex_allowed:
       # Table 4.1120: Quadplex NP in this column (L246), Townhouse P (L247).
       # Steph 2026-10-15 (rulings.yaml 2026-10-15-townhomes-separate-lots):
@@ -7992,6 +8195,17 @@ zones:
           when: [unit_lots]
           cite: GDC 4.1152(A)(4)(S14)(a)(ii), a townhouse project with a corner lot takes access from a single driveway approach on the side of the corner lot
           quote: "or/multnomah/gresham/4/4.1152.txt#L7,L715,L718-L721,L727"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1152(B)(1)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1100.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1152.txt#L1570,L1583-L1587"
+      via: "or/multnomah/gresham/4/4.1102.txt#L7,L12-L13"
     quadplex_allowed:
       # Table 4.1120: Quadplex NP in this column (L246), Townhouse P (L247).
       # Steph 2026-10-15 (rulings.yaml 2026-10-15-townhomes-separate-lots):
@@ -8338,6 +8552,17 @@ zones:
           when: [unit_lots]
           cite: GDC 4.1152(A)(4)(S14)(a)(ii), a townhouse project with a corner lot takes access from a single driveway approach on the side of the corner lot
           quote: "or/multnomah/gresham/4/4.1152.txt#L7,L715,L718-L721,L727"
+    townhouse_offset_every_units:
+      # Steph 2026-11-30, RED (rulings.yaml 2026-11-30-gresham-townhouse-
+      # offset-red): the pod's four homes share one straight front. The
+      # townhouse form only; the one-lot quadplex is outside the section.
+      only_when: [unit_lots]
+      value: 2
+      cite: "GDC 4.1152(B)(1)(S10), Offset Units, Townhouse and Townhouse Style: for buildings with 4 or more contiguous townhouse units, offset every two dwelling units from the next by a minimum 2 feet, full height"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1100.pdf
+      retrieved: '2026-08-19'
+      quote: "or/multnomah/gresham/4/4.1152.txt#L1570,L1583-L1587"
+      via: "or/multnomah/gresham/4/4.1102.txt#L7,L12-L13"
     quadplex_allowed:
       # Table 4.1120: Quadplex NP in this column (L246), Townhouse P (L247).
       # Steph 2026-10-15 (rulings.yaml 2026-10-15-townhomes-separate-lots):

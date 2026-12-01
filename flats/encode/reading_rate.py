@@ -160,6 +160,13 @@ SPECS: tuple[Spec, ...] = (
         flagged=_is("verdict", "missed"),
     ),
     Spec(
+        stem="missed_reading_2026_11_30_mult",
+        asks="completeness",
+        subject="older unread lines on the Multnomah cards FOLLOWUPS 240 left open",
+        scored=_isnt("verdict", ""),
+        flagged=_is("verdict", "missed"),
+    ),
+    Spec(
         stem="chapter_reading_2026_09_08",
         asks="completeness",
         subject="whole sections nobody had quoted",

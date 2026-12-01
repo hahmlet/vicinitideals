@@ -916,6 +916,7 @@ CHECK_FIELD: dict[str, str] = {
     "wall_opening_gap_ft": "wall_opening_min_ft",
     "front_porch_gap_ft": "front_porch_within_ft",
     "front_porch_sqft": "front_porch_min_sqft",
+    "townhouse_offset": "townhouse_offset_every_units",
     "front_yard_vehicle_share": "parking_front_yard_max_pct",
     "side_street_yard_vehicle_share": "parking_side_street_yard_max_pct",
     "drive_street_setback": "driveway_street_setback_barred",
@@ -1242,6 +1243,18 @@ FRONT_PORCH_AREA = "front_porch_sqft"
 #: The pod's porch, square feet: it has none (rulings.yaml
 #: 2026-11-08-no-porch-end-door); the design catalog holds no porch field.
 POD_PORCH_SQFT = 0.0
+
+#: Townhouses must step their front every so many homes (Gresham GDC
+#: 4.1252(B)(1)(S9), 4.1152(B)(1)(S10), 7.0512(B)(7)(S10): "offset every two
+#: dwelling units from the next dwelling unit by a minimum 2 feet ... for the
+#: full height of the building"). The check's name: the homes the pod stands
+#: in one unbroken front, all four (:data:`POD_STRAIGHT_RUN_UNITS`), against
+#: that ceiling -- it FAILS wherever the field reaches (Steph 2026-11-30,
+#: rulings.yaml 2026-11-30-gresham-townhouse-offset-red).
+TOWNHOUSE_OFFSET = "townhouse_offset"
+#: The homes in the pod's one straight front: four, side by side under one
+#: flat front wall that cannot jog.
+POD_STRAIGHT_RUN_UNITS = 4.0
 
 #: A lot that missed a lot standard and is let off it under a relief that also
 #: asks something the data does not hold (``lot_of_record_condition``): when
@@ -3128,6 +3141,8 @@ def _checks(
     )
     # A porch on every home, at any distance (Park Place, 17.21.050.A).
     _front_porch_area(rules, check)
+    # A step in the front every so many townhouses (Gresham, 2026-11-30).
+    _townhouse_offset(rules, check)
 
     # The fall across the ground the plan stands on (Steph 2026-10-04). Over
     # the red line on the fine model is a miss; on the coarse model alone it
@@ -5351,6 +5366,15 @@ def _front_porch_area(rules: ZoneResolution, check: Callable[..., None]) -> None
     if least is None or least <= 0:
         return
     check(FRONT_PORCH_AREA, POD_PORCH_SQFT, least, is_maximum=False)
+
+
+def _townhouse_offset(rules: ZoneResolution, check: Callable[..., None]) -> None:
+    """The pod's one straight front against a step every so many townhouses
+    (:data:`TOWNHOUSE_OFFSET`; Gresham 4.1252 S9, 4.1152 S10, 7.0512 S10)."""
+    every = _pct(rules, "townhouse_offset_every_units")
+    if every is None or every <= 0:
+        return
+    check(TOWNHOUSE_OFFSET, POD_STRAIGHT_RUN_UNITS, every, is_maximum=True)
 
 
 def porch_within_ft(rules: Any) -> float | None:

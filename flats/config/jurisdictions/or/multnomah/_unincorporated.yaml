@@ -273,21 +273,28 @@ readings:
     queue: condition
     outcome: cant_tell
     note: >-
-      Unincorporated Multnomah County adopts Portland's Title 33, and this is the same document
-      with the same hundred and nineteen statements, so it takes the same answer for the same
-      reasons. The exceptions machinery relaxes and is declined; the garage rules at 1174 to 1266
-      are satisfied by a building that has no garage; the entrance standards are a menu; Table
-      110-3 is a land division standard. The binding one is 33.110.240, Flag Lots: large flag lots
-      owe the same setback on every lot line -- 15 feet in RF, R20 and R10, 10 feet in R7, R5 and
-      R2.5 -- against the five feet these zones charge on the side and rear, plus a five-foot
-      landscaped buffer around the perimeter of any flag lot of 10,000 square feet or less.
-      Recorded separately rather than cross-referenced because a ruling that says "see the other
-      city" is a ruling that goes stale the day the other city's file changes, and because the lot
-      counts are not the same: this layer is 2,855 lots against Portland's 196,039, and a shape
-      that costs ten feet of width is worth naming in both. Whether a parcel is a flag lot is a
-      fact about its geometry and belongs with the site facts that can be computed, not with the
-      ones that need a person.
-    fingerprint: bd5ac2aa0e26530e
+      RE-RULED 2026-11-30 (cards-mult, FOLLOWUPS 240 follow-on): read whole, the 109 older unread
+      lines and the 3 word-number lines triaged earlier. The earlier cant_tell named one binding
+      thing, 33.110.255.B flag lots (L1213-L1234: 15 ft on every lot line in RF, R20 and R10, 10
+      ft in R7, R5 and R2.5, a 5 ft landscaped buffer round a flag of 10,000 sq ft or less). The
+      site fact it turned on is now registered and held: every R10, R20, R5 and R7 lot not plainly
+      an ordinary lot is held out of GREEN on pdx_flag_lot (FOLLOWUPS 205;
+      flats/config/flag_lot.yaml), and RF refuses the pod. MR4 and the LR zones are county code
+      outside Title 33. The small flag lot standards (L1248-L1259) cannot reach the pod: a flag
+      under 3,000 sq ft cannot hold it. Reading the card whole found one standard nothing held:
+      Table 110-4's Maximum FAR for 4 or more units (33.110.txt#L428,L432), 0.7 to 1 in R20, R10
+      and R7 and 0.8 to 1 in R5, applying to all buildings on the lot with adjustments prohibited
+      (L484-L488); the pod's 4,000 sq ft misses it on R7 lots under about 5,714 sq ft and R5 lots
+      under 5,000 that building coverage allows. Encoded the same day as max_far in R20, R10, R7
+      and R5 (and in Portland's own file); the bonus limbs (L487-L513, L1511-L1534) are
+      affordability options, declined. The rest does not bind: L571-L696 steep-lot,
+      established-line and land-division options; L969-L1074 accessory structures; L1142-L1180
+      garages (2026-09-08, no garage); L1311 lots under 32 ft wide; L1481-L1489 visitability
+      (2026-10-14-unchecked-design-details); L1595-L1751 cottage clusters; L1820-L1887
+      institutional; L1917-L1979 fences and retaining walls. Followed 33.910.030 and 33.930.060.
+      Left cant_tell only because the condition queue has no closed answer for a condition that
+      applies and is now held.
+    fingerprint: 84c1167020505bcb
   "33.266.txt#33.266.120":
     queue: chapter
     outcome: nothing_here
@@ -1340,6 +1347,183 @@ readings:
       written in words). L890 (not the pod): carpool share / height-limit exemption detail; not a
       standard the pod meets or misses.
     fingerprint: 1e53182878140293
+  "39.6570.txt#39.6570":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 3 unread lines. L10 and L18
+      sit inside 39.6570(A)(2), the optional deviation that lets parking be gravel
+      (39/39.6570.txt#L4-L5,L9-L11,L18); the base rule paves everything (L3), so neither the 21 ft
+      apron nor the dust plan can reach a pod built to the base rule. L28 belongs to (B)(3), an
+      alternative to the curb open only to a parking area with fewer than four required spaces
+      (L25-L28); the pod owes at least four (_unincorporated.yaml#L2325,L2506). The 3 ft curb
+      setback at L24 is already noted as inert in the layer (_unincorporated.yaml#L2496-L2513),
+      and the Title 33 pockets take Title 33 parking instead (_unincorporated.yaml#L4048-L4060).
+      Same reading as 39.parking.txt#39.6570 (_unincorporated.yaml#L1219).
+    fingerprint: fcd730aa300c9fc8
+  "39.4110.txt#39.4110":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 20 unread lines. 39.4110 is
+      the CFU forest zones Forest Practices setback table and fire safety zones
+      (39/39.4110.txt#L1-L5): 30 ft setbacks keyed to dates, a 30 ft primary and 100 ft secondary
+      fire break (L168, L180), a building site under 40 percent slope (L173). L18 and L20 are
+      table headers. Every other line governs dwellings and structures in CFU and CFU-2, which
+      refuse the pod in this layer (_unincorporated.yaml#L3793; CFU2 is like CFU), so none reaches
+      a zone that screens a 4-unit building. Same answer as 39.cfu.txt#39.4110
+      (_unincorporated.yaml#L150).
+    fingerprint: dff20964fb464ae6
+  "39.4735.txt#39.4735":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. All four lines
+      are 39.4735(A)(32), a convenience car wash accessory to a service station in the C-3 Retail
+      Commercial zone: floor area, apparatus size, 12 ft height and a 150 ft separation from an R
+      or A zone (39/39.4735.txt#L37-L46). The C-3 use list has no dwelling and the layer holds
+      quadplex_allowed false there (_unincorporated.yaml#L2894), so the zone does not screen a
+      4-unit building. Same reading as 39.c-3.txt#39.4735 (_unincorporated.yaml#L769).
+    fingerprint: 4eb6eca89f4eed9a
+  "39.4801.txt#39.4801":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. L5 and L31 are
+      working parts of 39.4801(A): the shade point may stand no higher than H=[(2xSRL)-N+150]/5, N
+      capped at 90 ft (39/39.4801.txt#L6,L28-L31), and 39.4799 applies it to all structures in
+      LR-10, LR-7 and LR-5 (39.urban-ldr-general.txt#L474-L479). For the 20 ft pod on a lot 90 ft+
+      north-south, the shade point must sit 20 ft off the northern lot line, beyond the 5 ft side
+      yards of LR-5/LR-7 and the 10 ft of LR-10 (_unincorporated.yaml#L3416,L5823,L3644). Nothing
+      holds it: refused by name at _unincorporated.yaml#L2619-L2636 and open as chapter card
+      39.urban-ldr-general.txt#39.4801 (L537). LR-5 and LR-10 take the pod by right on the state
+      path (_unincorporated.yaml#L3341,L3591), so a false GREEN is possible. L33 and L36 are
+      option (B), which loosens. Followed 39.4799, 39.4791, 39.4802 (exemptions) and 39.4806
+      (mandatory yard relief, to be encoded with it). The refusal reason (no value form) looks
+      stale: setback_north_ft exists (flats/rules/fields.py#L226,L2537). ENCODED the same day by
+      this lane: setback_north_ft 20 in LR5, LR7 and LR10 (_unincorporated.yaml), the formula
+      solved for the 20 ft design height with N at its 90 ft cap; the 39.4806 yard relief, the
+      39.4802 exemptions and the 39.4803 adjustments are declined, the strict side. What remains
+      on the card is option (B), the performance option, which loosens. (Lines L5, L31 are now
+      quoted by the encoding this lane added and left the card.)
+    fingerprint: ceb76c3a37135733
+  "39.urban-mdr-general.txt#39.4910":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 6 unread lines. 39.4910,
+      Exceptions to Dimensional Requirements for MR-4, read (A)-(J)
+      (39.urban-mdr-general.txt#L35-L109). L50 and L65 are land-division stage: an
+      approval-authority exception and a pre-existing structure beside a new accessway (L47-L67).
+      L73-L74 are a chimney projection allowance and L97 a chimney and antenna height exemption:
+      loosening, and the pod has neither. L91 is fence height, an element FLATS does not place.
+      The one subsection that tightens, (F) street widening (L81-L86), is already held as
+      multco_street_widening_unmeasured on the MR4 front setback (qualified_by, quoting
+      39.urban-mdr-general.txt#L81-L86).
+    fingerprint: 29df7f9bfb05623a
+  "39.4245.txt#39.4245":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. 39.4245 is the
+      EFU dimensional section (39/39.4245.txt#L1-L37). The four lines are relaxations for
+      accessory and farm structures: a 40 percent accessory encroachment with a variance beyond it
+      (L16-L22), a height exemption for barns, silos and chimneys 30 ft from every line (L25), and
+      a farm structure rear yard cut from 30 ft to 10 (L30-L35). None tightens anything, and EFU
+      refuses the pod in this layer (_unincorporated.yaml#L3822), so the zone does not screen a
+      4-unit building. Same reading as 39.efu.txt#39.4245 (_unincorporated.yaml#L912).
+    fingerprint: f54e066d3ff87de6
+  "39.4325.txt#39.4325":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 6 unread lines. 39.4325 is the
+      MUA-20 dimensional section (39/39.4325.txt#L1-L47). L14 (35 ft height) and L15 (50 ft front
+      lot line) are real standards, and L18-L28 are accessory, height and farm-structure
+      relaxations. MUA-20 refuses the pod in this layer (_unincorporated.yaml#L3735), and the
+      layer already records these figures as read and deliberately not encoded on a refused zone
+      (_unincorporated.yaml#L3773-L3778).
+    fingerprint: a10322f34bf95084
+  "39.4782.txt#39.4782":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 4 unread lines. 39.4782, read
+      (A)-(H) (39/39.4782.txt#L1-L20). L5 is (B), an exception at land division (other stage). L12
+      is the (C) chimney projection and L18 the (G) chimney and antenna height exemption, both
+      loosening; L16 is (F) fence height, an element FLATS does not place. The one subsection that
+      tightens, (E) street widening, is held as multco_street_widening_unmeasured on the LR front
+      setbacks (qualified_by quoting 39/39.4782.txt#L14-L15). Same reading as the chapter card
+      39.urban-ldr-general.txt#39.4782 (_unincorporated.yaml#L440).
+    fingerprint: 41315937b160944f
+  "39.4375.txt#39.4375":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 3 unread lines. 39.4375 is the
+      RR dimensional section (39/39.4375.txt#L1-L39). L18 and L23 are the accessory-structure yard
+      allowance and its variance (L16-L24), L27 the height exemption for barns, silos, windmills
+      and chimneys 30 ft from every line. All loosen, and RR refuses the pod in this layer
+      (_unincorporated.yaml#L5947; its yards and 35 ft height are held anyway, L5975-L5984).
+    fingerprint: 0615b2e9a0968651
+  "39.4625.txt#39.4625":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 3 unread lines. 39.4625 is the
+      OR zone dimensional section (39/39.4625.txt#L1-L37). L16 and L21 are the accessory-structure
+      yard allowance and its variance (L16-L22); L25 is the height exemption for barns, silos and
+      chimneys 30 ft from every line. All loosen. OR refuses the pod (_unincorporated.yaml#L2778);
+      its lot size, yards and 35 ft height are held anyway (_unincorporated.yaml#L2800-L2854).
+    fingerprint: 1676f1a18bbba2e5
+  "39.4680.txt#39.4680":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 5 unread lines. 39.4680 is the
+      OCI zone dimensional section (39/39.4680.txt#L1-L36). L11 (35 ft height) and L12 (50 ft
+      front lot line) are real standards, L15-L24 the usual accessory, variance and chimney-height
+      relaxations. OCI refuses the pod in this layer (_unincorporated.yaml#L2745; the zone note at
+      L2758 records the one-acre minimum as read), so the zone does not screen a 4-unit building.
+    fingerprint: 4ddaedf1f5979e2e
+  "39.4854.txt#39.4854":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 5 unread lines. 39.4854 lists
+      LR-7 uses permitted under prescribed conditions (39/39.4854.txt#L1-L71). L7-L9 govern
+      accessory buildings and buildings accessory to an ADU (L4-L9). L10 opens transitional uses
+      within 100 ft of a commercial or industrial zone, a multiplex among them (L10-L14): a
+      permission, which can only loosen, beside the conditional-use path the layer already holds
+      (_unincorporated.yaml#L5708). L54 is a tree-preservation condition on a two-unit dwelling on
+      a flag lot (L34-L56), another building. Same ruling as 39.lr-7.txt#39.4854
+      (_unincorporated.yaml#L1050).
+    fingerprint: 18f78573975fc3cb
+  "39.flood-hazard.txt#39.5005":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 7 unread lines. All seven
+      lines are MCC 39.5030(B)-(C) building standards for structures inside an area of special
+      flood hazard (39.flood-hazard.txt#L679-L860): services and lowest floor a foot above base
+      flood elevation (L691, L835), flood openings (L729), below-grade crawlspace limits (L763,
+      L769, L784), and a recommendation (L797). They shape how a building is built in the flood
+      area, not whether it fits the lot. Lots touching the area are already flagged by fema_sfha
+      and multco_flood_1996 (Lot Analysis/quadfit/config/overlays.yaml#L1829-L1834,L1899-L1905)
+      and stay YELLOW under ruling 2026-10-06-fema-fringe-stays-yellow, so nothing here needs
+      encoding.
+    fingerprint: 8a173dcd35bb6974
+  "39.6590.txt#39.6590":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 8 unread lines. 39.6590 is the
+      county minimum parking table (39/39.6590.txt#L1-L51). The eight lines are rows for churches,
+      schools, shops, restaurants, mortuaries, arenas and storage in subsections (B)-(E). The pod
+      row is (A)(3), Apartment, 1.5 spaces per unit (L6), encoded as parking_min_per_unit
+      (_unincorporated.yaml#L2325-L2342); the Title 33 pockets take Title 33 parking instead
+      (L4048-L4060). Same reading as 39.parking.txt#39.6590 (_unincorporated.yaml#L1249).
+    fingerprint: 7718b01a194e7f3b
 definitions:
   # "Lot (Corner) - A lot which occupies an interior angle of less than 135
   # degrees, formed by the intersection of two streets or a street and an
@@ -2717,26 +2901,24 @@ defaults:
   # second of them was only found because the slice was carried past 39.4786 to
   # where 39.4799 states a different and much wider applicability.
   #
-  # NOT ENCODED: 39.4801, the maximum shade point height standard, and it is
-  # the largest thing in this layer nothing holds. 39.4799 says who it reaches:
-  # "MCC 39.4790 through 39.4813 applies to an application for a building
-  # permit for all structures in LR-10, LR-7, LR-5 zones". Not lot creation and
-  # not detached houses -- all structures, which is 182 lots here. The standard
-  # is a formula, H=[(2xSRL)-N+150]/5, where SRL is the distance from the
-  # building's shade point to the NORTHERN lot line and N is the north-south
-  # lot dimension capped at 90 feet. Solved for a 26 ft pod on a lot 90 feet
-  # deep or more, it asks the shade point to stand 35 feet off the north line.
-  # That is a setback, but one measured from true north rather than from a
-  # named lot line, so which of the pod's four sides it lands on depends on how
-  # the lot is turned -- and this model has no value form for a standard whose
-  # side is decided by a compass. 39.4806 pulls the other way and is refused
-  # with it: the County "shall grant" up to 50 percent off a side or rear yard
-  # and 25 percent off a front one where that is what it takes to comply, which
-  # in LR-5 and LR-7 means a front yard down to 15 feet, a rear to 7.5 and a
-  # side to 3. The two are one rule -- a constraint and the relief that pays
-  # for it -- and encoding either alone would be worse than encoding neither.
-  # Not a data gap: the pipeline knows each lot's shape and orientation. It is
-  # a gap in what a Value can say.
+  # ENCODED 2026-11-30 (cards-mult): 39.4801, the maximum shade point height
+  # standard, was refused here until a value form could name a side by
+  # compass; setback_north_ft, cut per lot line by bearing, is that form, and
+  # it now stands in LR5, LR7 and LR10 at 20 ft (see the zones). 39.4799 says
+  # who it reaches: "MCC 39.4790 through 39.4813 applies to an application for
+  # a building permit for all structures in LR-10, LR-7, LR-5 zones". Not lot
+  # creation and not detached houses -- all structures, which is 182 lots
+  # here. The formula, H=[(2xSRL)-N+150]/5, with SRL the distance from the
+  # shade point to the NORTHERN lot line and N the north-south lot dimension
+  # capped at 90 feet, solved for the 20 ft pod on a lot 90 feet or more north
+  # to south, asks the shade point to stand 20 feet off the north line.
+  # NOT ENCODED, and declined as relief: 39.4806, where the County "shall
+  # grant" up to 50 percent off a side or rear yard and 25 percent off a front
+  # one where that is what it takes to comply -- in LR-5 and LR-7 a front yard
+  # down to 15 feet, a rear to 7.5 and a side to 3. Taking the constraint
+  # without the relief that pays for it errs strict, never loose, which is the
+  # side a screen may err on; the earlier view here, that the two must go in
+  # together, was written while the constraint had nowhere to go.
   # (or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479,L501-L530)
   #
   # MEASURED (2026-11-29, FOLLOWUPS 232), no longer a refusal: 39.4782(E), a
@@ -3397,6 +3579,28 @@ zones:
       refuses the pod because it is a farm, and a UF-20 parcel refuses it
       because the county has not rezoned it yet. Four lots today.
   LR5:
+    # MCC 39.4801(A), the maximum shade point height (cards-mult 2026-11-30;
+    # it was refused while no value form could name a side by compass, and
+    # setback_north_ft, cut per lot line by bearing, is that form).
+    # 39.4799 applies it to a building permit for "all structures" in LR-10,
+    # LR-7 and LR-5. H=[(2xSRL)-N+150]/5 solved for the shade reduction line:
+    # SRL = (5H + N - 150)/2, with N the north-south lot dimension taken at no
+    # more than 90 ft. At the 20 ft design height (flats/rules/fields.py
+    # DESIGN_HEIGHT_FT; the flat roof's north edge is the shade point) and
+    # N = 90 that is 20 ft from the northern lot line. Held at 20 on every
+    # lot: a lot shallower than 90 ft north-south owes less ((N - 50)/2, none
+    # at 50 ft), which N nothing here measures, so the check errs strict
+    # there. Declined, conservatively: the one foot per foot of rear-grade
+    # rise, the (B) performance option (a shading study of the neighbours'
+    # south glazing), the 39.4802 exemptions and 39.4803 adjustments the
+    # Planning Director grants on a showing (existing shade, a steep slope
+    # away from south, under 20 sq ft of south glazing next door), and the
+    # 39.4806 yard adjustments that would pay part of it back.
+    setback_north_ft:
+      value: 20
+      cite: MCC 39.4801(A), maximum shade point height H=[(2xSRL)-N+150]/5, N capped at 90 ft, Table A row 20 ft SRL under 90-100+ ft N prints 20; applied to all structures in LR-10, LR-7 and LR-5 by 39.4799
+      quote: "or/multnomah/_unincorporated/39/39.4801.txt#L1-L6,L13,L24,L28-L31"
+      via: "or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479"
     section: ["39.lr-5"]
     cite_default:
       cite: MCC 39.4820 (Uses), 39.4826(C) (Conditional Uses), 39.4828 (Multiplex
@@ -3659,6 +3863,28 @@ zones:
       preemption, where it will reach LR-5, LR-7 and LR-10 together. Fetch the
       statute before signing anything in any of the three.
   LR10:
+    # MCC 39.4801(A), the maximum shade point height (cards-mult 2026-11-30;
+    # it was refused while no value form could name a side by compass, and
+    # setback_north_ft, cut per lot line by bearing, is that form).
+    # 39.4799 applies it to a building permit for "all structures" in LR-10,
+    # LR-7 and LR-5. H=[(2xSRL)-N+150]/5 solved for the shade reduction line:
+    # SRL = (5H + N - 150)/2, with N the north-south lot dimension taken at no
+    # more than 90 ft. At the 20 ft design height (flats/rules/fields.py
+    # DESIGN_HEIGHT_FT; the flat roof's north edge is the shade point) and
+    # N = 90 that is 20 ft from the northern lot line. Held at 20 on every
+    # lot: a lot shallower than 90 ft north-south owes less ((N - 50)/2, none
+    # at 50 ft), which N nothing here measures, so the check errs strict
+    # there. Declined, conservatively: the one foot per foot of rear-grade
+    # rise, the (B) performance option (a shading study of the neighbours'
+    # south glazing), the 39.4802 exemptions and 39.4803 adjustments the
+    # Planning Director grants on a showing (existing shade, a steep slope
+    # away from south, under 20 sq ft of south glazing next door), and the
+    # 39.4806 yard adjustments that would pay part of it back.
+    setback_north_ft:
+      value: 20
+      cite: MCC 39.4801(A), maximum shade point height H=[(2xSRL)-N+150]/5, N capped at 90 ft, Table A row 20 ft SRL under 90-100+ ft N prints 20; applied to all structures in LR-10, LR-7 and LR-5 by 39.4799
+      quote: "or/multnomah/_unincorporated/39/39.4801.txt#L1-L6,L13,L24,L28-L31"
+      via: "or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479"
     section: ["39.lr-10"]
     cite_default:
       cite: MCC 39.4870 (Uses), 39.4872(A) (Primary Uses), 39.4876 (Conditional Uses)
@@ -4064,6 +4290,25 @@ zones:
       rules a geometry layer could hold one day; they sit on a zone that
       refuses the building, so today they are a note.
   R10:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R10 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    # 33.110.210.B limits the ratio to lots under 10,000 sq ft in R10 and
+    # R20. Held on every lot anyway: at 10,000 sq ft the pod is 0.4, so the
+    # limb can never change a verdict.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R10 column; 33.110.210.B
+      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -4427,6 +4672,25 @@ zones:
           quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
           via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
   R20:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R20 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    # 33.110.210.B limits the ratio to lots under 10,000 sq ft in R10 and
+    # R20. Held on every lot anyway: at 10,000 sq ft the pod is 0.4, so the
+    # limb can never change a verdict.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R20 column; 33.110.210.B
+      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
     entrance_faces_street:
       value: not_required
       cite: "Portland Zoning Code 33.110.230.B.1 as Multnomah applies it: the main entrance standards apply in the R10 through R2.5 zones (FOLLOWUPS 153)"
@@ -5041,6 +5305,22 @@ zones:
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
         quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
   R5:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.8 to 1 in R5 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    max_far:
+      value: 0.8
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R5 column; 33.110.210.B
+      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -5429,6 +5709,22 @@ zones:
       and LR-7 asks 20,000. Thirteen lots carry the label, which is small
       enough that the number matters less than the fact that it was read.
   R7:
+    # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
+    # 0.7 to 1 in R7 (cards-mult, 2026-11-30: found reading the 33.110 card
+    # whole; no R zone of this layer held a maximum FAR before). 33.110.210.B:
+    # it applies to all buildings on the lot, and adjustments to it are
+    # prohibited. Footnote [3]'s extra FAR is the affordable-fourplex option
+    # of 33.110.265.F (half the units at 60 percent of median income) and
+    # 33.110.210.D's bonuses are affordability or a kept house: earned, so
+    # declined by the conservative default. The screen counts the pod at
+    # 4,000 sq ft (two 2,000 sq ft storeys); 33.110.210.C.2 counts a
+    # stairwell on one level only, so the true figure is a little lower and
+    # the check errs strict by that much at the line.
+    max_far:
+      value: 0.7
+      cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R7 column; 33.110.210.B
+      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
+      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -5804,6 +6100,28 @@ zones:
           quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
           via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
   LR7:
+    # MCC 39.4801(A), the maximum shade point height (cards-mult 2026-11-30;
+    # it was refused while no value form could name a side by compass, and
+    # setback_north_ft, cut per lot line by bearing, is that form).
+    # 39.4799 applies it to a building permit for "all structures" in LR-10,
+    # LR-7 and LR-5. H=[(2xSRL)-N+150]/5 solved for the shade reduction line:
+    # SRL = (5H + N - 150)/2, with N the north-south lot dimension taken at no
+    # more than 90 ft. At the 20 ft design height (flats/rules/fields.py
+    # DESIGN_HEIGHT_FT; the flat roof's north edge is the shade point) and
+    # N = 90 that is 20 ft from the northern lot line. Held at 20 on every
+    # lot: a lot shallower than 90 ft north-south owes less ((N - 50)/2, none
+    # at 50 ft), which N nothing here measures, so the check errs strict
+    # there. Declined, conservatively: the one foot per foot of rear-grade
+    # rise, the (B) performance option (a shading study of the neighbours'
+    # south glazing), the 39.4802 exemptions and 39.4803 adjustments the
+    # Planning Director grants on a showing (existing shade, a steep slope
+    # away from south, under 20 sq ft of south glazing next door), and the
+    # 39.4806 yard adjustments that would pay part of it back.
+    setback_north_ft:
+      value: 20
+      cite: MCC 39.4801(A), maximum shade point height H=[(2xSRL)-N+150]/5, N capped at 90 ft, Table A row 20 ft SRL under 90-100+ ft N prints 20; applied to all structures in LR-10, LR-7 and LR-5 by 39.4799
+      quote: "or/multnomah/_unincorporated/39/39.4801.txt#L1-L6,L13,L24,L28-L31"
+      via: "or/multnomah/_unincorporated/39.urban-ldr-general.txt#L474-L479"
     cite_default:
       cite: MCC 39.4848, 39.4856 (conditional uses), 39.4862 (S-1 2023) + OAR 660-046 Exhibit B Large Cities Model Code §B; OAR 660-046-0010/-0020
       url: https://multco.us/file/chapter_39_-_zoning_code/download
