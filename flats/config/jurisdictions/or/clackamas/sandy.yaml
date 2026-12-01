@@ -80,6 +80,45 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 
+readings:
+  "17.34.50.txt#17.34.50":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L14 (not the pod): alley lot size reduction; loosens.
+    fingerprint: b1d1d751167618f1
+
+  "17.36.50.txt#17.36.50":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L14 (not the pod): alley lot size reduction; loosens.
+    fingerprint: b1d1d751167618f1
+  "17.66.50.txt#17.66.50":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L11 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: b6aa937ae0cefb51
+  "17.86.20.txt#17.86.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L24 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 1a25e67254afd248
+  "17.98.170.txt#17.98.170":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7 (not the pod): landscaping, screening, park structures, carpool.
+    fingerprint: f81b52e04d5fff17
 code:
 # Sandy Development Code (Title 17 of the Sandy Municipal Code), the
 # city's adopted code as Municode publishes it (Supplement 5, through

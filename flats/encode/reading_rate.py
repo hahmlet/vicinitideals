@@ -139,6 +139,13 @@ SPECS: tuple[Spec, ...] = (
         flagged=_is("binds", "yes"),
     ),
     Spec(
+        stem="missed_reading_2026_11_30",
+        asks="completeness",
+        subject="measures written in words beside screened fields (FOLLOWUPS 240)",
+        scored=_isnt("verdict", ""),
+        flagged=_is("verdict", "missed"),
+    ),
+    Spec(
         stem="chapter_reading_2026_09_08",
         asks="completeness",
         subject="whole sections nobody had quoted",

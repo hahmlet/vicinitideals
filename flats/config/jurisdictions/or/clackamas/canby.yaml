@@ -37,6 +37,30 @@ ingest:
   zoning_layer: zoning_canby
   zone_field: ZONE
   strip_lowercase_suffix: false
+readings:
+  "cmc.16.08.110.txt#16.08.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7,9,11,15,19,25 (not the pod): names another use, structure or element
+      (accessory, fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: e1ae5866f81a382c
+
+  "cmc.16.08.030.txt#16.08.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): zone boundary rule.
+    fingerprint: 7fb7be26f3c13356
+  "cmc.16.50.060.txt#16.50.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L5 (not the pod): conditional height increase; loosens.
+    fingerprint: a728a4907e01b403
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section

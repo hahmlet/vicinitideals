@@ -715,6 +715,28 @@ readings:
       at 5,000 square feet of floor area per building. Industrial land and commercial floorplates.
       Fairview writes closed lists and this table has no row a four-unit dwelling could stand on.
     fingerprint: a6c2d56c584515d9
+  "19.65.100.txt#19.65.100":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L27,83 (not the pod): structured / underground garage entrances; the pod
+      has none.
+    fingerprint: 1abbf5289682036a
+  "19.120.040.txt#19.120.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L40 (not the pod): garage side setback relief; loosens.
+    fingerprint: b4ab537810705ebd
+  "19.30.030.txt#19.30.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L282 (not the pod): permits a projection or option; loosens, never binds.
+    fingerprint: 977ccaadb7fbf7ce
 crossrefs:
   "19.170":
     outcome: other_path

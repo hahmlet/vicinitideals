@@ -38,8 +38,10 @@ readings:
       line at five units and putting a four-unit building on the small side of it. The heights
       themselves are fence, hedge and wall heights, repeated in the illustrated summary at the end
       of the section, and none of them is a building height or anything this screen places.
-    fingerprint: f779ad4ba754b4e9
-
+      FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers written in
+      words; the new lines read: L15628,15630,15633,15649,15672,15680 (not the pod): fences and
+      walls. The earlier reading stands for the rest.
+    fingerprint: 446b6956d6e280db
   "17.zoning.txt#17.04.1340":
     queue: missed
     outcome: not_here
@@ -57,8 +59,11 @@ readings:
       units per acre, for projects containing affordable units restricted to households at or
       below a stated share of area median income. Reading a bonus can only ever let more building
       through than the base standard does, so leaving it unencoded refuses land the city would
-      allow rather than the reverse, and the pod is four units in any case.
-    fingerprint: 8bad2abdafcd22b4
+      allow rather than the reverse, and the pod is four units in any case. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L4648,4653 (not the pod): density bonus; an option. The earlier reading stands
+      for the rest.
+    fingerprint: e1bb617884e761e2
   "17.zoning.txt#17.24.050":
     queue: missed
     outcome: not_here
@@ -73,8 +78,11 @@ readings:
       already recorded in this file: the district admits residential by reference and then caps
       ground-floor residential floor space at half the non-residential floor space on site, which
       no field in this model can hold. The standard is also confined to one concept-plan area,
-      which is a geography nothing here measures.
-    fingerprint: 8427edf10bab41b8
+      which is a geography nothing here measures. FOLLOWUPS 240 (2026-11-30): the card moved
+      because the reader now sees numbers written in words; the new lines read:
+      L6692,6693,6694,6695,6696 (not the pod): Thimble Creek NC: quadplex not permitted. The
+      earlier reading stands for the rest.
+    fingerprint: abab5ba95bb32cc0
   "17.zoning.txt#17.16.070":
     queue: condition
     outcome: never
@@ -84,8 +92,11 @@ readings:
       limited footprint arranged round a common courtyard -- and this project places four attached
       units on a single footprint, which is a different type with its own rows in the same
       chapter. The garage figure is doubly unreachable: the pod carries no garage, a ruling
-      already standing on this project.
-    fingerprint: 43db3bd844a56034
+      already standing on this project. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read:
+      L5500,5520,5567,5569,5570,5576,5630,5655,5656,5662,5665,5673,5674,5710 (not the pod):
+      cottage cluster standard. The earlier reading stands for the rest.
+    fingerprint: 6a34bf689c2b134b
   "16.12.streets.txt#16.12.016":
     queue: nofield
     outcome: other_stage
@@ -130,8 +141,11 @@ readings:
       mailing address garbled beneath it ("CityalO.ogooCly ii P.O Bc»l:3040", "t!25c.nr.,5t"). Not
       a standard, not even prose: the caption of a picture, captured because it contains the word
       feet. Filed to the extractor list, and the surrounding garbage is the corroboration -- a
-      page whose address block came through as line noise was never text to begin with.
-    fingerprint: 2fa5e1a5476bf815
+      page whose address block came through as line noise was never text to begin with. FOLLOWUPS
+      240 (2026-11-30): the card moved because the reader now sees numbers written in words; the
+      new lines read: L4973,4980 (not the pod): garage door design elements; the pod has no
+      garage. The earlier reading stands for the rest.
+    fingerprint: 8062207ebb2d1260
   "17.zoning.txt#17.04.1115":
     queue: nofield
     outcome: other_building
@@ -226,8 +240,11 @@ readings:
       dwellings to the acre, for buildings LEED-certified at any level. Bought with a
       certification, capped as a maximum, and expressed as density -- three separate reasons this
       screen cannot use it. The conservative default in this corpus declines earned relaxations
-      throughout, and this is the clearest kind: a number a developer buys.
-    fingerprint: 51165ed426c8e682
+      throughout, and this is the clearest kind: a number a developer buys. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L4688,4725 (not the pod): Thimble Creek density/energy bonus; an option. The
+      earlier reading stands for the rest.
+    fingerprint: 3a5948910f5b0cc9
   "17.zoning.txt#17.14.080":
     queue: nofield
     outcome: design
@@ -252,8 +269,10 @@ readings:
       example itself -- a twenty-five-foot elevation needs 12.5 feet of glass. Also a limit on
       single panes over ten feet wide. This is the facade, drawn rather than dimensioned by land,
       and it is the same standard 17.62.055 states at sixty percent for a different district. A
-      window takes no ground.
-    fingerprint: 01b555172d36c3ff
+      window takes no ground. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now
+      sees numbers written in words; the new lines read: L5946 (not the pod): live/work dwelling.
+      The earlier reading stands for the rest.
+    fingerprint: 87fcfe9ef6522cef
   "17.zoning.txt#17.4":
     queue: nofield
     outcome: other_stage
@@ -282,8 +301,11 @@ readings:
       the zero-foot setback is only allowed on townhouses. Arriving under the key 17.41.110, which
       is the next section's number: the sectioner's nearest-heading-above rule again. Same ruling
       as its sibling table and for the same reason -- these are reductions bought with a dedicated
-      tree tract at subdivision, and townhouse rows besides.
-    fingerprint: 3b40d3a402dd20ba
+      tree tract at subdivision, and townhouse rows besides. FOLLOWUPS 240 (2026-11-30): the card
+      moved because the reader now sees numbers written in words; the new lines read: L9703 (not
+      the pod): tree covenant setback adjustment; loosens. The earlier reading stands for the
+      rest.
+    fingerprint: ec73ffa5ffb7f596
   "17.zoning.txt#17.49.110":
     queue: nofield
     outcome: other_building
@@ -344,8 +366,158 @@ readings:
       The sixty-percent version of the same transparency standard 17.20.040 states at fifty --
       windows measured in linear feet between 3.5 and 6 feet above the ground, with the code
       working the example on a hundred-foot elevation. The facade again. Two districts, two
-      percentages, one kind of standard, and neither takes ground from a lot.
-    fingerprint: 9d0cce7cbdf30a67
+      percentages, one kind of standard, and neither takes ground from a lot. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L6644 (not the pod): NC: quadplex not permitted; L7923,7925 (held): MUD downtown
+      sub-district: held (min height 2 stories / 25 ft, coverage 90, height 58); L8489,8490 (not
+      the pod): GI/CI: quadplex not permitted; L17537,17574,17576,17586,17655,17706,17707 (not the
+      pod): institutional/office/multi-family/retail design (multi-family is five or more,
+      17.04.780). The earlier reading stands for the rest.
+    fingerprint: 0beee1d1ae5066e6
+  "17.zoning.txt#17.80":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L19656,19659,19662,19666,19669,19670 (not the pod): telecommunication
+      towers.
+    fingerprint: 39cda6cffaa2d6ac
+  "17.zoning.txt#17.62.057":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L17789,17810,17813,17814,17815 (not the pod): multi-family usable open
+      space (multi-family is five or more units, 17.04.780).
+    fingerprint: a77bd7d7f0aec78b
+  "17.zoning.txt#17.24.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L6616,6623,6624,6625 (not the pod): NC: quadplex not permitted.
+    fingerprint: 7f15533caffdbc62
+  "17.zoning.txt#17.31.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7411,7418,7420 (not the pod): MUE: quadplex not permitted.
+    fingerprint: 5f96e3f2bfd32a16
+  "16.12.026.txt#16.12.026":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L4,5 (not the pod): street design (alley corner radius, streets).
+    fingerprint: ae2ac87369176d91
+  "17.zoning.txt#17.04.750":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2324,2327 (not the pod): definition text (17.04).
+    fingerprint: 1593ac4982a7c6bb
+  "17.zoning.txt#17.31.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7403,7407 (not the pod): MUE: quadplex not permitted.
+    fingerprint: 009d4e726d904623
+  "17.zoning.txt#17.34.060":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7858,7860 (held): MUD dimensions: held stricter (rear 20, height 58) or
+      the standalone-residential exemption from maximum setbacks.
+    fingerprint: b1da81283647cd95
+  "17.zoning.txt#17.35.010":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7969,7971 (held): MUD downtown sub-district: held (min height 2 stories
+      / 25 ft, coverage 90, height 58).
+    fingerprint: 64517ce690bbbad6
+  "16.12.011.txt#16.12.011":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): street design (alley corner radius, streets).
+    fingerprint: 1e94c653083297fc
+  "17.zoning.txt#17.04.083":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L980 (not the pod): definition text (17.04).
+    fingerprint: 17b737e148fd0935
+  "17.zoning.txt#17.04.1090":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3020 (not the pod): definition text (17.04).
+    fingerprint: fcec1b7ad19cb976
+  "17.zoning.txt#17.04.260":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L1279 (not the pod): definition text (17.04).
+    fingerprint: 5ddb67ce9c87cd01
+  "17.zoning.txt#17.04.261":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L1289 (not the pod): definition text (17.04).
+    fingerprint: b9958015d7e56592
+  "17.zoning.txt#17.04.670":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2087 (not the pod): definition text (17.04).
+    fingerprint: 03edf33054641733
+  "17.zoning.txt#17.21.090":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L6294 (not the pod): garages and accessory structures.
+    fingerprint: 870ba88b40f68957
+  "17.zoning.txt#17.29.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L6997 (not the pod): MUC use list share.
+    fingerprint: c6b421006c24a73a
+  "17.zoning.txt#17.29.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7184 (not the pod): MUC FAR for commercial buildings.
+    fingerprint: e7f04cffe315dd43
+  "17.zoning.txt#17.52.015":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L14870 (not the pod): parking adjustment procedure.
+    fingerprint: f1a2136cb8d49808
+  "17.zoning.txt#17.62.090":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L18195 (not the pod): implementation.
+    fingerprint: 9cddac89926d6cc8
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).

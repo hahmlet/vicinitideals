@@ -81,8 +81,11 @@ readings:
       seventy percent of the single-family building permits may issue before the other housing
       types are finished. That is a phasing plan for a developer building a neighbourhood. This
       project screens whether one pod fits one existing lot, so the relaxation is unavailable and
-      the conditions are unmeasurable, and both facts point the same way.
-    fingerprint: 846db3e14eb45ff8
+      the conditions are unmeasurable, and both facts point the same way. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L9,14 (not the pod): land division open space on a plat. The earlier reading
+      stands for the rest.
+    fingerprint: a72742eae36583d7
   "36.420.txt#36.420":
     queue: chapter
     outcome: nothing_here
@@ -135,8 +138,11 @@ readings:
       and this screen never asks how many units fit an acre -- it asks whether one pod fits one
       lot, and measures lot area, setbacks, coverage and the court. Recorded because seven cities
       in this corpus define net acre seven ways, and this is the one that also defines it two ways
-      within itself.
-    fingerprint: 63d895321c998a79
+      within itself. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L71 (not the pod): names another use,
+      structure or element (accessory, fence, sign, landscaping, cottage, commercial and the
+      like). The earlier reading stands for the rest.
+    fingerprint: 3f7c625907fb9189
   "40.320.txt#40.320":
     queue: nofield
     outcome: other_building
@@ -145,8 +151,11 @@ readings:
       square feet" -- a minimum floor area for a manufactured home placed on a lot, in the section
       of additional standards written for that one housing type. A factory-built four-unit
       attached townhome is not a manufactured home in this code's vocabulary, and a minimum
-      enclosed area for a single dwelling is not a dimension of land.
-    fingerprint: 26cad2023d891c7c
+      enclosed area for a single dwelling is not a dimension of land. FOLLOWUPS 240 (2026-11-30):
+      the card moved because the reader now sees numbers written in words; the new lines read: L11
+      (not the pod): names another use, structure or element (accessory, fence, sign, landscaping,
+      cottage, commercial and the like). The earlier reading stands for the rest.
+    fingerprint: d383fc7cc968f6ab
   "41.210.txt#41.210":
     queue: nofield
     outcome: other_building
@@ -331,8 +340,10 @@ readings:
       five-foot perimeter and the island area -- and what the section decides is what grows in and
       around a court whose size the stalls and aisle already fix. Its own exception also closes
       the interesting case: none of it applies where parking areas on separate lots adjoin and
-      connect.
-    fingerprint: 509b022d44c758af
+      connect. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers
+      written in words; the new lines read: L26 (not the pod): driveway landscaping for lots with
+      12 or more spaces. The earlier reading stands for the rest.
+    fingerprint: 5a6c2cf74ebde95d
   "40.300.txt#40.300":
     queue: missed
     outcome: not_here
@@ -442,8 +453,10 @@ readings:
       dwellings provide electrical service capacity for 20 percent of its off-street spaces --
       this building's four units are caught, but it is wiring in the stalls, not ground the
       building or the stalls need -- and 73C.030(13) applies only to parking areas of half an acre
-      or more, against four stalls here.
-    fingerprint: 33387378c501a473
+      or more, against four stalls here. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read: L22,32 (not the pod): carpool
+      share / landscape detail of larger parking lots. The earlier reading stands for the rest.
+    fingerprint: 2a6b69b24d04c03e
   "40.200.txt#40.200":
     queue: missed
     outcome: not_here
@@ -514,6 +527,62 @@ readings:
       green. Surfaced 2026-10-23 when the readable text joined the sentence the printed lines
       split.
     fingerprint: 9d414b7a3a727e69
+  "73C.050.txt#73C.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7,8,10 (not the pod): bicycle parking.
+    fingerprint: ba0285d79dd29eae
+  "40.310.txt#40.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "41.310.txt#41.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "42.310.txt#42.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "43.310.txt#43.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "44.310.txt#44.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "49.310.txt#49.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "75.access-management.txt#75":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L120 (not the pod): clear zone vertical band.
+    fingerprint: 2b6b49a90d4f2243
 crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":

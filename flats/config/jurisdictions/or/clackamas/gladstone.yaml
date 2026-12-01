@@ -44,8 +44,10 @@ readings:
       chapter, so this ruling and the R-5 one are the same reading. Re-fetched from eCode360 on
       2026-11-29 (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the
       words are unchanged and only the list labels and typography print differently, so this
-      ruling stands.
-    fingerprint: c81b082283ab6250
+      ruling stands. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L28 (not the pod): cottage cluster standard.
+      The earlier reading stands for the rest.
+    fingerprint: 42258ef4e1ca27fc
   "17.12.055.txt#17.12.055":
     queue: missed
     outcome: not_here
@@ -56,7 +58,10 @@ readings:
       not place, so no number in it reaches the pod. Re-fetched from eCode360 on 2026-11-29
       (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the words are
       unchanged and only the list labels and typography print differently, so this ruling stands.
-    fingerprint: c81b082283ab6250
+      FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers written in
+      words; the new lines read: L28 (not the pod): cottage cluster standard. The earlier reading
+      stands for the rest.
+    fingerprint: 42258ef4e1ca27fc
   "17.48.050.txt#17.48.050":
     queue: missed
     outcome: not_here
@@ -72,8 +77,11 @@ readings:
       entrance and the covering rule, which are placement rules for a facility that takes no site
       area of its own. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared word
       for word with the codepublishing copy: the words are unchanged and only the list labels and
-      typography print differently, so this ruling stands.
-    fingerprint: 4ef75066177436dc
+      typography print differently, so this ruling stands. FOLLOWUPS 240 (2026-11-30): the card
+      moved because the reader now sees numbers written in words; the new lines read: L22,87,88
+      (not the pod): names another use, structure or element (accessory, fence, sign, landscaping,
+      cottage, commercial and the like). The earlier reading stands for the rest.
+    fingerprint: 75b2864c94555c62
   "17.10.050.txt#17.10.050":
     queue: missed
     outcome: duplicate
@@ -127,8 +135,10 @@ readings:
       residential chapter, so this is the same reading as the R-5 card. Re-fetched from eCode360
       on 2026-11-29 (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the
       words are unchanged and only the list labels and typography print differently, so this
-      ruling stands.
-    fingerprint: 53c89c95de3bf7cf
+      ruling stands. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L120 (not the pod): cottage cluster parking.
+      The earlier reading stands for the rest.
+    fingerprint: 2e9c66eed150225b
   "17.12.065.txt#17.12.065":
     queue: missed
     outcome: not_here
@@ -139,8 +149,10 @@ readings:
       place, and a garage this project has ruled the pod does not carry. Re-fetched from eCode360
       on 2026-11-29 (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the
       words are unchanged and only the list labels and typography print differently, so this
-      ruling stands.
-    fingerprint: 53c89c95de3bf7cf
+      ruling stands. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L120 (not the pod): cottage cluster parking.
+      The earlier reading stands for the rest.
+    fingerprint: 2e9c66eed150225b
   "17.10.060.txt#17.10.060":
     queue: condition
     outcome: never
@@ -281,8 +293,10 @@ readings:
       is the reason this card is closed with a sentence rather than a shrug. Re-fetched from
       eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared word for word with the codepublishing
       copy: the words are unchanged and its table now prints one row to a line, with the same
-      figures, so this ruling stands.
-    fingerprint: 82c3614ecc3543c4
+      figures, so this ruling stands. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read: L104 (not the pod): HCA
+      disturbance area for public parks. The earlier reading stands for the rest.
+    fingerprint: 1f5f8ed0cb20337f
   # 17.27.020(5): Map 12 is "a reference" and "there may be water features not
   # shown on the map that require protection pursuant to the text" (17.27.wq.txt#L112-L120);
   # a wetland not on Map 12 that meets the criteria is added (#L602). Since 2026-11-30
@@ -316,7 +330,11 @@ readings:
       in was read on 2026-09-03; nothing else on this card. Re-fetched from eCode360 on 2026-11-29
       (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the words are
       unchanged and only the list labels and typography print differently, so this ruling stands.
-    fingerprint: 6dbc78cdef91f519
+      FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers written in
+      words; the new lines read: L270 (not the pod): names another use, structure or element
+      (accessory, fence, sign, landscaping, cottage, commercial and the like). The earlier reading
+      stands for the rest.
+    fingerprint: 08ab62d1a1443b61
   "17.10.030.txt#17.10.030":
     queue: nofield
     outcome: other_building
@@ -332,8 +350,11 @@ readings:
       design details. An ADU is a different building and this pod has no garage, which is a ruling
       on the record. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared word for
       word with the codepublishing copy: the words are unchanged and only the list labels and
-      typography print differently, so this ruling stands.
-    fingerprint: e6f0c0d13692cf41
+      typography print differently, so this ruling stands. FOLLOWUPS 240 (2026-11-30): the card
+      moved because the reader now sees numbers written in words; the new lines read:
+      L31,47,64,75,79,150,151 (not the pod): setback exception for small structures or ponds,
+      decks; loosens or other structures. The earlier reading stands for the rest.
+    fingerprint: df2368840748066f
   "17.12.030.txt#17.12.030":
     queue: nofield
     outcome: other_building
@@ -345,8 +366,11 @@ readings:
       carports by its own opening sentence, and R-5's primary yards are encoded from their own
       row. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared word for word with
       the codepublishing copy: the words are unchanged and only the list labels and typography
-      print differently, so this ruling stands.
-    fingerprint: 88ec5b3c8ccef2e1
+      print differently, so this ruling stands. FOLLOWUPS 240 (2026-11-30): the card moved because
+      the reader now sees numbers written in words; the new lines read: L56,67,71,142,143 (not the
+      pod): setback exception for small structures or ponds, decks; loosens or other structures.
+      The earlier reading stands for the rest.
+    fingerprint: 6fbdae88129026f4
   "17.48.030.txt#17.48.030":
     queue: nofield
     outcome: other_building
@@ -395,6 +419,45 @@ readings:
       (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the words are
       unchanged and only the list labels and typography print differently, so this ruling stands.
     fingerprint: b14914b600b03bae
+  "17.18.060.txt#17.18.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L21 (held): parking 5 ft from lot lines: held by
+      parking_lot_line_buffer_ft 5 / parking_street_setback_ft 5 (17.48.040); L54,58 (not the
+      pod): fence and wall heights.
+    fingerprint: 048083f08a0267b9
+  "17.29.100.txt#17.29.100":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L186,257 (not the pod): flood: open space uses / crawlspace.
+    fingerprint: 41c9cda5cc464f06
+  "17.16.050.txt#17.16.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L17 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: f76bd71ab0bc5cca
+  "17.18.050.txt#17.18.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L13 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 2a428870702359a4
+  "17.29.060.txt#17.29.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L71 (not the pod): fence and wall heights.
+    fingerprint: 052be9d4ec1eac76
 definitions:
   # "'Corner lot' means the total area of a lot abutting on two or more streets,
   # other than an alley, at their intersection."

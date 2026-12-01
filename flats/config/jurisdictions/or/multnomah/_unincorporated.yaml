@@ -265,7 +265,10 @@ readings:
       floor, an optional setback-for-height trade under 33.110.220.D, and an explicit "may".
       Written out separately because two layers are two decisions, and a ruling that closed both
       from one reading would be a ruling nobody could check against the second layer's own text.
-    fingerprint: ffbf1c5a32d072cf
+      FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers written in
+      words; the new lines read: L548 (not the pod): carpool share / height-limit exemption
+      detail; not a standard the pod meets or misses. The earlier reading stands for the rest.
+    fingerprint: 51b1323c9e9c5712
   "33.110.txt#33.110":
     queue: condition
     outcome: cant_tell
@@ -361,8 +364,11 @@ readings:
       reads as binding when a card shows the rungs without the door. The carpool half at A and B
       reaches 20 or more spaces. Even had it applied, electrical conduit adjacent to a stall is a
       cost and a trade, not a dimension: it takes no land the pod or its court needs and no
-      verdict in this screen turns on it.
-    fingerprint: 17e08dd73a66565d
+      verdict in this screen turns on it. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read: L79 (not the pod): carpool
+      share / height-limit exemption detail; not a standard the pod meets or misses. The earlier
+      reading stands for the rest.
+    fingerprint: 28a45baf8cb2cba6
   "33.266.txt#33.266.115":
     queue: chapter
     outcome: nothing_here
@@ -1326,6 +1332,14 @@ readings:
       no-garage ruling disposes of it. Unused stall geometries and a clearance, on a section whose
       binding numbers are already held.
     fingerprint: 752921a503f6891a
+  "33.110.txt#33.110.245":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L890 (not the pod): carpool share / height-limit exemption detail; not a
+      standard the pod meets or misses.
+    fingerprint: 1e53182878140293
 definitions:
   # "Lot (Corner) - A lot which occupies an interior angle of less than 135
   # degrees, formed by the intersection of two streets or a street and an
