@@ -199,6 +199,7 @@ _LABELS: dict[str, str] = {
     "setback_side_total_ft": "combined side setbacks",
     "setback_side_larger_ft": "larger of two unequal side setbacks",
     "setback_side_max_ft": "max. side setback",
+    "setback_street_side_max_ft": "max. corner side yard (street side) setback",
     "setback_street_side_ft": "corner side yard (street side) setback",
     "setback_alley_side_ft": "alley-side setback",
     "setback_street_off_corridor_ft": "street setback off a mapped corridor",
@@ -619,6 +620,23 @@ _F: tuple[FieldDef, ...] = (
         "Gresham DRL and Fairview base zones impose these.",
         True,
         "max_front_setback",
+    ),
+    FieldDef(
+        "setback_street_side_max_ft",
+        "length_ft",
+        "MAXIMUM corner side yard: the farthest the building may stand from "
+        "the side lot line abutting a street on a corner lot. Oregon City "
+        "17.29.060.G.3, MUC-2, \"Corner side yard abutting street: Twenty "
+        "feet\" (17.zoning.txt#L7162); a corner side yard's width is \"the "
+        "minimum distance from the side lot line abutting the street to the "
+        "main building\" (17.04.1530, #L3871-L3875), so the drawn building's "
+        "NEAREST point is measured. Read on the streets the maximum front "
+        "setback measures (`LotFacts.front_max_streets`): with one front "
+        "named, every other street; with none or several, every street. "
+        "Within it passes; beyond it, a corner with one street measured, or "
+        "nothing drawn, is held out of GREEN (MEASURE-STREET-SIDE-MAX), never "
+        "failed. Absent, no street-side maximum.",
+        True,
     ),
     FieldDef(
         "setback_front_max_streets",
@@ -2658,6 +2676,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "setback_side_larger_ft",
         # One city states a maximum side setback (Hillsboro SCR-MD, SCR-HD, SCR-DNC).
         "setback_side_max_ft",
+        # One zone states a maximum corner side yard (Oregon City MUC-2).
+        "setback_street_side_max_ft",
         "setback_front_max_ft",
         "setback_front_max_streets",
         "setback_front_max_facade_pct",

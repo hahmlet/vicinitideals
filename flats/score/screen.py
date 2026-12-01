@@ -809,6 +809,7 @@ CHECK_FIELD: dict[str, str] = {
     "building_frontage_other_share": "building_frontage_other_pct",
     "front_setback_max_ft": "setback_front_max_ft",
     "side_setback_max_ft": "setback_side_max_ft",
+    "street_side_setback_max_ft": "setback_street_side_max_ft",
     "wall_opening_gap_ft": "wall_opening_min_ft",
     "front_porch_gap_ft": "front_porch_within_ft",
     "front_porch_sqft": "front_porch_min_sqft",
@@ -1077,6 +1078,16 @@ FRONT_MAX_STREET = "front_max_street"
 #: Joins ``_checks``'s ``unmeasured``, so it reports as ``FACT_UNOBSERVED``.
 SIDE_MAX = "side_setback_max_ft"
 SIDE_MAX_BOTH = "side_max_both"
+#: The drawn building against a stated maximum corner side yard
+#: (``setback_street_side_max_ft``; Oregon City MUC-2, 17.29.060.G.3,
+#: or/clackamas/oregon-city/17.zoning.txt#L7162). The check's name, and the
+#: one quantity that holds a lot out of GREEN without failing it:
+#: ``STREET_SIDE_MAX_HELD``, the building's nearest point stands beyond the
+#: maximum from a street the code may call the corner side, a corner lot had
+#: one street measured, or nothing was drawn to measure. Joins ``_checks``'s
+#: ``unmeasured``, so it reports as ``FACT_UNOBSERVED``.
+STREET_SIDE_MAX = "street_side_setback_max_ft"
+STREET_SIDE_MAX_HELD = "street_side_max"
 #: Feet past the maximum a drawn building may stand and still be read as
 #: within it: the raster the drawing stands the building on is cut in
 #: half-foot cells (:data:`flats.fit.raster.GRID_FT`) and keeps a building
@@ -3002,6 +3013,8 @@ def _checks(
     )
     # Each side wall against a stated maximum side setback (FOLLOWUPS 170).
     _side_max(rules, lot, check, unchecked, unmeasured)
+    # The building's nearest point against a stated maximum corner side yard.
+    _street_side_max(rules, lot, check, unchecked, unmeasured)
     # Glass on every non-street wall, and no wall that close to a side or
     # rear lot line (FOLLOWUPS 186).
     _wall_openings(rules, lot, check, unchecked, unmeasured)
@@ -4994,6 +5007,57 @@ def _side_max(
     unmeasured.add(SIDE_MAX_BOTH)
 
 
+def _street_side_max(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    check: Callable[..., None],
+    unchecked: list[str],
+    unmeasured: set[str],
+) -> None:
+    """The drawn building against a stated maximum corner side yard
+    (``setback_street_side_max_ft``; Oregon City MUC-2, 17.29.060.G.3:
+    "Corner side yard abutting street: Twenty feet", 17.zoning.txt#L7162).
+
+    A corner side yard's width is "the minimum distance from the side lot
+    line abutting the street to the main building" (OCMC 17.04.1530,
+    17.zoning.txt#L3871-L3875), so the building's NEAREST point to the street
+    is what is held. Read on the streets the maximum front setback measures
+    (:attr:`LotFacts.front_max_streets`): with exactly one of them holding the
+    front lot line, every other one is a corner side street; with none or
+    several, any of them may be, and every one is held. Passes where each
+    held street is within the maximum (the raster's cell allowed, as
+    :func:`_side_max`). Anything else is :data:`STREET_SIDE_MAX_HELD`: held
+    out of GREEN, never failed -- the drawing was not placed to meet this, so
+    a miss on it does not prove no placement does. A lot with one street
+    owes none, unless it reads as a corner (``corner`` or
+    ``front_max_corner``): its second street went unmeasured, and it is held.
+    Nothing drawn, or no maximum front setback in the zone to measure the
+    streets by, is held too."""
+    cap = _pct(rules, "setback_street_side_max_ft")
+    if cap is None:
+        return
+    streets = lot.front_max_streets
+    if not streets:
+        unchecked.append(STREET_SIDE_MAX)
+        if lot.front_max_tried or _pct(rules, "setback_front_max_ft") is None:
+            unmeasured.add(STREET_SIDE_MAX_HELD)
+        return
+    if len(streets) < 2:
+        if lot.corner or lot.front_max_corner:
+            unchecked.append(STREET_SIDE_MAX)
+            unmeasured.add(STREET_SIDE_MAX_HELD)
+        return
+    fronts = [s for s in streets if s[0]]
+    owed = [s for s in streets if not s[0]] if len(fronts) == 1 else list(streets)
+    worst = max(near for _, near, _, _ in owed)
+    if worst <= cap + FRONT_MAX_DRAWN_TOL_FT:
+        # Within the raster's allowance reads as on the line.
+        check(STREET_SIDE_MAX, min(worst, cap), cap, is_maximum=True)
+        return
+    unchecked.append(STREET_SIDE_MAX)
+    unmeasured.add(STREET_SIDE_MAX_HELD)
+
+
 def _wall_openings(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -5705,6 +5769,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FRONT_MAX_DRAWN: "MEASURE-FRONT-MAX-DRAWN",
     FRONT_MAX_STREET: "MEASURE-FRONT-MAX-STREET",
     SIDE_MAX_BOTH: "MEASURE-SIDE-MAX-BOTH",
+    STREET_SIDE_MAX_HELD: "MEASURE-STREET-SIDE-MAX",
     WALL_OPENINGS_DRAWN: "MEASURE-WALL-OPENINGS",
     FRONT_PORCH_DRAWN: "MEASURE-FRONT-PORCH",
     ENTRANCE_TURNED: "ENTRANCE-TURNED",

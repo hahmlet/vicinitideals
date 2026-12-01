@@ -1329,10 +1329,10 @@ defaults:
   # single-family attached by 02.030 (attached units on separate lots, which
   # "may be further defined as a duplex, triplex, or quadplex"), so that path
   # is out; a quadplex on one lot is in.
-  # NOT ENCODED: (h)'s 10-foot strip at a street (FOLLOWUPS 146 round 4
-  # hand-off): it travels to the site plan through quadfit's footprints.yaml
-  # parking_street_setback, which this lane does not edit (cards-clack,
-  # 2026-11-30, listed for the coordinator).
+  # THE STREET STRIP, ENCODED 2026-11-30 (cards-clack-2) as
+  # parking_street_setback_ft below, and mirrored by hand into quadfit's
+  # footprints.yaml west_linn driveway block, which carries it to the site
+  # plan.
   # (B)(1)'s 25 percent landscaped area is ENCODED below as min_landscaped_pct
   # (cards-clack 2026-11-30, the FOLLOWUPS 240 card re-read): same heading,
   # same reach as the five-foot strip -- "Residential uses (non-single-family)"
@@ -1363,6 +1363,26 @@ defaults:
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
     retrieved: '2026-11-05'
     quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61"
+  # 54.020(B)(3)(h): "A parking, loading, or service area which abuts a
+  # street shall be set back from the right-of-way line by perimeter
+  # landscaping in the form of a landscaped strip at least 10 feet in width"
+  # (L61). (i) widens it to 15 feet "If over 50 percent of the lineal
+  # frontage of the main street or arterial adjacent to the development site
+  # comprises parking lot" (L69), on one frontage. Which street is the "main
+  # street", and how much of its frontage the court takes, are not measured,
+  # so the 15 is charged on every street line (conservative; it can only
+  # cost). Same heading and reach as the five-foot strip above: (B)(3) is
+  # "residential uses (non-single-family)", so not the four unit lots
+  # (02.030). Every West Linn zone's front and street-side setback is 12 ft
+  # or more, so it binds only where a court would stand nearer a street than
+  # the building may.
+  parking_street_setback_ft:
+    value: 15
+    unless: [unit_lots]
+    cite: West Linn CDC 54.020(B)(3)(h) and (i), parking set back from the right-of-way by a landscaped strip at least 10 ft wide, 15 ft where parking lot exceeds half the main street or arterial frontage (the 15 charged everywhere, conservative); (B)(3) reaches residential uses (non-single-family)
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
+    retrieved: '2026-11-05'
+    quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61,L69"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street

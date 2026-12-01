@@ -474,7 +474,10 @@ pytestmark = pytest.mark.unit
 # comments): hv-trace notes +1; comments mult-docs -1, mil-wl-read +1, bvt-street-type -1,
 # pws-gw +1, docs-b1/docs-b2/crossref-6 and the rest as their own comments above say. The test's
 # own count on the merged corpus is 162 notes and 315 comments.
-EXPECTED ={"notes": 162, "comments": 315, "tests": 18}
+# 162 -> 161 notes and 315 -> 314 comments on 2026-11-30 (flats/cards-clack-2): Oregon City MUC-2's
+# note no longer refuses 17.29.060.G.3 (encoded as setback_street_side_max_ft), and West Linn's
+# comment no longer refuses 54.020(B)(3)(h)'s street strip (encoded as parking_street_setback_ft).
+EXPECTED ={"notes": 161, "comments": 314, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

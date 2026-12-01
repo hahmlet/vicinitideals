@@ -1406,6 +1406,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: every street's building line (33.266.120.C.1.a(1)); FLATS draws it, quadfit
     #: draws no court against a building line (Portland holds it at city level).
     "parking_behind_building_lines": 5,
+    #: New on 2026-11-30: flats/cards-clack-2 -- Oregon City MUC-2's maximum
+    #: corner side yard, 20 ft (OCMC 17.29.060.G.3). FLATS measures the drawn
+    #: building's nearest point to the side street; quadfit has no maximum
+    #: street-side column.
+    "setback_street_side_max_ft": 1,
 }
 
 

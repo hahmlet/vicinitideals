@@ -566,7 +566,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-NARROW-STREET:
-    description: "Narrow street: the fire truck reaches the lot only along a street whose right-of-way is too narrow to hold a 20 ft fire road and its curbs (under 22 ft), and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10)"
+    description: "Narrow street: the fire truck reaches the lot only along a street whose right-of-way is too narrow to hold a 20 ft fire road and its curbs (under 22 ft; in Canby, whose fire district asks 26 ft, under 28 ft), and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30)"
     kind: categorical
     risk: likely
     severity: 5
@@ -897,6 +897,21 @@ types:
     scope: per_lot
     key: [lot, design]
     path: "Ask Hillsboro whether the maximum side setback (5 ft in SCR-MD and SCR-HD, 15 ft in SCR-DNC) holds both side walls or one (Steph 2026-11-09 and 2026-11-10, rulings.yaml 2026-11-09-hillsboro-scr-side-max-both, 2026-11-10-hillsboro-scr-dnc-side-max-both; FOLLOWUPS 170, 176)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
+  MEASURE-STREET-SIDE-MAX:
+    description: "Oregon City MUC-2 caps the corner side yard at 20 ft (17.29.060.G.3): the building must stand within 20 ft of the side street. The drawn building stands farther than that from a street that may be the corner side, a corner lot had only one street measured, or nothing was drawn to measure: a placement nearer the side street may exist, so the lot is held, not failed"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Place the building within the maximum corner side yard (setback_street_side_max_ft) and measure it there; until then held (cards-clack-2, 2026-11-30)"
     priority: next
     status: pending
     approved_by: null

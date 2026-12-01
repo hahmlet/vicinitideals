@@ -4654,3 +4654,26 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-canby-fire-road-26
+  kind: ruling
+  date: 2026-11-30
+  scope: {county: clackamas, city: canby}
+  question: >-
+    Canby Fire District's Conditions of Construction print a 26 ft driving
+    width for every fire apparatus access road (the state fire code says 20).
+    Steph already took the same guide's 300 ft dead-end figure for Canby.
+    Should Canby's narrow-street test use 26 ft too?
+  ruling: >-
+    Coordinator call, not a Steph ruling: take the guide's 26 ft, the stricter
+    figure, on the same footing as the 300 ft Steph took from it. The guide's
+    general paragraph (OFC D103.1) states no height or apparatus condition,
+    and its one way down (12 ft surface) is for two or fewer dwelling units.
+  effect: >-
+    Canby lots read the narrow-street test at 26 ft of road plus curbs (28 ft
+    of right-of-way between the private lots, a recorded pavement of 26 ft or
+    more clearing it), on a fire-road cut of their own. A Canby lot the truck
+    reaches only along a narrower street is YELLOW with FIRE-NARROW-STREET,
+    never GREEN; the code-as-written narrow test (under 20 ft) is unchanged.
+    The district's rural area outside the city keeps the state's width.
+  source: Coordinator 2026-11-30 (cards-clack-2 brief), on the cards-clack hand-off question 1
+  encoded_in: [flats/config/fire_roads.yaml, flats/fit/fire_roads.py, flats/ingest/quadfit.py]

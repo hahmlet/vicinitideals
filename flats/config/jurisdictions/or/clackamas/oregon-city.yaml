@@ -813,6 +813,9 @@ readings:
       this one as not encoded: 'there is no field for a maximum street-side setback' (MUC-2 notes;
       set_aside L3932-L3934). On a MUC-2 corner lot the pod must stand within 20 ft of the side
       street; nothing checks it. The earlier triage of L7124 (MUC-1) is right for MUC-1 only.
+      ENCODED 2026-11-30 (cards-clack-2): MUC-2 setback_street_side_max_ft 20 (L7162), measured
+      to the building's nearest point (17.04.1530, L3871-L3875). No false GREEN had stood: the
+      unheld front maximum (5 ft on every street) was already the stricter test on a corner.
     fingerprint: c42d7fbff419ad60
   "17.zoning.txt#17.29.080":
     queue: nofield
@@ -3469,6 +3472,21 @@ zones:
       # So a pod here must stand within five feet of the front lot line.
       value: 5
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7157-L7158"
+    setback_street_side_max_ft:
+      # 17.29.060.G.3, the same paragraph as the five-foot front, and the same
+      # missing exemption (17.29.050.I is MUC-1's). A corner side yard is
+      # measured as "the minimum distance from the side lot line abutting the
+      # street to the main building" (17.04.1530), so the building's nearest
+      # point must stand within twenty feet of the side street. Encoded
+      # 2026-11-30 (cards-clack-2); until then set aside for want of a field.
+      # The front maximum above, read on every street (no
+      # setback_front_max_streets: unheld), already passed a corner lot only
+      # with the whole building within five feet of both streets, so this
+      # moves no lot today; it keeps the side street held should the front
+      # reading ever narrow to the front lot line alone.
+      value: 20
+      cite: OCMC 17.29.060.G.3 (MUC-2, maximum corner side yard abutting street); 17.04.1530 defines the corner side yard's width
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L7157,L7162,L3871-L3875"
     max_coverage_pct:
       # Building plus parking lot, weakened to building alone -- see MUC-1.
       value: 90
@@ -3535,9 +3553,9 @@ zones:
       would be sent to REVIEW here -- and the storey limb is the one the
       20 ft, two-storey pod meets. That is the safe direction. Recorded because the
       next building might not, and because the relaxation is real code that
-      this file does not carry. Also not encoded: 17.29.060.G.3 caps the CORNER SIDE setback at twenty
-      feet, a maximum, and there is no field for a maximum street-side
-      setback.
+      this file does not carry. 17.29.060.G.3's twenty-foot MAXIMUM corner
+      side yard is encoded since 2026-11-30 as setback_street_side_max_ft
+      (until then there was no field for it).
   MUD:
     section: ["17.34.", "17.16."]
     cite_default:
@@ -4381,9 +4399,6 @@ set_aside:
   - quote: "or/clackamas/oregon-city/17.zoning.txt#L7146,L7181-L7185"
     zones: [MUC-2]
     why: min floor area ratio -- reaches only nonresidential and mixed-use (17.29.070.A)
-  - quote: "or/clackamas/oregon-city/17.zoning.txt#L7162"
-    zones: [MUC-2]
-    why: max corner side setback -- no field for a maximum street-side setback yet
   - quote: "or/clackamas/oregon-city/17.zoning.txt#L7889-L7891,L7930-L7932"
     zones: [MUD]
     why: max front setback -- 17.34.060.K / 070.K exempt residential under five units
