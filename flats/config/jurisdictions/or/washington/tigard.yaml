@@ -767,13 +767,17 @@ defaults:
 # NOT ENCODED: detached garages 40 ft from a street (18.280.040.D.3.a,
 # L147-L157). The pod has none.
 #
-# NOT ENCODED: the rowhouse design standards, 18.280.040.E to I: a
+# NOT ENCODED: the rowhouse design standards, 18.280.040.E to H: a
 # pedestrian path only at five or more units (L165), service areas out of
-# setbacks (L185), a dormer, balcony, bay or 2 ft offset per unit (L189-L205),
-# and a 48 sq ft porch per unit, no dimension under 6 ft (L213). Design
-# items on the building, not where it stands. The porch can sit in the
-# front yard only as far as 18.210.030.B.5 lets an unroofed porch project
-# (3 ft).
+# setbacks (L185), a dormer, balcony, bay or 2 ft offset per unit (L189-L205).
+# Design items on the building, not where it stands.
+#
+# ENCODED 2026-11-30: the 48 sq ft porch per unit, no dimension under 6 ft
+# (18.280.040.I, tdc.18.280.rowhouses.txt L213, 18.280/18.280.040.txt L166),
+# `front_porch_min_sqft` 48 in RES-A to RES-E, MUC and MUR. Steph 2026-11-30
+# (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red): "RED, like Oregon
+# City" -- the pod has no porch, so every lot on the rowhouse path fails it.
+# (Until 2026-11-30 this note left I out with E to H.)
 #
 # VISION CLEARANCE (18.930) is encoded in `clear_vision` below: 30 ft
 # along the lines, 35 ft on an arterial, read from street_class_tigard,
@@ -866,6 +870,22 @@ zones:
       cite: "Tigard CDC 18.280.040.J: roofs sloped 4/12 to 14/12, or flat with a cornice at least 12 inches tall (or a deck of 150 sq ft or less)"
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
@@ -1040,6 +1060,22 @@ zones:
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
       cite: Tigard CDC 18.110.030 Table 18.110.2, Residential Use A in RES-B and 18.110.040 Table 18.110.3, Rowhouses L[2] (up to 5 units per grouping; the pod's grouping is 4); a rowhouse shares a common sidewall (18.30)
@@ -1212,6 +1248,22 @@ zones:
       cite: "Tigard CDC 18.280.040.J: roofs sloped 4/12 to 14/12, or flat with a cornice at least 12 inches tall (or a deck of 150 sq ft or less)"
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
@@ -1386,6 +1438,22 @@ zones:
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
       cite: Tigard CDC 18.110.030 Table 18.110.2, Residential Use A in RES-D and 18.110.040 Table 18.110.3, Rowhouses Y; a rowhouse shares a common sidewall (18.30)
@@ -1546,6 +1614,22 @@ zones:
       cite: "Tigard CDC 18.280.040.J: roofs sloped 4/12 to 14/12, or flat with a cornice at least 12 inches tall (or a deck of 150 sq ft or less)"
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
@@ -1725,6 +1809,22 @@ zones:
       cite: "Tigard CDC 18.280.040.J: roofs sloped 4/12 to 14/12, or flat with a cornice at least 12 inches tall (or a deck of 150 sq ft or less)"
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true
@@ -1926,6 +2026,22 @@ zones:
       cite: "Tigard CDC 18.280.040.J: roofs sloped 4/12 to 14/12, or flat with a cornice at least 12 inches tall (or a deck of 150 sq ft or less)"
       retrieved: '2026-11-10'
       quote: "or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"
+      via: "or/washington/tigard/18.280/18.280.020.txt#L5"
+    front_porch_min_sqft:
+      # Steph 2026-11-30 (rulings.yaml 2026-11-30-tigard-rowhouse-porch-red),
+      # the Oregon City Park Place precedent: 18.280.040.I, "Each rowhouse in
+      # a grouping must include a porch that is a minimum of 48 square feet in
+      # area with no horizontal dimension less than six feet". The pod has no
+      # porch (2026-11-08-no-porch-end-door) and the design states no balcony to
+      # substitute, so
+      # the check fails, RED. Set where 18.280 binds rowhouse development
+      # (18.280.020.A), as `flat_roof_cornice_min_in` above; not in MU-CBD or
+      # TMU (18.280.020.C). A Bridgeport Village lot in MUC sits under 18.620
+      # instead, so it is a possible false RED, never a false GREEN.
+      value: 48
+      cite: "Tigard CDC 18.280.040.I: each rowhouse in a grouping must include a porch of at least 48 square feet, no horizontal dimension under six feet (or a balcony on the entrance facade meeting I.1-I.4)"
+      retrieved: '2026-11-30'
+      quote: "or/washington/tigard/18.280/18.280.040.txt#L166"
       via: "or/washington/tigard/18.280/18.280.020.txt#L5"
     quadplex_allowed:
       value: true

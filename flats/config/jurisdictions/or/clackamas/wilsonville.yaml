@@ -1656,6 +1656,16 @@ defaults:
 
 zones:
   R:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.122", "4.113", "4.001"]
     cite_default:
       cite: Wilsonville Development Code 4.122 (R Zone) + 4.113(.02) setbacks; Ord. 841 (middle housing)
@@ -1867,6 +1877,16 @@ zones:
       <=10,000sf get 15/5/15 (2-story side=7, rear=20); lots >10,000sf get 20/10/20. Quadplex min lot
       7,000 (SFD/duplex/triplex 5,000).'
   OTR:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.123", "4.113", "4.001", "old-town-residential-design-standards"]
     cite_default:
       cite: Wilsonville Development Code 4.123 (Old Town Residential OTR Zone) + 4.113(.02) setbacks; Ord. 841
@@ -1999,6 +2019,16 @@ zones:
       against 25), so OTR stays RED. quadfit confidence:
       needs_verification.'
   PDR1:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 (PDR Zones) Table 2 + 4.113(.02); Ord. 841
@@ -2175,6 +2205,16 @@ zones:
     notes: 'quadfit confidence: verified | PDR-1 base min lot 20,000sf (>10,000 -> 20/10/20 setbacks).
       Depth 100ft, height 35ft. Permits duplex/triplex/quadplex outright.'
   PDR2:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 Table 2 + 4.113(.02)
@@ -2339,6 +2379,16 @@ zones:
     notes: 'quadfit confidence: verified | Base min lot 7,000sf. Depth 70ft, height 35ft. Coverage curve
       45/40/25 as lot grows. 2-story: side 7/rear 20.'
   PDR3:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)
@@ -2514,6 +2564,16 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (note B, PDR-3..7; base lot min 4,500).
       Depth 60ft, height 35ft. 2-story: side 7/rear 20. 24 ft frontage on a cul-de-sac.'
   PDR4:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)
@@ -2688,6 +2748,16 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 3,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR5:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)
@@ -2851,6 +2921,16 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 2,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR6:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.124", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)
@@ -3014,6 +3094,16 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (no base lot minimum). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   RN:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     section: ["4.127", "4.113"]
     cite_default:
       cite: Wilsonville Development Code 4.127(.05)-(.06) Table 8A (Frog Pond West Neighborhood Lot
@@ -3250,6 +3340,16 @@ zones:
       when East/South lots appear in the fabric (Table 8B, and (.06)F lets any single-family lot
       there be built as middle housing) or if the city declares West''s initial development done.'
   V:
+    # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
+    # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
+    # zone" the front yard follows the existing front yards of two adjoining
+    # lots within 150 ft on the block front, "not less than the average
+    # depth". Not measured: the lot keeps its colour with FRONT-YARD-AVERAGING.
+    front_yard_averaging:
+      value: true
+      cite: "WC 4.182, setback modifications: in any residential zone the front yard is not less than the average depth of existing front yards on at least two adjoining lots within 150 feet"
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/wilsonville/4/4.182.txt#L2-L3"
     entrance_faces_street:
       value: unclear
       cite: "Wilsonville WC 4.113 excepts the Village zone, sent to the Villebois Pattern Book, which is not stored (FOLLOWUPS 153)"

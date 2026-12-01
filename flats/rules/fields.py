@@ -102,6 +102,9 @@ _LABELS: dict[str, str] = {
     "front_porch_within_ft": "front porch required on a home this near the street",
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
     "alley_read_as_street": "the code's \"street\" includes an alley",
+    "setback_front_doubt_ft": "possible stricter front setback (single-house figure)",
+    "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
+    "front_yard_averaging": "front setback set by the neighbours' front yards",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
@@ -928,6 +931,9 @@ _F: tuple[FieldDef, ...] = (
         "(rulings.yaml 2026-11-08-no-porch-end-door), so wherever it reaches "
         "the check fails, RED (extended by the coordinator from Steph's "
         "South End ruling, 2026-11-28-oregon-city-south-end-porch-red). "
+        "Tigard TDC 18.280.040.I, \"Each rowhouse in a grouping must include "
+        "a porch that is a minimum of 48 square feet\", the same RED (Steph "
+        "2026-11-30, rulings.yaml 2026-11-30-tigard-rowhouse-porch-red). "
         "Optional: absent means no such rule was read.",
         False,
     ),
@@ -939,10 +945,54 @@ _F: tuple[FieldDef, ...] = (
         "parking kept from between the facade and an abutting street) may "
         "reach the lot's alley line: Milwaukie MMC 19.201, Street, "
         "\"includes the terms ... 'alley'\", read literally (Steph "
-        "2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley). "
+        "2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley); "
+        "Happy Valley, Wood Village and King City, whose definitions may "
+        "count an alley as a street (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-alley-as-street-yellow-happy-valley, -wood-village and -king-city). "
         "The screen reads an alley as an alley, so a lot on one is held "
         "YELLOW with ALLEY-AS-STREET, never GREEN and never RED on this "
         "alone. Optional: absent means the code's streets are streets.",
+    ),
+    FieldDef(
+        "setback_front_doubt_ft",
+        "length_ft",
+        "A stricter front setback the code may also owe, read beside the "
+        "one encoded and never in place of it: Troutdale TDC 8.120.B.1.a.ii "
+        "holds a quadplex to \"All other clear and objective development "
+        "standards that apply to detached single-family dwellings in the "
+        "same zone (including ... minimum and maximum setbacks ...)\", and "
+        "the single-house table (3.130.A) prints a deeper front yard than "
+        "the quadplex table (3.130.B). The bridge screens a GREEN plan again "
+        "with the front yard at this figure; one that misses there is held "
+        "YELLOW with SINGLE-HOUSE-SETBACKS (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-troutdale-single-house-setbacks-yellow). Stored as the "
+        "larger limb of what is printed. Optional: absent means no stricter "
+        "reading is held.",
+        False,
+    ),
+    FieldDef(
+        "setback_rear_doubt_ft",
+        "length_ft",
+        "The rear-yard twin of ``setback_front_doubt_ft``: Troutdale's "
+        "single-house rear yard, \"15 or 20\" (TDC 3.130.A), against the "
+        "quadplex table's 10 (3.130.B), read only as a second screen that "
+        "can hold a GREEN YELLOW (Steph 2026-11-30). Optional: absent means "
+        "no stricter reading is held.",
+        False,
+    ),
+    FieldDef(
+        "front_yard_averaging",
+        "bool",
+        "True where the code sets the required front yard from the existing "
+        "front yards of the neighbouring lots on the same block front: "
+        "Wilsonville WC 4.182, in any residential zone, \"the front yard depth "
+        "shall not be less than the average depth, nor more than the greater "
+        "depth, of existing front yards on at least two adjoining lots "
+        "within 150 feet\". The neighbours' front yards are not measured, so "
+        "the lot keeps its colour and carries FRONT-YARD-AVERAGING, below the "
+        "yellow line (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-wilsonville-front-yard-averaging-flag). Optional: absent "
+        "means no averaging rule was read.",
     ),
     FieldDef(
         "roof_design_elements_min",
@@ -2695,8 +2745,14 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "front_porch_within_ft",
         # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
         "front_porch_min_sqft",
-        # A code whose "street" takes in an alley (Milwaukie 19.201) alone.
+        # A code whose "street" takes in an alley (Milwaukie 19.201; Happy
+        # Valley, Wood Village, King City, Steph 2026-11-30) alone.
         "alley_read_as_street",
+        # Troutdale's single-house setbacks, a second screen only (8.120.B.1.a.ii).
+        "setback_front_doubt_ft",
+        "setback_rear_doubt_ft",
+        # Wilsonville's front-yard averaging (4.182), a flag only.
+        "front_yard_averaging",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
         # 3): a handful of districts state them and most zones state none.
         "max_mass_footprint_sqft",

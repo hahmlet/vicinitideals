@@ -295,6 +295,7 @@ from flats.score.screen import (
     CLOSER_LOOK_PLAN_ON_CARVE,
     CLOSER_LOOK_CORNER_RADIUS,
     CLOSER_LOOK_LEVEE_REVIEW,
+    CLOSER_LOOK_SINGLE_HOUSE_SETBACKS,
     FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
@@ -322,6 +323,7 @@ from flats.score.screen import (
     fire_reach_ft,
     fit_for,
     screen,
+    setback_doubts,
 )
 from flats.score.slack import SlackPolicy, Verdict as CheckVerdict
 from flats.score.turns import Fix
@@ -6751,6 +6753,7 @@ PLAN_ON_CARVE_FT = 0.5
 PLAN_ON_CARVE_MIN_SQFT = 1.0
 CORNER_RADIUS = "MEASURE-CORNER-RADIUS"
 LEVEE_REVIEW = "LEVEE-REVIEW-ZONE"
+SINGLE_HOUSE_SETBACKS = "SINGLE-HOUSE-SETBACKS"
 #: The drainage districts' 100 ft levee buffer (Portland Maps
 #: PPD_Flood_and_Natural_Resources/13, under ``flats/config/areas``; the file
 #: says how it was fetched and that its 100 ft runs from the levee toe).
@@ -8050,6 +8053,12 @@ def _screen_lot_once(
         # Outside public sewer is RED; no data for the place is a flag only
         # (Steph 2026-11-10, rulings.yaml 2026-11-10-no-public-sewer-red).
         won = sewer.checked(won, lot.sewer)
+        # Troutdale's single-house setbacks, a second screen of a GREEN plan
+        # (TDC 8.120.B.1.a.ii; Steph 2026-11-30).
+        won = single_house_checked(
+            won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, bound=bound, terrain=terrain,
+        )
         # Records for the bound, last, on the colour that stands (rel11 G1).
         won = marks_checked(won, lot)
         # The reading this pass was handed, for the six-step cap, which is
@@ -8317,6 +8326,111 @@ def strip_waived(
         terrain=terrain,
     )
     return s if alt.signed.binds else alt
+
+
+class _Raised:
+    """``rules`` with the named setbacks raised to the stricter figures in
+    ``yards`` wherever a resolution holds less, for
+    :func:`single_house_checked`'s second screen: every resolution the
+    screen asks for on the way -- the yards, the worst-bound readings, the
+    slope's re-screen -- comes back with them."""
+
+    def __init__(self, rules: RuleSet, yards: Mapping[str, float]) -> None:
+        self._rules = rules
+        self._yards = dict(yards)
+
+    def resolve(self, *args: Any, **kwargs: Any) -> ZoneResolution:
+        got = self._rules.resolve(*args, **kwargs)
+        values = dict(got.values)
+        changed = False
+        for yard, doubt in self._yards.items():
+            r = values.get(yard)
+            if r is None:
+                continue
+            held = r.value if isinstance(r.value, (int, float)) and not isinstance(r.value, bool) else 0.0
+            if doubt > float(held):
+                values[yard] = dataclasses.replace(r, value=doubt)
+                changed = True
+        return dataclasses.replace(got, values=values) if changed else got
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._rules, name)
+
+
+def single_house_checked(
+    s: Screened,
+    lot: QuadfitLot,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+    bound: bool,
+    terrain: Any = None,
+) -> Screened:
+    """``s`` held YELLOW where it is GREEN at the encoded setbacks and not at
+    the stricter single-house figures the code may also owe (Steph
+    2026-11-30, rulings.yaml
+    ``2026-11-30-troutdale-single-house-setbacks-yellow``, the 2026-11-05
+    Troutdale parking precedent).
+
+    Troutdale TDC 8.120.B.1.a.ii holds a quadplex to "All other clear and
+    objective development standards that apply to detached single-family
+    dwellings in the same zone (including ... minimum and maximum setbacks
+    ...)", and the single-house table (3.130.A) prints a deeper front and
+    rear yard than the quadplex table (3.130.B) the screen reads. Where the
+    resolution carries a doubt figure above the yard it holds
+    (:func:`flats.score.screen.setback_doubts`), the design is screened
+    again the whole way with those yards raised (:class:`_Raised`); a
+    second screen that is not GREEN, or that could not be fitted on FLATS'
+    own envelope, holds the lot YELLOW with SINGLE-HOUSE-SETBACKS -- never
+    RED and never moved toward GREEN. A lot not GREEN is not read again; a
+    configuration the doubt does not reach (the townhouse plat, 8.130.B.1.b)
+    resolves no doubt and is not read again either."""
+    if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+        return s
+    yards = setback_doubts(s.rules)
+    if not yards:
+        return s
+    (alt,) = _screen_lot_once(
+        lot, [s.design], rules=_Raised(rules, yards),  # type: ignore[arg-type]
+        policy=policy, relief=relief, step_deg=step_deg, roads=roads, bound=bound,
+        terrain=terrain,
+    )
+    measured = alt.envelope is not None and alt.envelope.source == "flats"
+    if (
+        measured
+        and alt.screening.colour is flag_plan.Colour.green
+        and alt.signed.colour is flag_plan.Colour.green
+    ):
+        return s
+    raised = ", ".join(f"{k.removeprefix('setback_').removesuffix('_ft')} {v:g} ft" for k, v in sorted(yards.items()))
+    where = (
+        f"the plan is {alt.signed.colour.value.upper()} with the single-house yards ({raised})"
+        if measured
+        else f"the single-house yards ({raised}) could not be fitted on the lot's own envelope"
+    )
+    flag = flag_plan.Flag(
+        SINGLE_HOUSE_SETBACKS,
+        flag_plan.LOT,
+        CLOSER_LOOK_SINGLE_HOUSE_SETBACKS,
+        source=f"TDC 8.120.B.1.a.ii, 3.130.A: {where}",
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = (
+            x.reasons
+            if CLOSER_LOOK_SINGLE_HOUSE_SETBACKS in x.reasons
+            else (*x.reasons, CLOSER_LOOK_SINGLE_HOUSE_SETBACKS)
+        )
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
 #: Angles :func:`front_max_checked` draws the building at, the fit's own

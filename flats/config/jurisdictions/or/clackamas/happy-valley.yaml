@@ -857,6 +857,30 @@ code:
   # table; this screen places a dwelling.
 
 defaults:
+  # ALLEY READ AS A STREET (Steph 2026-11-30, rulings.yaml
+  # 2026-11-30-alley-as-street-yellow-happy-valley; the Milwaukie ruling of
+  # 2026-11-28 extended). HVMC 16.12.030 defines Street as "A public
+  # right-of-way or private tract ... for motor vehicle ... access to abutting
+  # property" (L1955-L1958) and lists the alley as street type 7 (L1987-L1989).
+  # A front lot line "abuts a street" (L1050) and a through lot has "frontage
+  # on more than one street" (L1090-L1092); only the street lot line says it
+  # "does not include lot lines that abut an alley" (L1065). An alley may so
+  # add a front, a through-lot rear or a street side yard. The screen reads an
+  # alley as an alley, so a lot that abuts one is held YELLOW with
+  # ALLEY-AS-STREET, never RED on this alone. A private drive on a tract is
+  # already a street here (`private_drives`), so the doubt is the alley's.
+  alley_read_as_street:
+    value: false
+    cite: HVMC 16.12.030, Street; a lot with no alley has no line the alley reading reaches
+    url: https://ecode360.com/print/HA4934?guid=43529904
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1955-L1958"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "HVMC 16.12.030, Street, \"Street types include\" 7. Alley; Lot line, front, \"abuts a street\"; Through lot, frontage on more than one street"
+        quote: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1955-L1958,L1987-L1989"
+        via: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1050,L1065,L1090-L1092"
   entrance_faces_street:
     value: not_required
     cite: "Happy Valley HVMC 16.44.010 design standards reach multifamily housing only; the 16.22.050 rowhouse orientation reaches attached single-family dwellings in VTH, not a quadplex on one lot (whole-document grep) (FOLLOWUPS 153)"
