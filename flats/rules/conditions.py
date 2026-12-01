@@ -1215,11 +1215,12 @@ _C: tuple[ConditionDef, ...] = (
         "airport (188.9 ft), and beyond it the conical surface climbs 20:1, "
         "so a two-storey building on Troutdale's hills reaches them. The "
         "ground is traced from the FAA's runway ends and the USGS 3DEP "
-        "elevation model on the non-precision reading of 1.030 (the city's "
-        "Airport Approach and Clear Zone Map, which fixes the reading, is "
-        "not held). Nothing measures whether the city's map draws the "
-        "surfaces this far, so a lot inside or cut by the line is held, "
-        "never failed.",
+        "elevation model on the visual-runway reading of 1.030 (Steph's "
+        "ruling 2026-11-30: 14 CFR 77.3's meaning of a visual runway, as "
+        "the FAA's circling-only approach and the Port's B-II-Visual plan "
+        "show; the city's Airport Approach and Clear Zone Map is not held). "
+        "Nothing measures the pad's own elevation against the surface, so a "
+        "lot inside or cut by the line is held, never failed.",
         evidence=(
             "TDC 1.030 surfaces over the FAA runway and the 3DEP ground -- "
             "held as Troutdale's drawn_areas airport_surface"

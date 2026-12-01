@@ -855,6 +855,18 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # (mult-docs-232, dd46a967; set in the rel15 pack 2026-11-29): drawn
         # sheets numbered by figure, not a codified chapter.
         "or/multnomah/_unincorporated/dcm.cross-sections.txt",
+        # The evidence for Troutdale's visual-runway ruling (rulings.yaml
+        # 2026-11-30-troutdale-ttd-visual-runway; FOLLOWUPS 232): two
+        # sections of a federal regulation (14 CFR 77.3, 77.19), the FAA's
+        # chart list for TTD, and the Port's 2016 master plan report -- none a
+        # codified chapter of the Troutdale code. Metro Code 3.08, which ZDO
+        # 1007 points to, is a chapter of another government's code, claiming
+        # no section of the county's (credit-ttd-pac, 2026-11-30).
+        "or/multnomah/troutdale/faa/14cfr.77.3.txt",
+        "or/multnomah/troutdale/faa/14cfr.77.19.txt",
+        "or/multnomah/troutdale/faa/dtpp.TTD.2612.txt",
+        "or/multnomah/troutdale/port/ttd-pac-report.txt",
+        "or/metro/metro-code.3.08.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).
