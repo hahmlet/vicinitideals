@@ -855,6 +855,17 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # (mult-docs-232, dd46a967; set in the rel15 pack 2026-11-29): drawn
         # sheets numbered by figure, not a codified chapter.
         "or/multnomah/_unincorporated/dcm.cross-sections.txt",
+        # Clean Water Services Design and Construction Standards, Chapters 1 and 3
+        # (cws-buffers, c5546db1; set in the rel16 pack 2026-11-30): a district's
+        # resolution and order numbered by its own chapters, not a city's code.
+        "or/cws.dc-standards.ch1.txt",
+        "or/cws.dc-standards.ch3.txt",
+        # Troutdale Airport's federal surfaces (credit-ttd-approach, 49f102bb; set
+        # in the rel16 pack 2026-11-30): 14 CFR 77.3 and 77.19 and the FAA approach
+        # plate, federal rules and a chart, not a codified chapter.
+        "or/multnomah/troutdale/faa/14cfr.77.3.txt",
+        "or/multnomah/troutdale/faa/14cfr.77.19.txt",
+        "or/multnomah/troutdale/faa/dtpp.TTD.2612.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).

@@ -1862,10 +1862,15 @@ crossrefs:
     note: >-
       "Boarding of horses or non-profit horse rescue facility ... subject to MCC 38.7385"
       (38/38.3030.txt).
-  "38.7380":
-    outcome: other_building
-    note: >-
-      "Special uses in historic buildings, subject to MCC 38.7380" (38/38.3030.txt).
+  # Six Gorge rulings commented out 2026-11-30 (rel16 pack): 38.0045, 38.0530, 38.7085, 38.7345,
+  # 38.7380 and 38.7797 no longer dangle, because the pockets-courts copies of Chapter 38
+  # (38.commercial.txt, 38.openspace.txt) wrap "MCC" at a line end, so each number opens a line and
+  # reads as a heading the store holds. It is not held; the reader fault is listed for the
+  # coordinator. The rulings stand as written below and come back when the reader is fixed.
+  # "38.7380":
+  #   outcome: other_building
+  #   note: >-
+  #     "Special uses in historic buildings, subject to MCC 38.7380" (38/38.3030.txt).
   "38.7337":
     outcome: other_building
     note: >-
@@ -1879,11 +1884,11 @@ crossrefs:
     outcome: other_building
     note: >-
       "New cultivation, subject to compliance with MCC 38.7045" (38/38.3025.txt).
-  "38.7345":
-    outcome: other_building
-    note: >-
-      Watershed restoration projects, "fish ladders, sediment barriers ... closing and
-      re-vegetating unused roads" (38/38.3025.txt).
+  # "38.7345":
+  #   outcome: other_building
+  #   note: >-
+  #     Watershed restoration projects, "fish ladders, sediment barriers ... closing and
+  #     re-vegetating unused roads" (38/38.3025.txt).
   "38.7725":
     outcome: other_path
     note: >-
@@ -1893,16 +1898,16 @@ crossrefs:
     outcome: other_path
     note: >-
       Gorge consolidation of parcels (38/38.3025.txt). GGR2 is refused.
-  "38.7797":
-    outcome: other_path
-    note: >-
-      Gorge replatting, the same row as 38.7794 (38/38.3025.txt). GGR2 is refused.
-  "38.0045":
-    outcome: other_path
-    note: >-
-      Gorge conditional uses on GGR land, "pursuant to the provisions of MCC 38.0045 and MCC
-      38.7300" (38/38.3030.txt). GGR2 is refused: its only residential entry is one single-family
-      dwelling per parcel.
+  # "38.7797":
+  #   outcome: other_path
+  #   note: >-
+  #     Gorge replatting, the same row as 38.7794 (38/38.3025.txt). GGR2 is refused.
+  # "38.0045":
+  #   outcome: other_path
+  #   note: >-
+  #     Gorge conditional uses on GGR land, "pursuant to the provisions of MCC 38.0045 and MCC
+  #     38.7300" (38/38.3030.txt). GGR2 is refused: its only residential entry is one single-family
+  #     dwelling per parcel.
   "38.7300":
     outcome: other_path
     note: >-
@@ -1933,17 +1938,17 @@ crossrefs:
       Community service uses (fire stations and the like): "39.7525(A) (minimum yards)"
       (39/39.4220.txt#L101-L103) and community service uses in lieu of conditional use
       (39/39.4230.txt#L108-L110).
-  "38.0530":
-    outcome: other_path
-    note: >-
-      Gorge review uses on GGR and GSR land "pursuant to MCC 38.0530 (B)" (38/38.3025.txt#L3-L4,
-      L89). GGR2 is refused: the only residential entry is one single-family dwelling per parcel
-      (38/38.3025.txt#L8; see 38.7000 and the GGR2 block).
-  "38.7085":
-    outcome: other_path
-    note: >-
-      The end of the NSA site review range "38.7000 through 38.7085" (38/38.3025.txt#L5-L6, L89),
-      ruled with 38.7000: GGR2 is refused.
+  # "38.0530":
+  #   outcome: other_path
+  #   note: >-
+  #     Gorge review uses on GGR and GSR land "pursuant to MCC 38.0530 (B)" (38/38.3025.txt#L3-L4,
+  #     L89). GGR2 is refused: the only residential entry is one single-family dwelling per parcel
+  #     (38/38.3025.txt#L8; see 38.7000 and the GGR2 block).
+  # "38.7085":
+  #   outcome: other_path
+  #   note: >-
+  #     The end of the NSA site review range "38.7000 through 38.7085" (38/38.3025.txt#L5-L6, L89),
+  #     ruled with 38.7000: GGR2 is refused.
   "39.7200":
     outcome: other_path
     note: >-
