@@ -149,3 +149,73 @@ def test_canby_c_r_takes_ten_feet_beside_a_residential_zone(trusted) -> None:
     rule = trusted.rules.layers[CANBY].neighbours["abuts_residential_zone"]
     assert set(rule.true_for) == {"R-1", "R-1.5", "R-2", "C-R"}
     assert set(rule.false_for) == {"C-1", "C-2", "C-M", "M-1", "M-2"}
+
+
+# --- the screen (flag-pole-232, 2026-11-30) ------------------------------------
+#: A lot each of these zones certifies GREEN once the shape answers the fact
+#: False. Tigard is absent: its zones are RED on the pod's roof cornice whatever
+#: the lot, so only the flag can be asserted there (below).
+SCREENED_GREEN = [
+    ("canby", "R1.5"),
+    ("canby", "R2"),
+    ("canby", "CR"),
+    ("estacada", "R3"),
+    ("estacada", "C2"),
+    ("cornelius", "R7"),
+]
+#: 120 x 140 ft, the pod's buildable inset 5 ft round the sides and back.
+WIDE = [(0.0, 0.0), (120.0, 0.0), (120.0, 140.0), (0.0, 140.0)]
+
+
+@pytest.fixture(scope="module")
+def policies():
+    from flats.score import relief, slack
+
+    return slack.load_policy(), relief.load_policy()
+
+
+def _held_flag(s) -> bool:
+    return any(f.code == "FACT-FLAG-LOT-BY-CODE" for f in s.signed.flags)
+
+
+@pytest.mark.parametrize(("jurisdiction", "zone"), SCREENED_GREEN)
+def test_a_lot_the_shape_leaves_unanswered_is_never_green(
+    trusted, policies, monkeypatch, jurisdiction: str, zone: str
+) -> None:
+    """The pole is out of the lot area (Canby 16.04.300, Estacada 16.08.010,
+    Cornelius 18.20.050 [1]) and no pole is measured: the same lot that is
+    GREEN as a plainly ordinary lot is YELLOW, by name, when the outline
+    cannot say so."""
+    from shapely.geometry import box
+
+    from flats.ingest import quadfit
+    from flats.score.flags import Colour
+    from flats.tests.test_flag_lot import _row, _screen
+
+    row = _row(jurisdiction, zone, WIDE, box(5, 10, 115, 135))
+    assert observed_facts(row, trusted.rules.layers)[CODE_FACT] is False
+    plain = _screen(trusted, policies, row)
+    assert plain.signed.colour is Colour.green
+    assert not _held_flag(plain)
+
+    monkeypatch.setattr(quadfit, "observed_flag_lot", lambda *a, **k: {})
+    assert CODE_FACT not in observed_facts(row, trusted.rules.layers)
+    held = _screen(trusted, policies, row)
+    assert held.signed.colour is Colour.yellow
+    assert _held_flag(held)
+
+
+@pytest.mark.parametrize("zone", ["RES-C", "RES-E", "MUC", "TMU", "MU-CBD"])
+def test_tigard_names_the_unanswered_flag_lot(trusted, policies, monkeypatch, zone: str) -> None:
+    """MUC and TMU print no lot area; only 18.40.080.C's 10 ft side reaches
+    them, and the unanswered fact still holds the lot by name."""
+    from shapely.geometry import box
+
+    from flats.ingest import quadfit
+    from flats.score.flags import Colour
+    from flats.tests.test_flag_lot import _row, _screen
+
+    monkeypatch.setattr(quadfit, "observed_flag_lot", lambda *a, **k: {})
+    held = _screen(trusted, policies, _row("tigard", zone, WIDE, box(5, 10, 115, 135)))
+    assert held.signed.colour is not Colour.green
+    assert _held_flag(held)
