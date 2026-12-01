@@ -241,6 +241,46 @@ def test_a_reference_that_wrapped_across_a_column_is_not_a_heading() -> None:
     assert _numbers(_headings(wrapped, {"33"}, {"33.110"})) == {"33.110.250"}
 
 
+def test_a_reference_wrapped_after_a_code_abbreviation_is_read_and_not_a_heading() -> None:
+    """Multnomah's Gorge copies wrap "MCC" at the line end (mcc-linebreak, 2026-11-30).
+
+    The real lines of 38.openspace.txt (L46-L48, L272-L274). The number opens
+    the next line, and the reader took it for a heading the document prints:
+    38.0530 and 38.7345 read as held, six Gorge rulings went stale in the
+    rel16 pack, and the reference itself was never paired with its "MCC".
+    A heading under an all-capitals title must still count.
+    """
+    from flats.encode.crossrefs import _wrapped_refs
+
+    text = (
+        "(A) The following uses may be allowed on\n"
+        "lands designated GGO, pursuant to MCC\n"
+        "38.0530 (B) and upon findings that the NSA\n"
+        "\n"
+        "purpose of enhancing scenic, cultural, re c-\n"
+        "reation or natural resources, subject to MCC\n"
+        "38.7345. These projects may include vege-\n"
+        "\n"
+        "GORGE GENERAL OPEN SPACE GGO\n"
+        "38.2615 USES\n"
+    )
+
+    assert _numbers(_headings(text, {"38"})) == {"38.2615"}
+    # The file is named 38.openspace, which claims all of Chapter 38 (id "38"):
+    # a whole-title name does not make every wrapped 38.x one of its headings.
+    assert _numbers(_headings(text, {"38"}, {"38"})) == {"38.2615"}
+    # A two-group id still answers for its own sections across a wrap.
+    assert _numbers(_headings("subject to MCC\n38.2615 USES\n", {"38"}, {"38.2615"})) == {
+        "38.2615"
+    }
+    lines = text.splitlines()
+    assert list(_wrapped_refs(lines)) == [(2, "38.0530"), (6, "38.7345")]
+    # A state code wraps the line too, but its number is not a city reference.
+    assert list(_wrapped_refs(["pursuant to ORS", "197.307 and the"])) == []
+    # A zone code at a line end is not an abbreviation of a code.
+    assert _numbers(_headings("designated GGC\n38.3205 AREA AFFECTED\n", {"38"})) == {"38.3205"}
+
+
 def test_a_held_chapter_still_answers_for_its_own_sections() -> None:
     """The guard above must not cost a real heading.
 

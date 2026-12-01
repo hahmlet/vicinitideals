@@ -890,6 +890,13 @@ crossrefs:
       The definition of "This Resolution and Order": "this Exhibit A, Chapters 1-10 and Appendices A
       and B" (cws.dc-standards.ch1.txt#L731-L733). It names the whole standard's scope, not a rule;
       the corridor widths the screen uses are Chapter 3's, which is held.
+  "198":
+    outcome: procedure
+    note: >-
+      "Any municipal or public corporation or special district, as defined by ORS Chapter 198"
+      (cws.dc-standards.ch1.txt#L399-L400), one entry in the same definition of a public agency as
+      "190". Who counts as a public body; no siting rule. Read since 2026-11-30 (mcc-linebreak):
+      "ORS" ends L399, and the reader took "Chapter 198" on L400 for a heading.
   "190":
     outcome: procedure
     note: >-

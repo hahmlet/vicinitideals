@@ -25,6 +25,19 @@ ingest:
   juris_city_codes:
   - HILLSBORO
 crossrefs:
+  # 2026-11-30 (mcc-linebreak): two rows the rel16 pack listed, both state law read as CDC numbers.
+  "141":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: the definition of Local Wetlands Inventory, "in accordance with
+      the requirements of OAR Chapter 141, Division 086" (12.01/12.01.500.txt#L308), the
+      Department of State Lands' inventory rules. It stands near the through-lot definition only
+      because the definitions are alphabetical.
+  "086":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: "OAR Chapter 141, Division 086" in the Local Wetlands Inventory
+      definition (12.01/12.01.500.txt#L308); see "141".
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "92":
     outcome: other_path

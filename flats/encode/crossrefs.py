@@ -201,9 +201,26 @@ _FIGURES_ONLY = re.compile(r"^[\s\d.,%$\-]*$")
 #: Landscaping and Screening among them -- answered for themselves off a
 #: wrapped line. Ownership separates chapters from each other; it cannot
 #: separate a chapter from its own siblings, and this is what does.
+#:
+#: A code's abbreviation is a reference keyword too. The Columbia Gorge copies
+#: of Multnomah's Chapter 38 wrap "...pursuant to MCC" / "38.0530 (B) and upon
+#: findings" (38.openspace.txt#L47-L48), and six Gorge sections the store does
+#: not hold read as headings it prints -- their rulings went stale in the
+#: rel16 pack. Only the abbreviations this corpus prints in front of a section
+#: number, matched in capitals: an all-capitals title line ("... COLUMBIA RIVER
+#: GORGE NSA") is followed by a real heading, and a zone code ("GGC", "GC")
+#: says nothing about the line after it.
+_CITY_CODES = (
+    "MCC", "TDC", "EMC", "CDC", "FMC", "OCMC", "SDC", "LDC", "GRC", "GCDC", "RLDO",
+    "SMC", "BDC", "MMC", "CMC", "GMC", "SZCDC", "LOC", "HMC", "ZDO", "WC",
+)
+#: State and federal codes: a wrap all the same, but their numbers are
+#: :func:`state_law`'s (or nobody's), not a city reference.
+_OUTSIDE_CODES = ("ORS", "OAR", "ORSC", "OFC", "OSSC", "CFR")
+_CODE_WORD = rf"(?-i:\b(?:{'|'.join(_CITY_CODES + _OUTSIDE_CODES)}))"
 _WRAPPED = re.compile(
     r"\b(?:Chapters?|Sections?|Subsections?|Titles?|Articles?|Divisions?"
-    r"|of|in|by|to|under|with|see|per|and|through)\s*[,;]?$",
+    rf"|of|in|by|to|under|with|see|per|and|through|{_CODE_WORD})\s*[,;]?$",
     re.I,
 )
 
@@ -229,9 +246,16 @@ _ENUMERATOR = re.compile(r"^\s*\(?(?:[A-Za-z]|\d{1,2}|[ivxIVX]{1,5})[.)]\s*$")
 #: ends the line, or is followed by a column gap (two spaces or more) and then
 #: by no digit: a table row's next cell. "this Section shall" is prose using
 #: the word, not a wrap, and is not matched.
+#:
+#: A city code's abbreviation at the end of a line wraps the same way:
+#: "...subject to MCC" / "38.7345. These projects may include"
+#: (38.openspace.txt#L89-L90). Its number must carry a dot, the guard
+#: :data:`_REF`'s abbreviation branch uses, and a state code's number is
+#: :func:`state_law`'s, so only :data:`_CITY_CODES` are read here.
 _DANGLING_KEYWORD = re.compile(
     r"\b(?:Chapters?|Sections?|Subsections?|Titles?|Articles?|Divisions?)"
     r"(?=\s*$|\s{2,}(?=\S)(?!\d))"
+    rf"|(?<![A-Za-z\-])(?P<code>{'|'.join(_CITY_CODES)})(?=\s*$)"
 )
 #: A number on the line after: dotted (a decimal never stands alone under a
 #: "See Section"), or bare only where it opens the line. A measurement --
@@ -273,8 +297,10 @@ def _wrapped_refs(lines: Sequence[str]) -> Iterator[tuple[int, str]]:
             ]
         else:
             found = [m for m in found if "." in m.group("num")]
-        for _, m in zip(keys, found):
+        for key, m in zip(keys, found):
             ref = m.group("num").rstrip(".")
+            if key.group("code") and "." not in ref:
+                continue
             if _REF.fullmatch(ref) or (ref.isdigit() and len(ref) < 2):
                 continue
             yield i + 1, ref
@@ -879,7 +905,16 @@ def _headings(
                 # A number under this document's own id is a heading whatever
                 # precedes it: 33.110.250 in 33.110.txt is not a wrap, and the
                 # sections of a held chapter resolve on nothing else.
-                any(num == own or num.startswith(f"{own}.") for own in mine)
+                # Not under an id of one bare group, though: that is a name
+                # claiming a whole title, and Multnomah's Gorge zone copies
+                # (38.commercial, 38.openspace: one Part each of Chapter 38)
+                # read every wrapped "subject to MCC" / "38.7345." as a heading
+                # of their own (mcc-linebreak, 2026-11-30).
+                any(
+                    (num == own or num.startswith(f"{own}."))
+                    and not re.fullmatch(r"\d+[A-Z]?", own)
+                    for own in mine
+                )
                 or not wrapped
             ):
                 found.add(num)

@@ -1862,15 +1862,10 @@ crossrefs:
     note: >-
       "Boarding of horses or non-profit horse rescue facility ... subject to MCC 38.7385"
       (38/38.3030.txt).
-  # Six Gorge rulings commented out 2026-11-30 (rel16 pack): 38.0045, 38.0530, 38.7085, 38.7345,
-  # 38.7380 and 38.7797 no longer dangle, because the pockets-courts copies of Chapter 38
-  # (38.commercial.txt, 38.openspace.txt) wrap "MCC" at a line end, so each number opens a line and
-  # reads as a heading the store holds. It is not held; the reader fault is listed for the
-  # coordinator. The rulings stand as written below and come back when the reader is fixed.
-  # "38.7380":
-  #   outcome: other_building
-  #   note: >-
-  #     "Special uses in historic buildings, subject to MCC 38.7380" (38/38.3030.txt).
+  "38.7380":
+    outcome: other_building
+    note: >-
+      "Special uses in historic buildings, subject to MCC 38.7380" (38/38.3030.txt).
   "38.7337":
     outcome: other_building
     note: >-
@@ -1884,11 +1879,11 @@ crossrefs:
     outcome: other_building
     note: >-
       "New cultivation, subject to compliance with MCC 38.7045" (38/38.3025.txt).
-  # "38.7345":
-  #   outcome: other_building
-  #   note: >-
-  #     Watershed restoration projects, "fish ladders, sediment barriers ... closing and
-  #     re-vegetating unused roads" (38/38.3025.txt).
+  "38.7345":
+    outcome: other_building
+    note: >-
+      Watershed restoration projects, "fish ladders, sediment barriers ... closing and
+      re-vegetating unused roads" (38/38.3025.txt).
   "38.7725":
     outcome: other_path
     note: >-
@@ -1898,16 +1893,16 @@ crossrefs:
     outcome: other_path
     note: >-
       Gorge consolidation of parcels (38/38.3025.txt). GGR2 is refused.
-  # "38.7797":
-  #   outcome: other_path
-  #   note: >-
-  #     Gorge replatting, the same row as 38.7794 (38/38.3025.txt). GGR2 is refused.
-  # "38.0045":
-  #   outcome: other_path
-  #   note: >-
-  #     Gorge conditional uses on GGR land, "pursuant to the provisions of MCC 38.0045 and MCC
-  #     38.7300" (38/38.3030.txt). GGR2 is refused: its only residential entry is one single-family
-  #     dwelling per parcel.
+  "38.7797":
+    outcome: other_path
+    note: >-
+      Gorge replatting, the same row as 38.7794 (38/38.3025.txt). GGR2 is refused.
+  "38.0045":
+    outcome: other_path
+    note: >-
+      Gorge conditional uses on GGR land, "pursuant to the provisions of MCC 38.0045 and MCC
+      38.7300" (38/38.3030.txt). GGR2 is refused: its only residential entry is one single-family
+      dwelling per parcel.
   "38.7300":
     outcome: other_path
     note: >-
@@ -1938,17 +1933,63 @@ crossrefs:
       Community service uses (fire stations and the like): "39.7525(A) (minimum yards)"
       (39/39.4220.txt#L101-L103) and community service uses in lieu of conditional use
       (39/39.4230.txt#L108-L110).
-  # "38.0530":
-  #   outcome: other_path
-  #   note: >-
-  #     Gorge review uses on GGR and GSR land "pursuant to MCC 38.0530 (B)" (38/38.3025.txt#L3-L4,
-  #     L89). GGR2 is refused: the only residential entry is one single-family dwelling per parcel
-  #     (38/38.3025.txt#L8; see 38.7000 and the GGR2 block).
-  # "38.7085":
-  #   outcome: other_path
-  #   note: >-
-  #     The end of the NSA site review range "38.7000 through 38.7085" (38/38.3025.txt#L5-L6, L89),
-  #     ruled with 38.7000: GGR2 is refused.
+  "38.0530":
+    outcome: other_path
+    note: >-
+      Gorge review uses on GGR and GSR land "pursuant to MCC 38.0530 (B)" (38/38.3025.txt#L3-L4,
+      L89). GGR2 is refused: the only residential entry is one single-family dwelling per parcel
+      (38/38.3025.txt#L8; see 38.7000 and the GGR2 block).
+  "38.7085":
+    outcome: other_path
+    note: >-
+      The end of the NSA site review range "38.7000 through 38.7085" (38/38.3025.txt#L5-L6, L89),
+      ruled with 38.7000: GGR2 is refused.
+  # 2026-11-30 (mcc-linebreak): the four open rows the rel16 pack listed from the GGC and GSO
+  # copies of Chapter 38. Neither 38.7100, 38.3295, 38.7331 nor 38.7370 is held; each binds
+  # quadplex_allowed, which is false on GGC and GSO, so a missed allowance could only make the
+  # screen stricter than the code, never GREEN.
+  "38.7100":
+    outcome: other_path
+    note: >-
+      Expedited review: "The uses listed in MCC 38.1010 may be allowed on land designated GGC,
+      pursuant to MCC 38.7100" (38.commercial.txt#L39-L40), and the same on GGO, GGO-GW, GSO and
+      GSO-SP (38.openspace.txt#L39-L41). The route for the 38.1010 list (ruled above), which the GGC
+      block reads as holding no new dwelling. GGC and GSO are refused.
+  "38.3295":
+    outcome: other_path
+    note: >-
+      The last section of the GGC part: "MCC 38.3200 through 38.3295 shall apply to those areas
+      designated GGC" (38.commercial.txt#L15-L16) and "the uses listed in MCC 38.3220 through
+      38.3295" (#L25-L26). The stored copy runs to 38.3290 (Access) and ends on a bare "§"
+      (#L262-L264), so 38.3295 is not held; the GGO part's matching last section is 38.2695 Signs
+      (38.openspace.txt#L412-L414). The use lists, 38.3220-38.3230, are held and read in the GGC
+      block: GGC is refused.
+  "38.7331":
+    outcome: other_building
+    note: >-
+      "(L) A Type A home occupation in an existing dwelling unit pursuant to MCC 38.7331"
+      (38.commercial.txt#L177-L178), a GGC review use: a business in a house that already stands,
+      not a new dwelling. GGC is refused.
+  "38.7370":
+    outcome: other_building
+    note: >-
+      GSO resource enhancement projects "may include vegetation management and forest practices
+      (subject to MCC 38.7370 for the restoration of forest health" (38.openspace.txt#L272-L277):
+      forest work, no building. GSO is refused.
+  # Two more the fix exposed: both were read as headings of 38.commercial (a "subject to MCC" /
+  # "38.7335." wrap) and are not held.
+  "38.7330":
+    outcome: other_building
+    note: >-
+      "(E) Home occupations in an existing dwelling unit or accessory building, pursuant to MCC
+      38.7330" (38.commercial.txt#L205-L207), a GGC conditional use, and the same on GGR land
+      (38/38.3030.txt#L25-L26, L35-L36, L62-L63): a business in a building that already stands. GGC
+      and GGR2 are refused.
+  "38.7335":
+    outcome: other_building
+    note: >-
+      "(A) Bed and breakfast inns, subject to MCC 38.7335" (38.commercial.txt#L195-L196), a GGC
+      conditional use: lodging, not household living. GGC is refused.
   "39.7200":
     outcome: other_path
     note: >-
