@@ -1183,6 +1183,23 @@ crossrefs:
       Table B, the Transit Oriented dimensional requirements, is printed in held 375-10 as Tables
       B(1) and B(2) (375/375-10.txt#L263, L305); the citing sentences are Retirement Housing
       Community modifications (375/375-7.txt#L142-L148), another building.
+  # 2026-11-30 (mcc-linebreak): "CDC" at a line end now counts as a wrap, so "Section 408-9.8."
+  # opening north-bethany L825 no longer reads as a heading the store holds; CDC 408 is not held.
+  "408-9":
+    outcome: other_path
+    note: >-
+      Accessway and greenway standards for North Bethany's off-street trails and north-south and
+      east-west pedestrian-bicycle accessways along the Park Blocks
+      (community-plan.north-bethany-subarea.txt#L806-L808, L2350-L2353, L2367-L2370, L2381-L2382),
+      the same mapped public paths as "408-8.2": public paths a land division builds, ruled with
+      it. Binding only by distance from the Park Blocks access rule (#L2359-L2364) that
+      setback_garage_entrance_ft cites; the accessway text sets no garage or yard figure.
+  "408-9.8":
+    outcome: other_path
+    note: >-
+      "Pedestrian scale outdoor lighting shall be provided pursuant to the requirements of CDC
+      Section 408-9.8" (community-plan.north-bethany-subarea.txt#L821-L825): lighting for the
+      pedestrian/bicycle pathways of "408-9". No siting number.
   "408-8.2":
     outcome: other_path
     note: >-

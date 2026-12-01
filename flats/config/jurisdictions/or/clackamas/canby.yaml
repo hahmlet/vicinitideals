@@ -2207,6 +2207,13 @@ code:
 # lot; and the 16.140.030 delineation reach, 50 ft from a wetland (cmc.16.140.030.txt#L3), is
 # flagged around the National Wetlands Inventory, the city's own map not being public.
 crossrefs:
+  # 2026-11-30 (mcc-linebreak): read once "OFC" at a line end counts as a wrap.
+  "33":
+    outcome: other_building
+    note: >-
+      Fire code Chapter 33, fire safety during construction: "Four and five story wood frame
+      structures require a pre-fire protection plan ... (see OFC Chapter 33)"
+      (cfd.conditions-of-construction.txt#L340-L342). The pod is two storeys.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held, except where a note names the held text).
   "16.55":
