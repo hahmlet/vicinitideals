@@ -140,7 +140,15 @@ def test_every_second_width_the_bridge_reads_is_one_s4_takes() -> None:
     juris = yaml.safe_load(path.read_text(encoding="utf-8"))["jurisdictions"]
     for city, lines in WIDTH_LINES.items():
         j = juris[city]
-        for name in lines.values():
+        # A tuple is two lines read as the narrower (Fairview, Multnomah,
+        # FOLLOWUPS 232 blindspots-3); None is a row the city does not print.
+        names = [
+            n
+            for value in lines.values()
+            if value is not None
+            for n in (value if isinstance(value, tuple) else (value,))
+        ]
+        for name in names:
             if name == "lot_width_ft":
                 assert j.get("lot_width_measure"), city
             else:

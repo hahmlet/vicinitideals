@@ -1268,6 +1268,13 @@ jurisdictions:
     #   or/multnomah/fairview/19.13/19.13.120.txt#L49
     #   (also or/multnomah/fairview/19.13.definitions.txt#L463)
     lot_width_measure: midway_front_rear
+    # And the line the width ROWS name, which is not that one: Table
+    # 19.30.030.A row 5, "Minimum Lot Width at Front Property Line" (R-6,
+    # R-7.5, R-10, RM). Taken as a second width; FLATS reads the narrower of
+    # the two (flats/ingest/quadfit.py WIDTH_LINES, FOLLOWUPS 232
+    # blindspots-3). s7 still judges the midway width.
+    #   or/multnomah/fairview/19.30/19.30.030.txt#L134-L143
+    extra_width_measures: [front_line]
     # An alley IS a street here, in the city's own glossary: "Alley means a
     # narrow street (10-foot to 20-foot right-of-way) ... which has been
     # dedicated or deeded to the public", and the land division chapter
@@ -1628,6 +1635,16 @@ jurisdictions:
     # narrowest frontage of the lot from a street."
     #   or/multnomah/_unincorporated/39.2000.definitions.txt#L846-L850
     lot_width_measure: midway_front_rear
+    # And the line the width ROWS name, which is not that one: every zone
+    # stating a width prints "The minimum lot width at the building line"
+    # (MR-4 39.4990(H), LR-7 39.4862(F), LR-10 39.4878(D)). Taken as a
+    # second width at the zone's front setback; FLATS reads the narrower of
+    # the two (flats/ingest/quadfit.py WIDTH_LINES, FOLLOWUPS 232
+    # blindspots-3). s7 still judges the midway width.
+    #   or/multnomah/_unincorporated/39/39.4990.txt#L11
+    #   or/multnomah/_unincorporated/39/39.4862.txt#L10
+    #   or/multnomah/_unincorporated/39/39.4878.txt#L7
+    extra_width_measures: [building_line]
     front_lot_line_rule: narrowest
     zones:
       - zone: R10

@@ -446,9 +446,32 @@ DWELLING_ANSWERS: frozenset[str] = frozenset({"wilsonville"})
 #:   was read against the front-line row and the average row went unchecked.
 #: * Wilsonville: s4's column is "at building line" (4.122-4.124); RN and V
 #:   print plain lot width, the 4.001 mean (``4.001.txt#L297``).
-WIDTH_LINES: dict[str, dict[str, str]] = {
+#:
+#: A tuple names two lines and the screen takes the NARROWER, unmeasured if
+#: either is (FOLLOWUPS 232, blindspots-3). It is for a city whose glossary
+#: defines "lot width" on one line while its width rows name another, and
+#: whose one :attr:`LotFacts.lot_width_ft` also feeds the standards that say
+#: plain "lot width" (a depth ceiling, a front- or rear-yard vehicle share):
+#: the narrower is the strict side of both readings, so no row passes on the
+#: wider line. Until 2026-11-30 both were read midway only.
+#:
+#: * Fairview: 19.13 defines lot width midway between front and rear
+#:   (``fairview/19.13/19.13.120.txt#L49``); Table 19.30.030.A row 5 is
+#:   "Minimum Lot Width at Front Property Line"
+#:   (``fairview/19.30/19.30.030.txt#L134``).
+#: * Multnomah unincorporated: 39.2000 defines it midway
+#:   (``_unincorporated/39.2000.definitions.txt#L867-L870``); every zone
+#:   stating one prints "minimum lot width at the building line" (MR-4
+#:   ``39/39.4990.txt#L11``, LR-7 ``39/39.4862.txt#L10``, LR-10
+#:   ``39/39.4878.txt#L7``).
+WIDTH_LINES: dict[str, dict[str, str | tuple[str, ...] | None]] = {
     "west_linn": {"lot_width_ft": "front_line", "avg_lot_width_ft": "lot_width_ft"},
     "wilsonville": {"lot_width_ft": "lot_width_ft", "avg_lot_width_ft": "mean_width"},
+    "fairview": {"lot_width_ft": ("lot_width_ft", "front_line"), "avg_lot_width_ft": None},
+    "multnomah_unincorporated": {
+        "lot_width_ft": ("lot_width_ft", "building_line"),
+        "avg_lot_width_ft": None,
+    },
 }
 
 
@@ -467,7 +490,12 @@ def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
     if not isinstance(more, dict):
         more = {}
 
-    def taken(name: str) -> float | None:
+    def taken(name: str | tuple[str, ...] | None) -> float | None:
+        if name is None:
+            return None
+        if isinstance(name, tuple):
+            got = [taken(n) for n in name]
+            return None if any(w is None for w in got) else min(got)
         return own if name == "lot_width_ft" else _finite(more.get(name))
 
     return taken(lines["lot_width_ft"]), taken(lines["avg_lot_width_ft"])
