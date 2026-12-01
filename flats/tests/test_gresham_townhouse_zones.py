@@ -177,9 +177,18 @@ def test_a_civic_lot_passes_as_townhouses_with_the_land_division_flag(corpus, po
     one, got = both(corpus, policies, row("gresham", "CNTH", width=120.0, depth=160.0), design=wide())
     assert one.signed.colour is Colour.red
     assert any(b.check == "use" for b in one.signed.binds)
-    assert got.signed.colour is Colour.green
-    assert got.forms["works_as"] == "townhomes"
-    assert land_division(got)
+    # Was GREEN as townhomes with the land-division flag. RED since Steph's
+    # 2026-11-30 ruling (rulings.yaml 2026-11-30-gresham-townhouse-offset-red):
+    # 4.1252 S9 asks a 2 ft offset every two townhouses and the pod's front
+    # is one straight wall. The use itself still opens as townhomes.
+    if got.forms["kept"] == "townhomes":
+        colour, binds = got.signed.colour, {b.check for b in got.signed.binds}
+    else:
+        form = got.forms["townhomes"]
+        colour, binds = Colour(form["colour"]), {b["check"] for b in form.get("binds", ())}
+    assert colour is Colour.red
+    assert "townhouse_offset" in binds
+    assert "use" not in binds
 
 
 def _placed(r: dict, x: float, y: float) -> dict:
@@ -227,7 +236,11 @@ def test_a_downtown_lot_on_a_local_street_opens_as_townhouses(corpus, policies, 
     colour, binds, codes = _downtown(corpus, policies, 7_708_700.0, 675_373.0, zone)
     assert "FACT-GRESHAM-DOWNTOWN-BARRED-STREET" not in codes
     assert "use" not in binds
-    assert colour is not Colour.red
+    # The use opens; the lot is RED on 4.1152 S10's offset every two
+    # townhouses since Steph's 2026-11-30 ruling (rulings.yaml
+    # 2026-11-30-gresham-townhouse-offset-red), where it was not RED before.
+    assert colour is Colour.red
+    assert "townhouse_offset" in binds
 
 
 @pytest.mark.parametrize("zone", DOWNTOWN)

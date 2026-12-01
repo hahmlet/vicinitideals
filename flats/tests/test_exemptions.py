@@ -270,7 +270,12 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 487, "numeric": 282, "marker": 0, "dash": 2, "silent": 8}
+EXPECTED = {"stated": 488, "numeric": 282, "marker": 0, "dash": 2, "silent": 8}
+# 487 -> 488 stated on 2026-11-30 (flats/cards-mult): Gresham defaults
+# townhouse_offset_every_units exempt: true outside the Rockwood Design District
+# (7.0502, 7/7.0502.txt#L2,L7,L11-L12; the offset every two townhouses sits in a
+# variant under unit_lots + rockwood_design_district, rulings.yaml
+# 2026-11-30-gresham-townhouse-offset-red).
 # 283 -> 282 numeric, 7 -> 8 silent on 2026-11-29 (FOLLOWUPS 218, Gladstone on eCode360):
 # parking_side_prohibited read "numeric" only because its quote opened on the list label
 # "(2) Parking."; eCode360 prints the label on its own line, a bare "(2)" reads as a note

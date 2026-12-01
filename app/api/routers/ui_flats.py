@@ -2897,6 +2897,7 @@ _CHECK_WORDS = {
     "open_space_shape": "open space too narrow",
     "landscaped_pct": "less landscaping than required",
     "fire_access_ft": "the fire hose cannot reach the far wall within 150 ft",
+    "townhouse_offset": "the district wants townhouses in a row of four or more to step their front wall back at least 2 ft every two homes, and this building's front is one straight wall",
     "front_porch_sqft": "the Park Place plan wants a covered front porch of at least 80 sq ft on every home, and this building has none",
     "front_porch_gap_ft": "the South End plan wants a front porch on any home within 20 ft of the sidewalk or the front lot line, and this building has none and cannot stand farther back",
     "wall_opening_gap_ft": "a wall with the homes' doors, or one the city wants windows in, stands under 3 ft from a side or rear lot line, where the building code allows none",

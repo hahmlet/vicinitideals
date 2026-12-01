@@ -4654,3 +4654,42 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-gresham-townhouse-offset-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: gresham
+    zones: [CNTH, CNTM, CNRM, DCC, DTM, DMU, DEM, DCL, RTC, OFR, MDR-12, MDR-24, CMF, SC, CMU, SC-RJ]
+  question: >-
+    Gresham's Civic Neighborhood standard 4.1252(B)(1)(S9) says "For buildings
+    with 4 or more contiguous townhouse or townhouse style units in length,
+    offset every two dwelling units from the next dwelling unit by a minimum 2
+    feet in exterior wall offset. The offset shall be for the full height of
+    the building" (gresham/4/4.1252.txt#L1858-L1862). The pod has one straight
+    front and cannot jog. Is a lot where it applies RED, or is the offset a
+    design detail the pod can be adapted to?
+  ruling: >-
+    "RED": where the standard applies to the pod, the lot is RED. This
+    narrows 2026-10-14-unchecked-design-details for this standard and place
+    only.
+  effect: >-
+    New field townhouse_offset_every_units (2, as printed); the screen holds
+    the pod's four homes in one straight front against it and fails the check
+    (townhouse_offset) with no relief, RED. Applied, at the coordinator's direction, to the
+    same mandatory standard, word for word, in Downtown 4.1152(B)(1)(S10)
+    (DCC, DTM, DMU, DEM, DCL; 4.1102(C) sends DRL-1/DRL-2 townhouses to
+    7.0431) and the Rockwood Design District 7.0512(B)(7)(S10) (unit lots
+    inside the traced rockwood_design_district, in whichever zone). The
+    townhouse (unit lot) form only: a quadplex on one lot is outside all
+    three sections (4.1102(C), 7.0502(B); NP in the CN zones). The
+    Discretionary Track each district offers (4.1250, 4.1150, 7.0510) is
+    not credited. Left alone as menus, one option among several: 4.1252(B)
+    L2462, 4.1152(B) L2234, 7.0512(B) L2400 and 7.0431 L95 (item d., a 2 ft
+    facade offset, in a "one of the following" list).
+  source: Steph 2026-11-30 (chat, via the coordinator's cards-mult message)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/gresham.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/score/relief.py

@@ -101,6 +101,7 @@ _LABELS: dict[str, str] = {
     "roof_style_book_unread": "roof form set by a style book not yet read",
     "front_porch_within_ft": "front porch required on a home this near the street",
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
+    "townhouse_offset_every_units": "townhouses offset at least every so many homes",
     "alley_read_as_street": "the code's \"street\" includes an alley",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
@@ -930,6 +931,20 @@ _F: tuple[FieldDef, ...] = (
         "South End ruling, 2026-11-28-oregon-city-south-end-porch-red). "
         "Optional: absent means no such rule was read.",
         False,
+    ),
+    FieldDef(
+        "townhouse_offset_every_units",
+        "count",
+        "The most townhouses that may stand in one unbroken front before the "
+        "wall must step by a stated offset: Gresham GDC 4.1252(B)(1)(S9), "
+        "4.1152(B)(1)(S10) and 7.0512(B)(7)(S10), \"offset every two dwelling "
+        "units from the next dwelling unit by a minimum 2 feet in exterior "
+        "wall offset ... for the full height of the building\". Stored as "
+        "printed (2). The pod's four homes share one straight front and "
+        "cannot jog, so wherever it reaches the check fails, RED (Steph "
+        "2026-11-30, rulings.yaml 2026-11-30-gresham-townhouse-offset-red). "
+        "Optional: absent means no such rule was read.",
+        True,
     ),
     FieldDef(
         "alley_read_as_street",
@@ -2695,6 +2710,9 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "front_porch_within_ft",
         # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
         "front_porch_min_sqft",
+        # Gresham's full-height townhouse offset (4.1252 S9, 4.1152 S10,
+        # 7.0512 S10), stated in three design districts and nowhere else.
+        "townhouse_offset_every_units",
         # A code whose "street" takes in an alley (Milwaukie 19.201) alone.
         "alley_read_as_street",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
