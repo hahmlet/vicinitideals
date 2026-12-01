@@ -340,11 +340,6 @@ CLOSER_LOOK_STREET_THROUGH_LOT = "CLOSER_LOOK_STREET_THROUGH_LOT"
 #: (:data:`flats.geom.dedication.WIDTHS_UNREAD`; Wilsonville 4.177(.02)C.1
 #: and the TSP's drawn street sections). The strip is unknown: never GREEN.
 CLOSER_LOOK_ROW_WIDTH_UNREAD = "CLOSER_LOOK_ROW_WIDTH_UNREAD"
-#: On the four-townhouse-lot form, the pod's own drive is a private road
-#: the code counts as a street for the yards, and whether the unit lots it
-#: crosses by easement take a street yard along it is not settled
-#: (``own_private_road_yards_unread``; Estacada 16.08.010): never GREEN.
-CLOSER_LOOK_OWN_ROAD_YARDS = "CLOSER_LOOK_OWN_ROAD_YARDS"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -6265,7 +6260,6 @@ __all__ = [
     "CLOSER_LOOK_LOT_LINE_BUFFER",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
-    "CLOSER_LOOK_OWN_ROAD_YARDS",
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",

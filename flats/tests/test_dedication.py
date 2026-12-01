@@ -2425,15 +2425,16 @@ def _city(cls: str | None) -> dict[str, str | None]:
 @pytest.mark.parametrize(
     "layer, zone, cls, half, due",
     [
-        # Gladstone's Local top of range, 64 ft: a 50 ft street gives up 7 ft.
-        (GLADSTONE, "R7.2", "local", 25.0, 7.0),
-        (GLADSTONE, "R5", "local", 32.0, 0.0),
-        (GLADSTONE, "MR", "local", 30.0, 2.0),
+        # Gladstone's Local at the bottom of its range, 34 ft (Steph
+        # 2026-11-30): a 50 ft street gives up nothing, a 30 ft one 2 ft.
+        (GLADSTONE, "R7.2", "local", 25.0, 0.0),
+        (GLADSTONE, "R5", "local", 15.0, 2.0),
+        (GLADSTONE, "MR", "local", 17.0, 0.0),
         # Any line the screen cannot class takes the widest: 76, or 90 in
         # the Commercial Zones.
         (GLADSTONE, "R7.2", None, 25.0, 13.0),
         (GLADSTONE, "C2", None, 25.0, 20.0),
-        (GLADSTONE, "C2", "local", 25.0, 7.0),
+        (GLADSTONE, "C2", "local", 15.0, 2.0),
         # Sandy's LOCAL 54: a 50 ft street gives up 2 ft; unread, 86.
         (SANDY, "R-1", "local", 25.0, 2.0),
         (SANDY, "R-2", "local", 27.0, 0.0),
@@ -2446,7 +2447,7 @@ def test_a_gladstone_or_sandy_lot_gives_up_its_strip(rules, layer, zone, cls, ha
 
 
 def test_a_gladstone_or_sandy_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
-    assert strip(rules, GLADSTONE, "R7.2", None, classes=_city("local")) == 32.0
+    assert strip(rules, GLADSTONE, "R7.2", None, classes=_city("local")) == 17.0
     assert strip(rules, SANDY, "R-1", None, classes=_city("local")) == 27.0
 
 
@@ -2474,3 +2475,46 @@ def test_the_city_row_map_ranks_only_a_quiet_street() -> None:
     for layer in (GLADSTONE, SANDY):
         held = dedication.widths_unread(layer)
         assert held is not None and held[0] == CITY_ROW
+
+
+def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> None:
+    """Steph 2026-11-30 (2026-11-30-gladstone-narrowest-width): a read class
+    takes the bottom of its Table 16 range; an unread one keeps the widest."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-gladstone-narrowest-width"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "gladstone"}
+    assert "Steph 2026-11-30" in ruling["source"]
+    assert "lesser standards than the maximum" in _doc_line("gladstone/tsp.2017.cross-sections.txt", 11)
+    for zone in ("R7.2", "R5", "MR", "C1", "C2", "C3"):
+        rule = dedication.rule_of(rules.resolve(GLADSTONE, zone))
+        assert rule.floor_for(_city("local")) == 17.0, zone
+        assert dict(rule.floor_rows) == {
+            (CITY_ROW, "arterial"): 23.0, (CITY_ROW, "collector"): 23.0, (CITY_ROW, "local"): 17.0,
+        }, zone
+        assert rule.floor_for(_city(None)) == (45.0 if zone.startswith("C") else 38.0), zone
+
+
+def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
+    """Steph 2026-11-30 (2026-11-30-estacada-shared-drive-easement): the four
+    lots' drive may be an easement across them, so it sets no yard; the code
+    lets a private road be made "by deed or easement" and asks no tract. The
+    four-lot form keeps the private road's 20 ft and its judgement review,
+    and states nothing more about the drive."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-estacada-shared-drive-easement"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "estacada"}
+    assert "deed or easement" in _doc_line("estacada/16.08/16.08.010.txt", 452)
+    one = rules.resolve("or/clackamas/estacada", "R-1")
+    four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
+    added = {k for k in four.values if four.get(k) != one.get(k)}
+    assert added == {
+        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion", "parking_min_per_unit",
+    }

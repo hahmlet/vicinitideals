@@ -166,7 +166,6 @@ _LABELS: dict[str, str] = {
     "parking_side_prohibited": "parking banned beside the building",
     "parking_required_yard_prohibited": "parking banned in required yards",
     "parking_court_prohibited": "parking court allowed only through a PUD",
-    "own_private_road_yards_unread": "the pod's own shared drive may be a street the yards are measured from",
     "parking_covered_required": "covered parking required",
     "solar_shade_limit": "height capped by shade on the lot to the north",
     "alley_improved_required": "alley access only from an improved alley",
@@ -1719,22 +1718,6 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
-        "own_private_road_yards_unread",
-        "bool",
-        "True where the code counts a private way serving several lots as a "
-        "street for the yards, and the pod's own drive -- the one way in to all "
-        "four townhouse lots, carried across them by easement -- is such a way, "
-        "but whether a unit lot's yard 'abuts' a road laid over its own ground "
-        "(rather than a road tract beside it) is not settled. Set only on the "
-        "four-lot form (only_when: [unit_lots]); a GREEN on that form is held "
-        "YELLOW with MEASURE-OWN-ROAD-YARDS (flats/ingest/quadfit.py "
-        "own_road_yards_checked). Estacada 16.08.010, Private road (three to six "
-        "lots) and Road (\"street ... synonymous with the term road\"), and "
-        "the front yard rule for any yard abutting a street. Optional: absent "
-        "means the pod's drive sets no yard.",
-        None,
-    ),
-    FieldDef(
         "parking_court_prohibited",
         "bool",
         "True where the code lets a parking court in only through an "
@@ -2806,7 +2789,6 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # district's PUD-only court is a sentence a code prints, not a row
         # every zone owes (flats/score/court_ban.py).
         "parking_court_prohibited",
-        "own_private_road_yards_unread",
         "parking_rear_yard_max_pct",
         "min_frontage_one_street",
         "min_frontage_line",

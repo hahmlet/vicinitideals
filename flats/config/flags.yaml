@@ -1309,21 +1309,6 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ROW_WIDTH_UNREAD]
-  MEASURE-OWN-ROAD-YARDS:
-    description: "On the four-townhouse-lot form the pod's one drive to the court is the way in to all four lots, carried across them by easement: Estacada 16.08.010 makes that a Private road (three to six lots, 'by deed or easement'), a Road is 'a public or private way' with 'street' synonymous, and 'Any yard ... abutting on a street other than an alley' is a front yard. Whether a unit lot crossed by its own drive takes a street yard along it is not settled (the drive draws no lot line), so that form is never GREEN (lane dedicate-sandy-glad, 2026-11-30)"
-    kind: categorical
-    risk: possible
-    severity: 4
-    absorbs: null
-    resolution: document_review
-    scope: shared
-    key: [jurisdiction]
-    path: "Ask whether the shared drive must be its own tract (then every unit lot fronts it and takes the front yard along it) or may be an easement across the lots, and draw the four lots with the yards that answer sets"
-    priority: next
-    status: pending
-    approved_by: null
-    approved_on: null
-    raised_from: [CLOSER_LOOK_OWN_ROAD_YARDS]
   EDGE-SAG:
     description: "A record for the bound, below the yellow line: the lot's own line bows inside the traced edge, so its yard strips were widened by that much (FOLLOWUPS 205, gap-fixes Fix 5); on a GREEN, raised only where the drawn plan stands on the lot and its building inside the envelope (rel11 move read G1)"
     kind: parametric

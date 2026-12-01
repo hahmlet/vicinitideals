@@ -4654,3 +4654,49 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-gladstone-narrowest-width
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    GMC 17.50.040(1)(a) dedicates right-of-way to TSP (2017) Table 16 by
+    functional class, which prints ranges (Local 34-64 ft, Collector 46-74,
+    Arterial 46-76; 46-90 and 46-88 in Commercial Zones), and the TSP lets
+    the City use "lesser standards than the maximum" when widening an
+    existing street. Top or bottom of the range?
+  ruling: >-
+    "If code permits narrower streets, then great": where the code permits
+    a narrower width, take the narrowest it permits. A street whose class
+    is unread keeps the widest strip and the YELLOW hold.
+  effect: >-
+    gladstone.yaml row_to_centerline_every_street_width_by_class is the
+    bottom of each range (Arterial 46, Collector 46, Local 34;
+    tsp.2017.cross-sections.txt#L10-L12,L22-L24); every_street_width_ft
+    stays 76 (90 in C-1, C-2, C-3) for unread lines, held by
+    MEASURE-ROW-WIDTH-UNREAD.
+  source: Steph 2026-11-30 (chat, via coordinator)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/gladstone.yaml]
+- id: 2026-11-30-estacada-shared-drive-easement
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    On the four-townhouse-lot form the pod's one drive is an EMC 16.08.010
+    Private road (three to six lots), and a yard abutting a street is a
+    front yard. Must the drive be its own tract (every unit lot then takes
+    a front yard along it), or may it be an easement across the lots?
+  ruling: >-
+    "Probably not? That would be unusual": an easement across the lots is
+    fine, so the unit lots take no front yard along the shared drive. The
+    code itself allows "deed or easement" (16.08/16.08.010.txt#L452) and
+    asks no separate tract.
+  effect: >-
+    No hold on the four-lot form for the drive's yards; estacada.yaml
+    records the reading (the 20 ft private-road width and the judgement
+    review stand).
+  source: Steph 2026-11-30 (chat, via coordinator)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]

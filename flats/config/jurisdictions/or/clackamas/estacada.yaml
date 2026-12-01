@@ -333,24 +333,16 @@ defaults:
     quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L454"
   # THE FOUR-LOT DRIVE AND THE YARDS, read 2026-11-30 (lane dedicate-sandy-glad).
   # private_drives above makes a private drive the lot ABUTS a street for the
-  # yards; the pod's own drive on the four-lot path is a Private road too (L452),
-  # a Road is "a public or private way" with "street" synonymous (L439-L440), all
-  # sides of a corner or through lot adjacent to a street are frontage (L267-L268), and
-  # "Any yard ... abutting on a street other than an alley, shall be considered a
-  # front yard" (L477), measured from the lot line (L474). The code lets the road
-  # be "created by deed or easement" (L452): as its own tract every unit lot
-  # fronts it and takes a front yard along it; as an easement across the lots no
-  # lot line follows it and whether the yard it crosses "abuts" a street is not
-  # settled. The screen draws no lot line along the drive, so it cannot apply
-  # the yard: the four-lot form is held YELLOW (MEASURE-OWN-ROAD-YARDS), never
-  # GREEN. The one-lot fourplex's drive serves one lot and is not a private road.
-  own_private_road_yards_unread:
-    value: true
-    only_when: [unit_lots]
-    cite: "Estacada EMC 16.08.010, Private road (a private way created by deed or easement to three to six lots), Road (public or private way; street synonymous), Lot frontage (on corner and through lots, all sides adjacent to a street other than an alley), Setback/yard (any yard abutting on a street other than an alley is a front yard)"
-    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
-    retrieved: '2026-11-30'
-    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L267-L268,L439-L440,L452,L474,L477"
+  # yards. The pod's own drive on the four-lot path is a Private road too (L452),
+  # and "Any yard ... abutting on a street other than an alley" is a front yard
+  # (L477), measured from the lot line (L474). The code lets that road be
+  # "created by deed or easement" (16.08/16.08.010.txt#L452) and nothing in Title
+  # 16 asks it be a separate tract (whole-folder grep for "tract", "private
+  # road", "private street", 2026-11-30). Steph 2026-11-30
+  # (2026-11-30-estacada-shared-drive-easement): an easement across the lots is
+  # fine, so no lot line follows the drive and the unit lots take no front yard
+  # along it. Nothing encoded; the 20 ft width and the judgement review above
+  # stand.
 
 # CHECKED 2026-10-08 (Steph: "add those checks"):
 # - Minimum residential density (16.60.070): encoded for CMU only, 15 du per
