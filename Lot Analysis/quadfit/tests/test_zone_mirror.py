@@ -1106,7 +1106,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # landscaping minimum and flats/credit-milwaukie-vegetation R-MD / R-HD a vegetation minimum.
     # 77 -> 80 on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): MR4, LR5 and
     # LR7 take 39.8045(C)(1)'s 15 % landscaping through design review.
-    "min_landscaped_pct": 80,
+    # 80 -> 82 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Washington County
+    # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
+    "min_landscaped_pct": 82,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1163,7 +1165,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: check alone; quadfit has no facade or lot-line-distance column.
     # 22 -> 34 on 2026-11-12 (FOLLOWUPS 187): Gresham DEM/DCL/CN, Beaverton
     # commercial/MU, Oregon City South End, South Hillsboro, Gladstone C-2.
-    "facade_glass_other_pct": 34,
+    # 34 -> 38 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Beaverton RC-BC,
+    # RC-OT, RC-MU, RC-DT, 25 percent (BDC 70.20.10 S5.b.I, S6).
+    "facade_glass_other_pct": 38,
     # 2026-11-12 (rel8 assembly): flats/clackamas-roof (FOLLOWUPS 181(a)) ZDO 1005.03(F)(4)
     # in 13 unincorporated Clackamas zones; flats/roof-rereads (181(b)) Wilsonville V's
     # unread style book. Tualatin's roof_design_elements_min sits in defaults, not counted.
@@ -1202,7 +1206,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 28 -> 36 on 2026-11-09 (FOLLOWUPS 171, flats/pdx-cm-buffer): Portland CR, CM1, CM2,
     # CM3, CE and CX keep 33.130.215.B.2.b's 10 ft L3 strip beside RF-RM4/RMP/IR, EX Table
     # 140-3's 5 ft, IR Table 150-2's 10 ft; quadfit has no neighbour fact.
-    "parking_lot_line_buffer_ft": 36,
+    # 36 -> 40 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Beaverton RC-BC,
+    # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
+    "parking_lot_line_buffer_ft": 40,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1427,6 +1433,23 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: building's nearest point to the side street; quadfit has no maximum
     #: street-side column.
     "setback_street_side_max_ft": 1,
+    #: New on 2026-11-30 (rel16 pack round 2; the lanes did not re-count this
+    #: test). FLATS-only standards with no quadfit column:
+    #: flats/cards-wash -- King City KTTC, KTBB, KTC, KTRC walkway beside the drive,
+    #: 5 ft (16.114.120 H.1-H.3).
+    "driveway_walkway_ft": 4,
+    #: flats/cards-wash -- Washington County TO:R24-40, TO:R40-80, TO:BUS, parking 5 ft
+    #: off the building (CDC 431-6.1 B(2)).
+    "parking_building_buffer_ft": 3,
+    #: flats/cards-wash (coordinator call 2026-11-30-beaverton-downtown-unmeasured-yellow)
+    #: -- Beaverton RC-BC, RC-OT, RC-MU, RC-DT row-end parking islands (BDC 70.20.05 S10).
+    "parking_row_end_island_ft": 4,
+    #: flats/cards-wash (coordinator call 2026-11-30-north-bethany-springville-53ft) --
+    #: Washington County R-6 NB, R-9 NB, R-15 NB, R-24 NB, NW Springville Road 53 ft.
+    "row_to_centerline_named_ft": 4,
+    #: flats/dedicate-sandy-glad -- Gladstone C1, C2, C3 dedication by street width
+    #: (GMC 17.50.040, TSP Table 16 "Commercial Zones" rows).
+    "row_to_centerline_every_street_width_ft": 3,
 }
 
 
