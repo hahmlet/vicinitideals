@@ -1215,6 +1215,17 @@ UNEXPRESSIBLE: dict[str, int] = {
     # doubtful larger court buffer (20 ft, TDC 3.130.A, when the adjoining district
     # is unknown) as a question; quadfit has no neighbour fact.
     "parking_lot_line_buffer_doubt_ft": 7,
+    # 2026-11-30 (rulings-1130b, Steph's 232 answers): Troutdale LDR-1, LDR-2 and MDR hold
+    # the single-house table's 20 ft front and rear (3.130.A via 8.120.B.1.a.ii) beside the
+    # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.
+    "setback_front_doubt_ft": 3,
+    "setback_rear_doubt_ft": 3,
+    # 2026-11-30 (rulings-1130b): Tigard's rowhouse porch, 48 sq ft (TDC 18.280.040.I) in
+    # RES-A to RES-E, MUC and MUR; the pod has none, RED in FLATS. quadfit has no porch column.
+    "front_porch_min_sqft": 7,
+    # 2026-11-30 (rulings-1130b): Wilsonville 4.182 front-yard averaging, a flag in FLATS only
+    # (R, OTR, PDR1-PDR6, RN, V); the neighbours' front yards are not measured.
+    "front_yard_averaging": 10,
     # 1 -> 6 on 2026-11-09 (pagecheck-findings): Gresham DCC, DTM, DMU, DEM and DCL
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
     "parking_required_yard_prohibited": 6,
