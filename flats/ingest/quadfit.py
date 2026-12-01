@@ -298,6 +298,7 @@ from flats.score.screen import (
     FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
+    CLOSER_LOOK_OWN_ROAD_YARDS,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
     EDGE_SAG_READ,
@@ -6105,6 +6106,46 @@ def row_width_unread_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+OWN_ROAD_YARDS = "MEASURE-OWN-ROAD-YARDS"
+OWN_ROAD_YARDS_FIELD = "own_private_road_yards_unread"
+
+
+def own_road_yards_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where its rules say the pod's own drive is a
+    private road the code counts as a street for the yards, unsettled
+    (``own_private_road_yards_unread``, stated only on the four-townhouse-lot
+    form; Estacada 16.08.010, lane dedicate-sandy-glad 2026-11-30).
+
+    Estacada's "Private road" serves three to six lots "by deed or easement",
+    a "Road" is a "public or private way" with "street" synonymous, and "Any
+    yard ... abutting on a street other than an alley" is a front yard. On the
+    four-lot form the one drive to the court is the way in to all four lots,
+    so it is a private road; whether a unit lot crossed by it takes a street
+    yard along it the screen cannot tell (the drive draws no lot line). A
+    GREEN (on either reading) is YELLOW with MEASURE-OWN-ROAD-YARDS; a
+    YELLOW or RED is untouched, and nothing moves toward GREEN."""
+    if s.rules.get(OWN_ROAD_YARDS_FIELD) is not True:
+        return s
+    if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+        return s
+    flag = flag_plan.Flag(
+        OWN_ROAD_YARDS,
+        flag_plan.LOT,
+        CLOSER_LOOK_OWN_ROAD_YARDS,
+        source="the four lots' shared drive is a private road, which the code counts as a street for the yards",
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = (
+            x.reasons if CLOSER_LOOK_OWN_ROAD_YARDS in x.reasons else (*x.reasons, CLOSER_LOOK_OWN_ROAD_YARDS)
+        )
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 EDGE_SAG = "EDGE-SAG"
 DEDICATION_JOG = "DEDICATION-JOG"
 #: A bow above this marks a lot. Zero: any widening can re-place a plan --
@@ -8043,6 +8084,8 @@ def _screen_lot_once(
         won = road_standin_checked(won, lot)
         # A dedication to widths no stored text prints (Wilsonville, lane pws-gw).
         won = row_width_unread_checked(won, lot)
+        # The four-lot form's own drive, a street for the yards (Estacada).
+        won = own_road_yards_checked(won)
         # The run's law day (fixed once in _init_worker), so a run that crosses
         # midnight on a dated provision's day screens every lot alike.
         won = pdx.checked(won, lot.pdx_overlays, on=_WORKER.get("law_on"))

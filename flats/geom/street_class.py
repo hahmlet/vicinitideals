@@ -494,6 +494,27 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         access=False,
         dataset="street_class_clackamas",
     ),
+    # Gladstone GMC 17.50.040(1)(a) and (6) and Sandy SDC 17.84.50 F.7.f and
+    # 17.84.90 E dedicate to the city TSP's width "consistent with a street's
+    # functional classification"; neither city publishes its class map as
+    # data (Gladstone TSP Figure 9 and Sandy TSP Figure 13 are pictures, not
+    # traced). The same county inventory, read a third way, ranks NOTHING it
+    # draws: a county road inside either city is classed by the city's plan,
+    # not by the county's inventory, so it stays unread (the widest, held
+    # YELLOW: quadfit.row_width_unread_checked). A street it does not draw
+    # (every city street) ranks local only where Metro and OpenStreetMap both
+    # call it local (2026-10-09-quiet-street-both-agree, ``unlisted``); any
+    # other -- a state highway, a city collector or arterial, a disagreement
+    # -- stays unread. For the dedication only (``access``).
+    "street_row_clackamas_city": ClassSpec(
+        field="Class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={},
+        unlisted=0,
+        access=False,
+        dataset="street_class_clackamas",
+    ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
     # not meet city standards "per Section A5.501 and the Public Works

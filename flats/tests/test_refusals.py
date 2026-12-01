@@ -474,7 +474,10 @@ pytestmark = pytest.mark.unit
 # comments): hv-trace notes +1; comments mult-docs -1, mil-wl-read +1, bvt-street-type -1,
 # pws-gw +1, docs-b1/docs-b2/crossref-6 and the rest as their own comments above say. The test's
 # own count on the merged corpus is 162 notes and 315 comments.
-EXPECTED ={"notes": 162, "comments": 315, "tests": 18}
+EXPECTED ={"notes": 162, "comments": 316, "tests": 18}
+# 315 -> 316 comments on 2026-11-30 (flats/dedicate-sandy-glad): Gladstone's 17.50.020 crossref
+# ruling went stale when Chapter 17.50 was fetched for the road dedication; its reasoning moved
+# into a READ AND NOT ENCODED comment beside the chapter's code entry (with 17.50.020(6)'s walkway).
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

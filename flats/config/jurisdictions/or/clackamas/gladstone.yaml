@@ -637,13 +637,6 @@ crossrefs:
       residential property "shall not conflict with GMC Chapter 17.54". A ceiling on how tall a
       hedge may be near a corner, which cannot take ground from a rear court -- the screen it
       qualifies is itself a fence or a hedge and this model gives it no width.
-  "17.50.020":
-    outcome: other_building
-    note: >-
-      Pedestrian circulation, reached from 17.48.030(1)(i): a development with more than half an
-      acre of new off-street surface parking must file a circulation plan, a tree canopy plan and a
-      climate mitigation action. The pod's whole court is four stalls and their aisle, around two
-      thousand square feet, so the threshold is an order of magnitude away from this building.
   "3.14":
     outcome: other_building
     note: >-
@@ -794,6 +787,42 @@ code:
   - id: "pwds.5.streets"
     url: https://www.ci.gladstone.or.us/media/17116
     title: "Gladstone Public Works Design Standards 2017, Section Five - Street Requirements"
+  # Fetched 2026-11-30 for the road dedication (flats/geom/dedication.py,
+  # lane dedicate-sandy-glad): 17.50.040(1)(a) sets each street's
+  # right-of-way to "Table 16 of the Gladstone transportation system plan"
+  # and (6) takes additional right-of-way "at the time of development" where
+  # an adjacent street is too narrow. Ordinance 1545 reprints 17.50.040
+  # without changing (1)(a) or (6) (amended/ord1545.txt#L2070-L2073,
+  # L2143-L2144) and brings middle housing to the chapter's frontage
+  # requirements in each residential table (L227-L231, L490-L494,
+  # L757-L761).
+  #
+  # READ AND NOT ENCODED (17.50.020, moved here from its crossref ruling when the
+  # chapter was fetched, 2026-11-30): 17.48.030(1)(i) reaches 17.50.020 for a
+  # development with more than half an acre of new off-street surface parking --
+  # a circulation plan, a tree canopy plan and a climate mitigation action. The
+  # pod's whole court is four stalls and their aisle, around two thousand square
+  # feet, an order of magnitude below the threshold. 17.50.020(4) (L73) also asks
+  # "dedication of property for future widening" where adjacent streets are
+  # inadequate -- the same strip 17.50.040(6) takes, encoded below in defaults.
+  # 17.50.020(6) (L79-L87) asks an on-site pedestrian system for "new ...
+  # multi-family developments", connecting the street to unit entrances and the
+  # parking: a walkway the screen does not draw (noticed, not ruled).
+  - id: "17.50.circulation"
+    url: https://ecode360.com/print/GL4459?guid=51434135
+    title: "Chapter 17.50 - Vehicular and Pedestrian Circulation"
+  # Table 16, the widths 17.50.040(1)(a) names: the 2017 TSP update (the
+  # city's Roads & Streets page links it as "2017 Gladstone Transportation
+  # System Plan and Technical Appendix"; the 1995 plan has no Table 16).
+  # The city's site refuses an automated reader; the PDF was read through a
+  # browser-like client on 2026-11-30 (sha256 in the meta).
+  - id: "tsp.2017.cross-sections"
+    url: https://www.ci.gladstone.or.us/media/16616
+    title: "Gladstone Transportation System Plan (2017) - Roadway Cross Section Standards, Table 16 and Tables 17-19"
+    start: "ROADWAY CROSS SECTION STANDARDS"
+    end: "MOTOR VEHICLE PLAN"
+    extraction: plain
+    allow_thin: true
 defaults:
   entrance_faces_street:
     value: not_required
@@ -1110,6 +1139,48 @@ defaults:
   # alternatives, one of which is the building itself, and the model gives a
   # fence no width.
   # (or/clackamas/gladstone/17.48.parking.txt#L556-L558,L580-L582,L85-L87,L93-L95,L169-L187)
+  #
+  # ---- Road dedication, GMC 17.50.040 and TSP (2017) Table 16, read 2026-11-30 ----
+  #
+  # Ruling 2026-10-14-road-dedication: the road strip a city takes comes off the
+  # buildable area. Ord. 1545 puts middle housing under "development requirements
+  # specific to the lot or parcel or its frontage, in compliance with GMC Chapter
+  # 17.50" (amended/ord1545.txt#L227-L231; R-5 L490-L494, MR L757-L761);
+  # 17.50.040(1)(a) sets "Minimum right-of-way ... widths" to "Table 16 of the
+  # Gladstone transportation system plan, consistent with a street's functional
+  # classification", and (6) takes "additional right-of-way ... at the time of
+  # development" where an adjacent street is too narrow (17.50.circulation.txt
+  # #L207,L219,L263). Table 16 prints ranges; the TSP says new streets "shall meet
+  # the maximum standards" and the City "may use lesser standards" when widening
+  # an existing one, at the Public Works Director's discretion
+  # (tsp.2017.cross-sections.txt#L9-L12) -- a discretion the screen cannot take,
+  # so each class is the top of its range (the 229 / Wilsonville lanes' form).
+  # The "Commercial Zones" figures (Arterial 88, Collector 90) are the C-1, C-2
+  # and C-3 overrides below. No city class map is held (TSP Figure 9 is a
+  # picture): only a street Metro and OpenStreetMap both call local reads the
+  # Local row; every other line takes the widest and holds the lot YELLOW
+  # (flats/geom/dedication.py WIDTHS_UNREAD, MEASURE-ROW-WIDTH-UNREAD).
+  row_to_centerline_every_street_width_ft:
+    value: 76
+    cite: "Gladstone TSP (2017) Table 16, Right-of-way, Arterial '46-76 feet', the widest outside the Commercial Zones, top of range (new streets 'shall meet the maximum standards'; lesser standards only at the Public Works Director's discretion); taken by a street line whose class the screen cannot read (GMC 17.50.040(1)(a) and (6))"
+    url: https://www.ci.gladstone.or.us/media/16616
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22"
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Arterial", 76]
+      - ["Collector", 74]
+      - ["Local", 64]
+    cite: "Gladstone TSP (2017) Table 16, Right-of-way, top of each range: Arterial '46-76 feet', Collector '46-74 feet', Local '34-64 feet' (new streets 'shall meet the maximum standards'; GMC 17.50.040(1)(a), widths 'consistent with a street's functional classification')"
+    url: https://www.ci.gladstone.or.us/media/16616
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22-L24"
+  row_to_centerline_class_by:
+    value: gladstone
+    cite: "GMC 17.50.040(1)(a), right-of-way widths per Table 16 'consistent with a street's functional classification'; Ord. 1545 brings middle housing to Chapter 17.50's frontage requirements. The TSP's class map (Figure 9) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads Local (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
+    url: https://ecode360.com/print/GL4459?guid=51434135
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/gladstone/17.50.circulation.txt#L207,L219,L263"
 zones:
   R7.2:
     max_density_du_per_acre:
@@ -1775,6 +1846,24 @@ zones:
       off for certain (lidar) and the FM district's floodplain as a maybe; the
       other deductions are ones nothing here measures and stay assumed absent.
   C2:
+    # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way, top of
+    # range: Arterial 46-88, Collector 46-90 (the Local row has no commercial
+    # figure); the widest, 90, for a line whose class is unread.
+    row_to_centerline_every_street_width_ft:
+      value: 90
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way, Collector '46-90 feet in Commercial Zones', the widest the table prints, top of range; taken by a street line whose class the screen cannot read (GMC 17.50.040(1)(a) and (6))"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+    row_to_centerline_every_street_width_by_class:
+      value:
+        - ["Arterial", 88]
+        - ["Collector", 90]
+        - ["Local", 64]
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way in Commercial Zones, top of each range: Arterial '46-88 feet in Commercial Zones', Collector '46-90 feet in Commercial Zones', Local '34-64 feet' (no commercial figure)"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22-L24"
     like:
       # 17.18.060(5)(a): "Attached residential dwellings, townhouses, and
       # cottage cluster uses shall comply with the minimum lot area
@@ -1955,6 +2044,24 @@ zones:
       greens along the avenue. Multi-household lot area (MR's) and cottage
       clusters are housing types this screen does not place.
   C3:
+    # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way, top of
+    # range: Arterial 46-88, Collector 46-90 (the Local row has no commercial
+    # figure); the widest, 90, for a line whose class is unread.
+    row_to_centerline_every_street_width_ft:
+      value: 90
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way, Collector '46-90 feet in Commercial Zones', the widest the table prints, top of range; taken by a street line whose class the screen cannot read (GMC 17.50.040(1)(a) and (6))"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+    row_to_centerline_every_street_width_by_class:
+      value:
+        - ["Arterial", 88]
+        - ["Collector", 90]
+        - ["Local", 64]
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way in Commercial Zones, top of each range: Arterial '46-88 feet in Commercial Zones', Collector '46-90 feet in Commercial Zones', Local '34-64 feet' (no commercial figure)"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22-L24"
     like:
       zone: MR
       cite: GMC 17.20.040(3), dwellings are a conditional use "subject to GMC Sections 17.14.050(1) through (5)", the Multi-Household district's dimensional standards
@@ -2039,6 +2146,24 @@ zones:
       measured). LI prints no front or street-side minimum, so MR's 20 stands
       for the dwelling. 27 lots.
   C1:
+    # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way, top of
+    # range: Arterial 46-88, Collector 46-90 (the Local row has no commercial
+    # figure); the widest, 90, for a line whose class is unread.
+    row_to_centerline_every_street_width_ft:
+      value: 90
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way, Collector '46-90 feet in Commercial Zones', the widest the table prints, top of range; taken by a street line whose class the screen cannot read (GMC 17.50.040(1)(a) and (6))"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+    row_to_centerline_every_street_width_by_class:
+      value:
+        - ["Arterial", 88]
+        - ["Collector", 90]
+        - ["Local", 64]
+      cite: "Gladstone TSP (2017) Table 16, Right-of-way in Commercial Zones, top of each range: Arterial '46-88 feet in Commercial Zones', Collector '46-90 feet in Commercial Zones', Local '34-64 feet' (no commercial figure)"
+      url: https://www.ci.gladstone.or.us/media/16616
+      retrieved: '2026-11-30'
+      quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22-L24"
     like:
       zone: R7.2
       cite: GMC 17.16.040(6), dwellings are a conditional use "subject to GMC Sections 17.10.050(1) through (4)", the R-7.2 district's dimensional standards
