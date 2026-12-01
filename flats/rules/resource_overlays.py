@@ -194,7 +194,8 @@ PERMITS: tuple[Permit, ...] = (
     # on it. The federal stream map and the two wetland maps are held at Table
     # 709-1's widest corridor, 200 ft, because the resource's class and the
     # slope beside it are not measured; a stream line, being the channel's
-    # centre, carries a 25 ft coordinator margin on top. A closer look only.
+    # centre, carries a 25 ft coordinator margin on top. Natural lakes
+    # (709.02(3)) joined on 2026-11-30 (clack-709-nhd). A closer look only.
     *(
         Permit(
             key,
@@ -210,6 +211,7 @@ PERMITS: tuple[Permit, ...] = (
         for key, reach, source in (
             ("clackamas_wqra_nhd", 225, "a stream line on the federal stream map"),
             ("clackamas_wqra_nhd_area", 200, "a river's area on the federal stream map"),
+            ("clackamas_wqra_nhd_lake", 200, "a lake on the federal stream map"),
             ("clackamas_wqra_lwi", 200, "a wetland on DSL's local wetland inventory"),
             ("clackamas_wqra_nwi", 200, "a wetland on the National Wetlands Inventory"),
         )

@@ -190,6 +190,8 @@ _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwa
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
 _MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
 _NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
+#: Clackamas County's part of the Metro UGB, padded ~400 m (ZDO 709 layers).
+_CLACK_UGB_BOX = (-122.815, 45.278, -122.368, 45.475)
 
 PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # Portland environmental zone GEOMETRY (not the OVRLY letters on zoning)
@@ -323,18 +325,24 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # ZDO 709 water quality resource areas off the county's map (FOLLOWUPS
     # 236, 2026-11-30): the same federal map over the urban unincorporated
     # county, a second source beside Metro's Title 3 (overlays.yaml
-    # clackamas_wqra_nhd, clackamas_wqra_nhd_area). The box holds every
-    # non-red unincorporated lot of the pdxflood splice, padded ~400 m.
+    # clackamas_wqra_nhd, _nhd_area, _nhd_lake). The box is the county's part
+    # of the Metro UGB, where the WQRAD reaches (ZDO 709.02(1)), padded ~400 m
+    # (flats/config/pipeline.yaml says how it was measured).
+    "overlay_clackamas_wqra_nhd_lake": {
+        "url": f"{_NHD}/12",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 390",
+        "bbox": _CLACK_UGB_BOX},
     "overlay_clackamas_wqra_nhd": {
         "url": f"{_NHD}/6",
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
-        "bbox": (-122.75, 45.325, -122.485, 45.47)},
+        "bbox": _CLACK_UGB_BOX},
     "overlay_clackamas_wqra_nhd_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
-        "bbox": (-122.75, 45.325, -122.485, 45.47)},
+        "bbox": _CLACK_UGB_BOX},
     # The water areas five cities' codes say their own maps leave out
     # (offmap-hunt, 2026-11-30; overlays.yaml title3_offmap_*, and
     # fairview_nrl_nhd at 80 ft). One box over Gladstone, Happy Valley,

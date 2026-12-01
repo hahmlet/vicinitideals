@@ -1474,10 +1474,15 @@ datasets:
   # (FOLLOWUPS 236, 2026-11-30). "There may be WQRAs not shown on the WQRA
   # Map" (zdo.709.txt#L48), so the same federal map is laid over the urban
   # unincorporated county as a second source beside Metro's Title 3 polygons
-  # (overlays.yaml clackamas_wqra_nhd, clackamas_wqra_nhd_area). The box is
-  # the extent of every non-red unincorporated lot of the pdxflood splice
-  # (-122.742..-122.493, 45.334..45.464, all inside the UGB), padded about
-  # 400 m: 2,903 flowlines and 11 river areas, queried 2026-11-30.
+  # (overlays.yaml clackamas_wqra_nhd, _nhd_area, _nhd_lake). The WQRAD
+  # reaches every parcel inside the Metro boundary or the UGB (zdo.709.txt#L7),
+  # so the box is the county's part of the Metro UGB (-122.76..-122.373,
+  # 45.283..45.47, measured 2026-11-30 on s1_ugb clipped at the Multnomah
+  # line), padded about 400 m. It was first cut to the non-red unincorporated
+  # lots of the pdxflood splice (-122.75..-122.485, 45.325..45.47); a lot that
+  # turned non-red outside that box would have read dry, as the Multnomah-only
+  # NFHL filter once did (clack-709-nhd, 2026-11-30). Queried 2026-11-30:
+  # 5,593 flowlines, 14 river areas, 510 lakes and ponds.
   overlay_clackamas_wqra_nhd:
     kind: arcgis
     label: USGS NHD high-resolution flowlines (urban unincorporated Clackamas County)
@@ -1486,12 +1491,13 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
     fields: [gnis_name, ftype, fcode]
     where: "ftype IN (460, 558, 334)"
-    bbox_4326: [-122.75, 45.325, -122.485, 45.47]
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
     serves: [or/clackamas/_unincorporated]
     notes: >-
-      FOLLOWUPS 236. Buffered 200 ft, the widest Table 709-1 corridor, since
-      neither the stream's class (primary or secondary) nor the slope beside
-      it is measured here.
+      FOLLOWUPS 236. Buffered 225 ft: 200 ft, the widest Table 709-1
+      corridor, since neither the stream's class (primary or secondary) nor
+      the slope beside it is measured here, plus a 25 ft coordinator margin
+      for the half channel between the line and the bankfull edge.
 
   overlay_clackamas_wqra_nhd_area:
     kind: arcgis
@@ -1500,11 +1506,25 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE = 460"
-    bbox_4326: [-122.75, 45.325, -122.485, 45.47]
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
     serves: [or/clackamas/_unincorporated]
     notes: >-
       FOLLOWUPS 236. The Willamette and Clackamas as their area polygons, so
       the 200 ft is measured from the bank at map scale, not mid-channel.
+
+  overlay_clackamas_wqra_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes and ponds (urban unincorporated Clackamas County)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 390"
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
+    serves: [or/clackamas/_unincorporated]
+    notes: >-
+      FOLLOWUPS 236 (clack-709-nhd). LakePond polygons: natural lakes are
+      primary protected water resources (zdo.709.txt#L21), held 200 ft from
+      the shore. Reservoirs (FTYPE 436) are constructed and left out.
 
   # The water areas five cities' codes say their own maps leave out
   # (offmap-hunt, 2026-11-30): Gladstone 17.27.020(5), Happy Valley
