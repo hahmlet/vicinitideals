@@ -480,7 +480,11 @@ pytestmark = pytest.mark.unit
 # 314 -> 317 comments on 2026-11-30 (flats/through-drive-8): Estacada, Sandy and Sherwood each
 # record their through lot's front as read and NOT ENCODED (no front_lot_line_through value
 # holds EMC 16.08.010's "frontage", SDC 17.10's unnamed front, or SZCDC 16.60.010's access street).
-EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
+# 162 -> 163 notes on 2026-11-30 (flats/credit-crossref-fetch): Milwaukie 19.905, Conditional
+# Uses, fetched and read; it holds no standard for the pod and is recorded READ AND NOT ENCODED.
+# Both sides on 2026-11-30 (rel16 pack round 2): notes 163 (crossref-fetch), comments 317
+# (street-class-41 + through-drive-8). Re-checked against the merged tree at the end of round 2.
+EXPECTED ={"notes": 163, "comments": 317, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

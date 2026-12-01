@@ -351,7 +351,12 @@ def test_a_section_symbol_is_part_of_the_heading(
     # chapter's number stopped counting as a heading of 19.300 it listed as
     # what it is, unfetched. If it is ever fetched, replace it with whatever
     # else the ledger still lists rather than loosening the check.
-    assert "19.905" in refs
+    #
+    # 19.905 was fetched on 2026-11-30 (FOLLOWUPS 105 round 8). 19.903,
+    # Interpretations, stands in its place: 19.301.2, 19.302.2 and 19.304.2 name
+    # it in their pointer lists, and Chapter 19.900 is not held whole.
+    assert "19.905" not in refs
+    assert "19.903" in refs
 
 
 def test_only_the_section_symbol_earns_that(layers: dict[str, Layer]) -> None:

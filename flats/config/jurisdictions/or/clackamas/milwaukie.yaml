@@ -15,6 +15,21 @@ notes: Ported from quadfit rules.yaml. Every value is `draft` — quadfit's veri
   field and is named in the DMU notes). Exempt there are additions to existing buildings,
   accessory structures, and buildings under 1,000 sq ft of floor area -- the pod is twice that.
   (or/clackamas/milwaukie/19.304/19.304.5.txt#L61-L63,L71,L75-L76,L123-L135.)
+
+
+  READ AND NOT ENCODED -- 19.905, Conditional Uses (fetched 2026-11-30, FOLLOWUPS 105). Every NMU and SMU
+  dwelling row of Table 19.303.2 cites it, and the ORS 197A.400 ruling (Steph 2026-10-15) already opens
+  those rows to the clear and objective standards. The section holds none of its own that bind a
+  4-unit attached townhome. The approval criteria are judgements, "suitable", "reasonably compatible"
+  and "mitigated to the extent practicable" (19.905.conditional-uses.txt#L45-L69). Criterion 5 points
+  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (L61).
+  Those standards (19.905.9, L287-L401) start "A conditional use shall comply with the standards of the
+  base zone" (L289). Extra yards "may be imposed as a condition of approval" (L295). The City "may limit
+  or prohibit vehicle access ... to a residential street" (L301). For multifamily dwellings the
+  Planning Commission "shall consider" neighbouring uses, street access and terrain (L361-L375). Every
+  one of these is discretionary, and the only numbers are for surface mining, junk yards and building
+  openings (L301-L329). A Type III review is required (L31). The base-zone standards encoded below are
+  the whole clear and objective set.
 ingest:
   geoid: null
   juris_city_codes:
@@ -1102,6 +1117,14 @@ code:
   - id: "16.32.tree-code"
     url: https://ecode360.com/print/MI4969?guid=43858977
     title: "MMC Chapter 16.32 - Tree Code"
+  # FOLLOWUPS 105 (fetched 2026-11-30): the conditional-use section every NMU and SMU dwelling row
+  # cites. Its chapter (19.900) has no guid this fetcher can see, so it is sliced out of the
+  # Title 19 print (guid 43860127).
+  - id: "19.905.conditional-uses"
+    url: https://ecode360.com/print/MI4969?guid=43860127
+    title: "MMC Section 19.905 - Conditional Uses"
+    start: "§ 19.905. Conditional Uses"
+    end: "§ 19.906. Development Review"
   # 19.708.2 hands every street's cross section to the Public Works
   # Standards; Section 5's table is what the default full-width section is.
   - id: "pws.5-transportation"

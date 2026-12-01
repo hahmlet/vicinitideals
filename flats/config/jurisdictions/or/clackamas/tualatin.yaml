@@ -531,7 +531,21 @@ crossrefs:
       (31/31.060.txt#L151). The pod's own housing type, the townhouse, is defined in the held 31.060
       (31/31.060.txt#L147).
 
-  # --- two use-table rows that are not this building -----------------------
+  # --- use-table rows that are not this building -----------------------
+  # FOLLOWUPS 105 round 8 (2026-11-30): 34.100 and 34.190 are printed only in table cells, which
+  # stale_rulings() now reads as well.
+  "34.100":
+    outcome: other_building
+    note: >-
+      "Child day care center, subject to TDC 34.100" (51/51.200.txt#L22-L23), a bullet in the
+      commercial uses row of a commercial zone's use table. A day care centre is a different building
+      from four dwelling units.
+  "34.190":
+    outcome: other_building
+    note: >-
+      "Manufactured Dwelling Park P Limited to locations designated by the Tualatin Community Plan Map
+      and subject to TDC 34.190" (41/41.220.txt#L19-L21). A manufactured dwelling park is a different
+      building and housing type from a 4-unit attached townhome.
   "34.400":
     outcome: other_building
     note: >-
