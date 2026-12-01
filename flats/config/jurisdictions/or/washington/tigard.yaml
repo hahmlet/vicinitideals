@@ -41,6 +41,110 @@ readings:
       written in words). L8 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
     fingerprint: 61a5bcbef33e019f
+  "18.140.050.txt#18.140.050":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L18 (refused zone): PR height near
+      residential zones; PR prohibits residential use (Table 18.140.1), so the pod never stands
+      there. New word-number lines L24,L55,L59,L60 as triaged in missed_reading_2026_11_30.
+    fingerprint: 7e4cc7d3c0ebdc9e
+  "18.270.050.txt#18.270.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L12 (not the pod): accessory structure
+      height in the quads chapter; the pod is a rowhouse in Tigard and builds no accessory
+      structure. New word-number lines L20 as triaged in missed_reading_2026_11_30.
+    fingerprint: 308139dc0de3b365
+  "18.280.040.txt#18.280.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L86 (never binds): 10 ft minimum alley
+      access, under the pod lane. L107 (not the pod): detached garage height; the pod has no
+      garage (2026-09-08-pod-has-no-garage). L145-L153 (design): dwelling-unit definition menu.
+      L171-L179 (loosen): balcony in place of the porch. L203 (design): 12 percent windows. Design
+      items fall under 2026-10-14-unchecked-design-details. New word-number lines L157 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 8f9df8bd10511818
+  "18.280.050.txt#18.280.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L7, L11 (not the pod): rowhouse accessory
+      structure size and height; the pod builds no accessory structure. New word-number lines L19
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: eaa04a49664a8bbb
+  "18.30.020.txt#18.30.020":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L336, L490, L964, L1082 (definitions):
+      base flood, flag lot (read through flag_lot_by_code and flats/config/flag_lot.yaml), tree,
+      and wireless facility mounting. None states a standard on the pod. New word-number lines
+      L741,L1014 as triaged in missed_reading_2026_11_30.
+    fingerprint: ba24632d2f2b5ea9
+  "18.320.050.txt#18.320.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L35-L37, L50-L51 (not the pod): window
+      table and 12 ft first-storey rule of 18.320, which applies to nonresidential and mixed-use
+      development only; residential development takes its housing type chapter (18.320.020.A-B).
+      New word-number lines L100 as triaged in missed_reading_2026_11_30.
+    fingerprint: 99476f2c3a6a5ebf
+  "18.410.030.txt#18.410.030":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13, L17 (loosen): parking maximum floors;
+      parking_max_per_unit is exempt. L85-L95 (not the pod): Table 18.410.1 drive-through
+      stacking. L168-L169 (not the pod): 30 and 45 degree rows; the pod parks at 90 degrees, held
+      8.5 x 16 with 20 ft aisles. L199, L203 (exempt): EV capacity; rowhouses exempt (L207). L216,
+      L220, L228 (exempt): parking tree canopy; rowhouse parking exempt (L241). New word-number
+      lines L139 as triaged in missed_reading_2026_11_30.
+    fingerprint: d95a1666c1dd59c5
+  "18.640.060.txt#18.640.060":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L119 (loosens): taller fences beside River
+      Terrace Boulevard. L134-L137 (loosen): Table 18.640.1 reduced lot sizes, an elective density
+      bonus for subdivision lots on the Boulevard (L127-L129). New word-number lines
+      L110,L120,L168 as triaged in missed_reading_2026_11_30.
+    fingerprint: 63fbb5383d00dd0a
+  "18.650.070.txt#18.650.070":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L83, L87, L91 (not the pod): MU-CBD
+      rooftop elevator, dish and mechanical equipment limits; the pod carries no rooftop equipment
+      the screen places, and equipment is not the building. New word-number lines L79 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 216a0600249c345c
+  "18.660.070.txt#18.660.070":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L28 (loosens): corner relief from the 12
+      ft maximum setback; TMU holds no setback_front_max_streets, so the screen reads it unheld,
+      which is stricter. L116, L120 (threshold): parking-area landscaping at 20,000 sq ft or over
+      10 spaces. L195 (not the pod): bicycle parking only above 4 units (L178). L215 (not the
+      pod): retaining walls. L280-L284 (threshold): one driveway per frontage; the pod uses one.
+      L345 (ruled): district trees, 2026-11-01-trees-ignored-entered-per-lot. New word-number
+      lines L147,L241,L242 as triaged in missed_reading_2026_11_30.
+    fingerprint: c4252e58484a3e8f
+  "18.670.080.txt#18.670.080":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L29-L30, L125-L127 (not the pod):
+      Washington Square first-storey height and window table, building design standards for
+      nonresidential and mixed-use development (18.670.080.A.1); residential takes its housing
+      type chapter (A.2, L13), as the MUR note in the yaml records. New word-number lines L80 as
+      triaged in missed_reading_2026_11_30.
+    fingerprint: 997986c0ca27d962
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter

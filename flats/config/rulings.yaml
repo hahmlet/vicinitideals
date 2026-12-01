@@ -5262,3 +5262,70 @@
   source: Coordinator 2026-11-30 (cards-clack-2 brief), on the cards-clack hand-off question 1
   encoded_in: [flats/config/fire_roads.yaml, flats/fit/fire_roads.py, flats/ingest/quadfit.py]
 
+- id: 2026-11-30-north-bethany-springville-53ft
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+  question: >-
+    On the north side of NW Springville Road in North Bethany, the county's
+    road standard dedicates 45 ft from the centreline, while the North
+    Bethany Subarea Plan says property on the north side dedicates up to
+    53 ft from the centreline. Which figure does the screen take?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling (pending Steph): take the stricter
+    53 ft from centreline (the area plan's figure) instead of 45 ft until
+    Steph rules. It is the more specific document and the conservative
+    reading.
+  effect: >-
+    The four North Bethany zones carry row_to_centerline_named_ft
+    [NW Springville Road, 53] (North Bethany Subarea Plan, ASC Road
+    Corridors 4A and 4B, community-plan.north-bethany-subarea.txt#L2263-L2264,
+    L2288-L2289); every other street keeps its class distance. A lot fronting
+    Springville loses the extra 8 ft of depth; it can only lose GREEN.
+  source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
+  encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
+
+- id: 2026-11-30-beaverton-downtown-unmeasured-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: beaverton
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+  question: >-
+    Four Beaverton Downtown standards were left out of the screen: the streets
+    and public paths tied to Figure 70.20.05.3.1 Future Connections (Table
+    70.20.05.3.A S1-S5), the extra paving at the eight named S4 corners
+    (Table 70.20.05.4.A S4), the landscape islands at the ends of a parking
+    row (Table 70.20.05.8.A S10), and the drive inside the 10 ft
+    residential buffer (Table 70.20.05.7.A S9). What does the screen do?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling: where any of them could bind a lot
+    and the screen cannot check it, hold that lot YELLOW with a flag, never
+    GREEN. Keep it narrow, so that only lots where the rule can actually
+    apply are held (the eight corners are named, so only those corner lots).
+  effect: >-
+    Future Connections: the figure's large blocks and area determined at
+    development are traced (downtown-connections-unmeasured.geojson); a lot
+    on or cut by them is held on FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED.
+    S4 corners: a lot within 100 ft of a crossing of the two named streets
+    (Farmington's south side only) is held on
+    FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT
+    (downtown-corner-enhancement.geojson). Row-end islands: measured rather
+    than held, as parking_row_end_island_ft 6 (S10.a-b), which widens the
+    rear court by 6 ft at each row end and one more per 10 spaces past ten.
+    S9: no hold needed; the 10 ft side and 10/20 ft rear yards abutting
+    residential, and no lane in the side yard, already keep the building and
+    drive out of the strip. Every move is GREEN to YELLOW or RED.
+  source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+    - flats/config/areas/or/washington/beaverton/downtown-connections-unmeasured.geojson
+    - flats/config/areas/or/washington/beaverton/downtown-corner-enhancement.geojson
+    - flats/rules/conditions.py
+    - flats/rules/fields.py
+    - flats/score/paper.py
+

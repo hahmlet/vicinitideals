@@ -24,6 +24,40 @@ ingest:
   geoid: null
   juris_city_codes:
   - HILLSBORO
+readings:
+  "12.50.130.txt#12.50.130":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L25-L26 (not the pod): light-rail
+      garage-door setbacks; the pod has no garage, and SCR-OTC/SCR-DNC hold 19 anyway. L37 (not
+      the pod): 75% facade rule for multi-dwelling and commercial; middle housing uses C.3.a
+      (held). L54-L55 (not the pod): subdivision setback variation. L63-L95 (not the pod): deck,
+      projection, accessory and mixed-use encroachment allowances, loosenings. New word-number
+      lines L86 as triaged in missed_reading_2026_11_30.
+    fingerprint: 933b105b479fe35e
+
+  "12.62.300.txt#12.62.300":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13 (held): no quadplex on Orenco lots
+      under 7,500 sq ft, SCR-OTC min_lot_sqft 7500. L14 (held): substandard 50x150 lots, SCR-OTC
+      min_lot_width_ft 50, min_lot_depth_ft 150. L16, L20 (not the pod): partition pattern and
+      exemptions. L26-L34, L128-L134, L172-L174 (not the pod): ADU siting, street trees, swale and
+      culvert works, front-yard fence/hedge heights; SCR-OTC is RED for the flat roof anyway
+      (2026-10-21-pod-roof-flat). New word-number lines L22,24,25 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: a43aede5d347d32c
+  "12.64.370.txt#12.64.370":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5 (not the pod): AmberGlen
+      bicycle-parking exemption for units with an enclosed garage or carport of 80 sq ft, a
+      loosening. Bicycle parking is not a modelled placement standard (no bicycle field in
+      hillsboro.yaml). New word-number lines L3 as triaged in missed_reading_2026_11_30.
+    fingerprint: 7a2493269db51a0a
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "92":

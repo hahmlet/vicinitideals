@@ -1614,6 +1614,41 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "beaverton_downtown_connections_unmeasured",
+        "site_fact",
+        "The lot lies on a large block or the area determined at time of "
+        "development of Beaverton's Figure 70.20.05.3.1 Future Connections, "
+        "where streets or public paths are built and dedicated as the "
+        "figure draws them, within 25 ft of the mapped spot (Table "
+        "70.20.05.3.A S1, S2, S4, S5). Nothing measures where the path falls "
+        "on the lot, so the lot stays in review (coordinator call "
+        "2026-11-30). Assumed unknown: it decides the colour.",
+        evidence=(
+            "Figure 70.20.05.3.1 of the Beaverton Development Code (PDF page "
+            "562), traced 2026-11-30 on the base map the Active Frontage "
+            "trace registered -- held as Beaverton's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "beaverton_downtown_corner_enhancement",
+        "site_fact",
+        "Some of the lot lies within 100 ft of one of the eight Downtown "
+        "intersections Beaverton's Table 70.20.05.4.A S4 names (Canyon and "
+        "Watson, Canyon and Hall, Farmington and Watson or Hall on the south "
+        "side, Cedar Hills and Canyon, Millikan, Westgate/Dawson or Hall), "
+        "whose corner takes a 10 by 10 ft hardscaped area of 400 sq ft, open "
+        "space, or a building held 20 ft from the curb. Nothing places that "
+        "corner on the lot, so the lot stays in review (coordinator call "
+        "2026-11-30). Assumed unknown: it decides the colour.",
+        evidence=(
+            "The crossings of the named RLIS centrelines, checked against "
+            "Figure 70.20.05.4.2 (PDF page 569), traced 2026-11-30 -- held as "
+            "Beaverton's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "bethany_asc_3",
         "site_fact",
         "The parcel lies in Area of Special Concern 3 of the Bethany "
@@ -2422,6 +2457,8 @@ PARK_CONDITIONS: tuple[str, ...] = ("abuts_park",)
 #: inside a zone -- on a map nobody publishes as data, in a layer the city
 #: publishes apart from its zoning, or along a line the code names in words.
 DRAWN_CONDITIONS: tuple[str, ...] = (
+    "beaverton_downtown_connections_unmeasured",
+    "beaverton_downtown_corner_enhancement",
     "beaverton_significant_grove",
     "bethany_asc_1",
     "bethany_asc_1a",

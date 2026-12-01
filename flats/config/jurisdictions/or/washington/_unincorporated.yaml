@@ -58,6 +58,380 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L11 (not the pod): worked example of density arithmetic.
     fingerprint: 6086394d973d26b0
+  "302-6.txt#302-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L21 (not the pod): 302-6.2 B lets the
+      Review Authority drop 15-20 percent slopes from the other-housing density; the pod is Middle
+      Housing in R-5, where density does not apply (held exempt). New word-number lines L12, L20
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: 6bf291680a0c8a99
+  "302-7.txt#302-7":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L31-L32 (loosens): conditions for cutting
+      the held 5 ft side yard. L45 (not the pod): cottage cluster height. L48 (loosens):
+      appurtenance exception. L56-L83 (not the pod): 302-7.2, housing that is not Middle Housing
+      (6,000/5,500 sq ft lots, 15/10/5/15 yards, 35 ft, 40 ft new-lot widths); the pod is a Middle
+      Housing Quadplex in R-5 and reads 302-7.1. New word-number line L24 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: f8e1d82bc64b756e
+  "303-6.txt#303-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L21 (not the pod): 303-6.2 B lets the
+      Review Authority drop 15-20 percent slopes from the other-housing minimum density; the pod
+      is Middle Housing in R-6, where minimum density does not apply (held exempt). New
+      word-number lines L12, L20 as triaged in missed_reading_2026_11_30.
+    fingerprint: 9035c7efb0885aac
+  "303-7.txt#303-7":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L31-L32 (loosens): conditions for cutting
+      the held 5 ft side yard. L45 (not the pod): cottage cluster height. L48 (loosens):
+      appurtenance exception. L56-L85 (not the pod): 303-7.2, housing that is not Middle Housing
+      (lot areas, 15/10/5/15 yards, 35 ft, new-lot widths); the pod is a Middle Housing Quadplex
+      in R-6 and R-6 NB and both read 303-7.1. New word-number line L24 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 02d58a488f8ba1ce
+  "304-6.txt#304-6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L23 (not the pod): 304-6.2 B holds back
+      detached-house permits until half the attached units are built, in other-housing
+      developments with detached units; the pod has none. New word-number lines L12, L20 as
+      triaged in missed_reading_2026_11_30.
+    fingerprint: ce1fcf33b3a8c7f3
+  "304-7.txt#304-7":
+    queue: condition
+    outcome: applies
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. 304-7.2 reaches R-9 NB (390-9.6), where
+      the pod is Attached Dwelling Units and the yaml holds a unit_lots height. L30-L50, L72, L91,
+      L101, L113-L114 (loosens/cottages). L56-L57, L103-L108 (detached). L58 (missed): 2,400 sq ft
+      per unit lot. L98-L100 (missed): unit lots 24 ft wide, 60 ft deep, 24 ft at the street; pod
+      units are 20 ft. L110 (missed): 400 sq ft outdoor area per unit lot. New word-number line
+      L23 as triaged in missed_reading_2026_11_30. Not encoded: R-9 NB is Type II conditioned
+      (YELLOW at most) and holds no one-lot base for these fields; listed in the cards-wash
+      hand-off.
+    fingerprint: 5c746e5d1a9cc5a6
+  "305-6.txt#305-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L20, L23 (not the pod): 305-6.2
+      other-housing density of 12-15 u/ac and detached-permit phasing; the pod is a Middle Housing
+      Quadplex in R-15, where density is not a consideration (305-6.1 A, held exempt). New
+      word-number line L12 as triaged in missed_reading_2026_11_30.
+    fingerprint: df7861d7b7da0d95
+  "305-7.txt#305-7":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L31-L32 (loosens): conditions for cutting
+      the held 5 ft side yard to 3 or 0 ft. L48 (not the pod): cottage cluster height. L51
+      (loosens): appurtenance height exception. L57-L147 (not the pod): 305-7.2, housing that is
+      not Middle Housing (lot areas, yards, heights, new-lot dimensions, outdoor area); the pod is
+      a Middle Housing Quadplex in R-15 and R-15 NB, both read on 305-7.1. New word-number lines
+      L24, L99-L101, L146 as triaged in missed_reading_2026_11_30.
+    fingerprint: 786c2eba7b590dde
+  "306-6.txt#306-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L20, L23 (not the pod): 306-6.2
+      other-housing density of 19-24 u/ac and detached-permit phasing; the pod is Middle Housing
+      in R-24 (density exempt, 306-6.1 A), and the R-24 NB 19-24 range is held from 390-11.5. New
+      word-number line L12 as triaged in missed_reading_2026_11_30.
+    fingerprint: e560e36942e4ac62
+  "306-7.txt#306-7":
+    queue: condition
+    outcome: applies
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. 306-7.2 reaches R-24 NB (390-11.6), where
+      the pod is Attached Dwelling Units. L30-L50, L132-L133 (loosens/cottages). L56-L73,
+      L148-L151 (detached). L97-L104 (five-plus units, ruling 2026-09-29-definitions-literal).
+      L119, L137-L146 (thresholds never reached). L79, L84, L92 (held by stricter B(4) base). L58
+      (missed): 1,300 sq ft per unit lot. L145 (missed): 60 ft average unit-lot depth. L153-L154
+      (missed): 250 sq ft outdoor area per lot. L156-L164 (loosens). New word-number lines L23,
+      L163 as triaged in missed_reading_2026_11_30. Not encoded: R-24 NB is Type II conditioned
+      (YELLOW at most) and holds no one-lot base for these fields; listed in the cards-wash
+      hand-off.
+    fingerprint: dc1baae9ce0cd84f
+  "307-6.txt#307-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L20-L35 (not the pod): 307-6.2 density
+      ranges, the 40-100 u/ac path with its open space, 100 ft height and 40% coverage, and
+      detached phasing, all for housing that is not Middle Housing; the pod is a Middle Housing
+      Quadplex in R-25+, where density is not a consideration (307-6.1 A, held). New word-number
+      line L12 as triaged in missed_reading_2026_11_30.
+    fingerprint: 1ca0935f436de41d
+  "307-7.txt#307-7":
+    queue: condition
+    outcome: applies
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L29-L30, L48 (loosens), L45 (cottages):
+      307-7.1 rows. L54-L148 (not the pod): 307-7.2 other-housing yards, heights and new-lot
+      dimensions; the pod is Middle Housing in R-25+, refused in R-25+ NB, CBD only by Planned
+      Development. L150-L151 (missed): 250 sq ft outdoor area, no side under 10 ft, made a
+      condition of NMU/CCMU density by 392-7 note (1); yaml records it NOT ENCODED. L153-L161
+      (loosens): reductions. New word-number lines L22, L97, L110, L160 as triaged in
+      missed_reading_2026_11_30. Not encoded: NMU and CCMU are Type II conditioned (YELLOW at
+      most); listed in the cards-wash hand-off.
+    fingerprint: 59a54ff36e431335
+  "311-6.txt#311-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3, L11, L14-L15, L19-L21 (not the pod):
+      NC lot area, rear yard, height and lot dimensions; the yaml refuses the pod in NC (dwellings
+      only over a commercial ground floor, 311-3.6 + 311-5.4). New word-number line L6 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 12fe322bf37d80b9
+  "312-4.txt#312-4":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L18 (not the pod): density for dwellings
+      inside a Type III mixed-use Office Commercial development, which the yaml refuses (312-4.4 B
+      + 312-5.3). L20 (not the pod): telecom towers. New word-number line L17 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: ca18855e3959d15b
+  "312-6.txt#312-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3, L7-L9, L12, L16-L18 (not the pod): OC
+      lot area, yards, 100 ft height and lot dimensions; the yaml refuses the pod in OC (dwellings
+      only in a Type III mixed-use office Planned Development, 312-4.4 B + 312-5.3). New
+      word-number line L6 as triaged in missed_reading_2026_11_30.
+    fingerprint: 222224b5cb1bb10d
+  "313-3.txt#313-3":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L22 (not the pod): accessory storage. L40
+      (not the pod): telecom towers. L64, L66 (not the pod): the 40-100 u/ac bonus and its 100 ft
+      height, inside a Planned Development; CBD admits the pod only through that relief, not by
+      right (yaml quadplex_allowed false, variant planned_development). New word-number line L65
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: 656d9bc33a99db41
+  "314-6.txt#314-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3, L13-L14, L18-L20 (not the pod): GC lot
+      area, height and lot dimensions; the yaml refuses the pod in GC (314-5.3, new dwelling units
+      prohibited). New word-number line L6 as triaged in missed_reading_2026_11_30.
+    fingerprint: e9d822305e641817
+  "352-6.txt#352-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3, L17, L23-L25 (not the pod): R-COM lot
+      area, 75 ft height and lot dimensions; the yaml refuses the pod in R-COM (one residence with
+      a commercial use, 352-2.3 + 352-5.1). New word-number line L6 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: cd51fb82734eecc5
+  "354-7.txt#354-7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L21-L23 (not the pod): R-IND average lot
+      width and depth 100 ft, 50 ft at the street; the yaml refuses the pod in R-IND (caretaker
+      residence only, 354-2.1 B + 354-5.2). New word-number line L6 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 2ca6c1403f98653f
+  "375-3.txt#375-3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13 (not the pod): the worked example in
+      the 375-3.4 Floor Area Ratio definition (20,000 sq ft of floor on a 40,000 sq ft site); a
+      definition, no standard. New word-number lines L12, L15 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: f42a4d1a02b77168
+  "390-10.txt#390-10":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3 (not the pod): purpose statement.
+      L19-L25, L84 (not the pod): expansions of an existing dwelling and their right-of-way. L34
+      (not the pod): telecom towers. L122 (not the pod): other-housing density 12-15 u/ac; the pod
+      is Middle Housing in R-15 NB, density exempt, and the 12 u/ac Type I gate is held. New
+      word-number line L114 as triaged in missed_reading_2026_11_30.
+    fingerprint: c3826070dbed9bdb
+  "390-16.txt#390-16":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. 390-16 is North Bethany special-use
+      standards. L5-L13, L79-L95, L110-L131, L166-L268, L294, L321-L322 (not the pod): religious
+      institutions, day care, farmers markets, membership halls, schools, public buildings,
+      service stations, utilities, marijuana. L139-L147 (not the pod): live/work. L29 (not the
+      pod): the R-6 NB 15 ft perimeter setback is 390-16.2, reached only for attached units that
+      are not Middle Housing (390-8.txt#L74). New word-number lines L220, L264 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: a60bd82b81492f19
+  "390-20.txt#390-20":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L7 (not the pod): INST exemption. L18-L29
+      (not the pod): single detached facades. L33-L45, L78-L79 (not the pod): garage frontage; the
+      pod has no garage (ruling 2026-09-08-pod-has-no-garage). L52-L60 (design): townhouse facade
+      menu, unmodelled (ruling 2026-10-14-unchecked-design-details; yaml NOT ENCODED). L89-L112
+      (not the pod): multi-dwelling buildings, five-plus units (ruling
+      2026-09-29-definitions-literal). L125-L145 (not the pod): nonresidential facades. New
+      word-number lines L92, L97, L98 as triaged in missed_reading_2026_11_30.
+    fingerprint: 83de94e4bdcbec8e
+  "390-8.txt#390-8":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L16-L30, L92, L97 (not the pod): single
+      detached dwellings and house expansions. L44-L47 (held): Middle Housing right-of-way to
+      25/30/37/45 ft from centerline, which R-6 NB inherits from R-6 through like. L58 (not the
+      pod): telecom towers. L61, L101 (not the pod): manufactured homes. New word-number lines L3,
+      L132, L140, L143 as triaged in missed_reading_2026_11_30.
+    fingerprint: deb772a4883fc5f1
+  "390-9.txt#390-9":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L21-L24 (not the pod): right-of-way for a
+      single detached house; the pod figures 25/30/37/45 come from 390-9.2 E(2) and are held.
+      L30-L31, L95 (not the pod): house expansions. L60 (not the pod): telecom towers. L144
+      (held): townhouse 25 u/ac, looser than the held 9 u/ac maximum. L150 (loosens): Type III
+      bonus. L151-L152 (not the pod): detached phasing. New word-number lines L3, L42, L79, L139
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: d0db4652f9b7b8bd
+  "392-9.txt#392-9":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L15-L80 (design): transparency, weather
+      protection and articulation, facade details the screen does not check (ruling
+      2026-10-14-unchecked-design-details; yaml NOT ENCODED); L40 is commercial. L84 (threshold):
+      buildings over 200 ft. L104-L144 (design): Prominent Corner menu. L116-L118 (not taken):
+      through-lot edge wall and 8 ft strip apply only when 392-8 is met on one frontage; the yaml
+      asks both. New word-number line L130 as triaged in missed_reading_2026_11_30.
+    fingerprint: 1960c98b546f8164
+  "413-9.txt#413-9":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13-L15, L30-L33, L37 (not the pod):
+      loading space counts by floor area for hospitals, commercial and industrial uses; 413-9.1
+      asks none of residential below high rise. New word-number line L4 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 7f87e45ff1728025
+  "418-4.txt#418-4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L17 (not the pod): fences and walls within
+      15 ft of the front and street-side lines keep the 418-4 height limits for Middle Housing,
+      which is otherwise excused from the 15 x 15 ft clear vision square; a fence rule. New
+      word-number lines L4-L6, L8, L10-L13 as triaged in missed_reading_2026_11_30.
+    fingerprint: 9bf04df2709a484c
+  "501-6.txt#501-6":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L14 (not the pod): one finding for an
+      exception from half-street improvements (no similar improvements within 500 ft along the
+      frontage road); a relief procedure in public facility review, not a standard on the
+      building. New word-number line L16 as triaged in missed_reading_2026_11_30.
+    fingerprint: 4d0b49629bf0d4f5
+  "cdc.379.mineral-aggregate-overlay.txt#379":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L69-L331 (not the pod): aggregate quality,
+      exploratory excavation thresholds, extraction and processing setbacks from District A and
+      noise-sensitive uses, processing height, signs, fencing, notice. A dwelling in District B is
+      held as a Type II noise review (yaml 379 note). New word-number lines L249, L250 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 15fccc394e1ec544
+  "cdc.407.landscape-design.txt#407":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L68-L450 (not the pod): addition example,
+      reductions, islands and canopy only on larger lots, tree removal, plant sizes, occupancy
+      security. Whole-card read finds 407-1.3 table L33: All other residential development 25% of
+      buildable land landscaped, reaching the non-Middle-Housing paths; encoded by cards-wash as
+      min_landscaped_pct 25 in R-9 NB and R-24 NB, the TO townhouse path left to the hand-off. No
+      line on this card binds the pod. New word-number lines L114 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 4112a6227f0caec0
+  "cdc.422.significant-natural-resources.txt#422":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L323-L374 (held): riparian buffers 50-200
+      ft, carved by washington_cws_corridor_core; the 2024 SNR map touches no green. L72-L271,
+      L382-L771 (procedure/flag): definitions, exemptions, L179 reduction (loosening), L407/L411
+      detached or duplex only, tree value points and TCPA in Upland habitat, flagged by
+      washington_habitat. L829-L866 mitigation bond, L985-L986 map contours, L1177-L1202
+      enhancement design. New word-number lines L707 as triaged in missed_reading_2026_11_30.
+    fingerprint: 3663fdf1aac5c7e1
+  "cdc.430-84.middle-housing.txt#430-84.4":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L321-L330 (design): 430-84.4 B(2)
+      Townhouse unit articulation, one of a 4 ft dormer, a 2 x 4 ft balcony, a 2 ft offset, a 3 ft
+      recessed or 4 ft covered entry; a facade menu the screen does not check (ruling
+      2026-10-14-unchecked-design-details). New word-number line L307 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 6cc98dc373708785
+  "cdc.430-84.middle-housing.txt#430-84.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L430-L599 (not the pod): 430-84.5 Cottage
+      Cluster standards: footprint and floor-area exclusions, 25 ft cottage height, courtyard
+      share and dimensions, cottage orientation and windows, parking near the street, accessory
+      structures. The pod is a Quadplex (430-84.3) or Townhouses (430-84.4). New word-number lines
+      L447, L594 as triaged in missed_reading_2026_11_30.
+    fingerprint: 10055e02ee8e6904
+  "cdc.431.transit-design.txt#431":
+    queue: missed
+    outcome: encode
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L130-L477 (not the pod): blocks, ROW,
+      pathways, sidewalks, lights; L426 TO:RC refuses the pod. L531-L701, L814-L816
+      (design/thresholds): long facades, windows, garages, fences. L935-L942 apartment open space.
+      L1013-L1034 TO MH districts outside 431 (431-2), pod under 35 ft. L1113-L1119 signs. Missed
+      on the TO:R24-40/R40-80/BUS townhouse path: L762 parking 5 ft from facades, L765 parking 40
+      ft from a street corner (yaml says NOT ENCODED), L855 10% parking-area landscaping. New
+      word-number lines L832 as triaged in missed_reading_2026_11_30. Encoded by cards-wash:
+      L762-L763 as parking_building_buffer_ft 5 in TO:R24-40, TO:R40-80 and TO:BUS. L765 and L855
+      stay open; all three zones are Type II conditioned, YELLOW at most.
+    fingerprint: a1fb1729a490ffce
+  "community-plan.north-bethany-subarea.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L695-L1045, L1435-L2193, L2305-L2747,
+      L3072-L3981 (not the pod): CSU timing, park frontage, street alignment, Main Street NCMU/NCC
+      columns, design menus, Park Blocks layout (L2394 two storeys, pod passes), ASC 9 (24 ft curb
+      cut admits one driveway). L1369, L2794-L2949 (refused): R-25+ NB. L1371, L1439/L1443, L2217
+      (held): R-24 NB density, Kaiser frontage, 50 ft. L2264 (missed): NW Springville dedicates up
+      to 53 ft from centerline; yaml holds arterial 45. New word-number lines L764, L887, L904,
+      L916, L2218, L2719, L2720, L2734, L2838, L2903, L2905 as triaged in
+      missed_reading_2026_11_30. Open: whether the plan's 53 ft or the 45 ft of 390-x.2 E(2)
+      governs; listed for Steph.
+    fingerprint: c417389e8b9fda2c
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
@@ -3353,6 +3727,22 @@ zones:
   # Reserves (L2673-L2677). Both are drawn on the plan's maps; no map is
   # held. Overlay work.
   R-6 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -3437,6 +3827,22 @@ zones:
       DRAFT. North Bethany R-6: the Middle Housing uses and density of
       390-8, the dimensions of R-6 (303-7) by 390-8.7.
   R-9 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -3583,6 +3989,22 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306"
+    min_landscaped_pct:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 407-1.3: a minimum
+      # share of the buildable land area is landscaped in residential
+      # districts. The pod here is Attached Dwelling Units, not Middle Housing
+      # (quadplex_allowed above), so the Middle Housing "No minimum" row does
+      # not reach it. The 15% row names R-15, R-24 and R-25+, not the North
+      # Bethany districts; "All other residential development", 25%, is held
+      # (the stricter reading). The table is introduced by "Redevelopment or
+      # additions to buildings that include attached dwelling units"; read as
+      # reaching new building too, the conservative answer (cards-wash
+      # handoff question).
+      value: 25
+      cite: Washington County CDC 407-1.3, minimum percent of the buildable land area required for landscaping, all other residential development 25%
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-11-05'
+      quote: "or/washington/_unincorporated/cdc.407.landscape-design.txt#L13-L17,L22-L24,L29-L33"
     notes: >-
       DRAFT. North Bethany R-9, read as other housing (Attached Dwelling
       Units, Type II): 7 to 9 units per acre, yards 12 front / 5 side /
@@ -3590,6 +4012,22 @@ zones:
       Housing path is open only on lots a subdivision approved for a
       detached house.
   R-15 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -3696,6 +4134,22 @@ zones:
       DRAFT. North Bethany R-15: the Middle Housing uses and density of
       390-10, the dimensions of R-15 (305-7) by 390-10.6.
   R-24 NB:
+    row_to_centerline_named_ft:
+      # Coordinator call 2026-11-30 (rulings.yaml
+      # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
+      # North Bethany Subarea Plan's Road Corridors 4A and 4B say "Property on
+      # the north side of NW Springville shall dedicate up to 53 feet from
+      # centerline" (L2263-L2264, L2288-L2289); the stricter, more specific
+      # figure is taken over 390-x.2 E(2)'s arterial 45 until Steph rules. Held
+      # on the whole street: the side is not modelled, and the land south of
+      # Springville is not North Bethany zoning, so the NB zones that front it
+      # are the north side. Every other street keeps its class distance.
+      value:
+        - [NW Springville Road, 53]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+      url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
+      retrieved: '2026-10-30'
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
     entrance_faces_street:
       value: unclear
       cite: "Washington County CDC 390 North Bethany: A primary building entrance that is oriented to, and visible from, the street, on multi-dwelling buildings; whether it reaches a quadplex is unsettled (FOLLOWUPS 153)"
@@ -3851,6 +4305,22 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306"
+    min_landscaped_pct:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 407-1.3: a minimum
+      # share of the buildable land area is landscaped in residential
+      # districts. The pod here is Attached Dwelling Units, not Middle Housing
+      # (quadplex_allowed above), so the Middle Housing "No minimum" row does
+      # not reach it. The 15% row names R-15, R-24 and R-25+, not the North
+      # Bethany districts; "All other residential development", 25%, is held
+      # (the stricter reading). The table is introduced by "Redevelopment or
+      # additions to buildings that include attached dwelling units"; read as
+      # reaching new building too, the conservative answer (cards-wash
+      # handoff question).
+      value: 25
+      cite: Washington County CDC 407-1.3, minimum percent of the buildable land area required for landscaping, all other residential development 25%
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-11-05'
+      quote: "or/washington/_unincorporated/cdc.407.landscape-design.txt#L13-L17,L22-L24,L29-L33"
     notes: >-
       DRAFT. North Bethany R-24 is not a Middle Housing district; the pod is
       Attached Dwelling Units (Type II): 19 to 24 units per acre, yards
@@ -4279,6 +4749,16 @@ zones:
       exempt: true
       cite: Washington County CDC 431-7.1 B(1) and 431-7.2 B(2), the 20 by 20 ft square may sit off the site
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L891-L896,L924-L926"
+    parking_building_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). Section 431 reaches
+      # the townhouse path (431-2; see open_space_min_sqft above), and 431-6.1
+      # B(2) keeps garages and off-street parking areas 5 ft from the primary
+      # building facades they adjoin.
+      value: 5
+      cite: Washington County CDC 431-6.1 B(2), garages and off-street parking areas set back at least 5 feet from adjacent primary building facades
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-10-22'
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to
@@ -4389,6 +4869,16 @@ zones:
       exempt: true
       cite: Washington County CDC 431-7.1 B(1) and 431-7.2 B(2), the 20 by 20 ft square may sit off the site
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L891-L896,L924-L926"
+    parking_building_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). Section 431 reaches
+      # the townhouse path (431-2; see open_space_min_sqft above), and 431-6.1
+      # B(2) keeps garages and off-street parking areas 5 ft from the primary
+      # building facades they adjoin.
+      value: 5
+      cite: Washington County CDC 431-6.1 B(2), garages and off-street parking areas set back at least 5 feet from adjacent primary building facades
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-10-22'
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to
@@ -4523,6 +5013,16 @@ zones:
       value: true
       cite: Washington County CDC 431-5.1 B(1), frontage excluding street, driveway and accessway intersections
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L409-L410"
+    parking_building_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). Section 431 reaches
+      # the townhouse path (431-2; see open_space_min_sqft above), and 431-6.1
+      # B(2) keeps garages and off-street parking areas 5 ft from the primary
+      # building facades they adjoin.
+      value: 5
+      cite: Washington County CDC 431-6.1 B(2), garages and off-street parking areas set back at least 5 feet from adjacent primary building facades
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-10-22'
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to

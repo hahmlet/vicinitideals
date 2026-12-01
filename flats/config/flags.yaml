@@ -3227,6 +3227,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED:
+    description: "Whether the lot lies on a large block, or the area determined at time of development, of Beaverton's Figure 70.20.05.3.1 Future Connections, where a street or public path is built and dedicated within 25 ft of the mapped spot (BDC Table 70.20.05.3.A S1-S5) and nothing measures where it falls on the lot"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The path's line and right-of-way (14 ft path in 20 ft, within 25 ft of the mapped spot) drawn on the lot and the fit run again (downtown-connections-unmeasured.geojson; coordinator call 2026-11-30)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT:
+    description: "Whether the lot lies within 100 ft of one of the eight Downtown intersections whose corner takes a 10 by 10 ft hardscaped area, open space or a 20 ft building-to-curb distance (BDC Table 70.20.05.4.A S4) and nothing places that corner on the lot"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The corner area (400 sq ft hardscape, open space, or 20 ft building-to-curb) drawn on the lot and the fit run again (downtown-corner-enhancement.geojson; coordinator call 2026-11-30)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-BEAVERTON-SIGNIFICANT-GROVE:
     description: "Whether the lot lies in a Significant Grove on Beaverton's Inventory of Significant Trees and Groves, where a project keeps 25 percent of the surveyed trees' DBH (15 percent in a Multiple Use zone) or goes to a Tree Plan Three hearing (BDC 60.60.15.2.C, FOLLOWUPS 204): GREEN with CLEAR-OBJECTIVE inside the urban growth boundary (Steph 2026-10-15)"
     kind: categorical

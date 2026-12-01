@@ -108,6 +108,147 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L10 (not the pod): on-street parking credit; loosens.
     fingerprint: 46ac1a59fc90284a
+  "18.145.050.txt#18.145.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L84, L88 (not the pod): long-term bicycle
+      parking share. The 18.145.030 table requires no bicycle parking for Middle Housing (1.0/DU
+      none none none, 18.145.030.txt#L34-L35), so the share never reaches the pod. New word-number
+      lines L36,37 as triaged in missed_reading_2026_11_30.
+    fingerprint: 42008f6be2c6f042
+  "18.160.020.txt#18.160.020":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L314, L326 (not the pod): exemption and
+      shade-point height adjustment conditions (small glazing, lots under 3,000 sq ft). L558-L585
+      (not the pod): yard setback reductions of up to 50% to meet the solar standard, loosenings.
+      The shade limit itself is flagged, not measured (ruling
+      2026-10-01-cornelius-solar-shade-warning). New word-number lines L268,572,573,586 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: b4108682b68dae2a
+  "18.30.070.txt#18.30.070":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5-L169 (not the pod): MHP manufactured
+      home park standards (open space 200 sq ft a unit, 20% landscaping, interior street widths
+      24/28/36 ft, 20 ft curb radius, covered space per manufactured home). MHP refuses the pod
+      (18.30.020, 18.30.030 B). New word-number lines L91 as triaged in missed_reading_2026_11_30.
+    fingerprint: bd1330dc09854534
+  "18.35.060.txt#18.35.060":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L7, L9 (not the pod): A-2 open space only
+      for developments of 20 or more units, and its wetland credit (yaml: NOT ENCODED, four
+      units). L162 (not the pod): guest parking for detached single-unit home sites. The binding
+      A-2 parking-lot buffer (L174) is held via parking_required_yard_prohibited. New word-number
+      lines L112,140,174,197 as triaged in missed_reading_2026_11_30.
+    fingerprint: 5c5836d316082076
+  "18.35.070.txt#18.35.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L31 (not the pod): manufactured homes on
+      individual A-2 lots must be multisectional and at least 1,000 sq ft. A manufactured home
+      standard. New word-number lines L11 as triaged in missed_reading_2026_11_30.
+    fingerprint: d890df397bdf2675
+  "18.45.040.txt#18.45.040":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13-L37 (not the pod): C-2 Highway
+      Commercial front yard 10 ft, parking within 5 ft of the front line, 40 ft height and its
+      affordable bonus. C-2 refuses the pod (18.45.020 H, 18.45.030 J). New word-number lines L21
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: cbe7a67f1de41dbf
+  "18.45.060.txt#18.45.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L50, L54 (not the pod): C-2 internal
+      roadway widths, 24 ft two-way and 15 ft one-way. C-2 refuses the pod (yaml quadplex_allowed
+      false). New word-number lines L11,87,114,143 as triaged in missed_reading_2026_11_30.
+    fingerprint: 0f790083822c2947
+  "18.54.070.txt#18.54.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L50, L54 (not the pod): LI internal
+      roadway widths, 24 ft two-way and 20 ft one-way. LI refuses the pod (yaml quadplex_allowed
+      false). New word-number lines L11,86,112,141 as triaged in missed_reading_2026_11_30.
+    fingerprint: 8531e3a9381da31f
+  "18.55.070.txt#18.55.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L50, L54 (not the pod): M-1 internal
+      roadway widths, 24 ft two-way and 20 ft one-way. M-1 refuses the pod (yaml quadplex_allowed
+      false). New word-number lines L11,88,115,144 as triaged in missed_reading_2026_11_30.
+    fingerprint: e208d37218847944
+  "18.65.060.txt#18.65.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5 (not the pod): CC 50% building frontage
+      on Adair/Baseline. L73 (not the pod): CC enhanced setback planting option. CC is refused
+      (ruling 2026-10-01-cornelius-cc-refused). New word-number lines L135 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: d0c17a8f24e3cc6d
+  "18.65.070.txt#18.65.070":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L24 (not the pod): CC through lots on
+      Adair and Baseline, which frontage is the front and the 225 ft depth rule. CC is refused
+      (ruling 2026-10-01-cornelius-cc-refused). New word-number lines L10 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: a934b615ef8297f2
+  "18.75.060.txt#18.75.060":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L76, L219, L223 (not the pod):
+      enhanced-setback planting option, trail-buffer exception, 20+ unit vertical mixed-use open
+      space. L5 (missed): 50% building frontage, 0 ft max front setback on Baseline/Davis/N
+      19th-20th/N 26th, live as Ord. 2026-06 065 A; yaml lists it OWED. L159 (missed): 10-ft
+      screening buffer, live as 065 I.1. Codified text superseded; misses cite the ordinance. New
+      word-number lines L164 as triaged in missed_reading_2026_11_30.
+    fingerprint: c3d0f39303c683ec
+  "18.75.065.txt#18.75.065":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L26-L246 (not the pod): the codified old
+      18.75.065 Residential requirements, struck whole by Ordinance 2026-06 (in force 2026-09-08;
+      yaml cites only the ordinance). Live equivalents are held from the ordinance: drives 24/15
+      (065 O.7), height 45 ft / 3 stories, 20 ft unit-lot width; covered parking repealed. New
+      word-number lines L230,258 as triaged in missed_reading_2026_11_30.
+    fingerprint: 7554f2adcee85cb3
+  "18.90.060.txt#18.90.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L127 (not the pod): flood-opening
+      construction detail for enclosed areas below the lowest floor. L163, L171 (not the pod):
+      floodplain accessory structure size relief. Flood construction is not customised (ruling
+      2026-10-06-fema-fringe-stays-yellow; yaml: Chapter 18.90 NOT ENCODED). New word-number lines
+      L321 as triaged in missed_reading_2026_11_30.
+    fingerprint: c9604a8cda1a5b38
+  "ord.2026-06.18.75.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L74, L178-L182 (not the pod): conditional
+      and affordable height/density bonuses. L125, L146-L148, L198, L247, L272, L276, L350, L352
+      (not the pod): redevelopment, map legend, exceptions, commercial windows and seating, 20+
+      unit open space. L452, L497-L517, L579 (not the pod): struck old 18.75.065. L184 (held): GMU
+      min_landscaped_pct 10. L303 (missed): 10-ft screening buffer against outdoor storage,
+      utility yards and industrial zoning, GMU. New word-number lines L192,304,308,519,570,589,604
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: 50722b6e797e050d
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":

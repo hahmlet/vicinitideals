@@ -583,6 +583,53 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L120 (not the pod): clear zone vertical band.
     fingerprint: 2b6b49a90d4f2243
+  "31.definitions-a.txt#31":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L108-L109 (not the pod): definition of at
+      (200 ft) and near (300 ft) a major transit stop, a definition feeding reliefs. L294 (not the
+      pod): floor-area definition exclusion for porches enclosed by walls over 42 inches.
+      Definitions only. New word-number lines L289,348,350,351 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 8369d2920cae83cb
+  "53.210.txt#53.210":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L10-L11 (not the pod): conditional outdoor
+      storage, display and sales area of a store, 10%/15,000 sq ft and 50% roofed. Commercial use
+      only. New word-number lines L13 as triaged in missed_reading_2026_11_30.
+    fingerprint: 24147c45a9fe26b3
+  "54.220.txt#54.220":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5 (not the pod): a health club outdoor
+      area kept 500 ft from residential districts, limits the gym. L13-L14, L19-L21, L28-L29 (not
+      the pod): conditional outdoor storage of stores, home improvement stores and boat sales. All
+      commercial outdoor-use standards. New word-number lines L16,23,39,40 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: b0953686df1ebffc
+  "57.210.txt#57.210":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L4-L7 (not the pod): furniture-store
+      footprint and EV showroom size caps. L14-L15 (not the pod): conditional outdoor storage area
+      of a store. L23-L26 (not the pod): automobile service station frontage 120/150 ft, 40 ft
+      street setback, 15 ft pump island, a conditional commercial use. Nothing reaches a 4-unit
+      residential building. New word-number lines L17 as triaged in missed_reading_2026_11_30.
+    fingerprint: df57e18696a1996d
+  "58.510.txt#58.510":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L8, L12, L14 (not the pod): ML zone limits
+      on boat sales, take-out restaurants and home improvement stores. L16-L18, L24-L25 (not the
+      pod): outdoor storage area size, roof cover and screening for those stores. Commercial uses
+      only. New word-number lines L26 as triaged in missed_reading_2026_11_30.
+    fingerprint: 610d9c18a68861f4
 crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
