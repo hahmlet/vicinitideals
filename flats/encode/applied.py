@@ -162,6 +162,8 @@ _FIGURES = (
     "per_units",
     "width_to_depth",
     "spaces_total",
+    "minimum_spaces",
+    "spaces_over_minimum",
     "acres",
     "metres",
     "acres_per_dwelling",

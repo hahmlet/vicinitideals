@@ -989,6 +989,8 @@ def _parse_variants(
                 "acres_per_dwelling",
                 "sqft_per_unit",
                 "spaces_total",
+                "minimum_spaces",
+                "spaces_over_minimum",
                 "pct_of_lot_width",
                 "pct_of_lot_depth",
                 "stories",
@@ -998,7 +1000,8 @@ def _parse_variants(
             problems.append(
                 f"{at}: expected a mapping with a 'value', a 'reduce_pct', an "
                 f"'acres', a 'per_dwelling', an 'acres_per_dwelling', a "
-                f"'spaces_total', a 'pct_of_lot_width', or 'exempt: true'"
+                f"'spaces_total' (or 'minimum_spaces' + 'spaces_over_minimum'), a "
+                f"'pct_of_lot_width', or 'exempt: true'"
             )
             continue
         body = dict(node)
@@ -1190,6 +1193,41 @@ def _parse_variants(
             # detached single-family dwellings". The product is printed nowhere.
             value = round(float(value) * float(times), 3)
         spaces_total = body.pop("spaces_total", None)
+        minimum_spaces = body.pop("minimum_spaces", None)
+        over_minimum = body.pop("spaces_over_minimum", None)
+        if minimum_spaces is not None or over_minimum is not None:
+            # TDC 4.690 (Town Center Overlay) allows "at least one (1) parking
+            # space in excess of the minimum amount required", and TDC 9.010
+            # Table 1 prints that minimum. The file states the two printed
+            # figures; their sum is printed in neither chapter.
+            if minimum_spaces is None or over_minimum is None:
+                problems.append(
+                    f"{at}: 'minimum_spaces' and 'spaces_over_minimum' are the two "
+                    f"halves of one ceiling -- state both"
+                )
+                continue
+            if spaces_total is not None:
+                problems.append(
+                    f"{at}: a ceiling over a minimum states its two printed figures, "
+                    f"and its total is derived -- not 'spaces_total' as well"
+                )
+                continue
+            if any(
+                not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0
+                for n in (minimum_spaces, over_minimum)
+            ) or over_minimum <= 0:
+                problems.append(
+                    f"{at}: 'minimum_spaces' and 'spaces_over_minimum' expect counts "
+                    f"of spaces, the margin above zero"
+                )
+                continue
+            if not body.get("via"):
+                problems.append(
+                    f"{at}: the minimum is printed in another chapter -- cite where "
+                    f"in 'via', so it is checked against its own line"
+                )
+                continue
+            spaces_total = float(minimum_spaces) + float(over_minimum)
         if spaces_total is not None:
             if value is not None:
                 problems.append(
@@ -1337,6 +1375,12 @@ def _parse_variants(
                     times=None if times is None else float(times),
                     spaces_total=(
                         None if spaces_total is None else float(spaces_total)
+                    ),
+                    minimum_spaces=(
+                        None if minimum_spaces is None else float(minimum_spaces)
+                    ),
+                    spaces_over_minimum=(
+                        None if over_minimum is None else float(over_minimum)
                     ),
                     stories=None if v_stories is None else float(v_stories),
                     story_ft=None if v_stories is None else float(v_story_ft),

@@ -783,31 +783,39 @@ defaults:
     # sentences give the same ceiling on Table 1's quadplex row: one space
     # over its minimum, so 2, 3, 4 and 5 spaces by the row's lot-size bands.
     # Derived, because the code prints a rule and not a number; Table 1's
-    # minima are printed. The pod parks four, so the ceiling binds on Town
+    # minima are printed. Each band states the two printed figures --
+    # `minimum_spaces` (Table 1, checked against `via`) and
+    # `spaces_over_minimum` (4.690's "one (1)", checked against `quote`) --
+    # and the loader derives the total (store as printed; rel16, 2026-12-01).
+    # The pod parks four, so the ceiling binds on Town
     # Center lots under 5,000 sq ft. The four units on one lot are not
     # "residential units on individual lots"; the unit-lots path, which the
     # exception frees, is not told apart here and is held to the cap too,
     # the strict side.
     variants:
-      - spaces_total: 2
+      - minimum_spaces: 1
+        spaces_over_minimum: 1
         when: [troutdale_town_center]
         band: {measure: lot_sqft, less_than: 3000}
         cite: "TDC 4.690, Town Center Overlay, no more than ten percent (rounded up, and at least one space) over the Chapter 9 minimum -- TDC 9.010 Table 1, Triplex and Quadplex, lot size less than 3,000 sq. ft.: 1 space total"
         quote: "or/multnomah/troutdale/4.zoning-district-overlays.txt#L1506-L1517"
         via: "or/multnomah/troutdale/9/9.010.txt#L13,L18-L19"
-      - spaces_total: 3
+      - minimum_spaces: 2
+        spaces_over_minimum: 1
         when: [troutdale_town_center]
         band: {measure: lot_sqft, at_least: 3000, less_than: 5000}
         cite: "TDC 4.690, Town Center Overlay, no more than ten percent (rounded up, and at least one space) over the Chapter 9 minimum -- TDC 9.010 Table 1, Triplex and Quadplex, lot size less than 5,000 sq. ft.: 2 spaces total"
         quote: "or/multnomah/troutdale/4.zoning-district-overlays.txt#L1506-L1517"
         via: "or/multnomah/troutdale/9/9.010.txt#L13,L18,L20"
-      - spaces_total: 4
+      - minimum_spaces: 3
+        spaces_over_minimum: 1
         when: [troutdale_town_center]
         band: {measure: lot_sqft, at_least: 5000, less_than: 7000}
         cite: "TDC 4.690, Town Center Overlay, no more than ten percent (rounded up, and at least one space) over the Chapter 9 minimum -- TDC 9.010 Table 1, Triplex and Quadplex, lot size between 5,000 and 6,999 sq. ft.: 3 spaces total"
         quote: "or/multnomah/troutdale/4.zoning-district-overlays.txt#L1506-L1517"
         via: "or/multnomah/troutdale/9/9.010.txt#L13,L18,L21-L22"
-      - spaces_total: 5
+      - minimum_spaces: 4
+        spaces_over_minimum: 1
         when: [troutdale_town_center]
         band: {measure: lot_sqft, at_least: 7000}
         cite: "TDC 4.690, Town Center Overlay, no more than ten percent (rounded up, and at least one space) over the Chapter 9 minimum -- TDC 9.010 Table 1, Triplex and Quadplex, lot size 7,000 sq. ft. or greater: 4 spaces total per quadplex"

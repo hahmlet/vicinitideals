@@ -259,11 +259,10 @@ def test_the_deferred_depth_carries_its_two_exceptions(troutdale: Layer) -> None
 def test_the_new_citations_all_point_at_their_own_sentence(troutdale: Layer) -> None:
     ready = readiness_for(troutdale, store=ProvenanceStore())
     assert ready.no_evidence == ()
-    # 2026-11-30 (rel16 pack round 2): cards-mult's Town Center parking ceiling
-    # (TDC 9.010 minimum + the one space 4.690 prints) prints no total, so its
-    # four bands read as misquoted; test_troutdale_closes checks the arithmetic.
-    # Only that row is tolerated (coordinator item in rel16.handoff.md Round 2).
-    assert set(ready.misquoted) <= {("defaults", "parking_max_per_unit [troutdale_town_center]")}
+    # 2026-12-01 (rel16 round 3): the Town Center parking ceiling is stored as
+    # its printed parts (minimum_spaces + spaces_over_minimum), so the
+    # tolerance round 2 added is gone.
+    assert ready.misquoted == ()
 
 
 @pytest.mark.parametrize(

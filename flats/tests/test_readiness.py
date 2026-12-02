@@ -915,12 +915,7 @@ def test_no_value_anywhere_in_the_corpus_is_misquoted() -> None:
         for name, layer in sorted(load_rules().items())
         for zone, field in readiness_for(layer, store=store).misquoted
     ]
-    # 2026-11-30 (rel16 pack round 2): cards-mult's Troutdale Town Center parking
-    # ceiling is 9.010's printed minimum plus 4.690's printed one space; no line
-    # prints the total (test_troutdale_closes checks the arithmetic). Exactly that
-    # row is tolerated; a coordinator item in rel16.handoff.md Round 2.
-    tolerated = {("or/multnomah/troutdale", "defaults", "parking_max_per_unit [troutdale_town_center]")}
-    assert [f for f in found if f not in tolerated] == []
+    assert found == []
 
 
 def test_a_switched_off_jurisdiction_is_not_sent_work(bench: dict) -> None:

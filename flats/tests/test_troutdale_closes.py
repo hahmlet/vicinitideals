@@ -185,15 +185,52 @@ def test_the_scenic_area_is_refused_rather_than_guessed(troutdale: Layer) -> Non
 def test_the_new_citations_all_point_at_their_own_sentence(troutdale: Layer) -> None:
     ready = readiness_for(troutdale, store=ProvenanceStore())
     assert ready.no_evidence == ()
-    # 2026-11-30 (cards-mult): the Town Center parking ceiling is TDC 9.010
-    # Table 1's quadplex minimum plus the one space TDC 4.690 prints ("at
-    # least one (1) parking space in excess of the minimum"; ten percent of
-    # four or fewer rounds up to the same one). No line prints the total, so
-    # the four bands read as misquoted; the arithmetic is checked below
-    # instead, against the minimums 9.010 prints (1, 2, 3, 4).
-    town_center = {
-        ("defaults", "parking_max_per_unit [troutdale_town_center]"),
-    }
-    assert set(ready.misquoted) <= town_center
+    # 2026-12-01 (rel16 round 3): the Town Center parking ceiling is stored as
+    # the two figures the code prints -- TDC 9.010 Table 1's quadplex minimum
+    # (checked against `via`) and the one space TDC 4.690 allows "in excess of
+    # the minimum" (checked against `quote`) -- so nothing is tolerated now.
+    assert ready.misquoted == ()
     bands = troutdale.defaults["parking_max_per_unit"].variants
+    assert [v.minimum_spaces for v in bands] == [1, 2, 3, 4]
+    assert [v.spaces_over_minimum for v in bands] == [1, 1, 1, 1]
     assert [v.spaces_total for v in bands] == [1 + 1, 2 + 1, 3 + 1, 4 + 1]
+
+
+def test_the_town_center_ceiling_screens_as_it_did_when_it_stored_totals(
+    troutdale: Layer,
+) -> None:
+    """Re-encoding the ceiling as printed parts moved no screened number.
+
+    The cards-mult encoding (2026-11-30) stored the totals 2, 3, 4 and 5,
+    which no line prints. Parsed today, beside the stored parts, every band
+    carries the same number, condition and lot-size band.
+    """
+    from flats.rules.loader import _parse_variants
+
+    stored = troutdale.defaults["parking_max_per_unit"].variants
+    prov = {
+        "cite": "TDC 4.690", "url": stored[0].prov.url,
+        "retrieved": str(stored[0].prov.retrieved), "quote": stored[0].prov.quote,
+    }
+    old_form = [
+        {"spaces_total": total, "when": list(v.when), "band": band, "cite": "TDC 4.690",
+         "quote": v.prov.quote, "via": v.prov.via}
+        for total, v, band in zip(
+            (2, 3, 4, 5),
+            stored,
+            (
+                {"measure": "lot_sqft", "less_than": 3000},
+                {"measure": "lot_sqft", "at_least": 3000, "less_than": 5000},
+                {"measure": "lot_sqft", "at_least": 5000, "less_than": 7000},
+                {"measure": "lot_sqft", "at_least": 7000},
+            ),
+            strict=True,
+        )
+    ]
+    problems: list[str] = []
+    totals = _parse_variants(old_form, prov, "old", problems)
+    assert problems == []
+    assert [v.value for v in stored] == [v.value for v in totals] == [0.5, 0.75, 1.0, 1.25]
+    assert [v.spaces_total for v in stored] == [v.spaces_total for v in totals]
+    assert [v.when for v in stored] == [v.when for v in totals]
+    assert [v.bands for v in stored] == [v.bands for v in totals]

@@ -1334,6 +1334,15 @@ class Variant(BaseModel):
     #: `acres_per_dwelling`: the file states the figure a reader will find and
     #: the arithmetic runs through :data:`DWELLINGS` where it can be checked.
     spaces_total: float | None = None
+    #: A parking ceiling a code states as a margin over a minimum another
+    #: chapter prints, and never as a total. Troutdale's Town Center Overlay
+    #: (TDC 4.690) allows "at least one (1) parking space in excess of the
+    #: minimum"; TDC 9.010 Table 1 prints the quadplex minimum (1, 2, 3, 4 by
+    #: lot size). The file states both printed figures -- the minimum checked
+    #: against ``via``, the margin against ``quote`` -- and ``spaces_total``
+    #: holds their sum, which neither chapter prints.
+    minimum_spaces: float | None = None
+    spaces_over_minimum: float | None = None
     #: A height this exception states in stories, and the feet a story may be,
     #: with that second figure's own citation -- the variant twin of the base
     #: value's ``stories`` / ``story_ft``. East Hillsboro's overlay (FOLLOWUPS
