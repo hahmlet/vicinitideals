@@ -1,6 +1,6 @@
 # 242. Code library catch-up: documents added since the 10-31 rollout are not cut
 
-[Claude] [Steph: catch-up now or later?] [scan: NO -- text layout only; citations move]
+[Claude] [Steph 12-02: GO, start after rel16 ships] [scan: NO -- text layout only; citations move]
 
 Steph asked 12-02 whether the new code we found and encoded made it into the readable, section-cut library (item 73).
 It has not. Measured on flats/rel16 (5e066dc40): **240 city documents were added under flats/provenance/docs since

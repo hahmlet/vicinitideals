@@ -159,7 +159,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
-242. [Claude] [Steph] [scan: NO] **Code library catch-up: 240 documents added since 10-31 are not cut into readable sections** -- after rel16; plus a guard test so new documents cannot skip the cut. [file](followups/242-code-library-catch-up.md)
+242. [Claude] [scan: NO] (Steph 12-02: GO after rel16 ships) **Code library catch-up: 240 documents added since 10-31 are not cut into readable sections** -- after rel16; plus a guard test so new documents cannot skip the cut. [file](followups/242-code-library-catch-up.md)
 238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
 179. [Claude] [Steph] [scan: YES if adopted] **End-door variant: windows needed** -- 80x25 recount 11-12: 15% rule = 7 windows + door (5 at ~20 ft); ~10,500 lots back; state rule checked, does not reach a single pod; Steph 11-14: perfecting doors on the LONG walls first; end-wall door assessed later (parked). [file](followups/179-end-door-variant.md)
 178. [Claude] [scan: YES -- toward yellow] **False-green round 4: driveway spacing tables** -- BUILT flats/drive-spacing e122ec48 (Gresham, OC, West Linn, Milwaukie, Fairview, Sherwood, Wilsonville; 787 greens in reach), LIVE run 128 (rel9); judgement 150 ft queue reach (no code figure) -- read Sherwood greens near busier cross streets. [file](followups/178-fg-round4-questions.md)
