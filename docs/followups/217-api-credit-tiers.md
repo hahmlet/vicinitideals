@@ -65,16 +65,20 @@
    - Best: run workers in a container or VM with egress to api.anthropic.com only.
    Not done this month: 2 days left, and only repo-internal briefs remain.
    **STANDING ORDERS (Steph 2026-11-28; these replace the tier list above):**
-   1. Security pass and code-change check: SKIP December. From January they run once, on
-      the 1st of each month, and not again that month.
+   0. **RUN DAY = THE 8TH (Steph 12-01):** the credit refreshes on the 7th, not the 1st. Every
+      job below runs from the 8th of each month; the first is 2026-12-08 ("trigger everything
+      December 8th"). Sessions see a due notice from the 8th (`scripts/credit_due.py`, local
+      SessionStart hook) until `python scripts/credit_due.py --done` marks the month finished.
+   1. Security pass and code-change check: once each run day, and not again that month.
+      (The old "skip December" is replaced by the 8th: Dec 8 runs them.)
    2. The code-change check must read EVERY document. Nov: 89 ecode360 documents refused
       (HTTP 429; Cornelius 26, Tigard 23, Fairview 20, Happy Valley 11, Milwaukie 7, Lake
       Oswego 2). Fix: `fetch --all --check --pace 60 --retry-after 1800 --retries 3`
       (7b739466). `--paths-from` re-checks a refused list.
    3. Green spot-check: CUT. Do not run it.
    3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
-       1st, with the security pass and the code-change check. Baseline taken 11-28, first
-       real run 2027-01-01. Free unless something changed; the read costs well under $1.
+       8th, with the security pass and the code-change check. Baseline taken 11-28, first
+       real run 2026-12-08. Free unless something changed; the read costs well under $1.
    HOW THE TWO READS RUN (item 230, 11-28): as one cited Message Batch each, not a worker.
    Half price, no tools, and every quote is a pointer into the text that was sent.
    - Code-change read: `uv run python scripts/code_change_read.py --log <sweep log>` after the
@@ -87,6 +91,11 @@
       Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's
       ~$3.50 a place; Lake Oswego included though switched off). From January: all 30
       each month (~$100) unless Steph trims it.
+      12-01 check of the ledger: Nov's waves finished 27 of the 30 (all but Lake Oswego,
+      Maywood Park and _state; brief t2-maywood-park.md exists, never run). Dec 8 = those 3
+      (~$10); all 30 from Jan 8.
+   Nov close (12-01): ledger total $194.78, over the $190 stop line, under the $200 console
+   limit. Check why before Dec 8 (the stop line is meant to refuse a launch).
    The rest of each month's credit goes to build jobs handed out by the FLATS Primary
    Development Agent.
    **Monthly cost estimate (from Nov actuals; green check since cut):**
