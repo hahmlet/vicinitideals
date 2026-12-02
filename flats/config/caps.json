@@ -628,6 +628,10 @@
       ],
       "setback_side_ft": [
         "protected_water_feature"
+      ],
+      "setback_street_side_max_ft": [
+        "protected_water_feature",
+        "utility_easement"
       ]
     },
     "MUD": {

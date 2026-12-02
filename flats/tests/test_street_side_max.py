@@ -131,7 +131,10 @@ def test_oregon_city_muc2_states_the_twenty_foot_corner_side_maximum(corpus) -> 
     got = corpus.resolve(OREGON_CITY, "MUC-2")
     assert got.get("setback_street_side_max_ft") == 20
     assert got.get("setback_front_max_ft") == 5
-    assert "17.zoning.txt#L7157,L7162" in got.values["setback_street_side_max_ft"].prov.quote
+    # 2026-12-02 (rel16 round 3): b83dfaa0e put the quote's spans in ascending
+    # order (same lines, L3871-L3875 first), so the pin reads the 20 ft lines
+    # without anchoring them to the '#'.
+    assert "L7157,L7162" in got.values["setback_street_side_max_ft"].prov.quote
 
 
 @pytest.mark.parametrize("zone", ["MUC-1", "MUD", "C"])
