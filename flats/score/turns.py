@@ -64,10 +64,19 @@ may exist between its lattice cells. Every question is put four ways
 (:data:`flats.fit.turning.SEARCHES`) before a "no" counts, and a "no" that
 survives charges more width -- a yellow too many, never a green too many.
 
-**What it does not ask.** A court fed from an alley or a side street (no lane:
-the street or the alley is the aisle's way out), a court beside the building
-(its aisle runs straight to the street), the column along a side alley, and
-the seats past the charged floor that the screen reports beside the colour
+**A court fed at its end** (the side-court-turn lane, 2026-11-30). A corner
+lot's court reached straight off the side street, or one whose aisle runs
+out into a side alley, has no lane -- its aisle runs on across the side yard
+-- but its far end is the same dead end. It is asked too, as a shape with
+``lane_ft`` and ``gap_ft`` 0 (:attr:`flats.fit.turning.Court.end_fed`), and
+given room the same three ways, each alone (never the mixed fix,
+:func:`mixed_wanted`). Until then nobody asked, and an end-on court exactly
+the row's width read GREEN on that silence.
+
+**What it does not ask.** A court fed from an alley behind it (the row backs
+into it, or meets it along the row), a court beside the building (its aisle
+runs straight to the street), the column along a side alley, and the seats
+past the charged floor that the screen reports beside the colour
 (:attr:`flats.score.screen.Screening.stalls_seated`).
 """
 
@@ -109,7 +118,8 @@ AS_DRAWN = Fix()
 
 
 class Shape(NamedTuple):
-    """A lane-fed rear court, as far as the car is concerned."""
+    """A rear court, as far as the car is concerned: fed by a lane down the
+    building's flank, or at its end where ``lane_ft`` is 0."""
 
     stalls: int
     stall_w_ft: float
@@ -191,10 +201,21 @@ def solve(
     return hi * step
 
 
-def mixed_wanted(held: dict[str, object]) -> list[int]:
+def mixed_wanted(held: dict[str, object], shape: Shape | None = None) -> list[int]:
     """The deepenings short of the aisle's own answer a mixed fix is asked
     for: every whole foot from 1, where the aisle alone and the dead end
-    alone both answer and neither is zero."""
+    alone both answer and neither is zero.
+
+    Not for a court fed at its end (``lane_ft`` 0; ``shape``, or the row's
+    own ``"shape"`` key): each of its failing searches is ten minutes, and
+    the mixed rows are some thirty of them a shape (2026-11-30). Not asked,
+    not offered (:func:`fixes`): a lot that would hold only a part-deeper
+    aisle with a dead end reads as one neither alone saves -- a yellow or
+    red too many, never a green too many."""
+    if shape is None and isinstance(key := held.get("shape"), str):
+        shape = parse(key)
+    if shape is not None and not shape.lane_ft:
+        return []
     aisle, dead = held.get("aisle_ft"), held.get("dead_end_ft")
     if not isinstance(aisle, float) or not isinstance(dead, float) or not aisle or not dead:
         return []
@@ -342,6 +363,7 @@ def corpus_shapes() -> set[Shape]:
             for design in designs:
                 if (shape := court_shape(design, resolved)) is not None:
                     out.add(shape)
+                out |= end_fed_shapes(design, resolved)
                 # The narrower drives a ruling lets the second screen try
                 # (Portland's 9 ft, rulings.yaml 2026-11-10-portland-driveway-9ft),
                 # narrowest first, up to the first the car is known to use or
@@ -353,6 +375,21 @@ def corpus_shapes() -> set[Shape]:
                     found = fixes(shape)
                     if isinstance(found, Unsearched) or found:
                         break
+    return out
+
+
+def end_fed_shapes(design: object, rules: object) -> set[Shape]:
+    """The courts fed at their end this design draws in this zone: off the
+    side street of a corner lot, and into a side alley, wherever the code
+    sends the driveway that way (:func:`flats.score.paper.side_street_fed`,
+    :func:`flats.score.paper.alley_fed`)."""
+    from flats.score.paper import Alley, court_across
+
+    out: set[Shape] = set()
+    for alley, corner in ((None, True), (Alley(at_rear=False, at_side=True), False)):
+        got = court_across(design, rules, alley, corner=corner, turning=False)  # type: ignore[arg-type]
+        if got.turn_shape is not None and not got.turn_shape.lane_ft:
+            out.add(got.turn_shape)
     return out
 
 
@@ -442,7 +479,7 @@ def main(argv: list[str] | None = None) -> int:
                 for s in shapes:
                     held = known[s.key]
                     asked = dict(held.get("mixed") or {})  # type: ignore[call-overload]
-                    for aisle in mixed_wanted(held):
+                    for aisle in mixed_wanted(held, s):
                         if str(aisle) not in asked:
                             todo.append((s, "mixed", aisle, held["dead_end_ft"]))
             # Written after every answer: a search that dies keeps what it found.

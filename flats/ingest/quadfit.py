@@ -6554,6 +6554,15 @@ COURT_END_TOL_FT = 0.2
 L_COURT_UNDRAWN = "PLAN-L-COURT-UNDRAWN"
 
 
+def l_court_drawn(drawing: Mapping[str, Any] | None) -> bool:
+    """Whether a plan's drawing stands a fitting court drawn as an L."""
+    drawing = drawing or {}
+    court = drawing.get("court")
+    return bool(
+        drawing.get("fits") and drawing.get("court_shape") == "L" and court and len(court) >= 4
+    )
+
+
 def l_court_checked(s: Screened) -> Screened:
     """``s`` held out of GREEN where its fit holds the court only as an L
     (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS 4(a); Steph
@@ -6571,14 +6580,7 @@ def l_court_checked(s: Screened) -> Screened:
         return s
     if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
-    drawing = s.drawing or {}
-    court = drawing.get("court")
-    if (
-        drawing.get("fits")
-        and drawing.get("court_shape") == "L"
-        and court
-        and len(court) >= 4
-    ):
+    if l_court_drawn(s.drawing):
         return s
     flag = flag_plan.Flag(
         L_COURT_UNDRAWN,
@@ -7565,9 +7567,15 @@ def l_court_kept(rect: Screened, ell: Screened | None) -> Screened:
     and an L that colours the lot no better -- one whose drawn plan then
     fails something the rectangle never reached -- leaves the rectangle's
     answer, so the L only ever moves a lot toward GREEN. The L's own
-    answer must stand on an L (``fit.court_across_ft``) and be the better
-    colour on the map: signed strictly better, unsigned no worse."""
+    answer must stand on an L (``fit.court_across_ft``) the plan DRAWS
+    (:func:`l_court_drawn`, FOLLOWUPS 4(a) slice (b)'s safety rule: an L
+    the fit found and the drawing does not place is no plan, and holding it
+    only where it is GREEN would let it lift a RED it never earned) and be
+    the better colour on the map: signed strictly better, unsigned no
+    worse."""
     if ell is None or not court_short(rect) or ell.fit is None or ell.fit.court_across_ft is None:
+        return rect
+    if not l_court_drawn(ell.drawing):
         return rect
     if _l_colour(ell.signed) >= _l_colour(rect.signed):
         return rect

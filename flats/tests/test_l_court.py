@@ -289,7 +289,10 @@ def _as(s, triage, *, short: bool, l_shape: bool = False):
     fit = dataclasses.replace(
         s.fit, slack_ft=15.0, court_across_ft=36.0 if l_shape else None
     )
-    return dataclasses.replace(s, fit=fit, screening=to(s.screening), signed=to(s.signed))
+    drawing = {"fits": True, "court": _ring(56, 30, 92, 80), "court_shape": "L"} if l_shape else None
+    return dataclasses.replace(
+        s, fit=fit, screening=to(s.screening), signed=to(s.signed), drawing=drawing
+    )
 
 
 def test_only_a_court_miss_is_screened_again(corpus, policies) -> None:  # noqa: F811
@@ -368,3 +371,21 @@ def test_a_plan_that_does_not_miss_on_its_court_keeps_it(corpus, policies, monke
     r = _as(s, Triage.red, short=True)
     assert l_court_kept(r, _as(s, Triage.green, short=False)) is r
     assert l_court_kept(r, None) is r
+
+
+def test_an_l_the_plan_does_not_draw_is_never_kept(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    # FOLLOWUPS 4(a) slice (b)'s safety rule, folded into slice 1: a better
+    # colour on an L the drawing does not stand is no rescue; the
+    # rectangle's answer stands, whatever colour the L reached.
+    _by_triage(monkeypatch)
+    _, s = _green(corpus, policies)
+    r = _as(s, Triage.red, short=True)
+    e = _as(s, Triage.green, short=False, l_shape=True)
+    assert l_court_kept(r, e) is e
+    for drawing in (
+        None,
+        {"fits": False, "court": _ring(0, 30, 36, 80), "court_shape": "L"},
+        {"fits": True, "court": _ring(0, 30, 92, 80)},
+        {"fits": True, "court": [], "court_shape": "L"},
+    ):
+        assert l_court_kept(r, dataclasses.replace(e, drawing=drawing)) is r
