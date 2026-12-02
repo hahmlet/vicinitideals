@@ -40,6 +40,7 @@ from flats.score import flags as flag_plan
 from flats.score import relief, slack
 from flats.score.flags import fact_code
 from flats.tests.test_utility_easement import X0, Y0
+from flats.tests.test_dedication import quiet_local_roads
 from flats.tests.test_utility_easement import lot_row as _beaverton_row
 
 pytestmark = pytest.mark.unit
@@ -175,6 +176,12 @@ def policies():
 
 
 def _gladstone_row(w: float = 100.0, d: float = 200.0, **over: object) -> dict[str, object]:
+    # 2026-12-01 (rel16 round 3): dedicate-sandy-glad (5f324345e) dedicates
+    # Gladstone's and Sandy's street lines to their TSP width by class and
+    # takes the widest on a line whose class is unread, which a fixture row
+    # (no road widths) always is. The street is read as a quiet local street
+    # already at full width, so nothing is dedicated; this test is not about it.
+    over.setdefault("road_widths_json", quiet_local_roads([[X0, Y0, X0 + w, Y0, "F"]]))
     return _beaverton_row(w, d, TLID="22E20CA00000", jurisdiction="gladstone", zone="C2", **over)
 
 

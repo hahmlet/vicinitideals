@@ -99,6 +99,20 @@ def row(half: float | None, washington: str | None, public: bool = True, names=N
     }
 
 
+def quiet_local_roads(edges: list, half_ft: float = 45.0) -> str:
+    """``road_widths_json`` for a fixture lot whose every street line ("F")
+    is a public street Metro and OpenStreetMap both call local, ``half_ft``
+    from its centre line: Gladstone's and Sandy's class read
+    (``street_row_clackamas_city`` rank 0, lane dedicate-sandy-glad
+    5f324345e), on a street already as wide as any row their TSPs print, so
+    nothing is dedicated. For tests not about the dedication."""
+    return json.dumps([
+        [*dedication.key(*e[:4]), half_ft, True, None, {"street_row_clackamas_city": 0}]
+        for e in edges
+        if e[4] == "F"
+    ])
+
+
 class _TableOnly:
     """A zone's resolution with the every-street width hidden: what its
     street-name table reads on its own (Milwaukie 19.501.2.A without the

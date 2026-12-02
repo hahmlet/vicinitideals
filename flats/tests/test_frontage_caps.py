@@ -384,6 +384,15 @@ def _screen(corpus: RuleSet, jurisdiction: str, zone: str, at, w: float, d: floa
         wkb=shapely.to_wkb(box(x0 + 5, y0 + 10, x0 + w - 5, y0 + d - 10)),
         lot_wkb=shapely.to_wkb(box(x0, y0, x0 + w, y0 + d)),
     )
+    if jurisdiction in ("gladstone", "sandy"):
+        # 2026-12-01 (rel16 round 3): dedicate-sandy-glad (5f324345e) dedicates
+        # Gladstone's and Sandy's street lines to their TSP width by class and
+        # takes the widest on a line whose class is unread, which a fixture row
+        # (no road widths) always is. The street is read as a quiet local street
+        # already at full width, so nothing is dedicated; this test is not about it.
+        from flats.tests.test_dedication import quiet_local_roads
+
+        row["road_widths_json"] = quiet_local_roads(edges)
     lot = lot_from_row(row, corpus.layers)
     (s,) = (_screen_plat if plat else screen_lot)(
         lot, [DESIGN], rules=corpus, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=30.0
