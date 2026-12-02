@@ -745,7 +745,7 @@ types:
     absorbs: null
     resolution: measurement
     scope: per_lot
-    key: [lot, design]
+    key: [lot]
     path: "Search the placements for one clear of the strip (flats.geom.springwater)"
     priority: later
     status: pending
@@ -1512,7 +1512,7 @@ types:
     absorbs: null
     resolution: per_lot_review
     scope: per_lot
-    key: [lot, design]
+    key: [lot]
     path: "Ask whether 3.130.B conflicts with 3.130.A under 8.120.B.1.a.ii; until then plan the building and court at the single-house front and rear yards (and, in MDR (TC), on 20 ft of frontage), or plat the lot as townhouses (8.130, 3.130.C), which owe no single-house yard"
     priority: next
     status: pending
