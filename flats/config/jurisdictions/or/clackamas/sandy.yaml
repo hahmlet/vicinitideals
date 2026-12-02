@@ -288,7 +288,7 @@ readings:
       an alley (L16) and 30 ft where two streets meet (L17). Both figures are held in sandy.yaml
       clear_vision corner, legs_ft 30 and alley_legs_ft 20, basis curb (quote 17.74.30 L6-L17,
       ruling 2026-11-09-curb-position-middle-way), drawn by flats/geom/sight_triangle.py. The
-      older NOT ENCODED note about vision clearance predates that block. Held at the same figures,
+      older note that called vision clearance unheld predates that block. Held at the same figures,
       so no unheld standard remains.
     fingerprint: 84f9fefa1672bb0b
   "17.90.40.txt#17.90.40":

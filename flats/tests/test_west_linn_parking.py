@@ -296,7 +296,9 @@ def test_the_three_standards_this_model_cannot_hold_are_still_refused(
     # comment at the encoded clear_vision block (FOLLOWUPS 161), so it refuses nothing now.
     # 2026-11-29 (FOLLOWUPS 105 round 6): seven -- the Chapter 28 river protection
     # permit is traced (west_linn_river_protection, YELLOW), so its comment refuses nothing now.
-    assert len(mine) == 7, [r.text[:60] for r in mine]
+    # 2026-11-30 (cards-clack-2; rel16 pack round 2): six -- 54.020(B)(3)(h)'s street strip
+    # is encoded as parking_street_setback_ft 15, so its comment refuses nothing now.
+    assert len(mine) == 6, [r.text[:60] for r in mine]
     subjects = " ".join(r.text.lower() for r in mine)
     assert "curb cut spacing" in subjects
     assert "alley" not in subjects

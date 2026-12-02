@@ -3506,7 +3506,7 @@ zones:
       # reading ever narrow to the front lot line alone.
       value: 20
       cite: OCMC 17.29.060.G.3 (MUC-2, maximum corner side yard abutting street); 17.04.1530 defines the corner side yard's width
-      quote: "or/clackamas/oregon-city/17.zoning.txt#L7157,L7162,L3871-L3875"
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L3871-L3875,L7157,L7162"
     max_coverage_pct:
       # Building plus parking lot, weakened to building alone -- see MUC-1.
       value: 90
