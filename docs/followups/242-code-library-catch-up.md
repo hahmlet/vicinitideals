@@ -18,3 +18,7 @@ Plan, when Steph says go:
 2. Run flats-section-cutter lanes by county: recut, carry citations, and run `scripts/flats_carry_answers.py`.
 3. Add a guard test so this can't happen silently again: a new document must either be cut or be listed as a known
    whole-document gap in docs/followups/73-code-library.md.
+4. **Cut at intake from now on (Steph 12-02 asked; coordinator recommends yes).** When a new document is stored, cut it
+   into sections in the same step, before any rule cites it, so no citations ever need to move. If a document can't be
+   cut (scanned image, no section numbers, no page map), it is stored whole and listed as a known gap in item 73. The
+   guard test in step 3 enforces this. Put it in the flats-encoder, flats-source-scout and credit-worker briefs.
