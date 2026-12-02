@@ -76,6 +76,7 @@ from flats.provenance.store import (
     ProvenanceError,
     ProvenanceStore,
     parse_quote,
+    remembered,
     sha256,
 )
 
@@ -150,6 +151,10 @@ def _openings(body: object, layer: str) -> tuple[Opening, ...]:
 
 
 def rules(path: Path = RULES) -> dict[str, Rule]:
+    return dict(remembered(("rules", path), lambda: _read_rules(path)))
+
+
+def _read_rules(path: Path) -> dict[str, Rule]:
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out: dict[str, Rule] = {}
     for layer, body in raw.items():
@@ -473,6 +478,10 @@ def _index_file(store: ProvenanceStore, directory: str) -> Path:
 def splits(store: ProvenanceStore | None = None) -> dict[str, Split]:
     """Every split proof copy in the store, keyed by its path."""
     store = store or ProvenanceStore()
+    return dict(remembered(("splits", store.root), lambda: _read_splits(store)))
+
+
+def _read_splits(store: ProvenanceStore) -> dict[str, Split]:
     out: dict[str, Split] = {}
     for file in sorted(store.root.rglob(INDEX)):
         directory = str(file.parent.relative_to(store.root)).replace("\\", "/")
@@ -649,6 +658,14 @@ def addresses(
 
     Page furniture and a contents list are in no section and map nowhere.
     """
+    if known is None:
+        return dict(remembered(("addresses", store.root, proof), lambda: _addresses(store, proof, None)))
+    return _addresses(store, proof, known)
+
+
+def _addresses(
+    store: ProvenanceStore, proof: str, known: Mapping[str, Rule] | None
+) -> dict[int, tuple[str, tuple[int, ...]]]:
     out: dict[int, tuple[str, tuple[int, ...]]] = {}
     for cut in cuts(store, proof, known):
         for k, src in enumerate(cut.text.sources, start=1):
