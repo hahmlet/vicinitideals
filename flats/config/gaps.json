@@ -1,5 +1,5 @@
 {
-  "digest": "3ffb1bc228344f6b4291e45c69c0fd58ee82ff74584d937b031b2222808a87d3",
+  "digest": "cfd91903611c9aaba8afdb4c74accf14806d55788c0d9308efb35fafff6de88c",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -160,7 +160,7 @@
       "gaps": []
     },
     "or/clackamas/gladstone": {
-      "section_unread": 0,
+      "section_unread": 5,
       "misattributed": [
         {
           "zone": "C2",
@@ -584,7 +584,7 @@
       "gaps": []
     },
     "or/clackamas/sandy": {
-      "section_unread": 11,
+      "section_unread": 13,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -600,7 +600,7 @@
       "gaps": []
     },
     "or/clackamas/tualatin": {
-      "section_unread": 17,
+      "section_unread": 19,
       "misattributed": [],
       "label": "Tualatin",
       "counts": {},
@@ -1606,7 +1606,7 @@
       "gaps": []
     },
     "or/multnomah/wood-village": {
-      "section_unread": 4,
+      "section_unread": 5,
       "misattributed": [],
       "label": "Wood Village",
       "counts": {},
