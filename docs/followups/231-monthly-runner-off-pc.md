@@ -12,6 +12,8 @@
    reads. Before building: grow the disk (+40 GB, same recipe as VM 114) or sync only the books
    the jobs need (building-codes 377 MB; skip ssurgo 8.3 GB); ask Steph before stopping the
    dead scraper. Target: built and proven before 2027-01-08; Dec 8 runs from this PC.
+   12-01: Steph said seal it off (approved), kill and delete the scraper (DONE: container, image,
+   folder; 26 GB free after clearing build cache). Disk grow held: the host pool is 92% (item 241).
    Opened 2026-11-28. Steph asked: (1) should the monthly jobs be dedicated agents, and (2) should
    some run off the home PC, e.g. in Claude Duet?
 
