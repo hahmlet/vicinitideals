@@ -72,7 +72,7 @@ from flats.encode.crossrefs import (
     _mention_caption,
     _resolves,
 )
-from flats.provenance.store import ProvenanceStore
+from flats.provenance.store import ProvenanceStore, frozen
 from flats.rules.loader import load_rules
 from flats.rules.model import Layer
 
@@ -481,6 +481,11 @@ def render(rows: Sequence[Routing], *, show_all: bool = False) -> Iterator[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    with frozen():
+        return _main(argv)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     # Code documents carry characters a Windows console cannot encode, and a
     # ledger that crashes on a sample line is a ledger nobody runs.
     if hasattr(sys.stdout, "reconfigure"):  # pragma: no cover

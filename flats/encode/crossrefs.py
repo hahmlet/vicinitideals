@@ -96,7 +96,7 @@ from pathlib import Path
 from typing import Callable, Collection, Iterable, Iterator, Sequence
 
 from flats.provenance.sections import addresses, splits
-from flats.provenance.store import ProvenanceStore, parse_quote
+from flats.provenance.store import ProvenanceStore, frozen, parse_quote
 from flats.rules.fields import FIELDS
 from flats.rules.loader import load_rules
 from flats.designs.model import Plat
@@ -1322,6 +1322,11 @@ def render(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    with frozen():
+        return _main(argv)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     # Code documents carry ligatures and dashes a Windows console cannot
     # encode, and a ledger that crashes on a sample line is a ledger nobody
     # runs. The CSV keeps the characters; the terminal gets what it can print.

@@ -98,7 +98,7 @@ from flats.encode.reread import CONTEXT, _above, _passage
 from flats.encode.readiness import _printed, _printed_variant
 from flats.encode.triage import unscreened
 from flats.encode.uncited import Uncited, _sections, survey
-from flats.provenance.store import ProvenanceStore
+from flats.provenance.store import ProvenanceStore, frozen
 from flats.rules.fields import FIELDS
 from flats.rules.loader import load_rules
 from flats.rules.model import Layer
@@ -1017,6 +1017,11 @@ def _score_dir(work: Path, csv_out: Path | None) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    with frozen():
+        return _main(argv)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("layer", nargs="*", help="restrict to these layer ids")
     ap.add_argument("--csv", type=Path)

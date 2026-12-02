@@ -27,10 +27,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Callable, Iterable, Iterator, TypeVar
+
+T = TypeVar("T")
 
 #: Documents live beside the code but in their own subtree. Thousands of code
 #: excerpts interleaved with modules would make the package unreadable, and
@@ -202,6 +205,40 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
+#: The answers a frozen run remembers, or None when nothing is frozen.
+_FROZEN: dict[tuple[object, ...], object] | None = None
+
+
+@contextmanager
+def frozen() -> Iterator[None]:
+    """Remember what the store answers for the length of one batch run.
+
+    A ledger regeneration asks the same few questions of the same unchanging
+    files tens of thousands of times -- which section files exist, what a
+    document says, where a path resolves -- and each ask walked the tree or
+    re-read a file (about 13 minutes a ledger, nearly all of it repeats). Inside
+    this block those answers are kept. Nothing may write to the store while it
+    is open; outside it every call reads the disk as it always did, so tests and
+    the fetch tools are untouched.
+    """
+    global _FROZEN
+    outer = _FROZEN
+    _FROZEN = {} if outer is None else outer
+    try:
+        yield
+    finally:
+        _FROZEN = outer
+
+
+def remembered(key: tuple[object, ...], make: Callable[[], T]) -> T:
+    """``make()``, computed once per frozen run; always computed when not frozen."""
+    if _FROZEN is None:
+        return make()
+    if key not in _FROZEN:
+        _FROZEN[key] = make()
+    return _FROZEN[key]  # type: ignore[return-value]
+
+
 class ProvenanceStore:
     """Documents on disk under a root, addressed by relative path."""
 
@@ -214,6 +251,9 @@ class ProvenanceStore:
     # --- paths -------------------------------------------------------
 
     def _under_root(self, path: str) -> Path:
+        return remembered(("under", self.root, path), lambda: self._resolve_under_root(path))
+
+    def _resolve_under_root(self, path: str) -> Path:
         """``root / path``, refusing anything that leaves the store.
 
         A quote reference is text: it comes out of a YAML file an encoder
@@ -257,12 +297,18 @@ class ProvenanceStore:
 
     def parts(self) -> dict[str, Part]:
         """Every section file in the store, keyed by its path."""
+        return dict(remembered(("parts", self.root), self._all_parts))
+
+    def _all_parts(self) -> dict[str, Part]:
         out: dict[str, Part] = {}
         for index in sorted(self.root.rglob(INDEX)):
             out.update(self._index(index))
         return out
 
     def part_of(self, path: str) -> Part | None:
+        return remembered(("part_of", self.root, path), lambda: self._part_of(path))
+
+    def _part_of(self, path: str) -> Part | None:
         """Where a section file was cut from, or None for any other document.
 
         A section file sits in a chapter folder under its jurisdiction's, so
@@ -300,6 +346,9 @@ class ProvenanceStore:
         this list would otherwise count each line twice. It is still stored,
         still loads, and is what :meth:`fetched` hands the drift check.
         """
+        return list(remembered(("documents", self.root), self._walk_documents))
+
+    def _walk_documents(self) -> list[str]:
         kept = self.proofs()
         return sorted(
             path
@@ -318,6 +367,9 @@ class ProvenanceStore:
         rollout cut ~3,900 section files, so a cold reading queue ran past
         CI's 120 s test timeout (2026-10-29).
         """
+        return list(remembered(("documents_of", self.root, layer), lambda: self._walk_layer(layer)))
+
+    def _walk_layer(self, layer: str) -> list[str]:
         folder = self.root / layer
         if not folder.is_dir():
             return []
@@ -332,6 +384,9 @@ class ProvenanceStore:
 
     def proofs(self) -> frozenset[str]:
         """Every fetched document that has been cut into section files."""
+        return remembered(("proofs", self.root), self._read_proofs)
+
+    def _read_proofs(self) -> frozenset[str]:
         out: set[str] = set()
         for index in self.root.rglob(INDEX):
             directory = str(index.parent.relative_to(self.root)).replace("\\", "/")
@@ -459,6 +514,9 @@ class ProvenanceStore:
         return doc
 
     def load(self, path: str) -> Document:
+        return remembered(("load", self.root, path), lambda: self._read(path))
+
+    def _read(self, path: str) -> Document:
         text_path, meta_path = self.text_path(path), self.meta_path(path)
         if not text_path.is_file():
             raise ProvenanceError(f"no stored text at {path!r} — fetch it before citing it")
