@@ -39,3 +39,8 @@
   start (low/spike = restart the node or cap our own submissions), no speculative re-run of stragglers (small batches +
   ray.wait), cluster ports LAN-only with token auth (default from 2.61). Revised lean: Ray first, Celery fallback;
   decide on a one-batch trial across 137 + laptop.
+- **Steph 2026-12-02: GO on the build.** Steph is installing the laptop now: Debian 12 bookworm (matches 137's
+  glibc 2.36), hostname pool-laptop, SSH server, no desktop. Key: this PC ~/.ssh/proxmox-pool-laptop (root login);
+  137 serves the public half at :8765/k until ~02:55Z 12-03 (timeout 6h, /root/poolkey). Build lane: worktree
+  ../vicinitideals-worktrees/pool-65, branch flats/pool-65. Rule kept: the pool never touches a bound already
+  running on 137 (rel16 bound in flight 12-02).
