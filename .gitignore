@@ -85,3 +85,6 @@ data/flats/occupancy/
 
 # API-credit worker ledger, outputs and logs (FOLLOWUPS 217)
 data/flats/credit/
+
+# The compute pool writes 137's package list here for its machines (scripts/pool/sync.py --base)
+/.pool-requirements.txt

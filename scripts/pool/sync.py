@@ -95,6 +95,7 @@ def base(node: str, *, dry: bool) -> None:
     if not dry:
         req.write_text(frozen, encoding="utf-8")
     print(f"{len(frozen.splitlines())} packages frozen from 137's venv -> {req}")
+    run(["ssh", *ssh_cmd().split()[1:], f"root@{node}", f"mkdir -p {CHECKOUT}"], dry=dry)
     run(["rsync", "-a", "--delete", "-e", ssh_cmd(),
          "--exclude=/data/", "--exclude=/.venv/", "--exclude=/.git/", "--exclude=__pycache__/",
          "--exclude=node_modules/", f"{CHECKOUT}/", f"root@{node}:{CHECKOUT}/"], dry=dry)

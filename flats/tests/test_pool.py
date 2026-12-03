@@ -257,29 +257,27 @@ def _closure(packages: dict, roots: set[str]) -> set[str]:
     return seen
 
 
-def test_pool_only_packages_match_the_lock():
+def test_pool_only_packages_all_come_with_ray():
     root = Path(__file__).resolve().parents[2]
     lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
-    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["name"]
-    packages: dict[str, list[str]] = {}
-    me = None
-    for p in lock["package"]:
-        deps = [d["name"] for d in p.get("dependencies", [])]
-        for extra in p.get("optional-dependencies", {}).values():
-            deps += [d["name"] for d in extra] if p["name"] != project else []
-        packages[p["name"]] = deps
-        if p["name"] == project:
-            me = p
-    base = {d["name"] for d in me.get("dependencies", [])}
-    others = set(base)
-    for name, extra in me.get("optional-dependencies", {}).items():
-        if name != "pool":
-            others |= {d["name"] for d in extra}
-    for group in me.get("dev-dependencies", {}).values():
-        others |= {d["name"] for d in group}
-    pool_roots = {d["name"] for d in me["optional-dependencies"]["pool"]}
-    only = _closure(packages, pool_roots) - _closure(packages, others)
-    assert only == set(batch.POOL_ONLY_PACKAGES)
+    packages = {p["name"]: [d["name"] for d in p.get("dependencies", [])] for p in lock["package"]}
+    me = next(p for p in lock["package"] if p["name"] == "vicinitideals")
+    with_ray = _closure(packages, {d["name"] for d in me["optional-dependencies"]["pool"]})
+    assert {batch._norm(n) for n in batch.POOL_ONLY_PACKAGES} <= {batch._norm(n) for n in with_ray}
+
+
+def test_no_screen_code_imports_a_pool_only_package():
+    import re
+
+    modules = {"ray", "msgpack", "filelock", "jsonschema", "jsonschema_specifications", "referencing", "rpds",
+               "google.protobuf"}
+    pattern = re.compile(r"^\s*(?:import|from)\s+(" + "|".join(re.escape(m) for m in modules) + r")\b", re.M)
+    root = Path(__file__).resolve().parents[1]
+    users = sorted(
+        str(p.relative_to(root)) for p in root.rglob("*.py")
+        if "tests" not in p.parts and p.name != "pool.py" and pattern.search(p.read_text(encoding="utf-8"))
+    )
+    assert users == []  # an answer must never depend on a package the cache key leaves out
 
 
 def test_pool_only_packages_stay_out_of_the_cache_key(monkeypatch):
@@ -291,8 +289,10 @@ def test_pool_only_packages_stay_out_of_the_cache_key(monkeypatch):
             self.version = version
 
     monkeypatch.setattr(metadata, "distributions", lambda: [Dist("numpy", "2.0"), Dist("ray", "2.60.1"),
-                                                            Dist("msgpack", "1"), Dist("Shapely", "2.1")])
-    assert batch._packages() == ["numpy==2.0", "shapely==2.1"]
+                                                            Dist("msgpack", "1"), Dist("rpds_py", "1"), Dist("Shapely", "2.1"),
+                                                            Dist("pydantic_core", "2.46")])
+    # pool-only names left out (spelled either way); the rest spelled as installed
+    assert batch._packages() == ["numpy==2.0", "pydantic_core==2.46", "shapely==2.1"]
 
 
 # --- a real Ray cluster of one machine ------------------------------------------------

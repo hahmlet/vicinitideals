@@ -79,6 +79,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import time
 import traceback
@@ -573,12 +574,22 @@ def _input_digest(path: Path | None) -> str | None:
     return hashlib.sha256(("\n".join(entries) + f"\n{path.resolve()}").encode("utf-8")).hexdigest()
 
 
-#: Packages installed only for the machine pool (FOLLOWUPS 65: ``uv sync
-#: --extra pool``). They move work between machines and compute no answer, so
-#: they are left out of the answer cache's key: a machine with the pool
-#: installed keys its answers as one without it. ``test_pool`` checks this set
-#: against ``uv.lock`` -- what the ``pool`` extra adds and nothing else needs.
-POOL_ONLY_PACKAGES = frozenset({"filelock", "msgpack", "ray"})
+#: Packages installed only for the machine pool (FOLLOWUPS 65): Ray and what
+#: it brings that 137's venv does not already hold (measured 2026-12-02 against
+#: 137's own package list, which no single ``uv sync`` extra reproduces). They
+#: move work between machines and compute no answer -- no module under
+#: ``flats`` but :mod:`flats.ingest.pool` imports them, which ``test_pool``
+#: checks -- so they are left out of the answer cache's key: a machine with the
+#: pool installed keys its answers as one without it. Names are compared
+#: normalised (``rpds_py`` is ``rpds-py``); the key itself lists names as the
+#: packages spell them, unchanged.
+POOL_ONLY_PACKAGES = frozenset({
+    "filelock", "jsonschema", "jsonschema-specifications", "msgpack", "protobuf", "ray", "referencing", "rpds-py",
+})
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def _packages() -> list[str]:
@@ -587,7 +598,7 @@ def _packages() -> list[str]:
     return sorted(
         f"{(d.metadata['Name'] or '?').lower()}=={d.version}"
         for d in metadata.distributions()
-        if (d.metadata["Name"] or "?").lower() not in POOL_ONLY_PACKAGES
+        if _norm(d.metadata["Name"] or "?") not in POOL_ONLY_PACKAGES
     )
 
 

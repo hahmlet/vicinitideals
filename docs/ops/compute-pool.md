@@ -14,7 +14,7 @@ Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
 | Machine | Address | CPUs lent | Role | Status |
 |---|---|---|---|---|
 | 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | Ray not installed yet (waits for a quiet 137) |
-| pool-laptop (i7-13620H, 16 GB) | ? | low 8 / spike 14 | slots | Debian 12 being installed 2026-12-02 |
+| pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | Debian 12 in WSL2 (mirrored network), venv matches 137, not joined yet |
 | micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
 | Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
 
@@ -44,6 +44,17 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
    Again after any OS, Python or hardware change.
 7. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
    `~/.ray/auth_token` copied from the head by `sync.py --base`). No router ports.
+
+## The laptop under Windows (WSL2)
+
+pool-laptop keeps Windows: Debian 12 runs in WSL2 as the distro `pool-laptop`,
+imported from the official `debian:bookworm` image. `%USERPROFILE%\.wslconfig` sets
+`networkingMode=mirrored` (the distro answers on the laptop's own LAN address),
+`vmIdleTimeout=-1`, 13 GB, 16 processors; a Hyper-V firewall rule `FlatsPool` lets
+only 192.168.1.0/24 in; `/etc/wsl.conf` turns systemd on; a Windows scheduled task
+`FlatsPool` (at startup, S4U) keeps the distro running; Windows never sleeps on AC
+and ignores the lid. A Windows update reboot takes the machine out of the pool
+until the task brings it back: time lost, never an answer.
 
 ## Setting up a machine
 
@@ -82,9 +93,10 @@ The fire roads file is built by the run and sent with the work; nothing else is.
 
 ## Traps
 
-- **The answer cache keys on the package list.** Ray and the two packages it adds
-  (`batch.POOL_ONLY_PACKAGES`, checked against `uv.lock` by `test_pool`) are left
-  out of the key, so installing the pool does not throw away cached answers. Add
+- **The answer cache keys on the package list.** Ray and the seven packages it brings
+  that 137's venv lacks (`batch.POOL_ONLY_PACKAGES`; measured against 137's own list,
+  which no single `uv sync` extra reproduces) are left out of the key, and `test_pool`
+  fails if any screen code imports one, so installing the pool does not throw away cached answers. Add
   them to 137's venv with `uv pip install` (additive), never `uv sync` (which
   removes what the sync was not told about), and never while a bound runs.
 - **Code path.** Slots import the `flats` package at the driver's path

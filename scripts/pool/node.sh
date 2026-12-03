@@ -90,7 +90,7 @@ EOF
   echo "joined $head with $cpus CPUs"
 }
 
-head() {
+start_head() {
   local cpus=${1:?cpus}
   [ -s /root/.ray/auth_token ] || "$VENV/bin/ray" get-auth-token --generate >/dev/null
   cat > "$ENV_FILE" <<EOF
@@ -122,7 +122,7 @@ case ${1:-} in
   prepare) prepare ;;
   venv) venv ;;
   join) shift; join "$@" ;;
-  head) shift; head "$@" ;;
+  head) shift; start_head "$@" ;;
   mode) shift; mode "$@" ;;
   leave) systemctl stop flats-pool; echo "stopped lending" ;;
   status) systemctl --no-pager status flats-pool | head -5; grep -E '^CPUS' "$ENV_FILE" 2>/dev/null || true ;;
