@@ -157,6 +157,8 @@ the full one.)
 
 240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- triage DONE 8c710648 (0 encoded); 327 cards / 3,707 older lines being read (cards-clack/wash/mult). [file](followups/240-missed-word-measures.md)
 
+243. [Claude] [Steph if grown] [scan: NO -- a full disk kills a bound] **137 disk 95% full (7.1 GB free)** -- measured 12-02; clean old run copies (symlink trap) or grow the disk; not while a bound runs. [file](followups/243-137-disk-space.md)
+
 ## 2. Waiting on Steph
 
 242. [Claude] [scan: NO] (Steph 12-02: GO after rel16 ships) **Code library catch-up: 240 documents added since 10-31 are not cut into readable sections** -- after rel16; plus a guard test so new documents cannot skip the cut. [file](followups/242-code-library-catch-up.md)
