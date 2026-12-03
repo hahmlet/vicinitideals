@@ -52,3 +52,12 @@
   (2) when 137 is quiet (no bound): `uv pip install` ray into 137's venv (additive, never uv sync), node.sh head 14 on
   137; (3) proof: 137 driver + laptop slots only (--pool-slots lot-analysis=0) over a finished scope, proof.py SAME;
   (4) merge flats/pool-65 after the proof. Then micro PC, then Steph's PC compute mode (WSL2 + AVX-512 pin).
+- 12-03 (UTC) LAPTOP UP: pool-laptop 192.168.1.61 = Debian 12 under WSL2 on the laptop's Windows (Steph chose to keep
+  Windows), mirrored networking, scheduled task keeps it up. Same uv 0.11.32 + Python 3.14.6 build as 137; venv = 137's
+  exact 56 packages + Ray 2.60.1. rel16 worker inputs mirrored (11.7 GB); input digests identical to 137's. 137 can ssh it
+  (~/.ssh/flats_pool); pool scripts in /root/pool on 137. Found: Ray brings 8 packages 137 lacks (not 3) -> all out of the
+  cache key, guard test that no screen code imports them (b8ece17e8). Also windows_node.ps1 + compute_mode.ps1 (6871329c9).
+  137 disk grown to 220 G by the coordinator (243 closed).
+  NEXT (waits for rel16 to release 137, ~a day; ask the coordinator before heavy.lock): uv pip install ray into 137's venv
+  (additive), node.sh head 14 on 137, node.sh join on the laptop; proof = small scope screened on 137 alone and on the
+  laptop alone (--pool-slots lot-analysis=0), both at flats/pool-65 code, proof.py SAME; then merge.
