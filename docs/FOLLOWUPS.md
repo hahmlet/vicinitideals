@@ -187,6 +187,7 @@ the full one.)
 ## 4. Someday (Steph 2026-11-29) -- almost never done
 - [Claude] HV/Wood Village/King City: a lot RED only because its private drive counts as a street stays RED; 11-30 alley-as-street ruling softened alleys to YELLOW only (Y/R only; rulings-1130b hand-off Q4).
 
+243. [Claude] [scan: NO] **137 cleanup: old run copies, ~10-15 GB** -- disk grown to 220G 12-03, so not urgent; never while a bound runs; symlink trap. [file](followups/243-137-disk-space.md)
 199. [Claude] [scan: NO] **Ground levels and soil per lot for the foundation agent (FD2/FD5)** -- FULL report issued 11-19 (fd5-pass2-summary.md + fd2_lots.csv, 195 columns; stage B flattest position and soil rating reasons in; flats/fd2-pass1 56806fe1, not merged). Only left: re-run the file after rel10 ships; basements not held by decision. [file](followups/199-ground-levels-under-building.md)
 152. [Claude] [Steph] **ci-runner: optional OOM protection for its Postgres** -- run cap + Postgres check shipped (70c1cb75); only the optional OOMScoreAdjust=-900 unit setting on 138 is left, Steph's call (only if Postgres is OOM-killed again). [file](followups/152-ci-runner-overload.md)
 185. [Claude] [scan: YES -- every lot] **Screen the 80 x 25 pod, 20 ft tall, 9'2" storeys** -- RULED 11-12 (three rulings); BUILT c6f46146, LIVE run 126 (2026-11-15). Open later: trace Kenton 33.538.230 Map 538-4 (held YELLOW whole now). [file](followups/185-pod-depth-30.md)
