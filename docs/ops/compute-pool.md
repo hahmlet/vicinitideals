@@ -1,0 +1,97 @@
+# The FLATS compute pool (FOLLOWUPS 65)
+
+Spare machines in the house screen chunks of a bound beside 137. 137 stays the
+owner of every run: it reads the lots, plans the chunks, keeps the answer cache,
+writes `lots.parquet`, and does every release, splice and database step. A pool
+machine only ever screens chunks it is handed.
+
+Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
+`flats.ingest.quadfit`, `scripts/pool/node.sh` (on each machine),
+`scripts/pool/sync.py` (on 137), `scripts/pool/proof.py` (identical-answers check).
+
+## Machines
+
+| Machine | Address | CPUs lent | Role | Status |
+|---|---|---|---|---|
+| 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | Ray not installed yet (waits for a quiet 137) |
+| pool-laptop (i7-13620H, 16 GB) | ? | low 8 / spike 14 | slots | Debian 12 being installed 2026-12-02 |
+| micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
+| Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
+
+Every machine must run what 137 runs: Debian 12 (glibc 2.36), uv 0.11.32,
+Python 3.14.6 (the same build), 137's exact package list, and the same files at
+the same absolute paths. Each slot proves this with its stamp before it gets a
+chunk (code digest, package list, Python, input digests); a machine that differs
+is refused for the run and named in the log and `meta.json` (`batch.pool.refused`).
+
+## Rules
+
+1. **Helpers screen chunks, nothing else.** No cache, parts, DB, release or splice
+   step runs anywhere but 137.
+2. **A pool bound is a bound.** It takes `/root/heavy.lock` like any other; the
+   machines add slots, they do not add runs.
+3. **A machine leaving costs time, never an answer.** Its chunks go back in the
+   queue whole. A worker that dies on a live machine splits its chunk in halves;
+   a lot that kills its worker twice stops the run (as on 137 alone).
+4. **Every part is attributable**: `parts/pool.jsonl` (part, machine, code, inputs)
+   and the `machine` column of `timings.parquet`; `meta.json` `batch.pool` counts
+   lots per machine.
+5. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
+   booked cost (and 2+ minutes) is started again on an idle machine; the first
+   copy is kept, the second compared, and any difference fails the run.
+6. **A new machine is proven before it is used**: a scope 137 already screened,
+   screened again on that machine alone, must come back SAME (`proof.py`).
+   Again after any OS, Python or hardware change.
+7. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
+   `~/.ray/auth_token` copied from the head by `sync.py --base`). No router ports.
+
+## Setting up a machine
+
+On the machine (as root), after a Debian 12 install with only "SSH server" and
+"standard system utilities", and 137's pool key in `/root/.ssh/authorized_keys`:
+
+```
+# from 137 (or this PC) -- copy the script over and prepare
+scp scripts/pool/node.sh root@NODE:/root/node.sh
+ssh root@NODE 'bash /root/node.sh prepare'
+# from 137: 137's checkout without data, its package list, the Ray token
+python scripts/pool/sync.py --node NODE --base
+ssh root@NODE 'bash /root/node.sh venv'
+ssh root@NODE 'CPUS_LOW=8 CPUS_SPIKE=14 bash /root/node.sh join 192.168.1.50 8'
+```
+
+`node.sh mode low|spike|N` changes what a machine lends (it restarts the
+machine's Ray: a chunk in flight there goes back to the queue). `node.sh leave`
+stops lending; `node.sh status` shows it.
+
+## Running a bound on the pool
+
+1. Mirror the run's code and worker inputs (once per snapshot; rsync sends only
+   what changed):
+
+   ```
+   python scripts/pool/sync.py --node NODE --code /root/wt/<sha> \
+       --s4 <s4_lots.parquet> --sources <SRC dir> --dem <raw dir>
+   ```
+
+2. Launch the bridge as always, plus `--pool auto` (and `--pool-slots HOST=N` to
+   cap a machine). `--processes` is ignored with `--pool`: each machine offers the
+   CPUs it joined with. Keep a small `--chunk-size` (50).
+
+The fire roads file is built by the run and sent with the work; nothing else is.
+
+## Traps
+
+- **The answer cache keys on the package list.** Ray and the two packages it adds
+  (`batch.POOL_ONLY_PACKAGES`, checked against `uv.lock` by `test_pool`) are left
+  out of the key, so installing the pool does not throw away cached answers. Add
+  them to 137's venv with `uv pip install` (additive), never `uv sync` (which
+  removes what the sync was not told about), and never while a bound runs.
+- **Code path.** Slots import the `flats` package at the driver's path
+  (`PYTHONPATH` in Ray's runtime env), so `/root/wt/<sha>/flats` must exist on
+  every machine: `sync.py --code`.
+- **Symlinked inputs.** `SRC*` dirs are symlinks into older snapshots;
+  `sync.py` mirrors the links and every target at the same paths, so the input
+  digests (name, size, mtime, path) match.
+- **AVX-512** (Steph's PC): numpy may take a different maths path than 137's chip;
+  that machine needs `NPY_DISABLE_CPU_FEATURES` and its own proof.

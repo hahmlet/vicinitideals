@@ -573,11 +573,21 @@ def _input_digest(path: Path | None) -> str | None:
     return hashlib.sha256(("\n".join(entries) + f"\n{path.resolve()}").encode("utf-8")).hexdigest()
 
 
+#: Packages installed only for the machine pool (FOLLOWUPS 65: ``uv sync
+#: --extra pool``). They move work between machines and compute no answer, so
+#: they are left out of the answer cache's key: a machine with the pool
+#: installed keys its answers as one without it. ``test_pool`` checks this set
+#: against ``uv.lock`` -- what the ``pool`` extra adds and nothing else needs.
+POOL_ONLY_PACKAGES = frozenset({"filelock", "msgpack", "ray"})
+
+
 def _packages() -> list[str]:
     from importlib import metadata
 
     return sorted(
-        f"{(d.metadata['Name'] or '?').lower()}=={d.version}" for d in metadata.distributions()
+        f"{(d.metadata['Name'] or '?').lower()}=={d.version}"
+        for d in metadata.distributions()
+        if (d.metadata["Name"] or "?").lower() not in POOL_ONLY_PACKAGES
     )
 
 
@@ -706,9 +716,13 @@ class Batch:
     booked_lots: int = 0
     #: The lot each dead worker was screening (empty on a clean run).
     deaths: list[str] = field(default_factory=list)
+    #: What the machine pool did (:class:`flats.ingest.pool.PoolReport`), when one ran.
+    pool: Any = None
 
     def meta(self) -> dict[str, Any]:
+        extra = {"pool": self.pool.meta()} if self.pool is not None else {}
         return {
+            **extra,
             "order": "costliest first",
             "chunks": self.chunks,
             "cache": self.cache,
@@ -731,6 +745,7 @@ def screen_rows(
     cache: AnswerCache | None = None,
     step_deg: float | None = None,
     log: Any = print,
+    pool: Callable[..., Any] | None = None,
 ) -> tuple[Any, Any, Batch]:
     """Screen ``rows``; return their records in row order, the per-lot
     timings, and what was done.
@@ -739,6 +754,11 @@ def screen_rows(
     (:func:`plan`, costs from the book beside the cache) and started as
     memory allows (:func:`choose`); each chunk is written to ``parts_dir``
     (and the cache) as it finishes, and the book takes every lot's timing.
+
+    ``pool``, given, screens the chunks on other machines as well
+    (:func:`flats.ingest.pool.run_pool`, FOLLOWUPS 65): it is called as
+    ``pool(chunks, rows, keep, chunk_of, numbers, batch, book)`` in place of this
+    machine's workers, and what it returns is kept as ``batch.pool``.
     """
     import pandas as pd
 
@@ -788,7 +808,10 @@ def screen_rows(
             log(f"  {finished:,}/{len(todo):,}  {time.time() - t0:,.0f}s")
 
     try:
-        if processes <= 1:
+        if pool is not None:
+            if chunks:
+                batch.pool = pool(chunks, rows, keep, chunk_of, numbers, batch, book)
+        elif processes <= 1:
             init(*initargs)
             for chunk in chunks:
                 keep(chunk.n, chunk.need, [(i, *screen_one(i, row)) for i, row in chunk.items])

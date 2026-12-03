@@ -1,0 +1,655 @@
+"""Screen a bridge run's chunks on a pool of machines (FOLLOWUPS 65).
+
+137 stays the owner of every run. It reads the lots, plans the chunks, keeps
+the answer cache and writes ``lots.parquet`` exactly as a one-machine run
+does (:func:`flats.ingest.batch.screen_rows`); only *where* a chunk is
+screened changes. Each machine of the pool (137 itself, the spare laptop, the
+micro PC, Steph's PC in compute mode) offers a number of **slots**, one
+worker process each, set up once by :func:`flats.ingest.quadfit._init_worker`
+and then handed chunk after chunk.
+
+Rules the pool keeps (Steph 2026-11-29, FOLLOWUPS 65):
+
+- **Helpers only ever screen chunks.** A chunk is read-only and restartable:
+  the lots in, the records out. Nothing on a helper writes the cache, the
+  parts, the database or a release; the driver does all of that.
+- **Every slot is stamped before it gets work.** It reports the digest of
+  its ``flats`` package (code, rule files, provenance documents), its
+  installed packages, its Python, and the digest of each input it was set up
+  with, computed by the same functions the answer cache keys on
+  (:func:`flats.ingest.batch.run_key`). Any difference from the driver's own
+  stamp and the slot is refused, loudly, and its machine is not offered work
+  again in the run. Inputs are mirrored to the same absolute paths on every
+  machine (``scripts/pool/sync_inputs.py``), so the digests are the same
+  function of the same files.
+- **Every part is stamped with the machine that screened it**: a line in
+  ``parts/pool.jsonl`` per part, and a ``machine`` column in
+  ``timings.parquet``.
+- **A machine that leaves costs time, never an answer.** Its chunks go back
+  in the queue whole. Workers pull chunks only when idle, so a slowed-down
+  machine never holds chunks it has not started; at the tail of a run a
+  chunk running far past its booked cost is also started on an idle faster
+  slot, the first copy back is kept and the second compared (a free
+  cross-check: a difference fails the run).
+- **A worker that dies on a live machine costs its chunk**, which is split
+  in halves and run again; a single lot that kills its worker twice stops
+  the run naming the lot, as on one machine. Memory is admitted per machine
+  with the same rule as on 137 (:func:`flats.ingest.batch.choose`), from
+  the free memory each machine last reported.
+
+The scheduling here knows nothing of Ray: it talks to a backend
+(:class:`RayBackend` for the real pool, a fake in the tests) through five
+calls -- ``grow``, ``submit``, ``events``, ``kill``, ``close``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import socket
+import sys
+import tempfile
+import time
+import traceback
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+from flats.ingest import batch as batch_mod
+from flats.ingest.batch import Chunk, InFlight, choose
+
+#: How long :meth:`Backend.events` waits for something to report, in seconds.
+POLL_SECONDS = 1.0
+
+#: How often the pool looks for machines that joined or grew, in seconds.
+GROW_SECONDS = 30.0
+
+#: A chunk at the tail of a run is started a second time on an idle slot when
+#: it has run this many times its booked cost ...
+TAIL_FACTOR = 3.0
+#: ... and at least this long, in seconds.
+TAIL_MIN_SECONDS = 120.0
+
+#: The keys of a stamp that must equal the driver's.
+STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
+
+
+# --- stamps -----------------------------------------------------------------------
+
+
+def stamp(inputs: Mapping[str, Path | None], *, package: Path | None = None) -> dict[str, Any]:
+    """What this process screens with, for comparing machines: the parts of
+    :func:`batch.run_key` that a machine could differ on, plus who it is."""
+    key = batch_mod.run_key(step_deg=0.0, inputs=inputs, package=package)
+    return {
+        "format": key["format"],
+        "code": key["code"],
+        "packages": key["packages"],
+        "python": key["python"],
+        "inputs": key["inputs"],
+        "machine": socket.gethostname(),
+        "platform": platform.platform(),
+        "cpu_features_disabled": os.environ.get("NPY_DISABLE_CPU_FEATURES", ""),
+    }
+
+
+def stamp_mismatch(ours: Mapping[str, Any], theirs: Mapping[str, Any]) -> list[str]:
+    """The stamp keys on which a slot differs from the driver (empty: same)."""
+    return [k for k in STAMP_KEYS if ours.get(k) != theirs.get(k)]
+
+
+def records_digest(done: Sequence[tuple[int, Sequence[Mapping[str, Any]], Mapping[str, Any]]]) -> str:
+    """A chunk's answers as a hash, timings left out, for the tail cross-check."""
+    rows = sorted((index, [batch_mod._canon(dict(r)) for r in records]) for index, records, _ in done)
+    text = json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str)
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+# --- the backend's side ---------------------------------------------------------
+
+
+@dataclass
+class Slot:
+    """One worker process on one machine."""
+
+    key: str
+    #: The machine it runs on (its hostname, once it has reported).
+    machine: str = "?"
+    #: The backend's id of that machine (Ray's node id).
+    node: str = "?"
+    #: Set when it reported its stamp and the driver accepted it.
+    ready: bool = False
+    chunk: Chunk | None = None
+    started: float = 0.0
+    #: A tail copy of a chunk another slot is running.
+    copy: bool = False
+
+
+@dataclass
+class Event:
+    """Something a slot reported.
+
+    ``kind`` is one of:
+
+    - ``ready``: set up; ``stamp`` and ``free_gb`` filled in.
+    - ``done``: finished its chunk; ``done`` holds ``(index, records,
+      timing)`` per lot and ``free_gb`` its machine's free memory after.
+    - ``died``: its worker died on a machine that is still there.
+    - ``lost``: its machine left the pool (switched off, asleep, cable out).
+    - ``failed``: setting it up raised; ``text`` says why.
+    - ``error``: screening a lot raised; ``text`` says why.
+    """
+
+    kind: str
+    slot: Slot
+    stamp: Mapping[str, Any] | None = None
+    done: list[tuple[int, list[dict[str, Any]], dict[str, Any]]] = field(default_factory=list)
+    free_gb: float | None = None
+    text: str = ""
+
+
+class Backend(Protocol):
+    def grow(self, refused: set[str]) -> list[Slot]:
+        """Start slots on every machine with room the pool does not use yet
+        (none on a ``refused`` node); they report ``ready`` or ``failed``."""
+
+    def submit(self, slot: Slot, chunk: Chunk) -> None: ...
+
+    def events(self, timeout: float) -> list[Event]: ...
+
+    def kill(self, slot: Slot) -> None: ...
+
+    def close(self) -> None: ...
+
+
+# --- the driver's side ----------------------------------------------------------
+
+
+@dataclass
+class PoolReport:
+    """What the pool did, for the run's ``meta.json``."""
+
+    machines: dict[str, int] = field(default_factory=dict)
+    refused: dict[str, list[str]] = field(default_factory=dict)
+    lost: int = 0
+    died: int = 0
+    tail_copies: int = 0
+    cross_checked: int = 0
+    mismatches: list[int] = field(default_factory=list)
+
+    def meta(self) -> dict[str, Any]:
+        return {
+            "lots_by_machine": dict(sorted(self.machines.items())),
+            "refused": self.refused,
+            "chunks_lost_with_a_machine": self.lost,
+            "worker_deaths": self.died,
+            "tail_copies": self.tail_copies,
+            "tail_copies_cross_checked": self.cross_checked,
+            "tail_copy_mismatches": self.mismatches,
+        }
+
+
+def _expected_seconds(chunk: Chunk, book: Any) -> float:
+    return sum(batch_mod.cost(row, book) for _, row in chunk.items)
+
+
+def run_pool(
+    chunks: list[Chunk],
+    rows: Sequence[Mapping[str, Any]],
+    backend: Backend,
+    ours: Mapping[str, Any],
+    keep: Callable[[int, float, Sequence[tuple[int, list[dict[str, Any]], dict[str, Any]]]], None],
+    chunk_of: Callable[..., Chunk],
+    numbers: Iterable[int],
+    batch: Any,
+    *,
+    where: Path,
+    book: Any = None,
+    log: Any = print,
+    clock: Callable[[], float] = time.monotonic,
+    poll: float = POLL_SECONDS,
+    grow_every: float = GROW_SECONDS,
+    tail_factor: float = TAIL_FACTOR,
+    tail_min: float = TAIL_MIN_SECONDS,
+    idle_limit: float | None = 3600.0,
+) -> PoolReport:
+    """Screen ``chunks`` on the pool ``backend`` offers, keeping each chunk
+    with ``keep`` as :func:`batch.screen_rows` does on one machine.
+
+    ``ours`` is the driver's :func:`stamp`. ``idle_limit`` stops the run with
+    an error when chunks wait and no slot has been ready for that long (the
+    pool emptied out); the finished chunks are kept either way.
+    """
+    numbers = iter(numbers)
+    report = PoolReport()
+    waiting: list[Chunk] = list(chunks)
+    slots: dict[str, Slot] = {}
+    free: dict[str, float | None] = {}
+    refused_nodes: set[str] = set()
+    deaths: dict[int, int] = {}
+    #: chunk number -> slots running it (two at the tail).
+    running: dict[int, list[Slot]] = {}
+    #: chunk number -> digest of the copy that was kept, for the late copy.
+    kept: dict[int, str] = {}
+    copied: set[int] = set()
+    stamp_log = Path(where) / "pool.jsonl"
+
+    def lot_name(index: int) -> str:
+        row = rows[index]
+        return f"{row.get('TLID')} at {batch_mod._acres(row):,.1f} acres"
+
+    def note_part(n: int, slot: Slot, done: Sequence[Any]) -> None:
+        with open(stamp_log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"part": n, "machine": slot.machine, "node": slot.node, "lots": len(done),
+                                 "code": ours.get("code"), "inputs": ours.get("inputs")}) + "\n")
+
+    def requeue(chunk: Chunk, front: bool = True) -> None:
+        if front:
+            waiting.insert(0, chunk)
+        else:
+            waiting.append(chunk)
+
+    def release(slot: Slot) -> Chunk | None:
+        chunk = slot.chunk
+        slot.chunk, slot.copy = None, False
+        if chunk is not None:
+            holders = running.get(chunk.n, [])
+            if slot in holders:
+                holders.remove(slot)
+            if not holders:
+                running.pop(chunk.n, None)
+        return chunk
+
+    def others_running(n: int) -> bool:
+        return bool(running.get(n))
+
+    def grow() -> None:
+        for slot in backend.grow(refused_nodes):
+            slots[slot.key] = slot
+
+    def on_event(ev: Event) -> None:
+        slot = ev.slot
+        if slot.key not in slots:
+            return  # killed already (a refused machine, a late copy)
+        if ev.free_gb is not None:
+            free[slot.node] = ev.free_gb
+        if ev.kind == "ready":
+            theirs = ev.stamp or {}
+            slot.machine = str(theirs.get("machine", slot.machine))
+            differs = stamp_mismatch(ours, theirs)
+            if differs:
+                report.refused.setdefault(slot.machine, sorted(set(report.refused.get(slot.machine, [])) | set(differs)))
+                refused_nodes.add(slot.node)
+                log(f"pool: REFUSED {slot.machine}: its {', '.join(differs)} differ from this run's "
+                    "(sync its code and inputs; no chunk was sent to it)")
+                del slots[slot.key]
+                backend.kill(slot)
+                for other in [s for s in slots.values() if s.node == slot.node]:
+                    chunk = release(other)
+                    del slots[other.key]
+                    backend.kill(other)
+                    if chunk is not None and not others_running(chunk.n) and chunk.n not in kept:
+                        requeue(chunk)
+                return
+            slot.ready = True
+            return
+        if ev.kind == "failed":
+            log(f"pool: a slot on {slot.machine} could not be set up; its machine is left out:\n{ev.text}")
+            refused_nodes.add(slot.node)
+            report.refused.setdefault(slot.machine, ["setup failed"])
+            del slots[slot.key]
+            return
+        if ev.kind == "error":
+            chunk = slot.chunk
+            raise RuntimeError(f"pool: a lot failed on {slot.machine} (chunk {chunk.n if chunk else '?'}):\n{ev.text}")
+        if ev.kind == "done":
+            copy = slot.copy
+            chunk = release(slot)
+            if chunk is None:
+                return
+            digest = records_digest(ev.done)
+            if chunk.n in kept:  # the second copy of a tail chunk
+                report.cross_checked += 1
+                if digest != kept[chunk.n]:
+                    report.mismatches.append(chunk.n)
+                    log(f"pool: MISMATCH: chunk {chunk.n} came back different from {slot.machine}")
+                return
+            kept[chunk.n] = digest
+            for _, _, timing in ev.done:
+                timing["machine"] = slot.machine
+            keep(chunk.n, chunk.need, ev.done)
+            note_part(chunk.n, slot, ev.done)
+            report.machines[slot.machine] = report.machines.get(slot.machine, 0) + len(ev.done)
+            if copy:
+                log(f"pool: the tail copy of chunk {chunk.n} on {slot.machine} finished first")
+            return
+        if ev.kind in ("died", "lost"):
+            chunk = release(slot)
+            del slots[slot.key]
+            if ev.kind == "lost":
+                report.lost += 1
+                log(f"pool: {slot.machine} left the pool"
+                    + (f"; its chunk {chunk.n} goes back in the queue" if chunk is not None else ""))
+                if chunk is not None and chunk.n not in kept and not others_running(chunk.n):
+                    requeue(chunk)
+                return
+            report.died += 1
+            if chunk is None or chunk.n in kept or others_running(chunk.n):
+                log(f"pool: a worker on {slot.machine} died between chunks")
+                return
+            indices = [i for i, _ in chunk.items]
+            if len(indices) == 1:
+                lot = indices[0]
+                deaths[lot] = deaths.get(lot, 0) + 1
+                batch.deaths.append(str(rows[lot].get("TLID")))
+                if deaths[lot] > 1:
+                    raise RuntimeError(
+                        f"pool: lot {lot_name(lot)} killed its worker again, running alone (killed for memory?). "
+                        f"The finished chunks are in {where}; re-launch the same command to resume from them."
+                    )
+                log(f"pool: a worker on {slot.machine} died screening {lot_name(lot)}; it runs again alone")
+                requeue(chunk_of(next(numbers), indices, solo=True))
+                return
+            half = len(indices) // 2
+            log(f"pool: a worker on {slot.machine} died in a chunk of {len(indices)} lots; "
+                "it runs again in two halves")
+            requeue(chunk_of(next(numbers), indices[half:]))
+            requeue(chunk_of(next(numbers), indices[:half]))
+            return
+        raise ValueError(f"pool: unknown event {ev.kind!r}")
+
+    def dispatch() -> None:
+        while waiting:
+            idle = [s for s in slots.values() if s.ready and s.chunk is None]
+            if not idle:
+                return
+            started = False
+            for s in idle:
+                busy = [InFlight(x.chunk.need, 0.0, x.chunk.heavy, x.chunk.solo)
+                        for x in slots.values() if x.node == s.node and x.chunk is not None]
+                k = choose(waiting, busy, free_gb=free.get(s.node))
+                if k is None:
+                    continue
+                chunk = waiting.pop(k)
+                s.chunk, s.started, s.copy = chunk, clock(), False
+                running.setdefault(chunk.n, []).append(s)
+                backend.submit(s, chunk)
+                started = True
+                break
+            if not started:
+                return
+
+    def tail() -> None:
+        if waiting:
+            return
+        idle = [s for s in slots.values() if s.ready and s.chunk is None]
+        if not idle:
+            return
+        now = clock()
+        late = []
+        for n, holders in running.items():
+            if len(holders) != 1 or n in copied:
+                continue
+            s = holders[0]
+            ran = now - s.started
+            if ran >= max(tail_min, tail_factor * _expected_seconds(s.chunk, book)):
+                late.append((ran, s))
+        for _, s in sorted(late, key=lambda t: -t[0]):
+            others = [x for x in idle if x.node != s.node and x.chunk is None]
+            if not others:
+                continue
+            target = others[0]
+            idle.remove(target)
+            chunk = s.chunk
+            copied.add(chunk.n)
+            target.chunk, target.started, target.copy = chunk, now, True
+            running[chunk.n].append(target)
+            report.tail_copies += 1
+            log(f"pool: chunk {chunk.n} has run {now - s.started:,.0f}s on {s.machine}; "
+                f"starting a copy on {target.machine}")
+            backend.submit(target, chunk)
+
+    clean = False
+    try:
+        grow()
+        last_grow = clock()
+        last_ready = clock()
+        while waiting or running:
+            dispatch()
+            tail()
+            for ev in backend.events(poll):
+                on_event(ev)
+            if any(s.ready for s in slots.values()):
+                last_ready = clock()
+            elif idle_limit is not None and clock() - last_ready > idle_limit:
+                raise RuntimeError(
+                    f"pool: no machine has been ready for {idle_limit:,.0f}s with {len(waiting)} chunks waiting. "
+                    f"The finished chunks are in {where}; re-launch the same command to resume from them."
+                )
+            if clock() - last_grow >= grow_every:
+                grow()
+                last_grow = clock()
+        clean = True
+    finally:
+        for s in list(slots.values()):
+            backend.kill(s)
+        backend.close()
+        if not clean:
+            log("pool: stopped early; the finished chunks are kept")
+    if report.mismatches:
+        raise RuntimeError(
+            f"pool: {len(report.mismatches)} tail chunks came back different from two machines "
+            f"({report.mismatches[:10]}): answers are not identical across the pool; do not use this run"
+        )
+    return report
+
+
+# --- Ray ---------------------------------------------------------------------------
+
+
+def _import(path: str) -> Callable[..., Any]:
+    module, _, name = path.partition(":")
+    import importlib
+
+    return getattr(importlib.import_module(module), name)
+
+
+class _Screener:
+    """A slot's worker, as a Ray actor (decorated in :class:`RayBackend`)."""
+
+    def __init__(self, init: str, initargs: tuple[Any, ...], shipped: Mapping[int, tuple[str, bytes, str]],
+                 inputs: Mapping[str, str | None], screen: str = "flats.ingest.batch:screen_one") -> None:
+        self._setup_error: str | None = None
+        self._screen_one = _import(screen)
+        self._stamp: dict[str, Any] = {}
+        try:
+            args = list(initargs)
+            here = Path(tempfile.mkdtemp(prefix="flats-pool-"))
+            shipped_ok = {}
+            for position, (name, data, digest) in shipped.items():
+                path = here / name
+                path.write_bytes(data)
+                shipped_ok[name] = hashlib.sha256(data).hexdigest() == digest
+                args[position] = path
+            batch_mod._volunteer()
+            _import(init)(*args)
+            self._stamp = stamp({k: Path(v) if v is not None else None for k, v in inputs.items()})
+            if not all(shipped_ok.values()):
+                self._stamp["inputs"] = {"shipped": shipped_ok}
+        except BaseException:
+            self._setup_error = traceback.format_exc()
+
+    def hello(self) -> tuple[str | None, dict[str, Any], float | None, str]:
+        import ray
+
+        return self._setup_error, self._stamp, batch_mod.available_gb(), ray.get_runtime_context().get_node_id()
+
+    def screen(self, n: int, items: list[tuple[int, Mapping[str, Any]]]) -> tuple[list[Any], float | None]:
+        done = [(i, *self._screen_one(i, row)) for i, row in items]
+        return done, batch_mod.available_gb()
+
+
+class RayBackend:
+    """Slots as Ray actors, one CPU each, pinned to their machine.
+
+    ``address`` is passed to ``ray.init`` (``auto`` when this machine is a
+    node of the pool). ``shipped`` names positions of ``initargs`` that are
+    files made for this run (the fire roads), sent to every slot with the
+    work rather than mirrored ahead of it. ``slots_per_node`` caps the slots
+    on a machine by hostname; otherwise a machine offers the CPUs it joined
+    the pool with (``ray start --num-cpus``: the low setting or the spike).
+    """
+
+    def __init__(self, address: str, init: str, initargs: tuple[Any, ...], inputs: Mapping[str, Path | None], *,
+                 shipped: Sequence[int] = (), slots_per_node: Mapping[str, int] | None = None,
+                 max_slots: int | None = None, screen: str = "flats.ingest.batch:screen_one",
+                 ray_init: Mapping[str, Any] | None = None) -> None:
+        import ray
+
+        self._ray = ray
+        ray.init(address=address, logging_level="WARNING", log_to_driver=False, **dict(ray_init or {}))
+        self._screen = screen
+        self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1)(_Screener)
+        self._init = init
+        self._initargs = tuple(str(a) if isinstance(a, Path) else a for a in initargs)
+        self._shipped = {}
+        for position in shipped:
+            data = Path(initargs[position]).read_bytes()
+            self._shipped[position] = (Path(initargs[position]).name, data, hashlib.sha256(data).hexdigest())
+        self._inputs = {k: str(v) if v is not None else None for k, v in inputs.items()}
+        self._caps = dict(slots_per_node or {})
+        self._max = max_slots
+        self._handles: dict[str, Any] = {}
+        #: object ref -> (slot key, "hello" | "screen")
+        self._pending: dict[Any, tuple[str, str]] = {}
+        self._slots: dict[str, Slot] = {}
+        self._count = 0
+        self._shipped_ref = ray.put(self._shipped)
+
+    def _alive_nodes(self) -> dict[str, Mapping[str, Any]]:
+        return {n["NodeID"]: n for n in self._ray.nodes() if n.get("Alive")}
+
+    def grow(self, refused: set[str]) -> list[Slot]:
+        from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
+
+        started: list[Slot] = []
+        used: dict[str, int] = {}
+        for s in self._slots.values():
+            used[s.node] = used.get(s.node, 0) + 1
+        for node, info in self._alive_nodes().items():
+            if node in refused:
+                continue
+            host = str(info.get("NodeManagerHostname") or node[:8])
+            cpus = int(info.get("Resources", {}).get("CPU", 0))
+            room = min(cpus, self._caps.get(host, cpus)) - used.get(node, 0)
+            for _ in range(max(0, room)):
+                if self._max is not None and len(self._slots) >= self._max:
+                    return started
+                self._count += 1
+                key = f"{host}#{self._count}"
+                handle = self._actor.options(
+                    scheduling_strategy=NodeAffinitySchedulingStrategy(node, soft=False),
+                    name=None,
+                ).remote(self._init, self._initargs, self._shipped_ref, self._inputs, self._screen)
+                slot = Slot(key, machine=host, node=node)
+                self._handles[key] = handle
+                self._slots[key] = slot
+                self._pending[handle.hello.remote()] = (key, "hello")
+                started.append(slot)
+        return started
+
+    def submit(self, slot: Slot, chunk: Chunk) -> None:
+        handle = self._handles[slot.key]
+        self._pending[handle.screen.remote(chunk.n, chunk.items)] = (slot.key, "screen")
+
+    def _gone(self, slot: Slot, exc: BaseException) -> str:
+        text = str(exc).lower()
+        if "node" in text and ("died" in text or "dead" in text or "failed" in text):
+            return "lost"
+        time.sleep(0.5)
+        return "died" if slot.node in self._alive_nodes() else "lost"
+
+    def events(self, timeout: float) -> list[Event]:
+        ray = self._ray
+        if not self._pending:
+            time.sleep(timeout)
+            return []
+        ready, _ = ray.wait(list(self._pending), num_returns=len(self._pending), timeout=timeout)
+        out: list[Event] = []
+        for ref in ready:
+            key, what = self._pending.pop(ref)
+            slot = self._slots.get(key)
+            if slot is None:
+                continue
+            try:
+                value = ray.get(ref)
+            except ray.exceptions.RayTaskError as exc:
+                out.append(Event("error" if what == "screen" else "failed", slot, text=str(exc)))
+                continue
+            except (ray.exceptions.RayActorError, ray.exceptions.ObjectLostError) as exc:
+                if what == "hello":
+                    out.append(Event("failed", slot, text=str(exc)))
+                else:
+                    out.append(Event(self._gone(slot, exc), slot))
+                self._forget(key)
+                continue
+            if what == "hello":
+                error, theirs, free_gb, node = value
+                slot.node = node or slot.node
+                if error:
+                    out.append(Event("failed", slot, text=error))
+                    self.kill(slot)
+                else:
+                    out.append(Event("ready", slot, stamp=theirs, free_gb=free_gb))
+            else:
+                done, free_gb = value
+                out.append(Event("done", slot, done=done, free_gb=free_gb))
+        return out
+
+    def _forget(self, key: str) -> None:
+        self._handles.pop(key, None)
+        self._slots.pop(key, None)
+        for ref, (k, _) in list(self._pending.items()):
+            if k == key:
+                del self._pending[ref]
+
+    def kill(self, slot: Slot) -> None:
+        handle = self._handles.get(slot.key)
+        if handle is not None:
+            try:
+                self._ray.kill(handle, no_restart=True)
+            except Exception:  # noqa: BLE001 - already gone
+                pass
+        self._forget(slot.key)
+
+    def close(self) -> None:
+        for key in list(self._handles):
+            slot = self._slots.get(key)
+            if slot is not None:
+                self.kill(slot)
+        try:
+            self._ray.shutdown()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def describe() -> str:
+    """One line about this machine, for the node set-up log."""
+    return f"{socket.gethostname()} {platform.platform()} python {sys.version.split()[0]}"
+
+
+__all__ = [
+    "Backend",
+    "Event",
+    "PoolReport",
+    "RayBackend",
+    "Slot",
+    "describe",
+    "records_digest",
+    "run_pool",
+    "stamp",
+    "stamp_mismatch",
+]
