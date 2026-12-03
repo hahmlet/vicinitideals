@@ -53,6 +53,8 @@ venv() {
 
 write_unit() {
   local role=$1
+  # Ray's object store would plan on 30% of memory; our chunks and answers are small,
+  # so 1 GB, and the rest is the scan's (FOLLOWUPS 65, 2026-12-02).
   cat > "$UNIT" <<EOF
 [Unit]
 Description=FLATS compute pool ($role)
@@ -63,7 +65,7 @@ Wants=network-online.target
 Type=simple
 EnvironmentFile=$ENV_FILE
 Environment=RAY_AUTH_MODE=token
-ExecStart=/bin/sh -c 'exec $VENV/bin/ray start --block --disable-usage-stats \$RAY_ARGS --num-cpus=\$CPUS'
+ExecStart=/bin/sh -c 'exec $VENV/bin/ray start --block --disable-usage-stats --object-store-memory=1000000000 \$RAY_ARGS --num-cpus=\$CPUS'
 ExecStop=$VENV/bin/ray stop
 Restart=always
 RestartSec=20

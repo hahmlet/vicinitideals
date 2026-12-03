@@ -2,7 +2,7 @@
 # docs/ops/compute-pool.md). Run in an elevated PowerShell (Terminal (Admin)).
 # This is what was done by hand on pool-laptop on 2026-12-02, as one script.
 #
-#   .\windows_node.ps1 -Name pool-laptop -MemoryGB 13 -Processors 16
+#   .\windows_node.ps1 -Name pool-laptop -MemoryGB 14 -Processors 16
 #   .\windows_node.ps1 -Name pool-main   -MemoryGB 24 -Processors 14 -KeepAwake:$false
 #
 # -KeepAwake (default on) stops Windows sleeping on AC power and ignores the lid:
@@ -10,7 +10,7 @@
 # compute mode (compute_mode.ps1) instead.
 param(
     [Parameter(Mandatory)] [string] $Name,
-    [int] $MemoryGB = 13,
+    [int] $MemoryGB = 14,
     [int] $Processors = 16,
     [string] $Driver = "192.168.1.50",
     [switch] $KeepAwake = $true
