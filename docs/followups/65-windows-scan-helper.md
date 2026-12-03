@@ -44,3 +44,11 @@
   137 serves the public half at :8765/k until ~02:55Z 12-03 (timeout 6h, /root/poolkey). Build lane: worktree
   ../vicinitideals-worktrees/pool-65, branch flats/pool-65. Rule kept: the pool never touches a bound already
   running on 137 (rel16 bound in flight 12-02).
+- 12-02 BUILT on flats/pool-65 (ff8deeaf7, 45fcf6dc8; NOT merged): flats/ingest/pool.py (scheduler + RayBackend),
+  quadfit --pool/--pool-slots, scripts/pool/{node.sh,sync.py,proof.py}, runbook docs/ops/compute-pool.md, 15 tests
+  (+1 opt-in real-Ray test, FLATS_POOL_RAY_TEST=1, passed on this PC). Ray 2.60.1 has cp314 wheels (137 = Python
+  3.14.6, uv 0.11.32, Debian 12). Ray adds only ray/msgpack/filelock and moves no pin; those three are kept out of
+  the answer-cache key. NEXT: (1) reach the laptop (key not yet installed on it at last check), node.sh prepare/venv;
+  (2) when 137 is quiet (no bound): `uv pip install` ray into 137's venv (additive, never uv sync), node.sh head 14 on
+  137; (3) proof: 137 driver + laptop slots only (--pool-slots lot-analysis=0) over a finished scope, proof.py SAME;
+  (4) merge flats/pool-65 after the proof. Then micro PC, then Steph's PC compute mode (WSL2 + AVX-512 pin).
