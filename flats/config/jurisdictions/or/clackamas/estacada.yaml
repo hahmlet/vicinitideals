@@ -191,6 +191,23 @@ readings:
       the main building and carries no accessory structure. The zone rear setbacks the pod meets
       (15 ft in C-2, CMU, R-3, NCR; 10 in D) are held.
     fingerprint: 458b386a0b93dc45
+  "16.35.030.txt#16.35.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Estacada H-C conditional uses; the 50 percent transparency is for a
+      multi-business storefront building on Hwy 224, not a dwelling
+      (or/clackamas/estacada/16.35/16.35.030.txt#L5-L21).
+    fingerprint: 8755ab720175cc7d
+  "tsp.functional-class.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Estacada TSP collector narrative; 1,500 ft is the spacing between
+      collector streets. The adjacent no-driveway-on-busy-collector sentence is covered:
+      collectors are barred in driveway_spacing.yaml
+      (or/clackamas/estacada/tsp.functional-class.txt#L92-L96).
+    fingerprint: 9159e9a783ed9e7c
 code:
 - id: "emc.16.84.040"
   url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
