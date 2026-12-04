@@ -18,6 +18,11 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
    this kind of rule RED for Oregon City (11-28) and Tigard (11-30). Should Milwaukie's four-townhouse plan be RED
    too? Recommended: yes, same as OC/Tigard.
 
+5. **Hillsboro parking islands (oldcards-hbt 3d909f85a; read 12-04 at 12.50.360):** a shared parking area for 3 or
+   more homes needs a 5 ft planted island at each end of every parking row, so the pod's court qualifies, and that is
+   built (G->Y/R). The code exempts stalls that are "adjacent and assigned to individual units" (12.50.360#L9). If we
+   assign each stall to a unit and lay them out next to it, does that count, so the island isn't needed (toward green)?
+
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
 
