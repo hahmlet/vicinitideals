@@ -198,10 +198,10 @@ def test_washington_county_reaches_only_a_lot_with_every_frontage_busy(monkeypat
         ]
     )
     midblock, bearings = _midblock(100.0)
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "collector")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "collector")
     assert ds.read_lot(midblock, bearings, None, None, county)[0] == ds.CLEAR
     assert ds.read_lot(corner, [0.0, 90.0], None, None, county)[0] == ds.BLOCKED
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: None)
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: None)
     assert ds.read_lot(corner, [0.0, 90.0], None, None, county)[0] == ds.UNREAD
 
 

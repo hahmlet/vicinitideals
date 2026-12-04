@@ -182,9 +182,9 @@ def test_a_canby_local_street_by_an_industrial_district_is_unread(monkeypatch) -
         ]
     )
     canby = _rules(CANBY)
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "local")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "local")
     assert ds.read_lot(edges, [0.0], None, None, canby)[0] == ds.UNREAD  # no zoning read
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "collector")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "collector")
     assert ds.read_lot(edges, [0.0], None, None, canby)[0] == ds.BLOCKED
 
 
@@ -225,7 +225,7 @@ def test_gladstone_lot_on_an_unread_street_is_held(monkeypatch) -> None:
     # A local frontage is now held off the corner, which needs the street
     # centrelines: with none, unread.
     for cls, want in (("local", ds.UNREAD), ("arterial", ds.BLOCKED), ("collector", ds.BLOCKED), (None, ds.UNREAD)):
-        monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_, cls=cls: cls)
+        monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, cls=cls: cls)
         assert ds.read_lot(edges, [0.0], None, None, gladstone)[0] == want, cls
 
 
@@ -249,11 +249,11 @@ def test_hillsboro_bars_arterials_and_collectors_on_every_lot(monkeypatch) -> No
             [X0, Y0 + 200, X0, Y0, "S"],
         ]
     )
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "arterial")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "arterial")
     assert ds.read_lot(edges, [0.0], None, None, hillsboro)[0] == ds.BLOCKED
     # A quieter street is read against its intersections, and with no
     # centrelines to read them off it is unread, never clear.
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "neighborhood_route")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "neighborhood_route")
     assert ds.read_lot(edges, [0.0], None, None, hillsboro)[0] == ds.UNREAD
 
 

@@ -165,8 +165,10 @@ MIN_READ_EDGE_FT = 10.0
 #: finding 4). Its chords lie between the two streets' directions, so their
 #: sample points can read neither street or both; not a code figure.
 CORNER_PIECE_FT = 20.0
-#: An end of a frontage meets another where their lines come this close.
-CORNER_TOUCH_FT = 1.0
+#: A corner chord turns at least this far off its frontage's run (the
+#: frontage's longest line); a line running on straight is the street itself,
+#: and an unread one leaves the frontage unread. Not a code figure.
+CORNER_TURN_DEG = 15.0
 #: How far, by an intersection rule's basis, a cross street of an
 #: ``unread_cross`` class holds a driveway unread: not a code figure. The
 #: codes that ask it (a standing queue, a controlled intersection's TSP
@@ -921,55 +923,45 @@ def line_rank(edge: Sequence[float], cmap: ClassMap) -> int | None:
     return edge_rank(edge, cmap)
 
 
-def corner_pieces(chain: Sequence[Edge], others: Sequence[Edge]) -> frozenset[int]:
-    """The indices of ``chain``'s edges that make the rounded corner where
-    another frontage (an edge of ``others``) meets one of its ends: from that
-    end inward, while the run stays within :data:`CORNER_PIECE_FT`. Empty
-    where no other frontage meets an end -- a lot with one street has no
-    corner, only the lot's own corners against its side lines."""
-    if not chain or not others:
+def corner_pieces(chain: Sequence[Edge]) -> frozenset[int]:
+    """The indices of ``chain``'s lines that make a rounded corner at one of
+    its ends: from that end inward, each line turned at least
+    :data:`CORNER_TURN_DEG` off the frontage's run (its longest line), while
+    the run of them stays within :data:`CORNER_PIECE_FT`. The corner may meet
+    the lot's other street or only bend toward a street the lot does not
+    front; either way it is the frontage's own street turning. Empty for a
+    frontage of one line."""
+    if len(chain) < 2:
         return frozenset()
-    points = [(o.x1, o.y1) for o in others] + [(o.x2, o.y2) for o in others]
-
-    def meets(e: Edge) -> bool:
-        return any(
-            math.hypot(x - px, y - py) <= CORNER_TOUCH_FT
-            for x, y in ((e.x1, e.y1), (e.x2, e.y2))
-            for px, py in points
-        )
-
+    run_bearing = max(chain, key=lambda e: e.length_ft).bearing_deg
     out: set[int] = set()
     n = len(chain)
     for order in (list(range(n)), list(range(n - 1, -1, -1))):
-        if not meets(chain[order[0]]):
-            continue
         run = 0.0
         for k in order:
-            run += chain[k].length_ft
+            e = chain[k]
+            if bearing_delta(e.bearing_deg, run_bearing) < CORNER_TURN_DEG:
+                break
+            run += e.length_ft
             if run > CORNER_PIECE_FT:
                 break
             out.add(k)
     return frozenset(out)
 
 
-def chain_class(
-    chain: Sequence[Edge],
-    cmap: ClassMap | None,
-    rules: SpacingRules,
-    others: Sequence[Edge] = (),
-) -> str | None:
+def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules) -> str | None:
     """The code's class of the street one frontage chain is on; None unread.
 
-    A line of the rounded corner where another frontage (``others``) meets
-    this one (:func:`corner_pieces`, 20 ft or less) that reads no class is
-    left out, and the frontage takes the class the rest of its line reads
-    (rel16 Multnomah read, finding 4: the corner's chord read neither street
-    and left the whole frontage unread). Any other line that reads nothing
-    still leaves it unread, and so does a frontage that is all corner."""
+    A line of a rounded corner at the frontage's end (:func:`corner_pieces`,
+    20 ft or less, turned off the frontage's run) that reads no class is left
+    out, and the frontage takes the class the rest of its line reads (rel16
+    Multnomah read, finding 4: the corner's chord read no street and left the
+    whole frontage unread). Any other line that reads nothing still leaves it
+    unread, and so does a frontage whose only read lines are its corner."""
     if cmap is None:
         return None
     spec = spec_of(rules.map)
-    corner = corner_pieces(chain, others)
+    corner = corner_pieces(chain)
     ranks: list[int] = []
     skipped = False
     off_corner = False
@@ -1136,10 +1128,7 @@ def read_lot(
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
-    classes = [
-        chain_class(c, cmap, rules, [e for j, o in enumerate(chains) if j != i for e in o])
-        for i, c in enumerate(chains)
-    ]
+    classes = [chain_class(c, cmap, rules) for c in chains]
     maybe_industrial: set[int] = set()
     if rules.industrial is not None:
         reach = industrial or NO_INDUSTRIAL_READ
