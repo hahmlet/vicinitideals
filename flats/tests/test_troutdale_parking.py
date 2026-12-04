@@ -414,3 +414,16 @@ def test_more_than_one_frontage_takes_the_lowest_class_street(zone: str) -> None
     through = got(("unit_lots", "through_lot"))
     assert through.value == "lowest_class"
     assert "7.land-divisions.txt#L199" in through.prov.quote
+
+
+def test_established_building_lines_raise_the_averaging_flag() -> None:
+    """TDC 5.020.A (5.020.yard-exceptions.txt#L2-L6): the front yard of an
+    interior lot is the neighbours' average. Unmeasured; flagged as
+    Wilsonville's twin is, no colour moved (oldcards-mult, 2026-12-04)."""
+    from flats.rules.resolver import RuleSet
+
+    rules = RuleSet(load_rules())
+    for zone in ("LDR-1", "MDR", "MU-1"):
+        got = rules.resolve(TROUTDALE, zone).values["front_yard_averaging"]
+        assert got.value is True, zone
+        assert got.prov.quote == "or/multnomah/troutdale/5.020.yard-exceptions.txt#L2-L6"

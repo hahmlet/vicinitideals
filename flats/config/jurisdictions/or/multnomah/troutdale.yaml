@@ -650,7 +650,9 @@ readings:
       abutting arterial" (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city
       rule naming the access street on a through lot (ruling 2026-09-30-through-lots). The yaml
       has corner_access_street any and holds no arterial rule, so on unit lots the screen could
-      draw the drive off the arterial.
+      draw the drive off the arterial. ENCODED 2026-12-04 (oldcards-mult): corner_access_street
+      lowest_class on [unit_lots, through_lot] (and on the one-lot form by 8.120.C.5.c.i,
+      8/8.120.txt#L71); no class map, so a through lot holds THROUGH-ACCESS-BACK-STREET.
     fingerprint: 4963beb8a7c0e8c3
   "7.land-divisions.txt#7.080":
     queue: nofield
@@ -1570,6 +1572,21 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1813
     retrieved: '2026-08-29'
     quote: "or/multnomah/troutdale/1.020.definitions.txt#L876-L877"
+  # TDC 5.020.A (oldcards-mult, 2026-12-04): "If a previous building line has
+  # been established, the minimum front yard for interior lots shall be the
+  # average of the setbacks of the main structures on abutting lots on either
+  # side" (5.020.yard-exceptions.txt#L2-L6), every zone, corner lots left out.
+  # The neighbours' setbacks are not measured. Held as Wilsonville's twin rule
+  # is (ruling 2026-11-30-wilsonville-front-yard-averaging-flag): the flag
+  # FRONT-YARD-AVERAGING, no colour moved. That ruling is scoped to
+  # Wilsonville; whether Troutdale's lots should instead be YELLOW is a
+  # question for Steph (hand-off). The flag only adds a warning.
+  front_yard_averaging:
+    value: true
+    cite: "TDC 5.020.A, Established Building Lines: the minimum front yard for interior lots is the average of the setbacks of the main structures on abutting lots on either side"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-04'
+    quote: "or/multnomah/troutdale/5.020.yard-exceptions.txt#L2-L6"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
