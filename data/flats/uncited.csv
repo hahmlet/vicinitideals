@@ -2316,7 +2316,6 @@ or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,6830,
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,6878,17,1,thousand square feet in the MUC-1 or MUC-2 zone;
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,6917,17.26.050,1,ing within a parking lot): Twenty percent.
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,7067,17.29.030,1,thousand square feet in the MUC - 1 or MUC-2 zone;
-or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,7162,17.29.060,2,3. Corner side yard abutting street: Twenty feet.
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,7217,17.29.080,1,"nation, shall not exceed twenty percent of the total gross"
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,7237,17.29.080,1,store does not exceed twenty thousand square feet; and
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,7337,17.31.030,1,shall not exceed twenty percent of the total gross floor
@@ -5758,9 +5757,27 @@ or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6590.
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6590.txt,48,39.6590,1,"20,000 square feet, plus one additional space for each additional 50,000 square feet."
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6600.txt,6,39.6600,1,"30% of the required number of off- street parking or loading spaces, upon a finding by the"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6600.txt,13,39.6600,1,"(C) An exception in excess of 15% of the required number of spaces shall include a condition that a plan shall be filed with the application, showing how the required number of spaces can be provided "
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6900.txt,49,39.6900,1,"(3) Emergency/disaster response actions not involving structural development or ground disturbance with mechanized equipment are exempt from these requirements, except for those actions within 500' of"
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6900.txt,55,39.6900,1,"(d) A map of the project area drawn to scale, at a scale of 1""=200' or a scale providing greater detail."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.6900.txt,66,39.6900,1,"1""=200' or a scale providing greater detail shall be provided that shows a section of the response area exemplifying the specific actions taken."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.7030.txt,6,39.7030,1,(B) Type B Home Occupations that require the addition of less than 400 square feet of ground coverage to the structure.
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.8045.txt,25,39.8045,1,"1. Street trees spaces as appropriate to the species, not to exceed 50 feet apart, on the average;"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.8045.txt,29,39.8045,1,(e) A parking landscape area shall have a width of not less than 5 feet.
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.8050.txt,12,39.8050,1,"(B) Except under subsection (A) (5) above, no minor exception shall be greater than 25% of the requirement from which the exception is granted."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9410.txt,6,39.9410,1,200 feet to the inch or multiples of ten of any of these scales.
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9410.txt,8,39.9410,1,(B) A future street plan may be combined with the tentative plan map or may be drawn on a sheet 8.5 x 11 inches or larger in size at a scale of one inch to one hundred feet or in a format specified by
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9415.txt,14,39.9415,1,(4) Contour lines at two foot intervals for land inside the Urban Growth
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9415.txt,15,39.9415,1,"Boundary with 10% slope or less, five foot intervals for land inside the Urban"
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9415.txt,17,39.9415,1,10%; contour lines at ten foot intervals for land outside the Urban Growth
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9505.txt,3,39.9505,1,(A) Slopes exceeding 20%;
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9510.txt,14,39.9510,1,"39.9510 Figure 1, the pole portion of the flag lot shall be at least 16 feet wide."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9510.txt,18,39.9510,1,"Figure 2, the pole portion of each flag lot shall be at least 12 feet wide."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9525.txt,6,39.9525,1,Division. Accessways shall have a maximum length of 300 feet.
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9525.txt,8,39.9525,1,A cul-de-sac shall terminate with a turnaround having a radius of 50 feet.
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9555.txt,3,39.9555,1,"(A) Along the front property line abutting a street, a five foot utility easement shall be required."
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9555.txt,5,39.9555,1,Utility infrastructure may not be placed within one foot of a survey monument location noted on a subdivision or partition plat.
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9555.txt,12,39.9555,1,(C) Easements for pedestrian paths and bikeways shall be not less than 10 feet in width.
+or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/39/39.9600.txt,11,39.9600,1,Such assurance shall be for a sum equal to 110% of the actual costs of the improvements as estimated by the County Engineer.
 or/multnomah/_unincorporated,unread,max_height_ft,or/multnomah/_unincorporated/33.100.txt,186,33.100.200,1,from all property lines a minimum of 1 foot for each foot of building height.
 or/multnomah/_unincorporated,unread,min_lot_sqft,or/multnomah/_unincorporated/33.110.txt,368,33.110.202,1,minimum lot size requirements by up to 10 percent may be requested. Beginning
 or/multnomah/_unincorporated,unread,max_units,or/multnomah/_unincorporated/33.110.txt,499,33.110,1,dwelling unit that is affordable to those earning no more than 60 percent of the area
@@ -5914,6 +5931,7 @@ or/multnomah/_unincorporated,unread,parking_min_per_unit,or/multnomah/_unincorpo
 or/multnomah/_unincorporated,unread,parking_min_per_unit,or/multnomah/_unincorporated/39/39.6590.txt,17,39.6590,1,"auditorium or, where seating is fixed to the floor, one space for each four seats or eight feet of bench length."
 or/multnomah/_unincorporated,unread,parking_min_per_unit,or/multnomah/_unincorporated/39/39.8045.txt,21,39.8045,1,(a) A parking or loading area providing ten or more spaces shall be improved with defined landscaped areas totaling no less than 25 square feet per parking space.
 or/multnomah/_unincorporated,unread,max_height_ft,or/multnomah/_unincorporated/39/39.8045.txt,26,39.8045,1,"2. Low shrubs, not to reach a height greater than 3'0"", spaced no more than 5 feet apart, on the average; and"
+or/multnomah/_unincorporated,unread,max_units,or/multnomah/_unincorporated/39/39.9525.txt,7,39.9525,1,(C) A cul-de-sac shall be as short as possible and shall have a maximum length of 400 feet and serve building sites for not more than 18 dwelling units.
 or/multnomah/fairview,unfielded,,or/multnomah/fairview/19.105/19.105.020.txt,190,19.105.020,1,Four hundred square feet or less when measured at the largest horizontal projection;
 or/multnomah/fairview,unfielded,,or/multnomah/fairview/19.105/19.105.070.txt,158,19.105.070,1,The bottom of all openings shall be no higher than one foot above grade;
 or/multnomah/fairview,unfielded,,or/multnomah/fairview/19.106/19.106.040.txt,142,19.106.040,1,Invasive vegetation removal of 300 square feet or less (per calendar year).

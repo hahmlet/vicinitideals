@@ -1,5 +1,5 @@
 {
-  "digest": "cfd91903611c9aaba8afdb4c74accf14806d55788c0d9308efb35fafff6de88c",
+  "digest": "49de097dae97e233e128e9bb381650a8261208253b5043d3c8b5d943fd7ab8dd",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -160,7 +160,7 @@
       "gaps": []
     },
     "or/clackamas/gladstone": {
-      "section_unread": 5,
+      "section_unread": 0,
       "misattributed": [
         {
           "zone": "C2",
@@ -584,7 +584,7 @@
       "gaps": []
     },
     "or/clackamas/sandy": {
-      "section_unread": 13,
+      "section_unread": 7,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -614,14 +614,14 @@
       "gaps": []
     },
     "or/clackamas/wilsonville": {
-      "section_unread": 1,
+      "section_unread": 0,
       "misattributed": [],
       "label": "Wilsonville",
       "counts": {},
       "gaps": []
     },
     "or/multnomah/_unincorporated": {
-      "section_unread": 21,
+      "section_unread": 6,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -1845,7 +1845,7 @@
       "gaps": []
     },
     "or/washington/beaverton": {
-      "section_unread": 60,
+      "section_unread": 44,
       "misattributed": [
         {
           "zone": "CC",
