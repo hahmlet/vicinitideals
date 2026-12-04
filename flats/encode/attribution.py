@@ -429,6 +429,57 @@ def _values(layer: Layer) -> Iterable[tuple[str, str, object]]:
                 yield code, f"{name} [{'+'.join(variant.key)}]", variant
 
 
+def _via_sections(
+    value: object,
+    store: ProvenanceStore,
+    cache: dict[str, list[str]],
+    cut: frozenset[str],
+    claimed: str,
+) -> list[str]:
+    """The claimed sections a value's ``via`` confirms, for a quote with none.
+
+    A number printed in a document the code only points at -- a TSP's
+    cross-section table, which GMC 17.50.040(1)(a) and SDC 17.84.50 F.7.f send
+    the reader to -- sits under no section heading at all, so its citation's
+    section could never be compared and counted as unread forever (Gladstone 5,
+    Sandy 2, 2026-12-03). ``via`` is the code's own sentence that sends the
+    reader there, and the section that sentence sits in is read off the page
+    like any other.
+
+    Only a section the citation claims is returned. ``via`` is not always the
+    quote's authority -- Beaverton's driveway values point it at a definition,
+    Sherwood's lot sizes at a neighbouring section -- so a via section the
+    citation does not name proves nothing about the quote and is no
+    disagreement; the value stays unread, exactly as before. Used only when
+    the quote yields nothing, so a value whose quote has a heading is compared
+    exactly as before.
+    """
+    via = getattr(getattr(value, "prov", None), "via", None) or ""
+    if "#L" not in via:
+        return []
+    document = via.partition("#L")[0]
+    if document not in cache:
+        try:
+            cache[document] = store.load(document).text.splitlines()
+        except (ProvenanceError, OSError):
+            cache[document] = []
+    lines = cache[document]
+    if not lines:
+        return []
+    held = store.section_of(document, cut)
+    claims = claimed.split()
+    out: list[str] = []
+    for first in _spans(via):
+        section = held or section_at(lines, first)
+        if (
+            section
+            and section not in out
+            and any(_same_section(section, one) for one in claims)
+        ):
+            out.append(section)
+    return out
+
+
 def check(
     layer: Layer,
     store: ProvenanceStore,
@@ -468,12 +519,15 @@ def check(
             section = held or section_at(lines, first)
             if section and section not in here:
                 here.append(section)
+        claimed = " ".join(resolved_sections(value.prov.cite or "", lines, starts[0]))
+        if not here:
+            here = _via_sections(value, store, cache, cut, claimed)
         item = Attribution(
             layer=layer.layer,
             zone=zone,
             field=field,
             quote=quote,
-            claimed=" ".join(resolved_sections(value.prov.cite or "", lines, starts[0])),
+            claimed=claimed,
             found=" ".join(here),
         )
         out.append(replace(item, kind=classify(item, lines, corpus)))

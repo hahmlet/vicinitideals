@@ -374,3 +374,43 @@ def test_a_cited_section_with_none_read_is_counted_as_not_checked():
     assert unread.agrees and unread.unread
     assert not Attribution(layer="x", zone="Z", field="f", quote="d#L1", claimed="", found="").unread
     assert not Attribution(layer="x", zone="Z", field="f", quote="d#L1", claimed="4.113", found="4.113").unread
+
+
+class _Doc:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+
+class _Store:
+    """Just enough of a store for ``_via_sections``: one document, no cuts."""
+
+    def __init__(self, docs: dict[str, str]) -> None:
+        self.docs = docs
+
+    def load(self, path: str) -> _Doc:
+        return _Doc(self.docs[path])
+
+    def section_of(self, path: str, cut: frozenset[str] | None = None) -> str | None:
+        return None
+
+
+class _Value:
+    def __init__(self, via: str | None) -> None:
+        self.prov = type("P", (), {"via": via})()
+
+
+def test_a_quote_in_an_unsectioned_document_is_checked_through_its_via():
+    """Gladstone's right-of-way widths are printed in TSP Table 16, which
+    numbers no sections; GMC 17.50.040(1)(a) is the sentence that sends the
+    reader there. The section the via sits in is the authority the citation
+    names, so the claim is compared there instead of counted unread forever
+    (2026-12-03). A via section the citation does not claim proves nothing
+    about the quote -- not a disagreement, still unread."""
+    from flats.encode.attribution import _via_sections
+
+    code = "§ 17.50.040. Street and road standards.\n\n(1)\n\n(a)\n\nwidths per Table 16."
+    store = _Store({"gmc.txt": code})
+    value = _Value("gmc.txt#L7")
+    assert _via_sections(value, store, {}, frozenset(), "17.50.040") == ["17.50.040"]
+    assert _via_sections(value, store, {}, frozenset(), "17.84.50") == []
+    assert _via_sections(_Value(None), store, {}, frozenset(), "17.50.040") == []
