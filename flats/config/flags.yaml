@@ -348,6 +348,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [COURT_FRONT_YARD]
+  ACCESS-VEHICLE-TO-DOORS:
+    description: "The code wants vehicle access brought within a set distance of the ground-floor entrances (Canby CMC 16.10.070(B)(4): within fifty feet), and some point of the drawn building's door faces stands further than that, in a straight line, from the drawn driveway and parking court, or nothing was drawn to measure. The street is not counted: no curb is mapped"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Place the doors, or the court, so that every entrance is within the distance of the driveway, the court or the street's travel lane, and check it on the site plan"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [VEHICLE_FAR_FROM_DOORS]
   PARKING-ALLEY-COURT-OFF-STRETCH:
     description: "The court backs out into a rear alley that runs only part of the rear line, and the drawn court stands off the stretch the alley covers"
     kind: categorical
@@ -1504,6 +1519,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ALLEY_STREET]
+  ALLEY-DRIVEWAY-INTERSECTION:
+    description: "The lot abuts an alley, and the plan may take its parking off it (the alley is the aisle). The code spaces a driveway on a public alley from an intersection (Canby CMC 16.10.070(B)(9)(g), Minimum Driveway Spacing: Public Alley 50 ft), and no map holds where the alley meets a street"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Measure from where the parking meets the alley to the nearest point the alley meets a street; at 50 ft or more, or with the parking taken off the street instead, the rule is met"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ALLEY_DRIVEWAY]
   SINGLE-HOUSE-SETBACKS:
     description: "The plan fits at the quadplex table's setbacks (Troutdale TDC 3.130.B) but not at the deeper single-house front and rear yards (3.130.A: front 20, rear 15 or 20) the code may also owe: 8.120.B.1.a.ii holds a triplex or quadplex to 'All other clear and objective development standards that apply to detached single-family dwellings in the same zone (including ... minimum and maximum setbacks ...), unless those standards conflict with this Code'. Whether the quadplex table conflicts with, and so displaces, the single-house one is open. Steph 2026-11-30 (rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow): a lot that passes only on the quadplex figures is YELLOW, never GREEN, the 2026-11-05 Troutdale parking precedent. In MDR (TC) the same reading asks 20 ft of frontage where the quadplex table asks 16 (3.130.A L12 against 3.130.B L42); a lot that meets 16 and not 20 is held here too (coordinator 2026-11-30, rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow)"
     kind: categorical

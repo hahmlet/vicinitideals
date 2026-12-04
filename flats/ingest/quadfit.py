@@ -5137,6 +5137,89 @@ def entrance_drawn_checked(
     return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
 
 
+#: Feet between the points read along a door face
+#: (:func:`doors_far_from_vehicle`).
+DOOR_LOOK_FT = 1.0
+
+
+def doors_far_from_vehicle(s: Screened, drawing: Mapping[str, Any] | None = None) -> bool:
+    """Whether ``drawing`` (``s``'s own where omitted) stands some point of
+    the building's door faces further than the code's distance
+    (``vehicle_access_to_entrance_max_ft``) from its drawn lane and court,
+    in a straight line: Canby CMC 16.10.070(B)(4), "Vehicular access for
+    residential uses shall be brought to within fifty (50) feet of the
+    ground floor entrances" (clack-gaps-1204).
+
+    The door faces are the walls as long as the design's width, either of
+    which may carry the doors (:func:`_doors_face_a_street`); every wall
+    where the design names none. Every point of them is read, so the worse
+    wall governs wherever the doors stand on it. The street is not counted:
+    no curb is mapped, and the lot line is not where cars travel. True,
+    too, where nothing fitting was drawn or no lane or court was: unmeasured
+    is held. False where the code states no such distance."""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+
+    reach = s.rules.get("vehicle_access_to_entrance_max_ft")
+    if isinstance(reach, bool) or not isinstance(reach, (int, float)):
+        return False
+    drawing = s.drawing if drawing is None else drawing
+    if not drawing or not drawing.get("fits"):
+        return True
+    ring = drawing.get("building")
+    if not ring or len(ring) < 4:
+        return True
+    shapes = [
+        Polygon(r) for r in (drawing.get("lane"), drawing.get("court")) if r and len(r) >= 4
+    ]
+    shapes = [g for g in shapes if g.is_valid and not g.is_empty]
+    if not shapes:
+        return True
+    vehicle = unary_union(shapes)
+    pts = [tuple(p) for p in ring]
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    sides = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    walls = sides
+    if s.design.door_face == "width":
+        width = float(s.design.footprint.width_ft)
+        walls = [
+            (a, b) for a, b in sides if abs(math.hypot(b[0] - a[0], b[1] - a[1]) - width) <= 1.0
+        ] or sides
+    far = 0.0
+    for a, b in walls:
+        n = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / DOOR_LOOK_FT))
+        for i in range(n + 1):
+            t = i / n
+            p = Point(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            far = max(far, float(vehicle.distance(p)))
+    return far > float(reach)
+
+
+def doors_vehicle_checked(
+    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Screened:
+    """``s`` answered on whether the drawing it finally kept brings its lane
+    or court within the code's distance of every door
+    (:func:`doors_far_from_vehicle`; Canby CMC 16.10.070(B)(4)). Held out of
+    GREEN where it does not (``doors_far_from_vehicle``,
+    VEHICLE_FAR_FROM_DOORS), never RED; a hold set earlier lifts where it
+    does. A plan RED both ways is not read."""
+    if s.facts is None:
+        return s
+    if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
+        return s
+    held = doors_far_from_vehicle(s)
+    if held == s.facts.doors_far_from_vehicle:
+        return s
+    facts = dataclasses.replace(s.facts, doors_far_from_vehicle=held)
+    result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
+    shadow = _if_signed(
+        s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
+    )
+    return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+
+
 def _yard_neighbour_edges(
     lot: QuadfitLot,
 ) -> tuple[tuple[Edge, NeighbourLine | None], ...]:
@@ -8527,6 +8610,7 @@ def _screen_lot_once(
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)
+        won = doors_vehicle_checked(won, policy=policy, relief=relief)
         won = split_zone_checked(won, lot)
         won = drawn_edge_checked(won, lot)
         won = plan_on_lot_checked(won, lot)

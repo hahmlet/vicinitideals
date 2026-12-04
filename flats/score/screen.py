@@ -782,6 +782,17 @@ REAR_COURT_SHORT = "REAR_COURT_SHORT"
 COURT_FRONT_YARD = "COURT_FRONT_YARD"
 #: The ruling :data:`COURT_FRONT_YARD` reads.
 COURT_FRONT_YARD_RULING = "2026-11-08-no-front-yard-parking-silent-codes"
+#: Some point of the drawn building's door faces stands further than the
+#: code's distance (``vehicle_access_to_entrance_max_ft``; Canby CMC
+#: 16.10.070(B)(4), 50 ft) from the drawn lane and court, or nothing was drawn
+#: to measure (:attr:`LotFacts.doors_far_from_vehicle`). Held out of GREEN,
+#: never RED: where the doors go is the design's (clack-gaps-1204).
+VEHICLE_FAR_FROM_DOORS = "VEHICLE_FAR_FROM_DOORS"
+#: The code spaces a driveway on a public alley from an intersection
+#: (``alley_driveway_intersection_min_ft``; Canby CMC 16.10.070(B)(9)(g),
+#: 50 ft), stated on a lot that abuts an alley, and no map holds where an
+#: alley meets a street. Held out of GREEN, never RED (clack-gaps-1204).
+CLOSER_LOOK_ALLEY_DRIVEWAY = "CLOSER_LOOK_ALLEY_DRIVEWAY"
 #: The field whose ``True`` lets the court stand between the building and a
 #: public street on the code's own conditions, so :data:`COURT_FRONT_YARD`
 #: holds only where they are not shown met (Clackamas ZDO 845.02(D); Steph
@@ -1759,6 +1770,13 @@ class LotFacts:
     #: court_yard_checked`; Steph 2026-11-08). False where nothing measured
     #: it. Holds the lot out of GREEN; the fit is not undone.
     court_front_yard: bool = False
+    #: Some point of the drawn building's door faces stands further than
+    #: ``vehicle_access_to_entrance_max_ft`` from the drawn lane and court in
+    #: a straight line, or nothing was drawn to measure (:func:`flats.ingest.
+    #: quadfit.doors_far_from_vehicle`; Canby CMC 16.10.070(B)(4),
+    #: clack-gaps-1204). False where the rule is not held or nothing ran.
+    #: Holds the lot out of GREEN; never RED.
+    doors_far_from_vehicle: bool = False
     #: The court leans on a rear alley that runs only PART of the rear line
     #: as its aisle, and the drawing kept stands it off the covered stretch
     #: (:func:`flats.ingest.quadfit.alley_court_checked`; Steph 2026-09-28,
@@ -4912,6 +4930,8 @@ def screen(
         reasons.append(REAR_COURT_SHORT)
     if lot.court_front_yard:
         reasons.append(COURT_FRONT_YARD)
+    if lot.doors_far_from_vehicle:
+        reasons.append(VEHICLE_FAR_FROM_DOORS)
     if lot.alley_court_off_stretch:
         reasons.append(ALLEY_COURT_OFF_STRETCH)
     if lot.court_ground_unread:
@@ -4974,6 +4994,8 @@ def screen(
         closer = (*closer, CLOSER_LOOK_ROOF_GARDEN)
     if alley_read_as_street(rules):
         closer = (*closer, CLOSER_LOOK_ALLEY_STREET)
+    if rules.get("alley_driveway_intersection_min_ft") is not None:
+        closer = (*closer, CLOSER_LOOK_ALLEY_DRIVEWAY)
     if parking_setback_doubt:
         closer = (*closer, PARKING_SETBACK_DOUBT)
     if stated_fit_fails:
@@ -6160,6 +6182,12 @@ def _account(
         flag("PARKING-REAR-COURT-SHORT", REAR_COURT_SHORT)
     if lot.court_front_yard:
         flag("PARKING-COURT-FRONT-YARD", COURT_FRONT_YARD, source=COURT_FRONT_YARD_RULING)
+    if lot.doors_far_from_vehicle:
+        flag(
+            "ACCESS-VEHICLE-TO-DOORS",
+            VEHICLE_FAR_FROM_DOORS,
+            source=_cite(rules, "vehicle_access_to_entrance_max_ft"),
+        )
     if lot.alley_court_off_stretch:
         flag(
             "PARKING-ALLEY-COURT-OFF-STRETCH",
@@ -6429,6 +6457,12 @@ def _account(
             CLOSER_LOOK_ALLEY_STREET,
             source=_cite(rules, "alley_read_as_street"),
         )
+    if rules.get("alley_driveway_intersection_min_ft") is not None:
+        flag(
+            "ALLEY-DRIVEWAY-INTERSECTION",
+            CLOSER_LOOK_ALLEY_DRIVEWAY,
+            source=_cite(rules, "alley_driveway_intersection_min_ft"),
+        )
     if front_yard_averaging(rules):
         flag(
             "FRONT-YARD-AVERAGING",
@@ -6571,6 +6605,8 @@ __all__ = [
     "CORNER_READ_AS_BEND",
     "COURT_FRONT_YARD",
     "COURT_FRONT_YARD_RULING",
+    "VEHICLE_FAR_FROM_DOORS",
+    "CLOSER_LOOK_ALLEY_DRIVEWAY",
     "CURVE_ON_THE_LINE",
     "THROUGH_FRONT_GUESSED",
     "CLOSER_LOOK_MIN_DENSITY",

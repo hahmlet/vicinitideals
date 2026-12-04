@@ -3012,6 +3012,8 @@ _REASON_WORDS = {
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard, between the building and the street, and no other spot tried keeps it out",
+    "VEHICLE_FAR_FROM_DOORS": "the city wants the driveway or parking brought within a set distance of the front doors (Canby: 50 ft), and as drawn some of the doors may be further than that",
+    "CLOSER_LOOK_ALLEY_DRIVEWAY": "closer look: the lot is on an alley the parking may use, and the city keeps a driveway on an alley a set distance from the street corner (Canby: 50 ft), which no map shows",
     "ALLEY_COURT_OFF_STRETCH": "the cars would back out into an alley that runs along only part of the rear line, but the parking court as drawn does not stand behind that part",
     "SIGHT_CORNER_CURB": "the building clears the corner's clear-vision triangle only if the street's curb stands back from the lot line; check where the curb is",
     "SIGHT_CORNER_UNSETTLED": "the building stands where the city's corner clear-vision triangle might reach, and the city's rule for it is not yet read, so it was taken at its largest",
