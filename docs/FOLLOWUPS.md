@@ -60,7 +60,7 @@ the full one.)
 236. [Claude] [scan: YES -- possible false GREEN] **Clackamas ZDO 709: streams the map leaves out are not caught** -- add NHDPlus as a second source, YELLOW only. [file](followups/236-clack-wqra-unmapped-streams.md)
 237. [Claude] [scan: maybe] **Clean Water Services standards held from an archive copy: check the 2026 revision** -- on the monthly sweep. [file](followups/237-cws-standards-revision.md)
 223. [Claude] [scan: YES] **Portland corner lots: parking court not kept behind the side-street building line (33.266.120.C.1.a)** -- BUILT in rel15 (8e089630f, 20fe34506), test ece78f56d on flats/pdx-court-sideline; open: undrawn lots skip court checks (lane undrawn-greens). [file](followups/223-corner-court-side-street-line.md)
-224. [Claude] [scan: maybe] **pypdf held at 6.19 (18 security alerts open; all others cleared 11-28)** -- the extraction hold breaks from 6.20.1; re-extract the corpus and compare, then lift the `<6.20` cap. [file](followups/224-pypdf-past-6-19.md)
+224. [Claude] [scan: maybe] **pypdf held at 6.19 (18 security alerts open; all others cleared 11-28)** -- 12-04 trial: pypdf 7.2 reads 150 of 279 PDFs differently (kerning mends), so citations move; do WITH 242 after rel16. [file](followups/224-pypdf-past-6-19.md)
 231. [Claude] [scan: NO] **Monthly credit runner as its own container on VM 104 docker-ai (Steph 12-01)** -- scraper deleted, 26 GB free, sealed container (Steph 12-01); build before Jan 8. Due-reminder BUILT. [file](followups/231-monthly-runner-off-pc.md)
 241. [Claude] [Steph: delete the pre-upgrade snapshot?] [scan: NO] **Proxmox storage pool 92% full** -- 114 cleaned to 25 GB free (12-01); 360 GB pre-Proxmox-9 snapshot is the big win; dead easyocr/qdrant on 104. [file](followups/241-vm114-disk.md)
 
