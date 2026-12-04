@@ -18,6 +18,9 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
    this kind of rule RED for Oregon City (11-28) and Tigard (11-30). Should Milwaukie's four-townhouse plan be RED
    too? Recommended: yes, same as OC/Tigard.
 
+FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
+GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
