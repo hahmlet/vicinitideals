@@ -719,7 +719,8 @@ readings:
     note: >-
       oldcards-clack (2026-12-04): Sandy transit-street building orientation (chapter applies to
       residential development adjacent to collectors, arterials, transit streets); the 45 degree
-      angle is held, but the 25 ft entrance distance is not 17.82/17.82.10.txt#L4-L5,
+      angle is held, and since clack-gaps-1204 (2026-12-04) the 25 ft entrance distance too, as
+      a conditional maximum front setback on every street 17.82/17.82.10.txt#L4-L5,
       17.82/17.82.20.txt#L14
     fingerprint: d3fea10a0d66cea5
   "17.84.50.txt#17.84.50":
@@ -1070,6 +1071,18 @@ code:
   end: "shared-use paths"
   extraction: plain
   allow_thin: true
+# Stored 2026-12-04 for the driveway spacing (flats/config/driveway_spacing.yaml,
+# lane clack-gaps-1204): 17.98.80 A sends access spacing to "the City of Sandy
+# 2023 Transportation System Plan Tables 5 and 6" as well as its own tables
+# (17.98/17.98.80.txt#L7). Table 5 prints the code's arterial and collector
+# figures and, for a local street, "Covered by the Sandy Development Code".
+- id: "tsp.2023.access-spacing"
+  url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+  title: "Sandy Transportation System Plan (2023) - Roadway and Access Spacing Standards, Tables 5 and 6"
+  start: "roadway & access spacing standards"
+  end: "2. today & tomorrow 59"
+  extraction: plain
+  allow_thin: true
 - id: "sdc.17.86"
   url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.86PAOPSP
   title: "SDC Chapter 17.86 Parkland And Open Space"
@@ -1261,6 +1274,37 @@ defaults:
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.10DE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.10/17.10.30.txt#L323"
+  # TRANSIT STREETS (lane clack-gaps-1204, 2026-12-04). 17.82 "applies to
+  # all residential development located adjacent to a transit street":
+  # "any street designated as a collector or arterial, or other streets
+  # meeting the 'transit street' definition in the 2020 Sandy Transit Master
+  # Plan" (17.82/17.82.10.txt#L4-L5). Every residential building has a
+  # primary entrance oriented toward the transit street (17.82.20 B, L18),
+  # and an entrance "oriented toward" a street is "located within 25 feet of
+  # the street" (A.2, L14). Neither the TSP's class map nor the 2020 Transit
+  # Master Plan is held, so no street can be shown not to be a transit
+  # street: the 25 ft is held on every lot as a maximum front setback (the
+  # pod's doors are on the wall that faces the street, so a wall within 25 ft
+  # puts every door within it), and `conditional` because it reaches only a
+  # transit street -- a building beyond it is YELLOW, never RED. A corner
+  # lot passes only where every street clears (17.82.20 D lets the entrance
+  # face either transit street or the corner, which the screen does not
+  # choose between). The first C's lighted route (no more than 20 ft longer
+  # or 120 percent of the straight line, L22-L25) and the second C's covered
+  # porch at least five feet deep (L30) are not held: a porch question is in
+  # the clack-gaps-1204 hand-off.
+  setback_front_max_ft:
+    value: 25
+    cite: Sandy SDC 17.82.20 A.2 with B, a primary entrance oriented toward a transit street, located within 25 feet of the street; held on every street (no transit-street map is held, 17.82.10)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/sandy/17.82/17.82.20.txt#L6,L14,L18"
+  setback_front_max_streets:
+    value: conditional
+    cite: Sandy SDC 17.82.10, the chapter applies to residential development adjacent to a transit street (a collector or arterial, or a 2020 Transit Master Plan transit street), which no held map shows
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"
   # PARKING COUNT. 17.98.40 table: single family detached/attached 2 per
   # dwelling unit (L157); multi-family 1.5 per studio or one-bedroom unit and
   # 2.0 per two-bedroom unit or greater (L160). The catalog holds no bedroom

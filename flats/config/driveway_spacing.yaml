@@ -1053,6 +1053,53 @@ jurisdictions:
         cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(e)-(f), no curb cut closer to an intersecting street right-of-way line than 35 ft on a neighborhood route or a local street when intersecting any other street (printed pp.9-10)
         quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472
 
+  or/clackamas/sandy:
+    # SDC 17.98.80 A (lane clack-gaps-1204, 2026-12-04): spacing "shown in
+    # the City of Sandy 2023 Transportation System Plan Tables 5 and 6 and in
+    # the following tables" (sandy/17.98/17.98.80.txt#L7). Table 17.98.80.A.1,
+    # minimum driveway spacing "(public street to driveway and driveway to
+    # driveway)": collector 300 ft (150 right-in/right-out), minor arterial
+    # 400 ft (200), major arterial Table A.2 (Highway 26), local street 20 ft,
+    # "measured from center to center of adjacent approaches" (#L11-L14).
+    # TSP Table 5 prints the same arterial and collector figures and, for a
+    # local street, "Covered by the Sandy Development Code"; Table 6 is
+    # ODOT's highway spacing (tsp.2023.access-spacing.txt#L13-L52, stored
+    # 2026-12-04). Every figure above a local street spaces a driveway from
+    # other driveways, which no map holds, so such a frontage could never
+    # clear here -- and none needs to be named: Sandy publishes no class map,
+    # and a street line no map reads local is already held out of GREEN by
+    # the right-of-way width hold (flats/geom/dedication.py WIDTHS_UNREAD,
+    # lane dedicate-sandy-glad), so every Sandy GREEN stands on streets Metro
+    # and OpenStreetMap both call local.
+    #
+    # THE MAP. The county inventory names no class here (`classes` empty):
+    # it is not standing in for a city map. A line it leaves out reads local
+    # only where Metro and OpenStreetMap both call it local (`unlisted`, the
+    # standing quiet-street rule, which `map_ruling` names); its own LOCAL
+    # roads take the same rank, as Sandy's dedication reads them
+    # (street_row_clackamas_city). Every other line -- a county collector
+    # or arterial, Highway 26, a street the sources disagree on -- is unread
+    # (YELLOW with the flag), the colour the width hold already gives it.
+    # So this entry only adds the local street's 20 ft, measured centre to
+    # centre from every intersecting street (any side, a cross street read
+    # or not); it can hold a lot, never open one.
+    #
+    # NOT HELD: the 20 ft between two driveways on a local street (see NOT
+    # HELD above); (B)'s engineer approval and (C)'s one access to an
+    # arterial or collector reach only frontages already held.
+    map: street_class_clackamas
+    map_ruling: 2026-10-09-quiet-street-both-agree
+    classes: {}
+    unlisted: local
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 20
+        basis: centreline
+        cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
+        quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
+        quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+
   or/washington/hillsboro:
     # Washington County's map, read as the county and Cornelius read it:
     # FClass2 4 Collector and 3 / 2 Arterial are busy; 5 Neighborhood Route
