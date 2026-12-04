@@ -595,6 +595,27 @@ readings:
       overlay notes). It sets no setback, height, coverage or parking figure that would move the
       pod on its lot.
     fingerprint: 19e5267aac0c831e
+  "59.070.txt#59.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): West Linn 59.070's dimensional table for the mixed-use transitional
+      zone. The only line on the card is the cottage-cluster setback sentence, 10 ft all round for
+      a cottage cluster project. A cottage cluster is detached units under 900 sq ft around a
+      courtyard, not the attached four-unit pod. The pod's own yards are the 12 ft front, 7.5 ft
+      interior side, 12 ft street side and 20 ft rear rows.
+      or/clackamas/west-linn/59/59.070.txt#L37
+    fingerprint: 61671ed6eb415e3f
+  "pwds.technical-notes.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): West Linn's Technical Notes for work in the public right-of-way,
+      covering concrete approaches, sewer taps, trench backfill and street cuts. The only figure
+      that could reach the pod is the 16 ft minimum and 36 ft maximum approach width, already held
+      as driveway_approach_min_width_ft 16 and max 36 (from CDC 48.060). The rest are construction
+      specifications. or/clackamas/west-linn/pwds.technical-notes.txt#L35
+    fingerprint: ddaba2a8fce10622
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater
