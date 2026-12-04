@@ -8660,7 +8660,13 @@ def foundation_checked(
                 )
                 kept = None
                 cur = _capped(alt, terrain)
-                if cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red:
+                # Red only where the first placement was already red, on the
+                # same checks (a porch the pod lacks at every spot): not the
+                # room's doing, so the room is still widened where the steps
+                # land (foundation_cap.red_anew).
+                if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
+                    foundation_cap.red_anew(cur, first)
+                ):
                     break
             return cur
 
