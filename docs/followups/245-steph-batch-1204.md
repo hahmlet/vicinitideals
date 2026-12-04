@@ -8,6 +8,11 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
 2. **Gresham trails:** where a mapped trail crosses a lot, should the lot stay YELLOW until the trails map is traced?
    It's built that way today.
 
+3. **Portland design-overlay corners (33.420, from oldcards-pdx 74489aa58):** outside downtown, in RX, EX and CX
+   zones in a neighbourhood or town center, a corner building must have a lobby or shop entrance at the corner. Four
+   townhouses have neither. Is that a design detail we ignore (stays GREEN), or design review (YELLOW/RED)? Not
+   built either way yet.
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
