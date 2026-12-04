@@ -324,13 +324,18 @@ readings:
     fingerprint: 947e904ff400b841
   "cmc.16.22.010.txt#16.22.010":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
       oldcards-clack (2026-12-04): C-1 uses. Outside the Transitional Commercial (TC) sub-area,
       housing is allowed only in mixed use, and the yaml refuses it there (cmc.16.22.010.txt#L5).
       Inside TC, 16.41.030 A allows a multi-family dwelling "also" on R-2 standards
       (cmc.16.41.030.txt#L5). It is unclear whether the 50% cap on residential street frontage
-      (L11) follows it into TC, and the cap is not held.
+      (L11) follows it into TC, and the cap is not held. Read again by clack-gaps-1204
+      (2026-12-04), a judgement: it does not. The cap is item 3 of A, "Residential uses shall be
+      permitted only when part of a mixed use development" (L5), a limit on that mixed-use
+      housing; TC's multi-family is a separate grant, "also permitted, provided they meet all R-2
+      development standards" (16.41.030 A, L5), and a wholly residential building would always
+      break a 50% cap, so reading the cap into TC would take back the grant it sits beside.
     fingerprint: 48a2426c5fab1784
   "cmc.16.28.010.txt#16.28.010":
     queue: condition
