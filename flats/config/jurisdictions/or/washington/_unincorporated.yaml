@@ -508,7 +508,8 @@ readings:
       old-cards (2026-12-04): 501-8.1 B(1)(d) and B(3) put middle housing site access under
       501-8.5 F intersectional sight distance: 10 x road speed along the crossroad (250-550 ft at
       25-55 mph), eye 15 ft back from the pavement edge, eye 3.5 ft and object 4.25 ft; encode as
-      clear_vision.driveway (wedge, as Clackamas) for all urban unincorporated zones; dedication,
+      clear_vision.driveway (wedge, as Clackamas) for all urban unincorporated zones (ENCODED
+      oldcards-wash 2026-12-04: clear_vision.driveway, 250-550 ft, eye 15 ft); dedication,
       spacing and corner access already held; or/washington/_unincorporated/501/501-8.txt#L23-L39,
       #L349-L383; _unincorporated.yaml#L6215-L6227, #L2037-L2066, #L2333-L2356
     fingerprint: 375fb2e5ce34e8d8
@@ -7585,6 +7586,31 @@ clear_vision:
     cite: CDC 418-3
     note: '''street corner is defined as that point where the extended edge of the road surface of two
       intersecting streets meet''; ''Sight obstructions include ... structures''. Pavement-edge basis:
-      the middle way. 418-4.2''s driveway square bars fences only, and not for middle housing: no driveway
-      check.'
+      the middle way. 418-4.2''s driveway square bars fences only, and not for middle housing; the
+      drive''s own area is 501-8.5 F sight distance (driveway, below).'
+    ruling: 2026-11-09-curb-position-middle-way
+  # oldcards-wash 2026-12-04 (card 501-8.txt#501-8, encode): 501-8.1 B(1)(d)
+  # puts "Middle Housing on a single shared lot" under B(3), "Site access is
+  # consistent with Sight Distance provisions of Section 501-8.5 F."
+  # (501/501-8.txt#L22,L35-L36). 501-8.5 F covers "driveways intersecting
+  # public roads" (#L350): ten times the road's speed along the crossroad
+  # (#L370, table #L372-L384: 25 mph 250 ft ... 55 mph 550 ft), the driver's
+  # eye 15 ft from the near edge of pavement (#L369). The road's speed is not
+  # mapped: 250 ft the sure figure, 550 ft (the table's largest) the area
+  # checked. A drawn building in it is YELLOW (SIGHT_DRIVEWAY), never RED.
+  driveway:
+    status: read
+    kind: wedge
+    sight_ft:
+    - 250
+    - 550
+    eye_back_ft: 15
+    basis: pavement_edge
+    quote: or/washington/_unincorporated/501/501-8.txt#L369
+    says: Be assumed to be 15 feet from the near edge of pavement
+    cite: CDC 501-8.1 B(1)(d), B(3); 501-8.5 F(3)-(4)
+    note: 'Intersectional sight distance at the site access, 10 x the road speed (250-550 ft at 25-55 mph,
+      #L370-L384), eye 15 ft from the near pavement edge (#L367-L369), reaching middle housing by
+      501-8.1 B(1)(d) and B(3) (#L22, #L35-L36). Speed unmapped: the table''s largest, 550 ft. Pavement
+      edge the middle way (2026-11-09-curb-position-middle-way).'
     ruling: 2026-11-09-curb-position-middle-way
