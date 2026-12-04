@@ -2668,6 +2668,20 @@ zones:
           when: [tigard_bridgeport_village]
           cite: Tigard CDC 18.620.040.B.6, Bridgeport Village maximum building height 70 feet
           quote: "or/washington/tigard/tdc.18.620.bridgeport.txt#L29,L77-L79"
+    min_building_height_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt, card 18.620.040): Bridgeport
+      # Village's 20 ft floor. It was skipped as "the pod is taller", which
+      # stopped being true with the 19 ft 1 in pod (rulings.yaml
+      # 2026-11-12-pod-height-19ft-1in-no-parapet). Outside the district MUC
+      # states no floor (Table 18.280.1 prints no MUC column).
+      exempt: true
+      cite: Tigard CDC Table 18.280.1, which prints no MUC column; Steph's ruling 2026-10-01 that an empty cell means no limit (18.280.020.A applies the chapter in MUC)
+      quote: "or/washington/tigard/tdc.18.280.rowhouses.txt#L41,L73-L74"
+      variants:
+        - value: 20
+          when: [tigard_bridgeport_village]
+          cite: Tigard CDC 18.620.040.B.5, Bridgeport Village minimum building height 20 feet
+          quote: "or/washington/tigard/tdc.18.620.bridgeport.txt#L29,L75"
     # BRIDGEPORT VILLAGE (18.620), `tigard_bridgeport_village` from the
     # city's own plan district outline (`drawn_areas` below). Its standards
     # "apply to all development located within" it and govern in a conflict
@@ -2681,7 +2695,7 @@ zones:
     # (B.9.b-c); parking not between the building and the street
     # (18.620.080.G, where 18.620.070.D sends residential-only buildings).
     # Carried here so a Bridgeport lot is not read on the base's blanks.
-    # NOT ENCODED: the 20 ft height floor (the pod is taller), the 50-unit
+    # The 20 ft height floor is held since 2026-12-04 (above). NOT ENCODED: the 50-unit
     # ceiling (it binds below 3,485 sq ft, where the pod does not fit), the
     # 20 ft maximum street side setback (no field), and 18.620.070.C.1,
     # buildings on half of an arterial or collector frontage (street class

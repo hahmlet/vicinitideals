@@ -1318,6 +1318,25 @@ defaults:
     retrieved: '2026-11-28'
     quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L60"
     via: "or/washington/beaverton/edm.210.21.driveways.txt#L60-L71"
+  # DRIVE GRADE (oldcards-hbt 2026-12-04; the new-cards card on Drawing 211).
+  # EDM 210.21.G.1: "The minimum and maximum longitudinal grades for driveways
+  # shall be as shown on the Standard Drawings" (edm.210.21.driveways.txt
+  # #L45-L47). Drawing 211's elevation, read on the drawing itself (the
+  # stored text loses the arrows), marks the PRIVATE DRIVEWAY beyond the R/W
+  # line "MAX 15%" rising and "MAX 12%" falling (L41-L44). Held at the
+  # stricter 12 whichever way the lot falls (conservative). G.2 frees a drive
+  # under 20 ft long; not taken (the screen does not hold the drive's length
+  # here), so a short drive over 12% is held too. Read against the ground
+  # under the drawn lane: over 12% is MEASURE-DRIVE-GRADE, YELLOW, never RED
+  # (a finished grade may be cut or filled; ground over 15% is already off the
+  # plan, flats/config/slope.yaml).
+  driveway_max_grade_pct:
+    value: 12
+    cite: Beaverton EDM 210.21.G.1 and Standard Drawing 211, private driveway maximum grade 15% rising, 12% falling
+    url: https://content.civicplus.com/api/assets/c3c24a4c-9f32-43c9-baeb-a400f9ea4df8
+    retrieved: '2026-12-04'
+    quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44"
+    via: "or/washington/beaverton/edm.210.21.driveways.txt#L45-L47"
   front_lot_line_corner:
     value: owner
     cite: Beaverton BDC Chapter 90, Lot Line, Front (corner lot, either street, as determined by the applicant)

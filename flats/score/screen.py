@@ -1192,6 +1192,13 @@ SIDE_MAX_BOTH = "side_max_both"
 #: ``unmeasured``, so it reports as ``FACT_UNOBSERVED``.
 STREET_SIDE_MAX = "street_side_setback_max_ft"
 STREET_SIDE_MAX_HELD = "street_side_max"
+#: The ground under the drawn drive against a stated maximum driveway grade
+#: (``driveway_max_grade_pct``; Beaverton EDM 210.21.G.1 and Standard Drawing
+#: 211, private driveway "MAX 15%" rising, "MAX 12%" falling,
+#: or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44).
+#: Held out of GREEN, never failed: the ground's fall is not the drive's
+#: finished grade, which may be cut or filled. Joins ``unmeasured``.
+DRIVE_GRADE_HELD = "drive_grade"
 #: Feet past the maximum a drawn building may stand and still be read as
 #: within it: the raster the drawing stands the building on is cut in
 #: half-foot cells (:data:`flats.fit.raster.GRID_FT`) and keeps a building
@@ -1712,6 +1719,13 @@ class LotFacts:
     site_grade_pct: float | None = None
     site_grade_source: str | None = None
     site_grade_tried: bool = False
+    #: The fall across the ground under the plan's drawn drive (its
+    #: ``lane``), percent, read the same way as ``site_grade_pct``, against a
+    #: stated maximum driveway grade (``driveway_max_grade_pct``, Beaverton
+    #: EDM 210.21.G). ``drive_grade_tried`` with no number: a lane was drawn
+    #: and no model covered it. Neither set: no lane, or nobody measured.
+    drive_grade_pct: float | None = None
+    drive_grade_tried: bool = False
     #: The yard every street line was held to for a utility easement the
     #: code forbids building on and nobody maps, feet (Steph 2026-10-01,
     #: ``flats/config/easements.yaml``): the bridge floors the street yards
@@ -3131,6 +3145,7 @@ def _checks(
     _side_max(rules, lot, check, unchecked, unmeasured)
     # The building's nearest point against a stated maximum corner side yard.
     _street_side_max(rules, lot, check, unchecked, unmeasured)
+    _drive_grade(rules, lot, unmeasured)
     # Glass on every non-street wall, and no wall that close to a side or
     # rear lot line (FOLLOWUPS 186).
     _wall_openings(rules, lot, check, unchecked, unmeasured)
@@ -5306,6 +5321,22 @@ def _street_side_max(
     unmeasured.add(STREET_SIDE_MAX_HELD)
 
 
+def _drive_grade(rules: ZoneResolution, lot: LotFacts, unmeasured: set[str]) -> None:
+    """The fall of the ground under the drawn drive against a stated maximum
+    driveway grade (:data:`DRIVE_GRADE_HELD`). Over the maximum, or a lane
+    drawn that no elevation model covered, is held out of GREEN; within it,
+    or no lane (the court opens straight off the street), owes nothing."""
+    cap = _pct(rules, "driveway_max_grade_pct")
+    if cap is None:
+        return
+    if lot.drive_grade_pct is None:
+        if lot.drive_grade_tried:
+            unmeasured.add(DRIVE_GRADE_HELD)
+        return
+    if lot.drive_grade_pct > cap:
+        unmeasured.add(DRIVE_GRADE_HELD)
+
+
 def _wall_openings(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -6027,6 +6058,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FRONT_MAX_STREET: "MEASURE-FRONT-MAX-STREET",
     SIDE_MAX_BOTH: "MEASURE-SIDE-MAX-BOTH",
     STREET_SIDE_MAX_HELD: "MEASURE-STREET-SIDE-MAX",
+    DRIVE_GRADE_HELD: "MEASURE-DRIVE-GRADE",
     WALL_OPENINGS_DRAWN: "MEASURE-WALL-OPENINGS",
     FRONT_PORCH_DRAWN: "MEASURE-FRONT-PORCH",
     ENTRANCE_TURNED: "ENTRANCE-TURNED",

@@ -10933,6 +10933,16 @@ def slope_checked(
             site_grade_source=None if got is None else got.source,
             site_grade_tried=True,
         )
+        lane = drawing.get("lane")
+        if lane and len(lane) >= 4:
+            # The ground under the drive (oldcards-hbt 2026-12-04): read only
+            # against a stated maximum driveway grade (screen._drive_grade).
+            drive = terrain.grade([Polygon(lane)])
+            facts = dataclasses.replace(
+                facts,
+                drive_grade_pct=None if drive is None else float(drive.pct),
+                drive_grade_tried=True,
+            )
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)

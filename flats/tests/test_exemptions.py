@@ -270,7 +270,10 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 488, "numeric": 289, "marker": 0, "dash": 2, "silent": 8}
+# 289 -> 290 numeric on 2026-12-04 (flats/oldcards-hbt): Tigard MUC min_building_height_ft
+# exempt: true outside Bridgeport Village (Table 18.280.1 prints no MUC column; the 20 ft floor
+# sits in a variant under tigard_bridgeport_village, tdc.18.620.bridgeport.txt#L75).
+EXPECTED = {"stated": 488, "numeric": 290, "marker": 0, "dash": 2, "silent": 8}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

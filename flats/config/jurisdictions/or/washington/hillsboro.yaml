@@ -2382,6 +2382,21 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L72,L88,L92"
+  parking_row_end_island_ft:
+    # ENCODED 2026-12-04 (oldcards-hbt, card 12.50.360): F.4.a.i asks a
+    # protected planting island "at the end of each parking row", each "at
+    # least 5 feet wide" (95 sq ft single-loaded). F.1 reaches the pod's
+    # court as a common parking area serving 3 or more dwelling units, the
+    # reading the 4 ft perimeter strip above already takes. Charged as 5 ft
+    # of row length at each end (flats.score.paper), as Beaverton's S10. The
+    # 10% cap (F.4.b, L106-L107) can shrink an island's area, not its 5 ft
+    # minimum width, so the width is held whole (conservative).
+    value: 5
+    cite: Hillsboro CDC 12.50.360.F.4.a.i, planting islands at the end of each parking row at least 5 feet wide
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-09-29'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L98-L102"
+    via: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L71"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Hillsboro CDC 12.50.350.C.1 permits surface parking in side-yard setbacks, subject to its location rule
@@ -3678,12 +3693,21 @@ zones:
       cite: Hillsboro CDC Table 12.21.650-1, Minimum Setbacks, rear yard to dwelling
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L36,L48-L50"
     setback_front_max_ft:
-      # "Applicable to dwelling; not to garage door." NOT ENCODED: the
-      # maximum side setback "along Street or Alley 5 feet" (L1583-L1589);
-      # no field holds a maximum side setback.
+      # "Applicable to dwelling; not to garage door."
       value: 13
       cite: Hillsboro CDC Table 12.21.650-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L54-L57"
+    setback_street_side_max_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt): the maximum side setback "along
+      # Street or Alley 5 feet" (interior lot line: None). The street half is
+      # held here, by flats.score.screen._street_side_max: a corner lot whose
+      # drawn building stands more than 5 ft from its side street is held out
+      # of GREEN (YELLOW), never failed. NOT ENCODED: the alley half -- no
+      # field holds a maximum setback from a side alley; an SCR-LD lot with an
+      # alley along a side line is the open case (handoff oldcards-hbt).
+      value: 5
+      cite: Hillsboro CDC Table 12.21.650-1, Maximum Setbacks, side yard along street or alley
+      quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L54-L62"
     max_height_ft:
       stories: 2.5
       story_ft:
@@ -5348,11 +5372,22 @@ zones:
       cite: Hillsboro CDC Table 12.23.460-1, Minimum Setbacks, rear yard none
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L36,L41"
     setback_front_max_ft:
-      # NOT ENCODED: the residential maximum side and rear setbacks, "5 feet
-      # (none on alleys)" (L1150-L1162); no field.
+      # NOT ENCODED: the residential maximum rear setback, "5 feet (none on
+      # alleys)" (12.23.460.txt#L56-L61); no maximum-rear field.
       value: 15
       cite: Hillsboro CDC Table 12.23.460-1, Maximum Setbacks, front yard, residential
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L42-L43,L48"
+    setback_side_max_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt): residential maximum side setback
+      # "5 feet (none on alleys)". Read as both side walls, as SCR-MD/HD's
+      # same 5 ft (rulings 2026-11-09-hillsboro-scr-side-max-both): the
+      # check (flats.score.screen._side_max) holds a lot out of GREEN and
+      # never fails it, so an alley side line, which the table frees, is
+      # held too (conservative). Every SCC-SC lot is already YELLOW on
+      # review_discretion, so no colour moves today.
+      value: 5
+      cite: Hillsboro CDC Table 12.23.460-1, Maximum Setbacks, side yard, residential
+      quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L42,L49,L54-L55"
     min_building_height_ft:
       # 30 feet within 800 feet of an LRT station, "None" beyond
       # (L1163-L1167). The beyond-800-ft row is an EXPRESS exception, so
