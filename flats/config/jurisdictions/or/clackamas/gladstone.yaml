@@ -1350,6 +1350,7 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22"
+    via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
   row_to_centerline_every_street_width_by_class:
     value:
       - ["Arterial", 46]
@@ -1359,6 +1360,7 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L10-L12,L22-L24"
+    via: "or/clackamas/gladstone/17.50.circulation.txt#L219"
   row_to_centerline_class_by:
     value: gladstone
     cite: "GMC 17.50.040(1)(a), right-of-way widths per Table 16 'consistent with a street's functional classification'; Ord. 1545 brings middle housing to Chapter 17.50's frontage requirements. The TSP's class map (Figure 9) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads Local (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
@@ -2040,6 +2042,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
     like:
       # 17.18.060(5)(a): "Attached residential dwellings, townhouses, and
       # cottage cluster uses shall comply with the minimum lot area
@@ -2230,6 +2233,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
     like:
       zone: MR
       cite: GMC 17.20.040(3), dwellings are a conditional use "subject to GMC Sections 17.14.050(1) through (5)", the Multi-Household district's dimensional standards
@@ -2324,6 +2328,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
     like:
       zone: R7.2
       cite: GMC 17.16.040(6), dwellings are a conditional use "subject to GMC Sections 17.10.050(1) through (4)", the R-7.2 district's dimensional standards
