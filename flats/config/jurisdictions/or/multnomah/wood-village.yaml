@@ -488,6 +488,41 @@ readings:
       corner and driveway 15 by 15 ft legs (wood-village.yaml#L2355-L2373;
       or/multnomah/wood-village/730.130.txt#L56).
     fingerprint: c4e44dcd27490e89
+  "210.330.txt#210.330":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): LR building setbacks; the line allows eaves, bay windows and
+      similar features to project up to 5 ft into the front yard. That is a loosening, and the LR
+      zones are RED on their 5:12 roof (wood-village/210.330.txt#L66;
+      wood-village.yaml#L1726-L1735).
+    fingerprint: 8e00f17a26618ef5
+  "220.330.txt#220.330":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): MR building setbacks, the twin of 210.330: minor projections may
+      extend into the front yard. A loosening, and the MR zones are RED on their 5:12 roof
+      (wood-village/220.330.txt#L64; wood-village.yaml#L2096-L2105).
+    fingerprint: d1a1b18c385ceba7
+  "235.440.txt#235.440":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Town Center building and facade standards (cornice, roof
+      equipment, Table 235-5). These are design rows, except building frontage % and ground-floor
+      separation, which bind TC but cannot move a colour: TC is RED on the held 16 ft ground floor
+      (wood-village/235.440.txt#L70-L141; wood-village.yaml#L1537-L1548).
+    fingerprint: 0818faa3d1c39114
+  "235.450.txt#235.450":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Town Center required building frontage on corner sites, wrapping
+      50 ft onto the secondary street. It binds TC placement but is unheld, and TC is already RED
+      on the held 16 ft ground-floor height, so no colour moves (wood-village/235.450.txt#L76;
+      wood-village.yaml#L1546,L1689-L1695).
+    fingerprint: a9a60d8d5fb03493
 definitions:
   # Captured 2026-08-31, and the reason it was not captured before is that
   # nothing here could see it: WVDC 720.030 was fetched for the parking

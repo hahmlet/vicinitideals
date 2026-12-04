@@ -219,3 +219,28 @@ def test_tigard_names_the_unanswered_flag_lot(trusted, policies, monkeypatch, zo
     held = _screen(trusted, policies, _row("tigard", zone, WIDE, box(5, 10, 115, 135)))
     assert held.signed.colour is not Colour.green
     assert _held_flag(held)
+
+
+GRESHAM = "or/multnomah/gresham"
+GRESHAM_ZONES = {"LDR-5": 35.0, "LDR-7": 40.0, "TLDR": 35.0, "TR": 35.0, "LDR/GB": 35.0, "LDR-PV": 35.0}
+
+
+def test_gresham_holds_a_flag_lot_s_sides_to_ten_feet(trusted) -> None:
+    """4.0136.A.2.a (4/4.0136.txt#L7-L8): the flag portion keeps 10 ft front
+    and side, against the zones' 5 ft side; the pole is narrower than the
+    district's required frontage (3.0103, #L573-L574). oldcards-mult,
+    2026-12-04."""
+    rules = load_rules()[GRESHAM]
+    assert rules.fact == CODE_FACT
+    assert rules.frontage == GRESHAM_ZONES
+    for zone in GRESHAM_ZONES:
+        plain = trusted.rules.resolve(GRESHAM, zone)
+        assert CODE_FACT in plain.levers, zone
+        assert trusted.rules.resolve(GRESHAM, zone, (CODE_FACT,)).get("setback_side_ft") == 10, zone
+        assert observed_flag_lot(rectangle(60, 120), GRESHAM, zone) == {CODE_FACT: False}
+        assert observed_flag_lot(ring(flag_shape(15, 100, 60, 80), {0}), GRESHAM, zone) == {}
+    held = trusted.rules.layers[GRESHAM].zones["LDR-7"].values["setback_side_ft"]
+    ten = next(v for v in held.variants if v.when == (CODE_FACT,))
+    assert "Front and side: 10 feet" in _text(ten.prov.quote)
+    # An L-shaped lot with 70 ft of frontage is no flag lot by Gresham's words.
+    assert observed_flag_lot(ring(ELL, {0}), GRESHAM, "LDR-7") == {CODE_FACT: False}

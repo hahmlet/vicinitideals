@@ -158,6 +158,31 @@ jurisdictions:
     notch_sqft: 250
     tolerance_ft: 0.5
     zones: [C-2, CMU, R-3, NCR]
+  # Gresham (oldcards-mult, 2026-12-04): 4.0136.A.2 sets the flag portion of
+  # a flag lot in LDR-5, LDR-7, LDR-PV, TLDR and TR to 10 ft front and side
+  # (4/4.0136.txt#L1,L4,L7-L8) "on existing or proposed lots", against the
+  # zones' 5 ft side. The definition: "the flag pole ... provides the only
+  # street frontage for the lot and is narrower than the street frontage
+  # required for that district" (3/3.0103.txt#L573-L574). The frontage is
+  # each zone's interior-lot "All other uses" figure, the larger of the
+  # table's two (the townhouse 16 ft would clear more lots).
+  or/multnomah/gresham:
+    fact: flag_lot_by_code
+    definition:
+      cite: Gresham Development Code 3.0103, Lot, Flag Lot
+      quote: "or/multnomah/gresham/3/3.0103.txt#L573-L574"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    frontage_ft:
+      # LDR/GB takes LDR-5's site development requirements (4.1312), and with
+      # them the side yard the flag-lot variant rides on.
+      - zones: {LDR-5: 35, LDR-7: 40, TLDR: 35, TR: 35, LDR/GB: 35}
+        cite: Gresham Development Code Table 4.0130 G.1, minimum street frontage, interior lots, all other uses
+        quote: "or/multnomah/gresham/4/4.0130.txt#L77-L80"
+      - zones: {LDR-PV: 35}
+        cite: Gresham Development Code Table 4.1415 E, minimum street frontage
+        quote: "or/multnomah/gresham/4/4.1415.txt#L41"
   or/washington/cornelius:
     fact: flag_lot_by_code
     definition:

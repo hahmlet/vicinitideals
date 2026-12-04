@@ -1947,6 +1947,517 @@ readings:
       the Willamette low-water line, in rural and natural resource base zones only; those zones
       refuse the pod and WRG lots are flagged (39.willamette-greenway.txt#L311-L318).
     fingerprint: 5ed65738da94d3ec
+  "33.110.txt#33.110.202":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: the 36 ft Table 110-3 width
+      (33.110.txt#L376) is now held as min_lot_width_ft 36 on R20, R10, R7 and R5 with
+      lot_of_record_relief lot_width and condition adjoining_ownership (C.1, C.3, C.4.b,
+      #L340-L367), Portland's twin (oldcards-pdx 74489aa58), so a narrower lot is YELLOW on
+      MEASURE-LOT-OF-RECORD. Left: L368, the 10 percent adjustment to 2032 (an adjustment,
+      2026-10-02-no-variances), and L382, R2.5's 1,500 sq ft, a zone no county pocket holds.
+      Earlier (nofield/need_a_field): oldcards-mult (2026-12-04): PCC 33.110.202 (When Primary
+      Structures are Allowed), Table 110-3: RF-R5 lots need 36 ft width AND Table 610-2 area. The
+      area half is held (R5 3000, R7 4200, R10 6000, R20 12000 = Table 610-2); the 36 ft width is
+      not held, and its reliefs (lot made after 1979, no same-owner neighbour, or no env/flood/25%
+      slope) need facts the screen lacks. Rare but real on narrow-fronted lots
+      (_unincorporated/33.110.txt#L340-L379).
+    fingerprint: daa125a82fe4cf78
+  "33.110.txt#33.110.220":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): PCC 33.110.220.C, extensions into required setbacks (chimneys,
+      bays, eaves, low decks, planters, cisterns). Every line lets a feature into a setback; none
+      adds depth, and the flat-roofed pod has no bays or eaves. Same reading as Portland's
+      33.110.220 card (portland.yaml#L1774) (_unincorporated/33.110.txt#L609-L638).
+    fingerprint: 1251832f86163362
+  "33.110.txt#33.110.235":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): PCC 33.110.235 street-facing facades: 15 percent windows/doors
+      and no exterior stairs on street facades. The line is the exemption for flag lots and 20
+      percent slopes, a relief from a window standard the pod can meet with its door-face glazing
+      (_unincorporated/33.110.txt#L831-L849).
+    fingerprint: b18b8fab3ad3f2b1
+  "33.110.txt#33.110.263":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-mult (2026-12-04): PCC 33.110.263, lots fronting a shared court or common green.
+      All 15 card lines loosen or regulate garages/accessory structures. But C.1, off the card,
+      limits a shared-court lot to house, attached house or duplex (excludes the fourplex path);
+      nothing in the layer detects a shared-court front (grep "shared court" in yaml: none)
+      (_unincorporated/33.110.txt#L1326-L1337).
+    fingerprint: a2cb672255522ce3
+  "33.266.txt#33.266.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): PCC 33.266.210 bicycle parking dimensions (Table 266-7). Table
+      266-6 requires bicycle parking for Household Living only at "5 or more units on site", so a
+      fourplex requires none and these standards never reach the pod
+      (_unincorporated/33.266.txt#L845-L851, L983-L985).
+    fingerprint: cd07fbb17044e1ad
+  "38.3025.txt#38.3025":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 38.3025 review uses in the Gorge GGR/GSR zones: one
+      single-family dwelling per parcel, accessory buildings (1,500 sq ft, 24 ft) and additions.
+      GGR2 refuses the pod at the use gate (_unincorporated.yaml#L7015), so nothing here reaches
+      it (_unincorporated/38/38.3025.txt#L8,L18-L23).
+    fingerprint: 5877a64e6022254d
+  "38.3030.txt#38.3030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 38.3030 conditional uses in GGR: a wine or cider tasting
+      room capped at 1,000 sq ft. A commercial use in a Gorge zone that refuses the pod
+      (_unincorporated/38/38.3030.txt#L1-L4; _unincorporated.yaml#L7015).
+    fingerprint: 875e5f027115cfe8
+  "38.3060.txt#38.3060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 38.3060 GGR/GSR dimensional standards: 2 to 10 acre lots,
+      30/10/30/30 yards, 35 ft height, 50 ft frontage. Real standards, but GGR2 refuses the pod at
+      the use gate (_unincorporated.yaml#L7015), so none can decide a colour
+      (_unincorporated/38/38.3060.txt#L8-L29).
+    fingerprint: 9b21a93e7f18b5b9
+  "39.4070.txt#39.4070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4070(T) CFU allowed accessory structures: within 100 ft
+      of the dwelling, combined footprints 2,500 sq ft on a lot of record. Accessory buildings on
+      forest land; CFU refuses the pod (_unincorporated/39/39.4070.txt#L35-L63;
+      _unincorporated.yaml#L4598).
+    fingerprint: afe7faf874dc0c65
+  "39.4075.txt#39.4075":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4075(A) CFU review use: replacing an existing dwelling
+      more than 100 ft from it. A rebuild of a house already standing, in a zone that refuses the
+      pod (_unincorporated/39/39.4075.txt#L3-L5; _unincorporated.yaml#L4598).
+    fingerprint: b181f7005072332b
+  "39.4080.txt#39.4080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4080 CFU conditional uses: gas/oil distribution lines
+      with 50 ft right-of-way, transmission lines up to 100 ft. Utility lines on forest land, not
+      a building (_unincorporated/39/39.4080.txt#L26-L27).
+    fingerprint: c6ba6c0d5a4e4e7c
+  "39.4095.txt#39.4095":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4095 CFU heritage tract dwelling: within 1,500 ft of a
+      public road, Forest Service road paved 18 ft. Tests for one forest dwelling, in a zone that
+      refuses the pod (_unincorporated/39/39.4095.txt#L3-L16; _unincorporated.yaml#L4598).
+    fingerprint: 2982aa579c562aa4
+  "39.4115.txt#39.4115":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4115 CFU development standards: expansions, replacements,
+      accessory and temporary dwellings keyed to 100 ft of an existing dwelling, forest setbacks,
+      cleared area, fire access. All forest-dwelling siting in CFU, which refuses the pod
+      (_unincorporated/39/39.4115.txt#L4-L66; _unincorporated.yaml#L4598).
+    fingerprint: 856581689539d298
+  "39.4120.txt#39.4120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4120 CFU lot size: 80 acres for new lots and a 50 ft
+      front lot line. CFU refuses the pod at the use gate; same reading as the earlier
+      39.cfu.txt#39.3010 card (_unincorporated/39/39.4120.txt#L2-L9; _unincorporated.yaml#L4598).
+    fingerprint: dee955120016d790
+  "39.4155.txt#39.4155":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4155 CFU exceptions to secondary fire safety zones: 330
+      ft average width, 130 ft from road centreline, 50-100 ft zones, no combustible fences within
+      12 ft. Wildfire siting in CFU, a zone that refuses the pod, so the condition never reaches
+      it (_unincorporated/39/39.4155.txt#L3-L27; _unincorporated.yaml#L4598).
+    fingerprint: 2babf7e14e7d7eff
+  "39.4220.txt#39.4220":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4220 EFU allowed uses: replacement of a destroyed
+      dwelling within 200 ft of its site, and accessory buildings capped at 2,500 sq ft. Farm land
+      that refuses the pod (_unincorporated/39/39.4220.txt#L34,L72-L73;
+      _unincorporated.yaml#L4637).
+    fingerprint: 7d9b0c10aea9ff40
+  "39.4225.txt#39.4225":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4225 EFU review uses: utility facilities and towers 200
+      ft and under, and a farm processing building of 10,000 sq ft. Towers and farm buildings on
+      land that refuses the pod (_unincorporated/39/39.4225.txt#L1-L7,L30-L33;
+      _unincorporated.yaml#L4637).
+    fingerprint: 0f9cbaaec57fb37d
+  "39.4230.txt#39.4230":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4230 EFU conditional uses: towers over 200 ft and the
+      small-tract dwelling test (67 or 25 percent of perimeter bordered by tracts under 21 acres).
+      EFU refuses the pod, so these conditions never reach it
+      (_unincorporated/39/39.4230.txt#L41-L83; _unincorporated.yaml#L4637).
+    fingerprint: 61e92e7347c9123a
+  "39.4310.txt#39.4310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4310 MUA-20 allowed uses: one single-family dwelling,
+      accessory buildings and ADU limits (800 sq ft, 7-20 ft from the house). ADU and accessory
+      rules in a zone that refuses the pod (_unincorporated/39/39.4310.txt#L3,L41-L93;
+      _unincorporated.yaml#L4543).
+    fingerprint: 9a931d51164aeead
+  "39.4360.txt#39.4360":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4360 RR allowed uses: same accessory and ADU limits as
+      MUA-20 (400 sq ft accessory to ADU, 800 sq ft ADU, 7-20 ft). Rural Residential refuses the
+      pod (_unincorporated/39/39.4360.txt#L3,L41-L91; _unincorporated.yaml#L6854).
+    fingerprint: aba88f75dd6668a4
+  "39.4610.txt#39.4610":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4610 OR (Orient Rural Center Residential) allowed uses:
+      single-family detached dwelling plus the same ADU and accessory limits. OR refuses the pod
+      (_unincorporated/39/39.4610.txt#L3,L42-L92; _unincorporated.yaml#L3541).
+    fingerprint: 31ea727a77e66fb8
+  "39.4660.txt#39.4660":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4660 OCI (Orient Commercial-Industrial) allowed uses:
+      single-family detached dwelling plus the same ADU and accessory limits. OCI refuses the pod
+      (_unincorporated/39/39.4660.txt#L3,L42-L93; _unincorporated.yaml#L3502).
+    fingerprint: 31ea727a77e66fb8
+  "39.4717.txt#39.4717":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4717 MUF-19 dimensional standards: 19 acre lots,
+      30/10/30/30 yards, 35 ft height, 50 ft frontage, farm-structure height exemption. Real
+      standards in a forest zone that refuses the pod at the use gate
+      (_unincorporated/39/39.4717.txt#L4-L15; _unincorporated.yaml#L4747).
+    fingerprint: 6fe6f13bff069b55
+  "39.4732.txt#39.4732":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4732 MUF residential standards: 30 ft fire lanes, 16 ft
+      water access drive, 200 ft setbacks where possible, 600 sq ft floor minimum. One forest
+      dwelling's siting, in MUF which refuses the pod (_unincorporated/39/39.4732.txt#L3-L21;
+      _unincorporated.yaml#L4747).
+    fingerprint: 2e766b5a60b87bf8
+  "39.4737.txt#39.4737":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4737 C-3 restrictions: no yards (12 ft rear if provided),
+      45 ft height. C-3 admits no new residence except a caretaker's (L20), and the layer refuses
+      the pod there; same as the earlier 39.c-3.txt#39.4737 card
+      (_unincorporated/39/39.4737.txt#L2-L20; _unincorporated.yaml#L3651).
+    fingerprint: 84bb5869034f4dcb
+  "39.4751.txt#39.4751":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4751 UF-20 primary uses: single-family detached dwelling,
+      with ADU limits of 800 sq ft and 7-20 ft from the house. ADU rules in a holding zone that
+      refuses the pod (_unincorporated/39/39.4751.txt#L2,L18-L30; _unincorporated.yaml#L4032).
+    fingerprint: 71e2c47b0a5726fd
+  "39.4752.txt#39.4752":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4752(D) UF-20 accessory uses: buildings accessory to an
+      ADU capped at 400 sq ft combined. Not a unit count and not this building; UF-20 refuses the
+      pod (_unincorporated/39/39.4752.txt#L12-L13; _unincorporated.yaml#L4032).
+    fingerprint: 8d45acfb332774af
+  "39.4754.txt#39.4754":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4754 UF-20 dimensional standards: 20 acre lots,
+      30/10/30/30 yards, 35 ft height, 50 ft frontage. Real standards in a holding zone that
+      refuses the pod at the use gate (_unincorporated/39/39.4754.txt#L5-L12;
+      _unincorporated.yaml#L4032).
+    fingerprint: 01986ebbe944da0c
+  "39.4791.txt#39.4791":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4791 solar access design standard (90 ft north-south, 30
+      degree orientation, solar building lines, glazing options). 39.4790 applies it only to
+      applications "to create lots" in LR zones and to single family detached dwellings; the pod
+      is neither (_unincorporated/39/39.4790.txt#L2).
+    fingerprint: 914674cd5f723254
+  "39.4792.txt#39.4792":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4792 exemptions from the solar design standard (slopes,
+      off-site and on-site shade, 30 ft trees covering 80 percent, keep 50 percent). Relief from a
+      lot-creation standard that does not reach the pod (_unincorporated/39/39.4792.txt#L3-L17;
+      _unincorporated/39/39.4790.txt#L2).
+    fingerprint: aa28ea81a7cae208
+  "39.4793.txt#39.4793":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4793 lets the Planning Director cut the share of lots in
+      a new DEVELOPMENT that must meet the 39.4791 solar design standard; 39.4790 scopes that
+      standard to lot creation and detached houses, and the pod creates no lot (39/39.4790.txt#L2,
+      39/39.4793.txt#L3-L4).
+    fingerprint: 0e9237b6db539e95
+  "39.4795.txt#39.4795":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4795 lists what an application for a development under
+      the solar design standard must contain; the 30 ft tree is a mapping threshold for exempt
+      trees, not a building height, and the standard reaches only lot creation
+      (39/39.4795.txt#L2-L7, 39/39.4790.txt#L2).
+    fingerprint: 8b3cbca994ae1ac9
+  "39.4802.txt#39.4802":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4802 exempts a structure from the shade point height
+      standard on a showing (steep slope, existing shade, under 20 sq ft of south glazing next
+      door); a loosening the yaml declines while holding 39.4801 strictly
+      (_unincorporated.yaml#L4045-L4066).
+    fingerprint: 03666c6f099eb4c4
+  "39.4803.txt#39.4803":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4803 has the Planning Director RAISE the permitted shade
+      point height where physical conditions (lot under 3,000 sq ft, wet soils, easements)
+      preclude compliance; a loosening only, declined while 39.4801 is held at 20 ft
+      (39/39.4803.txt#L4-L5, _unincorporated.yaml#L4059-L4063).
+    fingerprint: d506f910c308af58
+  "39.4806.txt#39.4806":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4806 grants side/rear yard cuts up to 50 percent and
+      front up to 25 percent where needed to meet the solar standards, with LR-5/LR-7 floors of
+      15/7.5/3 ft; pure relief, declined so held setbacks stay strict (39/39.4806.txt#L3-L12,
+      _unincorporated.yaml#L3379-L3385).
+    fingerprint: 1fc2b465c083d193
+  "39.4812.txt#39.4812":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4812 lists solar access permit application contents
+      (notice radius 150 ft, 54 degrees, 21.3 degree contour lines); a permit limits only
+      VEGETATION per 39.4808, never a structure, and the screen plants nothing
+      (39/39.4808.txt#L3-L4).
+    fingerprint: 0ca2a04583c949d9
+  "39.4813.txt#39.4813":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.4813, definitions for the solar provisions; the operative
+      standard they serve, 39.4801's shade point height, is already held as setback_north_ft 20 in
+      LR-5/LR-7/LR-10 with the flat roof edge as the shade point
+      (_unincorporated.yaml#L4045-L4066, #L4329-L4351, #L6566-L6588).
+    fingerprint: cf6df4ff7b84fe79
+  "39.4818.txt#39.4818":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): LR-5 purpose statement naming a 5,000 sq ft minimum for ONE
+      dwelling; the pod's own minimum is 39.4830(C)'s 4,500 per unit, held as 18,000
+      (39/39.4830.txt#L8, _unincorporated.yaml#L4114-L4121).
+    fingerprint: e5cffedcecda71ae
+  "39.4822.txt#39.4822":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-5 primary uses, (D) accessory dwelling unit standards: ADU
+      floor area cap and 7-20 ft separation from the house; the pod is not an ADU
+      (39/39.4822.txt#L8-L31).
+    fingerprint: c921ec70ca8a1c83
+  "39.4824.txt#39.4824":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-5 uses under prescribed conditions: accessory building rules,
+      a transitional-use permission near commercial zones, and two-unit dwelling locations; none
+      limits the pod, and (B) is an unencoded permission path only (39/39.4824.txt#L4-L29).
+    fingerprint: 9d49dbf72ca9b113
+  "39.4828.txt#39.4828":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): LR-5 multiplex locational paths; (A)(4), a street created by
+      land division with under 12 multiplex units within 250 ft, is a PERMISSION path left
+      unencoded so the screen errs to refusal (_unincorporated.yaml#L4299-L4310).
+    fingerprint: 956766130cf01203
+  "39.4830.txt#39.4830":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): LR-5 dimensional standards; the card lines are the SFD lot size,
+      a corner-lot rear yard relief, and the conditions for raising the flag-lot 25 ft height back
+      to 35 ft; the pod at 20 ft clears 25 and reliefs are declined (39/39.4830.txt#L5-L25,
+      _unincorporated.yaml#L4136-L4162).
+    fingerprint: a00de4dd1bac1b03
+  "39.4848.txt#39.4848":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): LR-7 purpose statement naming 7,000 sq ft for ONE dwelling; the
+      pod's minimum is 39.4862(C)'s 5,000 per unit, held as 20,000 (39/39.4862.txt#L7,
+      _unincorporated.yaml#L6765-L6777).
+    fingerprint: 87662619e55aba13
+  "39.4852.txt#39.4852":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-7 primary uses, (D) accessory dwelling unit standards (800 sq
+      ft cap, 7-20 ft from the house); the pod is not an ADU (39/39.4852.txt#L8-L29).
+    fingerprint: ac837cb9edd11125
+  "39.4858.txt#39.4858":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): LR-7 multiplex locational paths; (D), under 12 multiplex units
+      within 250 ft on a land-division street, is a permission path left unencoded, the refusal
+      side, as in LR-5 (39/39.4858.txt#L3-L8, _unincorporated.yaml#L4299-L4310).
+    fingerprint: fde2741c8528ee5f
+  "39.4860.txt#39.4860":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-7 two-unit dwelling locational rule (four such structures
+      within 200 ft on a land-division street); a duplex rule, not the 4-unit pod
+      (39/39.4860.txt#L4-L6).
+    fingerprint: c64111abd9121e42
+  "39.4862.txt#39.4862":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): LR-7 dimensional standards; card lines are the SFD lot size and
+      the two conditions for raising the flag-lot 25 ft height to 35 ft; the 20 ft pod clears 25
+      and the multiplex minimum 5,000/unit is held (39/39.4862.txt#L4-L22,
+      _unincorporated.yaml#L6641,L6765).
+    fingerprint: 76b1696b8c2ee2b8
+  "39.4868.txt#39.4868":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): LR-10 purpose statement naming 10,000 sq ft for one dwelling;
+      the same 10,000 is already held as LR10 min_lot_sqft from 39.4878(A), taken for the quadplex
+      on the state path (_unincorporated.yaml#L4390-L4399).
+    fingerprint: 22e07878f7988294
+  "39.4872.txt#39.4872":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-10 primary uses, (D) accessory dwelling unit standards (800
+      sq ft cap, 7-20 ft separation); the pod is not an ADU (39/39.4872.txt#L8-L30).
+    fingerprint: 71e2c47b0a5726fd
+  "39.4874.txt#39.4874":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): LR-10 uses under prescribed conditions: accessory buildings,
+      transitional uses near commercial zones (no multiplex listed), farming setbacks for
+      livestock; none limits the pod (39/39.4874.txt#L4-L18).
+    fingerprint: 89525ef83568aa88
+  "39.4878.txt#39.4878":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): LR-10 dimensional requirements; the card line is (F)(2), a
+      corner-lot rear yard reduction to 10 ft when front is 30 and sides 20, a relief from the
+      held 20 ft rear that the screen declines (39/39.4878.txt#L9-L16).
+    fingerprint: 339cb90b102e6b7d
+  "39.4980.txt#39.4980":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): MR-4 uses under prescribed conditions: accessory building
+      placement and yard share, and transitional office/parking uses extending 100 ft into MR-4
+      near commercial zones; none limits the pod (39/39.4980.txt#L4-L17).
+    fingerprint: 04794b3898c5b291
+  "39.4990.txt#39.4990":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): MR-4 dimensional requirements; card lines are SFD and mobile
+      home lot sizes and a corner-lot rear yard relief; the pod's multiplex 4,000/unit minimum and
+      yards are held (39/39.4990.txt#L3-L23, _unincorporated.yaml#L3765-L3772).
+    fingerprint: 598c66559da8b066
+  "39.5340.txt#39.5340":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.5340, density computation for a residential PLANNED
+      DEVELOPMENT, with an optional Planning Commission density bonus up to 25 percent; the pod is
+      no planned development and the bonus only loosens (39/39.5340.txt#L4-L11).
+    fingerprint: e2ba48f66566a30f
+  "39.6525.txt#39.6525":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.6525(B), a Planning Director exception letting required
+      parking sit on another site within 350 ft; a discretionary loosening the yaml records as
+      declined (39/39.6525.txt#L4-L6, _unincorporated.yaml#L3309-L3311).
+    fingerprint: c02616cecc7fdbd3
+  "39.6565.txt#39.6565":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.6565 parking dimensions; binding 9x18 stall and 25 ft
+      aisle are held, the card lines are compact, parallel and loading geometry the pod never
+      uses; 4 units owe no loading (1 per 50, fraction dropped) (_unincorporated.yaml#L3098-L3126,
+      39/39.6595.txt#L61, 39/39.6550.txt#L4).
+    fingerprint: 148b3eaf45fe357a
+  "39.6580.txt#39.6580":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.6580 parking setbacks; (A) is held as same_as the front
+      yard, but (D) makes MR-4 parking keep the ADJOINING zone's street setback for 50 ft from the
+      boundary, refused for want of neighbour zoning, which the pipeline now has
+      (39/39.6580.txt#L8-L9, _unincorporated.yaml#L3301-L3307).
+    fingerprint: 906fb84efde9fb97
+  "39.8045.txt#39.8045":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): MCC 39.8045(C)(3) parking landscaping, reached via 39.6585(A);
+      the 5 ft perimeter strip is held as parking_lot_line_buffer_ft, the 25 sq ft per space
+      starts at ten spaces, and the planting specs are design (_unincorporated.yaml#L3257-L3272).
+    fingerprint: c4e9fad7c66e1733
+  "39.urban-future-general.txt#39.9445":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): The line is MCC 39.4743(C) in the Urban Future general
+      provisions, letting barns, silos, antennae and chimneys exceed the height limit if 30 ft
+      from property lines. A loosening, in UF zones that refuse the pod
+      (_unincorporated/39.urban-future-general.txt#L43-L47; _unincorporated.yaml#L4032).
+    fingerprint: f40e1dc9fd9c5585
 definitions:
   # "Lot (Corner) - A lot which occupies an interior angle of less than 135
   # degrees, formed by the intersection of two streets or a street and an
@@ -5283,6 +5794,25 @@ zones:
     min_lot_sqft:
       value: 6000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1450"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -5645,6 +6175,25 @@ zones:
     min_lot_sqft:
       value: 12000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1449"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -6311,6 +6860,25 @@ zones:
       # a relief, and nothing in the value model holds a date.
       value: 3000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1452"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     min_density_trigger_lot_sqft:
       # 33.110.205.C.2: "In the R5 zone, a minimum of two dwelling units are
       # required on sites that are 10,000 square feet or larger in total site
@@ -6710,6 +7278,25 @@ zones:
     min_lot_sqft:
       value: 4200
       quote: "or/multnomah/_unincorporated/33.110.txt#L1451"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet

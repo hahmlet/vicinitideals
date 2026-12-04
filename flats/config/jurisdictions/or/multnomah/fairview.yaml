@@ -993,6 +993,221 @@ readings:
       read on every street, which TCC inherits, beside TCC's own front-parking ban
       (fairview.yaml#L1402-L1420,L2888-L2893).
     fingerprint: f3e9321d8cd6c248
+  "19.106.050.txt#19.106.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Fairview Village creek conservation easements; both card lines
+      allow 6 ft wooden fences and plantings in the outer 15 ft of the corridor, and the corridor
+      itself is carved by the overlay layer (fairview/19.106/19.106.050.txt#L11-L12,L18-L19;
+      fairview.yaml#L54-L72).
+    fingerprint: ea021fdaab505d26
+  "19.106.070.txt#19.106.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Natural-resource permit process; the line is a row of Table
+      19.106.070(A) saying which distance from a protection area needs a Type I boundary
+      verification. That is procedure, not a lot standard (fairview/19.106/19.106.070.txt#L5-L19).
+    fingerprint: a69abc9856e01280
+  "19.106.080.txt#19.106.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Table 19.106.080(A) gives riparian protection widths from creek
+      centrelines (80/55/40/35 ft each way); these are the corridors the overlay layer carves from
+      the NRL polygons and an 80 ft NHD buffer (fairview/19.106/19.106.080.txt#L17-L34;
+      pipeline.yaml#L1357-L1364,L1553).
+    fingerprint: 03d57bec30bd2224
+  "19.110.035.txt#19.110.035":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Fairview Village monument entry signs (face area, height, width,
+      base). The pod is not a sign, and section B only points to the zone chapters
+      (fairview/19.110/19.110.035.txt#L13-L38,L42).
+    fingerprint: c5ad287ee023fd5d
+  "19.13.030.txt#19.13.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Two "C" definitions. Constrained slope is used by no standard in
+      the stored Fairview text (grep of all fairview docs found it only here), and a cottage
+      cluster is detached cottages, another building type (fairview/19.13/19.13.030.txt#L32,L40).
+    fingerprint: 94f9cd2b3b040b39
+  "19.13.060.txt#19.13.060":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): Floor-area definitions: an exclusion for roofed porches, and a
+      worked FAR example. The real 0.7 FAR for residential zones is held as max_far
+      (fairview/19.13/19.13.060.txt#L41,L44; fairview.yaml#L1777).
+    fingerprint: f31f65f26a96a315
+  "19.13.190.txt#19.13.190":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): A definition of steep slopes (>30 percent). A grep of the
+      Fairview corpus finds it used only in the sensitive-lands definition and a pathway
+      impracticability clause, not in a lot standard (fairview/19.13/19.13.190.txt#L48).
+    fingerprint: 4aff222d8a876bc0
+  "19.130.040.txt#19.130.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Village Office development standards (55 ft height, 70 ft
+      towers, no setbacks). VO refuses the pod with no variant, and the figure is a ceiling far
+      above the pod (fairview/19.130/19.130.040.txt#L5; fairview.yaml#L3291-L3293).
+    fingerprint: b95598a3b2a50bde
+  "19.135.030.txt#19.135.030":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-mult (2026-12-04): VC/VMU development standards. VMU is RED on its required pitched
+      roof, so its lines move no colour. L78's 18 ft minimum facade height also binds VC, where
+      the one FLX lot can screen, and it is measured from street grade
+      (fairview/19.135/19.135.030.txt#L76-L78; fairview.yaml#L2991-L2999,L3616-L3635).
+    fingerprint: 64f94d2bdfd42b66
+  "19.140.010.txt#19.140.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Village pedestrian ways, required from subdivisions and
+      multi-unit (5+) developments. One line is a block-length trigger and the other is a fence
+      height (fairview/19.140/19.140.010.txt#L5,L13,L29).
+    fingerprint: ae9ff03ab2bf5662
+  "19.140.030.txt#19.140.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Village streets, with an alley right-of-way width for new alleys
+      and the vision clearance triangle. The 15 ft corner triangle that bars structures is already
+      held citywide in clear_vision (fairview/19.140/19.140.030.txt#L12,L31-L33;
+      fairview.yaml#L3704-L3713).
+    fingerprint: fe53355d6ff61da7
+  "19.164.030.txt#19.164.030":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Vehicle parking: a cap on compact stalls and EV conduit for
+      buildings of five or more units. The screen sizes standard 9 x 19 stalls, and the pod has
+      four units (fairview/19.164/19.164.030.txt#L161,L190; fairview.yaml#L1295-L1307).
+    fingerprint: 6a691612c0bc4da9
+  "19.165.025.txt#19.165.025":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Transportation improvements: intersection spacing, maximum block
+      lengths for subdivisions and new streets, and cul-de-sac length and unit caps. All of them
+      are street layout for whoever creates streets
+      (fairview/19.165/19.165.025.txt#L200,L217-L242,L297).
+    fingerprint: 496156cec6eee31a
+  "19.30.040.txt#19.30.040":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Quadplex design standards. The facade-element menu (pick two), a
+      driveway-approach option that only loosens, and a 3 ft pedestrian path to the street. None
+      takes buildable area or refuses a lot
+      (fairview/19.30/19.30.040.txt#L61-L85,L155-L163,L175-L183).
+    fingerprint: 3f512a9785c0cb0b
+  "19.30.060.txt#19.30.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Design standards for cottage clusters (the section title), so
+      every number here is for a housing type the screen does not place
+      (fairview/19.30/19.30.060.txt#L1-L4).
+    fingerprint: 38e77a28d4d84ce1
+  "19.65.050.txt#19.65.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): TCC block layout. It applies to land divisions and to
+      multi-building or multi-lot developments, and the line is the exception route (a 10 ft
+      mid-block path) that loosens the alley or parking-court standard
+      (fairview/19.65/19.65.050.txt#L7-L19,L46-L47).
+    fingerprint: dd91d2131a3376c0
+  "19.65.060.txt#19.65.060":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TCC height step-downs near residential zones, across streets,
+      and on bonus sites. Every step-down limit is 35 or 45 ft, and the pod is 20 ft, so no
+      condition can bind (fairview/19.65/19.65.060.txt#L23-L47; fairview.yaml#L2830-L2837).
+    fingerprint: 27779a42b0a6aee7
+  "19.65.070.txt#19.65.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TCC height bonuses and parking credits: elective options that
+      raise height or lower required parking, with a floor of one space per unit that the pod's
+      four stalls meet (fairview/19.65/19.65.070.txt#L5,L14-L20,L39-L71).
+    fingerprint: 905ee8506973c838
+  "19.70.040.txt#19.70.040":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Corridor Commercial states no maximum lot coverage or FAR. CC
+      refuses the pod at the use gate with no variant, and the line imposes nothing
+      (fairview/19.70/19.70.040.txt#L3; fairview.yaml#L1661-L1669).
+    fingerprint: 9ee6e45c72624b31
+  "19.70.050.txt#19.70.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): CC site layout and pedestrian access, for land divisions, site
+      design review and conditional uses in Corridor Commercial. CC refuses the pod with no
+      variant (fairview/19.70/19.70.050.txt#L8-L16; fairview.yaml#L1661-L1669).
+    fingerprint: cdbd81c0578364f2
+  "19.80.020.txt#19.80.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Light Industrial permitted uses: retail and wholesale floor area
+      caps. LI has no residential use and refuses the pod
+      (fairview/19.80/19.80.020.txt#L5-L7,L60-L62; fairview.yaml#L1627-L1634).
+    fingerprint: 998c0f840d6ec3a3
+  "19.80.030.txt#19.80.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Light Industrial setbacks (20 ft from a residential district).
+      LI refuses the pod at the use gate, so the abutting-residential condition is never reached
+      (fairview/19.80/19.80.030.txt#L12-L16; fairview.yaml#L1627-L1634).
+    fingerprint: a201eba5d018455c
+  "19.80.040.txt#19.80.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Light Industrial maximum lot coverage of 85 percent (buildings
+      plus paving). LI refuses the pod, so no screened lot is measured against it
+      (fairview/19.80/19.80.040.txt#L3-L4; fairview.yaml#L1627-L1634).
+    fingerprint: 43790f79efb7241c
+  "19.85.040.txt#19.85.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): General Industrial maximum lot coverage of 85 percent. GI admits
+      only a caretaker unit and refuses the pod (fairview/19.85/19.85.040.txt#L3;
+      fairview.yaml#L1643-L1651).
+    fingerprint: 893968339cb23c27
+  "19.85.060.txt#19.85.060":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): General Industrial building height (45 ft, 55 ft by CUP, and
+      stacks). GI refuses the pod, and every figure is a ceiling above it
+      (fairview/19.85/19.85.060.txt#L7-L13; fairview.yaml#L1649-L1651).
+    fingerprint: df1f4679bf9eae37
+  "19.85.070.txt#19.85.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): GI special standards for Columbia River uses north of Marine
+      Drive: 90 percent coverage, 60/70 ft height, stacks. GI refuses the pod
+      (fairview/19.85/19.85.070.txt#L60-L80; fairview.yaml#L1649-L1651).
+    fingerprint: 7915cf3553ce7ab2
 crossrefs:
   "19.170":
     outcome: other_path

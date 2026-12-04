@@ -640,18 +640,26 @@ readings:
     fingerprint: 798bd5e260b8a2f1
   "7.land-divisions.txt#7.050":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      new-cards (2026-12-04): TDC 7.050 land-division criteria; they reach the pod only in the
-      four-unit-lot form (8.130.B.1.b.iii, 8.020.D.4 "subject to applicable subdivision
-      standards", or/multnomah/troutdale/8/8.020.txt#L30). Most lines are new-street, block,
-      drainage or flag-lot design. Private drive widths are already held at 20/12. One gap:
-      7.050.C.1.d says a double-frontage lot gets a 10 ft easement with "no right of access to the
-      abutting arterial" (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city
-      rule naming the access street on a through lot (ruling 2026-09-30-through-lots). The yaml
-      has corner_access_street any and holds no arterial rule, so on unit lots the screen could
-      draw the drive off the arterial.
-    fingerprint: 4963beb8a7c0e8c3
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: 7.050.C.1.d's no access to the
+      abutting arterial on a double-frontage lot (#L199-L203) is now held: corner_access_street
+      lowest_class on [unit_lots, through_lot]. Left: accessway widths 20 and 10 ft (L231-L232,
+      L240) and the 15 ft flag accessway frontage (L236), held as the 20/12 private drive widths
+      or a land-division form the existing lot does not take; L262 and L315 are new-street and
+      block-spacing design for a subdivision. Earlier (missed/encode): new-cards (2026-12-04): TDC
+      7.050 land-division criteria; they reach the pod only in the four-unit-lot form
+      (8.130.B.1.b.iii, 8.020.D.4 "subject to applicable subdivision standards",
+      or/multnomah/troutdale/8/8.020.txt#L30). Most lines are new-street, block, drainage or
+      flag-lot design. Private drive widths are already held at 20/12. One gap: 7.050.C.1.d says a
+      double-frontage lot gets a 10 ft easement with "no right of access to the abutting arterial"
+      (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city rule naming the
+      access street on a through lot (ruling 2026-09-30-through-lots). The yaml has
+      corner_access_street any and holds no arterial rule, so on unit lots the screen could draw
+      the drive off the arterial. ENCODED 2026-12-04 (oldcards-mult): corner_access_street
+      lowest_class on [unit_lots, through_lot] (and on the one-lot form by 8.120.C.5.c.i,
+      8/8.120.txt#L71); no class map, so a through lot holds THROUGH-ACCESS-BACK-STREET.
+    fingerprint: 949aa35c42875d0c
   "7.land-divisions.txt#7.080":
     queue: nofield
     outcome: other_stage
@@ -726,6 +734,250 @@ readings:
       adding more than half an acre of new surface parking. The pod's four-stall court and drive
       are far below that (or/multnomah/troutdale/9/9.060.txt#L14,L21).
     fingerprint: 93ea74f79da0892e
+  "1.020.txt#1.020":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Troutdale definitions; each number defines a measuring method or
+      another thing (fence, cottage cluster, food cart, story, windscreen); none changes a held
+      number; FAR appears nowhere outside definitions (grep of troutdale docs; 1/1.020.txt#L243).
+    fingerprint: 1c963210b4041873
+  "1.030.txt#1.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): Airport imaginary surface definitions; the binding rule is
+      4.114.A, already held as drawn_areas airport_surface on max_height_ft (troutdale.yaml
+      L3650-L3692, ruling 2026-11-30-troutdale-ttd-visual-runway; 1/1.030.txt#L18,L32).
+    fingerprint: cab42dacf0a81cc3
+  "1.040.txt#1.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): Flood management definitions (crawl space, recreational vehicle,
+      substantial damage); they define terms used by Chapter 14, not dimensions of the pod or the
+      lot (1/1.040.txt#L35,L268,L325).
+    fingerprint: bc5d168f85dbcfd2
+  "3.111.txt#3.111":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): LDR-1 purpose statement; "lot sizes typically ten thousand"
+      describes intent, the minimum lot size is set in the district table already encoded
+      (3/3.111.txt#L3).
+    fingerprint: d32eae827868ac78
+  "3.112.txt#3.112":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): LDR-2 purpose statement; "typically between seven thousand ...
+      to ten thousand" is intent, not a minimum lot size (3/3.112.txt#L3).
+    fingerprint: 2649a7f2a942c579
+  "3.235.txt#3.235":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): Mixed-use setback-for-height trade: setbacks "may be reduced" up
+      to 5 ft at 2 ft of height per foot; an optional relaxation the conservative default
+      declines, base setbacks stay encoded (3/3.235.txt#L36-L42).
+    fingerprint: beb46be80eb0e142
+  "3.325.txt#3.325":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Commercial additional requirements: marijuana and major
+      entertainment business separations; buffers on other uses away from residential land, not on
+      dwellings (3/3.325.txt#L3,L9).
+    fingerprint: 18897eba20580920
+  "3.330.txt#3.330":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Dimensional table for CC and GC commercial zones; Troutdale
+      refuses a quadplex in both ("Other residential uses N", troutdale.yaml L1671-L1692), so the
+      table never reaches the pod (3/3.330.txt#L4).
+    fingerprint: 715c129aaaec574a
+  "3.430.txt#3.430":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Industrial dimensional standards for IP, LI and GI; all three
+      refuse a quadplex (troutdale.yaml L1693-L1725), so none of these values reaches the pod
+      (3/3.430.txt#L1,L5).
+    fingerprint: 35b2e943c84d0af0
+  "3.440.txt#3.440":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Industrial-district additional requirements: commercial floor
+      caps, marijuana buffers, seating and convenience store limits; all reach non-residential
+      uses in industrial zones (3/3.440.txt#L9-L36).
+    fingerprint: bd09e80b26dc0236
+  "5.020.yard-exceptions.txt#5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Troutdale 5.020.B.5: windscreens may extend into a required
+      front yard; an allowance for a fence-like structure the pod does not build
+      (5.020.yard-exceptions.txt#L23-L24).
+    fingerprint: a6a00f8e0b0e028d
+  "5.020.yard-exceptions.txt#5.020":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-mult (2026-12-04): Card lines are projection allowances, but 5.020.A Established
+      Building Lines can raise the front yard to the neighbours' average; Troutdale holds no
+      front_yard_averaging (grep troutdale.yaml) (5.020.yard-exceptions.txt#L2-L6).
+    fingerprint: 72f6c245fec28cdb
+  "8.040.txt#8.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Transit facilities: entrance and 50/20 ft maximum setback apply
+      to commercial, community service and large industrial development; 8.040.A names
+      multiple-family (5+ units, 1/1.020.txt#L170), not a quadplex (8/8.040.txt#L3,L10).
+    fingerprint: 28ac3420bfcfa0be
+  "8.060.txt#8.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Landscaping minimums and plant specs; 8.120.B.1.b voids minimum
+      landscape area for quadplexes and 8.130 for townhouses; recreation area starts above five
+      units (8/8.120.txt#L13, 8/8.130.txt#L20-L22).
+    fingerprint: d14adeca431ceb99
+  "8.120.txt#8.120":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Triplex/quadplex standards: zone-band parking (pod always parks
+      4), on-street credit, approach widths (32 ft held) and entrance angle (45 held); nothing
+      unheld can fail the pod (troutdale.yaml L962-L976, L1176, L910).
+    fingerprint: 2a6cb2dbc1a6d424
+  "8.130.txt#8.130":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.130 townhouse standards reach the pod's four-unit-lot
+      path; entry rules held (entrance_faces_street, 45 deg), parking branch b held as unit_lots
+      variants, the rest is the design menu or garage
+      (or/multnomah/troutdale/8/8.130.txt#L48-L92).
+    fingerprint: 366cba9920c724e8
+  "8.140.txt#8.140":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.140 cottage cluster projects, a separate use row with its
+      own standards (3/3.120.txt#L19; or/multnomah/troutdale/8/8.140.txt#L1,L13); the pod is a
+      quadplex or townhouses, never a cottage cluster.
+    fingerprint: d3a3c72efa8ad70a
+  "8.150.txt#8.150":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.150 multi-family projects; Troutdale's multi-family is
+      five or more units (1/1.020.txt#L170), a quadplex is its own 8.120 row
+      (3/3.120.txt#L17-L20), so nothing here reaches the pod
+      (or/multnomah/troutdale/8/8.150.txt#L1).
+    fingerprint: 9df5bacf651ce2e8
+  "8.160.txt#8.160":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.160 manufactured home parks: a one-acre park of rented
+      spaces for HUD-code homes (or/multnomah/troutdale/8/8.160.txt#L1-L23); none of its geometry
+      is a standard on the pod's existing lot.
+    fingerprint: 13dd6bf9ac240086
+  "8.165.txt#8.165":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.165 manufactured home dwellings; a manufactured home is a
+      chassis-built HUD-insignia unit (1/1.020.txt#L390-L391), not the pod, so its pitched-roof
+      rule never reaches it (or/multnomah/troutdale/8/8.165.txt#L14-L15).
+    fingerprint: 5e9fedb67fa0cde7
+  "8.170.txt#8.170":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.170 accessory dwelling units, subordinate to a primary
+      single-family dwelling (or/multnomah/troutdale/8/8.170.txt#L3); the pod is four primary
+      units, never an ADU.
+    fingerprint: 6a5ada867e54be21
+  "8.180.txt#8.180":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.180 shared dwellings, a unit with five or more rented
+      bedrooms, counted as multi-family (1/1.020.txt#L175-L177;
+      or/multnomah/troutdale/8/8.180.txt#L1-L11); not the pod.
+    fingerprint: 113b459b307c06e6
+  "8.230.txt#8.230":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.230.D.1 MU-3 office uses of 15,000 sf or less in
+      multi-storey structures (or/multnomah/troutdale/8/8.230.txt#L9-L10); a use standard for
+      offices, not the pod. The 25 ft middle-housing floor (L3) is held at troutdale.yaml#L2132.
+    fingerprint: 7ef159b9479d91f5
+  "8.510.txt#8.510":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-mult (2026-12-04): TDC 8.510 257th Avenue corridor (Stark to Sturges): 9 ft
+      sidewalk, 5 ft landscaped area beside it, fence limits, street trees
+      (or/multnomah/troutdale/8/8.510.txt#L8-L20); the 5 ft strip could sit on the lot where the
+      setback is 0.
+    fingerprint: 998e13babb0f8654
+  "9.010.txt#9.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.010 parking counts; the quadplex rows are held
+      (troutdale.yaml#L976-L1000); the uncited lines are off-site relaxations, the table preamble,
+      the cottage cluster row and non-residential rows
+      (or/multnomah/troutdale/9/9.010.txt#L5-L88).
+    fingerprint: ee5de322b037a638
+  "9.040.txt#9.040":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.040 reductions of required parking (transit, amenity
+      space, on-street credit) are optional loosenings the conservative screen declines
+      (or/multnomah/troutdale/9/9.040.txt#L1-L14; troutdale.yaml#L1423-L1427); they never tighten
+      the pod.
+    fingerprint: 4acef530a360b93d
+  "9.090.txt#9.090":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.090 bicycle parking binds multi-family, industrial,
+      commercial and community service uses (or/multnomah/troutdale/9/9.090.txt#L2); a quadplex or
+      townhouse is not multi-family (1/1.020.txt#L170,L172).
+    fingerprint: af4cd52a9398c899
+  "9.095.txt#9.095":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.095.C screen opacity for parking in industrial districts
+      (or/multnomah/troutdale/9/9.095.txt#L7-L8); a screen's look, in districts that refuse the
+      pod; 9.095.A and D are held (troutdale.yaml#L1299-L1309).
+    fingerprint: f7e63c520247e769
+  "9.115.txt#9.115":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.115 parking geometry; the standard 9 x 18 stall and 25 ft
+      aisle are held (troutdale.yaml#L1106-L1129); compact, parallel and angled options are
+      elective loosenings (or/multnomah/troutdale/9/9.115.txt#L9-L24).
+    fingerprint: 2371daee5df10123
+  "9.120.txt#9.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TDC 9.120 loading spaces for commercial and industrial buildings
+      of 5,000 sf and up (or/multnomah/troutdale/9/9.120.txt#L3-L11); the pod is housing of about
+      4,000 sf.
+    fingerprint: 98b49cecae8f267c
 crossrefs:
 
   # --- the conditional use chapter, which is not the pod''s path -----------
@@ -1326,25 +1578,52 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1813
     retrieved: '2026-08-29'
     quote: "or/multnomah/troutdale/1.020.definitions.txt#L876-L877"
+  # TDC 5.020.A (oldcards-mult, 2026-12-04): "If a previous building line has
+  # been established, the minimum front yard for interior lots shall be the
+  # average of the setbacks of the main structures on abutting lots on either
+  # side" (5.020.yard-exceptions.txt#L2-L6), every zone, corner lots left out.
+  # The neighbours' setbacks are not measured. Held as Wilsonville's twin rule
+  # is (ruling 2026-11-30-wilsonville-front-yard-averaging-flag): the flag
+  # FRONT-YARD-AVERAGING, no colour moved. That ruling is scoped to
+  # Wilsonville; whether Troutdale's lots should instead be YELLOW is a
+  # question for Steph (hand-off). The flag only adds a warning.
+  front_yard_averaging:
+    value: true
+    cite: "TDC 5.020.A, Established Building Lines: the minimum front yard for interior lots is the average of the setbacks of the main structures on abutting lots on either side"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-04'
+    quote: "or/multnomah/troutdale/5.020.yard-exceptions.txt#L2-L6"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
   # with the lowest functional classification (which nothing measures yet, so
   # a drawing treats it as `any` and says so), `any` names none.
   #
-  # On one lot Troutdale names no street: 8.120.C.5 governs the approach width
-  # and nothing in the store sends a multi-frontage lot to one street
-  # (whole-document grep of the Troutdale folder for lowest or lower
-  # classification, 2026-09-19: nothing). On four lots 8.130.C.4.b.ii: a
+  # On one lot (the quadplex) 8.120.C.5.c.i names the street: a lot with
+  # more than one frontage "must access the street with the lowest
+  # transportation classification for vehicle traffic" (8/8.120.txt#L71;
+  # the 2026-09-19 grep that found nothing predates the stored 8.120 text,
+  # oldcards-mult 2026-12-04). No street-class map serves Troutdale, so the
+  # rank is unread: a corner lot is screened both ways and a through lot is
+  # held THROUGH-ACCESS-BACK-STREET (ruling 2026-09-30-through-lots, the
+  # unmeasured fact conservatively). On four lots 8.130.C.4.b.ii: a
   # townhouse project with a corner lot "shall take access from a single
-  # driveway approach on the side of the corner lot".
+  # driveway approach on the side of the corner lot". A through lot on four
+  # lots is a double-frontage lot of 7.050.C.1.d, with "no right of access
+  # to the abutting arterial street" (7.land-divisions.txt#L199-L203); with
+  # no class read, the drive is sent to the lower-class street, which is
+  # never the arterial where one end is one.
   corner_access_street:
-    value: any
-    cite: TDC 8.120.C.5, Driveway Approach, which sizes the approach and names no street
+    value: lowest_class
+    cite: TDC 8.120.C.5.c.i, lots or parcels with more than one frontage must access the street with the lowest transportation classification for vehicle traffic
     url: https://api.municode.com/PublicationPdfDownload/1813
-    retrieved: '2026-08-29'
-    quote: "or/multnomah/troutdale/8/8.120.txt#L65-L66"
+    retrieved: '2026-12-04'
+    quote: "or/multnomah/troutdale/8/8.120.txt#L71"
     variants:
+      - value: lowest_class
+        when: [unit_lots, through_lot]
+        cite: TDC 7.050.C.1.d, a lot both fronting and backing to a street gets a screened easement across which there is no right of access to the abutting arterial street
+        quote: "or/multnomah/troutdale/7.land-divisions.txt#L199-L203"
       - value: side
         when: [unit_lots]
         cite: TDC 8.130.C.4.b.ii, a townhouse project that includes a corner lot takes access from a single driveway approach on the side of the corner lot
