@@ -490,6 +490,1369 @@ readings:
       to (ruling 2026-10-14-unchecked-design-details)
       (or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L193).
     fingerprint: fa2c6694392278af
+  "cdc.409.private-streets.txt#409":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Private street improvement tables, sidewalks and rural driveways;
+      the pod builds no street, its drive is a parking aisle, middle housing on a private street
+      needs only fire/drainage/easement evidence, the alley 16 ft is held, and 409-5 is outside
+      the UGB; or/washington/_unincorporated/cdc.409.private-streets.txt#L16-L44, #L84-L341;
+      _unincorporated.yaml#L1889-L1936, #L2005-L2016; rulings.yaml 2026-09-30-private-roads;
+      rulings.yaml 2026-11-28-private-drive-is-the-street-for-doors
+    fingerprint: 7d1b3358f495755c
+  "501-8.txt#501-8":
+    queue: missed
+    outcome: encode
+    note: >-
+      old-cards (2026-12-04): 501-8.1 B(1)(d) and B(3) put middle housing site access under
+      501-8.5 F intersectional sight distance: 10 x road speed along the crossroad (250-550 ft at
+      25-55 mph), eye 15 ft back from the pavement edge, eye 3.5 ft and object 4.25 ft; encode as
+      clear_vision.driveway (wedge, as Clackamas) for all urban unincorporated zones; dedication,
+      spacing and corner access already held; or/washington/_unincorporated/501/501-8.txt#L23-L39,
+      #L349-L383; _unincorporated.yaml#L6215-L6227, #L2037-L2066, #L2333-L2356
+    fingerprint: 375fb2e5ce34e8d8
+  "501-2.txt#501-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Applicability exemptions for one single detached dwelling and small
+      structures; middle housing is covered separately by 501-2.6 B(3);
+      or/washington/_unincorporated/501/501-2.txt#L9-L53, #L144;
+      or/washington/_unincorporated/501/501-2.txt#L39-L50
+    fingerprint: 9c06f6bb62ba65a2
+  "cdc.106.definitions.txt#106":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Definitions only (airport surfaces, flood terms, cottage, common
+      wall, markets, stores, riparian, signs); none sets a standard; airport overlay 419-7 is
+      noted not encoded, flood and riparian held as overlays;
+      or/washington/_unincorporated/cdc.106.definitions.txt#L58-L997;
+      _unincorporated.yaml#L2112-L2113
+    fingerprint: 14036b4ada4a4ad3
+  "501-10.txt#501-10":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): North Bethany access and interim bicycle/pedestrian connections;
+      neighborhood-route spacing yields to interim access, and the 28 ft and 1,450/2,900 ft
+      interim connections are 501-10.2 E-F, not applied to housing;
+      or/washington/_unincorporated/501/501-10.txt#L18-L89;
+      or/washington/_unincorporated/501/501-8.txt#L333-L335
+    fingerprint: 65b1824692c013fa
+  "cdc.379.mineral-aggregate-overlay.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): District B within 1,000 ft of District A aggregate sites takes a
+      Type II review that may add conditions; held as GREEN with CLEAR-OBJECTIVE flag as before;
+      or/washington/_unincorporated/cdc.379.mineral-aggregate-overlay.txt#L41;
+      _unincorporated.yaml#L1475-L1486; rulings.yaml 2026-10-15-clear-objective-green-flag
+    fingerprint: bdd0efe80d5af4c7
+  "cdc.380.convenient-access-transit.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Transit access standards apply only to new retail, office and
+      institutional buildings near major transit stops; the pod is residential;
+      or/washington/_unincorporated/cdc.380.convenient-access-transit.txt#L24-L87;
+      or/washington/_unincorporated/cdc.380.convenient-access-transit.txt#L26-L29;
+      _unincorporated.yaml#L1487-L1489
+    fingerprint: e02da219431039a8
+  "cdc.407.landscape-design.txt#":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Landscape percentages for commercial, industrial and institutional
+      development and additions; middle housing has no minimum;
+      or/washington/_unincorporated/cdc.407.landscape-design.txt#L27-L28, #L40-L56
+    fingerprint: 521e2dafd2787f7c
+  "cdc.409.private-streets.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Applicability trigger for private streets longer than 100 ft; the
+      pod builds no street and middle housing on a private street needs only
+      fire/drainage/easement evidence;
+      or/washington/_unincorporated/cdc.409.private-streets.txt#L10, #L25-L34;
+      _unincorporated.yaml#L1889-L1916; rulings.yaml 2026-09-30-private-roads
+    fingerprint: 26a007f9fc967cf9
+  "cdc.410.grading-drainage.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Grading plan map scale and contour intervals; application contents,
+      not a standard; slope is held by bands;
+      or/washington/_unincorporated/cdc.410.grading-drainage.txt#L37-L55;
+      _unincorporated.yaml#L1490-L1493; rulings.yaml 2026-10-04-slope-grade-bands
+    fingerprint: 8b1e23ad1579122b
+  "cdc.410.grading-drainage.txt#410":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Grading plan contents, erosion triggers, ditch depth on private
+      streets, engineer certification, seeding, cut/fill rounding and landslide geotech reports;
+      procedure, not lot standards; slope and landslide held by rulings;
+      or/washington/_unincorporated/cdc.410.grading-drainage.txt#L67-L416;
+      _unincorporated.yaml#L1490-L1493; rulings.yaml 2026-10-04-slope-grade-bands; rulings.yaml
+      2026-11-28-washington-landslide-yellow-note
+    fingerprint: b31e05c4894e7d33
+  "cdc.421.floodplain-drainage-hazard.txt#421":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Floodplain and drainage hazard construction, delineation, bank and
+      manufactured-dwelling standards; the pod is not a listed use in a flood area, which is
+      carved RED where it cannot fit clear and YELLOW where it can, drainage hazard held by note;
+      or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L140-L827; rulings.yaml
+      2026-11-28-washington-flood-area-red; rulings.yaml
+      2026-11-29-washington-drainage-hazard-yellow-note
+    fingerprint: 929cf9021c47354e
+  "community-plan.cedar-hills-cedar-mill.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      old-cards (2026-12-04): Cedar Hills - Cedar Mill plan read around every flagged line; the
+      yaml holds this plan's design elements in its community-plan comment block
+      (_unincorporated.yaml L2130-L2295: ASC 6, 8, Willow Creek DE 3, ASC 2/7/8 review) but not
+      ASC 12's road widths. Missed: ASC 12 sets ROW 98 ft 'for land development actions' on Murray
+      Road (Sherry-Cornell), Barnes Road (Saltzman to ~2,000 ft SE) and Cornell Road (Dale-143rd),
+      i.e. row_to_centerline_named_ft 49 on those segments, stricter than
+      row_to_centerline_arterial_ft 45, for R-5, R-6, R-9, R-15, R-24, R-25+ and
+      TO:R9-12/12-18/18-24 lots fronting them (CDC 300-1 makes ASCs bind all development;
+      Springville 53 ft precedent, pending Steph; which lots front the segments needs the street
+      geometry). Held: 90/86 ft ROW (45 held) and the 4 ft ROW setbacks (front yards 10-15 ft).
+      The rest is frontage works, refused zones (TO:RC, OC, CBD, NC), master plans, Bonny Slope
+      greenways, map tables.
+      or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L873-L874,
+      L887-L889, L898-L899, L976-L980, L1010-L1016; cdc.300.introduction.txt#L7-L14;
+      _unincorporated.yaml L2353-L2356; rulings.yaml 2026-11-30-north-bethany-springville-53ft
+    fingerprint: 4dc734adfbe00431
+  "community-plan.bethany.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Bethany Chapter 1 flagged lines are map scales and legends, the 1980
+      land-use table, the NC site's 300 ft entrance, ASC 1A's Parcels 1-2 plaza, passage and
+      facade rules (ASC 1A Type III held GREEN with CLEAR-OBJECTIVE, ASC 1 flagged, yaml
+      L2147-L2152) and Arbor Oaks' area-wide affordable share (an area-wide condition the yaml
+      passes, L2143-L2145); none binds a by-right pod on an existing lot.
+      or/washington/_unincorporated/community-plan.bethany.txt#L812-L816, L1047-L1143,
+      L1242-L1270, L1428-L1452; _unincorporated.yaml L2130-L2152
+    fingerprint: 8e9c44edf978e463
+  "community-plan.sherwood.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Sherwood plan flagged lines are subarea designation densities (units
+      per acre narrative), a slope description, the land-use table and design element 1's
+      pedestrian access to transit for 10-15 u/ac housing, which the yaml leaves as a design
+      detail; the plan's binding ASC 2 review is already held (washington_plan_review, yaml
+      L2272-L2274). or/washington/_unincorporated/community-plan.sherwood.txt#L336-L342,
+      L585-L725, L853-L874; _unincorporated.yaml L2268-L2285; rulings.yaml
+      2026-10-14-unchecked-design-details
+    fingerprint: e7679284a1f0f8d3
+  "community-plan.east-hillsboro.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): East Hillsboro plan flagged lines are the city/county plan-map
+      equivalence narrative, ASC 3's designation density and the land-use table; the plan's
+      binding rules (Reedville and TV Highway subareas' Hillsboro standards, ASC 3 site plan) are
+      already held in the yaml.
+      or/washington/_unincorporated/community-plan.east-hillsboro.txt#L355-L362, L883-L887,
+      L1027-L1051; _unincorporated.yaml L2261-L2272; rulings.yaml
+      2026-10-31-east-hillsboro-city-standards-are-an-overlay
+    fingerprint: c7c5c2974a758636
+  "community-plan.aloha-reedville-cooper-mountain.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      old-cards (2026-12-04): Every flagged line is plan narrative (densities, elevation, 1980
+      acreage table), a definition, the non-residential TV Highway access items, or a refused zone
+      (ASC 6 OC height, NC sign). Two binding design elements around them are not encoded: (1)
+      ASCs 4, 5, 7 and 8 apply General Design Element 17 'strictly' -- a site plan for the lot and
+      all abutting lots proving no abutting lot is precluded at maximum density -- on R-15/R-24
+      lots; the identical East Hillsboro ASC 3 rule is GREEN with CLEAR-OBJECTIVE in
+      washington_plan_review, but no Aloha ASC is drawn there (flag only, no colour change); (2)
+      Cooper Mountain design element 4, mandatory master planning - planned development with a 15%
+      public open space dedication on 1S1 30C T.L. 100, not drawn; check whether that lot is still
+      unincorporated residential. TV Highway item 5 is left unclear (study-placed access, flag at
+      most).
+      or/washington/_unincorporated/community-plan.aloha-reedville-cooper-mountain.txt#L695-L703,
+      L1082-L1088, L1099-L1103, L1214-L1216, L1300-L1304, L963-L969;
+      flats/config/jurisdictions/or/washington/_unincorporated.yaml#L2218-L2219, L2270-L2271,
+      L6038-L6049
+    fingerprint: 530e3b05cc94a25e
+  "community-plan.bull-mountain.txt#":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): Nothing new. The density lines are plan-designation narrative and
+      the tail is the 1980 acreage table; the binding pieces are already held: hillside techniques
+      over 20% slope sit under the slope screen's stricter 15% line, ASC 8's master planning -
+      planned development is GREEN with CLEAR-OBJECTIVE on its lots, and the
+      530/1,800/200/330/100/400 ft figures are the Local Street Connectivity review standards held
+      on the mapped lands.
+      or/washington/_unincorporated/community-plan.bull-mountain.txt#L736-L742, L1002-L1007,
+      L1136-L1200; flats/config/jurisdictions/or/washington/_unincorporated.yaml#L2183-L2192,
+      L2235-L2236; flats/config/slope.yaml#L38-L43
+    fingerprint: de1904a679d4bd00
+  "community-plan.sunset-west.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Nothing for the pod. The flagged figures are housing statistics, the
+      industrial/office mix of past approvals, ASC 8's master-plan consent in TO:RC and the Nike
+      campus heights in TO:EMP (both zones refuse the pod), a station-area density narrative, and
+      the 1980 acreage table. Sunset West's binding pod rules (ASC 3 Cornell access, master-plan
+      ASCs 2, 3, 7, connectivity lands) are already drawn.
+      or/washington/_unincorporated/community-plan.sunset-west.txt#L402-L406, L894-L906,
+      L959-L982, L1073-L1080;
+      flats/config/jurisdictions/or/washington/_unincorporated.yaml#L2213-L2214, L2292-L2294,
+      L5143-L5164
+    fingerprint: 87d97976d808ce5e
+  "community-plan.raleigh-hills-garden-home.txt#":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): Nothing new. L373 is an elevation in the natural-features narrative
+      and L1347-L1368 the 1980 acreage table; L1136's 40 units an acre caps the one R-25+ site of
+      ASC L above anything four units reach, and its Type III review is already GREEN with
+      CLEAR-OBJECTIVE in washington_plan_review.
+      or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L371-L373,
+      L1134-L1137, L1344-L1368;
+      flats/config/jurisdictions/or/washington/_unincorporated.yaml#L2185-L2187, L6038-L6049
+    fingerprint: 17c64b55df6b5a93
+  "community-plan.metzger-progress.txt#":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): No standard on any flagged line: L359 and L362 are the
+      natural-features narrative (elevation, slopes over 20%) and L883-L904 are rows of the 1980
+      planned land-use acreage table. Metzger's binding plan rules (ASC 1 and 2 access bars,
+      review ASCs, connectivity lands) are already drawn.
+      or/washington/_unincorporated/community-plan.metzger-progress.txt#L357-L365, L880-L904;
+      flats/config/jurisdictions/or/washington/_unincorporated.yaml#L2250-L2260, L2267-L2270
+    fingerprint: cc9d4e3f544dbe2d
+  "302-2.txt#302-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 302-2 R-5 Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 16,500 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-5 type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/302/302-2.txt#L43-L55; _unincorporated.yaml#L2333-L2357,
+      _unincorporated.yaml#L2369-L2373
+    fingerprint: 48792542fc950d86
+  "302-3.txt#302-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 302-3 R-5 Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 16,500 sq ft gate or short of the right-of-way) is held as the R-5 Type I gates,
+      YELLOW past them; or/washington/_unincorporated/302/302-3.txt#L32-L37;
+      _unincorporated.yaml#L2369-L2378
+    fingerprint: 0a6d68e19f094397
+  "302-4.txt#302-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 302-4 R-5 Type III use list; the one flagged line is the 100 ft
+      ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/302/302-4.txt#L1-L16
+    fingerprint: 6604d8ec102f680e
+  "303-2.txt#303-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 303-2 R-6 Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 13,100 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-6 type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/303/303-2.txt#L43-L55; _unincorporated.yaml#L2684-L2702,
+      _unincorporated.yaml#L2715-L2719
+    fingerprint: 010db2309551a901
+  "303-3.txt#303-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 303-3 R-6 Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 13,100 sq ft gate or short of the right-of-way) is held as the R-6 Type I gates,
+      YELLOW past them; or/washington/_unincorporated/303/303-3.txt#L37-L43;
+      _unincorporated.yaml#L2715-L2724
+    fingerprint: 9c43b43f817bdf61
+  "303-4.txt#303-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 303-4 R-6 Type III use list; the one flagged line is the 100 ft
+      ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/303/303-4.txt#L1-L16
+    fingerprint: ce11e02fd57a61af
+  "304-2.txt#304-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 304-2 R-9 Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 10,000 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-9 type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/304/304-2.txt#L44-L58; _unincorporated.yaml#L2867-L2885,
+      _unincorporated.yaml#L2899-L2903
+    fingerprint: 693a02b676eedc8d
+  "304-3.txt#304-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 304-3 R-9 Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 10,000 sq ft gate or short of the right-of-way) is held as the R-9 Type I gates,
+      YELLOW past them; or/washington/_unincorporated/304/304-3.txt#L37-L43;
+      _unincorporated.yaml#L2899-L2913
+    fingerprint: ea0b1f245352b8bf
+  "304-4.txt#304-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 304-4 R-9 Type III use list; the one flagged line is the 100 ft
+      ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/304/304-4.txt#L1-L16
+    fingerprint: 50442983612c6dc0
+  "304-8.txt#304-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 304-8 R-9 building facade garage-frontage rules; "Middle Housing
+      is not subject" to them and every figure is a garage share, garage recess or a window
+      condition of the double-garage option, and the pod has no garage;
+      or/washington/_unincorporated/304/304-8.txt#L2-L12; rulings.yaml
+      2026-09-08-pod-has-no-garage
+    fingerprint: 6e30ad2b8cf7480b
+  "305-1.txt#305-1":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 305-1 R-15 intent and purpose; the density range is plan
+      narrative and excepts Middle Housing, and the yaml holds R-15 max_density_du_per_acre exempt
+      for the pod; or/washington/_unincorporated/305/305-1.txt#L3;
+      _unincorporated.yaml#L3102-L3107
+    fingerprint: b136d05464296c98
+  "305-2.txt#305-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 305-2 R-15 Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 10,000 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-15 type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/305/305-2.txt#L45-L58; _unincorporated.yaml#L3052-L3070,
+      _unincorporated.yaml#L3083-L3087
+    fingerprint: c03ed2dd781ba4b0
+  "305-3.txt#305-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 305-3 R-15 Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 10,000 sq ft gate or short of the right-of-way) is held as the R-15 Type I gates,
+      YELLOW past them; or/washington/_unincorporated/305/305-3.txt#L36-L42;
+      _unincorporated.yaml#L3083-L3097
+    fingerprint: 99f9e5922d7577a6
+  "305-4.txt#305-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 305-4 R-15 Type III use list; the one flagged line is the 100 ft
+      ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/305/305-4.txt#L1-L12
+    fingerprint: 4382f6935e8c0c46
+  "305-8.txt#305-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 305-8 R-15 building facade garage-frontage rules; "Middle
+      Housing is not subject" to them and every figure is a garage share, garage recess or a
+      window condition of the double-garage option, and the pod has no garage;
+      or/washington/_unincorporated/305/305-8.txt#L2-L12; rulings.yaml
+      2026-09-08-pod-has-no-garage
+    fingerprint: 0a6634f0a9bb914b
+  "306-1.txt#306-1":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 306-1 R-24 intent and purpose; the density range is plan
+      narrative and excepts Middle Housing, and the yaml holds R-24 max_density_du_per_acre exempt
+      for the pod; or/washington/_unincorporated/306/306-1.txt#L3;
+      _unincorporated.yaml#L3290-L3296
+    fingerprint: 4c6381a64b0343e2
+  "306-2.txt#306-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 306-2 R-24 Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 10,000 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-24 type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/306/306-2.txt#L44-L57; _unincorporated.yaml#L3240-L3258,
+      _unincorporated.yaml#L3271-L3275
+    fingerprint: db73e8423fdbfc1f
+  "306-3.txt#306-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 306-3 R-24 Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 10,000 sq ft gate or short of the right-of-way) is held as the R-24 Type I gates,
+      YELLOW past them; or/washington/_unincorporated/306/306-3.txt#L32-L38;
+      _unincorporated.yaml#L3271-L3285
+    fingerprint: c3c3b20499d7c37b
+  "306-4.txt#306-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 306-4 R-24 Type III use list; the one flagged line is the 100 ft
+      ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/306/306-4.txt#L1-L11
+    fingerprint: 2f8f2c9b4a77356c
+  "306-8.txt#306-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 306-8 R-24 building facade garage-frontage rules; "Middle
+      Housing is not subject" to them and every figure is a garage share, garage recess or a
+      window condition of the double-garage option, and the pod has no garage;
+      or/washington/_unincorporated/306/306-8.txt#L2-L11; rulings.yaml
+      2026-09-08-pod-has-no-garage
+    fingerprint: d89231e296265230
+  "307-1.txt#307-1":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 307-1 R-25+ intent and purpose; the density range is plan
+      narrative and excepts Middle Housing, and the yaml holds R-25+ max_density_du_per_acre
+      exempt for the pod; or/washington/_unincorporated/307/307-1.txt#L2;
+      _unincorporated.yaml#L3649-L3655
+    fingerprint: b4d8e5a324f52d9c
+  "307-2.txt#307-2":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 307-2 R-25+ Type I use list; every flagged line is a single
+      detached dwelling, house expansion, manufactured home or telecom tower row, and the figures
+      the pod's own Middle Housing row prints (the 10,000 sq ft gate and 25/30/37/45 ft to
+      centerline) are already held as R-25+ type_i_max_buildable_sqft and row_to_centerline_*;
+      or/washington/_unincorporated/307/307-2.txt#L44-L57; _unincorporated.yaml#L3596-L3617,
+      _unincorporated.yaml#L3630-L3634
+    fingerprint: 29c82729d27bb393
+  "307-3.txt#307-3":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 307-3 R-25+ Type II use list; the flagged lines are single
+      detached, manufactured home and house-expansion rows; the pod's Type II row (Middle Housing
+      past the 10,000 sq ft gate or short of the right-of-way) is held as the R-25+ Type I gates,
+      YELLOW past them; or/washington/_unincorporated/307/307-3.txt#L34-L40;
+      _unincorporated.yaml#L3630-L3644
+    fingerprint: ba3aebb7d619207d
+  "307-4.txt#307-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 307-4 R-25+ Type III use list; the one flagged line is the 100
+      ft ceiling for non-stealth telecom towers, a tower and not the pod, which is Middle Housing
+      through Type I or II, not this list; or/washington/_unincorporated/307/307-4.txt#L1-L13
+    fingerprint: 788ac6bff52d19da
+  "307-8.txt#307-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 307-8 R-25+ building facade garage-frontage rules; "Middle
+      Housing is not subject" to them and every figure is a garage share, garage recess or a
+      window condition of the double-garage option, and the pod has no garage;
+      or/washington/_unincorporated/307/307-8.txt#L2-L12; rulings.yaml
+      2026-09-08-pod-has-no-garage
+    fingerprint: 0a6634f0a9bb914b
+  "308-2.txt#308-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 308-2 FD-20 use list; the one flagged line is a stealth telecom
+      tower ceiling of 100 ft, a tower and not the pod; FD-20 admits one detached dwelling and the
+      yaml holds quadplex_allowed false; or/washington/_unincorporated/308/308-2.txt#L25;
+      _unincorporated.yaml#L5660-L5669
+    fingerprint: 392fdad1ab8abbad
+  "308-4.txt#308-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 308-4 FD-20 use list; the one flagged line is a non-stealth
+      telecom tower ceiling of 100 ft, a tower and not the pod; FD-20 admits one detached dwelling
+      and the yaml holds quadplex_allowed false; or/washington/_unincorporated/308/308-4.txt#L18;
+      _unincorporated.yaml#L5660-L5669
+    fingerprint: e1289186715e64c3
+  "308-6.txt#308-6":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 308-6 FD-20 dimensional requirements (road area in lot area,
+      yards, 35/15 ft heights, lot width and depth); FD-20 admits one detached dwelling and the
+      yaml holds quadplex_allowed false, so none reaches the pod;
+      or/washington/_unincorporated/308/308-6.txt#L1-L34; _unincorporated.yaml#L5660-L5669
+    fingerprint: 9fb208d503c32fa0
+  "308-8.txt#308-8":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 308-8 FD-20 access; the 40 ft easement-of-record width governs
+      lots in a holding district that admits one detached dwelling and refuses the pod;
+      or/washington/_unincorporated/308/308-8.txt#L1-L5; _unincorporated.yaml#L5660-L5669
+    fingerprint: bb319ae185e8a9d9
+  "309-2.txt#309-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 309-2 FD-10 use list; the one flagged line is a stealth telecom
+      tower ceiling of 100 ft, a tower and not the pod; FD-10 admits one detached dwelling and the
+      yaml holds quadplex_allowed false; or/washington/_unincorporated/309/309-2.txt#L22;
+      _unincorporated.yaml#L5671-L5684
+    fingerprint: 54e22b5db88dadd7
+  "309-4.txt#309-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 309-4 FD-10 use list; the one flagged line is a non-stealth
+      telecom tower ceiling of 100 ft, a tower and not the pod; FD-10 admits one detached dwelling
+      and the yaml holds quadplex_allowed false; or/washington/_unincorporated/309/309-4.txt#L13;
+      _unincorporated.yaml#L5671-L5684
+    fingerprint: 0e8fad69e54b7362
+  "309-6.txt#309-6":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 309-6 FD-10 dimensional requirements (road area in lot area,
+      yards, 35/15 ft heights, lot width and depth); FD-10 admits one detached dwelling and the
+      yaml holds quadplex_allowed false, so none reaches the pod;
+      or/washington/_unincorporated/309/309-6.txt#L1-L35; _unincorporated.yaml#L5671-L5684
+    fingerprint: 3103a9e354702a6d
+  "309-8.txt#309-8":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 309-8 FD-10 access; the 40 ft easement-of-record width governs
+      lots in a holding district that admits one detached dwelling and refuses the pod;
+      or/washington/_unincorporated/309/309-8.txt#L1-L5; _unincorporated.yaml#L5671-L5684
+    fingerprint: 3b40b48b396015da
+  "311-2.txt#311-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 311-2 NC Type I list; the flagged lines are a 10,000 sq ft park
+      size and 65 ft telecom towers with their perimeter test; the yaml refuses the pod in NC
+      (dwellings only over a commercial ground floor);
+      or/washington/_unincorporated/311/311-2.txt#L14-L25; _unincorporated.yaml#L5568-L5580
+    fingerprint: 54b498309b32b139
+  "311-3.txt#311-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 311-3 NC Type II list; the flagged lines are floor-area caps on
+      groceries, banks, food markets, services, offices and retail and a 200 ft tower; dwellings
+      come only over a commercial ground floor (311-3.6 A), which the pod is not, and the yaml
+      refuses it; or/washington/_unincorporated/311/311-3.txt#L6-L36;
+      _unincorporated.yaml#L5568-L5580
+    fingerprint: 5f408f2e10523a10
+  "311-4.txt#311-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 311-4 NC Type III list; a 50,000 sq ft food market and towers
+      over 200 ft, neither a dwelling; the yaml refuses the pod in NC;
+      or/washington/_unincorporated/311/311-4.txt#L9-L11; _unincorporated.yaml#L5568-L5580
+    fingerprint: 8b829aa0e60c0268
+  "312-2.txt#312-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 312-2 OC Type I list; the flagged lines are 75 ft telecom tower
+      ceilings and their perimeter test; the yaml refuses the pod in OC (dwellings only in a Type
+      III mixed-use office Planned Development);
+      or/washington/_unincorporated/312/312-2.txt#L16-L25; _unincorporated.yaml#L5583-L5598
+    fingerprint: 513b78ee69cb8a1e
+  "312-3.txt#312-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 312-3 OC Type II list; floor-area caps and 20% shares for
+      accessory uses to an office center, a restaurant expansion cap and a 200 ft tower, none a
+      dwelling; the yaml refuses the pod in OC;
+      or/washington/_unincorporated/312/312-3.txt#L5-L48; _unincorporated.yaml#L5583-L5598
+    fingerprint: 2f6665e4fc79729e
+  "313-2.txt#313-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 313-2 CBD Type I list; 75 ft telecom tower ceilings and their
+      perimeter test; CBD admits the pod only through a Type II Planned Development, a relief path
+      the screen does not take; or/washington/_unincorporated/313/313-2.txt#L16-L24;
+      _unincorporated.yaml#L5512-L5566
+    fingerprint: cd3a8a101e4df179
+  "313-4.txt#313-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 313-4 CBD Type III list; retail over 50,000 sq ft and towers
+      over 200 ft, neither a dwelling; CBD admits the pod only by Planned Development;
+      or/washington/_unincorporated/313/313-4.txt#L6-L16; _unincorporated.yaml#L5512-L5566
+    fingerprint: e12f8348f45cb1c0
+  "313-6.txt#313-6":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 313-6 CBD dimensions (8,500 sq ft, 10/20 ft front yards, 100 ft,
+      85 ft average width and depth, 40 ft access); CBD admits the pod only through a Type II
+      Planned Development (313-3.40), not by right, and colour.yaml accept_approvals is empty; the
+      yaml records these dimensions as owed if that path opens;
+      or/washington/_unincorporated/313/313-6.txt#L1-L21; _unincorporated.yaml#L5517-L5566
+    fingerprint: 3d7db72329954326
+  "314-2.txt#314-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 314-2 GC Type I list; 65 ft telecom tower ceilings and their
+      perimeter test; the yaml refuses the pod in GC (314-5.3, new dwelling units prohibited);
+      or/washington/_unincorporated/314/314-2.txt#L16-L25; _unincorporated.yaml#L5601-L5611
+    fingerprint: 07eb87c8e8a6ebea
+  "314-3.txt#314-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 314-3 GC Type II list; shop floor area, accessory manufacturing
+      share, wholesale minimum floor area and a 200 ft tower, none a dwelling; GC prohibits new
+      dwelling units; or/washington/_unincorporated/314/314-3.txt#L12-L45;
+      _unincorporated.yaml#L5601-L5611
+    fingerprint: 339ff2aa5dae6300
+  "314-4.txt#314-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 314-4 GC Type III list; the flagged line is telecom towers over
+      200 ft, not the pod; GC prohibits new dwelling units;
+      or/washington/_unincorporated/314/314-4.txt#L14-L15; _unincorporated.yaml#L5601-L5611
+    fingerprint: ac1b067ed152a080
+  "320-2.txt#320-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 320-2 IND Type I list; 65 ft telecom tower ceilings and their
+      perimeter test; the yaml refuses the pod in IND (caretaker quarters only);
+      or/washington/_unincorporated/320/320-2.txt#L16-L24; _unincorporated.yaml#L5613-L5625
+    fingerprint: e226231720707717
+  "320-3.txt#320-3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 320-3 IND Type II list; 10% floor-area shares for unrelated
+      offices and retail outlets and a 200 ft tower, none a dwelling; living quarters only for
+      custodians (320-3.2 J) and the yaml refuses the pod;
+      or/washington/_unincorporated/320/320-3.txt#L16-L95; _unincorporated.yaml#L5613-L5625
+    fingerprint: 27ae8b6f365920c8
+  "320-4.txt#320-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 320-4 lists IND Type III uses; the 200 ft figure names a
+      telecommunication tower use, not a building standard, and IND refuses the pod;
+      or/washington/_unincorporated/320/320-4.txt#L51-L52;
+      or/washington/_unincorporated/320/320-5.txt#L4; _unincorporated.yaml#L5621
+    fingerprint: 76b2792eb60102ec
+  "320-6.txt#320-6":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 320-6 IND dimensional requirements (Type II and Type III uses):
+      40 ft front, 20 ft side/rear, 65 ft, 100/200 ft lot widths, 50/60% coverage; none reaches
+      the pod because IND prohibits new dwellings beyond caretaker quarters;
+      or/washington/_unincorporated/320/320-6.txt#L2-L45;
+      or/washington/_unincorporated/320/320-5.txt#L4; _unincorporated.yaml#L5621
+    fingerprint: cc38151ca6904156
+  "330-3.txt#330-3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 330-3 INST Type I uses; the 75 ft heights and 50% perimeter test
+      govern telecommunication towers only, and INST prohibits new dwelling units;
+      or/washington/_unincorporated/330/330-3.txt#L17-L25;
+      or/washington/_unincorporated/330/330-6.txt#L3-L4; _unincorporated.yaml#L5636
+    fingerprint: 6a59448adf24f0a7
+  "330-4.txt#330-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 330-4 INST Type II uses; the 200 ft figure names a
+      telecommunication tower use, and INST prohibits new dwelling units;
+      or/washington/_unincorporated/330/330-4.txt#L12;
+      or/washington/_unincorporated/330/330-6.txt#L3-L4; _unincorporated.yaml#L5636
+    fingerprint: 7204bde2a06cde50
+  "330-5.txt#330-5":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 330-5 INST Type III uses; the 200 ft figure names a
+      telecommunication tower use, and INST prohibits new dwelling units;
+      or/washington/_unincorporated/330/330-5.txt#L22-L23;
+      or/washington/_unincorporated/330/330-6.txt#L3-L4; _unincorporated.yaml#L5636
+    fingerprint: a49d50d3da86aa43
+  "330-7.txt#330-7":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 330-7 INST dimensional requirements (20 ft yards, 100 ft height)
+      govern institutional uses; INST prohibits new dwelling units, so none reaches the pod;
+      or/washington/_unincorporated/330/330-7.txt#L32-L36;
+      or/washington/_unincorporated/330/330-6.txt#L3-L4; _unincorporated.yaml#L5636
+    fingerprint: 1a71c30040fa70db
+  "330-9.txt#330-9":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 330-9 sign standards for very large institutional campuses (one
+      million sq ft or more); facade sign areas, not the pod, which INST refuses anyway;
+      or/washington/_unincorporated/330/330-9.txt#L3-L9;
+      or/washington/_unincorporated/330/330-6.txt#L3-L4
+    fingerprint: a03f04bea21c1caa
+  "340-10.txt#340-10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 340-10 EFU lot access (abut a public street or a 30 ft
+      easement); a lot rule in a farm district that refuses the pod, so it reaches only the one
+      dwelling and farm uses EFU lists; or/washington/_unincorporated/340/340-10.txt#L2-L5;
+      or/washington/_unincorporated/340/340-7.txt#L2; _unincorporated.yaml#L5697
+    fingerprint: 868f3c8cbe69447e
+  "340-4.txt#340-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 340-4 EFU Type II uses; the flagged figures size telecom towers,
+      model-aircraft buildings and transmission towers, and EFU refuses the pod;
+      or/washington/_unincorporated/340/340-4.txt#L35,L44-L45,L59-L62;
+      or/washington/_unincorporated/340/340-7.txt#L2; _unincorporated.yaml#L5697
+    fingerprint: e6d9571f55bda302
+  "340-5.txt#340-5":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 340-5 EFU Type III uses; both 200 ft figures name tower uses,
+      and EFU refuses the pod; or/washington/_unincorporated/340/340-5.txt#L60-L61;
+      or/washington/_unincorporated/340/340-7.txt#L2; _unincorporated.yaml#L5697
+    fingerprint: 36dc6f0ba6b94bca
+  "340-9.txt#340-9":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 340-9 EFU dimensional requirements (30/10/20/30 ft yards, 35 ft
+      dwelling height, 30 ft width at street) govern the one dwelling EFU allows; the yaml refuses
+      the pod in EFU, so nothing is owed; or/washington/_unincorporated/340/340-9.txt#L4-L19;
+      or/washington/_unincorporated/340/340-7.txt#L2; _unincorporated.yaml#L5697
+    fingerprint: fb25d50265bfdc96
+  "342-2.txt#342-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 342-2 EFC Type I uses; the 100 ft figure caps a stealth telecom
+      tower, and EFC refuses the pod; or/washington/_unincorporated/342/342-2.txt#L18;
+      or/washington/_unincorporated/342/342-6.txt#L2; _unincorporated.yaml#L5709
+    fingerprint: 93bc1f56739e2e45
+  "342-3.txt#342-3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 342-3 EFC Type II uses; the flagged figures are right-of-way
+      widths for utility lines and a telecom tower height, and EFC refuses the pod;
+      or/washington/_unincorporated/342/342-3.txt#L48-L49,L58-L59;
+      or/washington/_unincorporated/342/342-6.txt#L2; _unincorporated.yaml#L5709
+    fingerprint: 422aa363754d1537
+  "342-4.txt#342-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 342-4 EFC Type III uses; the 200 ft figure names a telecom tower
+      use, and EFC refuses the pod; or/washington/_unincorporated/342/342-4.txt#L26;
+      or/washington/_unincorporated/342/342-6.txt#L2; _unincorporated.yaml#L5709
+    fingerprint: 9cc6ed2fe74f34b8
+  "342-7.txt#342-7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 342-7 EFC dimensional requirements (30/10/20/30 ft yards, 35 ft
+      dwelling height, 30 ft width at street) govern the one dwelling EFC allows; the yaml refuses
+      the pod in EFC, so nothing is owed; or/washington/_unincorporated/342/342-7.txt#L4-L18;
+      or/washington/_unincorporated/342/342-6.txt#L2; _unincorporated.yaml#L5709
+    fingerprint: 0ea786d0910ce9de
+  "342-8.txt#342-8":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 342-8 EFC lot access (abut a public street or a 30 ft easement);
+      a lot rule in a district that refuses the pod, so it reaches only the uses EFC lists;
+      or/washington/_unincorporated/342/342-8.txt#L2-L4;
+      or/washington/_unincorporated/342/342-6.txt#L2; _unincorporated.yaml#L5709
+    fingerprint: 8917bd5699a4bf7e
+  "344-10.txt#344-10":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 344-10 AF-20 dimensional requirements (30/10/20/30 ft yards, 35
+      ft dwelling height, 30 ft width at street) govern the one dwelling AF-20 allows; the yaml
+      refuses the pod in AF-20, so nothing is owed;
+      or/washington/_unincorporated/344/344-10.txt#L4-L19;
+      or/washington/_unincorporated/344/344-7.txt#L2; _unincorporated.yaml#L5720
+    fingerprint: dfbbd78965b0d3a5
+  "344-11.txt#344-11":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 344-11 AF-20 lot access (abut a public street or a 30 ft
+      easement); a lot rule in a district that refuses the pod, so it reaches only the uses AF-20
+      lists; or/washington/_unincorporated/344/344-11.txt#L2-L4;
+      or/washington/_unincorporated/344/344-7.txt#L2; _unincorporated.yaml#L5720
+    fingerprint: 0bb78034f68ee5bd
+  "344-4.txt#344-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 344-4 AF-20 Type II uses; the flagged figures size telecom
+      towers, model-aircraft buildings and transmission towers, and AF-20 refuses the pod;
+      or/washington/_unincorporated/344/344-4.txt#L35,L43-L44,L59-L62;
+      or/washington/_unincorporated/344/344-7.txt#L2; _unincorporated.yaml#L5720
+    fingerprint: 504dd67c29f0589b
+  "344-5.txt#344-5":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 344-5 AF-20 Type III uses; both 200 ft figures name tower uses,
+      and AF-20 refuses the pod; or/washington/_unincorporated/344/344-5.txt#L57-L58;
+      or/washington/_unincorporated/344/344-7.txt#L2; _unincorporated.yaml#L5720
+    fingerprint: 30a679f447d696aa
+  "346-2.txt#346-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 346-2 AF-10 Type I uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      AF-10; or/washington/_unincorporated/346/346-2.txt#L15;
+      or/washington/_unincorporated/346/346-5.txt#L2; _unincorporated.yaml#L5732
+    fingerprint: 14761c5785ed8180
+  "346-4.txt#346-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 346-4 AF-10 Type II uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      AF-10; or/washington/_unincorporated/346/346-4.txt#L30;
+      or/washington/_unincorporated/346/346-5.txt#L2; _unincorporated.yaml#L5732
+    fingerprint: 9741f11ead3030f4
+  "346-6.txt#346-6":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 346-6 AF-10 dimensional requirements (land-division lot-area
+      variance, 30/10/20/30 ft yards, 35 ft dwelling height, 30 ft width at street) govern the one
+      detached dwelling AF-10 allows; the yaml refuses the pod there;
+      or/washington/_unincorporated/346/346-6.txt#L8-L28;
+      or/washington/_unincorporated/346/346-5.txt#L2; _unincorporated.yaml#L5732
+    fingerprint: 2ed131b4184cc204
+  "346-7.txt#346-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 346-7 AF-10 lot access (abut a public street or a 30 ft
+      easement); a lot rule in a district that refuses the pod, so it reaches only the uses AF-10
+      lists; or/washington/_unincorporated/346/346-7.txt#L2-L4;
+      or/washington/_unincorporated/346/346-5.txt#L2; _unincorporated.yaml#L5732
+    fingerprint: 022f16f381370951
+  "348-2.txt#348-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 348-2 AF-5 Type I uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      AF-5; or/washington/_unincorporated/348/348-2.txt#L16;
+      or/washington/_unincorporated/348/348-5.txt#L2; _unincorporated.yaml#L5744
+    fingerprint: 01ba643292358981
+  "348-4.txt#348-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 348-4 AF-5 Type II uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      AF-5; or/washington/_unincorporated/348/348-4.txt#L25,L30;
+      or/washington/_unincorporated/348/348-5.txt#L2; _unincorporated.yaml#L5744
+    fingerprint: acda6db18f63aed4
+  "348-6.txt#348-6":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 348-6 AF-5 dimensional requirements (land-division lot-area
+      variance, 30/10/20/30 ft yards, 35 ft dwelling height, 30 ft width at street) govern the one
+      detached dwelling AF-5 allows; the yaml refuses the pod there;
+      or/washington/_unincorporated/348/348-6.txt#L8-L28;
+      or/washington/_unincorporated/348/348-5.txt#L2; _unincorporated.yaml#L5744
+    fingerprint: d8e6a3ad76c04a6a
+  "348-7.txt#348-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 348-7 AF-5 lot access (abut a public street or a 30 ft
+      easement); a lot rule in a district that refuses the pod, so it reaches only the uses AF-5
+      lists; or/washington/_unincorporated/348/348-7.txt#L2-L4;
+      or/washington/_unincorporated/348/348-5.txt#L2; _unincorporated.yaml#L5744
+    fingerprint: 1bb2190fcbda33a5
+  "350-2.txt#350-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 350-2 RR-5 Type I uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      RR-5; or/washington/_unincorporated/350/350-2.txt#L16;
+      or/washington/_unincorporated/350/350-5.txt#L2; _unincorporated.yaml#L5756
+    fingerprint: 1bd24020781e42f2
+  "350-4.txt#350-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 350-4 RR-5 Type II uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      RR-5; or/washington/_unincorporated/350/350-4.txt#L18;
+      or/washington/_unincorporated/350/350-5.txt#L2; _unincorporated.yaml#L5756
+    fingerprint: 2860fc1e4dddb602
+  "350-6.txt#350-6":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 350-6 RR-5 dimensional requirements (land-division variance,
+      30/20/10/25 ft yards, 35 ft building and 15 ft accessory height, 100 ft new-lot width and
+      depth, 40/30 ft at the street) govern the one detached dwelling RR-5 allows; the yaml
+      refuses the pod there; or/washington/_unincorporated/350/350-6.txt#L3-L39;
+      or/washington/_unincorporated/350/350-5.txt#L2; _unincorporated.yaml#L5756
+    fingerprint: fb482bf87e78e7d5
+  "350-7.txt#350-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 350-7 RR-5 lot access (abut a public street or a 40 ft
+      easement); a lot rule in a district that refuses the pod, so it reaches only the uses RR-5
+      lists; or/washington/_unincorporated/350/350-7.txt#L2-L4;
+      or/washington/_unincorporated/350/350-5.txt#L2; _unincorporated.yaml#L5756
+    fingerprint: 115529d1bd310dc6
+  "352-2.txt#352-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 352-2 R-COM Type I uses; the 75 ft figures and 50% perimeter
+      test govern telecom towers, and R-COM refuses the pod;
+      or/washington/_unincorporated/352/352-2.txt#L11-L19;
+      or/washington/_unincorporated/352/352-5.txt#L2; _unincorporated.yaml#L5768
+    fingerprint: d672f1ae013ce096
+  "352-3.txt#352-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 352-3 R-COM Type II uses; the flagged figures are yards for
+      commercial recreation, a lumber-yard fence and a telecom tower height, and R-COM refuses the
+      pod; or/washington/_unincorporated/352/352-3.txt#L11-L13,L25-L27,L49;
+      or/washington/_unincorporated/352/352-5.txt#L2; _unincorporated.yaml#L5768
+    fingerprint: dc5db06a75c6fa73
+  "352-4.txt#352-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 352-4 R-COM Type III uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      R-COM; or/washington/_unincorporated/352/352-4.txt#L9;
+      or/washington/_unincorporated/352/352-5.txt#L2; _unincorporated.yaml#L5768
+    fingerprint: fadd0fcb891a6fc6
+  "354-2.txt#354-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 354-2 R-IND Type I uses; the 75 ft figures and 50% perimeter
+      test govern telecom towers, and R-IND allows only a caretaker residence;
+      or/washington/_unincorporated/354/354-2.txt#L14-L23;
+      or/washington/_unincorporated/354/354-5.txt#L2-L3; _unincorporated.yaml#L5780
+    fingerprint: a5479165a459db0b
+  "354-3.txt#354-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 354-3 R-IND Type II uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      R-IND; or/washington/_unincorporated/354/354-3.txt#L24;
+      or/washington/_unincorporated/354/354-5.txt#L2-L3; _unincorporated.yaml#L5780
+    fingerprint: 85211359586464f1
+  "354-4.txt#354-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 354-4 R-IND Type III uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      R-IND; or/washington/_unincorporated/354/354-4.txt#L12,L13;
+      or/washington/_unincorporated/354/354-5.txt#L2-L3; _unincorporated.yaml#L5780
+    fingerprint: f51db06bd23acef2
+  "356-2.txt#356-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 356-2 MAE Type I uses; the 65 ft figures and 50% perimeter test
+      govern telecom towers, and the yaml refuses the pod in MA-E;
+      or/washington/_unincorporated/356/356-2.txt#L13-L22;
+      or/washington/_unincorporated/356/356-5.txt#L2; _unincorporated.yaml#L5793
+    fingerprint: f0018b6538bcdc5e
+  "356-3.txt#356-3":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 356-3 MA-E Type II uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      MA-E; or/washington/_unincorporated/356/356-3.txt#L19;
+      or/washington/_unincorporated/356/356-5.txt#L2; _unincorporated.yaml#L5793
+    fingerprint: 09c56ba999e66153
+  "356-4.txt#356-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 356-4 MA-E Type III uses; the flagged heights cap
+      telecommunication or transmission towers, not buildings, and the yaml refuses the pod in
+      MA-E; or/washington/_unincorporated/356/356-4.txt#L11,L12;
+      or/washington/_unincorporated/356/356-5.txt#L2; _unincorporated.yaml#L5793
+    fingerprint: 2500cd393a743fc1
+  "356-7.txt#356-7":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 356-7 MAE dimensional requirements (40 ft front, side/rear by
+      abutting district or 20 ft, 65 ft height, 200 ft average width and depth, 50/40 ft at the
+      street) govern land-extensive industry; the yaml refuses the pod in MA-E;
+      or/washington/_unincorporated/356/356-7.txt#L10-L30;
+      or/washington/_unincorporated/356/356-5.txt#L2; _unincorporated.yaml#L5793
+    fingerprint: 615bfd2d1662cbc1
+  "375-10.txt#375-10":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 375-10 TO tables; the flagged lines are retail and telecom use
+      rows, the duplex parent-lot cell, Table B(2) lot widths for non-Middle-Housing development
+      (the pod in TO:R9-12/R12-18 is Middle Housing under Table B(1)), a retirement-housing height
+      modification, a minimum FAR (a flag only) and a mixed-use FAR credit;
+      or/washington/_unincorporated/375/375-10.txt#L31-L36,L215-L234,L263-L277,L305-L314,L354-L355,L457-L459;
+      rulings.yaml 2026-10-02-minimum-density-a-flag; _unincorporated.yaml#L4563,L4600,L4851-L4852
+    fingerprint: 27fba8bb4c9cdca9
+  "375-2.txt#375-2":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 375-2 lists the Transit Oriented district names; the
+      units-per-acre ranges are part of each name, and the binding densities live in Tables
+      C(1)/C(2) (Middle Housing plexes N/A, held exempt; TO:R24-40 and TO:R40-80 held). A grep of
+      the yaml finds no TO:R80-120 zone; or/washington/_unincorporated/375/375-2.txt#L1-L12;
+      or/washington/_unincorporated/375/375-10.txt#L361-L372,L388-L456;
+      _unincorporated.yaml#L4575-L4592,L4889-L4908,L5009-L5027
+    fingerprint: d4f372210d8325df
+  "375-6.txt#375-6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 375-6 governs expansion of uses and structures that existed when
+      a TO district was applied (20% caps, minor-expansion thresholds that exclude a new dwelling
+      unit); the pod is new construction, not an expansion;
+      or/washington/_unincorporated/375/375-6.txt#L1-L18
+    fingerprint: 767830c6e0b13be5
+  "375-7.txt#375-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 375-7 use limitations; every flagged figure governs commercial,
+      office, food market, service station, institutional, outdoor seating, house-expansion or
+      retirement-housing uses; the pod's own limitation (30.c Middle Housing right-of-way) is
+      held; or/washington/_unincorporated/375/375-7.txt#L3-L49,L70-L74,L105-L122,L140-L178;
+      _unincorporated.yaml#L4532-L4553
+    fingerprint: d39da1900fee0efe
+  "377-5.txt#377-5":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 377-5 SID permitted uses; the flagged figures cap telecom towers
+      and set industrial-park floor-area shares for retail, service and office uses; SID admits
+      only industrial, office and industrial-park uses and the yaml refuses the pod;
+      or/washington/_unincorporated/377/377-5.txt#L10-L20,L35,L53,L74-L84,L103;
+      or/washington/_unincorporated/377/377-1.txt#L10-L13; _unincorporated.yaml#L5648
+    fingerprint: 24deddc1c84394a4
+  "390-11.txt#390-11":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): R-24 North Bethany district; L3 is the purpose statement whose 24
+      units per acre the operative 390-11.5 repeats and the yaml holds (max 24, min 19), and L19
+      is a stealth telecom tower; nothing new to encode;
+      or/washington/_unincorporated/390/390-11.txt#L3,L19,L60-L61;
+      _unincorporated.yaml#L4254-L4261
+    fingerprint: aba3c484d3b749e5
+  "390-12.txt#390-12":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): R-25+ North Bethany admits only attached multi-dwelling residential
+      of five or more units, so the yaml refuses the pod there (four units are not five); its
+      density, density bonus, 70 ft bonus height and telecom rows never reach the pod;
+      or/washington/_unincorporated/390/390-12.txt#L4,L23,L38,L68-L76;
+      _unincorporated.yaml#L4409-L4422; rulings.yaml 2026-09-29-definitions-literal
+    fingerprint: c380d7c261f309a1
+  "390-13.txt#390-13":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Neighborhood Corner Commercial North Bethany admits dwellings only
+      on upper floors over a non-residential ground floor, so the yaml refuses the pod; every
+      flagged figure (commercial floor caps, 8,500 sq ft lot, 10/20 ft yards, 35 ft height, 85/40
+      ft lot dimensions, telecom) governs a district the pod cannot use;
+      or/washington/_unincorporated/390/390-13.txt#L47-L50,L75-L99;
+      _unincorporated.yaml#L4431-L4438
+    fingerprint: 8701f6e7a62ea8fa
+  "390-14.txt#390-14":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Neighborhood Commercial Mixed Use North Bethany admits dwellings
+      only on upper floors over a non-residential ground floor or as Live/Work, so the yaml
+      refuses the pod; the 6,000 sq ft lot, 14 ft ground floor, 20 ft minimum and 65 ft maximum
+      height and 85/50/40 ft lot dimensions govern a district the pod cannot use;
+      or/washington/_unincorporated/390/390-14.txt#L42-L45,L75-L95;
+      _unincorporated.yaml#L4446-L4454
+    fingerprint: 1b601f23d8123459
+  "390-15.txt#390-15":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Institutional North Bethany has no residential use (390-6.2 C
+      prohibits new residential uses in nonresidential NB districts), so the yaml refuses the pod;
+      its 15/15/20 ft yards, 35 ft and 15 ft accessory heights and telecom rows never reach it;
+      or/washington/_unincorporated/390/390-15.txt#L24,L36,L68-L78;
+      _unincorporated.yaml#L4463-L4467
+    fingerprint: 391a7ac974b332e2
+  "390-17.txt#390-17":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 390-17 North Bethany Planned Development standards; every
+      flagged line is a definition, a Type II/III Planned Development trigger, a modification
+      limit (70 ft height, 50% landscaping cut), an open-space or Work Force Housing option, a
+      detached R-15 NB rule or a superior-design menu; a Planned Development is discretionary
+      relief, not a by-right pod on an existing lot;
+      or/washington/_unincorporated/390/390-17.txt#L1-L10,L27-L47,L109-L266
+    fingerprint: fc663e8fb1dea4ff
+  "390-19.txt#390-19":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      old-cards (2026-12-04): CDC 390-19 North Bethany urban/rural edge; the flagged lines are
+      buffer fence heights the Review Authority may add, planting specs, monitoring and a
+      remonstrance waiver, none of which places the pod; the one line that can take land from a
+      lot, the 5 ft maintenance access tract to a mapped Natural Features Buffer (L131-L133),
+      turns on the plan's Urban/Rural Edge Map, which nothing measures; the yaml already records
+      the buffer and 390-19.2 A as NOT ENCODED overlay work;
+      or/washington/_unincorporated/390/390-19.txt#L13-L15,L25-L31,L37,L109-L133,L180-L183;
+      _unincorporated.yaml#L3798-L3803
+    fingerprint: 8aaa7ecb38debdd1
+  "390-22.txt#390-22":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      old-cards (2026-12-04): CDC 390-22 additional North Bethany standards; the recreation area
+      is for multi-dwelling structures (five or more units), the 16 ft alley tract and parking-lot
+      driveway rules govern new alleys and drives serving more than four units, the signs are
+      signs, and the 4 ft alley setback to parking is under the stricter 5 ft parking lot line
+      buffer held in every North Bethany residential zone;
+      or/washington/_unincorporated/390/390-22.txt#L12-L15,L38-L54,L68-L71;
+      _unincorporated.yaml#L2856,L3229,L4057,L4373-L4382; rulings.yaml
+      2026-09-29-definitions-literal
+    fingerprint: bafdc6ceb69bacdd
+  "390-26.txt#390-26":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): CDC 390-26 adjusting a district boundary within a development site
+      through Type II or III review; the 150 ft corridor and 5% density cap limit that
+      discretionary adjustment, which a by-right pod on an existing lot never asks for; split lots
+      are YELLOW by ruling; or/washington/_unincorporated/390/390-26.txt#L1-L11; rulings.yaml
+      2026-10-14-split-zones
+    fingerprint: 3dac7c39c1f19ce2
+  "390-28.txt#390-28":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): CDC 390-28 alternative Standard Partition for selling park or
+      stormwater land to THPRD or CWS; the 30 ft access easement serves parcels created by that
+      partition, a land division the pod never makes;
+      or/washington/_unincorporated/390/390-28.txt#L1-L6,L61-L67
+    fingerprint: e2ae8b53a46dc91c
+  "391-7.txt#391-7":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 391-7 Bonny Slope West district boundaries; it moves a boundary
+      that divides a proposed lot (a land division), up to 20 ft or else through a Type II Planned
+      Development; an existing lot in two districts is YELLOW by ruling;
+      or/washington/_unincorporated/391/391-7.txt#L1-L5; rulings.yaml 2026-10-14-split-zones
+    fingerprint: bb60d6942cb43abf
+  "392-4.txt#392-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CDC 392-4 NMU/CCMU use table; the flagged lines are a stealth
+      telecom tower, the 10,000 sq ft lot limit on a Type I detached dwelling or manufactured
+      home, and commercial floor-area caps and review types; none reaches the pod, which is an
+      Attached Dwelling Unit (Type II) there;
+      or/washington/_unincorporated/392/392-4.txt#L21-L22,L51-L53,L75-L89
+    fingerprint: c4bde94625ac2816
+  "392-6.txt#392-6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 392-6 exemptions for converting a single-family house to a
+      nonresidential use and for small additions or new buildings up to 20% or 3,000 sq ft on a
+      site with an existing building; the pod is a new two-storey building of about 4,000 sq ft
+      (80 ft 4 in x 25 ft), so neither exemption reaches it and both only loosen;
+      or/washington/_unincorporated/392/392-6.txt#L5-L20
+    fingerprint: 82810b5c79573a96
+  "413-3.txt#413-3":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 413-3 parking lot design; the yaml holds the standard 90-degree
+      row (8.5 ft stall, 18 ft depth, 24 ft aisle both ways) the pod's four-stall court uses; the
+      45 and 60-degree rows and 9 x 22 ft parallel spaces are other stall layouts the pod does not
+      use, and the EV sign is a sign; or/washington/_unincorporated/413/413-3.txt#L34-L46,L56;
+      _unincorporated.yaml#L1983-L2016
+    fingerprint: a03f1ad9d2a0e7d1
+  "413-4.txt#413-4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CDC 413-4 parking standards; paving, the non-residential covered
+      clearance, individual-unit and combined two-lot driveways, on-street curb face and garage
+      sizes do not reach a one-lot pod with a shared court and no garage; the 5% parking-lot grade
+      is already held by the slope bands (over 5% is YELLOW);
+      or/washington/_unincorporated/413/413-4.txt#L12-L42; slope.yaml#L39-L43; rulings.yaml
+      2026-10-04-slope-grade-bands, 2026-09-08-pod-has-no-garage
+    fingerprint: 7992f43fe6b7eb67
+  "413-6.txt#413-6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 413-6 parking counts; the flagged rows are institutional,
+      commercial and office minimums in the outside-the-UGB table, the regulated-affordable
+      definition and the 65,000 sq ft surface-parking cap; the yaml holds the residential answer
+      as minimum 0 inside the UGB and records why no residential maximum reaches the four-unit pod
+      (the 2.0 row starts at five units);
+      or/washington/_unincorporated/413/413-6.txt#L6-L17,L95,L98-L107,L138;
+      _unincorporated.yaml#L1959-L1981
+    fingerprint: 34599d7131db0022
+  "413-7.txt#413-7":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): CDC 413-7 vanpool and carpool parking, triggered only where 50 or
+      more spaces serve an institutional, commercial or industrial use; the pod's four residential
+      stalls never trigger it; or/washington/_unincorporated/413/413-7.txt#L1-L7
+    fingerprint: 0b9817ad106c2c4c
+  "413-8.txt#413-8":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): CDC 413-8 reductions of minimum parking outside the UGB
+      (non-residential cap, bicycle swap, shared parking formulas, parking analysis); they only
+      lower a minimum the yaml already holds at 0 for development inside the UGB;
+      or/washington/_unincorporated/413/413-8.txt#L1-L5,L12,L17-L45,L53-L61;
+      _unincorporated.yaml#L1959-L1972
+    fingerprint: 677706e6fe9aa065
+  "418-1.txt#418-1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 418-1 obstructions in required yards; every flagged line lets
+      eaves, chimneys, balconies, stairways or decks project into a yard, a loosening, and the
+      screen places the pod's walls outside the held yards;
+      or/washington/_unincorporated/418/418-1.txt#L1-L9
+    fingerprint: 39e7ec715d25ab7a
+  "418-3.txt#418-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 418-3 corner vision triangle, clear from 3 to 10 ft over 20 ft
+      legs from the extended road edges; already held as the layer's clear_vision corner (legs 20
+      ft, pavement-edge basis) and carved before the fit;
+      or/washington/_unincorporated/418/418-3.txt#L2-L6; _unincorporated.yaml#L6215-L6227;
+      rulings.yaml 2026-11-09-sight-triangle-corner-check
+    fingerprint: fc4ccd912080c4c1
+  "419-1.txt#419-1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 419-1 takes the lower height of an adjacent primary district
+      within 20 ft of it; every county primary district caps main buildings at 35 ft or more and
+      the pod measures 19 ft 1 in (25-30 ft at most on the dial), so the borrowed limit never
+      bites; the yaml records it NOT ENCODED for that reason;
+      or/washington/_unincorporated/419/419-1.txt#L1;
+      or/washington/_unincorporated/302/302-7.txt#L71;
+      or/washington/_unincorporated/346/346-6.txt#L20-L22; _unincorporated.yaml#L2105-L2110;
+      rulings.yaml 2026-11-12-pod-height-19ft-1in-no-parapet
+    fingerprint: b1a62e38aaaa5104
+  "419-2.txt#419-2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 419-2 lets height rise 1 ft per 1 ft beyond the 20 ft band of
+      419-1 up to the district maximum, a loosening of a limit that never reaches the 19 ft 1 in
+      pod; or/washington/_unincorporated/419/419-2.txt#L1; _unincorporated.yaml#L2105-L2110
+    fingerprint: b9bff5fe74d6b069
+  "419-3.txt#419-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 419-3 fences, screens and walls in yards (7 ft, 8 ft beside an
+      arterial) and the building-permit thresholds for fences and retaining walls; fence and wall
+      rules and a permit stage, not the pod; or/washington/_unincorporated/419/419-3.txt#L1-L4
+    fingerprint: 6a3bafa0abba260d
+  "419-4.txt#419-4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 419-4 combination fence and retaining wall in a side or rear
+      yard (4 ft wall, 6 ft fence, 10 ft combined); a fence and wall rule, not the pod;
+      or/washington/_unincorporated/419/419-4.txt#L1-L6
+    fingerprint: 508c30d63c362630
+  "419-5.txt#419-5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): CDC 419-5 retaining walls in required yards, 7 ft total whether
+      tiered or not; a wall rule, not the pod, and ground over 15% under the court or building is
+      already removed before the fit; or/washington/_unincorporated/419/419-5.txt#L1-L3;
+      slope.yaml#L39-L43
+    fingerprint: 646c4f042d049863
+  "419-7.txt#419-7":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): the flagged lines are the heading and opening of CDC 420, which
+      governs Partitions and Subdivisions creating lots under 20,000 sq ft in R-9 to R-25+; a land
+      division the pod never makes; or/washington/_unincorporated/419/419-7.txt#L5-L9
+    fingerprint: 1d74081c1e0e24c0
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
