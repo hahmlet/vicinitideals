@@ -474,3 +474,25 @@ def test_gresham_load_maps_ranks_the_omitted_street_on_the_spacing_reading_only(
     assert seen["street_class_gresham"].unlisted == 0
     # The city's own map, read for the primary street, is unchanged.
     assert street_class.CLASS_MAPS["street_class_gresham"].unlisted is None
+
+
+# --- Happy Valley TSP Table 8-2 (flats/new-cards, 2026-12-04) --------------
+
+
+def test_happy_valley_bars_collectors_and_arterials_only() -> None:
+    hv = _rules("or/clackamas/happy-valley")
+    assert hv.map == "street_class_happy_valley" and hv.map_ruling is None
+    assert {k: v.figure_ft for k, v in hv.frontage.items()} == {
+        "collector": 200, "minor_arterial": 300, "major_arterial": 500,
+    }
+    assert not hv.intersections and not hv.unread
+    for on in ("collector", "minor_arterial", "major_arterial"):
+        assert ds.chain_answer(2000.0, [], on, hv) == ds.BLOCKED
+    # Neighborhood and Local print only a maximum spacing: no rule to meet.
+    assert ds.chain_answer(30.0, _at("major_arterial"), "local", hv) == ds.CLEAR
+    assert ds.chain_answer(30.0, _at("collector"), "neighborhood", hv) == ds.CLEAR
+    # Local, Neighborhood, Collector, Minor / Major Arterial; Expressway is
+    # not in the table, and an undrawn or private line ranks nothing: unread.
+    spec = ds.spec_of(hv.map)
+    words = [hv.class_of_rank(r, spec) for r in sorted(set(spec.rank.values()))]
+    assert words == ["local", "neighborhood", "collector", "minor_arterial", "major_arterial", None]

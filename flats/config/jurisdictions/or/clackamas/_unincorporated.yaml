@@ -871,6 +871,218 @@ readings:
       elsewhere: clackamas_wqra is flagged as a permit overlay (resource_overlays.py; yaml
       L1391-L1405). This line states no standard that could bind the pod.
     fingerprint: a51e57e6096f986d
+  "903.04.txt#903.04":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 903.04 rear and side setback exemptions for low solar arrays,
+      rainwater tanks and bus shelters; loosenings for structures the pod does not include
+      (or/clackamas/_unincorporated/903/903.04.txt#L3-L11).
+    fingerprint: a76959aa618f70d0
+  "903.05.txt#903.05":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 903.05 projections into required setbacks; open fire escapes may
+      project four feet, a loosening for a feature the two-storey pod does not have
+      (or/clackamas/_unincorporated/903/903.05.txt#L3,L7).
+    fingerprint: 3a2451124e60d0af
+  "comp.10.crc3.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-CRC-3 Sunnyside Road cross-section; the caught line is
+      garbled drawing label text, not a stated standard; the street's width is held by name
+      (or/clackamas/_unincorporated/comp.10.crc3.txt#L22; _unincorporated.yaml#L1922-L1925).
+    fingerprint: b1b0eff8a89c4374
+  "comp.10.crc3.txt#10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-CRC-3 Sunnyside Road, 154/158 ft right-of-way with utility
+      easements; the wider 158 ft is held as row_to_centerline_named_ft for Sunnyside Road
+      (or/clackamas/_unincorporated/comp.10.crc3.txt#L33;
+      _unincorporated.yaml#L1922-L1925,L2009-L2012).
+    fingerprint: 1f5d8b34312616aa
+  "comp.10.crc8.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-CRC-8 Fuller Road Type B street section; lane, median and
+      sidewalk widths are street construction, and the 96 ft right-of-way is held for Fuller Road
+      by name (or/clackamas/_unincorporated/comp.10.crc8.txt#L22-L27;
+      _unincorporated.yaml#L1926-L1930).
+    fingerprint: d388d873e10fb98b
+  "comp.10.crc9.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-CRC-9 Fuller Road Station Type C street section; component
+      widths are street construction and the 74 ft right-of-way is held (Con Battin 74; Fuller
+      held wider at 96) (or/clackamas/_unincorporated/comp.10.crc9.txt#L22-L26;
+      _unincorporated.yaml#L1926-L1931).
+    fingerprint: c0b057e4d45707a9
+  "comp.10.sc-streets.txt#10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Comprehensive Plan 10.MM.5 design standards for NEW local and
+      connector streets in the Sunnyside Corridor; solar orientation of new streets is a
+      land-division matter (or/clackamas/_unincorporated/comp.10.sc-streets.txt#L9-L12).
+    fingerprint: 3272a999bbbe9b26
+  "comp.10.sc1.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-SC-1, 132nd Avenue cross-section; 4 ft minimum planting
+      strips are street construction, and with no right-of-way printed 132nd is held at the
+      deepest (or/clackamas/_unincorporated/comp.10.sc1.txt#L20-L26;
+      _unincorporated.yaml#L1935-L1937).
+    fingerprint: a040ddc866506620
+  "comp.10.sunnyside-village-roads.txt#10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Comprehensive Plan 10.M.6 asks that local streets be oriented so
+      half the lots face north/south; a street-layout policy for land divisions, not for a
+      building on an existing lot
+      (or/clackamas/_unincorporated/comp.10.sunnyside-village-roads.txt#L25-L26).
+    fingerprint: 25df3c42420b611d
+  "comp.10.sv1.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Figure 10-SV-1 Sunnyside Village connector street; the caught line
+      gives sidewalk, planting, parking, bike and travel lane widths, street construction; the
+      61-63 ft total is already held as VR57/VR45 row_to_centerline_local_ft 63
+      (or/clackamas/_unincorporated/comp.10.sv1.txt#L20,L25).
+    fingerprint: 35ea964cd2a6225a
+  "comp.10.sv2.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-SV-2 Sunnyside Village connector without bike lanes;
+      components are street construction and its 53-55 ft is narrower than the 63 ft (10-SV-1) the
+      village zones hold (or/clackamas/_unincorporated/comp.10.sv2.txt#L20,L25;
+      _unincorporated.yaml#L3218-L3224).
+    fingerprint: 590e0088ba267468
+  "comp.10.sv5.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Figure 10-SV-5 Sunnyside Village local street; components are street
+      construction and its 43-45 ft is narrower than the 63 ft the village zones hold
+      (or/clackamas/_unincorporated/comp.10.sv5.txt#L22,L27; _unincorporated.yaml#L3218-L3224).
+    fingerprint: 7b92bd8f40778158
+  "comp.5.txt#5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Comprehensive Plan 5.R.4 and 5.R.5, street-connection spacing for
+      >5-acre Map 5-6 sites and for development that builds new streets; the pod builds no street
+      on an existing lot and the rules are "where feasible"
+      (or/clackamas/_unincorporated/comp.5.txt#L123-L133).
+    fingerprint: e1b79fc58f84547f
+  "roadway.225.txt#225.5":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Roadway Standards Table 2-3 frontage-improvement guide; 20 ft clear
+      roadway and 16 ft paving are street improvements when a fee in lieu is paid, for partitions,
+      duplexes, triplexes and short subdivisions; the half-street dedication itself is held
+      (or/clackamas/_unincorporated/roadway.225.txt#L32-L49; _unincorporated.yaml#L1958-L1963).
+    fingerprint: 624f94cc2801d621
+  "roadway.320.txt#320.1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Roadway Standards 320.1 parking-area slopes; parking and adjacent
+      aisle grade 5% is held by the screen's 5% green line on building and court ground; the 10%
+      unadjacent-aisle grade is advisory "should" and unmeasured for the driveway
+      (or/clackamas/_unincorporated/roadway.320.txt#L6-L8; slope.yaml#L39-L41).
+    fingerprint: 1b9891b459500d7d
+  "roadway.c110.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Drawing C110 local/connector section; both lines are the 8 ft public
+      utility easement beside the right-of-way, already held at 8 ft on every street line in
+      easements.yaml; no new field needed (or/clackamas/_unincorporated/roadway.c110.txt#L25,L62;
+      easements.yaml#L67-L70).
+    fingerprint: 95c2c8ebbbc54cb4
+  "roadway.c130.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Drawing C130 collector section; PUE labels and note 7 (8 ft) are
+      held in easements.yaml, the rest is pavement cross-slope, a garbled design-speed label and
+      table headers whose collector width is held at 105 ft
+      (or/clackamas/_unincorporated/roadway.c130.txt#L24-L41,L64;
+      _unincorporated.yaml#L1985-L1991).
+    fingerprint: 18def84d330cde74
+  "roadway.c140.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Drawing C140 arterial section; PUE labels and note 7 (8 ft) are held
+      in easements.yaml, the rest is pavement cross-slope and a units header whose arterial widths
+      are held at 122 and 106 ft (or/clackamas/_unincorporated/roadway.c140.txt#L23-L38,L65;
+      _unincorporated.yaml#L1993-L2007).
+    fingerprint: c171cfd6644acd66
+  "roadway.p100.txt#":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Drawing P100 parking layouts (9 x 18); bare dimension labels for the
+      parallel and angled rows, which the 90-degree court does not use (refusal recorded,
+      yaml#L2407), plus the 90-degree stall already held at 9 x 18
+      (or/clackamas/_unincorporated/roadway.p100.txt#L20-L32; _unincorporated.yaml#L2366-L2377).
+    fingerprint: 13484b170f5e51bc
+  "roadway.p200.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Drawing P200 compact parking layouts (8.5 x 16); the screen
+      deliberately draws the larger P100 9 x 18 stall, so the smaller stall and the angled and
+      parallel rows bind nothing more (or/clackamas/_unincorporated/roadway.p200.txt#L20-L62;
+      _unincorporated.yaml#L2347-L2377).
+    fingerprint: 1eff0e4dba089743
+  "zdo.703.txt#703.11":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 703.11(A)(1)(b) flood-vent openings for dwellings in AE zones; a
+      construction detail inside the Floodplain Management District, where a fourplex is banned
+      and the building must fit clear (ruling 2026-11-18-clackamas-flood-ban-red)
+      (or/clackamas/_unincorporated/zdo.703.txt#L489-L495).
+    fingerprint: e1e0d311d90bfb50
+  "zdo.706.txt#706.04":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 706.04 exemptions from the Habitat Conservation Area rules:
+      temporary soil-pit clearing up to 200 sq ft and public trails under 500 sq ft; loosenings
+      for activities that are not the pod
+      (or/clackamas/_unincorporated/zdo.706.txt#L100,L128,L150-L154).
+    fingerprint: be4d217f7018223d
+  "zdo.706.txt#706.09":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 706.09 HCA Map Verification, Table 706-1 riparian class by
+      distance and cover; an applicant's method to correct the HCA map, which otherwise governs;
+      HCA lots are flagged and released only 100 ft clear
+      (or/clackamas/_unincorporated/zdo.706.txt#L434-L497; _unincorporated.yaml#L1619-L1628).
+    fingerprint: 414aa1369f123174
+  "zdo.709.txt#709.02":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): ZDO 709.02 Table 709-1 WQRA vegetated corridor widths; the
+      secondary-resource 15 and 50 ft rows sit inside the widest 200 ft corridor the screen
+      already flags (YELLOW) around every stream, wetland and lake
+      (or/clackamas/_unincorporated/zdo.709.txt#L25-L34; _unincorporated.yaml#L1629-L1661).
+    fingerprint: 4cc24afb6d7c0658
 crossrefs:
   # --- FOLLOWUPS 105 (2026-11-30): Metro Code 3.08.110(E), fetched and read ----
   "3.08.110":

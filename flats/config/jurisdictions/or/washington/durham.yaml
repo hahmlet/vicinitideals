@@ -29,6 +29,50 @@ readings:
       missed_reading_2026_11_30.
     fingerprint: fa5b3ab1597039ae
 
+  "2.6.txt#2.6":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Durham 2.6 describes the Planned Residential Development path, a
+      density-transfer incentive (up to 10 percent extra density) for a planned development; a
+      loosening on another approval path, not a by-right limit on the pod;
+      or/washington/durham/2/2.6.txt#L1-L3
+    fingerprint: 470640f2516682f1
+  "5.3.txt#5.3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Chapter 5 tree-protection definitions; 4.5 ft is where tree trunk
+      diameter (DBH) is measured, not a building height (ledger guessed max_height_ft wrongly);
+      trees are ignored by ruling 2026-11-01-trees-ignored-entered-per-lot;
+      or/washington/durham/5/5.3.txt#L25
+    fingerprint: 422df96fadb287e4
+  "5.5.txt#5.5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Durham 5.5 tree-removal application, preservation of 20 percent of
+      trees and 40 percent of canopy; the screen holds no tree limit anywhere (ruling
+      2026-11-01-trees-ignored-entered-per-lot; durham.yaml#L382-L389 Chapter 5 NOT ENCODED);
+      or/washington/durham/5/5.5.txt#L27-L35
+    fingerprint: 4f6277a5586be40a
+  "5.7.txt#5.7":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Durham 5.7 mitigation planting for removed trees (distribution over
+      50 percent of area, 100 percent canopy credit); tree rules are ignored by ruling
+      2026-11-01-trees-ignored-entered-per-lot and durham.yaml#L382-L389;
+      or/washington/durham/5/5.7.txt#L18-L37
+    fingerprint: 2fa0822c83f6f81f
+  "7.9.txt#7.9":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Durham 7.9 governs installing solar panels on a structure and when
+      the fast review applies; the 11 percent reflectivity limit is for solar material in a scenic
+      resource area, not a standard on the pod's placement; or/washington/durham/7/7.9.txt#L1-L19
+    fingerprint: dda36246b25471f0
 crossrefs: {}
 code:
 # The whole Development Code is one PDF, revised 11/13/2025. Each chapter

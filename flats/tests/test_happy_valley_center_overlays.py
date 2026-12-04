@@ -189,6 +189,9 @@ def _lot(
         "edges_json": json.dumps(edges),
         "front_bearings_json": "[0.0]",
         "fronts_cul_de_sac": False,
+        # A local street: the 2026-12-04 driveway-spacing rule (TSP Table 8-2)
+        # binds only collectors and arterials, so the reading clears this lot.
+        "driveway_spacing": "clear",
         "split_zone": False,
         "ovl_fema_sfha": False,
         "ovl_fema_floodway": False,

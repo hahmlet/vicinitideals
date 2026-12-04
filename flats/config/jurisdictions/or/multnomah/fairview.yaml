@@ -975,6 +975,24 @@ readings:
       the pod at the use gate with no variant (fairview.yaml L1401-L1402), so neither can reach
       it. Cross-refs to 19.162 and 19.163 (L41) are cards in this batch.
     fingerprint: b328e594e2889e00
+  "19.105.070.txt#19.105.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): FMC 19.105.070(B)(1) flood-opening specs for enclosed areas below
+      the lowest floor in the SFHA; a construction detail. Fringe lots are YELLOW by ruling
+      2026-10-06-fema-fringe-stays-yellow, floodway carved (fairview.yaml#L74-L81;
+      19.105/19.105.070.txt#L137,L158).
+    fingerprint: bd9b8df33f77aec8
+  "19.65.040.txt#19.65.040":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      new-cards (2026-12-04): FMC 19.65.040(A)(2)(c)(iii), Town Center Commercial parking
+      location; the 50% frontage cap is held as layer default parking_area_max_frontage_pct 50,
+      read on every street, which TCC inherits, beside TCC's own front-parking ban
+      (fairview.yaml#L1402-L1420,L2888-L2893).
+    fingerprint: f3e9321d8cd6c248
 crossrefs:
   "19.170":
     outcome: other_path

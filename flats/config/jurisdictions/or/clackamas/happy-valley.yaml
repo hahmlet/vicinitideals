@@ -135,17 +135,20 @@ readings:
     queue: missed
     outcome: not_here
     note: >-
-      Three kinds of line and none of them a standard for this building. The first three are the
-      purpose paragraphs for R-40, R-20 and R-15, describing what each district is for in the
-      language of conversion from agricultural land and of infill; they state lot sizes only as
-      part of the district's name. The middle group is the cottage cluster setback block -- front,
-      rear, interior side and street side, ten feet each except a seven-foot interior side in the
-      third column -- which is a parallel dimensional regime switched on by a housing type this
-      screen does not place. The last is footnote 7, maximum lot coverage for townhomes being "the
-      greater of the percentage identified in the table or up to 1,000 square feet", which raises
-      a ceiling rather than setting one.
-    fingerprint: e7b2eea491832641
-
+      RE-RULED (2026-12-04, new-cards): Moved card. Same kinds as before (R-40/R-20/R-15 purpose
+      density, cottage cluster setbacks, footnote 7) plus footnote 5 (L203, single-family 45/49 ft
+      height); earlier not_here stands, density restated as lot area is held
+      (happy-valley.yaml#L1504-L1520,L1585). Earlier (missed/not_here): Three kinds of line and
+      none of them a standard for this building. The first three are the purpose paragraphs for
+      R-40, R-20 and R-15, describing what each district is for in the language of conversion from
+      agricultural land and of infill; they state lot sizes only as part of the district's name.
+      The middle group is the cottage cluster setback block -- front, rear, interior side and
+      street side, ten feet each except a seven-foot interior side in the third column -- which is
+      a parallel dimensional regime switched on by a housing type this screen does not place. The
+      last is footnote 7, maximum lot coverage for townhomes being "the greater of the percentage
+      identified in the table or up to 1,000 square feet", which raises a ceiling rather than
+      setting one.
+    fingerprint: 85d69401b7dd2de1
   "16.22.residential.txt#16.22.030":
     queue: missed
     outcome: not_here
@@ -160,7 +163,11 @@ readings:
     queue: missed
     outcome: not_here
     note: >-
-      The MUR-S purpose paragraph, the cottage cluster setback block again -- ten front, ten rear,
+      RE-RULED (2026-12-04, new-cards): Moved card. Same lines as the earlier reading (MUR-S
+      purpose, cottage cluster block, garage entrances, footnotes 6, 7, 9); earlier not_here
+      stands, density and 20 percent held
+      (or/clackamas/happy-valley/16.22/16.22.040.txt#L146-L188). Earlier (missed/not_here): The
+      MUR-S purpose paragraph, the cottage cluster setback block again -- ten front, ten rear,
       five interior side, eight street side -- the garage and carport entrance setbacks at
       twenty-two feet, and two footnotes. The garage row is the only one that could have reached,
       and it is headed "Garage and carport entrances": this project has ruled that the pod carries
@@ -170,7 +177,7 @@ readings:
       table or up to 1,000 square feet", which is a relaxation. The usable open space footnote in
       the same block, twenty percent of net developable area under Section 16.42.030, is already
       quoted by this file.
-    fingerprint: 5447f6f0eaa4a1bd
+    fingerprint: b0b456f8a1434c17
   "16.43.030.txt#16.43.030":
     queue: missed
     outcome: not_here
@@ -208,12 +215,15 @@ readings:
     queue: missed
     outcome: not_here
     note: >-
-      A footnote about how height is measured for single-family attached dwellings -- forty-five
-      feet at the front elevation and no more than forty-nine at the side and rear, measured
-      pursuant to the definitions chapter. It states an allowance for a building type this screen
-      does not place, and the twenty percent usable open space footnote sitting immediately above
-      it on the same block is already quoted by this file.
-    fingerprint: 39b63ce573f62267
+      RE-RULED (2026-12-04, new-cards): Moved card. Same two footnotes as before (20 percent open
+      space, single-family attached 45/49 height) in MUR-M's table; the zone refuses the pod
+      outright, so earlier not_here stands (happy-valley.yaml#L3811-L3830). Earlier
+      (missed/not_here): A footnote about how height is measured for single-family attached
+      dwellings -- forty-five feet at the front elevation and no more than forty-nine at the side
+      and rear, measured pursuant to the definitions chapter. It states an allowance for a
+      building type this screen does not place, and the twenty percent usable open space footnote
+      sitting immediately above it on the same block is already quoted by this file.
+    fingerprint: 049c18ebb7b35e60
   "16.22.050.txt#16.22.050":
     queue: condition
     outcome: never
@@ -331,17 +341,21 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      The vegetated corridor table -- 25 feet on an intermittent stream draining under 50 acres at
-      any slope, 25 or 50 on one draining 50 to 100 acres depending on whether the adjacent slope
-      reaches 25 percent, 50 feet on a perennial creek, 50 on wetlands, lakes and springs -- plus
-      the mapping instructions that go with it (locate all flood areas within 100 feet of the
-      property; a row that applies only within 300 feet of a river or surface stream). Every width
-      is measured out from a water feature, which makes it corridor geometry the overlay layer
-      carves rather than a setback this file holds. This is the fifth city in this queue to be
-      ruled the same way in the same pass, and the consistency is deliberate: Gladstone's WQ
-      ladder, Milwaukie's WQRs, Fairview's creek corridors, Tualatin's NRPO and now Happy Valley
-      all state the same kind of number and all of them belong to the screening layer.
-    fingerprint: bf24429dde9e1b6d
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L344-L386 are Table 16.34.060-2 rows
+      (Class I/II riparian by distance and cover), part of map verification; earlier nothing_here
+      stands, NROZ overlay is a flag (or/clackamas/happy-valley/16.34/16.34.060.txt#L5-L7,L325).
+      Earlier (chapter/nothing_here): The vegetated corridor table -- 25 feet on an intermittent
+      stream draining under 50 acres at any slope, 25 or 50 on one draining 50 to 100 acres
+      depending on whether the adjacent slope reaches 25 percent, 50 feet on a perennial creek, 50
+      on wetlands, lakes and springs -- plus the mapping instructions that go with it (locate all
+      flood areas within 100 feet of the property; a row that applies only within 300 feet of a
+      river or surface stream). Every width is measured out from a water feature, which makes it
+      corridor geometry the overlay layer carves rather than a setback this file holds. This is
+      the fifth city in this queue to be ruled the same way in the same pass, and the consistency
+      is deliberate: Gladstone's WQ ladder, Milwaukie's WQRs, Fairview's creek corridors,
+      Tualatin's NRPO and now Happy Valley all state the same kind of number and all of them
+      belong to the screening layer.
+    fingerprint: 668ca1e7737a708b
   "16.34.070.txt#16.34.070":
     queue: chapter
     outcome: nothing_here
@@ -428,17 +442,20 @@ readings:
       mask.
     fingerprint: dcf661a44e375c1c
   "16.63.130.txt#16.63.130":
-    queue: nofield
-    outcome: other_stage
+    queue: missed
+    outcome: not_here
     note: >-
-      "Minimum area, width, depth, frontage and setback requirements may be less than development
-      district minimums if in accordance with the general development plan" -- the
-      planned-development escape hatch, and it loosens every dimension at once in exchange for an
-      approved plan. The tail of the same sentence carries a garage standard, which the standing
-      no-garage ruling closes. A relaxation granted while lots are drawn is not a standard this
-      screen can hold, and taking it would report land as buildable on the strength of a plan
-      nobody has drawn.
-    fingerprint: 443fa2fdcdfcc742
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L204, L232, L407, L471 are more PUD
+      rules (20 percent open space tract, 125 percent bond, perimeter lot sizes, minor-change 10
+      percent); the pod uses no PUD, earlier other_stage reading stands
+      (or/clackamas/happy-valley/16.63/16.63.130.txt#L5). Earlier (nofield/other_stage): "Minimum
+      area, width, depth, frontage and setback requirements may be less than development district
+      minimums if in accordance with the general development plan" -- the planned-development
+      escape hatch, and it loosens every dimension at once in exchange for an approved plan. The
+      tail of the same sentence carries a garage standard, which the standing no-garage ruling
+      closes. A relaxation granted while lots are drawn is not a standard this screen can hold,
+      and taking it would report land as buildable on the strength of a plan nobody has drawn.
+    fingerprint: 5ede9687f5320aac
   "16.63.140.txt#16.63.140":
     queue: nofield
     outcome: other_stage
@@ -620,6 +637,85 @@ readings:
       setbacks in each residential zone come from the zone tables the yaml already holds. No field
       is needed.
     fingerprint: 99e74d2f89755edf
+  "16.32.050.txt#16.32.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Happy Valley steep slopes 16.32.050(A)(5): a single-family house
+      allowed into unbuildable slope area under conditions; the driveway exceedance is relief
+      inside that concession (or/clackamas/happy-valley/16.32/16.32.050.txt#L5,L25,L41-L42).
+    fingerprint: 620784b95a721318
+  "16.32.070.txt#16.32.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Happy Valley 16.32.070 submittal list: the topographic map must show
+      slopes of 25 percent and greater; a procedure, the overlay is a flag
+      (or/clackamas/happy-valley/16.32/16.32.070.txt#L5-L10).
+    fingerprint: 9a23926721ca8741
+  "16.33.historic-properties.txt#16.33.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Happy Valley 16.33.050(D) guidelines for altering a designated
+      historic building (vertical additions within 250 ft compatibility); the pod is new, not an
+      alteration (or/clackamas/happy-valley/16.33.historic-properties.txt#L113-L137).
+    fingerprint: 1ee2b1af18e4c535
+  "16.36.pleasant-valley-center.txt#16.36.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Pleasant Valley center master plan must map rights-of-way to Table
+      16.36.040-1; a master-plan requirement ruled GREEN with flag HAPPY-VALLEY-CENTER-PLAN
+      (2026-11-30-happy-valley-center-overlays-green-flag)
+      (or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L99,L111).
+    fingerprint: 2ce641b5f816189a
+  "16.37.carver-riverfront.txt#16.37.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Carver Riverfront center master plan must map rights-of-way to Table
+      16.37.040-1; master-plan requirement ruled GREEN with flag
+      (2026-11-30-happy-valley-center-overlays-green-flag)
+      (or/clackamas/happy-valley/16.37.carver-riverfront.txt#L111,L119).
+    fingerprint: 2276695c092aa005
+  "16.63.020.txt#16.63.020":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Happy Valley 16.63.020(D) future re-division plan when a subdivision
+      or partition makes large lots; a land-division step the pod on an existing lot never takes
+      (or/clackamas/happy-valley/16.63/16.63.020.txt#L54).
+    fingerprint: ef4a7f9b738b8007
+  "16.65.master-plans.txt#16.65.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Happy Valley master plan approval criteria; 20 percent useable open
+      space applies only to master plans (rezones of 20+ acres, RC-MU, MCC 20+ ac, center
+      overlays, all refused or flagged)
+      (or/clackamas/happy-valley/16.65.master-plans.txt#L53-L77,L229).
+    fingerprint: c86c9953eea80554
+  "16.65.master-plans.txt#16.65.090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Happy Valley 16.65.090 thresholds for minor changes between
+      preliminary and final master plan; procedure inside a master plan the pod does not file
+      (or/clackamas/happy-valley/16.65.master-plans.txt#L345).
+    fingerprint: 356da1cfc6b0186a
+  "tsp.functional-class.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      new-cards (2026-12-04): Happy Valley TSP Table 8-2 access spacing (collector 400 ft,
+      arterials 600/1,000 ft); 16.44.120.B.4.b.v makes quadplex/townhome driveways comply, and
+      Happy Valley had no driveway_spacing.yaml entry
+      (or/clackamas/happy-valley/16.44/16.44.120.txt#L1,L201). ENCODED the same day in
+      flats/config/driveway_spacing.yaml (collector and arterial frontages barred, local and
+      neighborhood clear, undrawn or private streets unread); the card stays open only because the
+      reading ledger does not read that file's quotes.
+    fingerprint: f46a3f4c7253c6ca
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "16.6":
@@ -1261,9 +1357,12 @@ defaults:
     retrieved: '2026-10-15'
     quote: "or/clackamas/happy-valley/16.44/16.44.120.txt#L176-L183,L190-L193"
   #
-  # NOT ENCODED: 16.44.120.B.4.b.v, "Driveways shall comply with the City's
-  # access spacing standards", which turns on the neighbours' driveways and
-  # the street's class, neither measured; and B.4.a, alley access created at
+  # 16.44.120.B.4.b.v, "Driveways shall comply with the City's access
+  # spacing standards": HELD since 2026-12-04 (flats/new-cards) in
+  # flats/config/driveway_spacing.yaml, TSP Table 8-2 read off the traced
+  # Figure 8-3 -- collector and arterial frontages barred (no map holds the
+  # neighbours' driveways), local and neighborhood clear, an undrawn or
+  # private street unread. NOT ENCODED: B.4.a, alley access created at
   # a land division, which is a path this screen does not take. B.1 and B.2
   # (window share and eight façade features) are design, not placement.
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the

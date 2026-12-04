@@ -1645,6 +1645,40 @@ readings:
       TR (gresham.yaml L2724, L2979, L3249, L3487). Earlier ruling (4.0100...#4.0132, gresham.yaml
       L1340, other_building) still stands.
     fingerprint: 1a8b1a5ab94dbb04
+  "5.0100.floodplain.txt#5.0120":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gresham 5.0120 sets flood construction rules inside the Floodplain
+      Overlay: anchoring, materials, floor raised 1 ft above base flood, vent openings, and an
+      insurance notice for non-residential buildings. None of this changes where the building can
+      sit on the lot, and Steph's ruling 2026-10-06-fema-fringe-stays-yellow ("we aren't
+      customizing for flood zones") decides the flood fringe
+      (or/multnomah/gresham/5.0100.floodplain.txt#L115-L119,L152-L154).
+    fingerprint: f004c6f9effa0314
+  "a5.000.public-facilities.txt#":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      new-cards (2026-12-04): Gresham Appendix 5.000 Public Facilities: permit release, street
+      classes, block lengths, dead ends, half streets, transit, light rail and paths. The
+      right-of-way strip is already held (row_to_centerline_every_street_width_by_class). Two
+      unheld limits could bind and the screen cannot measure their conditions: a trail easement on
+      a mapped path (A5.508, a5.000.public-facilities.txt#L931-L933,L947-L949) and ten units per
+      Minor Access Street (#L793). Whether the dead-end limit on land divisions (#L623-L625)
+      reaches the townhouse form is unsure because GDC 6.0500 is not stored.
+    fingerprint: 87532c4475b521af
+  "pws.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      new-cards (2026-12-04): Gresham Public Works Standards (whole manual, pws.txt): pipe,
+      street, lighting, parks and construction-spec figures are not lot standards; the driveway,
+      clear-vision figures (6.03-6.04) are held; but the path/trail easement width
+      (pws.txt#L3926-L3929) is a dedication A5.508(A) imposes on a development the Paths and
+      Trails map crosses, reaching a quadplex via 4.0134(B), and nothing holds it, so the
+      condition applies.
+    fingerprint: 6c84e92b5b47bc5d
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta

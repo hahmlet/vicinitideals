@@ -267,14 +267,17 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      A single table footnote -- "5 Only if within 300 feet of a river or surface stream" --
-      qualifying a row in the HCAD's classification table. It is a boundary condition on where the
-      overlay applies, which is the overlay layer's business and not this file's, and it is inside
-      the chapter read on 2026-09-03. A footnote that narrows where a map applies cannot state a
-      dimension for a building. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and
-      compared word for word with the codepublishing copy: the words are unchanged and only the
-      list labels and typography print differently, so this ruling stands.
-    fingerprint: 3c30d67ddefffb1b
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L77-L88 are the rows of Table 1
+      (Class I/II riparian by distance and cover), part of the HCA map-verification procedure;
+      earlier nothing_here stands (or/clackamas/gladstone/17.25/17.25.090.txt#L3,L67-L73). Earlier
+      (chapter/nothing_here): A single table footnote -- "5 Only if within 300 feet of a river or
+      surface stream" -- qualifying a row in the HCAD's classification table. It is a boundary
+      condition on where the overlay applies, which is the overlay layer's business and not this
+      file's, and it is inside the chapter read on 2026-09-03. A footnote that narrows where a map
+      applies cannot state a dimension for a building. Re-fetched from eCode360 on 2026-11-29
+      (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the words are
+      unchanged and only the list labels and typography print differently, so this ruling stands.
+    fingerprint: e792a290398b9a02
   "17.25.100.txt#17.25.100":
     queue: chapter
     outcome: nothing_here
@@ -394,20 +397,23 @@ readings:
     queue: nofield
     outcome: design
     note: >-
-      Layout rules for a parking area: an accessible space no further than 200 feet from the
-      building measured in a straight line, required parking in the same district or a more
-      intensive one, up to 50 percent of spaces sized for compact cars, and a general instruction
-      to avoid large uninterrupted rows. The compact allowance is the applicant's choice and
-      loosens; the accessible-space distance is a placement rule inside an area whose size the
-      stalls and aisle already fix, and this project has already established that a four-unit
-      two-storey pod with no elevator owes no accessible stall under the state building code. The
-      one line that does state a dimension for the court -- "off-street parking and loading areas,
-      including parking spaces and access aisles, shall meet or exceed the minimum dimensional
-      standards identified in Tables 2 and 3" -- is a pointer, and those tables are read and
-      encoded in this layer. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared
-      word for word with the codepublishing copy: the words are unchanged and only the list labels
-      and typography print differently, so this ruling stands.
-    fingerprint: 067426905ba0c8ed
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L94-L96 are the compact-stall table
+      (8.5 x 16), a loosening the yaml declines on purpose; earlier design ruling stands
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L1133-L1136). Earlier
+      (nofield/design): Layout rules for a parking area: an accessible space no further than 200
+      feet from the building measured in a straight line, required parking in the same district or
+      a more intensive one, up to 50 percent of spaces sized for compact cars, and a general
+      instruction to avoid large uninterrupted rows. The compact allowance is the applicant's
+      choice and loosens; the accessible-space distance is a placement rule inside an area whose
+      size the stalls and aisle already fix, and this project has already established that a
+      four-unit two-storey pod with no elevator owes no accessible stall under the state building
+      code. The one line that does state a dimension for the court -- "off-street parking and
+      loading areas, including parking spaces and access aisles, shall meet or exceed the minimum
+      dimensional standards identified in Tables 2 and 3" -- is a pointer, and those tables are
+      read and encoded in this layer. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and
+      compared word for word with the codepublishing copy: the words are unchanged and only the
+      list labels and typography print differently, so this ruling stands.
+    fingerprint: 68257b7be957f2c0
   "17.12.040.txt#17.12.040":
     queue: nofield
     outcome: other_building
@@ -572,6 +578,79 @@ readings:
       horizontal projection'. It defines a vehicle, not a standard on a lot or a building, and the
       pod is not a recreational vehicle. Nothing in it binds the pod's fit.
     fingerprint: 425ce4e834f70d2e
+  "17.06.195.txt#17.06.195":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Gladstone definition of floor area; the seven-foot attic headroom is
+      an exclusion inside a definition, not a standard
+      (or/clackamas/gladstone/17.06/17.06.195.txt#L5-L9).
+    fingerprint: 3b700d5ed1df23e6
+  "17.06.365.txt#17.06.365":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Gladstone definition of a nonaccess reservation (a street plug or
+      one-foot city-owned strip); a definition, no dimension on a lot
+      (or/clackamas/gladstone/17.06/17.06.365.txt#L5).
+    fingerprint: 99f2bfd0d02d7637
+  "17.50.circulation.txt#17.50.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Gladstone 17.50.040 street standards for streets within a
+      development: alleys in commercial districts and private-street approval; one line left
+      unsure on the six-unit cap
+      (or/clackamas/gladstone/17.50.circulation.txt#L207-L211,L283,L287).
+    fingerprint: 0f15d6a132b2e1d0
+  "17.76.exceptions.txt#17.76.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone 17.76.040 setback exceptions that "may be authorized":
+      front-yard averaging and a 10 ft front on private streets; every one loosens
+      (or/clackamas/gladstone/17.76.exceptions.txt#L121-L137; yaml gladstone.yaml#L645-L655).
+    fingerprint: 0929973dc0ebc2cf
+  "pwds.5.streets.txt#5.0021":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone Public Works Design Standards 5.0021, horizontal curve
+      radius tables by superelevation; engineering for building streets, not a lot
+      (or/clackamas/gladstone/pwds.5.streets.txt#L242-L268).
+    fingerprint: 779f2f93ff1b29fa
+  "pwds.5.streets.txt#5.0023":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0023 maximum street grades by class and
+      vertical-curve rule; street design, not lot placement
+      (or/clackamas/gladstone/pwds.5.streets.txt#L291-L300).
+    fingerprint: 477a32e4b5a3904d
+  "pwds.5.streets.txt#5.0040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0040 concrete curb; 3.5 percent cross-slope in
+      non-standard street sections is roadway design
+      (or/clackamas/gladstone/pwds.5.streets.txt#L338,L342-L344).
+    fingerprint: 14af6be9c4ea9a09
+  "pwds.5.streets.txt#5.0050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0050 sidewalks and curb ramps (ADA running and wing
+      slopes), built "within the dedicated right-of-way"; not on the lot
+      (or/clackamas/gladstone/pwds.5.streets.txt#L368,L380-L387).
+    fingerprint: e075a7cfeb70120c
+  "tsp.2017.cross-sections.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Gladstone 2017 TSP Tables 16-19, lane, parking, bike, sidewalk and
+      strip widths for building streets; the ROW widths used for dedication (L22-L24) are not on
+      this card (or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9,L19).
+    fingerprint: bca275ce5e19a410
 definitions:
   # "'Corner lot' means the total area of a lot abutting on two or more streets,
   # other than an alley, at their intersection."

@@ -645,6 +645,55 @@ jurisdictions:
         quote_also: or/clackamas/milwaukie/12.16/12.16.040.txt#L64-L65
     from_intersections: []
 
+  or/clackamas/happy-valley:
+    map: street_class_happy_valley
+    # 2026-12-04 (flats/new-cards: the TSP card rel16's wider ledger opened).
+    # HV LDC 16.44.120.B.4.b.v, among the standards for "Development with
+    # access directly from a public or private street" that 16.44.120.A
+    # applies to new quadplexes and townhomes: "Driveways shall comply with
+    # the City's access spacing standards." Those are the TSP's Table 8-2
+    # (March 2023): minimum access spacing, full access / limited
+    # (right-in/right-out) access, Major Arterial 1,000 / 500 ft, Minor
+    # Arterial 600 / 300 ft, Collector 400 / 200 ft, "measured ... from the
+    # nearest edge of pavement of the first access to the nearest edge of
+    # pavement of the second access" -- intersections and driveways both. No
+    # map holds driveways: those frontages are barred (YELLOW with the
+    # call-the-city flag, 2026-11-09-busy-road-driveway-spacing-yellow).
+    # Neighborhood and Local print only a 530 ft MAXIMUM spacing (a street
+    # grid figure) and no minimum: a frontage on either holds no spacing rule.
+    # Expressway (Highway 212/224) is not in the table: unread. The map is
+    # Figure 8-3 traced (street_class_happy_valley, FOLLOWUPS 100(b)): a line
+    # it does not draw ("Undrawn") or a private road ("Private") ranks
+    # nothing, so a frontage on one is unread -- the TSP prints no catch-all
+    # class. B.4's "This section is not applicable to middle housing child
+    # lots" would free the four-unit-lot form; holding it on every lot can
+    # only cost colour (as corner_access_street in happy-valley.yaml).
+    # `figure_ft` is the limited-access figure, the smallest the table
+    # prints for the class (a barred frontage is barred at either).
+    classes:
+      Local: local
+      Neighborhood: neighborhood
+      Collector: collector
+      Minor Arterial: minor_arterial
+      Major Arterial: major_arterial
+    frontage:
+      collector:
+        figure_ft: 200
+        cite: HV LDC 16.44.120.B.4.b.v, driveways shall comply with the City's access spacing standards; TSP Table 8-2, Collector minimum access spacing 400 feet with full access, 200 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L14,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+      minor_arterial:
+        figure_ft: 300
+        cite: HV LDC 16.44.120.B.4.b.v; TSP Table 8-2, Minor Arterial minimum access spacing 600 feet with full access, 300 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L13,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+      major_arterial:
+        figure_ft: 500
+        cite: HV LDC 16.44.120.B.4.b.v; TSP Table 8-2, Major Arterial minimum access spacing 1,000 feet with full access, 500 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L12,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+    from_intersections: []
+
   or/multnomah/fairview:
     map: street_class_fairview
     # FClassification verbatim; Interstate is left unnamed (ODOT, unread).

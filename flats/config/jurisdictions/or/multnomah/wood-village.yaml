@@ -145,6 +145,13 @@ readings:
     queue: missed
     outcome: duplicate
     note: >-
+      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are D(2)(b), only 50% of stalls
+      need standard size; D(4), 2 ft of a stall may be landscaped; the compact, disabled and
+      angled rows of Table 350-3; and E(1)(b), trees per four stalls in lots over 10 spaces. The
+      earlier ruling stands: the 90-degree standard 9x19 stall with 12/24 aisles is held, the rest
+      loosen or do not reach a 4-stall court, and the disabled row never fires for a two-storey
+      pod (wood-village.yaml#L947-L961;
+      or/multnomah/wood-village/350.065.all-other-uses.txt#L91,L111). Earlier (missed/duplicate):
       Every statement here is either already held or already refused on the record, which is what
       makes this a bookkeeping card rather than an alarm. Table 350-3's ninety-degree standard row
       is the one this file encodes -- nine feet wide, nineteen deep, twelve-foot one-way and
@@ -156,8 +163,7 @@ readings:
       this file with its own reasoning and its own citation to these exact lines. The interior
       landscaping options are for surface parking areas of more than ten spaces and the pod has
       four, which is also already recorded.
-    fingerprint: 9288dffabfa60dc1
-
+    fingerprint: 0fe832aaf58cb7cf
   "230.310.txt#230.310":
     queue: missed
     outcome: not_here
@@ -189,37 +195,49 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      Neighborhood Commercial zone design standards, and the sixteen measuring lines on this card
-      are almost all inside Table 230-6, which names itself: "Menu of Options for Additional
-      Requirements", with a point value printed against each option. That is the design-menu shape
-      -- the applicant buys points however is cheapest -- and the options this card surfaced are
-      exactly the ones that would have looked binding out of context: an 800 square foot plaza at
-      3 points, an 800 square foot outdoor recreation area with a minimum dimension of 20 by 20 at
-      1 point, a 15-foot ground floor at 2 points, a mural of at least 60 square feet, a water
+      RE-RULED (2026-12-04, new-cards): Moved card, NC zone design standards. The new lines are
+      the R5/R6 ground-floor windows and residential ground-floor options, R7 weather protection,
+      R8 utility screening, R13 light spacing and the Table 230-6 point-menu options (P2
+      recreation area, P3 floor height, P5 mural, P7 water feature, P17 wood). The earlier ruling
+      stands: NC holds quadplex_allowed false, because residential is allowed only as part of
+      mixed use, so nothing here can move a colour (wood-village.yaml#L1279-L1280;
+      or/multnomah/wood-village/230.390.txt#L70). Earlier (chapter/nothing_here): Neighborhood
+      Commercial zone design standards, and the sixteen measuring lines on this card are almost
+      all inside Table 230-6, which names itself: "Menu of Options for Additional Requirements",
+      with a point value printed against each option. That is the design-menu shape -- the
+      applicant buys points however is cheapest -- and the options this card surfaced are exactly
+      the ones that would have looked binding out of context: an 800 square foot plaza at 3
+      points, an 800 square foot outdoor recreation area with a minimum dimension of 20 by 20 at 1
+      point, a 15-foot ground floor at 2 points, a mural of at least 60 square feet, a water
       feature of at least 25. None of them is required of anybody. The ground-floor window
       standards above the table are facade treatments, and the five-foot setback and 25 percent
       glazing they ask of ground-floor dwelling units apply to a residential ground floor in a
       commercial building. Worth noting the zone as well: NC holds quadplex_allowed false at base
       in this layer, with a conditional-use relief carrying the true, so even a binding standard
       here would be reaching a lot the screen does not grade green on its own.
-    fingerprint: 38a1a0a6710419a8
+    fingerprint: c5ba6568169a453e
   "350.055.one-and-two-unit.txt#350.055":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: other_building
     note: >-
-      Wood Village's parking standards for one and two unit dwellings, and the applicability
-      sentence is the whole ruling: "the regulations of this section apply to HOUSES, ATTACHED
-      HOUSES, DUPLEXES, AND MANUFACTURED HOMES." No triplex, no fourplex. THIS IS WORTH MORE THAN
-      A CLOSE, because the section is visibly Portland's 33.266.120 copied into a small city's
-      code -- same 10-foot exclusion from the front lot line, same 40 percent cap on the land
-      between the front lot line and the front building line, same 9-foot private driveway -- and
-      Portland's version names fourplexes in its applicability list while Wood Village's stops at
-      duplexes. Two codes with the same words and different reach, which is exactly the trap a
-      reader falls into by recognising a paragraph instead of reading its first line. The stall it
-      states, 9 by 19, is also not ours; this layer's defaults carry Wood Village's stall width,
-      stall depth and both aisle widths from the general parking regulations that a quadplex
-      actually goes to.
-    fingerprint: e76a39c67f1cdf08
+      RE-RULED (2026-12-04, new-cards): Moved card. The one line is 350.055(C): 9 by 19 stall and
+      9 ft driveway. 350.055 applies to "houses, attached houses, duplexes, and manufactured
+      homes", not a quadplex (or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L64).
+      Even read onto the townhouse form, 9x19 equals the held stall and the 9 ft drive is narrower
+      than the pod's lane. The earlier ruling (does not reach) stands. Earlier
+      (chapter/nothing_here): Wood Village's parking standards for one and two unit dwellings, and
+      the applicability sentence is the whole ruling: "the regulations of this section apply to
+      HOUSES, ATTACHED HOUSES, DUPLEXES, AND MANUFACTURED HOMES." No triplex, no fourplex. THIS IS
+      WORTH MORE THAN A CLOSE, because the section is visibly Portland's 33.266.120 copied into a
+      small city's code -- same 10-foot exclusion from the front lot line, same 40 percent cap on
+      the land between the front lot line and the front building line, same 9-foot private
+      driveway -- and Portland's version names fourplexes in its applicability list while Wood
+      Village's stops at duplexes. Two codes with the same words and different reach, which is
+      exactly the trap a reader falls into by recognising a paragraph instead of reading its first
+      line. The stall it states, 9 by 19, is also not ours; this layer's defaults carry Wood
+      Village's stall width, stall depth and both aisle widths from the general parking
+      regulations that a quadplex actually goes to.
+    fingerprint: f1e1061919556297
   "720.030.definitions.txt#720.030":
     queue: chapter
     outcome: nothing_here
@@ -236,47 +254,56 @@ readings:
       written in floor area, which none of Wood Village's residential dimensions are.
     fingerprint: 0db96fda36a08701
   "210.375.txt#210.375":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): this reading missed B(3), "Roof pitch
-      shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not
-      permitted" (#L86). That is a ban the flat-roofed pod fails (rulings.yaml
-      2026-10-21-pod-roof-flat), now encoded as min_roof_pitch_in_12 5 on LR 7.5 and LR 12. The card
-      stays closed because the work it orders is done. The original reading follows.
-      Design Review for all residential development in the LR7.5 and LR12 zones, and it does reach
-      this building -- "all residential development", Type I, no housing-type exception. It closes
-      on WHAT it asks rather than WHO it asks. Two required elements: the main entry of every
-      street-facing unit must face the street or sit within 45 degrees of it, and at least 20
-      percent of the street-facing wall area must be windows or entrance doors. Both are facade
-      treatments that change no dimension of the rectangle or its place on the lot. Everything
-      else is a menu -- "all street-facing facades must include at least FOUR OF THE FOLLOWING" --
-      and the items the reader surfaced are the menu's entries: a roof dormer at least four feet
-      wide, a bay window projecting at least three, a recessed entryway at least three deep, a
-      covered entryway at least four deep, an open porch of at least 36 square feet. Four of a
-      list, chosen by the applicant, and several of the options are surface treatments that
-      project nothing. That is the design-menu shape this project catalogues as a false positive,
-      and the one thing worth watching is that the projecting options would sit in the front yard
-      as encroachments if chosen -- which is the applicant's decision to avoid, not the lot's
-      problem.
-    fingerprint: 6d9ea93d1d615021
+      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are five items of the
+      210.375(B)(2)(b) facade menu (dormer, bay window, recessed or covered entry, porch), of
+      which "at least four" are required. This is a design menu that sets no lot or footprint
+      dimension. The earlier ruling stands: the flat-roof ban at B(3) is already encoded as
+      min_roof_pitch_in_12 on LR 7.5/LR 12, which reds these lots anyway
+      (or/multnomah/wood-village/210.375.txt#L70,L86). Earlier (chapter/nothing_here): CORRECTED
+      2026-11-10 (false-green round 4, fg-rate-C): this reading missed B(3), "Roof pitch shall be
+      a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
+      (#L86). That is a ban the flat-roofed pod fails (rulings.yaml 2026-10-21-pod-roof-flat), now
+      encoded as min_roof_pitch_in_12 5 on LR 7.5 and LR 12. The card stays closed because the
+      work it orders is done. The original reading follows. Design Review for all residential
+      development in the LR7.5 and LR12 zones, and it does reach this building -- "all residential
+      development", Type I, no housing-type exception. It closes on WHAT it asks rather than WHO
+      it asks. Two required elements: the main entry of every street-facing unit must face the
+      street or sit within 45 degrees of it, and at least 20 percent of the street-facing wall
+      area must be windows or entrance doors. Both are facade treatments that change no dimension
+      of the rectangle or its place on the lot. Everything else is a menu -- "all street-facing
+      facades must include at least FOUR OF THE FOLLOWING" -- and the items the reader surfaced
+      are the menu's entries: a roof dormer at least four feet wide, a bay window projecting at
+      least three, a recessed entryway at least three deep, a covered entryway at least four deep,
+      an open porch of at least 36 square feet. Four of a list, chosen by the applicant, and
+      several of the options are surface treatments that project nothing. That is the design-menu
+      shape this project catalogues as a false positive, and the one thing worth watching is that
+      the projecting options would sit in the front yard as encroachments if chosen -- which is
+      the applicant's decision to avoid, not the lot's problem.
+    fingerprint: ec27ba16e0db4d60
   "220.355.txt#220.355":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): like 210.375, this reading missed
-      B(3), the 5:12 minimum roof pitch with "Flat or shed style roof designs are not permitted"
-      (#L86), a ban the flat-roofed pod fails; now encoded as min_roof_pitch_in_12 5 on MR 2 and MR
-      4. The original reading follows.
-      The MR2 and MR4 twin of 210.375, word for word: the same entry orientation within 45 degrees
-      of the street, the same 20 percent of street-facing wall area in windows or doors, and the
-      same "at least four of the following" menu of dormers, bay windows, recessed and covered
-      entryways and 36-square-foot porches. Ruled identically and on the same day, and the
-      identity is the useful fact -- Wood Village applies one design vocabulary across its low and
-      medium density zones, so a reader who has settled 210.375 has settled this. It reaches our
-      building (MR2 and MR4 both permit a quadplex in this layer) and it still states no dimension
-      of the lot or of the building's footprint.
-    fingerprint: 6d9ea93d1d615021
+      RE-RULED (2026-12-04, new-cards): Moved card, the MR2/MR4 twin of 210.375. The new lines are
+      the five B(2)(b) facade menu items ("at least four" of six). Design choices with no lot or
+      footprint dimension. The earlier ruling stands: the B(3) flat-roof ban is encoded as
+      min_roof_pitch_in_12 on MR 2/MR 4 (or/multnomah/wood-village/220.355.txt#L70,L86). Earlier
+      (chapter/nothing_here): CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): like 210.375,
+      this reading missed B(3), the 5:12 minimum roof pitch with "Flat or shed style roof designs
+      are not permitted" (#L86), a ban the flat-roofed pod fails; now encoded as
+      min_roof_pitch_in_12 5 on MR 2 and MR 4. The original reading follows. The MR2 and MR4 twin
+      of 210.375, word for word: the same entry orientation within 45 degrees of the street, the
+      same 20 percent of street-facing wall area in windows or doors, and the same "at least four
+      of the following" menu of dormers, bay windows, recessed and covered entryways and
+      36-square-foot porches. Ruled identically and on the same day, and the identity is the
+      useful fact -- Wood Village applies one design vocabulary across its low and medium density
+      zones, so a reader who has settled 210.375 has settled this. It reaches our building (MR2
+      and MR4 both permit a quadplex in this layer) and it still states no dimension of the lot or
+      of the building's footprint.
+    fingerprint: ec27ba16e0db4d60
   "235.330.txt#235.330":
     queue: chapter
     outcome: nothing_here
@@ -380,17 +407,87 @@ readings:
     queue: nofield
     outcome: other_building
     note: >-
-      The required-spaces table for every category except the residential one: retail at one per
-      300 square feet, restaurants at 8 per thousand, drive-thrus at 9.9, sports clubs at 4.3,
-      offices at one per 400, vehicle repair at one per 750, manufacturing at one per 625, schools
-      at 0.2 per student, a religious institution at half a space per seat, a medical centre and a
-      daycare at one per 300. What the pod owes is on the residential rows of the same table and
-      is encoded in this layer as parking_min_per_unit. One line does reach a residential site --
-      an on-street space may count if it is at least twenty-two feet long, in a location where
-      on-street parking is allowed and clear of a sight-distance area -- and it LOOSENS, handing a
-      required stall to the street; the conservative default declines that throughout this corpus,
-      for the plain reason that a lot whose parking is in the street has not fitted a pod.
-    fingerprint: 3de28af2170c58aa
+      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are the joint-use parking
+      reduction, the non-residential rows of Table 350-1A (restaurants through daycare) and the 22
+      ft on-street credit length. The earlier ruling (other_building) stands: the pod owes the
+      Household Living row, and joint use and the on-street credit only lower the count
+      (or/multnomah/wood-village/350.045.required-spaces.txt#L97,L68,L136-L142). Earlier
+      (nofield/other_building): The required-spaces table for every category except the
+      residential one: retail at one per 300 square feet, restaurants at 8 per thousand,
+      drive-thrus at 9.9, sports clubs at 4.3, offices at one per 400, vehicle repair at one per
+      750, manufacturing at one per 625, schools at 0.2 per student, a religious institution at
+      half a space per seat, a medical centre and a daycare at one per 300. What the pod owes is
+      on the residential rows of the same table and is encoded in this layer as
+      parking_min_per_unit. One line does reach a residential site -- an on-street space may count
+      if it is at least twenty-two feet long, in a location where on-street parking is allowed and
+      clear of a sight-distance area -- and it LOOSENS, handing a required stall to the street;
+      the conservative default declines that throughout this corpus, for the plain reason that a
+      lot whose parking is in the street has not fitted a pod.
+    fingerprint: a34fab0272259fd0
+  "210.340.txt#210.340":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 210.340 Height. A points to Table 210-3 for the maximum, and
+      B(1) lets skylights, chimneys and aerials rise up to 5 ft above it. A loosening for rooftop
+      objects the pod does not place (or/multnomah/wood-village/210.340.txt#L60,L64). The yaml
+      already records it as no change (wood-village.yaml#L498-L500).
+    fingerprint: 7b66ada32c29fcd2
+  "220.340.txt#220.340":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 220.340 Height (MR). A points to Tables 220-3/220-4, and B(1)
+      lets skylights, steeples, chimneys and aerials stand up to 5 ft above the limit. A loosening
+      for objects the pod does not place (or/multnomah/wood-village/220.340.txt#L60,L64), already
+      noted as no change (wood-village.yaml#L498-L500).
+    fingerprint: abf8625bc09b64b2
+  "235.455.txt#235.455":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 235.455 Town Center Public Plaza: a 14,500 sq ft public plaza
+      placed by the Concept Plan, with 10% of the plaza landscaped. A standard for the plaza
+      itself, not for a residential lot or building
+      (or/multnomah/wood-village/235.455.txt#L60,L64,L74). The yaml already reads 235.455 as a
+      design menu with no lot dimension (wood-village.yaml#L138).
+    fingerprint: fa5fff6f3107a208
+  "410.030.txt#410.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 410.030 Airport Overlay definitions (conical 20:1, transitional
+      7:1). The standard that uses them, 410.070(A) "no structure shall penetrate", is already
+      held as the airport_imaginary_surface_unmeasured qualifier on the Town Center height.
+      LR/MR/NC are already red or refused (wood-village.yaml#L1474-L1494;
+      or/multnomah/wood-village/410.030.txt#L64,L74).
+    fingerprint: 897c50d2caea7512
+  "730.020.txt#730.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 730.020 rounding rules: minimums round up, maximums round down.
+      A measurement convention; with a maximum unit count, rounding down can never lift a fraction
+      to the pod's four (or/multnomah/wood-village/730.020.txt#L56-L60).
+    fingerprint: 87d97313770d28a1
+  "730.050.txt#730.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 730.050 measuring height. The carded line is B(2), deck height
+      measured to the floor or to the rail. The pod has no deck. Building height for a flat roof
+      is measured to the highest point of the roof (A), which the held 20 ft already reflects
+      (or/multnomah/wood-village/730.050.txt#L56,L74).
+    fingerprint: 32351b6b8decdf9f
+  "730.130.txt#730.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): WVDC 730.130 vision clearance: no structure over 3 ft in the
+      clear-vision areas. It could bind a corner or drive, but it is already held as clear_vision
+      corner and driveway 15 by 15 ft legs (wood-village.yaml#L2355-L2373;
+      or/multnomah/wood-village/730.130.txt#L56).
+    fingerprint: c4e44dcd27490e89
 definitions:
   # Captured 2026-08-31, and the reason it was not captured before is that
   # nothing here could see it: WVDC 720.030 was fetched for the parking

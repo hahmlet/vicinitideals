@@ -157,6 +157,57 @@ readings:
       minimum density (cards-wash). L30-L43 front-setback design and walkways, L62-L108 building
       design (residential buildings go to 18.620.080, L58): design standards.
     fingerprint: 78a419ed2ace8291
+  "18.650.030.txt#18.650.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Tigard 18.650.030 sets which review type (I or II) a downtown site
+      development or modification gets; the 20 percent height and 10 percent open-space figures
+      are review thresholds, not height or open-space limits
+      (or/washington/tigard/18.650/18.650.030.txt#L30-L108).
+    fingerprint: 90225991cd483198
+  "tdc.18.510.sensitive-lands.txt#18.510.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tigard 18.510.010 G lists sensitive lands including slopes of 25
+      percent or more; a house there takes Type II review, and the screen's own steep-slope cut
+      (over 15 percent) is stricter
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L286-L290).
+    fingerprint: 46442ceeacdc45f4
+  "tdc.18.510.sensitive-lands.txt#18.510.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tigard 18.510.020 E-F sort accessory structures of 120 to 528 sq ft
+      into review types; accessory buildings only, the pod is not an accessory structure
+      (or/washington/tigard/tdc.18.510.sensitive-lands.txt#L147-L211).
+    fingerprint: 80ddce5f69a8f772
+  "tdc.18.510.sensitive-lands.txt#18.510.090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tigard 18.510.090 density transfer off sensitive lands for
+      apartments, rowhouses and small form development; caps on a density credit, which only add
+      units, never limit the pod's four
+      (or/washington/tigard/tdc.18.510.sensitive-lands.txt#L511-L527).
+    fingerprint: 3a87d3450eaed18b
+  "tdc.18.510.sensitive-lands.txt#18.510.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tigard 18.510.110 is the habitat map verification method; Table
+      18.510.2 assigns riparian class by distance, cover and slope, a classification step not a
+      setback (or/washington/tigard/tdc.18.510.sensitive-lands.txt#L593-L688).
+    fingerprint: e7966440849aa88d
+  "tsp.2040.4.7.motor-vehicle.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tigard TSP 2040 section 4.7 Table 6, crash statistics by attribute
+      (city, state, ODOT region); data, not a standard
+      (or/washington/tigard/tsp.2040.4.7.motor-vehicle.txt#L309-L322).
+    fingerprint: 5501b0d54a05b3f3
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter
