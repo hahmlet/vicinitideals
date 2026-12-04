@@ -174,6 +174,13 @@ SPECS: tuple[Spec, ...] = (
         flagged=_is("verdict", "missed"),
     ),
     Spec(
+        stem="missed_reading_2026_12_04_new",
+        asks="completeness",
+        subject="cards the rel16 ledger opened: word numbers and table headers (new-cards)",
+        scored=_isnt("verdict", ""),
+        flagged=_is("verdict", "missed"),
+    ),
+    Spec(
         stem="chapter_reading_2026_09_08",
         asks="completeness",
         subject="whole sections nobody had quoted",
