@@ -710,6 +710,381 @@ readings:
       path construction near trees, which the pod never builds
       (or/clackamas/tualatin/72/72.070.txt#L1-2, #L7).
     fingerprint: a9828d477ffc4095
+  "42.200.txt#42.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RMH use table; the 75 ft figure is a height cap on conditional
+      water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/42/42.200.txt#L32-L33).
+    fingerprint: 6a53fb0fed372db8
+  "42.210.txt#42.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RMH extra limits on agriculture and wireless facilities; the
+      300 ft is a wireless tower siting distance from I-5, not housing
+      (or/clackamas/tualatin/42/42.210.txt#L7-L10).
+    fingerprint: 7397955cc0e11dd3
+  "42.300.txt#42.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 42-3 RMH standards; the listed lines are
+      retirement/group-living density, multi-family (5+ units) and condominium lot rows, and
+      conditional-use setbacks, none reaching the pod
+      (or/clackamas/tualatin/42/42.300.txt#L13-L41,L71-L72).
+    fingerprint: 82e260cc53f884b6
+  "43.200.txt#43.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RH use table; the 75 ft figure is a height cap on conditional
+      water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/43/43.200.txt#L33-L35).
+    fingerprint: 58b4dc4539576a54
+  "43.210.txt#43.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RH extra limits on wireless facilities; the 300 ft is a
+      wireless siting distance from I-5 centerline, not housing
+      (or/clackamas/tualatin/43/43.210.txt#L10).
+    fingerprint: 7397955cc0e11dd3
+  "43.300.txt#43.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 43-3 RH standards; lines are retirement/nursing/group
+      density, multi-family (5+ units) and condominium rows, and conditional-use setbacks, none
+      reaching townhouse pod (or/clackamas/tualatin/43/43.300.txt#L16-L46,L81-L82).
+    fingerprint: 9def37d48360561f
+  "44.200.txt#44.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RH-HR use table; the 75 ft figure is a height cap on
+      conditional water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/44/44.200.txt#L35-L37).
+    fingerprint: 3964cde405d88a05
+  "44.210.txt#44.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RH-HR extra limits on wireless facilities; the 300 ft is a
+      wireless siting distance from I-5 centerline, not housing
+      (or/clackamas/tualatin/44/44.210.txt#L10).
+    fingerprint: 7397955cc0e11dd3
+  "44.300.txt#44.300":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Table 44-3 RH-HR standards; most lines are other uses, but the
+      100 ft yard beside a Wetland Protected Area binds any building and is not held (yaml notes
+      it unencoded) (or/clackamas/tualatin/44/44.300.txt#L72-L73).
+    fingerprint: 3536417b0bea62d1
+  "49.300.txt#49.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 49-2 IN (Institutional) standards; the IN zone has no
+      residential use category at all, so quadplex_allowed is false and none of these reach the
+      pod (or/clackamas/tualatin/49/49.300.txt#L1-L27).
+    fingerprint: bb366de3ecb8db02
+  "50.200.txt#50.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CO use table wireless row; 300 ft is a wireless facility siting
+      distance from Interstate 5 centerline, not housing
+      (or/clackamas/tualatin/50/50.200.txt#L38-L42).
+    fingerprint: adb62c7d15852297
+  "50.210.txt#50.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CO extra limits on retail, restaurants and pharmacies
+      (floor-area caps for commercial uses); none is housing
+      (or/clackamas/tualatin/50/50.210.txt#L1-L9).
+    fingerprint: aed6c95968d85ecd
+  "51.110.txt#51.110":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): CN district location rule; spacing between CN/CC/CG district
+      boundaries is a zoning-map (rezoning) standard, not a lot or building standard
+      (or/clackamas/tualatin/51/51.110.txt#L1-L2).
+    fingerprint: c2f63713ebe2a77e
+  "51.210.txt#51.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CN extra limits on commercial uses; food store size cap is a
+      retail standard, not housing (or/clackamas/tualatin/51/51.210.txt#L1-L2).
+    fingerprint: 9c07b711628dcc3e
+  "51.300.txt#51.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 51-2 CN standards; CN admits household living only as one
+      dwelling per business on the lot, so the four-home pod is refused and these never reach it
+      (or/clackamas/tualatin/51/51.200.txt#L12).
+    fingerprint: 21ebe01490f34c8f
+  "51.310.txt#51.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CN extra standards for commercial buildings (frontage
+      occupancy, plaza amenity) plus a greenway setback reduction; none reaches the pod, which CN
+      refuses anyway (or/clackamas/tualatin/51/51.310.txt#L7-L18).
+    fingerprint: 21bdd149949b0fe4
+  "52.210.txt#52.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CR extra limits on automobile service stations, food stores and
+      retail size; none is housing, and CR refuses the pod (Multi-Family is 5+ units)
+      (or/clackamas/tualatin/52/52.210.txt#L1-L17).
+    fingerprint: b2d30102e09bd8ce
+  "52.300.txt#52.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 52-2 CR standards; CR admits housing only as conditional
+      Multi-Family Structures (5+ units) or dwelling parks, so the pod is not a listed use and
+      none reach it (or/clackamas/tualatin/52/52.200.txt#L12-L14).
+    fingerprint: 4f89a9e7130a6bb7
+  "53.200.txt#53.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CC use table wireless row; 300 ft is a wireless facility siting
+      distance from I-5 centerline, not housing (or/clackamas/tualatin/53/53.200.txt#L58-L63).
+    fingerprint: 003cd7ec23202797
+  "53.300.txt#53.300":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): Table 53-2 CC standards; the pod is allowed only in the Central
+      Tualatin Overlay sub-district, where Table 58-7's 40 ft widths replace the base row and are
+      held (or/clackamas/tualatin/58/58.800.txt#L3,L15-L21).
+    fingerprint: 04cfa63407630b67
+  "53.310.txt#53.310":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CC height bonus to 125 ft (conditional use) with its side-yard
+      ladder, and commercial-building frontage rules; the pod uses neither
+      (or/clackamas/tualatin/53/53.310.txt#L2,L10).
+    fingerprint: 1f8021ec0cdc9411
+  "54.200.txt#54.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CG use table wireless row; 300 ft is a wireless facility siting
+      distance from Interstate 5 centerline, not housing
+      (or/clackamas/tualatin/54/54.200.txt#L91-L95).
+    fingerprint: ca04a4084267c4d6
+  "54.210.txt#54.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CG extra use limits (retail size, boat sales, auto service
+      station frontage/setbacks); CG permits no household living, so it never reaches the pod
+      (54/54.200.txt#L11-L12; tualatin.yaml#L1931).
+    fingerprint: c13b5abcf0ea2d2c
+  "54.300.txt#54.300":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 54-2, CG zone development standards; CG's use table has
+      no Household Living row, so the pod is refused before any of these apply
+      (54/54.200.txt#L11-L12; tualatin.yaml#L1931).
+    fingerprint: 0ae3d0f0a838cf71
+  "54.310.txt#54.310":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): TDC 54.310(1) Gateway Tower Elements in CG commercial centers
+      of 3+ acres; a tower feature, not a dwelling, and CG refuses the pod anyway
+      (54/54.310.txt#L2-L3).
+    fingerprint: a3ce4b25c6885b9c
+  "56.210.txt#56.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MC zone extra limits on retail, eating areas and congregate
+      care; MC has only Group Living, no Household Living, so the pod is refused
+      (56/56.200.txt#L11-L17; tualatin.yaml#L1949).
+    fingerprint: 6500b73e2b53a671
+  "56.300.txt#56.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 56-2, MC zone standards (setbacks, parking setback,
+      height by distance from MC boundary); MC refuses the pod at the use table and Chapter 58
+      does not modify MC (tualatin.yaml#L1949; 56/56.200.txt#L11-L17).
+    fingerprint: ffb2fa797a34a2c4
+  "58.400.txt#58.400":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 58-4, CO Block 1 use modifications; the only line on the
+      card is a wireless facility location, not the pod (58/58.400.txt#L40-L43).
+    fingerprint: fe53215b99142c32
+  "58.800.txt#58.800":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Table 58-7, Central Tualatin Overlay lot standards by zone and
+      block; the RH Block 25 and RH/HR Block 26/31/33 lot sizes are known-unheld
+      (yaml#L2337-L2347, FOLLOWUPS 52) and could bind townhouses there.
+    fingerprint: d9710a53948e5923
+  "60.200.txt#60.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 60-1, ML use categories; Household Living is limited to a
+      caretaker residence accessory to industry, so the pod is refused (60/60.200.txt#L13;
+      tualatin.yaml#L1973).
+    fingerprint: 355938bf1c551502
+  "60.210.txt#60.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): TDC 60.210, ML additional limits on commercial, service station
+      and conditional uses; all address non-residential uses in a zone that refuses the pod
+      (tualatin.yaml#L1973; 60/60.210.txt#L1).
+    fingerprint: 2a3de44b7c339a59
+  "60.300.txt#60.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 60-2, ML zone development standards; ML refuses the pod
+      (caretaker residence only) and Chapter 58 adds no ML housing (tualatin.yaml#L1973;
+      60/60.200.txt#L13).
+    fingerprint: 2f6fc1c8865617eb
+  "60.310.txt#60.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): TDC 60.310, ML extra standards: sound barriers for industrial
+      doors and a greenway setback reduction; industrial-site rules in a zone that refuses the pod
+      (tualatin.yaml#L1973; 60/60.310.txt#L3-L4).
+    fingerprint: 3a4c6f63a9b05785
+  "61.210.txt#61.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MG zone extra limits on retail, office, commercial and
+      service-station uses; MG allows only one caretaker home, and tualatin.yaml#L1997 has MG
+      quadplex_allowed false (or/clackamas/tualatin/61/61.200.txt#L13).
+    fingerprint: 09863a4f1ef29c26
+  "61.300.txt#61.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 61-2, MG (General Manufacturing) development standards;
+      the pod is refused in MG at the use table (caretaker only, 61.200.txt#L13;
+      tualatin.yaml#L1997), so none reaches it.
+    fingerprint: 1721fd7a5f3fcf5f
+  "61.310.txt#61.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MG additional standards: sound barriers for industrial overhead
+      doors and mechanical gear, and an optional greenway setback reduction; industrial buildings
+      in a zone refusing the pod (tualatin.yaml#L1997), or/clackamas/tualatin/61/61.310.txt#L3.
+    fingerprint: 01063fb7b44ff2b8
+  "62.210.txt#62.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MP (Manufacturing Park) extra limits on retail, office,
+      commercial and outdoor uses; MP allows only a security caretaker home, and
+      tualatin.yaml#L2099 has MP quadplex_allowed false (or/clackamas/tualatin/62/62.200.txt#L12).
+    fingerprint: d69704c9ab2a6a3e
+  "62.300.txt#62.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 62-2, MP (Manufacturing Park) development standards; the
+      pod is refused in MP at the use table (security caretaker only, 62.200.txt#L12;
+      tualatin.yaml#L2099), so none reaches it.
+    fingerprint: fbf02a9463d952a5
+  "64.210.txt#64.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MBP (Manufacturing Business Park) limits on commercial overlay,
+      office and Tonquin overlay uses; MBP admits only a caretaker home, tualatin.yaml#L2122
+      quadplex_allowed false (or/clackamas/tualatin/64/64.200.txt#L12).
+    fingerprint: 676b33bc88f70a42
+  "64.300.txt#64.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 64-2, MBP (Manufacturing Business Park) development
+      standards; the pod is refused in MBP at the use table (caretaker only, 64.200.txt#L12;
+      tualatin.yaml#L2122), so none reaches it.
+    fingerprint: 8a687c0b2803e39b
+  "64.310.txt#64.310":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MBP additional standards (RSIA lot sizes, sound barriers,
+      conditional-use setback cap, greenway reduction); all for MBP lots, a zone that refuses the
+      pod (tualatin.yaml#L2122; or/clackamas/tualatin/64/64.200.txt#L12).
+    fingerprint: 7a8dcae1567a26a5
+  "65.210.txt#65.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): BCE (Basalt Creek Employment) limits on commercial, food-cart,
+      office, warehouse uses; BCE admits only a security caretaker home, tualatin.yaml#L2143
+      quadplex_allowed false (or/clackamas/tualatin/65/65.200.txt#L10).
+    fingerprint: 1dcb873ac3455db6
+  "65.300.txt#65.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 65-2 is the Basalt Creek Employment (BCE) zone's
+      standards; BCE allows Household Living only as a conditional caretaker residence
+      (65/65.200.txt#L10), held quadplex_allowed false (tualatin.yaml BCE block), so no line
+      reaches the pod.
+    fingerprint: aa1215d628332219
+  "65.310.txt#65.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): TDC 65.310 BCE additional standards; lines are sound-barrier
+      rules for overhead doors over 64 sq ft and mechanical equipment (65/65.310.txt#L7-L18); pod
+      has no garage and BCE refuses it (65/65.200.txt#L10).
+    fingerprint: 874defd614c54d7f
+  "75.access-management.txt#75.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): TDC 75.020 driveway rules: 40 ft spacing needs two driveways on
+      one property (L17-L19); vision-clearance legs are held in tualatin.yaml clear_vision;
+      L166-L174 are Table 75-1 (75.030) rows held in driveway_spacing.yaml.
+    fingerprint: 559ea7bb079db7a8
+  "75.access-management.txt#75.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): TDC 75.030 Table 75-1 access spacing reaches every new private
+      driveway (75.access-management.txt#L134-L136); all three rows are held in
+      flats/config/driveway_spacing.yaml frontage, which the reading ledger does not read.
+    fingerprint: 6097e283fb403f08
+  "75.access-management.txt#75.140":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Misfiled card: no 75.140 in the doc (grep finds it only in the
+      repeal note, L21); lines are 75.020(4), which exempts quadplexes and townhouses (L34-L36),
+      and 75.020(6) optional cross-access drives.
+    fingerprint: bf3f32ad3525c15b
 crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
