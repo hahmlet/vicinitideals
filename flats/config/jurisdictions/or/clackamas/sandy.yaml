@@ -315,6 +315,86 @@ readings:
       manufactured dwelling park, so it does not reach the pod. The pod's own front yard is held
       separately (sandy.yaml 20, or 10 on a local street).
     fingerprint: 69bf1c7c6152c14e
+  "17.40.30.txt#17.40.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Sandy R-3 development standards table; the flagged row is the
+      average lot width for a detached zero-lot-line house, not the pod, whose row is "Other
+      permitted uses No minimum" (held) 17.40/17.40.30.txt#L6,L8
+    fingerprint: 92c4ff13fb33d060
+  "17.56.10.txt#17.56.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Hillside Development applicability; the line is an exemption
+      (fill under three feet or 50 cubic yards), a loosening the screen does not take; the 25
+      percent slope bar is held by the slope screen 17.56/17.56.10.txt#L24,L40
+    fingerprint: 0a1cb60fc5cf9d67
+  "17.60.10.txt#17.60.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy FSH overlay mapping and the site survey the applicant must
+      submit; two-foot contours are a drawing interval for the submittal, not a standard on the
+      building 17.60/17.60.10.txt#L81
+    fingerprint: 70e4db574303cc12
+  "17.60.30.txt#17.60.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy FSH required setbacks (streams 80/50 ft, wetlands 25 ft, slope
+      breaks 25 ft); the chapter only reaches lots in the FSH district, and every such lot is held
+      YELLOW by sandy_fsh_overlay 17.60/17.60.30.txt#L20
+    fingerprint: b98f0c1d591671d6
+  "17.72.30.txt#17.72.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Congregate Living (Chapter 17.72) density increase by
+      conditional use per zone; congregate living is another use, and a density increase is a
+      loosening 17.72/17.72.30.txt#L4-L10
+    fingerprint: 18230b26e4b3b19a
+  "17.72.40.txt#17.72.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Congregate Living dimensional standards; the 20 percent
+      landscaping figure applies to a congregate living facility, another use, not the pod
+      17.72/17.72.40.txt#L8
+    fingerprint: 5e9fbbd1ec244c85
+  "17.86.40.txt#17.86.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy parkland fee in lieu of dedication; L32 is the payment split
+      for a residential subdivision at final plat. The pod divides nothing, and a non-subdivision
+      multi-family fee is paid at permit (a cost, not a fit) 17.86/17.86.40.txt#L28-L40
+    fingerprint: 6f1247fd2e191e2d
+  "17.92.20.txt#17.92.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy minimum landscaping by district; R-3 25 percent is held as
+      min_landscaped_pct, every other row is a zone or use where the pod is refused
+      17.92/17.92.20.txt#L7-L14
+    fingerprint: 811fe4bb8f009ad1
+  "17.94.20.txt#17.94.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy drive-up use standards (stacking lanes, service windows);
+      "These regulations govern all drive-up uses", a commercial use the pod is not
+      17.94/17.94.10.txt#L4
+    fingerprint: 1d1d0fe864993aeb
+  "tsp.2023.cross-sections.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Sandy TSP Table 4 street cross-section standards; the footnote says
+      the planter dimension includes the curb, a design spec for building city streets the pod
+      never builds or dedicates tsp.2023.cross-sections.txt#L39-L51
+    fingerprint: 17ae12fe240cfe18
 code:
 # Sandy Development Code (Title 17 of the Sandy Municipal Code), the
 # city's adopted code as Municode publishes it (Supplement 5, through
