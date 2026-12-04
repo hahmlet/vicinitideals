@@ -1598,7 +1598,8 @@ readings:
       L160 caps townhouses in existing residential PDs at the lesser of four times the approved
       plan's net density or 25 units per acre (4.140.txt#L160). The PDR blocks hold four times the
       Table 1 maximum or 25 instead (yaml PDR1 L2540-L2545), and a plan's own density is not
-      stored. Separately, #L161-L163 opens middle housing on single-family lots in PDC/PDI master
+      stored; since clack-gaps-1204 (2026-12-04) the townhouse plan is held YELLOW
+      (townhouse_density_plan_unread). Separately, #L161-L163 opens middle housing on single-family lots in PDC/PDI master
       plans, which the yaml closes. That is a possible false RED, not GREEN.
     fingerprint: 7436d4f5dd120909
   "4.156.07.txt#4.156.07":
@@ -1855,6 +1856,28 @@ defaults:
     drawn: true
     read_by: flats-encoder pws-gw (Opus)
     read_on: '2026-11-29'
+  # TOWNHOUSES IN AN EXISTING PLANNED DEVELOPMENT (lane clack-gaps-1204,
+  # 2026-12-04). WC 4.140(.10)E: "For new townhouses in existing residential
+  # planned developments in residential zones, the allowed density shall be
+  # the lesser of: (1) Four times the maximum net density for the lot(s) or
+  # parcel(s) established in the approved plan, or (2) 25 units per acre"
+  # (4/4.140.txt#L160). D exempts a quadplex from density beyond one unit a
+  # lot (#L154, L158), so only the townhouse plan is reached. The zone blocks
+  # hold four times their Table 1 maximum or 25; an approved plan may have set
+  # the lot lower, and no plan's density is held -- nor which lots lie in an
+  # approved planned development: the PDR and RN zones are planned
+  # development zones (4.124, 4.127(.01) "a Planned Development zone"), and R
+  # sends larger properties through planned development procedures (4.122,
+  # L22). So the townhouse plan is held YELLOW in every zone, never RED (V is
+  # already held by its pattern book). Stated in the defaults: the
+  # non-residential zones are refused for the pod anyway.
+  townhouse_density_plan_unread:
+    value: true
+    only_when: [unit_lots]
+    cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
   row_to_centerline_class_by:
     value: wilsonville
     cite: "Wilsonville 4.177(.02)B, the City Engineer determines right-of-way widths using the ranges provided in Chapter 3 of the Transportation System Plan, and C.1, dedication in accordance with the TSP before a building permit; TSP Chapter 3, the roadway classifications throughout the city are shown in Figure 3-2 (the city's Transportation Service layer, Functional_Class, kept to the city's own streets: street_row_wilsonville)"

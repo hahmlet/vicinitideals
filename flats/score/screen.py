@@ -793,6 +793,12 @@ VEHICLE_FAR_FROM_DOORS = "VEHICLE_FAR_FROM_DOORS"
 #: 50 ft), stated on a lot that abuts an alley, and no map holds where an
 #: alley meets a street. Held out of GREEN, never RED (clack-gaps-1204).
 CLOSER_LOOK_ALLEY_DRIVEWAY = "CLOSER_LOOK_ALLEY_DRIVEWAY"
+#: The code caps new townhouses by the density an approved planned
+#: development set for the lot (``townhouse_density_plan_unread``; Wilsonville
+#: WC 4.140(.10)E), stated on the townhouse plan only, and no map holds the
+#: planned developments or their densities. Held out of GREEN, never RED
+#: (clack-gaps-1204).
+CLOSER_LOOK_PLAN_DENSITY = "CLOSER_LOOK_PLAN_DENSITY"
 #: The field whose ``True`` lets the court stand between the building and a
 #: public street on the code's own conditions, so :data:`COURT_FRONT_YARD`
 #: holds only where they are not shown met (Clackamas ZDO 845.02(D); Steph
@@ -4996,6 +5002,8 @@ def screen(
         closer = (*closer, CLOSER_LOOK_ALLEY_STREET)
     if rules.get("alley_driveway_intersection_min_ft") is not None:
         closer = (*closer, CLOSER_LOOK_ALLEY_DRIVEWAY)
+    if rules.get("townhouse_density_plan_unread") is True:
+        closer = (*closer, CLOSER_LOOK_PLAN_DENSITY)
     if parking_setback_doubt:
         closer = (*closer, PARKING_SETBACK_DOUBT)
     if stated_fit_fails:
@@ -6463,6 +6471,12 @@ def _account(
             CLOSER_LOOK_ALLEY_DRIVEWAY,
             source=_cite(rules, "alley_driveway_intersection_min_ft"),
         )
+    if rules.get("townhouse_density_plan_unread") is True:
+        flag(
+            "PLAN-DENSITY-UNREAD",
+            CLOSER_LOOK_PLAN_DENSITY,
+            source=_cite(rules, "townhouse_density_plan_unread"),
+        )
     if front_yard_averaging(rules):
         flag(
             "FRONT-YARD-AVERAGING",
@@ -6607,6 +6621,7 @@ __all__ = [
     "COURT_FRONT_YARD_RULING",
     "VEHICLE_FAR_FROM_DOORS",
     "CLOSER_LOOK_ALLEY_DRIVEWAY",
+    "CLOSER_LOOK_PLAN_DENSITY",
     "CURVE_ON_THE_LINE",
     "THROUGH_FRONT_GUESSED",
     "CLOSER_LOOK_MIN_DENSITY",

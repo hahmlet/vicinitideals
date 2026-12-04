@@ -1534,6 +1534,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ALLEY_DRIVEWAY]
+  PLAN-DENSITY-UNREAD:
+    description: "As four townhouses on their own lots, the plan may lie in an existing residential planned development, where the code caps new townhouses at the lesser of four times the maximum net density the approved plan set for the lot or 25 units an acre (Wilsonville WC 4.140(.10)E). No map holds which lots lie in an approved planned development, nor any plan's density. A quadplex on one lot is exempt (4.140(.10)D.4)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Find whether the lot lies in an approved planned development and the maximum net density its plan set for the lot; four townhouses fit where four times that density, and 25 an acre, allow them"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PLAN_DENSITY]
   SINGLE-HOUSE-SETBACKS:
     description: "The plan fits at the quadplex table's setbacks (Troutdale TDC 3.130.B) but not at the deeper single-house front and rear yards (3.130.A: front 20, rear 15 or 20) the code may also owe: 8.120.B.1.a.ii holds a triplex or quadplex to 'All other clear and objective development standards that apply to detached single-family dwellings in the same zone (including ... minimum and maximum setbacks ...), unless those standards conflict with this Code'. Whether the quadplex table conflicts with, and so displaces, the single-house one is open. Steph 2026-11-30 (rulings.yaml 2026-11-30-troutdale-single-house-setbacks-yellow): a lot that passes only on the quadplex figures is YELLOW, never GREEN, the 2026-11-05 Troutdale parking precedent. In MDR (TC) the same reading asks 20 ft of frontage where the quadplex table asks 16 (3.130.A L12 against 3.130.B L42); a lot that meets 16 and not 20 is held here too (coordinator 2026-11-30, rulings.yaml 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow)"
     kind: categorical
