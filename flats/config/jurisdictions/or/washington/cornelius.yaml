@@ -280,6 +280,254 @@ readings:
       of the definition of a recreational vehicle, which the pod is not; nothing binds a 4-plex;
       or/washington/cornelius/18.90/18.90.080.txt#L223-L239
     fingerprint: 27d8c2c3c840eecc
+  "18.65.050.txt#18.65.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CC development standards; the CC zone refuses the pod outright, so
+      its setbacks, height, affordable bonus and landscaping never reach it;
+      or/washington/cornelius/18.65/18.65.050.txt#L11-L41; cornelius.yaml#L1888-L1906;
+      rulings.yaml 2026-10-01-cornelius-cc-refused
+    fingerprint: 5953ad9518705b8f
+  "18.95.060.txt#18.95.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): NRO lot-size reductions for developments that lose area to natural
+      resource setbacks; land-division/PUD relief the pod never takes, and the NRO itself is held
+      as a mapped area; or/washington/cornelius/18.95/18.95.060.txt#L29-L40;
+      cornelius.yaml#L1224-L1227
+    fingerprint: 6d97653c9c81f54a
+  "18.60.050.txt#18.60.050":
+    queue: condition
+    outcome: applies
+    note: >-
+      old-cards (2026-12-04): CMU dimensional standards bind the pod on the conditional_use (ORS
+      197A.400) path but CMU holds no dimensions; encode in CMU setback_front_max_ft 10 (and
+      street side 10), max_height_ft 40 / max_height_stories 3 (60 ft / 4 on Adair-Baseline),
+      min_building_height_ft 16, as with 18.60.060; not a false GREEN today since CMU lots read
+      UNKNOWN; or/washington/cornelius/18.60/18.60.050.txt#L8-L41; cornelius.yaml#L252-L265,
+      #L1910-L1928
+    fingerprint: aec319e296d6c899
+  "18.75.050.txt#18.75.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): GMU codified standards are superseded by Ordinance 2026-06, already
+      encoded: front maximum, height and landscaping held; affordable bonus and conditional-use
+      height not taken; or/washington/cornelius/18.75/18.75.050.txt#L14-L48;
+      or/washington/cornelius/ord.2026-06.18.75.txt#L155-L185; cornelius.yaml#L2046-L2087
+    fingerprint: f3b106bc2c27bb40
+  "18.20.050.txt#18.20.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): R-7 affordable bonus and Commission in-fill lot width reductions are
+      relief the pod never takes; the stricter base widths are held;
+      or/washington/cornelius/18.20/18.20.050.txt#L37-L85; cornelius.yaml#L1157-L1158,
+      #L1209-L1211
+    fingerprint: 907f33bbbe59dfb5
+  "18.30.060.txt#18.30.060":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Manufactured home park standards; MHP refuses the pod, so height,
+      spacing and coverage here never reach it;
+      or/washington/cornelius/18.30/18.30.060.txt#L16-L52; cornelius.yaml#L1863-L1871
+    fingerprint: 151b21a4f1bf4677
+  "18.100.030.txt#18.100.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Review-type thresholds for modifying approved site plans; procedure,
+      not a standard; a middle housing site plan is Type I;
+      or/washington/cornelius/18.100/18.100.030.txt#L14, #L75-L135
+    fingerprint: e3ab0b0bbf394459
+  "18.143.060.txt#18.143.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Transit amenity parking reduction is optional relief; the pod's 4
+      stalls meet the 1.0 per unit minimum without it;
+      or/washington/cornelius/18.143/18.143.060.txt#L38; cornelius.yaml#L909-L914
+    fingerprint: 6b67e02bd7520f63
+  "18.150.010.txt#18.150.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Accessory structure height; the pod is a primary building, not an
+      accessory structure; or/washington/cornelius/18.150/18.150.010.txt#L21
+    fingerprint: 3ac3eb172dea51ad
+  "18.150.070.txt#18.150.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Clear vision area obstructions are already held as the 15 ft
+      clear_vision corner; or/washington/cornelius/18.150/18.150.070.txt#L8;
+      cornelius.yaml#L2325-L2349
+    fingerprint: dff55f2f53a885da
+  "18.65.030.txt#18.65.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Conditional use list in CC (height over 40 ft); CC refuses the pod
+      and the pod is 30 ft; or/washington/cornelius/18.65/18.65.030.txt#L32;
+      cornelius.yaml#L1888-L1906; rulings.yaml 2026-10-01-cornelius-cc-refused
+    fingerprint: f456954d4d95cb89
+  "18.195.190.txt#18.195.190":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Solar access definitions (shade point, north-south lot, south); they
+      define terms used by the solar warning, held by ruling;
+      or/washington/cornelius/18.195/18.195.190.txt#L12-L52; rulings.yaml
+      2026-10-01-cornelius-solar-shade-warning
+    fingerprint: 3b1e11902310ac8c
+  "18.20.060.txt#18.20.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Open space for developments of 20 or more lots or units; the pod is
+      4 units; or/washington/cornelius/18.20/18.20.060.txt#L106-L108; cornelius.yaml#L1149-L1151
+    fingerprint: 0f5762f035b78dd8
+  "18.35.050.txt#18.35.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): A-2 affordable bonus not taken; the 75 ft average width governs
+      multi-unit dwellings (five or more units), which the fourplex is not;
+      or/washington/cornelius/18.35/18.35.050.txt#L41, #L93;
+      or/washington/cornelius/18.195/18.195.040.txt#L48; rulings.yaml
+      2026-10-01-cornelius-fourplex-not-multi-family
+    fingerprint: 43a599b89a5add00
+  "17.05.070.txt#17.05.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Expedited land division criterion; the pod divides no land;
+      or/washington/cornelius/17.05/17.05.070.txt#L106
+    fingerprint: 1ce73259c5845953
+  "18.10.070.txt#18.10.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Administrative relief is a variance-type adjustment the screen never
+      takes; or/washington/cornelius/18.10/18.10.070.txt#L33
+    fingerprint: 85b57d9a60da448b
+  "18.145.020.txt#18.145.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Combined parking for several uses on one parcel; the pod is a single
+      residential use held at 1.0 per unit; or/washington/cornelius/18.145/18.145.020.txt#L21;
+      cornelius.yaml#L909-L914
+    fingerprint: ea8bedd3ba11aad1
+  "18.145.090.txt#18.145.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): Time extension for parking completion with security; a permit-stage
+      procedure; or/washington/cornelius/18.145/18.145.090.txt#L6
+    fingerprint: 10ea9cbe95188046
+  "18.195.040.txt#18.195.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Definition of cottage cluster; the pod is attached townhouses, not
+      detached cottages; or/washington/cornelius/18.195/18.195.040.txt#L25
+    fingerprint: e890a265d614450e
+  "18.195.160.txt#18.195.160":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Parking space definition 20 x 8.5 ft; the stricter 9 x 20 stall is
+      already held by ruling; or/washington/cornelius/18.195/18.195.160.txt#L9;
+      cornelius.yaml#L942-L953; rulings.yaml 2026-10-01-cornelius-stall-9ft
+    fingerprint: b59e4a3d95fc4bee
+  "18.25.050.txt#18.25.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Affordable housing density and height bonus; the market-rate pod
+      never takes it; or/washington/cornelius/18.25/18.25.050.txt#L30; cornelius.yaml#L1157-L1158
+    fingerprint: 4eaea7bcd1b231e0
+  "18.70.050.txt#18.70.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Affordable housing density and height bonus; the market-rate pod
+      never takes it; or/washington/cornelius/18.70/18.70.050.txt#L43; cornelius.yaml#L1157-L1158
+    fingerprint: 7b09e63e55d619d9
+  "17.05.040.txt#17.05.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Subdivision approval criterion that each new lot abut a public
+      street 20 ft; the pod creates no lots, and ORS 92.031(4)(c) bars added frontage criteria on
+      middle housing divisions; or/washington/cornelius/17.05/17.05.040.txt#L236; _state.yaml
+      land_division_parent_standards
+    fingerprint: 857c7e534a086613
+  "18.100.070.txt#18.100.070":
+    queue: nofield
+    outcome: design
+    note: >-
+      old-cards (2026-12-04): Residential design feature menu (dormers, porches, materials,
+      glazing); design details are not screened;
+      or/washington/cornelius/18.100/18.100.070.txt#L13-L69; cornelius.yaml#L1130-L1132;
+      rulings.yaml 2026-10-14-unchecked-design-details
+    fingerprint: 230e3c0017323f7a
+  "18.145.030.txt#18.145.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Parking ratios for assembly, warehouse and drive-in uses; the pod is
+      middle housing held at 1.0 per unit;
+      or/washington/cornelius/18.145/18.145.030.txt#L129-L265; cornelius.yaml#L909-L914
+    fingerprint: 7808b90dd7d44c3c
+  "18.145.040.txt#18.145.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Off-street loading berths for commercial and industrial floor area;
+      the pod needs no loading berth; or/washington/cornelius/18.145/18.145.040.txt#L11-L17
+    fingerprint: 9e0d06878920fe11
+  "18.195.010.txt#18.195.010":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Definition of a gross acre; a unit conversion, not a standard;
+      or/washington/cornelius/18.195/18.195.010.txt#L13
+    fingerprint: 081d4a6f47318538
+  "18.54.050.txt#18.54.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): LI industrial zone yards and height; LI refuses the pod, so none of
+      these reach it; or/washington/cornelius/18.54/18.54.050.txt#L14-L38;
+      cornelius.yaml#L2116-L2124
+    fingerprint: c71b41f7a2dcdd15
+  "18.55.050.txt#18.55.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): M-1 industrial zone yards and height; M-1 refuses the pod, so none
+      of these reach it; or/washington/cornelius/18.55/18.55.050.txt#L14-L38;
+      cornelius.yaml#L2128-L2136
+    fingerprint: 3c628dd716a3fc67
+  "18.60.030.txt#18.60.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CMU conditional-use list, height over 60/45 ft; the pod is 30 ft and
+      takes no height conditional use; or/washington/cornelius/18.60/18.60.030.txt#L27
+    fingerprint: 46d3604f70f43d1f
+  "18.75.030.txt#18.75.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): GMU conditional-use list, height over 45 ft; the pod is 30 ft;
+      or/washington/cornelius/18.75/18.75.030.txt#L35
+    fingerprint: 15b69a5c89a274b0
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":

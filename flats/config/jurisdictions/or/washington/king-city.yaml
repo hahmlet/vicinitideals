@@ -374,6 +374,77 @@ readings:
       line, protected solar building line); illustrations attached to definitions, not standards
       (or/washington/king-city/kcc.16.24.definitions.txt#L1526-L1591).
     fingerprint: 763d01b9516b6649
+  "16.102.050.txt#16.102.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.102.050 NMU design table (entrances, windows, garage
+      doors, outdoor area, commercial frontage, 85% coverage); NMU admits no fourplex so none of
+      it ever reaches the pod; or/washington/king-city/16.102/16.102.050.txt#L1-L63;
+      king-city.yaml#L1897-L1908
+    fingerprint: b1fefba236621978
+  "16.94.050.txt#16.94.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.94.050 R-12 design table; the entrance and
+      attached-unit outdoor area are held, and the flagged porch alternative, glazing,
+      garage-door, detached, multi-family and common-area rows never bind the pod (no garage,
+      design ruling); or/washington/king-city/16.94/16.94.050.txt#L1-L39;
+      king-city.yaml#L1296-L1308,L1382-L1388; rulings.yaml 2026-10-14-unchecked-design-details;
+      rulings.yaml 2026-11-08-no-porch-end-door
+    fingerprint: 390934d185f6937d
+  "16.84.050.txt#16.84.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.84.050 design table (R-9, R-15, R-24, AT); entrance and
+      attached-unit outdoor area are held, and the flagged porch alternative, glazing,
+      garage-door, detached and common-area rows never bind the pod (no garage, design ruling);
+      or/washington/king-city/16.84/16.84.050.txt#L1-L36; king-city.yaml#L1112-L1126,L1198-L1204;
+      rulings.yaml 2026-10-14-unchecked-design-details; rulings.yaml 2026-11-08-no-porch-end-door
+    fingerprint: 065348b823cba4e1
+  "16.104.050.txt#16.104.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): King City 16.104.050 LC design rules (commercial entrances, 40%
+      glazing, sill height); LC refuses the pod, so nothing here reaches it;
+      or/washington/king-city/16.104/16.104.050.txt#L1-L12; king-city.yaml#L1909-L1919
+    fingerprint: fa731e75e01b56b8
+  "16.104.040.txt#16.104.040":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.104.040 LC dimensional table; LC permits multi-family
+      of five or more units and no fourplex, so its lot, setback and height rows never apply to
+      the pod; or/washington/king-city/16.104/16.104.040.txt#L1-L51; king-city.yaml#L1909-L1919
+    fingerprint: 43bbcba0fda314f1
+  "16.132.040.txt#16.132.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.132.040 parking maximums; flagged rows are retail,
+      office, automotive and public uses; the townhome row (1.5 per unit) is held;
+      or/washington/king-city/16.132/16.132.040.txt#L1-L27; king-city.yaml#L1134-L1139
+    fingerprint: 2ab3adf83a5d62d7
+  "16.132.070.txt#16.132.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.132.070 bicycle minimums; flagged rows are retail,
+      office and automotive uses, and single-family attached needs none;
+      or/washington/king-city/16.132/16.132.070.txt#L4-L12,L17-L27; king-city.yaml#L176-L183
+    fingerprint: 399d5bd29c9f18d8
+  "16.136.040.txt#16.136.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.136.040 access for non-residential uses by parking
+      count; the pod's residential drive is 16.136.030 A, held at 30 ft;
+      or/washington/king-city/16.136/16.136.040.txt#L1-L18;
+      or/washington/king-city/16.136/16.136.030.txt#L1-L2; king-city.yaml#L1170-L1181
+    fingerprint: 86b855a0dcf27153
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":
