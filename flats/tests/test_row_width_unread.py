@@ -155,3 +155,51 @@ def test_a_gladstone_or_sandy_green_off_a_quiet_street_is_held(
     # A private road is held even where it reads local.
     private = _lines(lot, road_classes=((CITY_ROW, "local"),), road_private=True)
     assert held(row_width_unread_checked(s, private))
+
+
+# --- West Linn CDC 38.030 B and C (FOLLOWUPS 222, fg-222-rest): every street,
+# private ones included, keeps the wall 25 ft plus the yard off its centre
+# line; the TSP's constrained cross-sections are all within that, except on
+# Highway 43 and the freeways, which Exhibits 6 to 9 do not draw.
+
+WEST_LINN_MAP = "street_class_west_linn"
+
+
+def test_west_linn_reads_the_four_exhibit_classes_and_no_other() -> None:
+    from flats.geom.street_class import CLASS_MAPS
+
+    held_by = dedication.widths_unread("or/clackamas/west-linn")
+    assert held_by is not None
+    key, words = held_by
+    assert key == WEST_LINN_MAP and dedication.READS[key] == ("or/clackamas/west-linn",)
+    assert "38.030" in words and "Highway 43" in words and "private" in words
+    buckets = dedication.BUCKETS[key]
+    rank = dict(CLASS_MAPS[key].rank)
+    # CITYCLASS 9 Local, 7 Neighborhood Route, 6 Collector, 5 Minor Arterial
+    # read; 3 Major Arterial (Highway 43) and 1 / 99 Freeway unread.
+    assert [buckets.get(rank[c]) for c in ("9", "7", "6", "5")] == [
+        "local",
+        "neighborhood_route",
+        "collector",
+        "minor_arterial",
+    ]
+    assert all(buckets.get(rank[c]) is None for c in ("3", "1", "99"))
+    # The distance stays one figure for every street: no class picks it.
+    assert dedication.CLASS_BY_MAP.get("west_linn") is None
+
+
+def test_a_west_linn_green_on_highway_43_a_private_street_or_an_unclassed_one_is_held(
+    corpus, policies  # noqa: F811
+) -> None:
+    lot, s = _screened(corpus, policies, "west_linn", "R-10")
+    assert lot.layer_id == "or/clackamas/west-linn"
+    for cls in ("local", "neighborhood_route", "collector", "minor_arterial"):
+        assert row_width_unread_checked(s, _lines(lot, road_classes=((WEST_LINN_MAP, cls),))) is s
+    # Highway 43 and a freeway read as unread (no bucket), as does an unclassed line.
+    got = row_width_unread_checked(s, _lines(lot, road_classes=((WEST_LINN_MAP, None),)))
+    (flag,) = held(got)
+    assert "38.030" in flag.source
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    # A private street is a street in West Linn (CDC 02.030), and its strip is unmeasured.
+    private = _lines(lot, road_classes=((WEST_LINN_MAP, "local"),), road_private=True)
+    assert held(row_width_unread_checked(s, private))
