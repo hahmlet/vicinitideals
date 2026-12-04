@@ -688,6 +688,8 @@ _F: tuple[FieldDef, ...] = (
         "every street the map reads clear, outside every district, owes no "
         "maximum. A building beyond it on a street it reaches is held out of "
         "GREEN, never failed, and a lot off the maps is read as `conditional`. "
+        "Sandy reads it off its traced TSP Figure 13 and its bus routes, with "
+        "no district (SDC 17.82.10; flats/geom/pdx_transit.py front_max_map). "
         "`transit_else_one`: the lot's transit streets on the same map, or "
         "where it fronts none, one street of the applicant's choosing "
         "(Portland CE outside a Pedestrian District, 33.130.215.C.2.d): a "

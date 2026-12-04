@@ -9462,14 +9462,15 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     which = s.rules.get("setback_front_max_streets")
     if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE) and which not in FRONT_MAX_HIDDEN_HELD:
         return None, False
-    tm = pdx.transit_map(getattr(s.lot, "jurisdiction", None))
+    maps = pdx_transit.front_max_map(getattr(s.lot, "jurisdiction", None))
     edges = _front_max_edges(s)
-    if tm is None or edges is None:
+    if maps is None or edges is None:
         return None, False
+    tm, districts = maps
     if s.envelope is not None and s.envelope.source == "flats":
         edges = dedicated(edges, s.rules, s.lot.zone)
     reach, hidden = pdx_transit.front_max_reach(
-        tm, pdx_transit.load_districts(), getattr(s.lot, "lot_geom", None), _front_max_chains(edges), edges
+        tm, districts, getattr(s.lot, "lot_geom", None), _front_max_chains(edges), edges
     )
     if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
         # ``corner_every`` and ``conditional`` read their streets their own
