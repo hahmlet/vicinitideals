@@ -22,9 +22,12 @@ Conservative where unread, never a pass:
 
 * a drawn lot with no ground under the whole grid: YELLOW
   (:data:`UNMEASURED_FLAG`);
-* a lot whose ground class is not read or not sorted, with A under the cap
-  and B over it: YELLOW (:data:`CLASS_UNREAD_FLAG`) -- piles ground would
-  leave only B on piles.
+* (withdrawn 2026-12-04, rulings.yaml ``2026-12-04-unread-soil-green-with-flag``:
+  a lot whose ground class is not read or not sorted, with A under the cap and
+  B over it, was YELLOW on :data:`CLASS_UNREAD_FLAG` because piles ground
+  would leave only B on piles; piles no longer fail a lot, so it is judged as
+  ordinary ground with :data:`PILES_UNREAD_FLAG`. The flag stays registered
+  for rows written before.)
 
 Notes, no colour (below the yellow line): within 2 in under the cap
 (:data:`CLOSE_FLAG`); ground that needs piles (:data:`PILES_FLAG`) or whose
@@ -364,7 +367,8 @@ def facts_for(
     else:
         m = measure.with_inputs(placed.measured, {"ground_class": gc, "alt_ground_class": alt})
         group = support.group_of_class(support.effective_class_of(gc, alt), s)
-        # Pile ground is judged as ordinary ground (Steph 2026-12-04): the B+P
+        # Pile ground, and ground not read or not sorted, is judged as ordinary
+        # ground (Steph 2026-12-04 and the coordinator call under it): the B+P
         # floor is a foundation cost, noted, never a colour.
         as_group = caps.judged(group)
         methods: dict[str, model.MethodResult] = {}
@@ -378,7 +382,7 @@ def facts_for(
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
-        if as_group != group or group == support.NOT_SORTED:
+        if as_group != group:
             facts["piles"] = piles_of(m, c, group, as_group, s)
         if entrance is not None:
             facts["entrance"] = entrance_of(placed, m, methods, c, group, s, entrance, terrain=terrain, lot=lot)

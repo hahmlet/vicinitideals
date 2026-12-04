@@ -313,7 +313,9 @@ def test_red_only_when_every_open_method_fails_and_near_cap_is_yellow(a_over: fl
 def test_pile_ground_is_judged_as_ordinary() -> None:
     """Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag)."""
     assert caps.judged(support.PILES) == support.ORDINARY
-    for group in (support.ORDINARY, support.OWN_LOOK, support.NOT_SORTED):
+    # and the coordinator call under it: unread soil as ordinary ground too
+    assert caps.judged(support.NOT_SORTED) == support.ORDINARY
+    for group in (support.ORDINARY, support.OWN_LOOK):
         assert caps.judged(group) == group
 
 
@@ -323,7 +325,8 @@ def test_piles_ground_is_red_on_b_plus_p_alone() -> None:
 
 
 def test_an_unread_ground_class_with_b_over_is_yellow() -> None:
-    """Conservative: unsorted ground may need piles, where only B+P is open."""
+    """cap_of keeps the FD8 unread-class state; the screen no longer judges on
+    it (caps.judged: 2026-12-04-unread-soil-green-with-flag)."""
     methods = {"A dry": _method("A dry", -20.0), "B": _method("B", 6.0)}
     assert caps.cap_of(methods, support.NOT_SORTED, PROD).state == caps.CLASS_UNREAD
     assert caps.cap_of(methods, support.ORDINARY, PROD).state == caps.FITS

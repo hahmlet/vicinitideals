@@ -223,3 +223,24 @@ def test_unread_ground_carries_the_may_need_piles_note(green) -> None:
     assert out.signed.colour is Colour.green
     assert [f.code for f in out.signed.flags] == [fc.PILES_UNREAD_FLAG]
     assert "may need piles" in out.signed.flags[0].source
+
+
+def test_unread_ground_with_b_over_the_cap_is_green_with_the_note(green) -> None:
+    """Coordinator call 2026-12-04 under Steph's pile ruling (rulings.yaml
+    2026-12-04-unread-soil-green-with-flag): unread soil was held yellow
+    (A under the cap, B over) only because piles might fail the cap, and
+    piles no longer fail a lot. It reads as firm ground does, with the note."""
+    from flats.score.flags import Colour
+
+    firm = _checked(green, _Plane(0.035), classes=("FIRM", None))
+    assert firm.foundation["clear"] == ["A dry"]  # B over the cap here
+    for classes in (None, ("B", None), ("NO-DATA", None)):
+        fc._CACHE.clear()
+        out = _checked(green, _Plane(0.035), classes=classes)
+        assert out.foundation["group"] == "not sorted"
+        assert out.foundation["state"] == firm.foundation["state"] != caps.CLASS_UNREAD
+        assert out.foundation["stair_room"]["hits"] == firm.foundation["stair_room"]["hits"]
+        assert out.signed.colour is Colour.green and out.screening.colour is Colour.green
+        assert fc.CLASS_UNREAD_REASON not in out.signed.reasons
+        assert [f.code for f in out.signed.flags] == [fc.PILES_UNREAD_FLAG]
+        assert "2026-12-04" in out.signed.flags[0].source

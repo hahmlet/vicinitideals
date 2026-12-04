@@ -1717,7 +1717,7 @@ types:
     approved_on: null
     raised_from: [FOUNDATION_PILES]
   FOUNDATION-PILES-UNREAD:
-    description: "The lot's ground class (from the soil survey) is not read or not sorted, so the ground may need screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): piles are a foundation cost, not a screen failure, so the cap and the steps' room are judged on A or B door heights, and this note gives the B+P floor at the worst door. A note only: the colour does not move (the 2026-11-20 unread-class yellow, A under the cap and B over it, still applies on its own)."
+    description: "The lot's ground class (from the soil survey) is not read or not sorted, so the ground may need screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): piles are a foundation cost, not a screen failure, so the cap and the steps' room are judged on A or B door heights, and this note gives the B+P floor at the worst door. A note only: the colour does not move. The coordinator call 2026-12-04-unread-soil-green-with-flag withdrew the unread-class yellow (A under the cap, B over it), which stood only because piles might fail the cap."
     kind: categorical
     risk: possible
     severity: 1

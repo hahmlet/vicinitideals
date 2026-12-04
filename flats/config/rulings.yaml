@@ -3871,7 +3871,11 @@
     positions (330 green, 5,661 yellow); re-counted on the real doors before
     release. FOLLOWUPS 213. Narrowed 2026-12-04 by
     2026-12-04-pile-ground-green-with-flag: on soft or swelling ground the
-    methods judged are A and B, as on ordinary ground, not B+P alone.
+    methods judged are A and B, as on ordinary ground, not B+P alone. Narrowed
+    2026-12-04 by 2026-12-04-unread-soil-green-with-flag: the FD8 / FOLLOWUPS
+    213 unread-class hold (ground class not read or not sorted, A under the
+    cap and B over it: YELLOW) is withdrawn; such a lot is judged as ordinary
+    ground and carries the FOUNDATION-PILES-UNREAD note.
   source: Steph 2026-11-20 via ../Factory-Sim/docs/research/FD8-reply-to-flats-foundation-run.md (v3, b134fd9), confirmed in chat 2026-11-20
 - id: 2026-11-20-foundation-near-cap-yellow
   kind: ruling
@@ -3955,8 +3959,9 @@
     FOUNDATION-PILES giving the B+P floor at the worst door (confirm the
     steps); the B+P floor alone never makes a lot red or yellow. Ground whose
     class is not read or not sorted is judged the same and carries
-    FOUNDATION-PILES-UNREAD; the 2026-11-20 unread-class yellow (A under the
-    cap, B over it) stands. A lot with no new foundation record keeps its last
+    FOUNDATION-PILES-UNREAD (and, by the coordinator call
+    2026-12-04-unread-soil-green-with-flag, is no longer held yellow when A
+    clears the cap and B does not). A lot with no new foundation record keeps its last
     ground class (soil does not change with the drawing). Narrows
     2026-11-20-foundation-six-step-cap-red and
     2026-11-20-foundation-near-cap-yellow. Rides rel17.
@@ -3965,6 +3970,30 @@
     - flats/foundation/cap.py
     - flats/ingest/foundation_cap.py
     - flats/config/flags.yaml
+- id: 2026-12-04-unread-soil-green-with-flag
+  kind: ruling
+  date: 2026-12-04
+  scope: {}
+  question: >-
+    Ground whose soil class is not read or not sorted was held YELLOW where A
+    cleared the six-step cap and B did not, because soft or swelling ground
+    would leave only B on piles. Once piles no longer fail a lot
+    (2026-12-04-pile-ground-green-with-flag), does that hold stand?
+  ruling: >-
+    Coordinator call under Steph's 2026-12-04 pile ruling: "Unread or
+    not-sorted soil was held yellow only because piles might fail the cap,
+    and piles can no longer fail it. So make unread soil GREEN with the 'may
+    need piles' flag when everything else passes."
+  effect: >-
+    Unread or not-sorted ground is judged on the cap and the steps' room as
+    ordinary ground (A or B door heights); FOUNDATION_CLASS_UNREAD no longer
+    holds a lot yellow in the screen, and the lot carries the
+    FOUNDATION-PILES-UNREAD note (severity 1) giving the B+P floor. Narrows
+    2026-11-20-foundation-six-step-cap-red. Rides rel17.
+  source: FLATS coordinator 2026-12-04 to lane stair-churn-rel16, under Steph 2026-12-04 (2026-12-04-pile-ground-green-with-flag)
+  encoded_in:
+    - flats/foundation/cap.py
+    - flats/ingest/foundation_cap.py
 - id: 2026-11-19-fire-engine-on-a-wide-main-road
   kind: ruling
   date: 2026-11-19

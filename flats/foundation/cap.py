@@ -10,14 +10,19 @@ is not used on the lot. Per lot (rulings.yaml):
   best one's worst door is over by ``near_cap_in`` (2 in) or less, YELLOW with a
   flag naming the door; never GREEN, not RED.
 * Within ``near_cap_in`` under the cap: a note, no colour.
-* The conservative rule for an unread ground class: a lot whose ground class
-  is not read or not sorted may turn out to need piles, where only B+P is
-  open; with A under the cap and B over it, YELLOW.
+* The conservative rule for an unread ground class (FD8 / FOLLOWUPS 213): a
+  lot whose ground class is not read or not sorted may turn out to need
+  piles, where only B+P is open; with A under the cap and B over it,
+  :data:`CLASS_UNREAD`. Kept in :func:`cap_of` for the record, but the screen
+  no longer judges on it (``2026-12-04-unread-soil-green-with-flag``, below).
 * ``2026-12-04-pile-ground-green-with-flag`` -- needing piles is a
   foundation cost, not a screen failure: soft or swelling ground is judged on
   the cap as ordinary ground, on A or B door heights (:data:`JUDGED_AS`), and
   the screen notes that piles raise the doors. The B+P floor never makes a
   lot red or yellow.
+* ``2026-12-04-unread-soil-green-with-flag`` (coordinator call under it) --
+  ground not read or not sorted was held yellow only because piles might fail
+  the cap; it is judged as ordinary ground too, with a note.
 
 The methods open to the cap are not the methods a lot is *compared* on
 (:data:`flats.foundation.support.APPLICABLE`): ordinary ground, ground that
@@ -53,9 +58,10 @@ CAP_OPEN: dict[str, tuple[str, ...]] = {
 }
 
 #: The group whose methods the screen judges the cap on (Steph 2026-12-04,
-#: rulings.yaml 2026-12-04-pile-ground-green-with-flag): pile ground as
-#: ordinary ground; every other group as itself.
-JUDGED_AS: dict[str, str] = {support.PILES: support.ORDINARY}
+#: rulings.yaml 2026-12-04-pile-ground-green-with-flag, and the coordinator
+#: call 2026-12-04-unread-soil-green-with-flag): pile ground and ground not
+#: read or not sorted as ordinary ground; every other group as itself.
+JUDGED_AS: dict[str, str] = {support.PILES: support.ORDINARY, support.NOT_SORTED: support.ORDINARY}
 
 
 def judged(group: str) -> str:
