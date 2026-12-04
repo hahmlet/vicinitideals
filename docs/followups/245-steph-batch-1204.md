@@ -28,6 +28,11 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
    YELLOW in EVERY Wilsonville zone; the quadplex-on-one-lot plan is exempt. Should only the planned-development zones
    be held (toward green)?
 
+7. **Sandy transit streets (sandy-transit 47cf39ea7):** Sandy's rule that an entrance must be within 25 ft of a
+   transit street now applies only near collectors/arterials (traced from the 2023 TSP) plus streets a bus runs on today.
+   That's because the 2020 Transit Master Plan never actually defines "transit street". Keep bus streets held (safer,
+   more YELLOW), or collectors/arterials only (the plan's own "reasonable" reading, more GREEN)?
+
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
 
