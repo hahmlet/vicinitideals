@@ -61,3 +61,12 @@
   NEXT (waits for rel16 to release 137, ~a day; ask the coordinator before heavy.lock): uv pip install ray into 137's venv
   (additive), node.sh head 14 on 137, node.sh join on the laptop; proof = small scope screened on 137 alone and on the
   laptop alone (--pool-slots lot-analysis=0), both at flats/pool-65 code, proof.py SAME; then merge.
+- 12-04 POOL UP (rel16 release under way; coordinator OK for setup, heavy.lock held back): 137 venv + the 8 pool packages
+  (uv pip install, pinned to the laptop's; freezes /root/pool/venv_{before,after}_ray.txt); Ray head on 137 = systemd
+  flats-pool with 0 CPUs; laptop joined with 8 (low 8 / spike 14). Stamps 137 vs laptop SAME (code, packages, python,
+  inputs), also through Ray. Fixed 00c913621: Ray's vendored psutil/colorama counted in the package key inside a Ray
+  worker (every slot would be refused). 696ad0ab7: run_pool saves the cost book per chunk (244 reconciles with it).
+  Steph made the pool the priority: pool-65 merges before 244 (244 rebases onto it). NEXT on "rel16 complete":
+  rebase flats/pool-65 onto main, worktree /root/wt/<sha8> on 137, `bash /root/pool/proof.sh <sha8>` (flock heavy.lock;
+  A = 600 lots of sample16 on 137 alone, B = laptop alone; proof.py SAME), merge if SAME. Release runner told to keep
+  rel16_bound/SRC16, quadfit_rel16, quadfit_rel11/raw, foundation/run140_rel16, /root/pool, flats-pool.
