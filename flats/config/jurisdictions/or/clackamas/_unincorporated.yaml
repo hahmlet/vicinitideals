@@ -1083,6 +1083,235 @@ readings:
       already flags (YELLOW) around every stream, wetland and lake
       (or/clackamas/_unincorporated/zdo.709.txt#L25-L34; _unincorporated.yaml#L1629-L1661).
     fingerprint: 4cc24afb6d7c0658
+  "1005.04.txt#1005.04":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1005.04 outdoor lighting caps the height of pole-mounted
+      fixtures and entrance lights; these are light fixtures, not the building, its lot or its
+      parking, so nothing reaches the pod's fit
+      (or/clackamas/_unincorporated/1005/1005.04.txt#L14,L17).
+    fingerprint: eca26e2b5505c227
+  "1012.08.txt#1012.08":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1012.08 minimum density multipliers (90 percent
+      MR-2/HDR/SHD, 50 percent VA); the figures are held as percent_of_it under
+      min_density_du_per_acre (quoted from 315.04, which is why the ledger missed them), and
+      minimum density is a flag by ruling 2026-10-02-minimum-density-a-flag
+      (or/clackamas/_unincorporated/1012/1012.08.txt#L35,L37).
+    fingerprint: 4ec755a8572fbf5c
+  "1015.04.txt#1015.04":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 1015-4 off-street loading berths; a multifamily building
+      owes no berth below 50 units ("Below 50 None"), and the other rows are hotels, hospitals and
+      commercial uses, so the four-unit pod owes none
+      (or/clackamas/_unincorporated/1015/1015.04.txt#L17-L19).
+    fingerprint: 44896f6bd82e1344
+  "401.04.txt#401.04":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 401-1, uses in the EFU District: rows for wireless
+      facilities, utility facilities and towers over 200 ft; EFU refuses the quadplex outright
+      (yaml EFU quadplex_allowed false), and these rows are other uses
+      (or/clackamas/_unincorporated/401/401.04.txt#L3,L163,L191).
+    fingerprint: 61ebf54bc860a200
+  "401.05.txt#401.05":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 401.05 criteria for wind energy systems as an accessory use
+      in EFU (height, roof-mounted tower limits); a turbine is not the pod, and EFU refuses the
+      quadplex (or/clackamas/_unincorporated/401/401.05.txt#L427,L440,L444).
+    fingerprint: 1d5e17bedeb4d3dc
+  "401.07.txt#401.07":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 401.07 EFU dimensional standards (30/10/30 ft setbacks);
+      EFU allows only detached single-family farm dwellings and the yaml refuses the quadplex
+      there (EFU quadplex_allowed false), so these setbacks never reach the pod
+      (or/clackamas/_unincorporated/401/401.07.txt#L6-L10).
+    fingerprint: 6e6c01317c31ec11
+  "401.08.txt#401.08":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 401.08 land divisions in EFU: criteria for creating nonfarm
+      dwelling lots (95 percent Class VI-VIII soils); a land division in a district that refuses
+      the pod, and the pod divides nothing (or/clackamas/_unincorporated/401/401.08.txt#L28,L36).
+    fingerprint: 41fe61029f693065
+  "406.05.txt#406.05":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 406.05 approval criteria for specific uses in the TBR
+      (Timber) District: forest processing buildings, family-forestry accessory dwellings and wind
+      turbines; TBR refuses the quadplex (yaml TBR quadplex_allowed false)
+      (or/clackamas/_unincorporated/406/406.05.txt#L3,L29,L219,L288).
+    fingerprint: 01884ef6f08db9a8
+  "406.07.txt#406.07":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 406.07 TBR dimensional standards (30/10/30 ft setbacks);
+      TBR dwellings are detached single-family forest dwellings and the yaml refuses the quadplex
+      there (TBR quadplex_allowed false), so these never reach the pod
+      (or/clackamas/_unincorporated/406/406.07.txt#L6-L10).
+    fingerprint: b615bb52739b89a0
+  "406.08.txt#406.08":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 406.08 TBR development standards: fire fuel-break zones
+      (Table 406-2), water-source road access and a 40 percent slope limit for forest dwellings;
+      all within the Timber District, which refuses the quadplex
+      (or/clackamas/_unincorporated/406/406.08.txt#L1-L23,L47,L61).
+    fingerprint: 1c1f80fc04755daf
+  "604.04.txt#604.04":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 604-2 Rural Industrial dimensional standards and its
+      notes (setback grows with height over 35 ft); RI allows a dwelling only as an accessory use
+      and the yaml refuses the quadplex there (RI quadplex_allowed false)
+      (or/clackamas/_unincorporated/604/604.04.txt#L3,L166-L185).
+    fingerprint: 4555b6a05c5b55af
+  "roadway.220.txt#220.4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Roadway Standards 220.3 access spacing note: where frontage is
+      under 100 ft the 100 ft arterial-intersection spacing is relaxed to "maximized"; the screen
+      already holds the stricter 100 ft (driveway_spacing.yaml from_intersections), so this
+      loosening adds nothing (or/clackamas/_unincorporated/roadway.220.txt#L52-L53).
+    fingerprint: 3fea6f3d60544c0c
+  "zdo.1002.txt#1002.01":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1002.01 hillsides: coverage and grading limited to 30
+      percent of ground sloped 20 percent or more; the yaml rules it met by the slope rule, which
+      removes ground over 15 percent before placing the pod and its court (slope.yaml
+      steep_over_pct 15) (or/clackamas/_unincorporated/zdo.1002.txt#L3,L7).
+    fingerprint: c0712e4eb93c7b63
+  "zdo.1002.txt#1002.06":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1002.06 Mount Hood Resource Protection Open Space:
+      development within 100 ft of wetlands there "shall be designed to" preserve wetland
+      functions; a rural Mt Hood map area the yaml marks rural, and a design criterion, not a
+      dimension (or/clackamas/_unincorporated/zdo.1002.txt#L177-L181).
+    fingerprint: 72165a6873d23156
+  "zdo.1007.txt#1007.01":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1007.01(C)(2): sites on Map 5-6 (buildable sites over 5
+      acres) must submit a conceptual street map, closed-end streets 200 ft max; this governs new
+      streets, and the pod builds none on an existing lot (ruling
+      2026-10-02-existing-lot-dedicates-nothing) (or/clackamas/_unincorporated/zdo.1007.txt#L11).
+    fingerprint: 9335012132a90bb6
+  "zdo.1007.txt#1007.02":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1007.02 street design factors list, including local access
+      streets under 200 ft that are not extendible; it concerns designing new roads, a subdivision
+      stage the pod never reaches (or/clackamas/_unincorporated/zdo.1007.txt#L97).
+    fingerprint: 535c91bac0034714
+  "zdo.1007.txt#1007.04":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1007.04 sidewalks, pathways and accessways: a quadplex must
+      build frontage sidewalk (L149), but it sits in the right-of-way whose dedication depth is
+      already held (yaml row_to_centerline_*); widths, new-road and accessway fence lines never
+      change the fit (or/clackamas/_unincorporated/zdo.1007.txt#L149,L188-L191).
+    fingerprint: 652dd799d740bd7b
+  "zdo.1007.txt#1007.06":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1007.06 street trees on road frontage within the UGB for
+      townhouses of three or more and multifamily (quadplex not named); trees are planted in the
+      street frontage, not on the pod's ground, so the fit never changes
+      (or/clackamas/_unincorporated/zdo.1007.txt#L263).
+    fingerprint: 2b12885bdceff3be
+  "zdo.1009.txt#1009.02":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1009.02 / Table 1009-1 minimum landscaped area: the HR row
+      is a rural district this layer never reaches (yaml L7221), and the 25 percent private-space
+      cap only limits a credit the screen never takes (yaml SHD note L5336-5339)
+      (or/clackamas/_unincorporated/zdo.1009.txt#L56,L78).
+    fingerprint: 637ab3f0e7bcacbf
+  "zdo.1009.txt#1009.03":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1009.03 parking-lot landscaping: interior landscaping,
+      swales and climate actions apply to lots over 15 spaces or over half an acre of parking, and
+      the 10 ft strip is GI only; the pod parks 4 and its 5 ft strip is held (yaml L2429)
+      (or/clackamas/_unincorporated/zdo.1009.txt#L114,L170,L184).
+    fingerprint: e12f6b848e634087
+  "zdo.1009.txt#1009.07":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1009.07 fences and walls: front setbacks for fences in BP,
+      LI and GI; fences are not the pod and all three districts refuse the quadplex (yaml BP/LI/GI
+      quadplex_allowed false) (or/clackamas/_unincorporated/zdo.1009.txt#L266,L268).
+    fingerprint: 779db4daf24176e0
+  "zdo.1011.txt#1011.01":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1011.01 says where open-space rules apply (mapped Open
+      Space with hillsides, steep land) and ranks them; a lot touching mapped open space is RED
+      outright by ruling 2026-11-18-clackamas-open-space-red
+      (or/clackamas/_unincorporated/zdo.1011.txt#L3,L37,L51).
+    fingerprint: 7dda7a4d54da6812
+  "zdo.1011.txt#1011.02":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 1011.02(D) lets open space count toward Table 1009-1
+      landscaping (60 percent commercial, 80 percent residential), a credit only; mapped open
+      space itself is RED by ruling 2026-11-18-clackamas-open-space-red
+      (or/clackamas/_unincorporated/zdo.1011.txt#L91).
+    fingerprint: 0956547ceca44e09
+  "zdo.703.txt#703.12":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 703.12 floodplain exception for small non-residential
+      structures (garages, sheds up to 400 sq ft) from elevation rules; the pod is a dwelling, not
+      one of these (or/clackamas/_unincorporated/zdo.703.txt#L535).
+    fingerprint: 09e6e401a78b7e6c
+  "zdo.705.txt#705.04":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 705.04 Willamette Greenway permit criteria, 35 ft dwelling
+      height and dock/boathouse sizes; greenway lots are held YELLOW within 100 ft by ruling
+      2026-11-28-clackamas-greenway-yellow-within-100ft, and the pod is 20 ft tall
+      (or/clackamas/_unincorporated/zdo.705.txt#L49,L55,L71).
+    fingerprint: 8b3e8dd43548f784
+  "zdo.825.txt#825.01":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): ZDO 825.01 standards for manufactured dwelling parks (perimeter
+      setbacks 25/10/20 ft); the pod is not a manufactured dwelling park
+      (or/clackamas/_unincorporated/zdo.825.txt#L3,L7-L11).
+    fingerprint: 9d808e5cc492bab6
 crossrefs:
   # --- FOLLOWUPS 105 (2026-11-30): Metro Code 3.08.110(E), fetched and read ----
   "3.08.110":

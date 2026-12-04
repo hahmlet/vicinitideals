@@ -230,6 +230,211 @@ readings:
       blocks over 600 ft; the 200 ft length guide is for the way, not a lot
       (or/clackamas/canby/cmc.16.64.030.txt#L7-L9).
     fingerprint: f90b262fa896ac21
+  "cmc.16.04.512.txt#16.04.512":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Definition of a covered porch (walls no higher than 42 in
+      around half its edge); it only says what counts as a porch for the porch yard relief, no
+      standard on the pod (or/clackamas/canby/cmc.16.04.512.txt#L3).
+    fingerprint: cab7024f01d09fba
+  "cmc.16.10.030.txt#16.10.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): General parking rules: mixed uses add up, dwellings park on the
+      same or adjacent lot, shared parking between parcels may cut the count; all loosenings or
+      met by the pod's own court (or/clackamas/canby/cmc.16.10.030.txt#L7-L19).
+    fingerprint: 51ad328d1c7b3184
+  "cmc.16.10.050.txt#16.10.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 16.10.050 parking rates; the flagged lines are libraries,
+      assembly, bowling, retail, shopping centres, clubs, day care and "all others", not the pod,
+      whose residential rate (2 a unit) is held (or/clackamas/canby/cmc.16.10.050.txt#L12-L21).
+    fingerprint: 164f8b294ff1b231
+  "cmc.16.10.070.txt#16":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Table 16.10.070 stall and aisle sizes plus access rule (B)(4);
+      the angled rows do not reach a 90-degree court and the 90-degree bay is held, but the 50 ft
+      vehicle-access-to-entrance rule is held nowhere (or/clackamas/canby/cmc.16.10.070.txt#L120).
+    fingerprint: 788d72f0992254d1
+  "cmc.16.10.070.txt#16.10.070":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-clack (2026-12-04): 16.10.070 parking-table and access figures; parallel row,
+      other-size access widths, garage width are not the pod and street spacing is held, but the
+      50 ft driveway-from-intersection on a public alley is not
+      (or/clackamas/canby/cmc.16.10.070.txt#L273).
+    fingerprint: d04fa2e8a32dac34
+  "cmc.16.10.100.txt#16.10.100":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Bicycle parking for multi-family: rack size and placement
+      within 50 ft of the entrance; a measurable design detail the pod adapts to, ruled the same
+      in West Linn and Happy Valley (or/clackamas/canby/cmc.16.10.100.txt#L5-L7).
+    fingerprint: d49635780fedd3b8
+  "cmc.16.13.010.txt#16.13.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): North Redwood Plan District criteria for new subdivisions or
+      PUDs (block length, lot-size averaging); a land-division stage the pod on an existing lot
+      never enters (or/clackamas/canby/cmc.16.13.010.txt#L15,L45-L51).
+    fingerprint: 6ca466c55b03b3b0
+  "cmc.16.16.010.txt#16.16.010":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-1 permitted uses; the lines are the manufactured-home
+      criteria (double-wide, 1,000 sq ft, pitched roof); the pod is not a HUD manufactured home
+      and R-1 refuses it anyway (or/clackamas/canby/cmc.16.16.010.txt#L37-L43).
+    fingerprint: 1194acc4ebfdcb74
+  "cmc.16.20.020.txt#16.20.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): R-2 conditional uses; zero-lot-line development (a conditional,
+      not by-right, loosening) keeps 7 ft beside standard housing, the same 7 ft side yard R-2
+      already holds (or/clackamas/canby/cmc.16.20.020.txt#L9).
+    fingerprint: 030822ab3ebc4259
+  "cmc.16.21.050.txt#16.21.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Infill-home standards (35% coverage, matching front yard, 28
+      ft) reach only single-family, manufactured, two-family, duplex and triplex homes in
+      R-1/R-1.5, never a fourplex or townhouse (or/clackamas/canby/cmc.16.04.255.txt#L3).
+    fingerprint: 222116a6fc3b997b
+  "cmc.16.21.070.txt#16.21.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Multi-family design menu: 40 of 67 points needed, 7 from LID;
+      every flagged figure is a scoring band, and the pod can reach the total through site
+      choices, so a design menu only (or/clackamas/canby/cmc.16.21.070.txt#L7-L21,L270).
+    fingerprint: 947e904ff400b841
+  "cmc.16.22.010.txt#16.22.010":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-clack (2026-12-04): C-1 uses. Outside the Transitional Commercial (TC) sub-area,
+      housing is allowed only in mixed use, and the yaml refuses it there (cmc.16.22.010.txt#L5).
+      Inside TC, 16.41.030 A allows a multi-family dwelling "also" on R-2 standards
+      (cmc.16.41.030.txt#L5). It is unclear whether the 50% cap on residential street frontage
+      (L11) follows it into TC, and the cap is not held.
+    fingerprint: 48a2426c5fab1784
+  "cmc.16.28.010.txt#16.28.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): C-2 uses permitted outright. L41 is a telecom monopole under
+      100 ft, a different structure, and C-2 refuses the pod anyway (canby.yaml C-2
+      quadplex_allowed false, cmc.16.28.010.txt#L5). The condition never applies to the pod.
+    fingerprint: 2fd5c7502582fd85
+  "cmc.16.28.020.txt#16.28.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): C-2 conditional uses. L9 is a telecom monopole of 100 ft or
+      more, a different structure, in a zone where the pod is refused (canby.yaml C-2
+      quadplex_allowed false). Nothing here binds the pod (cmc.16.28.020.txt#L9).
+    fingerprint: 709e7cc6976e37d1
+  "cmc.16.30.010.txt#16.30.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): C-M uses permitted outright. C-M excludes dwelling units except
+      a caretaker's (cmc.16.30.010.txt#L5,L9), and the yaml refuses the pod there. L31 is a
+      telecom monopole height, a different structure, so the condition never applies.
+    fingerprint: a7d2b3b319856644
+  "cmc.16.30.020.txt#16.30.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): C-M conditional uses. Dwelling units are excluded
+      (cmc.16.30.020.txt#L7). L11 is a telecom monopole of 100 ft or more, a different structure,
+      in a zone that refuses the pod. Nothing here binds.
+    fingerprint: efe3ba035d420d14
+  "cmc.16.32.010.txt#16.32.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): M-1 uses permitted outright. The only dwelling allowed is a
+      caretaker's (canby.yaml M-1 quadplex_allowed false). L65-L69 are telecom tower heights and
+      distances from residential land, a different structure (cmc.16.32.010.txt#L65-L69).
+    fingerprint: 5fafc58e907f6fcd
+  "cmc.16.32.020.txt#16.32.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): M-1 conditional uses (recreation, motels, industry, public
+      facilities). L13 and L15 are telecom tower heights, a different structure, in a zone that
+      refuses the pod (canby.yaml M-1 quadplex_allowed false; cmc.16.32.020.txt#L13,L15).
+    fingerprint: 98218da76536a453
+  "cmc.16.34.020.txt#16.34.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): M-2 conditional uses. L9 and L11 are telecom tower heights, a
+      different structure, in a zone that lists no dwelling (canby.yaml M-2 quadplex_allowed
+      false; cmc.16.34.020.txt#L9,L11).
+    fingerprint: b8c592ee1921abb4
+  "cmc.16.35.050.txt#16.35.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): I-O overlay standards. They replace C-M, M-1 and M-2 standards
+      (cmc.16.35.050.txt#L3), and I-O permits only those zones' uses (cmc.16.35.030.txt#L3). The
+      yaml refuses the pod in all three, so no line reaches it.
+    fingerprint: cf3aa668d3e4ad05
+  "cmc.16.41.030.txt#16.41.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): DCO uses. In TC, R-2-standard housing is permitted
+      (cmc.16.41.030.txt#L5). L19 is the zero-lot-line option with a 7 ft side yard next to
+      standard housing. The pod is screened with ordinary side yards, and 7 ft is already held.
+    fingerprint: 77d93121e6ece1e0
+  "cmc.16.41.050.txt#16.41.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): DCO development standards. The TC height of 45 ft (Table 3) is
+      looser than the R-2 35 ft held, and the yaml cite names it. L66 and L70 are two of three
+      alternative ways to screen rooftop equipment, a design choice (cmc.16.41.050.txt#L64-L70).
+    fingerprint: 05fd9997b70b327e
+  "cmc.16.49.030.txt#16.49.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Says when site and design review is required, a procedure. The
+      yaml already treats Canby's review as judgement_review (ruling 2026-10-15). L9 (remodel over
+      60%) and L25 (small commercial accessory exemption) are other projects.
+    fingerprint: 8c2895cb356c81ee
+  "cmc.16.49.40.txt#16.49.40":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Site and design review points menu. A project passes at 60% of
+      71 points, with 10% from LID (cmc.16.49.40.txt#L15-L19). Each line scores points and none
+      bars the pod. By design choices alone it can earn well over 42.6 (pervious paving, drought
+      plants, rain gardens).
+    fingerprint: ee96caacdcd6eb26
+  "cmc.16.64.040.txt#16.64.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Subdivision lot design. L7 sends lot sizes to Division III and
+      lets an alternative layout reduce the average. That is a land-division rule. The pod goes on
+      an existing lot of record (2026-10-21-existing-taxlots-are-lots-of-record) and creates no
+      lots.
+    fingerprint: 6f48cd40ff601bf7
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section

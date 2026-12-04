@@ -1450,6 +1450,252 @@ readings:
       row_to_centerline_every_street_width_by_class (wilsonville.yaml#L1525). Cited lines:
       tsp.txt#L1337-L1340, #L2762, #L2833.
     fingerprint: 82ad4c979c9cc28a
+  "4.008.txt#4.008":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-clack (2026-12-04): A summary paragraph pointing to 4.113: 25% open space of Gross
+      Development Area (a Master Plan or tentative plat). Never on one existing lot; the
+      4-unit-lot split-plat form is the layer's recorded open question.
+      or/clackamas/wilsonville/4/4.113.txt#L12; wilsonville.yaml#L2048
+    fingerprint: 17417283b504c528
+  "4.030.txt#4.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Planning Director's Class I/II authority list: minor clearing
+      limits, lot line adjustments, minor alterations, temporary use permits. Procedure
+      thresholds, not standards for the pod; guessed height field is a temporary-use object.
+      or/clackamas/wilsonville/4/4.030.txt#L2-L92
+    fingerprint: 889ebe479ec8983b
+  "4.035.txt#4.035":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Site development permit submittal: contour intervals by slope
+      band and a notice list of owners within 100 feet. A drawing instruction and a notice radius,
+      not standards on land. or/clackamas/wilsonville/4/4.035.txt#L55-L65
+    fingerprint: e359f1d363cb2e36
+  "4.116.txt#4.116":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Standards for commercial developments in any zone:
+      office/retail floor shares, exterior sales, commercial height 35 ft and hotel/motel lot
+      dimensions. The pod is a residential use, not commercial.
+      or/clackamas/wilsonville/4/4.116.txt#L1-L2
+    fingerprint: 7004c08f6986ab8d
+  "4.118.txt#4.118":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Planned development zone standards: a height FLOOR protecting
+      fourplexes and townhouses (never limited below 25 ft) and a 110% landscaping bond. Neither
+      restricts the pod. or/clackamas/wilsonville/4/4.118.txt#L8-L9
+    fingerprint: 2c6e3fc519a4159d
+  "4.131.txt#4.131":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): PDC Planned Development Commercial zone: large retail limits
+      and block lengths for residential land divisions. PDC refuses the pod (quadplex_allowed
+      false, majority ground floor commercial). or/clackamas/wilsonville/4/4.131.txt#L9;
+      wilsonville.yaml#L4357-L4376
+    fingerprint: 04f6347a15fd06ac
+  "4.134.txt#4.134":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Coffee Creek Industrial Design Overlay
+      (or/clackamas/wilsonville/4/4.134.txt). The overlay is "an overlay district within the
+      PDI-RSIA Zone" (4.134.txt#L2) and takes its uses from 4.135.5(.03) (#L25). The yaml has
+      PDI-RSIA quadplex_allowed false, because residential is capped at 10% of floor area
+      (wilsonville.yaml L4460-L4483). So the pod never reaches a lot where these apply. The 30 ft
+      minimum height (#L318) would fail the pod if it did.
+    fingerprint: d74388a33487d2b2
+  "4.137.3.txt#4.137.3":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Solar access permit standards: the contour lines cap VEGETATION
+      height on lots burdened by a neighbour's permit, not buildings; nothing reaches the pod.
+      or/clackamas/wilsonville/4.137/4.137.3.txt#L34-L35
+    fingerprint: 709c8fdd3be9b503
+  "4.137.txt#4.137":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Solar Access for New Residential Development
+      (or/clackamas/wilsonville/4/4.137.txt). The design standard applies to "applications for a
+      development to create lots or building sites" in an S overlay zone (4.137.txt#L9). The
+      Council applies that overlay only on request (#L5). This is lot creation, and the yaml
+      records that no Wilsonville map label carries an S (wilsonville.yaml L41-L48).
+    fingerprint: 07cecee6c85a3924
+  "4.139.00.txt#4.139.00":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): SROZ definitions and Table NR-1 (Metro Title 3 vegetated
+      corridor widths) measured from a water feature; the mapped SROZ is carved/flagged by the
+      overlay layer (wilsonville_sroz, _core), not a lot field.
+      or/clackamas/wilsonville/4.139/4.139.00.txt#L48-L93
+    fingerprint: 9ce6f4cc3a3a52f2
+  "4.139.04.txt#4.139.04":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): SROZ exemptions list: a 120 sq ft minor-encroachment allowance
+      (a loosening) and the 600 sq ft expansion cap for EXISTING single family/duplex homes;
+      neither reaches a new 4-unit pod. or/clackamas/wilsonville/4.139/4.139.04.txt#L23-L30
+    fingerprint: 6338f5c62890db21
+  "4.139.05.txt#4.139.05":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): SROZ map verification procedure required for development within
+      or less than 100 ft outside the mapped SROZ; an application step, not a dimension.
+      Under-reach is recorded in overlays.yaml. or/clackamas/wilsonville/4.139/4.139.05.txt#L1-L9
+    fingerprint: 9d599e09beef0768
+  "4.139.06.txt#4.139.06":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): SRIR submittal and review criteria; the 25 ft impact area is
+      held as the wilsonville_sroz flag and the 5% ALCU cap by carving the whole SROZ
+      (wilsonville_sroz_core). Lot Analysis/quadfit/config/overlays.yaml#L1436-L1461;
+      or/clackamas/wilsonville/4.139/4.139.06.txt#L3
+    fingerprint: 4c31de380d004f07
+  "4.139.07.txt#4.139.07":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-clack (2026-12-04): SROZ mitigation planting plan: tree and shrub spacing, genus
+      diversity and five-year survival for permitted encroachments; nursery specification, not lot
+      geometry, and the SROZ itself is carved. or/clackamas/wilsonville/4.139/4.139.07.txt#L16-L41
+    fingerprint: 090104e2fdc905c8
+  "4.139.09.txt#4.139.09":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Class II review list; (.02) is relief for a single family
+      dwelling or duplex on a lot with under 5,000 sq ft buildable outside the SROZ. Another
+      building and a loosening. or/clackamas/wilsonville/4.139/4.139.09.txt#L6-L11
+    fingerprint: 93589f6a5dffc506
+  "4.139.10.txt#4.139.10":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): DRB quasi-judicial exceptions (unbuildable lot, large lot),
+      which hand SROZ ground back, and criteria for the City adding wetlands to the map. Reliefs
+      and map procedure, not standards. or/clackamas/wilsonville/4.139/4.139.10.txt#L2-L43
+    fingerprint: 95249970772b2681
+  "4.140.txt#4.140":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Planned Development Regulations
+      (or/clackamas/wilsonville/4/4.140.txt). L148 is a procedural test for non-conforming status.
+      L160 caps townhouses in existing residential PDs at the lesser of four times the approved
+      plan's net density or 25 units per acre (4.140.txt#L160). The PDR blocks hold four times the
+      Table 1 maximum or 25 instead (yaml PDR1 L2540-L2545), and a plan's own density is not
+      stored. Separately, #L161-L163 opens middle housing on single-family lots in PDC/PDI master
+      plans, which the yaml closes. That is a possible false RED, not GREEN.
+    fingerprint: 7436d4f5dd120909
+  "4.156.07.txt#4.156.07":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Sign regulations in residential zones: ground-mounted sign area
+      and height, entrance spacing, park signs. Ledger guessed height/frontage/units fields but
+      every figure measures a sign. or/clackamas/wilsonville/4.156/4.156.07.txt#L1-L6
+    fingerprint: 6bdacb813263c4c7
+  "4.156.10.txt#4.156.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Lawn signs on City right-of-way: placement within 40 ft of an
+      intersection and 50 ft spacing. Temporary signs in the street, not a building on a lot.
+      or/clackamas/wilsonville/4.156/4.156.10.txt#L32-L42
+    fingerprint: c20e595a022ada3f
+  "4.156.11.txt#4.156.11":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table S-1 exempt lawn and rigid sign allowances (sign face
+      areas, tracts over 5 acres, subdivisions with 25% unsold); sign sizes only.
+      or/clackamas/wilsonville/4.156/4.156.11.txt#L13-L51
+    fingerprint: 8e50011c8b992b49
+  "4.162.txt#4.162":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Livestock and farm animals
+      (or/clackamas/wilsonville/4/4.162.txt). This is the land area needed for each animal kept on
+      a lot of an acre or more (4.162.txt#L3-L4). The pod keeps no animals, and an area per horse
+      is not a minimum lot size for a dwelling.
+    fingerprint: 98f7c2f75af07d14
+  "4.199.40.txt#4.199.40":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Outdoor lighting approval standards (non-residential uses and
+      common residential areas): luminaire setbacks and a 60-watt exception for wall-mounted
+      fixtures. Lamps, not the building. or/clackamas/wilsonville/4.199/4.199.40.txt#L2-L14
+    fingerprint: 6b66732c287c760a
+  "4.199.60.txt#4.199.60":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Lighting rules: major-addition trigger for pre-existing sites,
+      luminaire mounting height, and Table 9 uplight/light-level limits. The pod is new, and these
+      measure lamps not the building. or/clackamas/wilsonville/4.199/4.199.60.txt#L1-L45
+    fingerprint: c6e632ac9b09e53e
+  "4.232.txt#4.232":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Expedited and Middle Housing Land Divisions
+      (or/clackamas/wilsonville/4/4.232.txt). L20 bars a middle housing land division for "two,
+      three, or four-Unit Cluster Housing" on recently platted lots unless the units average 60%
+      or less of the minimum lot size (4.232.txt#L18-L20). Cluster Housing is detached units
+      (4.planning.txt#L421), and the pod is attached. It is also a land-division step, not a
+      building standard.
+    fingerprint: 720cb0f6e795e4b5
+  "4.514.txt#4.514":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Willamette River Greenway use management
+      (or/clackamas/wilsonville/4/4.514.txt). Development in the greenway is set back 75 ft upland
+      from the top of bank (4.514.txt#L6). This already binds and is held: the traced area
+      wilsonville_greenway in flats/rules/resource_overlays.py L889-L900 makes any lot it touches
+      YELLOW, never GREEN, citing 4.514(.04). other_building is only the nearest closed label
+      (prior reading, wilsonville.yaml L939-L950).
+    fingerprint: 539b6b66fa0d3796
+  "4.610.40.txt#4.610.40":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Type C tree removal permit submittal: a tree survey drawn at a
+      minimum scale of one inch to 100 feet. A drafting instruction for an application, not a
+      standard on land. or/clackamas/wilsonville/4.610/4.610.40.txt#L13-L18
+    fingerprint: 62f5f269d6e060b6
+  "4.610.50.txt#4.610.50":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Type D permit for commercial woodlot harvesting; 30,000 sq ft
+      is a criterion for designating a commercial woodlot, not a minimum lot size for dwellings.
+      or/clackamas/wilsonville/4.610/4.610.50.txt#L1-L8
+    fingerprint: cbb0e9464f1c4c4d
+  "4.620.10.txt#4.620.10":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Tree protection during construction: how protective barriers
+      and stake cordons are set out. A construction practice, not a standard on what may stand.
+      or/clackamas/wilsonville/4.620/4.620.10.txt#L8-L15
+    fingerprint: f5f3f505bcdcf642
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a

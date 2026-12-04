@@ -968,6 +968,180 @@ readings:
       in milwaukie.yaml. The rest is right-of-way build-out (a cost) or trees, ignored by ruling
       2026-11-01-trees-ignored-entered-per-lot. milwaukie.yaml#L1313-L1340
     fingerprint: 81bd703dc8c1862d
+  "16.32.tree-code.txt#16.32.044":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Tree-removal permit criteria; the 10 ft figure lets a tree near
+      a dwelling be removed, a permission, not a siting standard for the pod.
+      16.32.tree-code.txt#L1521
+    fingerprint: 27fe6984b8e02afa
+  "18.flood-hazard.txt#18.08.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Definitions in the flood hazard title; the 400 sq ft figure is
+      part of the definition of a recreational vehicle, which the pod is not.
+      18.flood-hazard.txt#L340-L352
+    fingerprint: 70c79a4c2850abf3
+  "18.flood-hazard.txt#18.20.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Critical facilities in the floodplain (schools, hospitals,
+      emergency services, hazmat); the 3 ft elevation applies only to those, never to a four-unit
+      dwelling. 18.flood-hazard.txt#L125,L967
+    fingerprint: 89e3e39b532e15ab
+  "19.201.txt#19.201":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.201 definitions (basement, commercial vehicle, FAR
+      example, pruning, cottage cluster, steep slopes, tree); definitions set no standard, and the
+      one figure that matters (25% steep slope) is held as slope_25 (milwaukie.yaml#L2363;
+      19/19.201.txt#L726).
+    fingerprint: a39920d74b8ebbc3
+  "19.301.4.txt#19.301.4":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): R-MD Table 19.301.4; three lines are bare row headers whose
+      cells are encoded (bands, yards, density) and one is a townhouse corner-lot loosening. Same
+      as the earlier base-zones card. 19.301/19.301.4.txt#L28,L92,L176,L195
+    fingerprint: 779e6effd7e0933d
+  "19.303.3.txt#19.303.3":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-clack (2026-12-04): Commercial mixed-use summary table (GMU/NMU/SMU). Headers are
+      encoded, but GMU's 50% frontage occupancy on mapped block faces is not held; field
+      building_frontage_min_pct exists. 19.303/19.303.3.txt#L73-L78
+    fingerprint: 6d775050cc92c671
+  "19.303.4.txt#19.303.4":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): GMU/NMU/SMU detailed standards. Step back and bonuses don't
+      reach a 20 ft pod; the 10 ft maximum on mapped commercial edges (an image) is not held.
+      19.303/19.303.4.txt#L120-L125
+    fingerprint: a29796814856d117
+  "19.307.3.txt#19.307.3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): C-G General Commercial standards; C-G permits no dwelling and
+      is refused in milwaukie.yaml (quadplex_allowed false), so none of these reach the pod.
+      19.307/19.307.3.txt#L3
+    fingerprint: 23d4e4371653f529
+  "19.308.5.txt#19.308.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): C-CS standards for a community-scale shopping center; zone
+      permits no dwelling and is refused in milwaukie.yaml (quadplex_allowed false).
+      19.308/19.308.1.txt#L3
+    fingerprint: 5efd9fcd39f4399d
+  "19.310.6.txt#19.310.6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Business Industrial design standards (facade articulation
+      menu); BI lists no dwelling and is refused in milwaukie.yaml (quadplex_allowed false).
+      19.310/19.310.6.txt#L149-L153
+    fingerprint: a907a1bb32e13fd9
+  "19.312.5.txt#19.312.5":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): North Milwaukie Innovation Area table (NME, MUTSA); both zones
+      refuse a four-unit building in milwaukie.yaml (quadplex_allowed false), so the table never
+      reaches the pod. 19.312/19.312.5.txt#L17-L19
+    fingerprint: 0d55b88df00affc1
+  "19.312.6.txt#19.312.6":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): NMIA detailed standards (refused NME/MUTSA zones): a
+      green-building height bonus and a tree planting size; neither reaches the pod.
+      19.312/19.312.6.txt#L5,L13
+    fingerprint: de5fe2cf5235b1e0
+  "19.312.7.txt#19.312.7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Design standards for MUTSA and NME key streets; both zones
+      refuse a fourplex in milwaukie.yaml, so the mansard ban, 14 ft ground floor and front
+      parking cap never reach the pod. 19.312/19.312.7.txt#L3
+    fingerprint: 1e039ac233d17cdb
+  "19.401.4.txt#19.401.4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Willamette Greenway definitions; the 4.5 ft figure defines how
+      a tree's diameter at breast height is measured, not a building standard.
+      19.401/19.401.4.txt#L11
+    fingerprint: aeccce6915ffa226
+  "19.505.3.txt#19.505.3":
+    queue: condition
+    outcome: never
+    note: >-
+      RE-RULED (2026-12-04, oldcards-clack): D.5.c-d's 50 percent of the street frontage,
+      excluding driveways, filled by building (19.505/19.505.3.txt#L172-L173) is now held as
+      building_frontage_min_pct 50 with building_frontage_less_drive, one-lot plan only; with no
+      band stored (setback plus 10/20 ft is an offset form the model lacks) the share is held
+      unchecked and the one-lot plan YELLOW. Those lines left the card. What is left does not bind
+      the pod: L132 upper-floor open space (every pod unit is ground floor), L138-L142 common open
+      space and play areas for more than 5 units, L164 garages (none), L183-L184 and L258 facade
+      and roof menu options, L222 screening planting, L277-L278 sight lines to the street from
+      doors and living-room windows, a design standard (2026-10-14-unchecked-design-details).
+      Earlier (condition/applies): oldcards-clack (2026-12-04): Multi-unit design standards reach
+      the pod on one lot (3+ units on a lot). Most lines are not triggered, but D.5.c/d's 50%
+      building frontage within 10/20 ft of setback is unheld. 19.505/19.505.3.txt#L40,L172-L173
+    fingerprint: ed305995889978bf
+  "19.505.4.txt#19.505.4":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Cottage Cluster Housing; standards "apply to cottage cluster
+      housing" only. The pod is four attached units, not a cluster of 3-12 cottages, so no line
+      reaches it. 19.505/19.505.4.txt#L14
+    fingerprint: 929b5323cb591695
+  "19.505.5.txt#19.505.5":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.505.5 townhouse design menu (articulation, windows,
+      entrance, porch, detailed design) and accessory side yard; each line is optional, a design
+      detail ruled not to block green (2026-10-14-unchecked-design-details), met by the pod's
+      street-facing door face (entrance_faces_street, milwaukie.yaml#L1372), or about accessory
+      structures (or/clackamas/milwaukie/19.505/19.505.5.txt#L36-L37,L139,L323).
+    fingerprint: f6161eff176acbff
+  "19.609.4.txt#19.609.4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.609.4 bicycle parking dimensions, lockers and long-term
+      siting; 19.609.1 exempts "plex developments" and "townhouses" from all of Section 19.609, so
+      neither pod path is reached (or/clackamas/milwaukie/19.609/19.609.1.txt#L4).
+    fingerprint: 8325d35cf2cd5231
+  "19.700.public-facility-improvements.txt#19.703.3":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.703.3.C.5 safety and functionality frontage improvements
+      (paved street width along the frontage); public street work in the right-of-way, read and
+      left unencoded as a cost not ground (milwaukie.yaml#L1496-L1500;
+      19.700.public-facility-improvements.txt#L271-L283).
+    fingerprint: a61c7ebc1e957f65
+  "pws.5-transportation.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Milwaukie Public Works Standards 5.0021-5.0030, design rules
+      for building public streets (curve radii, street grades, on-street parking widths); street
+      engineering, not lot placement
+      (or/clackamas/milwaukie/pws.5-transportation.txt#L33-L37,L112-L115).
+    fingerprint: 54c132eab5a3c8d8
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "19.904":
@@ -1658,8 +1832,8 @@ defaults:
   # maneuvering areas cannot exceed 50% of the front yard area." An AREA
   # share, which is Portland's shape and not the share-of-frontage every other
   # city in this corpus states, and it is the reason those are two fields.
-  # The same subsection caps the street side yard at 30 percent -- a
-  # street-side standard this screen holds no field for. This 50 also carries
+  # The same subsection caps the street side yard at 30 percent, held below
+  # as `parking_side_street_yard_max_pct` (oldcards-clack, 2026-12-04). This 50 also carries
   # R-MD's and R-HD's 40 percent front-yard vegetation (19.301.5.C,
   # 19.302.5.D), which has no field: narrow it and that sentence goes unread.
   parking_front_yard_max_pct:
@@ -1668,6 +1842,23 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43862935
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.607/19.607.1.txt#L16,L65"
+  # 19.607.1.D.2: "Uncovered parking spaces and maneuvering areas cannot
+  # exceed 30% of the required street side yard area." The scope sentence
+  # (L4) names quadplexes; D's own exclusion (L61) sends townhouses to
+  # 19.505.5, so the four-unit-lot plan is not held to it. On a corner lot the
+  # pod's drive in off the side street crosses that yard, and the screen
+  # measures the drive's width against the side street's length the way it
+  # does Portland's 20 (screen.py, side_street_yard_vehicle_share): a pass
+  # only against the SHORTEST street, a fail only against the LONGEST, held
+  # unchecked between. Possible false GREEN closed (new-cards hand-off,
+  # 19.607.1 need_a_field). Stored as printed.
+  parking_side_street_yard_max_pct:
+    value: 30
+    unless: [unit_lots]
+    cite: MMC 19.607.1.D.2, uncovered parking spaces and maneuvering areas as a share of the required street side yard area
+    url: https://ecode360.com/print/MI4969?guid=43862935
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.607/19.607.1.txt#L4,L61,L69"
   # 19.505.3.D.4.a, and it is a flat prohibition rather than a cap:
   # "On-site surface parking areas, garages, and vehicle maneuvering areas
   # shall not be located directly between the facade of a primary building(s)
@@ -1691,6 +1882,34 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43861924
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L161"
+  # 19.505.3.D.5.c-d, the half of the frontage the building must fill: "For
+  # sites not on an arterial street, at least 50% of a site's street
+  # frontage, excluding driveways, shall be occupied by buildings that are
+  # located no further than 10 ft from the required setback line" (L172; 20 ft
+  # on an arterial, L173). Same reach as D.4.a above (19.505.3.B, L40-L41):
+  # the quadplex on one lot, not the four unit lots. The share is held as
+  # printed. The band it is counted in (the required setback plus 10 or 20 ft)
+  # is an offset from another standard, a form this model does not have, and
+  # writing 30 would be arithmetic that is not on the page, so no band is
+  # stored: with no band and no maximum front setback the screen holds the
+  # share unchecked and the lot YELLOW (BUILDING_FRONTAGE unmeasured), never
+  # GREEN on the one-lot plan. oldcards-clack 2026-12-04, closing the possible
+  # false GREEN the 19.505.3 card left open (an 80 ft pod cannot fill half of
+  # more than 160 ft of frontage, nor stand 30 ft back).
+  building_frontage_min_pct:
+    value: 50
+    unless: [unit_lots]
+    cite: MMC 19.505.3.D.5.c-d, at least 50% of a site's street frontage, excluding driveways, occupied by buildings near the required setback line; applicability at 19.505.3.B
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172-L173"
+  building_frontage_less_drive:
+    value: true
+    unless: [unit_lots]
+    cite: MMC 19.505.3.D.5.c-d, "excluding driveways"
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L172-L173"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
   # townhouse-branch sentence "No off-street parking shall be allowed in the
   # front yard or side yard of a townhouse", held apart from

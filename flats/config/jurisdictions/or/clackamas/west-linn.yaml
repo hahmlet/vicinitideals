@@ -616,6 +616,188 @@ readings:
       as driveway_approach_min_width_ft 16 and max 36 (from CDC 48.060). The rest are construction
       specifications. or/clackamas/west-linn/pwds.technical-notes.txt#L35
     fingerprint: ddaba2a8fce10622
+  "10.070.txt#10.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-15 dimensional table; the only unquoted line is the
+      cottage-cluster 10 ft setback sentence, a housing type the pod is not
+      (or/clackamas/west-linn/10/10.070.txt#L26; same reading as the 10.r-15.txt#10.070 and 09.070
+      rulings in west-linn.yaml).
+    fingerprint: 0e3581096f0a5568
+  "14.050.txt#14.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-4.5 senior citizen/handicapped housing conditional use: a
+      density bonus with age, dining and nursing-care conditions; a different building, setbacks
+      stay the base zone's (or/clackamas/west-linn/14/14.050.txt#L17,L44).
+    fingerprint: 651eaf1aae58539a
+  "15.050.txt#15.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-3 copy of the senior citizen/handicapped housing conditional
+      use; bonus and operating conditions for another building, base setbacks unchanged
+      (or/clackamas/west-linn/15/15.050.txt#L15,L42).
+    fingerprint: 6ba20c40456f1d3a
+  "15.070.txt#15.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-3 dimensional table; the two unquoted lines are the
+      cottage-cluster 10 ft setback sentence and the Garage 20 ft row, neither reaching the
+      garage-less attached pod (or/clackamas/west-linn/15/15.070.txt#L25,L29-L30).
+    fingerprint: a845b841ba7ce8b1
+  "16.050.txt#16.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-2.1 copy of the senior citizen/handicapped housing
+      conditional use; a density bonus with operating conditions for another building, setbacks
+      stay the base zone's (or/clackamas/west-linn/16/16.050.txt#L25,L52).
+    fingerprint: 5f04b72962da5467
+  "18.070.txt#18.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Neighborhood Commercial (NC) dimensions; NC permits housing
+      only as "Residential units above a permitted use", so the pod is barred and these figures
+      never reach it (or/clackamas/west-linn/18.nc.txt#L69; west-linn.yaml NC quadplex_allowed
+      false).
+    fingerprint: eea15016ab7beff0
+  "19.070.txt#19.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): General Commercial (GC) dimensions; GC allows dwellings only
+      "above the first floor" of commercial development, so a standalone pod never reaches these
+      figures (or/clackamas/west-linn/19.gc.txt#L125; west-linn.yaml GC quadplex_allowed false).
+    fingerprint: b99600f239bed630
+  "21.070.txt#21.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Office Business Center (OBC) dimensions; OBC allows
+      multiple-family units only above a fully commercial first floor, so the pod is barred and
+      nothing here reaches it (or/clackamas/west-linn/21.obc.txt#L99; west-linn.yaml OBC
+      quadplex_allowed false).
+    fingerprint: 4f4252a91a7b82dc
+  "22.070.txt#22.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Campus Industrial (CI) site, floor-area and dimensional rules;
+      whole-chapter grep finds no dwelling use in CI, so the pod is barred and none of these reach
+      it (or/clackamas/west-linn/22.ci.txt#L195,L245,L275,L309; west-linn.yaml CI quadplex_allowed
+      false).
+    fingerprint: 421fd9a18a0dec68
+  "23.070.txt#23.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): General Industrial (GI) dimensions; whole-chapter grep finds no
+      dwelling use in GI, so the pod is barred and these figures never reach it
+      (or/clackamas/west-linn/23.gi.txt#L147,L151,L163,L183; west-linn.yaml GI quadplex_allowed
+      false).
+    fingerprint: 9be6004603a3812d
+  "28.river-protection.txt#28.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): 28.040 lists activities exempt from the river-protection
+      permit; both figures are limits on exemptions (minor modifications, small recreation
+      facilities), not standards on a new pod
+      (or/clackamas/west-linn/28.river-protection.txt#L83-L85,L111,L137).
+    fingerprint: d7b2b00ed5f026f8
+  "32.water-resource-areas.txt#32.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-1 of what may occur in a WRA; the card line is the row
+      for small accessory structures, which the pod is not; new houses are "No" and the WRA is
+      carved (or/clackamas/west-linn/32.water-resource-areas.txt#L91-L93,L103-L105).
+    fingerprint: 283b33f2453ce211
+  "32.water-resource-areas.txt#32.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-2 WRA widths, in which development is prohibited; the
+      screen carves the mapped WRA layers at these widths in quadfit overlays.yaml
+      (or/clackamas/west-linn/32.water-resource-areas.txt#L361-L372; Lot
+      Analysis/quadfit/config/overlays.yaml#L1299-L1411).
+    fingerprint: b45bdd99a1346608
+  "32.water-resource-areas.txt#32.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-4 lists ecological functions a consultant weighs in
+      the optional alternate review that narrows a WRA; descriptive, not a pod standard
+      (or/clackamas/west-linn/32.water-resource-areas.txt#L502,L528-L538).
+    fingerprint: bcd4b09a50d6d937
+  "32.water-resource-areas.txt#32.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): 32.110 hardship relief lets a pre-2006 lot disturb part of a
+      WRA; a relief the screen does not take, since it carves the full WRA width
+      (or/clackamas/west-linn/32.water-resource-areas.txt#L632-L648).
+    fingerprint: f5564f01c57344a3
+  "42.clear-vision.txt#42.040":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-clack (2026-12-04): 42.040 sets a 30 ft-leg triangle at street corners (held) and
+      where a street meets an accessway 24 ft or wider; the pod's held two-way drive is 24 ft but
+      the screen draws only the 42.050 apex triangle
+      (or/clackamas/west-linn/42.clear-vision.txt#L27,L29).
+    fingerprint: 93dd9cc46d72cbf3
+  "42.clear-vision.txt#42.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): 42.050 driveway clear-vision triangle for accessways under 24
+      ft; held in west-linn.yaml clear_vision.driveway (base 30 ft, apex at front setback, ruling
+      2026-11-09-west-linn-pod-single-family) (or/clackamas/west-linn/42.clear-vision.txt#L33).
+    fingerprint: 852de5f5654caeb9
+  "54.landscaping.txt#54.070":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 54.070 is a specification summary restating 54.020 figures;
+      each card line points at its 54.020 source, and all three are already held in west-linn.yaml
+      (or/clackamas/west-linn/54.landscaping.txt#L41,L61,L153-L159).
+    fingerprint: 8f7ffc5321bc24e1
+  "59.050.txt#59.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MU uses under prescribed conditions; the line is the
+      ground-mounted sign limit (size, height, setback), a sign and not a building
+      (or/clackamas/west-linn/59/59.050.txt#L14-L15).
+    fingerprint: 367163f90012a9a5
+  "tsp.access-spacing.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): TSP Tables 14 and 15 access spacing; the driveway figures are
+      held in flats/config/driveway_spacing.yaml, and street-to-street spacing is for new streets
+      (or/clackamas/west-linn/tsp.access-spacing.txt#L13-L14,L55-L60).
+    fingerprint: 29ff3c4e4e93e0e1
+  "tsp.cross-sections.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-clack (2026-12-04): West Linn TSP roadway cross-section tables (street element
+      widths). These are new-street design specs, but CDC 38.030 B adds a yard of half the
+      "constrained" cross-section width in TSP Exhibits 6-9 wherever a street is narrower than its
+      class needs (38.yards.txt#L25). The yaml says those exhibits are not held and B is not
+      encoded; only the 25 ft centreline rule (C) is held (west-linn.yaml#L1106-L1123). The
+      constrained totals are in the exhibit drawings and not in the stored text: L143-L149 print
+      only labels; a grep of the doc for feet/foot/right-of-way finds no constrained right-of-way
+      width. CDC 85.200(A), named in 38.030 A, is not stored. This is FOLLOWUPS 222's open West
+      Linn 38.030 gap.
+    fingerprint: e74a70426c0f0a3b
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater
