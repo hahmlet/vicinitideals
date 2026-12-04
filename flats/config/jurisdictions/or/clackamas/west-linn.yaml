@@ -1084,12 +1084,20 @@ defaults:
   # nothing; one not yet that wide falls under 38.030 B instead (#L25: the
   # zone's setback "plus one-half of the right-of-way width standard
   # established in the 'constrained' version of the applicable cross-section
-  # in TSP Exhibits 6 through 9"). Those exhibits are NOT held, so B is not
-  # encoded: on a classified street whose constrained width exceeds 50 ft
-  # and whose existing right-of-way is narrower, the code asks more than the
-  # 25 ft held here. A private street takes nothing (the module's rule for
-  # every code), though 02.030 calls a private right-of-way a street
-  # (private_drives below) -- an open question, not decided here. The strip
+  # in TSP Exhibits 6 through 9"). Read 2026-12-03 (fg-222-rest): the
+  # exhibits (stored as tsp.cross-sections, captions at #L65-L71, L90-L96,
+  # L117-L122, L141-L149; the widths are printed only in the drawings, TSP
+  # pp. 101-104) draw the constrained right-of-ways 50 ft (Minor Arterial),
+  # 46 (Collector), 40 (Neighborhood Route) and 36 (Local; Ord. 1714
+  # Exhibit A left it at 36), so half of each is within the 25 held here
+  # and B asks no more on those streets. Highway 43 (Major Arterial) has no
+  # exhibit -- the TSP leaves its cross-sections to the OR 43 Conceptual
+  # Design Plan (tsp.cross-sections.txt#L7-L8), not held -- nor has a
+  # freeway. A private street is a street here (02.030, private_drives
+  # below), so C reaches it, but the strip measures no private road. A lot
+  # with a street line on any of these, or on a street the city's map does
+  # not class, is held out of GREEN (MEASURE-ROW-WIDTH-UNREAD,
+  # flats/geom/dedication.py WIDTHS_UNREAD; FOLLOWUPS 222). The strip
   # comes off the lot area its minimum and coverage are read on: 38.030 is a
   # yard, but the street-improvement chapter (85) that would say otherwise
   # is not held (ruling 2026-10-14-road-dedication).
@@ -1099,6 +1107,31 @@ defaults:
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC38.html
     retrieved: '2026-11-06'
     quote: "or/clackamas/west-linn/38.yards.txt#L27"
+  # THE ALLEY IS A STREET FOR 38.030 (FOLLOWUPS 222, fg-222-rest). CDC
+  # 02.030: "For purposes of this code, facilities with other names meeting
+  # this definition (such as ... 'alley' ...) are also considered streets"
+  # (02/02.030.txt#L1390-L1391). The lot-line and corner definitions keep
+  # alleys out ("other than an alley", private_drives below), but 38.030 C
+  # does not: the wall stays 25 ft plus the zone's yard off "the centerline
+  # of an abutting street", and the TSP draws an alley's right-of-way at 20
+  # ft (Exhibit 9, tsp.cross-sections.txt#L151), under C's 50 ft exception.
+  # The strip above is measured on street lines only, never an alley's, so
+  # an alley lot's distance is unmeasured: held YELLOW with ALLEY-AS-STREET,
+  # never RED on this alone, as Milwaukie, Happy Valley, Wood Village and
+  # King City are (conservative default for an unmeasured standard, not a
+  # Steph ruling for West Linn).
+  alley_read_as_street:
+    value: false
+    cite: West Linn CDC 02.030, Street; a lot with no alley has no line the alley reading reaches
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC02.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/02/02.030.txt#L1390-L1391"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "West Linn CDC 02.030, Street, facilities named \"alley\" are also considered streets; CDC 38.030 C, 25 feet plus the zone's yard from the centerline of an abutting street"
+        quote: "or/clackamas/west-linn/02/02.030.txt#L1390-L1391"
+        via: "or/clackamas/west-linn/38.yards.txt#L27"
   # PARKING AND VEHICLE ACCESS, read 2026-08-27 out of Chapters 46 and 48,
   # which every one of the nine zone chapters lists under "OTHER APPLICABLE
   # DEVELOPMENT STANDARDS -- The following standards apply to all development

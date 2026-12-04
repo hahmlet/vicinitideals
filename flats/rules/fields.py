@@ -986,6 +986,8 @@ _F: tuple[FieldDef, ...] = (
         "Happy Valley, Wood Village and King City, whose definitions may "
         "count an alley as a street (Steph 2026-11-30, rulings.yaml "
         "2026-11-30-alley-as-street-yellow-happy-valley, -wood-village and -king-city). "
+        "West Linn CDC 02.030 counts an alley as a street, so 38.030 C's 25 ft from "
+        "the centre line reaches it (FOLLOWUPS 222, a conservative hold). "
         "The screen reads an alley as an alley, so a lot on one is held "
         "YELLOW with ALLEY-AS-STREET, never GREEN and never RED on this "
         "alone. Optional: absent means the code's streets are streets.",

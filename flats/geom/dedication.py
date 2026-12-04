@@ -33,8 +33,11 @@ Eight codes in the screen's reach write the same idea two ways:
   18.910.1 for the street's class (27 / 29 / 48 / 64 ft); West Linn CDC
   38.030 C: "The minimum distance from the wall of any structure to the
   centerline of an abutting street shall not be less than 25 feet plus the
-  yard required by the zone" (one distance for every street; 38.030 B's
-  wider TSP cross-sections are not held).
+  yard required by the zone" (one distance for every street: 38.030 B's
+  "constrained" TSP cross-sections, read 2026-12-03, are never wider than
+  50 ft, so half of each is within the 25; Highway 43 and the freeways,
+  which Exhibits 6 to 9 do not draw, and private streets, which the code
+  counts as streets, are held instead -- :data:`WIDTHS_UNREAD`).
 
 Both come to the same line on the ground: the building stands the zone's
 yard back from a line the stated distance off the centre line, or the yard
@@ -476,6 +479,12 @@ BUCKETS: dict[str, dict[int, str]] = {
         4: "major_arterial",
         5: "principal_arterial",
     },
+    # TSP Exhibits 6 to 9 (2016, Ord. 1646; Exhibit 9 as Ord. 1714 left it):
+    # Local, Neighborhood Route, Collector, Minor Arterial. The map's Major
+    # Arterial (Highway 43, whose cross-sections the TSP leaves to the OR 43
+    # Conceptual Design Plan, not held) and Freeway (I-205) have no exhibit,
+    # so a line on one is unread (FOLLOWUPS 222, CDC 38.030 B).
+    "street_class_west_linn": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "minor_arterial"},
     "street_class_tigard": {
         PRIVATE_RANK: "local",
         0: "local",
@@ -499,6 +508,10 @@ READS: dict[str, tuple[str, ...]] = {
     "street_row_gresham": ("or/multnomah/gresham",),
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
     "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
+    # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
+    # figure for every street, but a line on Highway 43 or a freeway, or one
+    # the map does not class, is held (:data:`WIDTHS_UNREAD`).
+    "street_class_west_linn": ("or/clackamas/west-linn",),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -571,6 +584,31 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
         "the Transportation System Plan sets for the street's class; a street line that is not a "
         "plain local street, or on a county, state or private road, has a class the screen cannot "
         "read",
+    ),
+    # West Linn CDC 38.030 (FOLLOWUPS 222, read 2026-12-03). C keeps every
+    # wall 25 ft plus the zone's yard off an abutting street's centre line
+    # (38.yards.txt#L27), held on every public street (``row_to_centerline_
+    # other_ft``). B widens the yard where the right-of-way is narrower than
+    # its class asks, to the zone's yard plus half the "constrained"
+    # cross-section of TSP Exhibits 6 to 9 (#L25). The exhibits' drawings
+    # print those right-of-ways as 50 ft (Minor Arterial), 46 (Collector),
+    # 40 (Neighborhood Route) and 36 (Local) -- TSP pp. 101-104, R/W labels
+    # in the drawings, which the stored text (tsp.cross-sections.txt#L65-L71,
+    # L90-L96, L117-L122, L141-L149) carries only as captions; Ord. 1714
+    # Exhibit A keeps Local Constrained at 36 -- so half of each is within
+    # the 25 already held. Three kinds of line are not: Highway 43 (Major
+    # Arterial), whose cross-sections the TSP leaves to the OR 43
+    # Conceptual Design Plan (#L7-L8), not held; a freeway, with no exhibit;
+    # and a private street, which CDC 02.030 counts as a street ("A public or
+    # private right-of-way", 02/02.030.txt#L1390) so C reaches it, while the
+    # strip measures no private road. A line the city's map does not class
+    # may be any of them (the unranked-street ruling, 2026-10-14).
+    "or/clackamas/west-linn": (
+        "street_class_west_linn",
+        "West Linn CDC 38.030 B and C: the building stays the zone's yard plus 25 ft, or half the "
+        "TSP's constrained cross-section, off the centre line of every street, private ones "
+        "included; a line on Highway 43, a freeway, a private street or a street the city's map "
+        "does not class has a distance no held text measures",
     ),
 }
 

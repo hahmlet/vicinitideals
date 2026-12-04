@@ -298,7 +298,10 @@ def test_the_three_standards_this_model_cannot_hold_are_still_refused(
     # permit is traced (west_linn_river_protection, YELLOW), so its comment refuses nothing now.
     # 2026-11-30 (cards-clack-2; rel16 pack round 2): six -- 54.020(B)(3)(h)'s street strip
     # is encoded as parking_street_setback_ft 15, so its comment refuses nothing now.
-    assert len(mine) == 6, [r.text[:60] for r in mine]
+    # 2026-12-03 (FOLLOWUPS 222, fg-222-rest): five -- 38.030 B's TSP Exhibits 6-9 are read
+    # (every constrained half-width within the 25 ft held) and the lines they cannot
+    # measure are held (MEASURE-ROW-WIDTH-UNREAD), so its comment refuses nothing now.
+    assert len(mine) == 5, [r.text[:60] for r in mine]
     subjects = " ".join(r.text.lower() for r in mine)
     assert "curb cut spacing" in subjects
     assert "alley" not in subjects

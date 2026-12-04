@@ -492,7 +492,10 @@ pytestmark = pytest.mark.unit
 # note no longer refuses 17.29.060.G.3 (encoded as setback_street_side_max_ft), and West Linn's
 # comment no longer refuses 54.020(B)(3)(h)'s street strip (encoded as parking_street_setback_ft).
 # Summed 2026-11-30 (rel16 pack round 2, +cards-clack-2); recomputed on the merged tree at the end.
-EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
+# 317 -> 316 comments on 2026-12-03 (flats/fg-222-rest, FOLLOWUPS 222): West Linn's 38.030 B
+# comment no longer refuses the TSP widths -- Exhibits 6-9 are read (each constrained half-width
+# within the 25 ft held) and the lines they cannot measure are held (MEASURE-ROW-WIDTH-UNREAD).
+EXPECTED ={"notes": 162, "comments": 316, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
