@@ -33,3 +33,11 @@ due to a scan, we gotta figure that out."
 Coordinator recommendation: (a) first, because it's cheap and safe and fixes today's stall. Then (c), whose proof run is
 queued right after rel16. Then (b), the big win, which needs design. Start (a) as soon as rel16 releases (it touches
 flats/ingest/batch.py; no bound runs while it is built).
+
+**12-04 relaunch (8 workers, from the cache):** reused 157,848 of 159,048 lots, with 1,200 left in 63 chunks. Even with
+12 GB available, mostly ONE worker stayed busy (load about 1.7), and a worker was OOM-killed on an 8.6-acre lot.
+"0 of them costed from the book": the lot book had no entries for these lots. The book is probably saved only at the
+end of a run, so a killed run loses the measured costs, and every estimate falls back to area. Points for (a):
+- save the book as each chunk finishes;
+- let `choose()`'s reserve shrink when nothing else is in flight;
+- log why a chunk is held ("waiting: need X GB, have Y").
