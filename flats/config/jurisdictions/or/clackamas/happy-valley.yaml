@@ -716,6 +716,102 @@ readings:
       neighborhood clear, undrawn or private streets unread); the card stays open only because the
       reading ledger does not read that file's quotes.
     fingerprint: f46a3f4c7253c6ca
+  "16.22.010.txt#16.22.010":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): FU-10 holding zone standards table; the 45 ft height is already
+      held on FU10 and the 49 ft side/rear figure is single-family-only relief
+      (or/clackamas/happy-valley/16.22/16.22.010.txt#L106,L110).
+    fingerprint: 20f991c736c1009d
+  "16.22.030.txt#16.22.030":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): Low density R-10/R-8.5/R-7 purpose sentences and Table
+      16.22.030-2 notes; lot-size/density and 45 ft height are held per zone, the rest is cottage
+      cluster or a loosening (or/clackamas/happy-valley/16.22/16.22.030.txt#L170,L189).
+    fingerprint: 057b3e3674e7cde3
+  "16.23.010.txt#16.23.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MUC/MUE/RCMU mixed-use commercial use and standards tables; the
+      zones refuse the pod at the use table (multifamily = five or more), so no figure here
+      reaches it (happy-valley.yaml#L4143-L4206).
+    fingerprint: 1fd7a988f42e71f7
+  "16.23.020.txt#16.23.020":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): VC/VO village commercial/office use and standards tables; both
+      zones refuse a stand-alone four-unit building at the use table, so their coverage and height
+      never reach the pod (happy-valley.yaml#L4209-L4245).
+    fingerprint: cd3ce20b32c1a234
+  "16.23.030.txt#16.23.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CCC/MCC commercial center tables and setback footnotes; both
+      zones refuse the pod (residential only upstairs or beside a street-side commercial use), so
+      none of the conditions reach it (happy-valley.yaml#L4246-L4298).
+    fingerprint: c794450169483d22
+  "16.24.010.txt#16.24.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): IPU institutional/public district table; no dwelling use at
+      all, quadplex refused, so frontage, setbacks and height here never apply to the pod
+      (happy-valley.yaml#L4299-L4320).
+    fingerprint: 2202dc61d3048c44
+  "16.25.005.txt#16.25.005":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Rock Creek Mixed Employment use/standards table and master plan
+      modification rules; RC-ME allows no new market-rate dwelling, so the pod never reaches these
+      (happy-valley.yaml#L4321-L4342).
+    fingerprint: d70afe6cb5672784
+  "16.44.040.txt#16.44.040":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Citywide lighting standards; residential lighting for
+      quadplexes and single-family attached is excepted outright, so the pole-height limit never
+      reaches the pod (or/clackamas/happy-valley/16.44/16.44.040.txt#L60).
+    fingerprint: e60f5ebcf0a2e735
+  "16.44.045.txt#16.44.045":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Mobile home park standards; applies only to new or expanded
+      mobile home parks, which the pod is not, so the 20 ft perimeter landscaping never applies
+      (or/clackamas/happy-valley/16.44/16.44.045.txt#L6,L15).
+    fingerprint: d193d6a58d385ad7
+  "16.44.050.txt#16.44.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Accessory dwelling unit standards; the detached ADU height cap
+      is for an ADU beside a single-family house, not the pod
+      (or/clackamas/happy-valley/16.44/16.44.050.txt#L16,L25).
+    fingerprint: ec1fa6df26d141d9
+  "16.44.130.txt#16.44.130":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Cottage cluster design standards (17 ft height, 900 sq ft
+      footprint, courtyard, parking); applies only to cottage cluster projects, which the pod is
+      not (or/clackamas/happy-valley/16.44/16.44.130.txt#L5).
+    fingerprint: 66aaa08f1aac6516
+  "16.44.140.txt#16.44.140":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Live/work unit design standards; the pod is four dwellings with
+      no commercial space, so the 3,000 sq ft live/work cap is for another building type
+      (or/clackamas/happy-valley/16.44/16.44.140.txt#L5,L10).
+    fingerprint: d0896322c4e4493e
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "16.6":
