@@ -16,12 +16,17 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
 4. **Milwaukie townhouse porch (oldcards-clack ea752240c):** Milwaukie townhouses must have a covered porch at least
    5 ft deep, or front steps rising 3-8 ft, between the street and each front door. The pod has neither. You ruled
    this kind of rule RED for Oregon City (11-28) and Tigard (11-30). Should Milwaukie's four-townhouse plan be RED
-   too? Recommended: yes, same as OC/Tigard.
+   too? Sandy has the same 5 ft covered porch rule (clack-gaps-1204). Recommended: yes for both, same as OC/Tigard.
 
 5. **Hillsboro parking islands (oldcards-hbt 3d909f85a; read 12-04 at 12.50.360):** a shared parking area for 3 or
    more homes needs a 5 ft planted island at each end of every parking row, so the pod's court qualifies, and that is
    built (G->Y/R). The code exempts stalls that are "adjacent and assigned to individual units" (12.50.360#L9). If we
    assign each stall to a unit and lay them out next to it, does that count, so the island isn't needed (toward green)?
+
+6. **Wilsonville townhouses (clack-gaps-1204 e8724bbd2):** inside an existing planned development, density is capped
+   by that plan's own approved density, and we hold no PD boundaries or densities. The four-townhouse plan is now held
+   YELLOW in EVERY Wilsonville zone; the quadplex-on-one-lot plan is exempt. Should only the planned-development zones
+   be held (toward green)?
 
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
