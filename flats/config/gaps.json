@@ -1,5 +1,5 @@
 {
-  "digest": "0cb6776b2a19662fed30c0287ea0769122c0161bf92510b838cebca7a489c153",
+  "digest": "f28b77c30a327384930bd1f46e3cbabc6e6621b35497cf6ec88247998f89eb72",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -16,7 +16,7 @@
       "gaps": []
     },
     "or/clackamas/canby": {
-      "section_unread": 8,
+      "section_unread": 10,
       "misattributed": [
         {
           "zone": "C-1",

@@ -1409,7 +1409,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they
     #: add landscaping, maximum fronts, impervious, frontage shares, review tiers,
     #: a parking frontage cap and a height floor -- counted on the keys above.
-    "building_frontage_band_ft": 14,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    #: 14 -> 16 on 2026-12-04 (clack-gaps-1204, rel17 round 3): Milwaukie R-MD and R-HD,
+    #: the 19.505.3.D.5 band stored as an offset from the required front setback.
+    "building_frontage_band_ft": 16,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
     # 1 -> 2 on 2026-11-08 (FOLLOWUPS 147, 8adfedd5): Hillsboro MU-VTC's minimum
     # FAR, 0.5 inside the traced Center Cores and 0.4 outside (Table 12.24.360-1).
     # 2 -> 9 on 2026-11-19 (rel11 assembly): flats/commercial-fixes (FOLLOWUPS 203) --

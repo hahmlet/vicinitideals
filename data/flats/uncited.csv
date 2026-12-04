@@ -651,7 +651,6 @@ or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.10.070.txt,265,16.10.070
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.10.070.txt,267,16.10.070,1,Neighborhood Route 50' (1)(3) 10'
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.10.070.txt,269,16.10.070,1,Local (all) 50' (1)(3) 10'
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.10.070.txt,271,16.10.070,1,Cul-de-sac 50' (1)(3) 10'
-or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.10.070.txt,273,16.10.070,1,Public Alley 50’ (1)(3)
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.13.010.txt,37,16.13.010,1,ii. Overall block length shall not exceed 600 feet
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.13.010.txt,51,16.13.010,1,"2. The resulting average lot size shall not be less than 5,000 square feet in the R1 zone."
 or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.16.010.txt,39,16.16.010,1,"1. Must be double-wide or wider and must enclose at least 1,000 square feet."
@@ -758,7 +757,6 @@ or/clackamas/canby,unread,max_height_ft,or/clackamas/canby/cmc.16.08.110.txt,25,
 or/clackamas/canby,unread,parking_min_per_unit,or/clackamas/canby/cmc.16.10.030.txt,7,16.10.030,1,"C. In the event several uses occupy a single structure, the total requirements for off-street parking shall be the sum of the requirements of the several uses computed separately. If the applicant can"
 or/clackamas/canby,unread,parking_min_per_unit,or/clackamas/canby/cmc.16.10.030.txt,9,16.10.030,1,"D. Off-street parking spaces for dwellings shall be located on the same lot, or adjacent lot, with the dwelling. Parking spaces located within an on-site garage shall count toward the minimum parking "
 or/clackamas/canby,unread,parking_min_per_unit,or/clackamas/canby/cmc.16.10.030.txt,19,16.10.030,1,2. The total number of parking spaces meets the standards for the sum of the number of spaces that would be separately required for each use. If the applicant can demonstrate that the uses do not have
-or/clackamas/canby,unread,max_units,or/clackamas/canby/cmc.16.10.070.txt,120,16,1,"4. Vehicular access for residential uses shall be brought to within fifty (50) feet of the ground floor entrances or the ground floor landing of a stairway, ramp or elevator leading to dwelling units."
 or/clackamas/canby,unread,parking_min_per_unit,or/clackamas/canby/cmc.16.10.100.txt,5,16.10.100,1,"A. Dimensions and characteristics: Bicycle parking spaces shall be a minimum of six (6) feet long and two (2) feet wide, and overhead clearance in covered spaces shall be a minimum of seven (7) feet. "
 or/clackamas/canby,unread,parking_min_per_unit,or/clackamas/canby/cmc.16.10.100.txt,7,16.10.100,1,"B. Location: Bicycle parking shall be located in well-lit, secure locations within fifty (50) feet of the main entrance to a building, but not further from the entrance than the closest automobile par"
 or/clackamas/canby,unread,max_height_ft,or/clackamas/canby/cmc.16.16.010.txt,43,16.16.010,1,3. Must have a pitched roof with a minimum slope of at least a nominal three (3) feet in height for each twelve (12) feet in width.
@@ -2931,7 +2929,6 @@ or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.74/17.74.90.txt,38,17.74.90,
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.74/17.74.90.txt,169,17.74.90,1,Carts shall be located at least five feet away from other carts.
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.78/17.78.60.txt,27,17.78.60,1,"Site Plan drawn to scale (not greater than one inch = 50 feet), indicating:"
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.82/17.82.20.txt,10,17.82.20,1,Face the street/feature or be at an angle of up to 45 degrees from the street/feature; and
-or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.82/17.82.20.txt,14,17.82.20,1,Be located within 25 feet of the street/feature.
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.84/17.84.30.txt,31,17.84.30,1,Reduce width of sidewalk or portion of sidewalk to no less than four feet in width.
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.84/17.84.50.txt,246,17.84.50,1,"Traffic signals shall not be spaced closer than 1,500 feet."
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.86/17.86.40.txt,32,17.86.40,1,"Fifty percent of the payment shall be paid prior to final plat approval, and"
@@ -2995,6 +2992,14 @@ or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,28,17.98.80,
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,31,17.98.80,1,"1,100 feet n/a"
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,34,17.98.80,1,800 feet n/a
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/17.98/17.98.80.txt,39,17.98.80,1,350 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,25,,1,"5,280 feet 5,280 feet 2,640 feet 400-600 feet"
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,36,,1,400 feet or
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,42,,1,300 feet or
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,58,,1,≥ 55 5280 feet 1320 feet 2640 feet 1320 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,59,,1,50 5280 feet 1100 feet 2640 feet 1100 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,60,,1,40 & 45 5280 feet 990 feet 2640 feet 800 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,61,,1,30 & 35 n/a 770 feet n/a 500 feet
+or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.access-spacing.txt,62,,1,≤ 25 n/a 550 feet n/a 350 feet
 or/clackamas/sandy,unfielded,,or/clackamas/sandy/tsp.2023.cross-sections.txt,51,,1,D Includes 0.5’ curb
 or/clackamas/sandy,unread,max_units,or/clackamas/sandy/17.10/17.10.30.txt,434,17.10.30,1,Half-street improvement: A one-half-street improvement includes curb and pavement two feet beyond the centerline of the right-of-way.
 or/clackamas/sandy,unread,max_height_ft,or/clackamas/sandy/17.10/17.10.30.txt,448,17.10.30,1,The elevation of the highest adjoining sidewalk or ground surface within a five-foot horizontal distance of the exterior wall of the building when such sidewalk or ground surface is not more than ten 
@@ -5006,7 +5011,6 @@ or/clackamas/wilsonville,unread,max_height_ft,or/clackamas/wilsonville/4/4.138.t
 or/clackamas/wilsonville,unread,max_units,or/clackamas/wilsonville/4/4.138.txt,45,4.138,1,ii. The primary dwelling unit on the property is one and one-half or two stories tall.
 or/clackamas/wilsonville,unread,min_frontage_ft,or/clackamas/wilsonville/4/4.138.txt,67,4.138,1,"F . When practicable, buildings along Boones Ferry Road shall occupy 100 percent of the street frontage between block segments."
 or/clackamas/wilsonville,unread,min_frontage_ft,or/clackamas/wilsonville/4/4.138.txt,122,4.138,1,"b. Sills shall be no more than four feet above grade, unless a different design is necessitated by unusual interior floor levels."
-or/clackamas/wilsonville,unread,max_density_du_per_acre,or/clackamas/wilsonville/4/4.140.txt,160,4.140,1,"E. For new townhouses in existing residential planned developments in residential zones, the allowed density shall be the lesser of: (1) Four times the maximum net density for the lot(s) or parcel(s) "
 or/clackamas/wilsonville,unread,parking_min_per_unit,or/clackamas/wilsonville/4/4.155.txt,19,4.155,1,"H. Parking spaces along the boundaries of a parking lot over 650 square feet in area, excluding access areas, shall be provided with a sturdy bumper guard or curb at least six inches high and located "
 or/clackamas/wilsonville,unread,parking_min_per_unit,or/clackamas/wilsonville/4/4.155.txt,24,4.155,1,"L. Where off-street parking areas are designed for motor vehicles to overhang beyond curbs, planting areas adjacent to said curbs shall be increased to a minimum of seven feet in depth."
 or/clackamas/wilsonville,unread,parking_min_per_unit,or/clackamas/wilsonville/4/4.155.txt,25,4.155,1,"This standard shall apply to a double row of parking, the net effect of which shall be to create a planted area that is a minimum of seven feet in depth."
@@ -11094,15 +11098,12 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,873,,3,"The ROW for this section shall be 90 feet. For land development actions, buildings along"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,874,,3,this section of Cornell shall be setback at least 4 feet from the edge of ultimate ROW.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,879,,8,the sidewalk area every 100 feet.
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,888,,8,required. ROW shall be 98 feet. A 5-foot utility easement shall be required where
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,889,,8,buildings do not front within 5 feet of the back of sidewalk.
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,892,,4,"Johnson Creek wetland (approximately 2,000 feet southeast of the Barnes/Saltzman"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,919,,4,plantings in the sidewalk area every 100 feet. ROW shall be 86 feet.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,924,,4,may be 5 feet wide on the north side of Cornell east of 119th Avenue. The ultimate
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,936,,4,"the sidewalk area every 100 feet. ROW shall be 90 feet. Between Barnes and 123rd,"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,937,,4,buildings shall be setback at least 4 feet from the ROW.
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,979,,4,the sidewalk area every 100 feet. ROW shall be 98 feet. A 5-foot utility easement shall be
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,980,,4,required where buildings do not front within 5 feet of the back of sidewalk.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,1055,,6,buildings do not front within 5 feet of the back of sidewalk.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,1146,,3,required where buildings do not front within 5 feet of the back of sidewalk.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,1179,,1,"a limited expansion (no more than 20% of existing floor area), shall be approved prior to"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,1182,,1,in the area representing at least 50% of the acreage. ASC 13a shall also meet all of the
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt,1250,,1,least 90% of a development site’s frontage on the street (excluding accessway and driveway
