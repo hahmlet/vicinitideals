@@ -122,6 +122,43 @@ readings:
       20.22.45.3.C), wireless modifications (L2527-L2544). None is a standard. New word-number
       lines L243, L2529 as triaged in missed_reading_2026_11_30.
     fingerprint: 872cd06481069650
+  "60.55.40.txt#60.55.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): BDC 60.55.40 Transit Facilities sets siting standards for transit
+      shelters and sidewalk furniture in the right of way; the pod is neither, so nothing here
+      reaches it (or/washington/beaverton/60.55/60.55.40.txt#L6-L13).
+    fingerprint: de43fbd3bb393205
+  "bdc.30.15.nonconforming-lots.txt#30.15":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): BDC 30.15.2 merges lots of record in single ownership and lets a
+      series be used or divided if each comes within 10% of area and width; a merger/division
+      relief, and the adjoining-ownership condition is already held as lot_of_record_condition
+      (beaverton.yaml#L1043-L1051;
+      or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L9-L17).
+    fingerprint: a8bc4841a3815a1c
+  "bdc.60.60.trees-and-vegetation.txt#60.60":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): The four lines are the fictional "SITE SAMPLE" mitigation table
+      illustrating 60.60 DBH arithmetic, not a standard
+      (bdc.60.60.trees-and-vegetation.txt#L211-L222); the real 75% grove limit is held as
+      beaverton_significant_grove under ruling 2026-11-01-trees-ignored-entered-per-lot
+      (beaverton.yaml#L5716-L5746).
+    fingerprint: c930712f6dff7f1a
+  "edm.sd.211.residential-driveway.txt#":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      new-cards (2026-12-04): Beaverton EDM Standard Drawing 211 (residential driveway apron).
+      Most figures are right-of-way apron construction, but EDM 210.21.G.1 makes the drawing's
+      private driveway MAX grade binding and no field holds a drive grade
+      (edm.210.21.driveways.txt#L45-L52; edm.sd.211.residential-driveway.txt#L41-L44).
+    fingerprint: 610d9ae1d6bfb9f5
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
