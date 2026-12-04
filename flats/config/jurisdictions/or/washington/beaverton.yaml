@@ -79,18 +79,24 @@ readings:
     fingerprint: 1b17fc219a168297
   "70.20.05.txt#70.20.05":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. Missed: L60-L63 14 ft multi-use path in 20
-      ft right of way on mapped Future Connections; L190 10x10 ft corner hardscape at eight named
-      intersections; L561 (now held for the court) the S9 10 ft buffer, encoded by cards-wash as
-      parking_lot_line_buffer_ft 5 (S5.c) and 10 beside a residential zone; the drive lane in it
-      is not modelled; L588 70 sq ft, 6 ft island at each parking row end. Not binding: L75-L76
-      path detail, L133-L137 loosenings, L168 multi-building, L221-L243 setback treatment,
-      L274-L352 encroachments, fences, walkways, paving, L414-L476 screening and 1 acre sites,
-      L497-L602 planting specs. New word-number lines L595 as triaged in
-      missed_reading_2026_11_30.
-    fingerprint: b97416dc681487ef
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): every miss is now held. L60 (14 ft
+      path in a 20 ft right of way on mapped Future Connections) holds a lot YELLOW through
+      FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED; L190's corner area through
+      FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT; L588's row-end islands as
+      parking_row_end_island_ft; the S9 buffer as parking_lot_line_buffer_ft (coordinator call
+      2026-11-30-beaverton-downtown-unmeasured-yellow). L60 stays on the card only because a flag
+      path quotes no line. Earlier ruling: FOLLOWUPS 240 wash (2026-11-30), whole card read.
+      Missed: L60-L63 14 ft multi-use path in 20 ft right of way on mapped Future Connections;
+      L190 10x10 ft corner hardscape at eight named intersections; L561 (now held for the court)
+      the S9 10 ft buffer, encoded by cards-wash as parking_lot_line_buffer_ft 5 (S5.c) and 10
+      beside a residential zone; the drive lane in it is not modelled; L588 70 sq ft, 6 ft island
+      at each parking row end. Not binding: L75-L76 path detail, L133-L137 loosenings, L168
+      multi-building, L221-L243 setback treatment, L274-L352 encroachments, fences, walkways,
+      paving, L414-L476 screening and 1 acre sites, L497-L602 planting specs. New word-number
+      lines L595 as triaged in missed_reading_2026_11_30.
+    fingerprint: 840722a432d26e84
   "70.20.10.txt#70.20.10":
     queue: condition
     outcome: never

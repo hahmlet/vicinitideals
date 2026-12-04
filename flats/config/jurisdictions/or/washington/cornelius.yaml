@@ -249,6 +249,20 @@ readings:
       utility yards and industrial zoning, GMU. New word-number lines L192,304,308,519,570,589,604
       as triaged in missed_reading_2026_11_30.
     fingerprint: 50722b6e797e050d
+  "18.60.060.txt#18.60.060":
+    queue: missed
+    outcome: encode
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1-L215). L5, (A): on Adair and
+      Baseline, buildings fill the full width of the frontage with a 0 ft maximum front setback
+      (exceptions L9-L21: one driveway, a 12 ft accessway, 40 percent set back up to 20 ft, a 20
+      ft chamfer). It binds and is not held. Not a false GREEN today: CMU opens only through a
+      conditional_use variant with no dimensional standards, so its lots read UNKNOWN. Encode it
+      with CMU's dimensions (missed_reading_2026_11_30 triage). Not binding: L62/L70 weather
+      protection, L110 enhanced-setback planting, L122-L144 window and facade design, L173 outdoor
+      seating, L205 screening walls: design standards (rulings.yaml
+      2026-10-14-unchecked-design-details).
+    fingerprint: 784752dc247b93df
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":

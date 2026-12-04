@@ -167,6 +167,13 @@ SPECS: tuple[Spec, ...] = (
         flagged=_is("verdict", "missed"),
     ),
     Spec(
+        stem="missed_reading_2026_12_03_rest",
+        asks="completeness",
+        subject="the last unread lines on the FOLLOWUPS 240 cards, Lake Oswego (cards-240-rest)",
+        scored=_isnt("verdict", ""),
+        flagged=_is("verdict", "missed"),
+    ),
+    Spec(
         stem="chapter_reading_2026_09_08",
         asks="completeness",
         subject="whole sections nobody had quoted",

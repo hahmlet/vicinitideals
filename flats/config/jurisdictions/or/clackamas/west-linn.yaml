@@ -547,10 +547,14 @@ readings:
     fingerprint: 3635230d4fab5daa
   "54.landscaping.txt#54.020":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 54.020(B)
-      sets landscaping by use. L41, (B)(1): residential uses (non-single-family) must landscape at
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the binding lines left the card
+      when they were encoded (L41 min_landscaped_pct 25; L61/L69 parking_street_setback_ft 15,
+      cards-clack-2). What is left, L47 (one shade tree per eight spaces) and L65 (shrubs under 3
+      ft 6 in), is planting detail that never decides a fit. Earlier ruling: cards-clack
+      (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 54.020(B) sets
+      landscaping by use. L41, (B)(1): residential uses (non-single-family) must landscape at
       least 25 percent of gross site area including parking. The yaml reads the one-lot pod as
       non-single-family (it already applies the 5 ft lot-line strip of (B)(3)(h) unless unit_lots)
       and its own comment says the 25 percent of (B)(1) is NOT ENCODED; with a 2,000 sq ft
@@ -563,7 +567,7 @@ readings:
       (unless unit_lots). Left open for L61/L69, the 10 ft (15 ft arterial) strip between a
       parking area and the street, which reaches the site plan only through quadfit's
       footprints.yaml.
-    fingerprint: cd6ecdcc957fb573
+    fingerprint: 2f1f9a6bfcc4978b
   "46.150.txt#46.150":
     queue: condition
     outcome: never

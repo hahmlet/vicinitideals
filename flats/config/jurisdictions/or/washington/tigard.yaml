@@ -145,6 +145,18 @@ readings:
       type chapter (A.2, L13), as the MUR note in the yaml records. New word-number lines L80 as
       triaged in missed_reading_2026_11_30.
     fingerprint: 997986c0ca27d962
+  "18.620.070.txt#18.620.070":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1-L111). L20, C.1: in the
+      Bridgeport Village plan district (MUC) buildings must occupy at least 50 percent of ARTERIAL
+      and COLLECTOR frontages; L50, C.5: side parking at most 50 percent of street frontage. Both
+      turn on the street's class, which Tigard's layer does not key yet, so the condition is
+      unmeasured. No false GREEN: the one Bridgeport lot is already stopped by the 25 du/acre
+      minimum density (cards-wash). L30-L43 front-setback design and walkways, L62-L108 building
+      design (residential buildings go to 18.620.080, L58): design standards.
+    fingerprint: 78a419ed2ace8291
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter
