@@ -72,7 +72,7 @@ def _full_of(bridge: Path, meta: dict[str, Any]) -> dict[str, Any]:
 
 def _only_added(
     base_file: Path, partial_file: Path, scope: set[str], added_columns: tuple[str, ...] = (),
-    screened: set[str] | None = None,
+    screened: set[str] | None = None, allowed: set[str] | None = None, counts: dict[str, int] | None = None,
 ) -> str | None:
     """Why ``partial_file`` is not ``base_file`` plus new lots; None when it is.
 
@@ -96,6 +96,13 @@ def _only_added(
     wide-road street line, the FEMA layer that gained Portland's study --
     rel10b, 2026-11-18). A change on any lot outside it is still another
     county. ``screened`` defaults to ``scope``.
+
+    ``allowed`` names further lots that may be re-measured without being
+    screened: lots whose base answer is RED on every design and verdict, and
+    institutional lots (RED in assign). Keeping their base answers can only
+    miss a gain, never make a GREEN (rel16, 2026-12-04: a quadfit re-run
+    filled 79,000 missing widths county-wide). ``counts`` receives, per column,
+    how many allowed lots changed, for the lineage record.
     """
     import pandas as pd
 
@@ -116,6 +123,7 @@ def _only_added(
     b = b[~b["TLID"].isin(added)].set_index("TLID").sort_index()
     remeasured = pd.Index(sorted(screened if screened is not None else scope))
     outside = ~a.index.isin(remeasured)
+    let = a.index.isin(pd.Index(sorted(allowed))) if allowed else None
     for col in a.columns:
         x, y = a[col], b[col]
         try:
@@ -123,6 +131,10 @@ def _only_added(
         except (TypeError, ValueError):
             same = x.astype(str) == y.astype(str)
         changed = ~same.to_numpy() & outside
+        if let is not None:
+            if counts is not None and (changed & let).any():
+                counts[col] = int((changed & let).sum())
+            changed = changed & ~let
         if changed.any():
             return f"{int(changed.sum()):,} measured lots changed {col!r} outside the partial run's scope"
     return None
@@ -170,7 +182,18 @@ def _merge_readings(base: Path | None, partial: Path | None, touched: set[str], 
     return path
 
 
-def splice(base: Path, partial: Path, out: Path, *, change: str, added_columns: tuple[str, ...] = ()) -> dict[str, Any]:
+def _all_red(lots: Any, tlids: set[str]) -> set[str]:
+    """Lots (not in ``tlids``) whose every row is RED on every verdict."""
+    rest = lots[~lots["TLID"].isin(tlids)]
+    red = (rest[list(VERDICTS)].astype(str).apply(lambda c: c.str.lower()) == "red").all(axis=1)
+    by = red.groupby(rest["TLID"]).all()
+    return set(by[by].index)
+
+
+def splice(
+    base: Path, partial: Path, out: Path, *, change: str, added_columns: tuple[str, ...] = (),
+    remeasure_red: bool = False,
+) -> dict[str, Any]:
     """Write ``out`` = ``base`` with every lot ``partial`` screened replaced; returns its meta.
 
     Refuses to mix runs that measured different lots (other s4/s5o files,
@@ -200,12 +223,20 @@ def splice(base: Path, partial: Path, out: Path, *, change: str, added_columns: 
     # full run holds it the same way -- no bridge rows, RED in assign.
     reading = _reading(pm)
     left_out = set(_skip(reading))
+    # --remeasure-red: a lot outside the scope that the base answers RED (or
+    # institutional) may carry a new measurement; it keeps its RED answer, so
+    # the splice can only miss a gain. Recorded, and a full re-screen is owed.
+    allowed = (_all_red(old, touched) | left_out | set(_skip(_reading(bm)))) if remeasure_red else None
+    remeasured: dict[str, dict[str, int]] = {}
 
     grown: dict[str, str] = {}
     for key in ("s4", "s5o"):
         if Path(bm[key]).resolve() != Path(pm[key]).resolve():
+            counts: dict[str, int] = {}
             why = _only_added(Path(bm[key]), Path(pm[key]), touched | left_out, added_columns if key == "s5o" else (),
-                              screened=touched)
+                              screened=touched, allowed=allowed, counts=counts)
+            if counts:
+                remeasured[key] = counts
             if why:
                 raise SystemExit(f"{key} differs: base {bm[key]} vs partial {pm[key]} ({why})")
             grown[key] = pm[key]
@@ -229,6 +260,7 @@ def splice(base: Path, partial: Path, out: Path, *, change: str, added_columns: 
         "finished_at": pm.get("finished_at"),
         **({"measured": grown} if grown else {}),
         **({"added_columns": list(added_columns)} if added_columns else {}),
+        **({"remeasured_red": remeasured} if remeasured else {}),
     }
     meta = {
         **bm,
@@ -251,6 +283,8 @@ def due(meta: dict[str, Any], *, now: datetime | None = None) -> list[str]:
         return []
     why = []
     n = len(lineage["splices"])
+    if any(s.get("remeasured_red") for s in lineage["splices"]):
+        why.append("a splice kept RED answers on lots whose measurements changed (--remeasure-red)")
     if n >= MAX_SPLICES:
         why.append(f"{n} partial re-screens since the last full one (limit {MAX_SPLICES})")
     finished = lineage["full"].get("finished_at")
@@ -379,6 +413,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--change", required=True, help="what changed, in a line (the commit and its scope)")
     sp.add_argument("--added-columns", default="", help="comma-separated s5o columns the partial run's measurement "
                     "adds; you answer for the scope covering every lot they can move")
+    sp.add_argument("--remeasure-red", action="store_true", help="let lots outside the scope whose base answer is "
+                    "RED (or institutional) carry new measurements; they keep RED, so only a gain can be missed; "
+                    "recorded, and a full re-screen is owed")
     au = sub.add_parser("audit", help="a full re-screen vs the spliced run it replaces")
     au.add_argument("--spliced", type=Path, required=True)
     au.add_argument("--full", type=Path, required=True)
@@ -387,7 +424,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "splice":
         added = tuple(c for c in args.added_columns.split(",") if c)
-        meta = splice(args.base, args.partial, args.out, change=args.change, added_columns=added)
+        meta = splice(args.base, args.partial, args.out, change=args.change, added_columns=added,
+                      remeasure_red=args.remeasure_red)
         last = meta["lineage"]["splices"][-1]
         print(f"spliced {last['lots']:,} lots ({last['new_lots']:,} new) into {meta['lots']:,}; "
               f"{len(meta['lineage']['splices'])} partial run(s) since the full run "
