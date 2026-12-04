@@ -159,6 +159,406 @@ readings:
       private driveway MAX grade binding and no field holds a drive grade
       (edm.210.21.driveways.txt#L45-L52; edm.sd.211.residential-driveway.txt#L41-L44).
     fingerprint: 610d9ae1d6bfb9f5
+  "20.05.15.txt#20.05.15":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.05.15 residential (MR/RMA/RMB/RMC) standards; the
+      carded lines are cottage cluster and single-room-occupancy lot areas and height, garage
+      setbacks (the pod has no garage, ruling 2026-09-08-pod-has-no-garage), wireless heights and
+      FAR relief for existing buildings; none reaches the pod
+      (or/washington/beaverton/20.05/20.05.15.txt#L20-L23,L47-L60,L216-L226,L295-L305).
+    fingerprint: 1a665ee2e7bbbcbb
+  "20.05.16.txt#20.05.16":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.05.16 MR maximum FAR: 6.0 with 30% Regulated Affordable
+      Housing near frequent transit, otherwise 4.0; the carded line is the affordable-housing
+      bonus qualifier, and even the 4.0 base cannot bind the ~4,000 sq ft pod on a lot big enough
+      for its 2,000 sq ft footprint (or/washington/beaverton/20.05/20.05.16.txt#L5-L7).
+    fingerprint: b244ce2f48a37a19
+  "20.05.20.txt#20.05.20":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.05.20 use note 17: residential development in the South
+      Cooper Mountain Community Plan area must mix housing types by gross site size (two types
+      over 15 acres, three over 30) with 10% each; a lone pod (one type) on a 15+ acre SCMCP lot
+      fails and nothing holds it (or/washington/beaverton/20.05/20.05.20.txt#L102-L107); grep
+      "SCMCP|housing type|variety" in beaverton.yaml: no field.
+    fingerprint: 16f94cac44cedab6
+  "20.10.15.txt#20.10.15":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.10.15 commercial (NS/CS/CC/GC) wireless facility
+      standards; both carded lines are WCF tower and equipment shelter heights, not the pod
+      (or/washington/beaverton/20.10/20.10.15.txt#L31-L43).
+    fingerprint: 687419e3bf05e7e3
+  "20.10.16.txt#20.10.16":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.10.16 CS/CC/GC maximum FAR: 6.0 with 30% Regulated
+      Affordable Housing near frequent transit, else 4.0; the carded line is the affordable bonus
+      qualifier, and the 4.0 base never binds the pod
+      (or/washington/beaverton/20.10/20.10.16.txt#L4-L7).
+    fingerprint: b244ce2f48a37a19
+  "20.15.15.txt#20.15.15":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.15.15 Employment/Industrial (OI, OI-NC, IND)
+      setbacks, heights and wireless rows; beaverton.yaml sets quadplex_allowed false in all three
+      (no dwelling use, density N/A), so these never reach the pod
+      (or/washington/beaverton/20.15/20.15.15.txt#L10-L23,L68-L69).
+    fingerprint: ab4d859c35fdb6cf
+  "20.15.20.txt#20.15.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton land use table for the Employment/Industrial zones (OI,
+      OI-NC, IND); every line sizes retail, showroom or office uses, and these zones allow no
+      dwelling, so the pod is refused there (or/washington/beaverton/20.15/20.15.20.txt#L6,
+      beaverton.yaml#L5508)
+    fingerprint: bf30686da2a663ba
+  "20.15.30.txt#20.15.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.15.30 supplemental requirements for development in
+      Industrial districts (parking and loading in yards, storage, performance standards);
+      dwellings are not permitted there (beaverton.yaml OI/OI-NC/IND quadplex_allowed false), so
+      none reaches the pod (or/washington/beaverton/20.15/20.15.30.txt#L3-L8).
+    fingerprint: 7b79dacf9fb3bb1b
+  "20.20.15.txt#20.20.15":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton Multiple Use site standards; the 75/20 ft yards next to
+      residential (notes 4-5) print only in OI-WS, SC-E1 and SC-E3, which refuse the pod, and the
+      80/12 ft rows are wireless towers
+      (or/washington/beaverton/20.20/20.20.15.txt#L91-L94,L106-L107,L118-L126)
+    fingerprint: 63d48d6091856a77
+  "20.20.20.txt#20.20.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton Multiple Use land use table notes; six lines size
+      commercial, civic or industrial uses, and the housing-variety note 70 asks one type on sites
+      up to 15 acres, which the pod meets (or/washington/beaverton/20.20/20.20.20.txt#L365-L370)
+    fingerprint: 6a75788b5e1c69fa
+  "20.22.15.txt#20.22.15":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.22.15 Cooper Mountain (CM-CS/HDR/MR/RM) standards;
+      L61, the 25 ft side/rear yard abutting Cooper Mountain Nature Park, binds and is listed NOT
+      ENCODED in beaverton.yaml (#L1799-L1800, also the 60.05.60 card); the rest are other uses,
+      garages, wireless or loosenings (or/washington/beaverton/20.22/20.22.15.txt#L58-L61).
+    fingerprint: 3ac860a841ebcb9f
+  "20.22.30.txt#20.22.30":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): CM-CS commercial minimum: new development on any CM-CS site must
+      include at least 6,000 sq ft of leasable commercial space unless 30,000 sq ft exists within
+      600 ft. The pod is four homes, CM-CS has quadplex_allowed true, and nothing holds this (no
+      ground_floor_commercial_min_pct or similar in the CM-CS block, beaverton.yaml L2294-L2458).
+      Possible false GREEN; or/washington/beaverton/20.22/20.22.30.txt#L5,L8,L11
+    fingerprint: 098d55d42ba97a97
+  "20.22.35.txt#20.22.35":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): CM-RM small-scale commercial uses (child care, eating and
+      drinking, office, retail, service). This section sets where they may go, their floor area,
+      outdoor dining and sales, and screening fences. None of it governs a four-home residential
+      pod; or/washington/beaverton/20.22/20.22.35.txt#L4-L12,L54
+    fingerprint: e5e0252aaca3a381
+  "20.22.40.txt#20.22.40":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): CM-RM housing variety and integration. It applies only when the
+      Parent Parcel is 3 or more net acres (L6-L7). CM-RM min density 10 du/net acre is held as a
+      hard floor (beaverton.yaml L1857), so 4 units need 0.4 acre or less and any lot this reaches
+      is already RED. If the min-density escape is ever credited, the two-category rule (L28, L33)
+      would fail a lone pod; or/washington/beaverton/20.22/20.22.40.txt#L6-L7,L28
+    fingerprint: ecfd82cf71b13400
+  "20.22.45.txt#20.22.45":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): Cooper Mountain Parks Overlay. On a property with Parks Overlay,
+      required open space goes inside the overlay first, in a tract, kept contiguous with the
+      neighbours' overlay open space (4.A-4.D). CM-RM is already held out of GREEN by
+      cooper_mountain_open_space_tract (beaverton.yaml L2023). CM-MR, CM-HDR and CM-CS carry no
+      such qualifier, and the Parks Overlay is not mapped. L17/L20/L48 do not bind;
+      or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42
+    fingerprint: b757736f7d6fd047
+  "20.25.05.txt#20.25.05":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Residential density exceptions. L31 lets an existing
+      single-detached house of 1,200+ sq ft count as two units toward minimum density in
+      RMA/RMB/RMC/CM-RM. That is a loosening; the screen holds minimum density as a hard floor
+      without the credit, the conservative side;
+      or/washington/beaverton/20.25/20.25.05.txt#L29-L31
+    fingerprint: 82524b2b8e416997
+  "20.25.10.txt#20.25.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): FAR accommodation. L18 raises max FAR 20 percent for
+      CM-CS/CM-HDR/CM-MR sites where Resource Overlay plus constrained land is 30 percent or more.
+      It is a bonus for constrained sites, not a limit, so not crediting it is conservative;
+      or/washington/beaverton/20.25/20.25.10.txt#L14,L18-L19
+    fingerprint: 8a791f84faaeeda8
+  "40.45.15.txt#40.45.15":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Land division procedures. L380 is an eligibility test for an
+      Expedited Land Division (80 percent of max net density). The pod divides nothing on an
+      existing lot (2026-10-02-existing-lot-dedicates-nothing);
+      or/washington/beaverton/40.45/40.45.15.txt#L371-L380
+    fingerprint: a69bf8aeab52f7ea
+  "60.05.12.txt#60.05.12":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Table 60.05.12 says which design standards apply to accessory
+      structures, non-habitable buildings and structures that are not buildings, by size and
+      street visibility. The pod is a primary dwelling building, not one of these;
+      or/washington/beaverton/60.05/60.05.12.txt#L5-L8
+    fingerprint: 60858d3ea9f27661
+  "60.05.15.txt#60.05.15":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): Building design standards; they reach the pod in Commercial and
+      Multiple Use zones (60.05.11.txt#L11). Every card line is Industrial, non-residential, over
+      30 ft, Compact Detached (single-detached, bdc.90.definitions.txt#L799-L800), or design the
+      pod can meet. Encode is for the OFF-CARD rule: roofs below 4:12 need a 12 in parapet, and
+      the pod has none; not held (no parapet field); 60.05.15.txt#L33-L35
+    fingerprint: 16fb219cb8f21da7
+  "60.05.20.txt#60.05.20":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton circulation and parking design standards (reached in
+      MR, CM-MR and Commercial/Multiple Use zones via 60.05.11.3; RMA-RMC and CM-RM use 60.05.60
+      instead, 60.05/60.05.11.txt#L5-L11); lines are screening, islands, garages, big lots, or
+      held by stricter figures
+    fingerprint: 22ce2c1c248d67f7
+  "60.05.45.txt#60.05.45":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Landscape and open space DESIGN GUIDELINES (the discretionary
+      track that replaces the 60.05.25 standards). L96 asks that retaining walls over 6 ft or 50
+      ft be treated or screened. That is a treatment, never a bar to the pod;
+      or/washington/beaverton/60.05/60.05.45.txt#L1-L3,L96
+    fingerprint: b26cec1afe2d233b
+  "60.05.65.txt#60.05.65":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton design standards for five- and six-unit multi-dwelling
+      structures in CM-RM only; the pod is four units (or four townhouses), so no line reaches it.
+      Grep of the whole doc for four/quadplex/townho/middle/triplex finds only five-plex/six-plex
+      lines; the 4-unit analogue is 60.05.60 (already ruled cant_tell).
+      or/washington/beaverton/60.05/60.05.65.txt#L7
+    fingerprint: 3fc49d79280b0889
+  "60.30.05.txt#60.30.05":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Off-street parking general rules. L5 lets businesses in the Open
+      Air Beaverton program use parking spaces for that program. Businesses only, not the pod's
+      four-car court; or/washington/beaverton/60.30/60.30.05.txt#L5-L7
+    fingerprint: 29fa951e5c797886
+  "60.30.15.txt#60.30.15":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton off-street parking lot design (stall/aisle table and
+      notes). The pod's 90-degree stalls and 22/20 ft middle-housing aisles are held
+      (beaverton.yaml#L877-L888, #L1281-L1288); card lines reach parallel or 60-degree stalls, 5+
+      unit buildings, half-acre lots, or a figure. or/washington/beaverton/60.30/60.30.15.txt#L26
+    fingerprint: 69891593fc2ad447
+  "60.50.03.txt#60.50.03":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Accessory dwelling units. An ADU is "permitted only in
+      conjunction with a single-detached dwelling", so its size, separation and rear-setback
+      relief never reach the pod; or/washington/beaverton/60.50/60.50.03.txt#L11
+    fingerprint: b205b5c2390ac788
+  "60.50.05.txt#60.50.05":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Residential accessory structures (not ADUs): size, 15 ft height,
+      setbacks. The pod is the primary building with a surface parking court, not an accessory
+      structure; or/washington/beaverton/60.50/60.50.05.txt#L6,L12,L16-L17
+    fingerprint: 9b0a9e4e9b8862a8
+  "60.50.10.txt#60.50.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Height exceptions for roof appurtenances. L4 keeps wireless
+      antennas and wind mounts over 15 ft under the height limit. Neither is part of the pod;
+      or/washington/beaverton/60.50/60.50.10.txt#L3-L4
+    fingerprint: dc100917c0b9e131
+  "60.50.15.txt#60.50.15":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Projections into required yards. Every line PERMITS a projection
+      (eaves, fire escapes, bay windows, decks); none sets a limit on the main wall. The pod's box
+      has no such projection credited, the conservative side;
+      or/washington/beaverton/60.50/60.50.15.txt#L4,L9-L17
+    fingerprint: aeb91d5d0a9c5e81
+  "60.50.20.txt#60.50.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Fences and walls: maximum fence heights by yard (6, 3, 4, 8 ft).
+      These are fence heights, not the pod; or/washington/beaverton/60.50/60.50.20.txt#L3-L9
+    fingerprint: 824218c2b1301a39
+  "60.50.25.txt#60.50.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Uses Requiring Special Regulation (kennels, hospitals, resource
+      extraction, vehicle camping, shelters, parks); every card line is a use the pod is not
+      (60.50/60.50.25.txt#L1-L3, L24-L25, L72).
+    fingerprint: 49b590cf16b28208
+  "60.55.35.txt#60.55.35":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-hbt (2026-12-04): Access Standards; 3.E limits vehicular access onto Cooper
+      Mountain Neighborhood Routes west of SW 175th (none if intersections 350 ft or less apart,
+      one per 350 ft); not held anywhere (60.55/60.55.35.txt#L34-L39).
+    fingerprint: e5cdfd0ada956108
+  "70.15.10.txt#70.15.10":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 70.15.10 Downtown (RC-BC/OT/MU/DT) height and density tables;
+      every carded line is a discretionary height increase above the held maximum, a pre-1999
+      small-site reduction of minimum density (a loosening; the yaml holds the full figure, e.g.
+      RC-BC 60, the cautious side, and a density miss is only a flag), the 100%-residential
+      qualifier the yaml already applies, or wireless facility heights
+      (or/washington/beaverton/70.15/70.15.10.txt#L15-L18,L49-L50,L213-L221).
+    fingerprint: e35ea165e28e88aa
+  "70.15.20.txt#70.15.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Downtown use table footnotes; superscripts 2, 3, 11, 12 attach to
+      meeting/social, RC-DT commercial, warehousing and recreation rows, never to quadplex or
+      townhouse rows (70.15/70.15.20.txt#L15-L16,L34,L80).
+    fingerprint: bc55f4990d34492b
+  "70.15.25.txt#70.15.25":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 70.15.25 Active Ground-floor Land Use: on streets mapped in
+      Figure 70.15.25.1, Type A (80%) and Type B (60%) frontages must hold commercial/active uses,
+      and only Type C admits ground-floor residential (70.15/70.15.25.txt#L3,L9,L33-L38); an
+      all-residential pod fails A/B, and nothing in beaverton.yaml cites 70.15.25 or traces this
+      use map (grep "70.15.25|use map" in flats/config: none); only the different design map
+      Figure 70.20.10.6.2 is traced.
+    fingerprint: bcaf297de75b99ab
+  "bdc.40.90.tree-plan.txt#40.90.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 40.90.10 lists actions that need no Tree Plan; the carded
+      lines are sidewalk pruning clearance and trail specs inside groves and SNRAs, exemptions
+      that set no standard for the building
+      (or/washington/beaverton/bdc.40.90.tree-plan.txt#L19,L34,L52-L57).
+    fingerprint: 5f6dda0b70eb5303
+  "bdc.60.37.resource-overlay.txt#60.37.15":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Table 60.37.15.1 mapping protocol that draws the Resource Overlay
+      boundary; the overlay is Cooper Mountain only and recorded unencoded because its layer
+      touches no green (beaverton.yaml#L569-L580; bdc.60.37.resource-overlay.txt#L92-L113).
+    fingerprint: 87ea1788c7c2324f
+  "bdc.60.37.resource-overlay.txt#60.37.15.1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Detailed Boundary Correction report contents (contour map
+      intervals) for a Type 3 map amendment; a procedure, not a site standard
+      (bdc.60.37.resource-overlay.txt#L205-L215).
+    fingerprint: 3cc3bb62eade7b27
+  "bdc.60.37.resource-overlay.txt#60.37.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Exemptions from the Resource Overlay; the card line exempts small
+      restoration work, a loosening that never fails the pod
+      (bdc.60.37.resource-overlay.txt#L252-L279).
+    fingerprint: 30106658b877afa6
+  "bdc.60.37.resource-overlay.txt#60.37.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Land-division protected tract/easement rule and mitigation
+      monitoring plot size; the pod divides nothing and the monitoring is post-approval procedure
+      (bdc.60.37.resource-overlay.txt#L300-L312,L582-L590).
+    fingerprint: 95ea86a075a5f785
+  "bdc.60.37.resource-overlay.txt#60.37.45.1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Exemption list item L lets pruning within 10 ft of buildings
+      proceed; a loosening, not a standard on the building
+      (bdc.60.37.resource-overlay.txt#L255,L293).
+    fingerprint: f7c7f7f8ee1e284f
+  "bdc.60.37.resource-overlay.txt#60.61":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): 60.37.40.2 disturbance cap for commercial and multi-dwellings of
+      seven or more; the pod falls under 40.1 middle housing instead
+      (bdc.60.37.resource-overlay.txt#L390-L393,L408-L413).
+    fingerprint: c4734a59bbd7897c
+  "bdc.60.60.trees-and-vegetation.txt#60.60.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 60.60.25 mitigation for removing trees in Significant Groves
+      and SNRAs: planting spacing, mitigation tree sizes and a fictional worked example; any
+      shortfall may be paid as an in-lieu fee, so nothing sets a placement standard
+      (or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L120-L123,L190-L193,L208-L209).
+    fingerprint: 524179b1a082124e
+  "edm.210.21.driveways.txt#210.21":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): EDM 210.21 Driveways; corner clearance header is held in
+      driveway_spacing.yaml, the rest is pavement spec, figure labels, or common-drive junction
+      grade (edm.210.21.driveways.txt#L13-L23,L55,L99,L208).
+    fingerprint: 94ea47c9e73f57d1
+  "wc.beaverton-upaa.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Washington County-Beaverton Urban Planning Area Agreement:
+      coordination area distance, the 500 ft Annexation Area A boundary and a garbled signature
+      line; intergovernmental procedure, and ruling 2026-09-29-beaverton-upaa-not-a-hold says the
+      BDC governs (or/washington/beaverton/wc.beaverton-upaa.txt#L139-L142,L302-L309,L361).
+    fingerprint: c7af4f570b18e1fd
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
@@ -918,6 +1318,25 @@ defaults:
     retrieved: '2026-11-28'
     quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L60"
     via: "or/washington/beaverton/edm.210.21.driveways.txt#L60-L71"
+  # DRIVE GRADE (oldcards-hbt 2026-12-04; the new-cards card on Drawing 211).
+  # EDM 210.21.G.1: "The minimum and maximum longitudinal grades for driveways
+  # shall be as shown on the Standard Drawings" (edm.210.21.driveways.txt
+  # #L45-L47). Drawing 211's elevation, read on the drawing itself (the
+  # stored text loses the arrows), marks the PRIVATE DRIVEWAY beyond the R/W
+  # line "MAX 15%" rising and "MAX 12%" falling (L41-L44). Held at the
+  # stricter 12 whichever way the lot falls (conservative). G.2 frees a drive
+  # under 20 ft long; not taken (the screen does not hold the drive's length
+  # here), so a short drive over 12% is held too. Read against the ground
+  # under the drawn lane: over 12% is MEASURE-DRIVE-GRADE, YELLOW, never RED
+  # (a finished grade may be cut or filled; ground over 15% is already off the
+  # plan, flats/config/slope.yaml).
+  driveway_max_grade_pct:
+    value: 12
+    cite: Beaverton EDM 210.21.G.1 and Standard Drawing 211, private driveway maximum grade 15% rising, 12% falling
+    url: https://content.civicplus.com/api/assets/c3c24a4c-9f32-43c9-baeb-a400f9ea4df8
+    retrieved: '2026-12-04'
+    quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44"
+    via: "or/washington/beaverton/edm.210.21.driveways.txt#L45-L47"
   front_lot_line_corner:
     value: owner
     cite: Beaverton BDC Chapter 90, Lot Line, Front (corner lot, either street, as determined by the applicant)

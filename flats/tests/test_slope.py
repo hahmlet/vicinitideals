@@ -683,3 +683,12 @@ def test_the_bridge_hands_the_slopes_to_the_net_acre_on_lidar_only(
     where = write_dem(tmp_path / "c" / "dem10" / "t.tif", ROW_LOT.bounds, bank, res_m=10.0)
     coarse = with_steep(_with_net(row_lot, {}), Terrain(None, where.parent))
     assert coarse.facts.steep_source == TEN_M and not coarse.facts.net_deductions
+
+
+def test_the_ground_under_the_drawn_drive_is_graded(tmp_path, corpus, policies) -> None:
+    """oldcards-hbt 2026-12-04: a drawn lane is graded the way the pad is,
+    for a city that caps the driveway's grade (screen._drive_grade)."""
+    _, s = screened(corpus, policies, bridge_terrain(tmp_path, plane(8.0)))
+    assert (s.drawing or {}).get("lane"), "the row lot draws its drive"
+    assert s.facts.drive_grade_tried
+    assert s.facts.drive_grade_pct == pytest.approx(8.0, abs=0.4)

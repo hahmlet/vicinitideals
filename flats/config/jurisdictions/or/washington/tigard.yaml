@@ -208,6 +208,337 @@ readings:
       (city, state, ODOT region); data, not a standard
       (or/washington/tigard/tsp.2040.4.7.motor-vehicle.txt#L309-L322).
     fingerprint: 5501b0d54a05b3f3
+  "18.120.030.txt#18.120.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard commercial zone use restrictions; the three lines cap the
+      gross floor area per tenant of off-site services, indoor sales and services, and motor
+      vehicle sales, all nonresidential uses
+      (or/washington/tigard/18.120/18.120.030.txt#L116-L120,L164-L168,L193-L197)
+    fingerprint: 61220b092f1ecef0
+  "18.130.030.txt#18.130.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard industrial zone use restrictions; the single line caps
+      gross floor area per tenant for off-site services, a nonresidential use
+      (or/washington/tigard/18.130/18.130.030.txt#L107-L111)
+    fingerprint: 4254c7ed4be003bb
+  "18.140.040.txt#18.140.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard Parks and Recreation zone land use standards; residential
+      use is prohibited in PR and the lines size park structures and community gardens tied to
+      government services (or/washington/tigard/18.140/18.140.040.txt#L26,L104,L123)
+    fingerprint: 30d59c8d14875a90
+  "18.210.020.txt#18.210.020":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard fence and wall standards in setbacks; the line is the
+      building-permit trigger for fences 7 ft or taller, a fence height, not a building height;
+      the pod builds no fence (or/washington/tigard/18.210/18.210.020.txt#L13-L14)
+    fingerprint: faf58a810295c50b
+  "18.210.030.txt#18.210.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard exceptions to setbacks; the lines let porches, decks,
+      pools and bay windows project into setbacks, loosenings for elements the flat-box pod does
+      not have; the ultimate right-of-way rule at A.1 is held
+      (or/washington/tigard/18.210/18.210.030.txt#L39-L64; tigard.yaml#L911-L916)
+    fingerprint: f8cf50da780b2f04
+  "18.270.040.txt#18.270.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.270.040 is the Quads chapter; a Quad is two units on a
+      first story over two on a second (tdc.18.30.definitions.txt#L1028-L1029,
+      18.270/18.270.040.txt#L13-L14), so the pod (four side-by-side two-storey units) is a
+      rowhouse here and none of this table or the quad parking, garage or floor-area rules reaches
+      it.
+    fingerprint: 5ae28c4bd28573ba
+  "18.320.040.txt#18.320.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.320.040 is the commercial-zone site design table for
+      nonresidential and mixed-use development (18.320/18.320.040.txt#L16); residential
+      development in commercial zones takes its housing type chapter instead
+      (18.320/18.320.020.txt#L5,L10), so nothing here reaches the rowhouse pod.
+    fingerprint: b1c549dbad61d2ac
+  "18.320.070.txt#18.320.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard additional standards for adult entertainment uses, a 500
+      ft separation from residential zones and schools; it governs that use, not a dwelling
+      (or/washington/tigard/18.320/18.320.070.txt#L1-L5)
+    fingerprint: 6d80265107998ed9
+  "18.40.020.txt#18.40.020":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard net development area definition; slopes over 25 percent
+      are netted out, but net area feeds only FAR (none for residential-only) and Bridgeport
+      densities; the screen's own over-15 percent slope cut is stricter
+      (or/washington/tigard/18.40/18.40.020.txt#L15; 18.40/18.40.110.txt#L3;
+      18.620/18.620.040.txt#L54,L64)
+    fingerprint: 09e0178df25171b2
+  "18.40.040.txt#18.40.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard height measurement for other structures; the line says how
+      deck height is measured (floor or rail), and the pod has no deck
+      (or/washington/tigard/18.40/18.40.040.txt#L46,L58-L61)
+    fingerprint: fa1d42cbe8f24ff8
+  "18.40.090.txt#18.40.090":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Chapter 18.40 measuring rule for tree trunk diameter, taken 4.5
+      ft above the ground; a tree measurement, not a building height, and trees are ignored per
+      lot (2026-11-01-trees-ignored-entered-per-lot),
+      or/washington/tigard/18.40/18.40.090.txt#L3-L7
+    fingerprint: bc0e4bbef5577dd9
+  "18.410.060.txt#18.410.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Table 18.410.3 vehicle maximums and bicycle minimums by use;
+      residential use is sent to the housing-type chapters, and the carded rows are major-event
+      entertainment and warehouses, or/washington/tigard/18.410/18.410.060.txt#L15-L16,L97,L136
+    fingerprint: 71ae714b485cc6d5
+  "18.620.040.txt#18.620.040":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): Bridgeport Village (MUC) development standards; the 20 ft minimum
+      building height reaches the pod (measured 19 ft 1 in) and is not held -- tigard.yaml#L2353
+      skips it as "the pod is taller", stale since 2026-11-12-pod-height-19ft-1in-no-parapet; no
+      false GREEN, the district's one ~7-acre lot is stopped by the held 25 du/acre floor,
+      or/washington/tigard/18.620/18.620.040.txt#L37
+    fingerprint: a46dd45338a7cc09
+  "18.620.050.txt#18.620.050":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Bridgeport Village sign standards; the 10 ft is the height limit
+      for freestanding signs, and the pod builds no sign,
+      or/washington/tigard/18.620/18.620.050.txt#L3,L12
+    fingerprint: cced72ccf34a69a0
+  "18.620.080.txt#18.620.080":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-hbt (2026-12-04): Bridgeport Village design compatibility standards (entrances,
+      unit definition, roof-line offsets, trim, parking location); the carded porch line is NOT
+      design: it is held as front_porch_min_sqft 48 in MUC, which reaches the Bridgeport lot
+      (2026-11-30-tigard-plan-district-porch-red); outcome set to design only because nofield has
+      no held outcome, or/washington/tigard/18.620/18.620.080.txt#L17
+    fingerprint: 12429ee6a8db65e9
+  "18.640.070.txt#18.640.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.640.070 is River Terrace planned developments
+      (18.640/18.640.070.txt#L3) plus the E design menu that also reaches rowhouse lots fronting
+      River Terrace Boulevard (18.640/18.640.060.txt#L38); the pod is no planned development, E
+      items are design menu/garage items, and Boulevard lots are already RED on the porch
+      (2026-11-30-tigard-plan-district-porch-red).
+    fingerprint: 0d7133586d5f0c85
+  "18.640.100.txt#18.640.100":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-hbt (2026-12-04): River Terrace on-street parking for rowhouse development "with
+      individual off-street parking" (two 20 ft on-street spaces per one-stall unit along the
+      lot's frontage); River Terrace is not encoded (tigard.yaml#L1003) and whether the pod's
+      shared court is "individual" parking is unsettled,
+      or/washington/tigard/18.640/18.640.100.txt#L5,L13,L25
+    fingerprint: 9daee4df2f70a8f2
+  "18.650.080.txt#18.650.080":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): Downtown (MU-CBD) design standards that reach residential
+      buildings: a porch or balcony per street-facing unit, private outdoor space (28 sq ft
+      average, 32 sq ft and 4 ft minimum; rowhouses 100 sq ft), and flat roofs only with parapet
+      or cornice (#L217, off-card); none held in MU-CBD, but every MU-CBD lot is already RED on
+      the held 20 ft minimum height (tigard.yaml#L2575),
+      or/washington/tigard/18.650/18.650.080.txt#L171,L318,L365
+    fingerprint: 7a9f09cb974923dd
+  "18.650.100.txt#18.650.100":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.650.100 lists downtown (MU-CBD) specific adjustments:
+      setback adjustments and affordable-housing height and density bonuses
+      (18.650/18.650.100.txt#L6,L47-L48); every figure is an elective bonus or relief that only
+      loosens, so it never binds the pod.
+    fingerprint: 45f47033dec7744a
+  "18.660.020.txt#18.660.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard Triangle applicability and exemptions; 800 sq ft is the
+      size under which a new ADU is excused from street frontage improvements, an ADU exemption,
+      or/washington/tigard/18.660/18.660.020.txt#L76-L81
+    fingerprint: 7e05008db5380db6
+  "18.660.040.txt#18.660.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard Triangle (TMU) review process; the 24 ft of pavement is a
+      public facility improvement the development "provides or will provide", an off-site street
+      obligation not a fit on the lot, and every TMU lot is RED on the held 12 ft ground storey
+      (tigard.yaml#L2767; pod 9 ft 2 in), or/washington/tigard/18.660/18.660.040.txt#L36-L45
+    fingerprint: 115f6e3ea9741a83
+  "18.660.060.txt#18.660.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard Triangle use table and use restrictions; the floor-area
+      caps are per tenant for indoor sales and industrial uses, not residential,
+      or/washington/tigard/18.660/18.660.060.txt#L105-L106,L128-L132
+    fingerprint: 2ce87da54054d0cf
+  "18.660.080.txt#18.660.080":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.660.080 is the Triangle (TMU) building design section;
+      the card lines are the top-storey height ceiling, which the 20 ft two-storey pod with a 12
+      ft ground storey cannot exceed (tigard.yaml#L2660-L2663), and window-area percentages, a
+      design detail (18.660/18.660.080.txt#L117-L122).
+    fingerprint: b8c7caba66dd4972
+  "18.660.090.txt#18.660.090":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.660.090 is the Triangle street cross-sections; the
+      Triangle requires ROW dedication at development (18.660/18.660.040.txt#L78,L99) up to Table
+      18.660.9's 64/70-76 ft maximum (18.660/18.660.090.txt#L143,L146), wider than the 54/58 ft
+      local rows the layer holds layer-wide from Table 18.910.1, so the Triangle widths are
+      missed; lane widths and trees are street design.
+    fingerprint: c60fcdb63ccfd6da
+  "18.670.050.txt#18.670.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Washington Square Regional Center use restrictions; floor-area
+      caps per tenant for indoor sales and off-site services, not residential,
+      or/washington/tigard/18.670/18.670.050.txt#L174-L178,L215-L219
+    fingerprint: cc5bc22b0e714c80
+  "18.670.100.txt#18.670.100":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): Washington Square transportation standards; L12 is the header row
+      of Table 18.670.6, Greenburg Road segments and maximum right-of-way widths, a street design
+      spec, or/washington/tigard/18.670/18.670.100.txt#L9-L12
+    fingerprint: fd2c1502a10e3853
+  "18.720.030.txt#18.720.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Annexation approval criteria; Table 18.720.1 maps Washington
+      County plan districts (named by units per acre) to the Tigard zone assigned on annexation, a
+      zoning assignment step not a standard, or/washington/tigard/18.720/18.720.030.txt#L17-L35
+    fingerprint: c775d96568e13300
+  "18.805.030.txt#18.805.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Table 18.805.1 standards for lots created or configured, by
+      housing type, and flag-lot creation; the carded lines are row headers and flag-lot rules,
+      the one that reaches an existing lot held (2026-10-21-existing-taxlots-are-lots-of-record),
+      or/washington/tigard/18.805/18.805.030.txt#L5,L196
+    fingerprint: a3600e7547acc081
+  "18.840.050.txt#18.840.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard 18.840.050 is the approval criteria for a preliminary
+      sublot plat (18.840/18.840.050.txt#L3); the sublot lines are drawn around each unit's
+      footprint with the rest of the lot in common tracts (L15-L39), so the plat follows the
+      building and never limits where the pod stands.
+    fingerprint: 090df7314bc63865
+  "18.910.030.txt#18.910.030":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard street improvement standards and Table 18.910.1
+      cross-sections for new streets; lane, parking, bike, sidewalk, strip and median widths are
+      street design, and the class right-of-way widths are held at the top of each range
+      (tigard.yaml#L911-L946, row_to_centerline_*). Open: the cul-de-sac bulb right-of-way radii
+      (47 ft residential, 50 ft I/C) and alley widths (16/20 ft) are not held; whether
+      18.210.030.A.1's ultimate right-of-way reaches them is unclear
+      (or/washington/tigard/18.910/18.910.030.txt#L295-L307,L375-L386; 18.210/18.210.030.txt#L9)
+    fingerprint: 24689c8bfd015e37
+  "18.910.110.txt#18.910.110":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Improvement standards for bikeways and paths; 5 ft per bicycle
+      lane is a roadway design width for street projects, not a standard on the lot,
+      or/washington/tigard/18.910/18.910.110.txt#L27-L31
+    fingerprint: bd3d30107208c979
+  "18.920.030.txt#18.920.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tigard access, egress and circulation general provisions; Table
+      18.920.1 sends rowhouses, which is what the pod is in Tigard, to 18.280, so the quad, small
+      form, cottage, courtyard and apartment rows do not reach it
+      (or/washington/tigard/18.920/18.920.030.txt#L116; tigard.yaml#L11-L14). Spacing is held in
+      driveway_spacing.yaml (tigard.yaml#L996-L999)
+    fingerprint: 7da1a08bc2fd21f6
+  "18.930.030.txt#18.930.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Vision clearance at corners and driveways, no obstruction
+      (vehicles included) over 3 ft; held in clear_vision corner and driveway with vehicles true,
+      except MU-CBD (tigard.yaml#L2944-L2978), or/washington/tigard/18.930/18.930.030.txt#L5-L10
+    fingerprint: a8094a09419cb1b4
+  "18.930.040.txt#18.930.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Vision clearance computations; the narrow-street driveway
+      triangle (30 ft each way, apex 30 ft back for uses other than small form residential) is
+      read in clear_vision.driveway, its apex inside the held 30 ft edge triangles
+      (tigard.yaml#L2966-L2978), or/washington/tigard/18.930/18.930.040.txt#L22
+    fingerprint: 8935c3bd1c49e4a5
+  "tdc.18.420.landscaping.txt#18.420.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Landscaping general provisions; groundcover, shrub and
+      large-shrub heights and spacing define plant classes for required landscaping, not a
+      dimension on the pod or lot, or/washington/tigard/tdc.18.420.landscaping.txt#L121-L129
+    fingerprint: 61283f6f37fdfd28
+  "tdc.18.420.landscaping.txt#18.420.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Table 18.420.2 screening; S-4 (8 ft deep, 3 ft fence or hedge) is
+      asked only of street-side parking in 18.320 nonresidential, Bridgeport, MU-CBD and WSRC
+      (grep "S-4" over the Tigard docs), where the pod is not the use or already RED/refused
+      (tigard.yaml#L475), or/washington/tigard/tdc.18.420.landscaping.txt#L256-L258
+    fingerprint: e60119c1fcdae27d
+  "tdc.18.420.landscaping.txt#18.420.060":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Tree canopy standards; the street tree count (frontage divided by
+      40 ft) sets how many trees go in the right-of-way, not a frontage minimum (trees ignored,
+      2026-11-01-trees-ignored-entered-per-lot),
+      or/washington/tigard/tdc.18.420.landscaping.txt#L297-L305
+    fingerprint: eb563e3f51806c12
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter
@@ -2337,6 +2668,20 @@ zones:
           when: [tigard_bridgeport_village]
           cite: Tigard CDC 18.620.040.B.6, Bridgeport Village maximum building height 70 feet
           quote: "or/washington/tigard/tdc.18.620.bridgeport.txt#L29,L77-L79"
+    min_building_height_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt, card 18.620.040): Bridgeport
+      # Village's 20 ft floor. It was skipped as "the pod is taller", which
+      # stopped being true with the 19 ft 1 in pod (rulings.yaml
+      # 2026-11-12-pod-height-19ft-1in-no-parapet). Outside the district MUC
+      # states no floor (Table 18.280.1 prints no MUC column).
+      exempt: true
+      cite: Tigard CDC Table 18.280.1, which prints no MUC column; Steph's ruling 2026-10-01 that an empty cell means no limit (18.280.020.A applies the chapter in MUC)
+      quote: "or/washington/tigard/tdc.18.280.rowhouses.txt#L41,L73-L74"
+      variants:
+        - value: 20
+          when: [tigard_bridgeport_village]
+          cite: Tigard CDC 18.620.040.B.5, Bridgeport Village minimum building height 20 feet
+          quote: "or/washington/tigard/tdc.18.620.bridgeport.txt#L29,L75"
     # BRIDGEPORT VILLAGE (18.620), `tigard_bridgeport_village` from the
     # city's own plan district outline (`drawn_areas` below). Its standards
     # "apply to all development located within" it and govern in a conflict
@@ -2350,7 +2695,7 @@ zones:
     # (B.9.b-c); parking not between the building and the street
     # (18.620.080.G, where 18.620.070.D sends residential-only buildings).
     # Carried here so a Bridgeport lot is not read on the base's blanks.
-    # NOT ENCODED: the 20 ft height floor (the pod is taller), the 50-unit
+    # The 20 ft height floor is held since 2026-12-04 (above). NOT ENCODED: the 50-unit
     # ceiling (it binds below 3,485 sq ft, where the pod does not fit), the
     # 20 ft maximum street side setback (no field), and 18.620.070.C.1,
     # buildings on half of an arterial or collector frontage (street class

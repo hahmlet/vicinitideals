@@ -1357,7 +1357,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: (FOLLOWUPS 170) -- Hillsboro SCR-MD, SCR-HD, SCR-DNC side maximum;
     #: flats/pockets-parking -- the pockets' alley back-out (R5-R20).
     "min_frontage_line": 29,
-    "setback_side_max_ft": 3,
+    #: flats/oldcards-hbt (2026-12-04) -- Hillsboro SCC-SC residential side max 5 ft.
+    "setback_side_max_ft": 4,
     "parking_alley_backout_ft": 4,
     #: 2026-11-08 (FOLLOWUPS 77, tigard-road-land merged into rescreen-1110):
     #: Washington County's R and TO zones and Milwaukie measure the minimum lot
@@ -1434,7 +1435,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: corner side yard, 20 ft (OCMC 17.29.060.G.3). FLATS measures the drawn
     #: building's nearest point to the side street; quadfit has no maximum
     #: street-side column.
-    "setback_street_side_max_ft": 1,
+    #: flats/oldcards-hbt (2026-12-04) -- Hillsboro SCR-LD 5 ft along a street.
+    "setback_street_side_max_ft": 2,
     #: New on 2026-11-30 (rel16 pack round 2; the lanes did not re-count this
     #: test). FLATS-only standards with no quadfit column:
     #: flats/cards-wash -- King City KTTC, KTBB, KTC, KTRC walkway beside the drive,

@@ -339,6 +339,8 @@ def stood_elsewhere(
             site_grade_pct=None,
             site_grade_source=None,
             site_grade_tried=False,
+            drive_grade_pct=None,
+            drive_grade_tried=False,
         )
         if facts.front_max_tried:
             facts = dataclasses.replace(

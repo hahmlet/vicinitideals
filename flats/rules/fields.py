@@ -160,6 +160,7 @@ _LABELS: dict[str, str] = {
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
     "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
+    "driveway_max_grade_pct": "max. driveway grade",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -2057,6 +2058,21 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "driveway_max_grade_pct",
+        "percent",
+        "Steepest longitudinal grade a code allows the private driveway, as a "
+        "percent. Beaverton EDM 210.21.G.1 sends driveway grades to the "
+        "Standard Drawings, and Drawing 211 prints the private driveway at "
+        "\"MAX 15%\" rising and \"MAX 12%\" falling from the right of way: "
+        "held at the stricter 12 whichever way the lot falls. The screen reads "
+        "the fall of the ground under the drawn drive (the plan's ``lane``, "
+        "``LotFacts.drive_grade_pct``); ground over this is held out of GREEN "
+        "(MEASURE-DRIVE-GRADE), never failed -- a finished grade can be cut "
+        "or filled, and ground over 15% is already off the plan "
+        "(flats/config/slope.yaml). Optional: absent means no grade is asked.",
+        False,
+    ),
+    FieldDef(
         "fire_access_max_ft",
         "length_ft",
         "How far a fire apparatus road may stand from the farthest part of "
@@ -2957,6 +2973,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",
         "parking_row_end_island_ft",
+        "driveway_max_grade_pct",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

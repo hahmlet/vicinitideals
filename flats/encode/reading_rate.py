@@ -209,6 +209,13 @@ SPECS: tuple[Spec, ...] = (
         flagged=_is("verdict", "missed"),
     ),
     Spec(
+        stem="missed_reading_2026_12_04_hbt",
+        asks="completeness",
+        subject="old unruled cards in Hillsboro, Beaverton and Tigard (oldcards-hbt)",
+        scored=_isnt("verdict", ""),
+        flagged=_is("verdict", "missed"),
+    ),
+    Spec(
         stem="chapter_reading_2026_09_08",
         asks="completeness",
         subject="whole sections nobody had quoted",
