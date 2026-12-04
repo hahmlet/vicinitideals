@@ -98,6 +98,9 @@ def _rounded_valid(geom):
 
 
 def main() -> None:
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__.split(chr(10) * 2)[0]).parse_args()
     area = unary_union(
         [shape(f["geometry"]).buffer(0) for f in _all("WRG_TRP/MapServer/0") + _all("WRG_TRP/MapServer/1")]
     )
