@@ -14,8 +14,13 @@ no keychain) and load no MCP servers, so it cannot reach 114, 137 or production.
 
 The ledger (gitignored ``data/flats/credit/ledger.jsonl``) is append-only: a
 ``start`` row reserves the worker's whole budget, a ``done`` row records what it
-really cost. Committed spend = done costs + budgets of workers still running. A
-worker whose budget would take committed spend past the stop line is refused.
+really cost. Committed spend = done costs + budgets of workers still running,
+counted from the start of the current credit month (the credit refreshes on the 7th;
+Steph 2026-12-01). A worker whose budget would take that past the stop line is refused.
+
+Sealing on this PC (12-01, FOLLOWUPS 217 isolation item): the worker gets an empty
+home folder, git hooks switched off, and no write to any .git folder. The full seal is
+the container on VM 104 (FOLLOWUPS 231).
 """
 
 from __future__ import annotations
@@ -26,8 +31,10 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +43,7 @@ LEDGER = CREDIT_DIR / "ledger.jsonl"
 OUT = CREDIT_DIR / "out"
 RULES = Path(__file__).with_name("credit_worker_rules.md")
 STOP_LINE_USD = 190.0
+REFRESH_DAY = 7  # the credit refreshes on the 7th of each month (Steph 2026-12-01)
 MODEL = "claude-opus-5-5"
 # An allowlist, not a denylist: in print mode anything not listed is refused, so a
 # worker cannot push, ssh, deploy or reach the network beyond the model API.
@@ -55,7 +63,9 @@ ALLOWED = [
 READ_ONLY = ["Read(./**)", "Grep(./**)", "Glob(./**)"]
 # Never readable by any worker, whatever its cwd.
 DENY_ALWAYS = ["Read(~/.anthropic-credit-key)", "Read(~/.ssh/**)", "Read(~/.claude/**)",
-               "Read(**/.env)", "Read(**/.env.*)"]
+               "Read(**/.env)", "Read(**/.env.*)",
+               # a hook or config written into .git would run outside the allowlist
+               "Edit(**/.git/**)", "Write(**/.git/**)", "Edit(.git/**)", "Write(.git/**)"]
 # Only what a Windows process needs to start; no tokens, keys or agent sockets inherited.
 ENV_KEEP = ("PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "WINDIR", "TEMP", "TMP",
             "USERPROFILE", "HOME", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA",
@@ -68,8 +78,19 @@ def _rows() -> list[dict]:
     return [json.loads(line) for line in LEDGER.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def committed(rows: list[dict] | None = None) -> float:
+def cycle_start(today: date) -> date:
+    """First day of the credit month that ``today`` falls in."""
+    if today.day >= REFRESH_DAY:
+        return today.replace(day=REFRESH_DAY)
+    year, month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    return date(year, month, REFRESH_DAY)
+
+
+def committed(rows: list[dict] | None = None, today: date | None = None) -> float:
+    """Spend this credit month: rows started before its first day belong to an old credit."""
     rows = _rows() if rows is None else rows
+    since = cycle_start(today or date.today()).isoformat()
+    rows = [r for r in rows if r["event"] == "done" or r.get("at", "")[:10] >= since]
     done = {r["id"]: r for r in rows if r["event"] == "done"}
     total = 0.0
     for r in rows:
@@ -94,6 +115,27 @@ def _key() -> str:
     if not key:
         sys.exit("no credit key: set ANTHROPIC_CREDIT_KEY or write ~/.anthropic-credit-key")
     return key
+
+
+def sealed_env(base: dict, home: Path) -> dict:
+    """The worker's environment: start-up variables only, an empty home, git hooks off."""
+    env = {k: v for k, v in base.items() if k.upper() in ENV_KEEP}
+    hooks = home / "no-hooks"
+    hooks.mkdir(parents=True, exist_ok=True)
+    env.update({"HOME": str(home), "USERPROFILE": str(home),
+                "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.hooksPath",
+                "GIT_CONFIG_VALUE_0": str(hooks)})
+    env.pop("HOMEDRIVE", None)
+    env.pop("HOMEPATH", None)
+    # The global git config lived in the old home; carry only the commit identity.
+    for field, keys in (("name", ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME")),
+                        ("email", ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"))):
+        value = subprocess.run(["git", "config", f"user.{field}"], capture_output=True,
+                               text=True, cwd=ROOT).stdout.strip()
+        for key in keys:
+            if value:
+                env[key] = value
+    return env
 
 
 def status() -> None:
@@ -121,7 +163,7 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: 
     claude = shutil.which("claude")
     if not claude:
         sys.exit("claude CLI not on PATH")
-    env = {k: v for k, v in os.environ.items() if k.upper() in ENV_KEEP}
+    env = sealed_env(os.environ, Path(tempfile.mkdtemp(prefix=f"credit-{name}-")))
     env["ANTHROPIC_API_KEY"] = _key()
     run_id = uuid.uuid4().hex[:12]
     _append({"event": "start", "id": run_id, "name": name, "tier": tier, "budget_usd": budget,

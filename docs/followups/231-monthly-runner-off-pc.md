@@ -1,6 +1,19 @@
-# 231. One monthly runner for the 1st-of-month credit jobs, and where it runs
+# 231. One monthly runner for the monthly credit jobs (run day the 8th), and where it runs
 
-231. [Claude] [Steph: where it runs] [scan: NO]
+231. [Claude] [scan: NO]
+   **DECIDED 12-01 (Steph): it lives on VM 104 `docker-ai`**, the VM meant for AI agents in
+   Docker, as its own container. Measured 12-01: Debian 12, 8 cores, 16 GB (14 GB free, load
+   ~0.1), disk 99 GB with only 15 GB free (docker 19 GB). No GPU passed through (virtual VGA
+   only; the old gpu_test/ollama/qdrant files are leftovers). Running there: a Grafana/Loki/
+   Prometheus/Portainer stack, postgres+redis, flower (unhealthy), and `scraper-worker-1`
+   (gresham-scraper) crash-looping -- 54,173 restarts, its redis at 192.168.1.183 is gone.
+   The VM's root has an ssh key (id_ed25519), so the runner container must NOT mount /root or
+   the docker socket; give it its own volume, outbound-only network, the key in a file only it
+   reads. Before building: grow the disk (+40 GB, same recipe as VM 114) or sync only the books
+   the jobs need (building-codes 377 MB; skip ssurgo 8.3 GB); ask Steph before stopping the
+   dead scraper. Target: built and proven before 2027-01-08; Dec 8 runs from this PC.
+   12-01: Steph said seal it off (approved), kill and delete the scraper (DONE: container, image,
+   folder; 26 GB free after clearing build cache). Disk grow held: the host pool is 92% (item 241).
    Opened 2026-11-28. Steph asked: (1) should the monthly jobs be dedicated agents, and (2) should
    some run off the home PC, e.g. in Claude Duet?
 
@@ -21,7 +34,7 @@
    Primary Agent (or Steph) reviews it, and nothing ships without the coordinator.
 
    **Where it runs (Steph to pick):**
-   - (a) **This PC, scheduled** (Windows task on the 1st). Least work. Needs the PC on, and the
+   - (a) **This PC, scheduled** (Windows task on the 8th). Least work. Needs the PC on, and the
      workers keep Steph's Windows user (item 217 isolation note).
    - (b) **Own small LXC on Proxmox** (like ci-runner 138). Runs with the PC off. The key lives
      only there, and a worker that goes wrong can reach nothing on the PC, which closes the 217
@@ -44,9 +57,9 @@
    - The coordinator triages the findings: fix it, file a FOLLOWUPS item, or ask Steph.
    A script cannot message a Claude session directly; a file plus the hook is the dependable path.
 
-   **Stopgap offered 11-28, no answer yet:** until the runner exists nothing schedules the
-   1st-of-month jobs. Offered: a SessionStart hook line "Monthly credit jobs are due (217)" from
-   the 1st until that month's done marker exists (~10 min, free). Ask once more at most.
+   **Stopgap BUILT 12-01:** `scripts/credit_due.py` + a line in the local SessionStart hook
+   (.claude/settings.local.json): from the 8th every session says the month's jobs are due,
+   until `python scripts/credit_due.py --done`.
 
    **Steph 11-28 follow-on: move the whole workspace (VS Code + Claude) to Proxmox and remote in?**
    Measured 11-28. Proxmox host: i5-14600KF, 20 threads, 94 GB, load ~23 (saturated), ~12 GB

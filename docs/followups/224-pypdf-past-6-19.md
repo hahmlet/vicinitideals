@@ -19,3 +19,11 @@
    - **Also still open after the pass:** one PyJWT alert with no fixed version yet (watch
      for it). soupsieve went to 4.1.3, so its alerts should close; confirm on GitHub after
      the push.
+
+**12-04 Copilot trial (1 premium request):** under pypdf 7.2.0 the hold's seven pinned lines still match, but other
+extraction logic changed. Of 279 PDF documents compared, 150 read differently and 129 the same; 15 could not be
+compared. The differences are mostly kerning mends ("Waiv er" -> "Waiver", "T able" -> "Table"), which make better text
+but MOVE citations. The bump was not committed. Report: ../vicinitideals-worktrees/cp-pypdf-224.report.md (outside git).
+**Coordinator call:** do this together with the 242 catch-up, since both re-text the corpus and move citations, so pay
+the re-point once. Exposure is low (we only read our own fetched code PDFs).
+

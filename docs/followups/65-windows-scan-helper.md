@@ -39,3 +39,25 @@
   start (low/spike = restart the node or cap our own submissions), no speculative re-run of stragglers (small batches +
   ray.wait), cluster ports LAN-only with token auth (default from 2.61). Revised lean: Ray first, Celery fallback;
   decide on a one-batch trial across 137 + laptop.
+- **Steph 2026-12-02: GO on the build.** Steph is installing the laptop now: Debian 12 bookworm (matches 137's
+  glibc 2.36), hostname pool-laptop, SSH server, no desktop. Key: this PC ~/.ssh/proxmox-pool-laptop (root login);
+  137 serves the public half at :8765/k until ~02:55Z 12-03 (timeout 6h, /root/poolkey). Build lane: worktree
+  ../vicinitideals-worktrees/pool-65, branch flats/pool-65. Rule kept: the pool never touches a bound already
+  running on 137 (rel16 bound in flight 12-02).
+- 12-02 BUILT on flats/pool-65 (ff8deeaf7, 45fcf6dc8; NOT merged): flats/ingest/pool.py (scheduler + RayBackend),
+  quadfit --pool/--pool-slots, scripts/pool/{node.sh,sync.py,proof.py}, runbook docs/ops/compute-pool.md, 15 tests
+  (+1 opt-in real-Ray test, FLATS_POOL_RAY_TEST=1, passed on this PC). Ray 2.60.1 has cp314 wheels (137 = Python
+  3.14.6, uv 0.11.32, Debian 12). Ray adds only ray/msgpack/filelock and moves no pin; those three are kept out of
+  the answer-cache key. NEXT: (1) reach the laptop (key not yet installed on it at last check), node.sh prepare/venv;
+  (2) when 137 is quiet (no bound): `uv pip install` ray into 137's venv (additive, never uv sync), node.sh head 14 on
+  137; (3) proof: 137 driver + laptop slots only (--pool-slots lot-analysis=0) over a finished scope, proof.py SAME;
+  (4) merge flats/pool-65 after the proof. Then micro PC, then Steph's PC compute mode (WSL2 + AVX-512 pin).
+- 12-03 (UTC) LAPTOP UP: pool-laptop 192.168.1.61 = Debian 12 under WSL2 on the laptop's Windows (Steph chose to keep
+  Windows), mirrored networking, scheduled task keeps it up. Same uv 0.11.32 + Python 3.14.6 build as 137; venv = 137's
+  exact 56 packages + Ray 2.60.1. rel16 worker inputs mirrored (11.7 GB); input digests identical to 137's. 137 can ssh it
+  (~/.ssh/flats_pool); pool scripts in /root/pool on 137. Found: Ray brings 8 packages 137 lacks (not 3) -> all out of the
+  cache key, guard test that no screen code imports them (b8ece17e8). Also windows_node.ps1 + compute_mode.ps1 (6871329c9).
+  137 disk grown to 220 G by the coordinator (243 closed).
+  NEXT (waits for rel16 to release 137, ~a day; ask the coordinator before heavy.lock): uv pip install ray into 137's venv
+  (additive), node.sh head 14 on 137, node.sh join on the laptop; proof = small scope screened on 137 alone and on the
+  laptop alone (--pool-slots lot-analysis=0), both at flats/pool-65 code, proof.py SAME; then merge.
