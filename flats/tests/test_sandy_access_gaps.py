@@ -3,8 +3,9 @@ clack-gaps-1204, 2026-12-04).
 
 * SDC 17.82.20 A.2 with B: a primary entrance oriented toward a transit street,
   "located within 25 feet of the street" (sandy/17.82/17.82.20.txt#L14,L18).
-  No transit-street map is held (17.82.10, #L4-L5), so the 25 ft is a
-  conditional maximum front setback on every street: beyond it YELLOW, never RED.
+  Since lane sandy-transit (2026-12-04) the 25 ft is held only on the streets
+  the traced transit-street map reaches (flats/tests/test_sandy_transit.py):
+  beyond it YELLOW, never RED.
 * SDC 17.98.80 A, Table A.1: a driveway on a local street 20 ft centre to centre
   from every intersecting street (sandy/17.98/17.98.80.txt#L13-L14); TSP Table 5
   leaves the local street to the code (tsp.2023.access-spacing.txt#L48-L51).
@@ -38,10 +39,10 @@ def _line(path: str, n: int) -> str:
 
 @pytest.mark.parametrize("zone", ["R-1", "R-2", "R-3"])
 @pytest.mark.parametrize("conditions", [(), ("unit_lots",), ("corner_lot",)])
-def test_every_pod_zone_holds_the_25_ft_entrance_as_a_conditional_maximum(corpus, zone, conditions) -> None:
+def test_every_pod_zone_holds_the_25_ft_entrance_on_its_transit_streets(corpus, zone, conditions) -> None:
     got = corpus.resolve(SANDY, zone, conditions)
     assert got.get("setback_front_max_ft") == 25
-    assert got.get("setback_front_max_streets") == "conditional"
+    assert got.get("setback_front_max_streets") == "transit_or_district"
     # The minimum front stays the code's 20 ft (10 on a known local street).
     assert got.get("setback_front_ft") == 20
 
