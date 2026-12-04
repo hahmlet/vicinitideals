@@ -263,6 +263,23 @@ readings:
       seating, L205 screening walls: design standards (rulings.yaml
       2026-10-14-unchecked-design-details).
     fingerprint: 784752dc247b93df
+  "18.90.070.txt#18.90.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Floodplain no-net-loss mitigation table (ratios and on/off-site
+      multipliers) for work in the special flood hazard area; flood construction is not customised
+      (ruling 2026-10-06-fema-fringe-stays-yellow) and the yaml leaves Chapter 18.90 NOT ENCODED
+      (cornelius.yaml#L1143-L1145); or/washington/cornelius/18.90/18.90.070.txt#L201-L208
+    fingerprint: 07754cf95c4dadc0
+  "18.90.080.txt#18.90.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Chapter 18.90 floodplain definitions; the 400 sq ft figure is part
+      of the definition of a recreational vehicle, which the pod is not; nothing binds a 4-plex;
+      or/washington/cornelius/18.90/18.90.080.txt#L223-L239
+    fingerprint: 27d8c2c3c840eecc
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":
