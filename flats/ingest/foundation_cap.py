@@ -648,7 +648,10 @@ def next_room(s: Any) -> StairRoom | None:
     risers = max(cur.yard_risers, int(need.get(YARD_RISERS) or 0))
     if all(widened[k] <= getattr(cur, k) + STAIR_TOL_FT for k in widened) and risers <= cur.yard_risers:
         return None
-    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1)
+    # The court fixes withheld (FOLLOWUPS 225) stay withheld on every pass
+    # after the first: dropped, the second pass took the withheld fix again
+    # and the other-fixes search re-ran one fix six times (1S124CC07300).
+    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried)
 
 
 def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:

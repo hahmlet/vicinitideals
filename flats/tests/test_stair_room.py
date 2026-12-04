@@ -807,3 +807,13 @@ def test_unread_ground_with_no_slab_room_stays_red_on_the_steps(green, monkeypat
 
     out = _unread_loop(monkeypatch, green, HITS[:1])
     assert out.signed.colour is Colour.red and fc.STAIR_ROOM in out.signed.reasons
+
+
+def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
+    """1S124CC07300 (rel16): the second pass dropped the fixes the
+    other-fixes search withheld, took the same fix again, and the search
+    tried one fix six times."""
+    s = _with_hits(green)
+    kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(passes=1, fixes_tried=((6.0, 0.0, 1.0),))))
+    got = fc.next_room(kept)
+    assert got is not None and got.passes == 2 and got.fixes_tried == ((6.0, 0.0, 1.0),)
