@@ -311,6 +311,11 @@ def test_remeasure_red_lets_a_red_lot_outside_the_scope_carry_a_new_measurement(
     assert dict(zip(got["TLID"], got["if_signed"])) == {"W1": "red", "W2": "red", "G1": "green", "T1": "yellow"}
     assert any("remeasure-red" in why for why in due(meta))
 
+    # A lot whose rows read yellow (assign may still colour it RED) has no GREEN to keep: allowed.
+    base_y = bridge(tmp_path / "full_y", {"W1": "red", "W2": "yellow", "G1": "green"}, s4=s4a)
+    meta_y = splice(base_y, part, tmp_path / "out_y", change="x", remeasure_red=True)
+    assert meta_y["lineage"]["splices"][-1]["remeasured_red"] == {"s4": {"area_sqft": 1}}
+
     s4c = _measured(tmp_path / "s4c.parquet", {"W1": 1.0, "W2": 2.0, "G1": 4.5, "T1": 3.0})
     part2 = bridge(tmp_path / "p2", {"T1": "yellow"}, s4=s4c, tlids=["T1"])
     with pytest.raises(SystemExit, match="changed 'area_sqft'"):

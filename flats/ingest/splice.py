@@ -182,12 +182,16 @@ def _merge_readings(base: Path | None, partial: Path | None, touched: set[str], 
     return path
 
 
-def _all_red(lots: Any, tlids: set[str]) -> set[str]:
-    """Lots (not in ``tlids``) whose every row is RED on every verdict."""
+def _never_green(lots: Any, tlids: set[str]) -> set[str]:
+    """Lots (not in ``tlids``) with no GREEN on any row or verdict.
+
+    Kept rows can then never put a GREEN on the map, whatever assign makes of
+    them (rel16, 2026-12-04: 76,507 such lots were RED in assign while their
+    bridge rows read ``unknown`` / ``yellow``)."""
     rest = lots[~lots["TLID"].isin(tlids)]
-    red = (rest[list(VERDICTS)].astype(str).apply(lambda c: c.str.lower()) == "red").all(axis=1)
-    by = red.groupby(rest["TLID"]).all()
-    return set(by[by].index)
+    green = (rest[list(VERDICTS)].astype(str).apply(lambda c: c.str.lower()) == "green").any(axis=1)
+    by = green.groupby(rest["TLID"]).any()
+    return set(by[~by].index)
 
 
 def splice(
@@ -226,7 +230,12 @@ def splice(
     # --remeasure-red: a lot outside the scope that the base answers RED (or
     # institutional) may carry a new measurement; it keeps its RED answer, so
     # the splice can only miss a gain. Recorded, and a full re-screen is owed.
-    allowed = (_all_red(old, touched) | left_out | set(_skip(_reading(bm)))) if remeasure_red else None
+    allowed = None
+    if remeasure_red:
+        # A lot the base measured but holds no rows for (never screened) has no
+        # answer to keep that could be GREEN either.
+        unscreened = set(pd.read_parquet(bm["s4"], columns=["TLID"])["TLID"]) - set(old["TLID"])
+        allowed = _never_green(old, touched) | left_out | set(_skip(_reading(bm))) | unscreened
     remeasured: dict[str, dict[str, int]] = {}
 
     grown: dict[str, str] = {}
