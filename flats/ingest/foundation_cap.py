@@ -295,59 +295,6 @@ def stair_room_of(
     return {"hits": hits, "need": out, "standoff_ft": standoff_ft}
 
 
-#: ``stair_room`` keys on ground not read or not sorted: the method whose
-#: door heights the steps were read at, and the hits at the best open
-#: method's (slab) heights (:func:`facts_for`, :func:`unread_held`).
-STEPS_AT = "steps_at"
-SLAB_HITS = "slab_hits"
-
-
-def unread_cap(c: caps.Cap, piles: model.MethodResult, s: Any) -> caps.Cap:
-    """``c`` -- the cap on ground not read or not sorted, worked on A and B --
-    held at :data:`flats.foundation.cap.CLASS_UNREAD` where it clears but the
-    pile floor (B+P, the only method soft or swelling ground leaves) is over
-    the cap: such ground is unread, so YELLOW, never GREEN and not RED
-    (the conservative rule for an unread ground class, :mod:`flats.foundation.cap`)."""
-    if c.state not in (caps.FITS, caps.CLOSE) or not piles.over_cap:
-        return c
-    door, height = caps._worst(piles)
-    words = (f"foundation: the ground class is not read; {caps.SHORT[c.best]} clears the {s.cap_risers}-step cap "
-             f"but piles do not (B+P: {door} is {height:.1f} in above the ground, {height - s.cap_in:.1f} in over), "
-             "and soft or swelling ground would leave only B on piles")
-    return dataclasses.replace(c, state=caps.CLASS_UNREAD, words=words)
-
-
-def unread_held(first: Any) -> Any:
-    """``first`` -- the first placement on ground not read or not sorted,
-    whose steps have no room at the pile floor but had room at the slab's
-    (:data:`SLAB_HITS` empty) -- held YELLOW on :data:`CLASS_UNREAD_FLAG`
-    instead of RED on the steps' room: what decides the steps is the unread
-    class, so the lot is not GREEN, and not RED on a reading nobody made."""
-    from flats.score.screen import Triage
-
-    words = ("foundation: the ground class is not read; at slab door heights the steps have room, but on piles "
-             "(soft or swelling ground) " + _hit_words(stair_hits(first)) + f" -- {ROOM_RULING}")
-
-    def one(x: Any) -> Any:
-        if _red(x) or any(f.code == CLASS_UNREAD_FLAG for f in x.flags):
-            return x
-        reasons = x.reasons if CLASS_UNREAD_REASON in x.reasons else (*x.reasons, CLASS_UNREAD_REASON)
-        triage = Triage.yellow if x.triage is Triage.green else x.triage
-        return dataclasses.replace(x, triage=triage, reasons=tuple(reasons),
-                                   flags=(*x.flags, _flag(CLASS_UNREAD_FLAG, CLASS_UNREAD_REASON, words)))
-
-    room = {**first.foundation["stair_room"], "state": "unread_held", "words": words}
-    return dataclasses.replace(first, foundation={**first.foundation, "stair_room": room},
-                               screening=one(first.screening), signed=one(first.signed))
-
-
-def slab_room(s: Any) -> bool:
-    """Whether ``s``'s steps were read at the pile floor for an unread ground
-    class and had room at the slab's (:func:`facts_for`)."""
-    room = (getattr(s, "foundation", None) or {}).get("stair_room") or {}
-    return room.get(STEPS_AT) == "B+P" and room.get(SLAB_HITS) == []
-
-
 def _terrain_key(terrain: Any) -> Any:
     """Which elevation models ``terrain`` reads, for the cache key: the same
     lot and drawing on other ground is another answer."""
@@ -408,26 +355,8 @@ def facts_for(
         for name in caps.CAP_OPEN[group]:
             methods[name] = model.slab(m, s) if name.startswith("A") else model.raised(m, s, piles=name == "B+P")
         c = caps.cap_of(methods, group, s)
-        steps_on = methods[c.best]
-        piles: model.MethodResult | None = None
-        if group == support.NOT_SORTED:
-            # Ground not read or not sorted may need piles (soft or swelling
-            # ground leaves only B+P, its doors the highest): the steps and the
-            # cap are read at the pile floor, the conservative side, never the
-            # slab's (rel16 gained-green read: 13 lots with no class record,
-            # SOFT/SWELL on the last, passed at slab door heights).
-            piles = model.raised(m, s, piles=True)
-            steps_on = piles
-            c = unread_cap(c, piles, s)
-        room = stair_room_of(placed.frame, steps_on, s, lot=lot, court=court, lane=lane,
+        room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards)
-        if piles is not None:
-            room[STEPS_AT] = "B+P"
-            # Whether the steps had room at the best open method's (slab)
-            # heights: a lot red only at the pile floor is held YELLOW, not RED
-            # (:func:`unread_held`), as the cap is on unread ground.
-            room[SLAB_HITS] = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
-                                            standoff_ft=standoff_ft, beside=beside, yards=yards)["hits"]
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}

@@ -171,33 +171,3 @@ def test_classes_are_matched_whole_with_spaces(tmp_path) -> None:
     rows = [{"TLID": "1S3E10BC  -99999"}, {"TLID": "1S3E10BC -99999"}]
     assert fc.with_classes(rows, p) == 1
     assert fc.classes_of(rows[0]) == ("B", None) and fc.classes_of(rows[1]) is None
-
-
-def test_unread_ground_reads_the_steps_at_the_pile_floor(green) -> None:
-    """rel16 gained-green read: 13 lots with no class record (SOFT or SWELL on
-    the last) passed the steps' room at slab door heights. Ground not read or
-    not sorted reads them at the pile floor, as soft ground does; a sorted
-    footing class keeps the slab's."""
-    unread = _checked(green, _Plane(0.0), classes=None)
-    soft = _checked(green, _Plane(0.0), classes=("SOFT", None))
-    firm = _checked(green, _Plane(0.0), classes=("FIRM", None))
-    room = unread.foundation["stair_room"]
-    assert room[fc.STEPS_AT] == "B+P"
-    assert room["hits"] == soft.foundation["stair_room"]["hits"]
-    assert room[fc.SLAB_HITS] == firm.foundation["stair_room"]["hits"]
-    assert len(room["hits"]) > len(room[fc.SLAB_HITS])
-    assert fc.STEPS_AT not in firm.foundation["stair_room"]
-
-
-def test_unread_ground_over_the_cap_only_on_piles_is_yellow(green) -> None:
-    from flats.score.flags import Colour
-
-    firm = _checked(green, _Plane(0.035), classes=("FIRM", None))
-    assert firm.foundation["state"] == caps.FITS
-    soft = _checked(green, _Plane(0.035), classes=("SOFT", None))
-    assert soft.foundation["state"] == caps.RED
-    out = _checked(green, _Plane(0.035), classes=None)
-    assert out.foundation["state"] == caps.CLASS_UNREAD
-    assert out.signed.colour is Colour.yellow and out.screening.colour is Colour.yellow
-    assert [f.code for f in out.signed.flags] == [fc.CLASS_UNREAD_FLAG]
-    assert "the ground class is not read" in out.foundation["words"]

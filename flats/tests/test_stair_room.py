@@ -770,45 +770,6 @@ def test_a_corner_the_steps_do_not_push_is_unchanged() -> None:
     assert x0 == pytest.approx(0.0, abs=0.51) and y0 == pytest.approx(0.0, abs=0.51)
 
 
-def _unread_loop(monkeypatch, first, slab_hits):
-    """``foundation_checked`` on ground not read: every placement's steps
-    land at the pile floor; ``slab_hits`` are the first's at the slab's."""
-    from flats.ingest import quadfit
-
-    def plain(lot, designs, **kw):
-        return [dataclasses.replace(first, design=designs[0])]
-
-    def cap(s, **kw):
-        room = {"hits": HITS, "need": NEED, fc.STEPS_AT: "B+P", fc.SLAB_HITS: slab_hits}
-        return dataclasses.replace(s, foundation={"state": "fits", "stair_room": room})
-
-    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
-    monkeypatch.setattr(fc, "checked", cap)
-    kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
-    (out,) = quadfit.foundation_checked(first.lot, [first.design], [first], **kw)
-    return out
-
-
-def test_unread_ground_with_slab_room_is_held_yellow_not_red(green, monkeypatch) -> None:
-    """Steps with no room only at the pile floor, on ground whose class is
-    not read: YELLOW on CLASS-UNREAD, never GREEN, not RED on the steps."""
-    from flats.score.flags import Colour
-
-    out = _unread_loop(monkeypatch, green, [])
-    assert out.signed.colour is Colour.yellow and out.screening.colour is Colour.yellow
-    assert fc.CLASS_UNREAD_REASON in out.signed.reasons and fc.STAIR_ROOM not in out.signed.reasons
-    assert [f.code for f in out.signed.flags] == [fc.CLASS_UNREAD_FLAG]
-    assert out.foundation["stair_room"]["state"] == "unread_held"
-    assert out.design.stairs is None
-
-
-def test_unread_ground_with_no_slab_room_stays_red_on_the_steps(green, monkeypatch) -> None:
-    from flats.score.flags import Colour
-
-    out = _unread_loop(monkeypatch, green, HITS[:1])
-    assert out.signed.colour is Colour.red and fc.STAIR_ROOM in out.signed.reasons
-
-
 def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
     """1S124CC07300 (rel16): the second pass dropped the fixes the
     other-fixes search withheld, took the same fix again, and the search
