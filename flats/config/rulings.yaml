@@ -5398,3 +5398,69 @@
     - flats/score/screen.py
     - flats/score/relief.py
 
+
+- id: 2026-12-04-clackamas-pue-never-red-alone
+  kind: ruling
+  date: 2026-12-04
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    Unincorporated Clackamas holds an 8 ft public utility easement on every
+    street line (Roadway Standards 160.4(a), coordinator-directed 2026-11-29,
+    FOLLOWUPS 229, awaiting Steph), with green and yellow yards both 8 ft, so
+    a plan that fits only inside the 8 ft was RED (62 reds in the rel16 move
+    read). But 160.4(a) sets the width only "In the case of the requirement
+    to dedicate a PUE" (roadway.160.txt#L24): whether a lot owes one is not
+    known. Gresham's identical reading of its printed 8 ft easement is never
+    red on its own. Should Clackamas match?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Make Clackamas
+    behave like Gresham: a lot that fits clear of 8 ft on every street line
+    answers the question; a lot that fits only without the assumed easement
+    keeps the code's own yards with the question open (YELLOW), never RED on
+    the easement alone.
+  effect: >-
+    easements.yaml or/clackamas/_unincorporated yellow_ft 8.0 -> null (as
+    Gresham). A plan short of the 8 ft yard is screened at the code's own
+    yards with FACT-UTILITY-EASEMENT unanswered (YELLOW); RED only where it
+    misses at the code's own yards too. Only RED -> YELLOW moves.
+  source: coordinator 2026-12-04 (clack-assumed-yellow brief), from ../vicinitideals-worktrees/rel16-read-lost-clack.md doubtful finding A
+  encoded_in: [flats/config/easements.yaml]
+
+- id: 2026-12-04-road-width-range
+  kind: ruling
+  date: 2026-12-04
+  scope: {}
+  question: >-
+    Where a code prints a street class's right-of-way as a range (Clackamas
+    County Comprehensive Plan Figure 5-1c Collector "ROW 56' - 105'"), the
+    jurisdiction files hold the top of it, so a plan that misses with the
+    widest strip was RED even where it fits with the narrowest the code
+    prints (43 reds in the rel16 move read, 38 also on the easement). Which
+    width decides?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Fail at the
+    NARROWEST printed width = RED; pass at the WIDEST = GREEN as today; fit
+    only somewhere in between = YELLOW with a flag. Green still needs the
+    widest, so this never makes a false GREEN. Applies wherever a printed
+    range is held; a line whose class is unread keeps the deepest distance
+    (2026-10-14-road-dedication), and Gladstone keeps Steph's
+    2026-11-30-gladstone-narrowest-width.
+  effect: >-
+    flats/config/road_ranges.yaml lists each held range top with its printed
+    bottom: unincorporated Clackamas (collector 56-105, minor arterial
+    70-122, major arterial 92-106; Sunnyside Village VR57/VR45/VA connector
+    61-63), Tigard (Table 18.910.1 arterial 64-128, collector 58-96,
+    neighborhood route 50-58), Milwaukie (PWS 5.0030 full-width rows, all
+    six) and Wilsonville (Figure 3-6 major arterial 95-107; collector 59 per
+    Figure 3-8 note 1, held at the drawing's 93). A plan RED at the top whose
+    read-class street line narrows is screened again, the whole way, at the
+    bottoms; not RED there -> that answer held YELLOW with
+    MEASURE-ROW-WIDTH-RANGE (CLOSER_LOOK_ROW_WIDTH_RANGE); RED there -> the
+    top's RED stands. Only RED -> YELLOW moves.
+  source: coordinator 2026-12-04 (clack-assumed-yellow brief), from ../vicinitideals-worktrees/rel16-read-lost-clack.md doubtful finding B
+  encoded_in:
+    - flats/config/road_ranges.yaml
+    - flats/geom/dedication.py
+    - flats/ingest/quadfit.py

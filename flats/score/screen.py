@@ -396,6 +396,13 @@ CLOSER_LOOK_STREET_THROUGH_LOT = "CLOSER_LOOK_STREET_THROUGH_LOT"
 #: (:data:`flats.geom.dedication.WIDTHS_UNREAD`; Wilsonville 4.177(.02)C.1
 #: and the TSP's drawn street sections). The strip is unknown: never GREEN.
 CLOSER_LOOK_ROW_WIDTH_UNREAD = "CLOSER_LOOK_ROW_WIDTH_UNREAD"
+#: The plan misses at the widest right-of-way the code prints for a street
+#: class as a range and fits at the narrowest (``flats/config/
+#: road_ranges.yaml``; :func:`flats.ingest.quadfit.road_range_checked`;
+#: coordinator call 2026-12-04, rulings.yaml 2026-12-04-road-width-range).
+#: Which width the street takes is the engineer's call: never GREEN, never
+#: RED on the range alone.
+CLOSER_LOOK_ROW_WIDTH_RANGE = "CLOSER_LOOK_ROW_WIDTH_RANGE"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -6673,6 +6680,7 @@ __all__ = [
     "CLOSER_LOOK_LOT_LINE_BUFFER",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
+    "CLOSER_LOOK_ROW_WIDTH_RANGE",
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
