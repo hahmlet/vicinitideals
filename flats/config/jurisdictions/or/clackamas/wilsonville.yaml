@@ -1375,6 +1375,81 @@ readings:
       on a land division (blocks, easements, pathways), not on a building placed on an existing
       lot of record, so it cannot bind the pod's fit.
     fingerprint: a8f5c22e2ed5d130
+  "4.139.08.txt#4.139.08":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.139.08 is a Class I administrative procedure letting
+      the Director shift the SROZ overlay boundary by up to two percent. It is an application
+      process that can only hand ground back, and the overlay extent is held by the environmental
+      screening layer, not by a lot field. Like the sibling 4.139.10 hardship relief, it is not
+      taken. or/clackamas/wilsonville/4.139/4.139.08.txt#L1-L3
+    fingerprint: 54ef3c0c30db0a6f
+  "4.154.txt#4.154":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.154, on-site pedestrian access. A primary pathway at
+      least five feet wide of a durable surface must connect building entrances to parking and the
+      public right-of-way. The path runs through yard ground the pod leaves open (front doors on
+      the 80 ft face toward the street), so it sets no building or lot dimension. Ruling
+      2026-10-14-unchecked-design-details. or/clackamas/wilsonville/4/4.154.txt#L8,L17
+    fingerprint: ae6617dc57ce946d
+  "4.180.txt#4.180":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.180 lists projections allowed into required yards. The
+      line is a permission for an uncovered porch, terrace or patio up to 2.5 ft high to come
+      within 10 ft of a front or street-side line (or 3 ft of an interior side). It loosens the
+      setback, it does not tighten it. For the pod's steps it is already held as
+      step_projections.yaml row wil-4.180-B2, with the interior side left out to be cautious
+      (2026-11-27-steps-count-as-porch). or/clackamas/wilsonville/4/4.180.txt#L7,L9
+    fingerprint: 14c64138c4be087c
+  "4.202.txt#4.202":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.202 authorises the land-division and condominium
+      process. The line is the notice rule for converting apartments to condominiums: tenants and
+      landowners within 100 feet are told. It is a notice step in a procedure the pod never takes,
+      since it is placed on an existing lot (2026-10-02-existing-lot-dedicates-nothing).
+      or/clackamas/wilsonville/4/4.202.txt#L12-L13
+    fingerprint: 9a0fa69f0f923f2c
+  "4.220.txt#4.220":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.220, final plat review for a subdivision or partition.
+      The line is the 150 percent financial guarantee for unfinished public improvements before a
+      plat is signed. This is a land-division step the pod on an existing tax lot does not take
+      (2026-10-02-existing-lot-dedicates-nothing; 2026-10-21-existing-taxlots-are-lots-of-record).
+      or/clackamas/wilsonville/4/4.220.txt#L1,L16
+    fingerprint: ae52fd2bf1755b09
+  "pws.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      new-cards (2026-12-04): Wilsonville Public Works Standards 2017, whole manual
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt); almost all is bonds, plan sheets,
+      pavement, sewer, water, fiber and new-street design. Clear vision (201.2.22) is held under
+      clear_vision and Table 2.12 is held in driveway_spacing.yaml for 4.113(.14)D.4.c.ii lots.
+      Left open: 201.2.23 driveway rules (50 ft from intersection, 12/20 ft width, 50 ft
+      stall-free throat) were refused on the 2026-09-01 route reading, but 4.177(.01) sends every
+      development to the PWS (4.planning.txt#L15734-L15735) and PWS 201.1.04(b) sends all road
+      access to 201.2.23 (pws.txt#L2381-L2383). Not held; could hold corner lots YELLOW.
+    fingerprint: 497df66e83d30e32
+  "tsp.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Wilsonville's Transportation System Plan. These lines are growth
+      forecasts, safety and travel-reduction goals, a bike-spacing aim and street cross-section
+      sidewalk widths. None is a lot or building standard. Each street's full right-of-way width,
+      which contains the sidewalks, is already held as
+      row_to_centerline_every_street_width_by_class (wilsonville.yaml#L1525). Cited lines:
+      tsp.txt#L1337-L1340, #L2762, #L2833.
+    fingerprint: 82ad4c979c9cc28a
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a
