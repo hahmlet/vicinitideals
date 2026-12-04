@@ -710,8 +710,11 @@ readings:
     note: >-
       new-cards (2026-12-04): Happy Valley TSP Table 8-2 access spacing (collector 400 ft,
       arterials 600/1,000 ft); 16.44.120.B.4.b.v makes quadplex/townhome driveways comply, and
-      Happy Valley has no driveway_spacing.yaml entry
-      (or/clackamas/happy-valley/16.44/16.44.120.txt#L1,L201).
+      Happy Valley had no driveway_spacing.yaml entry
+      (or/clackamas/happy-valley/16.44/16.44.120.txt#L1,L201). ENCODED the same day in
+      flats/config/driveway_spacing.yaml (collector and arterial frontages barred, local and
+      neighborhood clear, undrawn or private streets unread); the card stays open only because the
+      reading ledger does not read that file's quotes.
     fingerprint: f46a3f4c7253c6ca
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
@@ -1354,9 +1357,12 @@ defaults:
     retrieved: '2026-10-15'
     quote: "or/clackamas/happy-valley/16.44/16.44.120.txt#L176-L183,L190-L193"
   #
-  # NOT ENCODED: 16.44.120.B.4.b.v, "Driveways shall comply with the City's
-  # access spacing standards", which turns on the neighbours' driveways and
-  # the street's class, neither measured; and B.4.a, alley access created at
+  # 16.44.120.B.4.b.v, "Driveways shall comply with the City's access
+  # spacing standards": HELD since 2026-12-04 (flats/new-cards) in
+  # flats/config/driveway_spacing.yaml, TSP Table 8-2 read off the traced
+  # Figure 8-3 -- collector and arterial frontages barred (no map holds the
+  # neighbours' driveways), local and neighborhood clear, an undrawn or
+  # private street unread. NOT ENCODED: B.4.a, alley access created at
   # a land division, which is a path this screen does not take. B.1 and B.2
   # (window share and eight façade features) are design, not placement.
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
