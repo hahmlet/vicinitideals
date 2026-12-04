@@ -159,6 +159,63 @@ readings:
       the one siting row (openings under 3 ft) is held as wall_opening_min_ft
       (_state.yaml#L536-L545; rulings 2026-11-29-door-wall-no-window-gap).
     fingerprint: 877eff9acd2ed2c4
+  "oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#660-046":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): The 2020 Large Cities Model Code binds only a Large City that has
+      not adopted its own middle-housing code (OAR 660-046-0040(4), 0010(4)); no layer applies it
+      directly, and _state.yaml stores it only to quote for the driveway cap. Its flagged lines
+      are definitions, caps that only relieve (setbacks over 10 ft, height under 35 ft, parking,
+      on-street credit), design items covered by city layers or rulings
+      2026-10-14-unchecked-design-details and 2026-11-08-no-porch-end-door, or duplex and
+      cottage-cluster rules;
+      or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L21-L29,L356-L405,L427-L505,L586-L606;
+      or/oar.660-046.adopted-2026-08.txt#L193-L202,L330-L338;
+      _state.yaml#L259-L266,L583-L617,L667-L674,L710-L743
+    fingerprint: bd8ce522dd037ca5
+  "hb.2138.2025.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): HB 2138 (2025) flagged lines are definitions, the bonus for
+      affordable or accessible units, state housing-need income bands, fee refunds, expedited land
+      division, inclusionary zoning for 20-unit buildings, decision timelines, limits on what a
+      county may cut, and airport hearing notice; none is a standard on the pod's lot. The state
+      layer is built to it where it reaches (rulings.yaml 2026-09-29-post-2027-world);
+      or/hb.2138.2025.txt#L131-L152,L304-L313,L855-L859,L1619-L1644,L1716-L1727,L1803-L1845,L2071-L2083
+    fingerprint: d84169faf47449b7
+  "ors.197a.140-146.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): ORS 197A.140 expedited land division eligibility; the 80 percent of
+      maximum net density test decides whether a land division may use the fast path, and the pod
+      is placed on the lot as it stands with no division; or/ors.197a.140-146.txt#L39-L43;
+      _state.yaml#L230-L241
+    fingerprint: 47a05dcefb7f384c
+  "tvfr.2025.residential-guide.txt#2025":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): TVF&R 2025 residential fire guide; the one siting rule, OFC
+      503.1.1's 150 ft route and its dead-end turnaround, is held as fire_access_max_ft and
+      through fire_roads.yaml; the rest is fire roads built on a site, the two-dwelling 12 ft
+      exception, the over-30 ft aerial road the pod never reaches, hydrant tables and curb
+      details;
+      or/tvfr.2025.residential-guide.txt#L123-L133,L174-L178,L248-L256,L290-L295,L356-L395,L544-L587;
+      _state.yaml#L547-L554,L772-L798
+    fingerprint: ddf2220068d7f182
+  "orsc.2021.significant-changes.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Superseded 2021 ORSC slice of R302.1; as on the 2023 card, wall
+      rating, projection and penetration rows and the detached-garage exception are construction,
+      and the one siting row (openings under 3 ft) is already held as wall_opening_min_ft 3 from
+      the 2023 text; or/orsc.2021.significant-changes.txt#L18-L20,L33-L45;
+      _state.yaml#L153-L161,L564-L573; rulings.yaml 2026-11-29-door-wall-no-window-gap
+    fingerprint: 5034753d74fd8b17
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large
