@@ -50,7 +50,7 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
 pool-laptop keeps Windows: Debian 12 runs in WSL2 as the distro `pool-laptop`,
 imported from the official `debian:bookworm` image. `%USERPROFILE%\.wslconfig` sets
 `networkingMode=mirrored` (the distro answers on the laptop's own LAN address),
-`vmIdleTimeout=-1`, 13 GB, 16 processors; a Hyper-V firewall rule `FlatsPool` lets
+`vmIdleTimeout=-1`, 14 GB (of 16; Windows keeps 2), 16 processors; a Hyper-V firewall rule `FlatsPool` lets
 only 192.168.1.0/24 in; `/etc/wsl.conf` turns systemd on; a Windows scheduled task
 `FlatsPool` (at startup, S4U) keeps the distro running; Windows never sleeps on AC
 and ignores the lid. A Windows update reboot takes the machine out of the pool
