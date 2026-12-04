@@ -1701,6 +1701,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_CAP_CLOSE]
+  FOUNDATION-PILES:
+    description: "The lot's ground class (from the soil survey) is soft or swelling, so the building needs screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): needing piles is a foundation cost, not a screen failure, so the six-step cap and the steps' room are judged on A or B door heights as on ordinary ground, and the lot keeps its colour with this note giving the B+P floor at the worst door. A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Confirm the steps at the named door on the pile floor before design (a taller stair, or a lower pile cap, may be needed)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_PILES]
+  FOUNDATION-PILES-UNREAD:
+    description: "The lot's ground class (from the soil survey) is not read or not sorted, so the ground may need screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): piles are a foundation cost, not a screen failure, so the cap and the steps' room are judged on A or B door heights, and this note gives the B+P floor at the worst door. A note only: the colour does not move (the 2026-11-20 unread-class yellow, A under the cap and B over it, still applies on its own)."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Read the lot's soil class; on soft or swelling ground confirm the steps at the named door on the pile floor"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_PILES_UNREAD]
   FOUNDATION-STAIR-ROOM:
     description: "No placement found leaves the precast steps at a door room: the unit, 4 ft wide and as deep as its risers need, lands on the drawn parking court's stalls, on the drive lane, or past the lot line, even with the plan stood again keeping that much room (FOLLOWUPS 213). Steph 2026-11-20 (rulings.yaml 2026-11-20-stair-room-reserved, 2026-11-20-stair-no-room-red-flag): red, with this flag naming the door, what it lands on and by how much, so the lot can be found and screened again if the parking layout, the steps or the front-door orientation change."
     kind: categorical

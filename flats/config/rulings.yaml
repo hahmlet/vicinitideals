@@ -3869,7 +3869,9 @@
     New screen reason: RED where no foundation method fits the cap, on lots
     with a drawn building. About 5,991 of 44,211 drawn lots on the old door
     positions (330 green, 5,661 yellow); re-counted on the real doors before
-    release. FOLLOWUPS 213.
+    release. FOLLOWUPS 213. Narrowed 2026-12-04 by
+    2026-12-04-pile-ground-green-with-flag: on soft or swelling ground the
+    methods judged are A and B, as on ordinary ground, not B+P alone.
   source: Steph 2026-11-20 via ../Factory-Sim/docs/research/FD8-reply-to-flats-foundation-run.md (v3, b134fd9), confirmed in chat 2026-11-20
 - id: 2026-11-20-foundation-near-cap-yellow
   kind: ruling
@@ -3882,6 +3884,8 @@
   effect: >-
     A lot whose best method misses the cap by 2 in or less is YELLOW with a
     flag naming the door, never GREEN and not RED on this ground. FOLLOWUPS 213.
+    Narrowed 2026-12-04 by 2026-12-04-pile-ground-green-with-flag: on soft or
+    swelling ground the best method is the best of A and B, not B+P.
   source: Steph 2026-11-20 (chat)
 - id: 2026-11-20-front-doors-face-parking
   kind: ruling
@@ -3931,6 +3935,36 @@
     and by how much, so the lot can be found and re-screened if the parking
     layout, the step design or the front-door orientation changes. FOLLOWUPS 213.
   source: Steph 2026-11-20 (chat)
+- id: 2026-12-04-pile-ground-green-with-flag
+  kind: ruling
+  date: 2026-12-04
+  scope: {}
+  question: >-
+    On soft or swelling ground the building needs screw piles (B+P), which
+    stand every door about 25 in higher than a slab, so more lots miss the
+    six-step cap or have no room for their steps. Should needing piles make a
+    lot red or yellow? (rel16 stair-churn read: 13 gained greens had lost
+    their pile ground class.)
+  ruling: >-
+    "we should be flagging pile locations as green with flag (assuming all
+    other conditions clear)"
+  effect: >-
+    Needing piles is a foundation cost, not a screen failure. On soft or
+    swelling ground the six-step cap and the steps' room are judged on A or B
+    door heights, as on ordinary ground, and the lot carries the note
+    FOUNDATION-PILES giving the B+P floor at the worst door (confirm the
+    steps); the B+P floor alone never makes a lot red or yellow. Ground whose
+    class is not read or not sorted is judged the same and carries
+    FOUNDATION-PILES-UNREAD; the 2026-11-20 unread-class yellow (A under the
+    cap, B over it) stands. A lot with no new foundation record keeps its last
+    ground class (soil does not change with the drawing). Narrows
+    2026-11-20-foundation-six-step-cap-red and
+    2026-11-20-foundation-near-cap-yellow. Rides rel17.
+  source: Steph 2026-12-04 (chat, relayed by the coordinator to lane stair-churn-rel16)
+  encoded_in:
+    - flats/foundation/cap.py
+    - flats/ingest/foundation_cap.py
+    - flats/config/flags.yaml
 - id: 2026-11-19-fire-engine-on-a-wide-main-road
   kind: ruling
   date: 2026-11-19

@@ -310,6 +310,13 @@ def test_red_only_when_every_open_method_fails_and_near_cap_is_yellow(a_over: fl
         assert "front door 1" in c.words and c.colour_moves
 
 
+def test_pile_ground_is_judged_as_ordinary() -> None:
+    """Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag)."""
+    assert caps.judged(support.PILES) == support.ORDINARY
+    for group in (support.ORDINARY, support.OWN_LOOK, support.NOT_SORTED):
+        assert caps.judged(group) == group
+
+
 def test_piles_ground_is_red_on_b_plus_p_alone() -> None:
     methods = {"A dry": _method("A dry", -20.0), "B+P": _method("B+P", 6.0)}
     assert caps.cap_of(methods, support.PILES, PROD).state == caps.RED
