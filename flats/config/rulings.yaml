@@ -5288,6 +5288,35 @@
   source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
 
+- id: 2026-12-04-cedar-mill-asc12-98ft
+  kind: ruling
+  date: 2026-12-04
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-15 NB, TO:R9-12, TO:R12-18, TO:R18-24, TO:R24-40, TO:BUS]
+  question: >-
+    On parts of Murray Boulevard, Barnes Road and Cornell Road in Cedar
+    Mill, the Cedar Hills - Cedar Mill Community Plan (Area of Special
+    Concern 12, subsections b, c and h) says the right-of-way shall be 98 ft
+    for land development actions, wider than the county's road standard.
+    Which figure does the screen take?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling (pending Steph): take the plan's
+    98 ft right-of-way (49 ft from the centre line) on the three stretches
+    until Steph rules, as for North Bethany's Springville Road
+    (2026-11-30-north-bethany-springville-53ft). It is the more specific
+    document and the conservative reading.
+  effect: >-
+    The listed zones carry row_to_centerline_named_width_ft with the three
+    stretches at 98 ft, only for a lot within 60 ft of the traced stretch
+    lines (drawn area cedar_mill_asc12_road, Metro RLIS centrelines). The
+    width is halved to 49 ft from the centre line on lines facing those
+    streets between the printed ends; a lot with no shape is held out of
+    GREEN. It can only lose GREEN; roughly 0-5 lots are in reach.
+  source: FLATS coordinator 2026-12-04 (cedar-mill-roads brief), not a Steph ruling
+  encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml, flats/config/areas/or/washington/_unincorporated/cedar-mill-asc12-road.geojson]
+
 - id: 2026-11-30-beaverton-downtown-unmeasured-yellow
   kind: ruling
   date: 2026-11-30

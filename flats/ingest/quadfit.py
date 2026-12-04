@@ -4191,7 +4191,10 @@ def stretch_labels() -> tuple[str, ...]:
     dedication reaches states (:meth:`flats.geom.dedication.Rule.
     stretch_labels`): Milwaukie Table 19.501.2.A's bracketed rows, King City
     16.80.060 A.2's "between" rows. The bridge reads each for every street
-    line on such a street; a zone's own rule decides whether it applies."""
+    line on such a street; a zone's own rule decides whether it applies.
+    A row stated only under a condition (``only_when``, a variant: Washington
+    County's Cedar Mill ASC 12 rows, inside a traced area) is read too, the
+    zone resolved under each condition that moves one of its standards."""
     from flats.rules.loader import load_rules
 
     layers = load_rules()
@@ -4203,11 +4206,14 @@ def stretch_labels() -> tuple[str, ...]:
             continue
         for zone in layer.zones:
             try:
-                rule = dedication.rule_of(rules.resolve(layer_id, zone))
+                base = rules.resolve(layer_id, zone)
+                each = [base, *(rules.resolve(layer_id, zone, (c,)) for c in sorted(base.levers))]
             except Exception:  # noqa: BLE001 -- a zone that does not resolve states no row
                 continue
-            if rule is not None:
-                out.update(rule.stretch_labels())
+            for got in each:
+                rule = dedication.rule_of(got)
+                if rule is not None:
+                    out.update(rule.stretch_labels())
     return tuple(sorted(out))
 
 
