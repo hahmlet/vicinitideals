@@ -131,6 +131,34 @@ readings:
       infrastructure and cost, not ground (102.8, 507.5.1 fee_in_lieu). L429 (radio coverage,
       50,000 sf) never reaches. No line states a figure that binds the pod and is missing.
     fingerprint: b6a3821adbc1f6c5
+  "cws.dc-standards.ch1.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): CWS Design and Construction Standards Chapter 1, Section 1.03
+      definitions (Break in Slope, Development exclusions, Floodway); definitions only, the
+      corridor widths that use them are Chapter 3's and are held
+      (or/cws.dc-standards.ch1.txt#L121-L126,L236-L245,L352-L361).
+    fingerprint: 23dd2cb8a287fa7b
+  "cws.dc-standards.ch3.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): CWS Ch.3 Sensitive Areas and Vegetated Corridors: Table 3-1 widths
+      (0-125 ft, to 200 ft on steep ground) and the 200 ft assessment reach are held as
+      cws_offmap_* 200 ft flags and the Title 3 carve; the rest is procedure, reductions,
+      encroachment routes or methods (Lot Analysis/quadfit/config/overlays.yaml#L2031-L2047;
+      or/cws.dc-standards.ch3.txt#L253-L284).
+    fingerprint: 92c7ce1663719423
+  "orsc.2023.summary-of-amendments.txt#":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): ORSC 2023 R302.1 table rows on wall rating, projections and
+      penetrations, the SI note, R302.2.2's garage exception and R302.2.4's privacy-wall height;
+      the one siting row (openings under 3 ft) is held as wall_opening_min_ft
+      (_state.yaml#L536-L545; rulings 2026-11-29-door-wall-no-window-gap).
+    fingerprint: 877eff9acd2ed2c4
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large
