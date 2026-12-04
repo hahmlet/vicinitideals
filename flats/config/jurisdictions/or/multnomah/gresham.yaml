@@ -1797,6 +1797,8 @@ readings:
       oldcards-mult (2026-12-04): Flag-lot standards for LDR-5/LDR-7/LDR-PV/TLDR/TR; the flat-roof
       22 ft cap is held, but the 10 ft side setback on the flag portion is not (held side is 5),
       or/multnomah/gresham/4/4.0136.txt#L7-L8
+      ENCODED 2026-12-04 (oldcards-mult): setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7,
+      TLDR, TR, LDR/GB and LDR-PV, Gresham listed in flats/config/flag_lot.yaml (3.0103 #L573-L574).
     fingerprint: 16db0ba572723bfc
   "4.0137.txt#4.0137":
     queue: condition
@@ -3659,7 +3661,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     setback_front_ft:
@@ -3671,6 +3673,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -3926,6 +3936,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -4105,7 +4123,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     min_frontage_ft:
@@ -4196,6 +4214,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -4312,7 +4338,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     # Table 4.0130 G.2: "40 ft. as measured from the corner radius end point to
@@ -4434,6 +4460,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -4613,7 +4647,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     # Table 4.0130 G.2: "40 ft. as measured from the corner radius end point to
@@ -4716,6 +4750,17 @@ zones:
         - value: 0
           when: [attached_wall]
           quote: "or/multnomah/gresham/4/4.1415.txt#L131-L137"
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, front and side 10 feet on the flag portion (a common wall on a flag lot held to the 10 ft too, the sentence naming no exception)"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 10
       quote: "or/multnomah/gresham/4/4.1415.txt#L132-L137"
@@ -4847,7 +4892,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     max_far:
