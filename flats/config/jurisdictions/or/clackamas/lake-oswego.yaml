@@ -127,6 +127,15 @@ readings:
       stair equipment (L2406-L2407), aerials (L2421), roof solar (L2429-L2433), FMU wind turbines
       (L2441-L2449). Each lets something exceed the limit; none lowers it for the pod.
     fingerprint: c8a8252cf514a236
+  "50.04.dimensional.txt#50.04.001-7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Lake Oswego R-5 lot coverage. The pod (quadplex or townhouse) is
+      covered by the height-banded table in (a); the 50% in (c) is for "all other structures"
+      only. Lake Oswego is also eligible:false.
+      or/clackamas/lake-oswego/50.04.dimensional.txt#L886,L902
+    fingerprint: 7a51777d10307c24
 crossrefs:
   "50.02.002.2": >-
     How a lot with two zonings is read: "If lot has multiple zones, e.g., R-0/EC, see LOC
