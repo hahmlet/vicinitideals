@@ -2041,19 +2041,15 @@ readings:
     fingerprint: bebc7058db46cda3
   "33.110.202.txt#33.110.202":
     queue: nofield
-    outcome: need_a_field
+    outcome: design
     note: >-
-      oldcards-pdx (2026-12-04): When a primary structure may be built on a lot. In RF through R5
-      a lot of record must be 36 ft wide (Table 110-3, 33.110.202.txt#L28-L32) unless it qualifies
-      through its history: created after July 26, 1979, no common ownership with a neighbour since
-      then, or a platted lot clear of environmental overlay, flood area and 25% slope (L8-L20).
-      The area half equals Table 610-2 and Table 110-7 (R7 4,200, R5 3,000;
-      33.610.200.txt#L21-L72), already held. The 36 ft width is not held: portland.yaml#L700-L702
-      calls it 'a live gap'. It can bind in R7 and R5, where the pod needs 35 ft (25 ft plus two 5
-      ft side setbacks; portland.yaml#L4101). The earlier note calling Table 110-3 a land division
-      standard (portland.yaml#L406-L407) misreads the heading. R2.5's 1,500 sq ft (L35) is held.
-      L15 is an adjustment, not taken (2026-10-02-no-variances).
-    fingerprint: 9988cda690f4e744
+      oldcards-pdx (2026-12-04), re-ruled after the encode: Table 110-3's 36 ft width for RF
+      through R5 (33.110.202.txt#L25,L28-L32) is now held as min_lot_width_ft 36 on R20, R10, R7
+      and R5 with lot_of_record_relief lot_width and condition adjoining_ownership (C.1, C.3,
+      C.4.b at L8, L12-L19), so a lot under 36 ft is YELLOW on MEASURE-LOT-OF-RECORD. The one line
+      left, L35, is R2.5's 1,500 sq ft, already held as R2.5 min_lot_sqft 1500. No outcome fits a
+      held line on this queue; nothing is left to read.
+    fingerprint: 3e6f8027f2a30e22
   "33.110.050.txt#33.110.050":
     queue: nofield
     outcome: other_stage
@@ -2631,18 +2627,15 @@ readings:
     fingerprint: 22e2037dcd16cbdd
   "33.140.240.txt#33.140.240":
     queue: nofield
-    outcome: need_a_field
+    outcome: design
     note: >-
-      oldcards-pdx (2026-12-04): Pedestrian standards for all development in EG1, EG2 and EX
-      except houses, attached houses and duplexes (33.140.240.txt#L6); the pod on one lot is a
-      fourplex in EX, so it reaches. The route ratios, tree allowance, street exemption and
-      bollard spacing (#L13,L21,L27,L37) are layout details. But #L31 requires the on-site system
-      to be hard-surfaced and at least 6 ft wide, connecting all main entrances to the parking
-      area (#L29), and separated by a curb or barrier where it runs beside a drive lane (#L35):
-      ground the pod's front-door-to-rear-court path must take. Grep of portland.yaml, its
-      footnotes, flags.yaml and flats code finds no walkway hold for Portland; the earlier reading
-      only saw the ratio (portland.yaml#L1465-L1472).
-    fingerprint: 1723b3f621f0bd58
+      oldcards-pdx (2026-12-04), re-ruled after the encode: the 6 ft walkway that binds the pod in
+      EX (33.140.240.txt#L6,L29,L31,L35) is now held as EX driveway_walkway_ft 6. The lines left
+      are layout: the route may run 20 ft or 120 percent past the straight line (L13), 200 percent
+      around a kept tree (L21), no second connection where half the facade is within 10 ft of the
+      street (L27), and bollards 5 ft apart (L37). None takes ground the 6 ft walk does not
+      already take.
+    fingerprint: e4453cbc4789b8c8
   "33.140.242.txt#33.140.242":
     queue: nofield
     outcome: other_building
@@ -6629,6 +6622,27 @@ zones:
         - reduce_pct: 10
           when: [adjustment]
           quote: "or/multnomah/portland/33.110/33.110.265.txt#L50-L53"
+    min_lot_width_ft:
+      # PCC 33.110.202 Table 110-3, row "RF through R5 Zones" (oldcards-pdx,
+      # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
+      # 110-7's (min_lot_sqft above), so only the width is new here. Measured
+      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
+      # single-dwelling zones is not built (it can only read narrower).
+      value: 36
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership
+      # with an abutting lot since then) and C.4.b (a platted lot clear of the
+      # E, River E and v overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36
+      # ft is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only:
+      # Table 110-7's area stays (flats/tests/test_lot_of_record.py LEFT).
+      value: lot_width
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L8,L12-L19,L21"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L12"
     coverage_curve:
       value:
       - [0, 0, 50]
@@ -6792,6 +6806,27 @@ zones:
         - reduce_pct: 10
           when: [adjustment]
           quote: "or/multnomah/portland/33.110/33.110.265.txt#L50-L53"
+    min_lot_width_ft:
+      # PCC 33.110.202 Table 110-3, row "RF through R5 Zones" (oldcards-pdx,
+      # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
+      # 110-7's (min_lot_sqft above), so only the width is new here. Measured
+      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
+      # single-dwelling zones is not built (it can only read narrower).
+      value: 36
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership
+      # with an abutting lot since then) and C.4.b (a platted lot clear of the
+      # E, River E and v overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36
+      # ft is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only:
+      # Table 110-7's area stays (flats/tests/test_lot_of_record.py LEFT).
+      value: lot_width
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L8,L12-L19,L21"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L12"
     coverage_curve:
       value:
       - [0, 0, 50]
@@ -7020,6 +7055,27 @@ zones:
         - reduce_pct: 10
           when: [adjustment]
           quote: "or/multnomah/portland/33.110/33.110.265.txt#L50-L53"
+    min_lot_width_ft:
+      # PCC 33.110.202 Table 110-3, row "RF through R5 Zones" (oldcards-pdx,
+      # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
+      # 110-7's (min_lot_sqft above), so only the width is new here. Measured
+      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
+      # single-dwelling zones is not built (it can only read narrower).
+      value: 36
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership
+      # with an abutting lot since then) and C.4.b (a platted lot clear of the
+      # E, River E and v overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36
+      # ft is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only:
+      # Table 110-7's area stays (flats/tests/test_lot_of_record.py LEFT).
+      value: lot_width
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L8,L12-L19,L21"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L12"
     coverage_curve:
       value:
       - [0, 0, 50]
@@ -7256,6 +7312,27 @@ zones:
         - reduce_pct: 10
           when: [adjustment]
           quote: "or/multnomah/portland/33.110/33.110.265.txt#L50-L53"
+    min_lot_width_ft:
+      # PCC 33.110.202 Table 110-3, row "RF through R5 Zones" (oldcards-pdx,
+      # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
+      # 110-7's (min_lot_sqft above), so only the width is new here. Measured
+      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
+      # single-dwelling zones is not built (it can only read narrower).
+      value: 36
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership
+      # with an abutting lot since then) and C.4.b (a platted lot clear of the
+      # E, River E and v overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36
+      # ft is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only:
+      # Table 110-7's area stays (flats/tests/test_lot_of_record.py LEFT).
+      value: lot_width
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L8,L12-L19,L21"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/portland/33.110/33.110.202.txt#L12"
     coverage_curve:
       value:
       - [0, 0, 50]
@@ -11481,6 +11558,15 @@ zones:
         - value: 0
           when: [abuts_nonresidential_zone]
           quote: "or/multnomah/portland/33.140/33.140.210.txt#L28,L40-L41"
+    driveway_walkway_ft:
+      # PCC 33.140.240.B (oldcards-pdx, 2026-12-04): in EX every development
+      # but houses, attached houses and duplexes needs an on-site pedestrian
+      # system connecting all main entrances to the parking area, "at least 6
+      # feet wide" and kept apart from an auto travel lane by a curb, bollards
+      # or a raised path. The CM zones' 3 ft path for four homes and their
+      # path-in-the-drive-lane allowance (33.130.240) have no EX twin.
+      value: 6
+      quote: "or/multnomah/portland/33.140/33.140.240.txt#L6,L29,L31,L35"
     max_height_ft:
       value: 65
       quote: "or/multnomah/portland/33.140/33.140.210.txt#L28,L35"

@@ -255,12 +255,15 @@ CONDITIONAL = [
     # route does not lift 33.120.206's 90 ft site frontage (flats/pdx-map-120, FOLLOWUPS 68).
     ("or/multnomah/portland", ["RM1", "RM2", "RM3", "RM4"], "lot_area_width_depth", "adjoining_ownership"),
     ("or/multnomah/portland", ["RMP", "RX"], "lot_standards", "adjoining_ownership"),
+    # 2026-12-04 (oldcards-pdx): 33.110.202 Table 110-3's 36 ft width, lifted by C.1/C.3/C.4.b.
+    ("or/multnomah/portland", ["R20", "R10", "R7", "R5"], "lot_width", "adjoining_ownership"),
     ("or/multnomah/_unincorporated", ["LR5", "LR7", "LR10", "MR4"], "lot_area_frontage", "creation_date"),
 ]
 #: Read and left: the code's words reach no four-unit building on an existing lot.
 LEFT = [
     ("or/washington/hillsboro", "SCR-OTC"),  # 12.62.300 A.1 is dated and bars the pod
-    ("or/multnomah/portland", "R5"),  # the row is Table 110-7's, not Table 110-3's
+    # 2026-12-04 (oldcards-pdx): Portland R5 left this list. Table 110-7's area row still
+    # carries no relief; Table 110-3's 36 ft width now does (CONDITIONAL, lot_width only).
     ("or/multnomah/_unincorporated", "R5"),  # the same copy
     ("or/clackamas/west-linn", "R-7"),  # 68.040 A.4 asks a variance; 2026-10-02-no-variances
     ("or/clackamas/wilsonville", "R"),  # 4.192 .01-.02 keeps the lot size and standards
