@@ -2049,8 +2049,6 @@ or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/19.505/19.505.3.t
 or/clackamas/milwaukie,unread,open_space_min_pct,or/clackamas/milwaukie/19.505/19.505.3.txt,139,19.505.3,1,b. The minimum dimension for any common open space shall be 20 ft.
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/19.505/19.505.3.txt,142,19.505.3,1,"d. If a development includes a children's play area, the play area shall be located such that it is visible from at least 50% of the abutting units."
 or/clackamas/milwaukie,unread,max_units,or/clackamas/milwaukie/19.505/19.505.3.txt,164,19.505.3,1,c. All garages that are part of the same structure that contains dwelling units shall be located at least 4 ft behind the front building façade.
-or/clackamas/milwaukie,unread,min_frontage_ft,or/clackamas/milwaukie/19.505/19.505.3.txt,172,19.505.3,1,"c. For sites not on an arterial street, at least 50% of a site's street frontage, excluding driveways, shall be occupied by buildings that are located no further than 10 ft from the required setback l"
-or/clackamas/milwaukie,unread,min_frontage_ft,or/clackamas/milwaukie/19.505/19.505.3.txt,173,19.505.3,1,"d. For sites on an arterial street, at least 50% of a site's street frontage, excluding driveways, shall be occupied by buildings that are located no further than 20 ft from the required setback line."
 or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/19.505/19.505.3.txt,222,19.505.3,1,Landscaping used for screening must attain the 6 ft height within 24 months of planting.
 or/clackamas/milwaukie,unread,open_space_min_pct,or/clackamas/milwaukie/19.505/19.505.3.txt,277,19.505.3,1,a. At least 70% of the street or common open space frontage shall be visible from the following areas on 1 or more dwelling units: a front door; a ground-floor window (except a garage window); or a se
 or/clackamas/milwaukie,unread,open_space_min_pct,or/clackamas/milwaukie/19.505/19.505.3.txt,278,19.505.3,1,b. All outdoor common open spaces and streets shall be visible from 50% of the units that face it.
@@ -2109,7 +2107,6 @@ or/clackamas/milwaukie,unread,parking_min_per_unit,or/clackamas/milwaukie/19.606
 or/clackamas/milwaukie,unread,parking_min_per_unit,or/clackamas/milwaukie/19.606/19.606.4.txt,16,19.606.4,1,"Calculating the 1/4-acre threshold (10,890 sq ft) is based on the cumulative area measured around the perimeter of all new off-street parking spaces, vehicle maneuvering lanes, vehicle maneuvering are"
 or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/19.606/19.606.4.txt,97,19.606.4,1,Preserved trees used to meet this standard must be at least 2 ft in diameter at breast height if deciduous and at least 5 ft tall if coniferous.
 or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/19.606/19.606.4.txt,106,19.606.4,1,The canopy of preserved trees that are isolated and at least 12 ft in diameter at breast height can count toward the canopy coverage standard.
-or/clackamas/milwaukie,unread,parking_min_per_unit,or/clackamas/milwaukie/19.607/19.607.1.txt,69,19.607.1,1,Uncovered parking spaces and maneuvering areas cannot exceed 30% of the required street side yard area.
 or/clackamas/milwaukie,unread,max_height_ft,or/clackamas/milwaukie/19.608/19.608.3.txt,5,19.608.3,1,"Loading spaces shall be at least 35 ft long and 10 ft wide, and shall have a height clearance of at least 13 ft."
 or/clackamas/milwaukie,unread,parking_min_per_unit,or/clackamas/milwaukie/19.609/19.609.4.txt,79,19.609.4,1,"If providing more than one bicycle parking space through a triangle locker layout, a 2 ft wide door must be provided on each side of the locker."
 or/clackamas/milwaukie,unread,parking_min_per_unit,or/clackamas/milwaukie/19.609/19.609.4.txt,122,19.609.4,1,Up to 50% of long-term bicycle parking spaces may be provided within a residential dwelling unit if they meet the following requirements:
@@ -5095,7 +5092,6 @@ or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,112,33.110.050,1,"more than 25,000 square feet of net building area to a site, the neighborhood contact"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,136,33.110.100,1,"to 3,500 square feet of the total net building area on the site can be in a Group Living"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,137,33.110.100,1,"Use. More than 3,500 square feet of net building area in Group Living is a conditional"
-or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,376,33.110.202,1,Lot 36 feet wide and
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,382,33.110.202,1,"Lot 1500 sq. ft. [1, 4]"
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,417,33.110.205,1,"5,000 square feet or larger in total site area."
 or/multnomah/_unincorporated,unfielded,,or/multnomah/_unincorporated/33.110.txt,487,33.110,1,"R20 zones, the maximum FAR only applies to lots that are less than 10,000 square feet in"
@@ -6138,8 +6134,6 @@ or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0130.txt,168,4.0130,1,"
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0130.txt,171,4.0130,1,All Districts 10 ft. 8 ft. 20 ft. 10 ft. NA NA 8 ft. 8 ft. 20 ft. 15 ft. 15 ft.
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0132.txt,7,4.0132,1,"a. For an adjacent lot, the yard abutting the 6-inch side shall be a minimum of 6 feet."
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0132.txt,9,4.0132,1,"When the zero -lot line cannot be employed, the structure shall be a minimum of 5 feet from the interior side yard property boundary."
-or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0136.txt,8,4.0136,1,a. Front and side: 10 feet.
-or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0136.txt,9,4.0136,1,b. Rear with no alley: 10 feet.
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0136.txt,15,4.0136,1,c. Structures with pitched roofs not listed in (b) of this subsection where the pitch is equal to or greater than 1 foot for each 4 feet of horizontal distance: 30 feet.
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0136.txt,32,4.0136,1,The maximum driveway length is subject to requirements of the Oregon Fire Code and shall not exceed 150 feet.
 or/multnomah/gresham,unfielded,,or/multnomah/gresham/4/4.0137.txt,15,4.0137,1,Lot depth (interior and corner lots): 100 feet
@@ -7440,7 +7434,6 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.050.txt,7,3
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.050.txt,14,33.110.050,1,"When the proposed development will add more than 25,000 square feet of net building area to a site, the neighborhood contact steps of 33.705.020.B., Neighborhood contact II, are required."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.100.txt,13,33.110.100,1,"Up to 3,500 square feet of the total net building area on the site can be in a Group Living Use."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.100.txt,14,33.110.100,1,"More than 3,500 square feet of net building area in Group Living is a conditional use."
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.202.txt,29,33.110.202,1,Lot 36 feet wide and
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.202.txt,35,33.110.202,1,"Lot 1500 sq. ft. [1, 4] Adjusted Lot"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.210.txt,12,33.110.210,1,"In the R10 and R20 zones, the maximum FAR only applies to lots that are less than 10,000 square feet in area."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.110/33.110.210.txt,18,33.110.210,1,1. Maximum FAR does not apply to one alteration or addition of up to 250 square feet when the alteration or addition is to a primary structure that received final inspection at least 5 years ago.
@@ -7804,7 +7797,6 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.235.txt,12,
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.240.txt,13,33.140.240,2,"The connection may not be more than 20 feet longer or 120 percent of the straight line distance, whichever is less."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.240.txt,21,33.140.240,1,"being met, the connection may be up to 200 percent of the straight line distance."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.240.txt,27,33.140.240,1,"However, if at least 50 percent of a street facing facade is within 10 feet of the street, no connection is required to that street."
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.240.txt,31,33.140.240,1,"a. The circulation system must be hard-surfaced, and be at least 6 feet wide."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.240.txt,37,33.140.240,1,Bollard spacing must be no further apart than 5 feet on center.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.242.txt,11,33.140.242,1,The ground floor is the lowest floor of the building that is within four feet of the adjacent transit street grade.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.242.txt,13,33.140.242,1,1. Be within 25 feet of the transit street;
@@ -9255,7 +9247,6 @@ or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/24.70.txt,209,2
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/24.70.txt,235,24.70.100,1,3 3. No existing slope faces that have a slope face steeper than 10 horizontal to 1 vertical have a vertical height in excess of 10 feet.
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.100/33.100.200.txt,5,33.100.200,1,"Except as specified in paragraph A.3., buildings must be set back from all property lines a minimum of 1 foot for each foot of building height."
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.100/33.100.200.txt,19,33.100.200,1,Buildings must be set back from all property lines a minimum of 1 foot for each foot of building height.
-or/multnomah/portland,unread,min_lot_sqft,or/multnomah/portland/33.110/33.110.202.txt,15,33.110.202,2,"Until January 2, 2032, adjustments to reduce the minimum lot size requirements by up to 10 percent may be requested."
 or/multnomah/portland,unread,max_units,or/multnomah/portland/33.110/33.110.210.txt,23,33.110.210,1,The maximum FAR for lots that provide at least one dwelling unit that is affordable to those earning no more than 60 percent of the area median family income or an affordability level established by T
 or/multnomah/portland,unread,max_units,or/multnomah/portland/33.110/33.110.210.txt,31,33.110.210,1,"To qualify for this maximum FAR with bonus, an additional dwelling unit must be added to the site, and no more than 25 percent of the existing street-facing façade of the existing primary residential "
 or/multnomah/portland,unread,max_height_ft,or/multnomah/portland/33.110/33.110.215.txt,15,33.110.215,1,"1. Chimneys, vents, flag poles, satellite receiving dishes and other similar items with a width, depth, or diameter of 3 feet or less may extend above the height limit, as long as they are attached to"
@@ -9852,7 +9843,6 @@ or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,64
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,80,7.040,1,b. All property lines within 250 feet of the proposed development.
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,86,7.040,1,"more than 1""=100'. For a subdivision, one (1) copy of a scaled drawing of the proposed"
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,110,7,1,parcels within 500 feet of the proposed land division property line. The City may
-or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,202,7.050,1,"fenced, or screened easement, at least ten (10) feet wide, shall be provided across"
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,231,7.050,1,hard surface pavement with a minimum width of: Twenty (20) feet when
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,232,7.050,1,accommodating two (2) way traffic; or ten (10) feet when accommodating one
 or/multnomah/troutdale,unfielded,,or/multnomah/troutdale/7.land-divisions.txt,236,7.050,1,frontage of fifteen (15) feet for its accessway. The following dimensional require-
@@ -12371,8 +12361,6 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/edm.210.21.driveways.
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.210.21.driveways.txt,208,210.21,1,course over subgrade compacted to 95 percent AASHTO T-99. 3/4 inch – 0 inch
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.210.21.driveways.txt,216,210.21,1,crushed rock aggregate base course over subgrade compacted to 95 percent AASHTO
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,30,,1,1:12 (8.33%)
-or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,43,,2,MAX 15%
-or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,44,,2,MAX 12%
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,46,,1,"4'-0"" MIN"
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,47,,2,2% SIDEWALK
 or/washington/beaverton,unfielded,,or/washington/beaverton/edm.sd.211.residential-driveway.txt,62,,1,3'
@@ -12962,7 +12950,6 @@ or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.450.txt,4
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.550.txt,50,12.21.550,1,% to dwelling 10 feet on 1 frontage;
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.550.txt,51,12.21.550,1,15 feet on the other
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.650.txt,15,12.21.650,1,"Structure 7,199 sq. ft."
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.650.txt,62,12.21.650,1,% along Street or Alley 5 feet
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.750.txt,66,12.21.750,1,or 19 feet or more
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.750.txt,78,12.21.750,1,• Front Yard 10 feet
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.21/12.21.750.txt,87,12.21.750,1,"< 800 ft. from LRT Station 2 stories or 25 feet, whichever is less"
@@ -13003,7 +12990,6 @@ or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.260.txt,2
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.260.txt,30,12.23.260,1,Minimum Landscaping 15% See Section 12.50.220.
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.450.txt,7,12.23.450,1,"Multi-story commercial buildings or mixed-use commercial/residential buildings are permitted with a footprint up to 20,000 square feet."
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.450.txt,12,12.23.450,1,"Commercial uses in a mixed-use building shall occupy at least 5,000 square feet of the ground floor."
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.460.txt,55,12.23.460,1,Residential 5 feet (none on alleys)
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.550.txt,7,12.23.550,1,"Commercial uses in a mixed-use building shall occupy at least 5,000 square feet of the ground floor."
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.23/12.23.560.txt,47,12.23.560,1,Commercial 20 feet
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.24/12.24.030.txt,46,12.24.030,1,"For example, if 70% of the GFA on a single development parcel would be developed as residential and 30% as non-residential, the development would be required to meet at least"
@@ -13342,8 +13328,6 @@ or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.350.txt,5
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.350.txt,63,12.50.350,1,"To meet this standard, the top deck of the structured parking within 50 feet of such streets or station shall not be more than 3½ feet above the adjoining sidewalk and must be functionally incorporate"
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,74,12.50.360,1,"a. Coverage. A minimum of 70% of all required parking lot landscaped areas, including required planting strips and planting bays, shall be planted with trees or shrubs and continuous ground cover cons"
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,90,12.50.360,1,Along an arterial street right-of-way 6 feet
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,101,12.50.360,1,"At least one 2½ feet caliper street tree shall be planted in protected islands at the end of each parking row, and at intervals 100 feet or less within the parking rows."
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,102,12.50.360,1,"Planting islands shall be at least 5 feet wide, with a minimum area of 190 square feet in a double loaded parking row or 95 square feet in a single loaded parking row."
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,107,12.50.360,1,"If compliance with the standard of this section would require that the area of interior parking lot landscaping exceed 10% of the total area of the surface parking lot, the area of required landscapin"
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.360.txt,113,12.50.360,1,Developments shall provide either trees along driveways or a minimum of 30% tree canopy coverage over new parking areas at tree maturity but no more than 15 years after planting.
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.410.txt,14,12.50.410,1,"c. Expansions of pre-existing commercial, industrial or institutional uses which are less than 50% of the existing net floor area or 3,000 square feet, whichever is less."
@@ -14965,7 +14949,6 @@ or/washington/tigard,unread,parking_min_per_unit,or/washington/tigard/18.410/18.
 or/washington/tigard,unread,max_height_ft,or/washington/tigard/18.410/18.410.040.txt,8,18.410.040,1,"Where the interior floor level prohibits such placement, the sill may be raised to allow it to be no more than two feet above finished floor wall up to a maximum sill height of six feet above grade."
 or/washington/tigard,unread,parking_min_per_unit,or/washington/tigard/18.410/18.410.050.txt,27,18.410.050,1,Bicycle parking spaces must be at least two and one-half feet in width and six feet in length and have an access aisle between each row of spaces that is at least five feet in width.
 or/washington/tigard,unread,parking_min_per_unit,or/washington/tigard/18.410/18.410.050.txt,28,18.410.050,1,Covered bicycle parking must provide a vertical clearance of seven feet; and
-or/washington/tigard,unread,max_height_ft,or/washington/tigard/18.620/18.620.040.txt,37,18.620.040,1,"Minimum building height: Except for theaters and cinemas, which can be one story, 20 feet."
 or/washington/tigard,unread,max_height_ft,or/washington/tigard/18.620/18.620.050.txt,12,18.620.050,1,The maximum height limit for all signs except wall signs is 10 feet.
 or/washington/tigard,unread,min_frontage_ft,or/washington/tigard/18.620/18.620.070.txt,20,18.620.070,1,Building placement. Buildings must occupy a minimum of 50% of arterial and collector street frontages.
 or/washington/tigard,unread,setback_front_ft,or/washington/tigard/18.620/18.620.070.txt,30,18.620.070,1,"For setbacks greater than zero feet, landscaping, an arcade, or a hard-surfaced expansion of the sidewalk must be provided between a structure and a public street or accessway."

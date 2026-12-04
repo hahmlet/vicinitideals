@@ -1344,9 +1344,12 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: ownership) others ask.
     # 94 -> 95 and 43 -> 44 on 2026-11-08 (FOLLOWUPS 155): Portland CI1 on its
     # RICAP 11 block takes RM1's lot-of-record relief and condition.
-    "lot_of_record_relief": 95,
+    # 95 -> 103 and 44 -> 52 on 2026-12-04 (rel17 round 2): 33.110.202 Table 110-3's
+    # 36 ft width lifted by C.1/C.3/C.4.b on R20/R10/R7/R5, Portland (oldcards-pdx)
+    # and the county pockets' copy (oldcards-mult).
+    "lot_of_record_relief": 103,
     "lot_of_record_floor_sqft": 14,
-    "lot_of_record_condition": 44,
+    "lot_of_record_condition": 52,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.
@@ -1441,7 +1444,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: test). FLATS-only standards with no quadfit column:
     #: flats/cards-wash -- King City KTTC, KTBB, KTC, KTRC walkway beside the drive,
     #: 5 ft (16.114.120 H.1-H.3).
-    "driveway_walkway_ft": 4,
+    #: 2026-12-04 (oldcards-pdx, rel17 round 2): Portland EX, 6 ft path from the
+    #: main entrances to parking (33.140.240.B). 4 -> 5.
+    "driveway_walkway_ft": 5,
     #: flats/cards-wash -- Washington County TO:R24-40, TO:R40-80, TO:BUS, parking 5 ft
     #: off the building (CDC 431-6.1 B(2)).
     "parking_building_buffer_ft": 3,

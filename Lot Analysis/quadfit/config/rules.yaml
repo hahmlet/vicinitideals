@@ -109,6 +109,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 12000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -125,6 +128,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 6000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -141,6 +147,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 4200
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -157,6 +166,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 3000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1658,6 +1670,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 6000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered pockets); 33.418"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1674,6 +1689,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 12000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Dunthorpe-Riverdale is largely R20); 33.418"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1748,6 +1766,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 4200
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1823,6 +1844,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 3000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered pockets); 33.110.205"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
         confidence: needs_verification
