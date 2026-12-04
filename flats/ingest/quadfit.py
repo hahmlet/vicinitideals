@@ -8666,8 +8666,20 @@ def foundation_checked(
 
         cur = placed(first, None)
         answer = first if cur is first else foundation_cap.reconciled(first, cur)
-        out.append(_other_stair_fixes(first, cur, answer, placed))
+        answer = _other_stair_fixes(first, cur, answer, placed)
+        # Ground not read or not sorted: the steps are read at the pile floor
+        # (:func:`flats.ingest.foundation_cap.facts_for`). Where they had room
+        # at the slab's on the first placement, the unread class decides, so
+        # the lot is held YELLOW, not RED on the steps.
+        if _stair_red(answer) and not _red_first(first) and foundation_cap.slab_room(first):
+            answer = foundation_cap.unread_held(first)
+        out.append(answer)
     return out
+
+
+def _red_first(x: Screened) -> bool:
+    """Whether either view of ``x`` reads RED."""
+    return x.signed.colour is flag_plan.Colour.red or x.screening.colour is flag_plan.Colour.red
 
 
 #: Stair-room passes re-run on another court fix, at most, per lot: the
