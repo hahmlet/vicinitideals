@@ -712,6 +712,28 @@ RULINGS: dict[str, dict[str, str]] = {
             "the premises through design review under 39.8450 (#L157-L160). "
             "The county publishes no layer for it, so no lot is matched to it."
         ),
+        # 2026-12-03 (mult-ch39-xref), surfaced when Part 9 was stored and cut.
+        "DIVISIONS": (
+            "not-a-zone: a heading word, the wrapped second line of 'CATEGORY "
+            "1 LAND DIVISIONS.' and its three siblings (39/39.9035.txt#L2) and "
+            "of the part title '9.D - LAND DIVISIONS' (39/39.9300.txt#L10)."
+        ),
+        "DIVIDED": (
+            "not-a-zone: a heading word, the last line of '39.9700 LEGALIZATION "
+            "OF LOTS AND PARCELS THAT WERE PREVIOUSLY UNLAWFULLY DIVIDED.' "
+            "(39/39.9700.txt#L4) and of the 9.G part title (39/39.9650.txt#L30)."
+        ),
+        "MUF-20": (
+            "not-a-zone: a former district, named only for the dates in "
+            "39.9700(A)(1)(c) on which a lot divided under it may be legalized "
+            "(39/39.9700.txt#L28-L33). The forest zone on today's map is "
+            "MUF-19, encoded as MUF19; no lot carries MUF-20."
+        ),
+        "MUF-38": (
+            "not-a-zone: a former district, named with MUF-19 for the dates in "
+            "39.9700(A)(1)(c) (39/39.9700.txt#L34-L39). No lot carries it; "
+            "the forest zone on today's map is MUF-19, encoded as MUF19."
+        ),
     },
     "or/multnomah/troutdale": {
         # 2026-10-24, surfaced when the TDC was cut into readable sections.
