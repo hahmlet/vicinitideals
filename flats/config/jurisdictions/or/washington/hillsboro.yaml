@@ -58,6 +58,347 @@ readings:
       loosening. Bicycle parking is not a modelled placement standard (no bicycle field in
       hillsboro.yaml). New word-number lines L3 as triaged in missed_reading_2026_11_30.
     fingerprint: 7a2493269db51a0a
+  "12.21.030.txt#12.21.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.21.030 explains how the subchapter is organised;
+      "approximately 80%" describes how densities are derived, the real figures sit in each zone
+      table and 12.50.120 (held, hillsboro.yaml#L359-L362, min_density_du_per_acre per zone);
+      or/washington/hillsboro/12.21/12.21.030.txt#L28-L33
+    fingerprint: 31c9359038bf8bf7
+  "12.22.030.txt#12.22.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.22.030 organisation of the multi-dwelling subchapter;
+      the 80 percent sentence describes how zone densities were set, the operative figures are in
+      zone tables and 12.50.120 (held per zone, hillsboro.yaml#L359-L362);
+      or/washington/hillsboro/12.22/12.22.030.txt#L31-L35
+    fingerprint: 586ebfe7fbf25956
+  "12.23.030.txt#12.23.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.23.030 organisation of the commercial subchapter; the
+      80 percent sentence explains how densities were derived, operative figures are in zone
+      tables and 12.50.120 (hillsboro.yaml#L359-L362);
+      or/washington/hillsboro/12.23/12.23.030.txt#L31-L35
+    fingerprint: 70036161f553d075
+  "12.24.030.txt#12.24.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.24.030 G.4.d prorates minimum density and FAR in the UC
+      zones when one parcel mixes residential and non-residential floor area; the pod is all
+      residential, so G.4.c applies the plain residential minimum (noted in
+      hillsboro.yaml#L3632-L3640); or/washington/hillsboro/12.24/12.24.030.txt#L40-L47
+    fingerprint: 5c2ee644550502c7
+  "12.26.140.txt#12.26.140":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.26.140 accessory uses in the institutional/commercial
+      zones; the 25 percent limit caps RV camping area approved through a PUD, not a residential
+      building; or/washington/hillsboro/12.26/12.26.140.txt#L4-L6
+    fingerprint: 1273dc18886b7ce8
+  "12.27.110.txt#12.27.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro Regulatory Floodplain Overlay applicability; "1% annual
+      chance" names the FEMA flood area, no placement figure; flood is not customised (ruling
+      2026-10-06-fema-fringe-stays-yellow) and floodplain is only a net-area deduction
+      (hillsboro.yaml#L919 may_less); or/washington/hillsboro/12.27/12.27.110.txt#L3
+    fingerprint: 05a2e55cc830da6d
+  "12.27.115.txt#12.27.115":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.115 floodplain administrator duties and Table
+      12.27.115-1 of FEMA map-revision filings (CLOMR/LOMR); a filing procedure, flood not
+      customised (ruling 2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.27/12.27.115.txt#L45-L56
+    fingerprint: 38699837a5575d03
+  "12.27.130.txt#12.27.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.130 general flood construction standards on RFO
+      properties (500-year line for critical facilities, tanks 1 ft above BFE); building-permit
+      flood detail, not customised (ruling 2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.27/12.27.130.txt#L2-L25
+    fingerprint: 429c2731cfe20ba5
+  "12.27.640.txt#12.27.640":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.640 Industrial Sanctuary (SID) overlay: staged
+      division of industrial land around 30-acre lots, under I-P standards; land division of
+      industrial land, not the pod; or/washington/hillsboro/12.27/12.27.640.txt#L3-L23
+    fingerprint: 0b0f707071762af7
+  "12.40.190.txt#12.40.190":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.40.190 manufactured dwellings placed on individual
+      lots; the floodplain bar is for a manufactured dwelling, which the pod is not (a 4-unit
+      attached building, not a mobile/manufactured home);
+      or/washington/hillsboro/12.40/12.40.190.txt#L1-L8
+    fingerprint: b82889f3444852bf
+  "12.50.030.txt#12.50.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.030 general applicability of the site standards; the
+      500 sq ft figure exempts minor alterations of existing sites, while new construction like
+      the pod is not exempt; or/washington/hillsboro/12.50/12.50.030.txt#L8-L18
+    fingerprint: 7ca7800816dcbf2d
+  "12.50.150.txt#12.50.150":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.150 FAR measurement; the lines are net-area credits
+      for non-residential FAR and exceptions for phased developments, all loosenings on
+      non-residential or phased projects; or/washington/hillsboro/12.50/12.50.150.txt#L15-L30
+    fingerprint: 501651eff58d1e34
+  "12.50.310.txt#12.50.310":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.310 parking applicability; the 50 percent / 3,000 sq
+      ft figure is the trigger for an expansion of an existing building, while the pod is new
+      construction (B.2.a); Hillsboro sets no parking minimum (L4);
+      or/washington/hillsboro/12.50/12.50.310.txt#L4-L11
+    fingerprint: 15a22c18d95926d1
+  "12.64.020.txt#12.64.020":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.020 AmberGlen applicability table, which old or new
+      code applies to expansions of buildings existing in 2012 by share of GFA; the pod is new
+      construction under current CDC standards;
+      or/washington/hillsboro/12.64/12.64.020.txt#L12-L40
+    fingerprint: 3346eb8cfbda4d32
+  "12.64.120.txt#12.64.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.120 AmberGlen exceptions to minimum non-residential
+      FAR for redeveloping under-built non-residential lots; the pod is residential and the rule
+      is a loosening; or/washington/hillsboro/12.64/12.64.120.txt#L3-L12
+    fingerprint: 08863581b567cf04
+  "12.64.310.txt#12.64.310":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.310 AmberGlen parking applicability; the 20 percent
+      figure triggers the section for expansions of existing structures (new construction already
+      covered by A.1); not a dimension on the pod;
+      or/washington/hillsboro/12.64/12.64.310.txt#L2-L5
+    fingerprint: 476e6867d62e5e3e
+  "12.64.330.txt#12.64.330":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.330 AmberGlen parking adjustments; the 75 percent
+      reduction is for bicycle parking above 50 spaces, which a 4-unit building never requires;
+      ledger's parking_min_per_unit guess is wrong;
+      or/washington/hillsboro/12.64/12.64.330.txt#L5-L6
+    fingerprint: 946c3afee2e0f55f
+  "12.64.520.txt#12.64.520":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.520 AmberGlen applicability of 12.64.500 to
+      development and to expansions over 20 percent of existing GFA; the figure is an expansion
+      trigger, new construction is already covered by A;
+      or/washington/hillsboro/12.64/12.64.520.txt#L2-L4
+    fingerprint: 6b2ad3abf09cd63a
+  "12.64.820.txt#12.64.820":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.820 AmberGlen applicability of 12.64.800 to new
+      development and to expansions of 2012 structures over 20 percent of GFA; the figure is an
+      expansion trigger only; or/washington/hillsboro/12.64/12.64.820.txt#L2-L7
+    fingerprint: ad83d2b7ea6ca47f
+  "12.64.920.txt#12.64.920":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.920 AmberGlen public-benefit adjustments (Type II):
+      lower minimum density or higher maximum parking for mixed use, affordability, LEED, public
+      art; all loosenings by adjustment, not credited (2026-10-02-no-variances);
+      or/washington/hillsboro/12.64/12.64.920.txt#L2-L52
+    fingerprint: d506666356746fd1
+  "12.64.940.txt#12.64.940":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.940 AmberGlen mixed-income bonus: a 20 percent cut
+      in minimum density for an affordability set-aside, a loosening granted by adjustment (not
+      credited, 2026-10-02-no-variances); ledger's max_units guess is wrong;
+      or/washington/hillsboro/12.64/12.64.940.txt#L2-L3
+    fingerprint: ae4fb6e87c4c57ec
+  "12.64.950.txt#12.64.950":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.950 AmberGlen green-building bonus: 10/20 percent
+      cut in minimum density or rise in maximum parking for LEED Gold/Platinum, a loosening by
+      adjustment (2026-10-02-no-variances); or/washington/hillsboro/12.64/12.64.950.txt#L2-L4
+    fingerprint: 6568069d55f219b9
+  "12.64.960.txt#12.64.960":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.960 AmberGlen public-art bonus: 10 percent cut in
+      minimum density or rise in maximum parking for art worth 1 percent of hard costs, a
+      loosening by adjustment (2026-10-02-no-variances);
+      or/washington/hillsboro/12.64/12.64.960.txt#L2-L4
+    fingerprint: 0809078a174d8dec
+  "12.65.220.txt#12.65.220":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      new-cards (2026-12-04): South Hillsboro landscaping: in developments subject to Development
+      Review at least 15 percent of the lot must be landscaped. Middle housing in R zones and MR-1
+      is exempt from DR (12.80.040.txt#L23), but a quadplex in MR-2, MR-3 or MU-VTC appears not,
+      and hillsboro.yaml holds no landscaping figure (grep "landscap": 0 hits). Masked today:
+      every South Hillsboro lot is RED for the parking court
+      (2026-11-28-hillsboro-pud-parking-court-red). D.1 35 ft railroad setback (L17) also unheld;
+      or/washington/hillsboro/12.65/12.65.220.txt#L9-L10
+    fingerprint: 06a1d42358c3f117
+  "12.65.360.txt#12.65.360":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): South Hillsboro parking-lot design extras apply only to parking lots
+      with more than 40 spaces; the 30 percent canopy is for those lots, the pod parks 4;
+      or/washington/hillsboro/12.65/12.65.360.txt#L3-L8
+    fingerprint: 555a829a1da2a0c1
+  "12.65.720.txt#12.65.720":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): South Hillsboro 12.65.720 design standards apply only to
+      multi-dwelling residential (12.65.710.txt#L6); a quadplex/townhouse is middle housing
+      (12.01.500.txt#L390) and takes 12.65.710 instead, whose side-window figure is held
+      (hillsboro.yaml facade_glass_other_pct 8, #L2418-L2427);
+      or/washington/hillsboro/12.65/12.65.720.txt#L3-L4
+    fingerprint: b8cb07ac3c819283
+  "12.66.230.txt#12.66.230":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): North Hillsboro Industrial Area tree mitigation; the 30 percent caps
+      specimen-tree preservation credit; industrial plan district and trees are ignored (ruling
+      2026-11-01-trees-ignored-entered-per-lot);
+      or/washington/hillsboro/12.66/12.66.230.txt#L2-L18
+    fingerprint: a0648e2f937ade2f
+  "12.66.830.txt#12.66.830":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): North Hillsboro Industrial Area required windows (Table 12.66.830-1:
+      20, 15, 10 percent of facade visible from the ROW); an industrial plan district design rule,
+      not the pod's ground; or/washington/hillsboro/12.66/12.66.830.txt#L2-L21
+    fingerprint: 560b8390f345942a
+  "12.68.320.txt#12.68.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): WHVS parking count adjustment: 50 percent cut in required parking
+      for age- or ability-restricted multi-dwelling, residential services or group living; a
+      loosening for other uses (Hillsboro sets no minimum anyway, 12.50.310.txt#L4);
+      or/washington/hillsboro/12.68/12.68.320.txt#L3-L5
+    fingerprint: 896ea15d989f7f0d
+  "12.68.350.txt#12.68.350":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): WHVS EV-charging rule applies to new multiple-dwelling and mixed-use
+      buildings with 5 or more units; the pod has 4, so the condition is never met (ledger's
+      max_units guess is wrong); or/washington/hillsboro/12.68/12.68.350.txt#L3-L4
+    fingerprint: ce7038b76cfb71c0
+  "12.80.040.txt#12.80.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.040 Development Review; the 10 and 15 percent
+      figures exempt expansions of existing multi-dwelling/commercial and industrial buildings,
+      while the pod is new development; or/washington/hillsboro/12.80/12.80.040.txt#L22-L28
+    fingerprint: c130d084f5b76933
+  "12.80.070.txt#12.80.070":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.070 Floodplain Activity permit submittals (show the
+      1% and, for critical facilities, 0.2% floodplain on plans); a submittal procedure, and flood
+      is not customised (2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.80/12.80.070.txt#L22-L28
+    fingerprint: b8bf09d075b7eb2f
+  "12.80.099.txt#12.80.099":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.099 expedited land division approval criteria (80
+      percent of max density or under 120 percent MFI); a land division, which the pod on an
+      existing lot never does (2026-10-02-existing-lot-dedicates-nothing);
+      or/washington/hillsboro/12.80/12.80.099.txt#L6-L15
+    fingerprint: 31381ed40ec303d8
+  "12.80.122.txt#12.80.122":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.122 PUD implementing applications; the 5 percent
+      figure limits density changes from an approved PUD concept plan; PUD procedure, not the
+      pod's by-right path; or/washington/hillsboro/12.80/12.80.122.txt#L16-L21
+    fingerprint: b92b58e5e83dfc6a
+  "12.80.150.txt#12.80.150":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.150 variances and adjustments: which process may
+      relax density, FAR, open space and how many lots an adjustment may touch; all relief
+      procedure, never credited (ruling 2026-10-02-no-variances); ledger's max_far/open_space
+      guesses are wrong; or/washington/hillsboro/12.80/12.80.150.txt#L13-L82
+    fingerprint: 2e3e1ff16e03cc92
+  "12.80.154.txt#12.80.154":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.154 minor adjustment approval criteria (adjustment
+      of 10 percent or less of a numeric standard); relief procedure, not credited (ruling
+      2026-10-02-no-variances); or/washington/hillsboro/12.80/12.80.154.txt#L8-L10
+    fingerprint: 764a36c0486a7867
+  "12.80.158.txt#12.80.158":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.158 standard-specific adjustment criteria: density
+      up to 120 percent of maximum with a PUD or Type III DR, and industrial shift parking above
+      maximum; loosenings by adjustment (2026-10-02-no-variances);
+      or/washington/hillsboro/12.80/12.80.158.txt#L3-L5
+    fingerprint: 7bda13fa2a1279fe
+  "12.80.168.txt#12.80.168":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.168 zone change approval criteria; the 1 percent
+      floodplain is named as an impact to weigh in a rezoning, a procedure the pod never uses;
+      or/washington/hillsboro/12.80/12.80.168.txt#L22-L31
+    fingerprint: 8042388ed198e04d
+  "cdc.12.70.procedures.txt#12.27.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro procedures table rows for expansion of pre-existing
+      AmberGlen structures (<10, 10-20, >20 percent of existing GFA set the review type);
+      procedure for expansions, the pod is new construction;
+      or/washington/hillsboro/cdc.12.70.procedures.txt#L215-L221
+    fingerprint: afffee975d149613
 crossrefs:
   # 2026-11-30 (mcc-linebreak): two rows the rel16 pack listed, both state law read as CDC numbers.
   "141":
