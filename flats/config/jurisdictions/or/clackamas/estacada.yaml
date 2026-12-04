@@ -208,6 +208,200 @@ readings:
       collectors are barred in driveway_spacing.yaml
       (or/clackamas/estacada/tsp.functional-class.txt#L92-L96).
     fingerprint: 9159e9a783ed9e7c
+  "16.08.010.txt#16.08.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Estacada 16.08.010 definitions; these lines define a compact
+      stall, cottage cluster, dwelling unit floor area and the airport primary surface width, none
+      a condition the pod can fail (16.08/16.08.010.txt#L115,L121,L164,L401-L403).
+    fingerprint: 2a825c814a7d164d
+  "16.116.010.txt#16.116.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): 16.116.010 is the list of minimum standards "to which
+      partitions and subdivisions must conform" (16.116/16.116.010.txt#L3); both lines govern new
+      land divisions, not a pod on an existing lot of record.
+    fingerprint: f381a38ed45dc165
+  "16.116.030.txt#16.116.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Table 16.116.030 sets right-of-way and paved widths for
+      building new streets, alleys, cul-de-sacs and paths (16.116/16.116.030.txt#L7-L21); a street
+      design spec, not a standard on a pod placed on an existing lot.
+    fingerprint: fe4f6baabd7c828a
+  "16.116.050.txt#16.116.050":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 16.116.050 is the bonding and performance-agreement procedure
+      for completing streets and utilities before a plat records
+      (16.116/16.116.050.txt#L1,L9,L41); money and maintenance duties, no measure on the lot.
+    fingerprint: f4996c613f7d074a
+  "16.25.020.txt#16.25.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.25.020 NCR outright uses; these two lines are single-family
+      dwellings away from Eagle Creek Rd, while the fourplex row (L17) with its 200 ft band is
+      held under ruling 2026-10-08-estacada-ncr-named-streets (16.25/16.25.020.txt#L5,L7,L17).
+    fingerprint: 848fd197edc0342b
+  "16.26.030.txt#16.26.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.26.030 lists Downtown conditional uses (woodworking,
+      mini-warehouse, auto detail, service station); the 100 ft Broadway exclusions govern those
+      commercial uses, not a fourplex (16.26/16.26.030.txt#L3,L13,L17).
+    fingerprint: f8f2d94b23556164
+  "16.26.040.txt#16.26.040":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-clack (2026-12-04): 16.26.040 Downtown standards. Parking reliefs and fences do not
+      bind; the Lakeshore Trail 10 percent open space (16.26/16.26.040.txt#L77,L84) is unheld, and
+      no stored text places the trail relative to the opened area.
+    fingerprint: 2ba3948c72288456
+  "16.26.050.txt#16.26.050":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-clack (2026-12-04): 16.26.050 Downtown design guidelines: a transparency face-area
+      rule and a Table 16.26.051 points item; both design measures, and the D committee review is
+      already held as judgement (estacada.yaml review_discretion;
+      16.26/16.26.050.txt#L37-L43,L104,L241).
+    fingerprint: 66806fee6e374bd6
+  "16.28.040.txt#16.28.040":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): 16.28.040 is the C-1 standards block. C-1 is opened by the
+      conditional_use variant but holds no dimensions ("its lots read UNKNOWN",
+      estacada.yaml#L1249), so side/rear 10, height 45 and 5 percent landscaping are unheld
+      (16.28/16.28.040.txt#L15-L32).
+    fingerprint: 00f08a2a70f04cb5
+  "16.34.060.txt#16.34.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): 16.34.060 is the R-C standards block; the yaml refuses the pod
+      in R-C (multi-family only with a commercial ground floor, as a conditional use; no fourplex
+      listed), so none of these rows reach a screened lot (16.34/16.34.040.txt#L9).
+    fingerprint: 6f38eb30e021b9f4
+  "16.35.050.txt#16.35.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): 16.35.050 is the H-C standards block; H-C lists "Dwellings"
+      among its prohibited uses and the yaml refuses the pod there, so no row reaches a screened
+      lot (16.35/16.35.040.txt#L1,L9).
+    fingerprint: b6b17d4e9e8f0fa3
+  "16.37.040.txt#16.37.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.37.040 lists CMU conditional uses; the 1,500 sq ft threshold
+      is for restaurant and professional office space, not a dwelling (16.37/16.37.040.txt#L3,L5).
+    fingerprint: 3aa83207759f1efe
+  "16.38.060.txt#16.38.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): 16.38.060 is the O-C standards block; O-C's only outright use
+      is a trail, path or boardwalk and the yaml refuses the pod, so no row reaches a screened lot
+      (16.38/16.38.020.txt#L3).
+    fingerprint: b57de4c7bf94df69
+  "16.39.025.txt#16.39.025":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.39.025 lists M-1 accessory uses; the 6 ft screen is for
+      temporary outdoor storage of industrial goods, in a zone the yaml refuses for the pod
+      (16.39/16.39.025.txt#L3,L11; 16.39/16.39.020.txt#L3-L11).
+    fingerprint: 6d877094392caee0
+  "16.39.040.txt#16.39.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.39.040 is the M-1 standards block; M-1 lists only
+      industrial, agricultural and forestry uses (an owner/manager residence as accessory) and the
+      yaml refuses the pod (16.39/16.39.020.txt#L5-L11; 16.39/16.39.025.txt#L13).
+    fingerprint: c3cfff6101caff47
+  "16.44.030.txt#16.44.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.44.030 is the O-S standards block; O-S allows only public
+      trails, facilities and parks and the yaml refuses the pod there, so the structure setback
+      and storage screen govern public uses (16.44/16.44.015.txt#L3,L5).
+    fingerprint: e3246897cd5b7c90
+  "16.52.040.txt#16.52.040":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): 16.52.040 sets the terms of a planned development (P-D overlay,
+      at least five acres, approved plan only, 16.52/16.52.040.txt#L3-L9); the screen never takes
+      the P-D path, as ruled for 16.52.050, so none of these rows reach the pod.
+    fingerprint: 45c667ff53fb7d67
+  "16.54.020.txt#16.54.020":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): 16.54.020 is the notice procedure for land-use applications in
+      the airport overlay; L15 is one criterion for skipping notice to the airport sponsor, no
+      standard on the lot (16.54/16.54.020.txt#L3,L13-L15).
+    fingerprint: 5bc9f7cee68caac2
+  "16.54.030.txt#16.54.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 16.54.030(B) lets the city authorize structures up to 35 ft
+      above ground where high terrain meets the horizontal or conical surfaces; a permission,
+      already noted as above the pod's height (estacada.yaml#L1449-L1451; 16.54/16.54.030.txt#L9).
+    fingerprint: 03f1cbdadca0be74
+  "16.54.050.txt#16.54.050":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): 16.54.050 Table 1 notes; the approach-surface density caps are
+      held through the airport overlay fact (any lot inside held YELLOW), and the
+      water-impoundment ban does not reach a dwelling (16.54/16.54.050.txt#L47-L57;
+      estacada.yaml#L627).
+    fingerprint: 06f8287e17a24622
+  "16.54.060.txt#16.54.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): 16.54.060 bars new water impoundments of a quarter acre or more
+      in an approach surface within 5,000 ft of a runway end; the pod builds no impoundment
+      (16.54/16.54.060.txt#L3-L7).
+    fingerprint: 8c9c42e9225ddce3
+  "16.60.050.txt#16.60.050":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 16.60.050(1) lets a front or rear setback be averaged from
+      dwellings within 100 ft; an optional relief the yaml does not take, so the printed zone
+      setbacks stay charged (16.60/16.60.050.txt#L3,L5).
+    fingerprint: 4eb81755012b1e41
+  "16.76.040.txt#16.76.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 16.76.040 allows up to a 25 percent parking reduction beside a
+      bus stop with a shelter; a relief the yaml does not take, so the held 1.5 per unit stands
+      (16.76/16.76.040.txt#L3).
+    fingerprint: f78613ee884d82d1
+  "16.76.050.txt#16.76.050":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): 16.76.050 transit-plaza substitution applies only to sites with
+      at least 20 required parking spaces (16.76/16.76.050.txt#L3); the pod needs six (eight on
+      unit lots), so the condition never holds.
+    fingerprint: 3ecdb6823682d488
 code:
 - id: "emc.16.84.040"
   url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
