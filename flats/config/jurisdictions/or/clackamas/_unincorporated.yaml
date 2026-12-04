@@ -1008,7 +1008,7 @@ readings:
       new-cards (2026-12-04): Drawing C110 local/connector section; both lines are the 8 ft public
       utility easement beside the right-of-way, already held at 8 ft on every street line in
       easements.yaml; no new field needed (or/clackamas/_unincorporated/roadway.c110.txt#L25,L62;
-      easements.yaml#L67-L70).
+      easements.yaml#L79-L82).
     fingerprint: 95c2c8ebbbc54cb4
   "roadway.c130.txt#":
     queue: chapter

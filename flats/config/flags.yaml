@@ -1399,6 +1399,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ROW_WIDTH_UNREAD]
+  MEASURE-ROW-WIDTH-RANGE:
+    description: "The lot's code takes a right-of-way dedication on its street lines, and prints the right-of-way of a street class the lot abuts as a range of widths (flats/config/road_ranges.yaml: Clackamas County Comprehensive Plan Figures 5-1a to 5-1c and 10-SV-1, Tigard Table 18.910.1, Milwaukie PWS 5.0030, Wilsonville TSP Figures 3-6 and 3-8). The plan misses with the widest strip and fits with the narrowest, so whether it fits turns on the width the engineer sets: never GREEN, never RED on the range alone (coordinator call 2026-12-04, rulings.yaml 2026-12-04-road-width-range; Steph may overrule)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Find the right-of-way width the engineer sets for this street along this lot (within the printed range), measure the existing right-of-way, and draw the plan behind the line that dedication leaves"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ROW_WIDTH_RANGE]
   EDGE-SAG:
     description: "A record for the bound, below the yellow line: the lot's own line bows inside the traced edge, so its yard strips were widened by that much (FOLLOWUPS 205, gap-fixes Fix 5); on a GREEN, raised only where the drawn plan stands on the lot and its building inside the envelope (rel11 move read G1)"
     kind: parametric

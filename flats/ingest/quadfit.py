@@ -310,6 +310,7 @@ from flats.score.screen import (
     CLOSER_LOOK_SINGLE_HOUSE_SETBACKS,
     FACT_UNOBSERVED,
     CLOSER_LOOK_STREET_THROUGH_LOT,
+    CLOSER_LOOK_ROW_WIDTH_RANGE,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
@@ -7731,7 +7732,36 @@ def screen_lot(
     (:func:`narrow_lane_checked`).
 
     Last, once, on the answer all of that kept: the six-step cap at the
-    doors and the room for their steps (:func:`foundation_checked`)."""
+    doors and the room for their steps (:func:`foundation_checked`).
+
+    And where the lot's code prints a street's right-of-way as a range, a
+    plan RED at the widest is all of that once more at the narrowest
+    (:func:`road_range_checked`)."""
+    got = _screen_lot_whole(
+        lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+        roads=roads, terrain=terrain,
+    )
+    return road_range_checked(
+        lot, designs, got,
+        again=lambda some: _screen_lot_whole(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        ),
+    )
+
+
+def _screen_lot_whole(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """:func:`screen_lot` at the widths the jurisdiction files hold."""
     def once() -> list[Screened]:
         got = _screen_lot_plain(
             lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -7750,6 +7780,102 @@ def screen_lot(
     with screen_mod.l_court_pass():
         ell = {s.design.id: s for s in once()}
     return [l_court_kept(s, ell.get(s.design.id)) for s in rect]
+
+
+ROW_WIDTH_RANGE = "MEASURE-ROW-WIDTH-RANGE"
+
+
+def _red(s: Screened) -> bool:
+    """Whether either reading of ``s`` is RED, by triage or on the map."""
+    return (
+        flag_plan.Colour.red in (s.screening.colour, s.signed.colour)
+        or Triage.red in (s.screening.triage, s.signed.triage)
+    )
+
+
+def range_narrows(lot: QuadfitLot, s: Screened) -> tuple[float, float] | None:
+    """The strip ``s``'s widest-range reading takes and the strip the
+    narrowest takes, feet, on the street line where they differ most -- or
+    None where no line's strip narrows (:func:`flats.geom.dedication.
+    narrowed`): no printed range, a range no read class takes, or a street
+    already as wide as the narrowest."""
+    if s.rules is None:
+        return None
+    best: tuple[float, float] | None = None
+    for here in (lot, lot.second):
+        if here is None or here.edges is None or here.edges.tier is Tier.landlocked:
+            continue
+        top = dedicated(here.edges, s.rules, here.zone)
+        with dedication.narrowed():
+            low = dedicated(here.edges, s.rules, here.zone)
+        for a, b in zip(top.edges, low.edges):
+            if b.dedication_ft < a.dedication_ft - 1e-6 and (
+                best is None or a.dedication_ft - b.dedication_ft > best[0] - best[1]
+            ):
+                best = (a.dedication_ft, b.dedication_ft)
+    return best
+
+
+def range_held(s: Screened, wide: Screened, strips: tuple[float, float]) -> Screened:
+    """``s`` -- the plan screened at the narrowest printed right-of-way --
+    held out of GREEN with MEASURE-ROW-WIDTH-RANGE: ``wide`` was RED at the
+    widest. Never moved toward GREEN past YELLOW."""
+    top, low = strips
+    flag = flag_plan.Flag(
+        ROW_WIDTH_RANGE,
+        flag_plan.LOT,
+        CLOSER_LOOK_ROW_WIDTH_RANGE,
+        source=(
+            f"red with the widest printed right-of-way (strip {top:.1f} ft on a street line), "
+            f"fits with the narrowest (strip {low:.1f} ft); "
+            f"wide-reading reasons: {', '.join(wide.signed.reasons) or 'none'}"
+        ),
+        bounds=(low, top),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if CLOSER_LOOK_ROW_WIDTH_RANGE in x.reasons else (*x.reasons, CLOSER_LOOK_ROW_WIDTH_RANGE)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def road_range_checked(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    got: list[Screened],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` with each RED plan screened once more, the whole way, at the
+    bottom of every right-of-way range its code prints (coordinator call
+    2026-12-04, rulings.yaml 2026-12-04-road-width-range;
+    ``flats/config/road_ranges.yaml``).
+
+    The jurisdiction files hold the TOP of a printed range ("ROW 56' -
+    105'"), so a plan that fits there is answered as before, GREEN included.
+    A plan RED there whose street lines' strips narrow at the bottom
+    (:func:`range_narrows`; only a line whose class is read takes the
+    bottom) is screened again with :func:`flats.geom.dedication.narrowed`
+    open, by ``again`` -- every search, re-screen and foundation pass inside
+    it reads the narrow strips. Not RED there: that answer, held YELLOW with
+    MEASURE-ROW-WIDTH-RANGE (:func:`range_held`). RED there too: the widest
+    reading's answer stands. Only ever RED -> YELLOW."""
+    if not dedication.ranges_for(lot.layer_id):
+        return got
+    strips = {i: range_narrows(lot, s) for i, s in enumerate(got) if _red(s)}
+    todo = [i for i, st in strips.items() if st is not None]
+    if not todo:
+        return got
+    with dedication.narrowed():
+        alt = again([designs[i] for i in todo])
+    out = list(got)
+    for i, a in zip(todo, alt):
+        if not _red(a):
+            out[i] = range_held(a, got[i], strips[i])  # type: ignore[arg-type]
+    return out
 
 
 def _l_colour(x: Screening) -> int:

@@ -64,14 +64,20 @@ def test_beaverton_and_oregon_city_are_ruled_at_ten_and_five() -> None:
 
 
 def test_clackamas_county_holds_its_printed_eight_foot_easement() -> None:
-    """Roadway Standards 160.4(a): an 8 ft PUE along all front lot lines; one
-    printed number, so the green and yellow yards are the same (FOLLOWUPS
-    229, coordinator-directed 2026-11-29)."""
+    """Roadway Standards 160.4(a): an 8 ft PUE along all front lot lines
+    (FOLLOWUPS 229, coordinator-directed 2026-11-29), conditional ("In the
+    case of the requirement to dedicate a PUE"), so no narrow yard: like
+    Gresham, never red on the easement alone (coordinator call 2026-12-04,
+    2026-12-04-clackamas-pue-never-red-alone)."""
     got = easement.rules()["or/clackamas/_unincorporated"]
-    assert (got.green_ft, got.yellow_ft) == (8.0, 8.0)
+    assert (got.green_ft, got.yellow_ft) == (8.0, None)
+    assert "not a Steph ruling" in got.ruled
     docs = Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "_unincorporated"
     text = " ".join(" ".join(docs.joinpath("roadway.160.txt").read_text(encoding="utf-8").splitlines()[23:27]).split())
     assert "an eight (8) foot wide easement along the entire abutting right-" in text
+    assert "In the case of the requirement to dedicate" in " ".join(
+        docs.joinpath("roadway.160.txt").read_text(encoding="utf-8").splitlines()[23].split()
+    )
     assert "all front lot lines" in text
 
 
@@ -431,8 +437,11 @@ def test_gresham_is_read_at_eight_with_no_narrow_yard() -> None:
     got = easement.rules()["or/multnomah/gresham"]
     assert (got.green_ft, got.yellow_ft) == (8.0, None)
     assert "coordinator" in got.ruled and "not a Steph ruling" in got.ruled
-    # The two Steph rulings are untouched.
-    assert {k for k, v in easement.rules().items() if v.yellow_ft is None} == {"or/multnomah/gresham"}
+    # The two Steph rulings are untouched; unincorporated Clackamas reads
+    # like Gresham since the 2026-12-04 coordinator call.
+    assert {k for k, v in easement.rules().items() if v.yellow_ft is None} == {
+        "or/multnomah/gresham", "or/clackamas/_unincorporated",
+    }
 
 
 def test_a_rule_with_no_narrow_yard_still_needs_a_wide_one() -> None:

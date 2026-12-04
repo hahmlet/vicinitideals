@@ -119,9 +119,14 @@ from __future__ import annotations
 import dataclasses
 import math
 import re
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Sequence
+
+import yaml
 
 from flats.geom.corridor import (
     COINCIDE_FT,
@@ -626,6 +631,92 @@ def widths_unread(layer_id: str | None) -> tuple[str, str] | None:
     for place, held in WIDTHS_UNREAD.items():
         if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
             return held
+    return None
+
+
+#: Right-of-way widths the code prints as a RANGE, whose top the
+#: jurisdiction file holds (``flats/config/road_ranges.yaml``; coordinator
+#: call 2026-12-04, rulings.yaml 2026-12-04-road-width-range). Read only
+#: inside :func:`narrowed`: the screen cuts every lot at the top, and a plan
+#: RED there is screened once more at the bottom of each range a READ class
+#: takes (:func:`flats.ingest.quadfit.road_range_checked`) -- YELLOW where it
+#: fits there, RED as before where it does not.
+RANGES_PATH = Path(__file__).resolve().parents[1] / "config" / "road_ranges.yaml"
+
+
+@dataclass(frozen=True, slots=True)
+class Range:
+    """One printed range: ``field`` (and its ``row`` as printed, for a
+    by-class table) held at ``high``, printed down to ``low``."""
+
+    field: str
+    high: float
+    low: float
+    row: str | None = None
+    cite: str = ""
+
+    def __post_init__(self) -> None:
+        if not 0 < self.low < self.high:
+            raise ValueError(f"{self.field} {self.row or ''}: need 0 < low < high, got {self.low}, {self.high}")
+
+
+def _row_key(label: object) -> str:
+    return " ".join(str(label).lower().split())
+
+
+@lru_cache(maxsize=1)
+def ranges(path: Path = RANGES_PATH) -> dict[str, tuple[Range, ...]]:
+    """``road_ranges.yaml``'s ``road_range`` block, by layer id."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out: dict[str, tuple[Range, ...]] = {}
+    for layer, rows in (raw.get("road_range") or {}).items():
+        out[layer] = tuple(
+            Range(
+                field=str(r["field"]), high=float(r["high"]), low=float(r["low"]),
+                row=None if r.get("row") is None else str(r["row"]), cite=str(r.get("cite", "")),
+            )
+            for r in rows
+        )
+    return out
+
+
+def ranges_for(layer_id: str | None) -> tuple[Range, ...]:
+    """The printed ranges held for ``layer_id``'s place (none where none)."""
+    for place, held in ranges().items():
+        if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
+            return held
+    return ()
+
+
+#: True while :func:`narrowed` is open: :func:`rule_of` then hands a READ
+#: class the bottom of its printed range.
+_NARROW: ContextVar[bool] = ContextVar("dedication_narrow", default=False)
+
+
+@contextmanager
+def narrowed() -> Iterator[None]:
+    """Every :func:`rule_of` inside reads each printed range at its bottom
+    for a line whose class is read (:class:`Rule` ``narrow``,
+    ``narrow_rows``); an unread line keeps the deepest the zone states."""
+    token = _NARROW.set(True)
+    try:
+        yield
+    finally:
+        _NARROW.reset(token)
+
+
+def _low_of(held: tuple[Range, ...], field: str, value: object, row: object = None) -> float | None:
+    """The printed bottom for ``field`` (``row``) where the zone holds the
+    range's top, else None: a zone that states its own number is not read
+    as the range."""
+    n = _number(value)
+    if n is None:
+        return None
+    key = None if row is None else _row_key(row)
+    for r in held:
+        if r.field == field and (r.row is None if key is None else r.row is not None and _row_key(r.row) == key):
+            if abs(r.high - n) < 1e-9:
+                return r.low
     return None
 
 
@@ -1401,6 +1492,12 @@ class Rule:
     #: :data:`ARTERIAL_CENTRE_FIELD` and :data:`ARTERIAL_ROW_FIELD`, as printed.
     arterial_centre: float | None = None
     arterial_row: float | None = None
+    #: Inside :func:`narrowed` only: class -> the distance at the bottom of
+    #: the range whose top :attr:`classes` holds (``road_ranges.yaml``), and
+    #: the same for :attr:`floor_rows`. Read for a line whose class is read;
+    #: :meth:`deepest`, and so an unread line, keeps the tops.
+    narrow: Mapping[str, float] = dataclasses.field(default_factory=dict)
+    narrow_rows: Mapping[tuple[str, str], float] = dataclasses.field(default_factory=dict)
 
     def yard_floor(self, classes: Mapping[str, str | None], from_centre: float) -> float:
         """The least yard one street line takes behind its new lot line for
@@ -1443,14 +1540,18 @@ class Rule:
         if full and (zone in full or not across or any(z in full for z in across)):
             return widest
         base = CLASS_BY_MAP.get(by, "")
-        got = self.floor_rows.get((base, classes.get(base) or ""))
+        read = (base, classes.get(base) or "")
+        got = self.floor_rows.get(read)
         if got is None:
             return widest
+        got = self.narrow_rows.get(read, got)
         for (key, value), ft in self.floor_rows.items():
             if key == base:
                 continue
             on = classes.get(key)
-            if on is None or on == value:
+            if on == value:
+                got = max(got, self.narrow_rows.get((key, value), ft))
+            elif on is None:
                 got = max(got, ft)
         for key in WIDENED_BY.get(by, ()):
             if classes.get(key) != "":
@@ -1471,7 +1572,7 @@ class Rule:
         bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
         if bucket is None or bucket not in self.classes:
             return max(self.classes.values())
-        return self.classes[bucket]
+        return self.narrow.get(bucket, self.classes[bucket])
 
     def required(
         self,
@@ -1571,8 +1672,14 @@ class Rule:
 def rule_of(rules: "ZoneResolution") -> Rule | None:
     """The zone's :class:`Rule`, or None where it states no distance."""
     classes = {c: n for c, f in CLASS_FIELDS.items() if (n := _number(rules.get(f))) is not None}
+    held = ranges_for(rules.jurisdiction) if _NARROW.get() else ()
+    narrow = {
+        c: low for c, f in CLASS_FIELDS.items()
+        if c in classes and (low := _low_of(held, f, rules.get(f))) is not None
+    }
     if rules.get(WIDTH_FIELD) is True:
         classes = {c: n / 2.0 for c, n in classes.items()}
+        narrow = {c: n / 2.0 for c, n in narrow.items()}
     named: list[tuple[str, float]] = []
     labels: list[str] = []
     unstated: list[str] = []
@@ -1603,6 +1710,18 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     floor = every / 2.0 if every is not None else None
     by = rules.get(CLASS_BY_FIELD)
     floor_rows = _width_rows(rules.get(EVERY_STREET_BY_CLASS_FIELD), by if isinstance(by, str) else None)
+    narrow_rows: dict[tuple[str, str], float] = {}
+    table = rules.get(EVERY_STREET_BY_CLASS_FIELD)
+    if held and isinstance(table, (list, tuple)):
+        lows = [
+            [entry[0], low if (low := _low_of(held, EVERY_STREET_BY_CLASS_FIELD, entry[1], entry[0])) is not None else entry[1]]
+            for entry in table
+            if isinstance(entry, (list, tuple)) and len(entry) == 2
+        ]
+        narrow_rows = {
+            k: ft for k, ft in _width_rows(lows, by if isinstance(by, str) else None).items()
+            if ft < floor_rows.get(k, ft)
+        }
     centre = _number(rules.get(ARTERIAL_CENTRE_FIELD))
     behind = _number(rules.get(ARTERIAL_ROW_FIELD))
     if not classes and not named and other is None and floor is None and not floor_rows:
@@ -1622,6 +1741,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         floor_rows=floor_rows,
         arterial_centre=centre,
         arterial_row=behind,
+        narrow=narrow,
+        narrow_rows=narrow_rows,
     )
 
 
