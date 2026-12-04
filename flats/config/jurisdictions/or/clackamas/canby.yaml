@@ -214,6 +214,22 @@ readings:
       caretaker's (16.30.010 A, C). None of these lines governs a zone where the pod can stand, so
       nothing binds it.
     fingerprint: 4ea32506424eacdc
+  "cmc.16.64.010.txt#16.64.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Canby 16.64.010(K) alley rules for new subdivisions; a ten-foot
+      corner radius on alley intersections is street design the pod never builds
+      (or/clackamas/canby/cmc.16.64.010.txt#L39-L47).
+    fingerprint: 3c011c8890c893a8
+  "cmc.16.64.030.txt#16.64.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Canby 16.64.030(C) mid-block pedestrian ways required in subdivision
+      blocks over 600 ft; the 200 ft length guide is for the way, not a lot
+      (or/clackamas/canby/cmc.16.64.030.txt#L7-L9).
+    fingerprint: f90b262fa896ac21
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section
