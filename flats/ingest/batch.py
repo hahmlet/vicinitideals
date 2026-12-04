@@ -592,13 +592,22 @@ def _norm(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
+def _vendored_by_ray(dist: Any) -> bool:
+    """A package Ray carries inside itself (``ray/thirdparty_files``: psutil,
+    colorama), which Ray puts on the import path of whatever process imports
+    it -- so a slot would list them and a driver that has not yet imported Ray
+    would not, and every slot would be refused (seen 2026-12-04)."""
+    where = Path(str(dist.locate_file("")))
+    return where.name == "thirdparty_files" and where.parent.name == "ray"
+
+
 def _packages() -> list[str]:
     from importlib import metadata
 
     return sorted(
         f"{(d.metadata['Name'] or '?').lower()}=={d.version}"
         for d in metadata.distributions()
-        if _norm(d.metadata["Name"] or "?") not in POOL_ONLY_PACKAGES
+        if _norm(d.metadata["Name"] or "?") not in POOL_ONLY_PACKAGES and not _vendored_by_ray(d)
     )
 
 

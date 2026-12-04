@@ -270,7 +270,7 @@ def test_no_screen_code_imports_a_pool_only_package():
     import re
 
     modules = {"ray", "msgpack", "filelock", "jsonschema", "jsonschema_specifications", "referencing", "rpds",
-               "google.protobuf"}
+               "google.protobuf", "psutil", "colorama"}
     pattern = re.compile(r"^\s*(?:import|from)\s+(" + "|".join(re.escape(m) for m in modules) + r")\b", re.M)
     root = Path(__file__).resolve().parents[1]
     users = sorted(
@@ -283,16 +283,40 @@ def test_no_screen_code_imports_a_pool_only_package():
 def test_pool_only_packages_stay_out_of_the_cache_key(monkeypatch):
     from importlib import metadata
 
+    site = Path("/venv/lib/python3.14/site-packages")
+
     class Dist:
-        def __init__(self, name, version):
+        def __init__(self, name, version, where=site):
             self.metadata = {"Name": name}
             self.version = version
+            self.where = where
 
+        def locate_file(self, path):
+            return self.where / path
+
+    vendored = site / "ray" / "thirdparty_files"
     monkeypatch.setattr(metadata, "distributions", lambda: [Dist("numpy", "2.0"), Dist("ray", "2.60.1"),
                                                             Dist("msgpack", "1"), Dist("rpds_py", "1"), Dist("Shapely", "2.1"),
-                                                            Dist("pydantic_core", "2.46")])
-    # pool-only names left out (spelled either way); the rest spelled as installed
+                                                            Dist("pydantic_core", "2.46"),
+                                                            Dist("psutil", "7.2.2", vendored), Dist("colorama", "0.4.6", vendored)])
+    # pool-only names left out (spelled either way), and Ray's own vendored copies,
+    # which appear on the path of any process that imported Ray (seen 2026-12-04:
+    # every slot refused); the rest spelled as installed
     assert batch._packages() == ["numpy==2.0", "pydantic_core==2.46", "shapely==2.1"]
+
+
+def test_a_real_psutil_still_counts(monkeypatch):
+    from importlib import metadata
+
+    class Dist:
+        metadata = {"Name": "psutil"}
+        version = "7.2.2"
+
+        def locate_file(self, path):
+            return Path("/venv/lib/python3.14/site-packages") / path
+
+    monkeypatch.setattr(metadata, "distributions", lambda: [Dist()])
+    assert batch._packages() == ["psutil==7.2.2"]
 
 
 # --- a real Ray cluster of one machine ------------------------------------------------
