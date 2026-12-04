@@ -1208,7 +1208,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 140-3's 5 ft, IR Table 150-2's 10 ft; quadfit has no neighbour fact.
     # 36 -> 40 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Beaverton RC-BC,
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
-    "parking_lot_line_buffer_ft": 40,
+    # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
+    # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
+    "parking_lot_line_buffer_ft": 41,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
