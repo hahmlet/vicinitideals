@@ -177,6 +177,11 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches
+      L2454-L2455, 'Net developable area: 4.84 acres X 0.8 = 3.87 acres (80% is developable, 20% is
+      right-of-way, slopes, etc.)'. It is the first line of the same worked example (L2451-L2466).
+      The 80 percent is the illustration's assumption; net developable area is defined in 17.04.810
+      (L2468-L2475). Ruling stands. Earlier ruling:
       A WORKED EXAMPLE, not a standard: "minimum net density = 7.0 du/acre X 3.87 acres = 27.09 du
       (round up) 28 units" and "maximum net density = 8.7 du/acre X 3.87 acres = 33 units",
       printed inside a definition to show a reader how the arithmetic runs on a hypothetical
@@ -186,11 +191,20 @@ readings:
       area, setbacks, coverage and the court and never a unit count against an acre. The rates the
       example multiplies -- 7.0 and 8.7 dwellings per acre -- are on the zone tables, where they
       can be read from the row that governs.
-    fingerprint: b19678090b545f22
+    fingerprint: 00eef9369b7dc2d5
   "17.zoning.txt#17.08.040":
     queue: nofield
-    outcome: not_a_statement
+    outcome: other_building
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the R-10/R-8/R-6 rows it once
+      held are now encoded (front L4138, side L4143, corner L4148, rear L4149). The three lines left
+      read cleanly, since each prints the same figure in all three columns (Table 17.08.040, header
+      L4131). L4141 is the cottage-cluster front setback, 10 ft (L4140-L4141). L4151 is the ADU and
+      cottage-cluster rear setback, 10 ft (L4151-L4152). Both are other buildings. L4145 is the
+      townhouse side yard: 0 ft on the attached side, 8/7/5 ft on the open side (L4144-L4146). That
+      is the same 8/7/5 held from the 'All' row (L4143), and the 0 ft applies only to a shared wall
+      on a lot line, so it can only loosen. Outcome changed from not_a_statement to other_building.
+      Earlier ruling:
       SHREDDED TABLE CELLS FROM THE R-10 DIMENSIONAL STANDARDS, and the damage is visible in the
       text itself: "tached)/8 feet tached) /7 feet tached)/5 fe et" is "0 feet (attached)/8 feet
       (side)" with the word broken across a hyphenation and the three zone columns run together on
@@ -201,18 +215,26 @@ readings:
       not at risk -- R-10, R-8 and R-6 are encoded in this file from these same tables, read
       properly. This is our OCR, not Oregon's code. Filed to the extractor list with its five
       siblings in this chapter.
-    fingerprint: 023b89c30b35fbeb
+    fingerprint: f703b59e2f4734b7
   "17.zoning.txt#17.10.040":
     queue: nofield
-    outcome: not_a_statement
+    outcome: other_building
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L4321.
+      The four lines on it are rows for other buildings, or rows that repeat a held figure. L4310:
+      single-family detached and duplex minimum lot size, 5,000 / 3,500 sq ft (L4310-L4311); the
+      quadplex row, 7,000 (L4313), is held. L4321: single-family and duplex coverage, 50% / 55%
+      (L4321-L4322); the triplex, quadplex and townhouse row, 70% / 80% (L4324-L4325), is held.
+      L4335: the townhouse side yard, 0 ft attached / 5 ft side (L4335-L4337), equals the held 5 ft
+      (L4333) and only loosens on a shared wall. L4342: the ADU and cottage-cluster rear yard, 10 ft
+      (L4342-L4343). Outcome changed from not_a_statement to other_building. Earlier ruling:
       The same shredding one chapter along: "All, except 0 feet (attached)/5 / feet (side)" split
       across two lines with the row label stranded beneath it, and "10 feet -- ADU, cot- / tage
       cluster" hyphen-broken. Two zone columns flattened together. The lot-size line that came
       through cleanly -- single-family detached and duplex at 5,000 square feet in one column and
       3,500 in the other -- is a different housing type's row in any case. Filed to the extractor
       list.
-    fingerprint: d4c91919e5cd1798
+    fingerprint: f389ea432072e24f
   "17.zoning.txt#17.10.050":
     queue: nofield
     outcome: other_building
@@ -249,6 +271,16 @@ readings:
     queue: nofield
     outcome: design
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L4996 and
+      tags L5051's column header '(square feet)' as a lot-size line. L4996 sits under a 17.14.080
+      page header (L4991) but is 17.14.040.B.1: a covered front porch of sixty square feet, five
+      feet deep (17.zoning.txt#L4995-L4998). Subsection B applies only 'if the garage projects in
+      front of the furthest forward living space on the street facing facade' (L4986-L4989), and the
+      pod has no garage. The same porch is also element A.6 (L4946-L4949), one of the menu a
+      quadplex or townhouse may pick from under 17.14.030 (17.16.060.B, L5395-L5396), which roof
+      overhangs, offsets and other facade items satisfy without taking ground. L5051 is the tree
+      table's lot-size band header (L5050-L5056); the bands set inches of tree diameter, not a lot
+      size. Ruling stands. Earlier ruling:
       Table 17.14.080.A, the residential tree requirement: minimum inches of tree DIAMETER per lot
       to be preserved, planted or paid into a tree fund, banded by lot size -- 4 inches under
       5,000 square feet, rising to 12 above 15,000. It does reach this building; the section opens
@@ -259,7 +291,7 @@ readings:
       which is the tell that this is not a land constraint. The card also carries the bare column
       header "Lot Size (square feet)", which is a stripped table label of the kind filed to the
       extractor list elsewhere in this pass.
-    fingerprint: 1d111c37f1b9ae8f
+    fingerprint: e6992a4084c3ce33
   "17.zoning.txt#17.20.040":
     queue: nofield
     outcome: design
@@ -277,6 +309,12 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches
+      L9639-L9643. These are Table 17.41.080.A, 'Lot Size Reduction' (L9636-L9643): R-10 down to
+      5,000 sq ft, 50 ft wide and 65 ft deep, through R-3.5 down to 1,800, 20 and 45. That is the
+      same 17.41.080.F relief (L9619-L9635), granted 'in approving a subdivision or partition' in
+      exchange for a tree tract. It only loosens and is granted at a land division. Ruling stands.
+      Earlier ruling:
       ATTRIBUTION SLIP WITH A CLEAN ANSWER UNDERNEATH. The card is keyed "17.4" -- not a section
       number in this code but a running page header, "17.4 1. 080", that the sectioner took for a
       heading -- and its four rows are Table 17.41.080.B, "Reduced Dimensional Standards for
@@ -290,7 +328,7 @@ readings:
       Relief granted while lots are being drawn, in exchange for land given up elsewhere, at a
       decision-maker's discretion. It loosens, it is not available to a building on an existing
       lot, and the table's own heading names a different housing type besides.
-    fingerprint: 8417d0befdd60ad5
+    fingerprint: 6b019096c698f79f
   "17.zoning.txt#17.41.110":
     queue: nofield
     outcome: other_stage
@@ -325,6 +363,10 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L13163
+      (R-10, 5,000 sq ft, 50 ft, 65 ft) and L13167 (R-3.5, 1,800 sq ft, 20 ft, 45 ft), the first and
+      last rows of Table 17.49.240.A (L13159-L13167). They are the same NROD density-transfer
+      reductions (17.49.240.C, L13144-L13151). Ruling stands. Earlier ruling:
       THE NROD DENSITY TRANSFER, AND THE SENTENCE ABOVE THE TABLES IS THE WHOLE ANSWER: "In order
       to allow for a transfer of density pursuant to subsection B above, the dimensional standards
       of the base zone MAY BE MODIFIED in order to minimize disturbance to the NROD. The
@@ -337,28 +379,42 @@ readings:
       underlying zone's average minimum lot size to be met across the division. A relaxation, at a
       different stage, on overlay land. R-3.5 is also a zone this file does not carry, which is a
       separate matter and is tracked with the district work rather than here.
-    fingerprint: 55e89cfb9adb3562
+    fingerprint: 79a51ba92f2e25f7
   "17.zoning.txt#17.49.255":
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L13202
+      and L13267. L13202 is 17.49.240.F, still printed under the 17.49.255 page header (L13193): on
+      commercial, institutional, industrial or multi-family land, the density transfer credit is ten
+      thousand square feet per acre of NROD (L13200-L13203). It is the same density transfer, at a
+      land division. L13267 is 17.49.255.B.7.a, one of the criteria for a Type I verification that a
+      site is not in the NROD: a street, driveway or paved area wider than fifteen feet with city
+      storm drainage, standing between the site and the water feature (L13264-L13269). It is a
+      procedure that can only lift the overlay, and nothing here models it. Ruling stands. Earlier
+      ruling:
       The last row of Table 17.49.240.C, arriving under the following section's number -- 1,800 to
       3,499 square feet at a 5-foot front, 15-foot rear, 5/0-foot side, 10-foot corner side and 55
       percent coverage, for TOWNHOUSES on a reduced lot. Same table, same ruling: reductions
       bought by transferring density off the Natural Resource Overlay during a land division, and
       a townhouse row besides. The split of one table across two section keys is the
       nearest-heading-above slip again, and it is the fourth instance in this chapter alone.
-    fingerprint: c6a4180b62031629
+    fingerprint: e7d898054967b3d9
   "17.zoning.txt#17.58.040":
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L16450.
+      That is 17.58.040.C.2.d.i: when an alteration triggers required upgrades to a nonconforming
+      site, the upgrades cost no more than ten percent of the value of the alteration
+      (L16447-L16453). It is a cost cap on altering an existing nonconforming development. A new pod
+      on a lot is not that, and money is not a dimension. Ruling stands. Earlier ruling:
       "Compliance Periods for Option 2": a site under 150,000 square feet gets 2 years, 150,000 to
       300,000 gets 3, 300,000 to 500,000 gets 4, over 500,000 gets 5. A SCHEDULE -- how long an
       applicant has to finish something -- keyed to site size, with the smallest band starting at
       three and a half acres. Time is not a dimension of land, and every band on this ladder is
       larger than a lot holding one pod.
-    fingerprint: 990dca765c9e318e
+    fingerprint: a8ae12474b1692fd
   "17.zoning.txt#17.62.055":
     queue: nofield
     outcome: design
@@ -802,8 +858,13 @@ readings:
     fingerprint: 9dad12255f7b6625
   "17.zoning.txt#17.29.060":
     queue: nofield
-    outcome: need_a_field
+    outcome: other_building
     note: >-
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the card now holds only L7124,
+      printed under a 17.29.060 page header (L7116) but is 17.29.050.E.3, MUC-1's 30 ft maximum
+      corner side setback. 17.29.050.I exempts standalone residential development of fewer than
+      five units from maximum setbacks (17.zoning.txt#L7137-L7139), so it reaches only other
+      buildings. MUC-2's G.3 (L7162) left the card when it was encoded. Earlier ruling:
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.29.060
       MUC-2 dimensional standards (read L7130-L7175). L7162 is G.3, the MAXIMUM corner side
       setback abutting a street: twenty feet. Unlike MUC-1, whose 17.29.050.I exempts standalone
@@ -813,10 +874,10 @@ readings:
       this one as not encoded: 'there is no field for a maximum street-side setback' (MUC-2 notes;
       set_aside L3932-L3934). On a MUC-2 corner lot the pod must stand within 20 ft of the side
       street; nothing checks it. The earlier triage of L7124 (MUC-1) is right for MUC-1 only.
-      ENCODED 2026-11-30 (cards-clack-2): MUC-2 setback_street_side_max_ft 20 (L7162), measured
-      to the building's nearest point (17.04.1530, L3871-L3875). No false GREEN had stood: the
-      unheld front maximum (5 ft on every street) was already the stricter test on a corner.
-    fingerprint: c42d7fbff419ad60
+      ENCODED 2026-11-30 (cards-clack-2): MUC-2 setback_street_side_max_ft 20 (L7162), measured to
+      the building's nearest point (17.04.1530, L3871-L3875). No false GREEN had stood: the unheld
+      front maximum (5 ft on every street) was already the stricter test on a corner.
+    fingerprint: e7527ee673da72bc
   "17.zoning.txt#17.29.080":
     queue: nofield
     outcome: other_building

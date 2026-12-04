@@ -420,18 +420,22 @@ readings:
     fingerprint: a1fb1729a490ffce
   "community-plan.north-bethany-subarea.txt#":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L695-L1045, L1435-L2193, L2305-L2747,
-      L3072-L3981 (not the pod): CSU timing, park frontage, street alignment, Main Street NCMU/NCC
-      columns, design menus, Park Blocks layout (L2394 two storeys, pod passes), ASC 9 (24 ft curb
-      cut admits one driveway). L1369, L2794-L2949 (refused): R-25+ NB. L1371, L1439/L1443, L2217
-      (held): R-24 NB density, Kaiser frontage, 50 ft. L2264 (missed): NW Springville dedicates up
-      to 53 ft from centerline; yaml holds arterial 45. New word-number lines L764, L887, L904,
-      L916, L2218, L2719, L2720, L2734, L2838, L2903, L2905 as triaged in
-      missed_reading_2026_11_30. Open: whether the plan's 53 ft or the 45 ft of 390-x.2 E(2)
-      governs; listed for Steph.
-    fingerprint: c417389e8b9fda2c
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the open line, NW Springville's 53
+      ft dedication (L2263-L2264), is encoded (_unincorporated.yaml NW Springville Road 53,
+      coordinator call 2026-11-30-north-bethany-springville-53ft, stricter than the 45 it
+      replaced) and left the card. Every line left was read by cards-wash and does not bind, as
+      the earlier ruling sets out. Earlier ruling: FOLLOWUPS 240 wash (2026-11-30), whole card
+      read. L695-L1045, L1435-L2193, L2305-L2747, L3072-L3981 (not the pod): CSU timing, park
+      frontage, street alignment, Main Street NCMU/NCC columns, design menus, Park Blocks layout
+      (L2394 two storeys, pod passes), ASC 9 (24 ft curb cut admits one driveway). L1369,
+      L2794-L2949 (refused): R-25+ NB. L1371, L1439/L1443, L2217 (held): R-24 NB density, Kaiser
+      frontage, 50 ft. L2264 (missed): NW Springville dedicates up to 53 ft from centerline; yaml
+      holds arterial 45. New word-number lines L764, L887, L904, L916, L2218, L2719, L2720, L2734,
+      L2838, L2903, L2905 as triaged in missed_reading_2026_11_30. Open: whether the plan's 53 ft
+      or the 45 ft of 390-x.2 E(2) governs; listed for Steph.
+    fingerprint: 22d0248a87517e18
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
