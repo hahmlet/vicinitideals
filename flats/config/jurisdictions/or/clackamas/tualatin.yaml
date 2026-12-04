@@ -192,47 +192,60 @@ readings:
       rules them all the same way.
     fingerprint: 2e8b414fd0d10966
   "73A.030.txt#73A.030":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      CORRECTED 2026-11-11 (roof-rereads, FOLLOWUPS 181(b)): the three roof design elements are
-      not only facade. Half of 73A.040's menu needs a pitched roof, and the flat-roofed pod
-      (rulings.yaml 2026-10-21-pod-roof-flat) reaches three only with eaves, an overhang and
-      stepped roof planes its catalog does not show -- a flat roof allowed with a design add-on,
-      now encoded as roof_design_elements_min 3 in defaults (YELLOW with ROOF-ELEMENTS). The
-      window and wall-element counts stay unmodelled. The original reading follows.
-      "Windows that occupy at least 12 percent of the wall plane" -- the front-face transparency
-      standard from Tualatin's clear and objective residential design standards, landing on a card
-      headed 73A.010 because of where the section break falls. THESE STANDARDS DO REACH THIS
-      BUILDING: 73A.020(1)(b) lists "Duplex; Triplex, or Quadplex" by name, which is rarer than it
-      sounds and worth recording plainly rather than closing on a scope argument that is not
-      available here. They close on what they ask. Twelve percent of a wall in glass, three roof
-      design elements, five wall design elements, and reductions to ten or eight percent if extra
-      elements are provided -- all of it is what the facade looks like, none of it is where the
-      building sits or how much ground it takes. A design standard, not modelled, which is this
-      corpus's standing answer to every transparency percentage it meets and the reason the
-      reading queue's fourth lane has a button for exactly this. 73A.030, the Clear and Objective
-      (Type I) design standards proper, and the line here is the rear elevation's twin of the
-      front one: windows occupying at least 12 percent of the wall plane, with two roof design
-      elements and four wall design elements, reducible to ten percent if an extra wall element is
-      provided. Ruled with 73A.010 and for the same reason -- glass as a share of a wall changes
-      no dimension of the building or the lot. Worth naming the mechanism, because it is the
-      design-menu shape wearing a percentage: the percentage itself is negotiable downward by
-      adding elements from a list, so even the one number on the card is a starting point rather
-      than a standard.
-    fingerprint: 864bfcbfa1756e0f
+      RE-RULED (2026-12-04, new-cards): Tualatin's Type I design standards for front, rear and
+      street-side walls. The new lines are the window-percentage step-downs (12, ten, eight and
+      six percent), now caught because the ledger reads numbers written in words. Glass as a share
+      of a wall changes no building or lot dimension, and adding wall elements lowers the figure.
+      The earlier nothing_here stands for the windows; the roof-element correction
+      (roof_design_elements_min 3) is encoded separately. Ruling
+      2026-10-14-unchecked-design-details. or/clackamas/tualatin/73A/73A.030.txt#L4 Earlier
+      (chapter/nothing_here): CORRECTED 2026-11-11 (roof-rereads, FOLLOWUPS 181(b)): the three
+      roof design elements are not only facade. Half of 73A.040's menu needs a pitched roof, and
+      the flat-roofed pod (rulings.yaml 2026-10-21-pod-roof-flat) reaches three only with eaves,
+      an overhang and stepped roof planes its catalog does not show -- a flat roof allowed with a
+      design add-on, now encoded as roof_design_elements_min 3 in defaults (YELLOW with
+      ROOF-ELEMENTS). The window and wall-element counts stay unmodelled. The original reading
+      follows. "Windows that occupy at least 12 percent of the wall plane" -- the front-face
+      transparency standard from Tualatin's clear and objective residential design standards,
+      landing on a card headed 73A.010 because of where the section break falls. THESE STANDARDS
+      DO REACH THIS BUILDING: 73A.020(1)(b) lists "Duplex; Triplex, or Quadplex" by name, which is
+      rarer than it sounds and worth recording plainly rather than closing on a scope argument
+      that is not available here. They close on what they ask. Twelve percent of a wall in glass,
+      three roof design elements, five wall design elements, and reductions to ten or eight
+      percent if extra elements are provided -- all of it is what the facade looks like, none of
+      it is where the building sits or how much ground it takes. A design standard, not modelled,
+      which is this corpus's standing answer to every transparency percentage it meets and the
+      reason the reading queue's fourth lane has a button for exactly this. 73A.030, the Clear and
+      Objective (Type I) design standards proper, and the line here is the rear elevation's twin
+      of the front one: windows occupying at least 12 percent of the wall plane, with two roof
+      design elements and four wall design elements, reducible to ten percent if an extra wall
+      element is provided. Ruled with 73A.010 and for the same reason -- glass as a share of a
+      wall changes no dimension of the building or the lot. Worth naming the mechanism, because it
+      is the design-menu shape wearing a percentage: the percentage itself is negotiable downward
+      by adding elements from a list, so even the one number on the card is a starting point
+      rather than a standard.
+    fingerprint: 93dd5c1cd95ea2b2
   "73A.050.txt#73A.050":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      "Covered porch at least 36 square feet in area and at least four feet deep" -- item three in
-      the list of Residential Wall Design Elements, of which 73A.030 requires five on the front
-      face and four on the rear. A menu entry, chosen or not chosen by the applicant, alongside
-      options that project nothing at all. The four feet of depth is the only number here that
-      would touch the ground, and it would sit in the front yard as an encroachment if selected --
-      which is a reason for a designer to pick a different element, not a constraint on the lot.
-      Design menu, ruled with the rest of Chapter 73A in the same pass.
-    fingerprint: 9dc3b0801db771d0
+      RE-RULED (2026-12-04, new-cards): The list of Type I wall design elements that 73A.030 asks
+      the applicant to choose from (five on the front, four on the rear). The new lines are the
+      porch (36 sq ft, four feet deep) and the vertical offsets (six inches, four feet long), now
+      caught because the ledger reads numbers written in words. Both are optional menu items, so
+      the earlier nothing_here stands. or/clackamas/tualatin/73A/73A.050.txt#L2 Earlier
+      (chapter/nothing_here): "Covered porch at least 36 square feet in area and at least four
+      feet deep" -- item three in the list of Residential Wall Design Elements, of which 73A.030
+      requires five on the front face and four on the rear. A menu entry, chosen or not chosen by
+      the applicant, alongside options that project nothing at all. The four feet of depth is the
+      only number here that would touch the ground, and it would sit in the front yard as an
+      encroachment if selected -- which is a reason for a designer to pick a different element,
+      not a constraint on the lot. Design menu, ruled with the rest of Chapter 73A in the same
+      pass.
+    fingerprint: 01175958226da215
   "73C.040.txt#73C.040":
     queue: nofield
     outcome: other_building
@@ -267,29 +280,35 @@ readings:
     queue: nofield
     outcome: other_building
     note: >-
-      Thirteen statements arriving under a bare chapter key -- another attribution slip, this one
-      gathering fragments from four different sections. A green-energy investment of 1.5 percent
-      of project cost that applies to PUBLIC PROJECTS ONLY; the 40 percent canopy over new parking
-      lots; use ratios for churches by seat and bench-foot, bowling alleys and health clubs per
-      thousand square feet, and park-and-ride lots; the commercial ingress table that starts at 32
-      feet for the first 50 feet from the right-of-way; a 40-foot maximum driveway width for
-      commercial, industrial and institutional uses; the five-foot rule for driveways near a
-      property line -- from which quadplexes and cottage clusters are expressly EXEMPTED, so it
-      loosens here; and a 40-foot separation between adjacent driveways on one property, which
-      needs two. Nothing on the card is addressed to a four-unit dwelling. PARKING LOT DRIVEWAY
-      WIDTHS, AND THE PARAGRAPH ABOVE THE TABLES IS THE ANSWER. 73C.090(1)(a) states the rule for
-      this building by name -- "ingress and egress for single-family residential uses and MIDDLE
-      HOUSING TYPES (duplexes, triplexes quadplexes, townhouses, and cottage clusters) must be
-      paved to a minimum width of ten feet", with a 24-foot maximum measured at the right-of-way
-      line -- and this layer already encodes both figures as the driveway approach minimum and
-      maximum. What reached the card is everything AFTER that sentence: 73C.090(1)(b)'s
-      multi-family table, which opens at FIVE dwelling units (24 feet at 5 to 19, then 24 or 16
-      one-way at 20 to 49, 32 or 24 at 50 to 499, and City Manager discretion over 500);
-      73C.090(2)'s commercial and institutional table, keyed to provided parking spaces at 32 feet
-      for the first 50 feet from the right-of-way and 24 feet thereafter; and 73C.090(3)'s
-      industrial one at 36 feet. Three tables for buildings the pod is not, and the fourth line --
-      the one that is about it -- is already held.
-    fingerprint: 27492d3bea54c114
+      RE-RULED (2026-12-04, new-cards): TDC 73C.090 sets driveway widths. Middle housing,
+      quadplexes and townhouses included, is named in (1)(a): 10 ft minimum and 24 ft maximum,
+      already held as driveway_approach_min/max_width_ft. The lines now on the card are only the
+      tables for multi-family housing (five or more units), commercial, industrial and
+      institutional uses; the earlier card mixed in fragments from other sections. The earlier
+      other_building ruling stands. or/clackamas/tualatin/73C/73C.090.txt#L4-L5 Earlier
+      (nofield/other_building): Thirteen statements arriving under a bare chapter key -- another
+      attribution slip, this one gathering fragments from four different sections. A green-energy
+      investment of 1.5 percent of project cost that applies to PUBLIC PROJECTS ONLY; the 40
+      percent canopy over new parking lots; use ratios for churches by seat and bench-foot,
+      bowling alleys and health clubs per thousand square feet, and park-and-ride lots; the
+      commercial ingress table that starts at 32 feet for the first 50 feet from the right-of-way;
+      a 40-foot maximum driveway width for commercial, industrial and institutional uses; the
+      five-foot rule for driveways near a property line -- from which quadplexes and cottage
+      clusters are expressly EXEMPTED, so it loosens here; and a 40-foot separation between
+      adjacent driveways on one property, which needs two. Nothing on the card is addressed to a
+      four-unit dwelling. PARKING LOT DRIVEWAY WIDTHS, AND THE PARAGRAPH ABOVE THE TABLES IS THE
+      ANSWER. 73C.090(1)(a) states the rule for this building by name -- "ingress and egress for
+      single-family residential uses and MIDDLE HOUSING TYPES (duplexes, triplexes quadplexes,
+      townhouses, and cottage clusters) must be paved to a minimum width of ten feet", with a
+      24-foot maximum measured at the right-of-way line -- and this layer already encodes both
+      figures as the driveway approach minimum and maximum. What reached the card is everything
+      AFTER that sentence: 73C.090(1)(b)'s multi-family table, which opens at FIVE dwelling units
+      (24 feet at 5 to 19, then 24 or 16 one-way at 20 to 49, 32 or 24 at 50 to 499, and City
+      Manager discretion over 500); 73C.090(2)'s commercial and institutional table, keyed to
+      provided parking spaces at 32 feet for the first 50 feet from the right-of-way and 24 feet
+      thereafter; and 73C.090(3)'s industrial one at 36 feet. Three tables for buildings the pod
+      is not, and the fourth line -- the one that is about it -- is already held.
+    fingerprint: 391e1b8bb2b68f8c
   "73C.220.txt#73C.220":
     queue: nofield
     outcome: other_building
@@ -309,26 +328,32 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      NOT A STATEMENT ABOUT LAND USE -- fifty lines of metes and bounds. "THENCE South 85 degrees
-      35 minutes 36 seconds West 141.04 feet to a half inch iron rod", repeated fifty times, is
-      the legal description of the Tualatin wetlands protected area boundary: a surveyor's
-      traverse recorded in the code so the map has words. Every number on this card is a bearing
-      or a distance along that traverse and none of them is a standard anybody complies with. This
-      chapter is also where one of this project's reader-blindness findings came from -- the
-      half-inch iron rod whose fraction character was stored as a NUL byte, which no grep could
-      find -- so these lines are worth keeping in view rather than filtering out of the corpus:
-      they are the shape that proves the extractor is reading what is actually on the page. The
-      chapter queue has no button for "this is not a sentence", which the reading-queue design
-      gives to the no-field lane instead; closing it here with the reason written out is the
-      nearest honest thing, and the boundary the traverse describes is held by the overlay layer,
-      not by any value in this file. The same traverse continued -- fifty-nine more bearings and
-      distances, including the "45 FOOT ROAD CORRIDOR THROUGH WETLANDS PROTECTED AREA" description
-      and the five-foot strip dedicated to the City under a Washington County fee number. Legal
-      descriptions of a boundary and of a road corridor through it, not standards. Ruled with the
-      71 card in the same pass and for the same reasons; the 45 feet in the heading is the width
-      of a road somebody already built through the protected area, not a width anything on our lot
-      must have.
-    fingerprint: 299f253aa8178658
+      RE-RULED (2026-12-04, new-cards): Moved card: the wider ledger now also catches every
+      bearing-and-distance line of Exhibits F (45 ft road corridor), G (pedestrian corridor), N
+      (amended Wetlands Protected Area boundary) and O (Sweek Pond management area), plus the 5.00
+      ft strip lines; all are surveyor metes-and-bounds legal descriptions, not standards
+      (or/clackamas/tualatin/71/71.900.txt#L4, #L21, #L54, #L204). The WPD overlay itself is held
+      as 71.wetlands-protection in tualatin.yaml. Earlier nothing_here ruling stands. Earlier
+      (chapter/nothing_here): NOT A STATEMENT ABOUT LAND USE -- fifty lines of metes and bounds.
+      "THENCE South 85 degrees 35 minutes 36 seconds West 141.04 feet to a half inch iron rod",
+      repeated fifty times, is the legal description of the Tualatin wetlands protected area
+      boundary: a surveyor's traverse recorded in the code so the map has words. Every number on
+      this card is a bearing or a distance along that traverse and none of them is a standard
+      anybody complies with. This chapter is also where one of this project's reader-blindness
+      findings came from -- the half-inch iron rod whose fraction character was stored as a NUL
+      byte, which no grep could find -- so these lines are worth keeping in view rather than
+      filtering out of the corpus: they are the shape that proves the extractor is reading what is
+      actually on the page. The chapter queue has no button for "this is not a sentence", which
+      the reading-queue design gives to the no-field lane instead; closing it here with the reason
+      written out is the nearest honest thing, and the boundary the traverse describes is held by
+      the overlay layer, not by any value in this file. The same traverse continued -- fifty-nine
+      more bearings and distances, including the "45 FOOT ROAD CORRIDOR THROUGH WETLANDS PROTECTED
+      AREA" description and the five-foot strip dedicated to the City under a Washington County
+      fee number. Legal descriptions of a boundary and of a road corridor through it, not
+      standards. Ruled with the 71 card in the same pass and for the same reasons; the 45 feet in
+      the heading is the width of a road somebody already built through the protected area, not a
+      width anything on our lot must have.
+    fingerprint: 5192bcce43fbda8f
   "73C.210.txt#73C.210":
     queue: nofield
     outcome: design
@@ -348,8 +373,11 @@ readings:
     queue: missed
     outcome: not_here
     note: >-
-      Every line on this card was ruled closed on the whole-chapter copy before TDC was cut into
-      one file per section (2026-10-23), under 40-41.residential.txt#40,
+      RE-RULED (2026-12-04, new-cards): Moved: TDC Table 40-3 (RL) now on one file; new lines are
+      other types' density, lot size, width and coverage rows. Earlier ruling stands; quadplex
+      rows held, conditional-use cell and Basalt Creek as before 40/40.300.txt#L11-L97 Earlier
+      (missed/not_here): Every line on this card was ruled closed on the whole-chapter copy before
+      TDC was cut into one file per section (2026-10-23), under 40-41.residential.txt#40,
       40-41.residential.txt#40.220, 40-41.residential.txt#40.300; the rulings, joined: [40:
       other_building] THREE FRAGMENTS OUT OF TABLE 40-3 AND THE ROW LABEL IS EVERYTHING. "No
       minimum setback must be greater than 50 feet. Parking and vehicular circulation areas must
@@ -381,49 +409,52 @@ readings:
       row for duplexes reads None; the other is ten units per acre for retirement housing or a
       congregate care facility. A four-unit pod on a residential lot is far above one unit an acre
       in any case, so even if the row travelled it would not bind.
-    fingerprint: c7fe15225487bdbf
+    fingerprint: a7f8aa6328f4bae3
   "41.300.txt#41.300":
     queue: missed
     outcome: not_here
     note: >-
-      Every line on this card was ruled closed on the whole-chapter copy before TDC was cut into
-      one file per section (2026-10-23), under 40-41.residential.txt#41,
-      40-41.residential.txt#41.220, 40-41.residential.txt#41.300; the rulings, joined: [41:
-      other_building] A FRONT SETBACK THAT CLIMBS WITH BUILDING HEIGHT -- under 25 feet takes 10,
-      25 to under 30 takes 15, 30 and over takes 20 -- and at 26 feet this pod would land on the
-      middle rung and owe 15 feet where this layer encodes 10. It does not, and the reason is the
-      block heading three rows above: the ladder belongs to "Multi-family (5 OR MORE UNITS),
-      Conditional Uses, and Other Permitted Uses Not Listed". The block above it is "Single Family
-      Detached, Duplex, Townhouse, Triplex, or Quadplex" and states a flat 10-foot front, 20-foot
-      garage door, 5-foot side and 10-foot rear, which is exactly what this file holds for RML.
-      The five-foot side on this card is common to both blocks and agrees. The 50-foot yard along
-      Basalt Creek Parkway (L568-L570) is a row of its own and does reach this building on a lot
-      beside the parkway -- corrected 2026-10-09 (FOLLOWUPS 52): measured, the nearest Tualatin
-      lot is 2,234 ft from the built parkway and 343 ft from a straight course for its unbuilt
-      extension east, so it reaches no lot (RL and RML notes). This is the check that a
-      height-keyed setback deserves and it comes out clean. [41.220: not_here] What is left of
-      Table 41.220 after this commit took the row that mattered. The RML minimum average lot width
-      for a quadplex -- fifty feet, with fourteen on the townhouse row -- was stated here and held
-      nowhere, while RL carried the identical rows from Table 40.220 a page earlier; both are now
-      encoded, and of the two relaxations on the row one is held and one deliberately not: "may be
-      reduced to 30 feet if on a cul-de-sac" turned on a street geometry nothing measured until
-      2026-09-15 and is a fronts_cul_de_sac variant since, and the twenty-six foot figure belongs
-      to Flexible Lot Subdivisions. Everything still uncited on the card is another building's
-      row: 20,000 square feet and seventy-five or a hundred feet of width for multi-family
-      structures of five or more units and for condominium ownership, 10,000 and 20,000 for other
-      permitted and conditional uses, 3,000 square feet and twenty-five feet of width for single
-      family detached but only inside a Flexible Lot Subdivision, 4,500 square feet for duplexes
-      and cottage clusters, and a seventy-five foot height for water reservoirs. [41.300:
-      not_here] Other people's densities and one relaxation. The uncited density rows are ten
-      units per acre for a use whose name is split across the page break, twelve for manufactured
-      dwelling parks and only for single-wide parks, and fifteen each for retirement housing,
-      congregate care, nursing facilities and group living. The minimum lot size line is single
-      family dwelling at 3,000 square feet, available only inside a Flexible Lot Subdivision. The
-      last statement is the conditional-use height increase to fifty feet, which raises a ceiling
-      this pod is nowhere near. Re-read 2026-10-23 on the readable text: "Minimum lot width at
-      street is 40 feet" closes the Multi-Family Structure under Condominium Ownership row of
-      Table 41.230 (100 feet, limited to the primary condominium lot), another building's row.
-    fingerprint: ed11d1995a7e87cc
+      RE-RULED (2026-12-04, new-cards): Moved: TDC Table 41-3 (RML) now on one file; new lines are
+      other types' rows (MF 5+, condo, other/conditional uses, cottage, Basalt Creek). Earlier
+      ruling stands; pod rows held 41/41.300.txt#L12-L119 Earlier (missed/not_here): Every line on
+      this card was ruled closed on the whole-chapter copy before TDC was cut into one file per
+      section (2026-10-23), under 40-41.residential.txt#41, 40-41.residential.txt#41.220,
+      40-41.residential.txt#41.300; the rulings, joined: [41: other_building] A FRONT SETBACK THAT
+      CLIMBS WITH BUILDING HEIGHT -- under 25 feet takes 10, 25 to under 30 takes 15, 30 and over
+      takes 20 -- and at 26 feet this pod would land on the middle rung and owe 15 feet where this
+      layer encodes 10. It does not, and the reason is the block heading three rows above: the
+      ladder belongs to "Multi-family (5 OR MORE UNITS), Conditional Uses, and Other Permitted
+      Uses Not Listed". The block above it is "Single Family Detached, Duplex, Townhouse, Triplex,
+      or Quadplex" and states a flat 10-foot front, 20-foot garage door, 5-foot side and 10-foot
+      rear, which is exactly what this file holds for RML. The five-foot side on this card is
+      common to both blocks and agrees. The 50-foot yard along Basalt Creek Parkway (L568-L570) is
+      a row of its own and does reach this building on a lot beside the parkway -- corrected
+      2026-10-09 (FOLLOWUPS 52): measured, the nearest Tualatin lot is 2,234 ft from the built
+      parkway and 343 ft from a straight course for its unbuilt extension east, so it reaches no
+      lot (RL and RML notes). This is the check that a height-keyed setback deserves and it comes
+      out clean. [41.220: not_here] What is left of Table 41.220 after this commit took the row
+      that mattered. The RML minimum average lot width for a quadplex -- fifty feet, with fourteen
+      on the townhouse row -- was stated here and held nowhere, while RL carried the identical
+      rows from Table 40.220 a page earlier; both are now encoded, and of the two relaxations on
+      the row one is held and one deliberately not: "may be reduced to 30 feet if on a cul-de-sac"
+      turned on a street geometry nothing measured until 2026-09-15 and is a fronts_cul_de_sac
+      variant since, and the twenty-six foot figure belongs to Flexible Lot Subdivisions.
+      Everything still uncited on the card is another building's row: 20,000 square feet and
+      seventy-five or a hundred feet of width for multi-family structures of five or more units
+      and for condominium ownership, 10,000 and 20,000 for other permitted and conditional uses,
+      3,000 square feet and twenty-five feet of width for single family detached but only inside a
+      Flexible Lot Subdivision, 4,500 square feet for duplexes and cottage clusters, and a
+      seventy-five foot height for water reservoirs. [41.300: not_here] Other people's densities
+      and one relaxation. The uncited density rows are ten units per acre for a use whose name is
+      split across the page break, twelve for manufactured dwelling parks and only for single-wide
+      parks, and fifteen each for retirement housing, congregate care, nursing facilities and
+      group living. The minimum lot size line is single family dwelling at 3,000 square feet,
+      available only inside a Flexible Lot Subdivision. The last statement is the conditional-use
+      height increase to fifty feet, which raises a ceiling this pod is nowhere near. Re-read
+      2026-10-23 on the readable text: "Minimum lot width at street is 40 feet" closes the
+      Multi-Family Structure under Condominium Ownership row of Table 41.230 (100 feet, limited to
+      the primary condominium lot), another building's row.
+    fingerprint: 2706ba3047d86a21
   "73C.030.txt#73C.030":
     queue: chapter
     outcome: nothing_here
@@ -630,6 +661,55 @@ readings:
       pod): outdoor storage area size, roof cover and screening for those stores. Commercial uses
       only. New word-number lines L26 as triaged in missed_reading_2026_11_30.
     fingerprint: 610d9c18a68861f4
+  "31.definitions-a.txt#31.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tualatin definition of Customer Entry Area, "For the Mixed Use
+      Commercial Overlay District only", a commercial entry zone; a definition that sets no
+      standard on the pod 31.definitions-a.txt#L222-L224
+    fingerprint: 274d382b07c826e8
+  "42.320.txt#42.320":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 42.320 (RMH) discretionary setback reduction up to 35 percent
+      through Architectural Review for land dedicated beside a Greenway; a relief the screen does
+      not take, as ruled for 41.320 and 44.320 42/42.320.txt#L2-L5
+    fingerprint: 31e0e3ceaa726bbc
+  "43.315.txt#43.315":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): TDC 43.315 (RH) frontage share at the maximum setback; the line is
+      the optional plaza's 10 percent landscaping. Table 43-3 prints no maximum setback (grep
+      "maximum setback" 43/*.txt: only 43.315) 43/43.315.txt#L5,L10
+    fingerprint: a3cc7279bed0b305
+  "43.320.txt#43.320":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 43.320 (RH) discretionary setback reduction up to 35 percent
+      through Architectural Review for land dedicated beside a Greenway; a relief the screen does
+      not take, as ruled for 41.320 and 44.320 43/43.320.txt#L2-L5
+    fingerprint: 31e0e3ceaa726bbc
+  "44.315.txt#44.315":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): TDC 44.315 (RH-HR) frontage share; the line is optional plaza
+      landscaping. Context: L3-L4 40/50 percent share at the 20 ft max is NOT held as
+      building_frontage_min_pct (only setback_front_max_ft) 44/44.315.txt#L3-L4,L10
+    fingerprint: a3cc7279bed0b305
+  "72.070.txt#72.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 72.070 is guidelines for developers of bike and pedestrian paths
+      in greenways; the five-inch-caliper, four-feet-above-grade line only advises an arborist for
+      path construction near trees, which the pod never builds
+      (or/clackamas/tualatin/72/72.070.txt#L1-2, #L7).
+    fingerprint: a9828d477ffc4095
 crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
