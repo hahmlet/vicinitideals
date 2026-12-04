@@ -84,13 +84,15 @@ def test_a_chapter_number_vouches_for_nothing_below_it(store) -> None:
 
     Multnomah's 39.c-3.txt holds one zone and its name claims "39"; read as all
     of Chapter 39 it answered for 59 sections the store does not have, 39.9300
-    (lot line adjustments) the loudest of them. And a printed "33.245, ..."
+    (lot line adjustments) the loudest of them. 39.9300 is held since
+    2026-12-03 (mult-ch39-xref), so 39.9800 (condominiums), still not held,
+    stands in for it. And a printed "33.245, ..."
     opening a line of Portland text is a wrapped reference to the
     Inclusionary Housing chapter, which is not held: it may not answer for
     33.245.040 either.
     """
     held = _held(store, MULTNOMAH)
-    assert not held("39.9300")
+    assert not held("39.9800")
     assert not held("33.245.040")
 
 

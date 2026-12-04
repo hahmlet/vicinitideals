@@ -107,7 +107,9 @@ RULED = (
     # now reads.
     ("or/clackamas/tualatin", "34.100", "other_building"),
     ("or/clackamas/tualatin", "34.190", "other_building"),
-    ("or/multnomah/_unincorporated", "39.9400", "procedure"),
+    # 39.9400 (procedure) left this list 2026-12-03: mult-ch39-xref fetched and
+    # cut Part 9, so the target is held and the ruling is retired in the layer
+    # (test_crossref_mult_ch39.py).
 )
 
 #: Round 7 left these open because the target was not held. Round 8 fetched

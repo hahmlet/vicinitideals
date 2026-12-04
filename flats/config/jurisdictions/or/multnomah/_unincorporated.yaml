@@ -1551,13 +1551,81 @@ definitions:
     cite: "MCC 39.2000, Lot (Corner)"
 
 crossrefs:
-  # --- FOLLOWUPS 105 round 8 (2026-11-30): a new row from the fetched future street plan text ---
-  "39.9400":
+  # --- mult-ch39-xref (2026-12-03): one layer below the six targets fetched that day ---
+  # Every row here is cited only from the newly held 39.1160, 39.7000-39.7035 or Part 9 text,
+  # and each stands beside no encoded value. Ruled from the citing sentence, which names the
+  # kind of rule it is in every case.
+  "39.1140":
     outcome: procedure
     note: >-
-      "A future street plan approved under MCC 39.9400 through 39.9470" (39.future-street-plans.txt#L41-L42).
-      This is 39.9455(B), which waives a new plan where an approved one already sets the street layout.
-      It is the land division procedure that files the plan and sets no lot standard.
+      "Appeal hearings to a Hearings Officer shall comply with the procedural requirements of MCC
+      39.1140" (39/39.1160.txt#L31). Hearing procedure.
+  "39.1145":
+    outcome: procedure
+    note: >-
+      "Appeal hearings to the Board shall comply with the procedural requirements of MCC 39.1145"
+      (39/39.1160.txt#L54). Hearing procedure.
+  "39.1150":
+    outcome: procedure
+    note: >-
+      Who is entitled to notice of a Type II or IV decision, and so who may appeal
+      (39/39.1160.txt#L19-L20). Notice procedure.
+  "39.1225":
+    outcome: procedure
+    note: >-
+      Written Planning Director interpretations, given deference on appeal (39/39.1160.txt#L33-L34)
+      and named in the flood chapter (39.flood-hazard.txt#L523). How the code is interpreted, not a
+      standard.
+  "39.1105":
+    outcome: procedure
+    note: >-
+      "Application for approval of a Conditional Use shall be subject to the provisions for Type III
+      decisions in MCC 39.1105 through 39.1240" (39/39.7005.txt#L2-L4). The Type III procedure; the
+      conditional-use path it governs is already encoded as the `conditional_use` variant in LR-5
+      and LR-7.
+  "39.1185":
+    outcome: procedure
+    note: >-
+      "Tentative plan approval expiration and extension shall be in accordance with MCC 39.1185
+      through 39.1195" (39/39.9440.txt#L4). A land division's tentative plan expiry.
+  "39.7315":
+    outcome: other_building
+    note: >-
+      "Proposals for mineral extraction and processing shall satisfy the criteria of MCC 39.7315"
+      (39/39.7015.txt#L22; 39.protected-aggregate.txt#L51). Mining, not a dwelling.
+  "39.8200":
+    outcome: other_path
+    note: >-
+      Adjustments and variances "from certain dimensional requirements in MCC 39.9500 through
+      39.9590" (39/39.9595.txt#L3): relief from the land division design standards, for a land
+      division. The pod is placed on an existing lot, and no variance is taken (rulings).
+  "29.004":
+    outcome: other_path
+    note: >-
+      "Practical physical access at a minimum must meet the standards of MCC 29.004"
+      (39/39.9700.txt#L42) -- a criterion for legalizing an unlawfully divided lot under
+      39.9700(A)(3). An existing taxlot is taken as a lawful lot of record
+      (2026-10-21-existing-taxlots-are-lots-of-record), so the legalization path is not this one.
+  "92":
+    outcome: other_path
+    note: >-
+      ORS Chapter 92 (Subdivisions and Partitions), cited for platting and survey of parcels a land
+      division creates (39/39.9605.txt#L5-L7, 39/39.9200.txt#L37, 39/39.9700.txt#L73). Not a
+      standard on an existing lot.
+  "197":
+    outcome: other_path
+    note: >-
+      ORS Chapters 197 and 215, named in the purpose statement of the Land Division Ordinance
+      (39/39.9005.txt#L5). A purpose clause.
+  # --- FOLLOWUPS 105 round 8 (2026-11-30): a new row from the fetched future street plan text ---
+  # Retired 2026-12-03 (mult-ch39-xref): 39.9400 is now held (39/39.9400.txt, cut from
+  # 39.land-divisions), so the reference no longer dangles. Kept as a record only.
+  # "39.9400":
+  #   outcome: procedure
+  #   note: >-
+  #     "A future street plan approved under MCC 39.9400 through 39.9470" (39.future-street-plans.txt#L41-L42).
+  #     This is 39.9455(B), which waives a new plan where an approved one already sets the street layout.
+  #     It is the land division procedure that files the plan and sets no lot standard.
   # --- FOLLOWUPS 105 round 7 (2026-11-30): binding rows beside quadplex_allowed and the DCM ---
   "39.7500":
     outcome: other_building
@@ -1635,7 +1703,11 @@ crossrefs:
       zone.
 
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
-  # Stale since the rel15 pack (2026-11-29): 39.6850 is now printed in the stored SEC chapter (39.sec.txt#L1260, mult-docs-232), so the reference no longer dangles; the ruling below is kept as a record only.
+  # Retired 2026-12-03 (mult-ch39-xref): 39.6850 is now held (39/39.6850.txt, cut from
+  # 39.lighting-emergency) and read; see the READING NOTES on that `code:` entry. The note this
+  # line carried until then was wrong: 39.sec.txt#L1260 only CITES 39.6850 ("Dark Sky Lighting
+  # Standards of MCC 39.6850"), it does not print it, so the row was open again on rel16.
+  # The ruling below is kept as a record only.
   # "39.6850":
   #   outcome: design
   #   note: >-
@@ -1757,12 +1829,14 @@ crossrefs:
     note: >-
       A winery "as described and regulated in ORS 215.452, and subject to MCC 39.8900 - 39.8920",
       out of the same resource-zone use list. Not a dwelling.
-  "39.9200":
-    outcome: procedure
-    note: >-
-      Consolidation of Parcels and Lots, listed as a permitted action in most zones. It is the
-      procedure for MERGING lots, so its only effect on this screen would be to hand a proposal
-      more land than it started with. It cannot take ground away, and no lot fails for want of it.
+  # Retired 2026-12-03 (mult-ch39-xref): 39.9200 is now held (39/39.9200.txt) and the reading
+  # stands. Kept as a record only.
+  # "39.9200":
+  #   outcome: procedure
+  #   note: >-
+  #     Consolidation of Parcels and Lots, listed as a permitted action in most zones. It is the
+  #     procedure for MERGING lots, so its only effect on this screen would be to hand a proposal
+  #     more land than it started with. It cannot take ground away, and no lot fails for want of it.
   "11":
     outcome: fee_in_lieu
     note: >-
@@ -1823,12 +1897,17 @@ crossrefs:
       shall also meet MCC 39.6780" -- and a sign is not a thing this pod places. It is here
       because the sentence stands inside the parking chapter and would otherwise read as an
       unfetched qualifier on a parking standard.
-  "39.9610":
-    outcome: other_building
-    note: >-
-      "The minimum yard and other setbacks for a mobile home park shall be as required under MCC
-      39.9610." One sentence under the MR-4 yard table, which is why it stands beside four
-      encoded standards. A mobile home park is not the building this screen places.
+  # Retired 2026-12-03 (mult-ch39-xref): 39.9610 is now held, and it is not what the MR-4
+  # sentence promises -- it is "INFORMATION REQUIRED ON SUBDIVISION PLAT OR PARTITION PLAT"
+  # (39/39.9610.txt#L1-L4) and prints no yard or setback. The county's pointer in 39.4990
+  # (39/39.4990.txt#L20) is a dead one; it is about a mobile home park either way, so the
+  # reading below stands. Kept as a record only.
+  # "39.9610":
+  #   outcome: other_building
+  #   note: >-
+  #     "The minimum yard and other setbacks for a mobile home park shall be as required under MCC
+  #     39.9610." One sentence under the MR-4 yard table, which is why it stands beside four
+  #     encoded standards. A mobile home park is not the building this screen places.
 
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, most-mentioned first ---
   # The Portland-code pockets cite Portland chapters; where Portland's text is held
@@ -2021,13 +2100,15 @@ crossrefs:
     note: >-
       "specific regulations in Chapters 33.203, 33.205, and 33.207" (33.110.txt#L216): accessory
       home occupations, ADUs and short-term rentals. Not the pod.
-  "39.9300":
-    outcome: procedure
-    note: >-
-      Property Line Adjustment: "MCC 39.9300, an adjustment of the common lot line between
-      contiguous Lots of Record may be authorized" in the rural and resource zones' lot-of-record
-      sections (39/39.4130.txt and five others). A process that moves a line; the screen takes the
-      lot as it stands.
+  # Retired 2026-12-03 (mult-ch39-xref): 39.9300 is now held (39/39.9300.txt) and the reading
+  # stands. Kept as a record only.
+  # "39.9300":
+  #   outcome: procedure
+  #   note: >-
+  #     Property Line Adjustment: "MCC 39.9300, an adjustment of the common lot line between
+  #     contiguous Lots of Record may be authorized" in the rural and resource zones' lot-of-record
+  #     sections (39/39.4130.txt and five others). A process that moves a line; the screen takes the
+  #     lot as it stands.
   "39.7710":
     outcome: other_building
     note: >-
@@ -2263,6 +2344,102 @@ code:
   extraction: plain
   # Six short procedural sections.
   allow_thin: true
+# FOLLOWUPS 105 (mult-ch39-xref, fetched 2026-12-03): the last six Chapter 39
+# references the district chapters make into text this layer did not hold --
+# 39.1160, 39.6850, 39.6900, 39.7000 and the Land Division Ordinance range
+# 39.9000 through 39.9700. Read; nothing encoded. READING NOTES:
+#
+# 39.1160 APPEALS (39/39.1160.txt#L1-L5). Cited from ten "the decision of the
+# Planning Director may be appealed ... pursuant to MCC 39.1160" sentences
+# (39.urban-mdr-general.txt#L145-L147 and copies). Who may appeal, when, and
+# how the hearing runs. Procedure; takes no ground and opens no path.
+#
+# 39.6850 DARK SKY LIGHTING (39/39.6850.txt#L27-L33). New exterior lighting
+# must be fully shielded and aimed down (C)(1), and its light "contained
+# within the boundaries of the Lot of Record" (C)(2). A fixture choice: no
+# distance, no area, nothing the fit can miss. Cited from fifteen "All
+# exterior lighting shall comply with MCC 39.6850" lines (39/39.4830.txt#L26-L27
+# and copies) and the SEC-sw criteria (39.sec.txt#L1257-L1260).
+#
+# 39.6900 RESPONSES TO AN EMERGENCY/DISASTER EVENT (39/39.6900.txt#L1-L5).
+# What may be done in a disaster response and the notice and restoration that
+# follow. Not the pod. Cited only from the "Actions taken in response to an
+# emergency/disaster event" use lines (39/39.4822.txt#L5-L7 and copies).
+#
+# 39.7000-39.7035 CONDITIONAL USES. A conditional use is a Type III decision
+# (39/39.7005.txt#L2-L4) governed by the base zone's own criteria where it has
+# them (39/39.7015.txt#L3-L4), else by a list that opens "consistent with the
+# character of the area" (#L7); the approval authority "may attach conditions"
+# (39/39.7010.txt#L3-L4); every use under Part 7 takes design review under
+# 39.8000-39.8050 (39/39.7025.txt#L2-L3), from which only single family
+# residences are exempt among dwellings (39/39.7030.txt#L3-L5); and a permit
+# issues before development (39/39.7035.txt#L2). The pod reaches Part 7 only in
+# LR-5 (39.4826(C)) and LR-7 (39.4856(C)), and both already carry exactly that:
+# quadplex_allowed false with a `conditional_use` variant, read under
+# 2026-10-14-review-tiers and 2026-10-15-clear-objective-green-flag, and LR-7's
+# design review chain through 39.8020. Nothing in Part 7 adds a distance. The
+# other citers (EFU, CFU, MUA-20, airport, PAM, historic, Greenway) send
+# campgrounds, cottage industries, mining and the like through it.
+#
+# 39.9000-39.9700 LAND DIVISION ORDINANCE (Part 9 A-G). It applies "to the
+# subdivision and partitioning of all land" (39/39.9015.txt#L2), and every
+# standard in 9.E binds "every land division proposal" (39/39.9500.txt#L4). The
+# pod is placed on an existing lot and divides nothing. Three sentences reach an
+# existing lot, and each is answered:
+#   39.9020(B), no development permit on land divided in violation
+#   (39/39.9020.txt#L5), and 39.9700, legalizing an unlawfully divided lot,
+#   whose (H)(1) refuses a tax lot drawn only for assessment
+#   (39/39.9700.txt#L82-L83): an existing taxlot is taken as a lawful lot of
+#   record (2026-10-21-existing-taxlots-are-lots-of-record), so neither binds.
+#   The accessway in 39.4828(A)(3), 39.4824(E)(3), 39.4858(C) and 39.4854(2)
+#   ("an accessway approved under MCC 39.9000 through 39.9700"): Part 9 defines
+#   no "accessway"; it uses the word for a private road (39/39.9055.txt#L30) and
+#   caps one at 300 feet (39/39.9525.txt#L5-L6). Whether a lot's access was
+#   approved, or its street created, in a land division under these sections is
+#   plat history no layer holds, so those locational paths stay unencoded and
+#   the lot keeps the refusal (the LR-5 note below). Under-counts, never a false
+#   GREEN.
+#   The side yard reduction "adjacent to an accessway created under MCC 39.9000
+#   through 39.9700" (39/39.4830.txt#L19) is for a pre-existing structure, so not
+#   the pod; and the 25 ft height on a lot with sole access from an accessway
+#   (#L22) is encoded already and does not depend on this chapter.
+- id: "39.1160.appeals"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.1160 Appeals"
+  start: "§ 39.1160  APPEALS."
+  end: "§ 39.1165  REAPPLICATION LIMITED."
+  extraction: plain
+  # One section, so the thinness guard would read it as a landing page.
+  allow_thin: true
+- id: "39.lighting-emergency"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.6850 Dark Sky Lighting Standards and 39.6900 Responses to an Emergency/Disaster Event"
+  start: "§ 39.6850 DARK SKY LIGHTING"
+  end: "PART 7 – CONDITIONAL USES AND"
+  extraction: plain
+  allow_thin: true
+- id: "39.conditional-uses"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.7000-39.7035 Conditional Uses"
+  start: "§ 39.7000- PURPOSES."
+  end: "7.A.1 – KEEPING OF DOGS (CU)"
+  extraction: plain
+  allow_thin: true
+# Part 9 is held in three pieces that meet end to end: this one (9.A-9.D up
+# to 39.9440), 39.future-street-plans (39.9445-39.9470) and
+# 39.land-division-standards (9.E-9.G, 39.9500-39.9700).
+- id: "39.land-divisions"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.9000-39.9440 Land Division Ordinance: Purpose, Scope, Categories, Consolidation, Property Line Adjustment, Land Divisions"
+  start: "§ 39.9000- TITLE."
+  end: "§ 39.9445 FUTURE STREET PLAN"
+  extraction: plain
+- id: "39.land-division-standards"
+  url: https://multco.us/file/chapter_39_-_zoning_code/download
+  title: "MCC 39.9500-39.9700 Standards for Land Divisions, Replats, Legalization of Lots"
+  start: "§ 39.9500- APPLICATION OF GENERAL"
+  end: "9.H – CONDOMINIUMS"
+  extraction: plain
 # R10/R20/RF/R7 are Portland-administered pockets: the standards live in
 # PCC 33.110, the same chapter PDF the Portland layer declares. LR7 (MCC
 # S-1) and RR (MCC 39.4350) cite the Multnomah County Code, which still
