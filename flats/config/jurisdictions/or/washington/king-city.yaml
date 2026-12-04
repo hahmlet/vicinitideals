@@ -280,6 +280,100 @@ readings:
       lot line, shade point, south, sunchart); they define words and bind nothing. New word-number
       lines L758, L866, L867, L1001, L1010, L1012, L1196 as triaged in missed_reading_2026_11_30.
     fingerprint: ed7c49000c42164e
+  "16.104.060.txt#16.104.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.104.060 is the commercial zone's outdoor-display rule
+      and the King City Plaza shopping-centre master plan triggers; business buildings only, never
+      the pod (or/washington/king-city/16.104/16.104.060.txt#L2-L12).
+    fingerprint: 866d92db4bdf578f
+  "16.114.080.txt#16.114.080":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Kingston Terrace Goal 5 wetland safe-harbor review: applicability,
+      submittal contours and delineation rules are procedure; the one standard (no development
+      within 25 ft of a map-only wetland, L103) sits inside the screen's 200 ft cws_offmap_lwi
+      flag, which lists king_city (Lot Analysis/quadfit/config/overlays.yaml#L2091-L2104), so no
+      field is needed (or/washington/king-city/16.114/16.114.080.txt#L103).
+    fingerprint: bc5f098e31e82c9f
+  "16.114.150.txt#16.114.150":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Kingston Terrace development plan review; it expressly does not
+      apply to quadplexes or middle housing on existing lots (16.114.150 B.1-B.2), so its
+      submittal, adjustment and modification figures never reach the pod
+      (or/washington/king-city/16.114/16.114.150.txt#L4-L6).
+    fingerprint: fbe04ccdb215bbb7
+  "16.132.100.txt#16.132.100":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.132.100 loading area standards; off-street loading
+      binds commercial uses of 10,000 sq ft or more receiving goods by truck, not a 4-unit
+      residential pod (or/washington/king-city/16.132/16.132.100.txt#L10-L11).
+    fingerprint: 83c629514cedca87
+  "16.136.060.txt#16.136.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.136.060 reservoir (stacking) lanes for drive-in uses
+      such as banks, restaurants, gas stations and attended parking facilities; the pod provides
+      no drive-in service (or/washington/king-city/16.136/16.136.060.txt#L2-L16).
+    fingerprint: 340b3690fe829f93
+  "16.146.040.txt#16.146.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): King City 16.146.040 lets density move off unbuildable ground
+      (floodplain, slopes over 20 percent, etc.) onto buildable ground; a density credit, not a
+      limit on where the pod sits (or/washington/king-city/16.146/16.146.040.txt#L2,L6,L19).
+    fingerprint: ea4837e6ff86d955
+  "kcc.16.124.landscaping.txt#16.124.050":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): King City 16.124.050-060 street tree rules (root barriers, spacing
+      from lights, curbs and driveways) are planting specifications in the right-of-way strip; the
+      pod can meet them and they take no lot ground
+      (or/washington/king-city/kcc.16.124.landscaping.txt#L117-L136).
+    fingerprint: 8fd98bad2e8b98fe
+  "kcc.16.124.landscaping.txt#16.124.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Two-column page mixing 16.124.040 plant-material specs and
+      16.124.060 street tree spacing, pruning and tree-pit sizes; landscaping specifications only,
+      no lot dimension that could fail the pod
+      (or/washington/king-city/kcc.16.124.landscaping.txt#L98-L158).
+    fingerprint: 5f8680ca98aa6104
+  "kcc.16.24.definitions.txt#16":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Solar-access definition of "undevelopable area" in 16.24.020 (slopes
+      over 20 percent facing away from south); a definition used by solar lot rules, not a
+      standard on the pod (or/washington/king-city/kcc.16.24.definitions.txt#L919-L934).
+    fingerprint: e64e8ab7be916f42
+  "kcc.16.24.definitions.txt#16.140.070":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Floodplain definitions in 16.24.020 (recreational vehicle, special
+      flood hazard area, substantial damage); definitions only, flood fringe is held YELLOW by
+      ruling 2026-10-06-fema-fringe-stays-yellow
+      (or/washington/king-city/kcc.16.24.definitions.txt#L309-L361).
+    fingerprint: 5b137fa3927016e5
+  "kcc.16.24.definitions.txt#16.24.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): OCR text of the 16.24.040 solar-access figures (shade reduction
+      line, protected solar building line); illustrations attached to definitions, not standards
+      (or/washington/king-city/kcc.16.24.definitions.txt#L1526-L1591).
+    fingerprint: 763d01b9516b6649
 crossrefs:
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":
