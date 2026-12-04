@@ -476,10 +476,75 @@ WIDTH_LINES: dict[str, dict[str, str | tuple[str, ...] | None]] = {
 }
 
 
+#: The same, for one zone of a city, where the zone's width row names a
+#: measurement the city's other rows do not (FOLLOWUPS 234, width-234). Read
+#: before :data:`WIDTH_LINES`. A third item names a lot fact the entry is for;
+#: a lot without it reads the city's own entry (or s4's one width).
+#:
+#: * Tualatin: TDC 31.060 defines "Lot Width" at the centre of the lot
+#:   (s4's ``center_parallel``, ``tualatin/31.definitions.txt#L22-L24``) and,
+#:   separately, "Average Lot Width. The sum of the length of the front lot
+#:   line and the rear lot line divided by 2." (``tualatin/31.definitions.txt#L25``).
+#:   RML, RMH, RH, RH/HR and CO print only a "MINIMUM AVERAGE LOT WIDTH" row
+#:   (``41/41.300.txt#L54``, ``42/42.300.txt#L36``, ``43/43.300.txt#L39``,
+#:   ``44/44.300.txt#L33``, ``50/50.300.txt#L9``), which the corpus files on
+#:   ``min_lot_width_ft``; until 2026-12-03 it was read at the centre, so a lot
+#:   wide in the middle and short along its front and rear lines passed it.
+#:   RL's quadplex row is a centre width "reduced to 30 feet if on a
+#:   cul-de-sac. Average minimum lot width is 30 feet." (``40/40.300.txt#L56-L60``):
+#:   on a bulb lot both are 30, so the narrower of the two is the row exactly.
+#:   :data:`FRONT_REAR_LINES` is measured by the bridge off s4's edges, never
+#:   by s4.
+ZONE_WIDTH_LINES: dict[
+    tuple[str, str], tuple[str | tuple[str, ...] | None, str | tuple[str, ...] | None, str | None]
+] = {
+    **{
+        ("tualatin", zone): (("lot_width_ft", "front_rear_lines"), None, None)
+        for zone in ("RML", "RMH", "RH", "RH/HR", "CO")
+    },
+    ("tualatin", "RL"): (("lot_width_ft", "front_rear_lines"), None, "fronts_cul_de_sac"),
+}
+
+#: The measure :data:`ZONE_WIDTH_LINES` names for Tualatin's average lot width.
+FRONT_REAR_LINES = "front_rear_lines"
+
+
+def front_rear_lines_ft(row: Mapping[str, Any]) -> float | None:
+    """Half the sum of the lengths of the front and the rear lot lines, off
+    s4's classified edges (Tualatin's "Average Lot Width", TDC 31.060).
+
+    None -- unmeasured, which holds a lot whose zone states the width -- on
+    any lot whose front lot line the edges do not settle: a lot s4 did not
+    rate clean (tier ``A``: one street direction, near-convex), since on a
+    corner every street edge is still class ``F`` and the sum would take both
+    streets. None too on a lot with no front or no rear line (a triangle),
+    where the code's rear line is a construction nobody drew."""
+    if str(row.get("tier")) != "A":
+        return None
+    raw = json.loads(row.get("edges_json") or "[]")
+    if not raw:
+        return None
+    bearings = json.loads(row.get("front_bearings_json") or "[]")
+    alleys = iter(alley_lines(raw, [float(b) for b in bearings]))
+    front = rear = 0.0
+    for x1, y1, x2, y2, letter in raw:
+        length = math.hypot(float(x2) - float(x1), float(y2) - float(y1))
+        if letter == "F":
+            front += length
+        elif letter == "R" or (letter == ALLEY_CLASS and next(alleys) == "rear"):
+            rear += length
+    if front <= 0.0 or rear <= 0.0:
+        return None
+    return round((front + rear) / 2.0, 2)
+
+
 def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
     """``(lot_width_ft, avg_lot_width_ft)`` for the screen, each the width
     taken on the line its row names, or None where s4 did not take it."""
     lines = WIDTH_LINES.get(str(row.get("jurisdiction")))
+    zoned = ZONE_WIDTH_LINES.get((str(row.get("jurisdiction")), str(row.get("zone"))))
+    if zoned is not None and (zoned[2] is None or _is_true(row.get(zoned[2]))):
+        lines = {"lot_width_ft": zoned[0], "avg_lot_width_ft": zoned[1]}
     own = _finite(row.get("lot_width_ft"))
     if lines is None:
         return own, None
@@ -497,6 +562,8 @@ def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
         if isinstance(name, tuple):
             got = [taken(n) for n in name]
             return None if any(w is None for w in got) else min(got)
+        if name == FRONT_REAR_LINES:
+            return front_rear_lines_ft(row)
         return own if name == "lot_width_ft" else _finite(more.get(name))
 
     return taken(lines["lot_width_ft"]), taken(lines["avg_lot_width_ft"])
