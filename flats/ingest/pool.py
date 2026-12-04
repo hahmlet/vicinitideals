@@ -73,6 +73,11 @@ TAIL_FACTOR = 3.0
 #: ... and at least this long, in seconds.
 TAIL_MIN_SECONDS = 120.0
 
+#: The cost book (:class:`batch.LotBook`) takes each kept chunk's timings at
+#: once and is written at most this often, in seconds, and when the run ends
+#: however it ends: a run that dies keeps what it learned (FOLLOWUPS 244).
+BOOK_SAVE_SECONDS = 60.0
+
 #: The keys of a stamp that must equal the driver's.
 STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
 
@@ -215,6 +220,7 @@ def run_pool(
     tail_factor: float = TAIL_FACTOR,
     tail_min: float = TAIL_MIN_SECONDS,
     idle_limit: float | None = 3600.0,
+    book_every: float = BOOK_SAVE_SECONDS,
 ) -> PoolReport:
     """Screen ``chunks`` on the pool ``backend`` offers, keeping each chunk
     with ``keep`` as :func:`batch.screen_rows` does on one machine.
@@ -236,6 +242,14 @@ def run_pool(
     kept: dict[int, str] = {}
     copied: set[int] = set()
     stamp_log = Path(where) / "pool.jsonl"
+    book_saved = [clock(), False]  # when last written; whether it holds unsaved timings
+
+    def save_book(force: bool = False) -> None:
+        if book is None or not book_saved[1]:
+            return
+        if force or clock() - book_saved[0] >= book_every:
+            book.save()
+            book_saved[0], book_saved[1] = clock(), False
 
     def lot_name(index: int) -> str:
         row = rows[index]
@@ -322,6 +336,10 @@ def run_pool(
                 timing["machine"] = slot.machine
             keep(chunk.n, chunk.need, ev.done)
             note_part(chunk.n, slot, ev.done)
+            if book is not None:
+                book.record(timing for _, _, timing in ev.done)
+                book_saved[1] = True
+                save_book()
             report.machines[slot.machine] = report.machines.get(slot.machine, 0) + len(ev.done)
             if copy:
                 log(f"pool: the tail copy of chunk {chunk.n} on {slot.machine} finished first")
@@ -437,6 +455,7 @@ def run_pool(
         for s in list(slots.values()):
             backend.kill(s)
         backend.close()
+        save_book(force=True)
         if not clean:
             log("pool: stopped early; the finished chunks are kept")
     if report.mismatches:

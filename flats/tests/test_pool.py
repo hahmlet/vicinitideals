@@ -209,6 +209,35 @@ def test_two_copies_that_disagree_fail_the_run(tmp_path):
         run(fake, rows, tmp_path, chunk_size=1, tail_min=5.0, tail_factor=1.0)
 
 
+class CountingBook(batch.LotBook):
+    def __init__(self, path):
+        super().__init__(path)
+        self.saves: list[int] = []
+
+    def save(self) -> None:
+        super().save()
+        self.saves.append(len(self.entries))
+
+
+def test_the_book_is_written_during_the_run_not_only_at_its_end(tmp_path):
+    fake = FakePool({"137": {"slots": 2, "speed": 1.0}})
+    book = CountingBook(tmp_path / "book.parquet")
+    run(fake, rows_of(40), tmp_path, book=book, book_every=3.0)
+    assert len(book.saves) >= 2
+    assert book.saves[0] < 40  # a save mid-run, holding only what had finished
+    assert book.saves[-1] == 40
+    assert len(batch.LotBook.open(tmp_path / "book.parquet").entries) == 40
+
+
+def test_a_run_that_dies_keeps_what_its_book_learned(tmp_path):
+    fake = FakePool({"137": {"slots": 2, "speed": 1.0}}, die_always={30})
+    book = CountingBook(tmp_path / "book.parquet")
+    with pytest.raises(RuntimeError, match="killed its worker again"):
+        run(fake, rows_of(40), tmp_path, book=book, book_every=10**9)
+    held = batch.LotBook.open(tmp_path / "book.parquet").entries
+    assert 0 < len(held) < 40 and "T30" not in held
+
+
 def test_an_empty_pool_stops_with_the_finished_chunks_kept(tmp_path):
     fake = FakePool({"137": {"slots": 0, "speed": 1.0}})
     with pytest.raises(RuntimeError, match="no machine has been ready"):
