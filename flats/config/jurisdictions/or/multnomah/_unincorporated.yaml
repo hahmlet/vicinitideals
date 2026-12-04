@@ -1949,14 +1949,21 @@ readings:
     fingerprint: 5ed65738da94d3ec
   "33.110.txt#33.110.202":
     queue: nofield
-    outcome: need_a_field
+    outcome: other_stage
     note: >-
-      oldcards-mult (2026-12-04): PCC 33.110.202 (When Primary Structures are Allowed), Table
-      110-3: RF-R5 lots need 36 ft width AND Table 610-2 area. The area half is held (R5 3000, R7
-      4200, R10 6000, R20 12000 = Table 610-2); the 36 ft width is not held, and its reliefs (lot
-      made after 1979, no same-owner neighbour, or no env/flood/25% slope) need facts the screen
-      lacks. Rare but real on narrow-fronted lots (_unincorporated/33.110.txt#L340-L379).
-    fingerprint: ec5d9756bde95613
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: the 36 ft Table 110-3 width
+      (33.110.txt#L376) is now held as min_lot_width_ft 36 on R20, R10, R7 and R5 with
+      lot_of_record_relief lot_width and condition adjoining_ownership (C.1, C.3, C.4.b,
+      #L340-L367), Portland's twin (oldcards-pdx 74489aa58), so a narrower lot is YELLOW on
+      MEASURE-LOT-OF-RECORD. Left: L368, the 10 percent adjustment to 2032 (an adjustment,
+      2026-10-02-no-variances), and L382, R2.5's 1,500 sq ft, a zone no county pocket holds.
+      Earlier (nofield/need_a_field): oldcards-mult (2026-12-04): PCC 33.110.202 (When Primary
+      Structures are Allowed), Table 110-3: RF-R5 lots need 36 ft width AND Table 610-2 area. The
+      area half is held (R5 3000, R7 4200, R10 6000, R20 12000 = Table 610-2); the 36 ft width is
+      not held, and its reliefs (lot made after 1979, no same-owner neighbour, or no env/flood/25%
+      slope) need facts the screen lacks. Rare but real on narrow-fronted lots
+      (_unincorporated/33.110.txt#L340-L379).
+    fingerprint: daa125a82fe4cf78
   "33.110.txt#33.110.220":
     queue: condition
     outcome: never
@@ -5610,6 +5617,25 @@ zones:
     min_lot_sqft:
       value: 6000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1450"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -5972,6 +5998,25 @@ zones:
     min_lot_sqft:
       value: 12000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1449"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -6638,6 +6683,25 @@ zones:
       # a relief, and nothing in the value model holds a date.
       value: 3000
       quote: "or/multnomah/_unincorporated/33.110.txt#L1452"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     min_density_trigger_lot_sqft:
       # 33.110.205.C.2: "In the R5 zone, a minimum of two dwelling units are
       # required on sites that are 10,000 square feet or larger in total site
@@ -7037,6 +7101,25 @@ zones:
     min_lot_sqft:
       value: 4200
       quote: "or/multnomah/_unincorporated/33.110.txt#L1451"
+    min_lot_width_ft:
+      # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
+      # Zones": a primary structure needs a lot "36 feet wide and" meeting
+      # Table 610-2's area (C.4.a, C.5). Applied as Portland's twin
+      # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
+      # area row is Table 110-7's (min_lot_sqft above): only the width is new.
+      value: 36
+      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+    lot_of_record_relief:
+      # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
+      # an abutting lot since then) and C.4.b (a lot clear of the E, River E
+      # and Pleasant Valley overlays, the flood area and 25 percent slope) let a
+      # lot off Table 110-3. None of those histories is held: a lot under 36 ft
+      # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
+      value: lot_width
+      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+    lot_of_record_condition:
+      value: adjoining_ownership
+      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet

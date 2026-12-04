@@ -1794,12 +1794,18 @@ readings:
     queue: nofield
     outcome: need_a_field
     note: >-
-      oldcards-mult (2026-12-04): Flag-lot standards for LDR-5/LDR-7/LDR-PV/TLDR/TR; the flat-roof
-      22 ft cap is held, but the 10 ft side setback on the flag portion is not (held side is 5),
-      or/multnomah/gresham/4/4.0136.txt#L7-L8
-      ENCODED 2026-12-04 (oldcards-mult): setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7,
-      TLDR, TR, LDR/GB and LDR-PV, Gresham listed in flats/config/flag_lot.yaml (3.0103 #L573-L574).
-    fingerprint: 16db0ba572723bfc
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: the 10 ft flag-portion side yard
+      (4/4.0136.txt#L7-L8) is now held as setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7,
+      TLDR, TR, LDR/GB and LDR-PV (flats/config/flag_lot.yaml). Left: L15, the 30 ft cap for
+      pitched roofs (the pod is flat; its 22 ft row is held), and L32, the 150 ft maximum flag-lot
+      driveway, held by no field; it cannot make a false GREEN, because a lot the outline does not
+      clear as ordinary is held off GREEN by the fact and a real flag lot is never answered.
+      Earlier (nofield/need_a_field): oldcards-mult (2026-12-04): Flag-lot standards for
+      LDR-5/LDR-7/LDR-PV/TLDR/TR; the flat-roof 22 ft cap is held, but the 10 ft side setback on
+      the flag portion is not (held side is 5), or/multnomah/gresham/4/4.0136.txt#L7-L8 ENCODED
+      2026-12-04 (oldcards-mult): setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7, TLDR,
+      TR, LDR/GB and LDR-PV, Gresham listed in flats/config/flag_lot.yaml (3.0103 #L573-L574).
+    fingerprint: 6d2270e49c42f085
   "4.0137.txt#4.0137":
     queue: condition
     outcome: cant_tell

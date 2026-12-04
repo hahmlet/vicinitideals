@@ -640,20 +640,26 @@ readings:
     fingerprint: 798bd5e260b8a2f1
   "7.land-divisions.txt#7.050":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      new-cards (2026-12-04): TDC 7.050 land-division criteria; they reach the pod only in the
-      four-unit-lot form (8.130.B.1.b.iii, 8.020.D.4 "subject to applicable subdivision
-      standards", or/multnomah/troutdale/8/8.020.txt#L30). Most lines are new-street, block,
-      drainage or flag-lot design. Private drive widths are already held at 20/12. One gap:
-      7.050.C.1.d says a double-frontage lot gets a 10 ft easement with "no right of access to the
-      abutting arterial" (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city
-      rule naming the access street on a through lot (ruling 2026-09-30-through-lots). The yaml
-      has corner_access_street any and holds no arterial rule, so on unit lots the screen could
-      draw the drive off the arterial. ENCODED 2026-12-04 (oldcards-mult): corner_access_street
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: 7.050.C.1.d's no access to the
+      abutting arterial on a double-frontage lot (#L199-L203) is now held: corner_access_street
+      lowest_class on [unit_lots, through_lot]. Left: accessway widths 20 and 10 ft (L231-L232,
+      L240) and the 15 ft flag accessway frontage (L236), held as the 20/12 private drive widths
+      or a land-division form the existing lot does not take; L262 and L315 are new-street and
+      block-spacing design for a subdivision. Earlier (missed/encode): new-cards (2026-12-04): TDC
+      7.050 land-division criteria; they reach the pod only in the four-unit-lot form
+      (8.130.B.1.b.iii, 8.020.D.4 "subject to applicable subdivision standards",
+      or/multnomah/troutdale/8/8.020.txt#L30). Most lines are new-street, block, drainage or
+      flag-lot design. Private drive widths are already held at 20/12. One gap: 7.050.C.1.d says a
+      double-frontage lot gets a 10 ft easement with "no right of access to the abutting arterial"
+      (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city rule naming the
+      access street on a through lot (ruling 2026-09-30-through-lots). The yaml has
+      corner_access_street any and holds no arterial rule, so on unit lots the screen could draw
+      the drive off the arterial. ENCODED 2026-12-04 (oldcards-mult): corner_access_street
       lowest_class on [unit_lots, through_lot] (and on the one-lot form by 8.120.C.5.c.i,
       8/8.120.txt#L71); no class map, so a through lot holds THROUGH-ACCESS-BACK-STREET.
-    fingerprint: 4963beb8a7c0e8c3
+    fingerprint: 949aa35c42875d0c
   "7.land-divisions.txt#7.080":
     queue: nofield
     outcome: other_stage
