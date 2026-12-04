@@ -239,6 +239,10 @@ def _row(jurisdiction: str, zone: str, points: list[tuple[float, float]], builda
         lot_depth_ft=max(ys) - min(ys),
         frontage_ft=moved[1][0] - moved[0][0],
         lot_width_ft=max(xs) - min(xs),
+        # 2026-12-04 (rel17 round 2, oldcards-mult): the county's R5 now states Table
+        # 110-3's 36 ft width, read at the building line too (WIDTH_LINES), so the
+        # rectangle carries that second line; unmeasured it would hold the lot.
+        lot_widths_json=json.dumps({"building_line": max(xs) - min(xs)}),
         edges_json=json.dumps(ring(moved, {0})),
         wkb=shapely.to_wkb(shapely.affinity.translate(buildable, X0, Y0)),
         lot_wkb=shapely.to_wkb(lot),

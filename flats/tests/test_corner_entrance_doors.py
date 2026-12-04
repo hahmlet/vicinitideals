@@ -179,8 +179,11 @@ def test_with_both_fronts_the_winner_faces_the_front_it_took(corpus, policies, m
     assert bearing_delta(_door_dir(tied), tied.front_deg) < 1e-6
     monkeypatch.setattr(qf, "front_doors", lambda *a, **k: None)
     loose = _screened(corpus, policies, 96.0, 200.0)
-    # The old winner took the south street's yards with the doors on the west.
-    assert loose.front_deg == 0.0 and bearing_delta(_door_dir(loose), 90.0) < 1e-6
+    # 2026-12-04 (rel17 round 3, clack-gaps-1204): before Canby's 50 ft doors-to-car
+    # check (16.10.070, ACCESS-VEHICLE-TO-DOORS) the untied winner took the south
+    # street's yards with the doors on the west. That plan now carries the doors-to-car
+    # hold, so even untied the winner is the west front its doors face.
+    assert loose.front_deg == 90.0 and bearing_delta(_door_dir(loose), 90.0) < 1e-6
 
 
 def test_a_lot_whose_doors_already_face_its_front_is_unchanged(corpus, policies, monkeypatch) -> None:

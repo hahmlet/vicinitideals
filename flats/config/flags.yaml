@@ -3913,6 +3913,24 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  # 2026-12-04 (rel17 round 3, cedar-mill-roads): the gate fact of the Cedar Mill
+  # ASC 12 98 ft right-of-way, modelled on FACT-WASHINGTON-SPECIAL-AREA-STREET.
+  # Flags never make RED; unobserved, severity 5 holds the lot at YELLOW.
+  FACT-CEDAR-MILL-ASC12-ROAD:
+    description: "Whether the lot lies within 60 ft of the centreline of one of the three arterial stretches where Cedar Hills - Cedar Mill Community Plan Area of Special Concern 12 sets a 98 ft right-of-way (Murray Boulevard from Sherry Street to Cornell Road, Barnes Road from Saltzman Road to the Johnson Creek wetland, Cornell Road from Dale Avenue to 143rd Avenue), so its street line there dedicates to 49 ft from the centreline, not the county arterial's 45; where no traced stretch answers it, the road strip is not measured and the lot is held"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The three stretches are traced on Metro RLIS street centrelines (flats/config/areas/or/washington/_unincorporated/cedar-mill-asc12-road.geojson, drawn area cedar_mill_asc12_road); a held lot needs the bridge re-run so the traced stretch answers it, or the 49 ft strip drawn on its frontage and the fit run again"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-WASHINGTON-PLAN-REVIEW:
     description: "Whether the lot lies where a Washington County community plan sends development through a review: Bull Mountain ASC 8, the R-25+ site of Raleigh Hills - Garden Home ASC L, Metzger - Progress ASCs 2, 3, 9 and 18, East Hillsboro ASC 3, Sherwood ASC 2, the master-plan ASCs of Sunset West and Cedar Hills - Cedar Mill, or a frontage on a county arterial or collector where shared or consolidated access is required (FOLLOWUPS 137): GREEN with CLEAR-OBJECTIVE inside the urban growth boundary (Steph 2026-10-15)"
     kind: categorical

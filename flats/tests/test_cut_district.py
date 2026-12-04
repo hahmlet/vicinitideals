@@ -142,8 +142,15 @@ def test_every_gate_is_a_fact_nobody_assumes() -> None:
         for name in rules.resolve(lid, zone).gate_levers
     }
     kinds = {name: (CONDITIONS[name].kind, CONDITIONS[name].assume) for name in gates}
+    # 2026-12-04 (rel17 round 3, clack-gaps-1204): Canby's alley driveway spacing
+    # (16.10.070 (B)(9)(g)) is stated `only_when: [abuts_alley]`. Looked at: s4
+    # answers abuts_alley on every lot it traces (edge class A); only an untraced
+    # tier-D lot, which has no edges and so no fit, falls back to the assumption.
+    measured_everywhere = {"abuts_alley"}
     assert all(
-        kind != "site_fact" or (name in DRAWN_CONDITIONS and assume is None)
+        kind != "site_fact"
+        or (name in DRAWN_CONDITIONS and assume is None)
+        or name in measured_everywhere
         for name, (kind, assume) in kinds.items()
     ), kinds
 

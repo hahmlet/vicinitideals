@@ -1473,6 +1473,9 @@
       "min_lot_sqft": [
         "site_specific_limitation"
       ],
+      "parking_lot_line_buffer_ft": [
+        "site_specific_limitation"
+      ],
       "quadplex_allowed": [
         "site_specific_limitation"
       ],
