@@ -65,6 +65,39 @@ run that dies resumes from its last chunk. The book sits beside the cached
 answers (``book.parquet`` in the cache directory) and outlives code
 versions: what a lot costs barely moves when the code does.
 
+**The tail** (FOLLOWUPS 244, rel16 2026-12-04): a 160k-lot bound ended on
+21 heavy chunks run one at a time, about one an hour. The parent held
+10 GB, fifteen idle workers about 1 GB each, and with 3 GB free and a
+3 GB reserve no second heavy chunk could start. So now:
+
+- **An idle worker that waits on memory is retired.** When a chunk is held
+  and a worker has sat idle :data:`RETIRE_AFTER_SECONDS`, it is sent home
+  and its memory is the machine's again; a worker is spawned again, with
+  the chunk it is for, when :func:`choose` finds room for the chunk and the
+  worker's own baseline (a new worker is weighed as holding nothing). A
+  worker that finishes is always the next idle one, so holding idle workers
+  while every waiting chunk is held buys nothing.
+- **The reserve shrinks when little is in flight** (:func:`reserve_for`):
+  :data:`RESERVE_FLOOR_GB`, and :data:`RESERVE_PER_HEAVY_GB` more for each
+  heavy chunk in flight, up to :data:`RESERVE_GB`. It covers the chunks in
+  flight that may outgrow their estimate, and with one in flight there is
+  one to cover.
+- **A worker's memory is what it holds of its own.** Workers are forked from
+  the parent, so a worker's resident set counts the pages it shares with the
+  parent -- 10 GB of input rows on a big run -- which its exit does not free
+  and its lots do not grow. Each worker reads that shared part when it is
+  ready and at each chunk it starts (``smaps_rollup``, Linux 4.14+; none
+  where it cannot be read), and both its resident set and each lot's peak
+  are taken less it.
+- **Why a chunk is held is logged**, once each time the reason changes:
+  ``held: next chunk needs X GB, Y GB free, Z in flight``.
+- **The book is saved as the run goes** (at most every
+  :data:`BOOK_SAVE_SECONDS`, and after every chunk whose lots took that
+  long), so a killed run keeps what its lots cost.
+- **With ``release_rows`` the parent lets go of the rows it has dealt**: the
+  lots the cache answered before any worker starts, and each lot once its
+  records are kept.
+
 None of it moves an answer: ``lots.parquet`` holds the same records in the
 same order -- the order of the lots as read -- whatever order they ran in,
 on whichever worker, and whichever came from the cache. ``timings.parquet``
@@ -112,6 +145,10 @@ SECONDS_PER_ACRE = 10.0
 NEED_BASE_GB = 0.85
 NEED_LOG_GB = 0.75
 
+#: The book's column saying its peaks are what a worker held of its own
+#: (:func:`_shared_mb` taken off); a book without it has its peaks unread.
+PEAK_BASIS_COLUMN = "peak_basis"
+
 #: A booked lot whose area moved by more than this share is a new lot.
 BOOK_AREA_TOLERANCE = 0.02
 
@@ -119,8 +156,26 @@ BOOK_AREA_TOLERANCE = 0.02
 #: start yet holds back the heavy chunks behind it.
 SMALL_GB = 2.0
 
-#: Memory kept free beside everything in flight and what it may grow into.
+#: Memory kept free beside everything in flight and what it may grow into:
+#: at most this (:func:`reserve_for`) ...
 RESERVE_GB = 3.0
+
+#: ... at least this, with no heavy chunk in flight ...
+RESERVE_FLOOR_GB = 1.0
+
+#: ... and this much more for each heavy chunk in flight.
+RESERVE_PER_HEAVY_GB = 1.0
+
+#: A worker idle this long while every waiting chunk is held is retired, its
+#: memory handed back to the machine (FOLLOWUPS 244).
+RETIRE_AFTER_SECONDS = 60.0
+
+#: The book is saved at most this often while a run goes, and after any
+#: chunk whose lots took this long together.
+BOOK_SAVE_SECONDS = 30.0
+
+#: How often a parent releasing its rows hands its freed heap back.
+PARENT_TRIM_SECONDS = 60.0
 
 #: A worker whose lot peaked above this hands its freed heap back after it,
 #: or the high-water of that lot would stay resident for the rest of the run.
@@ -169,8 +224,14 @@ class LotBook:
             import pandas as pd
 
             frame = pd.read_parquet(book.path)
+            # A book written before FOLLOWUPS 244 took a worker's whole
+            # resident set, which on a big run counts the parent's pages the
+            # worker shares (10 GB on a 160k-lot bound): its peaks are not
+            # what a lot costs a worker of its own, so only its seconds are read.
+            own = PEAK_BASIS_COLUMN in frame.columns
             for tlid, acres, seconds, peak in zip(frame["TLID"], frame["acres"], frame["seconds"], frame["peak_mb"]):
-                book.entries[str(tlid)] = (float(acres), float(seconds), None if pd.isna(peak) else float(peak))
+                peak = None if not own or pd.isna(peak) else float(peak)
+                book.entries[str(tlid)] = (float(acres), float(seconds), peak)
         return book
 
     def _entry(self, row: Mapping[str, Any]) -> tuple[float, float, float | None] | None:
@@ -212,6 +273,7 @@ class LotBook:
             [(tlid, *entry) for tlid, entry in self.entries.items()],
             columns=["TLID", "acres", "seconds", "peak_mb"],
         )
+        frame[PEAK_BASIS_COLUMN] = "own"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_name(f".{self.path.name}.{uuid.uuid4().hex[:12]}.tmp")
         frame.to_parquet(tmp, index=False)
@@ -323,22 +385,123 @@ class InFlight:
     solo: bool = False
 
 
+def reserve_for(running: Sequence[InFlight]) -> float:
+    """The memory kept free beside ``running``: :data:`RESERVE_FLOOR_GB`,
+    :data:`RESERVE_PER_HEAVY_GB` more for each heavy chunk in flight, at
+    most :data:`RESERVE_GB`. The reserve is the shared margin for a chunk in
+    flight that outgrows its estimate: one light chunk beside the next needs
+    little of it, sixteen giants the whole (FOLLOWUPS 244: a 3 GB reserve
+    held a heavy tail back one chunk at a time)."""
+    heavy = sum(1 for r in running if r.heavy)
+    return min(RESERVE_GB, RESERVE_FLOOR_GB + RESERVE_PER_HEAVY_GB * heavy)
+
+
+@dataclass(frozen=True)
+class Hold:
+    """Why the next waiting chunk did not start."""
+
+    #: The chunk held: the first in the waiting order that could not start.
+    n: int
+    #: "memory"; "solo" (a lot that killed its worker waits for the heavy
+    #: chunks in flight to end); "alone" (one runs, and no heavy chunk
+    #: starts beside it).
+    why: str
+    in_flight: int
+    #: What the chunk would add, what the chunks in flight may still grow
+    #: into, and the reserve, in GB; their sum is what it needs free.
+    add: float = 0.0
+    growth: float = 0.0
+    reserve: float = 0.0
+    free: float | None = None
+
+    @property
+    def need(self) -> float:
+        return self.add + self.growth + self.reserve
+
+    @property
+    def key(self) -> tuple[int, str, int]:
+        return (self.n, self.why, self.in_flight)
+
+    def words(self) -> str:
+        if self.why == "solo":
+            return (f"held: a lot that killed its worker waits for the heavy chunks in flight to end, to run "
+                    f"alone; {self.in_flight} in flight")
+        if self.why == "alone":
+            return f"held: next chunk waits while a lot that killed its worker runs alone; {self.in_flight} in flight"
+        free = f"{self.free:.1f}" if self.free is not None else "?"
+        return (f"held: next chunk needs {self.need:.1f} GB, {free} GB free, {self.in_flight} in flight "
+                f"(its lots {self.add:.1f} GB, {self.growth:.1f} GB the chunks in flight may still take, "
+                f"{self.reserve:.1f} GB reserve)")
+
+
+def _pick(
+    waiting: Sequence[Chunk],
+    running: Sequence[InFlight],
+    *,
+    free_gb: float | None,
+    idle_gb: float = 0.0,
+    reserve_gb: float | None = None,
+) -> tuple[int | None, Hold | None]:
+    """:func:`choose`, with why it chose none."""
+    if not waiting:
+        return None, None
+    if not running:
+        return 0, None
+    solo_running = any(r.solo for r in running)
+    heavy_running = any(r.heavy for r in running)
+    reserve = reserve_for(running) if reserve_gb is None else reserve_gb
+    growth = sum(max(0.0, r.need - r.rss) for r in running)
+    room = None if free_gb is None else free_gb - growth - reserve
+    blocked = False
+    hold: Hold | None = None
+
+    def held(chunk: Chunk, why: str, add: float) -> None:
+        nonlocal hold
+        if hold is None:
+            hold = Hold(chunk.n, why, len(running), add, growth, reserve, free_gb)
+
+    for k, chunk in enumerate(waiting):
+        add = max(0.0, chunk.need - idle_gb)
+        fits = room is None or room >= add
+        if chunk.heavy:
+            if solo_running:
+                held(chunk, "alone", add)
+                continue
+            if blocked:
+                continue
+            if chunk.solo and heavy_running:
+                held(chunk, "solo", add)
+                blocked = True
+                continue
+            if not fits:
+                held(chunk, "memory", add)
+                blocked = True
+                continue
+            return k, None
+        if fits:
+            return k, None
+        held(chunk, "memory", add)
+    return None, hold
+
+
 def choose(
     waiting: Sequence[Chunk],
     running: Sequence[InFlight],
     *,
     free_gb: float | None,
     idle_gb: float = 0.0,
-    reserve_gb: float = RESERVE_GB,
+    reserve_gb: float | None = None,
 ) -> int | None:
-    """Which waiting chunk an idle worker holding ``idle_gb`` starts next:
-    its position in ``waiting``, or None to wait.
+    """Which waiting chunk a worker holding ``idle_gb`` starts next: its
+    position in ``waiting``, or None to wait. A worker not yet spawned
+    holds nothing (``idle_gb`` 0), so its chunk is weighed whole.
 
     Chunks are taken in ``waiting`` order. One starts when ``free_gb`` --
     the memory the machine has free now -- less what the chunks in flight
     may still grow into (each what its unfinished lots may reach,
     :meth:`Chunk.left`, less what its worker holds), covers
-    what it may add (its need less ``idle_gb``) and ``reserve_gb``; or when
+    what it may add (its need less ``idle_gb``) and the reserve
+    (``reserve_gb``, or :func:`reserve_for` the chunks in flight); or when
     nothing is in flight, so a chunk bigger than the machine still runs,
     alone. A heavy chunk that cannot start yet holds back the heavy chunks
     behind it, so the biggest is not starved to the end of the run, while
@@ -346,28 +509,75 @@ def choose(
     chunk is in flight, and while one runs no heavy chunk starts. When
     ``free_gb`` is unknown, only the number of workers limits the run.
     """
-    if not waiting:
-        return None
-    if not running:
-        return 0
-    solo_running = any(r.solo for r in running)
-    heavy_running = any(r.heavy for r in running)
-    room = None
-    if free_gb is not None:
-        room = free_gb - sum(max(0.0, r.need - r.rss) for r in running) - reserve_gb
-    blocked = False
-    for k, chunk in enumerate(waiting):
-        fits = room is None or room >= max(0.0, chunk.need - idle_gb)
-        if chunk.heavy:
-            if blocked or solo_running:
-                continue
-            if not fits or (chunk.solo and heavy_running):
-                blocked = True
-                continue
-            return k
-        if fits:
-            return k
-    return None
+    return _pick(waiting, running, free_gb=free_gb, idle_gb=idle_gb, reserve_gb=reserve_gb)[0]
+
+
+def dispatch(
+    waiting: list[Chunk],
+    workers: Sequence[Any],
+    *,
+    free_gb: float | None,
+    processes: int,
+    now: float,
+    retire_after: float | None = None,
+) -> tuple[list[tuple[Any, Chunk]], list[Any], Hold | None]:
+    """One look at the pool: which chunks start, on which workers, and which
+    idle workers are retired.
+
+    ``workers`` are the live workers, each with ``pid`` (None while it sets
+    up), ``chunk`` (None when idle), ``done`` (the lots of its chunk it has
+    finished), ``rss`` (what it holds of its own, GB) and ``idle_since``.
+    Each start is taken by :func:`choose` and popped from ``waiting``: on
+    the idle worker holding least, or, with none idle and fewer than
+    ``processes`` workers, on a new one (``None`` in the start), weighed as
+    holding nothing. When a chunk is held and nothing starts, the idle
+    workers that have waited ``retire_after`` seconds are retired: a worker
+    that finishes is the next idle one, so they buy nothing while they wait.
+    Returns the starts, the workers to retire, and why the next chunk is
+    held (None when it is not, or every worker is busy).
+    """
+    if retire_after is None:
+        retire_after = RETIRE_AFTER_SECONDS
+    starts: list[tuple[Any, Chunk]] = []
+    busy = [replace(w.chunk.left(len(w.done)), rss=w.rss) for w in workers if w.chunk is not None]
+    idle = sorted((w for w in workers if w.pid is not None and w.chunk is None), key=lambda w: w.rss)
+    new = max(0, processes - len(workers))
+    hold: Hold | None = None
+    while waiting:
+        if idle:
+            w, idle_gb = idle[0], idle[0].rss
+        elif new > 0:
+            w, idle_gb = None, 0.0
+        else:
+            break
+        k, hold = _pick(waiting, busy, free_gb=free_gb, idle_gb=idle_gb)
+        if k is None:
+            break
+        chunk = waiting.pop(k)
+        starts.append((w, chunk))
+        busy.append(replace(chunk.left(0), rss=idle_gb))
+        if w is None:
+            new -= 1
+        else:
+            idle.pop(0)
+    retire: list[Any] = []
+    if hold is not None:
+        retire = [w for w in idle if w.idle_since is not None and now - w.idle_since >= retire_after]
+    return starts, retire, hold
+
+
+class HoldLog:
+    """Says why a chunk is held once each time the reason changes."""
+
+    def __init__(self) -> None:
+        self.last: tuple[int, str, int] | None = None
+
+    def note(self, hold: Hold | None) -> str | None:
+        key = hold.key if hold is not None else None
+        if key == self.last:
+            return None
+        self.last = key
+        return f"bridge: {hold.words()}" if hold is not None else None
 
 
 # --- memory ------------------------------------------------------------------------
@@ -391,6 +601,30 @@ def _rss_mb(pid: int | str = "self") -> float | None:
         return pages * os.sysconf("SC_PAGE_SIZE") / 2**20
     except (OSError, ValueError, IndexError, AttributeError):
         return None
+
+
+def _shared_mb(pid: int | str = "self") -> float:
+    """What of a process's resident set it shares with others, in MB: for a
+    forked worker, chiefly the parent's pages it was born with, which its
+    exit does not free (``Rss`` less ``Private_Clean`` and ``Private_Dirty``
+    of ``smaps_rollup``, Linux 4.14+). 0 where it cannot be read. Walking a
+    big process's pages takes a moment, so a worker reads it once a chunk."""
+    try:
+        text = Path(f"/proc/{pid}/smaps_rollup").read_text(encoding="utf-8")
+    except OSError:
+        return 0.0
+    rss = private = None
+    try:
+        for line in text.splitlines():
+            if line.startswith("Rss:"):
+                rss = int(line.split()[1])
+            elif line.startswith(("Private_Clean:", "Private_Dirty:")):
+                private = (private or 0) + int(line.split()[1])
+    except (ValueError, IndexError):
+        return 0.0
+    if rss is None or private is None:
+        return 0.0
+    return max(0.0, (rss - private) / 1024)
 
 
 def _reset_peak() -> bool:
@@ -440,9 +674,16 @@ def _volunteer() -> None:
 # --- the worker ----------------------------------------------------------------------
 
 
-def screen_one(index: int, row: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def screen_one(
+    index: int, row: Mapping[str, Any], shared_mb: float = 0.0
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Screen one lot in a worker :func:`quadfit._init_worker` set up: its
-    records, each carrying the row's index as ``_row``, and its timing."""
+    records, each carrying the row's index as ``_row``, and its timing.
+
+    ``shared_mb`` is what the worker's resident set shares with others
+    (:func:`_shared_mb`, read when its chunk started): the lot's peak and
+    what the worker holds after it are taken less it, as what the worker
+    holds of its own."""
     from flats.ingest.quadfit import _work_chunk
 
     reset = _reset_peak()
@@ -450,6 +691,11 @@ def screen_one(index: int, row: Mapping[str, Any]) -> tuple[list[dict[str, Any]]
     records = _work_chunk([dict(row)])
     ended = time.time()
     peak = _peak_mb() if reset else None
+    if peak is not None:
+        peak = max(0.0, peak - shared_mb)
+    rss = _rss_mb()
+    if rss is not None:
+        rss = max(0.0, rss - shared_mb)
     acres = _acres(row)
     if (peak is not None and peak >= TRIM_MB) or (peak is None and acres >= 1.0):
         _trim()
@@ -459,8 +705,9 @@ def screen_one(index: int, row: Mapping[str, Any]) -> tuple[list[dict[str, Any]]
         "TLID": row.get("TLID"),
         "acres": acres,
         "seconds": round(ended - started, 3),
-        "rss_mb": _rss_mb(),
+        "rss_mb": rss,
         "peak_mb": peak,
+        "shared_mb": round(shared_mb, 1),
         "pid": os.getpid(),
         "started": started,
         "ended": ended,
@@ -477,7 +724,7 @@ def _serve(conn: Any, init: Callable[..., None], initargs: tuple[Any, ...]) -> N
     except BaseException:
         conn.send(("error", None, None, traceback.format_exc()))
         return
-    conn.send(("ready", os.getpid()))
+    conn.send(("ready", os.getpid(), _shared_mb()))
     while True:
         try:
             job = conn.recv()
@@ -486,10 +733,11 @@ def _serve(conn: Any, init: Callable[..., None], initargs: tuple[Any, ...]) -> N
         if job is None:
             return
         n, items = job
+        shared = _shared_mb()
         for index, row in items:
             conn.send(("start", n, index))
             try:
-                records, timing = screen_one(index, row)
+                records, timing = screen_one(index, row, shared)
             except BaseException:
                 conn.send(("error", n, index, traceback.format_exc()))
                 return
@@ -508,8 +756,14 @@ class _Worker:
     lot: int | None = None
     #: The lots of its chunk it has finished: (index, records, timing).
     done: list[tuple[int, list[dict[str, Any]], dict[str, Any]]] = field(default_factory=list)
-    #: What it held at the last reading, in GB.
+    #: What it held of its own at the last reading, in GB.
     rss: float = 0.0
+    #: What its resident set shares with others, as it last said, in GB.
+    shared: float = 0.0
+    #: When it last became idle (None while busy or setting up).
+    idle_since: float | None = None
+    #: Its chunk has been sent (a worker spawned for a chunk gets it when ready).
+    sent: bool = False
 
 
 # --- the cache -----------------------------------------------------------------
@@ -706,6 +960,8 @@ class Batch:
     booked_lots: int = 0
     #: The lot each dead worker was screening (empty on a clean run).
     deaths: list[str] = field(default_factory=list)
+    #: Idle workers retired to hand their memory back (FOLLOWUPS 244).
+    retired: int = 0
 
     def meta(self) -> dict[str, Any]:
         return {
@@ -717,6 +973,7 @@ class Batch:
             "book": self.book,
             "booked_lots": self.booked_lots,
             "worker_deaths": list(self.deaths),
+            "workers_retired": self.retired,
         }
 
 
@@ -731,6 +988,7 @@ def screen_rows(
     cache: AnswerCache | None = None,
     step_deg: float | None = None,
     log: Any = print,
+    release_rows: bool = False,
 ) -> tuple[Any, Any, Batch]:
     """Screen ``rows``; return their records in row order, the per-lot
     timings, and what was done.
@@ -738,10 +996,19 @@ def screen_rows(
     The lots ``cache`` holds are not screened again. The rest are planned
     (:func:`plan`, costs from the book beside the cache) and started as
     memory allows (:func:`choose`); each chunk is written to ``parts_dir``
-    (and the cache) as it finishes, and the book takes every lot's timing.
+    (and the cache) as it finishes, and the book takes every lot's timing,
+    saved as the run goes.
+
+    With ``release_rows`` (``rows`` a list the caller is done with), each
+    row is set to None once it is no longer needed -- a lot the cache
+    answered before any worker starts, a screened lot once its records are
+    kept -- so the parent hands back the memory of the rows it has dealt.
+    The records are the same either way.
     """
     import pandas as pd
 
+    if release_rows and not isinstance(rows, list):
+        raise TypeError("release_rows needs the rows as a list the run may empty")
     book = LotBook.open(Path(cache.root) / "book.parquet") if cache is not None else None
     batch = Batch(
         lots=len(rows),
@@ -755,12 +1022,19 @@ def screen_rows(
     batch.cached_lots = len(rows) - len(todo)
     batch.computed_lots = len(todo)
     batch.booked_lots = sum(book.holds(rows[i]) for i in todo) if book is not None else 0
+    if release_rows and batch.cached_lots:
+        wanted = set(todo)
+        for i in range(len(rows)):
+            if i not in wanted:
+                rows[i] = None  # type: ignore[index]
+        _trim()
 
     def chunk_of(n: int, indices: Sequence[int], solo: bool = False) -> Chunk:
         return make_chunk(n, indices, rows, book, solo)
 
     planned = plan([rows[i] for i in todo], processes=processes, chunk_size=chunk_size, book=book)
     chunks = [chunk_of(n, [todo[j] for j in c]) for n, c in enumerate(planned)]
+    del planned
     batch.chunks = len(chunks)
     if cache is not None:
         log(f"bridge: {batch.cached_lots:,} lots from the cache ({cache.where}), "
@@ -773,34 +1047,59 @@ def screen_rows(
     finished = 0
     parts = 0
     numbers = iter(range(len(chunks), 10**9))  # part numbers for chunks split after a death
+    unsaved = 0
+    last_save = last_trim = time.time()
+
+    def save_book(force: bool = False) -> None:
+        nonlocal unsaved, last_save
+        if book is None or not unsaved:
+            return
+        if force or time.time() - last_save >= BOOK_SAVE_SECONDS:
+            book.save()
+            unsaved, last_save = 0, time.time()
 
     def keep(n: int, need: float, done: Sequence[tuple[int, list[dict[str, Any]], dict[str, Any]]]) -> None:
-        nonlocal finished, parts
+        nonlocal finished, parts, unsaved, last_trim
         records = [r for _, got, _ in done for r in got]
         if records:
             pd.DataFrame.from_records(records).to_parquet(parts_dir / f"{n:05d}.parquet", index=False)
             if cache is not None:
                 cache.put([{**r, "_key": keys[r["_row"]]} for r in records])
-        timings.extend({**t, "need_gb": round(need, 3)} for _, _, t in done)
+        timed = [{**t, "need_gb": round(need, 3)} for _, _, t in done]
+        timings.extend(timed)
         finished += len(done)
         parts += 1
+        if book is not None and timed:
+            # As each chunk finishes, so a run killed part way keeps what its
+            # lots cost (FOLLOWUPS 244: a relaunch found none of them booked).
+            book.record(timed)
+            unsaved += len(timed)
+            save_book(force=sum(float(t.get("seconds") or 0.0) for t in timed) >= BOOK_SAVE_SECONDS)
+        if release_rows:
+            for i, _, _ in done:
+                rows[i] = None  # type: ignore[index]
+            if time.time() - last_trim >= PARENT_TRIM_SECONDS:
+                _trim()
+                last_trim = time.time()
         if parts % 10 == 1 or finished == len(todo) or processes <= 1:
             log(f"  {finished:,}/{len(todo):,}  {time.time() - t0:,.0f}s")
 
     try:
         if processes <= 1:
             init(*initargs)
-            for chunk in chunks:
+            while chunks:
+                chunk = chunks.pop(0)
                 keep(chunk.n, chunk.need, [(i, *screen_one(i, row)) for i, row in chunk.items])
+                del chunk
         elif chunks:
+            # The run takes the list and empties it as chunks start, so a
+            # chunk's rows are held no longer than the chunk is.
             _run_workers(
                 chunks, rows, min(processes, len(chunks)), init, initargs, keep, chunk_of, numbers, batch,
                 where=parts_dir, resumable=cache is not None, log=log,
             )
     finally:
-        if book is not None and timings:
-            book.record(timings)
-            book.save()
+        save_book(force=True)
 
     frames = [pd.read_parquet(p) for p in sorted(parts_dir.glob("*.parquet"))]
     if hits is not None and len(hits):
@@ -827,23 +1126,56 @@ def _run_workers(
     resumable: bool,
     log: Any,
 ) -> None:
-    """Run ``chunks`` on ``processes`` workers as memory allows; see the
-    module docstring for what happens when one dies."""
+    """Run ``chunks`` (taken, and emptied as they start) on up to
+    ``processes`` workers as memory allows (:func:`dispatch`); see the
+    module docstring for what happens when one dies, and when one is
+    retired."""
     import multiprocessing
     from multiprocessing.connection import wait
 
     numbers = iter(numbers)
     ctx = multiprocessing.get_context()
     workers: list[_Worker] = []
-    waiting = list(chunks)
+    retired: list[_Worker] = []
+    waiting = chunks
     deaths: dict[int, int] = {}
+    holds = HoldLog()
 
-    def spawn() -> None:
+    def spawn() -> _Worker:
         here, there = ctx.Pipe()
         proc = ctx.Process(target=_serve, args=(there, init, initargs), name="bridge-worker")
         proc.start()
         there.close()
-        workers.append(_Worker(proc, here))
+        w = _Worker(proc, here)
+        workers.append(w)
+        return w
+
+    def send(w: _Worker) -> None:
+        try:
+            w.conn.send((w.chunk.n, w.chunk.items))
+            w.sent = True
+        except OSError:  # it died; drain() puts its chunk back
+            pass
+
+    def assign(w: _Worker, chunk: Chunk) -> None:
+        w.chunk, w.lot, w.done, w.idle_since, w.sent = chunk, None, [], None, False
+        if w.pid is not None:
+            send(w)
+
+    def retire(w: _Worker) -> None:
+        workers.remove(w)
+        try:
+            w.conn.send(None)
+        except OSError:
+            pass
+        retired.append(w)
+        batch.retired += 1
+
+    def reap() -> None:
+        for w in [w for w in retired if not w.proc.is_alive()]:
+            w.proc.join(timeout=1)
+            w.conn.close()
+            retired.remove(w)
 
     def lot_name(index: int) -> str:
         row = rows[index]
@@ -880,7 +1212,8 @@ def _run_workers(
                     "lots it had finished are kept and the lot runs again alone")
             else:
                 log(f"bridge: a worker died between lots; the {len(ended)} lots it had finished are kept")
-        spawn()
+        # No replacement here: dispatch() spawns a worker when a chunk has
+        # room for one.
 
     def drain(w: _Worker) -> None:
         try:
@@ -888,14 +1221,21 @@ def _run_workers(
                 kind, *msg = w.conn.recv()
                 if kind == "ready":
                     w.pid = msg[0]
+                    w.shared = (msg[1] if len(msg) > 1 else 0.0) / 1024
+                    if w.chunk is None:
+                        w.idle_since = time.time()
+                    elif not w.sent:
+                        send(w)
                 elif kind == "start":
                     w.lot = msg[1]
                 elif kind == "lot":
                     w.done.append((msg[1], msg[2], msg[3]))
                     w.lot = None
+                    w.shared = float(msg[3].get("shared_mb") or 0.0) / 1024
                 elif kind == "chunk":
                     keep(w.chunk.n, w.chunk.need, w.done)
-                    w.chunk, w.lot, w.done = None, None, []
+                    w.chunk, w.lot, w.done, w.sent = None, None, [], False
+                    w.idle_since = time.time()
                 elif kind == "error":
                     _, index, text = msg
                     what = f"lot {lot_name(index)}" if index is not None else "worker setup"
@@ -912,23 +1252,23 @@ def _run_workers(
         while waiting or any(w.chunk is not None for w in workers):
             for w in workers:
                 if w.pid is not None:
-                    w.rss = (_rss_mb(w.pid) or 0.0) / 1024
-            while waiting:
-                idle = [w for w in workers if w.pid is not None and w.chunk is None]
-                if not idle:
-                    break
-                w = min(idle, key=lambda x: x.rss)
-                running = [replace(x.chunk.left(len(x.done)), rss=x.rss) for x in workers if x.chunk]
-                k = choose(waiting, running, free_gb=available_gb(), idle_gb=w.rss)
-                if k is None:
-                    break
-                chunk = waiting.pop(k)
-                try:
-                    w.conn.send((chunk.n, chunk.items))
-                except OSError:  # it died idle; drain() replaces it
-                    waiting.insert(k, chunk)
-                    break
-                w.chunk, w.lot, w.done = chunk, None, []
+                    w.rss = max(0.0, (_rss_mb(w.pid) or 0.0) / 1024 - w.shared)
+            starts, idle_out, hold = dispatch(
+                waiting, workers, free_gb=available_gb(), processes=processes, now=time.time()
+            )
+            for w, chunk in starts:
+                assign(w if w is not None else spawn(), chunk)
+            said = holds.note(hold)
+            if said:
+                log(said)
+            if idle_out:
+                for w in idle_out:
+                    retire(w)
+                log(f"bridge: {len(idle_out)} idle worker(s) retired to hand their memory back; "
+                    f"{len(workers)} left, more spawned when a chunk has room")
+            reap()
+            if not workers:
+                continue
             ready = wait([w.conn for w in workers] + [w.proc.sentinel for w in workers], timeout=POLL_SECONDS)
             for w in [w for w in workers if w.conn in ready or w.proc.sentinel in ready]:
                 drain(w)
@@ -942,7 +1282,7 @@ def _run_workers(
                     pass
             else:  # a giant in flight may have twenty minutes to go
                 w.proc.kill()
-        for w in workers:
+        for w in workers + retired:
             w.proc.join(timeout=30)
             if w.proc.is_alive():
                 w.proc.kill()
@@ -957,11 +1297,15 @@ __all__ = [
     "choose",
     "Chunk",
     "cost",
+    "dispatch",
+    "Hold",
+    "HoldLog",
     "InFlight",
     "LotBook",
     "need_gb",
     "plan",
     "prune",
+    "reserve_for",
     "row_digest",
     "run_key",
     "screen_one",

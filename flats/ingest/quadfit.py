@@ -11350,6 +11350,10 @@ def run(
         cache=answers,
         step_deg=step_deg,
         log=log,
+        # The run lets go of each row once its lot is answered: on a 160k-lot
+        # bound the rows were 10 GB the parent held to the end (FOLLOWUPS
+        # 244). Nothing below reads them but their count.
+        release_rows=True,
     )
     timings.to_parquet(out / "timings.parquet", index=False)
     frame.to_parquet(out / "lots.parquet", index=False)
