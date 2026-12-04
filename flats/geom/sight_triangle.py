@@ -47,7 +47,7 @@ rounded corner lies off the lot, as every code here measures it.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Sequence
 
 from shapely.geometry import LineString, Point, Polygon
@@ -425,15 +425,67 @@ def drive_mouth(lane: BaseGeometry, lot: BaseGeometry, edges: LotEdges | None) -
     return Mouth(e.x1 + tx * mid, e.y1 + ty * mid, tx, ty, nx, ny, max((hi - lo) / 2, 0.0))
 
 
+#: Feet short of a rule's ``wide_from_ft`` a drawn drive mouth may measure and
+#: still take the wide drive's area: the mouth is read off the drawing's
+#: rounded ring (:func:`drive_mouth`), and a drive drawn at the code's 24 ft
+#: must not read 23.9 and escape it. A wide area is added to the narrow one,
+#: never put in its place, so the band costs nothing on a narrow drive but a
+#: larger area.
+WIDE_TOL_FT = 1.0
+
+
 def driveway_area(
     m: Mouth,
     rule: Any,
     d: float = 0.0,
     *,
     front_setback_ft: float | None = None,
+    drive_ft: float | None = None,
 ) -> BaseGeometry:
     """The drive's clear-vision area under ``rule`` with the curb ``d`` ft
-    out from the lot line (lot-line basis: ``d`` is ignored). Unclipped."""
+    out from the lot line (lot-line basis: ``d`` is ignored). Unclipped.
+
+    A rule that sizes the area by the drive's width (``wide_from_ft``; West
+    Linn CDC 42.040, an accessway 24 ft or wider, against 42.050's under 24)
+    adds, for a drive that wide, an ``edge`` area with legs ``wide_legs_ft``
+    to its own. The drive's width is the wider of the drawn mouth and
+    ``drive_ft``, the width the code holds the plan's drive to
+    (:func:`flats.score.paper.drive_width`): a drive drawn narrower than the
+    code's minimum is built at the minimum, and the triangles stand off its
+    built edges."""
+    own = _driveway_shape(m, rule, d, front_setback_ft=front_setback_ft)
+    wide = getattr(rule, "wide_from_ft", None)
+    width = max(2 * m.half_ft, float(drive_ft or 0.0))
+    if wide is None or width < float(wide) - WIDE_TOL_FT:
+        return own
+    if rule.basis == "lot_line":
+        d = 0.0
+    cx, cy = m.cx - m.nx * d, m.cy - m.ny * d
+    built = replace(m, half_ft=width / 2) if width / 2 > m.half_ft else m
+    return unary_union([own, _edge_area(built, cx, cy, max(rule.wide_legs_ft))])
+
+
+def _edge_area(m: Mouth, cx: float, cy: float, leg: float) -> BaseGeometry:
+    """A triangle each side of the drive, legs ``leg`` along the drive's edge
+    (into the lot) and along the street line (away from the drive)."""
+    out = []
+    for sgn in (1.0, -1.0):
+        px, py = cx + sgn * m.tx * m.half_ft, cy + sgn * m.ty * m.half_ft
+        out.append(Polygon([
+            (px, py), (px + m.nx * leg, py + m.ny * leg),
+            (px + sgn * m.tx * leg, py + sgn * m.ty * leg),
+        ]))
+    return unary_union(out)
+
+
+def _driveway_shape(
+    m: Mouth,
+    rule: Any,
+    d: float = 0.0,
+    *,
+    front_setback_ft: float | None = None,
+) -> BaseGeometry:
+    """The area of ``rule``'s own ``kind`` (see :func:`driveway_area`)."""
     if rule.basis == "lot_line":
         d = 0.0
     cx, cy = m.cx - m.nx * d, m.cy - m.ny * d
@@ -461,15 +513,7 @@ def driveway_area(
         return unary_union(out)
     # edge: a triangle each side of the drive, legs along the drive's edge
     # (into the lot) and along the street line (away from the drive).
-    leg = max(rule.legs_ft) if rule.legs_ft else 0.0
-    out = []
-    for sgn in (1.0, -1.0):
-        px, py = cx + sgn * m.tx * m.half_ft, cy + sgn * m.ty * m.half_ft
-        out.append(Polygon([
-            (px, py), (px + m.nx * leg, py + m.ny * leg),
-            (px + sgn * m.tx * leg, py + sgn * m.ty * leg),
-        ]))
-    return unary_union(out)
+    return _edge_area(m, cx, cy, max(rule.legs_ft) if rule.legs_ft else 0.0)
 
 
 def reaches(area: BaseGeometry, building: BaseGeometry, lot: BaseGeometry | None = None) -> bool:

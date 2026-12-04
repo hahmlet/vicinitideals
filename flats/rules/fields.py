@@ -103,6 +103,9 @@ _LABELS: dict[str, str] = {
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
     "townhouse_offset_every_units": "townhouses offset at least every so many homes",
     "alley_read_as_street": "the code's \"street\" includes an alley",
+    "vehicle_access_to_entrance_max_ft": "vehicle access within this far of the entrances",
+    "alley_driveway_intersection_min_ft": "alley driveway at least this far from an intersection",
+    "townhouse_density_plan_unread": "townhouse density capped by an approved plan not held",
     "setback_front_doubt_ft": "possible stricter front setback (single-house figure)",
     "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
     "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
@@ -973,6 +976,51 @@ _F: tuple[FieldDef, ...] = (
         "cannot jog, so wherever it reaches the check fails, RED (Steph "
         "2026-11-30, rulings.yaml 2026-11-30-gresham-townhouse-offset-red). "
         "Optional: absent means no such rule was read.",
+        True,
+    ),
+    FieldDef(
+        "vehicle_access_to_entrance_max_ft",
+        "length_ft",
+        "How near the ground-floor entrances the code wants vehicle access "
+        "brought: Canby CMC 16.10.070(B)(4), \"Vehicular access for "
+        "residential uses shall be brought to within fifty (50) feet of the "
+        "ground floor entrances\". Measured on the drawn plan "
+        "(:func:`flats.ingest.quadfit.doors_far_from_vehicle`): every point "
+        "of the building's door faces within this distance, in a straight "
+        "line, of the drawn lane or court. The street is not counted, since "
+        "no curb is mapped. Short of that, or with nothing drawn, the lot is "
+        "held YELLOW (VEHICLE_FAR_FROM_DOORS), never RED: where the doors go "
+        "is the design's. Optional: absent means no such rule was read.",
+        True,
+    ),
+    FieldDef(
+        "alley_driveway_intersection_min_ft",
+        "length_ft",
+        "How far a driveway on a public alley must stand from an "
+        "intersection: Canby CMC 16.10.070(B)(9)(g), Minimum Driveway "
+        "Spacing, \"Public Alley 50' (1)(3)\". Stated only on a lot that "
+        "abuts an alley (`only_when: [abuts_alley]`), where the plan may take "
+        "its parking off the alley (the alley is the aisle). No map holds "
+        "where an alley meets a street, so the lot is held YELLOW "
+        "(CLOSER_LOOK_ALLEY_DRIVEWAY), never RED. Optional: absent means no "
+        "such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "townhouse_density_plan_unread",
+        "bool",
+        "True where the code caps new townhouses by the density an approved "
+        "planned development set for the lot, which this corpus does not "
+        "hold: Wilsonville WC 4.140(.10)E, \"For new townhouses in existing "
+        "residential planned developments in residential zones, the allowed "
+        "density shall be the lesser of: (1) Four times the maximum net "
+        "density for the lot(s) or parcel(s) established in the approved "
+        "plan, or (2) 25 units per acre.\" Stated only on the townhouse plan "
+        "(`only_when: [unit_lots]`; a quadplex on one lot is exempt, "
+        "(.10)D.4). No map holds which lots lie in an approved planned "
+        "development, nor any plan's density, so the plan is held YELLOW "
+        "(CLOSER_LOOK_PLAN_DENSITY), never RED. Optional: absent means no "
+        "such rule was read.",
         True,
     ),
     FieldDef(
@@ -2854,6 +2902,11 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # A code whose "street" takes in an alley (Milwaukie 19.201; Happy
         # Valley, Wood Village, King City, Steph 2026-11-30) alone.
         "alley_read_as_street",
+        # Canby's access rules (16.10.070(B)(4) and (B)(9)(g)), clack-gaps-1204.
+        "vehicle_access_to_entrance_max_ft",
+        "alley_driveway_intersection_min_ft",
+        # Wilsonville's approved-plan townhouse density (4.140(.10)E), clack-gaps-1204.
+        "townhouse_density_plan_unread",
         # Troutdale's single-house setbacks, a second screen only (8.120.B.1.a.ii).
         "setback_front_doubt_ft",
         "setback_rear_doubt_ft",

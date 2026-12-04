@@ -275,6 +275,12 @@ def _printed(value: object) -> object:
         # on the lender's own row, in the same zone, where it is printed.
         else value.floor_ft
         if getattr(value, "same_as", None) is not None
+        # A distance stated as feet past a setback's line is checked against
+        # the feet its own sentence prints. MMC 19.505.3.D.5.c prints "10 ft
+        # from the required setback line"; the 20 ft setback is checked on
+        # its own row, and the 30 is printed nowhere.
+        else value.plus_ft
+        if getattr(value, "offset_from", None) is not None
         # A step-back ADDS to the district's own setback rather than replacing
         # it, so the district table is checked against the figure the district
         # table prints. The other half gets its own row.

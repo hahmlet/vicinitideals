@@ -154,6 +154,12 @@ class Resolved:
     #: has to be able to tell a stand-in from a yard of its own.
     same_as: str | None = None
     floor_ft: float | None = None
+    #: The setback this distance is stated past, and the feet past it
+    #: (:attr:`flats.rules.model.Value.offset_from`), when the base standard
+    #: was selected. A reader that measures several street lines, each with
+    #: its own required setback, reads the line and the feet apart.
+    offset_from: str | None = None
+    plus_ft: float | None = None
     #: The figure the code prints, where a roof-plane step-back pushed the
     #: carried number past it (:attr:`flats.rules.model.Value.before_step_back`).
     #: The plane moves the building and makes no yard of its own: Gresham's
@@ -561,6 +567,8 @@ class RuleSet:
                             unencoded=_qualified(val),
                             same_as=None if eff.when else val.same_as,
                             floor_ft=None if eff.when else val.floor_ft,
+                            offset_from=None if eff.when else val.offset_from,
+                            plus_ft=None if eff.when else val.plus_ft,
                         )
                         continue
                     # Either the ancestor wins outright, or the local number is
@@ -594,6 +602,8 @@ class RuleSet:
                     unencoded=_qualified(val),
                     same_as=None if eff.when else val.same_as,
                     floor_ft=None if eff.when else val.floor_ft,
+                    offset_from=None if eff.when else val.offset_from,
+                    plus_ft=None if eff.when else val.plus_ft,
                     before_step_back=_printed(val, eff),
                 )
                 if val.preempts.binds:

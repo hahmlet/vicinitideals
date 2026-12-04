@@ -1087,9 +1087,10 @@ readings:
     note: >-
       RE-RULED (2026-12-04, oldcards-clack): D.5.c-d's 50 percent of the street frontage,
       excluding driveways, filled by building (19.505/19.505.3.txt#L172-L173) is now held as
-      building_frontage_min_pct 50 with building_frontage_less_drive, one-lot plan only; with no
-      band stored (setback plus 10/20 ft is an offset form the model lacks) the share is held
-      unchecked and the one-lot plan YELLOW. Those lines left the card. What is left does not bind
+      building_frontage_min_pct 50 with building_frontage_less_drive, one-lot plan only, and
+      (clack-gaps-1204, 2026-12-04) L172's band as building_frontage_band_ft offset_from
+      setback_front_ft plus_ft 10 in R-MD and R-HD, so the share is measured; L173's 20 ft arterial
+      band is not held (the 10 ft band is stricter). Those lines left the card. What is left does not bind
       the pod: L132 upper-floor open space (every pod unit is ground floor), L138-L142 common open
       space and play areas for more than 5 units, L164 garages (none), L183-L184 and L258 facade
       and roof menu options, L222 screening planting, L277-L278 sight lines to the street from
@@ -1888,14 +1889,15 @@ defaults:
   # located no further than 10 ft from the required setback line" (L172; 20 ft
   # on an arterial, L173). Same reach as D.4.a above (19.505.3.B, L40-L41):
   # the quadplex on one lot, not the four unit lots. The share is held as
-  # printed. The band it is counted in (the required setback plus 10 or 20 ft)
-  # is an offset from another standard, a form this model does not have, and
-  # writing 30 would be arithmetic that is not on the page, so no band is
-  # stored: with no band and no maximum front setback the screen holds the
-  # share unchecked and the lot YELLOW (BUILDING_FRONTAGE unmeasured), never
-  # GREEN on the one-lot plan. oldcards-clack 2026-12-04, closing the possible
-  # false GREEN the 19.505.3 card left open (an 80 ft pod cannot fill half of
-  # more than 160 ft of frontage, nor stand 30 ft back).
+  # printed. The band it is counted in (the required setback plus 10 ft) is
+  # held in R-MD and R-HD as `building_frontage_band_ft` with `offset_from:
+  # setback_front_ft` and `plus_ft: 10` -- the printed 10, the loader adds the
+  # zone's own setback (clack-gaps-1204, 2026-12-04; until then no band was
+  # stored and the one-lot plan was held YELLOW everywhere). A zone with no
+  # band and no maximum front setback still holds the share unchecked.
+  # oldcards-clack 2026-12-04, closing the possible false GREEN the 19.505.3
+  # card left open (an 80 ft pod cannot fill half of more than 160 ft of
+  # frontage, nor stand 30 ft back).
   building_frontage_min_pct:
     value: 50
     unless: [unit_lots]
@@ -2341,6 +2343,25 @@ zones:
     setback_front_ft:
       value: 20
       quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L99"
+    # MMC 19.505.3.D.5.c: the building share (defaults, building_frontage_min_pct
+    # 50, one-lot plan) counts only "buildings that are located no further than
+    # 10 ft from the required setback line". Stored as printed: 10 ft past the
+    # front setback held just above, and the loader derives the band (Steph
+    # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
+    # more than one street is measured from the shallower of the front and
+    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
+    # arterial is NOT held: the arterial is not read here, and the 10 ft band
+    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # share it would meet, never GREEN on building the code would not count.
+    # clack-gaps-1204, 2026-12-04.
+    building_frontage_band_ft:
+      offset_from: setback_front_ft
+      plus_ft: 10
+      unless: [unit_lots]
+      cite: MMC 19.505.3.D.5.c, buildings located no further than 10 ft from the required setback line; applicability at 19.505.3.B
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      retrieved: '2026-12-04'
+      quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172"
     setback_side_ft:
       # 5 ft is what row C.1 prints. It is not the side yard this building
       # gets. Four rows below it the same table prints a side yard height
@@ -2659,6 +2680,25 @@ zones:
     setback_front_ft:
       value: 20
       quote: "or/clackamas/milwaukie/19.302/19.302.4.txt#L33"
+    # MMC 19.505.3.D.5.c: the building share (defaults, building_frontage_min_pct
+    # 50, one-lot plan) counts only "buildings that are located no further than
+    # 10 ft from the required setback line". Stored as printed: 10 ft past the
+    # front setback held just above (R-HD's own), and the loader derives the band (Steph
+    # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
+    # more than one street is measured from the shallower of the front and
+    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
+    # arterial is NOT held: the arterial is not read here, and the 10 ft band
+    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # share it would meet, never GREEN on building the code would not count.
+    # clack-gaps-1204, 2026-12-04.
+    building_frontage_band_ft:
+      offset_from: setback_front_ft
+      plus_ft: 10
+      unless: [unit_lots]
+      cite: MMC 19.505.3.D.5.c, buildings located no further than 10 ft from the required setback line; applicability at 19.505.3.B
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      retrieved: '2026-12-04'
+      quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172"
     setback_side_ft:
       # Same plane, five feet higher: Table 19.302.4 allows 25 ft at the
       # minimum side yard and the same 45 degrees. A 26 ft wall is one foot

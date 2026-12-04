@@ -155,7 +155,9 @@ def _parse_values(
     out: dict[str, Value] = {}
 
     def _borrows(node: Any) -> bool:
-        return isinstance(node, dict) and node.get("same_as") is not None
+        return isinstance(node, dict) and (
+            node.get("same_as") is not None or node.get("offset_from") is not None
+        )
 
     # A value stated as equal to another resolves against the block it sits
     # in, so it is parsed after everything that block might lend it. Sorting on
@@ -183,7 +185,7 @@ def _parse_values(
             {"value", "exempt", "per_dwelling", "sqft_per_unit", "per_units",
              "spaces_total", "acres", "metres", "acres_per_dwelling", "per_height_ft",
              "floor_ft", "same_as", "step_back", "qualified_by", "stories",
-             "from_top_degrees", "width_to_depth"}
+             "from_top_degrees", "width_to_depth", "offset_from", "plus_ft"}
             & set(node)
         ):
             body = dict(node)
@@ -205,6 +207,8 @@ def _parse_values(
             from_top = body.pop("from_top_degrees", None)
             floor_ft = body.pop("floor_ft", None)
             same_as = body.pop("same_as", None)
+            offset_from = body.pop("offset_from", None)
+            plus_ft = body.pop("plus_ft", None)
             step_back = _parse_step_back(
                 body.pop("step_back", None), f"{where}.{key}", problems
             )
@@ -530,6 +534,57 @@ def _parse_values(
                 value = float(lent.value)
                 if floor_ft is not None:
                     value = max(value, float(floor_ft))
+            if offset_from is not None or plus_ft is not None:
+                if offset_from is None or plus_ft is None:
+                    problems.append(
+                        f"{where}.{key}: a distance past another standard's "
+                        f"line states both the standard ('offset_from') and "
+                        f"the feet ('plus_ft')"
+                    )
+                    continue
+                if value is not None or exempt or any(
+                    form is not None
+                    for form in (per_dwelling, sqft_per_unit, per_units,
+                                 spaces_total, acres, acres_each, per_height,
+                                 floor_ft, same_as, step_back, stories, from_top)
+                ):
+                    problems.append(
+                        f"{where}.{key}: 'offset_from' states the standard as "
+                        f"feet past another one's line, and nothing else"
+                    )
+                    continue
+                if not isinstance(plus_ft, (int, float)) or isinstance(
+                    plus_ft, bool
+                ) or plus_ft <= 0:
+                    problems.append(
+                        f"{where}.{key}: 'plus_ft' expects a positive distance"
+                    )
+                    continue
+                if raw_variants:
+                    # A variant carries its number and its quote; one stated
+                    # past a line the base never drew would be a sum nobody
+                    # printed. Refused rather than half-derived.
+                    problems.append(
+                        f"{where}.{key}: 'offset_from' derives the base and no "
+                        f"variant -- state the standard without variants"
+                    )
+                    continue
+                lent = out.get(str(offset_from))
+                if lent is None or not isinstance(lent.value, (int, float)) or (
+                    isinstance(lent.value, bool)
+                ) or lent.variants:
+                    problems.append(
+                        f"{where}.{key}: 'offset_from' measures past "
+                        f"{offset_from!r}, and there is no single number for it "
+                        f"here. The line it is measured from lives in the same "
+                        f"block, stated once, so the sum is readable on one "
+                        f"screen"
+                    )
+                    continue
+                # MMC 19.505.3.D.5.c: "no further than 10 ft from the
+                # required setback line". Thirty, behind a 20 ft front
+                # setback, is printed nowhere.
+                value = float(lent.value) + float(plus_ft)
             before_story = None
             if plus_per_story is not None:
                 if exempt or not isinstance(value, (int, float)) or isinstance(
@@ -634,6 +689,7 @@ def _parse_values(
             from_top = None
             floor_ft = None
             same_as = None
+            offset_from = plus_ft = None
             step_back = None
             before_step_back = None
             per_dwelling = None
@@ -737,6 +793,8 @@ def _parse_values(
                 from_top_degrees=None if from_top is None else float(from_top),
                 floor_ft=None if floor_ft is None else float(floor_ft),
                 same_as=None if same_as is None else str(same_as),
+                offset_from=None if offset_from is None else str(offset_from),
+                plus_ft=None if plus_ft is None else float(plus_ft),
                 step_back_at_ft=None if step_back is None else step_back.at_ft,
                 step_back_rise=None if step_back is None else step_back.rise,
                 step_back_degrees=None if step_back is None else step_back.degrees,
@@ -2241,7 +2299,7 @@ _SIGHT_KEYS = frozenset({
     "eye_back_ft", "basis", "except_zones", "unsettled_zones", "exempt_no_setback",
     "exempt_at_lot_line", "note_only", "quote", "says", "source", "cite", "ruling", "note",
     "zone_legs_ft", "vehicles", "driveways", "vehicles_quote", "alley", "alley_legs_ft",
-    "alley_quote", "class_map", "class_rank_min", "engineer_set",
+    "alley_quote", "class_map", "class_rank_min", "engineer_set", "wide_from_ft", "wide_legs_ft",
 })
 _SIGHT_KINDS = {"corner": ("triangle", "asymmetric", "wedge"), "driveway": ("edge", "apex", "wedge")}
 
@@ -2297,14 +2355,14 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
         problems.append(f"{at}: a read rule needs a quote or a source")
         return None
     nums: dict[str, object] = {}
-    for key in ("legs_ft", "sight_ft"):
+    for key in ("legs_ft", "sight_ft", "wide_legs_ft"):
         if key in raw:
             got = _feet(raw[key])
             if got is None:
                 problems.append(f"{at}.{key}: a positive figure or a list of them")
                 return None
             nums[key] = got
-    for key in ("base_ft", "depth_ft", "eye_back_ft"):
+    for key in ("base_ft", "depth_ft", "eye_back_ft", "wide_from_ft"):
         if key in raw:
             got = _feet(raw[key])
             if got is None or len(got) != 1:
@@ -2326,6 +2384,11 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
         if kind == "apex" and ("depth_ft" not in nums and raw.get("depth_from") != "front_setback"):
             problems.append(f"{at}.depth_ft: required for an apex (or depth_from: front_setback)")
             return None
+    if ("wide_from_ft" in nums) != ("wide_legs_ft" in nums) or (
+        "wide_from_ft" in nums and which != "driveway"
+    ):
+        problems.append(f"{at}: wide_from_ft and wide_legs_ft together, on a driveway rule only")
+        return None
     depth_from = raw.get("depth_from")
     if depth_from is not None and depth_from not in ("curb", "lot_line", "front_setback"):
         problems.append(f"{at}.depth_from: curb, lot_line or front_setback")

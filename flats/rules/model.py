@@ -631,12 +631,25 @@ class SightRule(BaseModel):
     #: largest plausible size, and a measured rule elsewhere still binds
     #: (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
     engineer_set: str | None = None
+    #: Driveways whose code sizes the area by the drive's width (West Linn
+    #: CDC 42.040 and 42.050): a drawn drive at least ``wide_from_ft`` wide
+    #: (less :data:`flats.geom.sight_triangle.WIDE_TOL_FT`) also keeps clear
+    #: an ``edge`` area with legs ``wide_legs_ft``, on top of this rule's own
+    #: (clack-gaps-1204). Both or neither.
+    wide_from_ft: float | None = None
+    wide_legs_ft: tuple[float, ...] = ()
     quote: str | None = None
     says: str | None = None
     source: str | None = None
     cite: str = ""
     ruling: str | None = None
     note: str = ""
+
+    @model_validator(mode="after")
+    def _wide_is_a_pair(self) -> "SightRule":
+        if (self.wide_from_ft is None) != (not self.wide_legs_ft):
+            raise ValueError("wide_from_ft and wide_legs_ft go together")
+        return self
 
     @model_validator(mode="after")
     def _engineer_set_is_unsettled(self) -> "SightRule":
@@ -1915,6 +1928,18 @@ class Value(BaseModel):
     #: rather than feet because that is what the code counts.
     plus_per_story_ft: float | None = None
     before_story: float | None = None
+    #: A distance the code prints as so many feet PAST another standard's
+    #: line rather than as a number of its own. Milwaukie 19.505.3.D.5.c: the
+    #: building share counts buildings "located no further than 10 ft from the
+    #: required setback line" -- the page prints 10 and never the 30 a 20 ft
+    #: front setback comes to. `offset_from` names the standard whose line it
+    #: is measured from (a setback, held in the same block, as `same_as`
+    #: requires), `plus_ft` the printed feet, and `value` the sum the loader
+    #: derives (Steph 2026-10-22, store as printed). A reader that measures
+    #: each street line against its own required setback reads both off
+    #: :attr:`flats.rules.resolver.Resolved.offset_from`.
+    offset_from: str | None = None
+    plus_ft: float | None = None
     #: A height stated in STORIES, where the code elsewhere fixes how tall a
     #: story may be. Hillsboro's residential tables print "2 1/2 stories or 35
     #: feet, whichever is less", and 12.50.140 B.6 says "a residential 'story'
@@ -2389,6 +2414,41 @@ class Value(BaseModel):
                 f"{self.name}: 'less' lists what a net area subtracts, and this "
                 f"value is measured on {self.measured_on!r}"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _an_offset_is_feet_past_a_setback_line(self) -> Value:
+        """`offset_from` and `plus_ft` come together, add feet to a setback's
+        feet, and state the sum they come to."""
+        if self.offset_from is None and self.plus_ft is None:
+            return self
+        if self.offset_from is None or self.plus_ft is None:
+            raise ValueError(
+                f"{self.name}: a distance past another standard's line needs "
+                f"both the standard ('offset_from') and the feet ('plus_ft')"
+            )
+        if self.exempt or self.value is None:
+            raise ValueError(
+                f"{self.name}: 'offset_from' states what this standard comes "
+                f"to, and there is nothing here for it to have come to"
+            )
+        if self.offset_from == self.name:
+            raise ValueError(f"{self.name}: 'offset_from' points at itself")
+        try:
+            lent = field(self.offset_from)
+        except KeyError as exc:
+            raise ValueError(f"{self.name}: {exc.args[0]}") from exc
+        if (
+            self.definition.kind != "length_ft"
+            or lent.kind != "length_ft"
+            or not self.offset_from.startswith("setback_")
+        ):
+            raise ValueError(
+                f"{self.name}: 'offset_from' measures feet past a required "
+                f"setback line, and {self.offset_from} is not a setback in feet"
+            )
+        if isinstance(self.plus_ft, bool) or self.plus_ft <= 0:
+            raise ValueError(f"{self.name}: plus_ft {self.plus_ft} is not a distance")
         return self
 
     @model_validator(mode="after")

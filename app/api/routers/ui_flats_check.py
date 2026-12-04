@@ -231,6 +231,10 @@ _DERIVED = (
     ("before_acre", "the page states it per the city's own size of acre, and we hold it per standard acre"),
     ("before_story", "the page states it for one story plus more per story, and we hold it for our building"),
     ("width_to_depth", "the page states width to depth, and we hold depth to width"),
+    (
+        "offset_from",
+        "the page states it as feet past a required setback line, and we hold the setback plus those feet",
+    ),
 )
 _DERIVED_VARIANT = (
     ("before_step_back", _DERIVED[9][1]),
@@ -294,6 +298,7 @@ _PRINTED_AS: dict[str, str | None] = {
     "pct_of_lot_width": "{n}% of the lot's width",
     "pct_of_lot_depth": "{n}% of the lot's depth",
     "width_to_depth": "{n} : 1",
+    "offset_from": "{n} ft past the required setback line",
     # Two figures each, said by :func:`_printed_said` itself.
     "times": "",
     "per_height_ft": "",

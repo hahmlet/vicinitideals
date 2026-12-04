@@ -5077,7 +5077,10 @@ def sight_driveway_checked(
     front = None
     if s.envelope is not None and s.envelope.setbacks is not None:
         front = s.envelope.setbacks.front_ft
-    area = sight.driveway_area(mouth, rule, d, front_setback_ft=front)
+    area = sight.driveway_area(
+        mouth, rule, d, front_setback_ft=front,
+        drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft),
+    )
     held = sight.reaches(area, building, lot.lot_geom)
     if rule.note_only:
         if held == s.facts.sight_driveway_note:
@@ -5253,6 +5256,89 @@ def entrance_drawn_checked(
     if held == s.facts.entrance_drawn_turned:
         return s
     facts = dataclasses.replace(s.facts, entrance_drawn_turned=held)
+    result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
+    shadow = _if_signed(
+        s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
+    )
+    return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+
+
+#: Feet between the points read along a door face
+#: (:func:`doors_far_from_vehicle`).
+DOOR_LOOK_FT = 1.0
+
+
+def doors_far_from_vehicle(s: Screened, drawing: Mapping[str, Any] | None = None) -> bool:
+    """Whether ``drawing`` (``s``'s own where omitted) stands some point of
+    the building's door faces further than the code's distance
+    (``vehicle_access_to_entrance_max_ft``) from its drawn lane and court,
+    in a straight line: Canby CMC 16.10.070(B)(4), "Vehicular access for
+    residential uses shall be brought to within fifty (50) feet of the
+    ground floor entrances" (clack-gaps-1204).
+
+    The door faces are the walls as long as the design's width, either of
+    which may carry the doors (:func:`_doors_face_a_street`); every wall
+    where the design names none. Every point of them is read, so the worse
+    wall governs wherever the doors stand on it. The street is not counted:
+    no curb is mapped, and the lot line is not where cars travel. True,
+    too, where nothing fitting was drawn or no lane or court was: unmeasured
+    is held. False where the code states no such distance."""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+
+    reach = s.rules.get("vehicle_access_to_entrance_max_ft")
+    if isinstance(reach, bool) or not isinstance(reach, (int, float)):
+        return False
+    drawing = s.drawing if drawing is None else drawing
+    if not drawing or not drawing.get("fits"):
+        return True
+    ring = drawing.get("building")
+    if not ring or len(ring) < 4:
+        return True
+    shapes = [
+        Polygon(r) for r in (drawing.get("lane"), drawing.get("court")) if r and len(r) >= 4
+    ]
+    shapes = [g for g in shapes if g.is_valid and not g.is_empty]
+    if not shapes:
+        return True
+    vehicle = unary_union(shapes)
+    pts = [tuple(p) for p in ring]
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    sides = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    walls = sides
+    if s.design.door_face == "width":
+        width = float(s.design.footprint.width_ft)
+        walls = [
+            (a, b) for a, b in sides if abs(math.hypot(b[0] - a[0], b[1] - a[1]) - width) <= 1.0
+        ] or sides
+    far = 0.0
+    for a, b in walls:
+        n = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / DOOR_LOOK_FT))
+        for i in range(n + 1):
+            t = i / n
+            p = Point(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            far = max(far, float(vehicle.distance(p)))
+    return far > float(reach)
+
+
+def doors_vehicle_checked(
+    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Screened:
+    """``s`` answered on whether the drawing it finally kept brings its lane
+    or court within the code's distance of every door
+    (:func:`doors_far_from_vehicle`; Canby CMC 16.10.070(B)(4)). Held out of
+    GREEN where it does not (``doors_far_from_vehicle``,
+    VEHICLE_FAR_FROM_DOORS), never RED; a hold set earlier lifts where it
+    does. A plan RED both ways is not read."""
+    if s.facts is None:
+        return s
+    if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
+        return s
+    held = doors_far_from_vehicle(s)
+    if held == s.facts.doors_far_from_vehicle:
+        return s
+    facts = dataclasses.replace(s.facts, doors_far_from_vehicle=held)
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
     shadow = _if_signed(
         s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
@@ -8650,6 +8736,7 @@ def _screen_lot_once(
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)
+        won = doors_vehicle_checked(won, policy=policy, relief=relief)
         won = split_zone_checked(won, lot)
         won = drawn_edge_checked(won, lot)
         won = plan_on_lot_checked(won, lot)
@@ -9811,7 +9898,7 @@ def _drawn_share(s: Screened) -> tuple[float, ...] | None:
     drawing = s.drawing or {}
     ring = drawing.get("building")
     streets = getattr(s, "street_edges", None) or s.lot.edges
-    band = share_band(s.rules)
+    band = share_band(s.rules, streets)
     if (
         s.lot.lot_geom is None
         or streets is None
@@ -9841,7 +9928,7 @@ def _drawn_least(s: Screened) -> tuple[float, ...] | None:
     drawing = s.drawing or {}
     ring = drawing.get("building")
     streets = getattr(s, "street_edges", None) or s.lot.edges
-    band = share_band(s.rules)
+    band = share_band(s.rules, streets)
     if (
         held is None
         or s.lot.lot_geom is None
@@ -11508,22 +11595,54 @@ def drive_street_of(
     return drive_street_crossed(here.lot_geom, streets, drawn.approach, drawn.lane)
 
 
-def share_band(got: ZoneResolution) -> float | None:
+def share_band(got: ZoneResolution, streets: LotEdges | None = None) -> float | None:
     """How far from the street line the building counts toward its share of
     the frontage: the maximum front setback, or nearer where the code counts
     only the building "built at the minimum setback" (Canby DCO 16.41.050
     A.1.b, ``building_frontage_band_ft``). None without a maximum: the band
     is unbounded and the share is not measured -- unless the code states the
     band as a number of its own (South Hillsboro's Table 12.65.850-1, 10 or
-    15 feet, in zones that state no maximum; FOLLOWUPS 147)."""
+    15 feet, in zones that state no maximum; FOLLOWUPS 147).
+
+    A band stated as feet past a required setback line (MMC 19.505.3.D.5.c,
+    "no further than 10 ft from the required setback line";
+    :attr:`flats.rules.model.Value.offset_from`) is measured from each
+    street's own required setback. One band is drawn for every street, so a
+    lot with more than one street line (``streets``) takes the nearest of
+    the setback it is stated past and the street side yard, plus the feet:
+    a side street whose yard is shallower than the front's never counts
+    building the code would not (clack-gaps-1204). Where that yard is not a
+    number here, the share is not measured."""
     band = _yard(got, "setback_front_max_ft")
     if band is None:
         own = got.get("building_frontage_band_ft")
         if isinstance(own, bool) or not isinstance(own, (int, float)) or own <= 0:
             return None
-        return float(own)
+        return _band_past_setback(got, float(own), streets)
     nearer = _yard(got, "building_frontage_band_ft")
+    if nearer is not None:
+        nearer = _band_past_setback(got, nearer, streets)
+        if nearer is None:
+            return None
     return band if nearer is None else min(band, nearer)
+
+
+def _band_past_setback(
+    got: ZoneResolution, band: float, streets: LotEdges | None
+) -> float | None:
+    """``band`` as :func:`share_band` draws it on a lot with ``streets``:
+    unchanged unless it is stated past a setback line and the lot has more
+    than one street line, then nearest the shallowest street yard."""
+    held = got.values.get("building_frontage_band_ft")
+    plus = getattr(held, "plus_ft", None)
+    if getattr(held, "offset_from", None) is None or plus is None:
+        return band
+    if streets is None or len(street_chains(streets)) <= 1:
+        return band
+    side = _yard(got, "setback_street_side_ft")
+    if side is None:
+        return None
+    return min(band, side + float(plus))
 
 
 def building_frontage(
@@ -11561,7 +11680,7 @@ def building_frontage_bounded(
     """
     if here.lot_geom is None or streets is None or here.edges is None:
         return None
-    band = share_band(got)
+    band = share_band(got, streets)
     if band is None:
         return None
     street = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges.of_class(EdgeClass.front))
