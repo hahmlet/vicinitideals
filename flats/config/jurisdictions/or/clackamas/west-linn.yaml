@@ -748,9 +748,9 @@ readings:
     outcome: read_it
     note: >-
       oldcards-clack (2026-12-04): 42.040 sets a 30 ft-leg triangle at street corners (held) and
-      where a street meets an accessway 24 ft or wider; the pod's held two-way drive is 24 ft but
-      the screen draws only the 42.050 apex triangle
-      (or/clackamas/west-linn/42.clear-vision.txt#L27,L29).
+      where a street meets an accessway 24 ft or wider; the pod's held two-way drive is 24 ft, and
+      since clack-gaps-1204 the screen draws that drive triangle too (clear_vision.driveway
+      wide_from_ft) (or/clackamas/west-linn/42.clear-vision.txt#L27,L29).
     fingerprint: 93dd9cc46d72cbf3
   "42.clear-vision.txt#42.050":
     queue: chapter
@@ -3350,8 +3350,19 @@ clear_vision:
     depth_from: front_setback
     basis: lot_line
     source: data/flats/books/sight-manuals/west-linn/42.txt#L18
-    cite: CDC 42.050
+    # CDC 42.040 (clack-gaps-1204, 2026-12-04): an accessway 24 ft or wider
+    # takes the corner's triangle instead, legs of 30 ft along the
+    # right-of-way line and the accessway's line from where they meet
+    # (42.clear-vision.txt#L27, L29). The pod's drive is two-way, which
+    # 48.030(E)(1) holds to 24 ft (driveway_min_width_two_way_ft above), so
+    # the drawn drive is 24 ft and takes it; the 42.050 apex is kept beside
+    # it (it lies inside the drive and the two edge triangles anyway).
+    wide_from_ft: 24
+    wide_legs_ft: 30
+    cite: CDC 42.050; 42.040 for an accessway 24 ft or wider
     ruling: 2026-11-09-west-linn-pod-single-family
     note: 'Accessway under 24 ft: base 30 ft each way along the right-of-way line from the drive''s centre,
       apex ''at the front setback line of a single-family and two-family residence''; the pod takes that
-      reading (rulings.yaml 2026-11-09-west-linn-pod-single-family).'
+      reading (rulings.yaml 2026-11-09-west-linn-pod-single-family). Accessway 24 ft or wider (42.040, the
+      pod''s two-way drive): a triangle each side of the drive, legs 30 ft along the right-of-way line and
+      the drive''s edge, added to the apex.'

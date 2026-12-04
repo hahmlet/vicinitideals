@@ -631,12 +631,25 @@ class SightRule(BaseModel):
     #: largest plausible size, and a measured rule elsewhere still binds
     #: (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
     engineer_set: str | None = None
+    #: Driveways whose code sizes the area by the drive's width (West Linn
+    #: CDC 42.040 and 42.050): a drawn drive at least ``wide_from_ft`` wide
+    #: (less :data:`flats.geom.sight_triangle.WIDE_TOL_FT`) also keeps clear
+    #: an ``edge`` area with legs ``wide_legs_ft``, on top of this rule's own
+    #: (clack-gaps-1204). Both or neither.
+    wide_from_ft: float | None = None
+    wide_legs_ft: tuple[float, ...] = ()
     quote: str | None = None
     says: str | None = None
     source: str | None = None
     cite: str = ""
     ruling: str | None = None
     note: str = ""
+
+    @model_validator(mode="after")
+    def _wide_is_a_pair(self) -> "SightRule":
+        if (self.wide_from_ft is None) != (not self.wide_legs_ft):
+            raise ValueError("wide_from_ft and wide_legs_ft go together")
+        return self
 
     @model_validator(mode="after")
     def _engineer_set_is_unsettled(self) -> "SightRule":

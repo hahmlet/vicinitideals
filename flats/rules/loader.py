@@ -2299,7 +2299,7 @@ _SIGHT_KEYS = frozenset({
     "eye_back_ft", "basis", "except_zones", "unsettled_zones", "exempt_no_setback",
     "exempt_at_lot_line", "note_only", "quote", "says", "source", "cite", "ruling", "note",
     "zone_legs_ft", "vehicles", "driveways", "vehicles_quote", "alley", "alley_legs_ft",
-    "alley_quote", "class_map", "class_rank_min", "engineer_set",
+    "alley_quote", "class_map", "class_rank_min", "engineer_set", "wide_from_ft", "wide_legs_ft",
 })
 _SIGHT_KINDS = {"corner": ("triangle", "asymmetric", "wedge"), "driveway": ("edge", "apex", "wedge")}
 
@@ -2355,14 +2355,14 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
         problems.append(f"{at}: a read rule needs a quote or a source")
         return None
     nums: dict[str, object] = {}
-    for key in ("legs_ft", "sight_ft"):
+    for key in ("legs_ft", "sight_ft", "wide_legs_ft"):
         if key in raw:
             got = _feet(raw[key])
             if got is None:
                 problems.append(f"{at}.{key}: a positive figure or a list of them")
                 return None
             nums[key] = got
-    for key in ("base_ft", "depth_ft", "eye_back_ft"):
+    for key in ("base_ft", "depth_ft", "eye_back_ft", "wide_from_ft"):
         if key in raw:
             got = _feet(raw[key])
             if got is None or len(got) != 1:
@@ -2384,6 +2384,11 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
         if kind == "apex" and ("depth_ft" not in nums and raw.get("depth_from") != "front_setback"):
             problems.append(f"{at}.depth_ft: required for an apex (or depth_from: front_setback)")
             return None
+    if ("wide_from_ft" in nums) != ("wide_legs_ft" in nums) or (
+        "wide_from_ft" in nums and which != "driveway"
+    ):
+        problems.append(f"{at}: wide_from_ft and wide_legs_ft together, on a driveway rule only")
+        return None
     depth_from = raw.get("depth_from")
     if depth_from is not None and depth_from not in ("curb", "lot_line", "front_setback"):
         problems.append(f"{at}.depth_from: curb, lot_line or front_setback")

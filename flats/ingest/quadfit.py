@@ -4954,7 +4954,10 @@ def sight_driveway_checked(
     front = None
     if s.envelope is not None and s.envelope.setbacks is not None:
         front = s.envelope.setbacks.front_ft
-    area = sight.driveway_area(mouth, rule, d, front_setback_ft=front)
+    area = sight.driveway_area(
+        mouth, rule, d, front_setback_ft=front,
+        drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft),
+    )
     held = sight.reaches(area, building, lot.lot_geom)
     if rule.note_only:
         if held == s.facts.sight_driveway_note:
