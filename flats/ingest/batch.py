@@ -188,6 +188,16 @@ CHUNKS_PER_WORKER = 8
 #: How often the parent re-reads memory while nothing reports, in seconds.
 POLL_SECONDS = 1.0
 
+#: A worker whose shared memory fell this far, in MB, since it was ready
+#: holds pages the parent freed after forking it, as its own: once the
+#: parent and the other workers forked with it have let them go, they are
+#: the worker's alone, though no lot of its uses them. Its lots' seconds are
+#: booked, not their peaks, and what it holds is weighed less the drop.
+SHARED_DROP_MB = 2048.0
+
+#: How often the parent logs each worker's own and shared memory, in seconds.
+MEMORY_LOG_SECONDS = 600.0
+
 #: Bumped when the cache's layout or the key's recipe changes.
 CACHE_FORMAT = 1
 
@@ -255,13 +265,23 @@ class LotBook:
         return got[2] / 1024 if got is not None and got[2] is not None else None
 
     def record(self, timings: Iterable[Mapping[str, Any]]) -> None:
-        """Book each timed lot, the newest timing of a lot replacing the last."""
+        """Book each timed lot, the newest timing of a lot replacing the last.
+
+        A lot screened on a worker whose shared memory had dropped by more
+        than :data:`SHARED_DROP_MB` (``shared_drop_mb``) has its seconds
+        booked and its peak not: the peak counts the parent's freed pages
+        (FOLLOWUPS 244 review). The peak booked before stays."""
         for t in timings:
             if t.get("TLID") is None or t.get("seconds") is None:
                 continue
+            tlid, acres = str(t["TLID"]), float(t["acres"])
             peak = t.get("peak_mb")
             peak = None if peak is None or not math.isfinite(float(peak)) else float(peak)
-            self.entries[str(t["TLID"])] = (float(t["acres"]), float(t["seconds"]), peak)
+            if peak is not None and float(t.get("shared_drop_mb") or 0.0) > SHARED_DROP_MB:
+                before = self.entries.get(tlid)
+                same = before is not None and abs(before[0] - acres) <= BOOK_AREA_TOLERANCE * max(before[0], acres)
+                peak = before[2] if same else None
+            self.entries[tlid] = (acres, float(t["seconds"]), peak)
 
     def save(self) -> None:
         """Write the book, atomically."""
@@ -627,6 +647,18 @@ def _shared_mb(pid: int | str = "self") -> float:
     return max(0.0, (rss - private) / 1024)
 
 
+def own_gb(rss_mb: float | None, shared_gb: float, shared_first_gb: float) -> float:
+    """What a worker holds of its own, in GB, from its resident set
+    (``rss_mb``), its shared part now and its shared part when it was ready:
+    the resident set less the shared part, less what the shared part has
+    fallen by -- pages the parent freed that the worker still maps, and pages
+    it has copied on write, neither of which a lot of its can use. Taking the
+    fall off counts the worker as holding less, so the chunks it runs and
+    the next one it takes are weighed larger, never smaller."""
+    drop = max(0.0, shared_first_gb - shared_gb)
+    return max(0.0, (rss_mb or 0.0) / 1024 - shared_gb - drop)
+
+
 def _reset_peak() -> bool:
     """Start this process's peak resident set again from what it holds now
     (Linux 4.0+), so the next reading is one lot's alone."""
@@ -675,7 +707,7 @@ def _volunteer() -> None:
 
 
 def screen_one(
-    index: int, row: Mapping[str, Any], shared_mb: float = 0.0
+    index: int, row: Mapping[str, Any], shared_mb: float = 0.0, shared_drop_mb: float = 0.0
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Screen one lot in a worker :func:`quadfit._init_worker` set up: its
     records, each carrying the row's index as ``_row``, and its timing.
@@ -683,7 +715,8 @@ def screen_one(
     ``shared_mb`` is what the worker's resident set shares with others
     (:func:`_shared_mb`, read when its chunk started): the lot's peak and
     what the worker holds after it are taken less it, as what the worker
-    holds of its own."""
+    holds of its own. ``shared_drop_mb`` is how far that shared part has
+    fallen since the worker was ready (:data:`SHARED_DROP_MB`)."""
     from flats.ingest.quadfit import _work_chunk
 
     reset = _reset_peak()
@@ -708,6 +741,7 @@ def screen_one(
         "rss_mb": rss,
         "peak_mb": peak,
         "shared_mb": round(shared_mb, 1),
+        "shared_drop_mb": round(shared_drop_mb, 1),
         "pid": os.getpid(),
         "started": started,
         "ended": ended,
@@ -724,7 +758,8 @@ def _serve(conn: Any, init: Callable[..., None], initargs: tuple[Any, ...]) -> N
     except BaseException:
         conn.send(("error", None, None, traceback.format_exc()))
         return
-    conn.send(("ready", os.getpid(), _shared_mb()))
+    first = _shared_mb()
+    conn.send(("ready", os.getpid(), first))
     while True:
         try:
             job = conn.recv()
@@ -734,10 +769,11 @@ def _serve(conn: Any, init: Callable[..., None], initargs: tuple[Any, ...]) -> N
             return
         n, items = job
         shared = _shared_mb()
+        drop = max(0.0, first - shared)
         for index, row in items:
             conn.send(("start", n, index))
             try:
-                records, timing = screen_one(index, row, shared)
+                records, timing = screen_one(index, row, shared, drop)
             except BaseException:
                 conn.send(("error", n, index, traceback.format_exc()))
                 return
@@ -760,6 +796,8 @@ class _Worker:
     rss: float = 0.0
     #: What its resident set shares with others, as it last said, in GB.
     shared: float = 0.0
+    #: ... and as it said when it was ready.
+    shared_first: float = 0.0
     #: When it last became idle (None while busy or setting up).
     idle_since: float | None = None
     #: Its chunk has been sent (a worker spawned for a chunk gets it when ready).
@@ -863,6 +901,54 @@ def run_key(
         "inputs": {name: _input_digest(path) for name, path in sorted(inputs.items())},
         "law": sorted(law),
     }
+
+
+def _package_stamp(root: Path) -> str:
+    """Every file under the ``flats`` package but its tests and compiled
+    files, by name, size and modification time: what :func:`_package_digest`
+    hashes, read in seconds, not a minute."""
+    h = hashlib.sha256()
+    for path in sorted(p for p in Path(root).rglob("*") if p.is_file()):
+        rel = path.relative_to(root)
+        if rel.parts[0] == "tests" or "__pycache__" in rel.parts or path.suffix == ".pyc":
+            continue
+        st = path.stat()
+        h.update(f"{rel.as_posix()}\0{st.st_size}\0{st.st_mtime_ns}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+class RunGuard:
+    """What a run's workers read when they are set up -- the ``flats`` code
+    and config, and each input -- as it stood when the run began.
+
+    A worker spawned mid-run (one retired and spawned again, or one in place
+    of a dead one) loads its inputs then. Had one changed, it would screen
+    with it, and the cache would keep its answers under the key the run
+    began with (FOLLOWUPS 244 review). Calling the guard stops the run
+    instead, naming what changed; the finished chunks are kept.
+    """
+
+    def __init__(self, inputs: Mapping[str, Path | None], package: Path | None = None) -> None:
+        if package is None:
+            import flats
+
+            package = Path(flats.__file__).resolve().parent
+        self.package = Path(package)
+        self.inputs = {name: (Path(p) if p is not None else None) for name, p in sorted(inputs.items())}
+        self.stamps = self._read()
+
+    def _read(self) -> dict[str, str | None]:
+        return {"flats code and config": _package_stamp(self.package),
+                **{name: _input_digest(p) for name, p in self.inputs.items()}}
+
+    def __call__(self) -> None:
+        now = self._read()
+        moved = [name for name, stamp in self.stamps.items() if now.get(name) != stamp]
+        if moved:
+            raise RuntimeError(
+                f"bridge: {', '.join(moved)} changed since the run began; a worker set up now would screen "
+                "with it under the run's old cache key. The finished chunks are kept: re-launch the run."
+            )
 
 
 @dataclass
@@ -989,6 +1075,7 @@ def screen_rows(
     step_deg: float | None = None,
     log: Any = print,
     release_rows: bool = False,
+    guard: Callable[[], None] | None = None,
 ) -> tuple[Any, Any, Batch]:
     """Screen ``rows``; return their records in row order, the per-lot
     timings, and what was done.
@@ -1004,6 +1091,10 @@ def screen_rows(
     answered before any worker starts, a screened lot once its records are
     kept -- so the parent hands back the memory of the rows it has dealt.
     The records are the same either way.
+
+    ``guard`` (a :class:`RunGuard`) is called before any worker is spawned
+    after the first ones: a worker set up mid-run reads its inputs then, and
+    must read what the run's key was made from.
     """
     import pandas as pd
 
@@ -1096,7 +1187,7 @@ def screen_rows(
             # chunk's rows are held no longer than the chunk is.
             _run_workers(
                 chunks, rows, min(processes, len(chunks)), init, initargs, keep, chunk_of, numbers, batch,
-                where=parts_dir, resumable=cache is not None, log=log,
+                where=parts_dir, resumable=cache is not None, log=log, guard=guard,
             )
     finally:
         save_book(force=True)
@@ -1125,6 +1216,7 @@ def _run_workers(
     where: Path,
     resumable: bool,
     log: Any,
+    guard: Callable[[], None] | None = None,
 ) -> None:
     """Run ``chunks`` (taken, and emptied as they start) on up to
     ``processes`` workers as memory allows (:func:`dispatch`); see the
@@ -1140,6 +1232,20 @@ def _run_workers(
     waiting = chunks
     deaths: dict[int, int] = {}
     holds = HoldLog()
+    last_memory_log = time.time()
+
+    def memory_line() -> str:
+        # What each worker holds of its own and shares, so a run's log shows
+        # whether the parent's freed pages have come to rest in a worker
+        # (FOLLOWUPS 244 review): own / shared / shared fallen since ready, GB.
+        each = ", ".join(
+            f"{w.pid}:{w.rss:.1f}/{w.shared:.1f}/{max(0.0, w.shared_first - w.shared):.1f}"
+            for w in workers if w.pid is not None
+        )
+        free = available_gb()
+        return (f"bridge: memory: {free:.1f} GB free; " if free is not None else "bridge: memory: ") + (
+            f"workers own/shared/shared fallen GB: {each or 'none'}"
+        )
 
     def spawn() -> _Worker:
         here, there = ctx.Pipe()
@@ -1221,7 +1327,7 @@ def _run_workers(
                 kind, *msg = w.conn.recv()
                 if kind == "ready":
                     w.pid = msg[0]
-                    w.shared = (msg[1] if len(msg) > 1 else 0.0) / 1024
+                    w.shared = w.shared_first = (msg[1] if len(msg) > 1 else 0.0) / 1024
                     if w.chunk is None:
                         w.idle_since = time.time()
                     elif not w.sent:
@@ -1252,12 +1358,17 @@ def _run_workers(
         while waiting or any(w.chunk is not None for w in workers):
             for w in workers:
                 if w.pid is not None:
-                    w.rss = max(0.0, (_rss_mb(w.pid) or 0.0) / 1024 - w.shared)
+                    w.rss = own_gb(_rss_mb(w.pid), w.shared, w.shared_first)
             starts, idle_out, hold = dispatch(
                 waiting, workers, free_gb=available_gb(), processes=processes, now=time.time()
             )
+            if guard is not None and any(w is None for w, _ in starts):
+                guard()  # a new worker reads its inputs now: they must be the run's
             for w, chunk in starts:
                 assign(w if w is not None else spawn(), chunk)
+            if time.time() - last_memory_log >= MEMORY_LOG_SECONDS:
+                log(memory_line())
+                last_memory_log = time.time()
             said = holds.note(hold)
             if said:
                 log(said)
@@ -1303,11 +1414,13 @@ __all__ = [
     "InFlight",
     "LotBook",
     "need_gb",
+    "own_gb",
     "plan",
     "prune",
     "reserve_for",
     "row_digest",
     "run_key",
+    "RunGuard",
     "screen_one",
     "screen_rows",
 ]

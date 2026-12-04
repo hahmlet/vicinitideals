@@ -11354,6 +11354,15 @@ def run(
         # bound the rows were 10 GB the parent held to the end (FOLLOWUPS
         # 244). Nothing below reads them but their count.
         release_rows=True,
+        # A worker spawned mid-run (FOLLOWUPS 244 retires idle ones and
+        # spawns again) loads what _init_worker reads then: the run stops
+        # if any of it moved since the run began, so no answer is kept
+        # under a key made from other inputs.
+        guard=batch.RunGuard({
+            "sources": sources, "roads": roads, "curbs": curbs, "fire_roads": fire_roads,
+            "dem": Path(dem) / "dem" if dem is not None else None,
+            "dem10_utm": Path(dem) / "dem10_utm" if dem is not None else None,
+        }) if processes > 1 else None,
     )
     timings.to_parquet(out / "timings.parquet", index=False)
     frame.to_parquet(out / "lots.parquet", index=False)

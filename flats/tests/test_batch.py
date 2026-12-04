@@ -276,6 +276,57 @@ def test_a_book_from_before_the_own_memory_basis_keeps_its_seconds_not_its_peaks
     assert again.peak_gb(_row("b", 1.0)) == 1.5 and again.peak_gb(_row("a", 2.0)) is None
 
 
+def test_a_lot_on_a_worker_holding_the_parents_freed_pages_books_its_seconds_not_its_peak(
+    tmp_path, monkeypatch
+) -> None:
+    # FOLLOWUPS 244 review: the parent let 10 GB of rows go; the last worker
+    # forked with them now holds them alone, so its own memory reads 10 GB
+    # more than any lot of its used. Fake readings: 11.5 GB resident,
+    # 0.5 GB still shared, 10 GB shared when it was ready.
+    monkeypatch.setattr(quadfit, "_work_chunk", lambda rows: _fake_records(rows[0]))
+    monkeypatch.setattr(batch, "_reset_peak", lambda: True)
+    monkeypatch.setattr(batch, "_peak_mb", lambda: 12_000.0)
+    monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": 11_500.0)
+    _, timing = batch.screen_one(0, _row("a", 2.0), shared_mb=500.0, shared_drop_mb=9_500.0)
+    assert timing["shared_drop_mb"] == 9_500.0 and timing["peak_mb"] == 11_500.0
+    book = batch.LotBook(tmp_path / "book.parquet")
+    book.record([timing])
+    assert book.seconds(_row("a", 2.0)) == timing["seconds"] and book.peak_gb(_row("a", 2.0)) is None
+    # a peak booked before stays; a worker whose shared part barely moved books its peak
+    book.record([{**timing, "TLID": "b", "peak_mb": 1_536.0, "shared_drop_mb": 0.0}])
+    book.record([{**timing, "TLID": "b"}])
+    assert book.peak_gb(_row("b", 2.0)) == 1.5
+    book.record([{**timing, "TLID": "c", "peak_mb": 3_072.0, "shared_drop_mb": 300.0}])
+    assert book.peak_gb(_row("c", 2.0)) == 3.0
+    # and the parent weighs that worker at what it holds of its own: 1 GB, not 11
+    assert batch.own_gb(11_500.0, 0.5, 10.0) < 1.5
+    assert batch.own_gb(2_048.0, 0.5, 0.5) == pytest.approx(1.5)
+    assert batch.own_gb(None, 0.0, 0.0) == 0.0
+
+
+def test_the_run_guard_stops_a_run_whose_inputs_or_code_moved(tmp_path) -> None:
+    package = tmp_path / "flats"
+    (package / "config").mkdir(parents=True)
+    (package / "tests").mkdir()
+    (package / "__pycache__").mkdir()
+    (package / "config" / "rules.yaml").write_text("a: 1", encoding="utf-8")
+    roads = tmp_path / "roads.parquet"
+    roads.write_bytes(b"one")
+    guard = batch.RunGuard({"roads": roads, "dem": None}, package=package)
+    guard()
+    # what a worker writes as it imports, and the tests, are not what it reads
+    (package / "__pycache__" / "x.cpython-313.pyc").write_bytes(b"x")
+    (package / "tests" / "test_x.py").write_text("x", encoding="utf-8")
+    guard()
+    roads.write_bytes(b"two!")
+    with pytest.raises(RuntimeError, match="roads changed since the run began.*re-launch"):
+        guard()
+    guard = batch.RunGuard({"roads": roads}, package=package)
+    (package / "config" / "rules.yaml").write_text("a: 22", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="flats code and config changed"):
+        guard()
+
+
 def test_the_rel16_stall_retires_the_idle_workers_and_the_heavy_tail_runs_side_by_side() -> None:
     # 2026-12-04 on 137: the parent 10 GB, one heavy chunk at its peak,
     # fifteen idle workers at 1 GB each, 3 GB free: nothing could start
@@ -719,9 +770,11 @@ def _dying_init(where: str, deaths: int, tlid: str, error: str = "") -> None:
     def work_chunk(rows):
         out = []
         for row in rows:
-            fd = os.open(os.path.join(where, "screened"), os.O_WRONLY | os.O_CREAT | os.O_APPEND)
-            os.write(fd, f"{row['TLID']}\n".encode("ascii"))
-            os.close(fd)
+            # one file per lot started: two workers appending to one file on
+            # Windows can lose a line (its O_APPEND is a seek, then a write)
+            screened = Path(where) / "screened"
+            screened.mkdir(exist_ok=True)
+            (screened / f"{row['TLID']}.{os.getpid()}.{time.time_ns()}").write_text("", encoding="ascii")
             if row["TLID"] == tlid:
                 if error:
                     raise ValueError(error)
@@ -748,7 +801,7 @@ def _screen_in_processes(rows, where: Path, deaths: int, tlid: str = "T05", cach
 
 
 def _screened(where: Path) -> list[str]:
-    return (where / "screened").read_text(encoding="ascii").split()
+    return [p.name.split(".")[0] for p in (where / "screened").iterdir()]
 
 
 def _all_records(rows) -> pd.DataFrame:
@@ -861,6 +914,30 @@ def _slow_init(where: str, seconds: float) -> None:
         return fast(rows)
 
     quadfit._work_chunk = work_chunk
+
+
+@pytest.mark.timeout(900)
+@pytest.mark.usefixtures("one_spawner_at_a_time")
+def test_a_worker_spawned_mid_run_first_checks_the_inputs_have_not_moved(tmp_path, monkeypatch) -> None:
+    # No memory free until the idle worker is retired, then plenty: the
+    # worker spawned then finds the inputs moved, and the run stops.
+    said: list[str] = []
+    checked: list[int] = []
+
+    def moved() -> None:
+        checked.append(1)
+        raise RuntimeError("bridge: roads changed since the run began")
+
+    monkeypatch.setattr(batch, "available_gb", lambda: 64.0 if any("retired" in x for x in said) else 0.0)
+    monkeypatch.setattr(batch, "RETIRE_AFTER_SECONDS", 0.0)
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    with pytest.raises(RuntimeError, match="roads changed since the run began"):
+        batch.screen_rows(
+            _rows()[:6], parts, processes=2, chunk_size=2, init=_slow_init, initargs=(str(tmp_path), 1.0),
+            log=said.append, guard=moved,
+        )
+    assert checked == [1]
 
 
 def _note_oom_score(where: str) -> None:
