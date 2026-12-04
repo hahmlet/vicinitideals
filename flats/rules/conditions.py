@@ -1877,6 +1877,21 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_shared_court_front",
+        "site_fact",
+        "The lot has a front lot line on a shared court, a street paved as one "
+        "space for cars, people and bicycles (PCC 33.910.030). 33.110.263.C.1 "
+        "and 33.120.282.C.1 then limit the lot to a house, an attached house or "
+        "a duplex, with or without an ADU: no fourplex. No layer marks a shared "
+        "court. Assumed unknown; answered False only, where no street line of "
+        "the lot is one a private road or drive makes (pdx-gaps-1204).",
+        evidence=(
+            "s4's street_kind_json, RLIS TYPE 1700 / 1800 centrelines "
+            "(flats.ingest.quadfit.observed_shared_court_front)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "flag_lot_by_code",
         "site_fact",
         "The lot is a flag lot as its own city's code defines one, in a city "
