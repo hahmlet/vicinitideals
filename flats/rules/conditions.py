@@ -1668,6 +1668,27 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "cedar_mill_asc12_road",
+        "site_fact",
+        "The Washington County lot lies within 60 ft of the centreline of one "
+        "of the three arterial stretches where Area of Special Concern 12 of "
+        "the Cedar Hills - Cedar Mill Community Plan says 'ROW shall be 98 "
+        "feet' for land development actions: Murray between Sherry Street "
+        "and Cornell Road, Barnes Road between Saltzman Road and the Johnson "
+        "Creek wetland, and Cornell Road between Dale Avenue and 143rd "
+        "Avenue (CDC 300-1 makes the plan's ASCs bind development). Its "
+        "street line on that stretch then dedicates to 49 ft from the "
+        "centreline, not the county's arterial 45. Answered from the three "
+        "stretches traced on Metro's street centrelines, held as Washington "
+        "County's drawn_areas.",
+        evidence=(
+            "Metro RLIS street centrelines between the cross streets ASC 12 "
+            "names, and the Johnson Creek crossing of Barnes Road, traced "
+            "2026-12-04 (drawn_areas cedar_mill_asc12_road)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "raleigh_hills_asc_u",
         "site_fact",
         "The parcel is Area of Special Concern U of the Raleigh Hills - "
@@ -2463,6 +2484,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "bethany_asc_1",
     "bethany_asc_1a",
     "bethany_asc_3",
+    "cedar_mill_asc12_road",
     "clackamas_historic_landmark",
     "east_hillsboro_city_standards",
     "estacada_airport_overlay",

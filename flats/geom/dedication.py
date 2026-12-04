@@ -202,6 +202,14 @@ CLASS_FIELDS: dict[str, str] = {
 #: The distances listed by street name (King City, Milwaukie, Hillsboro).
 NAMED_FIELD = "row_to_centerline_named_ft"
 
+#: Named rows the code prints as a WHOLE right-of-way width, not a distance
+#: to the centre line, where the zone's other distances are distances
+#: (Washington County's Cedar Hills - Cedar Mill ASC 12: "ROW shall be 98
+#: feet" on three arterial stretches, where CDC 302-2.14 C(1) prints 45 feet
+#: to the centre line). Held as printed, ``[street (stretch), width]``; half of
+#: each joins :data:`NAMED_FIELD`'s rows, stretch reading and all.
+NAMED_WIDTH_FIELD = "row_to_centerline_named_width_ft"
+
 #: The distance for a street the named list leaves out, where the code states
 #: one (King City's "All other city streets").
 OTHER_FIELD = "row_to_centerline_other_ft"
@@ -1543,6 +1551,15 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
                 unstated.append(street_key(entry[0]))
     if rules.get(WIDTH_FIELD) is True:
         named = [(n, ft / 2.0) for n, ft in named]
+    widths = rules.get(NAMED_WIDTH_FIELD)
+    if isinstance(widths, (list, tuple)):
+        for entry in widths:
+            if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+                continue
+            ft = _number(entry[1])
+            if ft is not None:
+                named.append((street_key(entry[0]), ft / 2.0))
+                labels.append(str(entry[0]))
     other = _number(rules.get(OTHER_FIELD))
     every = _number(rules.get(EVERY_STREET_WIDTH_FIELD))
     floor = every / 2.0 if every is not None else None

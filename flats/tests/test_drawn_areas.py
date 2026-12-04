@@ -54,6 +54,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "bethany_asc_1a",
         # Bethany ASC 3, Dogwood Park and Wildwood, the same Map 5 (FOLLOWUPS 134).
         "bethany_asc_3",
+        # Cedar Hills - Cedar Mill ASC 12's 98 ft right-of-way stretches of Murray,
+        # Barnes and Cornell, traced on Metro's centrelines (cedar-mill-roads, 2026-12-04).
+        "cedar_mill_asc12_road",
         # Clackamas County ZDO 707 Historic Landmarks and Districts, the HL/HD overlay
         # of the County zoning layer (FOLLOWUPS 222, 2026-11-28).
         "clackamas_historic_landmark",

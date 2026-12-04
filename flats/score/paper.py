@@ -2094,6 +2094,7 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_major_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_principal_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_named_ft (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_named_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_other_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_every_street_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_every_street_width_by_class (right-of-way to centre line; the paper fit has no street lines)",

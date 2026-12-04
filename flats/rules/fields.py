@@ -221,6 +221,7 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_major_arterial_ft": "right-of-way to centerline, major arterial",
     "row_to_centerline_principal_arterial_ft": "right-of-way to centerline, principal arterial",
     "row_to_centerline_named_ft": "right-of-way to centerline, by street",
+    "row_to_centerline_named_width_ft": "right-of-way width, by street",
     "row_to_centerline_other_ft": "right-of-way to centerline, other streets",
     "row_to_centerline_every_street_width_ft": "right-of-way width every street takes",
     "row_to_centerline_every_street_width_by_class": "right-of-way width every street takes, by class",
@@ -451,6 +452,19 @@ _F: tuple[FieldDef, ...] = (
         "and is read like an unread name, the deepest the zone states. A street "
         "the list leaves out takes "
         "row_to_centerline_other_ft where the code states one, else none. "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_named_width_ft",
+        "street_table",
+        "The WHOLE right-of-way width, both sides of the centre line together, "
+        "listed by STREET NAME where the zone's other distances are distances to "
+        "the centre line: Washington County's Cedar Hills - Cedar Mill Area of "
+        "Special Concern 12, \"ROW shall be 98 feet\" on Murray, Barnes and "
+        "Cornell Roads between named cross streets. Held as printed, a list of "
+        "[street with its stretch in brackets, width]; half of each row is read "
+        "as a row_to_centerline_named_ft row, stretch and all. "
         + _ROW_TO_CENTERLINE,
         False,
     ),
@@ -2760,6 +2774,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_major_arterial_ft",
         "row_to_centerline_principal_arterial_ft",
         "row_to_centerline_named_ft",
+        "row_to_centerline_named_width_ft",
         "row_to_centerline_other_ft",
         "row_to_centerline_every_street_width_ft",
         "row_to_centerline_every_street_width_by_class",
