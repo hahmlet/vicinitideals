@@ -1576,19 +1576,31 @@ defaults:
   # with the lowest functional classification (which nothing measures yet, so
   # a drawing treats it as `any` and says so), `any` names none.
   #
-  # On one lot Troutdale names no street: 8.120.C.5 governs the approach width
-  # and nothing in the store sends a multi-frontage lot to one street
-  # (whole-document grep of the Troutdale folder for lowest or lower
-  # classification, 2026-09-19: nothing). On four lots 8.130.C.4.b.ii: a
+  # On one lot (the quadplex) 8.120.C.5.c.i names the street: a lot with
+  # more than one frontage "must access the street with the lowest
+  # transportation classification for vehicle traffic" (8/8.120.txt#L71;
+  # the 2026-09-19 grep that found nothing predates the stored 8.120 text,
+  # oldcards-mult 2026-12-04). No street-class map serves Troutdale, so the
+  # rank is unread: a corner lot is screened both ways and a through lot is
+  # held THROUGH-ACCESS-BACK-STREET (ruling 2026-09-30-through-lots, the
+  # unmeasured fact conservatively). On four lots 8.130.C.4.b.ii: a
   # townhouse project with a corner lot "shall take access from a single
-  # driveway approach on the side of the corner lot".
+  # driveway approach on the side of the corner lot". A through lot on four
+  # lots is a double-frontage lot of 7.050.C.1.d, with "no right of access
+  # to the abutting arterial street" (7.land-divisions.txt#L199-L203); with
+  # no class read, the drive is sent to the lower-class street, which is
+  # never the arterial where one end is one.
   corner_access_street:
-    value: any
-    cite: TDC 8.120.C.5, Driveway Approach, which sizes the approach and names no street
+    value: lowest_class
+    cite: TDC 8.120.C.5.c.i, lots or parcels with more than one frontage must access the street with the lowest transportation classification for vehicle traffic
     url: https://api.municode.com/PublicationPdfDownload/1813
-    retrieved: '2026-08-29'
-    quote: "or/multnomah/troutdale/8/8.120.txt#L65-L66"
+    retrieved: '2026-12-04'
+    quote: "or/multnomah/troutdale/8/8.120.txt#L71"
     variants:
+      - value: lowest_class
+        when: [unit_lots, through_lot]
+        cite: TDC 7.050.C.1.d, a lot both fronting and backing to a street gets a screened easement across which there is no right of access to the abutting arterial street
+        quote: "or/multnomah/troutdale/7.land-divisions.txt#L199-L203"
       - value: side
         when: [unit_lots]
         cite: TDC 8.130.C.4.b.ii, a townhouse project that includes a corner lot takes access from a single driveway approach on the side of the corner lot

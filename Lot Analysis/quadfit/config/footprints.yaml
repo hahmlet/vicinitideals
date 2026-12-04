@@ -1016,8 +1016,10 @@ siteplan:
         MU-2: 15
         MU-3: 20
       front_lot_line_corner: owner
-      corner_access_street: any
-      cite: TDC 9.080(A) driveway widths; 8.120.C.5.a approach; 8.120.C.4.d frontage; 9.095(D) setback
+      # 2026-12-04 (oldcards-mult): 8.120.C.5.c.i, more than one frontage takes
+      # the lowest-class street (troutdale/8/8.120.txt#L71); was `any`.
+      corner_access_street: lowest_class
+      cite: TDC 9.080(A) driveway widths; 8.120.C.5.a approach; 8.120.C.4.d frontage; 8.120.C.5.c.i access street; 9.095(D) setback
     # One rule, and the interesting part is everything absent around it. GMC
     # 17.48.040(2)(e): parking spaces along the outer boundaries of a parking
     # lot are "contained by a curb at least four inches high and set back a

@@ -391,3 +391,26 @@ def test_the_parking_setback_borrows_and_prints_no_figure_of_its_own(
     line = _lines(store, PARKING)[539]
     assert "the same distance as required" in line
     assert not any(char.isdigit() for char in line.split("D.")[1])
+
+
+@pytest.mark.parametrize("zone", ["LDR-1", "MU-1"])
+def test_more_than_one_frontage_takes_the_lowest_class_street(zone: str) -> None:
+    """TDC 8.120.C.5.c.i (8/8.120.txt#L71): a quadplex lot with more than one
+    frontage accesses the lowest-class street. Four townhouse lots keep the
+    corner-side rule of 8.130.C.4.b.ii, except on a through lot, where
+    7.050.C.1.d bars access to the abutting arterial (oldcards-mult,
+    2026-12-04)."""
+    from flats.rules.resolver import RuleSet
+
+    rules = RuleSet(load_rules())
+
+    def got(active: tuple[str, ...]):
+        return rules.resolve(TROUTDALE, zone, active, {"lot_sqft": 9000.0}).values["corner_access_street"]
+
+    one = got(())
+    assert one.value == "lowest_class"
+    assert one.prov.quote == "or/multnomah/troutdale/8/8.120.txt#L71"
+    assert got(("unit_lots",)).value == "side"
+    through = got(("unit_lots", "through_lot"))
+    assert through.value == "lowest_class"
+    assert "7.land-divisions.txt#L199" in through.prov.quote
