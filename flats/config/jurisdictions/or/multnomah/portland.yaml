@@ -101,30 +101,38 @@ readings:
     queue: missed
     outcome: not_here
     note: >-
-      Screening of rooftop mechanical equipment in the employment and industrial zones, and the
-      three feet of setback per foot of equipment height required where it faces an R zone. The
-      figures measure equipment and its screening, not the building, and the pod carries no
-      rooftop mechanical plant.
-    fingerprint: 9c104c93d4da290d
+      RE-RULED (2026-12-04, new-cards): Moved card, same lines: rooftop mechanical equipment
+      within 50 ft of an R zone, screened by a parapet, a screen or a 3:1 setback from the roof
+      edge. This is campus-zone screening, not employment/industrial as the earlier note said. The
+      pod carries no rooftop plant, and the alternatives are design (33.150.txt#L831-L837).
+      Earlier not_here stands. Earlier (missed/not_here): Screening of rooftop mechanical
+      equipment in the employment and industrial zones, and the three feet of setback per foot of
+      equipment height required where it faces an R zone. The figures measure equipment and its
+      screening, not the building, and the pod carries no rooftop mechanical plant.
+    fingerprint: a6173582d3e14ab9
   "33.150.txt#33.150.210":
     queue: missed
     outcome: not_here
     note: >-
-      Reduced maximum height in the Campus Institutional zones -- the step-down against a
-      neighbour's zoning. CI1 refuses this use outright, so only the CI2 half can reach us: within
-      60 feet of a lot line abutting or across the street from OS or RF through R2.5 the ceiling
-      is 30 feet, from 60 to 130 feet it is 75; within 40 feet of RM1 through RMP or a commercial
-      or mixed use zone it is 45 feet, from 40 to 110 feet it is 75. This is already on the record
-      and answered from the other side: CI2's own notes in this file say "note [4]: heights are
-      reduced adjacent to certain zones under 33.150.210.C, and every reduction in that subsection
-      lands at 30 ft or above, so none of them reaches a 26 ft pod". Read against the twelve
-      statements on this card that holds -- 30 feet is the floor of every reduction printed here,
-      and the pod stands under it. The card is worth keeping visible in one respect: the
-      reductions turn on the zoning of the lot next door and on distance from that lot line, which
-      is the neighbour-zone adjacency fact this project has already found to be computable from
-      geometry it holds. If a taller product ever came into scope this section is where CI2 stops
-      being the loose land its 150-foot base height suggests.
-    fingerprint: 1eebf001a0f5511b
+      RE-RULED (2026-12-04, new-cards): Moved card, same height step-downs in CI1 and CI2 near OS,
+      R, RM and commercial zones. The lowest is 30 ft (33.150.txt#L465-L466,L479-L480), above the
+      20 ft pod. Earlier not_here stands, but its claim that CI1 refuses this use is stale: CI1
+      now allows Household Living on RM1 standards (33.150.txt#L344,L402-L404). Earlier
+      (missed/not_here): Reduced maximum height in the Campus Institutional zones -- the step-down
+      against a neighbour's zoning. CI1 refuses this use outright, so only the CI2 half can reach
+      us: within 60 feet of a lot line abutting or across the street from OS or RF through R2.5
+      the ceiling is 30 feet, from 60 to 130 feet it is 75; within 40 feet of RM1 through RMP or a
+      commercial or mixed use zone it is 45 feet, from 40 to 110 feet it is 75. This is already on
+      the record and answered from the other side: CI2's own notes in this file say "note [4]:
+      heights are reduced adjacent to certain zones under 33.150.210.C, and every reduction in
+      that subsection lands at 30 ft or above, so none of them reaches a 26 ft pod". Read against
+      the twelve statements on this card that holds -- 30 feet is the floor of every reduction
+      printed here, and the pod stands under it. The card is worth keeping visible in one respect:
+      the reductions turn on the zoning of the lot next door and on distance from that lot line,
+      which is the neighbour-zone adjacency fact this project has already found to be computable
+      from geometry it holds. If a taller product ever came into scope this section is where CI2
+      stops being the loose land its 150-foot base height suggests.
+    fingerprint: 7c3b1fcb15d204ef
   "33.120.txt#33.120.270":
     queue: missed
     outcome: not_here
@@ -255,12 +263,15 @@ readings:
     queue: condition
     outcome: never
     note: >-
-      The same cistern sentence, printed again in Portland's industrial chapter and ruled the same
-      way for the same reasons: an allowance for an accessory object, in a chapter for land this
-      project does not build on. Recorded as its own ruling rather than folded into the 33.140
-      one, because two chapters are two documents and a decision on one must not silently close
-      the other.
-    fingerprint: 6743a2a8daebab24
+      RE-RULED (2026-12-04, new-cards): Moved card, same cistern line. This is the campus chapter,
+      not industrial as the earlier note said, but the ruling holds: it lets detached cisterns of
+      6 ft or less into side and rear setbacks, and the pod builds none (33.150.txt#L951-L967).
+      Earlier (condition/never): The same cistern sentence, printed again in Portland's industrial
+      chapter and ruled the same way for the same reasons: an allowance for an accessory object,
+      in a chapter for land this project does not build on. Recorded as its own ruling rather than
+      folded into the 33.140 one, because two chapters are two documents and a decision on one
+      must not silently close the other.
+    fingerprint: 043974ee61f344d3
   "33.110.txt#33.110.270":
     queue: condition
     outcome: never
@@ -359,19 +370,24 @@ readings:
     fingerprint: f131f055e80fb6c5
   "33.150.txt#33.150":
     queue: condition
-    outcome: never
+    outcome: applies
     note: >-
-      Nineteen statements out of Portland's industrial chapter, and the chapter is the answer.
-      33.150 governs IG1, IG2, IH and IR; this project places dwellings in the residential,
-      multi-dwelling and commercial-mixed-use zones, and the same reasoning already closed
-      33.150.280 in this queue. Every statement on the card is also an allowance rather than a
-      limit even on its own terms: a rooftop element five feet or less in depth, width or diameter
-      may extend ten feet above the height limit; parapets and rooftop railings four feet;
-      elevator mechanical equipment sixteen, provided it is set back at least fifteen feet from
-      every street-facing roof edge. Each of those lets a building be taller than the table says,
-      so reading them could only ever move a lot toward buildable. A ceiling nobody is near, in a
-      chapter for land nobody here builds on.
-    fingerprint: 595360115f238510
+      RE-RULED (2026-12-04, new-cards): Moved card, and the earlier 'never' fails on its own
+      reason. 33.150 is now the Campus Institutional chapter (CI1, CI2, IR), not industrial, and
+      Household Living is Y in all three (33.150.txt#L344). So it reaches the pod. The new lines
+      are L563 (landscaping across from R), L747-L769 (dwelling frontage options), L804-L805 and
+      L870-L876. Each is a loosening, a design alternative, or held. Nothing to encode. Earlier
+      (condition/never): Nineteen statements out of Portland's industrial chapter, and the chapter
+      is the answer. 33.150 governs IG1, IG2, IH and IR; this project places dwellings in the
+      residential, multi-dwelling and commercial-mixed-use zones, and the same reasoning already
+      closed 33.150.280 in this queue. Every statement on the card is also an allowance rather
+      than a limit even on its own terms: a rooftop element five feet or less in depth, width or
+      diameter may extend ten feet above the height limit; parapets and rooftop railings four
+      feet; elevator mechanical equipment sixteen, provided it is set back at least fifteen feet
+      from every street-facing roof edge. Each of those lets a building be taller than the table
+      says, so reading them could only ever move a lot toward buildable. A ceiling nobody is near,
+      in a chapter for land nobody here builds on.
+    fingerprint: ffb1579e61a36762
   "33.110.txt#33.110":
     queue: condition
     outcome: cant_tell
@@ -509,32 +525,37 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      Portland's on-site tree density standard, in Title 11 rather than Title 33, and it is the
-      first thing in this queue that reaches this building by name. Table 50-2's top row is "One
-      to Four Family Residential", and a four-unit pod is squarely in it. It still takes no
-      buildable area, for two independent reasons, and the second one alone would be enough.
-      FIRST, THE AREA IS A FORMULA INPUT, NOT A RESERVATION. Option A sets the "required tree
-      area" at 40 percent of the site; Table 50-3 then converts that area into a number of trees
-      -- one large-canopy tree per 1,000 square feet of tree area, one medium per 500, one small
-      per 300 -- and states what each tree actually costs in ground: "min. required planting area
-      per tree", 150 square feet at ten by ten for a large tree, 75 at five by five for a medium,
-      50 at three by three for a small. On a 5,000 square foot lot the 40 percent is 2,000 square
-      feet of tree area, which buys two large trees, which need 300 square feet between them. The
-      forty percent is the multiplier, not the set-aside. SECOND, AND DECISIVELY, IT CAN BE PAID.
-      11.50.050(D)(3)(c): "Payment in lieu of planting. The applicant may pay a fee to the Tree
-      Planting and Preservation Fund per Section 11.15.010 equivalent to the cost of planting and
-      establishing one 1.5-inch caliper tree. The fee per tree will be credited at a rate of one
-      medium canopy size tree." No cap, no eligibility gate, no finding required. This is the
-      fee-in-lieu shape the crossref vocabulary gained on its first day of real use, and it is the
-      same answer: a requirement a cheque satisfies is a cost line, not a constraint on whether a
-      building fits. Two more credits point the same way and are recorded because they are the
-      ones an underwriter would want -- trees planted to meet any required stormwater or
-      landscaping requirement count towards this too, and retained trees count at one medium tree
-      per six diameter inches. Also read and not taken: the exemption list at 11.50.050(B), which
-      is airports, industrial-zone private trees and permit types, none of them us; and the
-      street-tree standard at 11.50.060, whose cost is capped at ten percent of project value and
-      which sits in the right-of-way rather than on the lot.
-    fingerprint: c81b0b5f00c37a9e
+      RE-RULED (2026-12-04, new-cards): Moved card. The lines are the same Table 50-2 tree-area
+      rows (the ledger now guesses max_coverage_pct) and the Table 50-3 tree rates. They are a
+      tree-count formula, not building coverage. Fee in lieu clears it with no cap
+      (11.50/11.50.050.txt#L92-L94), and ruling 2026-11-01-trees-ignored-entered-per-lot agrees.
+      Earlier nothing_here stands. Earlier (chapter/nothing_here): Portland's on-site tree density
+      standard, in Title 11 rather than Title 33, and it is the first thing in this queue that
+      reaches this building by name. Table 50-2's top row is "One to Four Family Residential", and
+      a four-unit pod is squarely in it. It still takes no buildable area, for two independent
+      reasons, and the second one alone would be enough. FIRST, THE AREA IS A FORMULA INPUT, NOT A
+      RESERVATION. Option A sets the "required tree area" at 40 percent of the site; Table 50-3
+      then converts that area into a number of trees -- one large-canopy tree per 1,000 square
+      feet of tree area, one medium per 500, one small per 300 -- and states what each tree
+      actually costs in ground: "min. required planting area per tree", 150 square feet at ten by
+      ten for a large tree, 75 at five by five for a medium, 50 at three by three for a small. On
+      a 5,000 square foot lot the 40 percent is 2,000 square feet of tree area, which buys two
+      large trees, which need 300 square feet between them. The forty percent is the multiplier,
+      not the set-aside. SECOND, AND DECISIVELY, IT CAN BE PAID. 11.50.050(D)(3)(c): "Payment in
+      lieu of planting. The applicant may pay a fee to the Tree Planting and Preservation Fund per
+      Section 11.15.010 equivalent to the cost of planting and establishing one 1.5-inch caliper
+      tree. The fee per tree will be credited at a rate of one medium canopy size tree." No cap,
+      no eligibility gate, no finding required. This is the fee-in-lieu shape the crossref
+      vocabulary gained on its first day of real use, and it is the same answer: a requirement a
+      cheque satisfies is a cost line, not a constraint on whether a building fits. Two more
+      credits point the same way and are recorded because they are the ones an underwriter would
+      want -- trees planted to meet any required stormwater or landscaping requirement count
+      towards this too, and retained trees count at one medium tree per six diameter inches. Also
+      read and not taken: the exemption list at 11.50.050(B), which is airports, industrial-zone
+      private trees and permit types, none of them us; and the street-tree standard at 11.50.060,
+      whose cost is capped at ten percent of project value and which sits in the right-of-way
+      rather than on the lot.
+    fingerprint: 42ad655957cc7fb0
   "33.910.definitions.txt#33.910":
     queue: chapter
     outcome: nothing_here
@@ -1483,105 +1504,139 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
-      Neighborhood contact in the campus institutional zones -- the fifth and last copy of the
-      10,000 / 25,000 square foot notification thresholds in this title. Same procedure, same
-      answer.
-    fingerprint: 7ad24e5b633303a5
+      RE-RULED (2026-12-04, new-cards): Moved card, same two lines: the 10,000 to 25,000 and over
+      25,000 sq ft added-floor-area thresholds that trigger neighborhood contact before a permit.
+      A procedure, and the pod adds about 4,000 sq ft, below both (33.150.txt#L119-L133). Earlier
+      other_stage stands. Earlier (nofield/other_stage): Neighborhood contact in the campus
+      institutional zones -- the fifth and last copy of the 10,000 / 25,000 square foot
+      notification thresholds in this title. Same procedure, same answer.
+    fingerprint: bf80c2111d6da912
   "33.150.txt#33.150.100":
     queue: nofield
     outcome: other_building
     note: >-
-      Manufacturing, industrial service and energy generation allowed on a campus institutional
-      site: 10,000 square feet of each per site with more available as a conditional use in CI2,
-      and not more than 20 percent of the floor area on a site given to energy generation. CI1 and
-      CI2 are the campus zones -- colleges and medical centres. A fourplex is not the building
-      these standards ration, and each number is a ceiling on an accessory use inside somebody
-      else's campus.
-    fingerprint: 715eeef10baa39da
+      RE-RULED (2026-12-04, new-cards): Moved card. The lines are the Manufacturing/Industrial
+      Service caps per site in CI1/CI2 and the 20 percent cap on small-scale energy production
+      floor area (33.150.txt#L182-L204). These limit other uses, not dwellings. Earlier
+      other_building stands. Earlier (nofield/other_building): Manufacturing, industrial service
+      and energy generation allowed on a campus institutional site: 10,000 square feet of each per
+      site with more available as a conditional use in CI2, and not more than 20 percent of the
+      floor area on a site given to energy generation. CI1 and CI2 are the campus zones --
+      colleges and medical centres. A fourplex is not the building these standards ration, and
+      each number is a ceiling on an accessory use inside somebody else's campus.
+    fingerprint: 1dcf1b53b1c8bf04
   "33.150.txt#33.150.215":
     queue: nofield
     outcome: design
     note: >-
-      Projections into setbacks on a campus institutional site: bays and bay windows up to 20
-      percent of the setback depth but never within 3 feet of a line, each bay up to 12 feet long
-      and all of them no more than 30 percent of the facade, uncovered decks and stairways no more
-      than 2 feet 6 inches above the ground, and at least 50 percent of a maximum-setback area
-      improved. The campus copy of 33.140.245 and ruled the same way -- permissions to encroach,
-      which loosen -- with one extra limb worth naming because it points the other way:
-      "improvements within maximum building setbacks" is a requirement to USE the area between a
-      building and the street, and a maximum front setback is the shape that has bound this pod
-      elsewhere in Portland. It cannot bind here, because the zone is a college campus and the pod
-      is not on one.
-    fingerprint: 6aa79cb51f525d44
+      RE-RULED (2026-12-04, new-cards): Moved card, same setback projection allowances (bays,
+      decks, entry bridges) plus the improvement of maximum-setback areas. The projections only
+      loosen. Residential buildings are exempt from the 50 percent hard-surface rule
+      (33.150.txt#L643-L646), which replaces the earlier 'not on a campus' reason. Earlier design
+      stands. Earlier (nofield/design): Projections into setbacks on a campus institutional site:
+      bays and bay windows up to 20 percent of the setback depth but never within 3 feet of a
+      line, each bay up to 12 feet long and all of them no more than 30 percent of the facade,
+      uncovered decks and stairways no more than 2 feet 6 inches above the ground, and at least 50
+      percent of a maximum-setback area improved. The campus copy of 33.140.245 and ruled the same
+      way -- permissions to encroach, which loosen -- with one extra limb worth naming because it
+      points the other way: "improvements within maximum building setbacks" is a requirement to
+      USE the area between a building and the street, and a maximum front setback is the shape
+      that has bound this pod elsewhere in Portland. It cannot bind here, because the zone is a
+      college campus and the pod is not on one.
+    fingerprint: 9ed33c5ca717d973
   "33.150.txt#33.150.235":
     queue: nofield
     outcome: other_building
     note: >-
-      "to this standard must be separated by a minimum of 20 feet when located on the same site"
-      -- the separation between building elements that satisfy the campus institutional massing
-      standard, the same sentence 33.130.222 states for the commercial zones. It is a rule about
-      how far apart two parts of one large building must stand to count as distinct, on a campus.
-      The pod is one 56-foot structure and is not on a campus.
-    fingerprint: 9e49d90edf886df7
+      RE-RULED (2026-12-04, new-cards): Moved card, same line: the 20 ft separation between
+      portions of buildings subject to CI1's 200 ft length limit near a street. The pod is one 80
+      ft building, and CI1 homes take RM1 standards instead (33.150.txt#L402-L404,L663-L665).
+      Earlier other_building stands. Earlier (nofield/other_building): "to this standard must be
+      separated by a minimum of 20 feet when located on the same site" -- the separation between
+      building elements that satisfy the campus institutional massing standard, the same sentence
+      33.130.222 states for the commercial zones. It is a rule about how far apart two parts of
+      one large building must stand to count as distinct, on a campus. The pod is one 56-foot
+      structure and is not on a campus.
+    fingerprint: 13a6042feefae57c
   "33.150.txt#33.150.250":
     queue: nofield
     outcome: design
     note: >-
-      Ground-floor windows on a campus institutional site -- 40 percent of the wall area of
-      street-facing facades measured between 2 and 10 feet above finished grade, 25 percent on
-      other ground-level facades within 20 feet of a street lot line, with a landscaped
-      alternative at the L2 standard, and sill heights no more than 4 feet above grade. The campus
-      copy of the glazing family ruled on 33.130.230 and 33.140.230. Glass percentages constrain
-      an elevation.
-    fingerprint: c40f93e651bc4aae
+      RE-RULED (2026-12-04, new-cards): Moved card, same ground-floor window standard for CI2/IR:
+      40 percent of the 2-10 ft wall band, 25 percent on other frontages, 4 ft sill. Dwelling-unit
+      walls are exempt from B.1 and go to D, read on the 33.150 card (33.150.txt#L728-L729).
+      Glazing is design. Earlier design stands. Earlier (nofield/design): Ground-floor windows on
+      a campus institutional site -- 40 percent of the wall area of street-facing facades measured
+      between 2 and 10 feet above finished grade, 25 percent on other ground-level facades within
+      20 feet of a street lot line, with a landscaped alternative at the L2 standard, and sill
+      heights no more than 4 feet above grade. The campus copy of the glazing family ruled on
+      33.130.230 and 33.140.230. Glass percentages constrain an elevation.
+    fingerprint: 26b65bbd27b421be
   "33.150.txt#33.150.265":
     queue: nofield
     outcome: design
     note: >-
+      RE-RULED (2026-12-04, new-cards): Moved card, same transit-street main-entrance lines
+      (within 25 ft, 45 degrees, 15 ft courtyard). Fourplexes and attached houses meet
+      33.130.250.B instead (33.150.txt#L848-L850), and that is a street-facing entrance, which is
+      design (33.130/33.130.250.txt#L19-L24). Earlier design stands. Earlier (nofield/design):
       Transit-street entrance orientation on a campus institutional site -- within 25 feet, or at
       up to 45 degrees, or facing a courtyard at least 15 feet wide abutting the transit street.
       The campus copy of 33.130.250 and 33.140.265, gated on the same unmeasured transit-street
       site fact, in zones the pod is not built in.
-    fingerprint: c7ad2046707c1664
+    fingerprint: 146d065b530ea1ea
   "33.150.txt#33.150.267":
     queue: nofield
     outcome: other_building
     note: >-
-      "an exterior space that is at least 150 feet from a public right of way" -- part of
-      33.150.267's standards for outdoor activity or service areas on a campus institutional site,
-      which push noisy uses away from the street. A 150-foot separation is only available on a
-      site with 150 feet to spare, which is a campus rather than a residential lot, and the pod
-      has no outdoor activity area to place.
-    fingerprint: 22f924dd84be6d71
+      RE-RULED (2026-12-04, new-cards): Moved card, same line: accessory retail on an IR
+      institutional campus with an impact mitigation plan, accessed from 150 ft off a right of way
+      (33.150.txt#L882-L889). The pod is not a campus. Earlier other_building stands. Earlier
+      (nofield/other_building): "an exterior space that is at least 150 feet from a public right
+      of way" -- part of 33.150.267's standards for outdoor activity or service areas on a campus
+      institutional site, which push noisy uses away from the street. A 150-foot separation is
+      only available on a site with 150 feet to spare, which is a campus rather than a residential
+      lot, and the pod has no outdoor activity area to place.
+    fingerprint: e0a0558444190114
   "33.150.txt#33.150.270":
     queue: nofield
     outcome: other_building
     note: >-
+      RE-RULED (2026-12-04, new-cards): Moved card, same line: exterior storage limited to 10
+      percent of site area in the campus zones. The pod has no exterior storage use
+      (33.150.txt#L913-L916). Earlier other_building stands. Earlier (nofield/other_building):
       Exterior storage on a campus institutional site: limited to 10 percent of site area, set
       back 10 feet from lot lines, with areas more than 100 feet from the campus perimeter exempt.
       The campus twin of 33.130.245 and ruled the same way -- a restriction on an accessory
       activity the pod does not have, on a site type the pod does not occupy.
-    fingerprint: 429e4d79ac56d99d
+    fingerprint: a0e1d927b8a2dd65
   "33.150.txt#33.150.285":
     queue: nofield
     outcome: design
     note: >-
-      Fences on a campus institutional site: 8 feet in required setbacks generally, 3 feet 6
-      inches where more than 50 percent sight-obscuring in the required street setback, 8 feet
-      where less. The fourth fence card in this tranche and the fourth identical answer. A fence
-      takes no setback and nothing in this screen measures one.
-    fingerprint: 687c2260a3ea58fc
+      RE-RULED (2026-12-04, new-cards): Moved card, same fence heights in the campus zones: 8 ft
+      in setbacks, 3.5 ft if over 50 percent sight-obscuring near streets (33.150.txt#L978-L989).
+      Fence heights do not bind the pod. Earlier design stands. Earlier (nofield/design): Fences
+      on a campus institutional site: 8 feet in required setbacks generally, 3 feet 6 inches where
+      more than 50 percent sight-obscuring in the required street setback, 8 feet where less. The
+      fourth fence card in this tranche and the fourth identical answer. A fence takes no setback
+      and nothing in this screen measures one.
+    fingerprint: 3b999ba39eb4e629
   "33.150.txt#33.274":
     queue: nofield
     outcome: other_building
     note: >-
-      Structured parking on a college or medical centre campus: 250 square feet counted per
-      parking structure space, a cap at the lesser of some floor area or 10 percent of campus
-      floor area, and a 30 percent maximum on structured parking as a share of campus floor area
-      with exceptions expressly prohibited. Carried on a card headed 33.274 because the section
-      cross-references Chapter 33.274, Colleges. Every operand is a share of a CAMPUS floor area,
-      a quantity a four-unit pod does not have, and all of them are maxima.
-    fingerprint: 5ef03b8edc375821
+      RE-RULED (2026-12-04, new-cards): Moved card, same lines: IR campus caps on office/retail
+      floor area (50,000 sq ft or 10 percent of campus) and the 30 percent cap on research and
+      medical office floor area (33.150.txt#L263-L293). These are institutional-campus limits.
+      Earlier other_building stands. Earlier (nofield/other_building): Structured parking on a
+      college or medical centre campus: 250 square feet counted per parking structure space, a cap
+      at the lesser of some floor area or 10 percent of campus floor area, and a 30 percent
+      maximum on structured parking as a share of campus floor area with exceptions expressly
+      prohibited. Carried on a card headed 33.274 because the section cross-references Chapter
+      33.274, Colleges. Every operand is a share of a CAMPUS floor area, a quantity a four-unit
+      pod does not have, and all of them are maxima.
+    fingerprint: 0f67db30fb83a1fd
   "33.555.txt#33.555.230":
     queue: chapter
     outcome: nothing_here
@@ -1847,6 +1902,57 @@ readings:
       and the fourplex ban in 33.564.360 runs through a planned development
       (33.564.txt#L136-L143). No cross-reference on these lines.
     fingerprint: e9156a55a9248d3d
+  "33.465.txt#33.465.240":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Pleasant Valley Natural Resources overlay: supplemental application
+      requirements for a resource review. The lines are the contour intervals a site plan and
+      grading plan must show (33.465.txt#L586-L621). This is a submittal format, not a standard on
+      the building.
+    fingerprint: ccd51b7a71c2b434
+  "33.515.txt#33.515.260":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Columbia South Shore Slough Trail: build the trail or pay into the
+      trust fund, capped at one percent of project cost (33.515.txt#L543-L571). This is a cost
+      line on mapped trail sites, not a dimensional limit on the pod.
+    fingerprint: aa96851f972168ff
+  "33.537.txt#33.537.130":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Johnson Creek Springwater Corridor standards. The line is the 5 ft
+      deep L2 screen around exterior waste areas in multi-dwelling and other zones
+      (33.537.txt#L274-L278). That is screening detail. The binding 20 ft buffer and vehicle
+      setback are already held by the MEASURE-SPRINGWATER-STRIP flag (flags.yaml#L740-L749).
+    fingerprint: 9b7cf4529832c5bb
+  "33.580.txt#33.580":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): South Auditorium plan district Map 580-1. The line is OCR noise from
+      the map graphic (33.580.txt#L108-L131) and states no measure.
+    fingerprint: 56b7558258f111e8
+  "33.846.txt#33.846.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Historic resource designation removal review. The line is the
+      owner-objection criterion: fifty percent plus one of owners at designation
+      (33.846.txt#L201-L207). This is a procedure criterion, not a standard on the building.
+    fingerprint: 98988a11e60f511c
+  "trn-10.40.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      new-cards (2026-12-04): PBOT driveway rule TRN-10.40, which reaches the pod's driveway.
+      Table 1's corner separation is held in driveway_spacing.yaml (L55-L60). The 15 ft sight
+      triangle is held note-only under ruling 2026-11-09-portland-driveway-clear-zone-note. The
+      pod's drawn 9-12 ft lane sits inside the 9-12 ft single-width range (trn-10.40.txt#L170).
+      The other lines are for other driveways, exemptions or narrow-lot relief.
+    fingerprint: 049d556ffd03eb7f
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages
