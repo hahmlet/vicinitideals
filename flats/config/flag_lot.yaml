@@ -55,6 +55,24 @@ jurisdictions:
         cite: PCC 33.150.200, residential uses in the CI1 zone take the RM1 development standards; Table 120-3
         quote: "or/multnomah/portland/33.120/33.120.205.txt#L22-L25"
         via: "or/multnomah/portland/33.150.txt#L402-L404"
+    areas:
+      # Glendoveer plan district (pdx-gaps-1204, 2026-12-04). 33.530.030.C
+      # makes the "Minimum lot width for all other lots in Table 610-2" 70 ft
+      # on the R7 land 33.530.020 reaches (formerly LR7.5; the stored map
+      # draws only the outline, so every R7 lot in it, as glendoveer_lr75 in
+      # portland.yaml reads it). The flag-lot definition's pole is narrower
+      # than "the minimum lot width for the zone" (33.910.030.txt#L507).
+      # 030 is written "for land divisions", so whether the definition takes
+      # 70 or Table 610-2's 40 there is a reading; the larger is held, so a
+      # Glendoveer lot with a 40 to 69 ft neck is not cleared and stays out of
+      # GREEN on pdx_flag_lot (33.530.050.B: 15 ft on every lot line of a
+      # flag lot, #L61-L62). Release 14: no green lot moves (2 yellow, 4 red
+      # lose the clearance).
+      - file: or/multnomah/portland/glendoveer-lr75.geojson
+        zones: {R7: 70}
+        cite: PCC 33.530.030.C, Glendoveer minimum lot width 70 ft; 33.530.020, R7 land formerly LR7.5
+        quote: "or/multnomah/portland/33.530.txt#L21-L30"
+        via: "or/multnomah/portland/33.530.txt#L55-L62"
   # The Portland-administered pockets of unincorporated Multnomah County: the
   # same Title 33, on the five single-dwelling zones the county layer holds
   # for them.

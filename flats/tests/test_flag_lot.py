@@ -147,6 +147,31 @@ def test_the_pole_widths_are_the_code_s_minimum_lot_widths() -> None:
     assert load_rules()[PORTLAND].widths["R5"] == 36.0
 
 
+def test_glendoveer_reads_the_pole_at_seventy_feet() -> None:
+    """33.530.030.C makes the minimum lot width 70 ft on Glendoveer's R7 land,
+    and 33.530.050.B gives a flag lot there 15 ft on every lot line: a 50 ft
+    neck clears an R7 lot at Table 610-2's 40 ft, but not inside the plan
+    district (pdx-gaps-1204)."""
+    import yaml
+
+    raw = yaml.safe_load(flag_lot.CONFIG_PATH.read_text(encoding="utf-8"))["jurisdictions"]
+    (area,) = raw[PORTLAND]["areas"]
+    assert area["zones"] == {"R7": 70}
+    assert "Minimum lot width for all other lots in Table 610-2 is 70 feet" in _lines(area["quote"])
+    assert "required setbacks are 15 feet" in _lines(area["via"])
+    shape = flag_shape(50, 60, 100, 110)
+    # A point inside glendoveer-lr75.geojson (EPSG:2913 feet).
+    x, y = 7683923, 689440
+    inside = ring([(px + x, py + y) for px, py in shape], {0})
+    assert observed_flag_lot(ring(shape, {0}), PORTLAND, "R7") == {FACT: False}
+    assert observed_flag_lot(inside, PORTLAND, "R7") == {}
+    # The area reaches R7 only: an R5 lot there keeps its 36 ft.
+    assert observed_flag_lot(inside, PORTLAND, "R5") == {FACT: False}
+    # A lot 70 ft wide at the street is still plainly ordinary there.
+    wide = [(px + x, py + y) for px, py in [(0, 0), (70, 0), (70, 110), (0, 110)]]
+    assert observed_flag_lot(ring(wide, {0}), PORTLAND, "R7") == {FACT: False}
+
+
 @pytest.fixture(scope="module")
 def trusted():
     return load_trusted(strict=False)

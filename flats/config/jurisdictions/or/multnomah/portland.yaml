@@ -12414,6 +12414,18 @@ drawn_areas:
       streetcar (255) and parking at most 1 per unit (290) likewise. No
       York lot was GREEN or YELLOW on the 2026-11-28 splice (62 EX lots
       RED, 32 not screened).
+      pdx-gaps-1204 (2026-12-04), a second feature in the file, lots of
+      release 14 taken whole: East Corridor lots any part of which lies
+      within 100 ft of a MAX centreline, the sites "with frontage on a light
+      rail alignment" where parking and loading may not stand within 100 ft
+      of the alignment unless buildings separate them (33.521.290.C.2,
+      or/multnomah/portland/33.521.txt#L313-L317; the screen does not say
+      whether the pod parks behind its building), 124 lots of which 6 were
+      green; and every Lombard Subdistrict B lot not already held, because
+      the facades must stand within 10 ft of the street lot lines and no
+      surface parking within 40 ft of the corner (33.545.100.B-C,
+      or/multnomah/portland/33.545.txt#L33-L38) on every Subdistrict B site,
+      not only corner lots, 18 lots of which 1 was green.
 
 # Which of this city's zones lie on which side of a lot line, for the
 # commercial chapters' "abuts an OS, RX, C, E or CI zone" / "abuts an RF

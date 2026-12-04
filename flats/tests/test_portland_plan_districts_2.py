@@ -227,6 +227,28 @@ def test_the_hold_says_east_corridors_minimum_far_areas_left_it() -> None:
     assert "GL R7 lots of geometry tier C" in data["source"]["method"]
 
 
+@pytest.mark.parametrize(
+    "zone, x, y, why",
+    [
+        # 1N2E35CA  -13100, RM1 on the Banfield light rail alignment (33.521.290.C.2).
+        ("RM1", 7682288, 683182, "33.521.290.C.2"),
+        # 1N1E07BC  -01100, CE in Lombard Subdistrict B (33.545.100).
+        ("CE", 7628955, 708168, "33.545.100"),
+    ],
+)
+def test_the_hold_reaches_the_light_rail_and_lombard_b_lots(zone, x, y, why) -> None:
+    """pdx-gaps-1204 (2026-12-04): the hold's second feature takes the East
+    Corridor lots whose parking 33.521.290.C.2 measures from a light rail
+    alignment and the Lombard Subdistrict B lots 33.545.100 reaches; both
+    were GREEN on release 14 with nothing measuring either rule."""
+    from flats.rules import loader
+
+    data = json.loads((loader.AREAS_ROOT / FILES[HOLD]).read_text(encoding="utf-8"))
+    assert why in data["features"][-1]["properties"]["added"]
+    assert {"light_rail", "lombard_b"} <= set(data["source"]["inputs"])
+    assert _facts(zone, box(x - 3, y - 3, x + 3, y + 3))[HOLD] is True
+
+
 def _facts(zone: str, lot) -> dict:
     layers = load_trusted(strict=False).rules.layers
     return observed_facts(row(jurisdiction="portland", zone=zone, lot_wkb=shapely.to_wkb(lot)), layers)
