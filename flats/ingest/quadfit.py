@@ -9688,7 +9688,7 @@ def _drawn_share(s: Screened) -> tuple[float, ...] | None:
     drawing = s.drawing or {}
     ring = drawing.get("building")
     streets = getattr(s, "street_edges", None) or s.lot.edges
-    band = share_band(s.rules)
+    band = share_band(s.rules, streets)
     if (
         s.lot.lot_geom is None
         or streets is None
@@ -9718,7 +9718,7 @@ def _drawn_least(s: Screened) -> tuple[float, ...] | None:
     drawing = s.drawing or {}
     ring = drawing.get("building")
     streets = getattr(s, "street_edges", None) or s.lot.edges
-    band = share_band(s.rules)
+    band = share_band(s.rules, streets)
     if (
         held is None
         or s.lot.lot_geom is None
@@ -11375,22 +11375,54 @@ def drive_street_of(
     return drive_street_crossed(here.lot_geom, streets, drawn.approach, drawn.lane)
 
 
-def share_band(got: ZoneResolution) -> float | None:
+def share_band(got: ZoneResolution, streets: LotEdges | None = None) -> float | None:
     """How far from the street line the building counts toward its share of
     the frontage: the maximum front setback, or nearer where the code counts
     only the building "built at the minimum setback" (Canby DCO 16.41.050
     A.1.b, ``building_frontage_band_ft``). None without a maximum: the band
     is unbounded and the share is not measured -- unless the code states the
     band as a number of its own (South Hillsboro's Table 12.65.850-1, 10 or
-    15 feet, in zones that state no maximum; FOLLOWUPS 147)."""
+    15 feet, in zones that state no maximum; FOLLOWUPS 147).
+
+    A band stated as feet past a required setback line (MMC 19.505.3.D.5.c,
+    "no further than 10 ft from the required setback line";
+    :attr:`flats.rules.model.Value.offset_from`) is measured from each
+    street's own required setback. One band is drawn for every street, so a
+    lot with more than one street line (``streets``) takes the nearest of
+    the setback it is stated past and the street side yard, plus the feet:
+    a side street whose yard is shallower than the front's never counts
+    building the code would not (clack-gaps-1204). Where that yard is not a
+    number here, the share is not measured."""
     band = _yard(got, "setback_front_max_ft")
     if band is None:
         own = got.get("building_frontage_band_ft")
         if isinstance(own, bool) or not isinstance(own, (int, float)) or own <= 0:
             return None
-        return float(own)
+        return _band_past_setback(got, float(own), streets)
     nearer = _yard(got, "building_frontage_band_ft")
+    if nearer is not None:
+        nearer = _band_past_setback(got, nearer, streets)
+        if nearer is None:
+            return None
     return band if nearer is None else min(band, nearer)
+
+
+def _band_past_setback(
+    got: ZoneResolution, band: float, streets: LotEdges | None
+) -> float | None:
+    """``band`` as :func:`share_band` draws it on a lot with ``streets``:
+    unchanged unless it is stated past a setback line and the lot has more
+    than one street line, then nearest the shallowest street yard."""
+    held = got.values.get("building_frontage_band_ft")
+    plus = getattr(held, "plus_ft", None)
+    if getattr(held, "offset_from", None) is None or plus is None:
+        return band
+    if streets is None or len(street_chains(streets)) <= 1:
+        return band
+    side = _yard(got, "setback_street_side_ft")
+    if side is None:
+        return None
+    return min(band, side + float(plus))
 
 
 def building_frontage(
@@ -11428,7 +11460,7 @@ def building_frontage_bounded(
     """
     if here.lot_geom is None or streets is None or here.edges is None:
         return None
-    band = share_band(got)
+    band = share_band(got, streets)
     if band is None:
         return None
     street = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges.of_class(EdgeClass.front))

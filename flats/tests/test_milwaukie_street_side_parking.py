@@ -56,8 +56,9 @@ def test_the_quote_is_the_printed_cap_its_reach_and_its_exclusion(corpus: RuleSe
 # "at least 50% of a site's street frontage, excluding driveways, shall be
 # occupied by buildings that are located no further than 10 ft from the
 # required setback line" (19.505/19.505.3.txt#L172; 20 ft on an arterial,
-# #L173). The share is held as printed; the band (setback plus 10) is an offset
-# form the model lacks, so no band is stored and the one-lot plan is held.
+# #L173). The share is held as printed, and since clack-gaps-1204 the band too:
+# 10 ft past the zone's front setback (`offset_from`), which the loader adds up.
+# The tests of the band itself are in test_offset_from.py.
 
 
 @pytest.mark.parametrize("zone", ["R-MD", "R-HD"])
@@ -65,7 +66,7 @@ def test_the_one_lot_quadplex_owes_half_its_frontage_less_the_drive(corpus: Rule
     got = corpus.resolve(MIL, zone, ())
     assert got.get("building_frontage_min_pct") == 50
     assert got.get("building_frontage_less_drive") is True
-    assert got.get("building_frontage_band_ft") is None
+    assert got.get("building_frontage_band_ft") == 30
     assert got.get("setback_front_max_ft") is None
 
 
@@ -75,7 +76,7 @@ def test_rowhouses_on_their_own_lots_are_exempt_from_the_share(corpus: RuleSet, 
     assert got.get("building_frontage_min_pct") is None
 
 
-def test_with_no_band_the_share_is_held_never_passed(corpus: RuleSet) -> None:
+def test_with_no_drawn_share_the_share_is_held_never_passed(corpus: RuleSet) -> None:
     from flats.designs.model import load_catalog
     from flats.fit.rectangle import Fit
     from flats.score.screen import BUILDING_SHARE, LotFacts, screen
