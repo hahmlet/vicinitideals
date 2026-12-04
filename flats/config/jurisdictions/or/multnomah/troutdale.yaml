@@ -461,6 +461,271 @@ readings:
       (3/3.130.txt#L103), and Multi-Family is five or more units (1/1.020.txt#L170; troutdale.yaml
       L640-L653); L163's 35 ft is held anyway (L2681). Followed 1.020 and 3.235.
     fingerprint: 1b99795f31529573
+  "14.flood-management.txt#14.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 14.040.H.2.b flood-vent height for enclosed areas below the
+      lowest floor; chapter reaches only the FEMA 1% floodplain
+      (14.flood-management.txt#L102-L103), whose fringe stays YELLOW under ruling
+      2026-10-06-fema-fringe-stays-yellow (#L945-L953).
+    fingerprint: 88f6232c97a159f0
+  "14.flood-management.txt#14.035":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 14.035 Floodplain Development Permit submittals: a wetland
+      significance test (60% vegetated) and survey/grading-plan contour intervals; definitions and
+      paperwork, not standards on the pod (14.flood-management.txt#L527-L534,L550-L556,L598-L599).
+    fingerprint: ef38f6ac45f13fce
+  "14.flood-management.txt#14.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 14.025-14.040 floodplain uses and development standards
+      (impervious cap, elevation, crawlspaces, substantial improvement, nonresidential, critical
+      facilities). Chapter reaches only FEMA SFHA (#L102-L103); fringe YELLOW by
+      2026-10-06-fema-fringe-stays-yellow, floodway carved (troutdale.yaml#L611-L614).
+    fingerprint: 0c102d792e8dfbf5
+  "3.140.txt#3.140":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 3.140.B.1 caps single-family detached at 100% of max units per
+      net acre; 3.140.B.4 says max density does not apply to quadplexes, which go by 8.100
+      (troutdale/3/3.140.txt#L12-L13,L21-L22).
+    fingerprint: faebaf5d17b07c39
+  "3.230.txt#3.230":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): TDC 3.230.A table row for non-residential/vertical mixed-use
+      buildings in MU zones: 15 ft setback for facades over 35 ft tall (MU-3). Pod is residential
+      (table B) and 20 ft tall (troutdale/3/3.230.txt#L3,L17,L23).
+    fingerprint: 4eb223c3e5fd2c15
+  "4.zoning-district-overlays.txt#4":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Stray lines under the chapter number: VECO public-street, trail,
+      addition and excavation-report rules, corridor-width footnote 5, and Town Center new-street
+      design (4.zoning-district-overlays.txt#L457-L460,L896,L904-L981,L1051-L1055,L1493-L1495).
+      None reaches a new pod on an existing lot.
+    fingerprint: 6a29423403e1f1f3
+  "4.zoning-district-overlays.txt#4.112":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 4.112.C, Airport Approach Safety Zone permitted uses: roads and
+      parking must stay 15 ft under the approach surface. Approach zones fall on GI/OS land only;
+      residential reaches only held surfaces (troutdale.yaml#L3418-L3427;
+      4.zoning-district-overlays.txt#L222-L225).
+    fingerprint: 924452e5f260babc
+  "4.zoning-district-overlays.txt#4.310":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): TDC 4.310 VECO purpose clause naming 25% slopes as a protected area;
+      a purpose, no standard. The slope district itself is held by the 15% steep cut (slope.yaml
+      steep_over_pct) (4.zoning-district-overlays.txt#L354,L365-L369).
+    fingerprint: a2953c34e23d9f4f
+  "4.zoning-district-overlays.txt#4.311":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): TDC 4.311.A.2 defines the slope district (25%+ slopes over 50 ft
+      horizontal). A boundary definition; the pod is kept off ground steeper than 15% (slope.yaml)
+      and VECO is carved and flagged troutdale_veco_site
+      (4.zoning-district-overlays.txt#L411-L412).
+    fingerprint: 1a22ef6a8a08b227
+  "4.zoning-district-overlays.txt#4.314":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): TDC 4.314.A.1 VECO submittal: grading plan and topographic survey at
+      2 ft contours. Application drawing requirements, not standards
+      (4.zoning-district-overlays.txt#L597-L615).
+    fingerprint: 98fbeef28ce9a78b
+  "4.zoning-district-overlays.txt#4.315":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): TDC 4.315 VECO development standards: 30% disturbance cap inside the
+      corridor, loosening reliefs, mitigation planting ratios, spacing and survival. Pod is carved
+      out of VECO and the lot flagged troutdale_veco_site (YELLOW); rest is planting
+      (4.zoning-district-overlays.txt#L674-L852).
+    fingerprint: f1abe5a11657945c
+  "4.zoning-district-overlays.txt#4.316":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 4.316 vegetation corridor width table (15/50/200 ft from
+      bankfull). Measured from water, not lot lines; mapped corridor carved and flagged
+      (troutdale_veco_site), off-map streams and wetlands flagged at the widest 200 ft
+      (troutdale.yaml#L604-L622; 4.zoning-district-overlays.txt#L1004-L1037).
+    fingerprint: c6f4ab05652a44cb
+  "4.zoning-district-overlays.txt#4.317":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 4.317 figures for measuring the corridor next to primary water
+      (50 ft base, 25% slope breaks); method for the same corridor the layer-77 carve, the 200 ft
+      offmap flag and the 15% steep cut hold (4.zoning-district-overlays.txt#L1064-L1101).
+    fingerprint: ff0a7cf04f9986c6
+  "4.zoning-district-overlays.txt#4.414":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 4.414.C Planned Development density: HDR at 2,000 sq ft per unit
+      and a 25% unit bonus, only through a PD application; yaml calls 4.400 a route, not a
+      standard (troutdale.yaml#L608-L609; 4.zoning-district-overlays.txt#L1198-L1239).
+    fingerprint: 131a90c89a491d15
+  "4.zoning-district-overlays.txt#4.500":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): The line is 4.311.C's liability disclaimer (landslides can occur on
+      slopes under 25%), not a 4.500 standard; 4.500 is repealed to Chapter 14
+      (4.zoning-district-overlays.txt#L424-L432; troutdale.yaml#L609-L610).
+    fingerprint: e29f6b5beb1f2f6d
+  "4.zoning-district-overlays.txt#4.650":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 4.650.C, Commercial Design Review for the outlet mall / former
+      treatment plant site: 5 ft sidewalks on its new public street. Commercial development only
+      (4.zoning-district-overlays.txt#L1399-L1421).
+    fingerprint: 3d79bf16c5b9d5dc
+  "4.zoning-district-overlays.txt#4.680":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): TDC 4.680 Town Center street design: block perimeter, fences, garage
+      placement for single-family/duplex/zero-lot-line, new local street spec. The pod has no
+      garage (2026-09-08-pod-has-no-garage); fences and blocks never reach it
+      (4.zoning-district-overlays.txt#L1433-L1489).
+    fingerprint: b698bb7c4aad4dc4
+  "5.010.accessory-structures.txt#5.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 5.010 residential accessory structures (sheds, detached
+      garages): yards, floor area, coverage and height limits. The pod is the primary building,
+      not an accessory structure, and has no garage
+      (troutdale/5.010.accessory-structures.txt#L1-L9,L17-L34).
+    fingerprint: b9b6ae70940c6cb9
+  "6.500.historic-landmarks.txt#6.515":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 6.515 historic district designation and landmark removal
+      procedures: 50% of resources over 50 years, 70% damage deletes a landmark. Procedure for
+      designating, not a standard on a new pod (troutdale/6.500.historic-landmarks.txt#L64-L121).
+    fingerprint: 847da5c01bbb6de2
+  "7.land-divisions.txt#7":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 7.040.B.7 future street plan covering parcels within 500 ft of a
+      proposed land division; a plat submittal, and the pod dedicates no street
+      (2026-10-02-existing-lot-dedicates-nothing) (troutdale/7.land-divisions.txt#L105-L113).
+    fingerprint: a995b5cd05da154a
+  "7.land-divisions.txt#7.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 7.040 preliminary plat submittals: drawing scale, property lines
+      within 250 ft. Paperwork for a land division, never a standard on the ground, even on the
+      unit-lot variant (troutdale/7.land-divisions.txt#L57-L88).
+    fingerprint: 798bd5e260b8a2f1
+  "7.land-divisions.txt#7.050":
+    queue: missed
+    outcome: encode
+    note: >-
+      new-cards (2026-12-04): TDC 7.050 land-division criteria; they reach the pod only in the
+      four-unit-lot form (8.130.B.1.b.iii, 8.020.D.4 "subject to applicable subdivision
+      standards", or/multnomah/troutdale/8/8.020.txt#L30). Most lines are new-street, block,
+      drainage or flag-lot design. Private drive widths are already held at 20/12. One gap:
+      7.050.C.1.d says a double-frontage lot gets a 10 ft easement with "no right of access to the
+      abutting arterial" (or/multnomah/troutdale/7.land-divisions.txt#L202-L203). This is a city
+      rule naming the access street on a through lot (ruling 2026-09-30-through-lots). The yaml
+      has corner_access_street any and holds no arterial rule, so on unit lots the screen could
+      draw the drive off the arterial.
+    fingerprint: 4963beb8a7c0e8c3
+  "7.land-divisions.txt#7.080":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 7.080 final plat contents, the survey-drafting precision of the
+      plat drawing. Pure plat-preparation requirements at the recording stage, with no reach to
+      fit (or/multnomah/troutdale/7.land-divisions.txt#L598-L601).
+    fingerprint: c25f0eb73b17204a
+  "7.land-divisions.txt#7.110":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 7.110 performance guarantee: a bond of 110% of improvement cost
+      when the plat is filed before improvements are complete. A financial step at the plat stage,
+      not a fit standard (or/multnomah/troutdale/7.land-divisions.txt#L715-L720).
+    fingerprint: 66cc65fdcc82382d
+  "7.land-divisions.txt#7.150":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 7.150 certificate of completion: a 10% warranty bond and the
+      timing of the final asphalt lift after 90% of buildings are inspected. Post-construction
+      steps, not fit standards (or/multnomah/troutdale/7.land-divisions.txt#L782-L794).
+    fingerprint: 45b41603a526db8c
+  "8.020.txt#8.020":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): TDC 8.020.D lists exemptions from site development review. The 10%
+      line is an exemption for expanding existing structures, a procedure threshold and not a
+      standard. The pod is middle housing and already exempt under D.4
+      (or/multnomah/troutdale/8/8.020.txt#L21-L29).
+    fingerprint: 3f3763eb10406920
+  "8.030.txt#8.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 8.030 pedestrian walkways apply to industrial parks, commercial
+      developments, community service uses and parking lots over half an acre. The pod's
+      four-stall court is none of these (or/multnomah/troutdale/8/8.030.txt#L3).
+    fingerprint: d4e50cc320a25783
+  "8.110.txt#8.110":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 8.110 design features for single-family detached and duplex
+      dwellings. A quadplex or townhouse is governed by 8.120/8.130, which state their own window
+      rules, so this section never reaches the pod (or/multnomah/troutdale/8/8.110.txt#L1,L41).
+    fingerprint: 575889c88122338b
+  "9.045.txt#9.045":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): TDC 9.045 carpool/vanpool marking for designated employee parking in
+      new developments with more than fifty spaces. The pod parks four residents and has no
+      employee parking (or/multnomah/troutdale/9/9.045.txt#L3-L5).
+    fingerprint: 321ef1ab81ae0f5a
+  "9.050.txt#9.050":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): TDC 9.050 EV conduit capacity, required only of multi-family
+      buildings with five or more units (townhouse units excluded) and of non-residential
+      buildings. The pod is four units, so the condition never holds
+      (or/multnomah/troutdale/9/9.050.txt#L3,L7,L9).
+    fingerprint: bbed63c29bc0b03f
+  "9.060.txt#9.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): TDC 9.060.C/D solar or tree-canopy options apply only to development
+      adding more than half an acre of new surface parking. The pod's four-stall court and drive
+      are far below that (or/multnomah/troutdale/9/9.060.txt#L14,L21).
+    fingerprint: 93ea74f79da0892e
 crossrefs:
 
   # --- the conditional use chapter, which is not the pod''s path -----------
