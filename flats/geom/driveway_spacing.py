@@ -160,6 +160,13 @@ CROSS_TO_FT = 60.0
 CROSS_OFFSET_FT = 12.0
 #: Shortest frontage edge whose class is read.
 MIN_READ_EDGE_FT = 10.0
+#: The rounded corner between two frontages: at most this much line at a
+#: frontage's end where another frontage meets it (rel16 Multnomah read,
+#: finding 4). Its chords lie between the two streets' directions, so their
+#: sample points can read neither street or both; not a code figure.
+CORNER_PIECE_FT = 20.0
+#: An end of a frontage meets another where their lines come this close.
+CORNER_TOUCH_FT = 1.0
 #: How far, by an intersection rule's basis, a cross street of an
 #: ``unread_cross`` class holds a driveway unread: not a code figure. The
 #: codes that ask it (a standing queue, a controlled intersection's TSP
@@ -914,19 +921,71 @@ def line_rank(edge: Sequence[float], cmap: ClassMap) -> int | None:
     return edge_rank(edge, cmap)
 
 
-def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules) -> str | None:
-    """The code's class of the street one frontage chain is on; None unread."""
+def corner_pieces(chain: Sequence[Edge], others: Sequence[Edge]) -> frozenset[int]:
+    """The indices of ``chain``'s edges that make the rounded corner where
+    another frontage (an edge of ``others``) meets one of its ends: from that
+    end inward, while the run stays within :data:`CORNER_PIECE_FT`. Empty
+    where no other frontage meets an end -- a lot with one street has no
+    corner, only the lot's own corners against its side lines."""
+    if not chain or not others:
+        return frozenset()
+    points = [(o.x1, o.y1) for o in others] + [(o.x2, o.y2) for o in others]
+
+    def meets(e: Edge) -> bool:
+        return any(
+            math.hypot(x - px, y - py) <= CORNER_TOUCH_FT
+            for x, y in ((e.x1, e.y1), (e.x2, e.y2))
+            for px, py in points
+        )
+
+    out: set[int] = set()
+    n = len(chain)
+    for order in (list(range(n)), list(range(n - 1, -1, -1))):
+        if not meets(chain[order[0]]):
+            continue
+        run = 0.0
+        for k in order:
+            run += chain[k].length_ft
+            if run > CORNER_PIECE_FT:
+                break
+            out.add(k)
+    return frozenset(out)
+
+
+def chain_class(
+    chain: Sequence[Edge],
+    cmap: ClassMap | None,
+    rules: SpacingRules,
+    others: Sequence[Edge] = (),
+) -> str | None:
+    """The code's class of the street one frontage chain is on; None unread.
+
+    A line of the rounded corner where another frontage (``others``) meets
+    this one (:func:`corner_pieces`, 20 ft or less) that reads no class is
+    left out, and the frontage takes the class the rest of its line reads
+    (rel16 Multnomah read, finding 4: the corner's chord read neither street
+    and left the whole frontage unread). Any other line that reads nothing
+    still leaves it unread, and so does a frontage that is all corner."""
     if cmap is None:
         return None
     spec = spec_of(rules.map)
+    corner = corner_pieces(chain, others)
     ranks: list[int] = []
-    for e in chain:
+    skipped = False
+    off_corner = False
+    for k, e in enumerate(chain):
         if e.length_ft < MIN_READ_EDGE_FT:
             continue
         rank = line_rank((e.x1, e.y1, e.x2, e.y2), cmap)
         if rank is None:
+            if k in corner:
+                skipped = True
+                continue
             return None
         ranks.append(rank)
+        off_corner = off_corner or k not in corner
+    if skipped and not off_corner:
+        return None
     if not ranks:
         return None
     return rules.class_of_rank(max(ranks), spec)
@@ -1077,7 +1136,10 @@ def read_lot(
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
-    classes = [chain_class(c, cmap, rules) for c in chains]
+    classes = [
+        chain_class(c, cmap, rules, [e for j, o in enumerate(chains) if j != i for e in o])
+        for i, c in enumerate(chains)
+    ]
     maybe_industrial: set[int] = set()
     if rules.industrial is not None:
         reach = industrial or NO_INDUSTRIAL_READ

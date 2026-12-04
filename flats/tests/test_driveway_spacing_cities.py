@@ -255,7 +255,7 @@ def test_fairview_holds_every_corner_lot(monkeypatch) -> None:
             [X0, Y0 + 300, X0, Y0, "S"],
         ]
     )
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "local")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "local")
     monkeypatch.setattr(ds, "chain_junctions", lambda *a, **k: [])
     network = object()
     assert ds.read_lot(midblock, [0.0], network, None, fv)[0] == ds.CLEAR
@@ -316,12 +316,12 @@ def _midblock() -> tuple[str, list[float]]:
 def test_wilsonville_reaches_only_a_lot_with_every_frontage_busy(monkeypatch) -> None:
     wv = _rules(WILSONVILLE)
     midblock, bearings = _midblock()
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "arterial")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "arterial")
     assert ds.read_lot(midblock, bearings, None, None, wv)[0] == ds.CLEAR
     assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.BLOCKED
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "local")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "local")
     assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.CLEAR
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: None)
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: None)
     assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.UNREAD
 
 
@@ -330,7 +330,7 @@ def test_wilsonville_reaches_only_a_lot_with_every_frontage_busy(monkeypatch) ->
 
 def test_an_unread_frontage_reads_through_read_lot(monkeypatch) -> None:
     midblock, bearings = _midblock()
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "standard_arterial")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "standard_arterial")
     answer, why = ds.read_lot(midblock, bearings, None, None, _rules(GRESHAM))
     assert answer == ds.UNREAD and "not measured" in why
 
