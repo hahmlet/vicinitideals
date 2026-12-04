@@ -36,6 +36,11 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
 
+FYI, coordinator calls from the rel16 move read (12-04, lane clack-assumed-yellow, rides rel17; Steph may overrule):
+- Unincorporated Clackamas: a lot that fits only without an ASSUMED 8 ft utility easement is YELLOW, not RED (as Gresham).
+- A road width printed as a range: RED only if it fails at the narrowest, GREEN only if it passes at the widest,
+  YELLOW between (as Steph's Gladstone narrowest ruling, without ever making a false GREEN).
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
