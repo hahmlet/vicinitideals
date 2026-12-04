@@ -436,6 +436,60 @@ readings:
       L2838, L2903, L2905 as triaged in missed_reading_2026_11_30. Open: whether the plan's 53 ft
       or the 45 ft of 390-x.2 E(2) governs; listed for Steph.
     fingerprint: 22d0248a87517e18
+  "300-2.txt#300-2":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): CDC 300-2 density arithmetic; both lines only say which park land
+      may count in the density calculation; an existing lot dedicates no park and minimum density
+      is only a flag (or/washington/_unincorporated/300/300-2.txt#L12,L16; rulings
+      2026-10-02-existing-lot-dedicates-nothing, 2026-10-02-minimum-density-a-flag).
+    fingerprint: 6e6473048d8786b2
+  "377-2.txt#377-2":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): CDC 377-2 definitions for the Special Industrial Overlay; the 25% is
+      a fair-market-value test for industrial "committed development", and SID refuses the pod
+      (quadplex_allowed false, yaml SID entry)
+      (or/washington/_unincorporated/377/377-2.txt#L7-L10).
+    fingerprint: a9c0e463aab4cd45
+  "377-4.txt#377-4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): CDC 377-4 Special Industrial Overlay tier rules (2/10/30-acre
+      minimum lots, 67% build-out triggers); SID admits only industrial, office and
+      industrial-park uses and the yaml holds quadplex_allowed false for SID, so none reaches the
+      pod (or/washington/_unincorporated/377/377-4.txt#L19-L32).
+    fingerprint: e134eb010f7ab90e
+  "390-18.txt#390-18":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): CDC 390-18 North Bethany Density Restricted Lands; the three lines
+      name slopes over 25% as one category of the designation and let development proceed on them
+      under CDC 410; the screen already removes ground over 15% before placement
+      (or/washington/_unincorporated/390/390-18.txt#L12,L32,L37; slope.yaml#L38).
+    fingerprint: e19be22887b88fcf
+  "392-8.txt#392-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): CDC 392-8 NMU/CCMU dimensional table, Reference Key note (1); roof
+      appurtenances may rise above the 65 ft limit to 80 ft, a loosening for spires and chimneys;
+      the 65 ft itself is held as NMU max_height_ft
+      (or/washington/_unincorporated/392/392-8.txt#L35; _unincorporated.yaml#L5219-L5223).
+    fingerprint: 5db0878a80361ed1
+  "cdc.430-84.middle-housing.txt#430-84.3":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): CDC 430-84.3 B(2) quadplex window standard, 12.5/15% of the
+      street-facing facade and 5% of a street-side facade; a glazing ratio the pod can be adapted
+      to (ruling 2026-10-14-unchecked-design-details)
+      (or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L193).
+    fingerprint: fa2c6694392278af
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
