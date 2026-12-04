@@ -3598,6 +3598,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-SHARED-COURT-FRONT:
+    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive, and no map says whether it is a shared court"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, fact]
+    path: "Look at the private way the lot fronts: a shared court is paved with pavers or bricks across its whole width, with no separate sidewalk"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-FLAG-LOT-BY-CODE:
     description: "Whether the lot is a flag lot under its own city's code (Canby 16.04.318, Cornelius 18.195, Estacada 16.08.010, Tigard 18.30.020), which leaves the pole out of the lot area (and in Tigard asks 10 ft along every side lot line, 18.40.080); the lot's shape and frontage do not show it to be an ordinary lot"
     kind: categorical

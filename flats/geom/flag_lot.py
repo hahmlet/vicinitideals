@@ -31,6 +31,13 @@ less of frontage"; Canby's "does not meet minimum frontage requirements").
 
 The outline is the lot's own ring of edges (s4's ``edges_json``), the ring
 the street classes are written on; a ring that does not close is unanswered.
+
+A city entry may also name ``areas``: a traced area (a file under
+``flats/config/areas``) inside which a zone's minimum lot width is another
+figure. Portland's Glendoveer plan district makes the R7 width 70 ft
+(33.530.030.C), so an R7 lot more than a tenth inside that outline is read
+against 70 ft, the larger figure, and a pole 40 to 69 ft wide no longer clears
+it (pdx-gaps-1204, 2026-12-04).
 """
 
 from __future__ import annotations
@@ -81,6 +88,16 @@ class FlagLotRules:
     #: Every zone the city's flag-lot rules reach (the widths' and the
     #: frontages' zones, and those read by the outline alone).
     zones: frozenset[str] = frozenset()
+    #: Traced areas (file under ``flats/config/areas``, zone widths) inside
+    #: which a zone's minimum lot width is the figure given instead, where it
+    #: is the larger.
+    areas: tuple[tuple[str, tuple[tuple[str, float], ...]], ...] = ()
+
+
+#: A lot more than this share inside an ``areas`` outline is read against the
+#: area's width (:data:`flats.geom.drawn.OUTSIDE_SHARE`, the share at or below
+#: which a lot is outside a traced area).
+AREA_SHARE = 0.1
 
 
 @lru_cache(maxsize=4)
@@ -97,6 +114,10 @@ def load_rules(path: Path = CONFIG_PATH) -> dict[str, FlagLotRules]:
         for block in body.get("frontage_ft") or []:
             for zone, ft in (block.get("zones") or {}).items():
                 frontage[str(zone)] = float(ft)
+        areas = tuple(
+            (str(block["file"]), tuple((str(z), float(ft)) for z, ft in (block.get("zones") or {}).items()))
+            for block in body.get("areas") or []
+        )
         fact = str(body.get("fact") or FACT)
         if fact not in FACTS:
             raise ValueError(f"{layer}: flag-lot fact {fact!r} is not one of {FACTS}")
@@ -109,6 +130,7 @@ def load_rules(path: Path = CONFIG_PATH) -> dict[str, FlagLotRules]:
             fact=fact,
             frontage=frontage,
             zones=frozenset(widths) | frozenset(frontage) | frozenset(str(z) for z in body.get("zones") or ()),
+            areas=areas,
         )
     return out
 
@@ -157,6 +179,21 @@ def notch_sqft(lot: Polygon) -> float:
     return max(0.0, lot.convex_hull.area - lot.area)
 
 
+def area_width(lot: Polygon, zone: str, rules: FlagLotRules) -> float | None:
+    """The largest minimum lot width an ``areas`` outline the lot lies more
+    than :data:`AREA_SHARE` inside gives its zone, else None."""
+    from flats.geom.drawn import load_area
+
+    best: float | None = None
+    for file, widths in rules.areas:
+        ft = dict(widths).get(zone)
+        if ft is None or lot.area <= 0:
+            continue
+        if lot.intersection(load_area(file)).area > AREA_SHARE * lot.area:
+            best = ft if best is None else max(best, ft)
+    return best
+
+
 def plainly_ordinary(edges: Sequence[Sequence[Any]], zone: str | None, rules: FlagLotRules) -> bool:
     """Whether the outline is plainly an ordinary lot's (the module docstring's
     tests). False is NOT "a flag lot": it is "not shown to be ordinary"."""
@@ -166,6 +203,9 @@ def plainly_ordinary(edges: Sequence[Sequence[Any]], zone: str | None, rules: Fl
     if zone not in rules.zones or lot is None or not street:
         return False
     width = rules.widths.get(zone)
+    wider = area_width(lot, zone, rules) if rules.areas else None
+    if wider is not None:
+        width = wider if width is None else max(width, wider)
     if width is not None and wide_at_street(lot, street, width - rules.tolerance_ft, rules.reach_ft):
         return True
     most = rules.frontage.get(zone)

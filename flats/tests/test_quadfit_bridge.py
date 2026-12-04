@@ -165,6 +165,8 @@ def test_a_plain_interior_lot_on_a_main() -> None:
         "public_sewer": True,
         # FOLLOWUPS 205: a rectangle on a street is plainly not a flag lot.
         "pdx_flag_lot": False,
+        # pdx-gaps-1204: no street line is a private road or drive.
+        "pdx_shared_court_front": False,
     }
     # Every answer is one of the facts the module says it can observe.
     assert set(got) <= set(OBSERVABLE)

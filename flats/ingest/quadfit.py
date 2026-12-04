@@ -695,6 +695,9 @@ OBSERVABLE: tuple[str, ...] = (
     # The other cities' flag-lot zones (Canby, Cornelius, Estacada, Tigard),
     # only ever False (FOLLOWUPS 232).
     "flag_lot_by_code",
+    # Portland's zones that limit housing on a shared court, only ever False
+    # (pdx-gaps-1204, :func:`observed_shared_court_front`).
+    "pdx_shared_court_front",
 )
 
 
@@ -860,6 +863,10 @@ def observed_facts(
     * ``flag_lot_by_code`` -- the same, on each other listed city's own
       definition (Canby, Cornelius, Estacada, Tigard; FOLLOWUPS 232), with
       the street frontage as a third test where the definition turns on it.
+    * ``pdx_shared_court_front`` -- Portland's R20 to R2.5, RM1 to RM4, RX
+      and CI1 lots only (:data:`SHARED_COURT_ZONES`): False where no street
+      line of the lot is one only a private road or drive makes, never True
+      (:func:`observed_shared_court_front`). Only with edges.
     * a fact the lot's own map code settles -- an alias ruling's
       ``observes`` (Fairview's ``FLX`` is the VC flex area, so
       ``inside_mapped_use_area``). True only, and only with ``layers``.
@@ -906,6 +913,13 @@ def observed_facts(
         out.update(
             observed_flag_lot(
                 edges,
+                _layer_id(row),
+                screened_zone(row, layers) if layers is not None else row.get("zone"),
+            )
+        )
+        out.update(
+            observed_shared_court_front(
+                row,
                 _layer_id(row),
                 screened_zone(row, layers) if layers is not None else row.get("zone"),
             )
@@ -2634,6 +2648,48 @@ def _street_kinds(row: Mapping[str, Any]) -> list[Any] | None:
     except (TypeError, ValueError):
         return None
     return kinds if isinstance(kinds, list) else None
+
+
+#: The fact (pdx-gaps-1204, 2026-12-04): a lot with a front lot line on a
+#: shared court may hold only a house, an attached house or a duplex, with or
+#: without an ADU (PCC 33.110.263.C.1 in R20 to R2.5; 33.120.282.C.1 in the
+#: multi-dwelling zones, and in CI1 through 33.150.200). A shared court is a
+#: street (33.910.030) paved as one space for cars and people, and no layer
+#: here marks one: the city's tracts and PBOT's streets do not say which way
+#: is paved that way.
+SHARED_COURT_FACT = "pdx_shared_court_front"
+SHARED_COURT_LAYER = "or/multnomah/portland"
+#: The zones whose ``quadplex_allowed`` turns on the fact (portland.yaml).
+SHARED_COURT_ZONES: frozenset[str] = frozenset(
+    {"R20", "R10", "R7", "R5", "R2.5", "RM1", "RM2", "RM3", "RM4", "RX", "CI1"}
+)
+
+
+def observed_shared_court_front(
+    row: Mapping[str, Any], layer_id: str | None, zone: object
+) -> dict[str, bool]:
+    """``{SHARED_COURT_FACT: False}`` on a Portland lot of the listed zones
+    none of whose street lines s4 drew from a private road or an unnamed
+    drive (``street_kind_json`` ``drive``, ``drive_on_lot``,
+    ``drive_off_lot``: RLIS TYPE 1700 / 1800), else nothing.
+
+    A shared court in private ownership is a private way, so a lot that
+    touches none is not on one. A lot that touches one may be: its front lot
+    line (33.910.030, the shortest street line on a corner, both on a
+    through lot) could lie on the court, and telling a shared court from
+    another private drive is a reading of the paving no layer holds, so the
+    fact is left unanswered and the lot held out of GREEN by name. Never
+    True. A shared court dedicated as a PUBLIC street is not seen (no layer
+    marks one); that reading rests on the rule's own purpose, courtyard
+    housing in a project's own tract (33.110.263.A). A row with no kinds is
+    read as s4 read it, with no drive, as :func:`drive_reading` reads it
+    (release 14: every Portland row has kinds).
+    """
+    if layer_id != SHARED_COURT_LAYER or str(zone) not in SHARED_COURT_ZONES:
+        return {}
+    if any(k in DRIVE_STREET_KINDS for k in _street_kinds(row) or []):
+        return {}
+    return {SHARED_COURT_FACT: False}
 
 
 def drive_reading(
@@ -12858,6 +12914,8 @@ __all__ = [
     "S5O_COLUMNS",
     "S5O_LOTS",
     "SEWER_MAIN_REACH_FT",
+    "SHARED_COURT_FACT",
+    "SHARED_COURT_ZONES",
     "TIER",
     "Envelope",
     "QuadfitLot",
@@ -12873,6 +12931,7 @@ __all__ = [
     "limited_way_side",
     "lot_from_row",
     "observed_facts",
+    "observed_shared_court_front",
     "per_lot",
     "rear_off_alley",
     "row_for",
