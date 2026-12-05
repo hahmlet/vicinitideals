@@ -1468,13 +1468,24 @@ def test_the_clackamas_widths_are_the_stored_ones() -> None:
     assert _clack_line("comp.10.crc9", 25) == "74'"
     assert "82 '" in _clack_line("comp.10.crc10", 26)
     assert "Battin Road" in _clack_line("comp.10.crc10", 35)
+    # McLoughlin Boulevard: every section of Figures 10-MC-1 and 10-MC-2.
+    assert "shall be required during development review" in _clack_line("comp.10.mc-streets", 9)
+    for doc, first in (("comp.10.mc1", (48, 99, 149)), ("comp.10.mc2", (25, 37, 54))):
+        for n in first:
+            assert [_clack_line(doc, n + k) for k in range(3)] in (
+                ["36.6 m", "(120')", "RIGHT OF WAY"],
+                ["36.6 m UTI LI TY EASEM ENT ( 1 ' )", "(120')", "RI GHT OF WAY"],
+                ["36.6 m", "(120')", "RI GHT OF WAY"],
+            ), (doc, n)
 
 
 def test_the_clackamas_rule_holds_half_of_each_printed_width(rules) -> None:
     rule = dedication.rule_of(rules.resolve(CLACKAMAS, "R10"))
     assert rule is not None and rule.class_by == "clackamas_county"
     assert dict(rule.classes) == {"local": 27.0, "collector": 52.5, "minor_arterial": 61.0, "major_arterial": 53.0}
-    assert dict(rule.named) == {"SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0}
+    assert dict(rule.named) == {
+        "SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0, "MCLOUGHLIN BLVD": 60.0,
+    }
     assert rule.unstated == ("132ND AVE",)
     # An unread name and 132nd Avenue take the deepest; an unread class on a
     # street whose name is read, the widest class row.
@@ -1522,6 +1533,10 @@ def _clack(cls: str | None) -> dict[str, str | None]:
         ("R10", "local", "SE FULLER RD", 25.0, 23.0),
         ("R10", "major_arterial", "SE SUNNYSIDE RD", 50.0, 29.0),
         ("R10", "collector", "SE 132ND AVE", 30.0, 49.0),
+        # McLoughlin Boulevard, a state highway the county map does not
+        # draw: Figures 10-MC-1/2's 120 ft, not the deepest 79 a side.
+        ("R7", None, "SE MCLOUGHLIN BLVD", 40.0, 20.0),
+        ("HDR", None, "SE MCLOUGHLIN BLVD", 60.0, 0.0),
         # Sunnyside Village: every village street to Figure 10-SV-1.
         ("VR57", "local", "SE VILLAGE DR", 25.0, 6.5),
         ("VR45", "local", "SE VILLAGE DR", 25.0, 6.5),

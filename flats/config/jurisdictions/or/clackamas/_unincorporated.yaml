@@ -2304,6 +2304,24 @@ code:
   url: https://dochub.clackamas.us/documents/drupal/d257959f-2dcd-4ce2-a618-ea44f7d80dfd
   title: Clackamas County Comprehensive Plan Figure 10-SC-1 - Sunnyside Corridor Community Plan, 132nd Avenue South of Sunnyside Rd.
   allow_thin: true
+# The McLoughlin Corridor Design Plan's street sections (10.QQ.4, Figures
+# 10-MC-1 and 10-MC-2, indexed on Map 10-MC-2 from Milwaukie to Gladstone;
+# FOLLOWUPS 229 leftover, 2026-12-05). Every one of the six sections prints a
+# 120' right-of-way; the policy text is the Chapter 10 page itself.
+- id: comp.10.mc-streets
+  url: https://www.clackamas.us/planning/compplan10
+  title: Clackamas County Comprehensive Plan Chapter 10 - McLoughlin Corridor Design Plan, 10.QQ Transportation Policies
+  start: "10.QQ Transportation Policies"
+  end: "10.QQ.6"
+  allow_thin: true
+- id: comp.10.mc1
+  url: https://dochub.clackamas.us/documents/drupal/74289229-88ee-41dc-9f7c-70d346d7075c
+  title: Clackamas County Comprehensive Plan Figure 10-MC-1 - McLoughlin Corridor Design Plan, Street Cross Sections I to III
+  allow_thin: true
+- id: comp.10.mc2
+  url: https://dochub.clackamas.us/documents/drupal/c9b8ceb5-fd4d-4c0e-bb83-02268c15842b
+  title: Clackamas County Comprehensive Plan Figure 10-MC-2 - McLoughlin Corridor Design Plan, Street Cross Sections IV to VI
+  allow_thin: true
 # Design review. 1102.01(A) puts development in HDR, MR-1, MR-2, PMD, VA and
 # the commercial districts (SCMU, PMU) through a Type II application
 # (1102.03). Under Steph's 2026-10-14 review rule it makes those zones YELLOW
@@ -2352,10 +2370,10 @@ defaults:
   # their figures. A street the map does not draw ranks local only where
   # Metro types it local and OpenStreetMap calls it residential (as every
   # other county-map reading does); anything else -- a state highway such
-  # as 82nd Avenue or McLoughlin Boulevard, whose Chapter 10 sections print
-  # 106'-108' and 120' -- is unread and takes the deepest distance the
-  # layer states (rulings.yaml 2026-10-14-road-dedication), and a line no
-  # centreline reaches gives up the whole distance.
+  # as 82nd Avenue, whose Chapter 10 sections print 106'-108' -- is unread
+  # and takes the deepest distance the layer states (rulings.yaml
+  # 2026-10-14-road-dedication), and a line no centreline reaches gives up
+  # the whole distance. McLoughlin Boulevard is held by name below.
   # BY NAME (row_to_centerline_named_ft): the Chapter 10 streets whose own
   # section is wider than their class row (10.Y.3, comp.10.crc-streets.txt
   # #L19-L21; 10.MM.4, comp.10.sc-streets.txt#L1-L2). Each row holds the
@@ -2376,6 +2394,24 @@ defaults:
   #   132nd Avenue, no figure -- 10.MM.4 builds 132nd south of Sunnyside
   #     Road to Figure 10-SC-1, which dimensions no right-of-way
   #     (comp.10.sc1.txt#L20-L26): unstated, so the deepest.
+  #   McLoughlin Boulevard 120 (FOLLOWUPS 229 leftover, 2026-12-05) --
+  #     10.QQ.4: "Apply the typical cross sections as shown on Figures
+  #     10-MC-1a and 10-MC-1b ... These cross sections for the area of the
+  #     roadway adjacent to a development (generally sidewalks and landscape
+  #     strips) shall be required during development review"
+  #     (comp.10.mc-streets.txt#L9). All six sections Map 10-MC-2 indexes
+  #     along the boulevard, Milwaukie to Gladstone, print "36.6 m (120')
+  #     RIGHT OF WAY": I, II, III (comp.10.mc1.txt#L48-L50,L99-L101,
+  #     L149-L151) and IV, V, VI (comp.10.mc2.txt#L25-L27,L37-L39,L54-L56).
+  #     The dimension runs over each section's edge utility easement and,
+  #     in II, its slopes; IV and V add a 1 ft utility easement past it, a
+  #     foot inside the 8 ft public utility easement held below. ODOT's
+  #     roadway standards govern between the curbs (10.QQ.3, #L7) -- the
+  #     sections' curb-to-curb is the same 74 ft in I and III -- and a
+  #     later reconstruction design "may replace" the sections (10.QQ.5,
+  #     #L13); none is adopted in the Plan, so the printed 120 governs.
+  #     It replaces the deepest, 79 a side, that the unread state highway
+  #     took before.
   # THE 8 FT PUBLIC UTILITY EASEMENT along every front lot line
   # (roadway.160.txt#L24-L27; c110 #L62) is held in
   # flats/config/easements.yaml at 8 ft on every street line, waiting on
@@ -2454,7 +2490,8 @@ defaults:
       - ["Con Battin Road", 74]
       - ["Battin Road", 82]
       - ["132nd Avenue", null]
-    cite: Clackamas County Comprehensive Plan 10.Y.3 (Clackamas Regional Center streets, Figures 10-CRC-1 to 10-CRC-11) and 10.MM.4 (132nd Avenue, Figure 10-SC-1); Figure 10-CRC-3 Sunnyside Road 154/158 ft ROW with utility easements, 10-CRC-8 Fuller Road Type B 96 ft, 10-CRC-9 Type C 74 ft, 10-CRC-10 Type D Battin Road 82 ft, 10-SC-1 no width printed
+      - ["McLoughlin Boulevard", 120]
+    cite: Clackamas County Comprehensive Plan 10.Y.3 (Clackamas Regional Center streets, Figures 10-CRC-1 to 10-CRC-11), 10.MM.4 (132nd Avenue, Figure 10-SC-1) and 10.QQ.4 (McLoughlin Boulevard, Figures 10-MC-1 and 10-MC-2); Figure 10-CRC-3 Sunnyside Road 154/158 ft ROW with utility easements, 10-CRC-8 Fuller Road Type B 96 ft, 10-CRC-9 Type C 74 ft, 10-CRC-10 Type D Battin Road 82 ft, 10-SC-1 no width printed, 10-MC-1 and 10-MC-2 120 ft ROW in all six McLoughlin sections
     url: https://dochub.clackamas.us/documents/drupal/e450a58a-87da-491b-bee5-6a5abb1e7c10
     retrieved: '2026-11-29'
     quote: "or/clackamas/_unincorporated/comp.10.crc-streets.txt#L19-L21"
