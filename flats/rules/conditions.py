@@ -2138,6 +2138,45 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_ni_building_line",
+        "site_fact",
+        "The lot has frontage on a street North Interstate plan district Map "
+        "561-4 draws, where buildings extend to the street lot line and their "
+        "exterior walls must be at least 25 feet high (PCC 33.561.270; "
+        "multi-dwelling zones are exempt). Assumed unknown: it decides the colour.",
+        evidence=(
+            "the Map 561-4 stretches as Portland Maps publishes them "
+            "(required-building-lines.geojson PLDIST NI) and the lots with 20 ft "
+            "or more of lot line along one -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_nw_min_far_cm2",
+        "site_fact",
+        "The lot is in Portland's Northwest plan district, where new "
+        "development in the CM2 zone must reach a floor area ratio of at least "
+        "1.5 to 1 (PCC 33.562.220.B.1.a).",
+        evidence=(
+            "the Northwest plan district outline (Portland Maps BPS zoning layer "
+            "0) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_nw_min_far_cm3",
+        "site_fact",
+        "The lot is in Portland's Northwest plan district within 200 ft of a "
+        "Map 562-7 main street or the streetcar alignment, where new "
+        "development in the CM3 zone must reach a floor area ratio of at least "
+        "1.5 to 1 (PCC 33.562.220.B.1.b).",
+        evidence=(
+            "the Northwest outline cut to 240 ft of the Map 562-7 main street and "
+            "streetcar centrelines -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_lombard_subdistrict_a",
         "site_fact",
         "The lot is in Subdistrict A of Portland's Lombard Street plan "
@@ -2204,7 +2243,11 @@ _C: tuple[ConditionDef, ...] = (
         "area rules; or York's required non-residential floor area on EX "
         "sites (33.597.135), held on its EX Subdistricts B, D, E and F. Gateway and "
         "East Corridor lots are answered by measuring the drawn plan's vehicle "
-        "areas instead (MEASURE-PDX-PLAN-PARKING, 2026-12-05). The lot stays in review. Assumed unknown: it "
+        "areas instead (MEASURE-PDX-PLAN-PARKING, 2026-12-05), and so are "
+        "Northwest, North Interstate, Hollywood (outside Subdistrict A), "
+        "Sandy, Hayden Island and Lombard lots whose every held rule is now "
+        "measured on the plan (MEASURE-PDX-PLAN-RULE) or read in the zone "
+        "file (pdx-plan-measures-2, 2026-12-05). The lot stays in review. Assumed unknown: it "
         "decides the colour.",
         evidence=(
             "the plan district lot tracing in "
@@ -2634,6 +2677,9 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "pdx_kenton_building_line",
     "pdx_lombard_subdistrict_a",
     "pdx_min_site_frontage_area",
+    "pdx_ni_building_line",
+    "pdx_nw_min_far_cm2",
+    "pdx_nw_min_far_cm3",
     "pdx_nw_residential_limited",
     "pdx_plan_district_unmeasured",
     "pdx_special_building_setback",
