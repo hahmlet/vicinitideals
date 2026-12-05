@@ -359,6 +359,81 @@ def front_max_reach(
     return tuple(any(tm.line(e)[0] != CLEAR for e in chain) for chain in chains), hidden
 
 
+def front_max_classes(
+    tm: TransitMap | None, lot: Any, chains: Sequence[Sequence[Any]]
+) -> tuple[str, ...] | None:
+    """Each of the lot's streets (``chains``, in the order the maximum front
+    setback measures them) on the map: :data:`TRANSIT` where any of its lines
+    is, :data:`CLEAR` where every one is, :data:`MAYBE` otherwise (the module
+    docstring's street reading). None where the map does not reach the lot.
+
+    Read for the commercial maximum's choice of street on a through lot or a
+    site on three or more streets (PCC 33.130.215.C.2.c, "the streets with the
+    highest transit street classifications"): a TRANSIT street is classed
+    Major Transit Priority, Transit Access or a Regional Transitway, and a
+    CLEAR one is none of these (Local Service Transit, no class, or not
+    drawn), so a TRANSIT street outranks every CLEAR one."""
+    if tm is None or lot is None or lot.is_empty or not tm.covers(lot):
+        return None
+    read = [[tm.line(e) for e in chain] for chain in chains]
+    out = []
+    for got in read:
+        if any(r == TRANSIT for r, _ in got):
+            out.append(TRANSIT)
+        elif got and all(r == CLEAR for r, _ in got):
+            out.append(CLEAR)
+        else:
+            out.append(MAYBE)
+    # A street read MAYBE only because a transit street another of the lot's
+    # streets fronts runs within reach of it, with the lot itself between, is
+    # CLEAR: a through lot's far street does not front the near one's transit
+    # street (:func:`_behind_only`).
+    fronted = frozenset(i for got in read for r, hits in got if r == TRANSIT for i in hits)
+    if fronted:
+        out = [
+            CLEAR if c == MAYBE and all(_behind_only(tm, e, fronted, lot) for e in chain) else c
+            for c, chain in zip(out, chains, strict=True)
+        ]
+    return tuple(out)
+
+
+#: How far a sight line from a lot line to a street must run inside the lot
+#: before the lot is taken to stand between them (:func:`_behind_only`).
+BEHIND_FT = 10.0
+
+
+def _behind_only(tm: TransitMap, edge: Any, fronted: frozenset[int], lot: Any) -> bool:
+    """Whether every sample point of ``edge`` reads CLEAR once the transit
+    segments in ``fronted`` (fronted by another street line of the same lot)
+    are set aside where the lot stands between the point and them: a sight
+    line from the point to the segment's nearest point runs at least
+    :data:`BEHIND_FT` inside the lot. Any other segment abreast, an
+    unclassified one fronted, or a transit one fronted keeps the point's own
+    reading (:meth:`TransitMap.point`)."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+
+    x1, y1, x2, y2 = float(edge.x1), float(edge.y1), float(edge.x2), float(edge.y2)
+    if x1 == x2 and y1 == y2:
+        return True
+    own = float(edge.bearing_deg)
+    inner = lot.buffer(-0.01)
+    for k in range(1, SAMPLES + 1):
+        p = Point(x1 + (x2 - x1) * k / (SAMPLES + 1), y1 + (y2 - y1) * k / (SAMPLES + 1))
+        if _fronted(p, own, tm.transit) is not None or _fronted(p, own, tm.unclassified) is not None:
+            return False
+        for i in tm.every.near(p, CLEAR_FT):
+            line = tm.every.lines[i]
+            if bearing_delta(own, _along(line, p)) >= CROSS_DEG:
+                continue
+            if i not in fronted:
+                return False
+            sight = LineString([(p.x, p.y), nearest_points(p, line)[1].coords[0]])
+            if sight.intersection(inner).length < BEHIND_FT:
+                return False
+    return True
+
+
 def read(tm: TransitMap | None, lot: Any, edges: Any, building: Any | None = None) -> Frontage | None:
     """The map's reading for one lot (EPSG:2913) and its edges; None where
     the map does not reach it (no map, no lot, off its extent): every street
@@ -415,6 +490,7 @@ __all__ = [
     "TransitMap",
     "UNCLASSIFIED",
     "front_max_map",
+    "front_max_classes",
     "front_max_reach",
     "load",
     "load_districts",

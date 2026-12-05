@@ -783,7 +783,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-SETBACK-STREET:
-    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across, and which street the drive crosses is not drawn"
+    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across, and the drawn drive lane and court were not measured clear of every street line not read clear across (no lane drawn, or one comes within the setback; holds-pdx 2026-12-05)"
     kind: categorical
     risk: possible
     severity: 6
@@ -791,7 +791,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot, design]
-    path: "Draw the driveway on a street line read clear across the street, or show the facing street is the only frontage (PCC 33.130.215.B.1.b; FOLLOWUPS 222)"
+    path: "Draw the driveway on a street line read clear across the street, or show the facing street is the only frontage (PCC 33.130.215.B.1.b; FOLLOWUPS 222). A drawn lane and court clear of every unread street line already lift it (flats/ingest/quadfit.py drive_setback_checked)"
     priority: next
     status: pending
     approved_by: null
@@ -903,7 +903,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONT-MAX-STREET:
-    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides"
+    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both"
     kind: categorical
     risk: possible
     severity: 6

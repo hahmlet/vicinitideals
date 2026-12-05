@@ -68,6 +68,38 @@ def test_table_120_4_maximum_is_held_on_transit_streets_and_districts(zone: str,
     assert got.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT
 
 
+@pytest.mark.parametrize("zone", ["EX", "CI2"])
+def test_ex_and_ci2_hold_their_maximum_on_transit_streets_and_districts(zone: str) -> None:
+    # 33.140.215.C.1 ("Building setbacks on a transit street or in a
+    # Pedestrian District") and 33.150.215.C.1 ("within 100 feet a transit
+    # street or street lot line within a pedestrian district"); holds-pdx
+    # 2026-12-05. No facade share is stored: the whole facade is the strict
+    # reading (EX Standard 2).
+    got = RuleSet(load_rules()).resolve(PDX, zone)
+    assert got.get("setback_front_max_ft") == 10
+    assert got.get("setback_front_max_facade_pct") is None
+    assert got.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT
+
+
+@pytest.mark.parametrize("zone", ["EX", "CI2"])
+def test_ex_and_ci2_owe_nothing_off_transit_streets_and_hold_a_miss_on_one(zone: str) -> None:
+    rule = RuleSet(load_rules()).resolve(PDX, zone)
+    off = run(facts(front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True,
+                    front_max_reach=(False,)), rule)
+    assert check(off, FRONT_MAX) is None and FRONT_MAX not in off.unchecked
+    on = run(facts(front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True,
+                   front_max_reach=(True,)), rule)
+    assert check(on, FRONT_MAX) is None and FRONT_MAX in on.unchecked
+    assert on.colour is not Colour.green
+    # Half the facade within the maximum is not the whole of it: held.
+    half = run(facts(front_max_streets=((True, 2.0, 18.0, 0.0),), front_max_tried=True,
+                     front_max_reach=(True,)), rule)
+    assert check(half, FRONT_MAX) is None
+    whole = run(facts(front_max_streets=((True, 2.0, 9.0, 0.0),), front_max_tried=True,
+                      front_max_reach=(True,)), rule)
+    assert check(whole, FRONT_MAX).verdict is Verdict.passes
+
+
 def test_rmp_prints_no_maximum() -> None:
     assert RuleSet(load_rules()).resolve(PDX, "RMP").get("setback_front_max_ft") is None
 
@@ -224,3 +256,85 @@ def test_the_flatter_search_is_capped_only_where_a_street_is_reached(monkeypatch
     assert flatter._max_front_ft(s, street) == pytest.approx(30.0)
     monkeypatch.setattr(quadfit, "front_max_reach", lambda s: ((False,), False))
     assert flatter._max_front_ft(s, street) is None
+
+
+# --- the commercial maximum's highest-classed street (holds-pdx 2026-12-05) ---
+#
+# PCC 33.130.215.C.2.c (CR, CM1, CM2, CM3, CX): on a through lot the maximum
+# "only applies to the street with the highest transit street classification";
+# on three or more streets, to the two highest. A street the map reads TRANSIT
+# outranks one it reads CLEAR; anything else (a tie, a MAYBE) stays unheld.
+
+CM = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50, "setback_front_max_streets": "corner_every"}
+THROUGH = _edges([(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, F), (0, 120, 0, 0, S)], [0.0])
+
+
+def _cm(streets, highest):
+    return run(facts(front_max_streets=streets, front_max_tried=True, front_max_highest=highest), rules(**CM))
+
+
+def test_a_through_lot_owes_only_its_transit_street() -> None:
+    # Within on the transit street, 60 ft off the quiet one: passes.
+    got = _cm(((True, 4.0, 8.0, 0.0), (True, 60.0, 60.0, 0.0)), (True, False))
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+    # Beyond on the transit street, within on the quiet one: held, not failed
+    # (the drawing faces the other street; another placement may not).
+    held = _cm(((True, 60.0, 60.0, 0.0), (True, 4.0, 8.0, 0.0)), (True, False))
+    assert check(held, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(held)
+    # Beyond on both: fails, as before.
+    both = _cm(((True, 60.0, 60.0, 0.0), (True, 70.0, 70.0, 0.0)), (True, False))
+    assert check(both, FRONT_MAX).verdict is Verdict.fails
+    # Unsettled: unheld, as before.
+    open_ = _cm(((True, 4.0, 8.0, 0.0), (True, 60.0, 60.0, 0.0)), None)
+    assert check(open_, FRONT_MAX) is None
+
+
+def test_a_corner_lot_still_owes_both_streets() -> None:
+    corner = run(facts(corner=True, front_max_corner=True, front_max_tried=True,
+                       front_max_streets=((True, 4.0, 8.0, 0.0), (False, 60.0, 60.0, 0.0)),
+                       front_max_highest=(True, False)), rules(**CM))
+    assert check(corner, FRONT_MAX).verdict is Verdict.fails
+
+
+def test_the_map_reads_each_street_class() -> None:
+    tm = _map(DIVISION)
+    assert pt.front_max_classes(tm, LOT, _chains(THROUGH)) == (pt.TRANSIT, pt.CLEAR)
+    assert pt.front_max_classes(_map(), LOT, _chains(THROUGH)) == (pt.CLEAR, pt.CLEAR)
+    assert pt.front_max_classes(tm, box(9e6, 9e6, 9e6 + 80, 9e6 + 120), _chains(THROUGH)) is None
+
+
+def _cm_screened(edges, jurisdiction: str = "portland", rule=CM):
+    return SimpleNamespace(
+        rules=rules(**rule),
+        lot=SimpleNamespace(jurisdiction=jurisdiction, lot_geom=LOT, edges=edges, zone="CM2"),
+        street_edges=None,
+        envelope=None,
+    )
+
+
+def test_the_bridge_settles_a_through_lot_and_never_a_corner(monkeypatch) -> None:
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map(DIVISION) if j == "portland" else None)
+    monkeypatch.setattr(pt, "load_districts", lambda: NO_DISTRICT)
+    got = quadfit.front_max_highest(_cm_screened(THROUGH))
+    assert got is not None and sorted(got) == [False, True]
+    # Two streets meeting at a corner are not a through lot.
+    assert quadfit.front_max_highest(_cm_screened(CORNER)) is None
+    # No transit street (a tie): unsettled.
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map())
+    assert quadfit.front_max_highest(_cm_screened(THROUGH)) is None
+    # Another reading of which streets, or another city: not read.
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map(DIVISION) if j == "portland" else None)
+    assert quadfit.front_max_highest(_cm_screened(THROUGH, rule=RULE)) is None
+    assert quadfit.front_max_highest(_cm_screened(THROUGH, "gresham")) is None
+
+
+def test_a_far_street_near_another_line_is_not_cleared() -> None:
+    # The lot stands between the rear street and Division: CLEAR.
+    assert pt.front_max_classes(_map(DIVISION), LOT, _chains(THROUGH))[1] == pt.CLEAR
+    # An unclassified segment along the rear street: MAYBE stays.
+    rear = LineString([(-200, 150), (300, 150)])
+    got = pt.front_max_classes(_map(DIVISION, unclassified=[rear]), LOT, _chains(THROUGH))
+    assert got == (pt.TRANSIT, pt.MAYBE)
+    # A second transit street along the rear: both TRANSIT, a tie to settle.
+    both = pt.front_max_classes(_map(DIVISION, (rear, "NE REAR ST", "TA")), LOT, _chains(THROUGH))
+    assert both == (pt.TRANSIT, pt.TRANSIT)

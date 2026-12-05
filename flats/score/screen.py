@@ -1101,15 +1101,18 @@ def drive_setback_held(rules: "ZoneResolution", lot: "LotFacts", drive_ft: float
     Clear where the zone states no bar; where the drive meets no street
     (alley-fed, or none drawn); where the lot has exactly one street and is
     no corner, so that street is the only frontage and the exception holds;
-    and where every street line was read clear across the street, so no line
-    carries the setback. Anything else -- two or more streets, or streets
-    nobody measured -- is held. The street's class and the transit-street
+    where every street line was read clear across the street, so no line
+    carries the setback; and where the plan's drawn lane comes within the
+    setback of no barred street line (:attr:`LotFacts.drive_setback_lane_clear`,
+    holds-pdx 2026-12-05: the drive the plan draws is the one it uses).
+    Anything else -- two or more streets, or streets nobody measured, and no
+    lane measured -- is held. The street's class and the transit-street
     exception are not read: every street is local, the tight side."""
     if rules.get(DRIVE_SETBACK_FIELD) is not True:
         return False
     if not drive_ft:
         return False
-    if lot.streets_across_clear:
+    if lot.streets_across_clear or lot.drive_setback_lane_clear:
         return False
     return not (len(lot.street_lines_ft) == 1 and not lot.corner)
 
@@ -1200,6 +1203,12 @@ TRANSIT_ELSE_ONE = "transit_else_one"
 #: GREEN (FOLLOWUPS 58, 2026-11-29), as :data:`TRANSIT_OR_DISTRICT` holds it;
 #: a fail on every measured street stands.
 FRONT_MAX_HIDDEN_HELD = frozenset({"corner_every", TRANSIT_ELSE_ONE, "conditional"})
+#: :func:`front_max_owed`'s answer where the code holds the maximum on the
+#: streets of the highest transit street classification and the map settles
+#: them (:attr:`LotFacts.front_max_highest`): those streets must clear, and a
+#: fail needs every street to miss, as :data:`TRANSIT_ELSE_ONE`'s does -- the
+#: drawn building may face the other street, and another placement may not.
+HIGHEST = "highest"
 FRONT_MAX_DRAWN = "front_max_drawn"
 FRONT_MAX_STREET = "front_max_street"
 
@@ -1513,6 +1522,14 @@ class LotFacts:
     #: setback (:data:`DRIVE_SETBACK_STREET`) reaches none. False where
     #: nothing read it, which keeps the bar.
     streets_across_clear: bool = False
+    #: The drawn drive lane, measured on the plan's drawing against every
+    #: street line the code bars vehicle access through
+    #: (:func:`flats.geom.access_setback.barred_lines`), comes within the
+    #: barred setback of none (:func:`flats.ingest.quadfit.drive_setback_checked`):
+    #: the drive the plan uses does not cross it, so the bar
+    #: (:data:`DRIVE_SETBACK_STREET`) does not reach this plan. False where no
+    #: lane was drawn or measured, which keeps the hold.
+    drive_setback_lane_clear: bool = False
     #: The same streets in the same order, each measured only to where the
     #: rounded corner it shares with another street begins
     #: (:func:`flats.fit.frontage.street_lines_to_curve_ft`): a corner-lot
@@ -1651,6 +1668,13 @@ class LotFacts:
     #: line measured beside them with no name read does not make it three: its
     #: miss is a question already (:func:`flats.ingest.quadfit.front_max_streets`).
     front_max_corner: bool = False
+    #: Which of ``front_max_streets`` a commercial maximum held on the streets
+    #: of the highest transit street classification is owed on, where the
+    #: city's map settles it on a through lot or a site on three or more
+    #: streets (:func:`flats.ingest.quadfit.front_max_highest`, PCC
+    #: 33.130.215.C.2.c); None elsewhere, which leaves ``corner_every``'s
+    #: non-corner lot ``unheld``.
+    front_max_highest: tuple[bool, ...] | None = None
     #: The same route with the hose measured from the near curb itself
     #: rather than 10 ft out from it (:data:`flats.fit.fire.READINGS`,
     #: FOLLOWUPS 29). Measured only where the route misses and a curb or
@@ -5135,8 +5159,10 @@ def front_max_owed(
     street line; the ``front`` lot line alone (where the plan names one
     front; several fronts are ``unheld``); ``one`` street at the
     applicant's choice; ``corner_every``, both streets of a corner lot and,
-    on any other lot, streets the code picks by a class nothing here holds
-    (Portland 33.130.215.C.2.c); ``transit_or_district``, the streets
+    on any other lot, the streets of the highest transit street class where
+    the city's map settles them (:data:`HIGHEST`,
+    :attr:`LotFacts.front_max_highest`; holds-pdx 2026-12-05) and ``unheld``
+    where it does not (Portland 33.130.215.C.2.c); ``transit_or_district``, the streets
     :attr:`LotFacts.front_max_reach` marks (``none`` where it marks none: the
     maximum does not reach the lot). Absent, nothing says which, and the lot
     is ``unheld``."""
@@ -5153,7 +5179,14 @@ def front_max_owed(
         # :func:`flats.ingest.quadfit.front_max_streets`) does not make a third.
         held = [s for s in streets if s[3] < s[2]]
         corner = lot.front_max_corner or (lot.corner and len(held) == 2)
-        return ("every" if corner else "unheld"), streets
+        if corner:
+            return "every", streets
+        # A through lot, or three or more streets, whose highest-classed
+        # streets the map settles (:attr:`LotFacts.front_max_highest`).
+        owed = lot.front_max_highest
+        if owed is not None and len(owed) == len(streets) and any(owed):
+            return HIGHEST, streets
+        return "unheld", streets
     if which == "front":
         fronts = tuple(s for s in streets if s[0])
         if len(fronts) == 1:
@@ -5286,6 +5319,11 @@ def _front_max(
         # The streets the map may call transit streets must clear; failing
         # needs every street to miss (:data:`TRANSIT_ELSE_ONE`).
         owed_at = [i for i, r in enumerate(lot.front_max_reach or ()) if r]
+        passed, failed = all(clears[i] for i in owed_at), all(misses)
+        strict = [strict[i] for i in owed_at] if passed else strict
+    elif how == HIGHEST:
+        # Only the highest-classed streets are owed (:data:`HIGHEST`).
+        owed_at = [i for i, r in enumerate(lot.front_max_highest or ()) if r]
         passed, failed = all(clears[i] for i in owed_at), all(misses)
         strict = [strict[i] for i in owed_at] if passed else strict
     else:
