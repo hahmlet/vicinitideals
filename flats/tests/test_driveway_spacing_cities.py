@@ -476,6 +476,97 @@ def test_gresham_load_maps_ranks_the_omitted_street_on_the_spacing_reading_only(
     assert street_class.CLASS_MAPS["street_class_gresham"].unlisted is None
 
 
+# --- Oregon City, West Linn, Milwaukie: a street the map omits (FOLLOWUPS 194
+# leftover, 2026-12-05) ------------------------------------------------------
+
+
+def _omitted(layer: str, key: str, osm: str, metro_type: int, *, unlisted: int | None = 0,
+             drawn: list[tuple[str | None, int | None]] = ()):
+    """A lot 400 ft from any corner on a street the city's layer does not
+    draw (``drawn`` empty), or draws with the given class values."""
+    from shapely.geometry import LineString
+
+    from flats.geom.durham_apron import StreetNetwork
+    from flats.geom.street_class import build
+
+    edges = [
+        [X0, Y0, X0 + 100, Y0, "F"],
+        [X0 + 100, Y0, X0 + 100, Y0 + 200, "S"],
+        [X0 + 100, Y0 + 200, X0, Y0 + 200, "R"],
+        [X0, Y0 + 200, X0, Y0, "S"],
+    ]
+    front = LineString(((X0 - 400, Y0 - 20), (X0 + 500, Y0 - 20)))
+    lines = [front] * len(drawn)
+    cmap = build(
+        [layer], lines, ["" for _ in drawn], ["SE NEW ST" for _ in drawn], [front], ["SE NEW ST"],
+        [metro_type], [rank for _, rank in drawn],
+        unlisted=unlisted, osm=[front], osm_classes=[osm], key=key,
+    )
+    network = StreetNetwork.build([front], ["SE NEW ST"])
+    return json.dumps(edges), [0.0], network, cmap
+
+
+OMITTING = [
+    (OREGON_CITY, "street_class_oregon_city"),
+    (WEST_LINN, "street_class_west_linn"),
+    (MILWAUKIE, "street_class_milwaukie"),
+]
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+def test_a_street_the_city_map_omits_reads_quiet_where_metro_and_osm_agree(layer, key) -> None:
+    r = _rules(layer)
+    assert r.map == key
+    assert r.quiet_unlisted is not None
+    assert r.quiet_unlisted.ruling == "2026-10-09-quiet-street-both-agree"
+    assert not r.quiet_unlisted.held_zones
+    assert r.class_of_rank(r.quiet_unlisted.rank, ds.spec_of(r.map)) == "local"
+    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500)
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer == ds.CLEAR, why
+    # Before: the map as the city draws it ranks nothing it omits.
+    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, unlisted=None)
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer == ds.UNREAD and "street class not read" in why
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+@pytest.mark.parametrize("osm,metro", [("tertiary", 1500), ("residential", 1400)])
+def test_an_omitted_street_stays_unread_where_metro_and_osm_disagree(layer, key, osm, metro) -> None:
+    r = _rules(layer)
+    edges, bearings, network, cmap = _omitted(layer, key, osm, metro)
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer == ds.UNREAD and "street class not read" in why
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+def test_a_line_the_map_draws_without_a_class_stays_unread(layer, key) -> None:
+    """West Linn's CITYCLASS 10 (no legend entry), Oregon City's
+    "Unclassified - In Area, but not a valid street", Milwaukie's blank or
+    Proposed Local: the map draws the street and ranks nothing; the quiet
+    reading is for a street with no line at all."""
+    r = _rules(layer)
+    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, drawn=[(None, None)])
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer == ds.UNREAD and "street class not read" in why
+
+
+def test_load_maps_ranks_the_omitted_streets_on_the_spacing_reading_only(monkeypatch) -> None:
+    from flats.geom import street_class
+
+    seen = {}
+
+    def fake(sources, pipeline=None, specs=None):
+        seen.update(specs or {})
+        return ()
+
+    monkeypatch.setattr(street_class, "load_class_maps", fake)
+    ds.load_maps(Path("."))
+    for _layer, key in OMITTING:
+        assert seen[key].unlisted == 0, key
+        assert street_class.CLASS_MAPS[key].unlisted is None, key
+
+
 # --- Happy Valley TSP Table 8-2 (flats/new-cards, 2026-12-04) --------------
 
 

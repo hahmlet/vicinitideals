@@ -528,6 +528,16 @@ jurisdictions:
       Collector: collector
       Minor Arterial: arterial
       Major Arterial: arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets, e.g. subdivisions built after it) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map DOES draw with a class left unnamed above stays unread: this
+    # reads only a street with no map line beside the lot at all.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage: {}
     from_intersections:
       - driveway_on: [arterial]
@@ -581,6 +591,16 @@ jurisdictions:
       '6': collector
       '5': arterial
       '3': arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map DOES draw with a class left unnamed above stays unread: this
+    # reads only a street with no map line beside the lot at all.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage:
       neighborhood_route:
         figure_ft: 50
@@ -632,6 +652,16 @@ jurisdictions:
       Local Access Arterial: arterial
       Multimodal Travel Priority Arterial: arterial
       Through Movement Priority Arterial: arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map DOES draw with a class left unnamed above stays unread: this
+    # reads only a street with no map line beside the lot at all.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage:
       collector:
         figure_ft: 300
