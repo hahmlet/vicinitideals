@@ -208,7 +208,15 @@ def load_line(file: str) -> Any:
     from shapely.ops import unary_union
 
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
-    return unary_union([shape(f["geometry"]) for f in data["features"]])
+    return unary_union([shape(f["geometry"]) for f in data["features"] if not _released(f)])
+
+
+def _released(feature: dict) -> bool:
+    """A stretch of a traced line kept in the file for the record but
+    answering no lot (``RELEASED: true``): a planned street built since,
+    which the screen measures as the real street it now is (coordinator call
+    2026-12-05-wilsonville-built-future-streets)."""
+    return (feature.get("properties") or {}).get("RELEASED") is True
 
 
 @lru_cache(maxsize=None)
@@ -219,7 +227,7 @@ def line_edge_ft(file: str) -> float:
     code's distance, so a lot the error could put inside is held."""
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
     return max(
-        (float((f.get("properties") or {}).get("EDGE_FT") or 0.0) for f in data["features"]),
+        (float((f.get("properties") or {}).get("EDGE_FT") or 0.0) for f in data["features"] if not _released(f)),
         default=0.0,
     )
 
@@ -252,6 +260,8 @@ def line_reaches(file: str) -> tuple[tuple[Any, float | None, float], ...] | Non
         return None
     out = []
     for f in feats:
+        if _released(f):
+            continue
         props = f.get("properties") or {}
         within = props.get("WITHIN_FT")
         out.append(
