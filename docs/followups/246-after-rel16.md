@@ -21,3 +21,7 @@
   0 moves), plus running: cov-wash, cov-clack-c, flood-gaps-202-205, hunts-201-58, library-242a, reason-cites,
   flag-shape, street-class-maps, unscreened-colours, bound-tail-244. None has run the full flats suite (PC load):
   the packer runs it once on the merged tree.
+- **Packer note (12-05):** after merging hunts-201-58 (b261af93a), quadfit rules.yaml needs
+  `min_density_du_per_acre: 10` on the Happy Valley MURA row (via Lot Analysis/quadfit/port_from_flats.py --write, never
+  flats.encode.port_quadfit --write); mirror test then 31/31. Also done/pushed: unscreened-colours 8aecf6031 (UGB/LO RED,
+  6 cities YELLOW+flag; applied at assign), flag-shape beb8ea152, overlays-204 3913afcad, flood-gaps-202-205 8b0171854.
