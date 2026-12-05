@@ -752,6 +752,17 @@ RULINGS: dict[str, dict[str, str]] = {
             "the city's own layer."
         ),
     },
+    "or/multnomah/wood-village": {
+        # 2026-12-05 (rel17 coverage pack), surfaced when Wood Village was cut into
+        # sections (library-242a): the section file prints the wrapped "GLA" of
+        # Table 350-1A on a line of its own.
+        "GLA": (
+            "not-a-zone: gross leasable area, the floor-area divisor of Table 350-1A's "
+            "commercial, industrial and daycare parking ratios (350/350.045.txt "
+            "L53-L86); the pod's row is Household Living, 1-4 units, 1 per unit "
+            "(L50), so no GLA ratio reaches it."
+        ),
+    },
     "or/multnomah/fairview": {
         "F-2": (
             "aliased: the Agricultural Holding Zone, which FMC 19.25 calls F-2 "
