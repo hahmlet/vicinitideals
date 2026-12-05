@@ -163,7 +163,7 @@ def test_tigard_and_wilsonville_and_milwaukie_take_the_bottom(rules) -> None:
         "street_row_milwaukie", "street_route_milwaukie_truck", "street_route_milwaukie_transit",
         "street_route_milwaukie_bike",
     )
-    off = {truck: "", transit: "", bike: ""}
+    off = {truck: "", transit: "", bike: "", "street_route_milwaukie_county": ""}
     assert mil.floor_for({row: "local", **off}, "R-MD", ("R-MD",)) == 10.0
     assert mil.floor_for({row: "collector", **off}, "R-MD", ("R-MD",)) == 20.0
     # On a truck route: that row's bottom too.

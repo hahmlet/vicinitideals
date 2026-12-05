@@ -5527,3 +5527,34 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
+- id: 2026-12-05-milwaukie-county-facilities
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: clackamas, city: milwaukie}
+  question: >-
+    Milwaukie 19.708.1.D.1 says "County facilities must be designed
+    consistent with County standards". The county roads inside the city
+    (Harmony, Johnson Creek, Lake in part, Linwood, Oatfield, River, Rusk)
+    were dedicated to the city's widest width, 89 ft, narrower than any
+    county arterial or collector. Which width does a lot on one give up to?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. By analogy to
+    2026-10-14-road-dedication (an unranked street at its worst case): the
+    county's widest class row, Figure 5-1b's minor arterial 122 ft, as the
+    unincorporated layer holds it, with its printed bottom (70 ft) read by
+    2026-12-04-road-width-range. Green needs the 122; a plan that misses
+    there but fits at the city's own 89 is YELLOW; never a false GREEN.
+  effect: >-
+    milwaukie.yaml row_to_centerline_county_facility_width_ft 122; a street
+    line the city's TSP map (lines marked JURISDIC COUNTY,
+    street_route_milwaukie_county) puts on a county road, or cannot read,
+    reaches 61 ft from the centre line at the least. Harmony (county major
+    arterial, 92-106) and Rusk (collector, 56-105) come out a few feet a side
+    too deep. State (ODOT) and joint streets keep the city's 89. FOLLOWUPS
+    229 leftover.
+  source: coordinator call 2026-12-05 (leftovers-194-229-201 lane, FOLLOWUPS 229 "decide on Milwaukie 19.708 County facilities")
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
+    - flats/config/road_ranges.yaml
+    - flats/geom/dedication.py
+    - flats/geom/street_class.py

@@ -1622,12 +1622,13 @@ defaults:
   #
   # The class is read off the city's TSP roadway map (street_row_milwaukie:
   # the city's own streets; D.1 sends county and ODOT streets to their own
-  # standards, not held) and the route rows off its freight and transit
-  # maps; a street on the bicycle map keeps the widest (item 3 widens a lane
-  # "where shared lanes or bicycle boulevards are planned" and prints no
-  # full width). A street whose class is unread, a county, state or joint
-  # street, a lot in a downtown zone (DMU, OS: 19.708.1.C sends them to the
-  # PWS downtown sections, Drawing 506A, not held) and a street line with a
+  # standards: the county's held below, ODOT's not) and the route rows
+  # off its freight and transit maps; a street on the bicycle map keeps
+  # the widest (item 3 widens a lane "where shared lanes or bicycle
+  # boulevards are planned" and prints no full width). A street whose class
+  # is unread, a state or joint street (a county one takes the county's
+  # width, below), a lot in a downtown zone (DMU, OS: 19.708.1.C sends them
+  # to the PWS downtown sections, Drawing 506A, not held) and a street line with a
   # downtown zone across it (a stand-in for a PAR street section, which no
   # map shows) or with its zones across unread keep the widest, 89 feet
   # (ruling 2026-10-14-road-dedication: an unranked street at its worst
@@ -1658,6 +1659,33 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43863213
     retrieved: '2026-11-28'
     quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
+  # COUNTY FACILITIES (FOLLOWUPS 229 leftover, 2026-12-05; coordinator call
+  # 2026-12-05-milwaukie-county-facilities). 19.708.1.D.1: "County
+  # facilities must be designed consistent with County standards"
+  # (19.700.public-facility-improvements.txt#L689). The county's standards
+  # are the ones the unincorporated layer holds (_unincorporated.yaml
+  # row_to_centerline_*: local 54, collector 105, minor arterial 122, major
+  # arterial 106, Comprehensive Plan Figures 5-1a to 5-1c bounding Roadway
+  # Standard Drawings C110-C140). The streets the city's TSP roadway map
+  # marks JURISDIC COUNTY -- Harmony, Johnson Creek, Lake (part), Linwood,
+  # Oatfield, River and Rusk roads, every one an arterial or collector there
+  # -- were held at the city's widest, 89, narrower than any county arterial
+  # or collector; they now take the county's widest, the minor arterial's
+  # 122 (Figure 5-1b "ROW 70' - 122'", a picture, so `drawn`; its bottom is
+  # in flats/config/road_ranges.yaml). Harmony (major arterial, 92-106) and
+  # Rusk (collector, 56-105) are a few feet a side too deep. A line the
+  # county map is unread on (no centreline beside any of it) takes it too;
+  # a state (ODOT) or joint street keeps the 89 above. Read off
+  # street_route_milwaukie_county (flats/geom/street_class.py).
+  row_to_centerline_county_facility_width_ft:
+    value: 122
+    cite: Milwaukie MMC 19.708.1.D.1, "County facilities must be designed consistent with County standards"; Clackamas County Comprehensive Plan Figure 5-1b, Minor Arterial, "ROW 70' - 122'" (the top of the range, the widest county class; policy 5.R.2), the width the unincorporated layer holds for row_to_centerline_minor_arterial_ft
+    url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
+    retrieved: '2026-11-29'
+    drawn: true
+    via: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L689"
+    read_by: flats-encoder leftovers-194-229-201 (Opus)
+    read_on: '2026-12-05'
   # THE REST OF 19.700 AND PWS SECTION 5 (mil-wl-read, read whole 2026-11-29).
   # ENCODED elsewhere: the corner a curb return dedicates (19.708.1.D.3 "at
   # the corners of street Intersections to accommodate the required turning
