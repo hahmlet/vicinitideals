@@ -6290,3 +6290,34 @@
   encoded_in:
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-05-roll-tract-carries-the-drive
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    A mapped private road runs on a parcel the assessor's roll calls a tract
+    ($0 on every value and a tract number, or $0 with no real address and no
+    new houses about it), but the parcel is wider than 40 ft (a road with
+    its turnaround or planting strips). Is the private road "in a tract", or
+    on somebody else's land the lot only reaches over an easement?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The roll's own
+    tract reading names the road's tract: the private road is in a tract,
+    as on an unbuilt strip no wider than 40 ft. A built parcel, or another
+    lot standing between the line and the road, is still somebody's land and
+    the line is still read both ways. By analogy with
+    2026-10-09-tracts-and-zero-value-red (the same roll test marks HOA tracts
+    and common areas as nobody's building land) and 2026-09-30-private-roads
+    (a private road is a way in; it is a street only where the city counts
+    it).
+  effect: >-
+    s4 street_kinds reads a drive line abutting such a parcel as ``drive``
+    (the drive's tract), not ``drive_off_lot``. It changes nothing until s4
+    is re-run in the full re-screen; about 10,280 lots carry such a line
+    (run 142: 9,940 red, 329 yellow, 11 green). A drive is a street only where
+    the city's private_drives setting counts it, unchanged.
+  source: coordinator call 2026-12-05 (coverage wave 2, lane access-street-400; not a Steph ruling)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/geom/roll.py
