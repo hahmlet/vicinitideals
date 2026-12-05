@@ -213,3 +213,19 @@ def test_the_federal_flag_is_not_released_with_the_hca() -> None:
     """No measurement releases it: the county's own map is no boundary."""
     held = held_permits_on({"ovl_clackamas_wqra_nhd": True, "ovl_clackamas_wqra_nhd_area": False})
     assert held == ("clackamas_wqra_nhd",)
+
+
+def test_currin_creek_carries_the_same_half_channel_margin(specs) -> None:
+    """Estacada's 70 ft runs from Currin Creek's mean high water line; the
+    federal line is the channel's centre. The FOLLOWUPS 236 margin extends by
+    analogy (coordinator call 2026-12-05, cov-clack-c): 95 ft, still a flag."""
+    spec = specs["estacada_currin_creek"]
+    assert spec["buffer_ft"] == 70 + 25
+    assert spec["action"] == "flag"
+    store = ProvenanceStore()
+    for ref in ("or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.25/16.25.050.txt#L75"):
+        assert "within seventy (70) feet of the mean high water line of Currin Creek" in store.quote(ref)
+    assert "95 ft" in BY_KEY["estacada_currin_creek"].words
+    register = yaml.safe_load((ROOT / "flats" / "config" / "rulings.yaml").read_text(encoding="utf-8"))
+    (entry,) = [r for r in register if r["id"] == "2026-12-05-estacada-currin-creek-half-channel"]
+    assert entry["source"].startswith("coordinator call") and "COORDINATOR CALL" in entry["ruling"]

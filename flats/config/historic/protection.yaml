@@ -207,6 +207,27 @@ lists:
 # The state's lists (flats/config/historic/state/). The Historic Sites layer is an
 # inventory: `nrStat` and `elig` tell a listed resource from a surveyed one, and
 # flats/geom/historic_lists.py shpo_class reads them.
+  canby:
+    # cov-clack-c (2026-12-05). The city keeps no map of its Historical Protection
+    # Overlay (A); CMC 16.110.040 C puts that overlay on every designated landmark,
+    # and the city's own page lists them with addresses. The page also names two
+    # National Register sites, which the state rule protects in any case.
+    county: clackamas
+    cities: [CANBY]
+    reading: protected
+    why: >-
+      demolishing a Canby Historic Landmark needs the City Council's approval, after a
+      hearing before the Heritage and Landmarks Commission that weighs, among other
+      things, the comprehensive plan and the building's historic and architectural value
+    cite: flats/provenance/docs/or/clackamas/canby/cmc.16.110.075.txt#L23
+    quote: "No building designated as a Historic Landmark or Contributing Resource within a Historic District shall be intentionally demolished unless such action is approved by the City Council."
+    also:
+      - cite: flats/provenance/docs/or/clackamas/canby/cmc.16.110.040.txt#L7
+        quote: "Designated Historic Landmarks and Historic Districts shall have the Historical Protection Overlay Zone applied to them"
+      # The six rows of canby.csv are the six on this page (a test holds them).
+      - cite: flats/provenance/docs/or/clackamas/canby/historical-sites.city-page.txt#L1
+        quote: "Canby's Historical Sites"
+
 state:
   classes:
     nr-individual:
@@ -304,6 +325,15 @@ state:
       national_register: true
       cite: flats/provenance/docs/or/multnomah/troutdale/6.500.historic-landmarks.txt#L15-L17
       quote: "historic resources listed on the National Register of Historic Places whether or not that resource is designated a historic landmark by the City"
+    canby:
+      # cov-clack-c (2026-12-05): the city's page of six sites is held as canby.csv.
+      # Not own_list: nothing says the page is the whole register (16.110.040 B adds
+      # three 1984 landmarks it does not name), so the state's rows still answer too.
+      reading: protected
+      why: >-
+        Canby sends a landmark's demolition to the City Council after a Commission hearing
+      cite: flats/provenance/docs/or/clackamas/canby/cmc.16.110.075.txt#L23
+      quote: "shall be intentionally demolished unless such action is approved by the City Council."
     milwaukie:
       reading: doubtful
       why: >-

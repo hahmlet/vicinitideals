@@ -5561,3 +5561,32 @@
     - flats/rules/resource_overlays.py
     - flats/config/areas/or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-05-estacada-currin-creek-half-channel
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada prohibits "Development of structures within seventy (70) feet
+    of the mean high water line of Currin Creek" in R-1 and NCR
+    (16.16/16.16.040.txt#L118, 16.25/16.25.050.txt#L75). The only line held
+    is the federal stream map's (NHD HR), which is the channel's centre, so
+    a 70 ft buffer on it falls short by half the channel. How far is a lot
+    flagged?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The 25 ft
+    half-channel margin the coordinator put on Clackamas County's stream
+    lines (FOLLOWUPS 236, 2026-11-30: clackamas_wqra_nhd at 200 + 25 ft)
+    extends by analogy: the same federal centrelines, a width the code
+    measures from the water's edge, and no edge measured.
+  effect: >-
+    A lot within 95 ft of a Currin Creek flowline is a closer look,
+    RESOURCE-PERMIT estacada_currin_creek (quadfit overlays.yaml
+    estacada_currin_creek, action flag, buffer_ft 95). Still a flag, never a
+    carve or a RED, because the high water line itself is not measured.
+  source: coordinator call 2026-12-05 (lane cov-clack-c, coverage wave 1)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py

@@ -1798,6 +1798,28 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "wilsonville_iamp_overlay",
+        "site_fact",
+        "The Wilsonville parcel lies wholly or partly in the Wilsonville Road "
+        "Interchange Area Management Plan (IAMP) Overlay Zone (WDC 4.133, "
+        "Figure I-1). Access to a public street there is a Class II decision "
+        "made after joint City and ODOT review against the IAMP Access "
+        "Management Plan (4.133.04(.04)), and a development needing a "
+        "Development Permit submits a Traffic Impact Analysis judged on "
+        "words such as 'the least negative impact', after which the City may "
+        "deny, approve, or approve with conditions (4.133.05(.01) C, E, F). "
+        "A review deciding on more than measured standards: GREEN with "
+        "CLEAR-OBJECTIVE inside an urban growth boundary (Steph 2026-10-15), "
+        "else YELLOW with REVIEW-CONDITIONS. Answered from the city's Figure "
+        "I-1, traced as Wilsonville's drawn_areas (cov-clack-c, 2026-12-05).",
+        evidence=(
+            "the city's IAMP Overlay map (Figure I-1, GeoPDF of 2023-06-16), "
+            "its boundary stroke read as a vector path and georeferenced from "
+            "the map's own coordinates"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "whvs_plan_district",
         "site_fact",
         "The Hillsboro lot lies inside the Witch Hazel Village South Plan "
@@ -2569,6 +2591,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "washington_special_area_street",
     "whvs_plan_district",
     "willamette_historic_district",
+    "wilsonville_iamp_overlay",
 )
 
 #: The site facts about what zone lies across the STREET from a street lot

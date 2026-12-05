@@ -1255,17 +1255,24 @@ overlays:
   # an overlay cannot be scoped to a zone, so a lot of another zone within 70
   # ft is a closer look it may not need (never a pass it should not have).
   # Every other stream is flagged where it crosses or touches the lot.
+  # 2026-12-05 (cov-clack-c, coordinator call
+  # 2026-12-05-estacada-currin-creek-half-channel): the 70 ft runs from the
+  # mean high water line and the federal line is the channel's centre, so the
+  # buffer is padded by the same 25 ft half-channel margin clackamas_wqra_nhd
+  # carries (FOLLOWUPS 236): 95 ft from the line.
   - key: estacada_currin_creek
     source: nhd_flowline_estacada
-    name: "Estacada Currin Creek -- no structure within 70 ft of its mean high water line (EMC 16.16.040 M.1, 16.25.050)"
+    name: "Estacada Currin Creek -- no structure within 70 ft of its mean high water line (EMC 16.16.040 M.1, 16.25.050), held at 95 ft from the federal centreline"
     action: flag
-    buffer_ft: 70
+    # 70 ft (16.16.040 M.1) + 25 ft coordinator margin for the half channel
+    # between the centreline and the mean high water line (2026-12-05).
+    buffer_ft: 95
     keep_where: {gnis_name: ["Currin Creek"]}
     jurisdictions: [estacada]
     citation: "Estacada EMC 16.16.040 (R-1) and 16.25.050 (NCR): 'Development of structures within seventy (70) feet of the mean high water line of Currin Creek is prohibited.' flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118; flats/provenance/docs/or/clackamas/estacada/16.25/16.25.050.txt#L75"
     confidence: needs_verification
     coverage:
-      estacada: {grade: C, note: "the NHD HR Currin Creek flowlines buffered 70 ft. Measured from the centreline, not the mean high water line, so it falls short by half the channel's width; a flag and not a carve for that reason (estacada.yaml left the buffer uncarved 2026-10-07). FOLLOWUPS 207 item 2"}
+      estacada: {grade: C, note: "the NHD HR Currin Creek flowlines buffered 95 ft: the stated 70 ft plus a 25 ft coordinator margin (2026-12-05, as FOLLOWUPS 236) for half the channel, because the line is the centre and the code measures from the mean high water line. A flag and not a carve, since the high water line itself is not measured (estacada.yaml left the buffer uncarved 2026-10-07). FOLLOWUPS 207 item 2; cov-clack-c"}
   - key: nhd_flowline_estacada
     name: "Estacada stream on the federal map (NHD) -- the line crosses or touches the lot"
     action: flag

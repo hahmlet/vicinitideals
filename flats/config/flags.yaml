@@ -3611,6 +3611,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WILSONVILLE-IAMP-OVERLAY:
+    description: "Whether the lot lies wholly or partly in Wilsonville's Road Interchange Area Management Plan (IAMP) Overlay Zone (WDC 4.133, Figure I-1), where access needs joint City and ODOT Class II review and a Traffic Impact Analysis is judged on more than measured standards: GREEN with CLEAR-OBJECTIVE inside the urban growth boundary (Steph 2026-10-15)"
+    kind: categorical
+    risk: unlikely
+    # No standard turns on the fact; inside the UGB it carries CLEAR-OBJECTIVE.
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The city's Figure I-1 GeoPDF (2023-06-16) is traced (cov-clack-c, 2026-12-05); a lot the line cuts is asked as if inside"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-RALEIGH-HILLS-ASC-U:
     description: "Whether the lot is Raleigh Hills - Garden Home Community Plan Area of Special Concern U (taxlot 1S123AA00100). The answer only carries RALEIGH-HILLS-ASC-U-CASE-74-96C, below the yellow line; the lot's colour comes from the plan-rule hold (Steph 2026-10-31)"
     kind: categorical

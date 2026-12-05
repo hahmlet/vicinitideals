@@ -35,7 +35,41 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   ALSO NOT ENCODED: the key-lot front setback (half the sum of two neighbouring
   yards), the future-street reservation, and the cottage-cluster/ADU and
   attached-townhouse setback exceptions, none of which apply to a four-unit pod
-  on its own lot.
+  on its own lot. CORRECTED 2026-12-05 (cov-clack-c): the future-street
+  reservation can reach a pod. 4.113(.02)A.4 and B.4 (4/4.113.txt#L47, #L62):
+  "No structure shall be erected within the required setback for any future
+  street shown within the City''s adopted Transportation Master Plan or
+  Transportation Systems Plan." The held TSP (tsp.txt#L864-L875) lists the
+  Roadway Extensions (RE-04B Brown Road to 5th Street, RE-12A-C Frog Pond
+  collectors, RE-13 Java Road, RE-14 Basalt Creek Parkway, RE-15 Park Place,
+  RE-16 Courtside Drive, RE-17 Brisband Main Street), but their alignments
+  are drawn only on the TSP''s project figures, and the city''s GIS holds no
+  layer of them (its Streets_Functional2012 layer carries 14 "Future"
+  collector and arterial lines from the 2012 classification, not the adopted
+  TSP; queried 2026-12-05). No lot can be named, so it is a coverage gap
+  (cov-clack-c hand-off), not a hold.
+
+
+  RULED OUT 2026-12-05 (cov-clack-c): "PDR-7" and "RA-H" are not zones a
+  Wilsonville lot carries. The city''s Zoning layer
+  (gis.wilsonvillemaps.com Map___Landuse_Dataset/FeatureServer/0, queried
+  2026-12-05) maps PDR-1 to PDR-6 and no PDR-7 (4.124''s Table 1 PDR-7 row
+  and its PDR-7-S yards have no mapped land), and no RA-H ("Residential
+  Agricultural H Holding", 4.planning.txt#L2918): its 21 codes are FDAHC,
+  FDAHI, FDAHP, FDAHR, FDAHV, OTR, PDC, PDI, PDI-RSIA, PDR1-PDR6, PF, PFC, R,
+  RN, TC and V, every one a zone block here. The holding land the code once
+  zoned RA-H is mapped as the Future Development holding zones (FDAH*).
+
+
+  ENCODED 2026-12-05 (cov-clack-c): the Wilsonville Road IAMP Overlay Zone
+  (4.133), drawn_areas.iamp_overlay, the city''s Figure I-1 traced. Inside it
+  access and the Traffic Impact Analysis are judged on more than measured
+  standards (4.133.04(.04), 4.133.05(.01) E, F): GREEN with CLEAR-OBJECTIVE
+  inside the urban growth boundary. The Access Management Plan''s Table 3
+  (ODOT 2009 IAMP, pages 24-25) acts only on the 22 driveways onto
+  Wilsonville Road itself; one is closed (access 6, Town Center Loop West),
+  the rest "may be evaluated for closure" on a change of use, which a pod on
+  a residential lot does not front.
 
 
   READ AND NOT ENCODED: Section 4.137.2''s Maximum Shade Point Height Standard
@@ -4815,6 +4849,38 @@ zones:
       all uses provided in the Master Plan", which is a plan for the
       corrections campus, not a door for a four-unit building on a lot --
       PF's reading of its own (.08)B, above.
+
+# Boundaries the code draws on a map nobody publishes as data, traced here
+# (flats/geom/drawn.py).
+drawn_areas:
+  iamp_overlay:
+    condition: wilsonville_iamp_overlay
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V, TC, FDAHR, FDAHC, FDAHI, FDAHP, FDAHV, PDC, PDI, PF, PDI-RSIA, PFC]
+    file: or/clackamas/wilsonville/iamp-overlay.geojson
+    source: >-
+      Traced 2026-12-05 (cov-clack-c) from the city's IAMP Overlay map, its
+      current Figure I-1 (Esri GeoPDF of 2023-06-16, DocumentCenter/View/9141):
+      the boundary stroke read as a vector path and carried to the ground by
+      the map's own GPTS/LPTS, residual 0.72 ft, 961.8 acres. Grown 24 ft, the
+      width of the drawn line. Drawn provenance in the file's source block.
+    quote: "or/clackamas/wilsonville/4.133/4.133.02.txt#L2"
+    cite: WDC 4.133.02 (parcels wholly or partially within the IAMP Overlay Zone, as shown on Figure I-1); 4.133.04(.04) A-C; 4.133.05(.01) C.1.b, E.1.c, F
+    note: >-
+      Inside means a parcel wholly or partly in the overlay. Access to a
+      public street there "shall be granted only after joint review by the
+      City and the Oregon Department of Transportation" as a Class II
+      decision (4.133/4.133.04.txt#L14-L18), and a development needing a
+      4.004 Development Permit submits a Traffic Impact Analysis
+      (4.133.05.txt#L10-L14) approved only where the design has "the least
+      negative impact" and makes "the most efficient use of land and public
+      facilities as practicable" (#L35-L38); "The City may deny, approve, or
+      approve a development proposal with appropriate conditions" (#L44).
+      That is a review deciding on more than measured standards: GREEN with
+      CLEAR-OBJECTIVE inside the urban growth boundary (rulings.yaml
+      2026-10-15-clear-objective-green-flag), else a closer look with
+      REVIEW-CONDITIONS (flats/score/screen.py AREA_REVIEWS). A lot the
+      line cuts is asked as if inside. Every zone is listed: the overlay
+      lays its review over whatever zone lies under it (4.133.03, L2).
 
 # References beside an encoded value that cannot reach this building
 # (crossrefs ledger, flats/encode/crossrefs.py).
