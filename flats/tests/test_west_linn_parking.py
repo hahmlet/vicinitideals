@@ -304,7 +304,11 @@ def test_the_three_standards_this_model_cannot_hold_are_still_refused(
     # 2026-12-05 (coverage wave 1, cov-clack-a): four -- 48.060(C)/(D) curb cut spacing
     # has been encoded in driveway_spacing.yaml since the street-class layer arrived, and
     # its stale "NOT ENCODED" comment now says so, so it refuses nothing now.
-    assert len(mine) == 4, [r.text[:60] for r in mine]
+    # 2026-12-05 (rel17 coverage pack, 6fedb78ca): five -- the "Public Works Standards"
+    # crossref ruling went stale when cov-clack-a stored pwds.5-street-requirements, and it
+    # moved to a READ AND NOT ENCODED comment (driveway approach 16/36 ft, as 48.060 encodes;
+    # the rest drainage, storm, five-home streets, spacing relief). No screening value moved.
+    assert len(mine) == 5, [r.text[:60] for r in mine]
     subjects = " ".join(r.text.lower() for r in mine)
     assert "curb cut spacing" not in subjects
     assert "alley" not in subjects
