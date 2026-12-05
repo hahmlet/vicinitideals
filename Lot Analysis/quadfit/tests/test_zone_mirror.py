@@ -1133,7 +1133,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # Portland RM1-RM4, RX and CI1 (transit streets or a Pedestrian District; 50% of the facade).
     # 42 -> 43 on 2026-11-29 (rel15 pack, flats/yg-census, FOLLOWUPS 58): Portland CE's
     # transit_else_one (33.130.215.C.2.d).
-    "setback_front_max_streets": 43,
+    # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
+    # transit_or_district (33.140.215).
+    "setback_front_max_streets": 44,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.

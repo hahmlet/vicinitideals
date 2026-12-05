@@ -6251,3 +6251,49 @@
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/config/areas/or/washington/king-city/kingston-terrace-reserved.geojson
     - flats/rules/conditions.py
+
+- id: 2026-12-05-gateway-lane-between-coordinator-call
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Gateway bars "vehicle areas" (driveways included, 33.910) "between a
+    primary structure and any street" (PCC 33.526.340.C.1,
+    or/multnomah/portland/33.526.txt#L715). Is the pod's drive lane, running
+    from the street past the side of the building to a court behind it,
+    "between" the building and the street? And how far from a MAX line is
+    "within 100 feet of a street that is a light rail alignment" (C.2,
+    #L725-L726) when only the line's centre is mapped?
+  ruling: >-
+    COORDINATOR CALL (worker pdx-plan-measures), not a Steph ruling; Steph
+    may overrule. Between is read as the screen reads it everywhere since
+    2026-11-08-no-front-yard-parking-silent-codes: a vehicle area is between
+    the building and a street where, over the stretch of the street line
+    both face, it comes nearer the line than the building. A lane beside the
+    building is not between; a lane, drive or court in front of the facade
+    is. The section's own exception C.1.c ("Driveways are allowed between a
+    building and a street ... if the driveway provides a straight line
+    connection between a street and parking area inside the building",
+    #L721-L724) describes a driveway in front of the facade, and read the
+    other way no Gateway site without an alley could reach parking behind
+    its building at all. The 20 single-frontage Gateway lots GREEN on run
+    142 already rest on this reading. The light rail 100 ft is read from the
+    MAX centreline plus the widest a street may sit from it (150 ft,
+    flats.geom.corridor.CORRIDOR_REACH_FT), as 33.415.300.B's 100 ft is
+    (flats.geom.pdx_transit.BAN_CLEAR_FT): 250 ft or more is clear, nearer
+    is held YELLOW, never RED.
+  effect: >-
+    flats.geom.pdx_plan_parking measures the drawn court, lane and drive of
+    every Gateway and East Corridor lot (at least 90 percent inside the two
+    outlines) against every street line and the MAX centrelines
+    (max-lines.geojson); the plan-district hold is answered False there and
+    a miss is MEASURE-PDX-PLAN-PARKING (YELLOW). East Corridor's C.1 names
+    parking only and C.3.b allows a straight driveway between; the lane is
+    asked there too, which can only hold more.
+  source: worker call 2026-12-05 (lane pdx-plan-measures, coverage wave 2), for the coordinator to confirm
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/multnomah/portland/max-lines.geojson

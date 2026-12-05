@@ -12705,6 +12705,20 @@ drawn_areas:
       surface parking within 40 ft of the corner (33.545.100.B-C,
       or/multnomah/portland/33.545.txt#L33-L38) on every Subdistrict B site,
       not only corner lots, 18 lots of which 1 was green.
+      pdx-plan-measures (2026-12-05): the Gateway and East Corridor lots
+      are no longer left on this hold. Every rule the trace holds them for is
+      a vehicle-area location rule (33.526.340.C, 33.521.290.C), and the
+      bridge now measures it on the plan each lot ends on
+      (flats.geom.pdx_plan_parking, flats.ingest.quadfit.plan_parking_checked):
+      a lot at least 90 percent inside the two outlines has the hold
+      answered False, and its drawn court, lane and drive are asked to stand
+      between the building and no street line, and at least 250 ft from
+      every MAX centreline (100 ft from the street edge, read from the
+      centreline past the widest a street may be; max-lines.geojson); a miss
+      is MEASURE-PDX-PLAN-PARKING, YELLOW, never RED. Every lot of either
+      district is asked, held or not (rulings.yaml
+      2026-12-05-gateway-lane-between-coordinator-call). The rest of the
+      file's lots keep the hold.
 
 # Which of this city's zones lie on which side of a lot line, for the
 # commercial chapters' "abuts an OS, RX, C, E or CI zone" / "abuts an RF

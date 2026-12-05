@@ -767,6 +767,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-PDX-PLAN-PARKING:
+    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Search the placements for a court and lane behind the building and clear of the light rail band, or measure the light rail street's edge (flats.geom.pdx_plan_parking)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-STREET:
     description: "The driveway is too wide for the frontage cap on the lot's shortest street and fits it on a longer one; which street the drive takes is not drawn"
     kind: categorical
@@ -4024,7 +4039,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-PLAN-DISTRICT-UNMEASURED:
-    description: "Whether the lot lies where a Portland plan district rule reaches the pod that nothing measures: parking and driveway limits against named streets and light rail (East Corridor, Hollywood, Lombard, North Interstate), required building lines, minimum floor area ratios above the pod's, the West Portland Employment Focus Area and quarter-depth rear setback, Macadam's wall-plane setbacks, the Linnton Hillside lot-of-record rule, or Glendoveer's flag-lot standards on an R7 lot whose shape could be a flag lot; and, batch B, parking and access against Gateway streets and light rail and Northwest main streets, minimum floor area ratios in Northwest and Central City, Northwest's 20 percent residential limit, map-only heights below the pod's (Northwest, Columbia South Shore, Central City, Marquam Hill), Sandy Boulevard facade orientation, the Powell Boulevard sound wall, South Auditorium's landscaped street edge, Hayden Island's commercial height step and floor area rules, and York's required non-residential floor area on EX sites (Subdistricts B, D, E and F)"
+    description: "Whether the lot lies where a Portland plan district rule reaches the pod that nothing measures: parking and driveway limits against named streets and light rail (East Corridor, Hollywood, Lombard, North Interstate), required building lines, minimum floor area ratios above the pod's, the West Portland Employment Focus Area and quarter-depth rear setback, Macadam's wall-plane setbacks, the Linnton Hillside lot-of-record rule, or Glendoveer's flag-lot standards on an R7 lot whose shape could be a flag lot; and, batch B, parking and access against Gateway streets and light rail and Northwest main streets, minimum floor area ratios in Northwest and Central City, Northwest's 20 percent residential limit, map-only heights below the pod's (Northwest, Columbia South Shore, Central City, Marquam Hill), Sandy Boulevard facade orientation, the Powell Boulevard sound wall, South Auditorium's landscaped street edge, Hayden Island's commercial height step and floor area rules, and York's required non-residential floor area on EX sites (Subdistricts B, D, E and F). Gateway and East Corridor lots are not left on it: their parking rules are measured on the drawn plan (MEASURE-PDX-PLAN-PARKING, 2026-12-05)"
     kind: categorical
     risk: possible
     severity: 5

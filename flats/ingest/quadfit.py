@@ -144,6 +144,7 @@ from flats.geom.corner import (
 )
 from flats.geom import corner_radius, dedication, row_width
 from flats.geom import springwater
+from flats.geom import pdx_plan_parking
 from flats.geom.culdesac import CUL_DE_SAC_FACTS, observed_cul_de_sac
 from flats.geom.drawn import (
     edge_piece,
@@ -1748,6 +1749,10 @@ class QuadfitLot:
     #: like the carve, and the drawn plan checked clear of it. None where
     #: the lot does not abut the corridor or could not be measured.
     corridor_off: Any = None
+    #: The plan district whose vehicle-area location rules the drawn plan is
+    #: measured against (:mod:`flats.geom.pdx_plan_parking`: Gateway "GA",
+    #: East Corridor "EC"), "" elsewhere; :func:`plan_parking_checked`.
+    plan_parking: str = ""
     #: The ground too steep to build or park on (:func:`with_steep`, Steph
     #: 2026-10-04): taken off the envelope and the court's ground like the
     #: carve, but not off the yard an outdoor area may use -- a code's open
@@ -3060,6 +3065,23 @@ def _corridor_off(
     return got
 
 
+def _plan_parking(layer_id: str | None, observed: dict[str, bool], lot_geom: Any) -> str:
+    """The plan district (:func:`flats.geom.pdx_plan_parking.district_of`)
+    whose vehicle-area location rules a Portland lot's drawn plan is measured
+    against, or "". Where the lot lies in it and the plan-district trace
+    holds it, the observed ``pdx_plan_district_unmeasured`` is answered False
+    in place: the only rules the trace holds there are the ones
+    :func:`plan_parking_checked` measures on the plan the lot ends on
+    (pdx-plan-measures, 2026-12-05). Every lot of the district is measured,
+    held or not."""
+    if layer_id != pdx_plan_parking.SERVES:
+        return ""
+    got = pdx_plan_parking.district_of(lot_geom)
+    if got and observed.get(pdx_plan_parking.FACT) is True:
+        observed[pdx_plan_parking.FACT] = False
+    return got
+
+
 def lot_from_row(
     row: Mapping[str, Any],
     layers: Mapping[str, Layer] | None = None,
@@ -3229,6 +3251,7 @@ def lot_from_row(
     except KeyError:
         layer_id = None
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
+    plan_parking = _plan_parking(layer_id, observed, lot_geom)
     wkb = row.get("wkb")
     envelope = shapely.from_wkb(wkb) if wkb else None
     carve_wkb = row.get("carve_wkb")
@@ -3249,6 +3272,7 @@ def lot_from_row(
         carved_by=crossings_on(row, juris),
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         corridor_off=corridor_off,
+        plan_parking=plan_parking,
         rear_runs=(
             rear_cover_runs(
                 raw_edges,
@@ -6482,6 +6506,85 @@ def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+PLAN_PARKING = "MEASURE-PDX-PLAN-PARKING"
+
+
+def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the plan it ends on keeps a vehicle area
+    where the Gateway or East Corridor plan district bars it, or nothing was
+    drawn to show it clear (:mod:`flats.geom.pdx_plan_parking`; PCC
+    33.526.340.C, 33.521.290.C; pdx-plan-measures 2026-12-05).
+
+    Asked of every lot the bridge reads in either district
+    (:attr:`QuadfitLot.plan_parking`), the plan as it finally stands: its
+    court, lane and the drive out to the street (:func:`_front_drives`),
+    against every street line of the lot (front, side street, a through
+    lot's far end, a private road a car may come in from) and the MAX
+    centrelines. A miss is MEASURE-PDX-PLAN-PARKING (``FACT_UNOBSERVED``:
+    another placement, a narrower street, or a building between may clear
+    it): a GREEN is YELLOW, a YELLOW or RED keeps its colour and carries the
+    flag, never moved toward GREEN. A GREEN with no fitting building and
+    court drawn is held too; any other lot without one is left as it is."""
+    district = lot.plan_parking
+    if not district:
+        return s
+    from shapely.geometry import Polygon
+
+    plan = s.drawing
+    building = None
+    if plan and plan.get("fits"):
+        ring = plan.get("building")
+        if ring and len(ring) >= 4:
+            building = Polygon(ring)
+            if not building.is_valid:
+                building = building.buffer(0)
+    on: list[str]
+    if building is None or not plan or not plan.get("court") or len(plan["court"]) < 4:
+        if Triage.green not in (s.screening.triage, s.signed.triage):
+            return s
+        on = ["no fitting building and court drawn"]
+    else:
+        parts: list[tuple[str, Any]] = []
+        for name in ("court", "lane"):
+            ring = plan.get(name)
+            if not ring or len(ring) < 4:
+                continue
+            shape = Polygon(ring)
+            parts.append((name, shape if shape.is_valid else shape.buffer(0)))
+        parts.extend(("drive", d) for d in _front_drives(s, lot, plan))
+        lines: list[tuple[float, float, float, float]] = []
+        for edges in (s.lot.edges, getattr(s, "street_edges", None)):
+            if edges is None:
+                continue
+            for e in edges.edges:
+                line = (e.x1, e.y1, e.x2, e.y2)
+                if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley and line not in lines:
+                    lines.append(line)
+        lines.extend(a for a in lot.access if a not in lines)
+        on = pdx_plan_parking.misses(district, lot.lot_geom, building, parts, tuple(lines))
+    if not on:
+        return s
+    flag = flag_plan.Flag(
+        PLAN_PARKING,
+        flag_plan.LOT,
+        FACT_UNOBSERVED,
+        source=(
+            f"{pdx_plan_parking.NAMES[district]} keeps vehicle areas from between the building and "
+            f"any street and from within {pdx_plan_parking.BAN_FT:g} ft of a light rail alignment "
+            f"({pdx_plan_parking.QUOTES[district]}): {'; '.join(dict.fromkeys(on))}"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        if any(f.code == flag.code for f in x.flags):
+            return x
+        reasons = x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def levee_review_checked(s: Screened, lot: QuadfitLot, area: Any = None) -> Screened:
     """``s`` held out of GREEN where its drawn building stands inside the
     drainage districts' 100 ft levee review area (Steph 2026-11-28,
@@ -9287,6 +9390,8 @@ def _screen_lot_once(
         # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
         won = corner_radius_checked(won, lot)
         won = springwater_checked(won, lot)
+        # Gateway and East Corridor vehicle areas (33.526.340.C, 33.521.290.C).
+        won = plan_parking_checked(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).
