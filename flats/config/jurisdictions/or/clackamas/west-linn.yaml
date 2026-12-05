@@ -1167,6 +1167,19 @@ code:
   # underlying zone, and 41.020 lets a building on a slope exceed the zone's
   # height. Relief in all three directions and no new ceiling, so no value
   # cites it — it is held so the reference is read rather than open.
+  # STEEP SLOPE LAYER (FOLLOWUPS 204.2; coverage wave 1, wash-gaps-2
+  # 2026-12-05): RULED OUT, already measured. The city's SteepSlope2014
+  # layer (MapServer/0, 28 features, SLOPE_CODE 3 = over 25 percent) is not
+  # the source the code names: Type I land is slope "of 35 percent or more"
+  # and Type II "over 25 percent, as shown on the RLIS topography GIS
+  # layer" (02/02.030.txt#L1465,L1476). A whole-document grep finds Type I
+  # and II lands used in two places only: left out of the lot area for FAR
+  # (each zone's .070, 02/02.030.txt#L638-L643) and subtracted for density
+  # (05/05.025.txt#L7). Both are held: the max_far and maximum density values are
+  # measured_on net_developable_area with slope_25 on may_less, measured
+  # per lot from lidar (flats/rules/net_area.py), so a lot with ground over
+  # 25 percent is held as a question rather than passed on the gross area.
+  # Chapter 41 (above) only loosens. The layer would add nothing binding.
   # "A. The sidewall provisions of Chapter 43 CDC shall apply", printed under
   # every dimensional table in all nine chapters. Fetched and read 2026-08-20;
   # see the reading recorded in this layer's notes.

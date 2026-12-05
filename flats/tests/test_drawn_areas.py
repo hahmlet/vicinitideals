@@ -43,6 +43,9 @@ SUB_DISTRICT_BLOCKS = {2, 3, 15, 16, 17, 18, 19, 20, 22, 23}
 
 def test_every_drawn_condition_is_a_registered_condition() -> None:
     assert DRAWN_CONDITIONS == (
+        # Beaverton's Cooper Mountain Nature Park (Metro ORCA + THPRD) for the
+        # 25 ft yard of Table 20.22.15 G.6 (wash-gaps-2, 2026-12-05).
+        "abuts_cooper_mountain_nature_park",
         # Beaverton Downtown's Future Connections blocks and S4 corners,
         # Figures 70.20.05.3.1 and 70.20.05.4.2 (cards-wash, 2026-11-30).
         "beaverton_downtown_connections_unmeasured",
@@ -60,6 +63,10 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Clackamas County ZDO 707 Historic Landmarks and Districts, the HL/HD overlay
         # of the County zoning layer (FOLLOWUPS 222, 2026-11-28).
         "clackamas_historic_landmark",
+        # Beaverton's Cooper Mountain Parks Overlay and Resource Overlay, the
+        # city's own layers (wash-gaps-2, 2026-12-05).
+        "cooper_mountain_parks_overlay",
+        "cooper_mountain_resource_overlay",
         # East Hillsboro's Reedville and TV Highway R-5 lots, Hillsboro's standards laid over (FOLLOWUPS 138).
         "east_hillsboro_city_standards",
         # Valley View Airport's safety and compatibility overlay, EMC 16.54,
@@ -83,6 +90,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # flats/roof-rereads; added at rel8 assembly 2026-11-12).
         "hillsboro_downtown_plan_district",
         "inside_mapped_use_area",
+        # King City's Kingston Terrace Regulating Plan reserves, Figure 16.114-9
+        # traced (wash-gaps-2, 2026-12-05).
+        "king_city_regulating_plan_reserved",
         "north_bethany_kaiser_main_street",
         "north_bethany_park_blocks",
         "north_bethany_special_setbacks",

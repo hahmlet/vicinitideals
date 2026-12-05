@@ -227,9 +227,16 @@ code:
 # heading prints twice -- once in the table of contents with dot leaders,
 # once over the chapter -- so each slice starts at the second occurrence of
 # its chapter title and ends at the next chapter's title, which is printed
-# once after the contents. Chapter 1 (purpose and administration), 6 (signs)
-# and 11 (time limits and enforcement) are not stored: nothing in them
-# places a building. Printed page number = PDF page number.
+# once after the contents. Printed page number = PDF page number.
+# Chapters 1 (purpose and administration), 6 (signs) and 11 (time limits and
+# enforcement) were first left out as placing no building; they are stored
+# since wash-gaps-2 (2026-12-05) so the rule-outs below cite held words.
+- id: "ddc.1.purpose"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 1 - Purpose, Scope and Administration"
+  start: "PURPOSE, SCOPE AND ADMINISTRATION"
+  nth: 2
+  end: "ZONING DISTRICTS"
 - id: "ddc.2.zoning-districts"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 2 - Zoning Districts (SDR 2.8, MDR 2.9, overlays, Table 2.18)"
@@ -254,6 +261,12 @@ code:
   start: "TREE PROTECTION"
   nth: 2
   end: "SIGN REGULATION"
+- id: "ddc.6.signs"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 6 - Sign Regulation"
+  start: "SIGN REGULATION"
+  nth: 2
+  end: "SUPPLEMENTAL LAND USE REGULATIONS"
 - id: "ddc.7.supplemental"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 7 - Supplemental Land Use Regulations (flood 7.2, cottage cluster 7.11, townhouse 7.12)"
@@ -278,6 +291,12 @@ code:
   start: "ADJUSTMENT, VARIANCE, NON-CONFORMING USE, MAJOR"
   nth: 2
   end: "TIME LIMITATIONS; ENFORCEMENT"
+- id: "ddc.11.enforcement"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 11 - Time Limitations; Enforcement"
+  start: "TIME LIMITATIONS; ENFORCEMENT"
+  nth: 2
+  end: "DEFINITIONS"
 - id: "ddc.12.definitions"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 12 - Definitions"
@@ -580,9 +599,29 @@ defaults:
 # percent canopy target (L167-L176, L245-L249). Needs a tree survey: local
 # work.
 #
-# NOT ENCODED: 7.2, Flood Management Area (ddc.7.supplemental.txt
-# L46-L416). Overlay data along Fanno Creek and the Tualatin River; the
-# flood layers are local work.
+# 7.2, Flood Management Area (ddc.7.supplemental.txt L46-L416), read again
+# 2026-12-05 (wash-gaps-2). The FLOODWAY limb, 7.2.11: "no encroachments,
+# including fill, new construction ... shall be allowed unless a registered
+# professional civil engineer certifies" no rise (7/7.2.txt#L145-L147). Already
+# encoded: quadfit overlays.yaml fema_floodway, a carve on the FEMA regulatory
+# floodway for every jurisdiction (Durham included; coverage row added). The
+# FRINGE limbs (7.2.1.2(4) no-rise where no floodway is mapped, L43-L45;
+# lowest floor, openings, L103-L126) are building-permit flood detail: the
+# lot stays YELLOW on fema_sfha, ruling 2026-10-06-fema-fringe-stays-yellow.
+# No field here.
+#
+# RULED OUT, chapters 1, 6 and 11 (stored 2026-12-05, read whole):
+# - Chapter 1: purpose and administration. 1.2 "No person shall use or
+#   develop property ... except as allowed by this Code" (ddc.1.purpose.txt
+#   L18-L20) adds no standard of its own; 1.2.1 keeps earlier uses as
+#   non-conforming (L22); 1.5 leaves private easements and covenants to title
+#   (L76-L79), which no public layer holds. Nothing places a building.
+# - Chapter 6: signs. A sign is "not a permitted principal use" (ddc.6.signs.txt
+#   L12-L13); the setback and height limits in 6.2 (L19-L37) bind a sign, and
+#   6.5.1 (L87) allows, never requires, a monument sign. The pod needs none.
+# - Chapter 11: time limits, vesting, bonds and violations. 11.4's security
+#   for streets and landscaping (ddc.11.enforcement.txt L82-L102) is a cost of
+#   an approval, not ground or a dimension. Nothing places a building.
 #
 # NOT ENCODED: 2.17.1, no accessory use in a front or side setback
 # (2.17.txt#L4), and 2.17.2, a shed within 5 feet
