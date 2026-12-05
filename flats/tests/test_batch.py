@@ -31,8 +31,25 @@ import pytest
 import shapely
 
 from flats.ingest import batch, quadfit
+from flats.rules import step_projections
 
 ACRE = batch.SQFT_PER_ACRE
+
+
+def _clear_lru_caches(module) -> None:
+    for value in vars(module).values():
+        clear = getattr(value, "cache_clear", None)
+        if callable(clear):
+            clear()
+
+
+@pytest.fixture(autouse=True)
+def clear_shared_caches() -> None:
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    yield
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
 
 
 def _row(tlid: str, acres: float, **more) -> dict:

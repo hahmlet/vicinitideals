@@ -40,6 +40,8 @@ from flats.encode.load import load_trusted  # noqa: E402
 from flats.fit.rectangle import Fit  # noqa: E402
 from flats.fit.slope import ONE_M, TEN_M, Grade, SlopeRules, Terrain, load_rules  # noqa: E402
 from flats.ingest.quadfit import envelope_for, lot_from_row, screen_lot, with_steep  # noqa: E402
+from flats.ingest import quadfit  # noqa: E402
+from flats.rules import step_projections  # noqa: E402
 from flats.score import flags as flag_plan, relief, slack  # noqa: E402
 from flats.score.relief import NO_ZONING_RELIEF  # noqa: E402
 from flats.score.screen import (  # noqa: E402
@@ -384,6 +386,24 @@ def policies():
 
 
 ROW_LOT = box(X0, Y0, X0 + 80, Y0 + 120)
+
+
+def _clear_lru_caches(module) -> None:
+    for value in vars(module).values():
+        clear = getattr(value, "cache_clear", None)
+        if callable(clear):
+            clear()
+
+
+@pytest.fixture(autouse=True)
+def clear_shared_caches() -> None:
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    load_rules.cache_clear()
+    yield
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    load_rules.cache_clear()
 
 
 def bridge_terrain(tmp_path: Path, z) -> Terrain:
