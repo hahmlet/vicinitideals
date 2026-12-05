@@ -107,6 +107,14 @@ BDC Table 60.05.60.2 S12's "as close as 3 or 6 feet from property lines"
 (FOLLOWUPS 201 item 3). On a lot in one of the relief's ``zones`` its own
 ``from_intersections`` stand in for the entry's (:meth:`SpacingRules.for_zone`);
 barred and unread classes stay as the entry holds them.
+**County roads inside a city** (an entry's ``county_roads``; Canby,
+FOLLOWUPS 247(c), coordinator 2026-12-05). A county road inside a city is
+still a right-of-way under the county's jurisdiction, whose standards and
+Entrance Permit reach a new driveway onto it. Where the county's inventory
+map draws a frontage's street, that frontage is also read by the county
+entry's rules (``rules_of``) off the county map, and takes the stricter
+answer of the two (blocked over unread over clear); a frontage the county
+map draws but cannot class is unread.
 """
 
 from __future__ import annotations
@@ -418,6 +426,17 @@ class IndustrialStreets:
 
 
 @dataclass(frozen=True)
+class CountyRoads:
+    """A county's roads inside a city: the county entry (``rules_of``) whose
+    rules and map also read a frontage on one."""
+
+    rules_of: str
+    cite: str
+    quote: str
+    quote_also: str = ""
+
+
+@dataclass(frozen=True)
 class ZoneRelief:
     """Intersection rules a zone's own code puts in place of the entry's."""
 
@@ -463,6 +482,9 @@ class SpacingRules:
     unlisted_default: UnlistedDefault | None = None
     #: Zones whose own code relieves the intersection rules (Beaverton S12).
     zone_relief: ZoneRelief | None = None
+    #: The county's roads inside the city, read by the county's rules too
+    #: (Canby); None elsewhere.
+    county_roads: CountyRoads | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -508,6 +530,10 @@ class SpacingRules:
             out.append((self.t_intersection.quote, None, self.t_intersection.cite))
         if self.unlisted_default is not None:
             out.append((self.unlisted_default.quote, None, self.unlisted_default.cite))
+        if self.county_roads is not None:
+            out.append((self.county_roads.quote, None, self.county_roads.cite))
+            if self.county_roads.quote_also:
+                out.append((self.county_roads.quote_also, None, self.county_roads.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             for r in self.zone_relief.intersections:
@@ -660,6 +686,10 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         default = UnlistedDefault(int(d["rank"]), str(d["cite"]), str(d["quote"]))
         if quiet is not None:
             raise ValueError(f"{layer}: unlisted_default and unlisted_quiet both")
+    county = None
+    if raw.get("county_roads"):
+        c = raw["county_roads"]
+        county = CountyRoads(str(c["rules_of"]), str(c["cite"]), str(c["quote"]), str(c.get("quote_also") or ""))
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -678,6 +708,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         signals=signals,
         unlisted_default=default,
         zone_relief=relief,
+        county_roads=county,
     )
 
 
@@ -830,7 +861,11 @@ def map_for(rules: SpacingRules, cmap: ClassMap | None, zone: str | None) -> Cla
 def wanted_maps(rules: Mapping[str, SpacingRules] | None = None) -> tuple[str, ...]:
     """The dataset keys of every map a rule names."""
     rules = load_rules() if rules is None else rules
-    return tuple(sorted({r.map for r in rules.values() if r.map}))
+    keys = {r.map for r in rules.values() if r.map}
+    for r in rules.values():
+        if r.county_roads is not None and (county := rules.get(r.county_roads.rules_of)) and county.map:
+            keys.add(county.map)
+    return tuple(sorted(keys))
 
 
 def missing(sources: Path) -> tuple[str, ...]:
@@ -1164,6 +1199,7 @@ def read_lot(
     industrial: IndustrialReach | None = None,
     signals: SignalPoints | None = None,
     widths: Any | None = None,
+    county_map: ClassMap | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -1171,7 +1207,8 @@ def read_lot(
     (every local reading unread where it is missing). ``signals`` are the
     entry's signal map (None: no signal settled); ``widths`` the snapshot's
     pavement widths (:class:`flats.geom.curbs.StreetEdges`; None: no "T"
-    window is measured)."""
+    window is measured); ``county_map`` the map of the entry's
+    ``county_roads`` county (None: every frontage unread there)."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
@@ -1195,57 +1232,16 @@ def read_lot(
         return BLOCKED, "every frontage is a collector or arterial: " + ", ".join(sorted(set(classes)))  # type: ignore[arg-type]
     answers: list[str] = []
     why: list[str] = []
+    county_rules = rules_for(rules.county_roads.rules_of) if rules.county_roads is not None else None
     for i, (chain, cls) in enumerate(zip(chains, classes)):
         if cls is None:
-            answers.append(UNREAD)
-            why.append("may be an industrial street" if i in maybe_industrial else "street class not read")
-            continue
-        if cls in rules.frontage:
-            answers.append(BLOCKED)
-            why.append(f"{cls}: driveways spaced from other driveways")
-            continue
-        if cls in rules.unread:
-            answers.append(UNREAD)
-            why.append(f"{cls}: the code's rule here is not measured")
-            continue
-        if not any(cls in r.on for r in rules.intersections):
-            answers.append(CLEAR)
-            why.append(f"{cls}: no spacing rule")
-            continue
-        if network is None:
-            answers.append(UNREAD)
-            why.append(f"{cls}: no street centrelines")
-            continue
-        length = sum(e.length_ft for e in chain)
-        found = chain_junctions(
-            chain,
-            network,
-            PASS_APRON_FT,
-            rules.strictest_cross(cls) + CURB_RETURN_ALLOWANCE_FT,
-            half_widths,
-        )
-        if found is None:
-            answers.append(UNREAD)
-            why.append(f"{cls}: intersections not read")
-            continue
-        junctions = []
-        for j in found:
-            cross = cross_class(network, j.others, j.point, cmap, rules, industrial)
-            signalized = (
-                signals.settle(j.point)
-                if rules.signals is not None and signals is not None and cross is not None
-                else None
-            )
-            t = rules.t_intersection
-            t_half = (
-                t_top_half(chain, j, network, widths)
-                if t is not None and cls in t.on and cross is not None and cross in t.cross
-                else None
-            )
-            junctions.append((j.station, j.half_width_ft, cross, signalized, t_half))
-        got = chain_answer(length, junctions, cls, rules)
+            got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
+        else:
+            got, said = _chain_reading(chain, cls, network, cmap, rules, half_widths, industrial, signals, widths)
+        if rules.county_roads is not None:
+            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths)
         answers.append(got)
-        why.append(f"{cls}: {got} ({len(junctions)} intersection(s) in reach)")
+        why.append(said)
     text = "; ".join(why)
     if rules.lowest_only is not None and len(chains) >= 2:
         allowed = lowest_frontages(classes, rules.lowest_only)
@@ -1262,6 +1258,102 @@ def read_lot(
     if all(a == BLOCKED for a in answers):
         return BLOCKED, text
     return UNREAD, text
+
+
+def _chain_reading(
+    chain: Sequence[Edge],
+    cls: str,
+    network: StreetNetwork | None,
+    cmap: ClassMap | None,
+    rules: SpacingRules,
+    half_widths: Mapping[str, float] | None,
+    industrial: IndustrialReach | None,
+    signals: SignalPoints | None,
+    widths: Any | None,
+) -> tuple[str, str]:
+    """``(answer, why)`` for one frontage chain whose street reads ``cls``."""
+    if cls in rules.frontage:
+        return BLOCKED, f"{cls}: driveways spaced from other driveways"
+    if cls in rules.unread:
+        return UNREAD, f"{cls}: the code's rule here is not measured"
+    if not any(cls in r.on for r in rules.intersections):
+        return CLEAR, f"{cls}: no spacing rule"
+    if network is None:
+        return UNREAD, f"{cls}: no street centrelines"
+    length = sum(e.length_ft for e in chain)
+    found = chain_junctions(
+        chain,
+        network,
+        PASS_APRON_FT,
+        rules.strictest_cross(cls) + CURB_RETURN_ALLOWANCE_FT,
+        half_widths,
+    )
+    if found is None:
+        return UNREAD, f"{cls}: intersections not read"
+    junctions = []
+    for j in found:
+        cross = cross_class(network, j.others, j.point, cmap, rules, industrial)
+        signalized = (
+            signals.settle(j.point)
+            if rules.signals is not None and signals is not None and cross is not None
+            else None
+        )
+        t = rules.t_intersection
+        t_half = (
+            t_top_half(chain, j, network, widths)
+            if t is not None and cls in t.on and cross is not None and cross in t.cross
+            else None
+        )
+        junctions.append((j.station, j.half_width_ft, cross, signalized, t_half))
+    got = chain_answer(length, junctions, cls, rules)
+    return got, f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
+
+
+#: The stricter of two answers for one frontage: blocked over unread over clear.
+_STRICTNESS = {CLEAR: 0, UNREAD: 1, BLOCKED: 2}
+
+
+def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
+    """True where a line of ``chain`` (off its rounded corners) has a line of
+    the county's inventory map abreast at any sample point: its street is a
+    county road (the map draws county roads only)."""
+    from flats.geom.street_class import _beside, _samples
+
+    corner = corner_pieces(chain)
+    for k, e in enumerate(chain):
+        if e.length_ft < MIN_READ_EDGE_FT or k in corner:
+            continue
+        got = _samples((e.x1, e.y1, e.x2, e.y2))
+        if got is None:
+            continue
+        points, own = got
+        if any(_beside(p, own, county_map)[1] for p in points):
+            return True
+    return False
+
+
+def _with_county_road(
+    chain: Sequence[Edge],
+    got: str,
+    said: str,
+    network: StreetNetwork | None,
+    county_map: ClassMap | None,
+    county_rules: SpacingRules | None,
+    half_widths: Mapping[str, float] | None,
+) -> tuple[str, str]:
+    """One frontage's city answer ``got`` made the stricter of it and the
+    county's, where its street is a county road (:class:`CountyRoads`)."""
+    if county_map is None or county_rules is None:
+        return (BLOCKED if got == BLOCKED else UNREAD), said + "; county road map not read"
+    if not on_county_road(chain, county_map):
+        return got, said
+    # The county class of the road itself, never the undrawn-street reading.
+    cls = chain_class(chain, replace(county_map, unlisted=None), county_rules)
+    if cls is None:
+        return UNREAD, said + "; county road: class not read"
+    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None)
+    worse = c_got if _STRICTNESS[c_got] > _STRICTNESS[got] else got
+    return worse, f"{said}; county road ({county_rules.layer}) {c_said}"
 
 
 def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | None, widths: Any | None) -> float | None:

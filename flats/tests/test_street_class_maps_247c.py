@@ -205,7 +205,11 @@ def _read(layer: str, front_class: str | None, osm: str = "residential") -> tupl
     network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
     reach = ds.industrial_reach(network, [], 60.0)
     rules = ds.rules_for(layer)
-    return ds.read_lot(edges, bearings, network, _map(layer, front, cross, front_class, osm), rules, None, reach)
+    # Canby reads county roads too: here the county's map draws none.
+    county = _county(front, cross, "") if layer == CANBY else None
+    return ds.read_lot(
+        edges, bearings, network, _map(layer, front, cross, front_class, osm), rules, None, reach, None, None, county
+    )
 
 
 def test_a_local_frontage_clears_on_each_map() -> None:
@@ -278,3 +282,66 @@ def test_the_traced_maps_load_from_the_repository_not_the_snapshot(tmp_path: Pat
 def test_load_class_maps_without_the_streets_loads_nothing(tmp_path: Path) -> None:
     specs = {key: ds.spec_of(key) for key in KEYS.values()}
     assert load_class_maps(tmp_path, specs=specs) == ()
+
+
+# --- county roads inside Canby (coordinator 2026-12-05) ----------------------
+
+
+def _county(front: LineString, cross: LineString, cls: str | None):
+    """Clackamas County's inventory map: ``front`` drawn as ``cls`` (a rank
+    of None: drawn, unclassed), or not drawn at all (``cls`` "")."""
+    spec = ds.spec_of("street_class_clackamas")
+    lines = [front] if cls != "" else []
+    ranks = [spec.rank.get(cls or "")] if cls != "" else []
+    return build(
+        ["or/clackamas/_unincorporated"], lines, [""] * len(lines), ["MAIN ST"] * len(lines),
+        [front, cross], ["MAIN ST", "OAK ST"], [1500, 1400], ranks,
+        unlisted=0, key="street_class_clackamas", access=False,
+    )
+
+
+def _read_canby(front_class: str, county_class: str | None, county: bool = True) -> tuple[str, str]:
+    front, cross = _roads(400.0)
+    edges, bearings = _midblock(400.0)
+    network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
+    reach = ds.industrial_reach(network, [], 60.0)
+    city = _map(CANBY, front, cross, front_class)
+    return ds.read_lot(
+        edges, bearings, network, city, ds.rules_for(CANBY), None, reach, None, None,
+        _county(front, cross, county_class) if county else None,
+    )
+
+
+def test_canby_reads_county_roads_by_the_county_standards_too() -> None:
+    canby = ds.rules_for(CANBY)
+    assert canby.county_roads is not None and canby.county_roads.rules_of == "or/clackamas/_unincorporated"
+    assert "street_class_clackamas" in ds.wanted_maps()
+    text = _text(canby.county_roads.quote)
+    assert "under the jurisdiction of Clackamas" in text.replace("u nder", "under")
+    assert "New driveways to a right-of-way under County jurisdiction" in _text(canby.county_roads.quote_also)
+
+
+def test_a_county_collector_the_city_reads_quieter_is_blocked() -> None:
+    # Figure 18 draws it a Neighborhood Route (local: 400 ft clears the
+    # city's 50 ft), but the county classes its road a Collector: Table
+    # 2-1's 150 ft between accesses, which no map holds -- the stricter.
+    assert _read_canby("Neighborhood Route", "")[0] == ds.CLEAR
+    answer, why = _read_canby("Neighborhood Route", "COLLECTOR")
+    assert answer == ds.BLOCKED, why
+    assert "county road" in why
+
+
+def test_a_county_local_road_keeps_the_city_answer() -> None:
+    answer, why = _read_canby("Neighborhood Route", "LOCAL")
+    assert answer == ds.CLEAR, why
+    # The city's busier reading still governs where the county's is quieter.
+    assert _read_canby("Collector", "LOCAL")[0] == ds.BLOCKED
+
+
+def test_a_county_road_unclassed_or_unmapped_is_unread() -> None:
+    answer, why = _read_canby("Neighborhood Route", None)
+    assert answer == ds.UNREAD and "class not read" in why
+    answer, why = _read_canby("Neighborhood Route", "LOCAL", county=False)
+    assert answer == ds.UNREAD and "county road map not read" in why
+    # A city answer already blocked stays blocked.
+    assert _read_canby("Arterial", "LOCAL", county=False)[0] == ds.BLOCKED

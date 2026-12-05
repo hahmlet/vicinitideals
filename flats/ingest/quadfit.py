@@ -4179,12 +4179,21 @@ def with_driveway_spacing(
             industrial.get(_layer_id(row)),
             signals.get(spacing.signals.map) if spacing.signals is not None else None,
             widths,
+            _county_road_map(spacing, rules, maps),
         )
         if maps.get(spacing.map or "") is None and spacing.map:
             why = f"no {spacing.map} map in the snapshot; " + why
         row["driveway_spacing"] = answer
         row["driveway_spacing_why"] = why
     return len(reached)
+
+
+def _county_road_map(spacing: Any, rules: Mapping[str, Any], maps: Mapping[str, Any]) -> Any:
+    """The county map an entry's ``county_roads`` reads (Canby), or None."""
+    if spacing.county_roads is None:
+        return None
+    county = rules.get(spacing.county_roads.rules_of)
+    return maps.get(county.map or "") if county is not None else None
 
 
 @functools.lru_cache(maxsize=1)

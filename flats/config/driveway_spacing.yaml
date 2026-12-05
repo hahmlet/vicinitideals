@@ -78,6 +78,9 @@
 # street may sit at the top of a "T" with a `cross` street, inside the stem's
 # pavement prolonged, in place of that intersection's separation; taken
 # only where every condition is measured (driveway_spacing.t_top_half).
+# `county_roads` (Canby): a county road inside the city is read by the
+# county entry `rules_of` too (its map and rules), and a frontage on one
+# takes the stricter answer of the two (blocked over unread over clear).
 # `unlisted_default` (Portland): the code's own class for every street its
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
@@ -893,6 +896,24 @@ jurisdictions:
       Collector: collector
       Arterial: arterial
     unlisted: local
+    # COUNTY ROADS IN CANBY (coordinator 2026-12-05, FOLLOWUPS 247(c)). A
+    # county road inside the city is still a right-of-way "under the
+    # jurisdiction of Clackamas County", to which the Roadway Standards
+    # apply (110 c), roadway.110 L6-L8); a new driveway onto one needs the
+    # county's Entrance Permit (130.4.2 a), roadway.130 L3-L6), and an
+    # access subject to the Entrance Permit Matrix keeps Table 2-1's spacing
+    # (220.3, roadway.220 L25-L26). Where the county's inventory map (county
+    # roads only) draws a frontage's street, the frontage is also read by
+    # the county entry's rules off that map -- Collector 150 ft, Minor
+    # Arterial 250 ft (barred), 100 ft from an arterial for a local or
+    # connector -- and takes the stricter answer; drawn but unclassed is
+    # unread. Which county roads the city has taken over is not held: every
+    # road the inventory draws is read as the county's.
+    county_roads:
+      rules_of: or/clackamas/_unincorporated
+      cite: Clackamas County Roadway Standards 110 c), the Standards apply to all improvements in right-of-ways under the jurisdiction of Clackamas County; 130.4.2 a), an Entrance Permit for new driveways to a right-of-way under County jurisdiction; 220.3 and Table 2-1, minimum access spacing
+      quote: or/clackamas/_unincorporated/roadway.110.txt#L6-L8
+      quote_also: or/clackamas/_unincorporated/roadway.130.txt#L3-L6
     industrial_streets:
       zoning: zoning_canby
       city_field: CITY
