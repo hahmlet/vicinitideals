@@ -43,6 +43,18 @@ FYI, coordinator calls from the rel16 move read (12-04, lane clack-assumed-yello
 
 Answered 12-04: Cedar Mill 98 ft plan width governs (Steph, rulings.yaml 2026-12-04-cedar-mill-asc12-98ft, rel17).
 
+9. **West Linn neighbour access strips (cov-clack-a 4d092236e):** West Linn measures lot area without any strip that
+   carries a neighbour's access across the lot, and we have no map of those strips. Hold every West Linn lot for a
+   closer look in case one crosses it (nearly every West Linn green goes yellow), or not (built: not held)? A data
+   scout is looking for a public easement layer first.
+
+10. **Clackamas "LUZ" mark (cov-clack-a):** some unincorporated Clackamas lots carry "LUZ" on the county zoning map
+   and the code never explains it. Hold such lots? Built: nothing (every such lot is already yellow or red). Scout
+   checking what it means.
+
+FYI, coordinator calls from cov-clack-a (12-05): West Linn curb cut 5 ft + 5 ft wing from the side line, a miss is
+YELLOW never RED; West Linn driveway line of sight ("should", no figure) ruled out.
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
