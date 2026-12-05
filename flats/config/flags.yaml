@@ -4043,7 +4043,7 @@ types:
   # One per gate the normalize stage closes (flats.ingest.normalize.GATES)
   # and one for a lot that passed every gate and still has no measurement.
   JURISDICTION-OFF:
-    description: "The lot's jurisdiction is switched off in the rules (Lake Oswego, HUMAN_TODO 16)"
+    description: "The lot's city is switched off in the rules; the flag's note says why (Maywood Park, Rivergrove, Johnson City: flats/config/unscreened.yaml)"
     kind: categorical
     risk: possible
     severity: 8
@@ -4058,7 +4058,7 @@ types:
     approved_on: null
     raised_from: [JURISDICTION_OFF]
   LOT-OUTSIDE-UGB:
-    description: "The lot lies outside the urban growth boundary, where the screen does not measure"
+    description: "The lot lies outside the urban growth boundary, where the screen does not measure (superseded 2026-12-05 by OUTSIDE-UGB; kept so results stored before the next full re-screen still read)"
     kind: categorical
     risk: likely
     severity: 9
@@ -4072,6 +4072,70 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [OUTSIDE_UGB]
+  # Steph 2026-12-05 (chat): outside the UGB red, period; Lake Oswego red;
+  # the small unencoded cities yellow, each with why. Raised by
+  # flats.ingest.assign from flats/config/unscreened.yaml; the reason in
+  # words, the ruling id and the citation ride on the flag's source.
+  OUTSIDE-UGB:
+    description: "Outside the urban growth boundary: state middle-housing and affordability rules do not apply (ORS 197A.420(4)(a)(B)), so the lot is red and not screened (Steph 2026-12-05)"
+    kind: categorical
+    risk: near_certain
+    severity: 10
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "None while the ruling stands: Steph 2026-12-05, rulings.yaml 2026-12-05-outside-ugb-red"
+    priority: parked
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OUTSIDE_UGB]
+  LAKE-OSWEGO-SWITCHED-OFF:
+    description: "Lake Oswego is switched off and red: the Mountain Park planned development's 1968 covenants, design review and litigation risk make building by right practically unbankable (owner decision 2026-07-24; red by Steph's ruling 2026-12-05)"
+    kind: categorical
+    risk: near_certain
+    severity: 10
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "Steph decides whether to switch the city back on (HUMAN_TODO 16); rulings.yaml 2026-12-05-lake-oswego-red"
+    priority: parked
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [JURISDICTION_OFF]
+  CITY-CODE-NOT-HELD:
+    description: "The lot's city is not encoded yet: chapters of its code wait on a person saving them (Forest Grove HUMAN_TODO 28, Molalla HUMAN_TODO 29)"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "Save the chapters the HUMAN_TODO item lists; the agent reads and encodes them"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [JURISDICTION_NOT_ENCODED]
+  CITY-FOURPLEX-NOT-REQUIRED:
+    description: "The lot's city is not encoded: outside Metro and under 25,000 people, the state does not require it to allow a fourplex (ORS 197A.420; HUMAN_TODO 25D)"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "Read the city's own code for a four-unit building, if Steph wants the city encoded"
+    priority: parked
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [JURISDICTION_NOT_ENCODED]
   ZONE-MISSING:
     description: "The zoning layer gives this lot no zone at all"
     kind: categorical

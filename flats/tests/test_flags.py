@@ -506,6 +506,10 @@ def test_an_unmeasured_lot_carries_its_gate_as_a_flag(gate: str) -> None:
     row = az.synthetic_row(_lot(zone=None if gate == "NO_ZONE" else "R5"), "pod56x36", gate)
     (f,) = json.loads(row["flags"])
     assert f["code"] == az.GATE_FLAG[gate] and f["by"] == gate
+    if gate == "OUTSIDE_UGB":
+        # Red by ruling, with its bind (Steph 2026-12-05; test_unscreened.py).
+        assert [b["check"] for b in json.loads(row["binds"])] == ["outside_ugb"] and row["colour"] == "red"
+        return
     assert row["binds"] == ""
     assert row["colour"] == "yellow"
 

@@ -32,8 +32,9 @@ This stage builds the lot table from the snapshot's taxlot file, one row per
   it does not have, or ``None`` when nothing here stands in the way:
   ``JURISDICTION_NOT_ENCODED``, ``JURISDICTION_OFF`` (a layer with
   ``eligible: false`` or switched off in the registry -- Lake Oswego, HUMAN_TODO
-  16), ``OUTSIDE_UGB`` (unincorporated county land beyond the Metro boundary,
-  the same rule quadfit's rules apply), ``NO_ZONE`` (no zoning polygon covers
+  16), ``OUTSIDE_UGB`` (beyond the Metro boundary, which beats city limits
+  except in the cities outside the Metro district that keep their own --
+  ``flats/config/unscreened.yaml`` ``own_ugb``; Steph 2026-12-05), ``NO_ZONE`` (no zoning polygon covers
   the lot), ``ZONE_NOT_ENCODED`` (a code never ruled on), ``ZONE_POCKET``,
   ``ZONE_UNENCODABLE``, ``ZONE_TO_READ`` (a ruled code, by its outcome). The
   assign stage turns a gate into an ``unknown`` result with that reason.
@@ -335,17 +336,28 @@ def gate_for(
     zone_raw: str | None,
     zone: str | None,
     ruling: str | None = None,
+    ugb_governs: bool | None = None,
 ) -> str | None:
     """Why the screen cannot answer for this lot, or None.
 
     ``ruling`` is :func:`ruling_for`'s answer for the map's code: a ruled code
     gates on its outcome, a code nobody ruled on gates ``ZONE_NOT_ENCODED``.
+
+    ``ugb_governs`` says whether the growth boundary read for ``inside_ugb``
+    is this lot's own (:meth:`flats.ingest.unscreened.Unscreened.ugb_governs`:
+    Metro's, everywhere but the cities outside the Metro district). Where it
+    governs, outside it comes first and beats city limits, a switched-off
+    city and an unencoded one alike (Steph 2026-12-05: "red with a flag for
+    outside UGB, period"). ``None`` keeps the rule from before that ruling:
+    only unincorporated county land is called outside.
     """
+    if ugb_governs is not None and ugb_governs and not inside_ugb:
+        return "OUTSIDE_UGB"
     if layer is None:
         return "JURISDICTION_NOT_ENCODED"
     if not layer.eligible or not on:
         return "JURISDICTION_OFF"
-    if layer.kind == "unincorporated" and not inside_ugb:
+    if ugb_governs is None and layer.kind == "unincorporated" and not inside_ugb:
         return "OUTSIDE_UGB"
     if zone_raw is None:
         return "NO_ZONE"
@@ -573,6 +585,14 @@ def normalize(
             inside[li] = True
     for row, flag in zip(lots, inside):
         row["inside_ugb"] = bool(flag)
+    # The boundary beats city limits only when it was read: without it every
+    # lot reads outside, and only the county's own land is gated, as before.
+    from flats.ingest.unscreened import load as load_unscreened
+
+    unscreened = load_unscreened()
+    boundary_read = bool(inside.any())
+    if not boundary_read:
+        say("growth boundary: not read -- only unincorporated land is gated outside it")
 
     # 5b. A pocket whose label names no district: the other layer's map says,
     # and where it prints nothing on the lot, the ruling's by-hand reading of
@@ -629,6 +649,7 @@ def normalize(
             zone_raw=row["zone_raw"],
             zone=zone,
             ruling=ruling,
+            ugb_governs=unscreened.ugb_governs(row["juris_city"]) if boundary_read else None,
         )
         pocket = pocket_of(layer, code) if row["gate"] == "ZONE_POCKET" else None
         if pocket is not None:
@@ -643,6 +664,7 @@ def normalize(
                     inside_ugb=row["inside_ugb"],
                     zone_raw=row["zone_raw"],
                     zone=held,
+                    ugb_governs=unscreened.ugb_governs(row["juris_city"]) if boundary_read else None,
                 )
                 ruling = None
         if row["gate"] == "ZONE_NOT_ENCODED" and code is not None:
