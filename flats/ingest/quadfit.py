@@ -3254,6 +3254,9 @@ def lot_from_row(
         avg_lot_width_bounds=lot_dim_bounds(row)[1],
         lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
+        geometry_why=row["tier_why"]
+        if tier is Tier.irregular and isinstance(row.get("tier_why"), str)
+        else "",
         # s5 recorded its cut under s4's own class letter, so the key is s4's
         # reading of the rear line, not the registry's stricter one.
         envelope_rear_ft=carved_rear_ft(row, s4_alley),

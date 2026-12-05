@@ -88,6 +88,128 @@ def test_flag_lot_tier_c():
     assert r["tier"] == "C"
 
 
+def test_a_flag_lot_says_why_it_is_tier_c():
+    lot = Polygon([
+        (0, 60), (34, 60), (34, 0), (46, 0), (46, 60), (80, 60), (80, 140), (0, 140)
+    ])
+    r = _classify(lot, [LineString([(-60, -30), (160, -30)])])
+    assert r["tier"] == "C" and "concave outline" in r["tier_why"]
+    square, streets = _square_lot()
+    assert _classify(square, streets)["tier_why"] == ""
+
+
+def _rounded_block(radius=40.0, chords=12):
+    """A 200 x 150 ft block, a street on all four sides, each corner rounded
+    on ``radius`` and drawn as ``chords`` chords -- the curb return the
+    county digitises as a fan of short segments."""
+    pts = []
+    for cx, cy, a0 in ((200 - radius, radius, -90), (200 - radius, 150 - radius, 0),
+                       (radius, 150 - radius, 90), (radius, radius, 180)):
+        for i in range(chords + 1):
+            a = math.radians(a0 + 90.0 * i / chords)
+            pts.append((cx + radius * math.cos(a), cy + radius * math.sin(a)))
+    streets = [LineString([(-60, -30), (260, -30)]), LineString([(230, -60), (230, 210)]),
+               LineString([(-60, 180), (260, 180)]), LineString([(-30, -60), (-30, 210)])]
+    return Polygon(pts), streets
+
+
+def test_rounded_corners_drawn_as_many_chords_read_as_four_lot_lines():
+    """holds-outlines (2026-12-05): a lot is tier C past `MAX_EDGES_REGULAR`
+    SEGMENTS, and a curb return digitised as a fan of chords is a dozen of
+    them where a person sees a rounded corner. Read as lot lines the block
+    has four, the segments' street directions are the lines', and it keeps
+    tier B -- two street directions -- with no reason to be held."""
+    from s4_edges import MAX_EDGES_REGULAR, read_as_lines
+
+    lot, streets = _rounded_block()
+    r = _classify(lot, streets)
+    assert len(r["edges"]) > MAX_EDGES_REGULAR
+    assert r["tier"] == "B" and r["tier_why"] == ""
+    reads, why, lines = read_as_lines(r["edges"])
+    assert reads and lines == 4, why
+
+
+def test_twelve_real_lot_lines_stay_tier_c_and_say_so():
+    """A dodecagon is twelve lot lines however it is read: still tier C, the
+    reason on record."""
+    pts = [(100 + 70 * math.cos(math.radians(15 + 30 * i)),
+            100 + 70 * math.sin(math.radians(15 + 30 * i))) for i in range(12)]
+    r = _classify(Polygon(pts), [LineString([(-60, 0), (260, 0)])])
+    assert r["tier"] == "C"
+    assert r["tier_why"] == "12 boundary segments: 12 lot lines, more than 10"
+
+
+def test_a_line_the_segments_class_two_ways_is_not_read():
+    """Nothing is reclassed: where one lot line's ordinary segments carry a
+    class its chord does not give it, the lot is not read."""
+    from s4_edges import read_as_lines
+
+    # A 100 x 150 lot on a street to the south; its east side line drawn as
+    # three segments, the middle one wrongly classed rear.
+    classed = [
+        [0, 0, 100, 0, "F"],
+        [100, 0, 100, 50, "S"],
+        [100, 50, 100.5, 100, "R"],
+        [100.5, 100, 100, 150, "S"],
+        [100, 150, 0, 150, "R"],
+        [0, 150, 0, 0, "S"],
+    ]
+    reads, why, lines = read_as_lines(classed)
+    assert not reads and lines == 4
+    assert why == "its segments class a lot line differently from the line"
+    fixed = [c[:4] + ["S" if c[4] == "R" and c[1] == 50 else c[4]] for c in classed]
+    assert read_as_lines(fixed)[0]
+
+
+def test_a_rear_line_too_close_to_call_is_not_read():
+    """A line within `READ_MARGIN_DEG` of the rear/side cut-off is neither."""
+    from s4_edges import read_as_lines
+
+    tilt = math.radians(31.0)
+    classed = [
+        [0, 0, 100, 0, "F"],
+        [100, 0, 100, 150, "S"],
+        [100, 150, 100 - 100 * math.cos(tilt), 150 + 100 * math.sin(tilt), "S"],
+        [100 - 100 * math.cos(tilt), 150 + 100 * math.sin(tilt), 0, 0, "S"],
+    ]
+    reads, why, _lines = read_as_lines(classed)
+    assert not reads and why == "a lot line too close to call rear or side"
+
+
+def test_a_lot_whose_back_reads_only_as_sides_is_not_read():
+    """A peaked back (two lines 45 degrees off the street) leaves no rear
+    line, so per-line strips would set no rear setback: the lot stays C."""
+    from s4_edges import read_as_lines
+
+    classed = [
+        [0, 0, 100, 0, "F"],
+        [100, 0, 100, 100, "S"],
+        [100, 100, 50, 150, "S"],
+        [50, 150, 0, 100, "S"],
+        [0, 100, 0, 0, "S"],
+    ]
+    reads, why, _lines = read_as_lines(classed)
+    assert not reads and why == "no rear lot line"
+    squared = classed[:2] + [[100, 100, 0, 100, "R"], classed[4]]
+    assert read_as_lines(squared)[0]
+
+
+def test_a_lot_read_as_lines_is_read_again_without_its_dropped_streets():
+    """`without_streets` keeps a lot `read_as_lines` let out of tier C only
+    where the lines still read on the classes the streets left give it."""
+    from s4_edges import read_as_lines, without_streets
+
+    lot, streets = _rounded_block()
+    r = _classify(lot, streets)
+    south = {i for i, e in enumerate(r["edges"]) if e[4] == "F" and max(e[1], e[3]) < 1.0}
+    keep_south = {i for i, e in enumerate(r["edges"]) if e[4] == "F"} - south
+    alt = without_streets(r, keep_south)
+    assert alt["tier"] in ("A", "C")
+    assert (alt["tier"] == "A") == read_as_lines(alt["edges"])[0]
+    if alt["tier"] == "C":
+        assert alt["tier_why"].endswith(read_as_lines(alt["edges"])[1])
+
+
 def test_landlocked_tier_d():
     lot = Polygon([(0, 0), (100, 0), (100, 100), (0, 100)])
     streets = [LineString([(-60, -500), (160, -500)])]

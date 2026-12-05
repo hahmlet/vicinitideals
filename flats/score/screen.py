@@ -1446,6 +1446,12 @@ class LotFacts:
     #: The same for the depth, over every street of such a corner lot.
     lot_depth_bounds: tuple[float, float] | None = None
     geometry: GeometryTier = GeometryTier.clean
+    #: Why the outline is :attr:`GeometryTier.irregular`, in words: quadfit
+    #: s4's ``tier_why`` (a concave outline, a flag lot's pole, or more
+    #: boundary segments than read as lot lines). It rides on the
+    #: GEOM-UNREADABLE flag as its source so a reviewer sees which; empty
+    #: where s4 recorded none.
+    geometry_why: str = ""
     #: The rear setback the envelope was CUT with, in feet, when the envelope
     #: came from somewhere other than these rules -- quadfit's s5 carves the
     #: unconditioned number from its own zone table, and the screen resolves
@@ -4940,7 +4946,7 @@ def screen(
             flags=_flagged(
                 rules,
                 design,
-                [("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, {})]
+                [("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, {"source": "no lot area"})]
                 + [("SOLAR-SHADE", w, {}) for w in warned if w == SOLAR_SHADE],
             ),
         )
@@ -6464,7 +6470,7 @@ def _account(
     if lot.landlocked:
         flag("ACCESS-NO-FRONTAGE", NO_FRONTAGE)
     if lot.geometry is GeometryTier.irregular:
-        flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE)
+        flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, source=lot.geometry_why)
     if lot.street_unconfirmed:
         flag("ACCESS-STREET-UNCONFIRMED", STREET_UNCONFIRMED)
     if any(
