@@ -333,6 +333,10 @@ def _bind_checks() -> tuple[set[str], list[str]]:
                         continue
                 where = next((f.name for f in chain(call)), "<module>")
                 loose.append(f"{path.relative_to(FLATS).as_posix()}:{where}({ast.unparse(arg)})")
+    # The unscreened gates' binds are named in config, not in code (rel17 coverage pack, 2026-12-05).
+    from flats.ingest.unscreened import load as load_unscreened
+
+    names |= {p.bind for _k, p in load_unscreened().plans() if p.bind}
     return names, sorted(set(loose))
 
 
@@ -347,6 +351,9 @@ _LOOSE = {
     # The flag plan turns every failed CheckResult into a bind under the
     # check's own name: the names are the ones found above.
     "score/screen.py:_account(c.check)",
+    # An unscreened gate's red answer binds under the name flats/config/unscreened.yaml
+    # gives it (unscreened-colours, Steph 2026-12-05); _bind_checks adds those names.
+    "ingest/assign.py:_gate_plan(str(plan.bind))",
 }
 
 
