@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from functools import lru_cache
 
 import pytest
 import shapely
@@ -64,9 +65,44 @@ FILES = {
 POD = ("multi_story", "attached_wall")
 
 
+@lru_cache(maxsize=1)
+def _all_layers() -> dict:
+    return load_rules()
+
+
+@lru_cache(maxsize=1)
+def _ruleset() -> RuleSet:
+    return RuleSet(_all_layers())
+
+
+@lru_cache(maxsize=1)
+def _trusted_layers() -> dict:
+    return load_trusted(strict=False).rules.layers
+
+
+@lru_cache(maxsize=None)
+def _area(path: str):
+    return load_area(path)
+
+
+@lru_cache(maxsize=1)
+def _catalog_design():
+    return load_catalog().latest("pod56x36")
+
+
+@lru_cache(maxsize=1)
+def _slack_policy():
+    return slack.load_policy()
+
+
+@lru_cache(maxsize=1)
+def _relief_policy():
+    return relief.load_policy()
+
+
 @pytest.fixture(scope="module")
 def portland():
-    return load_rules()[PORTLAND]
+    return _all_layers()[PORTLAND]
 
 
 @pytest.fixture(scope="module")
@@ -119,7 +155,7 @@ def test_the_cap_and_the_holds_sit_where_the_code_puts_them(portland) -> None:
 
 
 def test_no_other_layer_carries_the_facts() -> None:
-    for jid, layer in load_rules().items():
+    for jid, layer in _all_layers().items():
         if jid == PORTLAND:
             continue
         held = list(layer.defaults.values()) + [v for z in layer.zones.values() for v in z.values.values()]
@@ -129,7 +165,7 @@ def test_no_other_layer_carries_the_facts() -> None:
 
 
 def test_r5_resolves_both_holds() -> None:
-    res = RuleSet(load_rules()).resolve(PORTLAND, "R5", POD)
+    res = _ruleset().resolve(PORTLAND, "R5", POD)
     assert {UNMEASURED, SETBACK} <= res.unencoded
 
 
@@ -156,6 +192,7 @@ def test_the_tracing_is_in_quadfits_coordinates(fact: str) -> None:
     assert data["source"]["quote"].startswith("or/multnomah/portland/33.5")
 
 
+@lru_cache(maxsize=None)
 def _subdistrict(name: str):
     from flats.rules import loader
 
@@ -172,7 +209,7 @@ def _subdistrict(name: str):
 
 def _held():
     """Every lot either Johnson Creek hold reaches, on the townhouse form."""
-    return load_area(FILES[UNMEASURED]).union(load_area(FILES[LAND]))
+    return _area(FILES[UNMEASURED]).union(_area(FILES[LAND]))
 
 
 @pytest.mark.parametrize("name", ["SOUTH", "FLOOD RISK"])
@@ -189,7 +226,7 @@ def test_the_lots_only_land_division_reaches_left_the_corridor_tracing() -> None
     # and stays held on either form; the lots only South or the Flood Risk
     # Area reach (most of the land-division tracing) left the corridor one,
     # which keeps the Springwater lots (about half its area).
-    one, two = load_area(FILES[UNMEASURED]), load_area(FILES[LAND])
+    one, two = _area(FILES[UNMEASURED]), _area(FILES[LAND])
     assert two.difference(one).area > 0.7 * two.area
     assert one.difference(two).area > 0.3 * one.area
 
@@ -214,19 +251,19 @@ def test_the_corridor_is_the_citys_own_parcel() -> None:
     assert "Parks_Misc/MapServer/2" in data["source"]["url"]
     (feature,) = data["features"]
     assert feature["properties"]["NAME"] == "Springwater Corridor"
-    assert 250 < load_area(CORRIDOR).area / 43_560 < 280
+    assert 250 < _area(CORRIDOR).area / 43_560 < 280
 
 
 def test_every_corridor_hold_lies_against_the_corridor() -> None:
     # Held: lots that abut the parcel, lots within 25 ft of it, and its own.
-    corridor, held = load_area(CORRIDOR), load_area(FILES[UNMEASURED])
+    corridor, held = _area(CORRIDOR), _area(FILES[UNMEASURED])
     reach = corridor.buffer(26)
     for piece in getattr(held, "geoms", [held]):
         assert piece.intersects(reach), piece.representative_point()
 
 
 def test_a_land_division_lot_away_from_the_corridor_holds_one_form() -> None:
-    far = load_area(FILES[LAND]).difference(load_area(CORRIDOR).buffer(1_000)).buffer(-10)
+    far = _area(FILES[LAND]).difference(_area(CORRIDOR).buffer(1_000)).buffer(-10)
     piece = max(getattr(far, "geoms", [far]), key=lambda g: g.area)
     facts = _facts("R5", piece.representative_point().buffer(5))
     assert facts[LAND] is True
@@ -236,7 +273,7 @@ def test_a_land_division_lot_away_from_the_corridor_holds_one_form() -> None:
 def _tree_only():
     """Where only 33.537.125 reached: the cap's flood-hazard lots outside
     South, the Flood Risk Area and the corridor reach."""
-    cap, held = load_area(FILES[IMPERVIOUS]), _held()
+    cap, held = _area(FILES[IMPERVIOUS]), _held()
     reach = shapely.union_all([_subdistrict("SOUTH"), _subdistrict("FLOOD RISK")]).buffer(5)
     return cap.difference(held).difference(reach)
 
@@ -247,7 +284,7 @@ def test_trees_alone_no_longer_hold_a_lot() -> None:
     gone = _tree_only()
     assert gone.area / 43_560 > 300
     # What is left of the hold is the three other reaches, not a new one.
-    held, cap = _held(), load_area(FILES[IMPERVIOUS])
+    held, cap = _held(), _area(FILES[IMPERVIOUS])
     assert held.area < cap.union(_subdistrict("FLOOD RISK")).area + 2_000 * 43_560
 
 
@@ -295,19 +332,21 @@ def test_the_held_reason_names_no_trees() -> None:
 
 
 def test_the_two_districts_are_the_two_outlines() -> None:
-    area = load_area(FILES[SETBACK])
+    area = _area(FILES[SETBACK])
     acres = area.area / 43_560
     assert 600 < acres < 1_500
 
 
 def _facts(zone: str, lot) -> dict:
-    layers = load_trusted(strict=False).rules.layers
-    return observed_facts(row(jurisdiction="portland", zone=zone, lot_wkb=shapely.to_wkb(lot)), layers)
+    return observed_facts(
+        row(jurisdiction="portland", zone=zone, lot_wkb=shapely.to_wkb(lot)),
+        _trusted_layers(),
+    )
 
 
 @pytest.mark.parametrize("fact", FACTS)
 def test_a_lot_inside_reads_true_and_one_far_away_false(fact: str) -> None:
-    area = load_area(FILES[fact])
+    area = _area(FILES[fact])
     inside = max(getattr(area, "geoms", [area]), key=lambda g: g.area).representative_point().buffer(5)
     minx, miny, _, _ = area.bounds
     outside = box(minx - 3000, miny - 3000, minx - 2900, miny - 2900)
@@ -316,7 +355,7 @@ def test_a_lot_inside_reads_true_and_one_far_away_false(fact: str) -> None:
 
 
 def test_a_zone_the_rule_does_not_reach_is_not_asked() -> None:
-    area = load_area(FILES[SETBACK])
+    area = _area(FILES[SETBACK])
     inside = area.representative_point().buffer(5)
     assert SETBACK not in _facts("R2.5", inside)
 
@@ -361,10 +400,10 @@ def _lot(corpus, w: float = 100.0, d: float = 200.0):
 def _screened(corpus, lot):
     (s,) = screen_lot(
         lot,
-        [load_catalog().latest("pod56x36")],
+        [_catalog_design()],
         rules=corpus,
-        policy=slack.load_policy(),
-        relief=relief.load_policy(),
+        policy=_slack_policy(),
+        relief=_relief_policy(),
         step_deg=30.0,
     )
     return s
