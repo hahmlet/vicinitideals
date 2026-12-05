@@ -102,6 +102,22 @@ Width forms
     widest rectangle that fits -- a number the zone's standard can still be
     compared against, obtained the way the city obtains it.
 
+``band_least`` and ``band_most``
+    Not one line but the two ends of every line a code leaves open. Cornelius
+    CMC 18.195.120: "the horizontal distance between the side lot lines,
+    ordinarily measured parallel to the front lot line" -- parallel to the
+    front, and nowhere said along the depth. Washington County NMU and CCMU
+    print an "average lot width" (85 ft) that CDC 106 never defines, and an
+    average of widths cannot be less than the least of them nor more than
+    the most. So the lot is cut by lines parallel to the front, from the top
+    of the front lot line (and any corner arc beside it) up, every line whose
+    two ends both stand on side lot lines counts, and the narrowest and the
+    widest are kept. FLATS passes the
+    row only where the narrowest clears it and fails it only where the widest
+    misses; between the two the answer is the reading's, and the lot is held
+    (holds-lotdims, 2026-12-05). Refused where the lot has no rear lot line
+    opposite the front (a triangle), since the band then has no end.
+
 Depth forms
 -----------
 
@@ -156,6 +172,20 @@ Front lot line rules
         line is determined by the orientation necessary to achieve minimum
         required lot depth. If lot depth may be met in both directions, then
         the applicant may determine which lot line is the front lot line."
+
+``every``
+    The city names a front for some purposes and not for this one, or names
+    every street a front, and the measurement is defined from "the" front:
+    Tualatin TDC 31.060's corner-lot width ("the horizontal distance between
+    the front lot line and a side lot line") and Sherwood SZCDC 16.10.020
+    ("there shall be as many front lines as there are street frontages",
+    the same corner-lot width sentence). A lot with one street-facing
+    direction is measured as usual. A corner lot is not given a front: it is
+    measured facing every street, :func:`pick` returns nothing, and
+    :func:`bounds` carries the least and the most of each dimension across
+    the fronts, so FLATS passes it only where it conforms facing every
+    street and fails it only where it fails facing every one (holds-lotdims,
+    2026-12-05).
 
 ``None``
     The city does not say. The measurement is then taken only on a lot with one
@@ -243,6 +273,16 @@ from dataclasses import dataclass
 #: of two sides that do not face each other leaves the polygon.
 _INSIDE_TOL_FT = 0.5
 
+#: How far a lot line s4 hands over can stand off the parcel's true boundary.
+#: s4 simplifies each ring at ``simplify_tolerance_ft`` (``common.Defaults``,
+#: 1.5 ft) before it cuts edges, so a side lot line with a two-foot jog half
+#: way along arrives as one straight edge whose midpoint is a foot outside the
+#: lot. Tested at half a foot, the join of two such midpoints "left the
+#: parcel" and a 55 by 179 ft Portland rectangle went unmeasured
+#: (holds-lotdims, 2026-12-05). Containment is tested at this tolerance and
+#: the width is then read on the parcel itself, never on the simplified line.
+_EDGE_TOL_FT = 1.5
+
 #: A side line shorter than this against its opposite number is a chamfered
 #: corner or a jog, not a principal side lot line.
 _PRINCIPAL_RATIO = 0.40
@@ -283,6 +323,16 @@ _OPPOSITE_TOL_DEG = 30.0
 #: street frontage "from the corner radius end point to the property corner"
 #: (4.0130 note 10), which is the same reading.
 _CLIP_MAX_FT = 45.0
+
+#: The band forms (:func:`band_widths_ft`) throw a line across the lot at
+#: least this often, so a neck in a side lot line taller than this is seen.
+#: Two feet is close to s4's 1.5 ft simplify tolerance, finer than which the
+#: polygon cannot tell anyway.
+_BAND_STEP_FT = 2.0
+
+#: Fewer lines than this standing on side lot lines at both ends is not a
+#: band but a sliver, and the lot is left unmeasured.
+_BAND_MIN_ROWS = 5
 
 #: The narrowest lot any city here has on the ground: Portland's 25 ft
 #: plats. A street-facing run at least this long may be a front; nothing
@@ -340,11 +390,12 @@ WIDTH_MEASURES = frozenset({
     "side_midpoints", "midway_front_rear", "center_parallel",
     "building_line", "mean_width", "setback_rectangle",
     "front_line", "setback_lines_mean",
+    "band_least", "band_most",
 })
 
 DEPTH_MEASURES = frozenset({"midpoints", "average", "mid_width"})
 
-FRONT_RULES = frozenset({"narrowest", "applicant_choice"})
+FRONT_RULES = frozenset({"narrowest", "applicant_choice", "every"})
 
 #: A dimension is only taken on a lot whose shape the screen trusts. Tier C is
 #: the irregular/flag pile, where "the two principal opposite side lot lines"
@@ -1179,22 +1230,39 @@ def side_midpoints_width_ft(geom, edges, front=None) -> float | None:
     sides = sorted(candidates, key=_length, reverse=True)
     if len(sides) < 2:
         return None
-    inside = geom.buffer(_INSIDE_TOL_FT)
     longest = _length(sides[0])
-    best = None
     # Only the principal sides are candidates, and among those the longest pair
     # that actually faces each other. Pairs are few -- a lot with more than a
     # handful of side lines is tier C and never reaches here.
     principal = [e for e in sides[:6] if _length(e) >= _PRINCIPAL_RATIO * longest]
-    for i in range(len(principal)):
-        for j in range(i + 1, len(principal)):
-            a, b = _midpoint(principal[i]), _midpoint(principal[j])
-            join = LineString([a, b])
-            if join.length <= 0 or not shapely.covers(inside, join):
-                continue
-            weight = _length(principal[i]) + _length(principal[j])
-            if best is None or weight > best[0]:
-                best = (weight, join.length)
+
+    def best_pair(tol_ft: float):
+        inside = geom.buffer(tol_ft)
+        best = None
+        for i in range(len(principal)):
+            for j in range(i + 1, len(principal)):
+                a, b = _midpoint(principal[i]), _midpoint(principal[j])
+                join = LineString([a, b])
+                if join.length <= 0 or not shapely.covers(inside, join):
+                    continue
+                # What is measured is the part of the join on the parcel
+                # itself, so a midpoint standing off the true line (the sides
+                # are SIMPLIFIED, :data:`_EDGE_TOL_FT`) can only shorten it.
+                on = shapely.intersection(geom, join).length
+                if on <= _EPS:
+                    continue
+                weight = _length(principal[i]) + _length(principal[j])
+                if best is None or weight > best[0]:
+                    best = (weight, on)
+        return best
+
+    # The tight tolerance first, so a lot measured before keeps its pair; the
+    # simplify tolerance only where no pair stands within half a foot (a
+    # Portland 55 by 179 ft lot whose simplified side jogs a foot off its
+    # true line went unmeasured; holds-lotdims, 2026-12-05).
+    best = best_pair(_INSIDE_TOL_FT)
+    if best is None and _EDGE_TOL_FT > _INSIDE_TOL_FT:
+        best = best_pair(_EDGE_TOL_FT)
     return None if best is None else round(best[1], 2)
 
 
@@ -1256,7 +1324,7 @@ def midway_front_rear_width_ft(rg, fy) -> float | None:
     return None if w is None else round(w, 2)
 
 
-def building_line_width_ft(rg, fy, setback_ft) -> float | None:
+def building_line_width_ft(rg, fy, setback_ft, front_span_ft: float | None = None) -> float | None:
     """Milwaukie: the width at the building line, which is the front setback.
 
     Without a setback there is no building line, so the measurement is refused
@@ -1265,6 +1333,19 @@ def building_line_width_ft(rg, fy, setback_ft) -> float | None:
     """
     if setback_ft is None:
         return None
+    # A zone with no front setback builds to the front lot line, and a line
+    # drawn ON the lot's own boundary cuts it in a point or nothing at all: a
+    # 52 by 99 ft Hillsboro SCR-V rectangle went unmeasured that way. Read it
+    # where :func:`front_line_width_ft` does, half a foot inside -- but never
+    # wider than the front lot line runs (``front_span_ft``, across the
+    # frame): half a foot in, a corner arc or chamfer beside the front already
+    # widens the lot (a Milwaukie NMU corner read 85.2 ft on an 82 ft front),
+    # and the building line here IS the front lot line.
+    if float(setback_ft) <= 0.0:
+        w = front_line_width_ft(rg, fy)
+        if w is not None and front_span_ft is not None:
+            w = round(min(w, float(front_span_ft)), 2)
+        return w
     w = _row(rg, fy + float(setback_ft))
     return None if w is None else round(w, 2)
 
@@ -1345,7 +1426,121 @@ def setback_rectangle_width_ft(rg, fy, setback_ft) -> float | None:
     return round(max(b - a for a, b in common), 2)
 
 
+def _front_top(edges, members, frame: _Frame) -> float:
+    """How high the chosen front lot line reaches, with any corner arc beside it.
+
+    A corner lot's front meets the side street through a chamfer or an arc --
+    street-facing lines each shorter than :data:`_CLIP_MAX_FT` -- and a line
+    across the lot below the top of that arc ends on the street, not on a side
+    lot line. Walked outward from the front's own ends along street-facing
+    lines that short; a long street line (the side street itself) stops it.
+    """
+    top = frame.fy + frame.rise
+    chosen = {tuple(e[:4]) for e in members}
+    ends = [(e[0], e[1]) for e in members] + [(e[2], e[3]) for e in members]
+    clips = [
+        e for e in edges
+        if len(e) > 4 and e[4] == "F" and tuple(e[:4]) not in chosen
+        and _length(e) < _CLIP_MAX_FT
+    ]
+    seen: set[int] = set()
+    grew = True
+    while grew:
+        grew = False
+        for i, e in enumerate(clips):
+            if i in seen:
+                continue
+            a, b = (e[0], e[1]), (e[2], e[3])
+            if any(math.hypot(a[0] - x, a[1] - y) <= _INSIDE_TOL_FT
+                   or math.hypot(b[0] - x, b[1] - y) <= _INSIDE_TOL_FT for x, y in ends):
+                seen.add(i)
+                ends += [a, b]
+                grew = True
+    for i in seen:
+        (x1, y1, x2, y2), = _in_frame([clips[i]], frame)
+        top = max(top, y1, y2)
+    return top
+
+
+def band_widths_ft(edges, members, frame: _Frame) -> tuple[float, float] | None:
+    """The narrowest and the widest line across the lot between its side lot
+    lines, each parallel to the front lot line (``band_least``, ``band_most``).
+
+    Lines are thrown across the lot every :data:`_BAND_STEP_FT` or less, from
+    the top of the front lot line and any corner arc beside it
+    (:func:`_front_top`) to the top of the lot, and a line counts only where
+    BOTH its ends stand on side lot lines (:func:`_sides_facing`, less any
+    street-facing clip): a line that ends on the front, on the rear, or on a
+    jog in the rear (a Washington County CCMU lot whose 17.6 ft rear jog sits
+    50 ft short of its rear lot line) is not a distance between side lot
+    lines. A line the lot breaks into pieces counts its longest piece, as
+    :func:`_row` does. ``None`` where the lot has no rear lot line opposite the
+    front (a triangle), or fewer than :data:`_BAND_MIN_ROWS` lines count.
+    """
+    import shapely
+    from shapely.geometry import LineString, Point
+
+    if not _opposite(edges, frame, members):
+        return None
+    sides = [
+        e for e in _sides_facing(edges, members, frame)
+        if not (len(e) > 4 and e[4] == "F" and _length(e) < _CLIP_MAX_FT)
+    ]
+    if len(sides) < 2:
+        return None
+    side_lines = [LineString([(x1, y1), (x2, y2)]) for x1, y1, x2, y2 in _in_frame(sides, frame)]
+    lo = _front_top(edges, members, frame) + _INSIDE_TOL_FT
+    hi = frame.rg.bounds[3] - _INSIDE_TOL_FT
+    if hi <= lo:
+        return None
+    n = max(_SAMPLES, int(math.ceil((hi - lo) / _BAND_STEP_FT)) + 1)
+    step = (hi - lo) / (n - 1)
+
+    def on_side(x: float, y: float) -> bool:
+        pt = Point(x, y)
+        return any(shapely.distance(pt, ln) <= _INSIDE_TOL_FT for ln in side_lines)
+
+    widths = []
+    for i in range(n):
+        y = lo + i * step
+        parts = _row_intervals(frame.rg, y)
+        if not parts:
+            continue
+        x0, x1 = max(parts, key=lambda ab: ab[1] - ab[0])
+        if on_side(x0, y) and on_side(x1, y):
+            widths.append(x1 - x0)
+    if len(widths) < _BAND_MIN_ROWS:
+        return None
+    return round(min(widths), 2), round(max(widths), 2)
+
+
 # --- depth forms -------------------------------------------------------------
+
+
+def _opposite(edges, frame: _Frame, front=None) -> list:
+    """The lot lines opposite this front, as ``(edge, in_frame)`` pairs: beyond
+    the lot's midline from the front, within :data:`_OPPOSITE_TOL_DEG` of
+    parallel to it, and not the front itself (:func:`midpoints_depth_ft`)."""
+    chosen = {tuple(e[:4]) for e in (front or ())}
+    rears = [
+        e for e in edges if tuple(e[:4]) not in chosen and _length(e) > _EPS
+    ]
+    if not rears:
+        return []
+    far_side = frame.fy + max(_INSIDE_TOL_FT, (frame.rg.bounds[3] - frame.fy) / 2.0)
+    out = []
+    for raw, e in zip(rears, _in_frame(rears, frame)):
+        run = math.hypot(e[2] - e[0], e[3] - e[1])
+        if run <= _EPS:
+            continue
+        tilt = abs(math.degrees(math.atan2(e[3] - e[1], e[2] - e[0]))) % 180.0
+        if min(tilt, 180.0 - tilt) > _OPPOSITE_TOL_DEG:
+            continue
+        if (e[1] + e[3]) / 2.0 <= far_side:
+            continue
+        out.append((raw, e))
+    return out
+
 
 
 def midpoints_depth_ft(edges, frame: _Frame, front=None) -> float | None:
@@ -1388,24 +1583,10 @@ def midpoints_depth_ft(edges, frame: _Frame, front=None) -> float | None:
     substituted with the far boundary, because "the opposite, usually the
     rear, lot line" names a line and a lot with none is held for a person.
     """
-    chosen = {tuple(e[:4]) for e in (front or ())}
-    rears = [
-        e for e in edges if tuple(e[:4]) not in chosen and _length(e) > _EPS
+    opposite = [
+        (math.hypot(e[2] - e[0], e[3] - e[1]), (e[0] + e[2]) / 2.0, (e[1] + e[3]) / 2.0)
+        for _, e in _opposite(edges, frame, front)
     ]
-    if not rears:
-        return None
-    far_side = frame.fy + max(_INSIDE_TOL_FT, (frame.rg.bounds[3] - frame.fy) / 2.0)
-    opposite = []
-    for e in _in_frame(rears, frame):
-        run = math.hypot(e[2] - e[0], e[3] - e[1])
-        if run <= _EPS:
-            continue
-        tilt = abs(math.degrees(math.atan2(e[3] - e[1], e[2] - e[0]))) % 180.0
-        if min(tilt, 180.0 - tilt) > _OPPOSITE_TOL_DEG:
-            continue
-        if (e[1] + e[3]) / 2.0 <= far_side:
-            continue
-        opposite.append((run, (e[0] + e[2]) / 2.0, (e[1] + e[3]) / 2.0))
     if not opposite:
         return None
     total = sum(r for r, _, _ in opposite)
@@ -1481,23 +1662,35 @@ def orientations(
             arc_bearing = _bulb_chord(groups)
     if arc_bearing is not None:
         groups = [(arc_bearing, [e for _, members in groups for e in members])]
+    # Under a front rule a corner lot is measured facing each street, so the
+    # centre line is drawn parallel to THIS street (`every`, Tualatin's corner
+    # lots); with no rule `pick` refuses the corner whatever this measures. A
+    # lot s4 saw two streets on and this module one front keeps s4's bearings,
+    # and is refused as before.
+    one_each = arc_bearing is not None or len(groups) > 1
     for bearing, members in groups:
         f = _frame(geom, members, bearing)
         if f is None:
             continue
         d = None
+        band: list = []
 
-        def across(measure, f=f, members=members, bearing=bearing) -> float | None:
+        def across(measure, f=f, members=members, bearing=bearing, band=band) -> float | None:
             if measure == "side_midpoints":
                 return side_midpoints_width_ft(geom, edges, front=(members, f))
             if measure == "center_parallel":
                 return center_parallel_width_ft(
-                    geom, front_bearings if arc_bearing is None else [bearing]
+                    geom, [bearing] if one_each else front_bearings
                 )
+            if measure in ("band_least", "band_most"):
+                if not band:
+                    band.append(band_widths_ft(edges, members, f))
+                got = band[0]
+                return None if got is None else got[0 if measure == "band_least" else 1]
             if measure == "midway_front_rear":
                 return midway_front_rear_width_ft(f.rg, f.fy)
             if measure == "building_line":
-                return building_line_width_ft(f.rg, f.fy, front_setback_ft)
+                return building_line_width_ft(f.rg, f.fy, front_setback_ft, f.fx1 - f.fx0)
             if measure == "mean_width":
                 return mean_width_ft(f.rg, f.fy)
             if measure == "setback_rectangle":
@@ -1564,7 +1757,11 @@ def pick(
     """
     if not orients:
         return None
-    if front_rule is None:
+    if front_rule is None or front_rule == "every":
+        # `every`: a corner lot is judged on every front at once, which no one
+        # orientation can carry; :func:`bounds` does.
+        if front_rule is not None and front_rule not in FRONT_RULES:
+            raise ValueError(f"unknown front lot line rule: {front_rule!r}")
         return orients[0] if len(orients) == 1 else None
     if front_rule not in FRONT_RULES:
         raise ValueError(f"unknown front lot line rule: {front_rule!r}")
@@ -1588,6 +1785,69 @@ def pick(
         return min(ratios)
 
     return max(orients, key=lambda o: (_slack(o), o.width_ft or 0.0))
+
+
+def bounds(orients: tuple[Orientation, ...]) -> dict[str, list[float]]:
+    """The least and the most of each dimension across every front (``every``).
+
+    ``{"width": [least, most], "depth": [least, most]}``, each present only
+    where EVERY front measured it -- a front this module could not measure
+    could be the one the code means, and a bound that skips it is no bound.
+    Empty for a lot with fewer than two fronts, where :func:`pick` already
+    answers. The pairing of width and depth is given up on purpose: a lot
+    whose least width and least depth both clear conforms facing every street,
+    and one whose most width misses fails facing every street, which are the
+    only two answers a corner lot with no named front can be given.
+    """
+    out: dict[str, list[float]] = {}
+    if len(orients) < 2:
+        return out
+    for key, got in (
+        ("width", [o.width_ft for o in orients]),
+        ("depth", [o.depth_ft for o in orients]),
+    ):
+        if all(v is not None for v in got):
+            out[key] = [min(got), max(got)]
+    return out
+
+
+def dimension_bounds(
+    geom,
+    edges,
+    front_bearings,
+    tier: str,
+    *,
+    width_measure: str | None = None,
+    depth_measure: str | None = None,
+    front_rule: str | None = None,
+    front_setback_ft: float | None = None,
+    rear_setback_ft: float | None = None,
+    extra_width_measures: tuple[str, ...] = (),
+    min_width_ft: float | None = None,
+    min_depth_ft: float | None = None,
+) -> dict[str, list[float]]:
+    """:func:`bounds` for one lot, on the terms :func:`dimensions` takes; empty
+    unless the city's front rule is ``every``. The standards are accepted and
+    unused, so s4 can hand both functions the same terms."""
+    if front_rule != "every":
+        return {}
+    groups = front_groups(edges)
+    # A bulb lot has one front, the arc (:func:`orientations`): pick answers.
+    if width_measure == "center_parallel" and groups and bulb_front(edges, groups) is not None:
+        return {}
+    orients = orientations(
+        geom, edges, front_bearings, tier,
+        width_measure=width_measure,
+        depth_measure=depth_measure,
+        front_setback_ft=front_setback_ft,
+        rear_setback_ft=rear_setback_ft,
+        extra_width_measures=tuple(extra_width_measures),
+    )
+    # A front this module could not frame or measure at all drops out of
+    # `orientations`; it may be the front the code means, so no bound.
+    if len(orients) != len(groups):
+        return {}
+    return bounds(orients)
 
 
 def dimensions(

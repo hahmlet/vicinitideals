@@ -34,6 +34,7 @@ from lotdims import (  # noqa: E402
     bulb_circles,
     bulb_front,
     center_parallel_width_ft,
+    dimension_bounds,
     dimensions,
     front_groups,
     mid_width_depth_ft,
@@ -1695,8 +1696,11 @@ def test_a_second_width_is_taken_facing_the_same_front():
 def test_the_cities_measured_from_followups_234():
     """Each measure read from the city's own definition or table heading;
     Cornelius ("ordinarily measured parallel to the front lot line", no
-    place along the depth) and King City (no plain definition) name no line
-    and stay unmeasured, so FLATS holds their lots."""
+    place along the depth) and King City (no plain definition) name no line.
+    King City stays unmeasured, so FLATS holds its lots; Cornelius, and
+    Washington County's undefined average, are bounded by the band
+    (holds-lotdims, 2026-12-05), and Sherwood's corner lots, which have as
+    many fronts as streets, are measured facing every one."""
     from common import load_rules
 
     juris = load_rules().jurisdictions
@@ -1711,7 +1715,7 @@ def test_the_cities_measured_from_followups_234():
         "beaverton": ("side_midpoints", "applicant_choice"),
         "canby": ("setback_lines_mean", "narrowest"),
         "hillsboro": ("building_line", None),
-        "sherwood": ("building_line", None),
+        "sherwood": ("building_line", "every"),
         "tigard": ("building_line", "narrowest"),
         "washington_unincorporated": ("building_line", "narrowest"),
         "cornelius": (None, "narrowest"),
@@ -1734,6 +1738,9 @@ def test_the_cities_measured_from_followups_234():
     }
     assert juris["west_linn"].extra_width_measures == ["front_line"]
     assert juris["wilsonville"].extra_width_measures == ["mean_width"]
+    assert juris["cornelius"].extra_width_measures == ["band_least", "band_most"]
+    assert juris["washington_unincorporated"].extra_width_measures == ["band_least", "band_most"]
+    assert juris["tualatin"].front_lot_line_rule == "every"
 
 
 #: 25 ft at the street, 85 ft across the back, 100 ft deep: narrower than
@@ -1784,3 +1791,147 @@ def test_fairview_and_multnomah_take_the_line_their_width_rows_name():
     assert m is not None and m.width_ft == 55.0
     assert dict(m.extra) == {"building_line": 37.0}
     assert dict(m.extra)["building_line"] < 45.0 <= m.width_ft
+
+
+# --- holds-lotdims (2026-12-05) ---------------------------------------------
+
+
+def test_a_side_jogged_by_the_simplifier_is_still_measured_and_never_widened():
+    """s4 simplifies each lot at 1.5 ft, so a side lot line can stand a foot
+    off its true line: a Portland 55 by 179 ft lot whose simplified side
+    jogged a foot out had its midpoints' join leave the half-foot buffer, and
+    went unmeasured. The simplify tolerance is tried only where no pair stands
+    within half a foot, and what is measured is the join's part on the lot,
+    so the jog can only shorten the width."""
+    jog = Polygon([(0, 0), (50, 0), (50, 60), (52, 61), (52, 100), (0, 100)])
+    edges = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 50, 60, "S"],
+        [50, 60, 52, 61, "S"],
+        [52, 61, 52, 100, "S"],
+        [52, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    # The simplified side runs straight from the front corner to the rear
+    # one, and its midpoint (51, 50) stands a foot off the ground the lot owns.
+    simple = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 52, 100, "S"],
+        [52, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    assert side_midpoints_width_ft(jog, simple) == 50.0
+    # A pair standing within half a foot keeps its old answer.
+    assert side_midpoints_width_ft(RECT, RECT_EDGES) == 50.0
+    assert side_midpoints_width_ft(jog, edges) is not None
+
+
+def test_a_zero_front_setback_reads_the_width_at_the_front_lot_line():
+    """A zone building to the front lot line has its building line ON the
+    lot's boundary, which cut the lot in a sliver (a 52 by 99 ft Hillsboro
+    SCR-V lot read 20 ft); read half a foot in, never wider than the front lot
+    line runs, since a corner chamfer already widens the lot there."""
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", width_measure="building_line", front_setback_ft=0.0)
+    assert o is not None and o.width_ft == 50.0
+    # 50 ft front, a 10 ft chamfer to a side street: half a foot in the lot
+    # is already wider than the front lot line.
+    chamfer = Polygon([(0, 0), (50, 0), (60, 10), (60, 100), (0, 100)])
+    chamfer_edges = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 60, 10, "F"],
+        [60, 10, 60, 100, "S"],
+        [60, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    o = dimensions(
+        chamfer, chamfer_edges, [0.0, 45.0], "A", width_measure="building_line",
+        front_setback_ft=0.0, front_rule="narrowest",
+    )
+    assert o is not None and o.width_ft <= 50.0
+
+
+def test_the_band_is_the_narrowest_and_widest_line_between_the_side_lot_lines():
+    """Cornelius: width parallel to the front, at no stated depth. On a
+    rectangle the band is one number; on the wedge it runs from the street's
+    30 ft to the back's 70."""
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    assert o is not None and dict(o.extra) == {"band_least": 50.0, "band_most": 50.0}
+    o = dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    least, most = dict(o.extra)["band_least"], dict(o.extra)["band_most"]
+    assert 30.0 <= least < 31.0 and 69.0 < most <= 70.0
+
+
+def test_the_band_counts_only_lines_that_end_on_side_lot_lines():
+    """A Washington County CCMU lot: a 17.6 ft jog in the rear, classed R,
+    sits 50 ft short of the rear lot line, and above it the lot runs 97 ft
+    wide between its side lines. Stopping the band at the jog hid the wide
+    part, and the lot failed an 85 ft average it may meet."""
+    lot = Polygon([(0, 0), (79, 0), (79, 184), (96, 184), (96, 234), (0, 234)])
+    edges = [
+        [0, 0, 79, 0, "F"],
+        [79, 0, 79, 184, "S"],
+        [79, 184, 96, 184, "R"],
+        [96, 184, 96, 234, "S"],
+        [96, 234, 0, 234, "R"],
+        [0, 234, 0, 0, "S"],
+    ]
+    o = dimensions(lot, edges, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    got = dict(o.extra)
+    assert got["band_least"] == 79.0 and got["band_most"] == 96.0
+
+
+def test_a_triangle_has_no_band():
+    tri = Polygon([(0, 0), (60, 0), (30, 100)])
+    edges = [[0, 0, 60, 0, "F"], [60, 0, 30, 100, "S"], [30, 100, 0, 0, "S"]]
+    o = dimensions(tri, edges, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    assert o is None or dict(o.extra) == {"band_least": None, "band_most": None}
+
+
+#: 60 x 120 corner lot, streets on the bottom and the left.
+CORNER = Polygon([(0, 0), (60, 0), (60, 120), (0, 120)])
+CORNER_EDGES = [
+    [0, 0, 60, 0, "F"],
+    [60, 0, 60, 120, "X"],
+    [60, 120, 0, 120, "R"],
+    [0, 120, 0, 0, "F"],
+]
+
+
+def test_every_front_measures_a_corner_lot_facing_each_street():
+    """Sherwood: "as many front lines as there are street frontages". No one
+    front is picked; the least and the most across the fronts are kept."""
+    terms = dict(width_measure="building_line", depth_measure="average", front_setback_ft=10.0, front_rule="every")
+    assert dimensions(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms) is None
+    got = dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms)
+    assert got == {"width": [60.0, 120.0], "depth": [60.0, 120.0]}
+
+
+def test_every_front_on_a_lot_with_one_street_is_measured_as_usual():
+    terms = dict(width_measure="building_line", front_setback_ft=10.0, front_rule="every")
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", **terms)
+    assert o is not None and o.width_ft == 50.0
+    assert dimension_bounds(RECT, RECT_EDGES, [0.0], "A", **terms) == {}
+
+
+def test_bounds_are_only_for_the_every_rule():
+    terms = dict(width_measure="building_line", front_setback_ft=10.0)
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms) == {}
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", front_rule="narrowest", **terms) == {}
+    # A tier the screen does not trust measures nothing.
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "C", front_rule="every", **terms) == {}
+
+
+def test_s4_writes_the_bounds_where_the_bridge_reads_them():
+    """`every_width` / `every_depth` go into `lot_widths_json` beside the
+    second widths, as [least, most] (flats.ingest.quadfit.lot_dim_bounds)."""
+    import json
+    from types import SimpleNamespace
+
+    from s4_edges import _extra_json
+
+    got = json.loads(_extra_json(None, SimpleNamespace(extra_width_measures=[]),
+                                 {"width": [60.0, 120.0], "depth": [60.0, 120.0]}))
+    assert got == {"every_width": [60.0, 120.0], "every_depth": [60.0, 120.0]}
+    assert _extra_json(None, SimpleNamespace(extra_width_measures=[]), {}) is None
+    band = json.loads(_extra_json(None, SimpleNamespace(extra_width_measures=["band_least", "band_most"])))
+    assert band == {"band_least": None, "band_most": None}
