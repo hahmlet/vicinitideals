@@ -3778,16 +3778,50 @@ L_COURT = True
 #: (:func:`flats.ingest.quadfit.screen_lot`). Outside a pass the fit is the
 #: rectangle's, so no caller meets an L it did not ask for.
 _L_PASS: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_l_court_pass", default=False)
+#: One L court the search found: the design, the room to turn its court was
+#: searched with (:attr:`Fit.court_fix`, which sets the court's width) and
+#: the orientation the L stood in (:meth:`Fitter.fit_l`). The candidate the
+#: next-L retry withholds (:func:`flats.ingest.quadfit.l_court_next`). Not
+#: the angle: the grids are a degree apart, so the next-deepest L at the
+#: same fix is almost always the same L a degree turned, and the screen's
+#: own retries already draw the L taken at the other angles and placements
+#: where the hose misses it (:func:`flats.ingest.quadfit.fire_checked`).
+LKey = tuple[str, "tuple[float, float, float] | None", Orientation]
+#: The L courts this pass may not take: the ones an earlier pass took, whose
+#: drawn plan then failed a check another L could pass.
+_L_WITHHELD: contextvars.ContextVar[frozenset[LKey]] = contextvars.ContextVar(
+    "flats_l_court_withheld", default=frozenset()
+)
+#: Where this pass records every L court :func:`_l_court` hands back.
+_L_TAKEN: contextvars.ContextVar[set[LKey] | None] = contextvars.ContextVar(
+    "flats_l_court_taken", default=None
+)
+
+
+def l_key(design: Design, fit: Fit) -> LKey:
+    """The L candidate ``fit`` stands on (:data:`LKey`)."""
+    assert fit.orientation is not None
+    return (design.id, fit.court_fix, fit.orientation)
 
 
 @contextlib.contextmanager
-def l_court_pass():
-    """Search the L court (:func:`fit_for`) inside this block."""
-    token = _L_PASS.set(True)
+def l_court_pass(
+    *, withheld: frozenset[LKey] = frozenset(), taken: set[LKey] | None = None
+):
+    """Search the L court (:func:`fit_for`) inside this block.
+
+    ``withheld``: L candidates (:data:`LKey`) the search skips, so it takes
+    the next one in its own order -- the least-paving fix first, then of
+    its orientations the one with the deepest court run
+    (:meth:`Fitter.fit_l`). ``taken``: a set every L the
+    search hands back is added to."""
+    tokens = (_L_PASS.set(True), _L_WITHHELD.set(withheld), _L_TAKEN.set(taken))
     try:
         yield
     finally:
-        _L_PASS.reset(token)
+        _L_TAKEN.reset(tokens[2])
+        _L_WITHHELD.reset(tokens[1])
+        _L_PASS.reset(tokens[0])
 
 
 def l_court_live() -> bool:
@@ -3830,10 +3864,12 @@ def _l_court(
     if not (l_court_live() and design.parking.parks) or alley is not None:
         return None
     across = court_across(design, rules, alley, corner=corner)
+    withheld = _L_WITHHELD.get()
     for option in menu if menu is not None else (across.fixes or (across.fix,)):
         court = court_across(design, rules, alley, corner=corner, fix=option)
         if court.lane_ft <= 0 or not court.stalls:
             continue
+        skip = frozenset(o for d, f, o in withheld if d == design.id and f == court.fix)
         lane_ov = side_yard_lane_overlap_ft(rules, court.lane_ft, corner=corner)
         court_ov = side_yard_court_overlap_ft(
             rules, court.width_ft, lane_ft=court.lane_ft, corner=corner
@@ -3854,9 +3890,14 @@ def _l_court(
             allow_flip=not axis_required,
             placement=placement,
             lane_low_only=lane_ov > 0 or court_ov > 0,
+            skip=skip,
         )
         if got is not None:
-            return dataclasses.replace(got, court_fix=court.fix, stalls=court.stalls)
+            got = dataclasses.replace(got, court_fix=court.fix, stalls=court.stalls)
+            taken = _L_TAKEN.get()
+            if taken is not None:
+                taken.add(l_key(design, got))
+            return got
     return None
 
 
