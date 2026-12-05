@@ -6,6 +6,13 @@
 #                        wait on a hearing that can refuse it. The lot is RED,
 #                        under Steph's 2026-10-14 ruling, as Portland's are.
 # reading: doubtful   -- it may. The lot is YELLOW with a flag.
+# reading: none       -- the stored code shows the listing cannot hold demolition
+#                        back (a review that may only postpone it, or an inventory
+#                        entry the overlay does not reach). The row is kept and
+#                        reported and raises nothing on the lot (holds-reading-hist,
+#                        2026-12-05). A list names such rows under `not_designated`;
+#                        `unsettled` names rows of a protected list whose own record
+#                        doubts the resource or its lot (YELLOW).
 #
 # An owner's way out of a designation is not by itself doubt: ORS 197.772(3) lets an
 # owner remove a designation the government imposed, and OAR 660-023-0200(9)(a)
@@ -115,21 +122,57 @@ lists:
         quote: "An application for demolition of structures in a Historic Resource Overlay zone is processed through a Type II procedure"
 
   washington-county:
+    # holds-reading-hist (2026-12-05): the county's Goal 5 layer is the whole
+    # Cultural Resources Inventory and its Overlay District (the layer's own
+    # description, stored). A record with Status Overlay is a designated resource;
+    # Status Inventory was surveyed in 1989 and not chosen for the overlay, and
+    # 373 does not reach it; Status None was taken off both. Demolishing a
+    # designated resource needs findings (373-6.9) a Type III review can refuse, so
+    # an Overlay record placed on its lot is protected. Rows whose own county note
+    # doubts the resource or its lot stay yellow (`unsettled`).
     county: washington
     cities: []
-    reading: doubtful
+    place: washington-unincorporated
+    reading: protected
     why: >-
-      demolishing a designated resource is a Type III case, and a buyer has no way out
-      of it: the code's owner exemption rests on ORS 197.772(3), which the state rule
-      limits to the owner at designation who has kept the property. But the overlay
-      reaches only the buildings its Cultural Resources Inventory calls significant, and
-      that inventory is not held, so whether a protected building stands here today is
-      unread
+      demolishing a designated resource is a Type III case approved only on findings
+      that the resource cannot reasonably be used with the new use, that its location
+      precludes reasonable development and that it cannot be moved or sold, and a buyer
+      has no way out of it: the owner exemption rests on ORS 197.772(3), which the state
+      rule limits to the owner at designation who has kept the property
     also:
       - cite: flats/provenance/docs/or/oar.660-023-0200.txt#L125-L128
         quote: "Has retained ownership since the time of the designation"
-    cite: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L287-L291
-    quote: "the Director, through a Type I procedure, shall allow a property owner to be exempt from Section 373"
+      - cite: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L265-L267
+        quote: "373-6.9 Approval of a permit to demolish a designated resource that does not qualify for abatement shall be based on findings A, B, C, and D in Section 373-6.8."
+      - cite: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L287-L291
+        quote: "the Director, through a Type I procedure, shall allow a property owner to be exempt from Section 373"
+      - cite: flats/provenance/docs/or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt#L3
+        quote: "Contains both the Historic and Cultural Resources Inventory and Overlay District."
+    cite: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L255-L258
+    quote: "D. The location of the designated resource on a proposed development site precludes reasonable development of the site"
+    not_designated:
+      # Status Inventory or None on the county's layer (the match note says which).
+      ids: [goal5-4, goal5-13, goal5-21, goal5-27, goal5-36, goal5-38, goal5-40, goal5-69, goal5-71, goal5-85, goal5-87, goal5-92, goal5-109, goal5-111, goal5-119, goal5-203, goal5-205, goal5-206, goal5-208, goal5-210, goal5-211, goal5-213, goal5-218, goal5-219, goal5-220]
+      why: >-
+        the county's layer holds this record in its 1989 inventory but not in the
+        Overlay District it adopted from a selected subset, or took it off both: the
+        overlay alone carries Section 373, so the listing holds nothing back
+      cite: flats/provenance/docs/or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt#L3
+      quote: "the overlay district was created from a selected subset of the inventory for adoption as part of Washington County's Comprehensive Plan"
+    unsettled:
+      # L9100610: a 1991 case names the overlay, the layer says it was removed by
+      # 91-610-PA. The rest: the county's own note doubts the record ("Gone?",
+      # "Taxlot reconfigured", "did UGB Ord move it?", "Resource on TL 1100?",
+      # "not on layer?!", "did it move to ARCM?", "need resource no.", "Not on
+      # 342-A", "Not in 342-A").
+      ids: [L9100610, goal5-37, goal5-41, goal5-68, goal5-86, goal5-93, goal5-101, goal5-110, goal5-112, goal5-118]
+      why: >-
+        the county's own record doubts that this designated resource still stands on
+        this lot, or that it is still designated: the overlay reaches only the
+        structures its inventory describes
+      cite: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L166-L171
+      quote: "the only buildings and structures on the tax lot subject to the overlay district's provisions are those described in the Cultural Resources Inventory as significant"
     demolition: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L235-L236
     demolition_quote: "Any application to relocate or demolish a designated histo ric or cultural resource shall be reviewed through a Type III procedure."
     applies: flats/provenance/docs/or/washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L169-L171
@@ -272,6 +315,51 @@ lists:
       - cite: flats/provenance/docs/or/clackamas/canby/historical-sites.city-page.txt#L1
         quote: "Canby's Historical Sites"
 
+  oregon-city:
+    # holds-reading-hist (2026-12-05). OCMC 17.40.030 B puts the location of every
+    # landmark, and of the buildings in the two districts, on a special city zoning
+    # map. The city keeps it as its Historic Designations (parcels) layer
+    # (LandUseAndPlanning_PUBLIC/MapServer/80, 623 rows pulled 2026-12-05): 334 in the
+    # McLoughlin Conservation District, 193 in the Canemah Historic District, 96
+    # landmarks outside the districts, each row naming its taxlot. The city's own
+    # page sends an owner to that map to learn whether a property is designated.
+    # The districts are also a drawn RED area (oregon_city_historic_overlay in
+    # oregon-city.yaml); the rows there agree with it.
+    county: clackamas
+    cities: [OREGON CITY]
+    reading: protected
+    why: >-
+      demolishing a landmark, or any structure in the McLoughlin Conservation District
+      or the Canemah Historic District, goes to the Historic Review Board at a public
+      hearing, which may approve or deny it on the comprehensive plan, the building's
+      historic and architectural value and the public welfare
+    cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L9278-L9279
+    quote: "E. The board may approve or deny the demolition or moving request after considering the criteria contained in"
+    demolition: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L9235-L9236
+    demolition_quote: "which is a landmark or which is located in a conservation district or an historic district"
+    applies: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L8920-L8921
+    applies_quote: "districts and the location of landmarks shall be designated on a special city zoning map or maps."
+    not_buildings:
+      # Rows the city marks demolished (Demolished = 1), or notes "Demolished".
+      ids: [oc-2508, oc-2607, oc-2613, oc-2631, oc-2685, oc-2704, oc-2820, oc-2856, oc-2859, oc-2935, oc-2941, oc-3019, oc-3036, oc-3038, oc-3048]
+      why: >-
+        the city marks the designated building demolished: the ruling speaks of a
+        building, and whether the designation still binds new building on the site is
+        not settled here
+      cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L9233-L9236
+      quote: "or move all or part of a structure which is a landmark or which is located in a conservation district or an historic district"
+    also:
+      - cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L9239-L9240
+        quote: "B. The historic review board shall hold a public hearing within forty-five days of application"
+      # The city's page: the map answers whether a property is designated.
+      - cite: flats/provenance/docs/or/clackamas/oregon-city/historic-preservation.city-page.txt#L4-L5
+        quote: "To find out if your property is locally designated, please visit Oregon City's Maps of Historic Resources"
+      - cite: flats/provenance/docs/or/clackamas/oregon-city/historic-resources.city-page.txt#L24
+        quote: "Oregon City has over 500 properties locally designated!"
+      # The landmarks outside the districts, street by street (a test holds the rows to it).
+      - cite: flats/provenance/docs/or/clackamas/oregon-city/landmarks-outside-districts.city-page.txt#L1
+        quote: "Landmarks Outside Districts"
+
 state:
   classes:
     nr-individual:
@@ -352,6 +440,11 @@ state:
   #                   carry is YELLOW, not RED.
   #   national_register: true  The city's code itself reaches National Register
   #                   resources, listed or not, so own_list does not soften them.
+  #   keep_national_register: true  own_list answers for what the state only
+  #                   surveyed, but a National Register building the local list does
+  #                   not carry keeps the state rule's standing (OAR 660-023-0200(8)).
+  #   reading: none   The place's code cannot hold a landmark's demolition back, so
+  #                   an entry the state only surveyed adds nothing there either.
   # `reading` is what the local code does with a landmark. No local list is held for
   # these, so it moves no lot today: its `why` travels on the YELLOW, and it is here
   # for whoever brings the list in.
@@ -410,6 +503,13 @@ state:
       cite: flats/provenance/docs/or/clackamas/estacada/16.48/16.48.060.txt#L13
       quote: "nor to prevent the removal or demolition of any structure which cannot be economically maintained or restored"
     clackamas-unincorporated:
+      # holds-reading-hist (2026-12-05): a county designation is a zone. 707.02 zones
+      # a site Historic Landmark and puts Districts and Corridors on the County zoning
+      # map; the County's own zoning layer is held as drawn area historic_landmarks
+      # (every HL / HD polygon, RED under 707.06(C)(4)). So an entry the state only
+      # surveyed adds nothing; a National Register building keeps the state rule.
+      own_list: true
+      keep_national_register: true
       reading: doubtful
       why: >-
         Clackamas County reviews a landmark's demolition as a Type II case, but the
@@ -421,14 +521,60 @@ state:
           quote: "not to exceed a total of 120 days"
         - cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.707.txt#L31
           quote: "if it is listed on the National Register of Historic Places"
+        - cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.707.txt#L65
+          quote: "Criteria for designation of a Historic District on the County zoning and Comprehensive Plan maps are as follows"
+    washington-unincorporated:
+      # holds-reading-hist (2026-12-05): the county's Goal 5 layer is held as
+      # lists.washington-county, the whole inventory and overlay (its own
+      # description), so it is the authority for what the state only surveyed.
+      # CDC 373 does not itself reach a National Register building; the state
+      # rule does, so one the county list does not carry keeps its standing.
+      own_list: true
+      keep_national_register: true
+    fairview:
+      # holds-reading-hist (2026-12-05): FMC Title 18 stored and read whole. The
+      # board may only approve or postpone (120 days at most) the demolition of a
+      # historic property, and a demolished landmark's site loses its status unless
+      # it lay in a district or ensemble; no Fairview district or ensemble is known
+      # (the city publishes no landmark list; searched city site, ecode360, web).
+      # So an entry the state only surveyed protects nothing here even if the city
+      # listed it. A National Register building keeps the state rule's standing.
+      reading: none
+      why: >-
+        Fairview's board may only approve or postpone a historic property's demolition,
+        for 120 days at most
+      cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L552
+      quote: "The board shall approve the application unless the board finds that a postponement will likely result in preservation of the historic property or retention of the historic property at its current site. A postponement shall be for a maximum of 120 days"
+      also:
+        - cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L599
+          quote: "If a historic landmark is demolished or removed, the landmark site is automatically removed from landmark status unless:"
+        - cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L601
+          quote: "The landmark was part of a district or ensemble designated as an historic landmark; or"
+    gladstone:
+      # holds-reading-hist (2026-12-05): GMC 2.48 stored. The landmarks the Council
+      # recognized are not published (city site, the GLADSTONE folder of Oregon
+      # City's GIS server, ecode360 searched), so no list is held and the state's
+      # entries answer, yellow.
+      reading: protected
+      why: >-
+        Gladstone's Historic Review Board may deny a landmark's demolition after a
+        public hearing, but the city's list of landmarks is not held
+      cite: flats/provenance/docs/or/clackamas/gladstone/2.48.historic-preservation.txt#L120
+      quote: "Actions by the board may be made to approve, approve with conditions, deny or postpone the demolition or movement of the landmark."
     hillsboro:
       # The city's inventory is held since 2026-12-05 (lists.hillsboro above).
       own_list: true
     oregon-city:
+      # holds-reading-hist (2026-12-05): the city's Historic Designations map is held
+      # (lists.oregon-city above), every designation in the city, so it is the
+      # authority for what the state only surveyed. A National Register building the
+      # map does not carry keeps the state rule's standing (keep_national_register).
+      own_list: true
+      keep_national_register: true
       reading: protected
       why: >-
-        Oregon City's board may approve or deny a demolition in its historic overlay, but
-        the list of single landmarks outside the overlay's districts is not held
+        Oregon City's board may approve or deny a demolition in its historic overlay, and
+        the city's map of designations does not carry this lot
       cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L9278-L9279
       quote: "The board may approve or deny the demolition or moving request"
     happy-valley:

@@ -971,6 +971,15 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # kept for the 5.0070(F)(7) curb cut: a design manual numbered by its own scheme
         # (crossrefs._MANUALS "pwds"), answering for no CDC section.
         "or/clackamas/west-linn/pwds.5-street-requirements.txt",
+        # Oregon City's historic preservation, historic resources and landmarks
+        # outside districts web pages (holds-hist, 2026-12-05), kept for where the
+        # city sends owners and its list of landmarks: city pages, no section numbers.
+        "or/clackamas/oregon-city/historic-preservation.city-page.txt",
+        "or/clackamas/oregon-city/historic-resources.city-page.txt",
+        "or/clackamas/oregon-city/landmarks-outside-districts.city-page.txt",
+        # Washington County's Goal 5 Historic/Cultural layer description (holds-hist,
+        # 2026-12-05), kept for what the layer holds: a GIS description, no sections.
+        "or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 

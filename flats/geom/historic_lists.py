@@ -8,12 +8,19 @@ builds that from Portland's map. Elsewhere the source is a list: the rows in
 the matcher found. ``flats/config/historic/protection.yaml`` holds what each
 city's code says a listing does, with the stored lines that say it. Listing a
 building protects it only where the code makes demolition wait on a hearing
-that can refuse it, so each list reads one of two ways:
+that can refuse it, so each list reads one of three ways:
 
 * ``protected`` -- the code clearly does that. The lot goes RED, as Portland's
   do (:data:`LISTED_CHECK`).
 * ``doubtful`` -- it may. The lot goes YELLOW with :data:`UNSETTLED_FLAG`,
   never GREEN and never RED on a guess.
+* ``none`` -- the stored code shows the listing cannot hold demolition back:
+  a review that may only postpone it, or an inventory entry the code does not
+  reach (:data:`NO_PROTECTION`). The row is kept and reported, and raises
+  nothing on the lot. A list may hold such rows by id (``not_designated``),
+  and a place may read so (``places.<place>.reading: none``), where a state
+  entry the state only surveyed then adds nothing. A National Register
+  building keeps the state rule's standing whatever the place reads.
 
 A listing on a ``protected`` list is still doubtful if it is not a building (a
 milepost, a tree, a grave: the ruling speaks of buildings, and the pod may
@@ -99,6 +106,10 @@ MATCH_METHODS: frozenset[str] = SURE_MATCH | UNSURE_MATCH | {"none"}
 
 PROTECTED = "protected"
 DOUBTFUL = "doubtful"
+#: The stored code shows the listing cannot hold demolition back: kept and
+#: reported, it raises nothing on the lot.
+NO_PROTECTION = "none"
+READINGS: frozenset[str] = frozenset({PROTECTED, DOUBTFUL, NO_PROTECTION})
 
 LISTED_CHECK = "historic_listed"
 LISTED_REASON = "HISTORIC_LISTED"
@@ -125,7 +136,8 @@ class Listing:
     tlids: tuple[str, ...]
     method: str
     note: str
-    #: :data:`PROTECTED` or :data:`DOUBTFUL`, code reading and match together.
+    #: :data:`PROTECTED`, :data:`DOUBTFUL` or :data:`NO_PROTECTION`, code
+    #: reading and match together.
     standing: str
     #: Why, in a sentence, and the stored lines that say it.
     why: str
@@ -154,9 +166,18 @@ def _standing(
 ) -> tuple[str, str, str]:
     """The standing of one row, why, and the stored lines that say so."""
     reading = policy["reading"]
-    if reading not in (PROTECTED, DOUBTFUL):
-        raise ValueError(f"reading must be protected or doubtful: {reading!r}")
+    if reading not in READINGS:
+        raise ValueError(f"reading must be one of {sorted(READINGS)}: {reading!r}")
     cite, why = policy["cite"], policy["why"]
+    # A row the list carries that the code's protection does not reach (an
+    # inventory entry outside the overlay): kept, reported, raising nothing.
+    not_designated = policy.get("not_designated") or {}
+    if listing_id in (not_designated.get("ids") or ()):
+        return NO_PROTECTION, not_designated["why"], not_designated["cite"]
+    # A row whose own record doubts the resource or its lot: yellow, never red.
+    unsettled = policy.get("unsettled") or {}
+    if reading == PROTECTED and listing_id in (unsettled.get("ids") or ()):
+        return DOUBTFUL, unsettled["why"], unsettled["cite"]
     not_buildings = policy.get("not_buildings") or {}
     if reading == PROTECTED and listing_id in (not_buildings.get("ids") or ()):
         return DOUBTFUL, not_buildings["why"], not_buildings["cite"]
@@ -205,6 +226,10 @@ def _state_listing(
         raise ValueError(f"{row['class']}: standing must be protected or doubtful: {standing!r}")
     if place.get("map") or (place.get("own_list") and standing == DOUBTFUL):
         return None
+    if place.get("reading") == NO_PROTECTION and standing == DOUBTFUL:
+        # The place's code cannot hold a landmark's demolition back, so an entry
+        # the state only surveyed protects nothing there even if the city listed it.
+        return None
     tlids = split_tlids(row["tlid"])
     if bool(tlids) == (method == "none"):
         raise ValueError(f"{source}: {row['listing_id_or_row']} says {method!r} with taxlots {tlids}")
@@ -212,8 +237,11 @@ def _state_listing(
     if standing == PROTECTED:
         if method in UNSURE_MATCH:
             standing, why = DOUBTFUL, f"the address only nearly fixes the lot, and {why}"
-        elif place.get("own_list") and not place.get("national_register") and not (
-            {compact(t) for t in tlids} & own.get(place_name, set())
+        elif (
+            place.get("own_list")
+            and not place.get("national_register")
+            and not place.get("keep_national_register")
+            and not ({compact(t) for t in tlids} & own.get(place_name, set()))
         ):
             standing = DOUBTFUL
             why = f"the state lists this building but the city's own list does not carry the lot, and {why}"
@@ -277,7 +305,9 @@ def load_lists() -> tuple[Listing, ...]:
             )
     own: dict[str, set[str]] = defaultdict(set)
     for x in out:
-        own[x.list_name].update(compact(t) for t in x.tlids)
+        # A list answers for its own place: its name, or the ``place`` it names
+        # (washington-county answers for washington-unincorporated).
+        own[policy[x.list_name].get("place", x.list_name)].update(compact(t) for t in x.tlids)
     state = load_state_policy()
     for name, rows in state_rows.items():
         for row in rows:
