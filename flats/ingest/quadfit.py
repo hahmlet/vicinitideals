@@ -213,6 +213,7 @@ from flats.geom.named_street import (
 from flats.geom.one_street import one_street_column
 from flats.geom.roll import NO_DWELLING_FACT, no_existing_dwelling, owner_hold
 from flats.geom.roll import load_rules as load_roll_rules
+from flats.geom.minor_access import ends_long_column
 from flats.geom.street_end import STREET_END_FACT, observed_street_end, street_end_column
 from flats.geom.stub_end import ROW_KEY as STUB_ENDS_KEY
 from flats.geom.stub_end import (
@@ -758,7 +759,9 @@ def observed_facts(
       row and so is answered on every lot.
     * ``at_street_end`` -- False only where no street ends within
       :data:`~flats.geom.street_end.REACH_FT` of the taxlot (``street_end_ft``,
-      measured by :func:`iter_rows`); never True, so near an end, or where
+      measured by :func:`iter_rows`), or, in Gresham, where every end within
+      reach closes a dead-end run measured longer than A5.501(F)'s 250 ft
+      (``street_end_runs_long``, :mod:`flats.geom.minor_access`); never True, so near an end, or where
       nothing measured, Gresham's Minor Access Street maximum is tried at
       both answers by :func:`_bounded`.
     * ``near_named_street_200ft`` -- True where the taxlot lies within 200 ft of
@@ -939,7 +942,7 @@ def observed_facts(
         for name, inside in _drawn_facts(row, layers).items():
             out[name] = out.get(name) or inside
     out.update(observed_cul_de_sac(_is_true(row.get("fronts_cul_de_sac"))))
-    out.update(observed_street_end(_finite(row.get("street_end_ft"))))
+    out.update(observed_street_end(_finite(row.get("street_end_ft")), _is_true(row.get("street_end_runs_long"))))
     apron_clearance = _finite(row.get("durham_apron_clearance_ft"))
     if _layer_id(row) == "or/washington/durham" and apron_clearance is not None:
         out["driveway_near_intersection_100ft"] = (
@@ -3968,6 +3971,9 @@ def iter_rows(
     if streets is not None:
         frame = frame.assign(
             street_end_ft=street_end_column(frame, streets),
+            # Gresham: whether every street end near the lot closes a dead
+            # end longer than A5.501(F)'s 250 ft Minor Access Street limit.
+            street_end_runs_long=ends_long_column(frame, streets),
             # The street ends near each lot, with the way each street runs
             # into its end: Hillsboro 12.50.110 D.4, line by line.
             stub_ends_json=stub_end_column(frame, streets),
