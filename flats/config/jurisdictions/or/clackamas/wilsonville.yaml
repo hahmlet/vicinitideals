@@ -33,21 +33,17 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
 
 
   ALSO NOT ENCODED: the key-lot front setback (half the sum of two neighbouring
-  yards), the future-street reservation, and the cottage-cluster/ADU and
-  attached-townhouse setback exceptions, none of which apply to a four-unit pod
-  on its own lot. CORRECTED 2026-12-05 (cov-clack-c): the future-street
-  reservation can reach a pod. 4.113(.02)A.4 and B.4 (4/4.113.txt#L47, #L62):
+  yards) and the cottage-cluster/ADU and attached-townhouse setback
+  exceptions, none of which apply to a four-unit pod on its own lot. The
+  future-street reservation, 4.113(.02)A.4 and B.4 (4/4.113.txt#L47, #L62:
   "No structure shall be erected within the required setback for any future
   street shown within the City''s adopted Transportation Master Plan or
-  Transportation Systems Plan." The held TSP (tsp.txt#L864-L875) lists the
-  Roadway Extensions (RE-04B Brown Road to 5th Street, RE-12A-C Frog Pond
-  collectors, RE-13 Java Road, RE-14 Basalt Creek Parkway, RE-15 Park Place,
-  RE-16 Courtside Drive, RE-17 Brisband Main Street), but their alignments
-  are drawn only on the TSP''s project figures, and the city''s GIS holds no
-  layer of them (its Streets_Functional2012 layer carries 14 "Future"
-  collector and arterial lines from the 2012 classification, not the adopted
-  TSP; queried 2026-12-05). No lot can be named, so it is a coverage gap
-  (cov-clack-c hand-off), not a hold.
+  Transportation Systems Plan"), can reach a pod (cov-clack-c, 2026-12-05)
+  and is ENCODED 2026-12-05 (wilsonville-future-streets): the TSP''s figures
+  that draw the planned streets (tsp.txt#L864-L875 lists them) are traced as
+  drawn_areas.future_streets with the city''s 14 2012 "Future" lines, and a
+  lot within a line''s setback reach plus its fit error is held open through
+  the qualified_by on arterial_setback_from_centerline_ft, never refused.
 
 
   RULED OUT 2026-12-05 (cov-clack-c): "PDR-7" and "RA-H" are not zones a
@@ -1940,6 +1936,14 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-11-29'
     quote: "or/clackamas/wilsonville/4.planning.txt#L15759-L15762"
+    # The required setback of a street the TSP plans but has not built is
+    # barred to structures too (4.113(.02) A.4/B.4). Where those streets and
+    # their setbacks fall is drawn only on NO SCALE figures (traced as
+    # drawn_areas.future_streets), so a lot within reach is held, not refused.
+    qualified_by:
+      fact: wilsonville_future_street
+      cite: "Wilsonville 4.113(.02) A.4 and B.4, no structure shall be erected within the required setback for any future street shown within the City's adopted Transportation Master Plan or Transportation Systems Plan; 4.177(.02)C.3 is that setback for an arterial"
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
   arterial_setback_from_row_ft:
     value: 25
     cite: "Wilsonville 4.177(.02)C.3, the arterial special setback: 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater (the Master Plan right-of-way read as the TSP width the dedication takes)"
@@ -4853,6 +4857,47 @@ zones:
 # Boundaries the code draws on a map nobody publishes as data, traced here
 # (flats/geom/drawn.py).
 drawn_areas:
+  future_streets:
+    condition: wilsonville_future_street
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V, TC, FDAHR, FDAHC, FDAHI, FDAHP, FDAHV, PDC, PDI, PF, PDI-RSIA, PFC]
+    file: or/clackamas/wilsonville/future-streets.geojson
+    within_ft: 78.5
+    source: >-
+      Traced 2026-12-05 (wilsonville-future-streets) from the city's 2013
+      Transportation System Plan as amended by Ord. No. 877 (DocumentCenter
+      View/2508, sha256 5c4b351d...): Figure 3-2 (functional classification,
+      future streets dashed in their class colour) and the quadrant project
+      figures 5-3, 5-4, 5-5, 5-6 and 5-8, georeferenced on street
+      intersections and the city's centrelines, plus the city's own 14
+      'Future' lines from its 2012 functional-class layer. 39 lines cut into
+      49 stretches; each states its project, legend class, WITHIN_FT and
+      EDGE_FT, and 13 stretches built since are RELEASED. The file's
+      source block holds the method, residuals and edge.
+    quote: "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
+    cite: WDC 4.113(.02) A.4, B.4; 4.177(.02)C.3; TSP Roadway Extensions RE-04 to RE-17 and RE-P1 to RE-P15
+    note: >-
+      4.113(.02) A.4 (and B.4, word for word) bars any structure "within the
+      required setback for any future street shown within the City's adopted
+      ... Transportation Systems Plan". The required setback runs from the
+      planned street's right-of-way: the zone's street setback (20 ft at the
+      most here) or, for an arterial, 4.177's 55 ft from the centreline or 25
+      ft from the right-of-way, whichever is greater. Measured from the drawn
+      centreline that is 78.5 ft for a major arterial, 66 for a minor
+      arterial, 66.5 for a collector or main street and 53 for a local
+      street, each line's WITHIN_FT (within_ft here is the widest, used by a
+      line that states none). The figures are NO SCALE: the fit puts a line
+      60 to 210 ft from where it may lie, more than the setback is wide, so
+      no lot can be shown inside it and none is refused. True (any of the lot
+      within WITHIN_FT + EDGE_FT of any line) holds the lot open through the
+      qualified_by on arterial_setback_from_centerline_ft; False lifts it.
+      4.113 governs residential development in every zone, so all 21 zones
+      are asked. A stretch now built as a public RLIS street of the same
+      alignment, carrying the planned street's name within the line's edge
+      or lying within 30 ft of the traced line, is released (RELEASED,
+      BUILT_ALONG):
+      the screen measures that real street and its setbacks (coordinator call
+      2026-12-05-wilsonville-built-future-streets). A lot any unbuilt stretch
+      reaches stays held.
   iamp_overlay:
     condition: wilsonville_iamp_overlay
     zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V, TC, FDAHR, FDAHC, FDAHI, FDAHP, FDAHV, PDC, PDI, PF, PDI-RSIA, PFC]

@@ -147,6 +147,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Wilsonville's Road Interchange Area Management Plan overlay, WDC 4.133
         # Figure I-1 (cov-clack-c, 2026-12-05).
         "wilsonville_iamp_overlay",
+        # Wilsonville's planned streets, WDC 4.113(.02) A.4/B.4 setback from any
+        # future street the adopted TSP draws (wilsonville-future-streets, 2026-12-05).
+        "wilsonville_future_street",
     )
     assert set(DRAWN_CONDITIONS) <= set(CONDITIONS)
 

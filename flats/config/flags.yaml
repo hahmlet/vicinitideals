@@ -3660,6 +3660,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WILSONVILLE-FUTURE-STREET:
+    description: "Whether some of the lot comes within the required setback of a future street drawn in Wilsonville's adopted Transportation System Plan (WDC 4.113(.02) A.4/B.4: no structure in that setback), widened by the drawing's own fit error. The plan's figures are NO SCALE, so a lot within reach is held open (YELLOW), never refused"
+    kind: categorical
+    risk: possible
+    # True holds the lot (screen.held_open via qualified_by on the arterial setback).
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "TSP Figures 3-2, 5-3, 5-4, 5-5, 5-6 and 5-8 traced with the city's 2012 future lines (wilsonville-future-streets, 2026-12-05); a surveyed alignment or a built street would answer the lot"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-RALEIGH-HILLS-ASC-U:
     description: "Whether the lot is Raleigh Hills - Garden Home Community Plan Area of Special Concern U (taxlot 1S123AA00100). The answer only carries RALEIGH-HILLS-ASC-U-CASE-74-96C, below the yellow line; the lot's colour comes from the plan-rule hold (Steph 2026-10-31)"
     kind: categorical

@@ -6102,3 +6102,78 @@
     worse-of-two choice itself has an entry to cite (reason-cites follow-up 3).
   source: coordinator call 2026-12-05 (not a Steph ruling; reason-cites follow-up 3)
   encoded_in: [flats/ingest/quadfit.py, flats/config/flags.yaml]
+
+- id: 2026-12-05-wilsonville-future-street-reach
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Wilsonville bars any structure "within the required setback for any
+    future street shown within the City's adopted ... Transportation Systems
+    Plan" (4/4.113.txt#L47,L62). The plan draws those streets only on NO
+    SCALE figures, and the fit of a traced line to the ground is off by 60
+    to 210 ft, more than the setback is wide. How far from a traced line is
+    a lot held, and can one be refused?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The reach is
+    the widest required setback the line's legend class can carry, measured
+    from the centreline (half the TSP row of
+    row_to_centerline_every_street_width_by_class, itself a coordinator call
+    of 2026-11-29, plus the zone's 20 ft street setback, or 4.177's 25 ft
+    past the row for an arterial), widened by the line's own fit error. By
+    analogy with the conservative encoding rule (an unmeasured field is the
+    conservative answer, YELLOW at best) and with every other drawn line
+    whose edge outruns the code's distance, a lot within that reach is held
+    open, never refused: no lot can be shown inside the setback. Stretches
+    built since are released (2026-12-05-wilsonville-built-future-streets).
+  effect: >-
+    A lot within WITHIN_FT + EDGE_FT of any line of
+    flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
+    (major arterial 78.5, minor arterial 66, collector and main street 66.5,
+    local 53, unknown class 78.5; edge 10 to 210 ft) holds
+    wilsonville_future_street True and screens YELLOW through the
+    qualified_by on arterial_setback_from_centerline_ft. Never RED.
+  source: coordinator call 2026-12-05 (lane wilsonville-future-streets, coverage wave 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+    - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
+    - flats/geom/drawn.py
+
+- id: 2026-12-05-wilsonville-built-future-streets
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Some of the planned streets traced from Wilsonville's TSP for the
+    4.113(.02) A.4/B.4 future-street setback (4/4.113.txt#L47,L62) have been
+    built since 2013 (parts of Frog Pond West, Kinsman Road, Brown Road,
+    Wiedemann Road). Does a built stretch still hold the lots along it?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No. A street
+    once built is no longer a future street: it is in Metro RLIS, and the
+    screen already measures the real street and the zone's normal setbacks
+    from it. Release the hold on each stretch of a traced line that runs
+    along a built public street centreline of the same alignment that
+    EITHER carries the planned street's name (or a renaming the TSP states)
+    within the line's tracing tolerance, OR lies within 30 ft of the traced
+    line whatever the tolerance. A parallel street of another name inside a
+    wide figure tolerance is not the planned street (Brown Road against
+    Nutting Road, the Basalt Creek overcrossing against Greenhill Lane) and
+    releases nothing. Unbuilt stretches keep the hold, and a lot near both
+    stays held if any unbuilt stretch reaches it.
+  effect: >-
+    future-streets.geojson cut into 20 ft pieces; a piece is built where a
+    public RLIS centreline (not TYPE 1600, 1700, 1800, 2000, 8224, nor the
+    1100s freeways and ramps) at a bearing within 30 degrees either bears
+    the planned name within the line's EDGE_FT or lies within 30 ft (Nutting
+    and Greenhill never count); built runs of 100 ft or more are RELEASED
+    stretches (13 of 49, BUILT_ALONG names the street), which
+    flats.geom.drawn skips. Wilsonville lots held: 207 (Metro taxlots).
+  source: coordinator call 2026-12-05 (lane wilsonville-future-streets, coverage wave 1)
+  encoded_in:
+    - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
+    - flats/geom/drawn.py
