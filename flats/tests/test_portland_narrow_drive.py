@@ -98,8 +98,11 @@ def test_every_portland_zone_may_try_the_nine_foot_drive(corpus) -> None:
         assert got.get("driveway_lane_narrow_ft") == 9, zone
         # Not the lane: the first reading still draws the pod's own.
         assert got.get("driveway_one_lane_ft") is None, zone
+        # 2026-12-04 (rel17 round 2, oldcards-pdx): EX now holds a 6 ft walkway beside
+        # the drive (33.140.240), drawn with the 12 ft lane.
+        walk = got.get("driveway_walkway_ft") or 0.0
         for design in DESIGNS:
-            assert court_across(design, got, turning=False).lane_ft in (0.0, 12.0), zone
+            assert court_across(design, got, turning=False).lane_ft in (0.0, 12.0, 12.0 + walk), zone
 
 
 @pytest.mark.parametrize("zone", POCKETS)
@@ -183,6 +186,9 @@ def _screen(trusted, policies, jurisdiction: str, zone: str, wide: float, deep: 
         lot_depth_ft=deep,
         frontage_ft=wide,
         lot_width_ft=wide,
+        # 2026-12-04 (rel17 round 2, oldcards-mult): the county R5's 36 ft width is
+        # read at the building line too (WIDTH_LINES), so the box carries that line.
+        lot_widths_json=json.dumps({"building_line": wide}),
         edges_json=json.dumps(edges),
         wkb=shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + wide - 5, Y0 + deep - 5)),
         lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + wide, Y0 + deep)),

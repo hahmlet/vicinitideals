@@ -401,7 +401,6 @@ OPEN = {
     # sentence to a line, and the routing words on the old printed line
     # belong to the next sentence, not the one naming 19.510.
     "or/clackamas/lake-oswego 50.04.001.3 -> 50.04.003",
-    "or/clackamas/wilsonville 4.001 -> 4.140",
     "or/clackamas/wilsonville 4.136 -> 4.400",
     # 2026-10-28, surfaced or re-labelled when Beaverton, Hillsboro and
     # Wilsonville were cut into one file per section (batch 4): one sentence
@@ -800,6 +799,9 @@ FOLLOWED = {
     "or/washington/_unincorporated 390-11 -> 300-2",
     "or/washington/_unincorporated 390-8 -> 300-2",
     "or/washington/_unincorporated 390-9 -> 300-2",
+    # 2026-12-04 (rel17 round 3, clack-gaps-1204): the townhouse plan-density hold
+    # quotes 4.140 (L160), so the 4.001 pointer's target is now read from.
+    "or/clackamas/wilsonville 4.001 -> 4.140",
 }
 
 

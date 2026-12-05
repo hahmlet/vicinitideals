@@ -240,7 +240,10 @@ def encoded() -> list[tuple[str, str, str, float, str]]:
         for code, zone in sorted(layer.zones.items()):
             for field in FLOORS:
                 held = zone.values.get(field)
-                if held is None:
+                # 2026-12-04 (rel17 round 2, oldcards-hbt): Tigard MUC holds no floor
+                # (exempt, value None) with Bridgeport Village's 20 ft as a variant;
+                # like Hillsboro's Center Core variant, a variant floor is not listed here.
+                if held is None or held.value is None:
                     continue
                 prov = held.prov or layer.cite_default
                 out.append((name, code, field, float(held.value), prov.quote or ""))

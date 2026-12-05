@@ -1704,7 +1704,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 38.2660, the Gorge open space (GGO/GSO) dimensional table; GSO
       refuses the pod at the use gate (quadplex_allowed false, _unincorporated.yaml#L6643) and GGO
-      is not held as a zone, so no lot here screens GREEN (38.openspace.txt#L360-L390).
+      has no zone block in this layer, so no lot here screens GREEN (38.openspace.txt#L360-L390).
     fingerprint: 414e5c7b2f4b0bd8
   "39.4665.txt#39.4665":
     queue: nofield
