@@ -25,3 +25,5 @@
   `min_density_du_per_acre: 10` on the Happy Valley MURA row (via Lot Analysis/quadfit/port_from_flats.py --write, never
   flats.encode.port_quadfit --write); mirror test then 31/31. Also done/pushed: unscreened-colours 8aecf6031 (UGB/LO RED,
   6 cities YELLOW+flag; applied at assign), flag-shape beb8ea152, overlays-204 3913afcad, flood-gaps-202-205 8b0171854.
+- **Second pack list (lanes finished after the first packer's list):** holds-traces e04a3325c; holds-pdx, holds-reading,
+  holds-lotdims (running).

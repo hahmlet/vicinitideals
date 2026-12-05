@@ -82,6 +82,10 @@ Milwaukie county roads take the county's widest width (green only if it fits the
    the fire code's dead-end length, may the screen treat the truck as able to drive it anyway (more greens), or keep
    these lots held for a fire-marshal look (built: held)?
 
+17. **Beaverton main street on a tie (holds-traces e04a3325c):** a commercial lot on two streets of the same rank,
+   neither with a bus -- the code doesn't say which street needs building along 60% of it. Let the owner choose
+   (more greens), or keep it yellow unless the building covers 60% of both (built)?
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
