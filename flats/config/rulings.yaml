@@ -5590,3 +5590,41 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
+- id: 2026-12-05-wilsonville-future-street-reach
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Wilsonville bars any structure "within the required setback for any
+    future street shown within the City's adopted ... Transportation Systems
+    Plan" (4/4.113.txt#L47,L62). The plan draws those streets only on NO
+    SCALE figures, and the fit of a traced line to the ground is off by 60
+    to 210 ft, more than the setback is wide. How far from a traced line is
+    a lot held, and can one be refused?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The reach is
+    the widest required setback the line's legend class can carry, measured
+    from the centreline (half the TSP row of
+    row_to_centerline_every_street_width_by_class, itself a coordinator call
+    of 2026-11-29, plus the zone's 20 ft street setback, or 4.177's 25 ft
+    past the row for an arterial), widened by the line's own fit error. By
+    analogy with the conservative encoding rule (an unmeasured field is the
+    conservative answer, YELLOW at best) and with every other drawn line
+    whose edge outruns the code's distance, a lot within that reach is held
+    open, never refused: no lot can be shown inside the setback. Lines along
+    streets built since 2013 are kept until Steph answers whether a built
+    street releases its lots.
+  effect: >-
+    A lot within WITHIN_FT + EDGE_FT of any line of
+    flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
+    (major arterial 78.5, minor arterial 66, collector and main street 66.5,
+    local 53, unknown class 78.5; edge 10 to 210 ft) holds
+    wilsonville_future_street True and screens YELLOW through the
+    qualified_by on arterial_setback_from_centerline_ft. Never RED.
+  source: coordinator call 2026-12-05 (lane wilsonville-future-streets, coverage wave 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+    - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
+    - flats/geom/drawn.py

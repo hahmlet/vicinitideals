@@ -234,7 +234,48 @@ def within_line(lot_geom: Any, line: Any, ft: float) -> bool | None:
     return bool(lot.distance(line) <= ft)
 
 
+@lru_cache(maxsize=None)
+def line_reaches(file: str) -> tuple[tuple[Any, float | None, float], ...] | None:
+    """Each feature of the traced line in ``file`` with its own reach, when
+    any feature states ``WITHIN_FT``: ``(geometry, WITHIN_FT or None,
+    EDGE_FT)``. A file whose lines are of different kinds (Wilsonville's
+    planned streets: an arterial's setback reaches further than a local
+    street's, and a schematic figure sits further from the ground than a
+    city vector) says each line's distance itself. None for a file no
+    feature of which states one: the area's single ``within_ft`` and the
+    widest edge answer it, as before."""
+    from shapely.geometry import shape
+
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    feats = data["features"]
+    if not any((f.get("properties") or {}).get("WITHIN_FT") is not None for f in feats):
+        return None
+    out = []
+    for f in feats:
+        props = f.get("properties") or {}
+        within = props.get("WITHIN_FT")
+        out.append(
+            (
+                shape(f["geometry"]),
+                None if within is None else float(within),
+                float(props.get("EDGE_FT") or 0.0),
+            )
+        )
+    return tuple(out)
+
+
 def observed_within(lot_geom: Any, file: str, ft: float) -> bool | None:
     """:func:`within_line` against the line traced in ``file``, the code's
-    ``ft`` widened by the tracing's own :func:`line_edge_ft`."""
-    return within_line(lot_geom, load_line(file), ft + line_edge_ft(file))
+    ``ft`` widened by the tracing's own :func:`line_edge_ft`. Where the
+    file's features state their own reach (:func:`line_reaches`), the lot is
+    within when it comes within any feature's ``WITHIN_FT`` (else ``ft``)
+    plus that feature's ``EDGE_FT``."""
+    reaches = line_reaches(file)
+    if reaches is None:
+        return within_line(lot_geom, load_line(file), ft + line_edge_ft(file))
+    if lot_geom is None or lot_geom.is_empty:
+        return None
+    return any(
+        within_line(lot_geom, geom, (ft if within is None else within) + edge)
+        for geom, within, edge in reaches
+    )

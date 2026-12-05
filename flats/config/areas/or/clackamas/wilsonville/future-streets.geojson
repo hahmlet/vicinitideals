@@ -1,0 +1,2210 @@
+{
+ "type": "FeatureCollection",
+ "name": "wilsonville-future-streets",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2913"
+  }
+ },
+ "source": {
+  "rule": "WDC 4.113(.02) A.4 and B.4 (residential development in any zone): no structure shall be erected within the required setback for any future street shown within the City's adopted Transportation Systems Plan. The required setback of such a street is the zone's street setback measured from its right-of-way, and, for an arterial, the 4.177(.01) C.3 special setback of 55 ft from the centreline or 25 ft from the right-of-way, whichever is greater",
+  "quote": "or/clackamas/wilsonville/4/4.113.txt#L47,L62",
+  "says": "No structure shall be erected within the required setback for any future street shown within the City's adopted Transportation Master Plan or Transportation Systems Plan.",
+  "map": "City of Wilsonville 2013 Transportation System Plan as amended (Ord. No. 877 Exhibit A; adopted 2013-06-17, amended 2023-05-01), https://www.wilsonvilleoregon.gov/DocumentCenter/View/2508/2013-Transportation-System-Plan-Amended-Refer-to-Ord-877_512023-PDF, retrieved 2026-12-05 to data/flats/books/overlays/wilsonville/tsp/tsp_2013_amended_ord877_2023-05-01.pdf (sha256 5c4b351d9876e2636400ba96feac114f2e5e2fe49d993eb2c211860ce16fcff6). The project list is tsp.txt#L864-L875 (Roadway Extensions RE-04 to RE-17) and the RE-P cards. Second drawing: the city's GIS layer Streets_Functional2012, https://gis.wilsonvillemaps.com/server/rest/services/Map___TransportationService_MIL1/MapServer/170, features whose class reads 'Future ...' (14 lines), queried 2026-12-05",
+  "traced_by": "Claude (wilsonville-future-streets worker, coverage wave 1)",
+  "traced_on": "2026-12-05",
+  "drawn": true,
+  "how": "The TSP draws planned streets only on raster figures marked NO SCALE (tsp.txt#L223-L225: the figures show 2013 conditions). Figure 3-2 (PDF page 45) was carried to the ground by matching its coloured class lines to the city's functional-class centrelines (ICP, median 19 ft, p90 37 ft). The quadrant figures 5-3/5-8 (one base map), 5-4 and 5-5 were fitted by least squares on 4-7 street intersections read off the figure and taken from the city street centrelines; they are schematic (residuals up to 141 ft). Each project line was hand-digitised on a 4x zoom and snapped to the figure's own coloured dashes (TRACE_COVERAGE, TRACE_OFFSET_P90_FT per feature). RE-16 (Figure 5-6, a thin black dashed local street) is drawn from the built west end of Courtside Drive at Park Place straight west to Town Center Loop West, the figure's own endpoints on the city centrelines. The city's 14 'Future' functional-class lines from its 2012 layer are kept as a second drawing; they agree with the traces at a median of 3 to 57 ft (Kinsman south of 612456 N and an old Brown Road leg 133-140 ft). Figure 5-9 (Wiedemann) was not used: its fit was 376 ft off at its own Wiedemann/Parkway point, and Figure 3-2 plus the city vector already draw that street. BUILT_SHARE is the share of a line within 40 ft of an In Service city street centreline (WilsonvilleMaps MapServer/80, 2026-12-05): the line is kept even where built, because the screen cannot yet tell which side of the new street a lot's setback falls on.",
+  "edge": "Per feature. WITHIN_FT is the widest required setback measured from the centreline for the line's legend class: major arterial 78.5 (25 ft past the 107 ft row's edge, 4.177), minor arterial 66 (25 ft past the 82 ft row), collector and main street 66.5 (the 20 ft street setback past the 93 ft row), local 53 (20 ft past the 66 ft row), a class the legend does not hold 78.5; the row widths are wilsonville.yaml's row_to_centerline_every_street_width_by_class. EDGE_FT is the figure's worst fit residual plus the trace's p90 offset plus 15 ft of half stroke, rounded up to 5 ft (60-210 ft); RE-16 60; city vectors 10. Every residual is larger than the setback's own position inside it, so no lot can be shown to be inside the setback: a lot within WITHIN_FT + EDGE_FT of any line is held (yellow), never refused."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-day",
+    "PROJECT": "RE-P5 Day Road Overcrossing (west approach)",
+    "CLASS": "minor arterial",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 100.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.95,
+    "TRACE_OFFSET_P90_FT": 43.3,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617721.4,
+      618382.1
+     ],
+     [
+      7618308.4,
+      618364.8
+     ],
+     [
+      7618508.7,
+      618391.5
+     ],
+     [
+      7618529.9,
+      618358.3
+     ],
+     [
+      7618562.8,
+      618346.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-java",
+    "PROJECT": "RE-13 Java Road Connection",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 70.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.81,
+    "TRACE_OFFSET_P90_FT": 14.6,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7613745.0,
+      617079.4
+     ],
+     [
+      7614520.7,
+      617070.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-kinsman-n",
+    "PROJECT": "RE-P2 Kinsman Road Extension (Central)",
+    "CLASS": "minor arterial",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 80.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.94,
+    "TRACE_OFFSET_P90_FT": 25.5,
+    "BUILT_SHARE": 0.19
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616039.3,
+      615310.2
+     ],
+     [
+      7616023.2,
+      615125.6
+     ],
+     [
+      7616033.9,
+      614777.1
+     ],
+     [
+      7616009.6,
+      613929.0
+     ],
+     [
+      7616008.9,
+      613189.1
+     ],
+     [
+      7615919.2,
+      610154.9
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-weidemann",
+    "PROJECT": "RE-P3/RE-P4 Wiedemann Road Extension",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 65.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.89,
+    "TRACE_OFFSET_P90_FT": 10.8,
+    "BUILT_SHARE": 0.11
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7618715.5,
+      613958.2
+     ],
+     [
+      7624964.7,
+      613779.7
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-frogpond-ln-n",
+    "PROJECT": "RE-12A/RE-12C Frog Pond neighborhood collector",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 60.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.89,
+    "TRACE_OFFSET_P90_FT": 5.4,
+    "BUILT_SHARE": 0.51
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7624071.8,
+      612580.4
+     ],
+     [
+      7624053.5,
+      611867.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-frogpond-main",
+    "PROJECT": "RE-17 Frog Pond Brisband Main Street Extension",
+    "CLASS": "main street",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 65.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.87,
+    "TRACE_OFFSET_P90_FT": 10.8,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7625156.7,
+      610728.7
+     ],
+     [
+      7626431.4,
+      610691.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-frogpond-east",
+    "PROJECT": "RE-12C Frog Pond East neighborhood collector",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 65.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.97,
+    "TRACE_OFFSET_P90_FT": 9.2,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7626505.0,
+      610601.3
+     ],
+     [
+      7626481.9,
+      609910.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-frogpond-south",
+    "PROJECT": "RE-12B/RE-12C Frog Pond neighborhood collector",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 75.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.9,
+    "TRACE_OFFSET_P90_FT": 21.6,
+    "BUILT_SHARE": 0.77
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7625761.3,
+      609199.0
+     ],
+     [
+      7625928.4,
+      609177.9
+     ],
+     [
+      7626364.2,
+      609167.7
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-tc-main",
+    "PROJECT": "RE-15 Park Place Extension",
+    "CLASS": "main street",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 120.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.76,
+    "TRACE_OFFSET_P90_FT": 64.0,
+    "BUILT_SHARE": 0.55
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619610.6,
+      606533.7
+     ],
+     [
+      7619590.4,
+      606391.3
+     ],
+     [
+      7619588.5,
+      606128.2
+     ],
+     [
+      7619690.3,
+      605930.2
+     ],
+     [
+      7619687.9,
+      605842.5
+     ],
+     [
+      7619664.5,
+      605776.8
+     ],
+     [
+      7619680.0,
+      605601.3
+     ],
+     [
+      7619660.7,
+      604932.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-brown",
+    "PROJECT": "RE-04B Brown Road Extension (5th Street Connection)",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 115.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.98,
+    "TRACE_OFFSET_P90_FT": 62.9,
+    "BUILT_SHARE": 0.25
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614038.4,
+      604585.3
+     ],
+     [
+      7614080.4,
+      604562.3
+     ],
+     [
+      7614086.5,
+      604499.2
+     ],
+     [
+      7614192.3,
+      604432.8
+     ],
+     [
+      7614618.9,
+      604251.7
+     ],
+     [
+      7614705.7,
+      604186.0
+     ],
+     [
+      7614775.1,
+      604169.1
+     ],
+     [
+      7614962.8,
+      604055.1
+     ],
+     [
+      7615129.0,
+      603996.3
+     ],
+     [
+      7615142.3,
+      603969.0
+     ],
+     [
+      7615249.1,
+      603943.5
+     ],
+     [
+      7615286.4,
+      603913.5
+     ],
+     [
+      7615510.7,
+      603817.9
+     ],
+     [
+      7615523.9,
+      603782.6
+     ],
+     [
+      7615580.2,
+      603755.9
+     ],
+     [
+      7615589.5,
+      603645.0
+     ],
+     [
+      7615637.2,
+      603626.4
+     ],
+     [
+      7615647.8,
+      603546.1
+     ],
+     [
+      7615800.8,
+      603304.0
+     ],
+     [
+      7615840.0,
+      603280.8
+     ],
+     [
+      7615855.5,
+      603229.0
+     ],
+     [
+      7616043.7,
+      603112.4
+     ],
+     [
+      7616144.4,
+      603100.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F32-kinsman-s",
+    "PROJECT": "RE-04B Brown Road Extension, Kinsman leg",
+    "CLASS": "collector",
+    "FIGURE": "Figure 3-2 Functional Classification",
+    "PDF_PAGE": 45,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 85.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.98,
+    "TRACE_OFFSET_P90_FT": 31.5,
+    "BUILT_SHARE": 0.32
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616044.3,
+      604631.6
+     ],
+     [
+      7616015.6,
+      604532.7
+     ],
+     [
+      7615836.5,
+      604219.1
+     ],
+     [
+      7615759.9,
+      603952.8
+     ],
+     [
+      7615691.6,
+      603835.8
+     ],
+     [
+      7615663.8,
+      603806.4
+     ],
+     [
+      7615638.1,
+      603804.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F54-re12a",
+    "PROJECT": "RE-12A Frog Pond West Neighborhood Collector Roads",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
+    "PDF_PAGE": 95,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 135.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.72,
+    "TRACE_OFFSET_P90_FT": 15.4,
+    "BUILT_SHARE": 0.24
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7624081.9,
+      612566.4
+     ],
+     [
+      7624140.9,
+      610545.1
+     ],
+     [
+      7624154.0,
+      610459.8
+     ],
+     [
+      7624154.9,
+      610264.3
+     ],
+     [
+      7624161.7,
+      610210.5
+     ],
+     [
+      7624239.1,
+      610173.2
+     ],
+     [
+      7624243.3,
+      610118.4
+     ],
+     [
+      7624279.5,
+      610052.7
+     ],
+     [
+      7624284.7,
+      609965.6
+     ],
+     [
+      7624297.3,
+      609934.4
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F54-re12c",
+    "PROJECT": "RE-12C Frog Pond East Neighborhood Collector Roads",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
+    "PDF_PAGE": 95,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 135.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.53,
+    "TRACE_OFFSET_P90_FT": 13.2,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7626372.2,
+      610697.0
+     ],
+     [
+      7626389.2,
+      610320.6
+     ],
+     [
+      7626407.7,
+      610061.1
+     ],
+     [
+      7626416.2,
+      610042.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F54-re17",
+    "PROJECT": "RE-17 Frog Pond Brisband Main Street Extension",
+    "CLASS": "main street",
+    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
+    "PDF_PAGE": 95,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 125.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.61,
+    "TRACE_OFFSET_P90_FT": 5.6,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7625311.3,
+      610752.3
+     ],
+     [
+      7625348.2,
+      610769.0
+     ],
+     [
+      7626296.2,
+      610734.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F54-re11",
+    "PROJECT": "RE-11 Meridian Creek Middle School Site Improvements",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
+    "PDF_PAGE": 95,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 135.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.68,
+    "TRACE_OFFSET_P90_FT": 16.9,
+    "BUILT_SHARE": 0.47
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7625858.5,
+      609705.9
+     ],
+     [
+      7625879.1,
+      609127.1
+     ],
+     [
+      7625998.9,
+      609103.6
+     ],
+     [
+      7626094.8,
+      609096.9
+     ],
+     [
+      7626387.1,
+      609094.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F53-re14",
+    "PROJECT": "RE-14 Basalt Creek Parkway Connection",
+    "CLASS": "major arterial",
+    "FIGURE": "Figure 5-3 Higher Priority Projects (Northwest Quadrant)",
+    "PDF_PAGE": 92,
+    "WITHIN_FT": 78.5,
+    "EDGE_FT": 205.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.73,
+    "TRACE_OFFSET_P90_FT": 47.5,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614707.5,
+      620626.9
+     ],
+     [
+      7615163.1,
+      620629.4
+     ],
+     [
+      7615296.9,
+      620641.8
+     ],
+     [
+      7615503.4,
+      620640.1
+     ],
+     [
+      7615527.6,
+      620628.6
+     ],
+     [
+      7615588.3,
+      620626.0
+     ],
+     [
+      7615770.7,
+      620641.6
+     ],
+     [
+      7615806.9,
+      620624.3
+     ],
+     [
+      7615940.5,
+      620622.1
+     ],
+     [
+      7615989.4,
+      620639.9
+     ],
+     [
+      7616086.4,
+      620631.7
+     ],
+     [
+      7616244.6,
+      620650.0
+     ],
+     [
+      7616280.9,
+      620635.6
+     ],
+     [
+      7616317.3,
+      620635.8
+     ],
+     [
+      7616511.9,
+      620651.5
+     ],
+     [
+      7616657.5,
+      620637.7
+     ],
+     [
+      7616779.1,
+      620647.2
+     ],
+     [
+      7616839.6,
+      620630.0
+     ],
+     [
+      7616912.5,
+      620630.4
+     ],
+     [
+      7616961.3,
+      620642.3
+     ],
+     [
+      7617058.4,
+      620637.0
+     ],
+     [
+      7617094.9,
+      620643.1
+     ],
+     [
+      7617156.1,
+      620672.6
+     ],
+     [
+      7617235.1,
+      620673.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep1",
+    "PROJECT": "RE-P1 Boones Ferry Road Extension",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 175.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.63,
+    "TRACE_OFFSET_P90_FT": 16.5,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7618466.8,
+      616480.5
+     ],
+     [
+      7618477.2,
+      616349.8
+     ],
+     [
+      7618530.1,
+      616181.9
+     ],
+     [
+      7618537.7,
+      616038.1
+     ],
+     [
+      7618558.4,
+      615981.0
+     ],
+     [
+      7618594.5,
+      615641.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep2",
+    "PROJECT": "RE-P2 Kinsman Road Extension (Central)",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 170.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.51,
+    "TRACE_OFFSET_P90_FT": 10.0,
+    "BUILT_SHARE": 0.02
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616113.6,
+      615010.1
+     ],
+     [
+      7616109.1,
+      613318.8
+     ],
+     [
+      7616126.8,
+      613284.0
+     ],
+     [
+      7616115.3,
+      612429.4
+     ],
+     [
+      7616099.7,
+      612257.1
+     ],
+     [
+      7616078.7,
+      612237.7
+     ],
+     [
+      7616070.3,
+      612053.1
+     ],
+     [
+      7616050.1,
+      611976.9
+     ],
+     [
+      7616040.2,
+      611847.4
+     ],
+     [
+      7615997.2,
+      611627.9
+     ],
+     [
+      7615985.1,
+      611440.8
+     ],
+     [
+      7615941.6,
+      611271.3
+     ],
+     [
+      7615927.9,
+      611069.0
+     ],
+     [
+      7615889.2,
+      610873.5
+     ],
+     [
+      7615867.9,
+      610686.4
+     ],
+     [
+      7615855.3,
+      610664.2
+     ],
+     [
+      7615848.4,
+      610475.4
+     ],
+     [
+      7615829.1,
+      610430.9
+     ],
+     [
+      7615821.8,
+      610378.6
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep2-alt",
+    "PROJECT": "RE-P2 Kinsman Road Extension, thin alternative line",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 210.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.35,
+    "TRACE_OFFSET_P90_FT": 51.0,
+    "BUILT_SHARE": 0.09
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616141.1,
+      613382.5
+     ],
+     [
+      7616242.6,
+      613289.9
+     ],
+     [
+      7616411.7,
+      612769.5
+     ],
+     [
+      7616411.3,
+      612742.3
+     ],
+     [
+      7616357.9,
+      612569.6
+     ],
+     [
+      7616289.8,
+      612454.0
+     ],
+     [
+      7616216.6,
+      612434.2
+     ],
+     [
+      7616161.7,
+      612400.3
+     ],
+     [
+      7616123.2,
+      612361.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep6",
+    "PROJECT": "RE-P6 Basalt Creek Overcrossing (west approach)",
+    "CLASS": "minor arterial",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 175.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.3,
+    "TRACE_OFFSET_P90_FT": 15.0,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7618648.7,
+      620879.1
+     ],
+     [
+      7619172.4,
+      620886.4
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep5",
+    "PROJECT": "RE-P5 Day Road Overcrossing (west approach)",
+    "CLASS": "minor arterial",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 175.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.79,
+    "TRACE_OFFSET_P90_FT": 17.8,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617943.6,
+      618433.3
+     ],
+     [
+      7618256.5,
+      618439.4
+     ],
+     [
+      7618317.7,
+      618428.1
+     ],
+     [
+      7618428.1,
+      618428.7
+     ],
+     [
+      7618612.3,
+      618441.4
+     ],
+     [
+      7618648.9,
+      618429.9
+     ],
+     [
+      7618698.0,
+      618430.2
+     ],
+     [
+      7618716.6,
+      618446.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F58-rep15",
+    "PROJECT": "RE-P15 Pioneer Court Extension",
+    "CLASS": "not in legend",
+    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
+    "PDF_PAGE": 105,
+    "WITHIN_FT": 78.5,
+    "EDGE_FT": 180.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.58,
+    "TRACE_OFFSET_P90_FT": 20.8,
+    "BUILT_SHARE": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617382.6,
+      619940.5
+     ],
+     [
+      7618202.2,
+      619949.4
+     ],
+     [
+      7618340.8,
+      619942.7
+     ],
+     [
+      7618349.0,
+      619876.3
+     ],
+     [
+      7618345.4,
+      619150.3
+     ],
+     [
+      7618326.6,
+      617973.3
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F55-re04-main",
+    "PROJECT": "RE-04 Brown Road Extension",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-5 Higher Priority Projects (Southwest Quadrant)",
+    "PDF_PAGE": 97,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 120.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.6,
+    "TRACE_OFFSET_P90_FT": 19.1,
+    "BUILT_SHARE": 0.11
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614075.2,
+      604612.8
+     ],
+     [
+      7614128.8,
+      604518.9
+     ],
+     [
+      7614146.4,
+      604505.2
+     ],
+     [
+      7614332.7,
+      604476.9
+     ],
+     [
+      7614345.7,
+      604410.1
+     ],
+     [
+      7614397.6,
+      604368.1
+     ],
+     [
+      7614502.2,
+      604339.2
+     ],
+     [
+      7615143.4,
+      604209.8
+     ],
+     [
+      7615224.0,
+      604173.9
+     ],
+     [
+      7615236.9,
+      604147.1
+     ],
+     [
+      7615415.4,
+      604092.7
+     ],
+     [
+      7615485.1,
+      604060.7
+     ],
+     [
+      7615548.8,
+      604015.9
+     ],
+     [
+      7615559.7,
+      603971.1
+     ],
+     [
+      7615728.0,
+      603885.6
+     ],
+     [
+      7615817.0,
+      603818.1
+     ],
+     [
+      7615829.7,
+      603778.2
+     ],
+     [
+      7615844.0,
+      603762.3
+     ],
+     [
+      7615852.7,
+      603708.9
+     ],
+     [
+      7615939.4,
+      603595.1
+     ],
+     [
+      7615986.2,
+      603590.7
+     ],
+     [
+      7616074.0,
+      603472.4
+     ],
+     [
+      7616122.3,
+      603460.8
+     ],
+     [
+      7616204.2,
+      603316.2
+     ],
+     [
+      7616203.8,
+      603285.3
+     ],
+     [
+      7616220.7,
+      603241.1
+     ],
+     [
+      7616310.9,
+      603176.3
+     ],
+     [
+      7616331.4,
+      603145.4
+     ],
+     [
+      7616494.0,
+      603119.4
+     ],
+     [
+      7616507.0,
+      603053.0
+     ],
+     [
+      7616538.6,
+      603030.7
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F55-re04-branch",
+    "PROJECT": "RE-04 Brown Road Extension, Kinsman leg",
+    "CLASS": "collector",
+    "FIGURE": "Figure 5-5 Higher Priority Projects (Southwest Quadrant)",
+    "PDF_PAGE": 97,
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 130.0,
+    "HOW": "raster_trace_affine",
+    "TRACE_COVERAGE": 0.86,
+    "TRACE_OFFSET_P90_FT": 32.0,
+    "BUILT_SHARE": 0.45
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7615705.0,
+      604321.5
+     ],
+     [
+      7615698.2,
+      604291.1
+     ],
+     [
+      7615668.0,
+      604238.0
+     ],
+     [
+      7615586.2,
+      604169.8
+     ],
+     [
+      7615581.7,
+      604104.8
+     ],
+     [
+      7615536.9,
+      604096.5
+     ],
+     [
+      7615505.7,
+      604068.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "F56-re16",
+    "PROJECT": "RE-16 Courtside Drive Extension",
+    "CLASS": "local",
+    "FIGURE": "Figure 5-6 Higher Priority Projects (Southeast Quadrant)",
+    "PDF_PAGE": 100,
+    "WITHIN_FT": 53.0,
+    "EDGE_FT": 60.0,
+    "HOW": "constructed_on_city_centrelines",
+    "BUILT_SHARE": 0.07
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619610.0,
+      605723.0
+     ],
+     [
+      7618757.0,
+      605723.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-3174",
+    "PROJECT": "city 2012 future line WIEDEMANN (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.01
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7625145.3,
+      613838.3
+     ],
+     [
+      7621637.9,
+      613908.9
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-3369",
+    "PROJECT": "city 2012 future line (unnamed) (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.71
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7624040.7,
+      612542.9
+     ],
+     [
+      7624038.2,
+      612016.7
+     ],
+     [
+      7624036.2,
+      611918.4
+     ],
+     [
+      7624030.9,
+      611781.5
+     ],
+     [
+      7624027.2,
+      611660.5
+     ],
+     [
+      7624028.6,
+      611644.5
+     ],
+     [
+      7624031.6,
+      611632.4
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-3432",
+    "PROJECT": "city 2012 future line BROWN (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 1.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614010.6,
+      604620.1
+     ],
+     [
+      7614040.6,
+      604585.2
+     ],
+     [
+      7614068.7,
+      604545.3
+     ],
+     [
+      7614104.6,
+      604497.0
+     ],
+     [
+      7614135.0,
+      604464.2
+     ],
+     [
+      7614160.0,
+      604445.4
+     ],
+     [
+      7614189.7,
+      604428.3
+     ],
+     [
+      7614213.9,
+      604415.8
+     ],
+     [
+      7614247.4,
+      604402.5
+     ],
+     [
+      7614299.1,
+      604390.9
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-3511",
+    "PROJECT": "city 2012 future line WIEDEMANN (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.03
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7621637.9,
+      613908.9
+     ],
+     [
+      7620762.6,
+      613939.4
+     ],
+     [
+      7619265.6,
+      613961.1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-3512",
+    "PROJECT": "city 2012 future line WIEDEMANN (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 1.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7619265.6,
+      613961.1
+     ],
+     [
+      7619158.2,
+      613962.7
+     ],
+     [
+      7618792.3,
+      613974.5
+     ],
+     [
+      7618726.2,
+      613977.8
+     ],
+     [
+      7618685.4,
+      613978.9
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4255",
+    "PROJECT": "city 2012 future line KINSMAN (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 1.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616078.1,
+      604801.0
+     ],
+     [
+      7616078.8,
+      604703.4
+     ],
+     [
+      7616073.6,
+      604642.8
+     ],
+     [
+      7616065.1,
+      604601.4
+     ],
+     [
+      7616056.0,
+      604578.9
+     ],
+     [
+      7616039.0,
+      604547.2
+     ],
+     [
+      7616012.5,
+      604508.0
+     ],
+     [
+      7615979.5,
+      604471.8
+     ],
+     [
+      7615923.2,
+      604417.8
+     ],
+     [
+      7615888.6,
+      604384.7
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4559",
+    "PROJECT": "city 2012 future line Kinsman (Future Minor Arterial)",
+    "CLASS": "minor arterial",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.02
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7616011.3,
+      613699.4
+     ],
+     [
+      7616037.1,
+      615345.9
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4560",
+    "PROJECT": "city 2012 future line Kinsman (Future Minor Arterial)",
+    "CLASS": "minor arterial",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.05
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7615722.3,
+      610143.6
+     ],
+     [
+      7615717.7,
+      610261.3
+     ],
+     [
+      7615715.7,
+      610379.1
+     ],
+     [
+      7615716.2,
+      610496.8
+     ],
+     [
+      7615719.2,
+      610614.6
+     ],
+     [
+      7615724.8,
+      610732.3
+     ],
+     [
+      7615732.9,
+      610849.8
+     ],
+     [
+      7615743.6,
+      610967.1
+     ],
+     [
+      7615756.7,
+      611084.2
+     ],
+     [
+      7615772.4,
+      611200.9
+     ],
+     [
+      7615790.6,
+      611317.3
+     ],
+     [
+      7615811.4,
+      611433.3
+     ],
+     [
+      7615834.6,
+      611548.7
+     ],
+     [
+      7615860.3,
+      611663.7
+     ],
+     [
+      7615888.4,
+      611778.1
+     ],
+     [
+      7615909.4,
+      611851.5
+     ],
+     [
+      7615927.9,
+      611925.6
+     ],
+     [
+      7615943.9,
+      612000.2
+     ],
+     [
+      7615957.4,
+      612075.4
+     ],
+     [
+      7615968.3,
+      612150.9
+     ],
+     [
+      7615976.7,
+      612226.8
+     ],
+     [
+      7615982.6,
+      612302.9
+     ],
+     [
+      7615985.9,
+      612379.2
+     ],
+     [
+      7615986.7,
+      612455.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4561",
+    "PROJECT": "city 2012 future line (unnamed) (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.52
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7615888.6,
+      604384.7
+     ],
+     [
+      7615516.2,
+      604032.1
+     ],
+     [
+      7615490.6,
+      603999.6
+     ],
+     [
+      7615466.9,
+      603965.8
+     ],
+     [
+      7615445.0,
+      603930.8
+     ],
+     [
+      7615425.2,
+      603894.5
+     ],
+     [
+      7615407.4,
+      603857.2
+     ],
+     [
+      7615391.8,
+      603819.0
+     ],
+     [
+      7615378.3,
+      603779.9
+     ],
+     [
+      7615367.1,
+      603740.2
+     ],
+     [
+      7615358.1,
+      603699.9
+     ],
+     [
+      7615351.3,
+      603659.1
+     ],
+     [
+      7615346.9,
+      603618.0
+     ],
+     [
+      7615344.7,
+      603576.8
+     ],
+     [
+      7615344.9,
+      603535.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4562",
+    "PROJECT": "city 2012 future line (unnamed) (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.55
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7615344.9,
+      603535.5
+     ],
+     [
+      7615384.7,
+      603533.6
+     ],
+     [
+      7615424.2,
+      603529.3
+     ],
+     [
+      7615463.5,
+      603522.6
+     ],
+     [
+      7615502.2,
+      603513.4
+     ],
+     [
+      7615540.3,
+      603501.9
+     ],
+     [
+      7615577.6,
+      603488.0
+     ],
+     [
+      7615614.0,
+      603471.8
+     ],
+     [
+      7615649.3,
+      603453.4
+     ],
+     [
+      7615683.4,
+      603432.9
+     ],
+     [
+      7615716.1,
+      603410.3
+     ],
+     [
+      7615747.4,
+      603385.7
+     ],
+     [
+      7615777.1,
+      603359.2
+     ],
+     [
+      7615805.1,
+      603330.9
+     ],
+     [
+      7615831.5,
+      603300.0
+     ],
+     [
+      7615859.8,
+      603270.8
+     ],
+     [
+      7615889.8,
+      603243.3
+     ],
+     [
+      7615921.4,
+      603217.8
+     ],
+     [
+      7615954.6,
+      603194.2
+     ],
+     [
+      7615989.1,
+      603172.7
+     ],
+     [
+      7616024.8,
+      603153.3
+     ],
+     [
+      7616061.7,
+      603136.2
+     ],
+     [
+      7616099.6,
+      603121.4
+     ],
+     [
+      7616138.3,
+      603108.9
+     ],
+     [
+      7616177.6,
+      603098.8
+     ],
+     [
+      7616217.6,
+      603091.2
+     ],
+     [
+      7616269.2,
+      603086.7
+     ],
+     [
+      7616321.0,
+      603084.6
+     ],
+     [
+      7616372.8,
+      603084.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4563",
+    "PROJECT": "city 2012 future line (unnamed) (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.12
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614299.1,
+      604390.9
+     ],
+     [
+      7614337.7,
+      604388.5
+     ],
+     [
+      7614376.0,
+      604383.5
+     ],
+     [
+      7614413.9,
+      604376.1
+     ],
+     [
+      7614451.3,
+      604366.3
+     ],
+     [
+      7614488.0,
+      604354.0
+     ],
+     [
+      7614523.8,
+      604339.4
+     ],
+     [
+      7614558.6,
+      604322.6
+     ],
+     [
+      7614592.2,
+      604303.5
+     ],
+     [
+      7614624.5,
+      604282.3
+     ],
+     [
+      7614655.4,
+      604259.1
+     ],
+     [
+      7614684.7,
+      604233.9
+     ],
+     [
+      7614712.3,
+      604206.8
+     ],
+     [
+      7614738.2,
+      604178.1
+     ],
+     [
+      7614762.1,
+      604147.7
+     ],
+     [
+      7614784.0,
+      604115.8
+     ],
+     [
+      7614803.8,
+      604082.6
+     ],
+     [
+      7614821.4,
+      604048.2
+     ],
+     [
+      7614836.8,
+      604012.8
+     ],
+     [
+      7614846.3,
+      603974.1
+     ],
+     [
+      7614858.0,
+      603936.1
+     ],
+     [
+      7614871.9,
+      603898.9
+     ],
+     [
+      7614888.0,
+      603862.5
+     ],
+     [
+      7614906.2,
+      603827.1
+     ],
+     [
+      7614926.4,
+      603792.8
+     ],
+     [
+      7614948.5,
+      603759.8
+     ],
+     [
+      7614972.6,
+      603728.1
+     ],
+     [
+      7614998.4,
+      603697.9
+     ],
+     [
+      7615026.0,
+      603669.2
+     ],
+     [
+      7615055.2,
+      603642.2
+     ],
+     [
+      7615085.9,
+      603616.9
+     ],
+     [
+      7615118.0,
+      603593.5
+     ],
+     [
+      7615148.2,
+      603578.3
+     ],
+     [
+      7615179.5,
+      603565.4
+     ],
+     [
+      7615211.5,
+      603554.7
+     ],
+     [
+      7615244.3,
+      603546.3
+     ],
+     [
+      7615277.5,
+      603540.3
+     ],
+     [
+      7615311.1,
+      603536.7
+     ],
+     [
+      7615344.9,
+      603535.5
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4564",
+    "PROJECT": "city 2012 future line Java (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.04
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7614629.0,
+      617079.8
+     ],
+     [
+      7613714.9,
+      617103.6
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4565",
+    "PROJECT": "city 2012 future line Day (Future Minor Arterial)",
+    "CLASS": "minor arterial",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.0,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 0.02
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7617589.7,
+      618408.2
+     ],
+     [
+      7619489.2,
+      618356.8
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "GIS-4566",
+    "PROJECT": "city 2012 future line (unnamed) (Future Major Collector)",
+    "CLASS": "collector",
+    "FIGURE": "city GIS Streets_Functional2012 (TransportationService MapServer/170), COW_FuncClass 'Future ...'",
+    "WITHIN_FT": 66.5,
+    "EDGE_FT": 10.0,
+    "HOW": "city_gis_vector",
+    "BUILT_SHARE": 1.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7624028.3,
+      611160.5
+     ],
+     [
+      7624031.6,
+      611278.4
+     ],
+     [
+      7624033.3,
+      611396.4
+     ],
+     [
+      7624033.3,
+      611514.4
+     ],
+     [
+      7624031.6,
+      611632.4
+     ]
+    ]
+   }
+  }
+ ]
+}

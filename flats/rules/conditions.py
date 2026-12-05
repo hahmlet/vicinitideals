@@ -1820,6 +1820,29 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "wilsonville_future_street",
+        "site_fact",
+        "Some of the Wilsonville parcel comes within the required setback of a "
+        "future street the city's adopted Transportation System Plan draws "
+        "(Roadway Extensions RE-04 to RE-17 and the RE-P cards), widened by "
+        "how far the drawing may sit from the ground. WDC 4.113(.02) A.4 and "
+        "B.4: no structure shall be erected within the required setback for "
+        "any future street shown within the adopted TSP. The plan draws the "
+        "streets only on NO SCALE figures, so where a planned street and its "
+        "setback fall on such a lot is not known to within the setback's own "
+        "width: True holds the lot open (YELLOW), never RED; False lifts it. "
+        "Answered from the figures traced as Wilsonville's drawn_areas "
+        "(wilsonville-future-streets, 2026-12-05).",
+        evidence=(
+            "the TSP's Figure 3-2 and its quadrant project figures 5-3 to 5-8, "
+            "georeferenced on street intersections and the city's centrelines "
+            "and traced line by line, plus the city's own 2012 'Future' "
+            "functional-class lines; each line carries its class's setback "
+            "reach and its figure's fit error"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "whvs_plan_district",
         "site_fact",
         "The Hillsboro lot lies inside the Witch Hazel Village South Plan "
@@ -2592,6 +2615,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "whvs_plan_district",
     "willamette_historic_district",
     "wilsonville_iamp_overlay",
+    "wilsonville_future_street",
 )
 
 #: The site facts about what zone lies across the STREET from a street lot
