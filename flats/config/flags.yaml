@@ -1401,7 +1401,10 @@ types:
     raised_from: [CLOSER_LOOK_ROW_WIDTH_UNREAD]
   MEASURE-ROW-WIDTH-RANGE:
     description: "The lot's code takes a right-of-way dedication on its street lines, and prints the right-of-way of a street class the lot abuts as a range of widths (flats/config/road_ranges.yaml: Clackamas County Comprehensive Plan Figures 5-1a to 5-1c and 10-SV-1, Tigard Table 18.910.1, Milwaukie PWS 5.0030, Wilsonville TSP Figures 3-6 and 3-8). The plan misses with the widest strip and fits with the narrowest, so whether it fits turns on the width the engineer sets: never GREEN, never RED on the range alone (coordinator call 2026-12-04, rulings.yaml 2026-12-04-road-width-range; Steph may overrule)"
-    kind: categorical
+    # Parametric: range_held (flats/ingest/quadfit.py) carries the narrowest
+    # and widest strips as bounds; categorical made row_for's flag_plan.validate
+    # raise on every lot the range rescued (behind-ground-392, 2026-12-05).
+    kind: parametric
     risk: possible
     severity: 4
     absorbs: null
