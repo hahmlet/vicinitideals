@@ -2,8 +2,14 @@
 # docs/ops/compute-pool.md). Run in an elevated PowerShell (Terminal (Admin)).
 # This is what was done by hand on pool-laptop on 2026-12-02, as one script.
 #
-#   .\windows_node.ps1 -Name pool-laptop -MemoryGB 14 -Processors 16
-#   .\windows_node.ps1 -Name pool-main   -MemoryGB 24 -Processors 14 -KeepAwake:$false
+#   .\windows_node.ps1 -Name pool-laptop -MemoryGB 14 -Processors 16 `
+#       -AuthorizedKey 'ssh-ed25519 AAAA... root@lot-analysis' -ImageSha256 <sha256 of bookworm.tar>
+#   .\windows_node.ps1 -Name pool-main   -MemoryGB 24 -Processors 14 -KeepAwake:$false -AuthorizedKey ... -ImageSha256 ...
+#
+# The image comes over plain HTTP from the driver, so it is checked against
+# -ImageSha256 (sha256sum bookworm.tar on 137) and refused on a mismatch. 137's
+# public key is given here, never fetched: a key fetched over HTTP could be
+# swapped by anything on the network, and would let it log in as root.
 #
 # -KeepAwake (default on) stops Windows sleeping on AC power and ignores the lid:
 # right for a spare laptop, wrong for Steph's own PC, whose time is lent in
@@ -13,9 +19,12 @@ param(
     [int] $MemoryGB = 14,
     [int] $Processors = 16,
     [string] $Driver = "192.168.1.50",
+    [Parameter(Mandatory)] [string] $AuthorizedKey,
+    [Parameter(Mandatory)] [string] $ImageSha256,
     [switch] $KeepAwake = $true
 )
 $ErrorActionPreference = "Stop"
+if ($AuthorizedKey -notmatch '^ssh-(ed25519|rsa) [A-Za-z0-9+/=]+( [A-Za-z0-9@._-]*)?$') { throw "AuthorizedKey is not one ssh public key line" }
 
 if ($KeepAwake) {
     powercfg /change standby-timeout-ac 0
@@ -38,13 +47,18 @@ if (-not (Get-NetFirewallHyperVRule -Name FlatsPool -ErrorAction SilentlyContinu
 if (-not ((wsl -l -q) -replace "`0", "" | Where-Object { $_ -eq $Name })) {
     New-Item -ItemType Directory -Force "C:\wsl\$Name" | Out-Null
     Invoke-WebRequest "http://${Driver}:8765/bookworm.tar" -OutFile "C:\wsl\bookworm.tar"
+    $got = (Get-FileHash -Algorithm SHA256 "C:\wsl\bookworm.tar").Hash.ToLower()
+    if ($got -ne $ImageSha256.ToLower()) {
+        Remove-Item "C:\wsl\bookworm.tar"
+        throw "bookworm.tar is not the image 137 serves (sha256 $got)"
+    }
     wsl --shutdown
     wsl --import $Name "C:\wsl\$Name" "C:\wsl\bookworm.tar"
     Remove-Item "C:\wsl\bookworm.tar"
 }
 $inside = "printf '[boot]\nsystemd=true\n[network]\nhostname=$Name\n[user]\ndefault=root\n' > /etc/wsl.conf; " +
     "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq systemd systemd-sysv openssh-server wget >/dev/null && " +
-    "mkdir -p /root/.ssh && wget -qO- http://${Driver}:8765/k >> /root/.ssh/authorized_keys && " +
+    "mkdir -p /root/.ssh && echo '$AuthorizedKey' >> /root/.ssh/authorized_keys && " +
     "sort -u -o /root/.ssh/authorized_keys /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys && echo LINUX-OK"
 wsl -d $Name -u root -- sh -c $inside
 wsl --terminate $Name
