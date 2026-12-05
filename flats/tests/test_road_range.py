@@ -216,6 +216,11 @@ def test_red_at_the_widest_and_fitting_at_the_narrowest_is_yellow(screened) -> N
     assert flag_plan.Colour.green not in (got.screening.colour, got.signed.colour)
     (flag,) = [f for f in got.signed.flags if f.code == quadfit.ROW_WIDTH_RANGE]
     assert flag.bounds == pytest.approx((0.0, 24.5))
+    # The write gate the bridge row passes (row_for): a flag carrying bounds
+    # must be a parametric type, or every rescued lot dies in the bound.
+    flag_plan.validate(got.signed.flags)
+    flag_plan.validate(got.screening.flags)
+    quadfit.row_for(got)
     assert flag_plan.severity_of(flag) >= flag_plan.colour_rules().yellow_at_severity
 
 
