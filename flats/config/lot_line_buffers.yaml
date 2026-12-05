@@ -84,3 +84,43 @@ places:
     # call, (b) and (c)).
     not_owed_beside: [LDR-5, LDR-7, TR, TLDR]
     not_owed_quote: "or/multnomah/gresham/4/4.0120.txt#L12,L20,L26-L48"
+  or/multnomah/_unincorporated:
+    # MCC 39.4990(K), MR-4's dimensional standards (FOLLOWUPS 222 mult-uninc
+    # item 5; cov-mult 2026-12-05): "In the case of an apartment structure in
+    # this base zone, a yard equal to the structure height shall be provided
+    # between the structure in this base zone and any adjacent LR base zone
+    # lot line." (39/39.4990.txt#L24). The pod is an apartment structure:
+    # "Apartment - Any building or portion thereof used for or containing
+    # three or more dwelling units" (39.2000.definitions.txt#L188-L190). The
+    # waiver on design review (#L25, 39.8030 / 39.8050(C)(1)) is not counted:
+    # no variances or discretionary reliefs are assumed (2026-10-02).
+    zones: [MR4]
+    # "equal to the structure height": printed as a ratio, the width is the
+    # design height (flats.rules.fields.DESIGN_HEIGHT_FT, 20 ft; Building
+    # Height, 39.2000.definitions.txt#L210-L232).
+    per_height_ft: 1
+    quote: "or/multnomah/_unincorporated/39/39.4990.txt#L24"
+    says: "a yard equal to the structure height"
+    owed_by: "an adjacent LR zone"
+    # A Yard is "An open space, on a lot with a building ... unoccupied and
+    # unobstructed from 30 inches above the ground upward"
+    # (39.2000.definitions.txt#L1297-L1300): it keeps out the building. The
+    # drive and the court stay: 39.6580(A) bars parking, maneuvering and
+    # access drives only from a "required yard which abuts upon a street lot
+    # line" (39.parking.txt#L433-L437), and the yard here never abuts a
+    # street. A reading of the code, listed in the hand-off.
+    keeps_out: [building]
+    keeps_out_quote: "or/multnomah/_unincorporated/39.2000.definitions.txt#L1297-L1300"
+    # The yard keys on the neighbour's zone, not its use or owner, so a
+    # public lot across a line changes nothing ...
+    owner_matters: false
+    # ... and only the county's own LR base zones (LR-5, LR-7, LR-10, coded
+    # LR5, LR7, LR10 in this layer) owe it, so a line read wholly into a
+    # city's zoned lots owes nothing. Every other code this layer zones is
+    # read as owing nothing; a code on no list, a split or unzoned
+    # neighbour, or a line nobody read owes the yard.
+    other_places_owe: false
+    not_owed_beside: [EG2, IG2, OS, OCI, OR, C3, CFU2, MR4, UF20, MUA20, CFU, EFU,
+                      MUF19, R10, R20, RF, R5, R7, RR, GGR2, GGC, GSO, UPAGI,
+                      UPAR-10, THR]
+    not_owed_quote: "or/multnomah/_unincorporated/39/39.4990.txt#L24"

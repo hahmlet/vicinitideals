@@ -635,6 +635,17 @@ code:
   #   development: ENCODED on LR 7.5 and LR 12 (parking_front_yard_max_pct,
   #   parking_rear_yard_max_pct). 220.350 B says the same "for one and two
   #   family dwellings" only, so it does not reach the four-unit pod.
+  #   WHICH COVERAGE (FOLLOWUPS 222 wood-village item 4, cov-mult
+  #   2026-12-05): 210.350 A says "building coverage ... for all covered
+  #   structures" (210.350.txt#L60), so the defined term is BUILDING COVERAGE,
+  #   "buildings or other roofed structures, including eaves"
+  #   (720.030.definitions.txt#L74), not LOT COVERAGE's "primary and
+  #   accessory buildings" (#L262). The pod's roof is flat and is taken to
+  #   have no eaves (the Portland 33.537 reading, portland.yaml
+  #   johnson_creek note), and its precast steps are uncovered (read as an
+  #   uncovered porch, rulings.yaml 2026-11-27-steps-count-as-porch), so its
+  #   footprint is its coverage either way. Moot in colour today: every zone here that
+  #   allows the pod is RED on its 5:12 roof (min_roof_pitch_in_12).
   - id: "210.340"
     url: https://woodvillage.municipal.codes/WVDC/210.340
     title: "WVDC 210.340 - Height (LR)"

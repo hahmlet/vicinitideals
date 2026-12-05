@@ -32,6 +32,19 @@ see but the owner can. The bridge records those neighbours' outlines on the
 row (:data:`PUBLIC_BESIDE_KEY`, :func:`flats.ingest.quadfit.with_public_beside`);
 a lot it did not measure owes the buffer on every line ("neighbour's owner
 unread"), the conservative answer.
+
+**A yard owed by the neighbour's ZONE** (FOLLOWUPS 222, cov-mult 2026-12-05):
+Multnomah County MCC 39.4990(K) asks an apartment structure in MR-4 for "a
+yard equal to the structure height ... between the structure in this base
+zone and any adjacent LR base zone lot line" (``39/39.4990.txt#L24``). The
+same check holds it, with three settings a place may state: ``per_height_ft``
+in place of ``width_ft`` (the width is that share of
+:data:`flats.rules.fields.DESIGN_HEIGHT_FT`, the figure the code does not
+print), ``owner_matters: false`` (the rule turns on the zone alone, so the
+neighbours' owners are neither measured nor asked) and
+``other_places_owe: false`` (a line read wholly into another jurisdiction's
+zoned lots is not owed: the zones it names are the place's own). A line
+nobody read still owes.
 """
 
 from __future__ import annotations
@@ -45,6 +58,7 @@ from typing import Any, Sequence
 import yaml
 
 from flats.geom.edges import Edge, EdgeClass
+from flats.rules.fields import DESIGN_HEIGHT_FT
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "lot_line_buffers.yaml"
 
@@ -78,14 +92,36 @@ class Place:
     quote: str
     #: The lot's zones the check runs in; empty means every zone.
     zones: frozenset[str] = frozenset()
+    #: Whether a public or institutional lot across a line owes the buffer
+    #: whatever its zone (Gresham, coordinator 2026-11-28). False where the
+    #: code keys the yard on the neighbour's zone alone.
+    owner_matters: bool = True
+    #: Whether a line read into another jurisdiction owes the buffer. False
+    #: where every zone the code names is the place's own.
+    other_places_owe: bool = True
+    #: Who the buffer is owed to, in the flag's words.
+    owed_by: str = "the neighbour's use"
+    #: The share of the building's height the width is, where the code
+    #: states the width that way (``width_ft`` is then the product).
+    per_height_ft: float | None = None
 
 
 def _place(layer: str, body: Any) -> Place:
     if not isinstance(body, dict):
         raise ValueError(f"{layer}: a mapping")
     width = body.get("width_ft")
+    per_height = body.get("per_height_ft")
+    if per_height is not None:
+        if width is not None:
+            raise ValueError(f"{layer}: 'width_ft' or 'per_height_ft', not both")
+        if isinstance(per_height, bool) or not isinstance(per_height, (int, float)) or per_height <= 0:
+            raise ValueError(f"{layer}.per_height_ft: a positive ratio")
+        width = float(per_height) * DESIGN_HEIGHT_FT
     if isinstance(width, bool) or not isinstance(width, (int, float)) or width <= 0:
         raise ValueError(f"{layer}.width_ft: a positive length")
+    for key in ("owner_matters", "other_places_owe"):
+        if not isinstance(body.get(key, True), bool):
+            raise ValueError(f"{layer}.{key}: true or false")
     keeps = tuple(str(p) for p in body.get("keeps_out") or ())
     if not keeps or not set(keeps) <= PARTS:
         raise ValueError(f"{layer}.keeps_out: some of {sorted(PARTS)}")
@@ -98,6 +134,10 @@ def _place(layer: str, body: Any) -> Place:
         not_owed_beside=frozenset(str(z) for z in body.get("not_owed_beside") or ()),
         quote=quote,
         zones=frozenset(str(z) for z in body.get("zones") or ()),
+        owner_matters=body.get("owner_matters", True),
+        other_places_owe=body.get("other_places_owe", True),
+        owed_by=str(body.get("owed_by") or "the neighbour's use"),
+        per_height_ft=None if per_height is None else float(per_height),
     )
 
 
@@ -137,16 +177,22 @@ def owed(
     zoned lot in the lot's own city, every code on ``not_owed_beside`` --
     and with no public or institutional lot across it (``public`` False,
     :func:`public_across`) owes nothing; ``public`` None (the owners were
-    not measured) owes."""
+    not measured) owes. A place with ``other_places_owe`` False skips the
+    samples in another jurisdiction, and one with ``owner_matters`` False
+    never asks the owners."""
     if line is None:
         return "neighbour unread"
     if line.unresolved or not line.zones:
         return "neighbour unread"
     for juris, code in line.zones:
         if juris != jurisdiction:
-            return f"neighbour in {juris}"
+            if place.other_places_owe:
+                return f"neighbour in {juris}"
+            continue
         if code not in place.not_owed_beside:
             return f"beside {code}"
+    if not place.owner_matters:
+        return None
     if public is None:
         return "neighbour's owner unread"
     if public:
@@ -185,7 +231,12 @@ def breaches(
     owing = [
         (e, why)
         for e, n in lines
-        if (why := owed(place, n, jurisdiction, public_across(e, public))) is not None
+        if (
+            why := owed(
+                place, n, jurisdiction, public_across(e, public) if place.owner_matters else False
+            )
+        )
+        is not None
     ]
     if not owing:
         return []
@@ -235,7 +286,7 @@ def checked(s: Any, lot: Any) -> Any:
         flag_plan.LOT,
         CLOSER_LOOK_LOT_LINE_BUFFER,
         source=(
-            f"{place.width_ft:g} ft buffer owed by the neighbour's use ({place.quote}): "
+            f"{place.width_ft:g} ft buffer owed by {place.owed_by} ({place.quote}): "
             + "; ".join(found)
         ),
     )

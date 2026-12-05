@@ -2483,6 +2483,17 @@ definitions:
       and no layer held records accessways
     quote: "or/multnomah/_unincorporated/39.2000.definitions.txt#L836-L839"
     cite: "MCC 39.2000, Lot (Corner)"
+    # The Portland-run pockets (R5, R7, R10, R20) are judged by this county
+    # test too, because definitions belong to the layer (FOLLOWUPS 222
+    # mult-uninc item 3). Checked 2026-12-05 (cov-mult) against Portland's
+    # (portland.yaml corner_lot: intersecting_frontages, a curve of 120
+    # degrees or less counting as two streets; 33.910.030.txt#L496-L502):
+    # two street frontages meeting at under 135 degrees intersect, so every
+    # lot this test calls a corner Portland calls one too, and where this
+    # test would say no it says unknown (`incomplete` above). So a pocket
+    # lot is never read "not a corner" where Portland reads it one; the
+    # difference can only leave a Portland corner unknown, never buy a
+    # GREEN. No pocket zone carries a corner_lot variant.
 
 crossrefs:
   # --- mult-ch39-xref (2026-12-03): one layer below the six targets fetched that day ---
@@ -4656,16 +4667,21 @@ zones:
       decides LR-5 and LR-7.
 
 
-      39.4990(K) is not encoded and it can bind hard: "in the case of an
-      apartment structure in this base zone, a yard equal to the structure
-      height shall be provided between the structure in this base zone and any
-      adjacent LR base zone lot line". A 26-foot pod next to an LR lot would
-      owe a 26-foot yard on that line instead of five or fifteen. Two things
-      stop it being encoded rather than one -- the neighbour's zoning is a
-      fact nothing here holds, and whether a four-unit multiplex is an
-      "apartment structure" for this sentence turns on the same undefined
-      vocabulary the use flag does. The Planning Director may modify or waive
-      it on design review, which is a relief nobody should count on.
+      39.4990(K) IS HELD since 2026-12-05 (cov-mult, FOLLOWUPS 222): "in the
+      case of an apartment structure in this base zone, a yard equal to the
+      structure height shall be provided between the structure in this base
+      zone and any adjacent LR base zone lot line" (39/39.4990.txt#L24). The
+      two reasons it was left out no longer stand. The neighbour's zoning is
+      read per lot line now (quadfit s4, flats.geom.neighbour), and "apartment
+      structure" needs no town-house reading: an Apartment is "any building or
+      portion thereof used for or containing three or more dwelling units"
+      (39.2000.definitions.txt#L188-L190), which the pod is. It is checked on
+      the drawn plan by flats/config/lot_line_buffers.yaml
+      (or/multnomah/_unincorporated): the building must stand the design
+      height (20 ft) off a line with an LR5, LR7 or LR10 lot across it, or off
+      a line nobody read, or the GREEN is YELLOW with MEASURE-LOT-LINE-BUFFER.
+      The Planning Director may modify or waive it on design review, which is
+      a relief nobody should count on, and is not counted.
 
 
       Two lots carry this label. It is encoded in full anyway, because it is

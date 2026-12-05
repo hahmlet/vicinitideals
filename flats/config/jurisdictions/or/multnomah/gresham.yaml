@@ -2858,6 +2858,22 @@ code:
   # on these three chapters since 2026-07-27 citing text the store did not
   # hold; the readings sit with the overlay keys (Lot Analysis/quadfit/config/
   # overlays.yaml, gresham_*) and in flats/rules/resource_overlays.py.
+  # THE 1996 FLOOD (FOLLOWUPS 222 gresham A1, cov-mult 2026-12-05). 3.0120
+  # defines "Flood Areas" and "Flood Management Areas" to include "all lands
+  # that were inundated in the February 1996 flood" (3/3.0120.txt#L37-L40),
+  # but the Floodplain Overlay itself is the FEMA special flood hazard area
+  # alone: 5.0101 applies "to all areas within the Floodplain Overlay
+  # District" and adopts the 2009 and 2019 Flood Insurance Studies and Rate
+  # Maps (5.0100.floodplain.txt#L26-L39). A whole-folder grep of the stored
+  # Gresham code for "Flood Area", "Flood Management Area" and "1996" finds
+  # the two terms only in the definitions, their index lines (3/3.0102.txt,
+  # 3/3.0103.txt#L411,L418) and one NRO wetland-function criterion
+  # (5.0700.natural-resource-overlay.txt#L1349), which applies only where
+  # the NRO Resource Area is disturbed, and the carve prevents that. No
+  # standard reaches 1996-only land, so nothing is owed beyond the FEMA
+  # screen. A layer does exist if one is ever needed: Metro's Title 3 layer
+  # carries a FLOOD96 field (pipeline.yaml overlay_metro_title3), held
+  # already and not applied to Gresham.
   - id: "5.0100.floodplain"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0100.pdf
     title: "Section 5.0100 - Floodplain Overlay District"
