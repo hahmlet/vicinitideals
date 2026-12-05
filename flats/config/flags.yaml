@@ -1355,7 +1355,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_LEVEE_REVIEW]
   MEASURE-LOT-LINE-BUFFER:
-    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml), and a public or institutional lot across a line (the roll's public-owner list or the institutional reading) owes the buffer whatever its zone (coordinator 2026-11-28)"
+    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml), and a public or institutional lot across a line (the roll's public-owner list or the institutional reading) owes the buffer whatever its zone (coordinator 2026-11-28). Multnomah County MR-4 (MCC 39.4990(K), 39/39.4990.txt#L24): an apartment structure keeps a yard equal to its height off any adjacent LR base zone lot line, the building only; read from the neighbour's zone alone, a line wholly into a city's lots owes none (cov-mult 2026-12-05)"
     kind: categorical
     risk: possible
     severity: 4
@@ -1363,7 +1363,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot]
-    path: "Draw the plan with the building, lane and court the buffer width off that line (another placement may hold them), confirm the neighbour's use is single detached or middle housing, or propose an alternative buffer plan (9.0110(I)(3))"
+    path: "Draw the plan with the building, lane and court the buffer width off that line (another placement may hold them), confirm the neighbour's use is single detached or middle housing, or propose an alternative buffer plan (9.0110(I)(3)); in Multnomah MR-4, stand the building its own height off the LR line or seek the design-review waiver (39.4990(K))"
     priority: next
     status: pending
     approved_by: null

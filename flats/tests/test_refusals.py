@@ -495,7 +495,9 @@ pytestmark = pytest.mark.unit
 # 317 -> 316 comments on 2026-12-03 (flats/fg-222-rest, FOLLOWUPS 222): West Linn's 38.030 B
 # comment no longer refuses the TSP widths -- Exhibits 6-9 are read (each constrained half-width
 # within the 25 ft held) and the lines they cannot measure are held (MEASURE-ROW-WIDTH-UNREAD).
-EXPECTED ={"notes": 162, "comments": 316, "tests": 18}
+# 162 -> 161 notes on 2026-12-05 (flats/cov-mult, FOLLOWUPS 222): Multnomah MR4's note no longer
+# refuses 39.4990(K) (the LR-line yard, held in lot_line_buffers.yaml).
+EXPECTED ={"notes": 161, "comments": 316, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

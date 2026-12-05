@@ -4068,11 +4068,12 @@ def with_public_beside(rows: list[dict[str, Any]], fabric: Path, skip: set[str])
     lots the bridge leaves out of the scan (coordinator 2026-11-28, rel12
     (a): an LDR-5/LDR-7/TR/TLDR neighbour is houses unless it is public or
     institutional). A row with no lot outline is left unmeasured: its lines
-    owe the buffer."""
+    owe the buffer. A place whose buffer turns on the neighbour's zone alone
+    (``owner_matters`` False, Multnomah MR-4) is not measured."""
     import pandas as pd
     import shapely
 
-    places = lot_line_buffer.places()
+    places = {k: v for k, v in lot_line_buffer.places().items() if v.owner_matters}
     reached = [r for r in rows if _layer_id(r) in places and r.get("lot_wkb")]
     if not reached:
         return 0
