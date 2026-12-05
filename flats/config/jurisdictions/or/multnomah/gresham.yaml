@@ -11468,7 +11468,15 @@ drawn_areas:
       the line cuts.
   rockwood_design_district:
     condition: rockwood_design_district
-    zones: [CC, CMF, CMU, MC, MDR-12, MDR-24, OFR, RTC, SC, SC-RJ]
+    # Every zone block, because the townhouse offset (defaults,
+    # townhouse_offset_every_units, when rockwood_design_district) asks the
+    # fact of every zone that does not override it. Listing only the ten
+    # zones the 4.0430 setback hold reached left the rest UNOBSERVED and
+    # held YELLOW (rel16 Multnomah read, finding G; mult-fixfwd 2026-12-04).
+    zones: [CC, CMF, CMU, MC, MDR-12, MDR-24, OFR, RTC, SC, SC-RJ,
+            LDR-5, LDR-7, TLDR, TR, LDR-PV, MDR-PV, HDR-PV, NC-PV, PUB-PV,
+            LDR-SW, VLDR-SW, RTI-SW, IND-SW, THR-SW, NC, HI, GI, DRL-1, DRL-2,
+            LDR/GB]
     file: or/multnomah/gresham/rockwood-design-district.geojson
     source: >-
       City of Gresham GIS, Planning MapServer layer 11 (Design Districts),
@@ -11480,6 +11488,10 @@ drawn_areas:
       Section 7.0512.A.2 rather than from the zone's table, and those
       setbacks are not encoded, so a lot inside the district stays flagged.
       A lot outside it is settled by the table and the hold lifts.
+      The same answer settles the townhouse offset (7.0512(B)(7) S10), which
+      reaches only inside the district (7.0502(A)): a lot at most 10 percent
+      inside owes no offset, one at least 90 percent inside owes it, and one
+      the line cuts stays unanswered.
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.

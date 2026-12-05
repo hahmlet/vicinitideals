@@ -272,6 +272,7 @@ from flats.score.paper import (
     door_rule,
     door_turned,
     doors_to_the_side,
+    drive_at_street,
     drive_width,
     entrance_unsettled,
     faces_the_street,
@@ -6695,6 +6696,83 @@ def court_end_feed(
     return None
 
 
+#: The ``corner_access_street`` readings that let a court fed across a side
+#: yard be reached off the named front instead: ``any`` names no street, and
+#: ``lowest_class`` lets the front serve where it is no busier than the side
+#: street (:func:`court_front_feed_lines`). ``side`` puts the drive on the
+#: side street, so the front never feeds it.
+FRONT_FEED_ACCESS = frozenset({"any", "lowest_class"})
+
+
+def court_front_feed_lines(s: Screened) -> tuple[tuple[float, float, float, float], ...]:
+    """The named front's lines a court charged to the side street may be
+    reached from instead (rel16 Multnomah read, finding 3).
+
+    The drawing stands the building toward the street it fits along and
+    paves the court's band across the lot (:func:`flats.fit.draw.draw`'s
+    ``side_drive``); where the building runs along the side street, that
+    band runs out to the named front, not the side street, and
+    :func:`court_end_checked` measured it against the side street only. A
+    drive off the front is a drive the code allows only where it lets the
+    car use that street: ``corner_access_street`` ``any``, or
+    ``lowest_class`` where every side street carries a class
+    (:func:`street_line_ranks`) and the front's is no busier than the
+    quietest of them (PBOT TRN-10.40 D.6: of two streets of one class,
+    either is the lowest). A front of unread class, a side street of unread
+    class, or a code that names the side street gives nothing. Alley lines
+    are never streets."""
+    edges = s.lot.edges
+    if edges is None or s.rules.get("corner_access_street") not in FRONT_FEED_ACCESS:
+        return ()
+    fronts: list[tuple[tuple[Edge, ...], int | None]] = []
+    sides: list[int | None] = []
+    for chain, rank in zip(street_chains(edges), street_line_ranks(edges)):
+        if any(e.cls is EdgeClass.front for e in chain):
+            fronts.append((chain, rank))
+        if any(e.cls is EdgeClass.street_side for e in chain):
+            sides.append(rank)
+    if s.rules.get("corner_access_street") == "lowest_class":
+        if not sides or None in sides:
+            return ()
+        low = min(r for r in sides if r is not None)
+        fronts = [(c, r) for c, r in fronts if r is not None and r <= low]
+    return tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for chain, _ in fronts
+        for e in chain
+        if e.cls is EdgeClass.front and not e.alley
+    )
+
+
+def front_feed_yard_held(s: Screened, lines: Sequence[tuple[float, float, float, float]], width: float) -> str | None:
+    """Why a court reached off the named front (:func:`court_front_feed_lines`)
+    is still held: its drive crosses the front yard, and the code caps the
+    share of that yard in vehicle area (``parking_front_yard_max_pct``;
+    Portland 33.266.120.C.1.b, 40 percent). The drive's width
+    (:func:`flats.score.paper.drive_at_street`, at least ``width``) against
+    the share of the front's length -- the shorter of the front lines and
+    the lot's width, the strict side, as the screen's own front-yard check
+    reads the drive against the lot's width. None where it clears or the
+    code states no cap. The screen charged that cap nothing (a side-street
+    drive leaves the front yard unpaved, :func:`flats.score.paper.
+    drive_in_front_yard`), so it is asked here."""
+    cap = s.rules.get("parking_front_yard_max_pct")
+    if not isinstance(cap, (int, float)) or isinstance(cap, bool):
+        return None
+    facts = s.lot.facts
+    drive = drive_at_street(s.design, s.rules, facts.alley, corner=facts.corner) or 0.0
+    drive = max(float(drive), width)
+    run = sum(math.hypot(x2 - x1, y2 - y1) for x1, y1, x2, y2 in lines)
+    lengths = [run] + ([float(facts.lot_width_ft)] if facts.lot_width_ft else [])
+    front = min(lengths)
+    if drive <= cap / 100.0 * front + 1e-9:
+        return None
+    return (
+        f"the court is reached off the front street; its {drive:g} ft drive across the front yard "
+        f"is more than {cap:g} percent of the {front:.1f} ft front"
+    )
+
+
 def court_end_checked(s: Screened) -> Screened:
     """``s`` held out of GREEN where its court is fed across a side yard and
     the court as drawn does not reach what feeds it (FOLLOWUPS 4(e)(iii)).
@@ -6733,7 +6811,7 @@ def court_end_checked(s: Screened) -> Screened:
     what = "side street" if kind == "street" else "side alley"
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         source = f"the court is fed off the {what} and no court is drawn to measure"
-    elif ground is None or ground.is_empty or not lines:
+    elif ground is None or ground.is_empty:
         source = f"the court is fed off the {what} and no {what} line is measured"
     else:
         gap = s.design.parking.building_gap_ft
@@ -6743,15 +6821,35 @@ def court_end_checked(s: Screened) -> Screened:
         stated = s.rules.get("parking_stall_depth_ft")
         if isinstance(stated, (int, float)) and not isinstance(stated, bool):
             stall = max(stall, float(stated))
-        opening = court_end_opening_ft(
-            Polygon(ring), Polygon(court), ground, lines, gap_ft=gap, stall_ft=stall
-        )
-        if opening + COURT_END_TOL_FT >= width:
+
+        def opening_on(at: Sequence[tuple[float, float, float, float]]) -> float:
+            if not at:
+                return 0.0
+            return court_end_opening_ft(
+                Polygon(ring), Polygon(court), ground, at, gap_ft=gap, stall_ft=stall
+            )
+
+        opening = opening_on(lines)
+        if lines and opening + COURT_END_TOL_FT >= width:
             return s
         source = (
             f"the court is fed off the {what}; its drawn aisle meets that line along "
             f"{opening:.1f} ft; the narrowest drive allowed here is {width:g} ft"
+            if lines
+            else f"the court is fed off the {what} and no {what} line is measured"
         )
+        # The drawing's band may run out to the named front instead, where
+        # the building stands along the side street (rel16 Multnomah read,
+        # finding 3): measured there too where the code lets the drive use
+        # the front, and then the front yard's own cap asked of the drive.
+        if kind == "street":
+            fronts = court_front_feed_lines(s)
+            via = opening_on(fronts)
+            if fronts and via + COURT_END_TOL_FT >= width:
+                held = front_feed_yard_held(s, fronts, width)
+                if held is None:
+                    return s
+                source = held
     flag = flag_plan.Flag(COURT_END, flag_plan.LOT, CLOSER_LOOK_COURT_END, source=source)
 
     def ask(x: Screening) -> Screening:

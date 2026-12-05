@@ -3866,7 +3866,12 @@ parks:
 drawn_areas:
   town_center:
     condition: troutdale_town_center
-    zones: [MDR, HDR]
+    # MDR and HDR read their TC columns off this area; the 4.690 parking
+    # ceiling (defaults, parking_max_per_unit, when troutdale_town_center)
+    # asks it of every zone, so every zone block is listed. With only MDR
+    # and HDR, LDR-1 and LDR-2 lots stayed UNOBSERVED and held YELLOW
+    # (rel16 Multnomah read, finding H; mult-fixfwd 2026-12-04).
+    zones: [MDR, HDR, LDR-1, LDR-2, MU-1, MU-2, MU-3, CC, GC, IP, LI, GI, OS]
     file: or/multnomah/troutdale/town-center.geojson
     source: >-
       City of Troutdale GIS, Public_Web/City_GIS MapServer layer 78 (Town

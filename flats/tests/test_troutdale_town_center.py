@@ -61,11 +61,23 @@ def _value(corpus, zone: str, field: str, *active: str):
 # --- the area -----------------------------------------------------------------
 
 
-def test_the_town_center_is_a_drawn_area_for_mdr_and_hdr(corpus) -> None:
+def test_the_town_center_is_a_drawn_area_for_every_zone(corpus) -> None:
     assert TC in DRAWN_CONDITIONS
     (area,) = [a for a in corpus[TROUTDALE].drawn_areas.values() if a.condition == TC]
     assert (area.condition, area.file) == (TC, AREA)
-    assert set(area.zones) == {"MDR", "HDR"}
+    # MDR and HDR read their TC columns off it, and the 4.690 parking ceiling
+    # asks it of every zone (mult-fixfwd 2026-12-04): LDR-1 and LDR-2 lots
+    # had stayed unanswered and held YELLOW.
+    assert set(area.zones) == set(corpus[TROUTDALE].zones)
+
+
+def test_every_zone_that_asks_the_town_center_is_answered(corpus) -> None:
+    layer = corpus[TROUTDALE]
+    (area,) = [a for a in layer.drawn_areas.values() if a.condition == TC]
+    for zone, block in layer.zones.items():
+        values = {**layer.defaults, **block.values}
+        if any(TC in v.when for value in values.values() for v in value.variants):
+            assert zone in area.zones, zone
 
 
 def test_a_lot_inside_the_town_center_is_inside_and_one_far_off_is_not(layers) -> None:
@@ -81,6 +93,8 @@ def test_a_lot_inside_the_town_center_is_inside_and_one_far_off_is_not(layers) -
     assert troutdale(inside, "MDR")[TC] is True
     far = box(7_760_000, 700_000, 7_760_100, 700_100)
     assert troutdale(far)[TC] is False
+    assert troutdale(far, "LDR-1")[TC] is False
+    assert troutdale(far, "LDR-2")[TC] is False
 
 
 # --- the columns ----------------------------------------------------------------
