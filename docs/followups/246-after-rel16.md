@@ -12,3 +12,7 @@
 - **rel17** is being packed (rounds 1-4): ../vicinitideals-worktrees/rel17.handoff.md.
 - **Move-read fix-forwards** are on rel17: clack-assumed-yellow, mult-fixfwd, stair-churn (Steph's 12-04 pile ruling),
   tigard-porch-layout. Verdicts are in ../vicinitideals-worktrees/rel16-read-*.md.
+- **For the full re-screen (12-05):** the move reader also checks the lots in ../vicinitideals-worktrees/stair-221-225.handoff.md
+  (221 F-A corners, F-B held-at-first yellows, 225's 151 dcourt reds). Recipe/runner: the bound control rule counts
+  only NEW reason codes and runs with foundation classes; cmp's move label must show plan/form switches (225 findings 2-3).
+  Coverage-lane hand-offs (cov-*.handoff.md, carve-drive-206, flood-gaps-202-205) list their lots to read too.

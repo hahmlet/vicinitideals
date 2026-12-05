@@ -65,11 +65,8 @@ the full one.)
 
 213. [Claude] [Steph: entrance-side red?] [scan: done] **Foundation reply FD8: six-step cap, stair room, real doors** -- LIVE run 134 (2026-11-28, 677621dc); only Steph's entrance-side red-vs-yellow question open. [file](followups/213-foundation-fd8-six-step-cap.md)
 214. [Claude] [Steph: 2 step questions, batch] [scan: done] **Precast steps in a front or side setback: projection allowances** -- LIVE rel15 (47a31042, a78c1ade on main); open: Steph's two batch questions (Gladstone/Happy Valley/Cornelius/Estacada accessory-section allowance; Wood Village 'attached to the building'), cities not yet read. [file](followups/214-step-setback-projections.md)
-225. [Claude] [scan: YES -- toward yellow/green] **Stair-room red: try the court's other turn fixes before red (136 of 151 dcourt reds)** -- opened 11-28 from the dcourt read; after 216 ships. [file](followups/225-stair-room-try-other-fixes.md)
 226. [Claude] [scan: backstop, 0 moves today] **Back-door wall: building code's 3 ft no-openings rule applied only where windows are required; apply to door walls everywhere** -- MEASURED 11-28: 0 lots affected (steps keep doors 3.5 ft+ clear); backstop only, low priority. [file](followups/226-back-door-wall-3ft.md)
-227. [Claude] [scan: YES -- toward yellow] **Portland 17.28.110 driveway distance from corners and quieter-street rule (needs PBOT street classification map)** -- opened 11-29. [file](followups/227-pdx-driveway-corner-distance.md)
 229. [Claude] [scan: done] **Clackamas ZDO 1007 road widening** -- LIVE rel15 (8edb9799, c443aa00b on main); open: CRC special-street map streets not named in a figure untraced, McLoughlin corridor (state highway, takes deepest) not stored, Milwaukie 'County facilities' conservative. [file](followups/229-clack-1007-roadway-dedication.md)
-221. [Claude] [scan: YES -- toward green] **Stair-room stand-back slides along the street on corner lots (~34 wrong reds) + 4 held yellows** -- opened 11-27 from the fd8c read; after the 213 release. [file](followups/221-stair-standback-corner.md)
 219. [Claude] [scan: YES -- toward green] **Lot-by-lot parking layout builder: trial on the ~4,200 near-miss reds first** -- opened 11-27 from Steph's question; PARKED 11-27 (Steph: continue current lanes first). [file](followups/219-parking-layout-trial.md)
 220. [Claude] [scan: done] **Short slip roads outside Portland: read each city's definition of a street** -- Clackamas uninc, Milwaukie, Multnomah uninc ENCODED and LIVE rel15 (65b05043c on main, 0 moves); open: Tigard, Beaverton, washington_unincorporated unclear, stay limited (needs ORS 801 definitions fetched). [file](followups/220-slip-roads-outside-portland.md)
 211. [Claude] [Steph: Q52, Q56, none blocking] [scan: YES -- toward green/yellow] **Freeway, ramp and railroad sides: fix LIVE in rel11 (run 131)** -- open: Q52 freeway side outside Portland, Q56 unmeasurable widening strip, state access-control layer, choose front after fire. [file](followups/211-open-way-fix.md)
@@ -184,6 +181,7 @@ the full one.)
 ## 3. Copilot queue -- low priority, not time-sensitive
 
 ## 4. Someday (Steph 2026-11-29) -- almost never done
+221F-C. [Claude] [scan: NO -- below the yellow line] **DENSITY-MIN flag drops off some red->yellow lots' shown rows** -- left from 221 (221 F-A/F-B, 225 encoded 1ffb1ebab, a2a56654d, 93c340947); likely the density area takes off the plan's own drive, which moves with the building; needs one lot run on 137.
 - [Claude] HV/Wood Village/King City: a lot RED only because its private drive counts as a street stays RED; 11-30 alley-as-street ruling softened alleys to YELLOW only (Y/R only; rulings-1130b hand-off Q4).
 
 243. [Claude] [scan: NO] **137 cleanup: old run copies, ~10-15 GB** -- disk grown to 220G 12-03, so not urgent; never while a bound runs; symlink trap. [file](followups/243-137-disk-space.md)
