@@ -70,7 +70,8 @@ def test_each_stream_map_is_a_250_ft_flag_in_the_county(specs, key) -> None:
     assert RULING in spec["citation"] and "421-3.1" in spec["citation"]
     assert f"{key}_core" not in specs  # never carved
     # Not "verified": the hold rests on a coordinator call (2026-11-30, rel15-notes).
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
 
 
 @pytest.mark.parametrize("key", KEYS)

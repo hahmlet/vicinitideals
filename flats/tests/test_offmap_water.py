@@ -89,7 +89,8 @@ def test_each_fallback_is_a_200_ft_flag_in_the_five_cities(specs, key) -> None:
     assert spec["jurisdictions"] == CITIES
     assert set(spec["coverage"]) == set(CITIES)
     assert f"{key}_core" not in specs  # never carved
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     for doc in (GL, HV, MIL, WL, TR):
         assert f"flats/provenance/docs/{doc}#" in spec["citation"]
     assert specs["title3_offmap_nwi"]["source"] == "dsl_nwi_wetlands"

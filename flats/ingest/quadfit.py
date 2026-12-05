@@ -266,6 +266,7 @@ from flats.rules.resource_overlays import (
     permits_on,
 )
 from flats.score.configure import Configuration, configure
+from flats.score import cites as reason_cites
 from flats.score import flags as flag_plan
 from flats.score import margins as margin_record
 from flats.score import screen as screen_mod
@@ -7863,8 +7864,13 @@ def form_record(s: Screened, *, screened: bool = True) -> dict[str, Any]:
     (:func:`_plat_matters`) and its answer is the other form's."""
     out: dict[str, Any] = {"colour": s.signed.colour.value}
     if s.signed.colour is not flag_plan.Colour.green:
-        out["binds"] = [b.as_json() for b in s.signed.binds]
-        out["flags"] = [f.as_json() for f in s.signed.flags if f.code != LAND_DIVISION]
+        where = s.lot.jurisdiction
+        out["binds"] = [b.as_json() for b in reason_cites.cited(s.signed.binds, s.rules, jurisdiction=where)]
+        out["flags"] = [
+            f.as_json()
+            for f in reason_cites.cited(s.signed.flags, s.rules, jurisdiction=where)
+            if f.code != LAND_DIVISION
+        ]
     if not screened:
         out["screened"] = False
     return out
@@ -12588,8 +12594,10 @@ def row_for(s: Screened) -> dict[str, Any]:
         "site_grade_pct": s.facts.site_grade_pct if s.facts is not None else None,
         "site_grade_source": s.facts.site_grade_source if s.facts is not None else None,
         "colour": s.signed.colour.value,
-        "flags": flag_plan.dumps(s.signed.flags, lot=s.lot.tlid),
-        "binds": flag_plan.dumps(s.signed.binds),
+        # Each reason with what it rests on (Steph 2026-12-05): attached
+        # here, after the colour above was set, and never read by it.
+        "flags": flag_plan.dumps(reason_cites.cited(s.signed.flags, s.rules, jurisdiction=s.lot.jurisdiction), lot=s.lot.tlid),
+        "binds": flag_plan.dumps(reason_cites.cited(s.signed.binds, s.rules, jurisdiction=s.lot.jurisdiction)),
         # The room each passing standard had to spare (FOLLOWUPS 37(ii)):
         # for the pod design report, never read by the colour.
         "margins": margin_record.dumps(s.signed.margins),

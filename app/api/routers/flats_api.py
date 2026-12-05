@@ -59,22 +59,30 @@ def _citations(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for result in results:
         for row in [*result["binds"], *result["flags"]]:
-            ref = str(row.get("source") or "")
-            if not ref or ref in out:
-                continue
-            document = ref.partition("#L")[0]
-            held = document in known
-            section = next(iter(claimed_sections(ref)), "")
-            span = lots._span(ref) if held else None
-            if held and span and not section:
-                section = section_at(lots._document_lines(document), span[0])
-            out[ref] = {
-                "source": ref,
-                "section": section,
-                "link": f"/flats/book/{quote(document)}" if held else None,
-                "design": result["design"],
-            }
+            # The reason's own source, then every passage its stored cite
+            # names (flats.score.cites, 2026-12-05).
+            refs = [str(row.get("source") or ""), *(c["ref"] for c in (row.get("cite") or {}).get("code") or ())]
+            for ref in refs:
+                if ref and ref not in out:
+                    out[ref] = _citation(ref, known, result["design"])
     return list(out.values())
+
+
+def _citation(ref: str, known: frozenset[str], design: str) -> dict[str, Any]:
+    """One code citation: the section it names, the stored document, and the
+    page-viewer link where the document is held."""
+    document = ref.partition("#L")[0]
+    held = document in known
+    section = next(iter(claimed_sections(ref)), "")
+    span = lots._span(ref) if held else None
+    if held and span and not section:
+        section = section_at(lots._document_lines(document), span[0])
+    return {
+        "source": ref,
+        "section": section,
+        "link": f"/flats/book/{quote(document)}" if held else None,
+        "design": design,
+    }
 
 
 def _design(result: dict[str, Any]) -> dict[str, Any]:
