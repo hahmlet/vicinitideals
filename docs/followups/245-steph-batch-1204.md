@@ -97,6 +97,20 @@ FYI coordinator call 12-05: Portland North Interstate -- walls on the mapped bui
 high and the pod is ~19 ft, so lots within reach of a required building line go RED (as Kenton's same wording); 3
 live greens become RED (1N1E22CB -07100, -07300, 1N1E16DD -20000).
 
+20. **BIG -- planted strip by the neighbour's line (holds-reading 185ff59fd; ~900 lots; FOLLOWUPS 36's OAR strip
+   question):** in Washington County, Hillsboro, Tualatin and Gladstone the code asks a planted strip beside the
+   neighbour's line for EVERY parking area, houses included -- but a single house almost never has a parking area,
+   so in practice only the fourplex meets it. Does the state's "same parking rules as a house" cancel the strip
+   there? Yes -> toward green; no -> red where the strip blocks the fit. Built: yellow.
+
+21. **Fairview historic demolition delay:** Fairview's board can only DELAY a demolition (up to 4 months), not refuse
+   it. Built: those lots count as unprotected (can go green). Cautious alternative: yellow.
+
+FYI 12-05 (holds-reading): Oregon City R-10..R-3.5 and West Linn R zones -- the state rule strikes the strip (the
+house is spared it, so the fourplex is too); Oregon City MUC/MUD/C and Clackamas MR/HDR/commercial zones -- strip
+stands (no house allowed there). ~10 Washington County lots on the county's adopted historic overlay go Y->R (demolition
+review that can refuse = RED, standing rule).
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
