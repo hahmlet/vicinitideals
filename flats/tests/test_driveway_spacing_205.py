@@ -3,8 +3,10 @@
 city standards PWDS 5.0070 held since 2026-11-18) and Hillsboro (Design and Construction Standards 230.6
 and Figure 230.6, by CDC 12.50.715 C.2).
 
-None has a street-class map of its own in the corpus: each reads the county
-map its county entry reads, for this check only. A cross street's half
+Gladstone has no street-class map of its own in the corpus: it reads the
+county map its county entry reads, for this check only. Canby and Hillsboro
+did too until FOLLOWUPS 247(c) (2026-12-05) gave each its own TSP figure
+(flats/tests/test_street_class_maps_247c.py). A cross street's half
 right-of-way is 30 ft in every case below.
 """
 
@@ -36,24 +38,33 @@ def _at(cross: str | None) -> list[tuple[float, float, str | None]]:
 # --- the config ----------------------------------------------------------
 
 
-def test_each_city_borrows_its_county_map_for_this_check_only() -> None:
+def test_gladstone_borrows_its_county_map_for_this_check_only() -> None:
     from flats.ingest.sources import load_pipeline
 
     datasets = load_pipeline().datasets
-    for layer, county_map in (
-        (CANBY, "street_class_clackamas"),
-        (GLADSTONE, "street_class_clackamas"),
-        (HILLSBORO, "street_class_washington"),
-    ):
-        rules = _rules(layer)
-        assert rules.map == county_map
-        # Not registered to serve the city: no other reader takes the map up.
-        assert layer not in datasets[county_map].serves
-        assert rules.map_ruling
-        # A street the map does not draw reads local only where Metro and
-        # OpenStreetMap agree (ruling 2026-10-09-quiet-street-both-agree).
-        assert rules.unlisted == "local"
-        # Read for every lot, not only one with every frontage busy.
+    rules = _rules(GLADSTONE)
+    assert rules.map == "street_class_clackamas"
+    # Not registered to serve the city: no other reader takes the map up.
+    assert GLADSTONE not in datasets[rules.map].serves
+    assert rules.map_ruling
+    # A street the map does not draw reads local only where Metro and
+    # OpenStreetMap agree (ruling 2026-10-09-quiet-street-both-agree).
+    assert rules.unlisted == "local"
+    # Read for every lot, not only one with every frontage busy.
+    assert rules.applies is None
+
+
+def test_canby_and_hillsboro_read_their_own_figures() -> None:
+    canby, hillsboro = _rules(CANBY), _rules(HILLSBORO)
+    assert (canby.map, hillsboro.map) == ("street_class_canby", "street_class_hillsboro")
+    assert canby.map_ruling is None and hillsboro.map_ruling is None
+    assert CANBY in ds.spec_of(canby.map).serves and HILLSBORO in ds.spec_of(hillsboro.map).serves
+    # Canby's figure colours only its busier streets: an uncoloured one
+    # reads local where Metro and OpenStreetMap agree. Hillsboro's layer
+    # draws local streets: one it leaves out is unread.
+    assert canby.unlisted == "local" and ds.spec_of(canby.map).unlisted == 0
+    assert hillsboro.unlisted is None and ds.spec_of(hillsboro.map).unlisted is None
+    for rules in (canby, hillsboro):
         assert rules.applies is None
 
 
@@ -63,13 +74,14 @@ def test_the_class_words_off_each_map() -> None:
         spec = ds.spec_of(rules.map)
         return [rules.class_of_rank(r, spec) for r in sorted({*spec.rank.values(), 0})]
 
+    # Canby Figure 18: uncoloured (Metro + OSM local), Neighborhood Route
+    # (the code's Neighborhood/Local row), Collector, Arterial.
+    assert words(CANBY) == ["local", "local", "collector", "arterial"]
     # Clackamas: LOCAL, CONNECTOR (no such city class: unread), COLLECTOR,
     # MINOR ARTERIAL, MAJOR ARTERIAL.
-    assert words(CANBY) == ["local", None, "collector", "arterial", "arterial"]
     assert words(GLADSTONE) == ["local", None, "collector", "arterial", "arterial"]
-    # Washington: undrawn, Neighborhood Route, Collector, Arterial, Principal
-    # Arterial, Freeway (unread).
-    assert words(HILLSBORO) == ["local", "neighborhood_route", "collector", "arterial", "arterial", None]
+    # Hillsboro Figure 5-1: Local, Neighborhood Route, Collector, Arterial.
+    assert words(HILLSBORO) == ["local", "neighborhood_route", "collector", "arterial"]
 
 
 def test_the_printed_figures() -> None:
