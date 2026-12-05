@@ -32,7 +32,7 @@ CORNELIUS = "or/washington/cornelius"
 ZONES = {
     TIGARD: {"RES-A", "RES-B", "RES-C", "RES-D", "RES-E", "MUR", "MUC", "MU-CBD", "TMU"},
     CANBY: {"R-1.5", "R-2", "C-R", "C-1"},
-    ESTACADA: {"C-2", "CMU", "R-3", "NCR"},
+    ESTACADA: {"C-2", "CMU", "R-3", "NCR", "R-2"},
     CORNELIUS: {"R-7", "R-10", "A-2", "CR"},
 }
 #: The pole-exclusion sentence each layer's hold quotes.

@@ -46,7 +46,9 @@ readings:
     queue: missed
     outcome: encode
     note: >-
-      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole: Table 50.04.001-1 and
+      MOOT (2026-12-05, lane glad-sight-240): Steph ruled Lake Oswego RED (coordinator, 2026-12-05),
+      so no lot here can reach GREEN and the floor-area cap below cannot move a colour. Left open on
+      purpose, not closed: it is real work the day Lake Oswego is switched on. FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole: Table 50.04.001-1 and
       50.04.001.1.b-g (R-7.5, R-10, R-15), L30-L382. Lake Oswego is eligible:false, so no lot can
       move. MISSED, binds: L92-L98 MAX. FLOOR AREA, base 3,000 sq ft + (lot size - 5,800) x 0.19,
       applied to dwellings in all three zones
