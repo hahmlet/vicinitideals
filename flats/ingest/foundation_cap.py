@@ -610,6 +610,28 @@ def _red(x: Any) -> bool:
     return x.triage is Triage.red or x.colour is flag_plan.Colour.red
 
 
+def red_anew(alt: Any, first: Any) -> bool:
+    """Whether ``alt`` -- ``first``'s plan stood again keeping room for the
+    steps -- reads RED in a view (:func:`_red`) where ``first`` did not, or on
+    a bind ``first``'s view was not already red on.
+
+    A red the first placement carries in the same view on the same checks is
+    not the re-placement's: a check that fails at every spot (Tigard's 48 sq
+    ft porch the pod does not have, 18.280.040.I, rulings.yaml
+    2026-11-30-tigard-rowhouse-porch-red; ``POD_PORCH_SQFT`` is none) failed
+    the kept-room plan too, and 276 Tigard lots read RED on their steps'
+    room for it (stair-churn rel16, 1S125DA00200) though the steps had room.
+    That view stays as it read on the first placement (:func:`reconciled`
+    keeps a red first view), so nothing turns less red; only the other view
+    is read on the plan that leaves the steps room."""
+    for a, b in ((alt.signed, first.signed), (alt.screening, first.screening)):
+        if not _red(a):
+            continue
+        if not _red(b) or not {x.check for x in a.binds} <= {x.check for x in b.binds}:
+            return True
+    return False
+
+
 def next_room(s: Any) -> StairRoom | None:
     """The room to keep for the steps on ``s``'s next placement: what is
     kept now, widened to the worst unit's run on each kind its steps land on.
@@ -743,7 +765,9 @@ def reconciled(first: Any, alt: Any) -> Any:
 
     * ``alt`` red on its own steps' room: it, with its own flag.
     * ``alt`` red for anything else: ``first`` RED on its steps' room (the plan
-      that leaves them room does not pass), the other reasons named.
+      that leaves them room does not pass), the other reasons named -- unless
+      every red view of ``alt`` is one ``first`` already read red on the same
+      checks (:func:`red_anew`): that red is the lot's, not the steps'.
     * Otherwise ``alt`` (its steps have room, or it would be red), and every
       view whose colour differs from ``first``'s carries
       :data:`STAIR_MOVED_FLAG` so the move is attributable: a better colour
@@ -769,7 +793,7 @@ def reconciled(first: Any, alt: Any) -> Any:
     reading red on the steps sent 11E25AA02800 to the narrow-lane search,
     whose GREEN then stood).
     """
-    if _red(alt.signed) or _red(alt.screening):
+    if red_anew(alt, first):
         if STAIR_ROOM in alt.signed.reasons or STAIR_ROOM in alt.screening.reasons:
             return alt
         why = ", ".join(dict.fromkeys(b.check for b in (*alt.signed.binds, *alt.screening.binds))) or "red"
@@ -851,6 +875,7 @@ __all__ = [
     "entrance_of",
     "facts_for",
     "next_room",
+    "red_anew",
     "no_room",
     "reconciled",
     "stair_hits",
