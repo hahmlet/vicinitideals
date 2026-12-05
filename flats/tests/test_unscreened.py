@@ -47,6 +47,13 @@ def test_a_lot_outside_the_ugb_is_red_with_outside_ugb() -> None:
     assert f["code"] == "OUTSIDE-UGB" and f["by"] == "OUTSIDE_UGB"
     assert "urban growth boundary" in f["source"] and "2026-12-05-outside-ugb-red" in f["source"]
     assert "ors.197a.420.txt#L84" in f["source"]
+    # Coordinator call 12-05: county land in a small town's own growth area
+    # is still red, worded as the county not being required (#L63).
+    assert "county land in a small town's growth area" in f["source"]
+    assert "do not require the county to allow fourplexes" in f["source"]
+    assert "ors.197a.420.txt#L63" in f["source"]
+    held = (DOCS / "or/clackamas/johnson-city/ors.197a.420.txt").read_text(encoding="utf-8").splitlines()
+    assert "each county or city within a metropolitan service district" in held[62]
     (b,) = json.loads(row["binds"])
     assert b["check"] == "outside_ugb"
     assert row["reasons"] == "OUTSIDE_UGB"

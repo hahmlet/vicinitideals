@@ -30,10 +30,21 @@ outside_ugb:
   bind: outside_ugb
   ruling: 2026-12-05-outside-ugb-red
   cite: "or/clackamas/johnson-city/ors.197a.420.txt#L84"
+  # Coordinator call 2026-12-05: county land outside Canby, Sandy, Molalla or
+  # Estacada's city limits but inside that town's own growth boundary is still
+  # RED -- ORS 197A.420(2) binds a county only within the Metro district
+  # (ors.197a.420.txt#L63) -- and is worded apart from land outside every
+  # boundary. No small-town boundary map is held, so the two cannot be told
+  # apart lot by lot; one generic sentence covers both, accurately.
   words: >-
-    outside the urban growth boundary: state middle-housing and affordability
-    rules do not apply (ORS 197A.420(4)(a)(B), "Lands not within an urban
-    growth boundary"), so the lot is red and not screened
+    outside the Portland-area (Metro) urban growth boundary: beyond every
+    growth boundary state middle-housing and affordability rules do not apply
+    (ORS 197A.420(4)(a)(B), "Lands not within an urban growth boundary"), and
+    on county land in a small town's growth area state middle-housing rules
+    do not require the county to allow fourplexes (ORS 197A.420(2) binds a
+    county only within the Metro district,
+    or/clackamas/johnson-city/ors.197a.420.txt#L63), so the lot is red and
+    not screened
 
 # JURIS_CITY values (RLIS taxlots, upper case) of the cities in the three
 # counties that lie outside the Metro district. Metro's own cities, Forest

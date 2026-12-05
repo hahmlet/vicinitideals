@@ -4077,7 +4077,7 @@ types:
   # flats.ingest.assign from flats/config/unscreened.yaml; the reason in
   # words, the ruling id and the citation ride on the flag's source.
   OUTSIDE-UGB:
-    description: "Outside the urban growth boundary: state middle-housing and affordability rules do not apply (ORS 197A.420(4)(a)(B)), so the lot is red and not screened (Steph 2026-12-05)"
+    description: "Outside the Portland-area (Metro) urban growth boundary: beyond every growth boundary state middle-housing and affordability rules do not apply (ORS 197A.420(4)(a)(B)), and on county land in a small town's growth area the state does not require the county to allow fourplexes (ORS 197A.420(2)); red and not screened (Steph 2026-12-05)"
     kind: categorical
     risk: near_certain
     severity: 10

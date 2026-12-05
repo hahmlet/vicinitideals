@@ -1102,7 +1102,13 @@
     are never called outside on its word. Cited to ORS 197A.420(4)(a)(B)
     (or/clackamas/johnson-city/ors.197a.420.txt#L84). Applied by the assign
     stage from the lot table's inside_ugb (and by normalize's gate at the
-    next lot table).
+    next lot table). Coordinator call 12-05: small-town UGB county land
+    worded separately, still RED -- county land outside Canby, Sandy, Molalla
+    or Estacada's city limits but inside that town's own growth boundary is
+    not reached by ORS 197A.420(2), which binds a county only within the
+    Metro district (ors.197a.420.txt#L63). No small-town boundary map is
+    held, so the OUTSIDE-UGB words name both cases in one generic sentence
+    rather than per lot.
   source: Steph 2026-12-05 (chat)
   encoded_in: [flats/config/unscreened.yaml, flats/ingest/unscreened.py, flats/ingest/assign.py, flats/ingest/normalize.py, flats/config/flags.yaml]
 

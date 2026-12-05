@@ -2913,7 +2913,7 @@ _CHECK_WORDS = {
     "building_frontage_other_share": "the building fills less of the side or far street frontage than the code asks",
     "institutional_share": "institutional land, never a pod site",
     "roll_red": "the county's tax roll marks it as public land, a tract or common parcel, or a parcel worth $0",
-    "outside_ugb": "outside the urban growth boundary: state middle-housing and affordability rules do not apply (Steph 2026-12-05)",
+    "outside_ugb": "outside the Portland-area urban growth boundary: state middle-housing and affordability rules do not apply, or (county land in a small town's growth area) do not require the county to allow fourplexes (Steph 2026-12-05)",
     "jurisdiction_off": "the city is switched off and ruled red (Lake Oswego: the Mountain Park covenants; Steph 2026-12-05)",
     "pod_footprint_area": "the lot is smaller than the building's footprint",
     "pod_width": "the lot is too narrow: no 20 ft circle fits inside it, and the building is wider than that",
