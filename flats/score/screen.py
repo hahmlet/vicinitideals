@@ -1534,6 +1534,14 @@ class LotFacts:
     #: (``building_frontage_corner``, GDC 3.0100). Empty where no map serves
     #: the lot, which leaves every street unranked.
     street_line_ranks: tuple[int | None, ...] = ()
+    #: Each of those streets' transit, on the same chains in the same order
+    #: (:func:`flats.ingest.quadfit.street_line_transit`): ``F`` a route TriMet
+    #: flags Frequent Service runs along it, ``T`` other routes only, ``N``
+    #: none, None unread. Which street is the primary frontage where the code
+    #: orders it by transit, then class (``building_frontage_corner:
+    #: transit_then_class``, Beaverton 60.05.15.6.A.1). Empty where nothing
+    #: read it, which leaves every street unread.
+    street_line_transit: tuple[str | None, ...] = ()
     #: Each of those streets' Beaverton Downtown street type off Figure
     #: 70.15.15.1, on the same chains in the same order, as ``(street type,
     #: S1 row)`` (:func:`flats.geom.street_typology.observed_typology`): the
@@ -5560,8 +5568,9 @@ def _building_frontage(
 
     Clearing that is not a pass. GREEN needs the drawn plan
     (:attr:`LotFacts.building_frontage_pct`) to clear the highest share on
-    every street the code may make the primary frontage: the primary is the
-    code's pick (transit, street class), which is not held. A corner lot
+    every street the code may make the primary frontage, unless the
+    primary is held (below: by class, or Beaverton's transit-then-class
+    order, :func:`_transit_primary`). A corner lot
     owes ``building_frontage_other_pct`` on the other street as well; a
     through lot under ``building_frontage_through_one`` owes one street.
     Anything between is held out of GREEN on what is not held --
@@ -5867,6 +5876,8 @@ def _primary_streets(
     identify the primary street frontage." A street whose class was not read
     could be the busier one, so one unread street leaves the primary unheld.
     """
+    if rules.get("building_frontage_corner") == TRANSIT_THEN_CLASS:
+        return _transit_primary(lot, kept)
     if rules.get("building_frontage_corner") != "highest_class" or not lot.corner:
         return None
     ranks = lot.street_line_ranks
@@ -5878,6 +5889,76 @@ def _primary_streets(
     top = max(r for r in got if r is not None)
     return tuple(a for a, r in enumerate(got) if r == top)
 
+
+
+#: ``building_frontage_corner`` where the code orders the primary frontage
+#: by transit, then class: Beaverton 60.05.15.6.A.1 (:func:`_transit_primary`).
+TRANSIT_THEN_CLASS = "transit_then_class"
+
+#: The highest class rank step (c) of that order may pick: 60.05.15.6.A.1.c
+#: excepts "those with freeway or principal arterial functional
+#: classifications". The rank is the city's TSP map's
+#: (:data:`flats.geom.street_class.CLASS_MAPS` ``street_class_beaverton``:
+#: 0 Local, 1 Neighborhood Route, 2 Collector, 3 Arterial, 4 Principal
+#: Arterial, 5 Freeway), the only map serving a place in this mode.
+TRANSIT_CLASS_TOP_RANK = 3
+
+
+def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | None:
+    """The one street the code makes the primary frontage where it orders it
+    by transit, then class (``building_frontage_corner: transit_then_class``,
+    Beaverton 60.05.15.6.A.1, 60.05/60.05.15.txt#L93-L98: "a. Street with
+    Frequent Transit Service b. Street with non-frequent transit service c.
+    Street with the highest classification, (excepting those with freeway or
+    principal arterial functional classifications) d. A Primary Accessway"),
+    as an index into ``kept``'s streets; None where the order does not settle
+    it on what was read, which leaves every street for GREEN.
+
+    Read off :attr:`LotFacts.street_line_transit` and
+    :attr:`LotFacts.street_line_ranks`:
+
+    * any street unread: None;
+    * streets a flagged frequent route runs along (``F``): the primary where
+      there is one and no other street carries a route of unknown frequency
+      (``T``, which may run four times an hour at the peak and so be
+      frequent too); two frequent streets: None (the code breaks no tie);
+    * no ``F``: one ``T`` street is the primary (frequent or not, it ranks
+      above a street with no transit); two: None;
+    * no transit on any street: the highest-classed street at or below
+      :data:`TRANSIT_CLASS_TOP_RANK`, where it is the only one of its class
+      and every street's class was read; otherwise None -- a tie the code
+      leaves to nobody, or only freeways and principal arterials, which
+      sends the pick to a Primary Accessway this screen does not map.
+
+    Any lot with two or more streets, corner or through: "the site's Primary
+    Frontage" and 6.A.2's secondary frontage are asked of every parcel that
+    "abuts more than one public street".
+    """
+    transit = lot.street_line_transit
+    n = len(lot.street_lines_ft)
+    if len(kept) < 2 or len(transit) != n:
+        return None
+    got = [transit[i] for i in kept]
+    if any(t is None for t in got):
+        return None
+    frequent = [a for a, t in enumerate(got) if t == "F"]
+    other = [a for a, t in enumerate(got) if t == "T"]
+    if frequent:
+        return (frequent[0],) if len(frequent) == 1 and not other else None
+    if other:
+        return (other[0],) if len(other) == 1 else None
+    ranks = lot.street_line_ranks
+    if len(ranks) != n:
+        return None
+    classes = [ranks[i] for i in kept]
+    if any(r is None for r in classes):
+        return None
+    eligible = [(r, a) for a, r in enumerate(classes) if r is not None and r <= TRANSIT_CLASS_TOP_RANK]
+    if not eligible:
+        return None
+    top = max(r for r, _ in eligible)
+    tops = [a for r, a in eligible if r == top]
+    return (tops[0],) if len(tops) == 1 else None
 
 
 def _pods_to_fill(
