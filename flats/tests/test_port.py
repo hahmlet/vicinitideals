@@ -8,6 +8,7 @@ which does not carry over.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -51,6 +52,21 @@ def dry() -> dict:
     return port(write=False)
 
 
+@lru_cache(maxsize=1)
+def _ruleset() -> RuleSet:
+    return RuleSet(load_rules())
+
+
+@lru_cache(maxsize=1)
+def _quadfit_jurisdictions() -> dict[str, dict]:
+    return load_quadfit()["jurisdictions"]
+
+
+@lru_cache(maxsize=1)
+def _rules_loose() -> dict:
+    return load_rules(strict=False)
+
+
 # --- the port ---------------------------------------------------------
 
 
@@ -70,9 +86,9 @@ def test_a_skipped_key_has_to_already_be_here() -> None:
     step-back is declared in the pipeline and the corpus does not hold it, the
     port is losing a plane and calling it a backport.
     """
-    ruleset = RuleSet(load_rules())
+    ruleset = _ruleset()
     checked = 0
-    for jname, spec in load_quadfit()["jurisdictions"].items():
+    for jname, spec in _quadfit_jurisdictions().items():
         layer = ruleset.layers.get(layer_id_for(jname))
         for row in spec.get("zones") or []:
             for key in (BACKPORTED - {"lot_size_bands"} - set(HELD_AS_VARIANT)) & set(row):
@@ -126,11 +142,11 @@ def test_the_alley_setback_has_to_already_be_here() -> None:
     zone stating either shape without the variant is a number the corpus
     never read, which is the thing BACKPORTED must not hide.
     """
-    ruleset = RuleSet(load_rules())
+    ruleset = _ruleset()
     held_as = HELD_AS_VARIANT["setback_alley_ft"]
     zeros: set[tuple[str, str]] = set()
     numbers: dict[tuple[str, str], float] = {}
-    for jname, spec in load_quadfit()["jurisdictions"].items():
+    for jname, spec in _quadfit_jurisdictions().items():
         layer = ruleset.layers.get(layer_id_for(jname))
         for row in spec.get("zones") or []:
             if "setback_alley_ft" not in row:
@@ -219,7 +235,7 @@ def test_the_alley_setback_has_to_already_be_here() -> None:
     # and nothing the corpus holds in that shape is missing from the mirror
     field, condition = held_as["number"]
     gresham = ruleset.layers[layer_id_for("gresham")]
-    carried = {row["zone"] for row in load_quadfit()["jurisdictions"]["gresham"]["zones"]}
+    carried = {row["zone"] for row in _quadfit_jurisdictions()["gresham"]["zones"]}
     corpus_alone = {
         zname for zname, zone in gresham.zones.items()
         if (held := zone.values.get(field)) is not None
@@ -246,7 +262,7 @@ def test_the_cul_de_sac_frontage_has_to_already_be_here() -> None:
     corpus entry holds such a variant has to state the column, or the mirror
     is short a row the corpus already read.
     """
-    ruleset = RuleSet(load_rules())
+    ruleset = _ruleset()
     field, condition = HELD_AS_VARIANT["min_frontage_cul_de_sac_ft"]["number"]
 
     def holding(layer, zname):
@@ -258,7 +274,7 @@ def test_the_cul_de_sac_frontage_has_to_already_be_here() -> None:
         return zone.values.get(field) if zone else None
 
     stated: dict[tuple[str, str], float] = {}
-    for jname, spec in load_quadfit()["jurisdictions"].items():
+    for jname, spec in _quadfit_jurisdictions().items():
         layer = ruleset.layers.get(layer_id_for(jname))
         for row in spec.get("zones") or []:
             if "min_frontage_cul_de_sac_ft" not in row:
@@ -286,7 +302,7 @@ def test_the_cul_de_sac_frontage_has_to_already_be_here() -> None:
     # and nothing the corpus holds in that shape is missing from the mirror
     for jname in ("happy_valley", "wilsonville"):
         layer = ruleset.layers[layer_id_for(jname)]
-        carried = {row["zone"] for row in load_quadfit()["jurisdictions"][jname]["zones"]}
+        carried = {row["zone"] for row in _quadfit_jurisdictions()[jname]["zones"]}
         corpus_alone = {
             zname for zname in layer.zones
             if (held := holding(layer, zname)) is not None
@@ -316,12 +332,12 @@ def test_the_cul_de_sac_width_has_to_already_be_here() -> None:
     and not the mirror -- and this test says so by name, so a second such
     zone cannot arrive quietly.
     """
-    ruleset = RuleSet(load_rules())
+    ruleset = _ruleset()
     field, condition = HELD_AS_VARIANT["min_lot_width_cul_de_sac_ft"]["number"]
     assert field == "min_lot_width_ft"      # a width, not the street edge
 
     stated: dict[tuple[str, str], float] = {}
-    for jname, spec in load_quadfit()["jurisdictions"].items():
+    for jname, spec in _quadfit_jurisdictions().items():
         layer = ruleset.layers.get(layer_id_for(jname))
         for row in spec.get("zones") or []:
             if "min_lot_width_cul_de_sac_ft" not in row:
@@ -350,7 +366,7 @@ def test_the_cul_de_sac_width_has_to_already_be_here() -> None:
     # and the other way round: everything the corpus holds in that shape is
     # either in the mirror or the one average-width row the mirror leaves blank
     layer = ruleset.layers[layer_id_for("tualatin")]
-    rows = {row["zone"]: row for row in load_quadfit()["jurisdictions"]["tualatin"]["zones"]}
+    rows = {row["zone"]: row for row in _quadfit_jurisdictions()["tualatin"]["zones"]}
     corpus_alone = {
         zname for zname, zone in layer.zones.items()
         if (held := zone.values.get(field)) is not None
@@ -403,9 +419,9 @@ def test_a_backported_band_has_to_already_be_here() -> None:
     the larger-lot column and this does not. That is a conservative rounding,
     deliberate, and recorded on `BACKPORTED`.
     """
-    ruleset = RuleSet(load_rules())
+    ruleset = _ruleset()
     checked = 0
-    for jname, spec in load_quadfit()["jurisdictions"].items():
+    for jname, spec in _quadfit_jurisdictions().items():
         layer = ruleset.layers.get(layer_id_for(jname))
         for row in spec.get("zones") or []:
             zone = layer.zones.get(row["zone"]) if layer else None
@@ -505,7 +521,7 @@ def test_quadfit_verification_does_not_carry_over() -> None:
     # 73 of 96 rows were `verified` in quadfit against a coarser standard.
     values = [
         v
-        for layer in RuleSet(load_rules()).layers.values()
+        for layer in _ruleset().layers.values()
         for zone in layer.zones.values()
         for v in zone.values.values()
     ]
@@ -570,7 +586,7 @@ def test_unmapped_column_is_reported_not_swallowed() -> None:
 def test_written_config_loads_through_the_real_loader() -> None:
     # The port writes YAML by hand; the loader is the only judge of whether it
     # is valid. Round-tripping is the whole point of doing this as a port.
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     assert len(rules.layers) == 30  # 29 jurisdictions + the state layer
     # 521 as of 2026-11-30: unincorporated Multnomah GGC and GSO, the Gorge
@@ -721,7 +737,7 @@ def test_state_parking_preemption_reaches_a_city_zone() -> None:
     example goes red the day somebody does the reading, and what it is about is
     that the cap reaches down at all.
     """
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
     reached = [
         (layer_id, zone)
         for layer_id, layer in rules.layers.items()
@@ -746,7 +762,7 @@ def test_a_city_below_the_state_cap_keeps_its_own_number() -> None:
     Reading the cap as a substitute would hand every Portland lot four stalls
     the city does not require -- about 1,300 sq ft of a site that has to fit
     the pod, its parking and its access."""
-    res = RuleSet(load_rules()).resolve("or/multnomah/portland", "R5")
+    res = _ruleset().resolve("or/multnomah/portland", "R5")
 
     # Portland states no minimum at all, so the field is exempted rather than
     # set to zero -- and the state ceiling does not fill the hole, because a
@@ -756,7 +772,7 @@ def test_a_city_below_the_state_cap_keeps_its_own_number() -> None:
 
 
 def test_ported_zones_are_unverified_not_trusted() -> None:
-    res = RuleSet(load_rules()).resolve("or/multnomah/portland", "R5")
+    res = _ruleset().resolve("or/multnomah/portland", "R5")
 
     assert res.verdict is Verdict.unverified
     assert res.chain == ("or/multnomah/portland", "or")
@@ -767,7 +783,7 @@ def test_unencoded_zone_is_surfaced_not_dropped() -> None:
     # 33.120 closed it. What the test is for outlives the example: a zone the
     # GIS reports and the rules do not carry must come back saying so, rather
     # than resolving off the state layer and reading like a thin encoding.
-    res = RuleSet(load_rules()).resolve("or/multnomah/portland", "RM1")
+    res = _ruleset().resolve("or/multnomah/portland", "RM1")
     assert res.verdict is not Verdict.zone_not_encoded, "33.120 is encoded"
 
     # Five examples have been used here and every one of them got encoded out
@@ -782,7 +798,7 @@ def test_unencoded_zone_is_surfaced_not_dropped() -> None:
     # another jurisdiction's chapters, so the Troutdale layer will never carry
     # a zone block for it however far the encoding runs. 74 lots, and the
     # honest answer for every one of them is that this layer does not decide.
-    res = RuleSet(load_rules()).resolve("or/multnomah/troutdale", "NSA")
+    res = _ruleset().resolve("or/multnomah/troutdale", "NSA")
 
     assert res.verdict is Verdict.zone_not_encoded
 
@@ -812,7 +828,7 @@ def test_metro_label_zones_adopt_a_base_zone_rather_than_copying_it() -> None:
     them with no citation on any of them. Copies stop tracking their source the
     first time the table is amended, silently, and nobody reading the derived
     zone has any way to notice — so the reference is the encoding."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for zone, base in (("RM/TOZ", "RM"), ("R/SFLD", "R-10")):
         res = rules.resolve("or/multnomah/fairview", zone)
@@ -829,7 +845,7 @@ def test_wilsonville_rn_carries_no_maximum_front_setback() -> None:
     8A, the residential table, states none — and a maximum front setback is
     not a harmless extra, it pushes every building to within twenty feet of
     the street and fails detached-house lots that comply perfectly well."""
-    res = RuleSet(load_rules()).resolve("or/clackamas/wilsonville", "RN")
+    res = _ruleset().resolve("or/clackamas/wilsonville", "RN")
 
     assert "setback_front_max_ft" not in res.values
     assert res.values["max_coverage_pct"].value != 90, "the 90 is the commercial block"
@@ -847,7 +863,7 @@ def test_wilsonville_rn_takes_the_binding_frog_pond_sub_district() -> None:
 
     These are the four the spread is widest on. If somebody digitises Figure 6
     and carries the sub-district through, this test is what they change."""
-    res = RuleSet(load_rules()).resolve("or/clackamas/wilsonville", "RN")
+    res = _ruleset().resolve("or/clackamas/wilsonville", "RN")
 
     strictest = {
         "max_coverage_pct": 40,  # against 45 and 60
@@ -864,7 +880,7 @@ def test_wilsonville_rn_takes_the_binding_frog_pond_sub_district() -> None:
     # provided for by the Code or a legislative master plan". Table 8A is that
     # provision, so its townhouse zero does not reach into this zone: an RN pod
     # owes a side yard on the wall it shares.
-    attached = RuleSet(load_rules()).resolve(
+    attached = _ruleset().resolve(
         "or/clackamas/wilsonville", "RN", conditions=("attached_wall",), lot={"lot_sqft": 6000}
     )
     assert attached.values["setback_side_ft"].value == 5
@@ -878,7 +894,7 @@ def test_lr7_yards_all_come_from_the_row_the_zone_already_quoted() -> None:
     660-046-0220(2)(c) does not license the override either: it bars setbacks
     GREATER than the detached-single-family ones in the same zone, and this row
     IS that zone's single-family row."""
-    res = RuleSet(load_rules()).resolve("or/multnomah/_unincorporated", "LR7")
+    res = _ruleset().resolve("or/multnomah/_unincorporated", "LR7")
     yards = {
         "setback_front_ft": 20,
         "setback_side_ft": 5,
@@ -901,7 +917,7 @@ def test_lake_oswego_coverage_is_a_height_band_not_a_number() -> None:
     the shortest building — as though it were the zone's one figure. The base
     has to be the row that holds at any height; the loose row is what a known
     pod height earns."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for zone, strict, loose in (("R-5", 35, 45), ("R-7.5", 25, 35)):
         plain = rules.resolve("or/clackamas/lake-oswego", zone)
@@ -915,7 +931,7 @@ def test_happy_valley_r20cc_adopts_r20_rather_than_copying_it() -> None:
     """R20CC is a zoning-layer code with no chapter behind it: LDC 16.22 names
     R-40, R-20 and R-15 and nothing else. Six hand-copied numbers under it were
     every Happy Valley row in the gap ledger."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
     res = rules.resolve("or/clackamas/happy-valley", "R20CC")
 
     assert res.borrowed_from == ("R20",)
@@ -944,7 +960,7 @@ def test_happy_valley_side_yard_goes_to_zero_only_for_a_townhome() -> None:
     lots in Happy Valley, and it costs them correctly: the relief was read
     across from a building type the code names separately.
     """
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     plain = rules.resolve("or/clackamas/happy-valley", "R20")
     assert plain.values["setback_side_ft"].value == 10, "the base is the wider half"
@@ -965,7 +981,7 @@ def test_wilsonville_r_coverage_bands_on_lot_area() -> None:
     falling to 20 at 20,000 sq ft, and the port held the loosest row as the
     zone's one figure. Lot area is a measurement the screen always has, so
     unlike a height band this one can be encoded exactly."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
     steps = {6000: 50, 7000: 50, 7500: 45, 10000: 40, 15000: 25, 19999: 25, 20000: 20, 40000: 20}
 
     for area, expected in steps.items():
@@ -974,7 +990,7 @@ def test_wilsonville_r_coverage_bands_on_lot_area() -> None:
 
     # An unmeasured lot must not quietly take the loosest row. The base is the
     # table's last column, and the standard comes back ambiguous besides.
-    blind = RuleSet(load_rules()).resolve("or/clackamas/wilsonville", "R")
+    blind = _ruleset().resolve("or/clackamas/wilsonville", "R")
     assert blind.values["max_coverage_pct"].value == 20
     assert blind.values["max_coverage_pct"].ambiguous
 
@@ -986,7 +1002,7 @@ def test_wilsonville_townhouses_owe_no_setback_where_they_are_attached() -> None
     band-less variant it collides with the 10 ft band on a large lot — two
     variants match, neither narrows the other, and the standard resolves
     ambiguous back to the base."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for area in (6000, 15000):
         plain = rules.resolve("or/clackamas/wilsonville", "R", lot={"lot_sqft": area})
@@ -1006,7 +1022,7 @@ def test_clackamas_vr_rows_are_read_by_counting_their_values() -> None:
     unquoted. How many values a row prints settles it: three values under
     three headers is positional, and two identical values give the same answer
     whichever column the merge covers."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for zone in ("VR45", "VR57"):
         res = rules.resolve("or/clackamas/_unincorporated", zone)
@@ -1049,7 +1065,7 @@ def test_the_three_derived_numbers_now_come_from_documents() -> None:
 
     All three were answerable from documents already in the store. The
     assertion that matters is not the number but the quote beside it."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for layer, zone, field, value in (
         ("or/multnomah/_unincorporated", "LR7", "min_lot_sqft", 20000),
@@ -1070,7 +1086,7 @@ def test_troutdale_reads_the_quadplex_table_not_the_duplex_one() -> None:
     a few lines below the row. They are not: 3.130.B is six columns and both
     notes attach to the Town Center ones, which print "10 or 20" where these
     columns print a bare 10."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     for zone, depth in (("LDR-1", 100), ("LDR-2", 80), ("MDR", 70)):
         res = rules.resolve("or/multnomah/troutdale", zone)
@@ -1099,7 +1115,7 @@ def test_wood_village_second_numbers_are_corner_lots_and_townhouses() -> None:
     210-3 prints a Corner Lots block under the ordinary setbacks, and Table
     220-3's 75 percent coverage is the Townhouse column rather than the
     Duplex-Triplex-Quadplex one the pod is measured in."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     plain = rules.resolve("or/multnomah/wood-village", "LR 7.5")
     corner = rules.resolve("or/multnomah/wood-village", "LR 7.5", conditions=("corner_lot",))
@@ -1127,7 +1143,7 @@ def test_the_flag_that_ends_a_screen_is_quoted_everywhere_it_resolves() -> None:
     dimension is measured, and it was a bare boolean in ten layers — the one
     value with the most authority and the least provenance. Anything that
     resolves now carries a document behind it."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     bare = [
         f"{layer}/{zone}"
@@ -1142,7 +1158,7 @@ def test_the_flag_that_ends_a_screen_is_quoted_everywhere_it_resolves() -> None:
 def test_two_zones_answer_differently_than_they_used_to() -> None:
     """Quoting the flag was supposed to be bookkeeping. Two zones read the
     other way once somebody opened the section."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     # Wilsonville RN carried `true` on the argument that ORS 197A.420 preempts
     # the city. 4.127(.02)B.1.a.ii: "triplexes are permitted only on corner
@@ -1175,7 +1191,7 @@ def test_what_the_loader_still_drops_is_named() -> None:
     so the ones left have to be listed rather than counted."""
     debt = {
         (layer_id, w.zone, w.field)
-        for layer_id, layer in load_rules(strict=False).items()
+        for layer_id, layer in _rules_loose().items()
         for w in layer.wanted
     }
     # It reached empty once, and it took three different endings to get there.
@@ -1204,7 +1220,7 @@ def test_what_the_loader_still_drops_is_named() -> None:
 def test_a_schedule_and_an_enum_are_values_too() -> None:
     """Neither is a number, and both spent the port unquoted — invisible for
     the same reason the booleans were."""
-    rules = RuleSet(load_rules())
+    rules = _ruleset()
 
     # Portland writes coverage as a schedule: Table 110-5, RF through R2.5.
     for zone in ("R7", "R10", "R20"):
