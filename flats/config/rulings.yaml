@@ -5527,3 +5527,37 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
+- id: 2026-12-05-gladstone-greenway-yellow-within-100ft
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Gladstone GMC 17.28 puts every development in its Greenway Conditional
+    Use District (GW) under a development permit and a Chapter 17.70
+    conditional use (17.28.greenway.txt#L35), with a greenway setback set
+    "on a case-by-case basis" (#L107). The district is drawn "on the
+    Gladstone Plan and Zoning Map" (#L27), which the city publishes with base
+    zones only; the state's 1976 greenway line is held. Hold lots near the
+    line?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Steph's
+    2026-11-28-clackamas-greenway-yellow-within-100ft ("Yellow within 100
+    ft") extends to Gladstone by analogy: the same river, the same state
+    line, a permit the code requires, and no lot-accurate local boundary.
+  effect: >-
+    A Gladstone lot any part of which lies within 100 ft of Oregon's 1976
+    Willamette River Greenway line (either side, after the 0.5 ft rim) is
+    YELLOW for a look: RESOURCE-PERMIT gladstone_greenway,
+    CLOSER_LOOK_RESOURCE (flats/rules/resource_overlays.py TRACED; band file
+    flats/config/areas/or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson).
+    Never RED from this rule; a YELLOW or RED lot keeps its colour. A lot
+    wholly inside the line and more than 100 ft from it is not reached.
+    Replaces the "not screened because nobody publishes the polygon" note in
+    quadfit overlays.yaml (GW) for the FLATS screen.
+  source: coordinator call 2026-12-05 (lane cov-clack-b, FOLLOWUPS 232 Gladstone report finding 1)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml

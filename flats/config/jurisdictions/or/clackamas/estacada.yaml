@@ -1357,6 +1357,10 @@ zones:
       value: 5
       cite: Estacada EMC 16.26.040 (C)(1), front and street side setbacks zero feet minimum, five feet minimum abutting 2nd Avenue or OR 224; the five is charged on every lot (conservative)
       quote: "or/clackamas/estacada/16.26/16.26.040.txt#L24"
+      qualified_by:
+        fact: estacada_street_widening_unread
+        cite: "Estacada EMC 16.26.040 (C)(4) Special Street Setbacks: where the abutting street is proposed for widening or relocation, 'the setback shall be the minimum prescribed above, plus one-half of the ultimate planned street right-of-way width, as measured from the street centerline'; which downtown streets the 2024 TSP proposes to widen is not read per street line (lane cov-clack-b, 2026-12-05)"
+        quote: "or/clackamas/estacada/16.26/16.26.040.txt#L33-L34"
     setback_front_max_ft:
       value: 5
       cite: Estacada EMC 16.26.040 (C)(1), front and street side setbacks five feet maximum (ten abutting 2nd Avenue or OR 224), met when fifty percent of a primary structure is within the yard
@@ -1369,6 +1373,10 @@ zones:
       value: 5
       cite: Estacada EMC 16.26.040 (C)(1), front and street side setbacks, five feet minimum abutting 2nd Avenue or OR 224; charged on every lot (conservative)
       quote: "or/clackamas/estacada/16.26/16.26.040.txt#L24"
+      qualified_by:
+        fact: estacada_street_widening_unread
+        cite: "Estacada EMC 16.26.040 (C)(4) Special Street Setbacks: where the abutting street is proposed for widening or relocation, 'the setback shall be the minimum prescribed above, plus one-half of the ultimate planned street right-of-way width, as measured from the street centerline'; which downtown streets the 2024 TSP proposes to widen is not read per street line (lane cov-clack-b, 2026-12-05)"
+        quote: "or/clackamas/estacada/16.26/16.26.040.txt#L33-L34"
     parking_street_setback_ft:
       same_as: setback_front_ft
       cite: Estacada EMC 16.26.040 (C)(1), the front setback
@@ -1417,6 +1425,15 @@ zones:
       OR 224, outside the area; lots touching Currin Street or Acacia Road
       are left out until the South Downtown Circulation and Access Plan is
       read; the frontage road along OR 224 is read as OR 224.
+      SPECIAL STREET SETBACK HELD (lane cov-clack-b, 2026-12-05):
+      16.26.040 (C)(4) adds half the ultimate planned right-of-way, from the
+      centerline, to the front and street-side minimums where the street "is
+      proposed for widening or relocation" (16.26/16.26.040.txt#L33-L34).
+      The 2024 TSP's downtown projects upgrade streets to its cross sections
+      (A2 SW 3rd Ave, Downtown and Uptown Broadway) without a per-street
+      reading of whether the right-of-way grows, so both yards carry
+      qualified_by estacada_street_widening_unread and no D lot is GREEN
+      until the project list is read street by street.
   C-1:
     cite_default:
       cite: Estacada EMC Chapter 16.28 (General Commercial, C-1)
