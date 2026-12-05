@@ -495,7 +495,10 @@ pytestmark = pytest.mark.unit
 # 317 -> 316 comments on 2026-12-03 (flats/fg-222-rest, FOLLOWUPS 222): West Linn's 38.030 B
 # comment no longer refuses the TSP widths -- Exhibits 6-9 are read (each constrained half-width
 # within the 25 ft held) and the lines they cannot measure are held (MEASURE-ROW-WIDTH-UNREAD).
-EXPECTED ={"notes": 162, "comments": 316, "tests": 18}
+# 316 -> 317 comments on 2026-12-05 (flats/glad-sight-240, FOLLOWUPS 240): Estacada R-2's new
+# block records what 16.20.040 holds that does not bind the pod (the 7,500 sq ft conversion
+# minimum, the garage-door front, the bedroom-window side, the corner rear, the side PUE).
+EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
