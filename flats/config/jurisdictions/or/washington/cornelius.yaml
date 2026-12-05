@@ -1595,7 +1595,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.20.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1756,7 +1756,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.25.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1935,7 +1935,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.35.060 (J)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -2092,7 +2092,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.70.060 (G)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]

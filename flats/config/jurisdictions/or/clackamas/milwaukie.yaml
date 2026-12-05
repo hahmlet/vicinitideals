@@ -1691,7 +1691,7 @@ defaults:
   #    apply "the same off-street parking surfacing, dimensional,
   #    landscaping, access, and circulation standards that apply to
   #    single-family detached dwellings in the same zone"
-  #    (or/oar.660-046-0220.txt#L100, #L139), so 19.700's most-restrictive
+  #    (or/660/660-046-0220.txt#L80, #L139), so 19.700's most-restrictive
   #    rule (#L17) cannot raise the pod to 100 ft; item 1's 45 ft carries
   #    the same relief (curb-access#L356-L358), as driveway_spacing.yaml's
   #    Milwaukie block reads it. 5.0082's first sentence, access "first from

@@ -13,20 +13,37 @@ DOCS = FLATS / "provenance" / "docs"
 ALLOWLIST = FLATS / "config" / "uncut_documents.yaml"
 
 
+def _indexed(folder: Path) -> dict:
+    index = folder / "sections.json"
+    return json.loads(index.read_text(encoding="utf-8"))["documents"] if index.is_file() else {}
+
+
+def _chapters(folder: Path) -> set[str]:
+    """Chapter folders a cut made under ``folder``: not counties or cities."""
+    return {
+        row[3].split("/", 1)[0]
+        for body in _indexed(folder).values()
+        for row in body["sections"]
+        if "/" in row[3]
+    }
+
+
 def _inventory(root: Path) -> tuple[set[str], set[str]]:
     """Collect proof-copy names and indexed names, never section-file contents."""
     stored: set[str] = set()
     cut: set[str] = set()
-    states = (p for p in root.iterdir() if p.is_dir())
+
+    def children(folder: Path) -> list[Path]:
+        skip = _chapters(folder)
+        return [p for p in folder.iterdir() if p.is_dir() and p.name not in skip]
+
+    states = children(root)
     for state in states:
-        counties = [p for p in state.iterdir() if p.is_dir()]
-        cities = [p for county in counties for p in county.iterdir() if p.is_dir()]
+        counties = children(state)
+        cities = [p for county in counties for p in children(county)]
         for folder in [state, *counties, *cities]:
             stored.update(p.relative_to(root).as_posix() for p in folder.glob("*.txt") if p.is_file())
-            index = folder / "sections.json"
-            if index.is_file():
-                documents = json.loads(index.read_text(encoding="utf-8"))["documents"]
-                cut.update((folder / name).relative_to(root).as_posix() for name in documents)
+            cut.update((folder / name).relative_to(root).as_posix() for name in _indexed(folder))
     return stored, cut
 
 
