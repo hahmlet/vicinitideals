@@ -670,8 +670,9 @@ def test_clackamas_s_floodplain_district_is_carved_and_the_fringe_flag_stays(qua
     assert "fema_sfha" in BY_KEY and "clackamas_fmd" not in BY_KEY and "clackamas_fmd" not in CLEARED
     assert permits_on({"ovl_clackamas_fmd": True}) == ()
     others = [k for k, o in quadfit_specs.items() if o.get("source") == "fema_sfha" and o["action"] == "carve"]
-    # rel13: Washington County, the same ban; rel14-b: Sandy (17.60.70 C).
-    assert others == ["clackamas_fmd", "washington_flood_area", "sandy_flood_area"]
+    # rel13: Washington County, the same ban; rel14-b: Sandy (17.60.70 C);
+    # 2026-12-05 (coverage wave 1, cov-wash): King City (KCMC 16.140.020).
+    assert others == ["clackamas_fmd", "washington_flood_area", "sandy_flood_area", "king_city_flood_area"]
     text = fmd["citation"]
     assert "845.01(3)" in text and "703.04" in text and "703.05(J)" in text
     store = ProvenanceStore()

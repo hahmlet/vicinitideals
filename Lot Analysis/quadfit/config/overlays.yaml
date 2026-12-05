@@ -1165,6 +1165,45 @@ overlays:
     coverage:
       sandy: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; the FSH ground the city's zoning map adds (17.60.10 A) is not held, so it is not carved"}
 
+  # King City's flood area (KCMC 16.140, fetched and read 2026-12-05, coverage
+  # wave 1, lane cov-wash). The chapter is Washington County CDC 421's twin:
+  # it applies to FEMA's special flood hazard areas (16.140.040 A-B, the 2018
+  # FIS and FIRM), and inside them the only dwelling it lists is "One
+  # detached dwelling ... on a lawfully created lot, when the lot or parcel
+  # contains insufficient area outside of the flood area" (16.140.020
+  # B.2.a); the quadplex and townhouse are not listed. Carved RED as
+  # washington_flood_area and sandy_flood_area are, a coordinator call by
+  # analogy to Steph's "Red, like Clackamas" (rulings.yaml
+  # 2026-12-05-king-city-flood-area-red). Needs the s5o stage re-run on 137.
+  - key: king_city_flood_area
+    source: fema_sfha
+    name: "King City flood area -- no dwelling listed but one detached dwelling on a lot short of ground outside it (KCMC 16.140.020 B.2.a)"
+    action: carve
+    buffer_ft: 0
+    jurisdictions: [king_city]
+    citation: "King City KCMC 16.140.040 A-B: the chapter applies to the areas of special flood hazard in the Flood Insurance Study for the City of King City dated October 19, 2018, with its FIRM; 16.140.020 A-B: the uses allowed outright and through a city manager review, the only dwelling 'One detached dwelling (including a manufactured dwelling) together with no more than two accessory structures and off-street parking on a lawfully created lot, when the lot or parcel contains insufficient area outside of the flood area'; ruling 2026-12-05-king-city-flood-area-red (coordinator call). flats/provenance/docs/or/washington/king-city/kcc.16.140.floodplain-drainage.txt#L104-L108,L321-L326,L487-L505"
+    confidence: needs_verification
+    coverage:
+      king_city: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's); the NFHL may carry revisions later than the 2018 study the chapter adopts"}
+  # King City's drainage hazard areas: "areas subject to flooding as the
+  # result of a twenty-five year storm" (16.24), no map of their own; a
+  # development permit "within two hundred fifty feet of the map boundary of
+  # a floodplain or drainage hazard area" needs an engineer's delineation of
+  # both (16.140.040 B.2). A lot within 250 ft of FEMA's area is a closer
+  # look, never carved -- the coordinator call 2026-11-29-washington-
+  # drainage-hazard-yellow-note made for the county's identical chapter,
+  # extended (rulings.yaml 2026-12-05-king-city-flood-area-red).
+  - key: king_city_drainage_hazard
+    source: fema_sfha
+    name: "King City drainage hazard area (KCMC 16.140) -- the lot within 250 ft of FEMA's special flood hazard area"
+    action: flag
+    buffer_ft: 250
+    jurisdictions: [king_city]
+    citation: "King City KCMC 16.24 'Drainage hazard area' (areas subject to flooding as the result of a twenty-five year storm); 16.140.040 B.2: a delineation of the floodplain and of the drainage hazard area by a registered engineer or surveyor for lands within 250 feet of the map boundary; 16.140.020: no quadplex or townhouse listed; rulings 2026-11-29-washington-drainage-hazard-yellow-note and 2026-12-05-king-city-flood-area-red (coordinator calls). flats/provenance/docs/or/washington/king-city/kcc.16.24.definitions.txt#L182-L184; flats/provenance/docs/or/washington/king-city/kcc.16.140.floodplain-drainage.txt#L522-L545"
+    confidence: needs_verification
+    coverage:
+      king_city: {grade: C, note: "FEMA's special flood hazard area buffered 250 ft, standing in for a 25-year flood line no one has mapped. Over-reaches: most lots in the band are outside any 25-year flood. Under-reaches: a drainageway away from FEMA's area"}
+
   # ---------------- Federal stream map (FOLLOWUPS 207 item 2) -----------------
   # Canby, Sandy and Estacada publish no stream layer of their own, so until
   # 2026-11-29 a lot a creek runs through graded there with no stream check

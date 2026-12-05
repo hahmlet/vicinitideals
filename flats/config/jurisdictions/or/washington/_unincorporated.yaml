@@ -3395,6 +3395,15 @@ defaults:
   # neighborhood routes may have two approaches totalling 32 feet on one
   # frontage or one 16-foot approach per frontage. Each turns on the class of
   # the abutting street, which nothing measures.
+  # The townhouse twin of (c)(ii) misprints its target: on collector or
+  # arterial frontage townhouse access points are consolidated into one
+  # driveway, "except that additional consolidated driveways may be allowed
+  # subject to full compliance with spacing standards of 501-8.2 B"
+  # (cdc.430-84.middle-housing.txt#L386-L392). 501-8.2 B is "Adequate Level
+  # of Arterial and Collector Roads" (501/501-8.txt#L127), no spacing table;
+  # the spacing is 501-8.5 B (Roadway Access, #L251), which is read as
+  # meant (coverage wave 1, cov-wash 2026-12-05). It changes nothing here:
+  # the pod takes its one consolidated driveway, never the additional ones.
   driveway_approach_max_width_ft:
     value: 32
     cite: Washington County CDC 430-84.3 B(4)(a), total width of all driveway approaches per total frontage of the parent lot

@@ -315,6 +315,37 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "cooper_mountain_parks_overlay",
+        "site_fact",
+        "The lot includes Beaverton's Cooper Mountain Parks Overlay. BDC "
+        "20.22.45.4 puts a property's required open space inside the overlay "
+        "first, contiguous with the overlay open space mapped next door, and "
+        "\"set aside in a tract\" (20.22/20.22.45.txt#L28-L29,L36,L42) -- a "
+        "recorded non-buildable unit of land (bdc.90.definitions.txt"
+        "#L2645-L2646) a quadplex on one existing lot would have to create. "
+        "The overlay map is not held (the city's GIS server was down "
+        "2026-12-05), so nothing answers it and every CM-MR, CM-HDR and "
+        "CM-CS lot is held out of GREEN on its open space, named; False "
+        "lifts the hold (coverage wave 1, cov-wash 2026-12-05: cautious).",
+        evidence="none held: Beaverton's Cooper Mountain Parks Overlay map (Comprehensive Plan / BDC 20.22.45)",
+        assume=None,
+    ),
+    ConditionDef(
+        "king_city_regulating_plan_reserved",
+        "site_fact",
+        "The lot lies on ground King City's Kingston Terrace Regulating Plan "
+        "(Figure 16.114-9) reserves within the Town Center for the Municipal "
+        "Zone (a future City Hall, library and public facilities, or the "
+        "Clean Water Services pump station site) or for public parks and open "
+        "space (16.114/16.114.100.txt#L22-L26,L30-L31). The figure is a "
+        "picture in the code (16.114/16.114.070.txt#L10) and no layer draws "
+        "it, so nothing answers it and every KTTC lot is held out of GREEN, "
+        "named; False lifts the hold (coverage wave 1, cov-wash 2026-12-05: "
+        "cautious).",
+        evidence="none held: King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC 16.114.070)",
+        assume=None,
+    ),
+    ConditionDef(
         "near_named_street_200ft",
         "site_fact",
         "The taxlot lies within 200 feet of a street the code names. "

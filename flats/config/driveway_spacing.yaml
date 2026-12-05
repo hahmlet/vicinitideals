@@ -425,6 +425,26 @@ jurisdictions:
           cite: BDC Table 60.05.60.2 S12, notwithstanding the corner clearance for driveway standards in the EDM, driveways may be located as close as 3 or 6 feet from property lines depending on sidewalk type classified by the EDM (Table 60.05.60.3 S12.a the same for townhouses)
           quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L399
           quote_also: or/washington/beaverton/60.05/60.05.60.txt#L874-L876
+    # Coverage wave 1 (cov-wash, 2026-12-05). BDC 60.55.35.3.E: "In the
+    # Cooper Mountain Community Plan area, vehicular access to Neighborhood
+    # Routes west of SW 175th Avenue shall be limited": none between
+    # intersections 350 feet apart or less (E.1), one per 350 feet beyond
+    # (E.2), each side of the route counted on its own. No map holds the
+    # accesses already on a block face, so a Neighborhood Route frontage in
+    # the four CM zones (which implement the plan, bdc.20.22.cooper-mountain
+    # .txt#L9) can never be shown to clear: barred, YELLOW with the flag. The
+    # "west of SW 175th" limb is not measured, so a CM lot east of it is held
+    # the same way (the cautious side). E.3's design exception removing bike
+    # lanes is an engineer's approval, not taken.
+    zone_bar:
+      zones: [CM-RM, CM-MR, CM-HDR, CM-CS]
+      cite: BDC 60.55.35.3.E, in the Cooper Mountain Community Plan area vehicular access to Neighborhood Routes west of SW 175th Avenue is limited
+      quote: or/washington/beaverton/60.55/60.55.35.txt#L34-L36
+      frontage:
+        neighborhood_route:
+          figure_ft: 350
+          cite: BDC 60.55.35.3.E.1 and E.2, no vehicular access between intersections 350 feet or less apart, and one vehicular access per 350 feet between intersections beyond that
+          quote: or/washington/beaverton/60.55/60.55.35.txt#L38-L39
   # --- FOLLOWUPS 178 (2026-11-13): the cities whose stored code holds a
   # spacing rule the screen did not apply. Each map was already registered
   # for the corner-lot lowest-class rule and serves its own city.

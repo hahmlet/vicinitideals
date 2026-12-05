@@ -626,6 +626,42 @@ code:
   start: "CIRCULATION AND ACCESS"
   end: "Chapter 16.140"
   extraction: plain
+# Coverage wave 1 (cov-wash, 2026-12-05): the four chapters Table 16.114-1
+# says apply in Kingston Terrace that the store did not hold (the
+# completeness check, docs/flats/completeness-2026-11/king-city.md item 4).
+# Read: 16.120 reaches HUD-code manufactured homes only, not a building under
+# the structural specialty code (kcc.16.24.definitions.txt#L1271-L1281);
+# 16.128 is a tree permit (no tree limit holds a lot, Steph
+# 2026-11-01-trees-ignored-entered-per-lot); 16.140 is the flood chapter,
+# carved RED with a 250 ft drainage-hazard closer look (overlays.yaml
+# king_city_flood_area / king_city_drainage_hazard, rulings.yaml
+# 2026-12-05-king-city-flood-area-red); 16.212 is street and accessway
+# layout for land divisions, applied in Kingston Terrace "as modified by
+# Section 16.114.120" (dedication not encoded, as 16.114.120's).
+- id: "kcc.16.120.manufactured-homes"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.120 - Manufactured/Mobile Home Regulations"
+  start: " MANUFACTURED/MOBILE HOME"
+  end: "Chapter 16.124"
+  extraction: plain
+- id: "kcc.16.128.tree-removal"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.128 - Tree Removal"
+  start: "TREE REMOV AL"
+  end: " PARKING AND LOADING"
+  extraction: plain
+- id: "kcc.16.140.floodplain-drainage"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.140 - Floodplain and Drainage Hazard Areas"
+  start: "FLOODPLAIN AND DRAINAGE HAZARD"
+  end: "WEST KING CITY PLANNING AREA"
+  extraction: plain
+- id: "kcc.16.212.neighborhood-circulation"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.212 - Neighborhood Circulation"
+  start: "NEIGHBORHOOD CIRCULATION"
+  end: "CITY OF KING CITY"
+  extraction: plain
 - id: "kcc.16.144.vision-clearance"
   url: https://api.municode.com/PublicationPdfDownload/3913
   title: "KCMC Chapter 16.144 - Vision Clearance"
@@ -2125,6 +2161,20 @@ zones:
       cite: King City KCMC 16.114.040 Table 16.114-2 (Duplex, Triplex, Fourplex Y) and 16.114.150 B.2 (middle housing on an existing lot allowed outright)
       quote: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L114-L118,L142-L150,L3007-L3019"
       via: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L108-L110"
+      # The Regulating Plan, Figure 16.114-9, places a Municipal Zone (City
+      # Hall, library and public facilities at River Terrace Boulevard and
+      # the Fischer Road extension; the Clean Water Services pump station
+      # site) and the Town Center's public parks and open space (16.114.100
+      # B.2 and B.4). A lot on that ground is not a house lot, and touching
+      # mapped open space is RED outright (Steph 2026-11-18); the figure is a
+      # picture nobody has traced, so every KTTC lot is held until it is
+      # (coverage wave 1, cov-wash 2026-12-05). B.3's Mixed-Use Zone along
+      # River Terrace Boulevard defines what a mixed-use building holds; it
+      # does not require one, and Table 16.114-2 lets the fourplex in.
+      qualified_by:
+        fact: king_city_regulating_plan_reserved
+        cite: "King City KCMC 16.114.100 B.2 and B.4, the Regulating Plan (Figure 16.114-9) locates a Municipal Zone and the public parks and open space of the Town Center neighborhood"
+        quote: "or/washington/king-city/16.114/16.114.100.txt#L22-L26,L30-L31"
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTTC admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a

@@ -296,7 +296,9 @@ readings:
       neighbours' overlay open space (4.A-4.D). CM-RM is already held out of GREEN by
       cooper_mountain_open_space_tract (beaverton.yaml L2023). CM-MR, CM-HDR and CM-CS carry no
       such qualifier, and the Parks Overlay is not mapped. L17/L20/L48 do not bind;
-      or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42
+      or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42. ENCODED coverage wave 1
+      (cov-wash 2026-12-05): qualified_by cooper_mountain_parks_overlay on the CM-MR, CM-HDR
+      and CM-CS open space.
     fingerprint: b757736f7d6fd047
   "20.25.05.txt#20.25.05":
     queue: missed
@@ -444,7 +446,9 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): Access Standards; 3.E limits vehicular access onto Cooper
       Mountain Neighborhood Routes west of SW 175th (none if intersections 350 ft or less apart,
-      one per 350 ft); not held anywhere (60.55/60.55.35.txt#L34-L39).
+      one per 350 ft); not held anywhere (60.55/60.55.35.txt#L34-L39). ENCODED coverage wave 1
+      (cov-wash 2026-12-05): driveway_spacing.yaml zone_bar bars Neighborhood Route frontage in
+      the four CM zones.
     fingerprint: e5cdfd0ada956108
   "70.15.10.txt#70.15.10":
     queue: condition
@@ -2215,9 +2219,14 @@ zones:
   # CM-CS CM-HDR CM-MR CM-RM, reprinted at each page break) and Table
   # 20.22.20.A. 10.25 lists CM-MR and CM-RM as Residential, CM-CS as
   # Commercial and CM-HDR as Multiple Use, which decides which of the
-  # 60.05 standards reach each. NOT ENCODED in all four: G.6, 25 feet
-  # from Cooper Mountain Nature Park (no condition holds that boundary),
-  # and I.1 minimum FAR (no field).
+  # 60.05 standards reach each. G.6, 25 feet from Cooper Mountain Nature
+  # Park (note 25: only on lines shared with the Nature Park), is held as a
+  # `qualified_by: abuts_park` on each zone's side and rear yards: no layer
+  # draws the Nature Park, and Metro ORCA (the `parks:` block below) calls
+  # it a Park or Natural Area like any other, so a lot with a park across a
+  # line is held out of GREEN rather than charged 25 feet it may not owe
+  # (coverage wave 1, cov-wash 2026-12-05). NOT ENCODED in all four: I.1
+  # minimum FAR (no field).
   # ------------------------------------------------------------------
   CM-RM:
     entrance_faces_street:
@@ -2302,11 +2311,19 @@ zones:
       value: 5
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum and note 7"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L46,L164-L167"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     setback_rear_ft:
       # Note 8 (10 feet) is for cottage cluster dwellings only.
       value: 15
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53,L168"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     max_height_ft:
       value: 45
       cite: "Beaverton BDC Table 20.22.15, H.2 Building Height - Maximum"
@@ -2506,10 +2523,18 @@ zones:
       value: 5
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum and note 7"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L46,L164-L167"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     setback_rear_ft:
       value: 10
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     max_height_ft:
       value: 65
       cite: "Beaverton BDC Table 20.22.15, H.2 Building Height - Maximum"
@@ -2528,6 +2553,10 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. The overlay is not mapped here (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     notes: >-
       DRAFT. Quadplex permitted (units attached). No minimum lot; 14 ft wide;
       min 34 du/net acre; yards 10 / 5 / 10; 65 ft; FAR 1.5. A Residential
@@ -2586,6 +2615,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L44"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2599,6 +2632,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2660,6 +2697,10 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. The overlay is not mapped here (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     building_frontage_basis:
       # Measured as coded (rulings.yaml 2026-10-21-frontage-share-measured-
       # as-coded): 60.05.15.6.A sets the share of "a site frontage" and of
@@ -2763,6 +2804,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L44"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2776,6 +2821,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); Metro ORCA cannot tell the Nature Park from any other park, so a lot with a park across a line is held (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2836,6 +2885,10 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. The overlay is not mapped here (coverage wave 1, cov-wash 2026-12-05: cautious)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     building_frontage_basis:
       # Measured as coded (rulings.yaml 2026-10-21-frontage-share-measured-
       # as-coded): 60.05.15.6.B sets the share of "the abutting Primary
@@ -6121,6 +6174,38 @@ zone_rulings:
       stands on a street; nothing to screen.
 
 # Areas the city's own layers trace (flats/geom/drawn.py). FOLLOWUPS 204 item 4.
+# Metro ORCA open land read into `abuts_park` (flats/geom/park.py) for one
+# standard only: Table 20.22.15 G.6, the 25-foot side or rear yard on a line
+# shared with Cooper Mountain Nature Park, held as a qualifier on the four CM
+# zones' yards (coverage wave 1, cov-wash 2026-12-05).
+parks:
+  abuts_park:
+    true_for: [Park, Natural Area]
+    false_for: [Home Owners Association, School Land, Cemetery, Golf Course]
+    quote: "or/washington/beaverton/20.22/20.22.15.txt#L58-L61,L195"
+    cite: Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting
+      Cooper Mountain Nature Park property, and note 25
+    note: >-
+      The code's word here is not "park" but one place: note 25 reads "This
+      rear or side yard setback only applies for property lines shared with
+      Cooper Mountain Nature Park", and Chapter 90 defines no park. Cooper
+      Mountain Nature Park is Metro land run by the Tualatin Hills Park &
+      Recreation District, a public recreation area and a natural area at
+      once, so ORCA may type it Park or Natural Area: both are read True.
+      Neither type singles the Nature Park out, so True here means only that
+      the lot MAY share a line with it; the fact is used solely as a
+      qualifier on the CM yards, where True and unknown both hold the lot
+      out of GREEN and neither charges the 25 feet, so reading every park
+      True can cost a closer look but never a wrong RED. Home Owners
+      Association land is private, School Land a school district's, a
+      Cemetery and a Golf Course are not the Nature Park: none of the four
+      is the place note 25 names, so a line across one is read False. Other
+      (trail and corridor parcels, private plats) is on neither list -- a
+      Nature Park trail parcel could be typed Other -- and leaves the fact
+      unstated. A point in no ORCA unit is read as no park, the reading's
+      one assumption, ORCA being the region's inventory of exactly this
+      land.
+
 drawn_areas:
   beaverton_downtown_connections_unmeasured:
     condition: beaverton_downtown_connections_unmeasured
