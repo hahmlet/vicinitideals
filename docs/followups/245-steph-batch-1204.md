@@ -63,6 +63,21 @@ YELLOW never RED; West Linn driveway line of sight ("should", no figure) ruled o
    end in a round bulb. May the screen treat any dead end ending in a bulb as NOT minor access, however short?
    Built: bulbs still held (an older street could break the rule). Measuring freed 87 of 308 held lots.
 
+13. **Gresham widening + sidewalk strip (behind-ground-392 6b89c0a61):** Gresham takes a strip to widen the street
+   and also asks for a sidewalk strip. Built as OVERLAPPING (the code's street widths already include the sidewalk),
+   not added together. Not the most cautious reading; 44 Gresham lots go red->yellow, none green. OK?
+
+14. **City maps that draw a street with no type (leftovers-194-229-201 0ce048539):** West Linn unlabelled, Oregon
+   City "not a valid street", Milwaukie blank/proposed. Count them quiet when Metro and OpenStreetMap agree they
+   are residential (more greens), or keep them unknown (built: unknown)?
+
+15. **Hillsboro open space (cov-wash 5be85b48a):** four apartment zones print no open-space row for a fourplex;
+   built as charging nothing (a reading of the code). The cautious charge would be ~800 sq ft. No lot moves today.
+
+FYI coordinator calls 12-05 (cov-wash, leftovers): King City flood area -- a lot that can't fit outside it is RED
+(as Clackamas); Beaverton Cooper Mountain zones and King City town centre YELLOW until their maps are traced;
+Milwaukie county roads take the county's widest width (green only if it fits there).
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
