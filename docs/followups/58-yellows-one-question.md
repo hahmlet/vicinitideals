@@ -1,31 +1,11 @@
-# 58. Yellows held by one measurable question (offered 2026-10-08; first pass DONE c98be01d 2026-10-09; LIVE in run 69).
+# 58. Yellows held by one measurable question (offered 2026-10-08)
 
-58. [Claude] [scan: YES] **Yellows held by one measurable question (offered 2026-10-08;
-   first pass DONE c98be01d 2026-10-09; LIVE in run 69).** MEASURED: MEASURE-FIRE-ROUTE
-   (paved type-2000 streets count as truck roads: Portland 348 rows yellow -> green) and
-   FACT-CIVIC-CORRIDOR for Rockwood (`rockwood_design_district`, the city's own layer; 290
-   rows / ~148 lots yellow -> green; SC/SC-RJ and CMF stay yellow). CANNOT BE MEASURED from
-   data we hold, left yellow (counts per design):
-   - FACT-AT-STREET-END (Gresham, 789): Table 4.0131 note 5 numbers are not encoded and the
-     street-class layer cannot separate Minor Access Streets (see 37(iii)).
-   - ACCESS-STREET-UNCONFIRMED (441): the only road line is a private drive or lies across
-     someone else's land; no map says whether the lot abuts it.
-   - PARKING-STRIP-UNCONFIRMED (213): OAR 660-046-0220(2)(e)(E) is an open reading of law,
-     not a fact on the ground (Steph ruled yellow flag 2026-10-04; the question is in 36).
-   - FACT-CIVIC-CORRIDOR (the rest): Gresham's own corridor map is the source, and Glisan /
-     162nd are not on it.
-   Open: a new source for any of these four would release them; nothing else queued.
+History: first pass c98be01d (run 69: fire route, Rockwood civic corridor); pass 3 merged to main (run 124: Johnson Creek split, Springwater re-traced on the Parks parcel); Springwater strip on the abutting line 158406805 (rel16, live run 142: MEASURE-SPRINGWATER-STRIP, 5 yellow / 2 red); strip extended to lots within 25 ft of the corridor and to sliver overlaps b0f3ea82 (flats/hunts-201-58, 2026-12-05; 6 non-red lots on run 142 lose the plain hold and are measured instead).
 
-## Pass 3 (2026-11-08/09, flats/one-question-yellows-2; merged to main, live run 124)
+Source search for the four unmeasurable holds (2026-12-05, hunts-201-58):
+- FACT-AT-STREET-END (Gresham, run 142: 263 yellow): no layer names Minor Access Streets (Gresham Planning MapServer/8 "Street Classifications" has Local, Future Local, collectors, arterials, Driveway; no Minor Access; no other Gresham layer helps). The code defines one by measure: A5.501(F), "The maximum length of a minor access street shall be 250 feet. No more than ten residential units can have frontage and/or access" (gresham/a5.000.public-facilities.txt#L789-L798, already held). OPEN for Steph: may a dead end longer than 250 ft be read as not a Minor Access Street? Default kept: held.
+- ACCESS-STREET-UNCONFIRMED (run 142: 400 yellow): no public source. Metro RLIS taxlots carry no road/tract class (LANDUSE AGR/COM/FOR/IND/MFR/PUB/RUR/SFR/VAC); Multnomah's RoadServices easement service is gone (500, folder empty); Clackamas portal holds no easement layer; Washington County's "Private Easement" layer (Washington_Cty_2020 MapServer) is stopped (500). Recheck the Washington County layer some day.
+- PARKING-STRIP-UNCONFIRMED (run 142: 1,138 yellow): a reading of OAR 660-046-0220(2)(e)(E), not a fact; no data source can answer it (question in 36).
+- FACT-CIVIC-CORRIDOR (run 142: 13 yellow, all CMF on NE Glisan / NE 162nd): mapped since 2026-10-20 (corridors.yaml, ruling 2026-10-20-gresham-cmf-corridor-mapped). The remaining hold is not a source gap: note 14 sends those lots to TLDR's Tables 4.0130/4.0131 including their notes 1, 2, 5 (sidewalk easement, double frontage, Minor Access end), which CMF does not carry (footnotes/gresham.yaml, 4.0430.txt#L162 entry). Build: carry those three onto CMF as civic_corridor rules.
 
-DONE: Johnson Creek hold split by what each rule reaches (`johnson_creek_land_division` holds the
-townhouse form alone; ~72 single-held lots yellow -> green as an apartment); Springwater corridor
-re-traced on the Parks parcel (lots that abut it, within 25 ft, and its own = 365 held; 17 of 30
-single-held corridor yellows released).
-Big single holders that cannot be measured or belong to another lane: LOT-OUTSIDE-UGB 62,948,
-JURISDICTION-OFF 13,991 (Lake Oswego), JURISDICTION-NOT-ENCODED 13,423, SLOPE-GRADE 1,083,
-RESOURCE-PERMIT 510, PARKING-COURT-FRONT-YARD 465, MEASURE-FRONT-MAX-STREET 175, FAR-MIN 190,
-FACT-PDX-PLAN-DISTRICT-UNMEASURED 113.
-STILL YELLOW: the 12 lots abutting the Springwater corridor -- the screen cannot set the 20 ft (R) /
-10 ft (C) buffer and 20 ft vehicle setback on the one lot line that faces the corridor; needs a
-per-line setback (a build, not data).
+Open: the 250 ft question above; the CMF note-14 build; nothing else queued.
