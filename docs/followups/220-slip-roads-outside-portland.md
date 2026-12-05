@@ -19,3 +19,6 @@ Start after 215 ships.
 YES: clackamas_unincorporated (8), milwaukie (5), multnomah_unincorporated (1). UNCLEAR, stay limited:
 tigard (12), beaverton (15), washington_unincorporated (15; needs ORS 801 definitions fetched).
 Next: encode the three YES places like Portland on top of flats/pdx-connectors once 215's encoder is done.
+
+## Status 2026-12-05
+ENCODED and LIVE rel15 (flats/pdx-connectors 65b05043c, on main): clackamas_unincorporated ZDO 202, milwaukie 19.200, multnomah_unincorporated 39.2000 read as Portland is; 0 moves today. OPEN: Tigard (12), Beaverton (15), washington_unincorporated (15; needs ORS 801 definitions fetched) are UNCLEAR and stay limited.
