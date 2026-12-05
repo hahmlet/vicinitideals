@@ -23,7 +23,8 @@ Edge classes:
      neighbour, no river or rail; and the line is F only along the street
      land that reaches it there (`_street_end_span`: the fabric gap or
      right-of-way polygon around the foot, at least `STREET_ACROSS_MIN_FT`
-     wide), the rest of it a side line. A line only a private drive made
+     wide and no more than `STREET_END_HALF_ROW_FT` either side of the
+     foot), the rest of it a side line. A line only a private drive made
      F takes the public street the same way, and a line on a road too
      wide for the midpoint test takes it by the open-way rays; both come
      back marked ``public_way`` and `street_kinds` writes them to
@@ -744,6 +745,14 @@ STREET_END_TIE_FT = 0.5
 #: (`public_dead_ends`): far enough that a short last vertex pair, a jog at
 #: the bulb, does not turn it.
 STREET_END_BEARING_FT = 20.0
+#: How far along a lot line either side of a dead end's foot the street's
+#: end is taken to reach (`_street_end_span`): half a 60 ft right-of-way,
+#: the widest local street the cities print. The fabric gap around the foot
+#: can run on far past the street (an unmapped strip, a widening), and a
+#: frontage read off that gap would be longer than the street that ends
+#: there; capped, a frontage minimum is never met by land the street does
+#: not reach.
+STREET_END_HALF_ROW_FT = 30.0
 
 
 def public_dead_ends(way_geoms, way_limited=None) -> tuple[list, list]:
@@ -810,7 +819,9 @@ def _street_end_span(x1: float, y1: float, x2: float, y2: float, outward: float,
     and the stretch is the run of the line around that foot with the street
     across it (`_street_touch`: no neighbour's private land, no river two
     feet out; ``ways`` the public centrelines alone, so a private road's
-    tract is the neighbour it is and not the public street's land). A run narrower than `STREET_ACROSS_MIN_FT` -- no right-of-way
+    tract is the neighbour it is and not the public street's land), no more
+    than `STREET_END_HALF_ROW_FT` either side of the foot. A run narrower
+    than `STREET_ACROSS_MIN_FT` -- no right-of-way
     that narrow carries traffic -- is a lot corner the street's land brushes,
     or a gap between two neighbours, and is no street's end.
     """
@@ -839,9 +850,9 @@ def _street_end_span(x1: float, y1: float, x2: float, y2: float, outward: float,
     runs = _street_touch(x1, y1, x2, y2, outward, lot_tree, lot_geoms,
                          _Closed(lot_private, lot_barrier), ways)
     for a, b, on_street in runs:
-        if a - STREET_TOUCH_STEP_FT <= t <= b + STREET_TOUCH_STEP_FT and on_street \
-                and b - a >= STREET_ACROSS_MIN_FT:
-            return (a, b)
+        if a - STREET_TOUCH_STEP_FT <= t <= b + STREET_TOUCH_STEP_FT and on_street:
+            a, b = max(a, t - STREET_END_HALF_ROW_FT), min(b, t + STREET_END_HALF_ROW_FT)
+            return (a, b) if b - a >= STREET_ACROSS_MIN_FT else None
     return None
 
 

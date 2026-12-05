@@ -1698,6 +1698,18 @@ def test_a_street_ending_on_a_long_line_off_its_middle_is_frontage_there():
     assert [p is True for p in r["public_way"]] == [e[4] == "F" for e in r["edges"]]
 
 
+def test_a_street_end_reaches_no_further_than_half_a_right_of_way():
+    """With no neighbour beside the street the fabric gap runs the whole
+    north line, but the street ending at its east corner reaches 30 ft of it
+    (`STREET_END_HALF_ROW_FT`), not 125: a frontage minimum is never met by
+    land the street does not reach."""
+    lot, stub, row, lots = _stub_end_lot()
+    r = _classify_ends(lot, [stub], lots[1:], [row])
+    north = _north(r)
+    assert north["F"] == pytest.approx(30, abs=1)
+    assert north["S"] == pytest.approx(95, abs=1)
+
+
 def test_a_street_end_in_a_gap_in_the_fabric_is_the_same_street_end():
     """Where the taxlot file draws the right-of-way as nothing, the gap is
     the street's land as a ROADS polygon is."""
