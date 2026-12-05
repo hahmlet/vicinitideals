@@ -1164,6 +1164,13 @@ LOT_WIDTH_LINE = "lot_width_line"
 LOT_DEPTH_LINE = "lot_depth_line"
 
 
+#: How far the most of a bounded width or depth must miss its minimum before
+#: it fails the lot (:func:`_bounded`). Half a foot: the screen's own
+#: measurement-artifact allowance for a fit (``slack.yaml`` ``fit_ft``), and a
+#: third of s4's 1.5 ft simplify tolerance.
+BOUND_NOISE_FT = 0.5
+
+
 def _bounded(
     point: float | None, bounds: tuple[float, float] | None, threshold: float | None
 ) -> float | None:
@@ -1179,6 +1186,12 @@ def _bounded(
     only where even the least clears; fails on the most only where even the
     most misses; anything between depends on the reading and is ``None`` --
     unmeasured, which holds the lot. A measured ``point`` always wins.
+
+    The most fails the lot only where it misses by more than
+    :data:`BOUND_NOISE_FT`: a Washington County CCMU lot with an 85.0 ft front
+    and rear read 84.98 ft across, and a RED resting on two hundredths of a foot
+    of a simplified polygon is noise, not a verdict. Inside that margin it is
+    held. The least has no margin: a pass is never bought with noise.
     """
     if point is not None:
         return point
@@ -1187,7 +1200,7 @@ def _bounded(
     least, most = bounds
     if least >= threshold:
         return least
-    if most < threshold:
+    if most < threshold - BOUND_NOISE_FT:
         return most
     return None
 

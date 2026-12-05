@@ -64,6 +64,9 @@ def held_on(result, code: str) -> bool:
         (None, (70.0, 90.0), 95.0, 90.0),  # the most misses: fail on it
         (None, (70.0, 90.0), 80.0, None),  # between: the reading decides, held
         (None, (60.0, 90.0), 60.0, 60.0),  # the least exactly on the line clears
+        (None, (84.98, 84.98), 85.0, None),  # the most inside the noise margin: held
+        (None, (84.4, 84.4), 85.0, 84.4),  # beyond it: fails
+        (None, (84.99, 90.0), 85.0, None),  # the least gets no margin
         (None, None, 60.0, None),
         (None, (70.0, 90.0), None, None),
     ],
