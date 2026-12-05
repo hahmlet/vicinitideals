@@ -505,7 +505,11 @@ pytestmark = pytest.mark.unit
 # minimum, the garage-door front, the bedroom-window side, the corner rear, the side PUE).
 # 2026-12-05 coverage pack (rel17): cov-mult notes -1; comments 316 -1 (cov-clack-a) +1
 # (glad-sight-240) = 316, checked on the merged tree.
-EXPECTED ={"notes": 161, "comments": 316, "tests": 18}
+# 316 -> 318 comments on 2026-12-05 (rel17 coverage pack): two crossref rulings went stale when
+# their documents came into the store (West Linn "Public Works Standards", pwds.5-street-requirements;
+# Washington "430-46", cdc.430-46.flag-lot) and moved to READ AND NOT ENCODED comments, as Gresham's
+# did on 2026-08-20 (test_crossrefs::test_and_no_layer_in_the_corpus_carries_one).
+EXPECTED ={"notes": 161, "comments": 318, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

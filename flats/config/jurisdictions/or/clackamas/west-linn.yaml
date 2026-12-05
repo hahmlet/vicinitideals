@@ -853,6 +853,15 @@ definitions:
 #   habitat exceptions (HCA/MapServer/0).
 #   The 28.040 crossref ruling (an exemption list inside Chapter 2's definition of Development,
 #   which can only narrow what counts as development) went with it: the chapter now resolves it.
+# READ AND NOT ENCODED (rel17 coverage pack 2026-12-05): "Public Works Standards" was a `read`
+# crossref ruling until cov-clack-a fetched the Section 5 street requirements PDF
+# (pwds.5-street-requirements.txt, the code block id pwds.5-street-requirements). The city's
+# Technical Notes for work in the right-of-way (pwds.technical-notes.txt#L35-L36) give a driveway
+# approach of 16 ft minimum and 36 ft maximum, the same pair CDC 48.060 states and this file encodes.
+# The other mentions are drainage and permeable parking construction (46/46.150.txt#L43, L103), storm
+# facilities (32.water-resource-areas.txt#L357), a street for five or more homes (48/48.030.txt#L48;
+# the pod is four) and the approval criteria for relief from access spacing
+# (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target chapter is not held; each note says what the sentence settles).
@@ -1075,17 +1084,6 @@ crossrefs:
       taken.
   # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
   # rows left beside a field the screen uses.
-  "Public Works Standards":
-    outcome: read
-    note: >-
-      The city's Technical Notes for work in the right-of-way, fetched 2026-11-29
-      (pwds.technical-notes.txt#L35-L36), give a driveway approach of 16 ft minimum and 36 ft
-      maximum, the same pair CDC 48.060 states and this file encodes. The Section 5 street
-      requirements PDF the city lists returned 404 (not held). The other mentions are drainage and
-      permeable parking construction (46/46.150.txt#L43, L103), storm facilities
-      (32.water-resource-areas.txt#L357), a street for five or more homes (48/48.030.txt#L48; the
-      pod is four) and the approval criteria for relief from access spacing
-      (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
   "58.090":
     outcome: other_path
     note: >-

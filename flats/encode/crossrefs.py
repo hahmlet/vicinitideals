@@ -1399,6 +1399,9 @@ def opens(layer: Layer, store: ProvenanceStore | None = None) -> Callable[[str],
 #: manual makes resolves against both.
 _MANUALS: dict[str, re.Pattern[str]] = {
     "pws": re.compile(r"Public\s+Works|\bPWS\b", re.IGNORECASE),
+    # West Linn's Public Works Design Standards (rel17 coverage pack, 2026-12-05): read as
+    # code, the Section 5 PDF's table cell "60" answered CDC Chapter 60 (Conditional Uses).
+    "pwds": re.compile(r"Public\s+Works|\bPWDS\b", re.IGNORECASE),
 }
 
 

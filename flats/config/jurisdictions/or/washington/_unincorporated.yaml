@@ -1862,6 +1862,14 @@ readings:
       governs Partitions and Subdivisions creating lots under 20,000 sq ft in R-9 to R-25+; a land
       division the pod never makes; or/washington/_unincorporated/419/419-7.txt#L5-L9
     fingerprint: 1d74081c1e0e24c0
+# READ AND NOT ENCODED (rel17 coverage pack 2026-12-05): 430-46 was a `later` crossref ruling until
+# flag-shape (FOLLOWUPS 247) brought it into the store as cdc.430-46.flag-lot.txt. Flag Lot: "Creation
+# of a flag lot shall be subject to the following" -- a 15 ft access strip for one flag lot, 20 ft for
+# two, the pole left out of lot area. 430-46.1 reaches Middle Housing only for lots "to be considered
+# flag lot(s) for Middle Housing purposes", i.e. lots a middle housing land division makes. Lot
+# creation: every existing taxlot is a lot of record (ruling 2026-10-21-lots-are-legal) and no pod
+# declares plat: unit_lots, so it binds the day one does. The flag-lot shape reading itself is
+# flats/config/flag_lot.yaml (washington _unincorporated).
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
@@ -1909,15 +1917,6 @@ crossrefs:
     note: >-
       Urban ADUs "in conjunction with a Single Detached Dwelling"; every mention is the ADU-above-
       a-garage setback sentence in the 30x-7 tables.
-  "430-46":
-    outcome: later
-    note: >-
-      Flag Lot: "Creation of a flag lot shall be subject to the following" -- a 15 ft access strip
-      for one flag lot, 20 ft for two, the pole left out of lot area. 430-46.1 reaches Middle
-      Housing only for lots "to be considered flag lot(s) for Middle Housing purposes", i.e. lots
-      a middle housing land division makes. Lot creation: every existing taxlot is a lot of record
-      (ruling 2026-10-21-lots-are-legal) and no pod declares plat: unit_lots, so it binds the day
-      one does.
   "430-37.1":
     outcome: procedure
     note: >-
