@@ -35,8 +35,8 @@ def _cut_from(doc: str) -> str:
 
 
 @pytest.fixture(scope="module")
-def rows() -> list[Qualified]:
-    return qualified()
+def rows(qualified_rows) -> list[Qualified]:
+    return list(qualified_rows())
 
 
 # --- the join over the corpus ------------------------------------------

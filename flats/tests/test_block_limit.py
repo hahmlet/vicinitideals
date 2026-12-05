@@ -24,7 +24,6 @@ import pytest
 
 from flats.encode.footnotes import BLOCK_LIMIT, census
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -103,8 +102,8 @@ def test_a_height_rule_that_used_to_stop_mid_sentence(store) -> None:
     assert "Maximum Building Height: 45 feet" in note.text
 
 
-def test_every_new_note_is_ruled_and_none_blocks() -> None:
+def test_every_new_note_is_ruled_and_none_blocks(qualified_rows) -> None:
     ruled = {row.quote: row for row in dispositions(CLACKAMAS)}
     for line in (1126, 1128, 1130, 1132, 1140, 1142, 1144):
         assert ruled[f"{CLACKAMAS}/315/315.04.txt#L{line}"].state == "dismissed"
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

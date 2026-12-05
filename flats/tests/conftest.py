@@ -13,10 +13,36 @@ charges the real room, from the real ledger.
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Callable
+
 import pytest
 
+from flats.encode.qualified import Qualified, qualified
 from flats.score import paper
 from flats.score.turns import AS_DRAWN
+
+_FLATS_ROOT = Path(__file__).resolve().parents[1]
+_QUALIFIED_INPUT_ROOTS = (
+    _FLATS_ROOT / "corpus",
+    _FLATS_ROOT / "config" / "footnotes",
+    _FLATS_ROOT / "config" / "jurisdictions",
+)
+
+
+def _qualified_inputs_signature() -> tuple[int, int, int]:
+    latest_mtime_ns = 0
+    files = 0
+    total_size = 0
+    for root in _QUALIFIED_INPUT_ROOTS:
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            stat = path.stat()
+            latest_mtime_ns = max(latest_mtime_ns, stat.st_mtime_ns)
+            files += 1
+            total_size += stat.st_size
+    return latest_mtime_ns, files, total_size
 
 
 @pytest.fixture(autouse=True)
@@ -24,3 +50,20 @@ def _courts_as_drawn(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyP
     if request.module.__name__.endswith("test_turns"):
         return
     monkeypatch.setattr(paper, "fixes", lambda shape: (AS_DRAWN,))
+
+
+@pytest.fixture(scope="session")
+def qualified_rows() -> Callable[[], tuple[Qualified, ...]]:
+    """Cache census rows for this pytest session, and invalidate on corpus writes."""
+    cache_signature: tuple[int, int, int] | None = None
+    cache_rows: tuple[Qualified, ...] = ()
+
+    def read() -> tuple[Qualified, ...]:
+        nonlocal cache_signature, cache_rows
+        signature = _qualified_inputs_signature()
+        if signature != cache_signature:
+            cache_rows = tuple(qualified())
+            cache_signature = signature
+        return cache_rows
+
+    return read

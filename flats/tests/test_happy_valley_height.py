@@ -202,16 +202,14 @@ def test_the_pod_clears_every_one(rules: RuleSet) -> None:
         assert rules.resolve(HAPPY_VALLEY, zone).values["max_height_ft"].value == figure
 
 
-def test_and_no_footnote_is_left_asking(happy_valley: Layer) -> None:
+def test_and_no_footnote_is_left_asking(happy_valley: Layer, qualified_rows) -> None:
     """Every note in these three tables was ruled in an earlier pass, so the
     new values arrive already answered rather than blocked. Asserted because
     the opposite -- a value that certifies under a note nobody read -- is the
     exact fault this project exists to avoid."""
-    from flats.encode.qualified import qualified
-
     rows = [
         r
-        for r in qualified()
+        for r in qualified_rows()
         if r.layer == HAPPY_VALLEY and r.field == "max_height_ft" and r.zone in FILLED
     ]
     assert len(rows) == len(FILLED)
