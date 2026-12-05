@@ -32,3 +32,4 @@ FIRE-DEAD-END (801) -> 245 q16. SIDE-YARD-PARKING-SILENT (1,168) stays per Steph
 
 Lead from access-street-400 (12-05): 24 held lots have a public street within ~55 ft with nothing private between, mostly a dead end
 meeting the lot -- s4 misses that frontage kind (possible wrong YELLOWs). Lots in ../vicinitideals-worktrees/access-street-400.lots.csv.
+(c) cont. driveway-unread-2 (12-05): biggest remaining unread cause = frontages at street ends, short stubs, cul-de-sac bulbs.

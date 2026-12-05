@@ -34,7 +34,8 @@
   depth bound by the longest chord; WashCo connectivity kept held).
   access-street-400 fffc90e90 (freeway-side drive the city counts as a street; $0 road-tract private road = in a tract, coordinator call,
   reach ~10,280 lots -- read every GAINED green; needs s4 re-run). dead-end-frontage f3a2ea997 (chained on access-street-400; street ends meeting a lot read as frontage, 30 ft cap;
-  2,507 lots change in s4: 420 gain frontage, 817 become corner/through -- read every move). NOT packed: holds-drawn (Someday 247D).
+  2,507 lots change in s4: 420 gain frontage, 817 become corner/through -- read every move). driveway-unread-2 aa2a5bbff (cross-street width measured, narrower only; 280 unread->clear, 2 worse; coordinator call
+  2026-12-05-driveway-spacing-cross-street-width; bridge loads property-line map -- watch run time). NOT packed: holds-drawn (Someday 247D).
 - **Second pack list (lanes finished after the first packer's list):** holds-traces e04a3325c; holds-pdx 2e0f5e670 (mirror count 43->44); holds-lotdims 97b3a26a2 (735 of 1,194 width/depth holds close); pdx-plan-measures 55a5c9e41 (Gateway/East
   Corridor; 4 likely false greens on E Burnside -> yellow); pdx-plan-measures-2 42750ce0e
   (6 districts; 3 false greens in North Interstate); holds-reading 185ff59fd; pdx-plan-measures-3 e13ae70d7 (5 more districts;

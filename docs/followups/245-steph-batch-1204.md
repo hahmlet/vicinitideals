@@ -152,3 +152,6 @@ green + flag (232).
 24. **Private road over a neighbour's land (access-street-400 fffc90e90; ~190 lots):** the only way in is a private road crossing a
    neighbour's land or the lot itself; most have their address on it, some mapped as paved. Assume the right to use it exists (as we
    assume lots are legal) and leave it to the title report, or keep them yellow (built: yellow)?
+
+25. **Private drive meeting the street next to a lot (driveway-unread-2 aa2a5bbff):** does it count as a street corner for the city's
+   driveway-distance rule? Built: yes (holds more lots; ~740 Portland readings involve one).
