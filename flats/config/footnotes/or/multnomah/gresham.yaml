@@ -690,6 +690,23 @@ notes:
       count as 'along'. If it touches, it's along."). The note stays
       unmeasured so a lot the data cannot answer keeps its hold.
 
+      It also holds a lot the map answers TRUE (screen.held_open), on
+      purpose. Checked 2026-12-05 (FOLLOWUPS 58 hunts lane) against every
+      TLDR row of Tables 4.0130 and 4.0131: setbacks and height are
+      encoded as civic_corridor variants; lot size, frontage and the
+      maximum front stay at CMF's stricter numbers; TLDR's lot depth
+      (None), FAR (NA) and attached-townhouse cap (8) cannot bind the pod;
+      its lot width (16 ft, 20 on a corner, 4.0130.txt#L42-L54) and garage
+      setback (20 ft, L155) are not carried on CMF but cannot bind either
+      (a CMF lot needs 100 ft of frontage; the pod has no garage). What is
+      left is Table 4.0131's own notes, which note 14 brings with the
+      table: 1 (sidewalk easement, L173), 2 (double frontage, L174) and 5
+      (end of a Minor Access Street, L179-L180) -- each resting on a fact
+      (sidewalk_easement, through_lot, at_street_end; the 4.0130.txt entries
+      above) that the residential zones carry and CMF does not. So a
+      corridor lot stays YELLOW on this note until those three are carried
+      onto CMF as civic_corridor rules.
+
   - quote: "or/multnomah/gresham/4/4.0430.txt#L163-L164"
     digest: "344b30e7d6e4"
     state: dismissed

@@ -135,6 +135,32 @@ def test_troutdale_exempts_the_pod_from_density_entirely(rules: RuleSet) -> None
         assert "min_density_du_per_acre" not in held.values, zone
 
 
+def test_troutdale_mixed_use_caps_the_townhouse_project_at_25(rules: RuleSet) -> None:
+    """3.140.B.3.c caps a townhouse project at 25 units per net acre "in all
+    other zoning districts where townhouses are permitted", and Table 3.220
+    permits them in MU-2 and MU-3. The quadplex on one lot stays exempt
+    (3.140.B.4); the same building on four lots does not (FOLLOWUPS 201 hunt,
+    2026-12-05: MU-1 carried the 25, MU-2 and MU-3 did not)."""
+    for zone in ("MU-2", "MU-3"):
+        one = rules.resolve(TROUTDALE, zone)
+        split = rules.resolve(TROUTDALE, zone, ("unit_lots",))
+
+        assert "max_density_du_per_acre" in one.exempted, zone
+        assert split.values["max_density_du_per_acre"].value == 25, zone
+
+
+def test_happy_valley_mur_a_floor_is_not_exempted_by_a_note_it_does_not_carry(
+    rules: RuleSet,
+) -> None:
+    """Table 16.22.050-2 marks the SFA minimum and the MUR-A maximum with [2]
+    (the middle-housing exemption) but prints the MUR-A minimum bare: 10 du/net
+    acre (FOLLOWUPS 201 hunt, 2026-12-05). A missed floor is only a flag."""
+    mura = rules.resolve(HAPPY_VALLEY, "MURA")
+
+    assert mura.values["min_density_du_per_acre"].value == 10
+    assert "max_density_du_per_acre" in mura.exempted
+
+
 def test_the_townhouse_multiple_is_written_as_the_code_states_it(
     rules: RuleSet,
 ) -> None:

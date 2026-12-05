@@ -1354,9 +1354,11 @@ defaults:
 # 2026-11-29 this read "NOT ENCODED"; FOLLOWUPS 232); and
 # in A-2 and CR, "No entrance or exit shall be located closer than 100 feet
 # to any intersection of a public street, unless there is no reasonable
-# alternative" (A-2 L302, CR L304). A curb-return distance nothing measures;
-# on a corner lot short of 100 feet along a street it leaves that street no
-# drive except by the city's finding. A doubt.
+# alternative" (A-2 L302, CR L304). ENCODED 2026-12-05 (FOLLOWUPS 201 hunt):
+# driveway_spacing.yaml's Cornelius zone_relief holds the drive 100 ft from
+# every intersection in A-2, C-2, CR, GMU, LI and M-1; a frontage short of
+# it is YELLOW with a flag (the "no reasonable alternative" finding is the
+# city engineer's), never RED.
 #
 # NOT ENCODED, A REAL RULE WITH NOTHING TO BITE ON YET (FOLLOWUPS 24 sweep,
 # 2026-10-10): R-7 18.20.060 (C)(2), R-10 18.25.060 (C)(2), A-2 18.35.060
