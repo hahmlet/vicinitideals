@@ -7921,13 +7921,13 @@ def _screen_lot_whole(
     terrain: Any = None,
 ) -> list[Screened]:
     """:func:`screen_lot` at the widths the jurisdiction files hold."""
-    def once() -> list[Screened]:
+    def once(some: Sequence[Design] = designs) -> list[Screened]:
         got = _screen_lot_plain(
-            lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
         return foundation_checked(
-            lot, designs, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            lot, some, got, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
 
@@ -7936,9 +7936,10 @@ def _screen_lot_whole(
     rect = once()
     if not screen_mod.L_COURT or not any(court_short(s) for s in rect):
         return rect
-    with screen_mod.l_court_pass():
+    taken: set[screen_mod.LKey] = set()
+    with screen_mod.l_court_pass(taken=taken):
         ell = {s.design.id: s for s in once()}
-    return [l_court_kept(s, ell.get(s.design.id)) for s in rect]
+    return l_court_next(designs, rect, ell, taken, again=once)
 
 
 ROW_WIDTH_RANGE = "MEASURE-ROW-WIDTH-RANGE"
@@ -8034,6 +8035,111 @@ def road_range_checked(
     for i, a in zip(todo, alt):
         if not _red(a):
             out[i] = range_held(a, got[i], strips[i])  # type: ignore[arg-type]
+    return out
+
+
+#: How many more L courts :func:`l_court_next` tries after the first, each
+#: a whole screen of the designs still waiting: past it the rectangle's
+#: answer stands (a wrong red at worst, never a false green).
+L_NEXT_TRIES = 4
+
+
+def _fails(s: Screened) -> frozenset[str]:
+    """Every check ``s`` fails, either reading."""
+    return frozenset(
+        c.check
+        for x in (s.screening, s.signed)
+        for c in x.checks
+        if c.verdict is CheckVerdict.fails
+    )
+
+
+def l_next_worth(rect: Screened, ell: Screened | None) -> bool:
+    """Whether another L court might do what ``ell``'s did not: ``rect``
+    misses on its court (:func:`court_short`), ``ell`` stands on an L and
+    was not kept (:func:`l_court_kept`), and what refused it is the drawing
+    (an L the plan does not draw, :func:`l_court_drawn`) or only checks
+    where the L stands decides (:data:`L_NEXT_CHECKS`: the hose's route,
+    the court's ground and shape, the street frontage, steep ground, the
+    plan drawn there). An L refused on anything else -- a height, the lot's
+    size, the use, a red flag -- is refused on every L."""
+    if ell is None or ell.fit is None or ell.fit.court_across_ft is None:
+        return False
+    if not court_short(rect) or l_court_kept(rect, ell) is ell:
+        return False
+    return _l_placement_refused(ell)
+
+
+def _l_placement_refused(ell: Screened) -> bool:
+    """Whether the L ``ell`` stands on was refused only where it stands
+    (:func:`l_next_worth`): undrawn, or failing only :data:`L_NEXT_CHECKS`."""
+    if not l_court_drawn(ell.drawing):
+        return True
+    fails = _fails(ell)
+    return bool(fails) and fails <= L_NEXT_CHECKS
+
+
+def l_court_next(
+    designs: Sequence[Design],
+    rect: list[Screened],
+    first: Mapping[str, Screened],
+    taken: set[screen_mod.LKey],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """Each plan's answer after the L pass (:func:`l_court_kept`), with the
+    next L court tried where the one taken was refused on a check another L
+    could pass (:func:`l_next_worth`; FOLLOWUPS 4(a), lane l-court-next).
+
+    The L search keeps one candidate: the least-paving fix that holds an L
+    (the fix sets the court's width), and of its orientations and angles
+    the deepest court run (:meth:`flats.fit.rectangle.Fitter.fit_l`). The
+    pass's own retries then draw that L at other placements and angles
+    where the hose misses it (:func:`fire_checked`), but never another
+    fix or orientation: an L refused there was RED even where a wider
+    court or the building turned the other way would have passed (Gresham
+    1S3E16BD -07500, behind-ground-392: with more ground the 35 ft court
+    at 88 degrees fitted and missed the hose; before, the 45 ft court at
+    28 degrees had passed). Here every L candidate the pass took
+    (:data:`flats.score.screen.LKey`, a fix and an orientation; ``taken``
+    is the whole search's, every form and re-placement inside it) is
+    withheld and the waiting designs are screened again, whole, so the
+    search takes the next candidate in its own order; at most
+    :data:`L_NEXT_TRIES` times, and only while each pass still finds an L
+    it had not taken.
+
+    A next L is kept only where :func:`l_court_kept` keeps it -- drawn, the
+    map colour strictly better than the rectangle's, unsigned no worse --
+    AND it fails no check the first L passed (``first``), so a later court
+    never trades a miss the first had for one it did not. Never moves a
+    lot toward GREEN past what that L's own whole screen answers; the
+    rectangle is still tried first, and the L only where it misses on its
+    court (Steph 2026-11-30)."""
+    out = [l_court_kept(s, first.get(s.design.id)) for s in rect]
+    by_id = {d.id: i for i, d in enumerate(designs)}
+    todo = [
+        i for i, s in enumerate(rect)
+        if s.design.id in by_id and l_next_worth(s, first.get(s.design.id))
+    ]
+    withheld = set(taken)
+    for _ in range(L_NEXT_TRIES):
+        if not todo:
+            break
+        got: set[screen_mod.LKey] = set()
+        with screen_mod.l_court_pass(withheld=frozenset(withheld), taken=got):
+            alt = again([designs[by_id[rect[i].design.id]] for i in todo])
+        withheld |= got
+        nxt: list[int] = []
+        for i, a in zip(todo, alt):
+            r, one = rect[i], first[rect[i].design.id]
+            if a.fit is None or a.fit.court_across_ft is None:
+                continue  # no L left to take
+            if l_court_kept(r, a) is a and _fails(a) <= _fails(one):
+                out[i] = a
+                continue
+            if _l_placement_refused(a) and any(k[0] == r.design.id for k in got):
+                nxt.append(i)
+        todo = nxt
     return out
 
 
@@ -10177,6 +10283,17 @@ def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = Fals
 #: The checks measured on the drawn plan itself: a building moved after the
 #: first drawing is measured again on them (:func:`_redrawn`).
 DRAWN_CHECKS: frozenset[str] = frozenset({FRONT_MAX, BUILDING_SHARE, STREET_SIDE_MAX})
+
+#: The checks where an L court stands decides (:func:`l_next_worth`): what
+#: the strip's ground moves (:data:`STRIP_MOVES`: the court's ground and
+#: shape, the hose, steep ground), the street frontage the court takes
+#: (:data:`FRONTAGE_CAPS`) and what is measured on the plan drawn there
+#: (:data:`DRAWN_CHECKS`) -- never the fit itself: the search already
+#: reported the deepest L, so an L short on its court has no deeper one.
+L_NEXT_CHECKS: frozenset[str] = (STRIP_MOVES | FRONTAGE_CAPS | DRAWN_CHECKS) - {
+    "fit_ft",
+    "fit_across_ft",
+}
 
 
 def _drawn_share(s: Screened) -> tuple[float, ...] | None:
