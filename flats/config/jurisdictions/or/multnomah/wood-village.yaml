@@ -216,7 +216,7 @@ readings:
       in this layer, with a conditional-use relief carrying the true, so even a binding standard
       here would be reaching a lot the screen does not grade green on its own.
     fingerprint: c5ba6568169a453e
-  "350.055.one-and-two-unit.txt#350.055":
+  "350.055.txt#350.055":
     queue: nofield
     outcome: other_building
     note: >-
@@ -237,8 +237,8 @@ readings:
       line. The stall it states, 9 by 19, is also not ours; this layer's defaults carry Wood
       Village's stall width, stall depth and both aisle widths from the general parking
       regulations that a quadplex actually goes to.
-    fingerprint: f1e1061919556297
-  "720.030.definitions.txt#720.030":
+    fingerprint: fd1387a467cfbd7d
+  "720.030.txt#720.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -252,7 +252,7 @@ readings:
       than 42 inches in height for 50 percent or more" of their perimeter. That one points the
       loosening way -- it takes area OUT of the count -- and it matters only where a standard is
       written in floor area, which none of Wood Village's residential dimensions are.
-    fingerprint: 0db96fda36a08701
+    fingerprint: 9c340c8312c2d648
   "210.375.txt#210.375":
     queue: nofield
     outcome: design
@@ -318,7 +318,7 @@ readings:
       explicit answer, and the answer is that the number is already held and this section only
       gives some of it back to a chimney.
     fingerprint: 407c7dbaa482331b
-  "350.030.general-regulations.txt#350.030":
+  "350.030.txt#350.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -331,7 +331,7 @@ readings:
       because the opposite version -- a city that lets residential parking sit within 500 feet, as
       Portland's 33.266.100(C) does -- is a real relaxation this project declines, and the two
       should be findable side by side.
-    fingerprint: 5207747f38503b3d
+    fingerprint: 384cdc27d3803600
   "235.300.txt#235.300":
     queue: nofield
     outcome: other_building
