@@ -181,11 +181,11 @@ flags:
   ZONE-TO-READ: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled worth reading in the jurisdiction file's zone_rulings and is not yet read"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
-  # ORS 197A.420, which their words name, is not held; the rulings carry them.
-  OUTSIDE-UGB: {ruling: ["2026-12-05-outside-ugb-red"], measure: "the lot lies outside the urban growth boundary that governs it (Metro's, except in the cities outside the Metro district); not screened"}
+  # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
+  OUTSIDE-UGB: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it (Metro's, except in the cities outside the Metro district); not screened"}
   LAKE-OSWEGO-SWITCHED-OFF: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot is in Lake Oswego, which is switched off; not screened"}
   CITY-CODE-NOT-HELD: {ruling: ["2026-12-05-small-cities-yellow"], measure: "the lot's city has no rules file because chapters of its code are not held yet; not screened"}
-  CITY-FOURPLEX-NOT-REQUIRED: {ruling: ["2026-12-05-small-cities-yellow"], measure: "the lot's city has no rules file: a small city outside Metro the state does not require to allow a fourplex; not screened"}
+  CITY-FOURPLEX-NOT-REQUIRED: {ruling: ["2026-12-05-small-cities-yellow"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L71-L72"], measure: "the lot's city has no rules file: a small city outside Metro the state does not require to allow a fourplex; not screened"}
 
 # Bind checks that read no single zone field (a check in
 # flats.score.screen.CHECK_FIELD takes its field's quote per lot instead).
@@ -214,7 +214,7 @@ binds:
   DRIVEWAY_NEAR_INTERSECTION_100FT: {doc: ["or/washington/durham/3/3.7.txt#L27"], measure: "the longest clear stretch of each frontage for a driveway apron, measured from mapped street intersections (cross street's half-width and a curb-return allowance taken off to pass; the centre-line distance to fail)", design: "drive apron"}
   DRIVEWAY_LOT_LINE: {config: driveway_lot_line, measure: "the drive lane's gap to a side lot line, with the plan slid as far as its building and court allow, against the code's least gap"}
   # The unscreened gates' red binds (flats/config/unscreened.yaml, written by ingest/assign.py _gate_plan).
-  outside_ugb: {ruling: ["2026-12-05-outside-ugb-red"], measure: "the lot lies outside the urban growth boundary that governs it"}
+  outside_ugb: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it"}
   jurisdiction_off: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot's jurisdiction is switched off (eligible: false)"}
 
 # Mapped resource areas a RESOURCE-PERMIT flag names by its fact

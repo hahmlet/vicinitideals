@@ -5,6 +5,9 @@ or/clackamas/_unincorporated/comp.10.crc10.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.crc3.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.crc8.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.crc9.txt: backlog-242
+or/clackamas/_unincorporated/comp.10.mc-streets.txt: backlog-242
+or/clackamas/_unincorporated/comp.10.mc1.txt: backlog-242
+or/clackamas/_unincorporated/comp.10.mc2.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.sc-streets.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.sc1.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.sunnyside-village-roads.txt: backlog-242
@@ -12,6 +15,8 @@ or/clackamas/_unincorporated/comp.10.sv1.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.sv2.txt: backlog-242
 or/clackamas/_unincorporated/comp.10.sv5.txt: backlog-242
 or/clackamas/_unincorporated/comp.5.txt: backlog-242
+or/clackamas/_unincorporated/roadway.110.txt: backlog-242
+or/clackamas/_unincorporated/roadway.130.txt: backlog-242
 or/clackamas/_unincorporated/roadway.160.txt: backlog-242
 or/clackamas/_unincorporated/roadway.220.txt: backlog-242
 or/clackamas/_unincorporated/roadway.225.txt: backlog-242
@@ -197,6 +202,8 @@ or/clackamas/canby/cmc.16.10.040.txt: backlog-242
 or/clackamas/canby/cmc.16.10.050.txt: backlog-242
 or/clackamas/canby/cmc.16.10.070.txt: backlog-242
 or/clackamas/canby/cmc.16.10.100.txt: backlog-242
+or/clackamas/canby/cmc.16.110.040.txt: backlog-242
+or/clackamas/canby/cmc.16.110.075.txt: backlog-242
 or/clackamas/canby/cmc.16.12.010.txt: backlog-242
 or/clackamas/canby/cmc.16.12.020.txt: backlog-242
 or/clackamas/canby/cmc.16.13.010.txt: backlog-242
@@ -274,6 +281,8 @@ or/clackamas/canby/cmc.16.64.015.txt: backlog-242
 or/clackamas/canby/cmc.16.64.030.txt: backlog-242
 or/clackamas/canby/cmc.16.64.040.txt: backlog-242
 or/clackamas/canby/cmc.16.64.060.txt: backlog-242
+or/clackamas/canby/cmc.16.70.city-pdf.txt: backlog-242
+or/clackamas/canby/cmc.16.72.city-pdf.txt: backlog-242
 or/clackamas/canby/cmc.16.74.010.txt: backlog-242
 or/clackamas/canby/cmc.16.74.020.txt: backlog-242
 or/clackamas/canby/cmc.16.74.030.txt: backlog-242
@@ -281,6 +290,8 @@ or/clackamas/canby/cmc.16.76.010.txt: backlog-242
 or/clackamas/canby/cmc.16.76.020.txt: backlog-242
 or/clackamas/canby/cmc.16.76.030.txt: backlog-242
 or/clackamas/canby/cmc.16.76.040.txt: backlog-242
+or/clackamas/canby/historical-sites.city-page.txt: backlog-242
+or/clackamas/canby/tsp.functional-class.txt: backlog-242
 or/clackamas/estacada/emc.16.84.040.txt: backlog-242
 or/clackamas/estacada/tsp.functional-class.txt: backlog-242
 or/clackamas/gladstone/17.21.dco.txt: whole
@@ -326,6 +337,7 @@ or/clackamas/west-linn/38.yards.txt: backlog-242
 or/clackamas/west-linn/42.clear-vision.txt: backlog-242
 or/clackamas/west-linn/54.landscaping.txt: backlog-242
 or/clackamas/west-linn/historic-landmarks.city-page.txt: backlog-242
+or/clackamas/west-linn/pwds.5-street-requirements.txt: backlog-242
 or/clackamas/west-linn/pwds.technical-notes.txt: backlog-242
 or/clackamas/west-linn/tsp.access-spacing.txt: backlog-242
 or/clackamas/west-linn/tsp.cross-sections.txt: backlog-242
@@ -433,6 +445,9 @@ or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt: whole
 or/oar.660-047.draft-v5.txt: whole
 or/ofc.2022.applications-guide.txt: whole
 or/ofc.2025.applications-guide.txt: whole
+or/ors.196.800-810.txt: backlog-242
+or/ors.368.001.txt: backlog-242
+or/ors.801.305.txt: backlog-242
 or/orsc.2021.significant-changes.txt: whole
 or/orsc.2023.summary-of-amendments.txt: whole
 or/tvfr.2025.residential-guide.txt: whole
@@ -446,6 +461,7 @@ or/washington/_unincorporated/cdc.410.grading-drainage.txt: backlog-242
 or/washington/_unincorporated/cdc.411.screening-buffering.txt: backlog-242
 or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt: backlog-242
 or/washington/_unincorporated/cdc.422.significant-natural-resources.txt: backlog-242
+or/washington/_unincorporated/cdc.430-46.flag-lot.txt: backlog-242
 or/washington/_unincorporated/cdc.430-84.middle-housing.txt: whole
 or/washington/_unincorporated/cdc.431.transit-design.txt: whole
 or/washington/_unincorporated/community-plan.aloha-reedville-cooper-mountain.txt: whole
@@ -477,10 +493,15 @@ or/washington/cornelius/cmc.18.80.msc.txt: whole
 or/washington/cornelius/cmc.18.85.msdo.txt: whole
 or/washington/cornelius/ord.2026-06.18.75.txt: backlog-242
 or/washington/cornelius/pws.2.streets.txt: backlog-242
+or/washington/cornelius/tsp.2020.functional-class.txt: backlog-242
 or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt: backlog-242
 or/washington/hillsboro/cdc.12.70.procedures.txt: backlog-242
 or/washington/hillsboro/dcs.230.6.driveways.txt: backlog-242
+or/washington/king-city/kcc.16.120.manufactured-homes.txt: backlog-242
 or/washington/king-city/kcc.16.124.landscaping.txt: backlog-242
+or/washington/king-city/kcc.16.128.tree-removal.txt: backlog-242
+or/washington/king-city/kcc.16.140.floodplain-drainage.txt: backlog-242
+or/washington/king-city/kcc.16.212.neighborhood-circulation.txt: backlog-242
 or/washington/king-city/kcc.16.24.definitions.txt: whole
 or/washington/sherwood/ord.2022-004.16.12.030-c.txt: whole
 or/washington/sherwood/ord.2022-004.16.12.030.txt: whole
