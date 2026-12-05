@@ -44,6 +44,15 @@ OFF_PLAN_DISTRICTS = dict.fromkeys(
         "pdx_hayden_island",
         "pdx_lombard_subdistrict_a",
         "pdx_kenton_building_line",
+        # rel17 second pack 2026-12-05: the districts pdx-plan-measures-2/-3 trace.
+        "pdx_kenton_min_far",
+        "pdx_ni_building_line",
+        "pdx_nw_min_far_cm2",
+        "pdx_nw_min_far_cm3",
+        "pdx_south_shore",
+        "pdx_wp_max_far_half",
+        "pdx_wp_min_far",
+        "pdx_wp_subdistrict_c",
     ),
     False,
 )

@@ -298,6 +298,8 @@ or/clackamas/gladstone/17.21.dco.txt: whole
 or/clackamas/gladstone/17.27.wq.txt: whole
 or/clackamas/gladstone/17.50.circulation.txt: backlog-242
 or/clackamas/gladstone/17.76.exceptions.txt: backlog-242
+or/clackamas/gladstone/17.80.design-review.txt: backlog-242
+or/clackamas/gladstone/2.48.historic-preservation.txt: backlog-242
 or/clackamas/gladstone/pwds.5.streets.txt: backlog-242
 or/clackamas/gladstone/tsp.2017.cross-sections.txt: backlog-242
 or/clackamas/happy-valley/16.21.district-administration.txt: backlog-242
@@ -318,6 +320,9 @@ or/clackamas/milwaukie/19.905.conditional-uses.txt: backlog-242
 or/clackamas/milwaukie/pws.5-transportation-curb-access.txt: backlog-242
 or/clackamas/milwaukie/pws.5-transportation.txt: backlog-242
 or/clackamas/oregon-city/17.zoning.txt: whole
+or/clackamas/oregon-city/historic-preservation.city-page.txt: whole
+or/clackamas/oregon-city/historic-resources.city-page.txt: whole
+or/clackamas/oregon-city/landmarks-outside-districts.city-page.txt: whole
 or/clackamas/sandy/sdc.17.64.txt: whole
 or/clackamas/sandy/tmp.2020.transit-street.txt: backlog-242
 or/clackamas/sandy/tsp.2023.access-spacing.txt: backlog-242
@@ -370,6 +375,7 @@ or/multnomah/_unincorporated/39.urban-future-general.txt: backlog-242
 or/multnomah/_unincorporated/39.urban-mdr-general.txt: backlog-242
 or/multnomah/_unincorporated/39.willamette-greenway.txt: backlog-242
 or/multnomah/_unincorporated/dcm.cross-sections.txt: backlog-242
+or/multnomah/fairview/18.historic-preservation.txt: backlog-242
 or/multnomah/gresham/5.0100.floodplain.txt: backlog-242
 or/multnomah/gresham/5.0200.hillside-geologic-risk.txt: backlog-242
 or/multnomah/gresham/5.0300.historic-cultural-landmarks.txt: backlog-242
@@ -475,6 +481,7 @@ or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt: whol
 or/washington/_unincorporated/community-plan.sherwood.txt: whole
 or/washington/_unincorporated/community-plan.sunset-west.txt: whole
 or/washington/_unincorporated/community-plan.west-tigard.txt: whole
+or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt: whole
 or/washington/beaverton/bdc.30.15.nonconforming-lots.txt: backlog-242
 or/washington/beaverton/bdc.40.35.historic-review.txt: backlog-242
 or/washington/beaverton/bdc.40.90.tree-plan.txt: backlog-242

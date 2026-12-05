@@ -11016,6 +11016,13 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
         shape = Polygon(part)
         if not shape.is_valid:
             shape = shape.buffer(0)
+        if key == "lane":
+            # The drive crosses the setback of the street the lane is fed
+            # from, wherever the drawn lane stops short of it: that line must
+            # be an alley or read clear across (rel17 second pack 2026-12-05).
+            entry = access_setback.entry_line(edges, shape)
+            if entry is None or not (entry.alley or entry.across_clear):
+                return s
         if access_setback.barred_lines(edges, shape, place.depth_ft):
             return s
     facts = dataclasses.replace(s.facts, drive_setback_lane_clear=True)

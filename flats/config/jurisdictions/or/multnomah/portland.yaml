@@ -12900,7 +12900,13 @@ drawn_areas:
       cuts is unanswered and YELLOW.
   west_portland_subdistrict_c:
     condition: pdx_wp_subdistrict_c
-    zones: [RM1, RM2, RM3]
+    # rel17 second pack 2026-12-05: CI1 added. A home in CI1 takes RM1's
+    # standards whole (33.150.200, like: RM1), so CI1 inherits RM1's
+    # Subdistrict C variants and is gated on this district; unlisted, every
+    # CI1 lot city-wide was left unanswered (blanket YELLOW). Listed as the
+    # Eastern Pattern Area lists it; inside, the 25 percent rear setback is
+    # the reading that cannot turn a lot GREEN.
+    zones: [RM1, RM2, RM3, CI1]
     file: or/multnomah/portland/west-portland-subdistrict-c.geojson
     source: >-
       West Portland Multicultural Subdistrict C of plan-subdistricts.geojson
@@ -12917,7 +12923,9 @@ drawn_areas:
       unanswered and YELLOW.
   west_portland_max_far_half:
     condition: pdx_wp_max_far_half
-    zones: [RM1, RM2]
+    # rel17 second pack 2026-12-05: CI1 added, as on Subdistrict C above
+    # (CI1 takes RM1's standards whole, 33.150.200, so it inherits the variant).
+    zones: [RM1, RM2, CI1]
     file: or/multnomah/portland/west-portland-max-far-half.geojson
     source: >-
       Portland Maps BPS_Zoning_Code_Layers layer 50 (plan district floor

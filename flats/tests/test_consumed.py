@@ -122,6 +122,10 @@ SILENTLY_UNREAD = frozenset(
         # here because no flats/score module names them.
         "parking_behind_building_lines",
         "rear_lot_line_corner",
+        # 2026-12-05 (rel17 second pack, holds-reading): the strip that stands for
+        # middle housing where the OAR cannot reach is read by the bridge
+        # (`quadfit` strip re-read skips it), not by a flats/score module.
+        "parking_lot_line_buffer_binds",
     }
 )
 

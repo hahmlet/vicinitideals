@@ -233,3 +233,19 @@ def test_a_court_on_a_barred_street_line_keeps_the_hold(corpus, policies) -> Non
     # A court well inside the lot does not.
     far = dataclasses.replace(s, drawing={**s.drawing, "court": _box(10, 60, 60, 90)})
     assert drive_setback_checked(far, policy=policy, relief=relief).facts.drive_setback_lane_clear
+
+
+def test_a_lane_drawn_short_of_its_unread_street_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    """rel17 second pack 2026-12-05: the drawn lane stops at the setback line,
+    so a lane 5 ft off an unread street measured "clear" of the 5 ft setback
+    the drive has to cross to reach it. The street the lane is fed from must
+    be read clear across (or be an alley) before the hold lifts."""
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    short = _box(10, 5, 22, 60)
+    s = _held(corpus, policies, _lot(corner=True), lane=short)
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+    # Fed from the street read clear across, the same lane lifts it.
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True), lane=short)
+    assert drive_setback_checked(s, policy=policy, relief=relief).facts.drive_setback_lane_clear

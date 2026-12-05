@@ -101,6 +101,20 @@ def barred_lines(edges: LotEdges, lane: Any, depth_ft: float) -> tuple[Edge, ...
     return tuple(out)
 
 
+def entry_line(edges: LotEdges, lane: Any) -> Edge | None:
+    """The street line ``lane`` is fed from: the street or alley line nearest
+    it. A drawn lane stops at the setback line, so the drive that reaches it
+    crosses this line's setback however far the lane stands back from it
+    (rel17 second pack, 2026-12-05: a corner lane drawn 5 ft off an unread
+    street measured "clear" of the 5 ft setback it has to cross)."""
+    from shapely.geometry import LineString
+
+    lines = [e for e in edges.edges if e.cls in _STREET]
+    if not lines:
+        return None
+    return min(lines, key=lambda e: lane.distance(LineString(((e.x1, e.y1), (e.x2, e.y2)))))
+
+
 def checked(s: Any) -> Any:
     """``s`` held out of GREEN where its drawn lane runs through a street
     setback its place bars vehicle access through; a worse colour stays and
@@ -147,4 +161,14 @@ def checked(s: Any) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-__all__ = ["CONFIG", "FLAG", "REASON", "Place", "barred_lines", "checked", "load", "place_for"]
+__all__ = [
+    "CONFIG",
+    "FLAG",
+    "REASON",
+    "Place",
+    "barred_lines",
+    "checked",
+    "entry_line",
+    "load",
+    "place_for",
+]
