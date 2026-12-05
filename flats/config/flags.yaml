@@ -2556,8 +2556,38 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-ABUTS-COOPER-MOUNTAIN-NATURE-PARK:
+    description: "Whether the lot shares a property line with Cooper Mountain Nature Park, where every CM zone asks a 25 ft side or rear yard landscaped as a native plantings buffer (BDC Table 20.22.15 G.6 and note 25, 20.22.15.txt#L58-L61,L195). Read from the park as Metro ORCA and THPRD draw it: a lot within reach is held for a closer look, the 25 ft not charged (wash-gaps-2, 2026-12-05)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Check whether a side or rear line is shared with the Nature Park; if so, draw the 25 ft yard on that line and run the fit again (cooper-mountain-nature-park.geojson)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-COOPER-MOUNTAIN-RESOURCE-OVERLAY:
+    description: "Whether the lot lies within 25 ft of Beaverton's Cooper Mountain Resource Overlay, where new structures need an exemption or a Resource Overlay application and only work more than 25 ft away is exempt (BDC 60.37.10.1, 60.37.20.1.E, 60.37.25.1.B). Read from the city's overlay layer: a lot within reach is held for a closer look (wash-gaps-2, 2026-12-05)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Map the Resource Overlay on the site by the 60.37.15 protocol and keep the building, grading and yard more than 25 ft from it, or plan a Resource Overlay application (cooper-mountain-resource-overlay.geojson)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-COOPER-MOUNTAIN-PARKS-OVERLAY:
-    description: "Whether the lot includes Beaverton's Cooper Mountain Parks Overlay: there the site's required open space must go inside the overlay first, joined to the overlay open space next door, and be recorded as a separate tract (BDC 20.22.45.4, 20.22.45.txt#L28-L29,L36,L42). The overlay map is not held, so the lot is held for a closer look (coverage wave 1, 2026-12-05)"
+    description: "Whether the lot includes Beaverton's Cooper Mountain Parks Overlay: there the site's required open space must go inside the overlay first, joined to the overlay open space next door, and be recorded as a separate tract (BDC 20.22.45.4, 20.22.45.txt#L28-L29,L36,L42). Read from the city's overlay layer: a lot that includes or touches it is held for a closer look (coverage wave 1, 2026-12-05; mapped wash-gaps-2)"
     kind: categorical
     risk: possible
     severity: 5
@@ -2572,7 +2602,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-KING-CITY-REGULATING-PLAN-RESERVED:
-    description: "Whether the lot lies on ground King City's Kingston Terrace Regulating Plan reserves in the Town Center for the Municipal Zone (City Hall, library, the pump station site) or for public parks and open space (KCMC 16.114.100.B.2-B.4, 16.114.100.txt#L22-L26,L30-L31). The plan is a picture in the code and is not traced, so the lot is held for a closer look (coverage wave 1, 2026-12-05)"
+    description: "Whether the lot lies on ground King City's Kingston Terrace Regulating Plan reserves in the Town Center for the Municipal Zone (City Hall, library, the pump station site) or for public parks and open space (KCMC 16.114.100.B.2-B.4, 16.114.100.txt#L22-L26,L30-L31). The plan is a picture in the code; its reserves are traced and grown 150 ft for the tracing's uncertainty, and a lot touching that area is held for a closer look (coverage wave 1, wash-gaps-2 2026-12-05)"
     kind: categorical
     risk: possible
     severity: 5
@@ -2580,7 +2610,7 @@ types:
     resolution: document_review
     scope: shared
     key: [jurisdiction, fact]
-    path: "Check the lot against Figure 16.114-9, the Kingston Terrace Regulating Plan, in King City code 16.114.070"
+    path: "Check the lot against Figure 16.114-9, the Kingston Terrace Regulating Plan, in King City code 16.114.070, and against the platted park and civic tracts on the ground"
     priority: later
     status: pending
     approved_by: null

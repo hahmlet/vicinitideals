@@ -2313,6 +2313,14 @@ defaults:
   # streets added together. A corner lot has two front lot lines here, so
   # its shortest street passes it and only its longest is a question.
   #
+  # FIGURES 12.50.110-A, -B, -C, -D (coverage wave 1, wash-gaps-2
+  # 2026-12-05; cov-wash listed them as "not traced"): RULED OUT, nothing to
+  # trace. Each "illustrates methods to measure" lot depth, width, frontage
+  # or (D) coverage (12.50/12.50.110.txt#L10,L20,L31,L42) for the minima
+  # that bind "lots created after September 4, 2014" (#L11,L21,L32); the
+  # measures themselves are the 12.01.500 definitions the yaml reads, and a
+  # GIS taxlot is a legal lot of record (Steph 2026-10-21). They are
+  # drawings of a definition, not a map of any lot.
   # STUB STREET ENDS (FOLLOWUPS 222). 12.50.110 D.4 (L35): "Property abutting
   # the end of a public or private street not ending in a cul-de-sac, or
   # which may be subject to future extension, shall not be considered as
@@ -7886,10 +7894,14 @@ drawn_areas:
       (RLIS taxlot 1S210CC01301 and the 20 ft strip to the addition), which
       was inside the UGB before 2018. The figure was registered to the
       addition and its red WHVS outline runs on the polygon all the way
-      round within the drawn line's width. The city publishes no WHVS layer
-      (LandUseGallery_Prod layer 22 holds the older 12.67 Witch Hazel
-      Village; layer 10 unnamed 2020 polygons; checked 2026-11-28). Drawn
-      provenance in the file's source block.
+      round within the drawn line's width. Checked again 2026-12-05
+      (wash-gaps-2): the city's Community Plan Areas layer
+      (LandUseGallery_Prod MapServer/22) does carry PLAN_AREA 'Witch Hazel
+      Village South', 151.35 acres against this file's 151.36; 0.004 acres
+      of the city's polygon lie outside this one, 0.02 acres of this one
+      outside the city's, Hausdorff 29.8 ft (the north-east square). The
+      held file is kept: it is the larger of the two everywhere that
+      matters. Drawn provenance in the file's source block.
     quote: "or/washington/hillsboro/12.68/12.68.020.txt#L2-L3,L5,L7-L12"
     cite: Hillsboro CDC 12.68.020.A-B, the plan district boundary (Figure 12.68.020-A) and its base zones (Table 12.68.020-1)
     note: >-

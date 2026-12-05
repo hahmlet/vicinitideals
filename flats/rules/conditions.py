@@ -328,11 +328,42 @@ _C: tuple[ConditionDef, ...] = (
         "\"set aside in a tract\" (20.22/20.22.45.txt#L28-L29,L36,L42) -- a "
         "recorded non-buildable unit of land (bdc.90.definitions.txt"
         "#L2645-L2646) a quadplex on one existing lot would have to create. "
-        "The overlay map is not held (the city's GIS server was down "
-        "2026-12-05), so nothing answers it and every CM-MR, CM-HDR and "
-        "CM-CS lot is held out of GREEN on its open space, named; False "
-        "lifts the hold (coverage wave 1, cov-wash 2026-12-05: cautious).",
-        evidence="none held: Beaverton's Cooper Mountain Parks Overlay map (Comprehensive Plan / BDC 20.22.45)",
+        "Answered by the city's own overlay layer (drawn_areas "
+        "cooper_mountain_parks_overlay, within 1 ft): a CM-MR, CM-HDR or "
+        "CM-CS lot that includes or touches it is held out of GREEN on its "
+        "open space, named; a lot clear of it is released (cov-wash "
+        "2026-12-05; mapped wash-gaps-2 2026-12-05).",
+        evidence="Beaverton pubCooperMtnPlanArea MapServer/29, Cooper Mountain Parks Overlay (flats/config/areas/or/washington/beaverton/cooper-mountain-parks-overlay.geojson)",
+        assume=None,
+    ),
+    ConditionDef(
+        "abuts_cooper_mountain_nature_park",
+        "site_fact",
+        "The lot shares a property line with Cooper Mountain Nature Park. "
+        "Beaverton Table 20.22.15 G.6 asks a 25 foot side or rear yard in "
+        "every CM zone, and note 25 limits it to \"property lines shared "
+        "with Cooper Mountain Nature Park\" (20.22/20.22.15.txt#L58-L61,"
+        "L195). Answered by the park as Metro ORCA and THPRD draw it "
+        "(drawn_areas cooper_mountain_nature_park, 21 ft reach with the "
+        "file's edge): True holds the CM yards out of GREEN without charging "
+        "the 25 feet; False releases them (wash-gaps-2 2026-12-05).",
+        evidence="Metro ORCA units 'Cooper Mountain Nature Park' (CMCP FeatureServer/3) and THPRD parks FeatureServer/0 OBJECTID_1 284 (flats/config/areas/or/washington/beaverton/cooper-mountain-nature-park.geojson)",
+        assume=None,
+    ),
+    ConditionDef(
+        "cooper_mountain_resource_overlay",
+        "site_fact",
+        "The lot lies within 25 feet of Beaverton's Cooper Mountain "
+        "Resource Overlay. BDC 60.37 binds properties containing the overlay "
+        "(Figure 60.37.10.1, its line on each property fixed by the 60.37.15 "
+        "mapping protocol), bars new structures in it unless exempt or "
+        "approved on a Resource Overlay application, and exempts only work "
+        "more than 25 feet from it (bdc.60.37.resource-overlay.txt#L30-L32,"
+        "L246-L247,L260-L261). Answered by the city's overlay layer "
+        "(drawn_areas cooper_mountain_resource_overlay): True holds the CM "
+        "lot out of GREEN on quadplex_allowed, False releases it "
+        "(wash-gaps-2 2026-12-05: cautious).",
+        evidence="Beaverton pubCooperMtnPlanArea MapServer/8, Cooper Mountain Resource Overlay (flats/config/areas/or/washington/beaverton/cooper-mountain-resource-overlay.geojson)",
         assume=None,
     ),
     ConditionDef(
@@ -343,11 +374,14 @@ _C: tuple[ConditionDef, ...] = (
         "Zone (a future City Hall, library and public facilities, or the "
         "Clean Water Services pump station site) or for public parks and open "
         "space (16.114/16.114.100.txt#L22-L26,L30-L31). The figure is a "
-        "picture in the code (16.114/16.114.070.txt#L10) and no layer draws "
-        "it, so nothing answers it and every KTTC lot is held out of GREEN, "
-        "named; False lifts the hold (coverage wave 1, cov-wash 2026-12-05: "
-        "cautious).",
-        evidence="none held: King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC 16.114.070)",
+        "picture in the code (16.114/16.114.070.txt#L10); since wash-gaps-2 "
+        "(2026-12-05) its two Municipal Zone sites and three Park Zone strips "
+        "are traced, placed by three registrations of the plan boundary and "
+        "grown 150 ft for their disagreement. A lot touching that area is "
+        "held YELLOW, named; a lot clear of it is answered False and released. "
+        "The figure only 'illustrates' the parks (B.4), so the trace holds and "
+        "never refuses.",
+        evidence="traced: King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC 16.114.070), drawn_areas king-city/kingston-terrace-reserved.geojson",
         assume=None,
     ),
     ConditionDef(
@@ -2594,6 +2628,7 @@ PARK_CONDITIONS: tuple[str, ...] = ("abuts_park",)
 #: inside a zone -- on a map nobody publishes as data, in a layer the city
 #: publishes apart from its zoning, or along a line the code names in words.
 DRAWN_CONDITIONS: tuple[str, ...] = (
+    "abuts_cooper_mountain_nature_park",
     "beaverton_downtown_connections_unmeasured",
     "beaverton_downtown_corner_enhancement",
     "beaverton_significant_grove",
@@ -2602,6 +2637,8 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "bethany_asc_3",
     "cedar_mill_asc12_road",
     "clackamas_historic_landmark",
+    "cooper_mountain_parks_overlay",
+    "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
     "estacada_airport_overlay",
     "fairview_outside_storefront_district",
@@ -2612,6 +2649,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",
+    "king_city_regulating_plan_reserved",
     "north_bethany_kaiser_main_street",
     "north_bethany_park_blocks",
     "north_bethany_special_setbacks",

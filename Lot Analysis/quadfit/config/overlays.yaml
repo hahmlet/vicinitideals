@@ -2255,6 +2255,7 @@ overlays:
       fairview: {grade: B, note: "city flood services fragmented; NFHL used as source of record"}
       wood_village: {grade: B, note: ""}
       multnomah_unincorporated: {grade: B, note: ""}
+      durham: {grade: B, note: "NFHL. DDC 7.2.11: in a Floodway 'no encroachments, including fill, new construction ... shall be allowed' without a no-rise certification (flats/provenance/docs/or/washington/durham/7/7.2.txt#L145-L147). wash-gaps-2 2026-12-05"}
   - key: fema_sfha
     name: "FEMA 100-yr flood fringe (SFHA excl. floodway)"
     action: flag

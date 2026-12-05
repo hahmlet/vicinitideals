@@ -6017,6 +6017,7 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/rules/conditions.py
+  superseded_by: 2026-12-05-king-city-regulating-plan-traced
 
 - id: 2026-12-05-milwaukie-county-facilities
   kind: ruling
@@ -6177,3 +6178,76 @@
   encoded_in:
     - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
     - flats/geom/drawn.py
+
+- id: 2026-12-05-cooper-mountain-layers-held
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: beaverton
+    zones: [CM-RM, CM-MR, CM-HDR, CM-CS]
+  question: >-
+    The Cooper Mountain holds of 2026-12-05-cooper-mountain-unmapped-holds
+    waited on maps. Beaverton's Cooper Mountain plan service now serves the
+    Parks Overlay (MapServer/29) and the Resource Overlay (MapServer/8), and
+    Metro ORCA with THPRD's park layer draw Cooper Mountain Nature Park. How
+    far does each hold reach?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Narrows the
+    unmapped holds; still held out of GREEN, never RED. The 25 ft yard of
+    Table 20.22.15 G.6 holds a CM lot whose line lies within 21 ft of the
+    Nature Park (a shared line is 0 ft; 20 ft covers the two sources'
+    disagreement and the taxlot fabric; a lot across a street is released).
+    The Parks Overlay open-space rule holds a CM-MR, CM-HDR or CM-CS lot
+    that includes or touches the overlay as the city maps it (within 1 ft).
+    The 60.37 Resource Overlay review, which a lot more than 25 ft from the
+    overlay is exempt from (60.37.25.1.B), holds every CM lot within 25 ft
+    of it. A lot clear of all three is released from them.
+  effect: >-
+    Side and rear yards in the four CM zones carry qualified_by
+    abuts_cooper_mountain_nature_park (drawn_areas cooper_mountain_nature_park,
+    the ORCA parks block removed); CM-MR/CM-HDR/CM-CS open space keeps
+    qualified_by cooper_mountain_parks_overlay, now answered by drawn_areas
+    cooper_mountain_parks_overlay; quadplex_allowed in all four zones carries
+    qualified_by cooper_mountain_resource_overlay (drawn_areas
+    cooper_mountain_resource_overlay, 25 ft). The driveway bar of the earlier
+    entry is unchanged.
+  source: coordinator call 2026-12-05 (coverage wave 1, lane wash-gaps-2; not a Steph ruling)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+    - flats/config/areas/or/washington/beaverton/cooper-mountain-parks-overlay.geojson
+    - flats/config/areas/or/washington/beaverton/cooper-mountain-nature-park.geojson
+    - flats/config/areas/or/washington/beaverton/cooper-mountain-resource-overlay.geojson
+    - flats/rules/conditions.py
+
+- id: 2026-12-05-king-city-regulating-plan-traced
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: king-city
+    zones: [KTTC]
+  question: >-
+    Figure 16.114-9, the Kingston Terrace Regulating Plan, is now traced:
+    its two Municipal Zone sites and three Park Zone strips. The tracing's
+    three registrations of the plan boundary place the reserves up to about
+    130 ft apart, and 16.114.100 B.4 only "illustrates" the parks. Which KTTC
+    lots stay held, and does a lot on a reserve turn RED as
+    2026-12-05-king-city-regulating-plan-yellow foresaw?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. A KTTC lot
+    touching the traced reserves, placed by all three registrations and
+    grown 150 ft, is held YELLOW; a lot clear of that area is released from
+    this hold. No lot is turned RED on the figure: the placement uncertainty
+    is more than half a strip's width, and the parks are illustrated, not
+    mapped, so the 2026-11-18 open-space rule (touching mapped open space is
+    RED) does not reach them with confidence.
+  effect: >-
+    drawn_areas kingston_terrace_reserved (king-city/kingston-terrace-reserved.geojson,
+    drawn: true) answers king_city_regulating_plan_reserved on KTTC
+    quadplex_allowed: about 127 of ~395 KTTC taxlots held, the rest released.
+  source: coordinator call 2026-12-05 (coverage wave 1, lane wash-gaps-2; not a Steph ruling)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/king-city.yaml
+    - flats/config/areas/or/washington/king-city/kingston-terrace-reserved.geojson
+    - flats/rules/conditions.py

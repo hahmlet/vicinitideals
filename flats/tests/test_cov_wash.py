@@ -17,7 +17,6 @@ import pytest
 import yaml
 
 from flats.geom.driveway_spacing import load_rules as load_spacing
-from flats.geom.park import observed_parks
 from flats.provenance.store import ProvenanceStore
 from flats.rules.conditions import CONDITIONS
 from flats.rules.loader import load_rules
@@ -31,6 +30,7 @@ HBO = "or/washington/hillsboro"
 KC = "or/washington/king-city"
 CM = ("CM-RM", "CM-MR", "CM-HDR", "CM-CS")
 OVERLAY = "cooper_mountain_parks_overlay"
+NATURE_PARK = "abuts_cooper_mountain_nature_park"
 PLAN = "king_city_regulating_plan_reserved"
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -54,35 +54,22 @@ def _store_text(ref: str) -> str:
 
 def test_the_cm_yards_wait_on_the_park_fact(corpus, rules) -> None:
     """Table 20.22.15 G.6 prints 25 ft in every CM column, and note 25 limits
-    it to lines shared with Cooper Mountain Nature Park. Nothing draws that
-    park, so each yard is qualified by `abuts_park` rather than charged."""
+    it to lines shared with Cooper Mountain Nature Park. Each yard is
+    qualified by the Nature Park fact rather than charged (since wash-gaps-2
+    the park is drawn: test_wash_gaps_2.py)."""
     for zone in CM:
         vals = corpus[BVT].zones[zone].values
         for y in ("setback_side_ft", "setback_rear_ft"):
-            assert vals[y].qualified_by == "abuts_park", (zone, y)
+            assert vals[y].qualified_by == NATURE_PARK, (zone, y)
         res = rules.resolve(BVT, zone)
-        assert "abuts_park" in res.unencoded
+        assert NATURE_PARK in res.unencoded
         # The yard itself is unchanged: the 25 ft is never charged.
         assert res.get("setback_side_ft") in (0, 5)
     # Only the Cooper Mountain zones wait on it.
-    assert "abuts_park" not in rules.resolve(BVT, "RMA").unencoded
+    assert NATURE_PARK not in rules.resolve(BVT, "RMA").unencoded
     text = _store_text(f"{BVT}/20.22/20.22.15.txt#L58-L61,L195")
     assert "Cooper Mountain Nature" in text and "25 25 25 25" in text
     assert "only applies for property lines shared with Cooper Mountain Nature Park" in text
-
-
-def test_beaverton_reads_any_park_or_natural_area_as_maybe_the_nature_park(corpus) -> None:
-    rule = corpus[BVT].parks["abuts_park"]
-    assert set(rule.true_for) == {"Park", "Natural Area"}
-    assert set(rule.false_for) == {"Home Owners Association", "School Land", "Cemetery", "Golf Course"}
-    rules_ = {"abuts_park": rule}
-    across = [None, {"k": ["Natural Area"], "none": 0}, {"k": [], "none": 1}]
-    assert observed_parks(across, rules_) == {"abuts_park": True}
-    clear = [None, {"k": ["Cemetery"], "none": 0}, {"k": [], "none": 1}]
-    assert observed_parks(clear, rules_) == {"abuts_park": False}
-    # A trail parcel (Other) may be the Nature Park's: unstated, so held.
-    trail = [{"k": ["Other"], "none": 0}]
-    assert observed_parks(trail, rules_) == {}
 
 
 # --- Beaverton: the Parks Overlay tract ---------------------------------------------

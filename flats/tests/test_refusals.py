@@ -509,7 +509,12 @@ pytestmark = pytest.mark.unit
 # their documents came into the store (West Linn "Public Works Standards", pwds.5-street-requirements;
 # Washington "430-46", cdc.430-46.flag-lot) and moved to READ AND NOT ENCODED comments, as Gresham's
 # did on 2026-08-20 (test_crossrefs::test_and_no_layer_in_the_corpus_carries_one).
-EXPECTED ={"notes": 161, "comments": 318, "tests": 18}
+# 316 -> 315 comments on 2026-12-05 (flats/wash-gaps-2, coverage wave 1): Durham's comment no longer
+# refuses DDC 7.2, the Flood Management Area -- 7.2.11's floodway is the fema_floodway carve (a Durham
+# coverage row added) and the fringe limbs stay YELLOW under 2026-10-06-fema-fringe-stays-yellow.
+# rel17 coverage pack, after wash-gaps-2 (2026-12-05): 318 - 1 (Durham DDC 7.2) = 317 comments,
+# notes 161 (wash-gaps-2 sat on cov-wash, before cov-mult's -1), checked on the merged tree.
+EXPECTED ={"notes": 161, "comments": 317, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

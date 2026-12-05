@@ -2151,6 +2151,29 @@ zones:
   # encoded either. 16.114.120 streets and dedication, which take ground
   # from a lot nothing measures.
   # ------------------------------------------------------------------
+  # Coverage wave 1, wash-gaps-2 (2026-12-05): the three Kingston Terrace gaps
+  # cov-wash left, read and closed.
+  # - Neighborhood circulation (16.212, "Applies as modified by Section
+  #   16.114.120", 16.114/16.114.020.txt#L58): RULED OUT for the pod. 16.212
+  #   reaches only partitions and subdivisions, site plan review and
+  #   conditional uses (kcc.16.212.neighborhood-circulation.txt#L9-L19); in
+  #   Kingston Terrace site plan review is "Exempt" (16.114.020.txt#L36), and
+  #   development plan review "shall not apply to" a quadplex on an existing
+  #   lot (16.114/16.114.150.txt#L4-L6), a Type I permit (#L12). The pod on a
+  #   lot of record is none of the three.
+  # - Kingston Terrace street widths (Table 16.114-11, 16.114/16.114.120.txt
+  #   #L77-L78): ALREADY ENCODED where they reach the lot. The table sets the
+  #   street's own build-out; the yard is taken from the 16.80.060
+  #   right-of-way lines (row_to_centerline_named_ft / _other_ft in the
+  #   defaults, 16.80/16.80.060.txt#L1-L12), which 16.114.020 keeps
+  #   (16.114.020.txt#L10, "Only Sections 16.80, 16.82, 16.84.060, and 16.114
+  #   apply").
+  # - Wetlands (16.114.080, a locally significant wetland on Figure 16.114-10
+  #   or within 100 ft of one, 16.114/16.114.080.txt#L18): ALREADY ENCODED as
+  #   a hold. The DSL Local Wetlands Inventory carries King City's Kingston
+  #   Terrace inventory (quadfit overlays dsl_lwi_wetlands, king_city row) and
+  #   cws_offmap_lwi flags every lot within 200 ft of it, past the 100 ft
+  #   reach; metro_wetlands flags the regional inventory.
   KTTC:
     cite_default:
       cite: King City KCMC Chapter 16.114 (KTTC Kingston Terrace Town Center), 16.114.040 and 16.114.050
@@ -2167,8 +2190,12 @@ zones:
       # site) and the Town Center's public parks and open space (16.114.100
       # B.2 and B.4). A lot on that ground is not a house lot, and touching
       # mapped open space is RED outright (Steph 2026-11-18); the figure is a
-      # picture nobody has traced, so every KTTC lot is held until it is
-      # (coverage wave 1, cov-wash 2026-12-05). B.3's Mixed-Use Zone along
+      # picture, traced since wash-gaps-2 (drawn_areas
+      # kingston_terrace_reserved, below): a lot touching the traced reserves
+      # grown 150 ft is held, a lot clear of them released. The registration
+      # leaves the reserves up to ~130 ft unplaced and B.4 only "illustrates"
+      # the parks, so the hold is never turned RED (coordinator call,
+      # ruling 2026-12-05-king-city-regulating-plan-traced). B.3's Mixed-Use Zone along
       # River Terrace Boulevard defines what a mixed-use building holds; it
       # does not require one, and Table 16.114-2 lets the fourplex in.
       qualified_by:
@@ -2965,3 +2992,33 @@ clear_vision:
       takes 20 ft in Kingston Terrace or 35 at a named street; the larger is drawn (the driveway check
       is never RED). Was 15 (A.3), short of both.'
     ruling: 2026-11-09-curb-position-middle-way
+
+# Coverage wave 1, wash-gaps-2 (2026-12-05): the Regulating Plan traced.
+drawn_areas:
+  kingston_terrace_reserved:
+    condition: king_city_regulating_plan_reserved
+    zones: [KTTC]
+    file: or/washington/king-city/kingston-terrace-reserved.geojson
+    # The file is already grown 150 ft past the union of three registrations
+    # (EDGE_FT 0), so touching it is the test. About 127 of the ~395 KTTC
+    # taxlots touch it: the four large unbuilt parcels east of River Terrace
+    # Boulevard (2S1170000203, -0204, -0208, -0400), 2S1180001404 to the
+    # west, 2S118DA10800, and the Kingston Terrace Town Center No. 2
+    # townhouse lots and tracts around Civic Lane, Verdi Lane and Abundance
+    # Avenue; the rest of KTTC is released.
+    within_ft: 1
+    source: >-
+      King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC
+      16.114.070), municode Title 16 PDF page 386: the Town Center Municipal
+      Zone hatch (two sites) and Park Zone green (three strips), traced and
+      carried to EPSG:2913 by three affine fits of the plan district boundary
+      to the zoning layer and Washington County taxlots, unioned and grown
+      150 ft. Traced 2026-12-05.
+    quote: "or/washington/king-city/16.114/16.114.100.txt#L22-L26,L30-L31"
+    cite: KCMC 16.114.100 B.2 (identifies the Municipal Zone) and B.4 (illustrates the public parks and open space)
+    note: >-
+      A hold, never a refusal: B.4 only illustrates the parks, and the three
+      registrations disagree by up to about 130 ft, more than half a strip's
+      width, so no lot can be said to sit on a reserve. The other KCMC
+      Kingston Terrace gaps cov-wash listed are ruled out in the KTTC
+      comments above the zone (circulation, street widths, wetlands).
