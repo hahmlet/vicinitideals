@@ -273,11 +273,15 @@ pytestmark = pytest.mark.unit
 # 289 -> 290 numeric on 2026-12-04 (flats/oldcards-hbt): Tigard MUC min_building_height_ft
 # exempt: true outside Bridgeport Village (Table 18.280.1 prints no MUC column; the 20 ft floor
 # sits in a variant under tigard_bridgeport_village, tdc.18.620.bridgeport.txt#L75).
-EXPECTED = {"stated": 487, "numeric": 290, "marker": 0, "dash": 2, "silent": 8}
 # 488 -> 487 stated on 2026-12-05 (flats/hunts-201-58, FOLLOWUPS 201 hunt): Happy Valley
 # MURA min_density_du_per_acre is no longer exempt: the MUR-A minimum cell prints a bare
 # "10 du/net acre" with no [2] marker (16.22/16.22.050.txt#L269), so note 2's exemption
 # does not reach it.
+# 290 -> 292 numeric on 2026-12-05 (flats/glad-sight-240, FOLLOWUPS 240): Estacada R-2 is
+# encoded; min_lot_width_ft and max_impervious_pct are exempt: true as in R-3 -- 16.20.040
+# states no lot width and no impervious cap (16.20/16.20.040.txt#L7-L12,L17 and #L77-L82).
+# 2026-12-05 coverage pack (rel17): hunts' stated -1 and glad-sight's numeric +2 combined.
+EXPECTED = {"stated": 487, "numeric": 292, "marker": 0, "dash": 2, "silent": 8}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

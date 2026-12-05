@@ -33,7 +33,7 @@ WEST_LINN = "or/clackamas/west-linn"
 ZONES = {
     TIGARD: {"RES-A", "RES-B", "RES-C", "RES-D", "RES-E", "MUR", "MUC", "MU-CBD", "TMU"},
     CANBY: {"R-1.5", "R-2", "C-R", "C-1"},
-    ESTACADA: {"C-2", "CMU", "R-3", "NCR"},
+    ESTACADA: {"C-2", "CMU", "R-3", "NCR", "R-2"},
     CORNELIUS: {"R-7", "R-10", "A-2", "CR"},
     # cov-clack-a 2026-12-05: CDC 02.030 lot area leaves out a flag lot's drive.
     WEST_LINN: {"R-40", "R-20", "R-15", "R-10", "R-7", "R-5", "R-4.5", "R-3", "R-2.1"},

@@ -5725,3 +5725,49 @@
     driveway notes.
   source: coordinator 2026-12-05 (coverage wave 1, cov-clack-a), FOLLOWUPS 222 west-linn
   encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]
+
+- id: 2026-12-05-gladstone-sight-row-width
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Gladstone GMC 17.54.020(1) sizes the corner clear-vision area by the
+    street's right-of-way width ("80'" -> 20 ft along each lot line, "60'"
+    -> 30 ft, "50' or less" -> 40 ft), and every Gladstone corner was held
+    at 40 ft because nothing measured the full width (FOLLOWUPS 239). How is
+    the width measured, and which leg do widths the table does not print
+    take?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The width is
+    the LESSER of twice the lot line's distance to the mapped centre line
+    and the gap across the street to the first private lot of the county
+    taxlot fabric (the gaps between taxlots are the right-of-way), read at
+    the narrowest point; a street with either reading missing is
+    unmeasured. A printed width is a floor ("80'" means at least 80, so 79.5
+    is under 80); a width between rows takes the next narrower row's larger
+    leg; over 80 takes 20; under 50 takes 40. Where the two streets of a
+    corner differ, the corner takes the leg the NARROWER street earns (the
+    larger leg) on both lot lines; the code says "Measurement Each Lot Line"
+    without saying which street's width sizes which line. A corner with
+    either street unmeasured keeps 40 ft. The rule stays unsettled
+    (2026-11-09-sight-triangle-corner-check): the measured triangle is the
+    largest the area may be, so a lot clear of it is GREEN and a lot inside
+    it YELLOW, never RED on it.
+  effect: >-
+    flats/geom/row_width.py reads the gap (bridge with_row_gaps,
+    row_gaps_json, Edge.row_gap_ft) for Gladstone lots and the lesser width;
+    gladstone.yaml clear_vision.corner.row_width_legs_ft holds the printed
+    table and flats/geom/sight_triangle.py picks each corner's leg from it.
+    Only lowers the 40 ft hold: corner lots move YELLOW -> GREEN where the
+    smaller triangle clears the building; nothing turns RED. A read-only
+    spot check of 40 Gladstone corner lots on the rel14 splice found the
+    fabric gaps on the platted widths (50.0, 60.0, 80.0 ft) where a lot
+    stands across, and the doubled half-width off by up to 11 ft either way.
+  source: coordinator call 2026-12-05 (lane glad-sight-240, FOLLOWUPS 239; defaults set in the coordinator's brief)
+  encoded_in:
+    - flats/geom/row_width.py
+    - flats/geom/sight_triangle.py
+    - flats/ingest/quadfit.py
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml

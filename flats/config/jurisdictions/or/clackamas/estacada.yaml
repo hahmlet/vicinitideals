@@ -42,9 +42,13 @@ readings:
 
   "16.20.040.txt#16.20.040":
     queue: missed
-    outcome: encode
+    outcome: not_here
     note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.20.040 is
+      RE-RULED (2026-12-05, lane glad-sight-240): ENCODED. The binding rows below are now held on
+      the R-2 block (L9-L11, L26, L34, L36, L48, L72, L78, L80) and flag_lot.yaml lists R-2 for L17,
+      so they left the ledger. The five lines left do not bind the pod: L15 the 7,500 sq ft minimum
+      for converting an existing house; L30 and L38 the zero setback on an attached side, which only
+      loosens; L42 an egress window's 3 ft by 3 ft; L60 a fence height. Earlier note: cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.20.040 is
       the R-2 standards block. R-2 admits the pod only as the conditional use 'middle housing
       types with four dwelling units' (16.20.030 L7), opened by the conditional_use variant under
       ruling 2026-10-15-clear-objective-green-flag, and the yaml holds no R-2 dimension at all
@@ -55,7 +59,7 @@ readings:
       L17 flag-lot frontage 25 needs R-2 added to flag_lot.yaml's Estacada zones. Not a false
       GREEN today (UNKNOWN); encoding would let R-2 lots screen. Non-binding: L9 single-family,
       L12 cottage cluster, L15 conversion, L30/L38 zero common side, L60 fences.
-    fingerprint: 8dde4f92c5b3e037
+    fingerprint: 72881d4a9ed6de12
   "16.33.030.txt#16.33.030":
     queue: missed
     outcome: not_here
@@ -1155,8 +1159,93 @@ zones:
           when: [conditional_use]
           cite: "Estacada EMC 16.20.030 (2), middle housing types with four dwelling units a conditional use; ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
           quote: "or/clackamas/estacada/16.20/16.20.030.txt#L3,L7"
+    # 16.20.040, the R-2 standards, encoded 2026-12-05 (lane glad-sight-240,
+    # FOLLOWUPS 240 card 16.20.040.txt#16.20.040), the way R-3's 16.24.040
+    # twin is held. Not encoded because they do not bind the pod: the
+    # 7,500 sq ft conversion minimum (L15, an existing house converted), the
+    # 20 ft front setback to a garage door (L26, the pod has none), the
+    # bedroom-window side setback (L40-L43, a sill more than 15 ft up; the
+    # pod's upper sills are about 12 ft), and the corner-lot rear setback at
+    # the side figure (L52, which only loosens the 15 held). The PUE side
+    # yard (L45, the easement's width where one sits on the side line) is
+    # not charged, as in R-3 and C-2: no county maps easements, and Steph's
+    # easement rule takes a yard on street lines only ("just the side on a
+    # street", flats/config/easements.yaml header, 2026-10-01).
+    min_lot_sqft:
+      per_dwelling: 2500
+      cite: Estacada EMC 16.20.040 (1)(1), duplex, triplex or fourplex 2,500 square feet per dwelling unit
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L10"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Estacada EMC 16.08.010, Lot area, the staff portion of a flag lot shall not be used in computing the size or area of the lot for zoning or building purposes; the staff is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L259-L260"
+      variants:
+        - value: 2500
+          when: [unit_lots]
+          cite: Estacada EMC 16.20.040 (1)(1), commonwall dwellings 2,500 square feet per lot for each dwelling unit
+          quote: "or/clackamas/estacada/16.20/16.20.040.txt#L11"
+    lot_of_record_relief:
+      # 16.84.040, as R-3 and NCR: a lot of record may miss the area minimum,
+      # but under the single-family minimum (5,000, L9) it holds only a
+      # house, duplex or commonwall dwelling. Held at YELLOW
+      # (MEASURE-LOT-OF-RECORD), not GREEN.
+      value: lot_area
+      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+    lot_of_record_floor_sqft:
+      value: 5000
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L9"
+    lot_of_record_condition:
+      value: per_dwelling_area
+      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+    min_lot_width_ft:
+      exempt: true
+      cite: Estacada EMC 16.20.040, the R-2 standards print no minimum lot width (only a flag lot's 25 ft frontage, flats/config/flag_lot.yaml)
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L7-L12,L17"
+    max_height_ft:
+      value: 35
+      cite: Estacada EMC 16.20.040 (8)(1), no building shall exceed a height of thirty-five feet (forty-five for public schools or churches, which the pod is not)
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L72"
+    max_coverage_pct:
+      value: 55
+      cite: Estacada EMC 16.20.040 (9), buildings including accessory structures and garages shall not occupy more than fifty-five percent of the total lot area
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L78"
+      variants:
+        - value: 70
+          when: [unit_lots]
+          cite: Estacada EMC 16.20.040 (9)(1), each commonwall dwelling may occupy up to seventy percent of its individual lot
+          quote: "or/clackamas/estacada/16.20/16.20.040.txt#L80"
+    max_impervious_pct:
+      exempt: true
+      cite: Estacada EMC 16.20.040, the R-2 standards print no impervious surface limit
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L77-L82"
+    setback_front_ft:
+      value: 15
+      cite: Estacada EMC 16.20.040 (3)(1), the front setback shall be a minimum of fifteen feet (twenty to a garage door or carport entry, which the pod has none of)
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L26"
+    parking_street_setback_ft:
+      same_as: setback_front_ft
+      cite: Estacada EMC 16.20.040 (3)(1), the front setback
+      url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L26"
+    setback_street_side_ft:
+      value: 15
+      cite: Estacada EMC 16.08.010, all sides of a lot adjacent to a street are frontage and the front setback of fifteen feet applies (16.20.040 (3)(1))
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L26"
+    setback_rear_ft:
+      value: 15
+      cite: Estacada EMC 16.20.040 (3)(4), the rear setback shall be a minimum of fifteen feet
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L48"
+    setback_side_ft:
+      value: 5
+      cite: Estacada EMC 16.20.040 (3)(3), minimum side setbacks shall be five feet
+      quote: "or/clackamas/estacada/16.20/16.20.040.txt#L36"
+      variants:
+        - value: 10
+          when: [unit_lots]
+          cite: Estacada EMC 16.20.040 (3)(2)(3), commonwall dwellings with four units shall have a minimum side setback of ten feet for the sides that are not attached
+          quote: "or/clackamas/estacada/16.20/16.20.040.txt#L34"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the four-unit conditional use (16.20.030(2)) is a hearing state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the four-unit conditional use (16.20.030(2)) is a hearing state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true. DIMENSIONS ENCODED 2026-12-05 (FOLLOWUPS 240): 2,500 square feet a dwelling; front, street side and rear 15; side 5, and 10 on the free sides of a four-unit row; 35 ft; 55 percent coverage and 70 percent on a townhouse lot. Until then no dimensional standard was held and its lots read UNKNOWN. Before 2026-10-15:
       DRAFT. Refuses: four units is a conditional use (a hearing the screen
       does not treat as a clear and objective path).
   NCR:

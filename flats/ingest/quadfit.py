@@ -142,7 +142,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import corner_radius, dedication
+from flats.geom import corner_radius, dedication, row_width
 from flats.geom import springwater
 from flats.geom.culdesac import CUL_DE_SAC_FACTS, observed_cul_de_sac
 from flats.geom.drawn import (
@@ -1923,6 +1923,9 @@ def lot_edges(
     # The named street each street line lies on (:func:`with_street_names`),
     # looked up the same way.
     names = {dedication.key(*m[:4]): m[4] for m in json.loads(row.get("street_names_json") or "[]")}
+    # The gap across the street from each street line to the first private
+    # lot (:func:`with_row_gaps`, FOLLOWUPS 239), looked up the same way.
+    row_gaps = {dedication.key(*m[:4]): m[4] for m in json.loads(row.get("row_gaps_json") or "[]")}
     # Which street lines are on a public way (ZDO 1005.02(L)'s "public,
     # County or state road"); none where s4 recorded no kinds.
     kinds = _street_kinds(row) or []
@@ -1964,6 +1967,11 @@ def lot_edges(
                     int(end_rank_) if end_rank_ is not None and letter == STREET_CLASS else None
                 ),
                 half_width_ft=None if road is None or road[4] is None else float(road[4]),
+                row_gap_ft=(
+                    _finite(row_gaps.get(dedication.key(x1, y1, x2, y2)))
+                    if letter == STREET_CLASS
+                    else None
+                ),
                 road_private=False if road is None else not bool(road[5]),
                 road_names=None if road is None or road[6] is None else tuple(str(n) for n in road[6]),
                 street_name=names.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None,
@@ -4126,6 +4134,35 @@ def with_public_beside(rows: list[dict[str, Any]], fabric: Path, skip: set[str])
         row[lot_line_buffer.PUBLIC_BESIDE_KEY] = shapely.to_wkb(shapely.union_all(near)) if near else b""
         found += bool(near)
     return found
+
+
+def with_row_gaps(rows: list[dict[str, Any]], fabric: Path) -> int:
+    """Record, in place, on every row of a :data:`flats.geom.row_width.LAYERS`
+    layer, the gap across the street from each street line to the first
+    private lot of the taxlot ``fabric`` (``row_gaps_json``,
+    :func:`flats.geom.row_width.gaps`; FOLLOWUPS 239), and say on how many
+    rows some line was read. Private is :data:`NOT_A_TAXLOT_RE`'s side, as
+    the fire road widths read it: right-of-way, river and rail polygons are
+    looked through. A row with no lot outline is left unmeasured."""
+    import pandas as pd
+    import shapely
+
+    from flats.ingest.normalize import NOT_A_TAXLOT_RE
+
+    reached = [r for r in rows if row_width.applies(_layer_id(r)) and r.get("lot_wkb")]
+    if not reached:
+        return 0
+    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
+    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
+    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
+    tree = shapely.STRtree(polys)
+    read = 0
+    for row in reached:
+        lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+        got = row_width.gaps(json.loads(row.get("edges_json") or "[]"), lot, tree, polys)
+        row["row_gaps_json"] = json.dumps(got)
+        read += any(g[4] is not None for g in got)
+    return read
 
 
 def with_owner_hold(rows: list[dict[str, Any]]) -> int:
@@ -13114,6 +13151,9 @@ def run(
     owned = with_owner_hold(rows)
     beside = with_public_beside(rows, fabric, skip)
     log(f"bridge: lot-line buffers: a public or institutional neighbour beside {beside:,} lots")
+    gapped = with_row_gaps(rows, fabric)
+    if gapped:
+        log(f"bridge: right-of-way gap across the street read on {gapped:,} lots")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
     named = with_street_names(rows, sources)

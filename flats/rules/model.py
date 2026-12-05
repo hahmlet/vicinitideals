@@ -623,6 +623,16 @@ class SightRule(BaseModel):
     #: rank leaves the corner's figures as options.
     class_map: str | None = None
     class_rank_min: int | None = None
+    #: Corners whose figure turns on the street's right-of-way width
+    #: (Gladstone GMC 17.54.020(1): 80 ft -> 20, 60 -> 30, 50 or less -> 40),
+    #: as printed ``(right-of-way, leg)`` rows; ``row_width_quote`` points at
+    #: the table. A corner both of whose streets read a measured width
+    #: (:func:`flats.geom.row_width.full_width_ft`) takes the leg the
+    #: NARROWER width earns (:func:`flats.geom.row_width.leg_ft`); a corner
+    #: with either street unmeasured keeps every figure as an option
+    #: (FOLLOWUPS 239; rulings.yaml 2026-12-05-gladstone-sight-row-width).
+    row_width_legs_ft: tuple[tuple[float, float], ...] = ()
+    row_width_quote: str | None = None
     #: Corners: the code leaves the area's size to the city engineer, case by
     #: case (Oregon City 10.32.020, Hillsboro DCS 230.5.1), and a ruling
     #: makes a lot held by it alone GREEN with a flag: the ruling's id
