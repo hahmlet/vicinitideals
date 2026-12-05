@@ -67,9 +67,10 @@ def test_no_elevation_model_leaves_the_lot_alone(green) -> None:
 def test_flat_ground_fits_and_keeps_green(green) -> None:
     from flats.score.flags import Colour
 
-    out = _checked(green, _Plane(0.0))
+    out = _checked(green, _Plane(0.0), classes=("FIRM", None))
     assert out.foundation["state"] == caps.FITS
     assert out.signed.colour is Colour.green and not out.signed.flags
+    assert "piles" not in out.foundation
     assert out.foundation["door_face_rule"]
     # Every measured lot carries where its steps land (FOLLOWUPS 213).
     assert set(out.foundation["stair_room"]) >= {"hits", "need", "standoff_ft"}
@@ -124,7 +125,11 @@ def test_held_states_turn_green_yellow_at_or_over_the_line(green, state, flag, r
     assert fc._apply(out, _facts(state)) == out  # idempotent
 
 
-@pytest.mark.parametrize("facts", [_facts(caps.CLOSE)])
+@pytest.mark.parametrize("facts", [
+    _facts(caps.CLOSE),
+    _facts(caps.FITS, piles={"group": "piles under the wall", "words": "foundation: piles"}),
+    _facts(caps.FITS, piles={"group": "not sorted", "words": "foundation: piles maybe"}),
+])
 def test_notes_do_not_move_the_colour(green, facts) -> None:
     from flats.score import flags as flag_plan
     from flats.score.flags import Colour
@@ -171,3 +176,71 @@ def test_classes_are_matched_whole_with_spaces(tmp_path) -> None:
     rows = [{"TLID": "1S3E10BC  -99999"}, {"TLID": "1S3E10BC -99999"}]
     assert fc.with_classes(rows, p) == 1
     assert fc.classes_of(rows[0]) == ("B", None) and fc.classes_of(rows[1]) is None
+
+
+def test_pile_ground_is_judged_as_ordinary_and_noted_green(green) -> None:
+    """Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag):
+    needing piles is a foundation cost, not a screen failure. On ground where
+    A fits but B+P (doors ~25 in higher) is over the cap, soft ground reads as
+    firm ground does -- the same cap and the same steps' room -- GREEN with
+    the FOUNDATION-PILES note giving the pile floor."""
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+
+    firm = _checked(green, _Plane(0.035), classes=("FIRM", None))
+    soft = _checked(green, _Plane(0.035), classes=("SOFT", None))
+    assert firm.foundation["state"] in (caps.FITS, caps.CLOSE)
+    assert soft.foundation["state"] == firm.foundation["state"]
+    assert soft.foundation["best"] == firm.foundation["best"] != "B+P"
+    assert soft.foundation["group"] == "piles under the wall"
+    assert soft.foundation["stair_room"]["hits"] == firm.foundation["stair_room"]["hits"]
+    piles = soft.foundation["piles"]
+    assert piles["over_cap"] and piles["judged_as"] == "ordinary footing" and piles["rise_in"] > 15
+    assert soft.signed.colour is Colour.green and soft.screening.colour is Colour.green
+    assert fc.PILES_FLAG in [f.code for f in soft.signed.flags]
+    assert fc.PILES_REASON not in soft.signed.reasons
+    note = next(f for f in soft.signed.flags if f.code == fc.PILES_FLAG)
+    assert "screw piles" in note.source and "2026-12-04" in note.source
+    line = flag_plan.colour_rules().yellow_at_severity
+    assert flag_plan.severity_of(note, flag_plan.registry()) < line
+
+
+def test_swelling_ground_red_only_where_a_and_b_fail(green) -> None:
+    """The B+P floor alone never makes a lot red: steep ground over the cap on
+    A and B is red on swelling ground as on firm."""
+    from flats.score.flags import Colour
+
+    out = _checked(green, _Plane(0.3), classes=("SWELL", None))
+    assert out.foundation["state"] == caps.RED and out.foundation["best"] in ("A dry", "B")
+    assert out.signed.colour is Colour.red
+
+
+def test_unread_ground_carries_the_may_need_piles_note(green) -> None:
+    from flats.score.flags import Colour
+
+    out = _checked(green, _Plane(0.0), classes=None)
+    assert out.foundation["group"] == "not sorted" and out.foundation["state"] == caps.FITS
+    assert out.signed.colour is Colour.green
+    assert [f.code for f in out.signed.flags] == [fc.PILES_UNREAD_FLAG]
+    assert "may need piles" in out.signed.flags[0].source
+
+
+def test_unread_ground_with_b_over_the_cap_is_green_with_the_note(green) -> None:
+    """Coordinator call 2026-12-04 under Steph's pile ruling (rulings.yaml
+    2026-12-04-unread-soil-green-with-flag): unread soil was held yellow
+    (A under the cap, B over) only because piles might fail the cap, and
+    piles no longer fail a lot. It reads as firm ground does, with the note."""
+    from flats.score.flags import Colour
+
+    firm = _checked(green, _Plane(0.035), classes=("FIRM", None))
+    assert firm.foundation["clear"] == ["A dry"]  # B over the cap here
+    for classes in (None, ("B", None), ("NO-DATA", None)):
+        fc._CACHE.clear()
+        out = _checked(green, _Plane(0.035), classes=classes)
+        assert out.foundation["group"] == "not sorted"
+        assert out.foundation["state"] == firm.foundation["state"] != caps.CLASS_UNREAD
+        assert out.foundation["stair_room"]["hits"] == firm.foundation["stair_room"]["hits"]
+        assert out.signed.colour is Colour.green and out.screening.colour is Colour.green
+        assert fc.CLASS_UNREAD_REASON not in out.signed.reasons
+        assert [f.code for f in out.signed.flags] == [fc.PILES_UNREAD_FLAG]
+        assert "2026-12-04" in out.signed.flags[0].source

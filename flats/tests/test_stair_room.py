@@ -768,3 +768,13 @@ def test_a_corner_the_steps_do_not_push_is_unchanged() -> None:
     assert kept.building.equals(plain.building)
     x0, y0, _, _ = kept.building.bounds
     assert x0 == pytest.approx(0.0, abs=0.51) and y0 == pytest.approx(0.0, abs=0.51)
+
+
+def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
+    """1S124CC07300 (rel16): the second pass dropped the fixes the
+    other-fixes search withheld, took the same fix again, and the search
+    tried one fix six times."""
+    s = _with_hits(green)
+    kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(passes=1, fixes_tried=((6.0, 0.0, 1.0),))))
+    got = fc.next_room(kept)
+    assert got is not None and got.passes == 2 and got.fixes_tried == ((6.0, 0.0, 1.0),)

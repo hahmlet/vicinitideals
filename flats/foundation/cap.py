@@ -10,9 +10,19 @@ is not used on the lot. Per lot (rulings.yaml):
   best one's worst door is over by ``near_cap_in`` (2 in) or less, YELLOW with a
   flag naming the door; never GREEN, not RED.
 * Within ``near_cap_in`` under the cap: a note, no colour.
-* The conservative rule for an unread ground class: a lot whose ground class
-  is not read or not sorted may turn out to need piles, where only B+P is
-  open; with A under the cap and B over it, YELLOW.
+* The conservative rule for an unread ground class (FD8 / FOLLOWUPS 213): a
+  lot whose ground class is not read or not sorted may turn out to need
+  piles, where only B+P is open; with A under the cap and B over it,
+  :data:`CLASS_UNREAD`. Kept in :func:`cap_of` for the record, but the screen
+  no longer judges on it (``2026-12-04-unread-soil-green-with-flag``, below).
+* ``2026-12-04-pile-ground-green-with-flag`` -- needing piles is a
+  foundation cost, not a screen failure: soft or swelling ground is judged on
+  the cap as ordinary ground, on A or B door heights (:data:`JUDGED_AS`), and
+  the screen notes that piles raise the doors. The B+P floor never makes a
+  lot red or yellow.
+* ``2026-12-04-unread-soil-green-with-flag`` (coordinator call under it) --
+  ground not read or not sorted was held yellow only because piles might fail
+  the cap; it is judged as ordinary ground too, with a note.
 
 The methods open to the cap are not the methods a lot is *compared* on
 (:data:`flats.foundation.support.APPLICABLE`): ordinary ground, ground that
@@ -46,6 +56,18 @@ CAP_OPEN: dict[str, tuple[str, ...]] = {
     support.NOT_SORTED: ("A dry", "B"),
     support.PILES: ("B+P",),
 }
+
+#: The group whose methods the screen judges the cap on (Steph 2026-12-04,
+#: rulings.yaml 2026-12-04-pile-ground-green-with-flag, and the coordinator
+#: call 2026-12-04-unread-soil-green-with-flag): pile ground and ground not
+#: read or not sorted as ordinary ground; every other group as itself.
+JUDGED_AS: dict[str, str] = {support.PILES: support.ORDINARY, support.NOT_SORTED: support.ORDINARY}
+
+
+def judged(group: str) -> str:
+    """The group the cap is judged as on ground of ``group`` (:data:`JUDGED_AS`)."""
+    return JUDGED_AS.get(group, group)
+
 
 #: Counts in words, as the reason reads ("more than six steps").
 _SAID = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
@@ -95,9 +117,13 @@ class Cap:
         }
 
 
-def _worst(r: MethodResult) -> tuple[str, float]:
+def worst(r: MethodResult) -> tuple[str, float]:
+    """A method's worst door and its floor above the ground the stair is tested on (in)."""
     d = r.worst_door()
     return model.door_name(d, r.doors), d.cap_height_in if d.cap_height_in is not None else d.height_in
+
+
+_worst = worst
 
 
 def cap_of(methods: dict[str, MethodResult], group: str, s: Settings) -> Cap:
@@ -137,4 +163,5 @@ def cap_of(methods: dict[str, MethodResult], group: str, s: Settings) -> Cap:
     return Cap(state, group, open_methods, clear, best, door, height, over_by, s.cap_in, words)
 
 
-__all__ = ["CAP_OPEN", "CLASS_UNREAD", "CLOSE", "FITS", "NEAR", "RED", "STATES", "Cap", "cap_of"]
+__all__ = ["CAP_OPEN", "CLASS_UNREAD", "CLOSE", "FITS", "JUDGED_AS", "NEAR", "RED", "STATES", "Cap", "cap_of", "judged",
+           "worst"]
