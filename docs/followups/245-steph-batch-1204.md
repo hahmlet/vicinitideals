@@ -140,3 +140,7 @@ unranked-street ruling).
 Carried from earlier batches (see 232/239): Multnomah lots relying on a future-street plan; North Bethany 53 ft;
 Wilsonville 4.169 corner side yard (toward green); Gladstone sight by street width (239); HV center overlays yellow or
 green + flag (232).
+
+22. **Odd-shaped lots (holds-outlines 222b3c29a):** about 1,400 L-shaped, notched and flag-pole lots stay "a person has to look"
+   because the app's back/side label for a line disagrees with a person's or sits on the boundary. Let the app relabel the lines itself
+   (more lots screened, the app makes the call) or keep them for a person (built: held)?
