@@ -12036,6 +12036,38 @@ def _init_worker(
     _WORKER["terrain"] = terrain_at(dem) if dem is not None else None
 
 
+def _pool_runner(
+    address: str, slots: Mapping[str, int], parts_dir: Path, log: Any, *,
+    initargs: tuple[Any, ...], inputs: Mapping[str, Path | None],
+) -> Callable[..., Any]:
+    """The ``pool`` hook :func:`batch.screen_rows` calls: the run's chunks
+    screened on the Ray cluster at ``address`` (:mod:`flats.ingest.pool`).
+    The fire roads (``initargs[6]``) are built for the run, so they are sent
+    with the work; every other input is mirrored ahead of it."""
+    import flats
+    from flats.ingest import pool as pool_mod
+
+    code_root = Path(flats.__file__).resolve().parents[1]
+    ours = pool_mod.stamp(inputs)
+
+    def run_on_pool(chunks: Any, rows: Any, keep: Any, chunk_of: Any, numbers: Any, done: Any, book: Any) -> Any:
+        backend = pool_mod.RayBackend(
+            address, "flats.ingest.quadfit:_init_worker", initargs, inputs,
+            shipped=(6,) if initargs[6] is not None else (), slots_per_node=slots,
+            # Every slot imports the flats package this driver runs, mirrored
+            # to the same path on each machine (scripts/pool/sync.py --code);
+            # the stamp refuses a machine whose copy differs.
+            ray_init={"runtime_env": {"env_vars": {"PYTHONPATH": str(code_root)}}},
+        )
+        log(f"bridge: screening {len(chunks)} chunks on the pool at {address} (driver {ours['machine']})")
+        report = pool_mod.run_pool(chunks, rows, backend, ours, keep, chunk_of, numbers, done,
+                                   where=parts_dir, book=book, log=log)
+        log(f"bridge: pool lots by machine: {report.machines}")
+        return report
+
+    return run_on_pool
+
+
 def build_fire_roads(
     roads: Path, fabric: Path, curbs: Path | None, out: Path, *, keep: Path | None = None,
     log: Any = print,
@@ -12396,6 +12428,8 @@ def run(
     fabric: Path | None = None,
     foundation_classes: Path | None = None,
     log: Any = print,
+    pool: str | None = None,
+    pool_slots: Mapping[str, int] | None = None,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
 
@@ -12605,6 +12639,16 @@ def run(
     # __main__, a second copy whose _WORKER the screen never reads.
     from flats.ingest import quadfit as screened
 
+    pooled = None
+    if pool is not None:
+        # Chunks screened on the machine pool (FOLLOWUPS 65): every machine
+        # set up with the same worker inputs, mirrored to the same paths, and
+        # refused if its code, packages or inputs differ from this run's.
+        pooled = _pool_runner(
+            pool, pool_slots or {}, parts_dir, log,
+            initargs=(step_deg, sources, roads, dem, curbs, on.isoformat(), fire_roads),
+            inputs={"sources": sources, "roads": roads, "dem": dem, "curbs": curbs},
+        )
     t0 = time.time()
     frame, timings, done = batch.screen_rows(
         rows,
@@ -12616,6 +12660,7 @@ def run(
         cache=answers,
         step_deg=step_deg,
         log=log,
+        pool=pooled,
     )
     timings.to_parquet(out / "timings.parquet", index=False)
     frame.to_parquet(out / "lots.parquet", index=False)
@@ -12741,6 +12786,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="ground classes per lot for the six-step cap (parquet/CSV: tlid, ground_class, alt_ground_class; "
         "the foundation measure run's status.parquet); without it every class is unread (FD8)",
     )
+    ap.add_argument(
+        "--pool",
+        help="screen the chunks on the machine pool: the Ray address to join ('auto' on a pool node; "
+        "FOLLOWUPS 65, docs/ops/compute-pool.md). --processes is then ignored: each machine offers the "
+        "CPUs it joined the pool with",
+    )
+    ap.add_argument(
+        "--pool-slots", action="append", default=[],
+        help="HOST=N: at most N workers on that machine (repeatable)",
+    )
     args = ap.parse_args(argv)
     args.tlid = [*args.tlid, *(_read_tlids(args.tlid_file) if args.tlid_file else [])]
     args.tlid_file = None
@@ -12775,8 +12830,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         cache=cache,
         fabric=args.fabric,
         foundation_classes=args.foundation_classes,
+        pool=args.pool,
+        pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
     )
     return 0
+
+
+def _slot_cap(text: str) -> tuple[str, int]:
+    host, _, count = text.partition("=")
+    if not host or not count.isdigit():
+        raise SystemExit(f"--pool-slots wants HOST=N, not {text!r}")
+    return host, int(count)
 
 
 __all__ = [
