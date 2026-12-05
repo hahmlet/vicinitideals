@@ -29,3 +29,6 @@ street-class-maps a466abb6b (Hillsboro, Canby, Cornelius); (d) mostly moot after
 setback street, neighbour exception), holds-reading (parking strip OAR, rule ambiguous, historic unsettled),
 holds-lotdims (width/depth on the code's line), holds-traces (Rockwood, street end, Beaverton frontage, access street).
 FIRE-DEAD-END (801) -> 245 q16. SIDE-YARD-PARKING-SILENT (1,168) stays per Steph 11-05.
+
+Lead from access-street-400 (12-05): 24 held lots have a public street within ~55 ft with nothing private between, mostly a dead end
+meeting the lot -- s4 misses that frontage kind (possible wrong YELLOWs). Lots in ../vicinitideals-worktrees/access-street-400.lots.csv.

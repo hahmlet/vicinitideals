@@ -148,3 +148,7 @@ green + flag (232).
 23. **Washington County street connections (holds-misc c36e6608d; 257 lots):** the county excuses a fourplex from building a new
    street connection, but the same rule still covers "construction of new parking lots". Is the pod's four-car parking court a
    "parking lot"? Built: yes (257 stay yellow). No -> about 237 clear.
+
+24. **Private road over a neighbour's land (access-street-400 fffc90e90; ~190 lots):** the only way in is a private road crossing a
+   neighbour's land or the lot itself; most have their address on it, some mapped as paved. Assume the right to use it exists (as we
+   assume lots are legal) and leave it to the title report, or keep them yellow (built: yellow)?
