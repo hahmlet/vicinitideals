@@ -198,9 +198,40 @@ def test_the_reading_follows_the_code_and_the_kind_of_way(corpus) -> None:
     # A silent code, or none loaded: both ways.
     assert limited_reading(beside("freeway", jurisdiction="hillsboro", zone="MR-2"), layers)[0] == "worse"
     assert limited_reading(beside("freeway"), None)[0] == "worse"
-    # A private drive's line as well: no reading without both.
-    both = beside(street_kind_json=json.dumps(["drive", "freeway", None, None]))
-    assert limited_reading(both, layers)[0] == "mixed"
+    # A drive line s4 doubts as well (on the lot, or on other land): no
+    # reading without both.
+    for doubt in ("drive_on_lot", "drive_off_lot"):
+        both = beside(street_kind_json=json.dumps([doubt, "freeway", None, None]))
+        assert limited_reading(both, layers)[0] == "mixed", doubt
+
+
+def test_a_drive_the_code_counts_as_a_street_is_no_reason_to_mix(corpus) -> None:
+    """access-street-400 (2026-12-05): a private drive the lot abuts is a
+    street line where its code counts it (``private_drives.street`` true, no
+    ``access_choice``: Portland, Hillsboro, Beaverton). s4's reading without
+    the freeway-side lines keeps that line, so it is the lot's reading; the
+    hold is the freeway line's, not an unconfirmed street. Where the code
+    does not simply count it (Gresham ``street: false``, Clackamas County's
+    ``access_choice``) the lot stays ``mixed``."""
+    layers = corpus.layers
+    drive = json.dumps(["drive", "freeway", None, None])
+    assert layers[PORTLAND].private_drives.street is True
+    # Portland: 33.910.030 drops the freeway line and the drive is a street.
+    assert limited_reading(beside(street_kind_json=drive), layers)[0] == "replace"
+    # Hillsboro: counts the drive, silent on freeways: both ways, held.
+    hb = beside(street_kind_json=drive, jurisdiction="hillsboro", zone="MR-2")
+    assert limited_reading(hb, layers)[0] == "worse"
+    # Gresham reads a private drive as no street; Clackamas County takes it
+    # as a front only where the car comes in from it: no reading without both.
+    for juris in ("gresham", "clackamas_unincorporated"):
+        how = limited_reading(beside(street_kind_json=drive, jurisdiction=juris), layers)[0]
+        assert how == "mixed", juris
+    # No code loaded: nothing counts the drive.
+    assert limited_reading(beside(street_kind_json=drive), None)[0] == "mixed"
+    # The Portland lot is read without the freeway line, its drive a street,
+    # and its street is not held as unconfirmed.
+    lot = lot_from_row(beside(street_kind_json=drive), layers)
+    assert lot.limited_replaced and not lot.facts.street_unconfirmed
 
 
 def test_a_slip_road_is_a_street_in_portland_and_held_elsewhere(corpus) -> None:
@@ -331,11 +362,11 @@ def test_where_the_code_is_silent_both_readings_are_screened_and_the_lot_is_held
 
 def test_with_no_street_left_the_lot_is_held_as_s4_read_it(corpus, policies) -> None:
     """The lot's only street line is the freeway's, s4 wrote no reading
-    without it, or a private drive makes another: held, in Portland too."""
+    without it, or a drive s4 doubts makes another: held, in Portland too."""
     cases = (
         beside("freeway", sans_drive_json=_sans(tier="D", edges=[])),
         beside("freeway", sans_drive_json=None),
-        beside(street_kind_json=json.dumps(["drive", "freeway", None, None])),
+        beside(street_kind_json=json.dumps(["drive_off_lot", "freeway", None, None])),
     )
     for r in cases:
         lot = lot_from_row(r, corpus.layers)

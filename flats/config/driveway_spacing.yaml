@@ -85,6 +85,13 @@
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
 # code states the class). Never with `unlisted_quiet`.
+# `street_end` (FOLLOWUPS 246, coordinator 2026-12-05): what the code
+# measures its spacing from (an intersection, its right-of-way lines or curb,
+# another access), quoted with `words` the quote prints. A frontage facing a
+# public street's dead end (a bulb, a stub) is then read by the street that
+# ends there and spaced from the junctions in reach (driveway_spacing
+# end_reading / end_answer). An entry without one leaves it unread (Canby:
+# its county roads would ask whether the dead-end street is the county's).
 
 jurisdictions:
   or/washington/tigard:
@@ -119,6 +126,10 @@ jurisdictions:
         basis: right_of_way_line
         cite: TDC 18.920.030.I.2, minimum driveway setback from a collector or arterial street intersection 150 feet, from the right-of-way line of the intersecting street to the throat of the driveway
         quote: or/washington/tigard/tdc.18.920.access.txt#L117
+    street_end:
+      cite: TDC 18.920, the driveway setback measured from the right-of-way line of the intersecting street
+      quote: or/washington/tigard/tdc.18.920.access.txt#L117
+      words: "measured from the right-of-way line of the intersecting street"
 
   or/washington/_unincorporated:
     map: street_class_washington
@@ -162,6 +173,10 @@ jurisdictions:
         cite: CDC 501-8.5 B(4)(b), access to a Principal Arterial is subject to approval by ODOT through the State's Access Management Policy
         quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L979-L982
     from_intersections: []
+    street_end:
+      cite: CDC 501-8.5 A, distances from the Point-of-Intersection of ultimate right-of-way lines
+      quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L880-L882
+      words: "Point-of-Intersection"
 
   or/clackamas/_unincorporated:
     map: street_class_clackamas
@@ -205,6 +220,12 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1 note **, access placed a minimum of 100 feet from any intersection with an arterial roadway, measured centerline to centerline
         quote: or/clackamas/_unincorporated/roadway.220.txt#L52
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+    street_end:
+      cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
+      quote: or/clackamas/_unincorporated/roadway.220.txt#L52
+      words: "from any intersection with an arterial roadway"
+      quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+      words_also: "centerline of an existing access"
 
   or/clackamas/tualatin:
     map: street_class_tualatin_tsp
@@ -271,6 +292,10 @@ jurisdictions:
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
         quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
+    street_end:
+      cite: TDC 75.040 (a), intersection and driveway spacing is measured from centerline of the first access to centerline of the second access
+      quote: or/clackamas/tualatin/75.access-management.txt#L137-L138
+      words: "spacing is measured from centerline of the first access"
 
   or/washington/cornelius:
     # The city's own TSP Figure 8-1, Functional Classification, as the 2020
@@ -358,6 +383,10 @@ jurisdictions:
           basis: right_of_way_line
           cite: Cornelius CMC 18.35 (A-2) Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative (the same sentence in 18.45 C-2, 18.54 LI, 18.55 M-1, 18.70 CR and 18.75 GMU)
           quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+    street_end:
+      cite: PWS 2 driveways 1, driveways on local streets back from the right-of-way of an arterial, collector, or industrial street
+      quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
+      words: "back from the right-of-"
 
   or/washington/beaverton:
     map: street_class_beaverton
@@ -475,6 +504,10 @@ jurisdictions:
   # --- FOLLOWUPS 178 (2026-11-13): the cities whose stored code holds a
   # spacing rule the screen did not apply. Each map was already registered
   # for the corner-lot lowest-class rule and serves its own city.
+    street_end:
+      cite: EDM 210.21 Table, minimum distance between face of curb of intersecting street and nearside edge of driveway
+      quote: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
+      words: "face of curb of intersecting street"
 
   or/multnomah/gresham:
     map: street_class_gresham
@@ -554,6 +587,12 @@ jurisdictions:
         basis: curb_return
         cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return, residential, 45 feet (Minor Arterial, Collectors, Local, Minor Access Street)
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L45
+    street_end:
+      cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
+      quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+      words: "Driveway Centerline to Curb Return"
+      quote_also: or/multnomah/gresham/pws.txt#L3470
+      words_also: "curb return radii between intersecting streets"
 
   or/clackamas/oregon-city:
     map: street_class_oregon_city
@@ -608,6 +647,10 @@ jurisdictions:
         cite: OCMC Table 16.12.035.A, Local Streets, minimum distance from a street corner to a driveway 25 feet; 16.12.035.B
         quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L18
         quote_also: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+    street_end:
+      cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+      words: "distance from a street corner to a driveway is measured along the right-of-way"
 
   or/clackamas/west-linn:
     map: street_class_west_linn
@@ -672,6 +715,10 @@ jurisdictions:
         cite: West Linn TSP (2016) Table 15, Local Commercial Street, between street intersections and driveways 50 feet (Local Residential Street 35 feet); CDC 48.060(C)(6), no curb cut on a local street closer to an intersecting street right-of-way line than 35 feet
         quote: or/clackamas/west-linn/tsp.access-spacing.txt#L59-L60
         quote_also: or/clackamas/west-linn/48/48.060.txt#L8,L20
+    street_end:
+      cite: CDC 48.060 C, no curb cuts closer to an intersecting street right-of-way line than the following
+      quote: or/clackamas/west-linn/48/48.060.txt#L8
+      words: "closer to an intersecting street right-of-way line"
 
   or/clackamas/milwaukie:
     map: street_class_milwaukie
@@ -721,6 +768,10 @@ jurisdictions:
         quote: or/clackamas/milwaukie/12.16/12.16.040.txt#L26
         quote_also: or/clackamas/milwaukie/12.16/12.16.040.txt#L64-L65
     from_intersections: []
+    street_end:
+      cite: MMC 12.16.040, spacing between accessways and street intersections is measured to the nearest face of curb of the intersecting street
+      quote: or/clackamas/milwaukie/12.16/12.16.040.txt#L21
+      words: "nearest face of curb of the intersecting street"
 
   or/clackamas/happy-valley:
     map: street_class_happy_valley
@@ -770,6 +821,10 @@ jurisdictions:
         quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L12,L17-L18
         quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
     from_intersections: []
+    street_end:
+      cite: TSP Table 8-2 note, intersection and driveway spacing is measured from the nearest edge of pavement of the first access to that of the second
+      quote: or/clackamas/happy-valley/tsp.functional-class.txt#L17-L18
+      words: "Intersection and driveway spacing is measured"
 
   or/multnomah/fairview:
     map: street_class_fairview
@@ -818,6 +873,10 @@ jurisdictions:
       cite: FMC 19.162.020(G)(2), access spacing at controlled intersections (four-way stop sign or traffic signal) determined by the TSP (not held; stop signs are not mapped, so every corner lot is held)
       quote: or/multnomah/fairview/19.162/19.162.020.txt#L109
       ruling: 2026-11-14-fairview-hold-every-corner
+    street_end:
+      cite: FMC 19.162.020 G, driveway accesses separated from other driveways and street intersections
+      quote: or/multnomah/fairview/19.162/19.162.020.txt#L101
+      words: "separated from other driveways and street intersections"
 
   or/washington/sherwood:
     map: street_class_sherwood
@@ -871,6 +930,10 @@ jurisdictions:
         unread_cross: [neighborhood_route, collector, arterial]
         unread_cite: SZCDC 16.106.040.M.2.a, access points near an intersection with a Neighborhood Route, Collector or Arterial located beyond the influence of standing queues of the intersection (AASHTO; not measured)
         unread_quote: or/washington/sherwood/16.106/16.106.040.txt#L77-L78
+    street_end:
+      cite: SZCDC 16.106.040 1, measurement from the Point-of-Intersection of ultimate right-of-way lines
+      quote: or/washington/sherwood/16.106/16.106.040.txt#L63-L64
+      words: "Point-of-Intersection"
 
   or/clackamas/wilsonville:
     map: street_class_wilsonville
@@ -926,6 +989,12 @@ jurisdictions:
   # street the county map does not draw is neither: unread.
   # Canby and Hillsboro read their own TSP figures since FOLLOWUPS 247(c)
   # (2026-12-05): Canby's Figure 18 traced, Hillsboro's Figure 5-1 layer.
+    street_end:
+      cite: DC 4.113 c.ii, lots with frontages only on collectors and/or arterial streets meet the Public Works Standards; PWS 201.2.23 g, access spacing, including driveways, alleys and streets
+      quote: or/clackamas/wilsonville/4/4.113.txt#L357
+      words: "frontages only on collectors and/or arterial streets"
+      quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L24
+      words_also: "Access spacing, including driveways"
 
   or/clackamas/canby:
     # Canby's own 2026 TSP Figure 18, Street Functional Classifications
@@ -1093,6 +1162,10 @@ jurisdictions:
         cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet
         quote: or/clackamas/estacada/16.116/16.116.010.txt#L32
         quote_also: or/clackamas/estacada/16.116/16.116.030.txt#L9,L14,L16
+    street_end:
+      cite: EMC 16.116.010 B.1, the distance from a street intersection to a driveway or other street access
+      quote: or/clackamas/estacada/16.116/16.116.010.txt#L30
+      words: "distance from a street intersection to a driveway"
 
   or/clackamas/gladstone:
     # Clackamas County's road inventory (county roads only), standing in for
@@ -1157,6 +1230,10 @@ jurisdictions:
         basis: right_of_way_line
         cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(e)-(f), no curb cut closer to an intersecting street right-of-way line than 35 ft on a neighborhood route or a local street when intersecting any other street (printed pp.9-10)
         quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472
+    street_end:
+      cite: PWDS 5 streets 2, no curb cuts closer to an intersecting street right-of-way line than the following
+      quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464
+      words: "closer to an intersecting street right-of-way line"
 
   or/clackamas/sandy:
     # SDC 17.98.80 A (lane clack-gaps-1204, 2026-12-04): spacing "shown in
@@ -1204,6 +1281,10 @@ jurisdictions:
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
         quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+    street_end:
+      cite: SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway)
+      quote: or/clackamas/sandy/17.98/17.98.80.txt#L13
+      words: "public street to driveway"
 
   or/washington/hillsboro:
     # The city's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
@@ -1276,6 +1357,10 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+    street_end:
+      cite: DCS 230.6, the edge of driveway no less than the figure from the point of intersection of right-of-way lines at an intersection, or from the point of curvature of the curb adjacent to any intersection
+      quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
+      words: "point of intersection (Point A) of right-of-way lines"
 
   or/multnomah/portland:
     # PCC 17.28.110 (FOLLOWUPS 222, 227): a driveway that does not conform to
@@ -1421,3 +1506,7 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+    street_end:
+      cite: TRN-10.40 1, any portion of a driveway must be separated from the corner of a lot where two streets intersect
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "corner of a lot where two streets intersect"

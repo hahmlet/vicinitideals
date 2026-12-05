@@ -118,6 +118,18 @@ map draws a frontage's street, that frontage is also read by the county
 entry's rules (``rules_of``) off the county map, and takes the stricter
 answer of the two (blocked over unread over clear); a frontage the county
 map draws but cannot class is unread.
+**Street ends** (an entry's ``street_end``; FOLLOWUPS 246, coordinator
+2026-12-05). No code read measures driveway spacing from a street end: each
+measures from an intersection (its corner, right-of-way lines or curb) or
+from another access, as the entry's ``street_end`` quotes. A frontage on the
+lot line a public street ends against (a cul-de-sac bulb, a stub) sits beside
+no street to class, so it is read by the street that ends there (its stem):
+the stem's class, and every junction the stem or anything else reaches near
+the frontage, held from it by the class's figure as the code measures it
+(:func:`end_reading`, :func:`end_answer`). Clear only where every junction
+lies farther than the figure plus its basis; anything short, unread (never
+blocked: the straight-line distance is not the code's). An entry without
+``street_end`` leaves such a frontage unread.
 **A zone's own barred streets** (an entry's ``zone_bar``). Beaverton BDC
 60.55.35.3.E allows no vehicular access onto a Cooper Mountain Neighborhood
 Route between intersections 350 feet apart or less, and one access per 350
@@ -141,6 +153,7 @@ from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.durham_apron import (
     _PARALLEL_TOL_DEG,
     CURB_RETURN_ALLOWANCE_FT,
+    DEFAULT_CROSS_STREET_HALF_ROW_FT,
     StreetNetwork,
     _bearing,
     _best_clearance_with_allowances,
@@ -153,6 +166,7 @@ from flats.geom.street_class import (
     ClassMap,
     ClassSpec,
     edge_rank,
+    street_key,
 )
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "driveway_spacing.yaml"
@@ -211,8 +225,60 @@ T_SIDE_TOL_FT = 3.0
 T_THROUGH_FT = 40.0
 #: The stem must meet the frontage street within this of square.
 T_SQUARE_DEG = 20.0
+#: A cross street meeting the frontage street past the end of the lot's own
+#: frontage is measured off the lot (:func:`lot_half_width`) only where the
+#: lot stops at least this far from its centreline: half of a 30 ft
+#: right-of-way, narrower than any public street. A lot line nearer than
+#: that may be drawn into the road, and the cross street keeps the width the
+#: row holds. Not a code figure (driveway-unread-2, 2026-12-05).
+LOT_HALF_FLOOR_FT = 15.0
+#: How far along a crossing line, from the junction, it is probed for
+#: running into the lot's side of the frontage street
+#: (:func:`cross_abuts_lot`). Not a code figure.
+CROSS_ABUT_PROBE_FT = 30.0
+#: Where along a cross street (from the junction, each way) its
+#: right-of-way is read off the taxlot fabric (:func:`fabric_half_width`):
+#: past the corner, where the lots either side of it stand square to it.
+#: Not code figures.
+CROSS_ROW_AT_FT: tuple[float, ...] = (40.0, 60.0, 80.0)
+#: How far a ray looks out from the cross street's centreline for a lot:
+#: half of a 200 ft right-of-way, past any street in the region.
+CROSS_ROW_RAY_FT = 100.0
+#: A lot this near the centreline is drawn into the road (a deed to the
+#: centre line, an overlap): the cross street is then not measured at all.
+CROSS_ROW_NEAR_FT = 10.0
+#: Places (rays both ways) that must find a lot on each side for the cross
+#: street to be read.
+CROSS_ROW_MIN_READ = 2
+#: A fabric reading narrower than this (half of a 40 ft right-of-way) is not
+#: trusted: a lane, a private drive's own tract, or lots drawn up to a
+#: centreline set off the middle. The cross street then keeps the width the
+#: row holds. Not a code figure.
+CROSS_ROW_MIN_HALF_FT = 20.0
 
-BASES = frozenset({"centreline", "right_of_way_line", "curb_return"})
+#: A frontage line no street centreline runs beside (a cul-de-sac bulb's
+#: chords, the lot line a stub street ends on) is read as at a public
+#: street's dead end only where that end lies within this of the line (the
+#: largest bulb s4 fits is 80 ft in radius; driveway-street-end, 2026-12-05).
+#: Not a code figure.
+END_NEAR_FT = 100.0
+#: ... and every such line of the frontage lies within this of the end, so a
+#: frontage running on along a street the file does not hold is not read as
+#: at the end. Not a code figure.
+END_SPAN_FT = 150.0
+#: The straight run from the end to each such line may cross a private lot
+#: (or the subject lot) for no more than this (s4's WIDE_ROAD_CROSS_MIN_FT):
+#: the end opens onto the lot over the street's own land.
+END_OPEN_CROSS_FT = 5.0
+#: Another end of a street of the same name this near, over open ground,
+#: is the same street drawn with a gap: neither is read as an end. Not a
+#: code figure.
+END_GAP_FT = 300.0
+#: The dead-end street is followed back from its end at most this far
+#: looking for its first intersection: past every reach the rules ask.
+END_WALK_FT = 1000.0
+
+BASES =frozenset({"centreline", "right_of_way_line", "curb_return"})
 
 
 @dataclass(frozen=True)
@@ -446,6 +512,20 @@ class CountyRoads:
 
 
 @dataclass(frozen=True)
+class StreetEnd:
+    """Where the entry's code measures its spacing from (an intersection, the
+    intersecting street's right-of-way or curb, another access): the reading
+    that lets a frontage at a public street end be read by its stem."""
+
+    cite: str
+    quote: str
+    #: Words the quoted text prints (case and line breaks aside).
+    words: str
+    quote_also: str = ""
+    words_also: str = ""
+
+
+@dataclass(frozen=True)
 class ZoneRelief:
     """Intersection rules a zone's own code puts in place of the entry's."""
 
@@ -504,6 +584,10 @@ class SpacingRules:
     #: The county's roads inside the city, read by the county's rules too
     #: (Canby); None elsewhere.
     county_roads: CountyRoads | None = None
+    #: Where the code measures from, read: a frontage at a public street end
+    #: is read by its stem (see the module docstring). None: such a frontage
+    #: stays unread. Never with ``county_roads``.
+    street_end: StreetEnd | None = None
     #: Zones whose own code bars more street classes (Beaverton 60.55.35.3.E).
     zone_bar: ZoneBar | None = None
 
@@ -561,6 +645,10 @@ class SpacingRules:
             out.append((self.county_roads.quote, None, self.county_roads.cite))
             if self.county_roads.quote_also:
                 out.append((self.county_roads.quote_also, None, self.county_roads.cite))
+        if self.street_end is not None:
+            out.append((self.street_end.quote, None, self.street_end.cite))
+            if self.street_end.quote_also:
+                out.append((self.street_end.quote_also, None, self.street_end.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             for r in self.zone_relief.intersections:
@@ -736,6 +824,17 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
     if raw.get("county_roads"):
         c = raw["county_roads"]
         county = CountyRoads(str(c["rules_of"]), str(c["cite"]), str(c["quote"]), str(c.get("quote_also") or ""))
+    end = None
+    if raw.get("street_end"):
+        e = raw["street_end"]
+        end = StreetEnd(
+            str(e["cite"]), str(e["quote"]), str(e["words"]),
+            str(e.get("quote_also") or ""), str(e.get("words_also") or ""),
+        )
+        if bool(end.quote_also) != bool(end.words_also):
+            raise ValueError(f"{layer}: street_end quote_also and words_also go together")
+        if county is not None:
+            raise ValueError(f"{layer}: street_end and county_roads both")
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -755,6 +854,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         unlisted_default=default,
         zone_relief=relief,
         county_roads=county,
+        street_end=end,
         zone_bar=bar,
     )
 
@@ -1161,6 +1261,199 @@ def cross_class(
     return got
 
 
+@dataclass(frozen=True)
+class Fabric:
+    """The private lots of the taxlot fabric, indexed: the county's own lot
+    lines, between which a street's right-of-way runs (as
+    :mod:`flats.geom.row_width` reads it, coordinator 2026-12-05)."""
+
+    polys: tuple[Any, ...]
+    tree: Any
+    memo: dict[tuple[int, int], float | None] = field(default_factory=dict, compare=False, hash=False)
+
+    @classmethod
+    def build(cls, polys: Sequence[Any]) -> Fabric:
+        import shapely
+
+        return cls(tuple(polys), shapely.STRtree(list(polys)))
+
+    def first_hit(self, x: float, y: float, ux: float, uy: float) -> float | None:
+        """Distance from ``(x, y)`` along ``(ux, uy)`` to the first private
+        lot within :data:`CROSS_ROW_RAY_FT`; 0.0 where the point is inside
+        one; None where the ray meets none."""
+        from shapely.geometry import LineString, Point
+
+        origin = Point(x, y)
+        ray = LineString([(x, y), (x + ux * CROSS_ROW_RAY_FT, y + uy * CROSS_ROW_RAY_FT)])
+        best: float | None = None
+        for i in self.tree.query(ray, predicate="intersects"):
+            poly = self.polys[int(i)]
+            if poly.contains(origin):
+                return 0.0
+            hit = ray.intersection(poly)
+            if hit.is_empty:
+                continue
+            d = float(origin.distance(hit))
+            best = d if best is None else min(best, d)
+        return best
+
+
+def load_fabric(path: Path | None) -> Fabric | None:
+    """The private lots of the taxlot fabric at ``path`` (quadfit s1's
+    ``s1_lots.parquet``); None where it is not there (every cross street
+    keeps the width the row holds)."""
+    if path is None or not Path(path).is_file():
+        return None
+    import pandas as pd
+    import shapely
+
+    from flats.ingest.normalize import NOT_A_TAXLOT_RE
+
+    frame = pd.read_parquet(path, columns=["TLID", "wkb"])
+    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
+    return Fabric.build(shapely.from_wkb(frame.loc[private, "wkb"].to_numpy()))
+
+
+def fabric_half_width(
+    network: StreetNetwork, others: Sequence[int], point: tuple[float, float], fabric: Fabric | None
+) -> float | None:
+    """The half right-of-way of the street meeting the frontage street at
+    ``point``, read off the taxlot fabric (driveway-unread-2, 2026-12-05).
+
+    At :data:`CROSS_ROW_AT_FT` along each crossing line, both ways from the
+    junction, a ray is cast square to it on each side to the first private
+    lot: the lots' lines are the right-of-way's (the coordinator's
+    2026-12-05 Gladstone check read the platted widths to the foot). The
+    reading is the LARGEST distance from the centreline to a lot over every
+    place both sides read -- the farther side, wherever the centreline is
+    drawn off the middle -- so it is never narrower than the right-of-way
+    on the lot's side. None (unmeasured) where fewer than
+    :data:`CROSS_ROW_MIN_READ` places read, or any place finds a lot within
+    :data:`CROSS_ROW_NEAR_FT` of the centreline (a lot drawn into the road),
+    or the reading is under :data:`CROSS_ROW_MIN_HALF_FT`."""
+    if fabric is None or not others:
+        return None
+    key = (round(point[0]), round(point[1]))
+    if key in fabric.memo:
+        return fabric.memo[key]
+    from shapely.geometry import Point
+
+    at_point = Point(point)
+    reads: list[float] = []
+    got: float | None = None
+    near = False
+    for idx in others:
+        road = network.geoms[idx]
+        length = float(road.length)
+        at = float(road.project(at_point))
+        for sign in (1.0, -1.0):
+            for f in CROSS_ROW_AT_FT:
+                s = at + sign * f
+                if not 5.0 < s < length - 5.0:
+                    continue
+                p, a, b = road.interpolate(s), road.interpolate(s - 5.0), road.interpolate(s + 5.0)
+                dx, dy = b.x - a.x, b.y - a.y
+                run = math.hypot(dx, dy)
+                if run <= 0:
+                    continue
+                nx, ny = -dy / run, dx / run
+                left = fabric.first_hit(p.x, p.y, nx, ny)
+                right = fabric.first_hit(p.x, p.y, -nx, -ny)
+                if left is None or right is None:
+                    continue
+                if min(left, right) < CROSS_ROW_NEAR_FT:
+                    near = True
+                    break
+                reads.append(max(left, right))
+            if near:
+                break
+        if near:
+            break
+    if not near and len(reads) >= CROSS_ROW_MIN_READ and max(reads) >= CROSS_ROW_MIN_HALF_FT:
+        got = max(reads)
+    fabric.memo[key] = got
+    return got
+
+
+def cross_abuts_lot(
+    chain: Sequence[Edge], network: StreetNetwork, others: Sequence[int], point: tuple[float, float]
+) -> bool:
+    """Whether a crossing line at ``point`` runs on into the lot's side of
+    the frontage street (driveway-unread-2, 2026-12-05).
+
+    Only then can the lot bound the cross street's right-of-way
+    (:func:`lot_half_width`): a street meeting from ACROSS the frontage
+    street (a "T" whose stem is on the far side) has its right-of-way on the
+    far side, and the lot's corner says nothing of its width. The lot's side
+    is the direction from ``point`` to the nearest point of the frontage; a
+    crossing line runs into it where a point :data:`CROSS_ABUT_PROBE_FT`
+    along it, either way, lies more than half that far toward the lot."""
+    from shapely.geometry import MultiLineString, Point
+    from shapely.ops import nearest_points
+
+    if not chain or not others:
+        return False
+    at = Point(point)
+    front = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
+    near = nearest_points(front, at)[0]
+    vx, vy = near.x - point[0], near.y - point[1]
+    run = math.hypot(vx, vy)
+    if run <= 1.0:
+        return False
+    vx, vy = vx / run, vy / run
+    for idx in others:
+        road = network.geoms[idx]
+        s0 = float(road.project(at))
+        for s in (s0 - CROSS_ABUT_PROBE_FT, s0 + CROSS_ABUT_PROBE_FT):
+            if not 0.0 <= s <= float(road.length):
+                continue
+            p = road.interpolate(s)
+            if (p.x - point[0]) * vx + (p.y - point[1]) * vy > CROSS_ABUT_PROBE_FT / 2:
+                return True
+    return False
+
+
+def lot_half_width(chain: Sequence[Edge], station: float, half_width: float) -> float:
+    """The cross street's half right-of-way at ``station``, as measured off
+    the lot where it can be (driveway-unread-2, 2026-12-05).
+
+    A tax lot is private land, so a cross street meeting the frontage street
+    past the end of the lot's frontage has its right-of-way line no farther
+    from its centreline, along the frontage, than the lot's own corner. On
+    a corner lot that corner IS the right-of-way line (the code's "corner
+    of a lot where two streets intersect", Portland TRN-10.40 D.1). The
+    corner is taken at the end of the frontage's straight run, short of a
+    rounded corner (:func:`corner_pieces`; TRN-10.40 D.1 keeps a driveway out
+    of the curve), which makes the width larger, never smaller. The
+    smaller of that and ``half_width`` (measured, or the 40 ft default) is
+    returned; a junction inside the frontage (the top of a "T"), or a lot
+    that stops within :data:`LOT_HALF_FLOOR_FT` of the cross centreline
+    (it may be drawn into the road), keeps ``half_width``."""
+    if not chain:
+        return half_width
+    length = sum(e.length_ft for e in chain)
+    corner = corner_pieces(chain)
+    lead = 0.0
+    for k in range(len(chain)):
+        if k not in corner:
+            break
+        lead += chain[k].length_ft
+    tail = 0.0
+    for k in range(len(chain) - 1, -1, -1):
+        if k not in corner:
+            break
+        tail += chain[k].length_ft
+    if station <= 0.0:
+        gap, room = -station, lead - station
+    elif station >= length:
+        gap, room = station - length, station - (length - tail)
+    else:
+        return half_width
+    if gap < LOT_HALF_FLOOR_FT:
+        return half_width
+    return min(half_width, room)
+
+
 def _allowance(basis: str, half_width: float) -> float:
     if basis == "centreline":
         return 0.0
@@ -1247,6 +1540,8 @@ def read_lot(
     signals: SignalPoints | None = None,
     widths: Any | None = None,
     county_map: ClassMap | None = None,
+    fabric: Fabric | None = None,
+    ends: StreetEnds | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -1255,7 +1550,17 @@ def read_lot(
     entry's signal map (None: no signal settled); ``widths`` the snapshot's
     pavement widths (:class:`flats.geom.curbs.StreetEdges`; None: no "T"
     window is measured); ``county_map`` the map of the entry's
-    ``county_roads`` county (None: every frontage unread there)."""
+    ``county_roads`` county (None: every frontage unread there); ``fabric``
+    the taxlot fabric a cross street's right-of-way is read off
+    (:func:`fabric_half_width`; None: the width the row holds); ``ends``
+    where the file's streets end and meet (:class:`StreetEnds`; None, or no
+    ``fabric``: no frontage is read at a street's end). A frontage whose
+    class no line beside it reads, facing a public street's dead end, takes
+    the dead-end street's class and is spaced from the intersections in
+    reach (:func:`end_reading`, :func:`end_answer`); only on an entry whose
+    ``street_end`` quotes what its code measures from (never Canby's, whose
+    ``county_roads`` would ask whether the dead-end street is a county
+    road)."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
@@ -1269,6 +1574,19 @@ def read_lot(
             ):
                 classes[i] = None
                 maybe_industrial.add(i)
+    at_end: dict[int, EndReading] = {}
+    if (
+        ends is not None and fabric is not None and network is not None and cmap is not None
+        and rules.street_end is not None and None in classes
+    ):
+        lot = _lot_ring(edges_json)
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is not None or i in maybe_industrial:
+                continue
+            got_end = end_reading(chain, lot, network, ends, fabric, cmap, rules, industrial)
+            if got_end is not None:
+                classes[i] = got_end.cls
+                at_end[i] = got_end
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
@@ -1283,10 +1601,14 @@ def read_lot(
     for i, (chain, cls) in enumerate(zip(chains, classes)):
         if cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
+        elif i in at_end:
+            got, said = end_answer(chain, at_end[i], network, ends, cmap, rules, half_widths, industrial)  # type: ignore[arg-type]
         else:
-            got, said = _chain_reading(chain, cls, network, cmap, rules, half_widths, industrial, signals, widths)
+            got, said = _chain_reading(
+                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric
+            )
         if rules.county_roads is not None:
-            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths)
+            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
         answers.append(got)
         why.append(said)
     text = "; ".join(why)
@@ -1317,8 +1639,14 @@ def _chain_reading(
     industrial: IndustrialReach | None,
     signals: SignalPoints | None,
     widths: Any | None,
+    fabric: Fabric | None = None,
 ) -> tuple[str, str]:
-    """``(answer, why)`` for one frontage chain whose street reads ``cls``."""
+    """``(answer, why)`` for one frontage chain whose street reads ``cls``.
+
+    Each cross street's half right-of-way is the row's measured one where it
+    holds the street's name, else the taxlot fabric's reading
+    (:func:`fabric_half_width`), else the 40 ft default; then no more than
+    the lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
     if cls in rules.unread:
@@ -1351,7 +1679,14 @@ def _chain_reading(
             if t is not None and cls in t.on and cross is not None and cross in t.cross
             else None
         )
-        junctions.append((j.station, j.half_width_ft, cross, signalized, t_half))
+        half = j.half_width_ft
+        if not any(street_key(network.names[k]) in (half_widths or {}) for k in j.others):
+            measured = fabric_half_width(network, j.others, j.point, fabric)
+            if measured is not None:
+                half = measured
+        if cross_abuts_lot(chain, network, j.others, j.point):
+            half = lot_half_width(chain, j.station, half)
+        junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
     return got, f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
 
@@ -1387,6 +1722,7 @@ def _with_county_road(
     county_map: ClassMap | None,
     county_rules: SpacingRules | None,
     half_widths: Mapping[str, float] | None,
+    fabric: Fabric | None = None,
 ) -> tuple[str, str]:
     """One frontage's city answer ``got`` made the stricter of it and the
     county's, where its street is a county road (:class:`CountyRoads`)."""
@@ -1398,7 +1734,7 @@ def _with_county_road(
     cls = chain_class(chain, replace(county_map, unlisted=None), county_rules)
     if cls is None:
         return UNREAD, said + "; county road: class not read"
-    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None)
+    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None, fabric)
     worse = c_got if _STRICTNESS[c_got] > _STRICTNESS[got] else got
     return worse, f"{said}; county road ({county_rules.layer}) {c_said}"
 
@@ -1487,6 +1823,460 @@ def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | No
     return half if half > 0.0 else None
 
 
+@dataclass(frozen=True)
+class StreetEnds:
+    """Where the file's streets end and meet, indexed beside a
+    :class:`~flats.geom.durham_apron.StreetNetwork` (the same lines, the same
+    order), for reading a frontage at a street's dead end
+    (driveway-street-end, 2026-12-05).
+
+    ``ends``: line end points that no other line of any kind (alley, private
+    road, drive, freeway) touches or passes within 1 ft of, on a public street (RLIS TYPE known and
+    not in :data:`flats.geom.street_end.NOT_PUBLIC`, not an alley), with the
+    network index of that line. ``nodes``: every point where two or more
+    lines meet (an end on another line's middle included), with the lines
+    meeting there; ``junctions`` are the nodes
+    that are intersections (three or more lines, or two lines of different
+    names: a public street running on as a private drive counts, the
+    conservative reading)."""
+
+    ends: tuple[tuple[float, float], ...]
+    end_line: tuple[int, ...]
+    end_tree: Any
+    nodes: dict[tuple[int, int], tuple[int, ...]]
+    junctions: tuple[tuple[float, float], ...]
+    junction_lines: tuple[tuple[int, ...], ...]
+    junction_tree: Any
+
+    @classmethod
+    def build(
+        cls,
+        network: StreetNetwork,
+        types: Sequence[float | int | None],
+        alley: Sequence[bool],
+    ) -> StreetEnds:
+        import shapely
+
+        from flats.geom.street_end import NOT_PUBLIC
+
+        touching: dict[tuple[int, int], list[int]] = {}
+        for i, g in enumerate(network.geoms):
+            if g.geom_type != "LineString":
+                parts = list(shapely.get_parts(g))
+            else:
+                parts = [g]
+            for part in parts:
+                c = part.coords
+                for x, y in (c[0], c[-1]):
+                    touching.setdefault((round(x), round(y)), []).append(i)
+        # An end touching another line's middle (a "T" the file did not
+        # node) is a meeting, not an end.
+        if network.tree is not None:
+            for key, lines in list(touching.items()):
+                if len(lines) != 1:
+                    continue
+                at = shapely.Point(key)
+                near = [
+                    int(j) for j in network.tree.query(at, predicate="dwithin", distance=1.0)
+                    if int(j) != lines[0]
+                ]
+                if near:
+                    touching[key] = [lines[0], *near]
+        ends: list[tuple[float, float]] = []
+        end_line: list[int] = []
+        junctions: list[tuple[float, float]] = []
+        junction_lines: list[tuple[int, ...]] = []
+        for key, lines in touching.items():
+            if len(lines) == 1:
+                i = lines[0]
+                t = types[i] if i < len(types) else None
+                known = t is not None and t == t
+                if (
+                    known
+                    and int(t) not in NOT_PUBLIC  # type: ignore[arg-type]
+                    and not (alley[i] if i < len(alley) else False)
+                    and network.geoms[i].geom_type == "LineString"
+                ):
+                    ends.append((float(key[0]), float(key[1])))
+                    end_line.append(i)
+                continue
+            distinct = set(lines)
+            names = {street_key(network.names[i]) for i in distinct}
+            if len(lines) >= 3 or len(distinct) == 1 or len(names) > 1 or "" in names:
+                junctions.append((float(key[0]), float(key[1])))
+                junction_lines.append(tuple(sorted(distinct)))
+        end_tree = shapely.STRtree(shapely.points(ends)) if ends else None
+        junction_tree = shapely.STRtree(shapely.points(junctions)) if junctions else None
+        return cls(
+            tuple(ends), tuple(end_line), end_tree,
+            {k: tuple(v) for k, v in touching.items()},
+            tuple(junctions), tuple(junction_lines), junction_tree,
+        )
+
+
+def load_street_ends(path: Path | None, network: StreetNetwork | None) -> StreetEnds | None:
+    """:class:`StreetEnds` for the centrelines at ``path`` (quadfit s1's
+    ``s1_streets.parquet``), aligned with ``network`` as
+    :func:`~flats.geom.durham_apron.load_street_network` built it from the
+    same file; None where the file holds no RLIS TYPE or alley flag (no way
+    to tell a public street's end from a drive's: no frontage is read at an
+    end)."""
+    if path is None or network is None or not Path(path).is_file():
+        return None
+    import pandas as pd
+    import pyarrow.parquet as pq
+    import shapely
+
+    if not {"type", "alley", "wkb"} <= set(pq.read_schema(path).names):
+        return None
+    frame = pd.read_parquet(path, columns=["type", "alley", "wkb"])
+    geoms = shapely.from_wkb(frame["wkb"].to_numpy())
+    types = pd.to_numeric(frame["type"], errors="coerce").tolist()
+    alleys = frame["alley"].fillna(False).astype(bool).tolist()
+    kept_t: list[float | None] = []
+    kept_a: list[bool] = []
+    # The same lines StreetNetwork.build keeps, in the same order.
+    for g, t, a in zip(geoms, types, alleys):
+        if g is None or g.is_empty or g.geom_type not in ("LineString", "MultiLineString"):
+            continue
+        kept_t.append(t)
+        kept_a.append(bool(a))
+    if len(kept_t) != len(network.geoms):
+        return None
+    return StreetEnds.build(network, kept_t, kept_a)
+
+
+@dataclass(frozen=True)
+class EndReading:
+    """A frontage read at a public street's dead end: the dead-end street's
+    class (``cls``), the ends it faces, and the network lines of each dead
+    end's street back to its first intersection (``stem``)."""
+
+    cls: str
+    ends: tuple[tuple[float, float], ...]
+    stem: frozenset[int]
+
+
+def _lot_ring(edges_json: str | Sequence[Sequence[object]]) -> Any | None:
+    """The lot as a polygon, from its edges in ring order; None where they
+    do not close into one."""
+    from shapely.geometry import Polygon
+
+    raw = json.loads(edges_json) if isinstance(edges_json, str) else edges_json
+    pts = [(float(r[0]), float(r[1])) for r in raw if len(r) >= 4]
+    if len(pts) < 3:
+        return None
+    poly = Polygon(pts)
+    if poly.is_empty or not poly.is_valid or poly.area <= 0:
+        return None
+    return poly
+
+
+def _end_opens_onto(
+    end: tuple[float, float], lines: Sequence[Any], lot: Any, fabric: Fabric
+) -> bool:
+    """Whether the straight run from ``end`` to the nearest point of each of
+    ``lines`` crosses no lot (the subject's own included) for more than
+    :data:`END_OPEN_CROSS_FT`: the end opens onto those lines over open
+    ground (the street's own land)."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+
+    at = Point(end)
+    if lot.contains(at):
+        return False
+    for line in lines:
+        foot = nearest_points(line, at)[0]
+        run = LineString([end, (foot.x, foot.y)])
+        if run.length <= 0.0:
+            continue
+        if run.intersection(lot).length > END_OPEN_CROSS_FT:
+            return False
+        for i in fabric.tree.query(run, predicate="intersects"):
+            if run.intersection(fabric.polys[int(i)]).length > END_OPEN_CROSS_FT:
+                return False
+    return True
+
+
+def _stem(ends: StreetEnds, network: StreetNetwork, k: int) -> tuple[Any, frozenset[int]] | None:
+    """The dead-end street of end ``k``: its lines followed back from the
+    end, through every point where it only runs on under the same name,
+    to its first intersection or :data:`END_WALK_FT`, as one line drawn
+    from the end and the network indices walked. None where the street
+    ends again before it meets anything (an orphan the file does not
+    connect) or a line is not a simple one."""
+    from shapely.geometry import LineString
+
+    x, y = ends.ends[k]
+    idx = ends.end_line[k]
+    coords: list[tuple[float, float]] = []
+    walked: set[int] = set()
+    here = (round(x), round(y))
+    total = 0.0
+    while True:
+        g = network.geoms[idx]
+        if g.geom_type != "LineString" or idx in walked:
+            return None
+        walked.add(idx)
+        c = [(float(a), float(b)) for a, b, *_ in g.coords]
+        if (round(c[0][0]), round(c[0][1])) != here:
+            c.reverse()
+        coords.extend(c if not coords else c[1:])
+        total += float(g.length)
+        here = (round(c[-1][0]), round(c[-1][1]))
+        meeting = [i for i in ends.nodes.get(here, ()) if i != idx]
+        if not meeting:
+            return None  # ends again: not connected in the file
+        if total >= END_WALK_FT:
+            break
+        if len(meeting) != 1:
+            break
+        nxt = meeting[0]
+        if street_key(network.names[nxt]) != street_key(network.names[idx]) or not street_key(network.names[idx]):
+            break
+        idx = nxt
+    return LineString(coords), frozenset(walked)
+
+
+def _gap(ends: StreetEnds, network: StreetNetwork, k: int, fabric: Fabric) -> bool:
+    """Whether end ``k`` faces another end of a street of the same name
+    within :data:`END_GAP_FT` over open ground (no lot between them for more
+    than :data:`END_OPEN_CROSS_FT`): the street runs on through a gap the
+    file did not draw, and is not at its end."""
+    from shapely.geometry import LineString, Point
+
+    name = street_key(network.names[ends.end_line[k]])
+    if not name or ends.end_tree is None:
+        return False
+    here = ends.ends[k]
+    for raw in ends.end_tree.query(Point(here), predicate="dwithin", distance=END_GAP_FT):
+        j = int(raw)
+        if j == k or street_key(network.names[ends.end_line[j]]) != name:
+            continue
+        run = LineString([here, ends.ends[j]])
+        crossed = sum(
+            run.intersection(fabric.polys[int(i)]).length
+            for i in fabric.tree.query(run, predicate="intersects")
+        )
+        if crossed <= END_OPEN_CROSS_FT:
+            return True
+    return False
+
+
+def _beside_another(lines: Sequence[Edge], network: StreetNetwork, stem: frozenset[int]) -> bool:
+    """Whether any of ``lines`` has a centreline other than the dead-end
+    street's own (``stem``) running alongside it within reach, as
+    :func:`frontage_lines` finds one: then the line may front that street
+    (a highway whose class no map reads), and it is not read at the end."""
+    from shapely.geometry import LineString
+
+    if network.tree is None:
+        return True
+    for e in lines:
+        line = LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        middle = line.interpolate(line.length / 2.0)
+        for raw in network.tree.query(middle, predicate="dwithin", distance=FRONT_REACH_FT):
+            idx = int(raw)
+            if idx in stem:
+                continue
+            bearing = _bearing(network.geoms[idx], middle)
+            if bearing is not None and bearing_delta(e.bearing_deg, bearing) <= _PARALLEL_TOL_DEG:
+                return True
+    return False
+
+
+def _stem_rank(stem: Any, cmap: ClassMap) -> int | None:
+    """The dead-end street's class rank, read as a cross street's is
+    (:func:`cross_class`): on lines laid :data:`CROSS_OFFSET_FT` off it, both
+    sides, from :data:`CROSS_FROM_FT` to :data:`CROSS_TO_FT` back from the
+    end; the busier reading, None where either reads nothing."""
+    length = float(stem.length)
+    if length < CROSS_FROM_FT + MIN_READ_EDGE_FT:
+        return None
+    pa = stem.interpolate(CROSS_FROM_FT)
+    pb = stem.interpolate(min(CROSS_TO_FT, length))
+    dx, dy = pb.x - pa.x, pb.y - pa.y
+    run = math.hypot(dx, dy)
+    if run < MIN_READ_EDGE_FT:
+        return None
+    ranks: list[int] = []
+    for sign in (1.0, -1.0):
+        nx, ny = -dy / run * CROSS_OFFSET_FT * sign, dx / run * CROSS_OFFSET_FT * sign
+        rank = line_rank((pa.x + nx, pa.y + ny, pb.x + nx, pb.y + ny), cmap)
+        if rank is None:
+            return None
+        ranks.append(rank)
+    return max(ranks)
+
+
+def end_reading(
+    chain: Sequence[Edge],
+    lot: Any,
+    network: StreetNetwork,
+    ends: StreetEnds,
+    fabric: Fabric,
+    cmap: ClassMap,
+    rules: SpacingRules,
+    industrial: IndustrialReach | None = None,
+) -> EndReading | None:
+    """A frontage no centreline runs beside, read at the public street's
+    dead end it faces (driveway-street-end, 2026-12-05); None where it is
+    not plainly at one, or the dead-end street's class is not read.
+
+    The lines of ``chain`` that read no class (:func:`line_rank`) must all
+    lie within :data:`END_SPAN_FT` of one end, one of them within
+    :data:`END_NEAR_FT`, and that end must open onto each of them over open
+    ground (:func:`_end_opens_onto`), and no other street may run
+    alongside any of them (:func:`_beside_another`), and the end may not face
+    another end of its own street over open ground (:func:`_gap`). The class is the dead-end street's
+    own, read just back from the end (:func:`_stem_rank`); every end the
+    frontage faces is read, with the frontage's other lines, and the
+    busiest class kept. On a street that may
+    be industrial (Cornelius) a reading neither collector nor arterial is
+    not taken."""
+    from shapely.geometry import LineString, MultiLineString, Point
+
+    if ends.end_tree is None or lot is None:
+        return None
+    unread: list[Edge] = []
+    ranks: list[int] = []
+    for e in chain:
+        if e.length_ft < MIN_READ_EDGE_FT:
+            continue
+        rank = line_rank((e.x1, e.y1, e.x2, e.y2), cmap)
+        if rank is None:
+            unread.append(e)
+        else:
+            ranks.append(rank)  # the rest of the frontage's own reading counts too
+    if not unread:
+        return None
+    lines = [LineString(((e.x1, e.y1), (e.x2, e.y2))) for e in unread]
+    whole = MultiLineString([list(g.coords) for g in lines])
+    spec = spec_of(rules.map)
+    faced: list[tuple[float, float]] = []
+    stem_lines: set[int] = set()
+    for raw in ends.end_tree.query(whole, predicate="dwithin", distance=END_NEAR_FT):
+        k = int(raw)
+        end = ends.ends[k]
+        at = Point(end)
+        if max(at.distance(Point(x, y)) for g in lines for x, y in g.coords) > END_SPAN_FT:
+            continue
+        if not _end_opens_onto(end, lines, lot, fabric):
+            continue
+        walked = _stem(ends, network, k)
+        if walked is None:
+            return None
+        stem, idxs = walked
+        if _beside_another(unread, network, idxs) or _gap(ends, network, k, fabric):
+            return None
+        rank = _stem_rank(stem, cmap)
+        if rank is None:
+            return None
+        faced.append(end)
+        stem_lines |= idxs
+        ranks.append(rank)
+    if not faced:
+        return None
+    got = rules.class_of_rank(max(ranks), spec)
+    if got is None:
+        return None
+    if (
+        rules.industrial is not None
+        and got not in rules.frontage
+        and (industrial or NO_INDUSTRIAL_READ).may_be(network, tuple(sorted(stem_lines)))
+    ):
+        return None
+    return EndReading(got, tuple(faced), frozenset(stem_lines))
+
+
+def end_answer(
+    chain: Sequence[Edge],
+    reading: EndReading,
+    network: StreetNetwork,
+    ends: StreetEnds,
+    cmap: ClassMap | None,
+    rules: SpacingRules,
+    half_widths: Mapping[str, float] | None = None,
+    industrial: IndustrialReach | None = None,
+) -> tuple[str, str]:
+    """``(answer, why)`` for a frontage read at a street's dead end
+    (:func:`end_reading`).
+
+    Every code held here measures its spacing from an intersecting street
+    (its corner, right-of-way line, curb return or centreline; read city by
+    city, driveway-street-end hand-off), never from a street's end, so a
+    driveway at the end is spaced from the intersections within reach of
+    the frontage. Each is taken at its straight-line distance to the nearest
+    point of the frontage, shorter than any distance along the street, and
+    must clear the rule's figure plus the cross street's half right-of-way
+    by the basis and the frontage street's own half right-of-way (the
+    largest the row holds, never under the 40 ft default; the curb return's
+    35 ft on that basis): CLEAR where every one does. Every point where two
+    lines of any kind meet is an intersection here (an alley, a private
+    road, a drive, a change of name), its cross class read as
+    :func:`cross_class` reads one and the strictest rule taken where it is
+    not read; a line crossing the dead-end street without a node counts
+    too. Anything short is UNREAD, never BLOCKED: the placement is not
+    worked out."""
+    import shapely
+    from shapely.geometry import MultiLineString, Point
+
+    cls = reading.cls
+    if cls in rules.frontage:
+        return UNREAD, f"{cls} at a street end: driveways spaced from other driveways"
+    if cls in rules.unread:
+        return UNREAD, f"{cls} at a street end: the code's rule here is not measured"
+    applying = [r for r in rules.intersections if cls in r.on]
+    if not applying:
+        return CLEAR, f"{cls} at a street end: no spacing rule"
+    if sum(e.length_ft for e in chain) <= 2 * PASS_INSET_FT:
+        return UNREAD, f"{cls} at a street end: no room for an apron"  # as chain_answer
+    half = max((DEFAULT_CROSS_STREET_HALF_ROW_FT, *(half_widths or {}).values()))
+    front = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
+
+    def need(cross: str | None) -> float:
+        out = 0.0
+        for r in applying:
+            fig = 0.0
+            if cross is None or cross in r.cross:
+                fig = max(r.figure_ft, r.fail_ft)
+            if r.unread_cross and (cross is None or cross in r.unread_cross):
+                fig = max(fig, UNREAD_CROSS_REACH_FT)
+            if fig > 0.0:
+                out = max(out, fig + _allowance(r.basis, half) + half)
+        return out
+
+    reach = need(None)
+    points: list[tuple[tuple[float, float], tuple[int, ...]]] = []
+    if ends.junction_tree is not None:
+        for raw in ends.junction_tree.query(front, predicate="dwithin", distance=reach):
+            k = int(raw)
+            points.append((ends.junctions[k], ends.junction_lines[k]))
+    # A line crossing the dead-end street where the file draws no node.
+    for idx in reading.stem:
+        stem = network.geoms[idx]
+        for raw in network.tree.query(stem, predicate="crosses"):
+            other = int(raw)
+            if other in reading.stem:
+                continue
+            for p in shapely.get_parts(shapely.intersection(stem, network.geoms[other])):
+                if p.geom_type == "Point":
+                    points.append(((float(p.x), float(p.y)), (other,)))
+    nearest: float | None = None
+    for point, lines in points:
+        others = [i for i in lines if i not in reading.stem]
+        cross = cross_class(network, others, point, cmap, rules, industrial) if others else None
+        d = float(Point(point).distance(front))
+        if d < need(cross):
+            return UNREAD, (
+                f"{cls} at a street end: an intersection {d:.0f} ft from the frontage, inside "
+                f"{need(cross):.0f} ft"
+            )
+        nearest = d if nearest is None else min(nearest, d)
+    far = "no intersection" if nearest is None else f"nearest intersection {nearest:.0f} ft"
+    return CLEAR, f"{cls} at a street end: clear ({far}; {reach:.0f} ft needed at most)"
+
+
 def load_signals(sources: Path, spec: Signals | str) -> SignalPoints | None:
     """The signals of the snapshot's signal datasets (``spec``, or one key);
     None where the main one is missing (no intersection is then settled).
@@ -1572,7 +2362,13 @@ def half_widths_of(row: Mapping[str, Any]) -> dict[str, float]:
 __all__ = [
     "BLOCKED",
     "CLEAR",
+    "EndReading",
+    "Fabric",
     "IndustrialReach",
+    "StreetEnds",
+    "end_answer",
+    "end_reading",
+    "load_street_ends",
     "IndustrialStreets",
     "SPACING_MAPS",
     "UNREAD",
@@ -1593,6 +2389,10 @@ __all__ = [
     "lowest_frontages",
     "industrial_polygons",
     "industrial_reach",
+    "fabric_half_width",
+    "load_fabric",
+    "lot_half_width",
+    "cross_abuts_lot",
     "load_rules",
     "missing",
     "read_lot",

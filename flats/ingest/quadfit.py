@@ -3006,7 +3006,11 @@ def limited_reading(
       RED on one reading alone is held YELLOW too (:func:`_worse`).
     * ``mixed`` -- the lot also has a street line only a private drive
       makes: s4 wrote no reading without both, so the lot is held as s4
-      read it and its street is unconfirmed.
+      read it and its street is unconfirmed. Not where the lot's code
+      counts its abutting drive as a street (``private_drives.street``,
+      no ``access_choice``: :func:`drive_reading` returns ``(None, None)``):
+      that line is an ordinary street line, and the lot is ``replace`` or
+      ``worse`` on its freeway-side lines alone.
 
     A ``connector`` line (a slip road of the street grid) is an ordinary
     street line where the code says so (``freeways.connectors_street``:
@@ -3033,7 +3037,13 @@ def limited_reading(
     if not marked:
         return None, ""
     side = limited_way_side(row, streets)
-    if any(k in DRIVE_STREET_KINDS for k in kinds):
+    if any(k in DRIVE_STREET_KINDS for k in kinds) and drive_reading(row, layers) != (None, None):
+        # A drive line the lot's code does not simply count as a street
+        # (doubtful, silent, ``street: false`` or ``access_choice``): s4 wrote
+        # no reading without both. Where the code counts the abutting drive
+        # as a street (:func:`drive_reading` asks nothing more), the drive's
+        # line is a street line like any other, and s4's reading without the
+        # marked lines keeps it (access-street-400, 2026-12-05).
         return "mixed", side
     if ruling is not None and ruling.street is False and marked == {"freeway"} and not streets & set(kinds):
         return "replace", side
@@ -4390,20 +4400,27 @@ def with_owner_hold(rows: list[dict[str, Any]]) -> int:
 
 
 def with_driveway_spacing(
-    rows: list[dict[str, Any]], sources: Path | None, streets: Path
+    rows: list[dict[str, Any]], sources: Path | None, streets: Path, fabric: Path | None = None
 ) -> int:
     """Answer driveway spacing (FOLLOWUPS 169) on every row whose layer
     :mod:`flats.geom.driveway_spacing` holds rules for, in place
     (``driveway_spacing``: clear / blocked / unread, and
     ``driveway_spacing_why``), and say how many rows it reached. A row of
     such a layer the reading cannot reach (no snapshot, no centrelines) is
-    left unread, the conservative answer."""
+    left unread, the conservative answer. ``fabric``, the taxlot fabric,
+    measures each cross street's right-of-way where the row holds no width
+    for it (:func:`flats.geom.driveway_spacing.fabric_half_width`; None:
+    the 40 ft default)."""
     rules = driveway_spacing.load_rules()
     reached = [r for r in rows if _layer_id(r) in rules]
     if not reached:
         return 0
     maps = driveway_spacing.load_maps(sources) if sources is not None else {}
     network = load_street_network(streets)
+    lots = driveway_spacing.load_fabric(fabric)
+    # Where the streets end and meet: a frontage at a dead end is read off
+    # the dead-end street (driveway-street-end, 2026-12-05).
+    ends = driveway_spacing.load_street_ends(streets, network)
     # Where a street may be one of the code's industrial streets (Cornelius),
     # per layer; unread (every local reading held) without the snapshot.
     industrial: dict[str, driveway_spacing.IndustrialReach] = {}
@@ -4448,6 +4465,8 @@ def with_driveway_spacing(
             signals.get(spacing.signals.map) if spacing.signals is not None else None,
             widths,
             _county_road_map(spacing, rules, maps),
+            lots,
+            ends,
         )
         if maps.get(spacing.map or "") is None and spacing.map:
             why = f"no {spacing.map} map in the snapshot; " + why
@@ -13892,7 +13911,7 @@ def run(
         clearances = _durham_apron_clearance_column(rows, roads)
         for row, clearance in zip(rows, clearances, strict=True):
             row["durham_apron_clearance_ft"] = clearance
-    spaced = with_driveway_spacing(rows, sources, roads)
+    spaced = with_driveway_spacing(rows, sources, roads, fabric)
     if spaced:
         log(f"bridge: driveway spacing read on {spaced:,} lots")
     owned = with_owner_hold(rows)
