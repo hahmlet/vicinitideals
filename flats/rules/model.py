@@ -34,7 +34,7 @@ import enum
 import re
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Collection, Mapping
+from typing import Any, Collection, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic import GetCoreSchemaHandler
@@ -2683,7 +2683,12 @@ class Value(BaseModel):
             )
         deepest = max(_depth(v) for v in matches)
         best = [v for v in matches if _depth(v) == deepest]
-        if len(best) > 1:
+        # Two equally specific readings that print the same answer are not a
+        # question (2026-12-05, lane holds-reading): Oregon City's historic
+        # overlay and its greenway each close the quadplex, Wilsonville RN's
+        # corner and its over-10,000 sq ft band each ask 10 ft of side yard.
+        # The first in the code's order carries the citation.
+        if len(best) > 1 and not _agree(best):
             return Effective(
                 self.value,
                 self.prov,
@@ -2755,6 +2760,14 @@ def _bands_overlap(a: Band, b: Band) -> bool:
     high = min(a.upper, b.upper)
     high_closed = (a.upper_closed or a.upper > high) and (b.upper_closed or b.upper > high)
     return low < high or (low == high and closed and high_closed)
+
+
+def _agree(variants: Sequence[Variant]) -> bool:
+    """Whether every variant gives the same answer: the same value, both
+    exempt or neither, and the same printed figure behind a step-back."""
+    first = variants[0]
+    key = (first.value, first.exempt, first.before_step_back)
+    return all((v.value, v.exempt, v.before_step_back) == key for v in variants[1:])
 
 
 def _depth(v: Variant) -> int:

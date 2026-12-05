@@ -6177,3 +6177,79 @@
   encoded_in:
     - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
     - flats/geom/drawn.py
+
+- id: 2026-12-05-oar-strip-same-as-house
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: oregon-city
+  question: >-
+    OAR 660-046-0220(2)(e)(E) makes a Large City hold a quadplex to the parking
+    landscaping standards a detached house meets in the same zone. Does it
+    strike the city's planted strip between parking and the lot lines
+    (FOLLOWUPS 36, 2026-10-04-planted-strips-yellow)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Read by the text,
+    per zone. Oregon City 17.52.010 takes the detached house (and duplexes,
+    townhouses, cottage clusters) out of the parking chapter that sets the
+    17.52.060.C strip but not the quadplex, so in R-10, R-8, R-6, R-5 and R-3.5,
+    which permit the house, the state rule strikes the strip for the quadplex.
+    MUC-1 and MUC-2 (a commercial corridor permitting only a non-conforming
+    house), MUD (houses prohibited) and C (general commercial) are not "zoned
+    for residential use" under ORS 197A.420(1)(j) (post-2027 world,
+    2026-09-29), so the rule cannot reach them and the strip stands. R-2
+    allows no new house too, but its 10 ft variant is kept off every line
+    coarsely, so it keeps the yellow question rather than turn coarse doubt
+    into a miss. The city rule stays encoded with the state override on top,
+    as 2026-10-10 did the approach rule: a filing under OAR 660-046-0235
+    flips it back by deleting the override.
+  effect: >-
+    parking_lot_line_buffer_ft exempt: true in R-10, R-8, R-6, R-5, R-3.5;
+    parking_lot_line_buffer_binds: true in MUC-1, MUC-2, MUD, C, where
+    flats.ingest.quadfit.strip_waived no longer re-screens without the strip.
+  source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2), by analogy to 2026-10-10-oregon-city-encode-approach-rule-with-override and 2026-09-29-post-2027-world
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
+    - flats/rules/fields.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-05-oar-strip-same-as-house-west-linn
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: west-linn
+  question: >-
+    Does OAR 660-046-0220(2)(e)(E) strike West Linn's five-foot planted strip
+    (CDC 54.020(B)(3)(h)) for a quadplex?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes in every R
+    zone that permits the detached house (R-40 to R-2.1): 54.020(B)(3) reaches
+    "residential uses (non-single-family) and non-residential uses", so the
+    house is not held to the strip and the state rule holds the quadplex to the
+    house's standards. MU is not read and keeps the yellow question. Same
+    override-on-top form as 2026-12-05-oar-strip-same-as-house.
+  effect: parking_lot_line_buffer_ft exempt true in R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1.
+  source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]
+
+- id: 2026-12-05-oar-strip-stands-clackamas
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    Clackamas ZDO 1009.03(B)(1) keeps a five-foot strip round a surface parking
+    area; middle housing in the R-5 to R-30 and VR districts is already exempt
+    (Table 1001-1). Does OAR 660-046-0220(2)(e)(E) strike it elsewhere?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No, in MR1, MR2,
+    HDR and RCHDR (Table 315-1 prints X for detached houses) and in the Urban
+    Commercial districts C3, CC, OC and RCC (Table 510-1): none is "zoned for
+    residential use" under ORS 197A.420(1)(j) (post-2027 world, 2026-09-29), so
+    the strip stands and a plan that misses only by it misses.
+  effect: parking_lot_line_buffer_binds true in MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC.
+  source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]

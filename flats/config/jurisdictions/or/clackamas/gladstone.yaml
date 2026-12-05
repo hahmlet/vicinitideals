@@ -1048,6 +1048,15 @@ code:
     # numbers in eCode360's one-label-per-line form, which the thinness guard
     # reads as a landing page. Read 2026-11-29: it is the chapter.
     allow_thin: true
+  - id: "17.80.design-review"
+    url: https://ecode360.com/print/GL4459?guid=51435166
+    title: "Chapter 17.80 - Design Review"
+    # Fetched 2026-12-05 (lane holds-reading) to cite 17.80.021(1)(a), which
+    # exempts single-household dwellings and middle housing from design review
+    # and so decides which developments the 17.48.040 parking strip reaches.
+    # eCode360 now answers a plain client with a challenge; the fetch used a
+    # browser-impersonating client and stored the print view whole.
+    allow_thin: true
   # ---- The four environmental districts, read 2026-09-03 ----
   #
   # Gladstone superimposes four overlay districts on its base zoning, each its

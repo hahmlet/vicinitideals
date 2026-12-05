@@ -2570,6 +2570,24 @@ defaults:
 zones:
   R-10:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -2779,6 +2797,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-8:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -2981,6 +3017,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-6:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -3183,6 +3237,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-5:
     section: ["17.10.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.10.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -3772,6 +3844,24 @@ zones:
       only projects of five or more units and cannot help a fourplex.
   R-3.5:
     section: ["17.10.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.10.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -4063,6 +4153,18 @@ zones:
   #     is the thing to read first at signing.
   MUC-1:
     section: ["17.29.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The corridor district is designed for retail, service and office (17.29.010) and permits a single-family dwelling only as a legally established non-conforming one (17.29.020.BB). So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.29.010 and 17.29.020.BB, a commercial corridor district with no new detached house; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L6947-L6951,L7032-L7033"
     cite_default:
       cite: OCMC 17.29.020 (permitted uses) and 17.29.050 (dimensional standards,
         MUC-1); middle housing standards OCMC 17.16.060
@@ -4224,6 +4326,18 @@ zones:
       clause somebody did not carry across.
   MUC-2:
     section: ["17.29.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The corridor district is designed for retail, service and office (17.29.010) and permits a single-family dwelling only as a legally established non-conforming one (17.29.020.BB). So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.29.010 and 17.29.020.BB, a commercial corridor district with no new detached house; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L6947-L6951,L7032-L7033"
     cite_default:
       cite: OCMC 17.29.020 (permitted uses) and 17.29.060 (dimensional standards,
         MUC-2); middle housing standards OCMC 17.16.060
@@ -4399,6 +4513,18 @@ zones:
       (until then there was no field for it).
   MUD:
     section: ["17.34.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. 17.34.040.D prohibits single-family detached units in the downtown district. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.34.040.D, single-family detached residential units prohibited in MUD; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L7812-L7813,L7820-L7821"
     cite_default:
       cite: OCMC 17.34.020 (permitted uses) and 17.34.060 / 17.34.070 (dimensional
         standards, outside and within the downtown design district); middle housing
@@ -4594,6 +4720,18 @@ zones:
       MUD would be offering something the code forbids.
   C:
     section: ["17.32.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The general commercial district (17.32.010) is zoned primarily for commercial uses. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.32.010, the general commercial district; ORS 197A.420(1)(j) zoned for residential use excludes land zoned primarily for commercial uses
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L7481-L7485"
     cite_default:
       cite: OCMC 17.32.020 (permitted uses) and 17.32.050 (dimensional standards,
         general commercial); middle housing standards OCMC 17.16.060

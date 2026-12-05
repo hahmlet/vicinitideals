@@ -1753,6 +1753,23 @@ defaults:
   # screen cannot see through and which can only be opened by an application.
 zones:
   R-40:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (08.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 08.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/08.r-40.txt#L55,L69"
     section: ["08."]
     cite_default:
       cite: West Linn CDC 08.030 (uses permitted outright) and CDC 08.070 (dimensional
@@ -1903,6 +1920,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/08/08.070.txt#L41"
   R-20:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (09.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 09.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/09.r-20.txt#L55,L67"
     section: ["09."]
     cite_default:
       cite: West Linn CDC 09.030 (uses permitted outright) and CDC 09.070 (dimensional
@@ -2052,6 +2086,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/09/09.070.txt#L39"
   R-15:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (10.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 10.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/10.r-15.txt#L53,L65"
     section: ["10."]
     cite_default:
       cite: West Linn CDC 10.030 (uses permitted outright) and CDC 10.070 (dimensional
@@ -2179,6 +2230,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/10/10.070.txt#L39"
   R-10:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (11.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 11.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/11.r-10.txt#L53,L57"
     section: ["11."]
     cite_default:
       cite: West Linn CDC 11.030 (uses permitted outright) and CDC 11.070 (dimensional
@@ -2361,6 +2429,23 @@ zones:
           retrieved: '2026-08-20'
           quote: "or/clackamas/west-linn/25/25.070.txt#L90-L92"
   R-7:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (12.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 12.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/12.r-7.txt#L53,L57"
     section: ["12."]
     cite_default:
       cite: West Linn CDC 12.030 (uses permitted outright) and CDC 12.070 (dimensional
@@ -2524,6 +2609,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/12/12.070.txt#L37"
   R-5:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (13.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 13.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/13.r-5.txt#L55,L59"
     section: ["13."]
     cite_default:
       cite: West Linn CDC 13.030 (uses permitted outright) and CDC 13.070 (dimensional
@@ -2699,6 +2801,23 @@ zones:
           retrieved: '2026-08-20'
           quote: "or/clackamas/west-linn/25/25.070.txt#L90-L92"
   R-4.5:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (14.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 14.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/14.r-4.5.txt#L53,L57"
     section: ["14."]
     cite_default:
       cite: West Linn CDC 14.030 (uses permitted outright) and CDC 14.070 (dimensional
@@ -2849,6 +2968,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/14/14.070.txt#L43"
   R-3:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (15.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 15.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/15.r-3.txt#L55,L59"
     section: ["15."]
     cite_default:
       cite: West Linn CDC 15.030 (uses permitted outright) and CDC 15.070 (dimensional
@@ -2997,6 +3133,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/15/15.070.txt#L42"
   R-2.1:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (16.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 16.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/16.r-2.1.txt#L53,L101"
     section: ["16."]
     cite_default:
       cite: West Linn CDC 16.030 (uses permitted outright) and CDC 16.070 (dimensional
