@@ -107,11 +107,10 @@ EOF
 
 mode() {
   local want=${1:?low, spike or a number}
-  # shellcheck disable=SC1090
-  . "$ENV_FILE"
+  # read, not sourced: the head's RAY_ARGS holds spaces, which systemd takes and a shell does not
   case $want in
-    low) n=$CPUS_LOW ;;
-    spike) n=$CPUS_SPIKE ;;
+    low) n=$(sed -n 's/^CPUS_LOW=//p' "$ENV_FILE") ;;
+    spike) n=$(sed -n 's/^CPUS_SPIKE=//p' "$ENV_FILE") ;;
     *[!0-9]*) echo "low, spike or a number"; exit 1 ;;
     *) n=$want ;;
   esac
