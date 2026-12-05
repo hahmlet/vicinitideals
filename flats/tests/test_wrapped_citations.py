@@ -20,7 +20,6 @@ import pytest
 
 from flats.encode.footnotes import ENDS_BLOCK, census
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -105,9 +104,9 @@ def test_the_height_transition_note_is_readable_at_last(pleasant_valley) -> None
     assert ruled[f"{NOTES}#L103"].state == "dismissed"
 
 
-def test_every_new_note_is_ruled_and_none_blocks() -> None:
+def test_every_new_note_is_ruled_and_none_blocks(qualified_rows) -> None:
     ruled = {row.quote: row for row in dispositions(GRESHAM)}
     # 350, 353, 354 and 356 until the 2026-08-27 republication moved them.
     for line in (99, 103, 105, 107):
         assert ruled[f"{NOTES}#L{line}"].state == "dismissed"
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

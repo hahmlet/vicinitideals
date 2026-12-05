@@ -18,7 +18,6 @@ import pytest
 
 from flats.encode.footnotes import NOTES_HEAD, census
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -142,7 +141,7 @@ def test_the_one_orphan_left_in_civic_neighborhood_is_a_diagram_reference(
 # --- the gate ---------------------------------------------------------------
 
 
-def test_every_newly_visible_note_is_ruled_and_none_blocks() -> None:
+def test_every_newly_visible_note_is_ruled_and_none_blocks(qualified_rows) -> None:
     # The section files the notes were cut into (FOLLOWUPS 73, batch 5). Was:
     # CN 210, 211, 212, 226, 247, 333, 341, 384, 389, 397, 4497, 4501;
     # DOWNTOWN 4474, 4476; ROCKWOOD 3666, 3669; SPRINGWATER 360.
@@ -157,7 +156,7 @@ def test_every_newly_visible_note_is_ruled_and_none_blocks() -> None:
     ):
         for line in lines:
             assert ruled[f"{GRESHAM}/{path}#L{line}"].state == "dismissed"
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]
 
 
 def test_one_ruling_covers_a_sentence_printed_twice(civic) -> None:

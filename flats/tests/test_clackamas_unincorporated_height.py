@@ -32,7 +32,6 @@ import pytest
 
 from flats.designs.model import load_catalog
 from flats.encode.footnotes import census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 from flats.rules.loader import load_rules
 from flats.rules.model import Layer
@@ -210,6 +209,7 @@ def test_the_document_behind_this_whole_layer_had_no_readable_footnotes(
 
 def test_and_the_gate_that_governed_nothing_here_now_governs_all_of_it(
     clackamas: Layer,
+    qualified_rows,
 ) -> None:
     """The fault this pins is not a wrong number, it is a check that could not
     run. Every other layer's values are held back when a note above them is
@@ -235,7 +235,7 @@ def test_and_the_gate_that_governed_nothing_here_now_governs_all_of_it(
     went red once already for the right reason -- adding a zone is supposed to
     move it -- and an equality that has to be edited on every commit is an
     assertion nobody reads."""
-    rows = [r for r in qualified() if r.layer == CLACKAMAS]
+    rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     assert len(rows) >= 107
     assert not any(r.blocking for r in rows)
 

@@ -11,3 +11,5 @@ Open (work):
 4. No data says which state highways are access-controlled (Hwy 213 at Oregon City is; McLoughlin is not). A state access-control layer would tell them apart: a scout job.
 5. Choosing the front after measuring fire, and letting the placement retry run on lots over 3 acres, would rescue more of the 75 yellow-to-red fire-access lots; both can open GREEN. Unblocked by the Q54 ruling.
 6. Newer fire guide editions: see item 212.
+
+From 215 (deleted 12-05, F2/F4/F5/F6 + freeway-line ruling LIVE rel15, flats/pdx-connectors 65b05043c): F3 stays here -- after the buildable area grows or a street is dropped, the pod is re-placed and sometimes lands worse (5.01% slope against 5%, front maximum missed on 10 Portland lots); choose the better of the old and new placement.

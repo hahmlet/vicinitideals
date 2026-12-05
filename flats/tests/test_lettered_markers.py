@@ -22,7 +22,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import LETTER_CELL, LETTER_GLUED, census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -157,11 +156,11 @@ def test_and_the_lake_oswego_height_exceptions_it_also_found(store) -> None:
     assert found["2"].startswith("See LOC § 50.04.003.4.b.iii")
 
 
-def test_every_wilsonville_note_that_governs_a_value_is_ruled() -> None:
+def test_every_wilsonville_note_that_governs_a_value_is_ruled(qualified_rows) -> None:
     """Splitting one body into two split the ruling that covered both. The
     gate is a ratchet: nothing in the corpus may be blocked when the suite
     runs."""
     ruled = {row.quote for row in dispositions(WILSONVILLE) if row.state != "unread"}
     assert f"{WILSONVILLE}/4/4.125.txt#L377" in ruled  # 4.planning.txt L5340, cut
     assert f"{WILSONVILLE}/4/4.125.txt#L378" in ruled  # 4.planning.txt L5341
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

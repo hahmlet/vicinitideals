@@ -31,7 +31,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -237,7 +236,7 @@ def test_and_the_cell_that_points_at_them_is_read_as_a_row(store: ProvenanceStor
     assert on_the_cell == {"8", "9"}
 
 
-def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
+def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks(qualified_rows) -> None:
     """Three hundred, and fifty-five of them left unread deliberately. The
     count is the point: the layer reported clean at
     zero, at fifty-seven, at seventy-seven, at eighty-four, at eighty-nine, at
@@ -353,7 +352,7 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
         # both were read (clack-709-nhd): dismissed, neither widens past 200 ft.
         + [("zdo.706.txt", n) for n in (543, 545, 554, 573, 575)]
     )
-    rows = [r for r in qualified() if r.layer == CLACKAMAS]
+    rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and
     # every value in them fell under that table's sixteen notes. Asserted as a
     # floor rather than an equality from here: what this line is for is a

@@ -5,8 +5,8 @@ same absolute paths as 137, so a slot's stamp (the digests the answer cache
 keys on) comes out the same as the driver's or the slot is refused. Three
 things are mirrored:
 
-- ``--base``: 137's checkout without its data (the project the venv installs)
-  plus the exact package list of 137's venv (``.pool-requirements.txt``) and
+- ``--base``: the files git tracks in 137's checkout, without its data (the project the venv installs)
+  plus the exact package list of 137's venv (``.pool-requirements.txt``); nothing untracked and
   Ray's sign-in token. Once per node, and again when packages change.
 - ``--code DIR``: the code a run screens with -- the ``flats`` package of the
   worktree the bound runs from (``/root/wt/<sha>``). Every run.
@@ -96,9 +96,19 @@ def base(node: str, *, dry: bool) -> None:
         req.write_text(frozen, encoding="utf-8")
     print(f"{len(frozen.splitlines())} packages frozen from 137's venv -> {req}")
     run(["ssh", *ssh_cmd().split()[1:], f"root@{node}", f"mkdir -p {CHECKOUT}"], dry=dry)
-    run(["rsync", "-a", "--delete", "-e", ssh_cmd(),
-         "--exclude=/data/", "--exclude=/.venv/", "--exclude=/.git/", "--exclude=__pycache__/",
-         "--exclude=node_modules/", f"{CHECKOUT}/", f"root@{node}:{CHECKOUT}/"], dry=dry)
+    # Only what git tracks, plus the package list: nothing untracked or ignored on
+    # 137 (an .env, a key, a local config) ever leaves it.
+    tracked = subprocess.run(["git", "-C", str(CHECKOUT), "ls-files", "-z"],
+                             check=True, capture_output=True).stdout.decode("utf-8").split("\0")
+    listing = [f for f in tracked if f and not f.startswith("data/")] + [req.name]
+    with tempfile.NamedTemporaryFile("w", delete=False, suffix=".list", encoding="utf-8") as fh:
+        fh.write("\n".join(listing) + "\n")
+        files_from = fh.name
+    try:
+        run(["rsync", "-a", "-e", ssh_cmd(), f"--files-from={files_from}",
+             f"{CHECKOUT}/", f"root@{node}:{CHECKOUT}/"], dry=dry)
+    finally:
+        os.unlink(files_from)
     if TOKEN.exists():
         run(["ssh", *ssh_cmd().split()[1:], f"root@{node}", "mkdir -p /root/.ray && chmod 700 /root/.ray"], dry=dry)
         run(["rsync", "-a", "--chmod=F600", "-e", ssh_cmd(), str(TOKEN), f"root@{node}:/root/.ray/auth_token"], dry=dry)
