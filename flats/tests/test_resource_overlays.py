@@ -559,6 +559,21 @@ def test_portland_s_scenic_overlay_is_flagged_not_carved(quadfit_specs) -> None:
     assert held.url.endswith("/BPS_Zoning_Code_Layers/MapServer/137")
 
 
+def test_happy_valley_s_nroz_reach_is_a_100_ft_twin_never_subtracted(quadfit_specs) -> None:
+    """HV LDC 16.34.060.A.1 (FOLLOWUPS 204 item 2): only development clearly 100 ft
+    or more from the NROZ skips map verification, so a lot within 100 ft is a closer
+    look. A twin of the zone's layer, so the net-area rule still subtracts only the
+    zone itself."""
+    spec = quadfit_specs["happy_valley_nroz_reach"]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == ["happy_valley"]
+    assert spec["source"] == "happy_valley_nroz" and spec["buffer_ft"] == 100
+    assert not quadfit_specs["happy_valley_nroz"].get("buffer_ft")
+    assert "happy_valley_nroz_reach" in BY_KEY
+    text = (Path(__file__).resolve().parents[2] / "flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.060.txt").read_text(encoding="utf-8").splitlines()
+    assert "at least 100 feet from the NROZ" in text[11]
+    assert "16.34.060.txt#L7,L12" in spec["citation"]
+
+
 # --- Unincorporated Clackamas: landslides, the floodplain district and the
 # --- open space of Map 4-06 (FOLLOWUPS 204) --------------------------------
 
@@ -934,6 +949,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "west_linn_wra_wide": "",
         "west_linn_river_protection": "",
         "sandy_fsh_overlay": "",
+        "canby_significant_wetland": "",
         "pdx_flood_edge_wide": "",
         "gresham_flood_edge": "",
         "beaverton_flood_edge": "",
@@ -1766,6 +1782,71 @@ def test_a_sandy_lot_the_fsh_overlay_reaches_is_a_closer_look_and_never_green() 
     assert traced_permits_on(lot(far)) == ()
     facts = lot_from_row(lot(inside)).facts
     assert key in facts.resource_permits
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
+CANBY_WETLAND_FILE = "or/clackamas/canby/significant-wetlands-50ft.geojson"
+
+
+def test_canby_s_significant_wetlands_are_traced_off_the_city_s_sheet_and_grown_50_ft() -> None:
+    """CMC 16.140.030 (FOLLOWUPS 204 item 2): a delineation for development within
+    50 ft of a significant wetland. The adopted inventory is on file only; the city's
+    2018 sheet is traced, registered to the city limits and grown 50 ft. Never red."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "canby_significant_wetland"]
+    assert area.jurisdiction == "canby" and area.file == CANBY_WETLAND_FILE and area.red_ruling == ""
+    assert "16.140.030" in area.cite and "16.140.050(1)" in area.cite
+    doc = json.loads((AREAS_ROOT / CANBY_WETLAND_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    assert src["says"] in " ".join(store.quote(src["quote"]).split())
+    assert "2018-wetland_riparian-map.pdf" in src["map"] and "illustrative purposes only" in src["map"]
+    assert "New development or expansion of existing development" in store.quote(
+        "or/clackamas/canby/cmc.16.140.050.txt#L5"
+    )
+    feats = doc["features"]
+    assert len(feats) == 8
+    for f in feats:
+        props = f["properties"]
+        assert props["BUFFER_FT"] == 50.0 and props["EDGE_FT"] == 55.0
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+        # grown 50 ft: the reach is larger than the wetland it was drawn from
+        assert g.area > props["WETLAND_SQFT"]
+
+
+def test_a_canby_lot_near_a_significant_wetland_is_a_closer_look() -> None:
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / CANBY_WETLAND_FILE).read_text(encoding="utf-8"))
+    key = "canby_significant_wetland"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "canby")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = whole.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert key in traced_permits_on(lot(inside))
+    assert key not in traced_permits_on(lot(inside, jurisdiction="sandy"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(lot(inside)).facts
     got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert CLOSER_LOOK_RESOURCE in got.reasons

@@ -1489,7 +1489,26 @@ overlays:
     citation: "HV LDC 16.34.060 — the overlay map determines whether further environmental review is necessary; map verification required before any development permit where development falls within the NROZ boundary"
     confidence: verified
     coverage:
-      happy_valley: {grade: A, note: "city overlay-zone map, 1 multipart polygon. Under-flags: 16.34.060 sets the no-review distance at 100 ft from the NROZ and this fires on touch only, so a lot 50 ft away is missed"}
+      happy_valley: {grade: A, note: "city overlay-zone map, 1 multipart polygon (layer last edited 2025-06-23, after the city's February 2023 map update PDF, so the PDF is not traced). Touch only; happy_valley_nroz_reach below holds the 100 ft 16.34.060 leaves to the Planning Official"}
+  # FOLLOWUPS 204 item 2 (overlays-204, 2026-12-05). 16.34.060.A.1 lets
+  # development go ahead without map verification only "Where it can be
+  # clearly determined by the Planning Official that development is at least
+  # 100 feet from the NROZ and there is no impact to the Significant Resource"
+  # (16.34/16.34.060.txt#L12). Nearer than that, verification is the
+  # official's call, so a lot within 100 ft of the zone is a closer look. A
+  # twin of the same layer rather than a buffer on happy_valley_nroz, whose
+  # touched area the net-area rule subtracts (happy-valley.yaml `less:`): the
+  # reach must not be subtracted with it.
+  - key: happy_valley_nroz_reach
+    source: happy_valley_nroz
+    name: "Happy Valley Natural Resources Overlay Zone -- within 100 ft, where map verification is the Planning Official's call (HV LDC 16.34.060.A.1)"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [happy_valley]
+    citation: "HV LDC 16.34.060.A: 'If any portion of the development or alteration of the land (except those exempted by this Chapter) is located within the Natural Resources Overlay Zone boundary, then map verification is required before any development permit can be issued'; 16.34.060.A.1: 'Where it can be clearly determined by the Planning Official that development is at least 100 feet from the NROZ and there is no impact to the Significant Resource, development may be permitted without map verification'. flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.060.txt#L7,L12"
+    confidence: verified
+    coverage:
+      happy_valley: {grade: A, note: "the city's NROZ layer grown 100 ft. Over-reaches where the official would find no impact; a closer look, never a pass. overlays-204 2026-12-05"}
   - key: happy_valley_slope
     name: "Happy Valley Steep Slopes Development Overlay Zone"
     action: flag
@@ -2124,7 +2143,7 @@ overlays:
     # improvements, and other development within the adopted regulatory floodway"
     # unless a no-rise certification or a CLOMR issues. One of the five limbs of
     # this citation now rests on stored text instead of a chapter title.
-    citation: "GDC 5.0121 / Troutdale TDC 4.500 Flood Management Area (named at TDC 1.016; the section itself is not held) / FMC 19.105.070(B)(5)(a) / WVDC 425 / MCC 39.5035 — new construction prohibited; Portland floodway is a z trigger (already killed)"
+    citation: "GDC 5.0121 / Troutdale Development Code Ch 14 Flood Management (4.500 was repealed by Ord. 851 and moved there): 14.030.A.1 prohibits manmade structures within floodways, 14.045.A prohibits new construction in the floodway absent an engineer's no-rise certification (flats/provenance/docs/or/multnomah/troutdale/14.flood-management.txt#L351-L356, #L1298-L1302) / FMC 19.105.070(B)(5)(a) / WVDC 425 / MCC 39.5035 — new construction prohibited; Portland floodway is a z trigger (already killed)"
     confidence: verified
     coverage:
       portland: {grade: B, note: "NFHL 2009 FIRM"}
@@ -2137,7 +2156,7 @@ overlays:
     name: "FEMA 100-yr flood fringe (SFHA excl. floodway)"
     action: flag
     jurisdictions: all
-    citation: "fringe development stays by-right with elevation/fill standards: Gresham BFE+1 (GDC 5.0120), Troutdale TDC 4.500 Flood Management Area (not held; its freeboard is unread), MultCo BFE+1 (MCC 39.5030), Portland PCC 24.50 PICM (cost)"
+    citation: "fringe development stays by-right with elevation/fill standards: Gresham BFE+1 (GDC 5.0120), Troutdale Development Code 14.025.B.1 (uses of the underlying zone permitted subject to 14.040) and 14.040.H.1 (residential finished floor at least two feet above base flood) (flats/provenance/docs/or/multnomah/troutdale/14.flood-management.txt#L286-L290, #L928-L930), MultCo BFE+1 (MCC 39.5030), Portland PCC 24.50 PICM (cost)"
     confidence: verified
     coverage:
       portland: {grade: B, note: ""}

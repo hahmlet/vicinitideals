@@ -37,10 +37,14 @@ HISTORIC_DIR = ROOT / "flats" / "config" / "historic"
 # twenty rows, every one placed (285 -> 305 rows).
 # 2026-12-05 (cov-clack-c): Canby's page of six historical sites; the Mack House,
 # 182 S Knott St, is on no lot's situs (305 -> 311 rows).
+# 2026-12-05 (overlays-204, FOLLOWUPS 204 item 2): Hillsboro's Cultural Resource
+# Inventory layer, 87 points placed on the city's taxlot layer; five of the six
+# Warren Oak points stand in the street on no lot.
 UNMATCHED: dict[str, int] = {
     "beaverton": 3,
     "canby": 1,
     "gresham": 0,
+    "hillsboro": 5,
     "milwaukie": 0,
     "tigard": 2,
     "troutdale": 3,
@@ -48,7 +52,7 @@ UNMATCHED: dict[str, int] = {
     "washington-county": 40,
     "west-linn": 0,
     "nps-2026-11-06": 1,
-    "shpo-2026-11-06": 84,
+    "shpo-2026-11-06": 80,  # 84 -> 80 2026-12-05: four Hillsboro surveyed rows, the city list now answers
 }
 
 WASHCO_LOT = "1S123AA00100"
@@ -74,6 +78,13 @@ WASHCO_NOTE_LOT = "1N119AC04300"
 # 1N119DB03600: the Stoller Farm record's polygon reaches it, but the county's note
 # says the resource stands on 19DB TL 2500 (CDC 373-5 reaches only that structure).
 WASHCO_NOT_THE_RESOURCE_LOT = "1N119DB03600"
+# 549 NE Second Ave, Bagley (Phelps) House: Hillsboro's inventory, its point on the
+# lot whose situs it names; demolition is a Type III Major CRA.
+HILLSBORO_LOT = "1N231BC09000"
+# 1123 E Main St: one of the Warren Oak Trees' points, a tree and not a building.
+HILLSBORO_TREE_LOT = "1N231DD00700"
+# 7480 NE Imbrie Dr: the Imbrie Farmstead's point, listed at 4045 NW Cornelius Pass Rd.
+HILLSBORO_POINT_ONLY_LOT = "1N223CD01300"
 
 
 def _flat(text: str) -> str:
@@ -132,7 +143,9 @@ def test_historic_list_csvs_parse_with_expected_columns() -> None:
 def test_every_list_has_a_reading_and_every_row_loads() -> None:
     policy = hl.load_policy()
     assert {p.stem for p in HISTORIC_DIR.glob("*.csv")} == set(policy)
-    assert sum(x.list_name in policy for x in hl.load_lists()) == 311  # 305 + Canby 6 (cov-clack-c, 2026-12-05)
+    # 305 -> 311 2026-12-05: Canby 6 (cov-clack-c); 311 -> 398: Hillsboro's 87-point inventory
+    # (overlays-204); summed in the rel17 coverage pack 2026-12-05.
+    assert sum(x.list_name in policy for x in hl.load_lists()) == 398
 
 
 def test_a_list_row_with_no_lot_is_reported_not_dropped(tmp_path) -> None:
@@ -254,6 +267,7 @@ def test_only_the_codes_that_clearly_protect_read_protected() -> None:
         "west-linn": hl.PROTECTED,
         "troutdale": hl.PROTECTED,
         "tualatin": hl.PROTECTED,
+        "hillsboro": hl.PROTECTED,
         "tigard": hl.DOUBTFUL,
         "washington-county": hl.DOUBTFUL,
         "beaverton": hl.DOUBTFUL,
@@ -293,6 +307,9 @@ def test_a_taxlot_is_found_however_its_spaces_fall() -> None:
         (BEAVERTON_LOT, hl.DOUBTFUL),
         (MILWAUKIE_LOT, hl.DOUBTFUL),
         (WASHCO_NOTE_LOT, hl.DOUBTFUL),
+        (HILLSBORO_LOT, hl.PROTECTED),
+        (HILLSBORO_TREE_LOT, hl.DOUBTFUL),
+        (HILLSBORO_POINT_ONLY_LOT, hl.DOUBTFUL),
     ],
 )
 def test_the_lots_read_as_the_code_and_the_match_allow(tlid, standing) -> None:
@@ -563,6 +580,27 @@ def test_a_city_list_held_stays_the_authority() -> None:
     # And on the city's list, red, the state rule answering for what the list leaves open.
     on_list = _read(_state_row("nr-individual", "tigard", tlid="1S1E01AA  -00100"), {"tigard": {"1S1E01AA00100"}})
     assert on_list.standing == hl.PROTECTED
+
+
+def test_hillsboros_inventory_is_the_authority_there() -> None:
+    # A surveyed entry adds nothing; a National Register building the city's
+    # inventory does not carry is yellow (Steph 2026-11-06).
+    assert _read(_state_row("surveyed-eligible", "hillsboro")) is None
+    assert _read(_state_row("nr-individual", "hillsboro")).standing == hl.DOUBTFUL
+
+
+def test_hillsboros_rows_are_the_inventory_layer() -> None:
+    rows = [x for x in hl.load_lists() if x.list_name == "hillsboro"]
+    assert len(rows) == 87
+    assert len({x.listing_id for x in rows}) == 87
+    assert {x.method for x in rows} <= {"point-in-lot", "point-only", "none"}
+    not_buildings = set(hl.load_policy()["hillsboro"]["not_buildings"]["ids"])
+    assert not_buildings <= {x.listing_id for x in rows}
+    for x in rows:
+        if x.listing_id in not_buildings or x.method != "point-in-lot":
+            assert x.standing == hl.DOUBTFUL, x.said()
+        else:
+            assert x.standing == hl.PROTECTED, x.said()
 
 
 def test_troutdales_own_code_reaches_the_national_register() -> None:
