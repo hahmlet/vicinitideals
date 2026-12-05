@@ -591,13 +591,39 @@ def test_a_street_beyond_a_river_or_rail_line_is_not_frontage():
     assert [e[4] for e in r["edges"]].count("F") == 1
 
 
-def test_a_lot_on_the_wide_road_alone_stays_landlocked():
-    """The open-way test adds a missed second street; it does not give a
-    landlocked lot its first. Without 160th the lot keeps tier D (RED) --
-    recovering those lots moves them toward GREEN, a separate change."""
+def test_a_lot_on_the_wide_road_alone_fronts_it():
+    """FOLLOWUPS 201 open 2 (2026-12-05): a lot whose only street is too
+    wide for the midpoint test was tier D (RED) with the right-of-way open
+    across its line to the street. The open-way test now gives it that
+    street: the line is its front."""
     lot, (farmington, _sw_160th), neighbours = _farmington()
     west = shapely.box(-100, 0, 0, 127)
+    before = _classify_wide(lot, [farmington], [*neighbours, west], wide=False)
+    assert before["tier"] == "D" and before["edges"] == []
     r = _classify_wide(lot, [farmington], [*neighbours, west])
+    fronts = [e for e in r["edges"] if e[4] == "F"]
+    assert len(fronts) == 1 and min(fronts[0][1], fronts[0][3]) > 120
+    assert r["tier"] != "D"
+    assert r["frontage_ft"] == pytest.approx(263, abs=1)
+
+
+@pytest.mark.parametrize("kind", ["freeway", "connector", "limited"])
+def test_a_lot_on_a_wide_freeway_alone_stays_landlocked(kind):
+    """A landlocked lot is given only a plain public street: open ground to
+    a freeway's, a ramp's or a slip road's centreline leaves it tier D."""
+    from s4_edges import classify_lot
+
+    lot, (farmington, _sw_160th), neighbours = _farmington()
+    west = shapely.box(-100, 0, 0, 127)
+    sg = np.array([farmington], dtype=object)
+    lots = [lot, *neighbours, west]
+    lg = np.array(lots, dtype=object)
+    r = classify_lot(
+        lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
+        lot_tree=STRtree(lg), lot_geoms=lg, lot_private=np.array([True] * len(lots)),
+        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=np.array([False] * len(lots)),
+        way_limited=np.array([kind], dtype=object),
+    )
     assert r["tier"] == "D"
     assert r["edges"] == []
 

@@ -828,9 +828,11 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     river, rail or water. Given with the fabric, an edge the midpoint test
     misses and no alley claims is a street edge when the right-of-way is open
     across it to one of those centrelines (`_open_way`): a lot line on a road
-    too wide for the 50 ft test -- on a lot the midpoint test already put on
-    a street or alley only; a lot it found landlocked stays tier D. Not
-    given, the midpoint test alone decides, as it did until 2026-11-18.
+    too wide for the 50 ft test. On a lot the midpoint test found
+    landlocked only a plain public street counts (``street``): a freeway's,
+    a ramp's or a railroad's way leaves it tier D (FOLLOWUPS 201 open 2,
+    2026-12-05). Not given, the midpoint test alone decides, as it did until
+    2026-11-18.
 
     ``street_limited``/``street_plain`` (parallel to ``street_geoms``) and
     ``way_limited`` (parallel to ``way_geoms``) say which centrelines are a
@@ -910,18 +912,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
 
     # A road too wide for the midpoint test (FOLLOWUPS 201 item 5): an edge
     # no street or alley claimed is a street edge where the right-of-way is
-    # open across it to a public street. Only on a lot the midpoint test
-    # already put on a public way: it adds the corner's second street, the
-    # through lot's other one. A lot it found landlocked stays tier D and
-    # RED -- giving it a frontage moves it toward GREEN, which is a separate
-    # change with its own read (audit_landlocked.py), not this one.
-    if way_tree is not None and lot_tree is not None and (any(front_flags) or any(alley_flags)):
+    # open across it to a public street. On a lot the midpoint test already
+    # put on a public way it adds the corner's second street, the through
+    # lot's other one. On a lot it found landlocked (FOLLOWUPS 201 open 2,
+    # 2026-12-05) only a plain public street counts: a freeway's, a ramp's
+    # or a drive's way across the open ground leaves the lot tier D, so a
+    # lot with no street but a limited way is never given one.
+    if way_tree is not None and lot_tree is not None:
+        on_way = any(front_flags) or any(alley_flags)
         for k, ((x1, y1, x2, y2, ln, _b), dist) in enumerate(zip(edges, dists)):
             if front_flags[k] or alley_flags[k] or dist > WIDE_ROAD_RAY_FT + ln / 2:
                 continue
             got = _open_way_kind(x1, y1, x2, y2, outward, lot_tree, lot_geoms,
                                  lot_private, lot_barrier, way_tree, way_geoms,
                                  way_limited, rail_tree, rail_geoms)
+            if not on_way and got != "street":
+                continue
             front_flags[k] = got is not None
             way_kinds[k] = None if got == "street" else got
     # A midpoint street edge only a freeway or ramp made (above) is a
