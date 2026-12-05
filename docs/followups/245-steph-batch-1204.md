@@ -33,6 +33,10 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
    That's because the 2020 Transit Master Plan never actually defines "transit street". Keep bus streets held (safer,
    more YELLOW), or collectors/arterials only (the plan's own "reasonable" reading, more GREEN)?
 
+8. **Cedar Mill road width (cedar-mill-roads, rides rel17):** the Cedar Mill community plan prints a 98 ft road
+   width. Is that the width that counts, rather than the county's general road standard? It is built as yes (the plan
+   governs) until you rule.
+
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
 
