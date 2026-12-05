@@ -136,7 +136,9 @@ def test_the_figures_are_drawn_read_and_unquoted(portland, zone: str) -> None:
         "or/multnomah/portland/33.521.txt#L126-L127",
     )
     by_fact = {var.when: var for var in floor.variants}
-    assert set(by_fact) == {(f,) for f in MIN_FAR}
+    # Northwest's text-printed 1.5 rides CM2 and CM3 too (pdx-plan-measures-2).
+    nw = {("pdx_nw_min_far_cm2",)} if zone == "CM2" else {("pdx_nw_min_far_cm3",)} if zone == "CM3" else set()
+    assert set(by_fact) == {(f,) for f in MIN_FAR} | nw
     for fact in MIN_FAR:
         var = by_fact[(fact,)]
         assert float(var.value) == FIGURE[fact]

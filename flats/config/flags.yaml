@@ -3978,6 +3978,51 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-NI-BUILDING-LINE:
+    description: "Whether a CM2 or CM3 lot has a site frontage on North Interstate plan district Map 561-4 (PCC 33.561.270), where the building must stand at or near the street lot line with exterior walls at least 25 feet high"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against Map 561-4: a lot the traced frontage lots cut is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-NW-MIN-FAR-CM2:
+    description: "Whether a CM2 lot lies in the Northwest plan district (PCC 33.562.220.B.1.a), where the minimum floor area ratio is 1.5 to 1"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Northwest outline: a lot the outline cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-NW-MIN-FAR-CM3:
+    description: "Whether a CM3 lot lies within 200 feet of a Northwest plan district main street or the streetcar alignment (PCC 33.562.220.B.1.b, Map 562-7), where the minimum floor area ratio is 1.5 to 1"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Map 562-7 band: a lot the band cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-LOMBARD-SUBDISTRICT-A:
     description: "Whether the lot is in Subdistrict A of Portland's Lombard Street plan district, where on RM2 sites the main entrance of each building faces the street lot line (PCC 33.545.120.C.2)"
     kind: categorical

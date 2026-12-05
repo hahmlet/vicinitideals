@@ -111,6 +111,10 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "pdx_kenton_building_line",
         "pdx_lombard_subdistrict_a",
         "pdx_min_site_frontage_area",
+        # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
+        "pdx_ni_building_line",
+        "pdx_nw_min_far_cm2",
+        "pdx_nw_min_far_cm3",
         # Batch B: Northwest Map 562-2 (FOLLOWUPS 109, 2026-11-04).
         "pdx_nw_residential_limited",
         "pdx_plan_district_unmeasured",
