@@ -122,6 +122,17 @@ class Rule:
     #: list between, is the start of its page (Sherwood prints the next
     #: chapter's "Sections:" list above its "Chapter 16.108" line).
     lead_in: re.Pattern[str] | None = None
+    #: The first line of a web print's closing menu (Wood Village's "Your
+    #: Selections" / "What's Nearby" block, the site footer and the contents
+    #: drawer). The last section ends on the line above the first match below
+    #: its heading; the menu stays in the proof copy and in no section, like a
+    #: cover under ``front``.
+    back: re.Pattern[str] | None = None
+    #: Keep the leading spaces of a one-sentence line (a table's column
+    #: header set over its value columns: "      LR12  LR7.5"), which the
+    #: readable text otherwise trims, so the header still stands over its
+    #: columns. Letters are untouched; only the margin is kept.
+    indent: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,6 +187,8 @@ def _read_rules(path: Path) -> dict[str, Rule]:
             any_order=frozenset(body.get("any_order") or ()),
             opens=_openings(body.get("opens"), layer),
             lead_in=re.compile(body["lead_in"]) if body.get("lead_in") else None,
+            back=re.compile(body["back"]) if body.get("back") else None,
+            indent=bool(body.get("indent", False)),
         )
     return out
 
@@ -262,6 +275,13 @@ def split(lines: Sequence[str], rule: Rule, doc_id: str) -> list[Section]:
     out: list[Section] = []
     for k, (first, number) in enumerate(starts):
         last = starts[k + 1][0] - 1 if k + 1 < len(starts) else len(lines)
+        if k + 1 == len(starts) and rule.back is not None:
+            # The closing menu of a web print is not the last section's text.
+            menu = next(
+                (n for n in range(first + 1, last + 1) if rule.back.match(lines[n - 1])), None
+            )
+            if menu is not None:
+                last = menu - 1
         out.append(Section(number, first, last))
 
     opening = starts[0][0] - 1
@@ -584,6 +604,7 @@ def _cut(
             # A print with a page map is a PDF, wrapped at its margin; one
             # without is a web print, a paragraph or a cell to a line.
             margin=pages is not None,
+            indent=rule.indent,
         )
         problems = readable.prove(
             raw, text, breaks=local, furniture=rule.page_furniture, head=rule.page_head

@@ -375,6 +375,7 @@ def clean(
     words: Mapping[str, int] | None = None,
     head: re.Pattern[str] | None = None,
     margin: bool = True,
+    indent: bool = False,
 ) -> Readable:
     """``lines`` of an extraction as readable text.
 
@@ -383,6 +384,8 @@ def clean(
     the jurisdiction's section heading, which always opens a line. ``head``
     is a running header printed on a page's own first line. ``margin`` is
     False for a print that does not wrap its lines at a margin (a web print).
+    ``indent`` keeps the leading spaces of a paragraph that is one sentence --
+    a table's column header set over its columns -- instead of trimming them.
     """
     words = words or {}
     page_starts = sorted(set(breaks))
@@ -450,7 +453,12 @@ def clean(
             # somewhere to point.
             out_sources.append(tuple(sorted(src)) or ())
             continue
-        for sentence in _sentences(paragraph):
+        sentences = _sentences(paragraph)
+        if indent and len(sentences) == 1 and paragraph and paragraph[0][0].isspace():
+            # A column header: its margin is where its columns stand.
+            lead = len(paragraph) - len(_lstrip_chars(paragraph))
+            sentences = [paragraph[:lead] + sentences[0]]
+        for sentence in sentences:
             out_lines.append("".join(c for c, _ in sentence))
             out_sources.append(tuple(sorted({n for _, n in sentence if n is not None})))
     # An empty line carries no characters, so it is told its number here.
@@ -459,6 +467,13 @@ def clean(
     for line, src in zip(out_lines, out_sources):
         fixed.append((next(numbered),) if line == "" and not src else src)
     return Readable(tuple(out_lines), tuple(fixed), tuple(sorted(removed)))
+
+
+def _lstrip_chars(chars: list[_Char]) -> list[_Char]:
+    k = 0
+    while k < len(chars) and chars[k][0].isspace():
+        k += 1
+    return chars[k:]
 
 
 def _squashed(text: str) -> str:

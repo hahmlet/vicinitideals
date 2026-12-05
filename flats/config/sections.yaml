@@ -640,8 +640,31 @@ or/multnomah/wood-village:
   # titles with no text under them; they stay whole.
   heading: '^(?P<n>\d{3}\.\d{3})\s+[A-Z].*\.\s*$'
   uncut: ['400', '410', '420']
+  # Below the section's last history note ("(Ord. 2-2022 § 1 (Att. A))") the
+  # page prints the site's closing menu: "Your Selections", "What's Nearby",
+  # the breadcrumbs, the publisher's currency note and disclaimer, the footer
+  # and the contents drawer -- 54 to 58 lines on every page, none of it code.
+  # It stays in the proof copy and in no section (2026-12-05).
+  back: '^Your Selections\s*$'
+  # Five tables print their column header indented over the value columns
+  # ("      LR12  LR7.5"); keep that margin so the header stands over them.
+  indent: true
   # The menu and breadcrumbs above the heading are page furniture, not code.
   front: ['210.310', '210.320', '210.330', '210.340', '210.350', '210.375', '220.310', '220.320', '220.330', '220.340', '220.350', '220.355', '230.200', '230.310', '230.315', '230.330', '230.335', '230.390', '235.200', '235.300', '235.310', '235.320', '235.330', '235.340', '235.390', '235.410', '235.420', '235.430', '235.440', '235.450', '235.455', '235.465', '235.470', '240.200', '250.200', '260.200', '260.210', '350.030.general-regulations', '350.045.required-spaces', '350.050', '350.055.one-and-two-unit', '350.065.all-other-uses', '390.020.applicability', '410.010', '410.020', '410.030', '410.040', '410.050', '410.060', '410.070', '410.080', '410.090', '410.095', '420.010', '420.020', '420.030', '420.040', '420.050', '710.100', '720.030.definitions', '730.010', '730.020', '730.030', '730.040', '730.050', '730.060', '730.070', '730.080', '730.090', '730.100', '730.110', '730.120', '730.130']
+
+or/metro:
+  # Metro Code 3.08 (Regional Transportation Functional Plan), PDF print:
+  # "3.08.110   Street System Design" at the margin, wide spaces, a capital.
+  # Printed twice -- in the chapter's contents list and over the text. A
+  # reference wrapped to the start of a line ("3.08.210   and performance
+  # targets") has a lower-case word after the spaces and does not cut.
+  # The two chapter-title notes (marks 1 and 2) were read and dismissed
+  # 2026-12-05 (flats/config/footnotes/or/metro.yaml), so the cut no longer
+  # drops an unread note.
+  heading: '^(?P<n>3\.08\.\d{3})\s{2,}[A-Z]'
+  # The cover and the contents list above the first heading ("CHAPTER 3.08",
+  # the title, "SECTIONS", "TITLE 1:").
+  front: [metro-code.3.08]
 
 or:
   # State law. The statutes' later sections open after five U+FFFD marks (a

@@ -141,29 +141,6 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   the base-zone standards (420.030), a procedure with no number; 425 is the FEMA carve and 430 the
   water quality layers quadfit already holds.'
 readings:
-  "350.065.all-other-uses.txt#350.065":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are D(2)(b), only 50% of stalls
-      need standard size; D(4), 2 ft of a stall may be landscaped; the compact, disabled and
-      angled rows of Table 350-3; and E(1)(b), trees per four stalls in lots over 10 spaces. The
-      earlier ruling stands: the 90-degree standard 9x19 stall with 12/24 aisles is held, the rest
-      loosen or do not reach a 4-stall court, and the disabled row never fires for a two-storey
-      pod (wood-village.yaml#L947-L961;
-      or/multnomah/wood-village/350/350.065.txt#L45,L68). Earlier (missed/duplicate):
-      Every statement here is either already held or already refused on the record, which is what
-      makes this a bookkeeping card rather than an alarm. Table 350-3's ninety-degree standard row
-      is the one this file encodes -- nine feet wide, nineteen deep, twelve-foot one-way and
-      twenty-four-foot two-way aisles -- and the uncited rows are the compact, disabled and angled
-      alternatives, deliberately not taken: 350.065(D)(2)(b) requires only half the required
-      spaces to meet the standard dimensions, so a court drawn to the standard stall everywhere is
-      the strict branch and fits wherever the mixed court fits. Table 350-2's third row, the
-      parking-area setback against an LR or MR lot line, already carries a NOT ENCODED comment in
-      this file with its own reasoning and its own citation to these exact lines. The interior
-      landscaping options are for surface parking areas of more than ten spaces and the pod has
-      four, which is also already recorded.
-    fingerprint: 0fe832aaf58cb7cf
   "230.310.txt#230.310":
     queue: missed
     outcome: not_here
@@ -195,27 +172,22 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card, NC zone design standards. The new lines are
-      the R5/R6 ground-floor windows and residential ground-floor options, R7 weather protection,
-      R8 utility screening, R13 light spacing and the Table 230-6 point-menu options (P2
-      recreation area, P3 floor height, P5 mural, P7 water feature, P17 wood). The earlier ruling
-      stands: NC holds quadplex_allowed false, because residential is allowed only as part of
-      mixed use, so nothing here can move a colour (wood-village.yaml#L1279-L1280;
-      or/multnomah/wood-village/230/230.390.txt#L23). Earlier (chapter/nothing_here): Neighborhood
-      Commercial zone design standards, and the sixteen measuring lines on this card are almost
-      all inside Table 230-6, which names itself: "Menu of Options for Additional Requirements",
-      with a point value printed against each option. That is the design-menu shape -- the
-      applicant buys points however is cheapest -- and the options this card surfaced are exactly
-      the ones that would have looked binding out of context: an 800 square foot plaza at 3
-      points, an 800 square foot outdoor recreation area with a minimum dimension of 20 by 20 at 1
-      point, a 15-foot ground floor at 2 points, a mural of at least 60 square feet, a water
-      feature of at least 25. None of them is required of anybody. The ground-floor window
-      standards above the table are facade treatments, and the five-foot setback and 25 percent
-      glazing they ask of ground-floor dwelling units apply to a residential ground floor in a
-      commercial building. Worth noting the zone as well: NC holds quadplex_allowed false at base
-      in this layer, with a conditional-use relief carrying the true, so even a binding standard
-      here would be reaching a lot the screen does not grade green on its own.
-    fingerprint: c5ba6568169a453e
+      RE-READ (2026-12-05, library-242a-fix): the card grew when the cut moved it; all 17 lines
+      read again in the section file
+      (or/multnomah/wood-village/230/230.390.txt#L82-L102,L108,L117,L158,L197-L207,L217,L231,L273).
+      They are the NC design standards: the ground-floor window rule for street-facing walls
+      within 20 ft of a street lot line or plaza, and its options for a residential ground floor
+      (a 5 ft landscaped setback with 25 percent windows, a finished floor 2 ft above the
+      sidewalk, or 25 percent windows); weather protection 9 ft clear; utilities 20 ft from street
+      lot lines; light fixtures no more than 30 ft apart; and the Table 230-6 point-menu options
+      (seating per 100 sq ft, a 100 sq ft play structure, up to 20 percent L1 planting, a 15 ft
+      commercial or 12 ft residential ground floor, a 60 sq ft mural, a 25 sq ft water feature,
+      FSC wood). Every one is written for a building in the NC zone, and NC holds quadplex_allowed
+      false: Household Living is conditional use and residential is allowed only within a
+      mixed-use development (or/multnomah/wood-village/230/230.200.txt#L27-L30,L72-L73). No line
+      can make an NC lot GREEN or move a colour, so nothing is encoded. The earlier rulings
+      (2026-12-04 and before, chapter/nothing_here) said the same.
+    fingerprint: 6a3d6e8b21517164
   "350.055.txt#350.055":
     queue: nofield
     outcome: other_building
@@ -404,27 +376,6 @@ readings:
       of another marijuana facility. A use this building does not contain, and a separation
       measured between two establishments rather than a dimension of a lot.
     fingerprint: e4f35120982d707e
-  "350.045.required-spaces.txt#350.045":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are the joint-use parking
-      reduction, the non-residential rows of Table 350-1A (restaurants through daycare) and the 22
-      ft on-street credit length. The earlier ruling (other_building) stands: the pod owes the
-      Household Living row, and joint use and the on-street credit only lower the count
-      (or/multnomah/wood-village/350.045.required-spaces.txt#L97,L68,L136-L142). Earlier
-      (nofield/other_building): The required-spaces table for every category except the
-      residential one: retail at one per 300 square feet, restaurants at 8 per thousand,
-      drive-thrus at 9.9, sports clubs at 4.3, offices at one per 400, vehicle repair at one per
-      750, manufacturing at one per 625, schools at 0.2 per student, a religious institution at
-      half a space per seat, a medical centre and a daycare at one per 300. What the pod owes is
-      on the residential rows of the same table and is encoded in this layer as
-      parking_min_per_unit. One line does reach a residential site -- an on-street space may count
-      if it is at least twenty-two feet long, in a location where on-street parking is allowed and
-      clear of a sight-distance area -- and it LOOSENS, handing a required stall to the street;
-      the conservative default declines that throughout this corpus, for the plain reason that a
-      lot whose parking is in the street has not fitted a pod.
-    fingerprint: a34fab0272259fd0
   "210.340.txt#210.340":
     queue: chapter
     outcome: nothing_here
@@ -525,6 +476,50 @@ readings:
       on the held 16 ft ground-floor height, so no colour moves (wood-village/235.450.txt#L76;
       wood-village.yaml#L1546,L1689-L1695).
     fingerprint: a9a60d8d5fb03493
+  "350.065.txt#350.065":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      RE-READ (2026-12-05, library-242a-fix): the card under its section-file name; it shows 12 of
+      the lines the earlier card showed and none new
+      (or/multnomah/wood-village/350/350.065.txt#L45,L57-L66,L70). D(2)(b) lets half the required
+      stalls be smaller than the standard size, and the other lines are the compact, disabled and
+      angled (0, 30, 45, 60 degree) rows of Table 350-3 and its 90-degree disabled row. The
+      90-degree standard row, 9 ft by 19 ft with 12 ft one-way and 24 ft two-way aisles, is the
+      one this layer encodes (#L68); a court drawn to the standard stall everywhere is the strict
+      branch and fits wherever a mixed or angled court fits, and the disabled row does not fire
+      for a two-storey pod with no required accessible stall. Same ruling as before
+      (missed/duplicate), filed under 350.065.all-other-uses.txt#350.065 until this cut.
+    fingerprint: 3e02d8cafd661c89
+  "350.045.txt#350.045":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      RE-READ (2026-12-05, library-242a-fix): the card under its section-file name; it shows 14 of
+      the lines the earlier card showed and none new
+      (or/multnomah/wood-village/350/350.045.txt#L55-L86,L103). The lines are the non-residential
+      rows of Table 350-1A -- restaurants 8 per 1,000 sq ft, sports clubs 4.3, drive-thru
+      restaurants 9.9, theatres 1 per 4 seats, office 1 per 400, quick vehicle servicing 1 per
+      500, vehicle repair 1 per 750, commercial recreation 4.3, manufacturing 1 per 625, wholesale
+      1 per 750, community service 1 per 400, medical centre and daycare 1 per 300 -- and the 22
+      ft length of an on-street credit space. The pod owes the Household Living row, "1 - 4 units,
+      1 per unit" (350/350.045.txt#L47-L48,L50), encoded as parking_min_per_unit. Joint-use
+      parking (#L17-L19) and the on-street credit (#L97-L103) only lower the count, which the
+      conservative default declines. Same ruling as before (nofield/other_building), filed under
+      350.045.required-spaces.txt#350.045 until this cut.
+    fingerprint: 4769a1cab605d8b3
+  "210.320.txt#210.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      READ (2026-12-05, library-242a-fix): Table 210-3 note (3), "For cottage housing the rear
+      setback and street side setback is ten (10) feet"
+      (or/multnomah/wood-village/210/210.320.txt#L36). Cottage housing is a cluster of small
+      detached dwellings around common open space (WVDC 220.400); a four-unit attached townhome is
+      not one, so the 10 ft does not reach the pod. The footnote ledger dismisses the same note
+      for the same reason (flats/config/footnotes/or/multnomah/wood-village.yaml, digest
+      6a2f01a842eb).
+    fingerprint: 83942b434890c520
 definitions:
   # Captured 2026-08-31, and the reason it was not captured before is that
   # nothing here could see it: WVDC 720.030 was fetched for the parking

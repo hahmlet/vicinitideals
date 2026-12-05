@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from flats.encode.recut import Before, _move_citations
+from flats.encode.recut import Before, _carry_readings, _move_citations, _reissue, snapshot
 from flats.provenance import pages as page_map
 from flats.provenance.sections import Rule, held, write
 from flats.provenance.store import ProvenanceStore
@@ -173,3 +173,19 @@ def test_a_file_the_recut_left_alone_keeps_its_citations_and_a_blank_stays_insid
     assert {(a, b) for _, a, b in moved} == {(f"{S100}#L1-L4", f"{S100}#L1-L3")}
     text = rules.read_text(encoding="utf-8")
     assert f'b: "{s200}#L1,L3"' in text and f'c: "{s200}#L1-L3"' in text
+
+
+def test_a_layer_with_no_jurisdiction_file_is_cut_with_no_cards(tmp_path) -> None:
+    """Metro's code (or/metro, 2026-12-05) is held and cut, but no place is
+    screened on it: there is no jurisdiction file, so no reading cards and no
+    signed values of its own. The snapshot and the carry say so instead of
+    failing on the missing layer; its citations live in other layers' files."""
+    store = ProvenanceStore(tmp_path / "docs")
+    store.save(f"{LAYER}/40.res.txt", url="https://example.test/code.pdf",
+               text="\n".join(CHAPTER) + "\n", retrieved=date(2026, 10, 23))
+    write(store, RULE)
+    before = snapshot(store, LAYER, KNOWN)
+    assert before.cards == {} and before.signed == {}
+    assert S100 in before.text
+    assert _carry_readings(store, before, LAYER, write_files=False, known=KNOWN) == ([], [])
+    assert _reissue(before, LAYER) == []
