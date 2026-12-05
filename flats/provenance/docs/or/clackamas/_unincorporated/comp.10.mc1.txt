@@ -1,0 +1,159 @@
+I
+Standard Arterial Segment
+2.4 m
+3.0 m
+3.7 m
+3.7 m
+4.3 m
+3.7 m
+1.8 m
+3.0 m
+2.4 m
+1.5 m
+1.5 m
+1.8 m
+3.7 m
+(8')
+(10')
+(12')
+(12')
+(14')
+(12')
+(6')
+(10')
+(8')
+(5')
+(5')
+(6')
+(12')
+UTILITY
+LANDSCAPED
+UTILITY
+SIDEWALK
+LANDSCAPED
+BIKE
+TRAVEL LANE
+TRAVEL LANE
+CENTER TURN
+TRAVEL LANE
+TRAVEL LANE
+BIKE
+SIDEWALK
+EASEMENT
+BUFFER & CURB
+BUFFER & CURB
+EASEMENT
+LANE
+LANE
+36.6 m
+(120')
+RIGHT OF WAY
+II
+Topographically Constrained
+Segment
+2.4 m
+3.7 m
+3.7 m
+4.3 m
+3.7 m
+1.8 m
+2.4 m
+1.5 m
+3.0 m
+3.0 m
+1.5 m
+1.8 m
+3.7 m
+(8')
+(12')
+(12')
+(14')
+(12')
+(6')
+(8')
+(5')
+(10')
+(10')
+(5')
+(6')
+(12')
+UTILITY
+UTILITY
+SLOPE
+SLOPE
+SIDEWALK
+BIKE
+TRAVEL LANE
+TRAVEL LANE
+CENTER TURN
+TRAVEL LANE
+TRAVEL LANE
+BIKE
+SIDEWALK
+EASEMENT
+EASEMENT
+& CURB
+LANE
+LANE
+& CURB
+36.6 m
+(120')
+RIGHT OF WAY
+III
+Standard Intersection w/ o R.T. Lane
+2.4 m
+3.0 m
+3.7 m
+3.7 m
+4.3 m
+3.7 m
+1.8 m
+3.0 m
+2.4 m
+1.5 m
+1.5 m
+1.8 m
+3.7 m
+(8')
+(10')
+(12')
+(12')
+(14')
+(12')
+(6')
+(10')
+(8')
+(5')
+(6')
+(6')
+(12')
+UTILITY
+LANDSCAPED
+UTILITY
+SIDEWALK
+LANDSCAPED
+BIKE
+TRAVEL LANE
+TRAVEL LANE
+LEFT TURN LANE
+TRAVEL LANE
+TRAVEL LANE
+BIKE
+SIDEWALK
+EASEMENT
+BUFFER & CURB
+BUFFER & CURB
+EASEMENT
+LANE
+LANE
+36.6 m
+(120')
+RIGHT OF WAY
+CLACKAMAS COUNTY
+McLoughlin Corridor Design Plan
+COMPREHENSIVE PLAN
+Street Cross Sections
+I
+CROSS SECTION LOCATION (See Map X-MC-2)
+FIGURE X-MC-1
+FIGURE 10-MC-1

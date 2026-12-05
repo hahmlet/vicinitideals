@@ -229,6 +229,7 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_other_ft": "right-of-way to centerline, other streets",
     "row_to_centerline_every_street_width_ft": "right-of-way width every street takes",
     "row_to_centerline_every_street_width_by_class": "right-of-way width every street takes, by class",
+    "row_to_centerline_county_facility_width_ft": "right-of-way width of a county road in the city",
     "row_to_centerline_class_by": "street classes for right-of-way, whose plan",
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
@@ -507,6 +508,21 @@ _F: tuple[FieldDef, ...] = (
         "the city's modal maps (flats/geom/dedication.py WIDTH_ROWS). A line "
         "whose class is unread, or that the code sends elsewhere (a downtown "
         "zone), keeps row_to_centerline_every_street_width_ft. "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_county_facility_width_ft",
+        "length_ft",
+        "The WHOLE right-of-way width a county road inside the city is "
+        "dedicated to, where the code sends the county's streets to the "
+        "county's standards: Milwaukie MMC 19.708.1.D.1, \"County facilities "
+        "must be designed consistent with County standards\" -- the county's "
+        "widest class row, Comprehensive Plan Figure 5-1b's minor arterial "
+        "122 ft. Held as printed; half of it is a distance a street line the "
+        "city's county-roads map puts on a county road (or cannot read) "
+        "reaches at the least (flats/geom/dedication.py "
+        "COUNTY_FACILITY_MAPS). "
         + _ROW_TO_CENTERLINE,
         False,
     ),
@@ -2846,6 +2862,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_other_ft",
         "row_to_centerline_every_street_width_ft",
         "row_to_centerline_every_street_width_by_class",
+        "row_to_centerline_county_facility_width_ft",
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",

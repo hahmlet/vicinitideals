@@ -697,6 +697,17 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     "street_route_milwaukie_bike": ClassSpec(
         field="Classification", local=frozenset(), other=frozenset(), access=False, every_line=0,
     ),
+    # MMC 19.708.1.D.1: "County facilities must be designed consistent with
+    # County standards" (FOLLOWUPS 229 leftover, 2026-12-05). The city's TSP
+    # roadway map read a third way: only the lines it marks JURISDIC COUNTY
+    # (Harmony, Johnson Creek, Lake in part, Linwood, Oatfield, River and
+    # Rusk roads), each a "route" the county's width rides
+    # (flats/geom/dedication.py COUNTY_FACILITY_MAPS). JOINT lines (local
+    # streets at the Portland line) and STATE lines are not the county's.
+    "street_route_milwaukie_county": ClassSpec(
+        field="JURISDIC", local=frozenset(), other=frozenset(), access=False, every_line=0,
+        dataset="street_class_milwaukie", keep={"JURISDIC": frozenset({"COUNTY"})},
+    ),
 }
 
 

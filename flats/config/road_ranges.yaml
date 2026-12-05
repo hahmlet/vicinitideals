@@ -115,6 +115,15 @@ road_range:
       low: 30
       cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Transit Route 30'-89'
       quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L129"
+    # A county facility (19.708.1.D.1, County standards): the county's minor
+    # arterial range, as the unincorporated layer holds it (FOLLOWUPS 229
+    # leftover, 2026-12-05).
+    - field: row_to_centerline_county_facility_width_ft
+      high: 122
+      low: 70
+      cite: Clackamas County Comprehensive Plan Figure 5-1b, Minor Arterial, "ROW 70' - 122'" (policy 5.R.2), by Milwaukie MMC 19.708.1.D.1
+      url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
+      drawn: true
   or/clackamas/wilsonville:
     - field: row_to_centerline_every_street_width_by_class
       row: Major Arterial
