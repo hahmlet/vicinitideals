@@ -13,8 +13,8 @@ Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
 
 | Machine | Address | CPUs lent | Role | Status |
 |---|---|---|---|---|
-| 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | Ray not installed yet (waits for a quiet 137) |
-| pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | Debian 12 in WSL2 (mirrored network), venv matches 137, not joined yet |
+| 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | head up (systemd flats-pool), lends 14 |
+| pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | joined; proof SAME 600/600 (2026-12-05) |
 | micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
 | Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
 
@@ -105,5 +105,8 @@ The fire roads file is built by the run and sent with the work; nothing else is.
 - **Symlinked inputs.** `SRC*` dirs are symlinks into older snapshots;
   `sync.py` mirrors the links and every target at the same paths, so the input
   digests (name, size, mtime, path) match.
+- **Never `node.sh mode` on 137 (the head) during a bound.** It restarts the head:
+  the driver loses the pool and every machine drops out (they rejoin by themselves
+  in under a minute). `mode` on a helper machine is safe at any time.
 - **AVX-512** (Steph's PC): numpy may take a different maths path than 137's chip;
   that machine needs `NPY_DISABLE_CPU_FEATURES` and its own proof.
