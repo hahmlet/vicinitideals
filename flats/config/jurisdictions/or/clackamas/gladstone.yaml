@@ -959,23 +959,13 @@ crossrefs:
   # -- that the state cap on middle-housing parking disposed of the reference -- is an argument
   # about how many spaces and it answered nothing the geometry asks. The reading that replaced it
   # is in `defaults`, beside the numbers it produced.
-  "17.80":
-    outcome: procedure
-    note: >-
-      Design Review, named in the opening sentence of both 17.48.030 and 17.48.040. It is the
-      process a development goes through, not a dimension it has to meet, and the reading of which
-      developments those sections reach is recorded in `defaults` rather than settled by fetching a
-      procedure chapter. Nothing in 17.80 could add a number to a stall.
-  "17.80.090":
-    outcome: procedure
-    note: >-
-      Minor exception, the other half of 17.48.030(2)(e) and the only binding reference the parking
-      chapter opened: an exception to a minimum or maximum parking ratio of 25 percent or less is
-      granted through it, anything larger through the variance chapter. It stands beside the
-      parking minimum and maximum because it can move both, and it moves them for an applicant who
-      asks -- which is a thing a person does at a counter, not a thing a parcel is. A screen that
-      granted itself exceptions would be reporting what could be argued for rather than what the
-      code says.
+  # Rulings on "17.80" and "17.80.090" (procedure, unfetched) stood here until
+  # 2026-12-05, when lane holds-reading fetched Chapter 17.80 whole to cite
+  # 17.80.021(1)(a): "Single-household dwellings, middle housing, and their
+  # allowed accessory uses" are excepted from design review
+  # (17.80.design-review.txt#L63-L73). What they said still holds: design
+  # review is a process, and the 17.80.090 minor exception to a parking ratio
+  # is a thing an applicant asks for, which a screen does not grant itself.
   "17.52.060":
     outcome: procedure
     note: >-

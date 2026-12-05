@@ -286,7 +286,14 @@ pytestmark = pytest.mark.unit
 # 12.50/12.50.210.txt#L21-L25,L50-L51).
 # 2026-12-05 coverage pack (rel17): hunts' stated -1, cov-wash's stated +4 and glad-sight's
 # numeric +2 combined (487 + 4 = 491 stated; 290 + 2 = 292 numeric).
-EXPECTED = {"stated": 491, "numeric": 292, "marker": 0, "dash": 2, "silent": 8}
+# 8 -> 22 silent on 2026-12-05 (flats/holds-reading, coverage wave 2): Oregon City R-10, R-8,
+# R-6, R-5, R-3.5 and West Linn R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1
+# parking_lot_line_buffer_ft exempt: true. Each quotes OAR 660-046-0220(2)(e)(E) (a Large City
+# applies the house's parking landscaping standards to a quadplex, or/660/660-046-0220.txt#L79-L80)
+# and sends the reader through `via` to the city text that spares the house the strip. The state
+# sentence states no exemption in words, so the rows sit on the open list for review, which is
+# where a two-part reading belongs (coordinator call 2026-12-05-oar-strip-same-as-house).
+EXPECTED = {"stated": 491, "numeric": 292, "marker": 0, "dash": 2, "silent": 22}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

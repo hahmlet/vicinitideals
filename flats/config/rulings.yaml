@@ -6253,3 +6253,33 @@
   effect: parking_lot_line_buffer_binds true in MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC.
   source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2)
   encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
+
+- id: 2026-12-05-historic-own-register-places
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Where a place's own register is held whole, or its code only postpones
+    demolition, does a state-surveyed-only entry still hold a lot yellow
+    (HISTORIC-LISTING-UNSETTLED)? Places read: Oregon City, Clackamas County
+    unincorporated, Washington County unincorporated, Fairview.
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No, by analogy to
+    2026-11-06-historic-surveyed-yellow (the city's list outranks the state
+    survey) and 2026-10-14-protected-historic-red. A register held whole is the
+    authority: a surveyed-only entry adds nothing, and a National Register
+    building it does not carry stays RED (OAR 660-023-0200(8)). Oregon City's
+    Historic Designations map (623 rows, OCMC 17.40.030 B) is the register and
+    its board may deny a demolition (17.40.060 E): RED. Clackamas County's
+    historic zoning (ZDO 707.02) is its register. Washington County's Overlay
+    records are protected (CDC 373-6.9 findings; the owner exemption reaches
+    only the owner at designation) and RED; its inventory-only records raise
+    nothing; records its own notes doubt stay yellow. Fairview's board may only
+    postpone a demolition 120 days (FMC 18), so a listing gives no flag.
+  effect: >-
+    flats/config/historic/protection.yaml lists.oregon-city and
+    lists.washington-county readings; state.places own_list for oregon-city,
+    clackamas-unincorporated and washington-unincorporated; reading none for
+    fairview. Gladstone, Milwaukie and Beaverton stay yellow (no list held).
+  source: coordinator call 2026-12-05 (lane holds-reading, sub-lane holds-hist, coverage wave 2)
+  encoded_in: [flats/config/historic/protection.yaml, flats/geom/historic_lists.py]
