@@ -177,6 +177,7 @@ the full one.)
 ## 3. Copilot queue -- low priority, not time-sensitive
 
 ## 4. Someday (Steph 2026-11-29) -- almost never done
+247D. [Claude] [scan: YES if merged] **Re-stand the drawn pod for frontage/door holds (flats/holds-drawn bfd961e11, NOT packed)** -- coordinator call 12-05: replay lifted 0 of 75 held lots (95% bound ~40 of ~1,050) and doubles screen time on held lots; wall openings (499) ruled out (no drawing or no fit). Merge only if a wide-lot sample shows lifts. Hand-off ../vicinitideals-worktrees/holds-drawn.handoff.md.
 247P. [Claude] [scan: YES -- Y->R only] **Portland RM1-RM4/RX beyond the front maximum: does "the pod has no porch" make them RED?** -- holds-pdx 2e0f5e670: the code lets a porch count toward the front max; misses stay YELLOW today.
 247U. [Claude] [scan: NO -- wording only] **Name the small town on OUTSIDE-UGB county lots** -- unscreened-colours 8aecf6031 words small-town-UGB county land and rural land in one sentence (both RED); a per-lot town name needs the state UGB map in the acquire step.
 221F-C. [Claude] [scan: NO -- below the yellow line] **DENSITY-MIN flag drops off some red->yellow lots' shown rows** -- left from 221 (221 F-A/F-B, 225 encoded 1ffb1ebab, a2a56654d, 93c340947); likely the density area takes off the plan's own drive, which moves with the building; needs one lot run on 137.
