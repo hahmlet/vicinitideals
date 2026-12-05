@@ -55,6 +55,9 @@ FACTS = (GLENDOVEER, HOLD)
 #: The Gateway and East Corridor minimum-FAR map areas (pd2c, 2026-11-04),
 #: read off Maps 526-3 and 521-3; see test_portland_plan_districts_4.
 MIN_FAR = ("pdx_gateway_min_far", "pdx_east_corridor_min_far_half", "pdx_east_corridor_min_far_one")
+#: Northwest 33.562.220.B: the 1.5 figure is printed in the text (quoted), and
+#: only the area is drawn (pdx-plan-measures-2, 2026-12-05).
+NW_MIN_FAR = ("pdx_nw_min_far_cm2", "pdx_nw_min_far_cm3")
 FILES = {
     GLENDOVEER: "or/multnomah/portland/glendoveer-lr75.geojson",
     HOLD: "or/multnomah/portland/plan-district-unmeasured-lots.geojson",
@@ -108,6 +111,9 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
         "pdx_min_site_frontage_area",
         # Kenton Map 538-4 (FOLLOWUPS 185, 2026-11-13), test_portland_kenton_538.
         "pdx_kenton_building_line",
+        # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
+        *NW_MIN_FAR,
+        "pdx_ni_building_line",
     }
     for fact in FACTS:
         assert by_fact[fact].file == FILES[fact]
@@ -130,7 +136,11 @@ def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None
         # is a drawn variant (pd2c, 2026-11-04).
         floor = zone.values.get("min_far")
         assert floor is None or (
-            floor.exempt and all(v.prov.drawn and not v.prov.quote for v in floor.variants)
+            floor.exempt
+            and all(
+                (v.prov.drawn and not v.prov.quote) or (v.when[0] in NW_MIN_FAR and v.prov.quote)
+                for v in floor.variants
+            )
         ), name
         held = [c for v in zone.values.values() for var in v.variants for c in var.when]
         if name != "R7":
