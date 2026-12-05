@@ -68,6 +68,12 @@ FYI, from lanes overlays-204 (3913afcad) and flag-shape (beb8ea152), 12-05, appl
 - Flag lots whose shape can't be settled (6 G/Y, ~540 R in Hillsboro/Milwaukie/WashCo): screened both ways, worse
   answer kept (no false GREEN), not held yellow like Portland.
 
+FYI, coordinator calls 12-05 (cov-clack-c cf18fa978, street-class-maps): Estacada Currin Creek 70 ft rule measured
+from the mapped centre line widened to a 95 ft closer-look band (as county streams); Canby landmarks from the city's
+Historical Sites page (5 lots RED); Hillsboro street-class map from a university-hosted copy, busier of it and the
+county map; Canby county roads take the stricter of city and county spacing. Wilsonville planned streets are being
+traced (lane wilsonville-future-streets) rather than left as a gap.
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
