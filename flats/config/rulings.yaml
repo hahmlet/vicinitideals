@@ -1076,6 +1076,42 @@
     lots stay YELLOW. Build: FOLLOWUPS 140.
   source: Steph 2026-11-01 (chat), docs/followups/140-johnson-creek-trees.md
 
+- id: 2026-12-05-outside-ugb-red
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Lots outside the urban growth boundary are never screened and showed
+    YELLOW only for that (62,822 lots in run 142, FOLLOWUPS 247). What do
+    they read?
+  ruling: >-
+    "I believe lots outside the UGB should just be red with a flag for
+    outside UGB, period. A lot of the state requirement and affordability and
+    middle housing benefits we're relying on, I believe, typically won't
+    apply to properties outside the UGB. Lake Oswego should just be red with
+    a flag for the reason the 6 small cities we should leave as yellow with a
+    flag for why."
+  effect: >-
+    A lot outside the growth boundary is RED with the OUTSIDE-UGB flag and
+    the outside_ugb bind, whatever its city, zone or measurement: no further
+    screening, and a measured lot's measurement is set aside. The boundary
+    beats city limits: a lot inside a Metro city whose point lies outside
+    Metro's boundary is RED too. The cities outside the Metro district (Banks,
+    Barlow, Canby, Estacada, Gaston, Molalla, North Plains, Sandy) keep their
+    own boundaries, which the Metro layer does not draw, so their city lots
+    are never called outside on its word. Cited to ORS 197A.420(4)(a)(B)
+    (or/clackamas/johnson-city/ors.197a.420.txt#L84). Applied by the assign
+    stage from the lot table's inside_ugb (and by normalize's gate at the
+    next lot table). Coordinator call 12-05: small-town UGB county land
+    worded separately, still RED -- county land outside Canby, Sandy, Molalla
+    or Estacada's city limits but inside that town's own growth boundary is
+    not reached by ORS 197A.420(2), which binds a county only within the
+    Metro district (ors.197a.420.txt#L63). No small-town boundary map is
+    held, so the OUTSIDE-UGB words name both cases in one generic sentence
+    rather than per lot.
+  source: Steph 2026-12-05 (chat)
+  encoded_in: [flats/config/unscreened.yaml, flats/ingest/unscreened.py, flats/ingest/assign.py, flats/ingest/normalize.py, flats/config/flags.yaml]
+
 # ---------------------------------------------------------------------------
 # County and city
 # ---------------------------------------------------------------------------
@@ -1098,6 +1134,61 @@
     (docs/HUMAN_TODO.md item 16).
   source: Lot Analysis/quadfit/config/rules.yaml (memory project_flats_lake_oswego_switched_off.md)
   encoded_in: [flats/config/jurisdictions/or/clackamas/lake-oswego.yaml]
+
+- id: 2026-12-05-lake-oswego-red
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    city: lake-oswego
+  question: >-
+    Lake Oswego is switched off (2026-07-24-lake-oswego-excluded) and its
+    lots showed YELLOW only because nothing screened them (about 13,410 lots
+    in run 142). What do they read?
+  ruling: >-
+    "I believe lots outside the UGB should just be red with a flag for
+    outside UGB, period. A lot of the state requirement and affordability and
+    middle housing benefits we're relying on, I believe, typically won't
+    apply to properties outside the UGB. Lake Oswego should just be red with
+    a flag for the reason the 6 small cities we should leave as yellow with a
+    flag for why."
+  effect: >-
+    Every lot whose zoning is Lake Oswego's (in all three counties, and a
+    pocket carried on Lake Oswego's zoning) is RED with the
+    LAKE-OSWEGO-SWITCHED-OFF flag and the jurisdiction_off bind, the flag
+    giving the 2026-07-24 reason in words: the Mountain Park planned
+    development's covenants, design review and litigation risk. The city
+    stays eligible false. The other switched-off cities (Maywood Park,
+    Rivergrove, Johnson City) are not named in the ruling and stay YELLOW,
+    each with its reason on the JURISDICTION-OFF flag.
+  source: Steph 2026-12-05 (chat)
+  encoded_in: [flats/config/unscreened.yaml, flats/ingest/assign.py, flats/config/flags.yaml]
+
+- id: 2026-12-05-small-cities-yellow
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Six cities have no rules file (Forest Grove, Molalla, North Plains,
+    Banks, Gaston, Barlow; about 13,423 lots in run 142). What do they read?
+  ruling: >-
+    "I believe lots outside the UGB should just be red with a flag for
+    outside UGB, period. A lot of the state requirement and affordability and
+    middle housing benefits we're relying on, I believe, typically won't
+    apply to properties outside the UGB. Lake Oswego should just be red with
+    a flag for the reason the 6 small cities we should leave as yellow with a
+    flag for why."
+  effect: >-
+    Their lots stay YELLOW, each with a flag saying why it is not encoded:
+    CITY-CODE-NOT-HELD for Forest Grove and Molalla (code chapters wait on a
+    person saving them, HUMAN_TODO 28 and 29); CITY-FOURPLEX-NOT-REQUIRED for
+    North Plains, Banks and Gaston (outside Metro and under 25,000 people,
+    HUMAN_TODO 25D, ORS 197A.420(3)) and for Barlow (coordinator call by the
+    same rule: 133 people at the 2020 census, a city of 1,000 or fewer, ORS
+    197A.420(4)(a)(A)). A Forest Grove lot outside Metro's growth boundary
+    is RED by 2026-12-05-outside-ugb-red. A city no entry names keeps the
+    plain JURISDICTION-NOT-ENCODED flag.
+  source: Steph 2026-12-05 (chat)
+  encoded_in: [flats/config/unscreened.yaml, flats/ingest/assign.py, flats/config/flags.yaml]
 
 - id: 2026-09-13-portland-alley-is-aisle
   kind: ruling

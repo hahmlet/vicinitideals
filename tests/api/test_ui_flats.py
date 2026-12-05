@@ -3231,6 +3231,19 @@ async def test_historic_list_reasons_are_said_in_words() -> None:
     assert "historic" in _CHECK_WORDS[historic_lists.LISTED_CHECK]
 
 
+async def test_ruled_red_unscreened_binds_are_said_in_words() -> None:
+    """Steph 2026-12-05: a lot outside the growth boundary, and a Lake Oswego
+    lot, read RED by ruling; each bind reads as a sentence, never its code."""
+    from app.api.routers.ui_flats import _CHECK_WORDS
+    from flats.ingest.unscreened import load
+
+    binds = {p.bind for _w, p in load().plans() if p.red}
+    assert binds == {"outside_ugb", "jurisdiction_off"}
+    for check in binds:
+        assert check in _CHECK_WORDS, check
+    assert "urban growth boundary" in _CHECK_WORDS["outside_ugb"]
+
+
 async def test_sewer_reasons_are_said_in_words() -> None:
     """No public sewer (Steph 2026-11-10) and an unmapped place read as
     sentences, never as their codes."""
