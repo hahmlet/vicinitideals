@@ -35,8 +35,11 @@ HISTORIC_DIR = ROOT / "flats" / "config" / "historic"
 # naming no lot the table holds).
 # 2026-11-29 (docs-b1-232, FOLLOWUPS 232): Tualatin's TDC 68.040(4) landmark list,
 # twenty rows, every one placed (285 -> 305 rows).
+# 2026-12-05 (cov-clack-c): Canby's page of six historical sites; the Mack House,
+# 182 S Knott St, is on no lot's situs (305 -> 311 rows).
 UNMATCHED: dict[str, int] = {
     "beaverton": 3,
+    "canby": 1,
     "gresham": 0,
     "milwaukie": 0,
     "tigard": 2,
@@ -129,7 +132,7 @@ def test_historic_list_csvs_parse_with_expected_columns() -> None:
 def test_every_list_has_a_reading_and_every_row_loads() -> None:
     policy = hl.load_policy()
     assert {p.stem for p in HISTORIC_DIR.glob("*.csv")} == set(policy)
-    assert sum(x.list_name in policy for x in hl.load_lists()) == 305
+    assert sum(x.list_name in policy for x in hl.load_lists()) == 311  # 305 + Canby 6 (cov-clack-c, 2026-12-05)
 
 
 def test_a_list_row_with_no_lot_is_reported_not_dropped(tmp_path) -> None:
@@ -219,10 +222,35 @@ def test_west_linn_list_is_the_citys_own_page() -> None:
         assert re.search(rf"^{number}\s+{re.escape(rest[0])}", page, re.M | re.I), x.address
 
 
+def test_canby_list_is_the_citys_own_page() -> None:
+    """cov-clack-c (2026-12-05): Canby draws no map of its Historical Protection
+    Overlay (A); 16.110.040 C puts it on every designated landmark, and the city's
+    page names them. Every row's address is on that page, and the page has six."""
+    policy = hl.load_policy()["canby"]
+    page_cite = next(a["cite"] for a in policy["also"] if "city-page" in a["cite"])
+    page = (ROOT / page_cite.partition("#")[0]).read_text(encoding="utf-8")
+    rows = [x for x in hl.load_lists() if x.list_name == "canby"]
+    assert len(rows) == 6 == len(re.findall(r"^Address: ", page, re.M))
+    for x in rows:
+        assert f"Address: {x.address}" in page, x.address
+    assert {x.standing for x in rows if x.tlids} == {hl.PROTECTED}
+
+
+def test_a_canby_landmark_is_red() -> None:
+    """The Bair House, 375 NW 3rd Ave, a Canby Local Landmark in R-1.5 country."""
+    from flats.score.flags import Colour
+
+    s = _screened("31E33CC02600", zone="R-1.5", jurisdiction="canby")
+    assert s.signed.colour is Colour.red
+    bind = next(b for b in s.signed.binds if b.check == hl.LISTED_CHECK)
+    assert "16.110.075" in bind.source and "Bair House" in bind.source
+
+
 def test_only_the_codes_that_clearly_protect_read_protected() -> None:
     readings = {n: p["reading"] for n, p in hl.load_policy().items()}
     assert readings == {
         "gresham": hl.PROTECTED,
+        "canby": hl.PROTECTED,
         "west-linn": hl.PROTECTED,
         "troutdale": hl.PROTECTED,
         "tualatin": hl.PROTECTED,

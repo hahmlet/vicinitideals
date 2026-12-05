@@ -634,8 +634,8 @@ PERMITS: tuple[Permit, ...] = (
     ),
     Permit(
         "estacada_currin_creek",
-        "within 70 ft of Currin Creek on the federal stream map (Estacada allows no structure "
-        "there)",
+        "within 95 ft of Currin Creek's line on the federal stream map, its 70 ft from the "
+        "high water line plus half the channel (Estacada allows no structure there)",
         "EMC 16.16.040 M.1 and 16.25.050: no structure within 70 ft of the mean high water "
         "line of Currin Creek",
     ),

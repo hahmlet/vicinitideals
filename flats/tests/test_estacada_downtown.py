@@ -304,3 +304,15 @@ def test_the_use_condition_is_encoded_in_d_only(corpus) -> None:
     for zone in ("C-2", "CMU", "NCR"):
         other = ruled.resolve("or/clackamas/estacada", zone)
         assert other.get("min_density_conditions_use") is None, zone
+
+
+def test_the_lakeshore_trail_standards_never_reach_the_opened_area() -> None:
+    """16.26.040's Lakeshore Trail easement and 10 percent open space bind
+    "parcels adjacent to or containing the Lakeshore Trail"; the trail runs on
+    the river side of OR 224, where 16.26.020 refuses the fourplex (re-read
+    2026-12-05, cov-clack-c, from cant_tell)."""
+    layer = load_rules()["or/clackamas/estacada"]
+    card = layer.readings["16.26.040.txt#16.26.040"]
+    assert card.outcome == "never"
+    for words in ("Lakeshore Trail", "407 ft", "crosses OR 224", "estacada_street_widening_unread"):
+        assert words in card.note

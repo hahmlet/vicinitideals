@@ -258,11 +258,20 @@ readings:
     fingerprint: f8f2d94b23556164
   "16.26.040.txt#16.26.040":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
       oldcards-clack (2026-12-04): 16.26.040 Downtown standards. Parking reliefs and fences do not
-      bind; the Lakeshore Trail 10 percent open space (16.26/16.26.040.txt#L77,L84) is unheld, and
-      no stored text places the trail relative to the opened area.
+      bind. The parts that reach the fourplex are held elsewhere: (C)(4)'s special street setback
+      as estacada_street_widening_unread (cov-clack-b), (H)(2)'s Currin and Acacia access plan by
+      leaving those lots out of drawn_areas.downtown_back_streets. RE-READ 2026-12-05
+      (cov-clack-c), the Lakeshore Trail standards (16.26/16.26.040.txt#L77,L82,L84: a public
+      access easement and 10 percent open space for "parcels adjacent to or containing the
+      Lakeshore Trail"): they never reach a D lot the fourplex is allowed on. The trail runs on
+      the river side of OR 224, where 16.26.020 (D)(4)(1) refuses the fourplex
+      (16.26/16.26.020.txt#L11,L13-L14). Measured on OpenStreetMap's Lake Shore Drive ways (paths
+      and roads, fetched 2026-12-04, sha256 1c819877feb6e2b8...), the opened area's nearest point
+      is 407 ft away, and the straight line from every sampled vertex of it (38) to the nearest
+      way crosses OR 224.
     fingerprint: 2ba3948c72288456
   "16.26.050.txt#16.26.050":
     queue: nofield
@@ -1422,7 +1431,8 @@ zones:
       reduction (16.26.040 (B)(2)) and the no-minimum within 100 ft of
       Broadway (B)(1) are not taken; the Lakeshore Trail ten percent open
       space (I)(3) is not encoded -- the trail runs along the river south of
-      OR 224, outside the area; lots touching Currin Street or Acacia Road
+      OR 224, outside the area (measured 2026-12-05, cov-clack-c: 407 ft at
+      the nearest, across OR 224; the 16.26.040 card); lots touching Currin Street or Acacia Road
       are left out until the South Downtown Circulation and Access Plan is
       read; the frontage road along OR 224 is read as OR 224.
       SPECIAL STREET SETBACK HELD (lane cov-clack-b, 2026-12-05):

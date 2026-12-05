@@ -144,6 +144,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # PUD-only parking court (FOLLOWUPS 222, 2026-11-28).
         "whvs_plan_district",
         "willamette_historic_district",
+        # Wilsonville's Road Interchange Area Management Plan overlay, WDC 4.133
+        # Figure I-1 (cov-clack-c, 2026-12-05).
+        "wilsonville_iamp_overlay",
     )
     assert set(DRAWN_CONDITIONS) <= set(CONDITIONS)
 

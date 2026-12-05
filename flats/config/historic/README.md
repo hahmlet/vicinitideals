@@ -35,6 +35,7 @@ Paths are under `flats/provenance/docs/or/`.
 | `washington-county` | doubtful | Demolition is Type III (`washington/_unincorporated/cdc.373.historic-cultural-resource-overlay.txt#L235-L236`). The owner exemption (`#L287-L291`) rests on ORS 197.772(3), which `oar.660-023-0200.txt#L125-L128` limits to the owner at designation. What remains is that the inventory saying which buildings count (`#L169-L171`) is not held. The list is the county's Goal 5 Historic/Cultural layer: a record whose note names the lot the resource stands on goes on that lot; one the county marks gone, removed, or with no taxlot names none. |
 | `beaverton` | doubtful | Demolishing a designated landmark is Type 3 before the Planning Commission, on a weighing (`washington/beaverton/bdc.40.35.historic-review.txt#L134-L135`, `#L143-L144`). A landmark is what the Council designates (`bdc.90.definitions.txt#L1336-L1338`); the list is the city's 1984-86 inventory, and which entries were designated is not held. |
 | `milwaukie` | doubtful | The Commission reviews demolishing a significant or contributing resource (`clackamas/milwaukie/19.400.overlays.txt#L2706`) but may only suspend the permit, then it issues (`#L2782-L2786`). |
+| `canby` | protected | Demolishing a Historic Landmark needs the City Council's approval: `clackamas/canby/cmc.16.110.075.txt#L23`; every landmark carries the Historic "A" overlay (`cmc.16.110.040.txt#L7`). The six addresses are on the city's page (`clackamas/canby/historical-sites.city-page.txt`); the Mack House has no lot with its situs. Not the whole register (three 1984 designations are unnamed, `cmc.16.110.040.txt#L5`), so the state lists still answer for the rest of Canby. |
 
 ## The state's lists
 
@@ -74,6 +75,7 @@ there, and the `why` travels on the YELLOW. They wait for whoever brings the loc
 | Place | Reading | Demolition |
 |---|---|---|
 | Sandy | protected | Type IV, City Council decides |
+| Canby | protected | City Council approval; the city page is held as a local list but not claimed as the whole register |
 | Wilsonville | protected | Prohibited unless its criteria are met |
 | Estacada | doubtful | Committee review; may not prevent removal of an uneconomic building |
 | Clackamas County | doubtful | Type II; may only suspend |

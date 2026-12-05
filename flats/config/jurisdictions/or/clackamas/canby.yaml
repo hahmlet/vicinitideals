@@ -2435,6 +2435,27 @@ code:
 # no riparian setback (cmc.16.130.020.txt#L39), so they are no longer flagged where they touch a
 # lot; and the 16.140.030 delineation reach, 50 ft from a wetland (cmc.16.140.030.txt#L3), is
 # flagged around the National Wetlands Inventory, the city's own map not being public.
+# COVERAGE WAVE 1 (cov-clack-c, 2026-12-05):
+# - Historic "A" overlay (16.38) and Historic Landmarks (16.110): HELD AS A HISTORIC LIST.
+#   16.110.040 C applies the overlay to every designated landmark (cmc.16.110.040.txt#L7), and
+#   16.110.075 C lets none be demolished without the City Council's approval
+#   (cmc.16.110.075.txt#L23; amlegal refuses this PC, so both sections came from the export Steph
+#   saved). No published map draws the overlay (the adopted zoning maps and the county layer carry
+#   no A), so the city's "Canby's Historical Sites" page (historical-sites.city-page.txt) is the
+#   list: flats/config/historic/canby.csv, five lots placed by exact situs on Metro's taxlots and
+#   RED as historic_listed (2026-10-14 ruling); the Mack House (182 S Knott Street) has no lot
+#   carrying that situs and is placed nowhere. The page may not be the whole register: 16.110.040 B
+#   names three 1984 designations it does not list (cmc.16.110.040.txt#L5), so own_list is not
+#   claimed and the state lists still answer elsewhere in Canby.
+# - PUD overlay (16.36): A COVERAGE GAP, no hold. Uses permitted outright are allowed "provided
+#   they are developed in conformance with the city's regulations and procedures for planned unit
+#   developments" (cmc.16.36.020.txt#L3; 16.36.040 sends to 16.70-16.76, cmc.16.36.040.txt#L3): on
+#   one tract that is a conditional use (16.70.010, cmc.16.70.city-pdf.txt#L18-L19, the city's
+#   December 2010 chapter PDF; amlegal refuses this PC), and an approved PUD's site plan binds, its
+#   variations "subject to approval by the commission" (cmc.16.76.030.txt#L5). Both are judgement
+#   reviews, GREEN with CLEAR-OBJECTIVE inside the urban growth boundary (2026-10-15), so the
+#   missing map hides a flag, never a colour. No public layer marks PUD land: the county's zoning
+#   layer carries only ZOVER H for Canby, and the city publishes no PUD layer or list.
 crossrefs:
   # 2026-11-30 (mcc-linebreak): read once "OFC" at a line end counts as a wrap.
   "33":

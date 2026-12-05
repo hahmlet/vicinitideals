@@ -546,6 +546,14 @@ AREA_REVIEWS: dict[str, str] = {
         "design element on a lot fronting an arterial or collector: shared "
         "or consolidated access required with the development permit"
     ),
+    "wilsonville_iamp_overlay": (
+        "WDC 4.133 Wilsonville Road IAMP Overlay Zone: access to a public "
+        "street is a Class II decision after joint City and ODOT review "
+        "against the IAMP Access Management Plan (4.133.04(.04)), and a "
+        "Traffic Impact Analysis is judged on the least negative impact and "
+        "the most efficient use of land practicable, after which the City may "
+        "deny, approve, or approve with conditions (4.133.05(.01) C, E, F)"
+    ),
 }
 
 
