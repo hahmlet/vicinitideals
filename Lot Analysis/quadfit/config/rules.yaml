@@ -2562,6 +2562,7 @@ jurisdictions:
         setback_street_side_ft: 8
         min_lot_sqft: 3000
         max_coverage_pct: 75
+        min_density_du_per_acre: 10
         source: "HV LDC 16.22.050 (MUR-A, Mixed Use Residential-Attached); Table 16.22.050-1 permitted uses, Table 16.22.050-2 development standards"
         source_url: "https://ecode360.com/print/HA4934?guid=43529907"
         confidence: needs_verification
@@ -5648,10 +5649,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 10
         setback_rear_ft: 15
+        setback_street_side_ft: 15
+        min_lot_sqft: 10000
+        max_coverage_pct: 55
         source: "Estacada EMC 16.20.020 and 16.20.030 (B), triplex and commonwall up to three units are outright; middle housing with four dwelling units is a conditional use"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/clackamas/estacada R-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/clackamas/estacada R-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "NCR"
         quadplex_allowed: true
         setback_front_ft: 15

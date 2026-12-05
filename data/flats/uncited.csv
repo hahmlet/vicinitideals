@@ -361,6 +361,18 @@ or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.crc
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.crc8.txt,35,,1,TRAVEL LANE WIDTH 11FT. IF CLACKAMAS
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.crc9.txt,22,,1,12' 8' 6' 11' 11' 6' 8' 12'
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.crc9.txt,25,,1,74'
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,16,,6,(8')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,17,,6,(10')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,18,,12,(12')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,20,,3,(14')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,22,,7,(6')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,25,,5,(5')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc1.txt,49,,3,(120')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc2.txt,22,,1,(8' ) (10' ) (12' ) (12' ) (14' ) (12') (5') (15') (8')(5' ) (6' ) (12')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc2.txt,26,,3,(120')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc2.txt,31,,2,2'
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc2.txt,33,,1,(3') (8') (10') (5') (12') (12') (8') (12') (12') (12') (5') (12') (8')
+or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.mc2.txt,50,,1,(5') (8') (6') (6') (12') (12') (10') (12') (12') (12') (6') (6') (8') (5')
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.sc-streets.txt,11,10,1,10.MM.5.1 Orient local streets whenever practical so that at least 50 percent of
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.sc1.txt,20,,1,4' mi n. 4' mi n.
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/comp.10.sunnyside-village-roads.txt,25,10,1,10.M.6 Orient local streets whenever practical so that at least 50 percent of the
@@ -846,9 +858,7 @@ or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.16/16.16.040.txt,28,16
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.16/16.16.040.txt,72,16.16.040,1,1 Each commonwall dwelling may occupy up to seventy (70) percent of an individual lot.
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.16/16.16.040.txt,82,16.16.040,1,1 A covered porch at least two feet deep;
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.16/16.16.040.txt,84,16.16.040,1,2 An entry area recessed at least two feet from the exterior wall to the door;
-or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.20/16.20.040.txt,9,16.20.040,1,"Single-family dwelling 5,000 square feet"
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.20/16.20.040.txt,38,16.20.040,1,"1 The common side of a commonwall dwelling, which is zero (0) feet."
-or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.20/16.20.040.txt,80,16.20.040,1,1 Each commonwall dwelling may occupy up to seventy (70) percent of its individual lot.
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.25/16.25.020.txt,5,16.25.020,1,1 Single-family dwelling built on site and not within 200 feet of SE Eagle Creek Rd;
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.25/16.25.020.txt,7,16.25.020,1,2 Single-family factory-built (modular) dwelling not within 200 feet of SE Eagle Creek Rd;
 or/clackamas/estacada,unfielded,,or/clackamas/estacada/16.25/16.25.050.txt,11,16.25.050,1,"Cottage clusters 2,500 square feet per cottage"
@@ -896,20 +906,10 @@ or/clackamas/estacada,unread,setback_rear_ft,or/clackamas/estacada/16.16/16.16.0
 or/clackamas/estacada,unread,max_height_ft,or/clackamas/estacada/16.16/16.16.040.txt,51,16.16.040,1,"1 Fences and sight-obscuring fences, with the exception of evergreen plantings, cannot exceed seven (7) feet in height without a building permit."
 or/clackamas/estacada,unread,max_height_ft,or/clackamas/estacada/16.16/16.16.040.txt,64,16.16.040,1,"1 No building shall exceed a height of thirty-five (35) feet, except public schools or churches which may be forty-five (45) feet."
 or/clackamas/estacada,unread,min_lot_sqft,or/clackamas/estacada/16.16/16.16.040.txt,70,16.16.040,1,"Except as provided below, buildings including accessory structures and garages shall not occupy more than fifty-five (55) percent of the total lot area."
-or/clackamas/estacada,unread,max_units,or/clackamas/estacada/16.20/16.20.040.txt,10,16.20.040,1,"Duplex, triplex or fourplex 2,500 square feet per dwelling unit"
-or/clackamas/estacada,unread,max_units,or/clackamas/estacada/16.20/16.20.040.txt,11,16.20.040,1,"Commonwall dwellings 2,500 square feet per lot for each dwelling unit"
-or/clackamas/estacada,unread,max_units,or/clackamas/estacada/16.20/16.20.040.txt,12,16.20.040,1,"Cottage cluster 2,500 square feet per dwelling unit"
 or/clackamas/estacada,unread,min_lot_sqft,or/clackamas/estacada/16.20/16.20.040.txt,15,16.20.040,1,"When a triplex or fourplex is created by internally converting, or expanding the floor area of an existing single-family dwelling, the minimum lot size shall be 7,500 square feet."
-or/clackamas/estacada,unread,min_frontage_ft,or/clackamas/estacada/16.20/16.20.040.txt,17,16.20.040,1,3 Minimum lot frontage for a flag lot shall be twenty-five (25) feet.
-or/clackamas/estacada,unread,setback_front_ft,or/clackamas/estacada/16.20/16.20.040.txt,26,16.20.040,1,"1 The front setback shall be a minimum of fifteen (15) feet, but a minimum of twenty (20) feet to any garage door or carport motor vehicle entry."
 or/clackamas/estacada,unread,setback_side_ft,or/clackamas/estacada/16.20/16.20.040.txt,30,16.20.040,1,1 The minimum side setback for the common side of attached dwellings is zero (0) feet.
-or/clackamas/estacada,unread,max_units,or/clackamas/estacada/16.20/16.20.040.txt,34,16.20.040,1,3 Commonwall dwellings with four units shall have a minimum side setback of ten (10) feet for the sides that are not attached.
-or/clackamas/estacada,unread,setback_side_ft,or/clackamas/estacada/16.20/16.20.040.txt,36,16.20.040,1,"3 Minimum side setbacks shall be five (5) feet, except:"
 or/clackamas/estacada,unread,setback_side_ft,or/clackamas/estacada/16.20/16.20.040.txt,42,16.20.040,1,Such windows used for egress must have minimum dimensions of at least three feet by three feet.
-or/clackamas/estacada,unread,setback_rear_ft,or/clackamas/estacada/16.20/16.20.040.txt,48,16.20.040,1,4 The rear setback shall be a minimum of fifteen (15) feet except:
 or/clackamas/estacada,unread,max_height_ft,or/clackamas/estacada/16.20/16.20.040.txt,60,16.20.040,1,"1 Fences and sight-obscuring fences, with the exception of evergreen plantings, cannot exceed seven (7) feet in height without a building permit."
-or/clackamas/estacada,unread,max_height_ft,or/clackamas/estacada/16.20/16.20.040.txt,72,16.20.040,1,"1 No building shall exceed a height of thirty-five (35) feet, except public schools or churches which may be forty-five (45) feet."
-or/clackamas/estacada,unread,min_lot_sqft,or/clackamas/estacada/16.20/16.20.040.txt,78,16.20.040,1,"Except as provided below, buildings including accessory structures and garages shall not occupy more than fifty-five (55) percent of the total lot area."
 or/clackamas/estacada,unread,max_units,or/clackamas/estacada/16.24/16.24.040.txt,11,16.24.040,1,"Cottage Cluster 2,500 square feet per dwelling unit"
 or/clackamas/estacada,unread,min_frontage_ft,or/clackamas/estacada/16.24/16.24.040.txt,18,16.24.040,1,3 Minimum lot frontage for a flag lot shall be twenty-five (25) feet.
 or/clackamas/estacada,unread,setback_side_ft,or/clackamas/estacada/16.24/16.24.040.txt,38,16.24.040,1,1 The minimum side setback for the common side of attached dwellings is zero (0) feet.
@@ -3803,6 +3803,39 @@ or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/48/48.060.txt,28,48.060
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/54.landscaping.txt,156,54.070,1,1. Between parking lot and right-of-way. CDC 54.020(B)(3)(h). 10 ft.
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/54.landscaping.txt,157,54.070,1,2. Between parking lot and other lot. CDC 54.020(B)(3)(f). 5 ft.
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/54.landscaping.txt,159,54.070,1,4. Percentage of residential/multifamily site to be landscaped. CDC 54.020(B)(1). 25%
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,261,,1,Arterial 8%
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,262,,1,Collector 10%
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,263,,1,Neighborhood Route / Local / Cul-de-sac 15%
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,267,,1,grade change of more than 1% shall be accomplished with vertical curves.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,269,,1,slope is 3.5% or as approved by the City Engineer.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,306,,1,Arterial – Arterial 35 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,307,,1,Arterial – Collector 25 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,308,,1,Arterial – Neighborhood Route or Local Street 20 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,309,,1,Collector – Collector 25 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,310,,1,Collector – Neighborhood Route or Local Street 15 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,311,,1,Neighborhood Route – Neighborhood Route 15 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,312,,1,Local Street – Local Street 15 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,335,,1,City Engineer. A 7 ft. vertical clearance above the sidewalk shall be maintained.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,384,,1,1. Minimum curb cut width shall be 16 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,386,,1,maximum curb cut shall be 40 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,388,,1,"a. On an arterial when intersected by another arterial, 150 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,390,,1,"c. On a collector when intersecting an arterial, 100 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,392,,1,"e. On a neighborhood route when intersecting any other street, 35 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,393,,1,"f. On a local street when intersecting any other street, 35 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,396,,1,"a. On an arterial street, 150 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,397,,1,"b. On a collector street, 75 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,439,,1,Arterials Non-Residential 1.1 foot-candles 3 to 1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,440,,1,Residential 0.8 foot-candles
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,442,,1,Collector Non-Residential 0.8 foot-candles 4 to1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,443,,1,Residential 0.5 foot-candles
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,445,,1,Neighborhood Route Non-Residential 0.6 foot-candles 6 to1
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,446,,1,and Local Residential 0.4 foot-candles
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,478,,1,500 feet of curb from the requestor address.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,491,,1,B. The minimum outside curb radius for cul-de-sac bulbs shall be 45 ft.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,518,,1,8% across the roadway section.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,520,,1,"1. Minimum distance from ""crown"" to face of curb is 10 ft."
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,521,,1,2. Maximum cross-slope of pavement is 5%.
+or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.5-street-requirements.txt,522,,1,3. Maximum differential in top of curb elevation from one side to the other is 1 ft.
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.technical-notes.txt,32,,1,cross slope (slope towards to the street) cannot exceed 2% (even through the
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.technical-notes.txt,35,,1,"3. Approach maximum width is 36’, minimum width is 16’ measured from top of"
 or/clackamas/west-linn,unfielded,,or/clackamas/west-linn/pwds.technical-notes.txt,36,,1,full depth curb to top of full depth curb. Driveway wings to be 3’ wide.
@@ -3950,6 +3983,8 @@ or/clackamas/west-linn,unread,parking_min_per_unit,or/clackamas/west-linn/54.lan
 or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/54.landscaping.txt,65,54.020,1,"2) Shrubs, not to reach a height greater than three feet, six inches, spaced no more than five feet apart on the average; and"
 or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/59/59.050.txt,15,59.050,1,"One ground-mounted sign is permitted in the front yard with a maximum size of 16 square feet, a maximum height of four feet, and a minimum setback of five feet from the right-of-way."
 or/clackamas/west-linn,unread,setback_side_ft,or/clackamas/west-linn/59/59.070.txt,37,59.070,1,"Front, rear, and side yard setbacks for a cottage cluster project are 10 ft. There are no additional setbacks for individual structures on individual lots, but minimum distance between structures shal"
+or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/pwds.5-street-requirements.txt,431,,1,3. Standard luminaire and pole color shall be Dark Bronze. Standard pole height 30’ with 6’ mast.
+or/clackamas/west-linn,unread,max_height_ft,or/clackamas/west-linn/pwds.5-street-requirements.txt,449,,1,1. Small Wireless Facility color shall be Bronze. Standard pole height 30’ with 6’ mast. Alternatives will
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/4.135/4.135.5.txt,16,4.135.5,1,"3. Retail uses not to exceed 3,000 square feet of indoor and outdoor sales, service, or inventory storage area for a single building or 20,000 square feet of indoor and outdoor sales, service or inven"
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/4.135/4.135.5.txt,37,4.135.5,1,"E. No building customarily used for night operation, such as a bakery, bottling and distribution plant or other similar use, shall have any opening, other than stationary windows or required fire exit"
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/4.135/4.135.5.txt,78,4.135.5,1,"Provided further however, at least 40 percent of the lot or parcel so created has been developed or planned for industrial uses and associated accessory uses and no portion has been developed or plann"
@@ -10924,6 +10959,8 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.s
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1196,422,1,"g. Ponds shall have varying open water depth up to a least 3 feet,"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1200,422,1,"h. Islands are encouraged to be 2 feet above normal water level,"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.422.significant-natural-resources.txt,1202,422,1,smaller than 450 square feet where possible.
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-46.flag-lot.txt,26,430-46.5,1,A. The minimum continuous width of the access strip shall be 15 feet;
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-46.flag-lot.txt,33,430-46.6,1,than 20 feet;
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,189,430-84.3,2,(i) One story building: At least 12.5% of the total area of the
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,191,430-84.3,2,(ii) Building that is two stories or more: 15% of the total area of
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/cdc.430-84.middle-housing.txt,193,430-84.3,2,(b) Street side yard façade: At least 5% of the total area of the
@@ -12003,7 +12040,6 @@ or/washington/beaverton,unfielded,,or/washington/beaverton/20.20/20.20.20.txt,37
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,31,20.22.15,1,"N/A N/A N/A 5,00023 Square Feet"
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,36,20.22.15,1,"N/A N/A N/A 3,000 Square Feet"
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,37,20.22.15,1,"C. Maximum Lot Area N/A N/A N/A 6,0004 Square Feet"
-or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,61,20.22.15,1,25 25 25 25 Feet
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,66,20.22.15,1,18.5 Feet
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,69,20.22.15,1,N/A N/A 22 22 Feet
 or/washington/beaverton,unfielded,,or/washington/beaverton/20.22/20.22.15.txt,72,20.22.15,1,N/A N/A 6 6 Feet
@@ -12399,7 +12435,6 @@ or/washington/beaverton,unread,max_units,or/washington/beaverton/20.22/20.22.40.
 or/washington/beaverton,unread,max_units,or/washington/beaverton/20.22/20.22.40.txt,36,20.22.40,1,"2. Visitable duplexes, townhomes, cottage cluster units, detached triplex units, and detached quadplex units shall count as 0.5 units in the 30 percent calculation and when determining the 5 percent o"
 or/washington/beaverton,unread,open_space_min_pct,or/washington/beaverton/20.22/20.22.45.txt,17,20.22.45,1,a. Have at least 75 percent Parks Overlay Open Space Developable Area with minimum length and width dimensions of 200 feet.
 or/washington/beaverton,unread,open_space_min_pct,or/washington/beaverton/20.22/20.22.45.txt,20,20.22.45,1,a. Have at least 75 percent Parks Overlay Open Space Developable Area with minimum length and width dimensions of 500 feet.
-or/washington/beaverton,unread,open_space_min_pct,or/washington/beaverton/20.22/20.22.45.txt,36,20.22.45,1,"B. If less open space is required than the size of the Parks Overlay on the property, the open space shall be located within the Parks Overlay so that it maintains one contiguous open space area with "
 or/washington/beaverton,unread,open_space_min_pct,or/washington/beaverton/20.22/20.22.45.txt,48,20.22.45,1,B. Open space in the Parks Overlay that is dedicated to the Tualatin Hills Park & Recreation District or other public agency consistent with Section 60.15.15.3 shall count 150 percent toward the appli
 or/washington/beaverton,unread,max_units,or/washington/beaverton/20.25/20.25.05.txt,31,20.25.05,1,"1. An existing single-detached dwelling, as of June 30, 2022 for RMA, RMB, and RMC and as of January 2, 2025 for CM-RM, that is at least 1,200 square feet in floor area, may count as two units for the"
 or/washington/beaverton,unread,max_far,or/washington/beaverton/20.25/20.25.10.txt,18,20.25.10,1,"In the Cooper Mountain Community Plan area, sites in CM-CS, CM-HDR, and CM-MR that have Resource Overlay and environmentally constrained lands as identified in the Net Acreage definition that combined"
@@ -13265,16 +13300,8 @@ or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,1
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,12,12.50.210,1,a. For single detached residential: 800 square feet area; depth at least 15 feet; width at least 40 feet.
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,13,12.50.210,1,b. For middle housing: 200 square feet area; depth at least 10 feet; width at least 18 feet.
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,15,12.50.210,1,1. Landscaping planted within 5 feet of building foundations;
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,42,12.50.210,1,12.50.210.D; otherwise 3%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,51,12.50.210,1,otherwise 5%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,55,12.50.210,1,Detached SDR = 5%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,56,12.50.210,1,Duplex and Townhouses = 7.5%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,61,12.50.210,1,Detached SDR = 7.5%
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,63,12.50.210,1,5%;
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,65,12.50.210,1,200 sq. ft./du;
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,67,12.50.210,1,Duplex and Townhouses = 10%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,71,12.50.210,1,Detached SDR = 10%
-or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,72,12.50.210,1,Duplex and Townhouses = 12.5%
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,107,12.50.210,1,Specifications for Spaces Meeting 65% UOS Requirements
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,111,12.50.210,1,"Area: 1,000 sq. ft.; configured in contiguous front, side and/or rear yards"
 or/washington/hillsboro,unfielded,,or/washington/hillsboro/12.50/12.50.210.txt,112,12.50.210,1,Dimensions: depth at least 15 feet; width at least 40 feet
@@ -14242,6 +14269,8 @@ or/washington/king-city,unfielded,,or/washington/king-city/16.94/16.94.050.txt,1
 or/washington/king-city,unfielded,,or/washington/king-city/16.94/16.94.050.txt,20,16.94.050,2,70% when the garage setback is at least 4 feet behind the front building wall or front porch.
 or/washington/king-city,unfielded,,or/washington/king-city/16.94/16.94.050.txt,22,16.94.050,1,60% when the garage setback is equal to or greater than the front building wall.
 or/washington/king-city,unfielded,,or/washington/king-city/16.94/16.94.050.txt,39,16.94.050,1,"4,000 square feet, of which no dimension shall be less than 40 feet."
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.120.manufactured-homes.txt,100,16.120.050,1,one thousand square feet;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.120.manufactured-homes.txt,111,16.120.050,1,pitched roof with a slope minimum of three feet in
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,103,16.124.060,1,be well branched or leafed. English Ivy (Hedera than twenty feet apart;
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,107,16.124.060,1,"5. Lawns shall consist of grasses, including than thirty feet apart;"
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,110,16.124.060,1,percent coverage and weed free. than thirty-five feet wide branching) shall have an
@@ -14261,6 +14290,77 @@ or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscapin
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,335,16.124.140,1,tree canopy coverage of thirty (30) percent over all base for seeding and planting.
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,344,16.124.140,1,b. The development provides a minimum ef- pounds to each one thousand square feet of land
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.124.landscaping.txt,345,16.124.140,1,fective tree canopy coverage of thirty (30) percent area;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,182,16.140.020,1,ii. Have the lowest floor at least one foot
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,211,16.140.020,1,"exceed two hundred fifty feet, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,228,16.140.020,1,"one hundred square feet of bank area, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,229,16.140.020,1,(B) At least twenty percent of the plants
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,332,16.140.020,1,fifty percent of the market value of the structure
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,361,16.140.020,1,than fifty percent of the market value of the struc-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,578,16.140.050,1,"fourth inch or one-eighth inch equals one foot,"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,583,16.140.050,1,"i. For slopes of five percent or less, contour"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,584,16.140.050,1,"intervals not more than one foot,"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,585,16.140.050,1,ii. For slopes greater than five percent and up
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,586,16.140.050,1,"to and including ten percent, contour intervals not"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,587,16.140.050,1,"more than two feet, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,588,16.140.050,1,"iii. For slopes greater than ten percent, con-"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,589,16.140.050,1,tour intervals not more than five feet;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,595,16.140.050,1,two hundred fifty feet of the subject property;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,682,16.140.060,1,base flood more than one foot at any point.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,806,16.140.070,1,at least one foot above the flood area;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,811,16.140.060,1,suitable if it includes a minimum ten-foot perime-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,822,16.140.060,1,one foot above the flood surface elevation and
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,832,16.140.060,1,"on no greater than ten-foot centers, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,833,16.140.060,1,c. Pilings greater than six feet high are rein-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,862,16.140.060,1,"higher than one foot above grade, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,911,16.140.080,1,are a minimum of one foot above the base flood
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,933,16.140.080,1,"not more than ten feet apart, and"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,935,16.140.080,1,than six feet above the ground level.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1008,16.140.080,1,will be based on rates that are one foot below the
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1010,16.140.080,1,to the base flood level will be rated as one foot
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1057,16.140.100,1,of two feet above base flood elevation or fitted
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1115,16.140.130,1,A. Less than two hundred square feet and do
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1127,16.140.130,1,one foot above Base Flood Elevation;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1147,16.140.130,1,higher than one foot above the higher of the exte-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1179,16.140.120,1,velocities greater than five feet per second unless
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1189,16.140.120,1,be no more than one foot above the lowest adja-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1209,16.140.120,1,two feet below the lowest adjacent exterior grade.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1230,16.140.120,1,should not exceed five feet per second for any
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1231,16.140.120,1,crawlspace. For velocities in excess of five feet per
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1243,16.140.150,1,plain shall have the lowest floor elevated three feet
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1293,16.140.160,1,ture plus a ten foot setback around all sides of the
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1294,16.140.160,1,"structure, with a ground elevation at least one foot"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,40,16.212.040,1,within six hundred feet ofthe proposed development
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,103,16.212.010,1,b. A scale of one inch to one hundred feet is
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,107,16.212.010,1,"of ten percent or greater, with contour intervals not"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,108,16.212.010,1,more than ten feet;
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,147,16.212.040,1,shall not exceed five hundred thirty feet between
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,152,16.212.040,1,"sand eight hundred feet between through streets,"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,194,16.212.050,1,limited to two hundred feet and no more than twenty­
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,201,16.212.050,1,"lector and exceed lengths offive hundred thirty feet,"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,203,16.212.050,1,every three hundred thirty feet ofblock length or por­
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,216,16.212.050,1,thirty feet. Where the abutting property line exceeds
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,217,16.212.050,1,"five hundred thirty feet, additional accessways may"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,227,16.212.050,1,and/or accessways of three hundred thirty feet or
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,296,16.212.060,1,the primary structure to a point within twenty feet
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,299,16.212.060,1,b. A connection to a point within twenty feet
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,336,16.212.060,1,2. Connections shall be at least ten feet in
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,340,16.212.060,1,be at least five feet in paved unobstructed width.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,352,16.212.070,1,five percent wherever practical.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,354,16.212.070,1,hundred feet in length between streets. The length
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,357,16.212.070,1,include a ten-foot wide right-of-way with a mini-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,358,16.212.070,1,mum eight-foot wide paved surface to safely ac-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,367,16.212.070,1,to a maximum of fifteen feet and twelve feet re-
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,369,16.212.070,1,D. Fencing along or within ten feet of lot
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,375,16.180,1,"nine foot, six inch vertical clearance to accommo-"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,419,16.124,1,3. Be spaced five feet apart.
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,423,16.124,1,"ten feet wide. For example, a shopping center"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,426,16.124,1,least a ten-foot wide gap in any fence or berm built
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,430,16.124,1,"cessway has a paved width less than ten feet, a"
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,437,16.124,1,1. A minimum thirty-foot wide right-of-way
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,439,16.124,1,2. A minimum ten-foot wide paved accessway
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,441,16.124,1,3. A greenway may exceed three hundred feet
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,505,16.212.050,1,walk on only one side of a twenty-two-foot wide
+or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,506,16.212.050,1,or twenty-eight-foot wide local street design op-
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.24.definitions.txt,156,16.140,1,the interior grade is not more than two feet below
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.24.definitions.txt,248,16.24.020,1,water surface elevation more than one foot.
 or/washington/king-city,unfielded,,or/washington/king-city/kcc.16.24.definitions.txt,312,16.140.070,1,b. Four hundred square feet or less when mea-
@@ -14403,12 +14503,15 @@ or/washington/king-city,unread,setback_garage_entrance_ft,or/washington/king-cit
 or/washington/king-city,unread,max_units,or/washington/king-city/16.94/16.94.050.txt,29,16.94.050,1,"Single-family detached units Minimum contiguous rear or side yard outdoor area of 300 square feet shall be provided on each lot, of which no dimension shall be less than 10 feet."
 or/washington/king-city,unread,max_units,or/washington/king-city/16.94/16.94.050.txt,36,16.94.050,1,"Multi-family units Minimum contiguous rear or side yard outdoor area of 200 square feet shall be provided for each unit on the lot, of which no dimension shall be less than 15 feet."
 or/washington/king-city,unread,open_space_min_pct,or/washington/king-city/16.94/16.94.050.txt,38,16.94.050,1,This common outdoor area shall have a minimum contiguous area of 400 square feet per unit in the development with a minimum size of
+or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.120.manufactured-homes.txt,112,16.120.050,1,height for each twelve feet in width.
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.124.landscaping.txt,220,16.124.110,1,apart; a continuous screen six feet in height within two
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.124.landscaping.txt,222,16.124.110,1,"b. Medium size trees between twenty-five feet planted in living grass or other plant materials, or;"
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.124.landscaping.txt,287,16.124.120,1,1. May not exceed two feet in height in a all parking areas at a ratio of one tree for every
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.124.landscaping.txt,292,16.124.120,1,"height of six feet; and of seventy square feet, shall be curbed, and"
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.124.landscaping.txt,303,16.124.130,1,nation shall not exceed the six-foot height limita- the pole-mounted light to accommodate place-
 or/washington/king-city,unread,parking_min_per_unit,or/washington/king-city/kcc.16.124.landscaping.txt,338,16.124.140,1,"eas of twenty thousand square feet or more as clude hydromulching or the planting of rye grass,"
+or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.140.floodplain-drainage.txt,1213,16.140.120,1,not exceed four feet at any point. The height limi-
+or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.212.neighborhood-circulation.txt,390,16.124,1,1. Does not exceed sixteen feet in height;
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.24.definitions.txt,160,16.140,1,exceed four feet at any point.
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.24.definitions.txt,758,16.24.020,1,four feet in height erected and maintained upon or
 or/washington/king-city,unread,max_height_ft,or/washington/king-city/kcc.16.24.definitions.txt,866,16.24.020,1,may be reduced by three feet. If a structure

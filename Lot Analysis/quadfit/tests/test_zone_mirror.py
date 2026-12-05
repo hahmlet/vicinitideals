@@ -633,7 +633,9 @@ def test_nothing_in_the_screen_is_unquoted(audit_scan) -> None:
     # 1005.09 to Map 1005-1's street types, which nothing reads.
     # 26 -> 25 on 2026-11-09 (FOLLOWUPS 52): SCMU's front yard read off Map 1005-1
     # (10 ft, the Landscape minimum), no longer a placeholder.
-    assert len(placeholders) == 25
+    # 25 -> 22 on 2026-12-05 (rel17 coverage pack): Estacada R-2's three yards are read
+    # (flats/glad-sight-240, EMC 16.20.040) and port_from_flats.py re-ported the row.
+    assert len(placeholders) == 22
     assert agree > 460, agree
 
 
@@ -1347,9 +1349,12 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 95 -> 103 and 44 -> 52 on 2026-12-04 (rel17 round 2): 33.110.202 Table 110-3's
     # 36 ft width lifted by C.1/C.3/C.4.b on R20/R10/R7/R5, Portland (oldcards-pdx)
     # and the county pockets' copy (oldcards-mult).
-    "lot_of_record_relief": 103,
-    "lot_of_record_floor_sqft": 14,
-    "lot_of_record_condition": 52,
+    # 103 -> 104, 14 -> 15 and 52 -> 53 on 2026-12-05 (rel17 coverage pack): Estacada R-2
+    # takes R-3's 16.84.040 lot-of-record relief, 5,000 sq ft floor and per-dwelling
+    # condition (flats/glad-sight-240), mirrored once the row was re-ported.
+    "lot_of_record_relief": 104,
+    "lot_of_record_floor_sqft": 15,
+    "lot_of_record_condition": 53,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.

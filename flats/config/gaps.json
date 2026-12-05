@@ -1,5 +1,5 @@
 {
-  "digest": "409c87b62eed682e9c6d97cf0d3fa27ef2c6c48fe922d4ab504f8e8702f0aef7",
+  "digest": "7e7fe61dcf12f677e516cd15e6b57c07f6706b0fa431674414901bc92cb195a7",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -134,6 +134,22 @@
           "zone": "NCR",
           "field": "lot_of_record_relief",
           "claimed": "16.25",
+          "found": "16.84.040",
+          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-2",
+          "field": "lot_of_record_condition",
+          "claimed": "16.20",
+          "found": "16.84.040",
+          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-2",
+          "field": "lot_of_record_relief",
+          "claimed": "16.20",
           "found": "16.84.040",
           "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
           "kind": "heading_other_file"
@@ -2318,6 +2334,14 @@
           "found": "16.14.010 296.11",
           "quote": "or/washington/sherwood/sdc.16.14.residential-design.txt#L9-L11,L33-L35,L285-L288",
           "kind": "header_or_xref"
+        },
+        {
+          "zone": "(defaults)",
+          "field": "parking_behind_building_lines",
+          "claimed": "16.14.010 16.10.020",
+          "found": "296.11",
+          "quote": "or/washington/sherwood/sdc.16.14.residential-design.txt#L285-L288",
+          "kind": "heading_same_file"
         },
         {
           "zone": "HDR",
