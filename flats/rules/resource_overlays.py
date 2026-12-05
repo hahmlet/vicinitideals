@@ -55,9 +55,10 @@ in CLEARED below with the sentence that says so.
 
 Touch-only: quadfit's ``ovl_<key>`` is True when any part of the lot is in
 the area. Several codes reach 25 to 100 ft past it (Wilsonville 4.139.05,
-Milwaukie 19.402.3.A, Happy Valley 16.34.060, Gladstone 17.25.020(A)); a lot
+Milwaukie 19.402.3.A, Gladstone 17.25.020(A)); a lot
 inside that reach but outside the polygon is not flagged. That is the
-under-reach overlays.yaml records for each of them.
+under-reach overlays.yaml records for each of them. Happy Valley's 100 ft
+(16.34.060.A.1) is held since 2026-12-05 by ``happy_valley_nroz_reach``.
 """
 
 from __future__ import annotations
@@ -237,6 +238,13 @@ PERMITS: tuple[Permit, ...] = (
         "HV LDC 16.34.060 (further environmental review; map verification)",
     ),
     Permit(
+        "happy_valley_nroz_reach",
+        "within 100 ft of Happy Valley's Natural Resources Overlay Zone (map verification is "
+        "the Planning Official's call)",
+        "HV LDC 16.34.060.A.1 (development may skip map verification only where it is clearly "
+        "at least 100 ft from the NROZ with no impact)",
+    ),
+    Permit(
         "happy_valley_slope",
         "Happy Valley's Steep Slopes Development Overlay Zone",
         "HV LDC 16.32.020 and 16.34.060 (a review trigger)",
@@ -371,7 +379,7 @@ PERMITS: tuple[Permit, ...] = (
         "fema_sfha",
         "the FEMA 100-year flood area outside the floodway",
         "fringe building stays by right with elevation and fill standards (Gresham GDC 5.0120, "
-        "Troutdale TDC 4.500, MCC 39.5030, PCC 24.50; West Linn 27.070)",
+        "Troutdale Development Code 14.025.B.1 and 14.040.H.1, MCC 39.5030, PCC 24.50; West Linn 27.070)",
     ),
     # Portland's own flood map beside FEMA's (FOLLOWUPS 202, 2026-11-18): the
     # same conditions, so the same closer look, under its own key so a lot
@@ -1099,6 +1107,30 @@ TRACED: tuple[Traced, ...] = (
         "all other); 17.60.60 (approve, approve with conditions, or deny)",
         jurisdiction="sandy",
         file="or/clackamas/sandy/fsh-overlay-17-60.geojson",
+    ),
+    # Canby's significant wetlands (FOLLOWUPS 204 item 2, overlays-204
+    # 2026-12-05). CMC 16.140.030 (or/clackamas/canby/cmc.16.140.030.txt#L3)
+    # asks a wetland delineation "For any proposed development impacting
+    # significant wetlands or within 50 feet of identified significant
+    # wetlands", and 16.140.050(1) bars new development inside one. The map
+    # 16.37.020 and 16.39.020 adopt (the 1994 inventory) is kept on file, not
+    # published; the city's 2018 "Wetland and Riparian Map" sheet, which says
+    # it is for illustration and planning, is traced off its vector outlines,
+    # registered to the city limits (median 15 ft, 90th percentile 55 ft) and
+    # grown 50 ft. A closer look only, never red: the sheet is not the adopted
+    # map and its line is coarse. quadfit's canby_wetland_reach (the national
+    # inventory grown 50 ft) stays beside it.
+    Traced(
+        "canby_significant_wetland",
+        "a significant wetland on Canby's wetland and riparian map lies on or within 50 ft of this "
+        "lot, so development here needs a wetland delineation first, and none may be built inside "
+        "the wetland; the map is a planning sheet traced to about 55 ft, so a person must look",
+        "CMC 16.140.030 (the wetland rules apply to significant wetlands on the Canby Wetlands and "
+        "Riparian map; a delineation for development within 50 ft of one); 16.140.050(1) (no new "
+        "development within a locally significant wetland); 16.37.020, 16.39.020 (the inventory "
+        "map adopted by reference)",
+        jurisdiction="canby",
+        file="or/clackamas/canby/significant-wetlands-50ft.geojson",
     ),
 )
 

@@ -204,6 +204,50 @@ lists:
       cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L121
       quote: "Winona Cemetery (1900) 9900 SW Tualatin Road (2S123BA, 2700)"
 
+  hillsboro:
+    # The city's Cultural Resource Inventory, its Planning_CulturalResources layer
+    # (87 points, every one Status Active, pulled 2026-12-05; FOLLOWUPS 204 item 2).
+    # 12.27.320.A: "The list of designated Cultural Resources is referred to as the
+    # Cultural Resource Inventory Map". Each point is placed on the city's own taxlot
+    # layer (HillsboroMaps_PropertyReport layer 0); a point whose lot's situs does not
+    # agree with the listed address is point-only (yellow), and the five Warren Oak
+    # points in the street name no lot.
+    county: washington
+    cities: [HILLSBORO]
+    reading: protected
+    why: >-
+      demolishing a designated structure is a Type III Major Cultural Resource
+      Alteration, approved only on findings that it has deteriorated beyond repair, that
+      no prudent alternative exists, that demolition is economically necessary and that
+      the new use's value to the community outweighs keeping the resource
+    cite: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.370.txt#L7
+    quote: "Demolition of a designated structure"
+    applies: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.320.txt#L2-L4
+    applies_quote: "The list of designated Cultural Resources is referred to as the Cultural Resource Inventory Map."
+    also:
+      - cite: flats/provenance/docs/or/washington/hillsboro/12.80/12.80.030.txt#L45
+        quote: "To approve a Major CRA involving relocation or demolition of a designated Cultural Resource, the Review Authority shall make findings"
+      - cite: flats/provenance/docs/or/washington/hillsboro/12.80/12.80.030.txt#L51
+        quote: "The value to the community of the proposed use of the property outweighs the value of retaining the designated Cultural Resource on its present site."
+      - cite: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.320.txt#L8
+        quote: "the boundary of a Cultural Resource site shall be the property lines of the lot on which the Resource is located."
+    # 12.27.330.C keeps an objecting owner off the inventory; 12.27.340.B takes a
+    # listing off only for the owner at designation who objected (before 2000-09-01).
+    owner_consent: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.330.txt#L19
+    owner_quote: "may refuse to consent to the application of the CRO"
+    not_buildings:
+      # 055a-f the Warren Oak Trees, 078 Pioneer Cemetery, CR-A Five Oaks, CR-E the
+      # Sewell Clay Works Site, CR-I the Methodist Meeting House Site, 067 the Case
+      # House's Douglas fir (the house was moved away), 076 the Burger People
+      # figures, moved from their first site.
+      ids: ["055a", "055b", "055c", "055d", "055e", "055f", "078", "CR-A", "CR-E", "CR-I", "067", "076"]
+      why: >-
+        the listing is trees, a cemetery, a site or an object rather than a building: the
+        overlay reaches only the features the designation names, and whether the pod can
+        stand clear of them is not measured
+      cite: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.320.txt#L10
+      quote: "the provisions of this section shall be applied only to the structures or features specifically included in the designation"
+
 # The state's lists (flats/config/historic/state/). The Historic Sites layer is an
 # inventory: `nrStat` and `elig` tell a listed resource from a surveyed one, and
 # flats/geom/historic_lists.py shpo_class reads them.
@@ -348,16 +392,8 @@ state:
         - cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.707.txt#L31
           quote: "if it is listed on the National Register of Historic Places"
     hillsboro:
-      reading: protected
-      why: >-
-        Hillsboro makes demolishing a designated structure a Type III case that must find
-        it deteriorated beyond repair and its demolition economically necessary, but the
-        list of designated structures is not held
-      cite: flats/provenance/docs/or/washington/hillsboro/12.27/12.27.370.txt#L7
-      quote: "Demolition of a designated structure"
-      also:
-        - cite: flats/provenance/docs/or/washington/hillsboro/12.80/12.80.030.txt#L45
-          quote: "To approve a Major CRA involving relocation or demolition of a designated Cultural Resource, the Review Authority shall make findings"
+      # The city's inventory is held since 2026-12-05 (lists.hillsboro above).
+      own_list: true
     oregon-city:
       reading: protected
       why: >-
