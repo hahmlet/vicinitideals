@@ -1,0 +1,51 @@
+# 245. Questions for Steph from the 12-04 lanes (ask once, in one batch)
+
+[Claude] [Steph] [scan: YES]
+
+From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/new-cards.handoff.md):
+1. **Wilsonville driveways:** do the city's driveway rules (distance from a corner, driveway width) apply to every lot,
+   or only to lots on new streets? If every lot, a September reading is overturned (toward yellow/red).
+2. **Gresham trails:** where a mapped trail crosses a lot, should the lot stay YELLOW until the trails map is traced?
+   It's built that way today.
+
+3. **Portland design-overlay corners (33.420, from oldcards-pdx 74489aa58):** outside downtown, in RX, EX and CX
+   zones in a neighbourhood or town center, a corner building must have a lobby or shop entrance at the corner. Four
+   townhouses have neither. Is that a design detail we ignore (stays GREEN), or design review (YELLOW/RED)? Not
+   built either way yet.
+
+4. **Milwaukie townhouse porch (oldcards-clack ea752240c):** Milwaukie townhouses must have a covered porch at least
+   5 ft deep, or front steps rising 3-8 ft, between the street and each front door. The pod has neither. You ruled
+   this kind of rule RED for Oregon City (11-28) and Tigard (11-30). Should Milwaukie's four-townhouse plan be RED
+   too? Sandy has the same 5 ft covered porch rule (clack-gaps-1204). Recommended: yes for both, same as OC/Tigard.
+
+5. **Hillsboro parking islands (oldcards-hbt 3d909f85a; read 12-04 at 12.50.360):** a shared parking area for 3 or
+   more homes needs a 5 ft planted island at each end of every parking row, so the pod's court qualifies, and that is
+   built (G->Y/R). The code exempts stalls that are "adjacent and assigned to individual units" (12.50.360#L9). If we
+   assign each stall to a unit and lay them out next to it, does that count, so the island isn't needed (toward green)?
+
+6. **Wilsonville townhouses (clack-gaps-1204 e8724bbd2):** inside an existing planned development, density is capped
+   by that plan's own approved density, and we hold no PD boundaries or densities. The four-townhouse plan is now held
+   YELLOW in EVERY Wilsonville zone; the quadplex-on-one-lot plan is exempt. Should only the planned-development zones
+   be held (toward green)?
+
+7. **Sandy transit streets (sandy-transit 47cf39ea7):** Sandy's rule that an entrance must be within 25 ft of a
+   transit street now applies only near collectors/arterials (traced from the 2023 TSP) plus streets a bus runs on today.
+   That's because the 2020 Transit Master Plan never actually defines "transit street". Keep bus streets held (safer,
+   more YELLOW), or collectors/arterials only (the plan's own "reasonable" reading, more GREEN)?
+
+FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
+GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
+
+FYI, coordinator calls from the rel16 move read (12-04, lane clack-assumed-yellow, rides rel17; Steph may overrule):
+- Unincorporated Clackamas: a lot that fits only without an ASSUMED 8 ft utility easement is YELLOW, not RED (as Gresham).
+- A road width printed as a range: RED only if it fails at the narrowest, GREEN only if it passes at the widest,
+  YELLOW between (as Steph's Gladstone narrowest ruling, without ever making a false GREEN).
+
+Answered 12-04: Cedar Mill 98 ft plan width governs (Steph, rulings.yaml 2026-12-04-cedar-mill-asc12-98ft, rel17).
+
+Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
+unranked-street ruling).
+
+Carried from earlier batches (see 232/239): Multnomah lots relying on a future-street plan; North Bethany 53 ft;
+Wilsonville 4.169 corner side yard (toward green); Gladstone sight by street width (239); HV center overlays yellow or
+green + flag (232).

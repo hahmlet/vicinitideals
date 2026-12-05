@@ -54,6 +54,12 @@
    item 224), ci_local green on 138, deployed, smoke PASS. Open alerts went 123 -> 18, all
    pypdf. PR #4 closed. t3 three branches finished, handed to the FLATS Primary Development
    Agent (item 222). Workers now test at -n 4 at most (13af421d).
+   **12-01 SEALED ON THIS PC (Steph: "seal off the security"):** credit_worker.py now gives each
+   worker an empty home folder (no ~/.ssh, ~/.gitconfig, ~/.claude), git hooks pointed at an
+   empty folder, and refuses Write/Edit into any .git folder; tested with a real $0.01 run. Also:
+   the ledger now counts only the current credit month (from the 7th), so November's $194.78
+   no longer blocks December. Still open: a worker can run a script it wrote, as Steph's user;
+   the container on VM 104 (item 231) closes that.
    **BEFORE NEXT MONTH -- worker isolation (security review 11-28, MEDIUM):** the allowlist
    lets a worker Write a file and then run it (`uv run python scripts/`, `uv run pytest`,
    git hooks via `git commit`), as Steph's Windows user with HOME inherited. A worker
@@ -65,16 +71,21 @@
    - Best: run workers in a container or VM with egress to api.anthropic.com only.
    Not done this month: 2 days left, and only repo-internal briefs remain.
    **STANDING ORDERS (Steph 2026-11-28; these replace the tier list above):**
-   1. Security pass and code-change check: SKIP December. From January they run once, on
-      the 1st of each month, and not again that month.
+   0. **RUN DAY = THE 8TH (Steph 12-01):** the credit refreshes on the 7th, not the 1st. Every
+      job below runs from the 8th of each month; the first is 2026-12-08 ("trigger everything
+      December 8th"). Sessions see a due notice from the 8th (`scripts/credit_due.py`, local
+      SessionStart hook) until `python scripts/credit_due.py --done` marks the month finished.
+   1. Security pass and code-change check: once each run day, and not again that month.
+      **Dec 8 (Steph 12-01): security pass YES, code-change check SKIPPED** (it ran 11-27/28).
+      Both run from Jan 8.
    2. The code-change check must read EVERY document. Nov: 89 ecode360 documents refused
       (HTTP 429; Cornelius 26, Tigard 23, Fairview 20, Happy Valley 11, Milwaukie 7, Lake
       Oswego 2). Fix: `fetch --all --check --pace 60 --retry-after 1800 --retries 3`
       (7b739466). `--paths-from` re-checks a refused list.
    3. Green spot-check: CUT. Do not run it.
    3b. Building-code watch (Steph 11-28): `scripts/building_code_watch.py --read`. Runs on the
-       1st, with the security pass and the code-change check. Baseline taken 11-28, first
-       real run 2027-01-01. Free unless something changed; the read costs well under $1.
+       8th, with the security pass and the code-change check. Baseline taken 11-28, first
+       real run 2026-12-08. Free unless something changed; the read costs well under $1.
    HOW THE TWO READS RUN (item 230, 11-28): as one cited Message Batch each, not a worker.
    Half price, no tools, and every quote is a pointer into the text that was sent.
    - Code-change read: `uv run python scripts/code_change_read.py --log <sweep log>` after the
@@ -87,6 +98,12 @@
       Oregon City, Hillsboro, West Linn, Milwaukie. December: the other 21 (~$75 at Nov's
       ~$3.50 a place; Lake Oswego included though switched off). From January: all 30
       each month (~$100) unless Steph trims it.
+      12-01 check of the ledger: Nov's waves finished 27 of the 30 (all but Lake Oswego,
+      Maywood Park and _state; brief t2-maywood-park.md exists, never run). Dec 8 = those 3
+      (~$10); all 30 from Jan 8.
+   Nov close (12-01): ledger total $194.78, over the $190 stop line, under the $200 console
+   limit. Only one job ran past its own cap ($0.03); the rest is unexplained (a launch made
+   outside credit_worker.py?). Harmless now that each month counts on its own.
    The rest of each month's credit goes to build jobs handed out by the FLATS Primary
    Development Agent.
    **Monthly cost estimate (from Nov actuals; green check since cut):**

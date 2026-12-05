@@ -3,3 +3,6 @@
 # proves an encoded number was read from these exact words, and a CRLF pass
 # would flag every document as tampered on a Windows working copy.
 flats/provenance/docs/** -text
+
+# Shell scripts run on Linux machines (the compute pool, FOLLOWUPS 65): LF always.
+*.sh text eol=lf

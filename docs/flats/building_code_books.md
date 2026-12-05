@@ -157,9 +157,9 @@ big sizing tables) or Chapter 7 (drainage tables); for fire, Chapter 5 and Appen
 
 ## Monthly watch (Steph 2026-11-28)
 
-`uv run python scripts/building_code_watch.py --read` runs on the 1st of each month, alongside
+`uv run python scripts/building_code_watch.py --read` runs on the 8th of each month (the day after the API credit refreshes), alongside
 the security pass and the zoning code-change check. The first run after the 2026-11-28 baseline
-is 2027-01-01.
+is 2026-12-08.
 - **Free half.** Fetches the six state pages, the five state PDFs and the rulings list (through
   a headless browser; 96 rows on 11-28), and re-downloads every held ruling PDF (117). Each is
   compared with the last copy in `data/flats/books/building-codes/watch/`.
