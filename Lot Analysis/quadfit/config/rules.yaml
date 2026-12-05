@@ -3270,6 +3270,16 @@ jurisdictions:
     # street frontage.
     #   or/clackamas/tualatin/31.definitions.txt#L22
     lot_width_measure: center_parallel
+    # holds-lotdims (2026-12-05): the corner lot's width, "the horizontal
+    # distance between the front lot line and a side lot line", is read on
+    # two lines nobody can pick between, so the corner is measured facing
+    # each street (`every`): s4 hands FLATS the narrower and the wider centre
+    # line, and FLATS passes the row only where the narrower clears it, fails
+    # it only where the wider misses, and holds the rest. (Steph made the
+    # shortest street the front for the YARDS, 2026-11-29; on a rectangle the
+    # narrower centre line is the one parallel to that front.)
+    #   or/clackamas/tualatin/31.definitions.txt#L22-L24
+    front_lot_line_rule: every
     # States a lot WIDTH and an AVERAGE lot width (TDC 31.060) and no lot
     # depth, so there is no depth measure to encode.
     zones:
@@ -3822,6 +3832,15 @@ jurisdictions:
     # Depth, Minimum Average", 392-8, has no definition of its own).
     #   or/washington/_unincorporated/cdc.106.definitions.txt#L663-L664
     lot_depth_measure: midpoints
+    # holds-lotdims (2026-12-05): NMU and CCMU's "Lot Width, Minimum Average"
+    # (85 ft, 392-8) is defined nowhere in CDC 106 (whole-document grep for
+    # "average": no lot-width entry), so no one line answers it. An average
+    # of widths lies between the narrowest and the widest, so s4 takes both,
+    # along the band between the side lot lines, facing the narrowest front;
+    # FLATS passes the row on the narrowest, fails it on the widest, and holds
+    # what lies between (flats.ingest.quadfit.WIDTH_BOUNDS).
+    #   or/washington/_unincorporated/392/392-8.txt#L11-L13
+    extra_width_measures: [band_least, band_most]
     zones:
       - zone: "R-5"
         quadplex_allowed: true
@@ -4927,6 +4946,15 @@ jurisdictions:
     # lines" (Milwaukie's form).
     #   or/washington/sherwood/16.10/16.10.020.txt#L236
     lot_depth_measure: average
+    # holds-lotdims (2026-12-05): "for corner lots, there shall be as many
+    # front lines as there are street frontages" (#L245), and the corner
+    # lot's width is "the horizontal distance between the front lot line and
+    # a side lot line" (#L249). No one front, so a corner lot is measured
+    # facing every street (`every`): FLATS passes the width and the depth
+    # only where they clear facing every street, fails them only where they
+    # miss facing every street, and holds the rest.
+    #   or/washington/sherwood/16.10/16.10.020.txt#L245-L249
+    front_lot_line_rule: every
     zones:
       - zone: "VLDR"
         quadplex_allowed: true
@@ -5900,6 +5928,15 @@ jurisdictions:
     #   or/washington/cornelius/18.195/18.195.120.txt#L21
     lot_depth_measure: midpoints
     front_lot_line_rule: narrowest
+    # holds-lotdims (2026-12-05): with no place along the depth named, the
+    # width is every line between the side lot lines parallel to the front.
+    # s4 takes the narrowest and the widest along that band; FLATS passes the
+    # row on the narrowest, fails it on the widest, and holds what lies
+    # between (flats.ingest.quadfit.WIDTH_BOUNDS). Front: the narrowest
+    # frontage (Steph 2026-10-01, rulings.yaml
+    # 2026-10-01-cornelius-corner-front-narrowest).
+    #   or/washington/cornelius/18.195/18.195.120.txt#L27
+    extra_width_measures: [band_least, band_most]
     zone_aliases:
       "A2": "A-2"
       "C2": "C-2"

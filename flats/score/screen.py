@@ -1163,6 +1163,57 @@ LOT_WIDTH_LINE = "lot_width_line"
 #: held nothing.
 LOT_DEPTH_LINE = "lot_depth_line"
 
+
+def _bounded(
+    point: float | None, bounds: tuple[float, float] | None, threshold: float | None
+) -> float | None:
+    """The width or depth a minimum is judged on, where only BOUNDS on it were
+    measured (holds-lotdims, 2026-12-05).
+
+    A code that names no one line for its width (Cornelius 18.195.120 "ordinarily
+    measured parallel to the front lot line", no place along the depth), an
+    "average lot width" it never defines (Washington County NMU, CCMU), or a
+    corner lot whose city names no one front: the true figure is one of a set
+    the geometry stage measured whole, and ``bounds`` is the least and the most
+    of that set (:attr:`LotFacts.lot_width_bounds`). The lot passes on the least
+    only where even the least clears; fails on the most only where even the
+    most misses; anything between depends on the reading and is ``None`` --
+    unmeasured, which holds the lot. A measured ``point`` always wins.
+    """
+    if point is not None:
+        return point
+    if bounds is None or threshold is None:
+        return None
+    least, most = bounds
+    if least >= threshold:
+        return least
+    if most < threshold:
+        return most
+    return None
+
+
+def _lifted_by_relief(
+    name: str,
+    relieved: frozenset[str],
+    *,
+    conditioned: bool,
+    base_only: bool,
+    from_variant: bool,
+) -> bool:
+    """Whether an existing lot of record is let off lot standard ``name``
+    whatever the lot measures (holds-lotdims, 2026-12-05).
+
+    Where the zone's ``lot_of_record_relief`` lifts the standard with no
+    condition the data lacks (``lot_of_record_condition`` unset), a lot that
+    measures wide enough passes and one that measures too narrow is let off
+    (``lot_check``): the measurement cannot move the answer, so an unmeasured
+    width or depth there is no reason to hold the lot (Steph 2026-10-21,
+    rulings.yaml 2026-10-21-existing-taxlots-are-lots-of-record). A relief
+    with a condition, a variant figure a base-only relief does not reach, or
+    the unit-lots plat (``relieved`` empty) still holds it.
+    """
+    return name in relieved and not conditioned and not (base_only and from_variant)
+
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
 #: share of the frontage (where one is asked, :func:`_building_frontage`
@@ -1362,6 +1413,16 @@ class LotFacts:
     #: shares stated per depth and nothing else -- no check measures the lot
     #: against it, since it is a reading, not a measurement (FOLLOWUPS 68).
     depth_reading_ft: float | None = None
+    #: The least and the most the lot's width could be under every reading the
+    #: code leaves open, where no one reading is the code's (``_bounded``):
+    #: chords between the side lot lines along the whole depth, or every
+    #: street of a corner lot whose city names no front. Read only where the
+    #: point value above is ``None``; ``None`` here too leaves the lot held.
+    lot_width_bounds: tuple[float, float] | None = None
+    #: The same for an "average lot width" the code never defines.
+    avg_lot_width_bounds: tuple[float, float] | None = None
+    #: The same for the depth, over every street of such a corner lot.
+    lot_depth_bounds: tuple[float, float] | None = None
     geometry: GeometryTier = GeometryTier.clean
     #: The rear setback the envelope was CUT with, in feet, when the envelope
     #: came from somewhere other than these rules -- quadfit's s5 carves the
@@ -2521,6 +2582,18 @@ def _checks(
             return
         check(name, observed, threshold, is_maximum=name in _LOT_MAXIMA)
 
+    def lifted(name: str) -> bool:
+        """Whether the lot-of-record relief lets this lot off ``name`` whatever
+        the lot measures (:func:`_lifted_by_relief`)."""
+        held = rules.values.get(CHECK_FIELD.get(name, name))
+        return _lifted_by_relief(
+            name,
+            relieved,
+            conditioned=relief_condition,
+            base_only=base_only,
+            from_variant=bool(getattr(held, "when", ())),
+        )
+
     min_lot, lot_answered = lot_standard(
         rules, "min_lot_sqft", per_unit=per_unit, lots=design.units
     )
@@ -2735,11 +2808,12 @@ def _checks(
         rules, "min_lot_width_ft", per_unit=per_unit, lots=design.units
     )
     min_width = _row_of_home_lots(rules, design, "min_lot_width_ft", min_width, lot=lot)
-    if lot.lot_width_ft is not None and width_answered:
-        lot_check("min_lot_width_ft", lot.lot_width_ft, min_width)
+    seen_width = _bounded(lot.lot_width_ft, lot.lot_width_bounds, min_width)
+    if seen_width is not None and width_answered:
+        lot_check("min_lot_width_ft", seen_width, min_width)
     else:
         unchecked.append("min_lot_width_ft")
-        if width_answered and min_width is not None:
+        if width_answered and min_width is not None and not lifted("min_lot_width_ft"):
             unmeasured.add(LOT_WIDTH_LINE)
     # And the same axis measured at the midpoints, where a code states that
     # standard too. It is not a stricter reading of the row above: a lot can
@@ -2752,11 +2826,12 @@ def _checks(
         rules, "min_average_lot_width_ft", per_unit=per_unit, lots=design.units
     )
     min_avg = _row_of_home_lots(rules, design, "min_average_lot_width_ft", min_avg, lot=lot)
-    if lot.avg_lot_width_ft is not None and avg_answered:
-        lot_check("min_average_lot_width_ft", lot.avg_lot_width_ft, min_avg)
+    seen_avg = _bounded(lot.avg_lot_width_ft, lot.avg_lot_width_bounds, min_avg)
+    if seen_avg is not None and avg_answered:
+        lot_check("min_average_lot_width_ft", seen_avg, min_avg)
     else:
         unchecked.append("min_average_lot_width_ft")
-        if avg_answered and min_avg is not None:
+        if avg_answered and min_avg is not None and not lifted("min_average_lot_width_ft"):
             unmeasured.add(LOT_WIDTH_LINE)
     # The other axis. Thirty-eight zones state a minimum lot depth and nothing
     # had ever compared a lot against one, so every last one of them arrived
@@ -2764,11 +2839,12 @@ def _checks(
     min_depth, depth_answered = lot_standard(
         rules, "min_lot_depth_ft", per_unit=per_unit, lots=design.units
     )
-    if lot.lot_depth_ft is not None and depth_answered:
-        lot_check("min_lot_depth_ft", lot.lot_depth_ft, min_depth)
+    seen_depth = _bounded(lot.lot_depth_ft, lot.lot_depth_bounds, min_depth)
+    if seen_depth is not None and depth_answered:
+        lot_check("min_lot_depth_ft", seen_depth, min_depth)
     else:
         unchecked.append("min_lot_depth_ft")
-        if depth_answered and min_depth is not None:
+        if depth_answered and min_depth is not None and not lifted("min_lot_depth_ft"):
             unmeasured.add(LOT_DEPTH_LINE)
     # And a ceiling on the same number, stated as a multiple of the width
     # rather than in feet: Fairview 19.30 refuses a lot more than three times

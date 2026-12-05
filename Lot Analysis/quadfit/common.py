@@ -527,6 +527,12 @@ class JurisdictionRules(BaseModel):
     #: ONE front, which is why s4 takes both in a single call with the zone's
     #: standards to hand rather than the best of each separately.
     #:
+    #: `every` (holds-lotdims, 2026-12-05) is for a city whose corner lot has
+    #: no one front (Sherwood's "as many front lines as there are street
+    #: frontages", Tualatin's corner width taken to "a side lot line"): s4
+    #: measures facing each street into `every_width` / `every_depth` bounds,
+    #: and FLATS decides only where every reading agrees.
+    #:
     #: Left unset the measurement is taken only where the answer cannot matter,
     #: which is a lot with one street-facing direction. A city that does not
     #: say must not be given a rule.

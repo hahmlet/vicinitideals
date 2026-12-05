@@ -125,7 +125,7 @@ TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 from common import DATA_DIR, NOT_A_TAXLOT_RE, load_geojson_features, load_rules, read_stage, write_stage
-from lotdims import bulb_circles, dimensions
+from lotdims import bulb_circles, dimension_bounds, dimensions
 
 PARALLEL_TOL_DEG = 30.0
 BEARING_CLUSTER_TOL_DEG = 20.0
@@ -1641,12 +1641,22 @@ def _dimension_terms(j, rule, area_sqft) -> dict:
     )
 
 
-def _extra_json(o, j) -> str | None:
-    """The second widths, as `lot_widths_json`; None where the city takes none."""
-    if not j.extra_width_measures:
-        return None
-    got = {} if o is None else {m: v for m, v in o.extra}
-    return json.dumps({m: got.get(m) for m in j.extra_width_measures})
+def _extra_json(o, j, every: dict | None = None) -> str | None:
+    """The second widths, as `lot_widths_json`; None where the city takes none.
+
+    ``every`` is :func:`lotdims.dimension_bounds` for a city whose front rule
+    is ``every``: on a corner lot no one front is measured, and the least and
+    the most of the width and the depth across its fronts go in as
+    ``every_width`` and ``every_depth`` ([least, most]) for FLATS to judge
+    (holds-lotdims, 2026-12-05).
+    """
+    out: dict = {}
+    if j.extra_width_measures:
+        got = {} if o is None else {m: v for m, v in o.extra}
+        out = {m: got.get(m) for m in j.extra_width_measures}
+    for key, pair in (every or {}).items():
+        out[f"every_{key}"] = pair
+    return json.dumps(out) if out else None
 
 
 def main() -> None:
@@ -1922,9 +1932,10 @@ def main() -> None:
             continue
         rule = j.rule_for(zraw)
         a = None if area is None else float(area)
-        o = dimensions(
-            geom, r["edges"], r["front_bearings"], r["tier"],
-            **_dimension_terms(j, rule, a),
+        terms = _dimension_terms(j, rule, a)
+        o = dimensions(geom, r["edges"], r["front_bearings"], r["tier"], **terms)
+        every = None if o is not None else dimension_bounds(
+            geom, r["edges"], r["front_bearings"], r["tier"], **terms
         )
         widths.append(
             float("nan") if o is None or o.width_ft is None else o.width_ft
@@ -1932,7 +1943,7 @@ def main() -> None:
         depths.append(
             float("nan") if o is None or o.depth_ft is None else o.depth_ft
         )
-        more.append(_extra_json(o, j))
+        more.append(_extra_json(o, j, every))
     lots["lot_width_ft"] = widths
     lots["lot_depth_ft"] = depths
     lots["lot_widths_json"] = more
@@ -1968,13 +1979,14 @@ def main() -> None:
             ):
                 rule = j.rule_for(zone_l[li])
                 a = None if area_l[li] is None else float(area_l[li])
-                o = dimensions(
-                    geoms[li], alt["edges"], alt["front_bearings"], alt["tier"],
-                    **_dimension_terms(j, rule, a),
-                )
+                terms = _dimension_terms(j, rule, a)
+                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], alt["tier"], **terms)
                 if o is not None:
                     w, d = o.width_ft, o.depth_ft
-                widths_more = _extra_json(o, j)
+                every = None if o is not None else dimension_bounds(
+                    geoms[li], alt["edges"], alt["front_bearings"], alt["tier"], **terms
+                )
+                widths_more = _extra_json(o, j, every)
             if sans[li] is None:
                 sans[li] = {}
             sans[li][key] = {

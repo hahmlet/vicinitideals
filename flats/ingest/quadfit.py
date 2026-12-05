@@ -581,6 +581,79 @@ def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
     return taken(lines["lot_width_ft"]), taken(lines["avg_lot_width_ft"])
 
 
+#: Rows a city states on no one line, answered by BOUNDS s4 took (holds-lotdims,
+#: 2026-12-05): ``(least, most)`` measure names in ``lot_widths_json``, read by
+#: the screen as :attr:`LotFacts.lot_width_bounds` /
+#: :attr:`LotFacts.avg_lot_width_bounds` (``flats.score.screen._bounded``:
+#: passes on the least, fails on the most, holds between). Only where the
+#: point value is unmeasured.
+#:
+#: * Cornelius: "Lot width" is "the horizontal distance between the side lot
+#:   lines, ordinarily measured parallel to the front lot line"
+#:   (``cornelius/18.195/18.195.120.txt#L27``), with no place along the depth;
+#:   s4's ``band_least``/``band_most`` are the narrowest and widest such lines.
+#: * Washington County: NMU and CCMU print "Lot Width, Minimum Average" 85 ft
+#:   (``_unincorporated/392/392-8.txt#L11-L13``) that CDC 106 never defines (106-121 defines plain "Lot Width", midway,
+#:   ``_unincorporated/cdc.106.definitions.txt#L669-L670``); an average of
+#:   widths lies between the least and the most of them.
+WIDTH_BOUNDS: dict[str, dict[str, tuple[str, str]]] = {
+    "cornelius": {"lot_width_ft": ("band_least", "band_most")},
+    "washington_unincorporated": {"avg_lot_width_ft": ("band_least", "band_most")},
+}
+
+
+def lot_dim_bounds(
+    row: Mapping[str, Any],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None, tuple[float, float] | None]:
+    """``(lot_width_bounds, avg_lot_width_bounds, lot_depth_bounds)`` for the
+    screen, off s4's ``lot_widths_json`` (holds-lotdims, 2026-12-05).
+
+    Two sources. :data:`WIDTH_BOUNDS` names, per city, the pair of s4 measures
+    that bound a row the code puts on no one line. And a corner lot in a city
+    whose front rule is ``every`` (Tualatin, Sherwood: quadfit ``rules.yaml``)
+    carries ``every_width`` / ``every_depth``, the least and the most across
+    its fronts; those bound the city's own width column and its depth, and are
+    read only where neither :data:`WIDTH_LINES` nor :data:`ZONE_WIDTH_LINES`
+    (on a lot its entry applies to) sends that column to another row. Any bound not measured whole is None.
+    """
+    raw = row.get("lot_widths_json")
+    try:
+        more = json.loads(raw) if raw else {}
+    except (TypeError, ValueError):
+        more = {}
+    if not isinstance(more, dict):
+        return None, None, None
+
+    def pair(least: object, most: object) -> tuple[float, float] | None:
+        lo, hi = _finite(least), _finite(most)
+        if lo is None or hi is None or lo > hi:
+            return None
+        return lo, hi
+
+    def every(key: str) -> tuple[float, float] | None:
+        got = more.get(key)
+        if not isinstance(got, list) or len(got) != 2:
+            return None
+        return pair(got[0], got[1])
+
+    city = str(row.get("jurisdiction"))
+    named = WIDTH_BOUNDS.get(city, {})
+    width = avg = None
+    if "lot_width_ft" in named:
+        width = pair(*(more.get(m) for m in named["lot_width_ft"]))
+    if "avg_lot_width_ft" in named:
+        avg = pair(*(more.get(m) for m in named["avg_lot_width_ft"]))
+    # The same routing :func:`lot_widths` applies: a zone entry counts only on
+    # a lot carrying its fact (Tualatin RL's cul-de-sac row).
+    zoned = ZONE_WIDTH_LINES.get((city, str(row.get("zone"))))
+    routed = city in WIDTH_LINES or (
+        zoned is not None and (zoned[2] is None or _is_true(row.get(zoned[2])))
+    )
+    if width is None and not routed:
+        width = every("every_width")
+    return width, avg, every("every_depth")
+
+
 #: The s4 columns the bridge reads, and the s5o ones. Columns a stage file
 #: written before they existed lacks are read as absent (see
 #: :func:`iter_rows`); the bridge then answers those facts the way the
@@ -3131,6 +3204,9 @@ def lot_from_row(
         lot_width_ft=lot_widths(row)[0],
         avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
+        lot_width_bounds=lot_dim_bounds(row)[0],
+        avg_lot_width_bounds=lot_dim_bounds(row)[1],
+        lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
         # s5 recorded its cut under s4's own class letter, so the key is s4's
         # reading of the rear line, not the registry's stricter one.
