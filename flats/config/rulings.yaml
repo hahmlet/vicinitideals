@@ -6321,3 +6321,49 @@
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/geom/roll.py
+
+- id: 2026-12-05-driveway-spacing-street-end
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    A lot whose frontage is the lot line a public street ends against (a
+    cul-de-sac bulb, a short stub) has no street running beside that
+    frontage, so the screen could not tell which street class its driveway
+    spacing rule should use, and held about 550 lots unread. No city's code
+    measures driveway spacing from a street end: every one read measures from
+    an intersection (its corner, right-of-way lines or curb) or another
+    access. How is such a frontage read?
+  ruling: >-
+    COORDINATOR CALL by analogy with 2026-12-05-driveway-spacing-cross-street-width
+    (a measured reading that may only release where the geometry settles it),
+    not a Steph ruling; Steph may overrule. Where the entry quotes what its
+    code measures from (driveway_spacing.yaml `street_end`; never Canby,
+    whose county roads would ask whether the dead-end street is the
+    county's), a frontage no street runs beside, facing a public street's
+    dead end, takes the dead-end street's class (busiest of it and the lot's
+    other read frontages) and is spaced from every junction near it. It is
+    read only where all of these hold: the street's end point meets no other
+    line of any kind (private drives and alleys included) and the street is
+    public by its RLIS type; one unread frontage line lies within 100 ft of
+    the end and all within 150 ft; the ground between the end and the
+    frontage crosses no lot for more than 5 ft; no other centre line runs
+    beside the frontage within 60 ft; no end of a same-named street lies
+    within 300 ft over open ground (a gap the file did not draw); the street
+    connects to the network; its class is read 20-60 ft back from the end.
+    Every junction in reach must lie, straight-line to the frontage, at least
+    the code's figure plus its basis (right-of-way line or curb return, at the
+    40 ft default half-width or wider) away. Anything short is UNREAD, never
+    BLOCKED: the straight-line distance is not the code's measure. The 100,
+    150, 5, 60 and 300 ft figures are the screen's, not any code's.
+  effect: >-
+    driveway_spacing.StreetEnds / end_reading / end_answer, gated on the
+    entry's street_end: about 275 of the 4,571 green/yellow lots held by
+    ACCESS-DRIVEWAY-SPACING-UNREAD read clear (Portland, Beaverton, Washington
+    County, Hillsboro, Clackamas County, Tualatin, Oregon City, Gresham and a
+    few in seven smaller cities); none read blocked.
+  source: coordinator call 2026-12-05 (coverage wave 2, lane driveway-street-end; not a Steph ruling)
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+    - flats/ingest/quadfit.py

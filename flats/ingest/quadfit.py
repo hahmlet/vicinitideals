@@ -4283,6 +4283,9 @@ def with_driveway_spacing(
     maps = driveway_spacing.load_maps(sources) if sources is not None else {}
     network = load_street_network(streets)
     lots = driveway_spacing.load_fabric(fabric)
+    # Where the streets end and meet: a frontage at a dead end is read off
+    # the dead-end street (driveway-street-end, 2026-12-05).
+    ends = driveway_spacing.load_street_ends(streets, network)
     # Where a street may be one of the code's industrial streets (Cornelius),
     # per layer; unread (every local reading held) without the snapshot.
     industrial: dict[str, driveway_spacing.IndustrialReach] = {}
@@ -4328,6 +4331,7 @@ def with_driveway_spacing(
             widths,
             _county_road_map(spacing, rules, maps),
             lots,
+            ends,
         )
         if maps.get(spacing.map or "") is None and spacing.map:
             why = f"no {spacing.map} map in the snapshot; " + why
