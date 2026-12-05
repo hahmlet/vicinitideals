@@ -1377,7 +1377,8 @@ def park_across(results: list, orca_geoms, orca_kinds) -> list:
 
 def _drive_kind(x1: float, y1: float, x2: float, y2: float, lot_geom, lot_tlid: str,
                 street_tree, street_geoms, street_types, threshold_ft: float,
-                lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid) -> str:
+                lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid,
+                lot_tract=None) -> str:
     """What makes one street (``F``) edge a street edge. See `street_kinds`."""
     from shapely.geometry import Point
 
@@ -1413,15 +1414,90 @@ def _drive_kind(x1: float, y1: float, x2: float, y2: float, lot_geom, lot_tlid: 
         return "drive_off_lot"  # another lot stands between the line and the drive
     if all(
         lot_built[j] <= DRIVE_TRACT_MAX_BLDGVAL
-        and lot_geoms[j].buffer(-DRIVE_TRACT_MAX_WIDTH_FT / 2).is_empty
+        and (
+            lot_geoms[j].buffer(-DRIVE_TRACT_MAX_WIDTH_FT / 2).is_empty
+            # Wider somewhere (a turnaround bulb, a common area the road
+            # runs through) but a tract by the county roll (`RollTracts`).
+            or (lot_tract is not None and lot_tract[j])
+        )
         for j in holding
     ):
-        return "drive"  # an unbuilt strip the line abuts carries it: its tract
+        return "drive"  # an unbuilt strip or roll tract the line abuts carries it: its tract
     return "drive_off_lot"  # the drive of a built parcel next door
 
 
+class RollTracts:
+    """Which fabric polygons the county roll calls a tract or common parcel,
+    by FLATS's own roll test (:mod:`flats.geom.roll`, rulings 2026-10-09
+    tracts-and-zero-value-red and its two spares): land, building, total and
+    assessed value all exactly $0 AND either a tract parcel number (8xxxx,
+    9xxxx, TR, NONTL: ``tract``) or no real street address (``no_address``)
+    -- the latter spared, as the roll spares it, where at least
+    ``built_lots`` other lots on the same tax map page within
+    ``built_within_ft`` were built since ``built_since`` (a lot platted
+    this year looks exactly like this). A $0 parcel WITH an address is not
+    a tract (2026-10-09-zero-value-with-address-screened). Indexed like the
+    fabric; each answer is worked out on first use."""
+
+    def __init__(self, fabric, lot_geoms) -> None:
+        import numpy as np
+        import pandas as pd
+        from shapely.strtree import STRtree
+
+        from flats.geom import roll
+
+        self._roll = roll
+        tier = roll.load_rules().tier("no_address")
+        self._since = tier.built_since
+        self._lots = tier.built_lots
+        self._within = tier.built_within_ft
+        self._cols = {
+            c: fabric[c].to_numpy(dtype=object)
+            for c in ("TLID", "COUNTY", "SITEADDR", *roll.VALUE_FIELDS)
+        }
+        self._geoms = lot_geoms
+        years = pd.to_numeric(fabric["YEARBUILT"], errors="coerce").to_numpy(dtype=float)
+        self._built = (
+            np.flatnonzero((years >= self._since) & (years <= 2100))
+            if self._since is not None else np.array([], dtype=int)
+        )
+        self._built_tree = STRtree(lot_geoms[self._built]) if len(self._built) else None
+        self._memo: dict[int, bool] = {}
+
+    def _row(self, i: int) -> dict:
+        return {c: v[i] for c, v in self._cols.items()}
+
+    def _block(self, i: int) -> tuple[str, str]:
+        return self._roll.block({"county": self._cols["COUNTY"][i], "TLID": self._cols["TLID"][i]})
+
+    def __getitem__(self, j: int) -> bool:
+        j = int(j)
+        if j not in self._memo:
+            self._memo[j] = self._tract(j)
+        return self._memo[j]
+
+    def _tract(self, j: int) -> bool:
+        roll, r = self._roll, self._row(j)
+        if not roll.zero_value(r):
+            return False
+        if roll.tract_number(str(r.get("TLID") or "").rstrip()):
+            return True
+        if roll.real_address({"site_address": r.get("SITEADDR")}):
+            return False
+        if self._built_tree is None:
+            return True
+        page = self._block(j)
+        near = 0
+        for k in self._built_tree.query(self._geoms[j], predicate="dwithin", distance=self._within):
+            i = int(self._built[k])
+            if i != j and self._block(i) == page:
+                near += 1
+        return near < self._lots
+
+
 def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: float,
-                 lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid) -> list:
+                 lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid,
+                 lot_tract=None) -> list:
     """What kind of way makes each street edge a street edge.
 
     `classify_lot` classes an edge ``F`` when its midpoint is within
@@ -1452,6 +1528,15 @@ def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: flo
     * ``drive_off_lot`` -- only a drive, and it runs on a built parcel next
       door or behind another lot.
 
+    A polygon wider than `DRIVE_TRACT_MAX_WIDTH_FT` is still the drive's
+    tract where the county roll calls it a tract or common parcel
+    (``lot_tract``, `RollTracts`: the same test FLATS's roll reading rules
+    such a parcel out by, Steph 2026-10-09): a private road tract with a
+    turnaround bulb, or an HOA common area the road runs through
+    (access-street-400, 2026-12-05: 174 lots held only because their road's
+    tract is wide somewhere). ``None``: the roll was not read, the width
+    alone decides, as before.
+
     The last two are street edges by the file and by no code: the line
     abuts a neighbour (or nothing), and s4's front, corner and access all
     rest on it. FLATS reads them as an unconfirmed street
@@ -1472,7 +1557,7 @@ def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: flo
         out.append([
             _drive_kind(e[0], e[1], e[2], e[3], geom, tlid, street_tree, street_geoms,
                         street_types, threshold_ft, lot_tree, lot_geoms, lot_private,
-                        lot_built, fabric_tlid)
+                        lot_built, fabric_tlid, lot_tract)
             if e[4] == "F" else None
             for e in r["edges"]
         ])
@@ -1688,8 +1773,13 @@ def main() -> None:
     # jurisdiction and zone s2 gave each one) so an alley edge can be asked
     # whether the alley actually lies across it, and how wide it is, and
     # every non-street edge what zone lies across it.
-    s2 = read_stage("s2_lots", columns=["TLID", "wkb", "jurisdiction", "zone_raw", "split_zone", "BLDGVAL"])
+    s2 = read_stage("s2_lots", columns=[
+        "TLID", "wkb", "jurisdiction", "zone_raw", "split_zone", "BLDGVAL",
+        # The roll's own tract test (`RollTracts`, for `street_kinds`).
+        "COUNTY", "SITEADDR", "LANDVAL", "TOTALVAL", "ASSESSVAL", "YEARBUILT",
+    ])
     lot_geoms = np.array(list(s2["geom"]), dtype=object)
+    lot_tract = RollTracts(s2, lot_geoms)
     lot_private = ~s2["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE, regex=True).to_numpy()
     fabric_tlid = s2["TLID"].astype(str).to_numpy(dtype=object)
     lot_built = s2["BLDGVAL"].fillna(0.0).astype(float).to_numpy()
@@ -1785,7 +1875,8 @@ def main() -> None:
         by_all = (tree_all, all_geoms, all_types)
         ways = [by_all if alley_is_street.get(j, False) else by_street for j in lots["jurisdiction"]]
     kinds = street_kinds(results, lots["geom"], lots["TLID"].astype(str), ways, thr,
-                         tree_lots, lot_geoms, lot_private, lot_built, fabric_tlid)
+                         tree_lots, lot_geoms, lot_private, lot_built, fabric_tlid,
+                         lot_tract)
     kinds = with_way_kinds(kinds, results)
     lots["street_kind_json"] = [None if k is None else json.dumps(k) for k in kinds]
     if all_types is not None:

@@ -1306,7 +1306,7 @@ def test_placement_inside_envelope():
 X0, Y0 = 7_634_000.0, 609_000.0
 
 
-def _kinds(lot, ways, fabric, *, types_known=True):
+def _kinds(lot, ways, fabric, *, types_known=True, tract=None):
     """`classify_lot` and `street_kinds` on one lot, the way s4's main runs
     them. ``ways`` is (line, RLIS TYPE); ``fabric`` is (polygon, TLID,
     building value, private) for everything but the lot, which is in the
@@ -1322,8 +1322,9 @@ def _kinds(lot, ways, fabric, *, types_known=True):
     built = np.array([100_000.0, *[f[2] for f in fabric]])
     private = np.array([True, *[f[3] for f in fabric]])
     way = (tree, geoms, types) if types_known else None
+    lot_tract = None if tract is None else [False, *tract]
     out = street_kinds([r], [lot], ["LOT"], [way], STREET_THRESHOLD,
-                       STRtree(polys), polys, private, built, tlids)[0]
+                       STRtree(polys), polys, private, built, tlids, lot_tract)[0]
     return r, out
 
 
@@ -1397,6 +1398,67 @@ def test_a_drive_across_a_vacant_lot_is_not_a_tract():
     vacant = (shapely.box(X0 - 200, Y0 + 100, X0 + 300, Y0 + 160), "VACANT", 0.0, True)
     r, kinds = _kinds(lot, [public, lane], [vacant])
     assert _by_side(r, kinds)["N"] == {("F", "drive_off_lot")}
+
+
+def test_a_wide_road_tract_the_roll_calls_a_tract_is_the_drives_tract():
+    """access-street-400 (2026-12-05): 174 lots were held with an
+    unconfirmed street only because their private road's own tract is wider
+    than 40 ft somewhere -- a turnaround bulb (NW 139th Pl, 1N128CD03100), an
+    HOA common area the road runs through (NW Circle A Dr, 1N128CA00600).
+    The county roll calls each a tract ($0, no address or a tract number), as
+    FLATS's roll reading does: the line abuts the drive's tract, ``drive``.
+    A wide unbuilt parcel the roll does not call a tract (a vacant lot next
+    door) stays other land, and a built one stays built whatever the roll."""
+    lot = shapely.box(X0, Y0, X0 + 100, Y0 + 100)
+    public = (LineString([(X0 - 60, Y0 - 30), (X0 + 160, Y0 - 30)]), 1500)
+    lane = (LineString([(X0 - 60, Y0 + 130), (X0 + 160, Y0 + 130)]), 1700)
+    common = (shapely.box(X0 - 200, Y0 + 100, X0 + 300, Y0 + 160), "TRACT C", 0.0, True)
+    r, kinds = _kinds(lot, [public, lane], [common], tract=[True])
+    assert _by_side(r, kinds)["N"] == {("F", "drive")}
+    r, kinds = _kinds(lot, [public, lane], [common], tract=[False])
+    assert _by_side(r, kinds)["N"] == {("F", "drive_off_lot")}
+    built = (shapely.box(X0 - 200, Y0 + 100, X0 + 300, Y0 + 160), "CLUBHOUSE", 90_000.0, True)
+    r, kinds = _kinds(lot, [public, lane], [built], tract=[True])
+    assert _by_side(r, kinds)["N"] == {("F", "drive_off_lot")}
+    # Another lot between the line and the tract: still not abutted.
+    between = (shapely.box(X0 - 200, Y0 + 100, X0 + 300, Y0 + 106), "NEXT DOOR", 250_000.0, True)
+    tract2 = (shapely.box(X0 - 200, Y0 + 106, X0 + 300, Y0 + 170), "TRACT D", 0.0, True)
+    r, kinds = _kinds(lot, [public, lane], [between, tract2], tract=[False, True])
+    assert _by_side(r, kinds)["N"] == {("F", "drive_off_lot")}
+
+
+def test_the_roll_tract_test_is_flats_roll_reading():
+    """`RollTracts` answers as :mod:`flats.geom.roll`'s ``tract`` and
+    ``no_address`` tiers do: $0 on all four values and a tract number, or
+    $0 and no address unless three lots on the same map page within 500 ft
+    were built since 2021; a $0 lot with an address, or any value, is not."""
+    import pandas as pd
+    from s4_edges import RollTracts
+
+    far = 10_000.0
+    rows = [
+        # TLID, address, land value, geometry x, year built
+        ("1N128CD06300", None, 0.0, 0.0, None),          # $0, no address: tract
+        ("1N128CD06400", "2274 NW 139TH PL", 0.0, far, None),  # $0 with an address
+        ("1N128CD06500", None, 15_000.0, 2 * far, None),  # valued
+        ("1S2E15BD  -TR-A", "123 MAIN", 0.0, 3 * far, None),  # tract number wins
+        ("2S1E01AA90000", None, 0.0, 4 * far, None),      # 9xxxx number
+        ("1N128CD07000", None, 0.0, 5 * far, None),       # new houses round it
+        ("1N128CD07100", "1 A ST", 400.0, 5 * far + 100, 2022),
+        ("1N128CD07200", "2 A ST", 400.0, 5 * far + 200, 2023),
+        ("1N128CD07300", "3 A ST", 400.0, 5 * far - 150, 2024),
+    ]
+    fabric = pd.DataFrame(
+        [
+            {"TLID": t, "COUNTY": "W", "SITEADDR": a, "LANDVAL": v, "BLDGVAL": 0.0 if v == 0 else 1.0,
+             "TOTALVAL": v, "ASSESSVAL": v, "YEARBUILT": y}
+            for t, a, v, _x, y in rows
+        ]
+    )
+    geoms = np.array([shapely.box(x, 0, x + 50, 50) for *_r, x, _y in rows], dtype=object)
+    got = RollTracts(fabric, geoms)
+    assert [got[i] for i in range(6)] == [True, False, False, True, True, False]
+    assert not any(got[i] for i in range(6, 9))
 
 
 def test_the_lot_read_again_without_its_drive_streets():
