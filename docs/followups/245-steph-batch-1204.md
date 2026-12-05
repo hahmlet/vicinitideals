@@ -33,10 +33,6 @@ From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/n
    That's because the 2020 Transit Master Plan never actually defines "transit street". Keep bus streets held (safer,
    more YELLOW), or collectors/arterials only (the plan's own "reasonable" reading, more GREEN)?
 
-8. **Cedar Mill road width (cedar-mill-roads, rides rel17):** the Cedar Mill community plan prints a 98 ft road
-   width. Is that the width that counts, rather than the county's general road standard? It is built as yes (the plan
-   governs) until you rule.
-
 FYI, coordinator call (by analogy, not a Steph ruling): Troutdale front-yard averaging (TDC 5.020.A) is built as
 GREEN plus a warning, the same as Steph's 11-30 Wilsonville averaging ruling (oldcards-mult 009552727).
 
@@ -44,6 +40,8 @@ FYI, coordinator calls from the rel16 move read (12-04, lane clack-assumed-yello
 - Unincorporated Clackamas: a lot that fits only without an ASSUMED 8 ft utility easement is YELLOW, not RED (as Gresham).
 - A road width printed as a range: RED only if it fails at the narrowest, GREEN only if it passes at the widest,
   YELLOW between (as Steph's Gladstone narrowest ruling, without ever making a false GREEN).
+
+Answered 12-04: Cedar Mill 98 ft plan width governs (Steph, rulings.yaml 2026-12-04-cedar-mill-asc12-98ft, rel17).
 
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
