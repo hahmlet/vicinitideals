@@ -273,10 +273,15 @@ _C: tuple[ConditionDef, ...] = (
         "end, so a lot no public street ends near is answered False and the "
         "note does not reach it. Never answered True: a street ending near "
         "the lot does not say the lot is at that end, nor that the street is "
-        "a Minor Access Street. Unknown everywhere else, where the lot is "
+        "a Minor Access Street. In Gresham it is also answered False where "
+        "every street end within reach closes a dead-end run measured longer "
+        "than A5.501(F)'s 250 ft (cut at any touching line or name change, "
+        "less 54 ft of right-of-way): such a street is not a Minor Access "
+        "Street (coordinator call 2026-12-05-gresham-minor-access-by-measure). "
+        "Unknown everywhere else, where the lot is "
         "GREEN only if it clears at both answers. Hillsboro 12.50.110 D.4 "
         "reads the line-by-line fact street_end_frontage_unread instead.",
-        evidence="quadfit s1 public street centrelines (RLIS TYPE not alley, private road, unnamed drive or unimproved): no end point within flats.geom.street_end.REACH_FT of the taxlot",
+        evidence="quadfit s1 public street centrelines (RLIS TYPE not alley, private road, unnamed drive or unimproved): no end point within flats.geom.street_end.REACH_FT of the taxlot; in Gresham, or every such end closing a run longer than 250 ft (flats.geom.minor_access)",
         assume=None,
     ),
     ConditionDef(

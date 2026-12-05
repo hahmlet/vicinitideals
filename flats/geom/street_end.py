@@ -122,13 +122,18 @@ def end_distances(lot_geoms: Sequence[Any], ends: Sequence[tuple[int, int]]) -> 
     return out
 
 
-def observed_street_end(distance_ft: float | None) -> dict[str, bool]:
+def observed_street_end(distance_ft: float | None, runs_long: bool | None = None) -> dict[str, bool]:
     """The street-end fact for one lot, as ``configure`` takes it.
 
-    False where every street end lies beyond :data:`REACH_FT`; nothing at
-    all otherwise -- including where the distance was never measured -- so
+    False where every street end lies beyond :data:`REACH_FT`, or where
+    ``runs_long`` is True: every end within reach closes a dead-end run
+    measured longer than Gresham's 250 ft Minor Access Street limit
+    (:func:`flats.geom.minor_access.ends_long_column`, Gresham rows only).
+    Nothing at all otherwise -- including where nothing was measured -- so
     the fact stays unknown and the note's cap stays on.
     """
+    if runs_long is True:
+        return {STREET_END_FACT: False}
     if distance_ft is None or distance_ft != distance_ft or distance_ft <= REACH_FT:
         return {}
     return {STREET_END_FACT: False}

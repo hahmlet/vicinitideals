@@ -397,7 +397,12 @@ notes:
       which lot line is "the end of" the street is not drawn anywhere. A lot
       near an end turns GREEN only where it clears at both answers; one that
       misses the 25 ft at the True answer keeps FACT-AT-STREET-END and stays
-      out of GREEN, never RED on that alone
+      out of GREEN, never RED on that alone. Since 2026-12-05 the fact is
+      also answered False where every street end within reach closes a
+      dead-end run measured longer than 250 ft: A5.501(F)1 caps a Minor
+      Access Street at 250 ft (a5.000.public-facilities.txt#L793), so such a
+      street is not one (flats.geom.minor_access; coordinator call
+      2026-12-05-gresham-minor-access-by-measure)
 
   - quote: "or/multnomah/gresham/4/4.0130.txt#L145"
     digest: "69581d2a6fa6"

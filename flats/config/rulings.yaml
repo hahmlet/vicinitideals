@@ -5771,3 +5771,42 @@
     - flats/geom/sight_triangle.py
     - flats/ingest/quadfit.py
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-05-gresham-minor-access-by-measure
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham lets a lot at the end of a "minor access street" sit no more than
+    25 ft back from that end (Table 4.0131 note 5). No map says which
+    dead-end streets are minor access streets, but the code says one can be
+    at most 250 ft long and serve at most ten homes (A5.501(F)). May the
+    screen treat a dead-end street measured longer than 250 ft as not a
+    minor access street?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, measured
+    conservatively, as FOLLOWUPS 100 measured instead of asking. A street end
+    near a lot stops holding it only where the dead-end run it closes is
+    longer than 250 ft after every shortening the reading allows: the run
+    stops at the first point any other line (driveways, private roads and
+    alleys included) meets or touches it, or where the street changes name at
+    a bend, and half the widest right-of-way Table A5.501 prints (54 ft) is
+    taken off for the code measuring to the cross street's near
+    right-of-way line. A shorter or unmeasurable dead end keeps the yellow
+    hold. The ten-home limit is not used: the county copy holds no dwelling
+    count per lot (a fronting-lot count was tried: it releases 3 more lots).
+    An old street classed minor access before the 250 ft limit existed would
+    be missed; the code's own definition is taken as the test.
+  effect: >-
+    at_street_end is answered False on a Gresham lot where every street end
+    within 200 ft closes a run measured longer than 250 ft
+    (street_end_runs_long, flats.geom.minor_access). Only YELLOW -> GREEN
+    moves (run 142: 87 of 308 held yellow Gresham lots lose the hold, 38 of
+    them held by it alone).
+  source: coordinator 2026-12-05 (gresham-minor-access brief; hunts-201-58 hand-off question 1)
+  encoded_in:
+    - flats/geom/minor_access.py
+    - flats/geom/street_end.py
+    - flats/ingest/quadfit.py

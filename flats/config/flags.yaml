@@ -2517,7 +2517,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "Street centrelines: answered 'no' where no street ends within 200 ft; near an end, the street's class and the lot's place at its end"
+    path: "Street centrelines: answered 'no' where no street ends within 200 ft, or (Gresham) where every end within 200 ft closes a dead end measured longer than 250 ft; near a shorter end, the street's class and the lot's place at its end"
     priority: later
     status: pending
     approved_by: null
