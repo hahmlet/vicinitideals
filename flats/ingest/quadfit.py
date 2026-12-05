@@ -228,7 +228,7 @@ from flats.geom.durham_apron import (
     maximum_clearance_ft,
 )
 from flats.geom import access_setback, driveway_lot_line, driveway_spacing
-from flats.geom.flag_lot import observed_flag_lot
+from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import foundation_cap
 from flats.foundation import settings as foundation_settings
@@ -1815,6 +1815,12 @@ class QuadfitLot:
     #: measured. A mark for the bound (:func:`marks_checked`), read nowhere
     #: else.
     road_jogs: int = 0
+    #: What the lot's shape says about the flag-lot fact its city's entry in
+    #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
+    #: the answer's kind, the test that settled it and, where measured, the
+    #: pole's width and length and the body's area. None where no entry reads
+    #: the lot (FOLLOWUPS 247).
+    flag_shape: dict[str, Any] | None = None
     #: ``"<home layer> <map code>"`` where the lot is a ``zone: map`` pocket
     #: (land a city annexed that keeps the county's zoning) measured under
     #: the other layer's district (:func:`map_pocket_home`); None otherwise.
@@ -3178,6 +3184,9 @@ def lot_from_row(
         clear_vision=_clear_vision(row, layers),
         road_jogs=_count_json(row.get("road_jogs_json")),
         map_pocket=map_pocket_home(row, layers),
+        flag_shape=shape_record(
+            raw_edges, layer_id, screened_zone(row, layers) if layers is not None else row.get("zone")
+        ),
     )
 
 
@@ -12481,6 +12490,8 @@ def row_for(s: Screened) -> dict[str, Any]:
         "forms": json.dumps(s.forms, separators=(",", ":")) if s.forms is not None else None,
         # The six-step cap at the doors (FD8): the colour's own facts.
         "foundation_cap": json.dumps(s.foundation, separators=(",", ":")) if s.foundation is not None else None,
+        # The flag-lot shape reading the fact's answer rests on (FOLLOWUPS 247).
+        "flag_shape": json.dumps(s.lot.flag_shape, separators=(",", ":")) if s.lot.flag_shape else None,
     }
 
 

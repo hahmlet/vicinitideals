@@ -6049,10 +6049,15 @@ def held_open(
     if config is None:
         return ()
     held = set(config.conditions) - set(config.assumed)
+    # A lot measured to be a flag lot where the city writes flag-lot
+    # standards no field holds (flats/config/flag_lot.yaml ``held``;
+    # FOLLOWUPS 247): the same case, named by the city rather than a value.
+    from flats.geom.flag_lot import held_on_true
+
     return tuple(
         sorted(
             n
-            for n in rules.unencoded
+            for n in rules.unencoded | held_on_true(rules.jurisdiction)
             if n in held
             and not (
                 n == "driveway_near_intersection_100ft"
