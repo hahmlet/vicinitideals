@@ -138,6 +138,11 @@ def test_the_figures_are_drawn_read_and_unquoted(portland, zone: str) -> None:
     by_fact = {var.when: var for var in floor.variants}
     # Northwest's text-printed 1.5 rides CM2 and CM3 too (pdx-plan-measures-2).
     nw = {("pdx_nw_min_far_cm2",)} if zone == "CM2" else {("pdx_nw_min_far_cm3",)} if zone == "CM3" else set()
+    # West Portland's 1.5 (CM2, CM3, RM2) and Kenton's drawn 1:1 (CM2), pdx-plan-measures-3.
+    if zone in ("CM2", "CM3", "RM2"):
+        nw |= {("pdx_wp_min_far",)}
+    if zone == "CM2":
+        nw |= {("pdx_kenton_min_far",)}
     assert set(by_fact) == {(f,) for f in MIN_FAR} | nw
     for fact in MIN_FAR:
         var = by_fact[(fact,)]

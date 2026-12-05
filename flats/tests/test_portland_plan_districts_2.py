@@ -114,12 +114,23 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
         # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
         *NW_MIN_FAR,
         "pdx_ni_building_line",
+        # pdx-plan-measures-3 (2026-12-05), test_pdx_plan_rules_3.
+        "pdx_wp_min_far",
+        "pdx_wp_subdistrict_c",
+        "pdx_wp_max_far_half",
+        "pdx_kenton_min_far",
+        "pdx_south_shore",
     }
     for fact in FACTS:
         assert by_fact[fact].file == FILES[fact]
     assert set(by_fact[GLENDOVEER].zones) == {"R7"}
     # CI1 because RICAP 11 builds a CI1 home to RM1's standards, holds included.
     assert set(by_fact[HOLD].zones) == HOLD_ZONES | {"CI1"}
+
+
+# Figures printed in chapter text, so quoted: Northwest 220.B and West Portland 33.595.210
+# (pdx-plan-measures-3, 2026-12-05).
+TEXT_MIN_FAR = (*NW_MIN_FAR, "pdx_wp_min_far")
 
 
 def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None:
@@ -138,7 +149,7 @@ def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None
         assert floor is None or (
             floor.exempt
             and all(
-                (v.prov.drawn and not v.prov.quote) or (v.when[0] in NW_MIN_FAR and v.prov.quote)
+                (v.prov.drawn and not v.prov.quote) or (v.when[0] in TEXT_MIN_FAR and v.prov.quote)
                 for v in floor.variants
             )
         ), name

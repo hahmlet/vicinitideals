@@ -2186,6 +2186,64 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_wp_min_far",
+        "site_fact",
+        "The lot is in West Portland Multicultural Subdistrict A or B, where the "
+        "minimum floor area ratio is 1.5 to 1 outside the single-dwelling and "
+        "RM1 zones (PCC 33.595.210.C).",
+        evidence=(
+            "the Subdistrict A and B outlines (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_wp_subdistrict_c",
+        "site_fact",
+        "The lot is in West Portland Multicultural Subdistrict C, where RM1, RM2 "
+        "and RM3 sites take a rear setback of 25 percent of the site's depth, no "
+        "more than half of it vehicle area (PCC 33.595.270.B).",
+        evidence=(
+            "the Subdistrict C outline (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_wp_max_far_half",
+        "site_fact",
+        "The lot is in a West Portland Multicultural Map 595-4 area whose "
+        "maximum floor area ratio is 0.5 to 1 (PCC 33.595.210.B).",
+        evidence=(
+            "the Map 595-4 0.5:1 features of Portland Maps BPS zoning layer 50 "
+            "-- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_kenton_min_far",
+        "site_fact",
+        "The lot is in a Kenton plan district Map 538-3 area whose minimum floor "
+        "area ratio is 1 to 1 (PCC 33.538.220.B).",
+        evidence=(
+            "the Map 538-3 MINFAR 1:1 features of Portland Maps BPS zoning layer "
+            "50 -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_south_shore",
+        "site_fact",
+        "The lot is in Portland's Columbia South Shore plan district, where every "
+        "development meets the EG2 zone's pedestrian standards, a 6 ft walk "
+        "(PCC 33.515.257, 33.140.240).",
+        evidence=(
+            "the Columbia South Shore plan district outline (Portland Maps BPS "
+            "zoning layer 0) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_nw_min_far_cm2",
         "site_fact",
         "The lot is in Portland's Northwest plan district, where new "
@@ -2281,7 +2339,13 @@ _C: tuple[ConditionDef, ...] = (
         "Northwest, North Interstate, Hollywood (outside Subdistrict A), "
         "Sandy, Hayden Island and Lombard lots whose every held rule is now "
         "measured on the plan (MEASURE-PDX-PLAN-RULE) or read in the zone "
-        "file (pdx-plan-measures-2, 2026-12-05). The lot stays in review. Assumed unknown: it "
+        "file (pdx-plan-measures-2, 2026-12-05); and West Portland (outside "
+        "700 ft of I-5 in Subdistricts A and B and on CM2 and CM3 lots), Powell "
+        "Boulevard, Columbia South Shore (away from its mapped streetscapes, "
+        "trails, archaeology, low view-corridor heights and environmental "
+        "zones), Kenton (more than 10 ft from a Map 538-4 line) and Glendoveer "
+        "lots likewise (pdx-plan-measures-3, 2026-12-05). The lot stays in "
+        "review. Assumed unknown: it "
         "decides the colour.",
         evidence=(
             "the plan district lot tracing in "
@@ -2713,6 +2777,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "pdx_johnson_creek_land_division",
     "pdx_johnson_creek_unmeasured",
     "pdx_kenton_building_line",
+    "pdx_kenton_min_far",
     "pdx_lombard_subdistrict_a",
     "pdx_min_site_frontage_area",
     "pdx_ni_building_line",
@@ -2720,7 +2785,11 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "pdx_nw_min_far_cm3",
     "pdx_nw_residential_limited",
     "pdx_plan_district_unmeasured",
+    "pdx_south_shore",
     "pdx_special_building_setback",
+    "pdx_wp_max_far_half",
+    "pdx_wp_min_far",
+    "pdx_wp_subdistrict_c",
     "raleigh_hills_asc_u",
     "rockwood_design_district",
     "sandy_bornstedt_village",

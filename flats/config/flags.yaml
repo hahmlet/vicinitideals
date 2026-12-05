@@ -4023,6 +4023,81 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-WP-MIN-FAR:
+    description: "Whether a lot lies in West Portland Multicultural Subdistrict A or B (PCC 33.595.210.C), where the minimum floor area ratio is 1.5 to 1 outside the single-dwelling and RM1 zones"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Subdistrict A and B outlines: a lot the outline cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-WP-SUBDISTRICT-C:
+    description: "Whether a lot lies in West Portland Multicultural Subdistrict C (PCC 33.595.270.B), where RM1-RM3 sites take a rear setback of 25 percent of the site depth"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Subdistrict C outline: a lot the outline cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-WP-MAX-FAR-HALF:
+    description: "Whether a lot lies in a West Portland Map 595-4 area whose maximum floor area ratio is 0.5 to 1 (PCC 33.595.210.B)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Map 595-4 0.5:1 areas: a lot the line cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-KENTON-MIN-FAR:
+    description: "Whether a lot lies in a Kenton Map 538-3 area whose minimum floor area ratio is 1 to 1 (PCC 33.538.220.B)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Map 538-3 minimum-FAR areas: a lot the line cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-SOUTH-SHORE:
+    description: "Whether a lot lies in the Columbia South Shore plan district (PCC 33.515.257), where every development meets the EG2 pedestrian standards (a 6 ft walk)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the Columbia South Shore outline: a lot the outline cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-NW-MIN-FAR-CM2:
     description: "Whether a CM2 lot lies in the Northwest plan district (PCC 33.562.220.B.1.a), where the minimum floor area ratio is 1.5 to 1"
     kind: categorical

@@ -3080,7 +3080,10 @@ def _plan_parking(layer_id: str | None, observed: dict[str, bool], lot_geom: Any
     The smaller districts (:func:`flats.geom.pdx_plan_rules.district_of`;
     pdx-plan-measures-2, 2026-12-05) likewise, but the hold is answered only
     where :func:`flats.geom.pdx_plan_rules.answers` says every rule the trace
-    holds the lot for is measured on the plan or read in the zone file."""
+    holds the lot for is measured on the plan or read in the zone file.
+    A district with no rule on the drawn plan
+    (:data:`flats.geom.pdx_plan_rules.NO_PLAN`; pdx-plan-measures-3) is
+    answered and not returned, so nothing is asked of its plan."""
     if layer_id != pdx_plan_parking.SERVES:
         return ""
     got = pdx_plan_parking.district_of(lot_geom)
@@ -3091,7 +3094,7 @@ def _plan_parking(layer_id: str | None, observed: dict[str, bool], lot_geom: Any
     got = pdx_plan_rules.district_of(lot_geom)
     if got and observed.get(pdx_plan_rules.FACT) is True and pdx_plan_rules.answers(got, lot_geom, zone)[0]:
         observed[pdx_plan_rules.FACT] = False
-    return got
+    return "" if got in pdx_plan_rules.NO_PLAN else got
 
 
 def lot_from_row(
@@ -6522,6 +6525,26 @@ PLAN_PARKING = "MEASURE-PDX-PLAN-PARKING"
 PLAN_RULE = "MEASURE-PDX-PLAN-RULE"
 
 
+def _r_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...] | None:
+    """The lot's non-street lines an R zone may abut (Powell's 33.567.040
+    wall): every rear and side line whose neighbour reading finds an R zone,
+    or could not read every point; None where the readings do not line up
+    with the edges (every non-street line is then read so)."""
+    if lot.edges is None or len(lot.neighbour_lines) != len(lot.edges.edges):
+        return None
+    got: list[tuple[float, float, float, float]] = []
+    for edge, neighbour in zip(lot.edges.edges, lot.neighbour_lines, strict=True):
+        if edge.cls not in (EdgeClass.rear, EdgeClass.side) or edge.street_rank is not None:
+            continue
+        if (
+            neighbour is None
+            or neighbour.unresolved
+            or any(z.upper().startswith(pdx_plan_rules.R_ZONE_PREFIXES) for _, z in neighbour.zones)
+        ):
+            got.append((edge.x1, edge.y1, edge.x2, edge.y2))
+    return tuple(got)
+
+
 def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
     """``s`` held out of GREEN where the plan it ends on keeps a vehicle area
     where the Gateway or East Corridor plan district bars it, or nothing was
@@ -6593,7 +6616,17 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
             other.extend(a for a in lot.access if a not in other and a not in lines)
             floor = float(s.design.ground_sqft) * float(s.design.stories)
             on = pdx_plan_rules.misses(
-                district, lot.lot_geom, building, parts, tuple(lines), tuple(other), floor
+                district,
+                lot.lot_geom,
+                building,
+                parts,
+                tuple(lines),
+                tuple(other),
+                floor,
+                zone=lot.zone,
+                edges=s.lot.edges,
+                drawing=plan,
+                r_lines=_r_lines(lot),
             )
     if not on:
         return s

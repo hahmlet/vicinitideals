@@ -119,6 +119,8 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "pdx_johnson_creek_unmeasured",
         # Kenton Map 538-4 frontages (FOLLOWUPS 185, 2026-11-13).
         "pdx_kenton_building_line",
+        # pdx-plan-measures-3 (2026-12-05), test_pdx_plan_rules_3.
+        "pdx_kenton_min_far",
         "pdx_lombard_subdistrict_a",
         "pdx_min_site_frontage_area",
         # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
@@ -128,7 +130,11 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Batch B: Northwest Map 562-2 (FOLLOWUPS 109, 2026-11-04).
         "pdx_nw_residential_limited",
         "pdx_plan_district_unmeasured",
+        "pdx_south_shore",
         "pdx_special_building_setback",
+        "pdx_wp_max_far_half",
+        "pdx_wp_min_far",
+        "pdx_wp_subdistrict_c",
         # Raleigh Hills - Garden Home ASC U's one lot (FOLLOWUPS 136).
         "raleigh_hills_asc_u",
         "rockwood_design_district",

@@ -210,8 +210,8 @@ def test_the_plan_passes_alleys_apart_from_streets_and_the_pods_floor_area(ended
     lot = dataclasses.replace(lot, plan_parking=pr.HAYDEN_ISLAND)
     seen = {}
 
-    def spy(district, lot_geom, building, parts, street_lines, other_lines=(), floor_area_sqft=None):
-        seen.update(district=district, streets=street_lines, other=other_lines, floor=floor_area_sqft)
+    def spy(district, lot_geom, building, parts, street_lines, other_lines=(), floor_area_sqft=None, **kw):
+        seen.update(district=district, streets=street_lines, other=other_lines, floor=floor_area_sqft, **kw)
         return []
 
     monkeypatch.setattr(pr, "misses", spy)
@@ -219,6 +219,8 @@ def test_the_plan_passes_alleys_apart_from_streets_and_the_pods_floor_area(ended
     assert seen["district"] == pr.HAYDEN_ISLAND
     assert seen["streets"]
     assert seen["floor"] == pytest.approx(float(s.design.ground_sqft) * float(s.design.stories))
+    # pdx-plan-measures-3: the zone, the lot's edges and the plan go along too.
+    assert seen["zone"] == lot.zone and seen["edges"] is s.lot.edges and seen["drawing"] is s.drawing
 
 
 # --- the stored areas -----------------------------------------------------------

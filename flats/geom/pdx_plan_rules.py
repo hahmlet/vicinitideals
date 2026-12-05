@@ -90,11 +90,93 @@ area within 40 ft of the corner: :func:`lombard_misses`. A parking area is
 the standing and manoeuvring area, not the driveway (33.910,
 ``33.910/33.910.030.txt#L667-L668``), so the court is asked.
 
+**West Portland Multicultural (33.595; pdx-plan-measures-3).** The trace
+holds every Subdistrict A and B lot, CM2 and CM3 lots on a commercial
+corridor, and RM1-RM3 lots in Subdistrict C that are not corner lots and are
+over 100 ft deep.
+
+* 100.B.1 prohibits residential uses in the Employment Focus Area of Map
+  595-2 (``33.595.txt#L89``), which no city layer holds; read off the map
+  sheet it is strips between Barbur Boulevard and I-5 reaching about 500 ft
+  from the freeway. A Subdistrict A or B lot, or a CM2 or CM3 lot, within
+  :data:`WP_I5_FT` of the I-5 centrelines (``west-portland-i5.geojson``)
+  keeps the hold: the Barbur Transit Center streets (250.B, not in the
+  corridor layer) and the 20 ft I-5 freeway setback (270.C, ``#L450-L456``)
+  lie inside that reach too.
+* 210.C, the 1.5 to 1 minimum FAR in Subdistricts A and B but not in the
+  single-dwelling or RM1 zones (``#L171-L174``): a ``min_far`` variant on the
+  drawn area ``west-portland-min-far.geojson`` (the more-pods ruling decides
+  YELLOW or RED). 210.B's Map 595-4 maximum FARs: the 0.5 to 1 areas are a
+  ``max_far`` variant (``west-portland-max-far-half.geojson``); every lot in
+  the 0.6, 0.8 and 1 to 1 areas is 11,238 sq ft or more, where the pod is at
+  most .36 to 1.
+* 270.B, the Subdistrict C rear setback of 25 percent of the site's depth,
+  no more than half of it vehicle area, corner lots and lots up to 100 ft
+  deep exempt (``#L437-L447``): RM1-RM3 variants on the drawn area
+  ``west-portland-subdistrict-c.geojson``, as the Eastern Pattern Area's
+  twin rule is read (33.120.220.B.2). The 10 percent outdoor common area
+  exemption (``#L448-L449``) is not taken.
+* 250.C, on a CM2 or CM3 site abutting a Map 595-3 commercial corridor
+  (``west-portland-corridors.geojson``), no more than 30 percent of that
+  frontage used for vehicle area (``#L393-L397``):
+  :func:`flats.geom.pdx_overlays.vehicle_share` on the corridor's streets.
+  250.D-F (trees, windows, entrances) are design (rulings.yaml
+  2026-10-14-unchecked-design-details).
+* 260, on a site abutting a residential corridor (``#L424-L432``): one
+  driveway from the corridor (C), and attached houses take all parking and
+  vehicle access from an alley or shared court (D). Any court, lane or drive
+  coming in from a street line on such a site is a miss (the townhouse form
+  is attached houses; a court reached from a street is not read as the
+  shared court the code means).
+
+**Powell Boulevard (33.567).** 040 (``33.567.txt#L23-L38``): a solid 8 ft
+wall the whole length of every lot line parallel to Powell that abuts an R
+zone, and of every street lot line across a local street south of and
+parallel to Powell from an R zone, with a 5 ft L3 strip on its street side;
+only a building 10 ft high or less may be part of it. :func:`powell_misses`
+reads a non-street line within :data:`POWELL_PARALLEL_DEG` of Powell's
+bearing as walled where the neighbour reading finds an R zone across it, or
+cannot read it; and on a lot south of Powell, every street line that
+parallel and not plainly on Powell (what lies across the street is not
+read). A court, lane or drive through a walled line, the building within
+:data:`POWELL_WALL_FT` of one (plus the 5 ft strip on a street line), or a
+lot whose every street line is walled, is a miss.
+
+**Columbia South Shore (33.515).** The trace holds every lot. A lot near a
+mapped feature keeps the hold (``columbia-south-shore-held.geojson``): the
+Airport Way 25 ft landscaped setback (205-210, 300 ft of Airport Way east of
+I-205), the Marine Drive streetscape (215, 200 ft), a major public trail
+(260), archaeological sensitivity and confirmation testing (262), a view
+corridor height of 30 ft or less (230, Map 515-3) and the plan district's
+environmental zones and their transition areas (265-280). Elsewhere: 257
+puts every development under the EG2 pedestrian standards
+(``33.515.txt#L530-L531``), a 6 ft walk (33.140.240): CE
+``driveway_walkway_ft`` 6 on the drawn area ``columbia-south-shore.geojson``.
+235 rooftops is design; 240 display and 255 sumps never reach the pod. Nothing
+is measured on the drawn plan (:data:`NO_PLAN`).
+
+**Kenton (33.538).** 220.B, the Map 538-3 minimum FAR of 1 to 1
+(``33.538.txt#L65-L67``): a ``min_far`` variant on ``kenton-min-far.geojson``.
+250.B, no motor vehicle access through a Map 538-6 frontage
+(``#L153-L154``, ``kenton-access-restricted-frontages.geojson``):
+:func:`kenton_misses`, with no exception. 230, the Map 538-4 building lines:
+the lots plainly on one are the drawn fact ``pdx_kenton_building_line``
+(RED); a lot within :data:`KN_LINE_NEAR_FT` of one keeps the hold. Map 538-2
+heights are 55 ft or more or the base zone's.
+
+**Glendoveer (33.530).** The trace holds R7 lots that may be flag lots. The
+Glendoveer flag-lot rule is read in ``flats/config/flag_lot.yaml``
+(``glendoveer-lr75.geojson``, R7 at 70 ft; pdx-gaps-1204), and a lot not
+plainly a flag lot is held on ``pdx_flag_lot`` there; the 25 ft flag-lot
+height clears the pod. Nothing else rides the hold (:data:`NO_PLAN`).
+
 **Left held (the reason is said in :data:`HELD`).** Macadam: 220.B's 40 ft
 from the centreline of the potential light rail line (``33.550.txt#L106-L117``)
-is drawn only on the Map 550-1 sheet; no city layer holds it. West Portland,
-Powell Boulevard, Columbia South Shore, Central City, Kenton, South
-Auditorium, Johnson Creek, Glendoveer, Albina: not measured in this lane.
+is drawn only on the Map 550-1 sheet; no city layer holds it. Central City,
+Central City and South Auditorium, South Auditorium: see :data:`HELD`.
+Johnson Creek and Albina have no rule on this hold: Johnson Creek's is its
+own fact (``pdx_johnson_creek_unmeasured``), and the few Albina lots on it
+are edge lots of the districts above.
 
 A lot is read in a district only where it lies at least
 :data:`flats.geom.drawn.INSIDE_SHARE` inside that one district, so no other
@@ -122,6 +204,11 @@ TRANSIT_STREETS = "or/multnomah/portland/transit-streets.geojson"
 BUILDING_LINES = "or/multnomah/portland/required-building-lines.geojson"
 PEDESTRIAN_STREETS = "or/multnomah/portland/enhanced-pedestrian-streets.geojson"
 ZERO_HEIGHT = "or/multnomah/portland/northwest-zero-height.geojson"
+SOUTH_SHORE_HELD = "or/multnomah/portland/columbia-south-shore-held.geojson"
+WP_CORRIDORS = "or/multnomah/portland/west-portland-corridors.geojson"
+WP_I5 = "or/multnomah/portland/west-portland-i5.geojson"
+KENTON_LINES = "or/multnomah/portland/kenton-required-building-lines.geojson"
+KENTON_FRONTAGES = "or/multnomah/portland/kenton-access-restricted-frontages.geojson"
 
 NORTHWEST = "NP"
 NORTH_INTERSTATE = "NI"
@@ -130,9 +217,33 @@ HOLLYWOOD = "HW"
 SANDY = "SD"
 HAYDEN_ISLAND = "HI"
 LOMBARD = "LB"
+WEST_PORTLAND = "WP"
+POWELL = "PB"
+SOUTH_SHORE = "SS"
+KENTON = "KN"
+GLENDOVEER = "GL"
+CENTRAL_CITY = "CC"
+CENTRAL_SOUTH_AUDITORIUM = "CCSA"
+SOUTH_AUDITORIUM = "SA"
 #: The districts read here, by ``PLDIST``.
-#: Macadam is not among them: its lots keep the hold (:data:`HELD`).
-READ = (NORTHWEST, NORTH_INTERSTATE, HOLLYWOOD, SANDY, HAYDEN_ISLAND, LOMBARD)
+#: Macadam and the Central City districts are not among them: their lots keep
+#: the hold (:data:`HELD`).
+READ = (
+    NORTHWEST,
+    NORTH_INTERSTATE,
+    HOLLYWOOD,
+    SANDY,
+    HAYDEN_ISLAND,
+    LOMBARD,
+    WEST_PORTLAND,
+    POWELL,
+    SOUTH_SHORE,
+    KENTON,
+    GLENDOVEER,
+)
+#: Read districts with no rule on the drawn plan: the hold is answered where
+#: :func:`answers` says so, and nothing is measured on the plan.
+NO_PLAN = (SOUTH_SHORE, GLENDOVEER)
 
 NAMES = {
     NORTHWEST: "Northwest (PCC 33.562.240.E-F)",
@@ -142,6 +253,11 @@ NAMES = {
     SANDY: "Sandy Boulevard (PCC 33.575.110.C)",
     HAYDEN_ISLAND: "Hayden Island (PCC 33.532.220.C)",
     LOMBARD: "Lombard Subdistrict B (PCC 33.545.100.C)",
+    WEST_PORTLAND: "West Portland Multicultural (PCC 33.595.250.C, 260.C-D)",
+    POWELL: "Powell Boulevard (PCC 33.567.040)",
+    SOUTH_SHORE: "Columbia South Shore (PCC 33.515)",
+    KENTON: "Kenton (PCC 33.538.250)",
+    GLENDOVEER: "Glendoveer (PCC 33.530.050)",
 }
 #: Each district's held words for what is measured here.
 QUOTES = {
@@ -152,6 +268,11 @@ QUOTES = {
     SANDY: "or/multnomah/portland/33.575.txt#L62-L69",
     HAYDEN_ISLAND: "or/multnomah/portland/33.532.txt#L111-L114,L138-L147",
     LOMBARD: "or/multnomah/portland/33.545.txt#L33-L38",
+    WEST_PORTLAND: "or/multnomah/portland/33.595.txt#L393-L397,L424-L432",
+    POWELL: "or/multnomah/portland/33.567.txt#L23-L38",
+    SOUTH_SHORE: "or/multnomah/portland/33.515.txt#L200-L207,L283-L285,L494-L495,L530-L538,L646-L655,L1050-L1052",
+    KENTON: "or/multnomah/portland/33.538.txt#L153-L154",
+    GLENDOVEER: "or/multnomah/portland/33.530.txt#L16-L63",
 }
 #: Why a district's lots keep the hold whatever is measured here.
 HELD = {
@@ -159,6 +280,23 @@ HELD = {
         "Macadam 33.550.220.B sets buildings 40 ft from the centreline of the potential light "
         "rail line, drawn only on the Map 550-1 sheet (or/multnomah/portland/33.550.txt#L106-L117); "
         "no city layer holds the line"
+    ),
+    CENTRAL_CITY: (
+        "Central City 33.510 sets rules printed only on its maps -- minimum FAR (Map 510-2), "
+        "heights and the shadow study (Map 510-3), required building lines (215), active ground "
+        "floors with no residential exemption (225), residential density (230, Map 510-6), the "
+        "West Burnside and Park Block lines (253) and its parking rules -- none measured here "
+        "(or/multnomah/portland/33.510.txt)"
+    ),
+    CENTRAL_SOUTH_AUDITORIUM: (
+        "South Auditorium 33.580.130 puts the removal of any tree 6 in or more across under design "
+        "review, and no tree inventory is held; the Map 580-3 malls are not held either "
+        "(or/multnomah/portland/33.580.txt#L39-L82)"
+    ),
+    SOUTH_AUDITORIUM: (
+        "South Auditorium 33.580.130 puts the removal of any tree 6 in or more across under design "
+        "review, and no tree inventory is held; the Map 580-3 malls are not held either "
+        "(or/multnomah/portland/33.580.txt#L39-L82)"
     ),
 }
 
@@ -197,6 +335,34 @@ HI_MAX_FAR = 0.75
 #: no surface parking area within that of the corner (``33.545.txt#L36-L38``).
 LB_FACADE_FT = 10.0
 LB_CORNER_FT = 40.0
+#: West Portland: a Subdistrict A or B lot, or a CM2 or CM3 lot, this near
+#: the I-5 centrelines may lie in the Employment Focus Area (Map 595-2, about
+#: 500 ft from the freeway at most, read off the sheet) or abut a Barbur
+#: Transit Center street.
+WP_I5_FT = 700.0
+#: West Portland 250.C: vehicle area on at most this share of the corridor
+#: frontage (``33.595.txt#L396-L397``).
+WP_CORRIDOR_PCT = 30.0
+#: Powell: a lot line this near Powell's bearing is parallel to it.
+POWELL_PARALLEL_DEG = 20.0
+#: Powell: the building this near a walled line stands in the wall's way
+#: (a wall's thickness and a margin); on a street line add the 5 ft
+#: landscaped strip on the street side (``33.567.txt#L32-L33``).
+POWELL_WALL_FT = 1.0
+POWELL_STRIP_FT = 5.0
+#: Kenton: a lot this near a Map 538-4 building line keeps the hold (the
+#: lots plainly on one are RED by the drawn fact).
+KN_LINE_NEAR_FT = 10.0
+#: Kenton: a street line runs along a Map 538-6 frontage where at least this
+#: much of the frontage lies within :data:`ON_FT` of it and within
+#: :data:`ON_DEG` of its bearing.
+KN_FRONTAGE_FT = 10.0
+#: Columbia South Shore: a lot this near a held feature keeps the hold (a
+#: trail: :data:`SS_TRAIL_FT`).
+SS_NEAR_FT = 1.0
+SS_TRAIL_FT = 25.0
+#: Powell: zones read as an R zone across a lot line.
+R_ZONE_PREFIXES = ("R", "IR")
 
 
 def _shape(geom: Mapping[str, Any]) -> Any:
@@ -314,6 +480,81 @@ def zero_height() -> Any:
     return unary_union([_shape(f["geometry"]).buffer(0) for f in _features(ZERO_HEIGHT)])
 
 
+@lru_cache(maxsize=None)
+def south_shore_held() -> tuple[tuple[str, Any], ...]:
+    """The Columbia South Shore features that keep a lot on the hold, as
+    ``(held, geometry)`` (``columbia-south-shore-held.geojson``)."""
+    from shapely.ops import unary_union
+
+    parts: dict[str, list[Any]] = {}
+    for f in _features(SOUTH_SHORE_HELD):
+        g = _shape(f["geometry"])
+        parts.setdefault(f["properties"]["held"], []).append(g if "Line" in g.geom_type else g.buffer(0))
+    return tuple((k, unary_union(v)) for k, v in sorted(parts.items()))
+
+
+@lru_cache(maxsize=None)
+def wp_corridors(commercial: bool) -> Any:
+    """The West Portland Map 595-3 commercial (``True``) or residential
+    corridors' centrelines, one geometry."""
+    from shapely.ops import unary_union
+
+    return unary_union(
+        [
+            _shape(f["geometry"])
+            for f in _features(WP_CORRIDORS)
+            if (str((f.get("properties") or {}).get("TYPE") or "") != "RESIDENTIAL CORRIDOR") == commercial
+        ]
+    )
+
+
+@lru_cache(maxsize=None)
+def wp_i5() -> Any:
+    from shapely.ops import unary_union
+
+    return unary_union([_shape(f["geometry"]) for f in _features(WP_I5)])
+
+
+@lru_cache(maxsize=None)
+def wp_ab() -> Any:
+    from shapely.ops import unary_union
+
+    got = [
+        g
+        for g in (subdistrict(WEST_PORTLAND, "SUBDISTRICT A"), subdistrict(WEST_PORTLAND, "SUBDISTRICT B"))
+        if g is not None
+    ]
+    return unary_union(got) if got else None
+
+
+@lru_cache(maxsize=None)
+def powell_blvd() -> Any:
+    """SE Powell Blvd's centreline (``transit-streets.geojson``)."""
+    from shapely.ops import unary_union
+
+    return unary_union(
+        [
+            _shape(f["geometry"])
+            for f in _features(TRANSIT_STREETS)
+            if str((f.get("properties") or {}).get("StreetName") or "").upper() == "SE POWELL BLVD"
+        ]
+    )
+
+
+@lru_cache(maxsize=None)
+def kenton_lines() -> Any:
+    """The Kenton Map 538-4 building line areas."""
+    from shapely.ops import unary_union
+
+    return unary_union([_shape(f["geometry"]).buffer(0) for f in _features(KENTON_LINES)])
+
+
+@lru_cache(maxsize=None)
+def kenton_frontages() -> tuple[Any, ...]:
+    """The Kenton Map 538-6 parking access restricted frontages, each a line."""
+    return tuple(_shape(f["geometry"]) for f in _features(KENTON_FRONTAGES))
+
+
 def district_of(lot_geom: Any, districts: Mapping[str, Any] | None = None) -> str:
     """The district of :data:`READ` that holds at least
     :data:`~flats.geom.drawn.INSIDE_SHARE` of ``lot_geom``, or ""."""
@@ -354,7 +595,33 @@ def answers(district: str, lot_geom: Any, zone: str) -> tuple[bool, str]:
                 "33.910 does not define (33.536.210.B, or/multnomah/portland/33.536.txt#L106-L108)"
             )
         return True, ""
-    if district in (SANDY, HAYDEN_ISLAND, LOMBARD):
+    if district in (SANDY, HAYDEN_ISLAND, LOMBARD, POWELL, GLENDOVEER):
+        return True, ""
+    if district == WEST_PORTLAND:
+        ab = wp_ab()
+        in_ab = ab is not None and lot_geom.intersection(ab).area > 0.1 * lot_geom.area
+        if (in_ab or zone.upper() in ("CM2", "CM3")) and lot_geom.distance(wp_i5()) <= WP_I5_FT:
+            return False, (
+                "the lot lies within 700 ft of I-5, where the Map 595-2 Employment Focus Area "
+                "(residential uses prohibited, 33.595.100.B.1), the Barbur Transit Center streets "
+                "(33.595.250.B) and the I-5 freeway setback (33.595.270.C) may reach it; no layer "
+                "holds the first two (or/multnomah/portland/33.595.txt#L89,L393-L395,L450-L454)"
+            )
+        return True, ""
+    if district == SOUTH_SHORE:
+        for held, geom in south_shore_held():
+            if lot_geom.distance(geom) <= (SS_TRAIL_FT if held == "trail" else SS_NEAR_FT):
+                return False, (
+                    f"the lot touches a Columbia South Shore {held.replace('_', ' ')} feature "
+                    "(columbia-south-shore-held.geojson), a rule not measured here"
+                )
+        return True, ""
+    if district == KENTON:
+        if lot_geom.distance(kenton_lines()) <= KN_LINE_NEAR_FT:
+            return False, (
+                "the lot lies within 10 ft of a Map 538-4 required building line (33.538.230, walls "
+                "at least 25 ft high); the lots plainly on one are RED"
+            )
         return True, ""
     return False, "not measured"
 
@@ -569,12 +836,20 @@ def misses(
     street_lines: Sequence[tuple[float, float, float, float]],
     other_lines: Sequence[tuple[float, float, float, float]] = (),
     floor_area_sqft: float | None = None,
+    *,
+    zone: str = "",
+    edges: Any = None,
+    drawing: Mapping[str, Any] | None = None,
+    r_lines: Sequence[tuple[float, float, float, float]] | None = None,
 ) -> list[str]:
     """What keeps the drawn plan from being read clear of ``district``'s
     measured rules; empty where it is clear. ``parts`` are the named vehicle
     areas (court, lane, drive); ``street_lines`` the lot's street lines
     (front and side street, not alleys); ``other_lines`` its alleys and
-    private roads."""
+    private roads. ``zone``, ``edges`` (the lot's
+    :class:`~flats.fit.frontage.LotEdges`) and ``drawing`` serve West
+    Portland's corridor share; ``r_lines`` are the lot's non-street lines an
+    R zone may abut (Powell; None: every non-street line may)."""
     from flats.fit.draw import court_between
 
     court = next((p for n, p in parts if n == "court"), None)
@@ -617,7 +892,160 @@ def misses(
         b = subdistrict(LOMBARD, "SUBDISTRICT B")
         if b is not None and lot_geom.intersects(b) and lot_geom.intersection(b).area > 0.1 * lot_geom.area:
             out += lombard_misses(building, court, street_lines)
+    elif district == WEST_PORTLAND:
+        out += wp_misses(zone, lot_geom, parts, street_lines, edges, drawing)
+    elif district == POWELL:
+        out += powell_misses(lot_geom, building, parts, street_lines, r_lines)
+    elif district == KENTON:
+        out += kenton_misses(parts, street_lines)
     return out
+
+
+def _touching(parts: Iterable[tuple[str, Any]], lines: Sequence[tuple[float, float, float, float]]) -> list[str]:
+    """The names of the vehicle areas within :data:`TOUCH_FT` of any of
+    ``lines``."""
+    from shapely.geometry import LineString
+
+    got: list[str] = []
+    for name, part in parts:
+        if part is None or part.is_empty:
+            continue
+        if any(part.distance(LineString([ln[:2], ln[2:]])) <= TOUCH_FT for ln in lines):
+            got.append(name)
+    return got
+
+
+def wp_misses(
+    zone: str,
+    lot_geom: Any,
+    parts: Sequence[tuple[str, Any]],
+    street_lines: Sequence[tuple[float, float, float, float]],
+    edges: Any,
+    drawing: Mapping[str, Any] | None,
+) -> list[str]:
+    """West Portland 250.C and 260.C-D (``33.595.txt#L393-L397,L424-L432``)."""
+    out: list[str] = []
+    commercial = wp_corridors(True)
+    if zone.upper() in ("CM2", "CM3") and any(line_on(ln, commercial) != OFF for ln in street_lines):
+        share = None
+        if edges is not None and drawing is not None:
+            from flats.fit.frontage import street_chains
+            from flats.geom.pdx_overlays import vehicle_share
+
+            only = [
+                any(line_on((e.x1, e.y1, e.x2, e.y2), commercial) != OFF for e in chain)
+                for chain in street_chains(edges)
+            ]
+            share = vehicle_share(lot_geom, edges, drawing, only) if any(only) else None
+        if share is None:
+            out.append(
+                "the site abuts a Map 595-3 commercial corridor and the vehicle area's share of that "
+                "frontage (at most 30 percent, 33.595.250.C) is not measured"
+            )
+        elif share[0] > WP_CORRIDOR_PCT:
+            out.append(
+                f"vehicle areas take {share[0]:.0f} percent of the commercial corridor frontage, over "
+                f"the {WP_CORRIDOR_PCT:g} percent of 33.595.250.C"
+            )
+    residential = wp_corridors(False)
+    near = [ln for ln in street_lines if line_on(ln, residential) != OFF]
+    if near:
+        named = _touching(parts, street_lines)
+        if named:
+            out.append(
+                "the site abuts a Map 595-3 residential corridor, where attached houses take all parking "
+                f"and vehicle access from an alley or shared court (33.595.260.D); the {', '.join(named)} "
+                "come in from a street"
+            )
+        drives = [p for n, p in parts if n == "drive" and _touching([(n, p)], near)]
+        if len(drives) > 1:
+            out.append("more than one driveway comes in from the residential corridor (33.595.260.C)")
+    return out
+
+
+def _south_of(lot_geom: Any, street: Any) -> bool:
+    """Whether ``lot_geom`` lies south of the nearest point of ``street``."""
+    from shapely.ops import nearest_points
+
+    c = lot_geom.centroid
+    return c.y < nearest_points(c, street)[1].y
+
+
+def powell_misses(
+    lot_geom: Any,
+    building: Any,
+    parts: Sequence[tuple[str, Any]],
+    street_lines: Sequence[tuple[float, float, float, float]],
+    r_lines: Sequence[tuple[float, float, float, float]] | None,
+) -> list[str]:
+    """Powell Boulevard 33.567.040's 8 ft wall (``33.567.txt#L23-L38``).
+
+    ``r_lines`` are the non-street lot lines an R zone may abut; None reads
+    every non-street line of the lot that way (the lot's lines are then
+    taken from ``lot_geom`` less the street lines)."""
+    from shapely.geometry import LineString
+
+    powell = powell_blvd()
+    if powell is None or powell.is_empty:
+        return ["Powell Boulevard's centreline is not held, so the 33.567.040 wall is not read"]
+
+    def parallel(ln: tuple[float, float, float, float]) -> bool:
+        mx, my = (ln[0] + ln[2]) / 2.0, (ln[1] + ln[3]) / 2.0
+        tangent = _tangent_at(powell, mx, my)
+        return tangent is not None and _diff(_bearing(*ln), tangent) <= POWELL_PARALLEL_DEG
+
+    if r_lines is None:
+        ring = list(lot_geom.exterior.coords)
+        r_lines = [
+            (a[0], a[1], b[0], b[1])
+            for a, b in zip(ring, ring[1:])
+            if not any(
+                LineString([a, b]).distance(LineString([ln[:2], ln[2:]])) <= TOUCH_FT
+                and _diff(_bearing(a[0], a[1], b[0], b[1]), _bearing(*ln)) <= ON_DEG
+                for ln in street_lines
+            )
+        ]
+    side = [ln for ln in r_lines if parallel(ln)]
+    south = _south_of(lot_geom, powell)
+    street = [ln for ln in street_lines if south and parallel(ln) and line_on(ln, powell) != ON]
+    out: list[str] = []
+    if street and len(street) == len(street_lines):
+        out.append("every street line of the lot takes the 33.567.040 wall, so nothing reaches the street")
+    named = _touching(parts, [*side, *street])
+    if named:
+        out.append(f"the {', '.join(named)} comes through a lot line 33.567.040 walls its whole length")
+    if building is not None and not building.is_empty:
+        if any(building.distance(LineString([ln[:2], ln[2:]])) <= POWELL_WALL_FT for ln in side):
+            out.append("the building stands on a lot line 33.567.040 walls, and is higher than 10 ft")
+        if any(building.distance(LineString([ln[:2], ln[2:]])) <= POWELL_WALL_FT + POWELL_STRIP_FT for ln in street):
+            out.append("the building stands in the 33.567.040 wall and its 5 ft landscaped strip on a street line")
+    return out
+
+
+def kenton_misses(
+    parts: Sequence[tuple[str, Any]],
+    street_lines: Sequence[tuple[float, float, float, float]],
+) -> list[str]:
+    """Kenton 250.B: no motor vehicle access through a Map 538-6 frontage
+    (``33.538.txt#L153-L154``)."""
+    from shapely.geometry import LineString
+
+    restricted: list[tuple[float, float, float, float]] = []
+    for ln in street_lines:
+        reach = LineString([ln[:2], ln[2:]]).buffer(ON_FT, cap_style="flat")
+        for front in kenton_frontages():
+            inside = front.intersection(reach)
+            if inside.is_empty or inside.length < KN_FRONTAGE_FT:
+                continue
+            first = next(iter(getattr(front, "geoms", [front])))
+            coords = list(first.coords)
+            if _diff(_bearing(*ln), _bearing(*coords[0], *coords[-1])) <= ON_DEG:
+                restricted.append(ln)
+                break
+    named = _touching(parts, restricted)
+    if named:
+        return [f"the {', '.join(named)} comes in through a Map 538-6 frontage, where 33.538.250 bars it"]
+    return []
 
 
 @lru_cache(maxsize=None)
@@ -659,7 +1087,10 @@ __all__ = [
     "district_of",
     "far_misses",
     "line_on",
+    "kenton_misses",
     "lombard_misses",
     "misses",
+    "powell_misses",
     "sandy_misses",
+    "wp_misses",
 ]
