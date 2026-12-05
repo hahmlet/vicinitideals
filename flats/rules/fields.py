@@ -2423,9 +2423,16 @@ _F: tuple[FieldDef, ...] = (
         "class nobody read leaves the primary unheld and the lot out of "
         "GREEN unless every street is filled. `street_type`: the code ranks "
         "its own street types on a map FLATS does not hold (Gresham Downtown, "
-        "Map 4.1140), so the primary is unheld. Absent is the same: every "
+        "Map 4.1140), so the primary is unheld. `transit_then_class`: the "
+        "code orders the primary by transit, then class (Beaverton "
+        "60.05.15.6.A.1: a street with Frequent Transit Service, then one with "
+        "other transit, then the highest class but a freeway or principal "
+        "arterial), read off `LotFacts.street_line_transit` and "
+        "`street_line_ranks` on any lot with two or more streets; held only "
+        "where the order picks one street on what was read. Absent is the "
+        "same as unheld: every "
         "street for GREEN, the best street alone for RED.",
-        choices=("highest_class", "street_type"),
+        choices=("highest_class", "street_type", "transit_then_class"),
     ),
     # --- orientation ----------------------------------------------------
     FieldDef(

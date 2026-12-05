@@ -191,6 +191,7 @@ from flats.geom.first_floor_uses import CONDITION as FIRST_FLOOR_FACT, observed_
 from flats.geom.street_types import CONDITION as STREET_TYPE_FACT, observed_street_types
 from flats.geom.street_typology import observed_typology
 from flats.geom import street_names
+from flats.geom import transit_streets
 from flats.geom.street_class import (
     LOCAL_STREET,
     load_class_maps,
@@ -1927,6 +1928,11 @@ def lot_edges(
     # The named street each street line lies on (:func:`with_street_names`),
     # looked up the same way.
     names = {dedication.key(*m[:4]): m[4] for m in json.loads(row.get("street_names_json") or "[]")}
+    # The transit each street line's street carries (:func:`with_street_transit`),
+    # looked up the same way.
+    transit = {
+        dedication.key(*m[:4]): m[4] for m in json.loads(row.get("street_transit_json") or "[]")
+    }
     # The gap across the street from each street line to the first private
     # lot (:func:`with_row_gaps`, FOLLOWUPS 239), looked up the same way.
     row_gaps = {dedication.key(*m[:4]): m[4] for m in json.loads(row.get("row_gaps_json") or "[]")}
@@ -1979,6 +1985,9 @@ def lot_edges(
                 road_private=False if road is None else not bool(road[5]),
                 road_names=None if road is None or road[6] is None else tuple(str(n) for n in road[6]),
                 street_name=names.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None,
+                street_transit=(
+                    transit.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None
+                ),
                 road_classes=() if road is None else tuple(sorted((road[7] or {}).items())),
                 road_stretches=(
                     () if road is None or len(road) < 9 else tuple(sorted((road[8] or {}).items()))
@@ -3177,6 +3186,9 @@ def lot_from_row(
         # Each of those streets' class rank, on the same chains in the same
         # order: which is the primary street of a corner lot (GDC 3.0100).
         street_line_ranks=street_line_ranks(edges),
+        # Each of those streets' transit (frequent / other / none), on the
+        # same chains: Beaverton's primary frontage order (60.05.15.6.A.1).
+        street_line_transit=street_line_transit(edges),
         # Each of those streets' Beaverton Downtown street type and S1 row,
         # off the traced Figure 70.15.15.1 (flats.geom.street_typology).
         street_line_typology=observed_typology(edges, _layer_id(row), row.get("zone")),
@@ -4449,6 +4461,38 @@ def with_street_names(rows: list[dict[str, Any]], sources: Path | None) -> int:
         row["street_names_json"] = json.dumps(street_names.read(edges, streets))
         read += 1
     return read
+
+
+def with_street_transit(rows: list[dict[str, Any]], sources: Path | None) -> int:
+    """Read the transit each street line's street carries, in place
+    (``street_transit_json``, :mod:`flats.geom.transit_streets`), and say on
+    how many lots. Only on a lot with more than one street line in a place
+    whose code orders the primary frontage by transit
+    (:data:`flats.geom.transit_streets.SERVES`): one street has nothing to be
+    ranked against. Without the snapshot's routes or centrelines nothing is
+    read, and the primary stays unheld."""
+    if sources is None:
+        return 0
+    asked: list[tuple[dict[str, Any], list[Any]]] = []
+    for row in rows:
+        if _layer_id(row) not in transit_streets.SERVES:
+            continue
+        edges = json.loads(row.get("edges_json") or "[]")
+        street = [e for e in edges if len(e) >= 5 and e[4] == STREET_CLASS]
+        if len(street) < 2:
+            continue
+        asked.append((row, edges))
+    bounds = transit_streets.bounds_of(
+        [[e for e in edges if len(e) >= 5 and e[4] == STREET_CLASS] for _, edges in asked]
+    )
+    if bounds is None:
+        return 0
+    maps = transit_streets.load(sources, bounds)
+    if maps is None:
+        return 0
+    for row, edges in asked:
+        row["street_transit_json"] = json.dumps(transit_streets.read(edges, maps))
+    return len(asked)
 
 
 def with_sidewalk_easement(rows: list[dict[str, Any]], sources: Path | None) -> int:
@@ -11988,6 +12032,49 @@ def street_line_ranks(edges: LotEdges | None) -> tuple[int | None, ...]:
     return tuple(out)
 
 
+#: A street lot line shorter than this is a chord of a rounded corner or a
+#: jog: :func:`street_line_transit` does not let it unread a street the rest
+#: of whose lines read no transit.
+TRANSIT_CHORD_FT = 15.0
+
+
+def street_line_transit(edges: LotEdges | None) -> tuple[str | None, ...]:
+    """Each of the lot's streets' transit, on the chains and in the order
+    :func:`street_lines_ft` measures, from the street lines' own readings
+    (:attr:`flats.geom.edges.Edge.street_transit`):
+
+    * ``N`` (no route) only where every line of the street at least
+      :data:`TRANSIT_CHORD_FT` long read none -- a route along one stretch of
+      the street is a route on it;
+    * ``F`` or ``T`` where the lines that read one read the same and cover
+      :data:`RANKED_SHARE` of the street, and no line read none;
+    * None otherwise: unread, which leaves the primary frontage unheld.
+
+    :attr:`flats.score.screen.LotFacts.street_line_transit`."""
+    if edges is None:
+        return ()
+    out: list[str | None] = []
+    for chain in street_chains(edges):
+        total = sum(e.length_ft for e in chain)
+        long = [e for e in chain if e.length_ft >= TRANSIT_CHORD_FT] or list(chain)
+        if total > 0 and long and all(e.street_transit == transit_streets.NO_TRANSIT for e in long):
+            out.append(transit_streets.NO_TRANSIT)
+            continue
+        read = [e for e in chain if e.street_transit in (transit_streets.FREQUENT, transit_streets.TRANSIT)]
+        states = {e.street_transit for e in read}
+        covered = sum(e.length_ft for e in read)
+        if (
+            total > 0
+            and len(states) == 1
+            and covered >= RANKED_SHARE * total
+            and not any(e.street_transit == transit_streets.NO_TRANSIT for e in chain)
+        ):
+            out.append(next(iter(states)))
+        else:
+            out.append(None)
+    return tuple(out)
+
+
 def _same_streets(streets: LotEdges | None, lines_ft: Sequence[float]) -> bool:
     """Whether ``streets`` are the street chains ``lines_ft`` measured, one
     for one and in order (to a tenth of a foot): the drawn building shares
@@ -13354,6 +13441,9 @@ def run(
     named = with_street_names(rows, sources)
     if named:
         log(f"bridge: street names read on {named:,} lots")
+    carried = with_street_transit(rows, sources)
+    if carried:
+        log(f"bridge: transit per street line read on {carried:,} lots")
     eased = with_sidewalk_easement(rows, sources)
     if eased:
         log(f"bridge: worst-case sidewalk easement taken on {eased:,} lots")

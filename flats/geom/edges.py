@@ -188,6 +188,12 @@ class Edge:
     #: default, and the answer where no centreline runs beside the line or
     #: nothing read it -- is unread, never a street of its own.
     street_name: str | None = None
+    #: The transit the street this line abuts carries, off Metro's TriMet
+    #: route lines (:mod:`flats.geom.transit_streets`): ``F`` a route flagged
+    #: Frequent Service, ``T`` other routes only, ``N`` none. None -- the
+    #: default, and the answer where nothing read the line or the reading was
+    #: unsure -- is unread. Beaverton's primary frontage order (60.05.15.6.A.1).
+    street_transit: str | None = None
     #: The street's class on each TSP map a dedication reads here, as
     #: ``(map key, class or None)`` pairs (:data:`flats.geom.dedication.BUCKETS`);
     #: a map left out, or a None, is unread.

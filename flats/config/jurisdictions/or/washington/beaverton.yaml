@@ -2750,8 +2750,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -2763,6 +2764,20 @@ zones:
       value: 35
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3141,8 +3156,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3156,6 +3172,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L26"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3321,8 +3351,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3334,6 +3365,20 @@ zones:
       value: 35
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3490,8 +3535,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3505,6 +3551,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L29"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3670,8 +3730,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3685,6 +3746,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L30"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3854,8 +3929,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3869,6 +3945,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L44"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4056,8 +4146,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4071,6 +4162,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L47"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4258,8 +4363,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4273,6 +4379,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L48"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4469,8 +4589,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4484,6 +4605,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L50"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4681,8 +4816,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4696,6 +4832,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L51"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4891,8 +5041,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4906,6 +5057,20 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L52"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; a tie, an unread street or two routes of unknown
+      # frequency leave every street owing 60 for GREEN, as before.
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
