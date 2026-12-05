@@ -55,6 +55,14 @@ Answered 12-04: Cedar Mill 98 ft plan width governs (Steph, rulings.yaml 2026-12
 FYI, coordinator calls from cov-clack-a (12-05): West Linn curb cut 5 ft + 5 ft wing from the side line, a miss is
 YELLOW never RED; West Linn driveway line of sight ("should", no figure) ruled out.
 
+11. **Gladstone corner sight on a wide + a narrow street (glad-sight-240 1b241e9a8):** which street sizes the
+   clear-vision triangle? Built: the narrower street decides and both sides get its bigger triangle (safe). Letting
+   each street size its own side would clear more corners. (Street width is now measured; up to ~30 lots Y->G.)
+
+12. **Gresham round cul-de-sac bulbs (gresham-minor-access 573ea60f5):** Gresham says a minor access street may not
+   end in a round bulb. May the screen treat any dead end ending in a bulb as NOT minor access, however short?
+   Built: bulbs still held (an older street could break the rule). Measuring freed 87 of 308 held lots.
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.

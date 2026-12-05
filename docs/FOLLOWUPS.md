@@ -28,7 +28,6 @@ Sections, by WHO does the next action:
 3. Copilot queue -- low priority; each item a
    cold-start brief. On the 1st of each month the queue is fired (batches of
    4) until Copilot's quota is gone (item 91 has the rule).
-4. Someday -- non-feature work that can neither cause/cure a wrong GREEN nor lift a RED, and is not a
    citation/reading-accuracy fault that could spread (Steph 2026-11-29). Almost never done; pick one up only
    when it rides free with other work in the same file.
 
@@ -49,6 +48,7 @@ full re-screen lands. (Index lines carry a shortened tag; the item file has
 the full one.)
 
 ## 1. Claude -- priority
+248. [Claude] [scan: YES -- possible wrong REDs] **392 fit-only reds where quadfit seats the court** -- FLATS finds ~15 ft behind the building, quadfit ~46+; lane behind-ground-392 (12-05). [file](followups/248-behind-ground-392.md)
 247. [Claude] [scan: YES for (b)(c)] **Lot coverage census 12-05: close its gaps** -- (a) reasons carry citations (lane reason-cites); (b) flag-lot shape, 4,680 G/Y (lane flag-shape); (c) street-class maps, 4,571 G/Y (scout street-class-scout); (d) 90,688 unanswered lots counted as yellow; (e) smaller holds; (f) all rules unsigned. [file](followups/247-lot-coverage-census.md)
 246. [Claude] [scan: YES -- ONE full re-screen] **After rel16 (run 142, LIVE 12-05): owed** -- Steph 12-05: fewer scans, coverage/accuracy/traceability over results. rel17 partial bound STOPPED (scope kept 137:/root/rel17_bound, classes /root/foundation/rel17_classes.parquet); the next scan is ONE full re-screen of every lot carrying rel17 (108086a65) + coverage wave 1 (cov-clack-a, cov-wash, cov-mult, cov-clack-b) + 244(a); foundation stage for record-less GREENs in it. [file](followups/246-after-rel16.md)
 244. [Claude] [scan: YES (proof run)] **A bound must not take two days** (Steph 12-04) -- (a) BUILT flats/bound-tail-244, merging main (pool) 12-05; proof run on 137 AFTER the rel17 bound (local, not pool); pool's choose() rss double-count fixed by the pool session when (a) lands; (c) pool MERGED f8d495f67, rel17 bound running on it; (b) scope by reach. [file](followups/244-bound-two-days.md)
@@ -116,7 +116,6 @@ the full one.)
 17. [Claude] [Steph: (c) HUMAN_TODO 28; HUMAN_TODO 25C] [scan: YES] **Washington County: drafts reviewed; publish, then the county map** -- (a)(b)(b2)(d)(e)(f) DONE and live. Open: (c) Forest Grove waits on Steph's six PDFs; 25C city questions; Tualatin Ch.58 path, Hillsboro flag_lot, Tigard sub-area maps, Jan 2027 drift check (leftovers not re-verified 11-13). [file](followups/17-washington-county-drafts.md)
 52. [Claude] [scan: NO for the parked rest] **Lots dropped before a fit** -- SHIPPED and live (2cfd13d6; SCMU 2f8f4836, Fairview TCC 2fe9d37d). Parked with triggers (0 greens each): Milwaukie DMU/GMU, Tualatin leftovers; SCMU min building depth/ground-floor height unread. [file](followups/52-lots-dropped-before-fit.md)
 41. [Claude] [scan: NO for the parked rest] **Street class per lot line** -- (a)(b)(i)-(iii) SHIPPED 2026-10-05/06 (6b924963, 972caa17) and live. Parked: Tualatin through lots (351, ~30 green if signed; needs a class map), Wilsonville note P. Every full re-screen needs all 7 street_class_* keys. [file](followups/41-street-class.md)
-4. [Claude] [scan: YES] **Four places the screen and the county map disagree** -- most done/struck; open: (a) court shape L/T search + row-count gap vs quadfit, (e)(ii)/(iii) corner alley. [file](followups/4-screen-vs-county-map.md)
 7. [Claude] [Steph: HUMAN_TODO 27] [scan: YES] **Green and outdoor space: charge the SHAPE, not just the amount** -- (a)(b) and Fairview fix live; open: Steph's call on Portland near misses (HUMAN_TODO 27), side-strip court unmeasured (3 lots). [file](followups/7-green-space-shape.md)
 58. [Claude] [scan: YES] **Yellows held by one measurable question** -- passes 1 and 3 live (runs 69, 124); open: 12 Springwater-abutting lots need a per-line setback build; four unmeasurable holds need a new source. [file](followups/58-yellows-one-question.md)
 27. [Claude] [Steph: (a)] [scan: YES for (a); NO for (b)] **Steph's Oregon City page check** -- card/reader fixes shipped; (a) waits on Steph (was the OC front-parking "differs" the 17.16.060.E escape?); (b) other cities' prose refusals into `set_aside:` still open (only oregon-city.yaml has it). [file](followups/27-oc-page-check.md)
@@ -148,7 +147,6 @@ the full one.)
 161. [Claude] [scan: YES -- toward yellow] **Sight triangles at corners and driveways** -- open parts BUILT flats/sight-leftovers 2fe743d5 (King City read; alley corners + parking-in-triangle YELLOW+flag; 0 run-124 greens reached), LIVE run 128 (rel9); held YELLOW (moot today): OC/Hillsboro engineer-set size, 450 vs 500 ft at 45 mph. [file](followups/161-sight-triangles.md)
 170. [Claude] [Steph] [scan: YES if read the other way] **Hillsboro SCR 5 ft maximum side setback: one wall or both?** -- RULED 11-09 both walls, BUILT + LIVE (84b08a72, 6d5b84d0, rel7); OPEN: city email parked by Steph (offer again). [file](followups/170-hillsboro-side-max.md)
 
-239. [Claude] [scan: YES, Y/R->G] **Gladstone clear-vision corner by street width** -- needs a safe full-ROW measure; all corners held at 40 ft today. [file](followups/239-gladstone-sight-by-street-width.md)
 
 240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- ALL READ 12-04 (flats/cards-240-rest aae78603a): 0 moves; Lake Oswego floor-area formula cap would bind R-7.5/R-10 if LO is switched on; ~17 cards open for work, not reading; 8 OC stale cards -> lane oc-stale-cards 02f260a5f, packed on flats/rel17 (not live). [file](followups/240-missed-word-measures.md)
 
