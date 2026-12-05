@@ -270,27 +270,26 @@ jurisdictions:
         quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
 
   or/washington/cornelius:
-    # No city TSP layer is published (scouted 2026-11-09). Washington
-    # County's map draws Cornelius roads and answers the busy-or-not
-    # question of this check there (Steph 2026-11-10, rulings.yaml
-    # 2026-11-10-cornelius-county-street-map: "Only for busy roads" -- used
-    # for this question only, never for corners, widening or anything else
-    # in Cornelius, so its pipeline entry does not serve the city). Read as
-    # for county lots: FClass2 4 Collector and 3 / 2 Arterial are the
-    # code's busy streets; 5 Neighborhood Route, and a street the map does
-    # not draw where Metro types it local and OpenStreetMap calls it
-    # residential, are local streets (the code's classes are arterial,
-    # collector, industrial and local). Anything else stays unread.
-    map: street_class_washington
-    map_ruling: 2026-11-10-cornelius-county-street-map
+    # The city's own TSP Figure 8-1, Functional Classification, as the 2020
+    # amendment prints it (Ord. 2020-02, "Revised March 15, 2019"; the 2018
+    # printing's figure draws other lines), traced onto Metro's centrelines
+    # (street_class_cornelius; FOLLOWUPS 247(c), replacing the county map
+    # that stood in under rulings.yaml 2026-11-10-cornelius-county-street-map).
+    # The TSP's classes are "arterial, collector, and local streets"
+    # (tsp.2020.functional-class L5-L6), the code's own (pws.2.streets
+    # L3-L9); the figure's Principal Arterial (Highway 47 / Baseline) is an
+    # arterial. The figure draws the local streets too: a centreline it
+    # does not draw, a private road and a Cornelius Industrial Street (a
+    # class no row below names) leave the frontage unread -- no `unlisted`.
+    map: street_class_cornelius
     classes:
-      '5': local
-      '4': collector
-      '3': arterial
-      '2': arterial
-    unlisted: local
+      Local: local
+      Collector: collector
+      Arterial: arterial
+      Principal Arterial: arterial
     # The code also spaces driveways from industrial streets (pws.2.streets
-    # L3-L4, L7-L9), a class the county map does not hold. Coordinator
+    # L3-L4, L7-L9). The figure bands its Cornelius Industrial Streets on a
+    # raster layer the trace reads only partly (two lines). Coordinator
     # 2026-11-10, never a false GREEN: a street read local (or Neighborhood
     # Route) is unread wherever it may be industrial -- any line of it, by
     # name, within 60 ft of a Cornelius industrial district (M-1 General
@@ -837,21 +836,33 @@ jurisdictions:
 
   # --- FOLLOWUPS 205: Canby, Gladstone, Hillsboro -------------------------
   #
-  # None of the three publishes a street-class map this corpus holds
-  # (Hillsboro publishes one, not acquired; see the hand-off). Each borrows
-  # the county map its county entry reads, for this check only, as Cornelius
-  # does by Steph's ruling of 2026-11-10. Steph RULED 2026-11-18 that the
-  # county street maps may stand in for these three, as built: `map_ruling`
-  # names it (rulings.yaml 2026-11-18-county-street-maps-stand-in-<city>). A street
+  # Gladstone publishes no street-class map this corpus holds. It borrows
+  # the county map its county entry reads, for this check only, as
+  # Cornelius did by Steph's ruling of 2026-11-10. Steph RULED 2026-11-18
+  # that the county street maps may stand in, as built: `map_ruling` names
+  # it (rulings.yaml 2026-11-18-county-street-maps-stand-in-<city>). A street
   # the map does not draw reads local under 2026-10-09-quiet-street-both-agree
   # (Metro types it a minor residential street AND OpenStreetMap calls it
-  # residential, "yes, when both agree"). Neither county map is
-  # registered to serve these cities, so no other reader takes it up there.
-  # A busy city street the county map does not draw is neither: unread.
+  # residential, "yes, when both agree"). The county map is not registered
+  # to serve Gladstone, so no other reader takes it up there. A busy city
+  # street the county map does not draw is neither: unread.
+  # Canby and Hillsboro read their own TSP figures since FOLLOWUPS 247(c)
+  # (2026-12-05): Canby's Figure 18 traced, Hillsboro's Figure 5-1 layer.
 
   or/clackamas/canby:
-    # Clackamas County's road inventory (county roads only). CONNECTOR is
-    # left unnamed: Canby has no such class (unread).
+    # Canby's own 2026 TSP Figure 18, Street Functional Classifications
+    # (adopted 2026-05-20, replacing the 2010 TSP), traced onto Metro's
+    # centrelines (street_class_canby). It colours the Arterials,
+    # Collectors and Neighborhood Routes (tsp.functional-class L17-L23);
+    # "All streets not classified as Arterial, Collector, or Neighborhood
+    # Routes are classified as Local streets" (L64-L65). The code's row is
+    # "Neighborhood/Local" (Table 16.46.30), so a Neighborhood Route is a
+    # local street here. A street the figure does not colour reads local
+    # only where Metro and OpenStreetMap both say so (`unlisted`, the
+    # standing quiet-street rule, as on Tualatin's classified-only map);
+    # any other is unread. OR 99E (the figure's Highway: the TSP leaves its
+    # class to the state, L7-L9) and a line the trace could not settle
+    # (Undrawn) are unread.
     #
     # CMC Table 16.46.30 and the Minimum Driveway Spacing table of
     # 16.10.070(B)(9)(g) print the same figures. Arterial: 330 ft driveway
@@ -876,13 +887,11 @@ jurisdictions:
     # read local is unread wherever it may be one -- any line of it, by
     # name, within 60 ft of an M-1, M-2 or C-M district on the city's zoning
     # map (C-M, Commercial-Manufacturing, counted: its streets may be).
-    map: street_class_clackamas
-    map_ruling: 2026-11-18-county-street-maps-stand-in-canby
+    map: street_class_canby
     classes:
-      LOCAL: local
-      COLLECTOR: collector
-      MINOR ARTERIAL: arterial
-      MAJOR ARTERIAL: arterial
+      Neighborhood Route: local
+      Collector: collector
+      Arterial: arterial
     unlisted: local
     industrial_streets:
       zoning: zoning_canby
@@ -1101,9 +1110,17 @@ jurisdictions:
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
 
   or/washington/hillsboro:
-    # Washington County's map, read as the county and Cornelius read it:
-    # FClass2 4 Collector and 3 / 2 Arterial are busy; 5 Neighborhood Route
-    # is the standards' own Neighborhood Route; 1 Freeway is unnamed.
+    # The city's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
+    # Class Plan 2022 holds it (street_class_hillsboro; FOLLOWUPS 247(c),
+    # replacing the county map that stood in under rulings.yaml
+    # 2026-11-18-county-street-maps-stand-in-hillsboro). The layer sits on a
+    # Portland State University account, not the city's server, and could
+    # not be checked against the adopted figure (the city's site refuses
+    # automated fetches): each line is raised to Washington County's class
+    # where that is busier (the file's `source`). Its classes are the
+    # standards' own words (Figure 230.6: Arterial, Collector, Neighborhood
+    # Route, Local Road). The layer draws local streets: a street it has no
+    # line for is unread (no `unlisted`); so are Highway and Unclassified.
     #
     # CDC 12.50.715 C.2 sends a quadplex's driveway approach to "the
     # Hillsboro Design and Construction Standards" (b, c.ii), 12.50.510 B.1
@@ -1127,14 +1144,12 @@ jurisdictions:
     # reach a driveway on their own terms (12.50.510 B.1) and b sends even
     # a local street's approaches to them. The stored standards are a
     # second-hand copy (hillsboro.yaml `code:` dcs.230.6.driveways).
-    map: street_class_washington
-    map_ruling: 2026-11-18-county-street-maps-stand-in-hillsboro
+    map: street_class_hillsboro
     classes:
-      '5': neighborhood_route
-      '4': collector
-      '3': arterial
-      '2': arterial
-    unlisted: local
+      Local: local
+      Neighborhood Route: neighborhood_route
+      Collector: collector
+      Arterial: arterial
     frontage:
       arterial:
         figure_ft: 600

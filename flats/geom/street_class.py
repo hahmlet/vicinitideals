@@ -544,7 +544,10 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         through_access=True,
     ),
     # The same county inventory for a THROUGH lot's two ends in Canby and
-    # Sandy (lane through-drive-8), which publish no class map of their own.
+    # Sandy (lane through-drive-8). Sandy publishes no class map of its own;
+    # Canby's 2026 TSP Figure 18 is traced since FOLLOWUPS 247(c), but read
+    # only for driveway spacing (driveway_spacing.SPACING_MAPS) -- through
+    # lots still read the county inventory here.
     # Canby CMC 16.10.070(B)(9)(c): "Double frontage lots and corner lots may
     # be limited to access from a single street, usually the lower
     # classification street" (canby/cmc.16.10.070.txt#L219); Sandy SDC

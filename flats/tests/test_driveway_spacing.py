@@ -205,47 +205,49 @@ def test_washington_county_reaches_only_a_lot_with_every_frontage_busy(monkeypat
     assert ds.read_lot(corner, [0.0, 90.0], None, None, county)[0] == ds.UNREAD
 
 
-# --- Cornelius on the county map (Steph 2026-11-10) ----------------------
+# --- Cornelius on its own TSP Figure 8-1 (FOLLOWUPS 247(c)) ---------------
+# Until 2026-12-05 Washington County's map stood in (Steph 2026-11-10,
+# rulings.yaml 2026-11-10-cornelius-county-street-map); the city's 2020
+# figure is traced now (flats/tests/test_street_class_maps_247c.py).
 
 
-def test_cornelius_reads_the_county_map_as_the_county_does() -> None:
+def test_cornelius_reads_its_own_traced_figure() -> None:
     cornelius = ds.rules_for("or/washington/cornelius")
     assert cornelius is not None
-    assert cornelius.map == "street_class_washington"
-    assert cornelius.map_ruling == "2026-11-10-cornelius-county-street-map"
+    assert cornelius.map == "street_class_cornelius"
+    assert cornelius.map_ruling is None
     spec = ds.spec_of(cornelius.map)
+    assert cornelius.class_of_rank(0, spec) == "local"
     assert cornelius.class_of_rank(2, spec) == "collector"
     assert cornelius.class_of_rank(3, spec) == "arterial"
     assert cornelius.class_of_rank(4, spec) == "arterial"  # Principal Arterial
-    assert cornelius.class_of_rank(1, spec) == "local"  # Neighborhood Route
-    assert cornelius.class_of_rank(0, spec) == "local"  # undrawn, Metro + OSM local
-    assert cornelius.class_of_rank(5, spec) is None  # Freeway: unread
-    # The county map is not registered to serve Cornelius, so no other
-    # reader (corner lots, dedication, local street) takes it up there.
-    assert "or/washington/cornelius" not in load_pipeline().datasets[cornelius.map].serves
+    # The figure draws its local streets: an undrawn one is not read local.
+    assert cornelius.unlisted is None and spec.unlisted is None
 
 
-def _county_map(front: LineString, rank: int | None, osm: str = "residential"):
-    if rank is None:
+def _county_map(front: LineString, cls: str | None, osm: str = "residential"):
+    """Cornelius's traced map: ``front`` drawn as ``cls``, or not drawn."""
+    spec = ds.spec_of("street_class_cornelius")
+    if cls is None:
         return build(
-            ["or/washington/_unincorporated"], [], [], [], [front], [""], [1500],
-            unlisted=0, osm=[front], osm_classes=[osm],
-            key="street_class_washington",
+            ["or/washington/cornelius"], [], [], [], [front], [""], [1500],
+            osm=[front], osm_classes=[osm], key="street_class_cornelius", access=False,
         )
     return build(
-        ["or/washington/_unincorporated"], [front], [""], [""], [front], [""], [1400], [rank],
-        unlisted=0, key="street_class_washington",
+        ["or/washington/cornelius"], [front], [""], [""], [front], [""], [1500], [spec.rank.get(cls)],
+        key="street_class_cornelius", access=False,
     )
 
 
-def test_a_cornelius_lot_on_a_county_arterial_is_blocked() -> None:
+def test_a_cornelius_lot_on_an_arterial_is_blocked() -> None:
     cornelius = ds.rules_for("or/washington/cornelius")
     edges, bearings = _midblock(400.0)
     front, cross = _roads(400.0)
     network = StreetNetwork.build([front, cross], ["ADAIR ST", "OAK ST"])
     # Busy is busy whatever the zoning says (none read here).
-    answer, why = ds.read_lot(edges, bearings, network, _county_map(front, 3), cornelius)
-    assert answer == ds.BLOCKED, why
+    for cls in ("Arterial", "Principal Arterial", "Collector"):
+        answer, why = ds.read_lot(edges, bearings, network, _county_map(front, cls), cornelius)
+        assert answer == ds.BLOCKED, (cls, why)
 
 
 def _no_industry(network: StreetNetwork) -> ds.IndustrialReach:
@@ -257,12 +259,11 @@ def test_a_cornelius_local_street_clears_away_from_corners() -> None:
     edges, bearings = _midblock(400.0)
     front, cross = _roads(400.0)
     network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
-    # Undrawn, and Metro and OpenStreetMap both call it residential: local,
-    # as on county lots. 400 ft of frontage clears 100 ft from any street's
-    # right-of-way (the cross street unread, so taken as the strictest).
-    # No industrial district near either street.
+    # Drawn grey on the figure: local. 400 ft of frontage clears 100 ft from
+    # any street's right-of-way (the cross street unread, so taken as the
+    # strictest). No industrial district near either street.
     answer, why = ds.read_lot(
-        edges, bearings, network, _county_map(front, None), cornelius, None, _no_industry(network)
+        edges, bearings, network, _county_map(front, "Local"), cornelius, None, _no_industry(network)
     )
     assert answer == ds.CLEAR, why
 
@@ -280,7 +281,7 @@ def test_a_cornelius_local_street_that_touches_an_industrial_district_is_unread(
     reach = ds.industrial_reach(network, [district], cornelius.industrial.reach_ft)
     assert reach.may_be(network, (0,)) and not reach.may_be(network, (1,))
     answer, why = ds.read_lot(
-        edges, bearings, network, _county_map(front, None), cornelius, None, reach
+        edges, bearings, network, _county_map(front, "Local"), cornelius, None, reach
     )
     assert answer == ds.UNREAD, why
     assert "industrial" in why
@@ -292,7 +293,7 @@ def test_a_cornelius_local_street_with_no_zoning_read_is_unread() -> None:
     front, cross = _roads(400.0)
     network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
     for reach in (None, ds.industrial_reach(network, None, 60.0)):
-        got = ds.read_lot(edges, bearings, network, _county_map(front, None), cornelius, None, reach)
+        got = ds.read_lot(edges, bearings, network, _county_map(front, "Local"), cornelius, None, reach)
         assert got[0] == ds.UNREAD, got[1]
 
 
@@ -338,14 +339,24 @@ def test_the_cornelius_zoning_map_is_registered_and_its_districts_held() -> None
     assert all(layer.holds(z) == z for z in spec.zones)
 
 
-def test_a_cornelius_street_with_no_reading_stays_unread() -> None:
+def test_a_cornelius_street_the_figure_does_not_draw_stays_unread() -> None:
     cornelius = ds.rules_for("or/washington/cornelius")
     edges, bearings = _midblock(400.0)
     front, cross = _roads(400.0)
     network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
-    # OpenStreetMap disagrees with Metro: no reading, as on county lots.
-    got = ds.read_lot(edges, bearings, network, _county_map(front, None, "secondary"), cornelius)
-    assert got[0] == ds.UNREAD, got[1]
+    # Not drawn, even where Metro and OpenStreetMap both call it residential:
+    # the figure draws local streets, so one it leaves out is not read local.
+    for osm in ("residential", "secondary"):
+        got = ds.read_lot(
+            edges, bearings, network, _county_map(front, None, osm), cornelius, None, _no_industry(network)
+        )
+        assert got[0] == ds.UNREAD, (osm, got[1])
+    # Nor a line it draws but the trace could not settle, nor a private road.
+    for cls in ("Undrawn", "Private", "Industrial"):
+        got = ds.read_lot(
+            edges, bearings, network, _county_map(front, cls), cornelius, None, _no_industry(network)
+        )
+        assert got[0] == ds.UNREAD, (cls, got[1])
 
 
 # --- the screen ----------------------------------------------------------

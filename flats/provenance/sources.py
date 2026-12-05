@@ -94,6 +94,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # Estacada's own site: its 2024 TSP (Ord. 2023-007), whose Figure 12
         # classes the streets EMC 16.116.030 spaces driveways by.
         "cityofestacada.org",
+        # Canby's own site: its 2026 TSP, whose Figure 18 classes the streets
+        # CMC 16.10.070(B)(9)(g) spaces driveways by.
+        "canbyoregon.gov",
         # Sandy's own site: its 2023 TSP, whose Table 4 prints the right-of-way
         # widths SDC 17.84.50 F.7.f dedicates to (lane dedicate-sandy-glad).
         "ci.sandy.or.us",

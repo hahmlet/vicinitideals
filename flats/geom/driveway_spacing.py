@@ -740,6 +740,53 @@ SPACING_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/estacada/street-class.geojson",
         serves=("or/clackamas/estacada",),
     ),
+    # Canby's 2026 TSP Figure 18 (adopted 2026-05-20), a picture traced onto
+    # Metro's centrelines (FOLLOWUPS 247(c)). It colours the Arterials,
+    # Collectors and Neighborhood Routes only; the file holds the lines it
+    # colours (Highway = OR 99E, class left to the state, ranks nothing, as
+    # does Undrawn). A street it does not colour is local by the TSP's own
+    # catch-all (tsp.functional-class#L64-L65), but read local only where
+    # Metro and OSM both say so (``unlisted``; 2026-10-09 ruling).
+    "street_class_canby": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Neighborhood Route": 1, "Collector": 2, "Arterial": 3},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/canby/street-class.geojson",
+        serves=("or/clackamas/canby",),
+    ),
+    # Cornelius's TSP Figure 8-1 as amended 2020 (Ord. 2020-02; "Revised
+    # March 15, 2019"), its vector street lines traced onto Metro's
+    # centrelines. The figure draws local streets too, so a centreline it
+    # does not draw ("Undrawn"), a private road and a Cornelius Industrial
+    # Street (no class row spaces it) rank nothing: unread, never local.
+    "street_class_cornelius": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Collector": 2, "Arterial": 3, "Principal Arterial": 4},
+        access=False,
+        traced="or/washington/cornelius/street-class.geojson",
+        serves=("or/washington/cornelius",),
+    ),
+    # Hillsboro's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
+    # Class Plan 2022 holds it (a Portland State University ArcGIS account,
+    # not the city's server; the file's ``source`` says so), raised to
+    # Washington County's class where that is busier. The layer draws local
+    # streets (from the county's 2019 street file): a street it has no line
+    # for ranks nothing -- unread, never local. Highway and Unclassified
+    # rank nothing either.
+    "street_class_hillsboro": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Route": 1, "Collector": 2, "Arterial": 3},
+        access=False,
+        traced="or/washington/hillsboro/street-class.geojson",
+        serves=("or/washington/hillsboro",),
+    ),
 }
 
 

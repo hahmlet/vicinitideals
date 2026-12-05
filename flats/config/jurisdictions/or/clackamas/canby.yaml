@@ -2398,6 +2398,22 @@ code:
   end: "Disclaimer:"
   extraction: plain
   allow_thin: true
+# The 2026 Transportation System Plan, Volume 1 (adopted 2026-05-20; it replaces
+# the 2010 TSP): its street functional classifications, printed pp.31-33, and
+# Figure 18, p.34, the map they class streets on. CMC 16.10.070(B)(9)(g) and
+# Table 16.46.30 space driveways by those classes. Stored 2026-12-05 for the
+# driveway spacing check (lane street-class-maps, FOLLOWUPS 247(c); the figure
+# traced onto Metro's centrelines, flats/config/areas/or/clackamas/canby/
+# street-class.geojson).
+- id: "tsp.functional-class"
+  url: https://www.canbyoregon.gov/sites/default/files/fileattachments/development_services/page/29191/canby_tsp_volume_1_final_adopted_tsp_5_20_26.pdf
+  title: "Canby Transportation System Plan (May 2026), Volume 1 - Street Functional Classifications and Figure 18"
+  # The section's first sentence (its heading, letter-spaced in the PDF, does
+  # not extract as one string).
+  start: "All streets in the TSP planning area include classifications"
+  end: "The design of the streets in the City"
+  extraction: plain
+  allow_thin: true
 # READ AND NOT ENCODED (FOLLOWUPS 105, CMC 16.41.060 fetched 2026-11-08 with Steph's OK; was a
 # crossref ruling until it came into the store): 16.41.050 (A)(4)(a) keeps parking and maneuvering
 # from between a building and the street for "primary street facing facades and secondary street

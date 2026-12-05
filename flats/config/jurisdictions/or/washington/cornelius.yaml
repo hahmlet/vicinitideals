@@ -1052,6 +1052,22 @@ code:
 - id: "cmc.17.subdivisions"
   url: https://ecode360.com/print/CO4396?guid=47336829
   title: "CMC Title 17 Subdivisions (Chapter 17.05 Land Divisions)"
+# The 2018 Transportation System Plan, Volume 1, as amended 2020-06-01 (Ord.
+# 2020-02; the city files it as Comprehensive Plan Appendix M, 2020 V1):
+# Chapter 8's functional classification and Figure 8-1, "Revised March 15,
+# 2019" -- the 2018 printing's Figure 8-1 is "Revised February 22, 2018" and
+# draws other lines, so the amendment did change it. The Public Works
+# Standards space driveways by arterial, collector, industrial and local
+# street (pws.2.streets). Stored 2026-12-05 for the driveway spacing check
+# (lane street-class-maps, FOLLOWUPS 247(c); the figure traced onto Metro's
+# centrelines, flats/config/areas/or/washington/cornelius/street-class.geojson).
+- id: "tsp.2020.functional-class"
+  url: https://www.corneliusor.gov/DocumentCenter/View/2080/Appendix-M--Cornelius-Transportation-System-Plan-2020-V1
+  title: "Cornelius Transportation System Plan (2018, amended June 2020) - Chapter 8 Functional Classification and Figure 8-1"
+  start: "Traditionally, roadways are classified"
+  end: "8-2 Truck Routes"
+  extraction: plain
+  allow_thin: true
 definitions:
   # Read 2026-09-30 from CMC 18.195, which is on disk whole
   # (cmc.18.195.definitions.txt).
