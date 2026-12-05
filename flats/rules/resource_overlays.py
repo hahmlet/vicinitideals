@@ -1153,6 +1153,116 @@ CLEARED: Mapping[str, str] = {
     ),
 }
 
+@dataclass(frozen=True, slots=True)
+class Crossing:
+    """What the code asks of paving laid across a carve that carries no flag
+    of its own: the drive from the street to the parking, or a lane or court
+    the drawing puts on it (FOLLOWUPS 206).
+
+    A lot clear of these carves owes nothing for them (CLEARED; rulings.yaml
+    ``2026-11-18-river-e-clear-stays-green`` and
+    ``2026-11-18-multnomah-title3-clear-stays-green``), so nothing names them
+    on a lot page until the plan touches one. Where it does, the lot is held
+    YELLOW by :func:`flats.ingest.quadfit.plan_on_carve_checked`, whose flag
+    names each such carve on the lot with the sentence below. None of the
+    six lets a new private drive across by right: each asks a review, a
+    certification, or forbids it -- so the hold stands, and is YELLOW rather
+    than RED only because another placement may keep the drive off it."""
+
+    #: quadfit's overlay key; s5o's column is ``ovl_<key>``.
+    key: str
+    #: What the area is, said to somebody reading a lot page.
+    words: str
+    #: What the code asks of a new drive across it, with the stored text
+    #: (``path#Lnn``) that says so.
+    asks: str
+    #: Where the carve has no flag twin; empty = wherever quadfit lays it.
+    jurisdictions: tuple[str, ...] = ()
+
+    @property
+    def column(self) -> str:
+        return f"ovl_{self.key}"
+
+
+_DOCS = "flats/provenance/docs/or"
+
+#: The six carves with no flag twin (carve-overlap hand-off, 2026-11-18), each
+#: with what its code asks of a drive laid across it (read 2026-12-05).
+CROSSINGS: tuple[Crossing, ...] = (
+    Crossing(
+        "pdx_river_e",
+        "Portland River Environmental overlay zone",
+        "a new drive is disturbance inside 'e': by right only within PCC 33.475.440.O.1's cap "
+        "('The maximum disturbance area allowed within the River Environmental overlay zone on the "
+        "site ... Table 475-4', unmeasured here) and O.2's setbacks, else River Review; 33.475.405.D "
+        f"exempts only existing roads ({_DOCS}/multnomah/portland/33.475.txt#L1482-L1486, #L932-L934)",
+    ),
+    Crossing(
+        "gresham_hillside",
+        "Gresham Highly Sloped Subarea (HSS)",
+        "GDC 5.0210(A)(2): 'The disturbance area must be entirely outside the HSS except as provided "
+        "in Section 5.0212' (Alternate Review, Type II); 5.0211(A): 'Quadplex, Townhouses ... are "
+        f"prohibited in HSS' ({_DOCS}/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L479, "
+        "#L556, #L162)",
+    ),
+    Crossing(
+        "oregon_city_nrod",
+        "Oregon City Natural Resource Overlay District",
+        "OCMC 17.49.090(G): roads 'subject to OCMC 17.49.150' 'pursuant to a Type II process'; "
+        "17.49.150 applies to 'private roads within the NROD, including ... driveways' "
+        f"({_DOCS}/clackamas/oregon-city/17.zoning.txt#L12368-L12371, #L12394-L12395, "
+        "#L12634-L12639)",
+    ),
+    Crossing(
+        "tualatin_wpd_nobuild",
+        "Tualatin Wetlands Protected Area",
+        "TDC 71.065: 'no permanent use of the Wetlands Protected Area (WPA) will be allowed other "
+        "than passive nature study, wildlife protection and enhancement' and named works; 71.067: "
+        "'All crossings of the Wetland Protection District have been completed and no additional "
+        f"crossings are contemplated' ({_DOCS}/clackamas/tualatin/71/71.065.txt#L2-L3, "
+        f"{_DOCS}/clackamas/tualatin/71/71.067.txt#L2)",
+    ),
+    Crossing(
+        "fema_floodway",
+        "FEMA regulatory floodway",
+        "GDC 5.0121: 'encroachments, including fill, new construction, substantial improvements, "
+        "retaining walls, and other development shall be prohibited', a private drive not among "
+        "5.0121(B)'s exceptions; FMC 19.105.070(B)(5)(a) only with an engineer's no-rise "
+        f"certification or a CLOMR ({_DOCS}/multnomah/gresham/5.0100.floodplain.txt#L206-L209, "
+        f"#L240-L242; {_DOCS}/multnomah/fairview/19.105.txt#L1012-L1016)",
+    ),
+    Crossing(
+        "metro_title3",
+        "Metro Title 3 water quality resource (unincorporated Multnomah, standing in for SEC-w)",
+        "MCC 39.5510(A)(1): an SEC permit 'is required for: (1) All development'; 39.5580(A)(1): "
+        "SEC-w applications 'shall be processed through the Type II review', on criteria that weigh "
+        "'no practicable alternative' and 'as few adverse impacts as is practical' "
+        f"({_DOCS}/multnomah/_unincorporated/39.sec.txt#L63-L66, #L1655-L1659, #L1745-L1750)",
+        jurisdictions=("multnomah_unincorporated",),
+    ),
+)
+CROSSING_BY_KEY: Mapping[str, Crossing] = {c.key: c for c in CROSSINGS}
+#: s5o's columns the bridge reads for them.
+CROSSING_COLUMNS: tuple[str, ...] = tuple(c.column for c in CROSSINGS)
+
+
+def crossings_on(row: Mapping[str, Any], jurisdiction: str) -> tuple[str, ...]:
+    """The keys of every no-twin carve (:data:`CROSSINGS`) this stage-file
+    row touches in ``jurisdiction``. A missing column or a null says
+    nothing, as in :func:`permits_on`."""
+    return tuple(
+        c.key
+        for c in CROSSINGS
+        if (not c.jurisdictions or jurisdiction in c.jurisdictions) and _truthy(row.get(c.column))
+    )
+
+
+def _truthy(value: Any) -> bool:
+    if value is None or isinstance(value, float) and math.isnan(value):
+        return False
+    return bool(value)
+
+
 #: s5o's columns the bridge reads for these.
 COLUMNS: tuple[str, ...] = tuple(p.column for p in PERMITS)
 #: The flag columns whose touch is RED outright (``Permit.red_ruling``); the
@@ -1209,5 +1319,6 @@ def _on(row: Mapping[str, Any], p: Permit) -> bool:
 
 
 __all__ = [
-    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "RED_COLUMNS", "TRACED", "Traced", "permits_on", "red_on",
+    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "CROSSINGS", "CROSSING_BY_KEY", "CROSSING_COLUMNS", "Crossing", "EXEMPT",
+    "PERMITS", "Permit", "RED_COLUMNS", "TRACED", "Traced", "crossings_on", "permits_on", "red_on",
 ]

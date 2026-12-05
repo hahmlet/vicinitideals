@@ -1280,7 +1280,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_OFF_LOT]
   MEASURE-PLAN-ON-CARVE:
-    description: "The drawn building, driveway lane or parking court stands more than half a foot onto ground an overlay carve takes off the lot, or nothing fitting was drawn on a lot a carve touches: the lane and court the fit draws into a side setback were measured against no carve (carve-overlap, 2026-11-18; Portland River Environmental ruling 2026-11-18-river-e-clear-stays-green asks the building, court and lane clear of it)"
+    description: "The drawn building, driveway lane or parking court, or the drive from the street to the parking, stands more than half a foot onto ground an overlay carve takes off the lot, or nothing fitting was drawn on a lot a carve touches, or a no-build area touches the lot with no carved ground measured: the lane and court the fit draws into a side setback, and the drive across the front yard, were measured against no carve (carve-overlap, 2026-11-18; FOLLOWUPS 206; Portland River Environmental ruling 2026-11-18-river-e-clear-stays-green asks the building, court and lane clear of it). The source names each carve with no flag of its own on the lot -- River e, Gresham's HSS, Oregon City's NROD, Tualatin's no-build wetland, the FEMA floodway, Title 3 in unincorporated Multnomah -- with what its code asks of a drive across it (flats.rules.resource_overlays.CROSSINGS): none lets one across by right"
     kind: categorical
     risk: possible
     severity: 4
@@ -1288,7 +1288,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot]
-    path: "Draw the plan with the building, lane and court off the carved ground (another placement may hold them), or have the mapped area delineated on the site"
+    path: "Draw the plan with the building, lane, court and drive off the carved ground (another placement may hold them), or have the mapped area delineated on the site; a drive that must cross it owes the review or certification the source names"
     priority: next
     status: pending
     approved_by: null

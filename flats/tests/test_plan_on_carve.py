@@ -357,3 +357,138 @@ def test_the_drive_is_drawn_however_the_fit_angle_reads(corpus, policies) -> Non
     assert corridors({**PLAN, "fits": False}, lot) == ()
     assert corridors({**PLAN, "fits": True, "building": None}, lot) == ()
     assert corridors({**PLAN, "fits": True, "lane": None, "court": None}, lot) == ()
+
+
+# --- the six carves with no flag twin, named with their code (FOLLOWUPS 206) --
+#
+# River e, Gresham's HSS, Oregon City's NROD, Tualatin's no-build wetland, the
+# FEMA floodway and Title 3 in unincorporated Multnomah carry no flag of their
+# own: a lot clear of them owes nothing (CLEARED; the 2026-11-18 rulings). A
+# plan or drive on one is held by MEASURE-PLAN-ON-CARVE, whose source now says
+# which carve and what its code asks of a drive across it.
+
+from pathlib import Path  # noqa: E402
+
+import yaml  # noqa: E402
+
+from flats.rules.resource_overlays import (  # noqa: E402
+    BY_KEY,
+    CLEARED,
+    CROSSING_BY_KEY,
+    CROSSINGS,
+    crossings_on,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+SIX = ("pdx_river_e", "gresham_hillside", "oregon_city_nrod", "tualatin_wpd_nobuild", "fema_floodway", "metro_title3")
+
+#: One sentence each crossing quotes, and the stored lines it is quoted from.
+QUOTED = {
+    "pdx_river_e": (
+        "multnomah/portland/33.475.txt", 1482, 1486,
+        "The maximum disturbance area allowed within the River Environmental overlay zone on the site",
+    ),
+    "gresham_hillside": (
+        "multnomah/gresham/5.0200.hillside-geologic-risk.txt", 479, 479,
+        "The disturbance area must be entirely outside the HSS except as provided in Section 5.0212",
+    ),
+    "oregon_city_nrod": (
+        "clackamas/oregon-city/17.zoning.txt", 12368, 12371,
+        "17.49.190 pursuant to a Type II process",
+    ),
+    "tualatin_wpd_nobuild": (
+        "clackamas/tualatin/71/71.067.txt", 2, 2,
+        "no additional crossings are contemplated",
+    ),
+    "fema_floodway": (
+        "multnomah/gresham/5.0100.floodplain.txt", 206, 209,
+        "retaining walls, and other development shall be prohibited",
+    ),
+    "metro_title3": (
+        "multnomah/_unincorporated/39.sec.txt", 63, 66,
+        "an SEC Overlays permit(s) is required for: (1) All development",
+    ),
+}
+
+
+def test_the_six_carves_with_no_flag_twin_each_say_what_a_drive_across_owes(quadfit_carves) -> None:
+    assert tuple(c.key for c in CROSSINGS) == SIX
+    for c in CROSSINGS:
+        # A quadfit carve, with no permit flag of its own on the same key.
+        assert quadfit_carves[c.key] == "carve", c.key
+        assert c.key not in BY_KEY
+        # Cleared, or (Title 3) ruled clear-stays-green where it has no twin.
+        assert c.key in CLEARED or c.jurisdictions == ("multnomah_unincorporated",)
+        assert "flats/provenance/docs/or/" in c.asks and "#L" in c.asks
+
+
+@pytest.mark.parametrize("key", SIX)
+def test_each_crossing_quotes_its_stored_lines(key) -> None:
+    path, first, last, quote = QUOTED[key]
+    c = CROSSING_BY_KEY[key]
+    assert f"flats/provenance/docs/or/{path}#L{first}" in c.asks
+    lines = (ROOT / "flats/provenance/docs/or" / path).read_text(encoding="utf-8").splitlines()
+    held = " ".join(" ".join(lines[first - 1 : last]).split())
+    assert " ".join(quote.split()) in held, key
+
+
+def test_title3_is_named_only_where_it_has_no_flag_twin() -> None:
+    on = {"ovl_metro_title3": True, "ovl_fema_floodway": True}
+    assert crossings_on(on, "multnomah_unincorporated") == ("fema_floodway", "metro_title3")
+    # Wood Village's own wood_village_wqr flag names it there.
+    assert crossings_on(on, "wood_village") == ("fema_floodway",)
+    assert crossings_on({"ovl_pdx_river_e": None, "ovl_gresham_hillside": float("nan")}, "portland") == ()
+
+
+def test_the_lot_reads_which_no_twin_carve_it_touches(corpus) -> None:  # noqa: F811
+    lot = lot_from_row(big_row(jurisdiction="oregon_city", zone="R-6", ovl_oregon_city_nrod=True), corpus.layers)
+    assert lot.carved_by == ("oregon_city_nrod",)
+    assert lot_from_row(big_row(jurisdiction="oregon_city", zone="R-6"), corpus.layers).carved_by == ()
+
+
+@pytest.mark.parametrize("key", SIX)
+def test_a_drive_across_each_no_twin_carve_names_it_and_its_code(corpus, policies, key) -> None:  # noqa: F811
+    front = shapely.box(X0 + 80, Y0, X0 + W, Y0 + 15)
+    lot, s = _green(corpus, policies, front)
+    lot = dataclasses.replace(lot, carved_by=(key,))
+    got = plan_on_carve_checked(_drawn(s, **PLAN), lot)
+
+    (flag,) = carve_flags(got)
+    c = CROSSING_BY_KEY[key]
+    assert "drive" in flag.source
+    assert c.words in flag.source and c.asks in flag.source
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+
+
+def test_a_plan_clear_of_a_named_carve_stays_green_with_nothing_said(corpus, policies) -> None:  # noqa: F811
+    # The 2026-11-18 rulings: clear of River e or Title 3, the lot stays GREEN.
+    back = shapely.box(X0, Y0 + 120, X0 + W, Y0 + 150)
+    lot, s = _green(corpus, policies, back)
+    plan = _drawn(s, **PLAN)
+    for key in SIX:
+        assert plan_on_carve_checked(plan, dataclasses.replace(lot, carved_by=(key,))) is plan
+
+
+def test_a_named_carve_touching_with_no_carved_ground_is_held(corpus, policies) -> None:  # noqa: F811
+    lot, s = _green(corpus, policies)
+    plan = _drawn(s, **PLAN)
+    # No carve and none named: not asked.
+    assert plan_on_carve_checked(plan, lot) is plan
+    held = dataclasses.replace(lot, carved_by=("fema_floodway",))
+    got = plan_on_carve_checked(plan, held)
+    (flag,) = carve_flags(got)
+    assert "no carved ground was measured" in flag.source
+    assert CROSSING_BY_KEY["fema_floodway"].words in flag.source
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    # A lot that is not GREEN is untouched.
+    def yellow(x):
+        return dataclasses.replace(x, triage=Triage.yellow)
+
+    not_green = dataclasses.replace(plan, screening=yellow(plan.screening), signed=yellow(plan.signed))
+    assert plan_on_carve_checked(not_green, held) is not_green
+
+
+@pytest.fixture(scope="module")
+def quadfit_carves() -> dict[str, str]:
+    held = yaml.safe_load((ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml").read_text(encoding="utf-8"))
+    return {o["key"]: o["action"] for o in held["overlays"]}

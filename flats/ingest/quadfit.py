@@ -255,7 +255,15 @@ from flats.rules.definitions import Abuts, Definition, Side, decide
 from flats.rules.model import POCKET_ZONE_FROM_MAP, TRANSIT_MEASURES, Layer
 from flats.rules.net_area import MEASURED as NET_MEASURED, SLOPES as NET_SLOPES, measured_deductions
 from flats.rules.resolver import RuleSet, Verdict as RuleVerdict, ZoneResolution
-from flats.rules.resource_overlays import COLUMNS as PERMIT_COLUMNS, RED_COLUMNS as RED_PERMIT_COLUMNS, TRACED, permits_on
+from flats.rules.resource_overlays import (
+    COLUMNS as PERMIT_COLUMNS,
+    CROSSING_BY_KEY,
+    CROSSING_COLUMNS,
+    RED_COLUMNS as RED_PERMIT_COLUMNS,
+    TRACED,
+    crossings_on,
+    permits_on,
+)
 from flats.score.configure import Configuration, configure
 from flats.score import flags as flag_plan
 from flats.score import margins as margin_record
@@ -625,6 +633,10 @@ S5O_COLUMNS: tuple[str, ...] = (
     # (:mod:`flats.rules.resource_overlays`); the FEMA fringe is already
     # above, and pandas refuses a column named twice.
     *(c for c in PERMIT_COLUMNS if c != "ovl_fema_sfha"),
+    # The carves with no flag twin, named when the plan or its drive touches
+    # one (:data:`flats.rules.resource_overlays.CROSSINGS`, FOLLOWUPS 206);
+    # the floodway is already above.
+    *(c for c in CROSSING_COLUMNS if c != "ovl_fema_floodway" and c not in PERMIT_COLUMNS),
     # Each deduction a city's net area may take off the lot, in square feet
     # (:data:`flats.rules.net_area.MEASURED`).
     *sorted({c for cols in NET_MEASURED.values() for c in cols}),
@@ -1716,6 +1728,11 @@ class QuadfitLot:
     #: The ground s5o's carve overlays take off the lot (``carve_wkb``);
     #: None where none touches it.
     carve: Any = None
+    #: The carves with no flag twin this lot touches
+    #: (:func:`flats.rules.resource_overlays.crossings_on`), named with what
+    #: their code asks of a drive across them when the plan touches the
+    #: carve (:func:`plan_on_carve_checked`, FOLLOWUPS 206).
+    carved_by: tuple[str, ...] = ()
     #: The lot ground beyond 200 ft of the named streets, where the code
     #: asks for the dwelling within that reach (``reach_off_wkb``,
     #: :mod:`flats.geom.named_street`); taken off like the carve. None
@@ -3138,6 +3155,7 @@ def lot_from_row(
         neighbour_lines=_neighbour_lines(row, layers),
         public_beside=_public_beside(row),
         carve=shapely.from_wkb(carve_wkb) if carve_wkb else None,
+        carved_by=crossings_on(row, juris),
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         corridor_off=corridor_off,
         rear_runs=(
@@ -6026,9 +6044,20 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
     (FOLLOWUPS 206, :func:`_front_drives`): the drawing stops the lane at the
     building's street face, so the run across the front yard (or a side
     yard, where the court is fed from the side) is drawn here, out to the
-    street line, and held as the drawn parts are."""
+    street line, and held as the drawn parts are.
+
+    The flag names each carve with no flag twin the lot touches
+    (``lot.carved_by``: River "e", Gresham's HSS, Oregon City's NROD,
+    Tualatin's no-build wetland, the FEMA floodway, Title 3 in unincorporated
+    Multnomah) with what its code asks of a drive across it
+    (:data:`flats.rules.resource_overlays.CROSSINGS`): none lets one across by
+    right, so the hold stands. Such a carve touching the lot with no carved
+    ground measured (``carve_wkb`` empty) is held too: nothing showed the
+    plan clear of it."""
     carve = lot.carve
-    if carve is None or carve.is_empty:
+    named = tuple(CROSSING_BY_KEY[k] for k in lot.carved_by if k in CROSSING_BY_KEY)
+    uncarved = carve is None or carve.is_empty
+    if uncarved and not named:
         return s
     if Triage.green not in (s.screening.triage, s.signed.triage):
         return s
@@ -6036,7 +6065,9 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
 
     plan = s.drawing
     on: list[str] = []
-    if not plan or not plan.get("fits"):
+    if uncarved:
+        on.append("a mapped no-build area touches the lot but no carved ground was measured")
+    elif not plan or not plan.get("fits"):
         on.append("no fitting plan drawn")
     else:
         inner = carve.buffer(-PLAN_ON_CARVE_FT)
@@ -6061,12 +6092,12 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 on.append(f"drive {under:,.0f} sq ft")
     if not on:
         return s
-    flag = flag_plan.Flag(
-        PLAN_ON_CARVE,
-        flag_plan.LOT,
-        CLOSER_LOOK_PLAN_ON_CARVE,
-        source=f"drawn on carved ground more than {PLAN_ON_CARVE_FT:g} ft in: {', '.join(on)}",
-    )
+    source = f"drawn on carved ground more than {PLAN_ON_CARVE_FT:g} ft in: {', '.join(on)}"
+    if uncarved:
+        source = ", ".join(on)
+    if named:
+        source += " -- carved by " + "; ".join(f"{c.words}: {c.asks}" for c in named)
+    flag = flag_plan.Flag(PLAN_ON_CARVE, flag_plan.LOT, CLOSER_LOOK_PLAN_ON_CARVE, source=source)
 
     def ask(x: Screening) -> Screening:
         reasons = x.reasons if CLOSER_LOOK_PLAN_ON_CARVE in x.reasons else (*x.reasons, CLOSER_LOOK_PLAN_ON_CARVE)
