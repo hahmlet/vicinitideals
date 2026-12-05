@@ -243,6 +243,38 @@ def test_portland_and_its_pockets_say_building_lines_and_milwaukie_does_not(corp
     ) is None
 
 
+def test_codes_outside_portland_that_say_the_same_ground(corpus) -> None:
+    """FOLLOWUPS 223's open part (2026-12-05): codes whose parking rule is
+    measured from the BUILDING on every street line, read whole.
+
+    Sherwood: no parking in the front yard (16.14.010 F), a front yard runs
+    the full width of the lot to the building's nearest point, and a corner
+    lot has a front line on every street (16.10.020). Fairview TCC: corner
+    yards closed to surface parking (19.65.100(A)(2)), a yard measured from
+    the building (19.13). Cornelius GMU and CMU: no parking in the street
+    side yard setback, a street side yard on every street line to the
+    building's nearest point (18.195). The codes that say only "between the
+    building and the street" (Hillsboro, King City, Gladstone CC) or "beside
+    or behind" stay on `parking_front_prohibited` alone."""
+    for juris, zone in (
+        ("or/washington/sherwood", "MDRL"),
+        ("or/washington/sherwood", "HDR"),
+        ("or/multnomah/fairview", "TCC"),
+        ("or/washington/cornelius", "GMU"),
+        ("or/washington/cornelius", "CMU"),
+    ):
+        got = corpus.resolve(juris, zone)
+        assert got.get("parking_behind_building_lines") is True, (juris, zone)
+    for juris, zone in (
+        ("or/multnomah/fairview", "R-6"),
+        ("or/washington/cornelius", "R-7"),
+        ("or/washington/king-city", "R-9"),
+        ("or/clackamas/gladstone", "C2"),
+    ):
+        got = corpus.resolve(juris, zone)
+        assert got.get("parking_behind_building_lines") is None, (juris, zone)
+
+
 def test_a_corner_rear_court_that_crossed_the_side_street_building_line_now_does_not() -> None:
     """FOLLOWUPS 223 end to end, on the drawing's own lot: a corner lot, the
     front street on the south, the side street on the east. Stood without

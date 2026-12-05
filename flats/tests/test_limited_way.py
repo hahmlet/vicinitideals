@@ -118,6 +118,10 @@ SLIP_ROAD_STREETS = {
     "or/clackamas/_unincorporated": "provides for travel between places by vehicles",
     "or/clackamas/milwaukie": "the entire width between right-of-way lines for vehicular",
     "or/multnomah/_unincorporated": "provides travel between places by means of vehicles",
+    # FOLLOWUPS 220 re-read 2026-12-05: the three 11-27 UNCLEARs.
+    "or/washington/tigard": "created to provide ingress or egress for vehicles",
+    "or/washington/beaverton": "A public way which affords the principal means of access",
+    "or/washington/_unincorporated": "provides travel between places by means of vehicles",
 }
 
 
@@ -223,20 +227,26 @@ def test_a_slip_road_is_a_street_in_portland_and_held_elsewhere(corpus) -> None:
     assert limited_reading(beside("freeway"), layers)[0] == "replace"
 
 
-def test_three_more_codes_call_a_slip_road_a_street_and_three_stay_held(corpus) -> None:
+def test_six_more_codes_call_a_slip_road_a_street(corpus) -> None:
     """FOLLOWUPS 220 (slip-road-readings.md): Clackamas County (ZDO 202
     Road), Milwaukie (Street) and Multnomah County (39.2000 Road) take a
-    slip road of the street grid in; Tigard, Beaverton and Washington
-    County's definitions are unclear and stay held. A freeway line in the
-    three is screened both ways (their freeways were not read), never
-    read away."""
+    slip road of the street grid in (11-27); Tigard (18.30 Street, whose
+    I-5 and 217 exclusion shows it reaches every public way), Beaverton
+    (Street, whose Limited Access Street is still "A Street") and
+    Washington County (CDC 106-1.4 sends it to ORS 368.001(6) Road,
+    "travel between places by means of vehicles") on the 12-05 re-read. A
+    freeway line in all six is screened both ways (their freeways were not
+    read), never read away."""
     layers = corpus.layers
-    for juris in ("clackamas_unincorporated", "milwaukie", "multnomah_unincorporated"):
+    for juris in (
+        "clackamas_unincorporated", "milwaukie", "multnomah_unincorporated",
+        "tigard", "beaverton", "washington_unincorporated",
+    ):
         assert limited_reading(beside("connector", jurisdiction=juris), layers) == (None, ""), juris
         assert limited_reading(beside("freeway", jurisdiction=juris), layers)[0] == "worse", juris
         assert limited_reading(beside("limited", jurisdiction=juris), layers)[0] == "worse", juris
-    for juris in ("tigard", "beaverton", "washington_unincorporated"):
-        assert limited_reading(beside("connector", jurisdiction=juris), layers)[0] == "worse", juris
+    # A layer no code reading reaches still holds its slip roads.
+    assert limited_reading(beside("connector", jurisdiction="hillsboro"), layers)[0] == "worse"
 
 
 def test_a_portland_lot_on_a_slip_road_is_the_lot_s4_read(corpus, policies) -> None:

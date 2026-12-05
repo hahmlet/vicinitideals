@@ -1229,6 +1229,27 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/3865
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L9-L11,L33-L35,L285-L288"
+  # THE FRONT YARD IS READ WHOLE (FOLLOWUPS 223 open part, 2026-12-05).
+  # 16.10.020 defines the front yard as "A yard extending across the full
+  # width of the lot between the front lot line and the nearest line or point
+  # of the building" (16.10.020.txt#L483), and a corner lot has "as many front
+  # lines as there are street frontages" (#L245). So 16.14.010 F's ban keeps
+  # the court behind a line parallel to EVERY street line at the building's
+  # nearest point, read along the whole line -- Portland's building line in
+  # other words -- not only over the stretch the building faces, which is all
+  # `parking_front_prohibited` alone draws. A rear court reaching past the
+  # building's flank toward a corner's other street stands in that street's
+  # front yard. "Except within a designated driveway" lets the drive through,
+  # not the court; 16.14.020 C.1's townhome exception asks outdoor parking no
+  # wider than 12 ft on any lot (sdc.16.14.residential-design.txt#L416-L422),
+  # which a four-stall court is not, and 16.14.030 grants none.
+  parking_behind_building_lines:
+    value: true
+    cite: Sherwood SZCDC 16.14.010 F, no off-street parking within the front yard; 16.10.020 Yard A, the front yard runs the full width of the lot to the nearest point of the building; Lot Line, Front, a front line on every street frontage
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-09-29'
+    quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L285-L288"
+    via: "or/washington/sherwood/16.10/16.10.020.txt#L245,L483"
   front_lot_line_corner:
     # 16.60, read whole 2026-11-29 (FOLLOWUPS 232), changes nothing here.
     # 16.60.010 makes a through lot's front the street it takes vehicle access

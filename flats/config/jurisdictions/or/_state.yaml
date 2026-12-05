@@ -271,6 +271,23 @@ code:
   # One section of statute is prose, not a table of dimensions, so it does not
   # read like code to the plausibility check. Read before storing.
   allow_thin: true
+# What a "road" and a "highway" are in state law, for a code that defines no
+# street of its own and takes ORS definitions in (Washington County CDC 106-1.4;
+# FOLLOWUPS 220, slip roads, 2026-12-05). Definitions are prose: read before
+# storing.
+- id: ors.368.001
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors368.html
+  title: ORS 368.001 Definitions (county roads)
+  start: "368.001 Definitions."
+  end: "368.005 ["
+  allow_thin: true
+- id: ors.801.305
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors801.html
+  title: ORS 801.305 Highway (Oregon Vehicle Code definitions)
+  start: "801.305"
+  nth: 2
+  end: "801.307 ["
+  allow_thin: true
 # The clear and objective rule for housing (formerly ORS 197.307(4)-(7)):
 # inside an urban growth boundary a city or county may apply only clear and
 # objective standards, conditions and procedures to the development of

@@ -1435,7 +1435,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: Multnomah Title 33 pocket zones R5, R7, R10, R20 and RF keep the court behind
     #: every street's building line (33.266.120.C.1.a(1)); FLATS draws it, quadfit
     #: draws no court against a building line (Portland holds it at city level).
-    "parking_behind_building_lines": 5,
+    #: 5 -> 8 on 2026-12-05 (flats/read-223-220, FOLLOWUPS 223; rel17 coverage pack): Cornelius
+    #: CMU and GMU (18.60.050(B), Ord. 2026-06 055(B)) and Fairview TCC (19.65.100(A)(2)) keep
+    #: the court behind every street's building line; Sherwood is not in the mirror's pairs.
+    "parking_behind_building_lines": 8,
     #: New on 2026-11-30: flats/cards-clack-2 -- Oregon City MUC-2's maximum
     #: corner side yard, 20 ft (OCMC 17.29.060.G.3). FLATS measures the drawn
     #: building's nearest point to the side street; quadfit has no maximum

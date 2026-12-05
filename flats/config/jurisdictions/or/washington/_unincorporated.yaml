@@ -3297,6 +3297,47 @@ private_drives:
     such an easement includes a "private street, or private drive"
     (106-71.1, L508-L510).
 
+
+# Whether a slip road of the street grid is a street here (FOLLOWUPS 220,
+# re-read 2026-12-05 after the 11-27 UNCLEAR; ORS 368 and 801 fetched).
+freeways:
+  cite: "Washington County CDC 106-1.4 (ORS definitions apply); ORS 368.001(6) Road; ORS 801.305 Highway"
+  note: >-
+    The CDC defines no street or road (cdc.106.definitions.txt, read whole;
+    Frontage is the part of a lot "which abuts a street or road", L587). It
+    sends a term ORS defines to the statute: "Where words or terms are defined
+    by Oregon Revised Statute(s) (ORS) ... and are applicable to this Code,
+    those definitions shall apply" (106-1.4, L8-L10), ahead of Webster's for
+    the rest (106-1.3, L5-L7). The statute that governs a county's roads
+    defines "Road" as "the entire right of way of any public or private way
+    that provides ingress to or egress from property by means of vehicles or
+    other means or that provides travel between places by means of vehicles",
+    and it "includes ... Ways described as streets, highways, throughways or
+    alleys" (ORS 368.001(6), or/ors.368.001.txt L13-L15). The Vehicle Code's
+    "Highway" is "every public way, road, street, thoroughfare and place ...
+    open, used or intended for use of the general public for vehicles"
+    (ORS 801.305(1), or/ors.801.305.txt L1); ORS 801 defines no "street". A
+    slip road joining two streets "provides travel between places by means of
+    vehicles", so it is a road, and the CDC's street-or-road frontage reaches
+    it; its line is a street lot line. This is the reading Clackamas ZDO 202
+    and Multnomah MCC 39.2000 print in the same words. (ORS 92.010(14)'s
+    "Road or street", a way "created to provide ingress or egress for persons
+    to one or more lots", is the land-division chapter's and not stored; it
+    would not take a slip road out of 368.001's road.)
+    s4 marks a line ``connector`` where its only way is RLIS TYPE 1321, 1421,
+    1471 or 1521, which Metro's Streets metadata (Metro Data Resource Center,
+    2018-10-23) defines as the ramp or slip road "used to enter or exit" a
+    primary arterial, an arterial, a tertiary street and a residential street
+    -- no freeway's ramp (RLIS 1120-1123). A slip road RLIS names for a freeway
+    or a bridge stays limited (s4 CONNECTOR_HELD_WORDS; bridge slip roads by
+    Steph 2026-11-27, rulings.yaml 2026-11-27-bridge-slip-road-limited), as do
+    a highway's ramp (1221-1223) and a line with a freeway on the same rays.
+    The code was not read on freeways: no street/quote/says is declared, and a
+    freeway line here is screened both ways and held, as on a silent layer.
+  connectors_street: true
+  connectors_quote: "or/ors.368.001.txt#L13"
+  connectors_says: "means the entire right of way of any public or private way that provides ingress to or egress from property by means of vehicles or other means or that provides travel between places by means of vehicles"
+
 defaults:
   # AN IMPROVED ALLEY (FOLLOWUPS 105, coordinator 2026-11-08). 430-84 lets
   # middle housing take access from an alley only where it is "improved

@@ -2187,6 +2187,17 @@ zones:
           when: [conditional_use]
           cite: "Cornelius CMC 18.60.030 (B), ground-floor residential dwelling units a conditional use (Chapter 18.105); ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
           quote: "or/washington/cornelius/18.60/18.60.030.txt#L1,L3,L11"
+    # The street side yard, read as GMU's (FOLLOWUPS 223 open part,
+    # 2026-12-05): 18.60.050 (B)(1)-(2) bar vehicular parking "within the
+    # front yard setback" and "within the street side yard setback", and
+    # 18.195 runs the street side yard to the building's nearest point on
+    # every street line. Held the stricter way; the zone reads UNKNOWN until
+    # its dimensions are encoded.
+    parking_behind_building_lines:
+      value: true
+      cite: Cornelius CMC 18.60.050 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback; 18.195 Street side yard, to the nearest point of the building, on every street side lot line
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L15,L21"
+      via: "or/washington/cornelius/18.195/18.195.190.txt#L67,L70"
     notes: >-
       OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): ground-floor dwellings are a conditional use (18.60.030(B), Chapter 18.105) state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
       DRAFT. Refuses: dwellings above the ground floor; ground-floor
@@ -2367,6 +2378,24 @@ zones:
       value: true
       cite: Cornelius CMC 18.75.070 (A), no parking areas between the front of a building and a public street or primary access road (Ord. 2026-06)
       quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L599,L611-L613"
+    # THE STREET SIDE YARD (FOLLOWUPS 223 open part, 2026-12-05; the "STREET
+    # SIDE YARD" owed above, read as ground rather than a depth). 055 (B)(1)
+    # and (2): no vehicular parking, storage or access "within the front yard
+    # setback" or "within the street side yard setback", except one driveway
+    # (ord L155-L158, L162-L164). 18.195 makes every lot line on a street a
+    # "Street side lot line" (18.195.190.txt#L67) and a "Street side yard" the
+    # yard "between the street side lot line and the nearest point of the
+    # building, and between the interior or other streetside lot line or
+    # lines" (#L70) -- the building line along the whole street line. Its
+    # "Setback" is the MINIMUM distance (#L5), so the other reading is the
+    # required strip alone, which the court already keeps out of (it is drawn
+    # inside the envelope). Held the stricter way; moves no lot today, since
+    # the townhouse path is never GREEN here (inside_mapped_use_area).
+    parking_behind_building_lines:
+      value: true
+      cite: Cornelius CMC 18.75.055 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback (Ord. 2026-06); 18.195 Street side yard, to the nearest point of the building, on every street side lot line
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L155-L158,L162-L164"
+      via: "or/washington/cornelius/18.195/18.195.190.txt#L67,L70"
     notes: >-
       DRAFT. Re-read 2026-11-09 from Ordinance 2026-06 (in force
       2026-09-08, not yet codified). Four homes on one lot: no (the fourplex

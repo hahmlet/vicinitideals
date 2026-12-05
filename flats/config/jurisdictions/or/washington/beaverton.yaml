@@ -1193,6 +1193,39 @@ private_drives:
     On a corner lot the applicant picks which street line is the front
     (L1421-L1422), but that choice is not tied to where the car comes in.
 
+
+# Whether a slip road of the street grid is a street here (FOLLOWUPS 220,
+# re-read 2026-12-05 after the 11-27 UNCLEAR).
+freeways:
+  cite: "BDC Chapter 90 (Definitions: Street; Limited Access Street)"
+  note: >-
+    Beaverton defines "Street. A public way which affords the principal means
+    of access to abutting property" (bdc.90.definitions.txt L2484). The 11-27
+    reading left it UNCLEAR whether a short slip road, which joins two streets
+    and may carry little lot access, "affords the principal means of access".
+    Read harder, the chapter answers it itself: "Limited Access Street. A
+    Street which allows only indirect access to abutting properties primarily
+    by distributing traffic to intersecting lesser volume streets" (L1389-
+    L1390). A way that gives abutting land only indirect access is still "A
+    Street" here, so the access clause describes streets rather than sorting
+    public ways out of the class. A slip road joining two city streets is a
+    public way, and a street; its line is a street lot line. Whether a car
+    may turn in from it is the driveway and spacing rules' question
+    (BDC 60.55.25, EDM 210.21), as on any street.
+    s4 marks a line ``connector`` where its only way is RLIS TYPE 1321, 1421,
+    1471 or 1521, which Metro's Streets metadata (Metro Data Resource Center,
+    2018-10-23) defines as the ramp or slip road "used to enter or exit" a
+    primary arterial, an arterial, a tertiary street and a residential street
+    -- no freeway's ramp (RLIS 1120-1123). A slip road RLIS names for a freeway
+    or a bridge stays limited (s4 CONNECTOR_HELD_WORDS; bridge slip roads by
+    Steph 2026-11-27, rulings.yaml 2026-11-27-bridge-slip-road-limited), as do
+    a highway's ramp (1221-1223) and a line with a freeway on the same rays.
+    The code was not read on freeways: no street/quote/says is declared, and a
+    freeway line here is screened both ways and held, as on a silent layer.
+  connectors_street: true
+  connectors_quote: "or/washington/beaverton/bdc.90.definitions.txt#L2484"
+  connectors_says: "Street. A public way which affords the principal means of access to abutting property."
+
 neighbours:
   abuts_residential_zone:
     true_for: [MR, CM-MR, RMA, RMB, RMC, CM-RM]

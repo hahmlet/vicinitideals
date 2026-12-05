@@ -5810,3 +5810,78 @@
     - flats/geom/minor_access.py
     - flats/geom/street_end.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-05-building-line-sliver-sherwood
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: washington, city: sherwood}
+  question: >-
+    Steph's 2026-11-28 "Ignore under 3 ft" (2026-11-28-corner-court-sliver-3ft)
+    lets a Portland court stand up to 3 ft past a front or side street
+    building line. FOLLOWUPS 223's open part (2026-12-05) found the same
+    keep-behind-the-building rule in Sherwood (16.14.010 F: no parking in the front yard, which 16.10.020 runs the full width of the lot to the building's nearest point, with a front line on every street). Does the 3 ft sliver carry here?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes: the 3 ft
+    answers a rectangle court drifting a foot or two past the line where a
+    side street runs a degree or two off square, which is geometry, not
+    Portland's text, and this code's building line is drawn the same way.
+    More than 3 ft holds the lot out of GREEN, as in Portland.
+  effect: >-
+    parking_behind_building_lines true in Sherwood's city defaults; flats/fit/draw.py
+    COURT_BUILDING_LINE_SLIVER_FT is read wherever that field holds. Only
+    GREEN -> YELLOW moves (corner lots whose court reaches more than 3 ft
+    past the building's flank toward the other street).
+  source: coordinator call 2026-12-05 (not a Steph ruling; read-223-220 lane, FOLLOWUPS 223 open part)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/sherwood.yaml
+    - flats/fit/draw.py
+
+- id: 2026-12-05-building-line-sliver-fairview
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: multnomah, city: fairview}
+  question: >-
+    Steph's 2026-11-28 "Ignore under 3 ft" (2026-11-28-corner-court-sliver-3ft)
+    lets a Portland court stand up to 3 ft past a front or side street
+    building line. FOLLOWUPS 223's open part (2026-12-05) found the same
+    keep-behind-the-building rule in Fairview TCC (19.65.100(A)(2) closes corner yards to surface parking; 19.13 measures a yard from the building). Does the 3 ft sliver carry here?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes: the 3 ft
+    answers a rectangle court drifting a foot or two past the line where a
+    side street runs a degree or two off square, which is geometry, not
+    Portland's text, and this code's building line is drawn the same way.
+    More than 3 ft holds the lot out of GREEN, as in Portland.
+  effect: >-
+    parking_behind_building_lines true in Fairview TCC; flats/fit/draw.py
+    COURT_BUILDING_LINE_SLIVER_FT is read wherever that field holds. Only
+    GREEN -> YELLOW moves (corner lots whose court reaches more than 3 ft
+    past the building's flank toward the other street).
+  source: coordinator call 2026-12-05 (not a Steph ruling; read-223-220 lane, FOLLOWUPS 223 open part)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/fairview.yaml
+    - flats/fit/draw.py
+
+- id: 2026-12-05-building-line-sliver-cornelius
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: washington, city: cornelius}
+  question: >-
+    Steph's 2026-11-28 "Ignore under 3 ft" (2026-11-28-corner-court-sliver-3ft)
+    lets a Portland court stand up to 3 ft past a front or side street
+    building line. FOLLOWUPS 223's open part (2026-12-05) found the same
+    keep-behind-the-building rule in Cornelius GMU and CMU (18.75.055 (B) / 18.60.050 (B): no parking in the street side yard setback; 18.195 runs a street side yard to the building's nearest point on every street line). Does the 3 ft sliver carry here?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes: the 3 ft
+    answers a rectangle court drifting a foot or two past the line where a
+    side street runs a degree or two off square, which is geometry, not
+    Portland's text, and this code's building line is drawn the same way.
+    More than 3 ft holds the lot out of GREEN, as in Portland.
+  effect: >-
+    parking_behind_building_lines true in Cornelius GMU and CMU; flats/fit/draw.py
+    COURT_BUILDING_LINE_SLIVER_FT is read wherever that field holds. Only
+    GREEN -> YELLOW moves (corner lots whose court reaches more than 3 ft
+    past the building's flank toward the other street).
+  source: coordinator call 2026-12-05 (not a Steph ruling; read-223-220 lane, FOLLOWUPS 223 open part)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/cornelius.yaml
+    - flats/fit/draw.py
