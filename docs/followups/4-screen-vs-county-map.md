@@ -10,15 +10,31 @@ screen is the stricter or truer reading: z overlay IS screened, sewer is observe
 sweep is deliberate; a quadfit-side decision if anyone wants the map to agree); (e)(iv)/(v) never
 changed a colour. `steep_slope` struck 2026-09-27.
 
-STILL OPEN:
-(a) the court's shape: an L/T-shaped search for the other 339 quadfit-fits lots; two-row stall
-    count. `court_across` draws one row across the lot (six at 9 ft = 54 ft); quadfit's s6s uses the
-    largest rectangle behind the building either way round, so a 63-ft-wide Portland R5 lot seats
-    eight along its depth. County run 2026-09-18 (`/root/bridge_county2`): 517 quadfit-green /
-    FLATS-yellow lots off their own lane, 268 seating eight with the row along the lot. Other
-    direction: on 13,196 lots both call green FLATS seats FEWER than quadfit on 3,881 (one row where
-    s6s found two) and MORE on 160 -- find what the screen's row counts that s6s's rectangle does
-    not before changing either. Stall count decided 2026-09-18 (HUMAN_TODO 18), out of this item.
-(e)(ii) corner lots with an alley are left unnamed (alley name resolved against either frontage);
-(e)(iii) the court's end is assumed to reach the side street, as for a side alley.
+CLOSED 2026-12-05 (flats/court-shape-4a, read-only sizing on run 142's splice
+`/root/bridge_spliced_rel16` against `data/quadfit_rel16/s6s_lots.parquet`):
+(a) the court's shape. The L was built 2026-11-30 (622dc1676, 780f4224c,
+    8a4f781c4; 174 lots stand on an L in run 142). The other two shapes need
+    no build:
+    - the turned court (row along the lot, aisle running on from the lane) is
+      never shallower than the row across: with the standard car and the
+      three-point rule its far stall at the dead end is unusable at 41 ft and
+      still at 47 ft behind the wall (gap 5 + 4 x 9 + 6 ft spare aisle), the
+      depth the row across already reaches. It can only lose depth, so it
+      can turn no lot green. (Experiment: turning.Court with stalls along the
+      aisle, flats.fit.turning.usable, stall 3; 445 s and 658 s.)
+    - the two-row count and the "FLATS seats fewer/more than quadfit" gap
+      move only the seat count beside the colour, never the colour (Steph
+      2026-09-18 "4 is enough", rulings.yaml 2026-09-18-four-stalls-enough;
+      more parking is not a goal, 2026-09-19).
+    What is left is not shape: 392 lots quadfit seats 4+ on pod80x25 are RED
+    in FLATS on the fit alone with the building strip standing. quadfit's
+    court there is the same row across, ~38 ft deep, standing ~46 ft behind
+    the wall; FLATS finds only ~15 ft of envelope behind its strip (needs ~40).
+    The difference is where the ground behind the building is (envelope /
+    placement), a new item for the coordinator. Lot list on 137:
+    `/root/court_shape_4a_392.csv`.
+(e)(ii) built 9f202278d (flats/geom/corner.py, test_corner.py).
+(e)(iii) built f412078fd + 3098177af (court_end_checked, test_court_end.py).
+
+STILL OPEN: none of (a)-(e).
 Wilsonville 4.001(157)(2) / MCC 39.2000 pathway corners: HUMAN_TODO 24.
