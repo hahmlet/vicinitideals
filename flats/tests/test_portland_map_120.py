@@ -516,8 +516,13 @@ def test_a_lot_that_fails_the_fit_at_every_depth_stays_red(corpus, corner) -> No
 
 
 def test_a_lot_that_clears_at_some_depth_is_held_for_it(corpus) -> None:
+    # The neighbour exception answered (holds-misc 2026-12-05): unanswered,
+    # the lot clears at every depth up to its 176.5 ft diameter -- past
+    # 160 ft held on that exception alone -- and is answered YELLOW on it,
+    # the worst reading (depth_checked's deepest-reading pass).
     lot = _answered(
-        _undepthed(_lot(corpus, "RM1", 60, 166)), **{FRONTAGE: True, EASTERN: True, "corner_lot": False}
+        _undepthed(_lot(corpus, "RM1", 60, 166)),
+        **{FRONTAGE: True, EASTERN: True, NEIGHBOURS: False, "corner_lot": False},
     )
     got = _screen(corpus, lot)
     assert got.colour is flag_plan.Colour.yellow

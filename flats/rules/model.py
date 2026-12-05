@@ -1018,7 +1018,22 @@ TRANSIT_MEASURES: tuple[str, ...] = (
     "transit_stop_ft",
     "frequent_route_ft",
 )
-LOT_MEASURES: tuple[str, ...] = ("lot_sqft", "lot_width_ft", "lot_depth_ft") + TRANSIT_MEASURES
+#: Distances measured as an interval rather than a point with a slack: the
+#: lot carries the far end under the measure's name and the near end under
+#: ``<measure>:near`` (:data:`NEAR_SUFFIX`), and :meth:`Band.holds` places the
+#: lot only where both ends agree. ``lrt_station_land_ft`` is Hillsboro's
+#: station read as the land its code defines (:mod:`flats.geom.station_land`).
+STATION_LAND_MEASURES: tuple[str, ...] = ("lrt_station_land_ft",)
+NEAR_SUFFIX = ":near"
+#: Every distance key a lot's ``transit_ft`` may carry.
+DISTANCE_KEYS: tuple[str, ...] = (
+    TRANSIT_MEASURES
+    + STATION_LAND_MEASURES
+    + tuple(f"{m}{NEAR_SUFFIX}" for m in STATION_LAND_MEASURES)
+)
+LOT_MEASURES: tuple[str, ...] = (
+    ("lot_sqft", "lot_width_ft", "lot_depth_ft") + TRANSIT_MEASURES + STATION_LAND_MEASURES
+)
 
 #: How much NEARER the true value may be than the measured one. A station is
 #: published as one point mid-platform and codes measure to the platform, up
@@ -1031,6 +1046,9 @@ MEASURE_SLACK: dict[str, float] = {
     "rail_stop_ft": 100.0,
     "lrt_station_ft": 100.0,
     "frequent_route_ft": 50.0,
+    # Read only where a lot lacks its ``:near`` end, which flats.geom.
+    # station_land always writes: the point's doubt, never none.
+    "lrt_station_land_ft": 100.0,
 }
 
 
@@ -1177,13 +1195,19 @@ class Band(BaseModel):
         if lot is None or self.measure not in lot:
             return None
         got = lot[self.measure]
-        slack = MEASURE_SLACK.get(self.measure, 0.0)
-        if not slack:
-            return self._contains(got)
-        # The true value lies somewhere in [got - slack, got]. In the band at
-        # both ends is in the band (a band is one interval); touching it
-        # anywhere else is a lot we cannot place.
-        near = max(0.0, got - slack)
+        measured_near = lot.get(f"{self.measure}{NEAR_SUFFIX}")
+        if measured_near is not None:
+            # An interval measured both ways (STATION_LAND_MEASURES): the
+            # true value lies in [near, got].
+            near = max(0.0, min(float(measured_near), got))
+        else:
+            slack = MEASURE_SLACK.get(self.measure, 0.0)
+            if not slack:
+                return self._contains(got)
+            # The true value lies somewhere in [got - slack, got].
+            near = max(0.0, got - slack)
+        # In the band at both ends is in the band (a band is one interval);
+        # touching it anywhere else is a lot we cannot place.
         if self._contains(near) and self._contains(got):
             return True
         low, low_closed = self.lower

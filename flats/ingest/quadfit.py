@@ -4129,6 +4129,11 @@ def transit_from_row(row: Mapping[str, Any]) -> tuple[tuple[str, float], ...]:
         got = _finite(row.get(name))
         if got is not None and got >= 0:
             out.append((name, got))
+    # Hillsboro's station read as the land its code defines, both ways
+    # (flats.geom.station_land), from the lot's shape and its point distance.
+    from flats.geom.station_land import from_row as station_land_from_row
+
+    out.extend(station_land_from_row(row, _layer_id(row)))
     return tuple(out)
 
 
@@ -8851,6 +8856,14 @@ def depth_readings(rules: RuleSet) -> tuple[float, ...]:
     holds still, so the shallowest depth inside a band asks the least of the
     lot that band can ask (FOLLOWUPS 68: PCC 33.120.206, 160 ft; 33.120.220.B.2,
     100 ft and a quarter of the depth past it)."""
+    edges = _depth_edges(rules)
+    if not edges:
+        return ()
+    return tuple(sorted({1.0, *edges, *(t + 0.01 for t in edges)}))
+
+
+def _depth_edges(rules: RuleSet) -> set[float]:
+    """Every threshold of a band on ``lot_depth_ft`` in ``rules``."""
     edges: set[float] = set()
     for layer in getattr(rules, "layers", {}).values():
         values = [*(layer.defaults or {}).values()]
@@ -8864,9 +8877,7 @@ def depth_readings(rules: RuleSet) -> tuple[float, ...]:
                 for t in (band.at_least, band.at_most, band.more_than, band.less_than):
                     if t is not None:
                         edges.add(float(t))
-    if not edges:
-        return ()
-    return tuple(sorted({1.0, *edges, *(t + 0.01 for t in edges)}))
+    return edges
 
 
 def depth_checked(
@@ -8890,7 +8901,14 @@ def depth_checked(
     every reading :func:`depth_readings` names -- the rules read at that
     depth, no check measured against it (``LotFacts.depth_reading_ft``);
     where every one of them binds, the shallowest is the answer (its misses
-    are owed at any depth), and the lot's own depth stays unmeasured. Where any reading clears, the
+    are owed at any depth), and the lot's own depth stays unmeasured.
+
+    The other way (holds-misc 2026-12-05): the lot can be no deeper than
+    its own diameter (:func:`depth_bound_ft`), so where the design clears
+    at the DEEPEST depth of every band the lot can reach
+    (:func:`depth_readings_to`), it clears at whatever depth the lot has --
+    within a band a depth-stated standard only grows with the depth -- and
+    the worst of those readings is the answer. Where readings disagree, the
     design keeps its hold.
     """
     if lot.facts.lot_depth_ft is not None:
@@ -8919,7 +8937,60 @@ def depth_checked(
     result = list(got)
     for i in todo:
         result[i] = dataclasses.replace(first[i], lot=lot)
+    held = [i for i, s in enumerate(got) if i not in todo and _refused_on_depth(s)]
+    bound = depth_bound_ft(lot) if held else None
+    deepest = depth_readings_to(rules, bound) if bound is not None else ()
+    worst: dict[int, Screened] = {}
+    for depth in deepest:
+        if not held:
+            break
+        here = dataclasses.replace(
+            lot, facts=dataclasses.replace(lot.facts, depth_reading_ft=depth)
+        )
+        out = _screen_lot_once(
+            here, [got[i].design for i in held], rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+        kept = []
+        for i, s in zip(held, out):
+            if s.signed.binds or _refused_on_depth(s):
+                continue
+            if i not in worst or _shown(s) > _shown(worst[i]):
+                worst[i] = s
+            kept.append(i)
+        held = kept
+    for i in held:
+        result[i] = dataclasses.replace(worst[i], lot=lot)
     return result
+
+
+def depth_bound_ft(lot: QuadfitLot) -> float | None:
+    """The deepest ``lot`` can be measured: the greatest distance between
+    two points of its taxlot, which every depth -- a distance between two
+    points on its lot lines, Portland's "from the midpoints of opposite lot
+    lines" (portland/33.930.txt#L376-L377) among them -- is at most. None
+    without a taxlot shape."""
+    geom = lot.lot_geom
+    if geom is None or getattr(geom, "is_empty", True):
+        return None
+    hull = geom.convex_hull
+    if hull.geom_type != "Polygon":
+        return None
+    import itertools
+    import math
+
+    pts = list(hull.exterior.coords)
+    return max((math.dist(a, b) for a, b in itertools.combinations(pts, 2)), default=None)
+
+
+def depth_readings_to(rules: RuleSet, bound: float) -> tuple[float, ...]:
+    """The deepest depth of every band on ``lot_depth_ft`` a lot no deeper
+    than ``bound`` can fall in: each edge at or under the bound, read at it
+    and just short of it (an ``at_most`` band and a ``less_than`` one), and
+    the bound itself for the band that runs past every edge it reaches."""
+    edges = _depth_edges(rules)
+    under = {t for t in edges if t <= bound} | {t - 0.01 for t in edges if t - 0.01 <= bound}
+    return tuple(sorted({bound, *under}))
 
 
 def _screen_plat(
