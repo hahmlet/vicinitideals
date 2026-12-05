@@ -351,9 +351,12 @@ def test_a_real_psutil_still_counts(monkeypatch):
 # --- a real Ray cluster of one machine ------------------------------------------------
 
 
-def fake_init(shipped_path) -> None:
+def fake_init(shipped_path, *paths) -> None:
     import os
 
+    # the bridge's own init joins paths (``sources / "manifest.json"``): it must get Paths
+    for p in (shipped_path, *paths):
+        assert isinstance(p, Path), f"{p!r} reached the slot as {type(p).__name__}"
     os.environ["FLATS_POOL_TEST_SHIPPED"] = Path(shipped_path).read_text(encoding="utf-8")
 
 
@@ -374,7 +377,7 @@ def test_ray_backend_screens_on_a_real_cluster(tmp_path):
     inputs = {"dem": None}
     ours = pool.stamp(inputs)
     backend = pool.RayBackend(
-        "local", "flats.tests.test_pool:fake_init", (shipped,), inputs, shipped=(0,), max_slots=2,
+        "local", "flats.tests.test_pool:fake_init", (shipped, tmp_path), inputs, shipped=(0,), max_slots=2,
         screen="flats.tests.test_pool:fake_screen",
         ray_init={"num_cpus": 2, "include_dashboard": False,
                   "runtime_env": {"env_vars": {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}}},
@@ -392,6 +395,32 @@ def test_ray_backend_screens_on_a_real_cluster(tmp_path):
     assert sorted(i for i, _, _ in kept) == list(range(9))
     assert {r[0]["shipped"] for _, r, _ in kept} == {"roads-v1"}
     assert sum(report.machines.values()) == 9
+
+
+def test_a_slot_gets_its_init_arguments_as_given(tmp_path, monkeypatch):
+    """What RayBackend hands each actor, run through the actor's own setup (no Ray):
+    paths stay Paths, as the bridge's _init_worker needs."""
+    import pickle
+    import sys
+    import types
+
+    calls = []
+    ray = types.SimpleNamespace(
+        init=lambda **kw: None,
+        remote=lambda **kw: (lambda cls: cls),
+        put=lambda obj: obj,
+    )
+    monkeypatch.setitem(sys.modules, "ray", ray)
+    shipped = tmp_path / "fire_roads.parquet"
+    shipped.write_text("roads-v1", encoding="utf-8")
+    backend = pool.RayBackend("auto", "flats.tests.test_pool:fake_init", (shipped, tmp_path / "SRC16"),
+                              {"dem": None}, shipped=(0,))
+    sent = pickle.loads(pickle.dumps(backend._initargs))  # as Ray would carry them
+    monkeypatch.setattr(pool, "_import", lambda name: (lambda *a: calls.append(a)) if "init" in name else None)
+    screener = pool._Screener(backend._init, sent, backend._shipped, backend._inputs)
+    assert screener._setup_error is None
+    assert all(isinstance(a, Path) for a in calls[0])
+    fake_init(*calls[0])  # the real check, as the slot would run it
 
 
 def _proof():

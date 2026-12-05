@@ -533,7 +533,10 @@ class RayBackend:
         self._screen = screen
         self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1)(_Screener)
         self._init = init
-        self._initargs = tuple(str(a) if isinstance(a, Path) else a for a in initargs)
+        # Sent as they are: the worker's init reads paths as Paths (``sources /
+        # "manifest.json"``), and Ray pickles a Path whole (2026-12-04: str here
+        # left every laptop slot unable to start).
+        self._initargs = tuple(initargs)
         self._shipped = {}
         for position in shipped:
             data = Path(initargs[position]).read_bytes()
