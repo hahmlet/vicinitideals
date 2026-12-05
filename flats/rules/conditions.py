@@ -2202,7 +2202,9 @@ _C: tuple[ConditionDef, ...] = (
         "the Powell Boulevard sound wall, South Auditorium's landscaped "
         "street edge, or Hayden Island's commercial height step and floor "
         "area rules; or York's required non-residential floor area on EX "
-        "sites (33.597.135), held on its EX Subdistricts B, D, E and F. The lot stays in review. Assumed unknown: it "
+        "sites (33.597.135), held on its EX Subdistricts B, D, E and F. Gateway and "
+        "East Corridor lots are answered by measuring the drawn plan's vehicle "
+        "areas instead (MEASURE-PDX-PLAN-PARKING, 2026-12-05). The lot stays in review. Assumed unknown: it "
         "decides the colour.",
         evidence=(
             "the plan district lot tracing in "
