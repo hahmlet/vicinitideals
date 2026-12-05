@@ -350,6 +350,18 @@ or/clackamas/sandy:
           sdc.17.84, sdc.17.86, sdc.17.88, sdc.17.90, sdc.17.92, sdc.17.94, sdc.17.96,
           sdc.17.98]
 
+or/clackamas/canby:
+  # Canby's code-library text prints one section per stored page:
+  # "16.64.010 Streets." on its own line. The chapter exports (16.70 and
+  # 16.72) print several sections in one file under the same heading form.
+  heading: '^\s*(?P<n>16\.\d{2,3}\.\d{2,3}(?:\.\d+)?)\s+[A-Z]'
+  # Three stored files are not chapter-section code text.
+  uncut: [cfd.conditions-of-construction, historical-sites.city-page, tsp.functional-class]
+  # Two chapter exports open with chapter furniture above the first section.
+  front: [cmc.16.70.city-pdf, cmc.16.72.city-pdf]
+  # The chapter exports print this footer at page breaks.
+  page_furniture: '^\s*(?:CITY OF CANBY|December 2010|Chapter 16\.\d{2}\s+[–-]\s+Page \d+)\s*$'
+
 # or/clackamas/lake-oswego: NOT CUT (2026-10-24). Its headings take one clean
 # rule ('^§ (?P<n>50\.\d+\.\d+)\.\s+[A-Z]', front: both documents), but its
 # tables print one cell to a line, and readable text joins a cell that runs to
