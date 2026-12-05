@@ -45,7 +45,7 @@ import re
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from functools import lru_cache
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request
@@ -99,6 +99,7 @@ from flats.encode.find import passages
 from flats.encode.gaps import digest as gaps_digest
 from flats.encode.gaps import read_ledger
 from flats.encode.load import load_trusted
+from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
 from flats.encode.worklist import Card as ReadingCard
@@ -3394,7 +3395,8 @@ def _cite_view(cite: Any) -> dict[str, Any] | None:
     (Steph 2026-12-05: "traceability to its reasoning"): each held code
     passage with a link to its lines in the code library, each ruling id with
     its answer, and the measurement or design note. None for a row written
-    before reasons carried citations."""
+    before reasons carried citations, and for a stored key with no lot to
+    re-read it against (:func:`_cite_resolver` does that)."""
     if not isinstance(cite, Mapping) or not cite:
         return None
     known = _known_documents()
@@ -3422,7 +3424,59 @@ def _cite_view(cite: Any) -> dict[str, Any] | None:
     }
 
 
-def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
+#: A stored reason (a bind or flag dict) to what it rests on, as shown.
+CiteOf = Callable[[Mapping[str, Any]], "dict[str, Any] | None"]
+
+
+def _cite_resolver(lot: FlatsLot, run: FlatsRun | None) -> CiteOf:
+    """Each stored reason's citation, re-read from today's config for this
+    lot's zone (2026-12-05: a row stores only each cite's key,
+    :attr:`flats.score.cites.Cite.key`, to keep VM 114's pool small).
+
+    The key is the run's own citation: today's text whose key matches is
+    exactly what the run cited; one that does not is marked, naming the run
+    whose ``code_version``/``rules_version`` resolve the stored key."""
+    held: dict[str, Any] = {}
+
+    def rules() -> Any:
+        if "rules" not in held:
+            held["rules"] = None
+            if lot.zone:
+                layer_id = _pocket_of(lot.facts or {}) or lot.jurisdiction
+                area = float(lot.area_sqft) if lot.area_sqft is not None else None
+                try:
+                    held["rules"] = _ruleset().resolve(layer_id, lot.zone, lot={"lot_sqft": area} if area else None)
+                except Exception:  # noqa: BLE001 -- a zone today's rules lack still shows its reasons
+                    held["rules"] = None
+        return held["rules"]
+
+    def view(item: Mapping[str, Any]) -> dict[str, Any] | None:
+        stored = item.get("cite")
+        if not stored or not isinstance(stored, str):
+            return _cite_view(stored)
+        try:
+            # The screen's own name for the place (a per-place config is
+            # keyed by it); the lot row holds the layer id.
+            where = (lot.facts or {}).get("quadfit_jurisdiction") or lot.jurisdiction
+            today = reason_cites.resolve(item, rules(), jurisdiction=str(where))
+        except Exception:  # noqa: BLE001 -- an unreadable reason shows no citation, never breaks the page
+            return None
+        out = _cite_view(today.as_json()) or {"code": [], "ruling": [], "measure": "", "design": ""}
+        out["key"] = stored
+        out["same_as_run"] = today.key == stored
+        out["note"] = None
+        if not out["same_as_run"]:
+            which = f"run {run.id}" + (f" (code {run.code_version[:8]})" if run and run.code_version else "") if run else "the run"
+            out["note"] = (
+                f"shown as today's rules read it; {which} cited this reason differently "
+                f"(its citation key {stored})"
+            )
+        return out
+
+    return view
+
+
+def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
     """The standards this design misses, each with the way round it the code
     offers -- logged, never counted on (Steph 2026-10-02: no variances)."""
     out = []
@@ -3440,13 +3494,13 @@ def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "source": b.get("source") or "",
                 "relief": relief.replace("_", " ").replace("+", " and ") if relief else None,
                 "relief_tier": b.get("relief_tier"),
-                "cite": _cite_view(b.get("cite")),
+                "cite": cite_of(b) if cite_of else _cite_view(b.get("cite")),
             }
         )
     return out
 
 
-def _flag_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
     """The open questions on this design, most severe first, each marked
     with whether it is big enough to hold the colour at yellow under the
     colour rule in force."""
@@ -3477,7 +3531,7 @@ def _flag_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "counts": line is not None and severity is not None and severity >= line,
                 "bounds": f.get("bounds"),
                 "source": f.get("source") or "",
-                "cite": _cite_view(f.get("cite")),
+                "cite": cite_of(f) if cite_of else _cite_view(f.get("cite")),
             }
         )
     out.sort(key=lambda r: (-(r["severity"] or 0), r["code"]))
@@ -3819,7 +3873,7 @@ async def _lot_counts(
     return {"verdict": verdicts, "if_signed": colours, "lots": sum(colours.values())}
 
 
-def _result_card(row: FlatsLotResult) -> dict[str, Any]:
+def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str, Any]:
     """One design's answer on one lot, flattened for the template. The verdict
     is the first key and the signed colour the second, on purpose."""
     checks = row.checks or {}
@@ -3833,7 +3887,7 @@ def _result_card(row: FlatsLotResult) -> dict[str, Any]:
     # missing; the older bridge rows predate the flag and were all screened.
     screened = checks.get("screened", True)
     fit = (checks.get("fit") or {}) if screened else {}
-    binds, flags = _bind_rows(checks), _flag_rows(checks)
+    binds, flags = _bind_rows(checks, cite_of), _flag_rows(checks, cite_of)
     return {
         "design": row.design_key,
         "screened": screened,
@@ -4946,7 +5000,8 @@ async def _lot_view(
             .where(FlatsLotResult.run_id == chosen.id, FlatsLotResult.lot_id == lot.id)
             .order_by(FlatsLotResult.design_key)
         )
-        results = [_result_card(r) for r in rows.scalars()]
+        cite_of = _cite_resolver(lot, chosen)
+        results = [_result_card(r, cite_of) for r in rows.scalars()]
         if plans:
             for r in results:
                 r["plan"] = _plan(geojson, r["drawing"])

@@ -449,7 +449,7 @@ class Flag:
         if self.severity is not None:
             out["severity"] = self.severity
         if self.cite:
-            out["cite"] = self.cite.as_json()
+            out["cite"] = _cite_key(self.cite)
         return out
 
     @classmethod
@@ -507,7 +507,7 @@ class Bind:
         if self.relief_confirmed:
             out["relief_confirmed"] = True
         if self.cite:
-            out["cite"] = self.cite.as_json()
+            out["cite"] = _cite_key(self.cite)
         return out
 
     @classmethod
@@ -525,10 +525,23 @@ class Bind:
         )
 
 
+def _cite_key(cite: Any) -> Any:
+    """What a row stores for a cite: its short key
+    (:attr:`flats.score.cites.Cite.key`), never the full text, which is
+    re-read from config where the reason is shown (2026-12-05: a lot row's
+    cites cost ~3 KB in full)."""
+    key = getattr(cite, "key", None)
+    return key if isinstance(key, str) else cite
+
+
 def _cite_from(d: Any) -> Any:
-    """A stored ``cite`` back as a :class:`flats.score.cites.Cite`, or None."""
+    """A stored ``cite`` back: its key as a string, or a full
+    :class:`flats.score.cites.Cite` from a row written with one; None when
+    there is none."""
     if not d:
         return None
+    if isinstance(d, str):
+        return d
     from flats.score.cites import Cite
 
     return Cite.from_json(d)

@@ -442,13 +442,32 @@ def test_every_reason_on_a_screened_row_carries_a_cite(screened) -> None:
         r = row_for(s)
         for col in ("flags", "binds"):
             for item in json.loads(r[col]) if r[col] else []:
-                c = item.get("cite") or {}
-                if not (c.get("code") or c.get("ruling") or c.get("measure")):
+                # The row holds the key; the text is re-read from config and
+                # must come back as exactly the citation the run stored.
+                stored = item.get("cite")
+                assert isinstance(stored, str) and len(stored) == cites.KEY_LEN, item
+                c = cites.resolve(item, s.rules, jurisdiction=s.lot.jurisdiction)
+                assert c.key == stored, (s.lot.zone, item)
+                if not c:
                     bare.append(f"{s.lot.jurisdiction} {s.lot.zone} {item.get('code') or item.get('check')}")
                 # A miss against a zone figure cites the line that prints it.
-                if item.get("check") in CHECK_FIELD and not c.get("code"):
+                if item.get("check") in CHECK_FIELD and not c.code:
                     bare.append(f"{s.lot.jurisdiction} {s.lot.zone} {item['check']}: no code line")
     assert not bare, bare
+
+
+def test_a_stored_row_stays_small(screened, monkeypatch) -> None:
+    """VM 114's pool is tight (FOLLOWUPS 241): the cites add only their keys,
+    well under 300 bytes a lot-design row on average (~3.3 KB in full)."""
+    new = [row_for(s) for s in screened]
+    with monkeypatch.context() as m:
+        m.setattr(cites, "cited", lambda items, *a, **k: tuple(items))
+        old = [row_for(s) for s in screened]
+
+    def size(rows: list[dict]) -> int:
+        return sum(len(r["flags"] or "") + len(r["binds"] or "") for r in rows)
+
+    assert (size(new) - size(old)) / len(new) < 250
 
 
 def test_the_colour_reads_the_same_with_and_without_cites() -> None:
@@ -467,7 +486,9 @@ def test_the_colour_reads_the_same_with_and_without_cites() -> None:
         want = flag_plan.colour(bi, fl)
         assert flag_plan.colour(cb, cf) == want == flag_plan.colour(back_b, back_f)
         assert back_f == fl and back_b == bi  # the cite is never compared
-        assert [x.cite for x in back_f] == [x.cite for x in cf]
+        # The row keeps each cite's key; the text is re-read from config.
+        assert [x.cite for x in back_f] == [x.cite.key for x in cf]
+        assert [x.cite for x in back_b] == [x.cite.key for x in cb]
 
 
 def test_the_assign_rows_cite_their_reasons_and_keep_their_colour(monkeypatch) -> None:
@@ -489,4 +510,5 @@ def test_the_assign_rows_cite_their_reasons_and_keep_their_colour(monkeypatch) -
             for item in json.loads(n[col]) if n.get(col) else []:
                 assert item.get("cite"), (col, item)
     (use_bind,) = json.loads(rows[0]["binds"])
-    assert use_bind["cite"]["code"] == ["or/multnomah/portland/33.110.txt#L1"]
+    want = cites.for_bind(flag_plan.Bind.from_json(use_bind), quotes={"quadplex_allowed": "or/multnomah/portland/33.110.txt#L1"})
+    assert want.code == ("or/multnomah/portland/33.110.txt#L1",) and use_bind["cite"] == want.key

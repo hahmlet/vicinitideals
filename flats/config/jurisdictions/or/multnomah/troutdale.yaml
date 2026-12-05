@@ -1585,8 +1585,9 @@ defaults:
   # The neighbours' setbacks are not measured. Held as Wilsonville's twin rule
   # is (ruling 2026-11-30-wilsonville-front-yard-averaging-flag): the flag
   # FRONT-YARD-AVERAGING, no colour moved. That ruling is scoped to
-  # Wilsonville; whether Troutdale's lots should instead be YELLOW is a
-  # question for Steph (hand-off). The flag only adds a warning.
+  # Wilsonville; Troutdale's own is the coordinator call
+  # 2026-12-05-troutdale-front-yard-averaging-flag: GREEN with the warning,
+  # as built. The flag only adds a warning.
   front_yard_averaging:
     value: true
     cite: "TDC 5.020.A, Established Building Lines: the minimum front yard for interior lots is the average of the setbacks of the main structures on abutting lots on either side"

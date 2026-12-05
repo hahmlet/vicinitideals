@@ -22,13 +22,23 @@ Where they come from, most specific first:
    file whose quotes apply, and its measurement/design note.
 
 The citation is attached where the bridge and the assign stage write a row
-(:func:`cited`); the colour never reads it. ``flats/tests/test_reason_cites.py``
+(:func:`cited`); the colour never reads it. The row stores only each
+reason's :attr:`Cite.key`, six hex characters naming the exact citation the
+run resolved (2026-12-05: the full text cost ~3.3 KB a row and VM 114's pool
+is tight). The page, the lot report and the API re-read the text from
+today's config (:func:`resolve`) and compare keys: a match is the run's own
+citation; a mismatch says the text shown is today's. The run's
+``code_version``/``rules_version``/``screen_version`` (``flats.runs``) name
+the config it read -- a checkout of that version resolves every stored key
+back to its exact text. ``flats/tests/test_reason_cites.py``
 fails when any reason code that can be emitted has no citation path.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import json
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -41,6 +51,10 @@ from pydantic import BaseModel, ConfigDict, Field
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 PATH = CONFIG_DIR / "reason_cites.yaml"
 PDX_PATH = CONFIG_DIR / "pdx_overlay_cites.yaml"
+#: Hex characters in a stored :attr:`Cite.key`. Six (one in ~16 million) is
+#: plenty to tell one reason's citation from the same reason's under another
+#: config; it is not an index.
+KEY_LEN = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +80,12 @@ class Cite:
         if self.design:
             out["design"] = self.design
         return out
+
+    @property
+    def key(self) -> str:
+        """What the row stores: a short hash of exactly this citation."""
+        blob = json.dumps(self.as_json(), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:KEY_LEN]
 
     @classmethod
     def from_json(cls, d: Mapping[str, Any]) -> "Cite":
@@ -349,4 +369,19 @@ def cited(
     return tuple(out)
 
 
-__all__ = ["Area", "Cite", "Register", "Spec", "cited", "flag_spec", "for_bind", "for_flag", "register"]
+def resolve(item: Mapping[str, Any], rules: Any = None, *, jurisdiction: str | None = None) -> Cite:
+    """A stored flag's or bind's citation, re-read from today's config.
+
+    ``item`` is the reason as the row holds it (``code``/``key``/``by``/
+    ``source`` or ``check``/``source``); ``rules`` the zone's
+    :class:`~flats.rules.resolver.ZoneResolution`. Its :attr:`Cite.key`
+    equals the stored one when today's config reads the reason as the run did.
+    """
+    from flats.score import flags as flag_plan
+
+    if "check" in item:
+        return for_bind(flag_plan.Bind.from_json(item), rules, jurisdiction=jurisdiction)
+    return for_flag(flag_plan.Flag.from_json(item), rules, jurisdiction=jurisdiction)
+
+
+__all__ = ["Area", "Cite", "Register", "Spec", "cited", "flag_spec", "for_bind", "for_flag", "register", "resolve"]

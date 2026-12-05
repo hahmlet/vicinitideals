@@ -11,6 +11,7 @@
   {% for r in c.ruling %}<span class="cite-ruling" title="{{ r.ruling }}">ruling {{ r.id }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
   {% if c.measure %}{% if c.code or c.ruling %}; {% endif %}<span class="cite-measure">measured: {{ c.measure }}</span>{% endif %}
   {% if c.design %}<span class="cite-design"> (design: {{ c.design }})</span>{% endif %}
+  {% if c.note %}<span class="cite-note" title="the run's citation key {{ c.key }}"> &mdash; {{ c.note }}</span>{% endif %}
 </div>
 {% endmacro %}
 <div class="topbar">

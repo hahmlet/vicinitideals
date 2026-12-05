@@ -5527,3 +5527,56 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-05-troutdale-front-yard-averaging-flag
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: troutdale
+  question: >-
+    TDC 5.020.A, Established Building Lines: "If a previous building line has
+    been established, the minimum front yard for interior lots shall be the
+    average of the setbacks of the main structures on abutting lots on either
+    side" (troutdale/5.020.yard-exceptions.txt#L2-L6), in every zone, corner
+    lots left out. The neighbours' setbacks are not measured. Which front
+    setback holds, and is the lot held back from GREEN?
+  ruling: >-
+    Coordinator call 2026-12-05, not a Steph ruling, by analogy to
+    2026-11-30-wilsonville-front-yard-averaging-flag (Steph: "GREEN with a
+    warning flag"): GREEN with the warning, as built.
+  effect: >-
+    None: oldcards-mult (809ba4cef, carried in 009552727) set
+    front_yard_averaging true in Troutdale, so the screen raises
+    FRONT-YARD-AVERAGING (severity 2, below the yellow line) and moves no
+    colour, exactly as in Wilsonville. The built behaviour is GREEN plus a
+    warning, not YELLOW. This entry closes the question troutdale.yaml's
+    front_yard_averaging comment left for the hand-off.
+  source: coordinator call 2026-12-05 (not a Steph ruling; reason-cites follow-up 2)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/config/flags.yaml]
+
+- id: 2026-12-05-freeway-line-worse-of-two
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    A lot with a street line the map cannot tell as a street (a freeway, a
+    ramp, a bridge slip road, a street beyond a railroad) is screened twice,
+    once with the line as a street line and once as an ordinary lot line.
+    Which reading does the lot show?
+  ruling: >-
+    Coordinator call 2026-12-05, not a Steph ruling, gathering the three
+    rulings it rests on: the worse of the two readings is shown, each reading
+    being sound alone, so the worse cannot be a false GREEN; except that a RED
+    on one reading alone is held YELLOW for a look
+    (2026-11-27-freeway-line-red-only-yellow), a lot with no street left once
+    the line is dropped is YELLOW, never RED on that alone
+    (2026-11-19-freeway-only-lot-yellow), and a bridge on/off slip road is
+    one of these limited lines, never an ordinary street
+    (2026-11-27-bridge-slip-road-limited).
+  effect: >-
+    None: as built in flats/ingest/quadfit.py limited_reading and _worse,
+    which raise ACCESS-LIMITED-WAY naming the line. Recorded so the
+    worse-of-two choice itself has an entry to cite (reason-cites follow-up 3).
+  source: coordinator call 2026-12-05 (not a Steph ruling; reason-cites follow-up 3)
+  encoded_in: [flats/ingest/quadfit.py, flats/config/flags.yaml]

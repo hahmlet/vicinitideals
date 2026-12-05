@@ -2,7 +2,8 @@
 "traceability to its reasoning"): under every miss and every open question
 a "Rests on:" line with the code passages (linked into the code library),
 the ruling ids and the measurement note; and the JSON lot report carries the
-same ``cite`` on each bind and flag.
+same ``cite`` on each bind and flag. The row stores only each cite's key; the
+text is re-read from today's config, and the key says whether it is the run's.
 
 Read-only. Skips where no run is loaded, or the loaded run was written before
 reasons carried citations (the first re-screen after this ships fills them).
@@ -54,3 +55,4 @@ def test_a_red_lots_reasons_each_show_what_they_rest_on(logged_in_page: Page, ba
     for r in shown:
         c = r["cite"]
         assert c["code"] or c["ruling"] or c["measure"]
+        assert c.get("key") and isinstance(c.get("same_as_run"), bool)
