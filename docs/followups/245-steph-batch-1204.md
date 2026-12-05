@@ -144,3 +144,7 @@ green + flag (232).
 22. **Odd-shaped lots (holds-outlines 222b3c29a):** about 1,400 L-shaped, notched and flag-pole lots stay "a person has to look"
    because the app's back/side label for a line disagrees with a person's or sits on the boundary. Let the app relabel the lines itself
    (more lots screened, the app makes the call) or keep them for a person (built: held)?
+
+23. **Washington County street connections (holds-misc c36e6608d; 257 lots):** the county excuses a fourplex from building a new
+   street connection, but the same rule still covers "construction of new parking lots". Is the pod's four-car parking court a
+   "parking lot"? Built: yes (257 stay yellow). No -> about 237 clear.
