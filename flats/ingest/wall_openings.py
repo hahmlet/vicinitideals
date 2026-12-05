@@ -272,6 +272,8 @@ def stood_elsewhere(
     relief: Any,
     step_deg: float,
     roads: Any,
+    angles: Callable[[float], bool] | None = None,
+    listed_max: int = LISTED_MAX,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -283,7 +285,11 @@ def stood_elsewhere(
     across a side yard, off an alley or a side street has a drive the
     drawing does not place (as :mod:`flats.ingest.flatter`). Shared by the
     glass check here and the drive's gap to a lot line
-    (:func:`flats.ingest.quadfit.driveway_lot_line_placed`)."""
+    (:func:`flats.ingest.quadfit.driveway_lot_line_placed`). ``angles``,
+    where given, keeps only the listed angles it takes: a search whose
+    measure only a building standing one way to the street can meet need
+    not draw the others (:mod:`flats.ingest.restand`); ``listed_max`` thins
+    each angle's listing to that many placements, evenly."""
     from flats.ingest import flatter
     from flats.ingest import quadfit as q
 
@@ -300,14 +306,16 @@ def stood_elsewhere(
 
     found: list[tuple[float, float, Any, Any]] = []
     for angle in flatter._angles(s, fitter):
+        if angles is not None and not angles(angle):
+            continue
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         q.drawing_for(
             at, fitter, listing=listing, max_front_ft=cap, include_frontmost=cap is not None
         )
-        if len(listing) > LISTED_MAX:
-            step = (len(listing) - 1) / (LISTED_MAX - 1)
-            listing = [listing[round(i * step)] for i in range(LISTED_MAX)]
+        if len(listing) > listed_max:
+            step = (len(listing) - 1) / max(listed_max - 1, 1)
+            listing = [listing[round(i * step)] for i in range(listed_max)]
         for where in listing:
             drawn = q.drawing_for(at, fitter, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):

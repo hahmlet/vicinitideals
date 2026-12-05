@@ -243,6 +243,7 @@ from flats.ingest.flatter import (
     flatter_checked,
 )
 from flats.ingest import porch
+from flats.ingest import restand
 from flats.ingest.normalize import zone_for
 from flats.ingest.wall_openings import wall_openings_checked
 from flats.rules.conditions import (
@@ -5859,6 +5860,18 @@ def _screen_on(
             )
             if turned is not None and _shown(turned) < _shown(chosen):
                 chosen = turned
+    if restand.facing_forced() and here.front_bearings and restand.share_held(chosen):
+        # The second screen of a lot whose plan was held on its share of the
+        # street frontage (:func:`_screen_lot_once`, coverage wave 2,
+        # holds-drawn): the building facing the street, its share measured
+        # on its own drawing. Weighed against the first plan only once both
+        # have been through the whole chain.
+        facing = _facing_reading(
+            here, design, got, env, base, fitter, screened,
+            refit_on(fitter.only(here.front_bearings), True), offered, reading,
+        )
+        if facing is not None:
+            chosen = facing
     return chosen, fitter
 
 
@@ -9200,6 +9213,19 @@ def _screen_lot_once(
         # distance from the street and its share of the frontage are measured
         # again where it stands.
         won = moved_checked(won, placed, policy=policy, relief=relief)
+        # On the second screen of a lot held on a measure another placement
+        # could meet -- the share of the street frontage the building fills,
+        # the doors toward a street -- the plan stood where its drawing meets
+        # it, if the fit allows one; measured there, and weighed against the
+        # first screen at the end (coverage wave 2, holds-drawn).
+        won = restand.share_stood(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        won = restand.doors_stood(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Every side wall against a maximum side setback, on the drawing the
         # plan now stands in (FOLLOWUPS 170).
         won = side_max_checked(won, policy=policy, relief=relief)
@@ -9288,7 +9314,28 @@ def _screen_lot_once(
         if drive_read and through_drive_held(lot.edges, both_rule, lowest, won.drawing):
             ask_back = True
         won = _rank_unknown(won) if ask_rank else won
-        out.append(_back_street(won) if ask_back else won)
+        won = _back_street(won) if ask_back else won
+        if not fit_only and restand.held(won) and not restand.facing_forced():
+            # Held on a measure of one placement, not of the lot: the
+            # building's share of the street frontage where the pod, long
+            # side to the street, could fill it (MEASURE-BUILDING-FRONTAGE),
+            # or its doors turned from every street (ENTRANCE-DRAWN). The lot
+            # is screened once more, the whole way, with the building facing
+            # the street and the fit's other placements searched for one that
+            # meets the measure (flats.ingest.restand), and that answer kept
+            # where it lifts the hold and is no worse in anything, or the map
+            # shows it better (coverage wave 2, holds-drawn). Never kept where
+            # it is worse: a facing plan whose end wall then stands on a side
+            # line is not a reason to lose the lot.
+            with restand.facing_for_share():
+                (alt,) = _screen_lot_once(
+                    lot, [design], rules=rules, policy=policy, relief=relief,
+                    step_deg=step_deg, roads=roads, bound=bound, pool=pool,
+                    terrain=terrain, room=room,
+                )
+            if restand.better_share(won, alt):
+                won = alt
+        out.append(won)
     return out
 
 
