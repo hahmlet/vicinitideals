@@ -767,6 +767,21 @@ defaults:
   # geometry has a live question over it in every Large City, rather than
   # finding out from a site plan.
   #
+  # ONE HALF ENCODED, per city, 2026-12-05 (lane holds-reading; coordinator
+  # call 2026-12-05-oar-strip-same-as-house): the planted strip between
+  # parking and the lot lines (`parking_lot_line_buffer_ft`). Where a city's
+  # own text takes the detached house out of the chapter that sets the strip
+  # and leaves the quadplex in (Oregon City 17.52.010, West Linn 54.020(B)(3)),
+  # a zone that permits the house carries `exempt: true` citing this sentence.
+  # Where the zone allows no new detached house or is zoned primarily
+  # commercial it is not "zoned for residential use" (ORS 197A.420(1)(j)) and
+  # the zone states `parking_lot_line_buffer_binds: true` (Oregon City MUC-1,
+  # MUC-2, MUD, C; Clackamas MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC). Where the
+  # strip is written for every parking area alike, houses included (Washington
+  # County 407-6.4, Hillsboro 12.50.360, Tualatin 73C.210, Gladstone 17.48),
+  # the sentence asks nothing different of the quadplex on its face, and the
+  # PARKING-STRIP-UNCONFIRMED question stays open for Steph.
+  #
   # NOT ENCODED: OAR 660-046-0220(2)(e)(D), "A Large City may allow, but may
   # not require, off-street parking to be provided as a garage or carport."
   # This one binds nothing we screen -- the pod is a factory-built box with

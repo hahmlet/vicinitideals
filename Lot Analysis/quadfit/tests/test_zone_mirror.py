@@ -1227,6 +1227,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # doubtful larger court buffer (20 ft, TDC 3.130.A, when the adjoining district
     # is unknown) as a question; quadfit has no neighbour fact.
     "parking_lot_line_buffer_doubt_ft": 7,
+    # 2026-12-05 (flats/holds-reading, coverage wave 2): the strip stands where OAR
+    # 660-046-0220(2)(e)(E) cannot reach -- Oregon City MUC-1, MUC-2, MUD, C and Clackamas
+    # MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC (coordinator call 2026-12-05-oar-strip-*). quadfit
+    # has no strip waiver, so it screens these strips as binding already.
+    "parking_lot_line_buffer_binds": 15,
     # 2026-11-30 (rulings-1130b, Steph's 232 answers): Troutdale LDR-1, LDR-2 and MDR hold
     # the single-house table's 20 ft front and rear (3.130.A via 8.120.B.1.a.ii) beside the
     # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.

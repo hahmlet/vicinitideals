@@ -159,6 +159,7 @@ _LABELS: dict[str, str] = {
     "parking_building_buffer_ft": "min. parking-to-building buffer",
     "parking_lot_line_buffer_ft": "min. parking setback from other lot lines",
     "parking_lot_line_buffer_doubt_ft": "possible stricter parking setback from other lot lines",
+    "parking_lot_line_buffer_binds": "parking strip from other lot lines stands for middle housing",
     "parking_side_yard_allowed": "parking allowed in one side yard",
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
@@ -2087,6 +2088,22 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "parking_lot_line_buffer_binds",
+        "bool",
+        "True where `parking_lot_line_buffer_ft` is read to stand for this "
+        "building, so a plan that misses only by the strip is a miss and not "
+        "a question. The question is OAR 660-046-0220(2)(e)(E) (and (3)(f)(C) "
+        "for townhouses): a Large City must hold middle housing to the "
+        "parking landscaping standards a detached house meets in the same "
+        "zone. Stated True only where that rule cannot reach the zone -- the "
+        "zone allows no new detached house or is zoned primarily commercial, "
+        "so it is not land 'zoned for residential use' (ORS 197A.420(1)(j), "
+        "the post-2027 world, Steph 2026-09-29). Optional: absent means the "
+        "strip's reach is unconfirmed and `flats.ingest.quadfit.strip_waived` "
+        "re-screens without it (PARKING-STRIP-UNCONFIRMED, Steph 2026-10-04).",
+        None,
+    ),
+    FieldDef(
         "parking_side_yard_allowed",
         "enum",
         "Where parking and vehicle access areas may use one required side "
@@ -3063,6 +3080,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_building_buffer_ft",
         "parking_lot_line_buffer_ft",
         "parking_lot_line_buffer_doubt_ft",
+        "parking_lot_line_buffer_binds",
         "parking_side_yard_allowed",
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",

@@ -40,19 +40,24 @@ HISTORIC_DIR = ROOT / "flats" / "config" / "historic"
 # 2026-12-05 (overlays-204, FOLLOWUPS 204 item 2): Hillsboro's Cultural Resource
 # Inventory layer, 87 points placed on the city's taxlot layer; five of the six
 # Warren Oak points stand in the street on no lot.
+# 2026-12-05 (holds-hist): Oregon City's map of designations, 623 rows, every one
+# placed. SHPO 80 -> 67: Oregon City, Fairview, Clackamas and Washington County's
+# unincorporated land now read their own register (or, Fairview, no protection),
+# so their surveyed rows that named no lot are no longer read at all.
 UNMATCHED: dict[str, int] = {
     "beaverton": 3,
     "canby": 1,
     "gresham": 0,
     "hillsboro": 5,
     "milwaukie": 0,
+    "oregon-city": 0,
     "tigard": 2,
     "troutdale": 3,
     "tualatin": 0,
     "washington-county": 40,
     "west-linn": 0,
     "nps-2026-11-06": 1,
-    "shpo-2026-11-06": 80,  # 84 -> 80 2026-12-05: four Hillsboro surveyed rows, the city list now answers
+    "shpo-2026-11-06": 67,  # 84 -> 80 2026-12-05: four Hillsboro surveyed rows, the city list now answers; 80 -> 67 holds-hist
 }
 
 WASHCO_LOT = "1S123AA00100"
@@ -73,8 +78,13 @@ UNSETTLED_LIST_LOT = "2S103DC01700"
 BEAVERTON_LOT = "1S116BD01800"
 # 4141 SE King Rd: Milwaukie's layer, "contributing"; demolition is only stayed.
 MILWAUKIE_LOT = "11E25DD11100"
-# 17138 NW Holcomb Dr: the county's note puts the Ida Ediger Residence on this lot.
+# 17138 NW Holcomb Dr: the county's note puts the Ida Ediger Residence on this lot,
+# an overlay district record (CDC 373-6.2 hearing can refuse it; holds-hist 2026-12-05).
 WASHCO_NOTE_LOT = "1N119AC04300"
+# 4086 NW Saltzman Rd, Carl Hamel House: an overlay record the county's note doubts
+# ("Gone?"), so not shown to be a building the inventory calls significant
+# (CDC 373-3.2): unsettled, yellow.
+WASHCO_UNSETTLED_LOT = "1N121DD05600"
 # 1N119DB03600: the Stoller Farm record's polygon reaches it, but the county's note
 # says the resource stands on 19DB TL 2500 (CDC 373-5 reaches only that structure).
 WASHCO_NOT_THE_RESOURCE_LOT = "1N119DB03600"
@@ -145,7 +155,8 @@ def test_every_list_has_a_reading_and_every_row_loads() -> None:
     assert {p.stem for p in HISTORIC_DIR.glob("*.csv")} == set(policy)
     # 305 -> 311 2026-12-05: Canby 6 (cov-clack-c); 311 -> 398: Hillsboro's 87-point inventory
     # (overlays-204); summed in the rel17 coverage pack 2026-12-05.
-    assert sum(x.list_name in policy for x in hl.load_lists()) == 398
+    # 398 -> 1021 2026-12-05 (holds-hist): Oregon City's 623-row map of designations.
+    assert sum(x.list_name in policy for x in hl.load_lists()) == 1021
 
 
 def test_a_list_row_with_no_lot_is_reported_not_dropped(tmp_path) -> None:
@@ -268,8 +279,9 @@ def test_only_the_codes_that_clearly_protect_read_protected() -> None:
         "troutdale": hl.PROTECTED,
         "tualatin": hl.PROTECTED,
         "hillsboro": hl.PROTECTED,
+        "oregon-city": hl.PROTECTED,
         "tigard": hl.DOUBTFUL,
-        "washington-county": hl.DOUBTFUL,
+        "washington-county": hl.PROTECTED,
         "beaverton": hl.DOUBTFUL,
         "milwaukie": hl.DOUBTFUL,
     }
@@ -306,7 +318,8 @@ def test_a_taxlot_is_found_however_its_spaces_fall() -> None:
         (UNSETTLED_LIST_LOT, hl.DOUBTFUL),
         (BEAVERTON_LOT, hl.DOUBTFUL),
         (MILWAUKIE_LOT, hl.DOUBTFUL),
-        (WASHCO_NOTE_LOT, hl.DOUBTFUL),
+        (WASHCO_NOTE_LOT, hl.PROTECTED),
+        (WASHCO_UNSETTLED_LOT, hl.DOUBTFUL),
         (HILLSBORO_LOT, hl.PROTECTED),
         (HILLSBORO_TREE_LOT, hl.DOUBTFUL),
         (HILLSBORO_POINT_ONLY_LOT, hl.DOUBTFUL),
@@ -729,3 +742,109 @@ def test_giese_house_and_the_ely_building_are_protected_on_their_hand_confirmed_
 def test_the_known_washington_county_lot_is_never_red_on_a_surveyed_entry() -> None:
     listings = hl.listings_on(WASHCO_LOT)
     assert listings and all(x.standing == hl.DOUBTFUL for x in listings)
+
+
+# --- holds-hist (2026-12-05): the places whose register settles the hold -----
+
+# 1008 Harrison St, a landmark outside the districts on Oregon City's map.
+OREGON_CITY_LOT = "22E32BC01500"
+# goal5-36: Washington County's Goal 5 layer, Status Inventory, not
+# the overlay district the comprehensive plan adopted.
+WASHCO_INVENTORY_ONLY_LOT = "1N121DC05300"
+
+
+def test_oregon_city_rows_are_the_citys_map_of_designations() -> None:
+    """The layer the city's own page sends owners to (historic-preservation page,
+    17.40.030 B's special zoning map); its landmarks outside the districts are
+    the city's own page of them, house for house."""
+    rows = [x for x in hl.load_lists() if x.list_name == "oregon-city"]
+    assert len(rows) == 623 == len({x.listing_id for x in rows})
+    assert all(x.tlids for x in rows)
+    page_cite = next(a["cite"] for a in hl.load_policy()["oregon-city"]["also"] if "outside-districts" in a["cite"])
+    page = (ROOT / page_cite.partition("#")[0]).read_text(encoding="utf-8")
+    # Two the page spells otherwise: the half-number is 417 Logus on the page,
+    # and 910 Prospect's lot is the 908 Prospect the page names.
+    spelled_otherwise = {"417 1/2 LOGUS ST", "910 PROSPECT ST"}
+    outside = [x for x in rows if "(landmark outside the districts" in x.name]
+    assert len(outside) == 96
+    for x in outside:
+        if x.address in spelled_otherwise:
+            continue
+        number, *rest = x.address.split()
+        word = rest[1] if rest[0] in {"N", "S", "E", "W", "NE", "SE", "SW", "NW"} else rest[0]
+        assert re.search(rf"^{number}\s+(?:\w+\s+)?{re.escape(word)}", page, re.M | re.I), x.address
+
+
+def test_an_oregon_city_landmark_is_red() -> None:
+    from flats.score.flags import Colour
+
+    s = _screened(OREGON_CITY_LOT, zone="R-6", jurisdiction="oregon_city")
+    assert s.signed.colour is Colour.red
+    bind = next(b for b in s.signed.binds if b.check == hl.LISTED_CHECK)
+    assert "17.zoning.txt" in bind.source and "oc-2490" in bind.source
+
+
+def test_a_demolished_oregon_city_landmark_is_only_yellow() -> None:
+    policy = hl.load_policy()["oregon-city"]
+    gone = set(policy["not_buildings"]["ids"])
+    rows = {x.listing_id: x for x in hl.load_lists() if x.list_name == "oregon-city"}
+    assert gone <= set(rows)
+    assert {rows[i].standing for i in gone} == {hl.DOUBTFUL}
+
+
+def test_a_washington_county_inventory_row_raises_nothing() -> None:
+    """Status Inventory: the overlay district is the adopted subset (the layer's own
+    description); the row is kept and reported, and raises neither red nor yellow."""
+    (listing,) = hl.listings_on(WASHCO_INVENTORY_ONLY_LOT)
+    assert listing.standing == hl.NO_PROTECTION
+    assert not hl.binds_for([listing]) and not hl.flags_for([listing])
+    s = _screened(WASHCO_INVENTORY_ONLY_LOT, zone="R-5", jurisdiction="washington_unincorporated")
+    assert not any(b.check == hl.LISTED_CHECK for b in s.signed.binds)
+    assert not any(f.code == hl.UNSETTLED_FLAG for f in s.signed.flags)
+    policy = hl.load_policy()["washington-county"]
+    rows = {x.listing_id: x for x in hl.load_lists() if x.list_name == "washington-county"}
+    assert {rows[i].standing for i in policy["not_designated"]["ids"]} == {hl.NO_PROTECTION}
+    assert {rows[i].standing for i in policy["unsettled"]["ids"]} == {hl.DOUBTFUL}
+
+
+def test_a_washington_county_overlay_record_is_red() -> None:
+    from flats.score.flags import Colour
+
+    s = _screened(WASHCO_NOTE_LOT, zone="R-5", jurisdiction="washington_unincorporated")
+    assert s.signed.colour is Colour.red
+    bind = next(b for b in s.signed.binds if b.check == hl.LISTED_CHECK)
+    assert "cdc.373" in bind.source
+
+
+def test_a_reading_outside_the_three_is_refused() -> None:
+    with pytest.raises(ValueError, match="reading must be one of"):
+        hl._standing({"reading": "maybe", "cite": "x", "why": "y"}, "a", "taxlot")
+    assert hl._standing({"reading": hl.NO_PROTECTION, "cite": "x", "why": "y"}, "a", "taxlot")[0] == hl.NO_PROTECTION
+
+
+@pytest.mark.parametrize("place", ["oregon-city", "clackamas-unincorporated", "washington-unincorporated"])
+def test_a_register_held_whole_answers_and_the_national_register_still_binds(place) -> None:
+    """own_list: a surveyed entry adds nothing; a National Register building the
+    register does not carry stays protected (OAR 660-023-0200(8),
+    keep_national_register), unlike Hillsboro's yellow."""
+    assert _read(_state_row("surveyed-eligible", place)) is None
+    assert _read(_state_row("determined-eligible", place)) is None
+    assert _read(_state_row("nr-individual", place)).standing == hl.PROTECTED
+    assert _read(_state_row("nr-individual", place, "point-only")).standing == hl.DOUBTFUL
+
+
+def test_fairviews_review_only_postpones_so_a_survey_adds_nothing() -> None:
+    """FMC 18 (stored): the board shall approve a demolition unless a postponement of
+    at most 120 days would save the building. A surveyed entry raises nothing; the
+    National Register still binds by the state rule."""
+    assert _read(_state_row("surveyed-eligible", "fairview")) is None
+    assert _read(_state_row("nr-district-noncontributing", "fairview")) is None
+    assert _read(_state_row("nr-individual", "fairview")).standing == hl.PROTECTED
+    assert hl.load_state_policy()["places"]["fairview"]["reading"] == hl.NO_PROTECTION
+
+
+def test_gladstones_code_protects_but_holds_no_list() -> None:
+    """GMC 2.48: the board may deny a landmark's demolition; no list of landmarks is
+    held, so a surveyed entry stays yellow."""
+    listing = _read(_state_row("surveyed-eligible", "gladstone"))
+    assert listing.standing == hl.DOUBTFUL

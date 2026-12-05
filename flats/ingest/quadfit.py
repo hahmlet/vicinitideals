@@ -9841,10 +9841,16 @@ def strip_waived(
     plan that misses either way keeps the strip's answer. Only a plan with a
     miss the strip could move is read again (:data:`STRIP_MOVES`,
     :data:`STRIP_REACH`).
+
+    Not where the zone states ``parking_lot_line_buffer_binds``: there the
+    OAR cannot reach (no new detached house, or zoned primarily commercial),
+    so the strip stands and the miss is the answer (2026-12-05).
     """
     strip = lot_line_buffer_ft(s.rules)
     binds = s.signed.binds
     if strip <= 0 or not binds or lot.facts.strip_waived:
+        return s
+    if s.rules.get("parking_lot_line_buffer_binds") is True:
         return s
     for b in binds:
         if b.check not in STRIP_MOVES:

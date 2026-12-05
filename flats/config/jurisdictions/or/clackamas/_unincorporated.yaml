@@ -4530,6 +4530,18 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
   MR1:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. Table 315-1 prints X for Detached Single-Family Dwellings in the MR-1 column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 315-1, Detached Single-Family Dwellings row, MR-1 column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/315/315.04.txt#L9-L10,L16,L191,L197"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -4842,6 +4854,18 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274"
   MR2:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. Table 315-1 prints X for Detached Single-Family Dwellings in the MR-2 column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 315-1, Detached Single-Family Dwellings row, MR-2 column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/315/315.04.txt#L9-L10,L17,L191,L198"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -5304,6 +5328,18 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
   HDR:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. Table 315-1 prints X for Detached Single-Family Dwellings in the HDR column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 315-1, Detached Single-Family Dwellings row, HDR column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/315/315.04.txt#L9-L10,L18,L191,L199"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -5677,6 +5713,18 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L286"
   RCHDR:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. Table 315-1 prints X for Detached Single-Family Dwellings in the RCHDR column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 315-1, Detached Single-Family Dwellings row, RCHDR column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/315/315.04.txt#L9-L10,L21,L191,L202"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -6841,6 +6889,18 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   CC:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The district is one of the Urban Commercial districts of Table 510-1, zoned primarily for commercial uses, and the table prints X for Detached Single-Family Dwellings in its column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 510-1, Urban Commercial district, Detached Single-Family Dwellings row, CC column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/510/510.05.txt#L42-L43,L48,L213,L218"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take. The CC land between 82nd
@@ -6956,6 +7016,18 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   C3:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The district is one of the Urban Commercial districts of Table 510-1, zoned primarily for commercial uses, and the table prints A, accessory only for Detached Single-Family Dwellings in its column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 510-1, Urban Commercial district, Detached Single-Family Dwellings row, C-3 column (A, accessory only); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/510/510.05.txt#L42-L43,L49,L213,L219"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take.
@@ -7076,6 +7148,18 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   OC:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The district is one of the Urban Commercial districts of Table 510-1, zoned primarily for commercial uses, and the table prints X for Detached Single-Family Dwellings in its column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 510-1, Urban Commercial district, Detached Single-Family Dwellings row, OC column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/510/510.05.txt#L42-L43,L53,L213,L223"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take.
@@ -7180,6 +7264,18 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   RCC:
+    parking_lot_line_buffer_binds:
+      # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
+      # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
+      # "zoned for residential use", which from 2027 (ORS 197A.420(1)(j);
+      # Steph 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The district is one of the Urban Commercial districts of Table 510-1, zoned primarily for commercial uses, and the table prints X for Detached Single-Family Dwellings in its column. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: Clackamas ZDO Table 510-1, Urban Commercial district, Detached Single-Family Dwellings row, RCC column (X); ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/_unincorporated/510/510.05.txt#L42-L43,L46,L213,L216"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take.
