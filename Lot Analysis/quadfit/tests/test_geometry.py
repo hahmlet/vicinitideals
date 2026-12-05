@@ -1618,3 +1618,263 @@ def test_a_street_end_touching_a_real_lot_line_at_state_plane_coordinates():
     assert by["F"] == pytest.approx(6.3, abs=1.0)
     assert by["S"] == pytest.approx(24.4, abs=1.0)
     assert r["frontage_ft"] == pytest.approx(33.2 + 6.3, abs=1.0)
+
+
+# ---------------------------------------------------------------------------
+# s4 -- a public street's end that meets the lot (dead-end-frontage, 2026-12-05)
+# ---------------------------------------------------------------------------
+
+
+def _classify_ends(lot, streets, lots, rows=(), barriers=(), *, drives=(), ends=True):
+    """s4 with the fabric, the open-way test and the public street ends
+    (`public_dead_ends`). ``streets`` are public centrelines, ``drives``
+    private roads (in the midpoint file, not the public one). ``ends=False``
+    is s4 before 2026-12-05."""
+    from s4_edges import classify_lot, public_dead_ends
+
+    sg = np.array([*streets, *drives], dtype=object)
+    wg = np.array(streets, dtype=object)
+    plain = np.array([True] * len(streets) + [False] * len(drives))
+    lg = np.array([lot, *lots, *rows, *barriers], dtype=object)
+    private = np.array([True] * (1 + len(lots)) + [False] * (len(rows) + len(barriers)))
+    barrier = np.array([False] * (1 + len(lots) + len(rows)) + [True] * len(barriers))
+    extra = {}
+    if ends:
+        pts, brg = public_dead_ends(wg)
+        extra = dict(end_tree=STRtree(pts) if pts else None, end_points=pts, end_bearings=brg)
+    return classify_lot(
+        lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
+        lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private,
+        way_tree=STRtree(wg), way_geoms=wg, lot_barrier=barrier,
+        street_limited=np.array([None] * len(sg), dtype=object), street_plain=plain,
+        way_limited=np.array([None] * len(wg), dtype=object), **extra,
+    )
+
+
+def _stub_end_lot():
+    """1S2E08DB -01100's shape (3711 SE 77th Ave, Portland R5), squared off:
+    a 125 x 95 lot whose north line is met by a north-south street ending
+    a foot off the lot's north-east corner. The street's 50 ft right-of-way runs
+    down to the lot line, so its west half -- 25 ft -- lies on the north
+    line's east end, 62.5 ft from that line's midpoint and square to the
+    open-way rays' path. Private lots on every other side, and the street
+    grid to the south far off."""
+    lot = Polygon([(0, 0), (125, 0), (125, 95), (0, 95)])
+    stub = LineString([(125, 400), (125, 96)])
+    row = shapely.box(100, 95, 150, 400)
+    lots = [
+        shapely.box(-100, 95, 100, 300),   # north-west, beside the street
+        shapely.box(150, 95, 300, 300),    # north-east, across the street
+        shapely.box(125, -100, 300, 95),   # east
+        shapely.box(-100, -100, 125, 0),   # south
+        shapely.box(-100, 0, 0, 95),       # west
+    ]
+    return lot, stub, row, lots
+
+
+def _north(r, y=95):
+    out = {}
+    for x1, y1, x2, y2, cls in r["edges"]:
+        if min(y1, y2) > y - 1:
+            out[cls] = out.get(cls, 0.0) + abs(x2 - x1)
+    return out
+
+
+def test_a_street_ending_on_a_long_line_off_its_middle_is_frontage_there():
+    """The midpoint test missed it (62.5 ft) and the open-way rays, square to
+    the line, run down the street beside its centreline and never cross it:
+    the lot was landlocked. The street's end is followed to the line, and
+    the 25 ft its right-of-way opens onto is a street line, the rest of the
+    north line a side line along the neighbour."""
+    lot, stub, row, lots = _stub_end_lot()
+    before = _classify_ends(lot, [stub], lots, [row], ends=False)
+    assert before["tier"] == "D"
+    r = _classify_ends(lot, [stub], lots, [row])
+    assert r["tier"] != "D"
+    north = _north(r)
+    assert north["F"] == pytest.approx(25, abs=1)
+    assert north["S"] == pytest.approx(100, abs=1)
+    assert r["frontage_ft"] == pytest.approx(25, abs=1)
+    assert [p is True for p in r["public_way"]] == [e[4] == "F" for e in r["edges"]]
+
+
+def test_a_street_end_in_a_gap_in_the_fabric_is_the_same_street_end():
+    """Where the taxlot file draws the right-of-way as nothing, the gap is
+    the street's land as a ROADS polygon is."""
+    lot, stub, _row, lots = _stub_end_lot()
+    r = _classify_ends(lot, [stub], lots)
+    assert _north(r)["F"] == pytest.approx(25, abs=1)
+
+
+def test_a_street_end_short_of_the_line_still_meets_it_over_open_ground():
+    """The centreline drawn to the throat of the street, 30 ft short of the
+    lot line, with the right-of-way running on to it."""
+    lot, _stub, row, lots = _stub_end_lot()
+    short = LineString([(125, 400), (125, 125)])
+    r = _classify_ends(lot, [short], lots, [row])
+    assert _north(r)["F"] == pytest.approx(25, abs=1)
+
+
+def test_a_street_ending_behind_a_neighbours_lot_is_not_frontage():
+    """The end within reach, but the neighbour's lot stands between it and
+    the line: nothing opens onto the lot."""
+    lot, _stub, _row, lots = _stub_end_lot()
+    short = LineString([(125, 400), (125, 125)])
+    row = shapely.box(100, 130, 150, 400)
+    across = shapely.box(100, 95, 150, 130)
+    r = _classify_ends(lot, [short], [*lots, across], [row])
+    assert r["tier"] == "D"
+
+
+def test_a_street_end_beyond_a_river_is_not_frontage():
+    lot, _stub, row, lots = _stub_end_lot()
+    short = LineString([(125, 400), (125, 130)])
+    river = shapely.box(100, 95, 150, 120)
+    r = _classify_ends(lot, [short], lots, [shapely.box(100, 120, 150, 400)], [river])
+    assert r["tier"] == "D"
+
+
+def test_a_line_running_beside_a_street_end_is_not_met_by_it():
+    """1S118CC00308's shape: the street ends at the lot's corner and a
+    private road runs on in an unmapped strip along the west line. The west
+    line runs beside the street's end, not across it; the corner touch is
+    no frontage on the public street."""
+    lot = Polygon([(0, 0), (100, 0), (100, 150), (0, 150)])
+    street = LineString([(-20, 450), (-20, 175)])  # ends 25 ft off the corner
+    row = shapely.box(-45, 170, 0, 450)
+    lots = [shapely.box(0, 150, 200, 400), shapely.box(100, -100, 300, 400),
+            shapely.box(-200, -100, 100, 0), shapely.box(-200, 0, -45, 450)]
+    r = _classify_ends(lot, [street], lots, [row])
+    assert r["tier"] == "D"
+
+
+def test_a_corner_the_street_land_only_brushes_is_not_frontage():
+    """An opening narrower than `STREET_ACROSS_MIN_FT` -- 10 ft of the north
+    line -- is no street's end."""
+    lot, _stub, _row, lots = _stub_end_lot()
+    stub = LineString([(130, 400), (130, 96)])
+    row = shapely.box(115, 95, 145, 400)
+    lots = [shapely.box(-100, 95, 115, 300), *lots[1:]]
+    r = _classify_ends(lot, [stub], lots, [row])
+    assert r["tier"] == "D"
+
+
+def test_a_centreline_drawn_a_foot_into_the_lot_still_ends_on_it():
+    """An end a fraction inside the lot polygon (the fabric and the street
+    file do not quite meet) is on the line; one drawn deep into the lot is
+    a street the lot holds, not one it abuts."""
+    lot, _stub, row, lots = _stub_end_lot()
+    r = _classify_ends(lot, [LineString([(124, 400), (124, 94.5)])], lots, [row])
+    assert _north(r)["F"] == pytest.approx(25, abs=1)
+    r = _classify_ends(lot, [LineString([(124, 400), (124, 60)])], lots, [row])
+    assert not any(r.get("public_way") or [])
+
+
+def test_a_bulb_lot_reads_exactly_as_before():
+    """The street ends inside the bulb its lots front by the midpoint test:
+    nothing is added and no chord is cut."""
+    lot = _bulb_lot()
+    street = LineString([(0, 0), (0, 300)])
+    row = shapely.Point(0, 0).buffer(45.0, quad_segs=32).union(shapely.box(-25, 0, 25, 300))
+    before = _classify_ends(lot, [street], [], [row], ends=False)
+    after = _classify_ends(lot, [street], [], [row])
+    assert after["edges"] == before["edges"]
+    assert after["frontage_ft"] == before["frontage_ft"]
+
+
+def test_a_line_only_a_drive_made_takes_the_public_streets_end():
+    """1S2E20AB -09700's shape in reverse: a drive runs along the north line
+    (so the midpoint test made it a street line on the drive alone) and the
+    public street ends on that line. The stretch it opens onto is the
+    public street's; `street_kinds` reads it so whatever drive runs nearer."""
+    from s4_edges import street_kinds
+
+    lot, stub, row, lots = _stub_end_lot()
+    short = LineString([(125, 400), (125, 140)])
+    drive = LineString([(-100, 110), (100, 110)])
+    tract = shapely.box(-100, 95, 100, 125)  # the drive's own unbuilt strip
+    lots = [tract, shapely.box(-100, 125, 100, 300), *lots[1:]]
+    r = _classify_ends(lot, [short], lots, [row], drives=[drive])
+    north = [(e, p) for e, p in zip(r["edges"], r["public_way"]) if min(e[1], e[3]) > 94]
+    pub = sum(abs(e[2] - e[0]) for e, p in north if p)
+    assert pub == pytest.approx(25, abs=1)
+    sg = np.array([short, drive], dtype=object)
+    lg = np.array([lot, *lots, row], dtype=object)
+    kinds = street_kinds(
+        [r], [lot], ["LOT"], [(STRtree(sg), sg, np.array([1500, 1700]))], STREET_THRESHOLD,
+        STRtree(lg), lg, np.array([True] * (1 + len(lots)) + [False]),
+        np.zeros(len(lg)), np.array(["LOT", *["N"] * len(lots), "ROW"], dtype=object),
+    )[0]
+    assert {k for (e, p), k in zip(north, [k for e, k in zip(r["edges"], kinds)
+                                         if min(e[1], e[3]) > 94]) if p} == {"street"}
+
+
+def test_a_drive_line_on_a_road_too_wide_for_the_midpoint_test_is_the_roads():
+    """1N131CB01500's shape (18202 NW Walker Rd, Beaverton): an apartment
+    drive inside the lot made its 700 ft north line a street line on the
+    drive alone; NW Walker Rd's centreline runs 50.5 ft off the line's
+    midpoint, over open right-of-way. The line is the public street's."""
+    lot = Polygon([(0, 0), (700, 0), (700, 300), (0, 300)])
+    walker = LineString([(-500, 350.5), (1200, 350.5)])
+    drive = LineString([(350, 260), (350, 100)])
+    lots = [shapely.box(-200, -200, 900, 0), shapely.box(-200, 0, 0, 300),
+            shapely.box(700, 0, 900, 300)]
+    before = _classify_ends(lot, [walker], lots, drives=[drive], ends=False)
+    r = _classify_ends(lot, [walker], lots, drives=[drive])
+    assert before["edges"] == r["edges"]
+    north = [p for e, p in zip(r["edges"], r["public_way"]) if min(e[1], e[3]) > 299]
+    assert north == [True]
+
+
+def test_the_public_street_ends():
+    """An end a private road runs on from is an end (the right-of-way stops
+    where the drive begins); an end on a ramp is not; each end carries its
+    street's last bearing."""
+    from s4_edges import public_dead_ends
+
+    a = LineString([(0, 0), (0, 100)])
+    b = LineString([(0, 100), (100, 100)])
+    ramp = LineString([(100, 100), (200, 150)])
+    pts, brg = public_dead_ends(np.array([a, b, ramp], dtype=object),
+                                np.array([None, None, "freeway"], dtype=object))
+    got = {(round(p.x), round(p.y)): round(d) for p, d in zip(pts, brg)}
+    assert got == {(0, 0): 90}  # (100,100) meets the ramp; (200,150) is the ramp's own
+
+
+def test_a_street_end_meeting_a_real_lot_line_at_state_plane_coordinates():
+    """1S2E08DB -01100, 3711 SE 77th Ave, Portland R5, at real coordinates
+    (EPSG:2913, run 142's s1 streets within 200 ft and fabric within 80).
+    SE 77th Ave ends at the lot's north-east corner and its right-of-way
+    (1S2E08DB -STR) meets the north line's east 25 ft. Before, the lot's
+    only street line was 18 ft of the east line along an unnamed drive on
+    the lot next door (ACCESS-STREET-UNCONFIRMED, held YELLOW); now the
+    25 ft is a street line on SE 77th."""
+    import json
+    from pathlib import Path
+
+    from s4_edges import classify_lot, limited_kind, public_dead_ends
+
+    d = json.loads((Path(__file__).parent / "fixtures" / "street_end_1S2E08DB_01100.json").read_text())
+    lot = shapely.from_wkt(d["lot"])
+    st = [s for s in d["streets"] if not s["alley"]]
+    sg = np.array([shapely.from_wkt(s["wkt"]) for s in st], dtype=object)
+    lim = np.array([limited_kind(s["type"], s["ftype"], s["name"]) for s in st], dtype=object)
+    plain = np.array([k is None and s["type"] not in (1700, 1800) for k, s in zip(lim, st)])
+    wg, wl = sg[plain], lim[plain]
+    lg = np.array([lot] + [shapely.from_wkt(f["wkt"]) for f in d["fabric"]], dtype=object)
+    private = np.array([True] + [f["private"] for f in d["fabric"]])
+    barrier = np.array([False] + [f["barrier"] for f in d["fabric"]])
+    pts, brg = public_dead_ends(wg, wl)
+    kw = dict(lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private, way_tree=STRtree(wg),
+              way_geoms=wg, lot_barrier=barrier, street_limited=lim, street_plain=plain,
+              way_limited=wl)
+    before = classify_lot(lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL, **kw)
+    r = classify_lot(lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL, **kw,
+                     end_tree=STRtree(pts), end_points=pts, end_bearings=brg)
+    assert before["frontage_ft"] == pytest.approx(18.0, abs=1.0)
+    top = max(max(e[1], e[3]) for e in r["edges"])
+    pub = [e for e, p in zip(r["edges"], r["public_way"]) if p]
+    assert len(pub) == 1 and min(pub[0][1], pub[0][3]) > top - 5  # the north line
+    assert math.hypot(pub[0][2] - pub[0][0], pub[0][3] - pub[0][1]) == pytest.approx(25, abs=1.5)
+    assert r["frontage_ft"] == pytest.approx(18.0 + 25, abs=1.5)
+    assert r["tier"] == "B"
