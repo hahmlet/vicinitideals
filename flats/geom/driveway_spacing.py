@@ -153,6 +153,7 @@ from flats.geom.street_class import (
     ClassMap,
     ClassSpec,
     edge_rank,
+    street_key,
 )
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "driveway_spacing.yaml"
@@ -211,8 +212,38 @@ T_SIDE_TOL_FT = 3.0
 T_THROUGH_FT = 40.0
 #: The stem must meet the frontage street within this of square.
 T_SQUARE_DEG = 20.0
+#: A cross street meeting the frontage street past the end of the lot's own
+#: frontage is measured off the lot (:func:`lot_half_width`) only where the
+#: lot stops at least this far from its centreline: half of a 30 ft
+#: right-of-way, narrower than any public street. A lot line nearer than
+#: that may be drawn into the road, and the cross street keeps the width the
+#: row holds. Not a code figure (driveway-unread-2, 2026-12-05).
+LOT_HALF_FLOOR_FT = 15.0
+#: How far along a crossing line, from the junction, it is probed for
+#: running into the lot's side of the frontage street
+#: (:func:`cross_abuts_lot`). Not a code figure.
+CROSS_ABUT_PROBE_FT = 30.0
+#: Where along a cross street (from the junction, each way) its
+#: right-of-way is read off the taxlot fabric (:func:`fabric_half_width`):
+#: past the corner, where the lots either side of it stand square to it.
+#: Not code figures.
+CROSS_ROW_AT_FT: tuple[float, ...] = (40.0, 60.0, 80.0)
+#: How far a ray looks out from the cross street's centreline for a lot:
+#: half of a 200 ft right-of-way, past any street in the region.
+CROSS_ROW_RAY_FT = 100.0
+#: A lot this near the centreline is drawn into the road (a deed to the
+#: centre line, an overlap): the cross street is then not measured at all.
+CROSS_ROW_NEAR_FT = 10.0
+#: Places (rays both ways) that must find a lot on each side for the cross
+#: street to be read.
+CROSS_ROW_MIN_READ = 2
+#: A fabric reading narrower than this (half of a 40 ft right-of-way) is not
+#: trusted: a lane, a private drive's own tract, or lots drawn up to a
+#: centreline set off the middle. The cross street then keeps the width the
+#: row holds. Not a code figure.
+CROSS_ROW_MIN_HALF_FT = 20.0
 
-BASES = frozenset({"centreline", "right_of_way_line", "curb_return"})
+BASES =frozenset({"centreline", "right_of_way_line", "curb_return"})
 
 
 @dataclass(frozen=True)
@@ -1161,6 +1192,199 @@ def cross_class(
     return got
 
 
+@dataclass(frozen=True)
+class Fabric:
+    """The private lots of the taxlot fabric, indexed: the county's own lot
+    lines, between which a street's right-of-way runs (as
+    :mod:`flats.geom.row_width` reads it, coordinator 2026-12-05)."""
+
+    polys: tuple[Any, ...]
+    tree: Any
+    memo: dict[tuple[int, int], float | None] = field(default_factory=dict, compare=False, hash=False)
+
+    @classmethod
+    def build(cls, polys: Sequence[Any]) -> Fabric:
+        import shapely
+
+        return cls(tuple(polys), shapely.STRtree(list(polys)))
+
+    def first_hit(self, x: float, y: float, ux: float, uy: float) -> float | None:
+        """Distance from ``(x, y)`` along ``(ux, uy)`` to the first private
+        lot within :data:`CROSS_ROW_RAY_FT`; 0.0 where the point is inside
+        one; None where the ray meets none."""
+        from shapely.geometry import LineString, Point
+
+        origin = Point(x, y)
+        ray = LineString([(x, y), (x + ux * CROSS_ROW_RAY_FT, y + uy * CROSS_ROW_RAY_FT)])
+        best: float | None = None
+        for i in self.tree.query(ray, predicate="intersects"):
+            poly = self.polys[int(i)]
+            if poly.contains(origin):
+                return 0.0
+            hit = ray.intersection(poly)
+            if hit.is_empty:
+                continue
+            d = float(origin.distance(hit))
+            best = d if best is None else min(best, d)
+        return best
+
+
+def load_fabric(path: Path | None) -> Fabric | None:
+    """The private lots of the taxlot fabric at ``path`` (quadfit s1's
+    ``s1_lots.parquet``); None where it is not there (every cross street
+    keeps the width the row holds)."""
+    if path is None or not Path(path).is_file():
+        return None
+    import pandas as pd
+    import shapely
+
+    from flats.ingest.normalize import NOT_A_TAXLOT_RE
+
+    frame = pd.read_parquet(path, columns=["TLID", "wkb"])
+    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
+    return Fabric.build(shapely.from_wkb(frame.loc[private, "wkb"].to_numpy()))
+
+
+def fabric_half_width(
+    network: StreetNetwork, others: Sequence[int], point: tuple[float, float], fabric: Fabric | None
+) -> float | None:
+    """The half right-of-way of the street meeting the frontage street at
+    ``point``, read off the taxlot fabric (driveway-unread-2, 2026-12-05).
+
+    At :data:`CROSS_ROW_AT_FT` along each crossing line, both ways from the
+    junction, a ray is cast square to it on each side to the first private
+    lot: the lots' lines are the right-of-way's (the coordinator's
+    2026-12-05 Gladstone check read the platted widths to the foot). The
+    reading is the LARGEST distance from the centreline to a lot over every
+    place both sides read -- the farther side, wherever the centreline is
+    drawn off the middle -- so it is never narrower than the right-of-way
+    on the lot's side. None (unmeasured) where fewer than
+    :data:`CROSS_ROW_MIN_READ` places read, or any place finds a lot within
+    :data:`CROSS_ROW_NEAR_FT` of the centreline (a lot drawn into the road),
+    or the reading is under :data:`CROSS_ROW_MIN_HALF_FT`."""
+    if fabric is None or not others:
+        return None
+    key = (round(point[0]), round(point[1]))
+    if key in fabric.memo:
+        return fabric.memo[key]
+    from shapely.geometry import Point
+
+    at_point = Point(point)
+    reads: list[float] = []
+    got: float | None = None
+    near = False
+    for idx in others:
+        road = network.geoms[idx]
+        length = float(road.length)
+        at = float(road.project(at_point))
+        for sign in (1.0, -1.0):
+            for f in CROSS_ROW_AT_FT:
+                s = at + sign * f
+                if not 5.0 < s < length - 5.0:
+                    continue
+                p, a, b = road.interpolate(s), road.interpolate(s - 5.0), road.interpolate(s + 5.0)
+                dx, dy = b.x - a.x, b.y - a.y
+                run = math.hypot(dx, dy)
+                if run <= 0:
+                    continue
+                nx, ny = -dy / run, dx / run
+                left = fabric.first_hit(p.x, p.y, nx, ny)
+                right = fabric.first_hit(p.x, p.y, -nx, -ny)
+                if left is None or right is None:
+                    continue
+                if min(left, right) < CROSS_ROW_NEAR_FT:
+                    near = True
+                    break
+                reads.append(max(left, right))
+            if near:
+                break
+        if near:
+            break
+    if not near and len(reads) >= CROSS_ROW_MIN_READ and max(reads) >= CROSS_ROW_MIN_HALF_FT:
+        got = max(reads)
+    fabric.memo[key] = got
+    return got
+
+
+def cross_abuts_lot(
+    chain: Sequence[Edge], network: StreetNetwork, others: Sequence[int], point: tuple[float, float]
+) -> bool:
+    """Whether a crossing line at ``point`` runs on into the lot's side of
+    the frontage street (driveway-unread-2, 2026-12-05).
+
+    Only then can the lot bound the cross street's right-of-way
+    (:func:`lot_half_width`): a street meeting from ACROSS the frontage
+    street (a "T" whose stem is on the far side) has its right-of-way on the
+    far side, and the lot's corner says nothing of its width. The lot's side
+    is the direction from ``point`` to the nearest point of the frontage; a
+    crossing line runs into it where a point :data:`CROSS_ABUT_PROBE_FT`
+    along it, either way, lies more than half that far toward the lot."""
+    from shapely.geometry import MultiLineString, Point
+    from shapely.ops import nearest_points
+
+    if not chain or not others:
+        return False
+    at = Point(point)
+    front = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
+    near = nearest_points(front, at)[0]
+    vx, vy = near.x - point[0], near.y - point[1]
+    run = math.hypot(vx, vy)
+    if run <= 1.0:
+        return False
+    vx, vy = vx / run, vy / run
+    for idx in others:
+        road = network.geoms[idx]
+        s0 = float(road.project(at))
+        for s in (s0 - CROSS_ABUT_PROBE_FT, s0 + CROSS_ABUT_PROBE_FT):
+            if not 0.0 <= s <= float(road.length):
+                continue
+            p = road.interpolate(s)
+            if (p.x - point[0]) * vx + (p.y - point[1]) * vy > CROSS_ABUT_PROBE_FT / 2:
+                return True
+    return False
+
+
+def lot_half_width(chain: Sequence[Edge], station: float, half_width: float) -> float:
+    """The cross street's half right-of-way at ``station``, as measured off
+    the lot where it can be (driveway-unread-2, 2026-12-05).
+
+    A tax lot is private land, so a cross street meeting the frontage street
+    past the end of the lot's frontage has its right-of-way line no farther
+    from its centreline, along the frontage, than the lot's own corner. On
+    a corner lot that corner IS the right-of-way line (the code's "corner
+    of a lot where two streets intersect", Portland TRN-10.40 D.1). The
+    corner is taken at the end of the frontage's straight run, short of a
+    rounded corner (:func:`corner_pieces`; TRN-10.40 D.1 keeps a driveway out
+    of the curve), which makes the width larger, never smaller. The
+    smaller of that and ``half_width`` (measured, or the 40 ft default) is
+    returned; a junction inside the frontage (the top of a "T"), or a lot
+    that stops within :data:`LOT_HALF_FLOOR_FT` of the cross centreline
+    (it may be drawn into the road), keeps ``half_width``."""
+    if not chain:
+        return half_width
+    length = sum(e.length_ft for e in chain)
+    corner = corner_pieces(chain)
+    lead = 0.0
+    for k in range(len(chain)):
+        if k not in corner:
+            break
+        lead += chain[k].length_ft
+    tail = 0.0
+    for k in range(len(chain) - 1, -1, -1):
+        if k not in corner:
+            break
+        tail += chain[k].length_ft
+    if station <= 0.0:
+        gap, room = -station, lead - station
+    elif station >= length:
+        gap, room = station - length, station - (length - tail)
+    else:
+        return half_width
+    if gap < LOT_HALF_FLOOR_FT:
+        return half_width
+    return min(half_width, room)
+
+
 def _allowance(basis: str, half_width: float) -> float:
     if basis == "centreline":
         return 0.0
@@ -1247,6 +1471,7 @@ def read_lot(
     signals: SignalPoints | None = None,
     widths: Any | None = None,
     county_map: ClassMap | None = None,
+    fabric: Fabric | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -1255,7 +1480,9 @@ def read_lot(
     entry's signal map (None: no signal settled); ``widths`` the snapshot's
     pavement widths (:class:`flats.geom.curbs.StreetEdges`; None: no "T"
     window is measured); ``county_map`` the map of the entry's
-    ``county_roads`` county (None: every frontage unread there)."""
+    ``county_roads`` county (None: every frontage unread there); ``fabric``
+    the taxlot fabric a cross street's right-of-way is read off
+    (:func:`fabric_half_width`; None: the width the row holds)."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
@@ -1284,9 +1511,11 @@ def read_lot(
         if cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
         else:
-            got, said = _chain_reading(chain, cls, network, cmap, rules, half_widths, industrial, signals, widths)
+            got, said = _chain_reading(
+                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric
+            )
         if rules.county_roads is not None:
-            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths)
+            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
         answers.append(got)
         why.append(said)
     text = "; ".join(why)
@@ -1317,8 +1546,14 @@ def _chain_reading(
     industrial: IndustrialReach | None,
     signals: SignalPoints | None,
     widths: Any | None,
+    fabric: Fabric | None = None,
 ) -> tuple[str, str]:
-    """``(answer, why)`` for one frontage chain whose street reads ``cls``."""
+    """``(answer, why)`` for one frontage chain whose street reads ``cls``.
+
+    Each cross street's half right-of-way is the row's measured one where it
+    holds the street's name, else the taxlot fabric's reading
+    (:func:`fabric_half_width`), else the 40 ft default; then no more than
+    the lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
     if cls in rules.unread:
@@ -1351,7 +1586,14 @@ def _chain_reading(
             if t is not None and cls in t.on and cross is not None and cross in t.cross
             else None
         )
-        junctions.append((j.station, j.half_width_ft, cross, signalized, t_half))
+        half = j.half_width_ft
+        if not any(street_key(network.names[k]) in (half_widths or {}) for k in j.others):
+            measured = fabric_half_width(network, j.others, j.point, fabric)
+            if measured is not None:
+                half = measured
+        if cross_abuts_lot(chain, network, j.others, j.point):
+            half = lot_half_width(chain, j.station, half)
+        junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
     return got, f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
 
@@ -1387,6 +1629,7 @@ def _with_county_road(
     county_map: ClassMap | None,
     county_rules: SpacingRules | None,
     half_widths: Mapping[str, float] | None,
+    fabric: Fabric | None = None,
 ) -> tuple[str, str]:
     """One frontage's city answer ``got`` made the stricter of it and the
     county's, where its street is a county road (:class:`CountyRoads`)."""
@@ -1398,7 +1641,7 @@ def _with_county_road(
     cls = chain_class(chain, replace(county_map, unlisted=None), county_rules)
     if cls is None:
         return UNREAD, said + "; county road: class not read"
-    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None)
+    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None, fabric)
     worse = c_got if _STRICTNESS[c_got] > _STRICTNESS[got] else got
     return worse, f"{said}; county road ({county_rules.layer}) {c_said}"
 
@@ -1572,6 +1815,7 @@ def half_widths_of(row: Mapping[str, Any]) -> dict[str, float]:
 __all__ = [
     "BLOCKED",
     "CLEAR",
+    "Fabric",
     "IndustrialReach",
     "IndustrialStreets",
     "SPACING_MAPS",
@@ -1593,6 +1837,10 @@ __all__ = [
     "lowest_frontages",
     "industrial_polygons",
     "industrial_reach",
+    "fabric_half_width",
+    "load_fabric",
+    "lot_half_width",
+    "cross_abuts_lot",
     "load_rules",
     "missing",
     "read_lot",

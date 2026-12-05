@@ -145,9 +145,11 @@ def test_a_short_local_frontage_by_a_collector_is_blocked() -> None:
 
 
 def test_between_the_bounds_is_unread() -> None:
-    # 180 ft: a centreline 150 ft from the collector's fits, but not 150 ft
-    # from its right-of-way line with the apron's width.
-    answer, why = _read(180.0, 0, 2)
+    # 165 ft: a centreline 150 ft from the collector's fits, but not 150 ft
+    # from its right-of-way line with the apron's width (the right-of-way
+    # line measured off the lot's corner, 20 ft out: driveway-unread-2;
+    # was 180 ft at the 40 ft default).
+    answer, why = _read(165.0, 0, 2)
     assert answer == ds.UNREAD, why
 
 

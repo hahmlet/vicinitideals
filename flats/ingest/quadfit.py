@@ -4255,20 +4255,24 @@ def with_owner_hold(rows: list[dict[str, Any]]) -> int:
 
 
 def with_driveway_spacing(
-    rows: list[dict[str, Any]], sources: Path | None, streets: Path
+    rows: list[dict[str, Any]], sources: Path | None, streets: Path, fabric: Path | None = None
 ) -> int:
     """Answer driveway spacing (FOLLOWUPS 169) on every row whose layer
     :mod:`flats.geom.driveway_spacing` holds rules for, in place
     (``driveway_spacing``: clear / blocked / unread, and
     ``driveway_spacing_why``), and say how many rows it reached. A row of
     such a layer the reading cannot reach (no snapshot, no centrelines) is
-    left unread, the conservative answer."""
+    left unread, the conservative answer. ``fabric``, the taxlot fabric,
+    measures each cross street's right-of-way where the row holds no width
+    for it (:func:`flats.geom.driveway_spacing.fabric_half_width`; None:
+    the 40 ft default)."""
     rules = driveway_spacing.load_rules()
     reached = [r for r in rows if _layer_id(r) in rules]
     if not reached:
         return 0
     maps = driveway_spacing.load_maps(sources) if sources is not None else {}
     network = load_street_network(streets)
+    lots = driveway_spacing.load_fabric(fabric)
     # Where a street may be one of the code's industrial streets (Cornelius),
     # per layer; unread (every local reading held) without the snapshot.
     industrial: dict[str, driveway_spacing.IndustrialReach] = {}
@@ -4313,6 +4317,7 @@ def with_driveway_spacing(
             signals.get(spacing.signals.map) if spacing.signals is not None else None,
             widths,
             _county_road_map(spacing, rules, maps),
+            lots,
         )
         if maps.get(spacing.map or "") is None and spacing.map:
             why = f"no {spacing.map} map in the snapshot; " + why
@@ -13340,7 +13345,7 @@ def run(
         clearances = _durham_apron_clearance_column(rows, roads)
         for row, clearance in zip(rows, clearances, strict=True):
             row["durham_apron_clearance_ft"] = clearance
-    spaced = with_driveway_spacing(rows, sources, roads)
+    spaced = with_driveway_spacing(rows, sources, roads, fabric)
     if spaced:
         log(f"bridge: driveway spacing read on {spaced:,} lots")
     owned = with_owner_hold(rows)

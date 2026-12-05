@@ -6251,3 +6251,42 @@
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/config/areas/or/washington/king-city/kingston-terrace-reserved.geojson
     - flats/rules/conditions.py
+
+- id: 2026-12-05-driveway-spacing-cross-street-width
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Driveway spacing codes measure a driveway's distance from the
+    intersecting street's right-of-way line (or its curb return), and the
+    screen knew that street's width only where a dedication layer named it
+    (Beaverton, Gresham, Oregon City, the unincorporated counties); every
+    other cross street was taken as 80 ft wide (40 ft each side of its
+    centre line), which held about 300 lots unread that were clear with
+    the street's real width. How is the cross street's width measured?
+  ruling: >-
+    COORDINATOR CALL by analogy with 2026-12-05-gladstone-sight-row-width,
+    not a Steph ruling; Steph may overrule. Two readings, either of which
+    may only NARROW the 40 ft default. (1) On a corner lot, the lot's own
+    corner: a tax lot is private land, so where the cross street runs on
+    into the lot's side of the frontage street, its right-of-way line is no
+    farther from its centre line than the lot's corner (taken short of any
+    rounded corner); a lot corner within 15 ft of the centre line may be
+    drawn into the road and is not used. (2) Elsewhere, the county taxlot
+    fabric: the gap from the cross street's centre line to the first private
+    lot, read square to it at 40, 60 and 80 ft from the junction both ways,
+    on both sides; the reading is the LARGEST distance found (the far side
+    of an off-centre line). A cross street is unmeasured (40 ft stands)
+    where fewer than two places read, any lot lies within 10 ft of the
+    centre line, or the reading is under 20 ft (a 40 ft street). A street
+    meeting from across the frontage street never takes the lot's corner.
+  effect: >-
+    driveway_spacing.lot_half_width / cross_abuts_lot / fabric_half_width:
+    about 280 of the 4,571 green/yellow lots held by
+    ACCESS-DRIVEWAY-SPACING-UNREAD read clear (Portland ~200, Gresham ~30,
+    Hillsboro ~20, Oregon City ~12, Beaverton 7, West Linn 4); 2 read unread
+    where the measured street is wider than the default.
+  source: coordinator call 2026-12-05 (coverage wave 2, lane driveway-unread-2; not a Steph ruling)
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+    - flats/ingest/quadfit.py
