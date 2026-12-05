@@ -485,7 +485,13 @@ OPEN = {
     # 2026-11-10 (FOLLOWUPS 165): 33.130.215 -> 33.120.280 closed. The 11/1/26
     # reprint deleted 215.B.4's pointer; detached accessory setbacks are now
     # "stated in 33.130.265" (33.130.txt L792-L793), a shed's rule, not the pod's.
-    "or/multnomah/portland 33.140.210 -> 33.140.215",
+    # 2026-12-05 (rel17 second pack): 33.140.210 -> 33.140.215 now reads followed --
+    # holds-pdx cites 33.140.215 for the drive setback and front max. Citing it
+    # surfaces 215's own pointer: B.5 sends detached accessory structures on sites
+    # entirely in residential use to 33.120.280 (33.140/33.140.215.txt#L42-L43).
+    # Somebody else's rule -- a detached accessory structure, not the attached
+    # pod (the same reading that closed 33.130.215 -> 33.120.280 on 2026-11-10).
+    "or/multnomah/portland 33.140.215 -> 33.120.280",
     # 2026-10-29 (FOLLOWUPS 73 batch 6): newly visible when Portland was cut into
     # sections, listed and not yet read -- RM max FAR's bonus options (33.120.210
     # L10 -> 33.120.211) and the garage walls sentence under the multi-dwelling
@@ -729,6 +735,9 @@ FOLLOWED = {
     # 2026-09-25: the alley back-out room, quoted from inside 130 (see the
     # note on OPEN).
     "or/multnomah/portland 33.266.120 -> 33.266.130",
+    # 2026-12-05 (rel17 second pack): holds-pdx reads 33.140.215 (drive setback,
+    # front max), so the footnote pointer from 33.140.210 is followed; see OPEN.
+    "or/multnomah/portland 33.140.210 -> 33.140.215",
     # 2026-11-09 (FOLLOWUPS 112(b)): the Multnomah pockets on Title 33 quote
     # 33.266.130.B (L385-L386) for the aisle and buffer 120 never prints.
     "or/multnomah/_unincorporated 33.266.120 -> 33.266.130",

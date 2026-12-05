@@ -1409,7 +1409,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     "driveway_lane_narrow_ft": 4,
     #: Steph 2026-10-22: a Gresham corner lot owes the share on its main
     #: street only (GDC 3.0100 Primary Street), measured per street class.
-    "building_frontage_corner": 2,
+    #: 2026-12-05 (rel17 second pack, holds-traces): Beaverton's 11 corridor and
+    #: centre zones (CM-HDR, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S)
+    #: owe the frontage share on the transit-then-class street; quadfit has no column.
+    "building_frontage_corner": 13,
     #: FOLLOWUPS 109 chunk 4 (2026-10-28): King City's five townhouse districts (R-9,
     #: R-12, R-15, R-24, AT) carry 16.84.050's per-lot outdoor area (no dimension under
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,
