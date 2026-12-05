@@ -1,0 +1,11 @@
+730.070 Determining the Area of the Façade of a Building.
+
+This section is included in your selections.
+
+The area of a specific façade of a building is determined by adding the square footage of surface area of each section of wall visible from that perspective.
+For buildings with more than one wall along one facade (for example, rooms jutting out from the main building or a building where each floor is set back from the floor below), all of the walls are included in the total area.
+The total area does not include any roof area.
+See Figure 730-10.
+
+Figure 730-10. Façade of a Building
+

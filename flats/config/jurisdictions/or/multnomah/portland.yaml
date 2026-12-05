@@ -5887,7 +5887,7 @@ defaults:
     url: "https://www.oregonlegislature.gov/bills_laws/ors/ors197A.html"
     retrieved: 2026-10-15
     status: draft
-    quote: "or/ors.197a.400.txt#L25,L27"
+    quote: "or/197A/197A.400.txt#L25,L27"
   # Portland requires no off-street parking anywhere in the city. The chapter
   # is the evidence: it runs from 33.266.100 straight to 33.266.115 Maximum
   # Allowed Parking Spaces with no minimum section between them, and

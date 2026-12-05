@@ -1,5 +1,5 @@
 {
-  "digest": "00e6066526efaba11079a1143004ea5afb31b42251e08a42abd8b36ecd28c67f",
+  "digest": "409c87b62eed682e9c6d97cf0d3fa27ef2c6c48fe922d4ab504f8e8702f0aef7",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -1606,7 +1606,7 @@
       "gaps": []
     },
     "or/multnomah/wood-village": {
-      "section_unread": 5,
+      "section_unread": 0,
       "misattributed": [],
       "label": "Wood Village",
       "counts": {},
@@ -1917,8 +1917,24 @@
       "gaps": []
     },
     "or/washington/cornelius": {
-      "section_unread": 8,
+      "section_unread": 4,
       "misattributed": [
+        {
+          "zone": "A-2",
+          "field": "parking_covered_required",
+          "claimed": "18.35.060",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "CR",
+          "field": "parking_covered_required",
+          "claimed": "18.70.060",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+          "kind": "heading_other_file"
+        },
         {
           "zone": "GMU",
           "field": "quadplex_allowed [inside_mapped_use_area+unit_lots]",
@@ -1926,6 +1942,22 @@
           "found": "18.75.020 18.75.040",
           "quote": "or/washington/cornelius/ord.2026-06.18.75.txt#L24,L47-L48,L99-L107",
           "kind": "header_or_xref"
+        },
+        {
+          "zone": "R-10",
+          "field": "parking_covered_required",
+          "claimed": "18.25.060",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-7",
+          "field": "parking_covered_required",
+          "claimed": "18.20.060",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+          "kind": "heading_other_file"
         }
       ],
       "label": "Cornelius",

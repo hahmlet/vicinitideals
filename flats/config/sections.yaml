@@ -630,3 +630,55 @@ or/washington/_unincorporated:
   # ("302LAND USE DISTRICTS"). Measured 2026-10-31 on every page start of the
   # page-mapped chapters.
   page_furniture: '^\s*(?:(?:I|II|III|IV|V|VI|VII):\d+(?:\.\d+)?(?:Supp\. No\. \d+)?|\d{3}\s*WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE|\d{3}[A-Z][A-Z ,&/-]+)\s*$'
+
+or/multnomah/wood-village:
+  # ICC Code Solutions web print (woodvillage.municipal.codes), one page per
+  # section: the site's menu and breadcrumbs, then "210.310 Housing Types
+  # Allowed." on its own line, printed once (the breadcrumb uses a comma,
+  # "210.310, Housing Types Allowed", so it does not cut). Every heading ends
+  # in a full stop. Pages 400, 410 and 420 are a Section's contents list of
+  # titles with no text under them; they stay whole.
+  heading: '^(?P<n>\d{3}\.\d{3})\s+[A-Z].*\.\s*$'
+  uncut: ['400', '410', '420']
+  # Below the section's last history note ("(Ord. 2-2022 § 1 (Att. A))") the
+  # page prints the site's closing menu: "Your Selections", "What's Nearby",
+  # the breadcrumbs, the publisher's currency note and disclaimer, the footer
+  # and the contents drawer -- 54 to 58 lines on every page, none of it code.
+  # It stays in the proof copy and in no section (2026-12-05).
+  back: '^Your Selections\s*$'
+  # Five tables print their column header indented over the value columns
+  # ("      LR12  LR7.5"); keep that margin so the header stands over them.
+  indent: true
+  # The menu and breadcrumbs above the heading are page furniture, not code.
+  front: ['210.310', '210.320', '210.330', '210.340', '210.350', '210.375', '220.310', '220.320', '220.330', '220.340', '220.350', '220.355', '230.200', '230.310', '230.315', '230.330', '230.335', '230.390', '235.200', '235.300', '235.310', '235.320', '235.330', '235.340', '235.390', '235.410', '235.420', '235.430', '235.440', '235.450', '235.455', '235.465', '235.470', '240.200', '250.200', '260.200', '260.210', '350.030.general-regulations', '350.045.required-spaces', '350.050', '350.055.one-and-two-unit', '350.065.all-other-uses', '390.020.applicability', '410.010', '410.020', '410.030', '410.040', '410.050', '410.060', '410.070', '410.080', '410.090', '410.095', '420.010', '420.020', '420.030', '420.040', '420.050', '710.100', '720.030.definitions', '730.010', '730.020', '730.030', '730.040', '730.050', '730.060', '730.070', '730.080', '730.090', '730.100', '730.110', '730.120', '730.130']
+
+or/metro:
+  # Metro Code 3.08 (Regional Transportation Functional Plan), PDF print:
+  # "3.08.110   Street System Design" at the margin, wide spaces, a capital.
+  # Printed twice -- in the chapter's contents list and over the text. A
+  # reference wrapped to the start of a line ("3.08.210   and performance
+  # targets") has a lower-case word after the spaces and does not cut.
+  # The two chapter-title notes (marks 1 and 2) were read and dismissed
+  # 2026-12-05 (flats/config/footnotes/or/metro.yaml), so the cut no longer
+  # drops an unread note.
+  heading: '^(?P<n>3\.08\.\d{3})\s{2,}[A-Z]'
+  # The cover and the contents list above the first heading ("CHAPTER 3.08",
+  # the title, "SECTIONS", "TITLE 1:").
+  front: [metro-code.3.08]
+
+or:
+  # State law. The statutes' later sections open after five U+FFFD marks (a
+  # non-breaking space the extraction lost). Statutes (oregonlegislature.gov, one section to a document):
+  # "197.772 Historic property; ..." or "197A.140 Expedited land division;"
+  # opening the line, the heading's own text running on in the same line, and
+  # the section's paragraphs after it. An administrative rule
+  # (oregon.public.law): "OAR 660-023-0200" on a line of its own, printed
+  # once after the site's menu. The other state documents are guides, a
+  # model code, a bill and rule drafts with no section numbers of their own:
+  # they stay whole (flats/config/uncut_documents.yaml).
+  heading: '^[\s�]*(?:OAR\s+)?(?P<n>\d{3}-\d{3}-\d{4}(?=\s*$)|\d{2,3}[A-Z]?\.\d{3}(?=\s+[A-Z]))'
+  # The documents of this layer that are cut: the five rules and four statutes
+  # of FOLLOWUPS 242 batch a; every other file in this folder is named below.
+  uncut: [cws.dc-standards.ch1, cws.dc-standards.ch3, hb.2138.2025, oar.660-046.adopted-2026-08, oar.660-046.exhibit-b-large-cities-model-code.2020-12-09, oar.660-047.draft-v5, ofc.2022.applications-guide, ofc.2025.applications-guide, orsc.2021.significant-changes, orsc.2023.summary-of-amendments, tvfr.2025.residential-guide]
+  # The public.law page opens with the site's menu and breadcrumbs.
+  front: [oar.340-071-0160, oar.660-023-0200, oar.660-046-0010, oar.660-046-0020, oar.660-046-0220]

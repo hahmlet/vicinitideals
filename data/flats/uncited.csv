@@ -1,4 +1,5 @@
 layer,bucket,field,path,line,section,repeats,text
+or,unfielded,,or/660/660-046-0220.txt,56,660-046-0220,1,"For Lots or Parcels greater than or equal to 5,000 square feet: three spaces in total."
 or,unfielded,,or/cws.dc-standards.ch1.txt,126,,1,25%. Break in slope is also commonly referred to as top of ravine in steeply
 or,unfielded,,or/cws.dc-standards.ch1.txt,241,,1,100-year floodplain that are damaged beyond more than 50% of
 or,unfielded,,or/cws.dc-standards.ch1.txt,242,,1,the value or proposed to be improved by more than 50% of their
@@ -107,7 +108,6 @@ or,unfielded,,or/hb.2138.2025.txt,808,,1,"one percent per month, or a portion th
 or,unfielded,,or/hb.2138.2025.txt,1644,,1,to mean income at or below 80 percent of the area median income.
 or,unfielded,,or/hb.2138.2025.txt,1807,,2,(B) At least 75 percent of the floor area applied for is reserved for housing.
 or,unfielded,,or/hb.2138.2025.txt,1812,,2,(B) At least 75 percent of the floor area applied for is reserved for housing; and
-or,unfielded,,or/oar.660-046-0220.txt,76,660-046-0220,1,"For Lots or Parcels greater than or equal to 5,000 square feet: three spaces in total."
 or,unfielded,,or/oar.660-046.adopted-2026-08.txt,222,660-046,1,"(c) Have an average floor area of up to 1,400 square feet ;"
 or,unfielded,,or/oar.660-046.adopted-2026-08.txt,665,660-046,2,"(i) For Lots or Parcels of less than 3,000 square feet: one space in total;"
 or,unfielded,,or/oar.660-046.adopted-2026-08.txt,675,660-046,1,"(iv) For Lots or Parcels greater than or equal to 7,000 square feet: four spaces in total."
@@ -204,19 +204,22 @@ or,unfielded,,or/tvfr.2025.residential-guide.txt,390,2025,1,d. Reduce by 50 feet
 or,unfielded,,or/tvfr.2025.residential-guide.txt,550,2025,1,• The markings shall be spaced at 25’ intervals.
 or,unfielded,,or/tvfr.2025.residential-guide.txt,585,2025,1,"in depth, whichever is greater, extending 1’ behind curb."
 or,unfielded,,or/tvfr.2025.residential-guide.txt,587,2025,1,4. Slope of gutter shall not exceed 5% at sidewalk ramp.
+or,unread,max_units,or/197A/197A.142.txt,23,197A.142,1,����� (A) Creates enough lots or parcels to allow building residential units at 80 percent or more of the maximum net density permitted by the zoning designation of the site; or
+or,unread,max_units,or/660/660-046-0020.txt,11,660-046-0020,1,“Cottage Cluster” means a grouping of no fewer than four detached dwelling units per acre with a footprint of less than 900 square feet each that includes a common courtyard.
+or,unread,max_height_ft,or/660/660-046-0220.txt,41,660-046-0220,1,"Height: A Large City may not apply lower maximum height standards than those applicable to detached single-family dwellings in the same zone, except a maximum height may not be less than 25 feet or tw"
+or,unread,min_frontage_ft,or/660/660-046-0220.txt,100,660-046-0220,1,"Minimum Street Frontage: A Large City is not required to apply a minimum street frontage standard to Townhouses, but if it applies those standards, the minimum street frontage standard must not exceed"
+or,unread,setback_rear_ft,or/660/660-046-0220.txt,108,660-046-0220,1,"Setbacks: A Large City may not require front, side, or rear setbacks to be greater than those applicable to detached single-family structures in the same zone and must allow zero-foot side setbacks fo"
+or,unread,max_height_ft,or/660/660-046-0220.txt,112,660-046-0220,1,"If a Large City requires covered or structured parking for townhouses, the applicable height standards must allow construction of at least three stories."
+or,unread,max_height_ft,or/660/660-046-0220.txt,113,660-046-0220,1,"If a Large City does not require covered or structured parking, the applicable height standards must allow construction of at least two stories."
+or,unread,min_density_du_per_acre,or/660/660-046-0220.txt,153,660-046-0220,1,A Cottage Cluster development must meet a minimum density of at least four units per acre.
+or,unread,max_units,or/660/660-046-0220.txt,157,660-046-0220,1,"Additionally, perimeter setbacks applicable to Cottage Cluster dwelling units may not be greater than ten feet."
+or,unread,max_units,or/660/660-046-0220.txt,161,660-046-0220,1,"Dwelling Unit Size: A Large City may limit the minimum or maximum size of dwelling units in a Cottage Cluster, but must apply a maximum building footprint of less than 900 square feet per dwelling uni"
+or,unread,max_units,or/660/660-046-0220.txt,162,660-046-0220,1,A Large City may exempt up to 200 square feet in the calculation of dwelling unit footprint for an attached garage or carport.
 or,unread,max_units,or/hb.2138.2025.txt,856,,1,[(i)] (A) Creates enough lots or parcels to allow building residential units at 80 percent or more
 or,unread,max_units,or/hb.2138.2025.txt,1626,,1,(a) May not require more than 20 percent of housing units within a multifamily structure to be
 or,unread,max_units,or/hb.2138.2025.txt,1726,,1,(c) At least 50 percent of the residential units included in the development will be sold or rented
 or,unread,max_height_ft,or/hb.2138.2025.txt,1844,,1,allow a structure less than 35 feet in height and the property is located outside the runway “ap-
 or,unread,max_height_ft,or/hb.2138.2025.txt,2082,,1,would only allow a structure less than 35 feet in height and the property is located outside of the
-or,unread,max_units,or/oar.660-046-0020.txt,30,660-046-0020,1,“Cottage Cluster” means a grouping of no fewer than four detached dwelling units per acre with a footprint of less than 900 square feet each that includes a common courtyard. A Medium or Large City ma
-or,unread,max_height_ft,or/oar.660-046-0220.txt,61,660-046-0220,1,"Height: A Large City may not apply lower maximum height standards than those applicable to detached single-family dwellings in the same zone, except a maximum height may not be less than 25 feet or tw"
-or,unread,min_frontage_ft,or/oar.660-046-0220.txt,118,660-046-0220,1,"Minimum Street Frontage: A Large City is not required to apply a minimum street frontage standard to Townhouses, but if it applies those standards, the minimum street frontage standard must not exceed"
-or,unread,setback_rear_ft,or/oar.660-046-0220.txt,124,660-046-0220,1,"Setbacks: A Large City may not require front, side, or rear setbacks to be greater than those applicable to detached single-family structures in the same zone and must allow zero-foot side setbacks fo"
-or,unread,max_height_ft,or/oar.660-046-0220.txt,127,660-046-0220,1,Height: A Large City may not apply lower maximum height standards than those applicable to detached single-family dwellings in the same zone. If a Large City requires covered or structured parking for
-or,unread,max_density_du_per_acre,or/oar.660-046-0220.txt,163,660-046-0220,1,Density: A Large City may not apply density maximums to the development of Cottage Clusters. A Cottage Cluster development must meet a minimum density of at least four units per acre.
-or,unread,max_units,or/oar.660-046-0220.txt,166,660-046-0220,1,"Setbacks: A Large City may not require perimeter setbacks to be greater than those applicable to detached single-family dwellings in the same zone. Additionally, perimeter setbacks applicable to Cotta"
-or,unread,max_units,or/oar.660-046-0220.txt,169,660-046-0220,1,"Dwelling Unit Size: A Large City may limit the minimum or maximum size of dwelling units in a Cottage Cluster, but must apply a maximum building footprint of less than 900 square feet per dwelling uni"
 or,unread,max_height_ft,or/oar.660-046.adopted-2026-08.txt,662,660-046,1,feet or two stories.
 or,unread,setback_side_ft,or/oar.660-046.adopted-2026-08.txt,711,660-046,1,applicable to detached single- unit structures in the same zone and must allow zero- foot side setbacks
 or,unread,max_height_ft,or/oar.660-046.adopted-2026-08.txt,717,660-046,1,must allow construction of at least two stories.
@@ -261,7 +264,6 @@ or,unread,max_height_ft,or/ofc.2022.applications-guide.txt,175,,1,AERIAL FIRE AP
 or,unread,max_height_ft,or/ofc.2022.applications-guide.txt,413,,1,3. Any building more than five stories in height.
 or,unread,max_height_ft,or/ofc.2025.applications-guide.txt,179,,1,AERIAL FIRE APPARATUS ROAD WIDTH: Buildings more than 30 feet in height shall have fire apparatus access
 or,unread,max_height_ft,or/ofc.2025.applications-guide.txt,428,,1,3. Any building more than five stories in height.
-or,unread,max_units,or/ors.197a.140-146.txt,41,,1,����� (A) Creates enough lots or parcels to allow building residential units at 80 percent or more of the maximum net density permitted by the zoning designation of the site; or
 or,unread,max_height_ft,or/orsc.2023.summary-of-amendments.txt,123,,1,of the guard and have a height of not less than 3 feet (914
 or,unread,max_height_ft,or/tvfr.2025.residential-guide.txt,249,2025,1,surface that exceeds 30 feet in height shall be provided with a fire apparatus access road constructed for use by aerial
 or/clackamas/_unincorporated,unfielded,,or/clackamas/_unincorporated/1005/1005.05.txt,32,1005.05,1,5 Construct a minimum of 75 percent of walkway area of porous pavement.
@@ -10063,101 +10065,99 @@ or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/9/9.11
 or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/9/9.115.txt,10,9.115,1,Up to thirty-five percent (35%) of required parking spaces may be compact spaces.
 or/multnomah/troutdale,unread,parking_min_per_unit,or/multnomah/troutdale/9/9.115.txt,13,9.115,1,"4. For parallel parking, the length of the parking space shall be increased to twenty-two (22) feet."
 or/multnomah/troutdale,unread,max_height_ft,or/multnomah/troutdale/9/9.120.txt,11,9.120,1,B. The required loading area shall not be less than ten (10) feet in width by twenty-five (25) feet in length and shall have an unobstructed height of fourteen (14) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210.375.txt,72,210.375,1,i. A roof dormer a minimum of four (4) feet in width.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210.375.txt,76,210.375,1,iii. A bay window that extends from the façade a minimum of three (3) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210.375.txt,78,210.375,1,iv. An entryway that is recessed a minimum of three (3) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210.375.txt,80,210.375,1,v. A covered entryway with a minimum depth of four (4) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210.375.txt,82,210.375,1,vi. An open porch with a minimum of thirty-six (36) square feet in area.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.320.txt,82,220.320,1,"5 16,500 sq ft 60 ft 100 ft 35 ft 20 ft 5 ft or 10 ft 15 ft 45% 25%/L1"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.320.txt,83,220.320,1,"6 19,000 sq ft 60 ft 100 ft 35 ft 20 ft 5 ft or 10 ft 15 ft 45% 25%/L1"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.320.txt,89,220.320,1,"(2)Percent site area. See Section 330, Landscaping and Screening, for landscape standards."
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.355.txt,72,220.355,1,i. A roof dormer a minimum of four (4) feet in width.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.355.txt,76,220.355,1,iii. A bay window that extends from the façade a minimum of three (3) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.355.txt,78,220.355,1,iv. An entryway that is recessed a minimum of three (3) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.355.txt,80,220.355,1,v. A covered entryway with a minimum depth of four (4) feet.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220.355.txt,82,220.355,1,vi. An open porch with a minimum of thirty-six (36) square feet in area.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,140,230.390,1,• The bottom of the weather protection structure must be at least 9 feet above grade.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,149,230.390,1,• The utilities are set back at least 20 feet from all street lot lines.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,179,230.390,1,• The fixtures must be spaced a maximum of 30 feet apart;
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,221,230.390,1,• The mural is at least 60 square feet in area; and
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,231,230.390,1,• A feature area of at least 25 square feet that contains water year-round; and
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230.390.txt,264,230.390,1,• Wood from well-managed forests having a “FSC 100%” certification.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,101,235.440,6,60%
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,103,235.440,1,40%
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,121,235.440,4,"Vertical distance from ground: minimum 18 inches, maximum 3 feet OR"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,122,235.440,4,"Horizontal distance from build-to line: minimum 3 feet, maximum 15 feet"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,130,235.440,1,"Shall face street; 20% transparent, minimum"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.440.txt,141,235.440,1,50%
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235.455.txt,74,235.455,1,•At least ten (10) percent of the plaza area must be landscaped.
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/240.200.txt,72,240.200,1,"2. Within 1,000 feet of the real property comprising a:"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/240.200.txt,78,240.200,1,"4. Within 1,000 feet of another marijuana facility."
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,102,350.045,1,"Retail Sales & Service Restaurants, bars 8 per 1000 sq.ft. GLA"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,103,350.045,1,"Retail Sales & Service Sports clubs, Recreation facilities 4.3 per 1000 sq. ft. GLA"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,104,350.045,1,Retail Sales & Service Drive-thru restaurants 9.9 per 1000 sq.ft. GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,106,350.045,1,Retail Sales & Service Theaters 1 per 4 seats or 1 per 6 feet of bench area
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,107,350.045,1,Office 1 per 400 sq.ft. GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,108,350.045,1,Quick Vehicle Servicing 1 per 500 sq.ft. GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,109,350.045,1,Vehicle Repair 1 per 750 sq.ft. GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,111,350.045,1,Commercial Recreation 4.3 per 1000 sq.ft. of GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,114,350.045,1,Manufacturing & Production 1 per 625 sq.ft. GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,116,350.045,1,"Wholesale Sales, Industrial Service 1 per 750 sq.ft. of GLA"
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,120,350.045,1,Community Service 1 per 400 sq.ft. of floor area or per CU review
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,124,350.045,1,Medical Center 1 per 300 sq.ft. of floor area or per CU review
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,126,350.045,1,Daycare 1 per 300 sq.ft. of GLA
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.045.required-spaces.txt,142,350.045,1,iii.The space must be a minimum of twenty-two (22) feet long; and
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,100,350.065,1,0° (Parallel) Compact 7 ft 19 ft 6 in 12 ft 24 ft 7 ft 6 in
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,101,350.065,1,0° (Parallel) Disabled 13 ft 22 ft 6 in 12 ft 24 ft 8 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,102,350.065,1,30° Standard 9 ft 18 ft 12 ft 24 ft 17 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,103,350.065,1,30° Compact 7 ft 6 in 15 ft 12 ft 24 ft 14 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,104,350.065,1,30° Disabled 13 ft 18 ft 12 ft 24 ft 17 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,105,350.065,1,45° Standard 9 ft 12 ft 6 in 12 ft 24 ft 19 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,106,350.065,1,45° Compact 7 ft 6 in 10 ft 6 in 12 ft 24 ft 16 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,107,350.065,1,45° Disabled 13 ft 12 ft 6 in 12 ft 24 ft 19 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,108,350.065,1,60° Standard 9 ft 10 ft 6 in 12 ft 24 ft 20 ft
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,109,350.065,1,60° Compact 7 ft 6 in 8 ft 6 in 12 ft 24 ft 16 ft 6 in
-or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350.065.all-other-uses.txt,113,350.065,1,90° Disabled 13 ft 9 ft 12 ft 24 ft 19 ft
-or/multnomah/wood-village,unread,setback_front_ft,or/multnomah/wood-village/210.330.txt,66,210.330,1,"(1) Minor Projections Allowed. Minor features of a building such as eaves, chimney, open fire escapes, bay windows up to 12 feet in length, uncovered stairways and wheelchair ramps, uncovered decks or"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/210.340.txt,64,210.340,1,"(1) Projections allowed. Projections extending vertically from permitted buildings and uses such as skylights, chimneys, small-scale residential energy equipment, and radio and television aerials may "
-or/multnomah/wood-village,unread,setback_side_ft,or/multnomah/wood-village/220.320.txt,87,220.320,1,"(1)For multifamily structures on sites which abut MR, C or M zones the minimum side setback shall be five (5) feet. For multi-unit structures on sites which abut LR zones the minimum side setback shal"
-or/multnomah/wood-village,unread,setback_front_ft,or/multnomah/wood-village/220.330.txt,64,220.330,1,"(1) Minor Projections Allowed. Minor features of a building such as eaves, chimney, open fire escapes, bay windows up to 12 feet in length, uncovered stairways and wheelchair ramps, uncovered decks or"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/220.340.txt,64,220.340,1,"(1) Projections allowed. Projections extending vertically for permitted buildings and uses such as skylights, steeples, flagpoles, chimneys, small-scale residential energy equipment, and radio and tel"
-or/multnomah/wood-village,unread,min_frontage_ft,or/multnomah/wood-village/230.310.txt,80,230.310,1,– Street frontage(4) 3 – 10 feet
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,60,230.335,1,A. Minimum Height. There is a minimum height of eighteen (18) feet or one and one-half (1.5) stories for all new buildings on Halsey Street.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,66,230.335,1,(1) Adjacent to Residential Zone. The following step-down height limits apply within twenty-five (25) feet of sites zoned residential. Sites with property lines that abut residential zones for less th
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,68,230.335,1,(a) On the portion of the site within twenty-five (25) feet of a site zoned LR7.5 the step-down height limit is thirty-five (35) feet. See Figure 230-4.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,70,230.335,1,"(b) On the portion of the site within twenty-five (25) feet of a site zoned MR2, the step-down height limit is forty-five (45) feet. See Figure 230-4."
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,72,230.335,1,(2) Across a Local Street or Alley From a Residential Zone. On the portion of the site within fifteen (15) feet of a lot line that is across a local street or alley from any of the zones listed in sub
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.335.txt,76,230.335,1,"(1) Projections Allowed. Projections extending vertically for permitted buildings and uses, such as skylights, steeples, flagpoles, chimneys, and radio and television aerials, may be erected above the"
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230.390.txt,119,230.390,1,Ground Floor Windows – Nonresidential Uses. The following standards apply to the portions of a ground floor wall of a street-facing façade that are 20 feet or closer to a street lot line or a publicly
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230.390.txt,125,230.390,1,Ground Floor Design – Residential Uses. The ground floor wall area of street-facing façades of dwelling units that are 20 feet or closer to a street lot line must meet at least one of the following st
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230.390.txt,131,230.390,1,o The portions of the building with residential dwelling units on the ground floor must be set back at least 5 feet from the street lot line. The setback must be landscaped to the L1 standard and/or h
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230.390.txt,132,230.390,2,o Windows must cover at least 25 percent of the ground level wall area of the portion of the building with residential dwelling units on the ground floor.
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230.390.txt,134,230.390,1,o The portion of the building with residential dwelling units on the ground floor must have the finished floor of each residential unit at least 2 feet above the grade of the closest adjoining sidewal
-or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230.390.txt,206,230.390,1,Outdoor Recreation Area. Provide at least 800 square feet of outdoor common area with a minimum dimension of 20 feet by 20 feet. The outdoor area must meet one of the following:
-or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230.390.txt,207,230.390,1,"• The outdoor area is hard-surfaced, or surfaced with lawn, decking, or sport court paving which allows the area to be used for active or passive recreational use. The outdoor area includes at least 4"
-or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230.390.txt,208,230.390,1,• The entire outdoor area is a community garden with the area divided into individual raised garden beds. The beds are raised at least 12 inches above grade and can each be between 12 and 50 square fe
-or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230.390.txt,209,230.390,1,• The entire outdoor area is a children’s play area that includes a play structure at least 100 square feet in area and manufactured to the American Society for Testing and Materials (ASTM) standards 
-or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230.390.txt,210,230.390,1,Up to 20 percent of the outdoor area may be landscaped to the L1 standard.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230.390.txt,213,230.390,1,"Additional Ground Floor Height. For ground floor commercial space in new buildings, the distance from the finished floor to the bottom of the ceiling structure above must be at least 15 feet. For grou"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235.330.txt,64,235.330,1,"(1) Projections Allowed. Projections extending vertically for permitted buildings and uses, such as skylights, steeples, flagpoles, chimneys, and radio and television aerials, may be erected above the"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235.440.txt,76,235.440,1,•Buildings eighteen (18) feet or less in height must have a cornice at least twelve (12) inches high.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235.440.txt,78,235.440,1,•Buildings greater than eighteen (18) feet and less than thirty (30) feet in height must have a cornice at least eighteen (18) inches high.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235.440.txt,80,235.440,1,•Buildings thirty (30) feet or greater in height must have a cornice at least twenty-four (24) inches high.
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235.440.txt,88,235.440,1,(3) The equipment is set back from the street-facing perimeters of the building four (4) feet for each foot of height of the equipment; or
-or/multnomah/wood-village,unread,min_frontage_ft,or/multnomah/wood-village/235.450.txt,76,235.450,1,"(3) Primary Street Frontage Wraps the Corner. On corner sites, the building shall meet the required building frontage on the primary street. On the secondary street the same frontage requirement shall"
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.030.general-regulations.txt,68,350.030,1,E. Proximity of Parking to Use. Required parking spaces for residential uses must be located on the site of the use. Required parking spaces for nonresidential uses must be located on the site of the 
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.045.required-spaces.txt,68,350.045,1,5. Joint Use Parking. Joint use of required parking spaces may occur where two or more uses on the same or separate sites are able to share the same parking spaces because their parking demands occur 
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.055.one-and-two-unit.txt,64,350.055,1,C. Parking Space Sizes. The minimum size of a required parking space is 9 feet by 19 feet. The minimum driveway width on private property is 9 feet for residential uses.
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.065.all-other-uses.txt,91,350.065,1,(b) At least 50% of required parking spaces must comply with the minimum dimensions for standard spaces.
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.065.all-other-uses.txt,95,350.065,1,(4) Landscape Instead of Paving. A portion of a standard parking space may be landscaped instead of paved. The landscaped area may be up to 2 feet of the front of the space as measured from a line par
-or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350.065.all-other-uses.txt,125,350.065,1,"(b) Option 2. One tree must be provided for every four parking spaces. If surrounded by cement, the tree planting area must have a minimum dimension of 4 ft. If surrounded by asphalt, the tree plantin"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/410.030.txt,64,410.030,1,"E. Conical Surface. Extends one foot upward for each 20 feet outward (20:1) for 4,000 feet beginning at the edge of the horizontal surface (5,000 feet from the center of each end of the Primary Surfac"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/410.030.txt,74,410.030,1,"J. Transitional Zones. Extend one foot upward for each seven feet outward (7:1) beginning on each side of the Primary Surface which point is the same elevation as the runway surface, and from the side"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/720.030.definitions.txt,182,720.030,1,"- Roofed porches, exterior balconies, or other similar areas, unless they are enclosed by walls that are more than 42 inches in height, for 50 percent or more of their perimeter."
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/720.030.definitions.txt,354,720.030,1,"COTTAGE HOUSING. A grouping of no fewer than four (4) detached dwelling units per acre, each with a footprint of less than nine hundred (900) square feet, that includes a common courtyard. Individual "
-or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/730.020.txt,60,730.020,1,"B. Maximum Limits. When a regulation is expressed in terms of maximum limits, any fractional result will be rounded down to the next lower number. For example, if a maximum limit of one dwelling unit "
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/730.050.txt,74,730.050,1,"(2) Measuring height of decks. Deck height is determined by measuring from the ground to the top of the floor of the deck if there is no rail or if the rail walls are more than 50 percent open, and fr"
-or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/730.130.txt,56,730.130,1,"No signs, structures or vegetation in excess of three (3) feet in height shall be placed in “vision clearance areas”, as shown below. The minimum vision clearance area may be increased by the Public W"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210/210.375.txt,18,210.375,1,i. A roof dormer a minimum of four (4) feet in width.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210/210.375.txt,22,210.375,1,iii. A bay window that extends from the façade a minimum of three (3) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210/210.375.txt,24,210.375,1,iv. An entryway that is recessed a minimum of three (3) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210/210.375.txt,26,210.375,1,v. A covered entryway with a minimum depth of four (4) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/210/210.375.txt,28,210.375,1,vi. An open porch with a minimum of thirty-six (36) square feet in area.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.320.txt,34,220.320,1,"5 16,500 sq ft 60 ft 100 ft 35 ft 20 ft 5 ft or 10 ft 15 ft 45% 25%/L1"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.320.txt,35,220.320,1,"6 19,000 sq ft 60 ft 100 ft 35 ft 20 ft 5 ft or 10 ft 15 ft 45% 25%/L1"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.320.txt,42,220.320,1,(2)Percent site area.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.355.txt,18,220.355,1,i. A roof dormer a minimum of four (4) feet in width.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.355.txt,22,220.355,1,iii. A bay window that extends from the façade a minimum of three (3) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.355.txt,24,220.355,1,iv. An entryway that is recessed a minimum of three (3) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.355.txt,26,220.355,1,v. A covered entryway with a minimum depth of four (4) feet.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/220/220.355.txt,28,220.355,1,vi. An open porch with a minimum of thirty-six (36) square feet in area.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,108,230.390,1,• The bottom of the weather protection structure must be at least 9 feet above grade.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,117,230.390,1,• The utilities are set back at least 20 feet from all street lot lines.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,158,230.390,1,• The fixtures must be spaced a maximum of 30 feet apart;
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,217,230.390,1,• The mural is at least 60 square feet in area; and
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,231,230.390,1,• A feature area of at least 25 square feet that contains water year-round; and
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/230/230.390.txt,273,230.390,1,• Wood from well-managed forests having a “FSC 100%” certification.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,56,235.440,6,60%
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,58,235.440,1,40%
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,76,235.440,4,"Vertical distance from ground: minimum 18 inches, maximum 3 feet OR"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,77,235.440,4,"Horizontal distance from build-to line: minimum 3 feet, maximum 15 feet"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,85,235.440,1,"Shall face street; 20% transparent, minimum"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.440.txt,96,235.440,1,50%
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/235/235.455.txt,24,235.455,1,•At least ten (10) percent of the plaza area must be landscaped.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/240/240.200.txt,27,240.200,1,"2. Within 1,000 feet of the real property comprising a:"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/240/240.200.txt,33,240.200,1,"4. Within 1,000 feet of another marijuana facility."
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,55,350.045,1,"Retail Sales & Service Restaurants, bars 8 per 1000 sq.ft."
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,57,350.045,1,"Retail Sales & Service Sports clubs, Recreation facilities 4.3 per 1000 sq. ft. GLA"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,58,350.045,1,Retail Sales & Service Drive-thru restaurants 9.9 per 1000 sq.ft.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,61,350.045,1,Retail Sales & Service Theaters 1 per 4 seats or 1 per 6 feet of bench area
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,62,350.045,1,Office 1 per 400 sq.ft.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,64,350.045,1,Quick Vehicle Servicing 1 per 500 sq.ft.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,66,350.045,1,Vehicle Repair 1 per 750 sq.ft.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,69,350.045,1,Commercial Recreation 4.3 per 1000 sq.ft. of GLA
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,72,350.045,1,Manufacturing & Production 1 per 625 sq.ft.
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,76,350.045,1,"Wholesale Sales, Industrial Service 1 per 750 sq.ft. of GLA"
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,80,350.045,1,Community Service 1 per 400 sq.ft. of floor area or per CU review
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,84,350.045,1,Medical Center 1 per 300 sq.ft. of floor area or per CU review
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,86,350.045,1,Daycare 1 per 300 sq.ft. of GLA
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.045.txt,103,350.045,1,iii.The space must be a minimum of twenty-two (22) feet long; and
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,57,350.065,1,0° (Parallel) Compact 7 ft 19 ft 6 in 12 ft 24 ft 7 ft 6 in
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,58,350.065,1,0° (Parallel) Disabled 13 ft 22 ft 6 in 12 ft 24 ft 8 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,59,350.065,1,30° Standard 9 ft 18 ft 12 ft 24 ft 17 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,60,350.065,1,30° Compact 7 ft 6 in 15 ft 12 ft 24 ft 14 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,61,350.065,1,30° Disabled 13 ft 18 ft 12 ft 24 ft 17 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,62,350.065,1,45° Standard 9 ft 12 ft 6 in 12 ft 24 ft 19 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,63,350.065,1,45° Compact 7 ft 6 in 10 ft 6 in 12 ft 24 ft 16 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,64,350.065,1,45° Disabled 13 ft 12 ft 6 in 12 ft 24 ft 19 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,65,350.065,1,60° Standard 9 ft 10 ft 6 in 12 ft 24 ft 20 ft
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,66,350.065,1,60° Compact 7 ft 6 in 8 ft 6 in 12 ft 24 ft 16 ft 6 in
+or/multnomah/wood-village,unfielded,,or/multnomah/wood-village/350/350.065.txt,70,350.065,1,90° Disabled 13 ft 9 ft 12 ft 24 ft 19 ft
+or/multnomah/wood-village,unread,setback_rear_ft,or/multnomah/wood-village/210/210.320.txt,36,210.320,1,(3)For cottage housing the rear setback and street side setback is ten (10) feet.
+or/multnomah/wood-village,unread,setback_front_ft,or/multnomah/wood-village/210/210.330.txt,14,210.330,1,"(1) Minor Projections Allowed. Minor features of a building such as eaves, chimney, open fire escapes, bay windows up to 12 feet in length, uncovered stairways and wheelchair ramps, uncovered decks or"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/210/210.340.txt,12,210.340,1,Such structures shall not project more than 5 feet above the maximum permitted height.
+or/multnomah/wood-village,unread,setback_side_ft,or/multnomah/wood-village/220/220.320.txt,39,220.320,1,"(1)For multifamily structures on sites which abut MR, C or M zones the minimum side setback shall be five (5) feet."
+or/multnomah/wood-village,unread,setback_side_ft,or/multnomah/wood-village/220/220.320.txt,40,220.320,1,For multi-unit structures on sites which abut LR zones the minimum side setback shall be ten (10) feet.
+or/multnomah/wood-village,unread,setback_front_ft,or/multnomah/wood-village/220/220.330.txt,12,220.330,1,"(1) Minor Projections Allowed. Minor features of a building such as eaves, chimney, open fire escapes, bay windows up to 12 feet in length, uncovered stairways and wheelchair ramps, uncovered decks or"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/220/220.340.txt,12,220.340,1,Such structures shall not project more than 5 feet above the maximum permitted height.
+or/multnomah/wood-village,unread,min_frontage_ft,or/multnomah/wood-village/230/230.310.txt,28,230.310,1,– Street frontage(4) 3 – 10 feet
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,6,230.335,1,There is a minimum height of eighteen (18) feet or one and one-half (1.5) stories for all new buildings on Halsey Street.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,15,230.335,1,(1) Adjacent to Residential Zone. The following step-down height limits apply within twenty-five (25) feet of sites zoned residential.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,18,230.335,1,(a) On the portion of the site within twenty-five (25) feet of a site zoned LR7.5 the step-down height limit is thirty-five (35) feet.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,21,230.335,1,"(b) On the portion of the site within twenty-five (25) feet of a site zoned MR2, the step-down height limit is forty-five (45) feet."
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,25,230.335,1,"On the portion of the site within fifteen (15) feet of a lot line that is across a local street or alley from any of the zones listed in subsection (C)(1) of this section, the step-down height limit i"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.335.txt,30,230.335,1,Such structures shall not project more than five (5) feet above the maximum permitted height.
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,82,230.390,1,The following standards apply to the portions of a ground floor wall of a street-facing façade that are 20 feet or closer to a street lot line or a publicly accessible plaza and that is not the wall o
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,91,230.390,1,The ground floor wall area of street-facing façades of dwelling units that are 20 feet or closer to a street lot line must meet at least one of the following standards:
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,98,230.390,1,o The portions of the building with residential dwelling units on the ground floor must be set back at least 5 feet from the street lot line.
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,99,230.390,1,The setback must be landscaped to the L1 standard and/or hard-surfaced for use by pedestrians; and o Windows must cover at least 25 percent of the ground level wall area of the portion of the building
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,101,230.390,1,o The portion of the building with residential dwelling units on the ground floor must have the finished floor of each residential unit at least 2 feet above the grade of the closest adjoining sidewal
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/230/230.390.txt,102,230.390,1,o Windows must cover at least 25 percent of the ground level wall area of the portion of the building with residential dwelling units on the ground floor.
+or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230/230.390.txt,197,230.390,1,The outdoor area includes at least 4 linear feet of seating per 100 square feet of area;
+or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230/230.390.txt,201,230.390,1,• The entire outdoor area is a children’s play area that includes a play structure at least 100 square feet in area and manufactured to the American Society for Testing and Materials (ASTM) standards 
+or/multnomah/wood-village,unread,open_space_min_pct,or/multnomah/wood-village/230/230.390.txt,203,230.390,1,Up to 20 percent of the outdoor area may be landscaped to the L1 standard.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.390.txt,206,230.390,1,"Additional Ground Floor Height. For ground floor commercial space in new buildings, the distance from the finished floor to the bottom of the ceiling structure above must be at least 15 feet."
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/230/230.390.txt,207,230.390,1,"For ground floor area associated with a residential use, the height is 12 feet."
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235/235.330.txt,11,235.330,1,Such structures shall not project more than five (5) feet above the maximum permitted height.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235/235.440.txt,30,235.440,1,•Buildings eighteen (18) feet or less in height must have a cornice at least twelve (12) inches high.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235/235.440.txt,32,235.440,1,•Buildings greater than eighteen (18) feet and less than thirty (30) feet in height must have a cornice at least eighteen (18) inches high.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235/235.440.txt,34,235.440,1,•Buildings thirty (30) feet or greater in height must have a cornice at least twenty-four (24) inches high.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/235/235.440.txt,43,235.440,1,(3) The equipment is set back from the street-facing perimeters of the building four (4) feet for each foot of height of the equipment; or
+or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350/350.030.txt,24,350.030,1,Required parking spaces for nonresidential uses must be located on the site of the use or in parking areas whose closest point is within 250 feet of the site.
+or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350/350.055.txt,16,350.055,1,The minimum size of a required parking space is 9 feet by 19 feet.
+or/multnomah/wood-village,unread,parking_min_per_unit,or/multnomah/wood-village/350/350.065.txt,45,350.065,1,(b) At least 50% of required parking spaces must comply with the minimum dimensions for standard spaces.
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/410/410.030.txt,20,410.030,1,"Extends one foot upward for each 20 feet outward (20:1) for 4,000 feet beginning at the edge of the horizontal surface (5,000 feet from the center of each end of the Primary Surface of each visual and"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/410/410.030.txt,38,410.030,1,"Extend one foot upward for each seven feet outward (7:1) beginning on each side of the Primary Surface which point is the same elevation as the runway surface, and from the sides of the approach surfa"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/720/720.030.txt,178,720.030,1,"- Roofed porches, exterior balconies, or other similar areas, unless they are enclosed by walls that are more than 42 inches in height, for 50 percent or more of their perimeter."
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/720/720.030.txt,414,720.030,1,"COTTAGE HOUSING. A grouping of no fewer than four (4) detached dwelling units per acre, each with a footprint of less than nine hundred (900) square feet, that includes a common courtyard."
+or/multnomah/wood-village,unread,max_units,or/multnomah/wood-village/730/730.020.txt,13,730.020,1,"For example, if a maximum limit of one dwelling unit for every 8,000 square feet is applied to an 18,000 square foot site, the resulting fraction of 2.25 is rounded down to 2 allowed dwelling units."
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/730/730.050.txt,42,730.050,1,"Deck height is determined by measuring from the ground to the top of the floor of the deck if there is no rail or if the rail walls are more than 50 percent open, and from the ground to the top of the"
+or/multnomah/wood-village,unread,max_height_ft,or/multnomah/wood-village/730/730.130.txt,5,730.130,1,"No signs, structures or vegetation in excess of three (3) feet in height shall be placed in “vision clearance areas”, as shown below."
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/302/302-2.txt,8,302-2,1,"(1) Does not exceed 16,500 square feet in buildable area (buildable area excludes unbuildable land categories listed in Section 300 -3.1)"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/302/302-2.txt,12,302-2,2,(i) Local street: 25 feet to centerline;
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/302/302-2.txt,13,302-2,2,(ii) Neighborhood route: 30 feet to centerline;

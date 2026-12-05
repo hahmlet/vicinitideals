@@ -263,3 +263,21 @@ def test_an_ordinance_history_abbreviation_does_not_end_a_sentence() -> None:
         assert clean([printed]).lines == (printed,), printed
     got = clean(["Quiet hours start at ten p.m. No business shall open before seven a.m."])
     assert len(got.lines) == 2
+
+
+def test_a_column_header_keeps_its_margin_when_asked() -> None:
+    """Wood Village (2026-12-05): a table's column header is printed indented
+    over its value columns. ``indent`` keeps that margin; prose and the
+    letters are untouched, and the proof still holds."""
+    lines = [
+        "Table 210-2. Housing Types Allowed",
+        "                                           LR12  LR7.5",
+        "Detached House                             Y     Y",
+    ]
+    got = clean(lines, margin=False, indent=True)
+    assert got.lines[1] == "                                           LR12  LR7.5"
+    assert got.lines[0] == lines[0] and got.lines[2] == lines[2]
+    _same(lines, got)
+    assert align(lines, got.lines) == ((1,), (2,), (3,))
+    # off by default: every other city's text is cut as before
+    assert clean(lines, margin=False).lines[1] == "LR12  LR7.5"

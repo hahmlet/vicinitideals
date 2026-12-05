@@ -1,0 +1,10 @@
+730.100 Measuring Areas with Squares of Specified Dimensions.
+
+This section is included in your selections.
+
+Required areas (for example, required outdoor areas in residential zones) must be of a sufficient size and configuration so that a square measuring x by x can be placed totally within the required area.
+The dimensions of the square are stated in the base zone and additional regulations sections.
+See Figure 730-15.
+
+Figure 730-15. Using Squares with Specified Dimensions
+

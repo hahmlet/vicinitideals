@@ -1,0 +1,443 @@
+{
+  "readable": "readable/4",
+  "documents": {
+    "210.310.txt": {
+      "sha256": "d92bfc206b452f9545c008f90eb429c1697d7ca959d0a05e4a68731b923f9e9c",
+      "sections": [
+        ["210.310", 56, 80, "210/210.310.txt", "1a7be0a3fe010fab0273fc94c84a7fe5a5df4a81eaa4e8146201f6aeeade4f18", []]
+      ]
+    },
+    "210.320.txt": {
+      "sha256": "50abe48121fb5b23411d00e5006c7c74157ce0d838b9d93950900d90becd8234",
+      "sections": [
+        ["210.320", 56, 89, "210/210.320.txt", "73d8f6a2b3a35b6c27588a8844ae73a7b942ede0f6bfd91bd710c0911760f22a", []]
+      ]
+    },
+    "210.330.txt": {
+      "sha256": "f463718f2bcfa21fd75516ce3f65c36a062950978cd27d99e5edc2fe74d36af0",
+      "sections": [
+        ["210.330", 56, 75, "210/210.330.txt", "81982e3bda17c9e1f05d19626c61e7b7f4b574c23bd2fd13c3c4fda6ed2597d1", []]
+      ]
+    },
+    "210.340.txt": {
+      "sha256": "700aa4ba19d785beba908534460e39d3bb62936bacd747ac6222768e16b5a812",
+      "sections": [
+        ["210.340", 56, 67, "210/210.340.txt", "bc05da6475e11b050111e30a76dcabff348210d07b8e0df66b14aa27f0286407", []]
+      ]
+    },
+    "210.350.txt": {
+      "sha256": "d83e85799134dae54534dc7d4dbc88d903eb5e8bd53e9e2f7995ff39193b382c",
+      "sections": [
+        ["210.350", 56, 63, "210/210.350.txt", "84699edcb48b0ab1130c12dac578c12d56a23eeafba39dba2e42247a52e26fe2", []]
+      ]
+    },
+    "210.375.txt": {
+      "sha256": "7668d6755c9f4834c60151cc0adf786589231c52e096cf9b778365cbc6812e17",
+      "sections": [
+        ["210.375", 56, 99, "210/210.375.txt", "c1312a06392bbc769db9b08c17199ee3ebc4dc7c860ec81b53d910e91fa4bea1", []]
+      ]
+    },
+    "220.310.txt": {
+      "sha256": "8c8a6e4e6db83c80f8245e9a9443baa4bc8ca69a59e96b7b472f1455c3776307",
+      "sections": [
+        ["220.310", 56, 79, "220/220.310.txt", "f82796abbd7ffbfa57942ed87b1feade3e030e8c7196f540ff23e30bab167895", []]
+      ]
+    },
+    "220.320.txt": {
+      "sha256": "3f6631d4cc1dd07837049e103af701d91c58ee5ac3ca4c74fb53317f112e2627",
+      "sections": [
+        ["220.320", 56, 94, "220/220.320.txt", "580a756acbf3e91018ea8b9cb136d8f8259c3d51ca3792d2ba90b1a0cfe813b2", []]
+      ]
+    },
+    "220.330.txt": {
+      "sha256": "7293ac6e777f10ac8efaf48c291106b6f455572988d3afa1708856da933839f7",
+      "sections": [
+        ["220.330", 56, 73, "220/220.330.txt", "e3a21819829249a1faafc8144f7a9e1256eb3d6a31cbb09eb42e6d81a808fab4", []]
+      ]
+    },
+    "220.340.txt": {
+      "sha256": "ed7e66f95a5a126954a00473563a5aa3a4728eee0397a8045a1925c9b74af5f0",
+      "sections": [
+        ["220.340", 56, 67, "220/220.340.txt", "b4652b38d359c10f133fe2a2658a34d481534193d6a47315894c1b3c754bc57e", []]
+      ]
+    },
+    "220.350.txt": {
+      "sha256": "3f1db239178b1f050781503883addc3c07df5ea80834c94f1db7a0864db805de",
+      "sections": [
+        ["220.350", 56, 63, "220/220.350.txt", "fbb6c2e02c0e2aa2de39559ef3eb61bb1cebc91c84186cff785f8499f21d5bb4", []]
+      ]
+    },
+    "220.355.txt": {
+      "sha256": "e5ba2de07ab8db4004c7d79e1572d5d474e704071eeed7f2576e743dad7b4ca1",
+      "sections": [
+        ["220.355", 56, 99, "220/220.355.txt", "c379048120ae44702c8a118df26ed4ac6f49247e9d7ee04180e0043412b0ec8f", []]
+      ]
+    },
+    "230.200.txt": {
+      "sha256": "7aa61a7b757735ca54c977f921efca90b346985a4ad0b6a941466bafda90900c",
+      "sections": [
+        ["230.200", 56, 121, "230/230.200.txt", "95b000f5e7e596cc4d4e0530d391662675e63dff7e2c9c119ce9e99dda1ca7c0", []]
+      ]
+    },
+    "230.310.txt": {
+      "sha256": "49202095e232beba87103b2ef749da2637137ef5d3f7a34710d7a92647452241",
+      "sections": [
+        ["230.310", 56, 95, "230/230.310.txt", "fc7e4240b082a023b2107b496c2da7a21e2d1e4c757e0144c435dcf11a07bb5a", []]
+      ]
+    },
+    "230.315.txt": {
+      "sha256": "1c4e86fa1780a31019c15d534e90a61bf509f68ac453d75abdd6869bbc780556",
+      "sections": [
+        ["230.315", 56, 107, "230/230.315.txt", "ab266520b623d60a4f7752fe048bde208b98d12502b8d23309f6e99aea9d68c0", []]
+      ]
+    },
+    "230.330.txt": {
+      "sha256": "6b0e196b05972d14a36890b465b0e86aef23157fe9a76c2a21c4885b6e24309a",
+      "sections": [
+        ["230.330", 56, 109, "230/230.330.txt", "6f4ca7f928024c13d77c394ec059d00ae3fc8bbe9c0a59fe73a04ab4aa1487cc", []]
+      ]
+    },
+    "230.335.txt": {
+      "sha256": "8cd3ebe38cea77062412585df2d2dee032dbe02b99d3b5a91f5c9944677b38d5",
+      "sections": [
+        ["230.335", 56, 91, "230/230.335.txt", "f7bac27e66bc2819280d76e02f42bbf21c7f802d05bf98843a7a2465b62a011f", []]
+      ]
+    },
+    "230.390.txt": {
+      "sha256": "c3907086a6cd2b79b1998ce138f71cb264b63d49d63421c1fe7f49d1cc10e1a3",
+      "sections": [
+        ["230.390", 56, 271, "230/230.390.txt", "f299521fb9cefa3875fa88fb96afaf8a551b09af93e8973adfe7fd173ca5801f", []]
+      ]
+    },
+    "235.200.txt": {
+      "sha256": "5cdc891c93bc158e9c1bc894fb99fe56ae7ed85dbb9efec3bdb2052457516dec",
+      "sections": [
+        ["235.200", 56, 120, "235/235.200.txt", "47680acb6d89fb04ae0d984c855a101152414768acb4449128ab04fc6001c522", []]
+      ]
+    },
+    "235.300.txt": {
+      "sha256": "bdc8c00521e30eaec5da78e525a9bb85f86be425ea2a6a0b0fea08bd474b145b",
+      "sections": [
+        ["235.300", 56, 90, "235/235.300.txt", "5f12ad60e8185bb0da5da09201f7876f8eaf5e9a0c5ca21b406ce9872cf16f40", []]
+      ]
+    },
+    "235.310.txt": {
+      "sha256": "140cef67a34d5a7196648fbf13a8561d8489370ead9c95d7c607b85e0f1f7108",
+      "sections": [
+        ["235.310", 56, 61, "235/235.310.txt", "63248138f6204670c3862c9b4db940ae8053b3722e7894af32e7caf7009c47b1", []]
+      ]
+    },
+    "235.320.txt": {
+      "sha256": "8338a13d11af11fab4fdfc384914a70e5598fdeef1d8451030e7767e6a7534ee",
+      "sections": [
+        ["235.320", 56, 65, "235/235.320.txt", "71c0e202c3152f6777303258146ce3c8ab489204d9643038387954b308295a5a", []]
+      ]
+    },
+    "235.330.txt": {
+      "sha256": "31981bf23301bb3c4353f3582e0d91ee1d6a961fe3cee8b32263a7f9c9d84a22",
+      "sections": [
+        ["235.330", 56, 67, "235/235.330.txt", "02984c8ff8e2e77b7ae6f2731fa90eedf79e0cb3798856c551b30065a58803c2", []]
+      ]
+    },
+    "235.340.txt": {
+      "sha256": "0464cd64bcf18a60131d7ca439ccfd0bf05907092c843b88e173e7d052051735",
+      "sections": [
+        ["235.340", 56, 65, "235/235.340.txt", "4f91fe14e9c431104688d9e5c193544ad8f6c0530389d7a0b1a0300aa1277382", []]
+      ]
+    },
+    "235.390.txt": {
+      "sha256": "0c8eea3322f068794553739ddc166d681bf079640fbd2f569fdc7ef2395ab361",
+      "sections": [
+        ["235.390", 56, 65, "235/235.390.txt", "cdff98608f0221a239bc357b8e3d521ae881b71e3b36ff2b5b0f4dd4076a62ad", []]
+      ]
+    },
+    "235.410.txt": {
+      "sha256": "6fbe2661fefc3df783de6b61b5196dfd210ab715330e287c5c6da2d58ee0fc9b",
+      "sections": [
+        ["235.410", 56, 67, "235/235.410.txt", "86802e301b5c2e018875670380724583d3e56e4b221f6a2905212cc22162f0be", []]
+      ]
+    },
+    "235.420.txt": {
+      "sha256": "1e2262822b7e3e4dd7e14ea66acf2320fd69b736e8581536508844f498c170dd",
+      "sections": [
+        ["235.420", 56, 93, "235/235.420.txt", "0966b34ac6c9f4cec0fe2f52aa3201563a01a57120e39d07210e135f76d1a353", []]
+      ]
+    },
+    "235.430.txt": {
+      "sha256": "babb1768da45bc8c4172205a4bf2bfca2c39dadb6502da3757cadd933569e006",
+      "sections": [
+        ["235.430", 56, 99, "235/235.430.txt", "1c6743aebe0f59d7f1c96a6c6e35eca08220410b296dd52d9631de30da077e57", []]
+      ]
+    },
+    "235.440.txt": {
+      "sha256": "d2850699a878a9e53d4559d4bce9fd5dd20ff672f785403a58ba4af43fd37859",
+      "sections": [
+        ["235.440", 56, 146, "235/235.440.txt", "928625f1ab80157b10325e6f4b5e407bd545a4d5bd7a8a20d1ed76512f6a3675", []]
+      ]
+    },
+    "235.450.txt": {
+      "sha256": "d95b509c6f93cd96094822da5b609e9a299aba167e26e2a50fad425225005f19",
+      "sections": [
+        ["235.450", 56, 93, "235/235.450.txt", "1b87d58641c9d2adf3e7191d0a1d9f4bc4f275429c47df6167014b6eb366891c", []]
+      ]
+    },
+    "235.455.txt": {
+      "sha256": "4d1078c944874e26f6456f5b4332661fe6c1509c6926061fb95a886a066f816a",
+      "sections": [
+        ["235.455", 56, 103, "235/235.455.txt", "9c9346c1e2015fb4b167ce47ebf4c2104f28e3408d650fb150b59c67f90e31db", []]
+      ]
+    },
+    "235.465.txt": {
+      "sha256": "52e6102366cc503f0ed3386c161e8ead62763972b7e32a9d459477c5e1ae8df1",
+      "sections": [
+        ["235.465", 56, 65, "235/235.465.txt", "1d4a683d5e4baf6ed2b3f6960fb29b24181c146cbd9a59471ff79fc7811b4af3", []]
+      ]
+    },
+    "235.470.txt": {
+      "sha256": "92cafea44c3f72443eeb00b0ff71e878d0c7e5a8a962f97c0714d6bc2920ebf0",
+      "sections": [
+        ["235.470", 56, 102, "235/235.470.txt", "341682792d382cbd561ec5d46d7ce4083eb7da4fe873b589e4829da051118650", []]
+      ]
+    },
+    "240.200.txt": {
+      "sha256": "49d5672dc682a7fdf98c29d652d28c31adc504c3b726d1034f988409302a36db",
+      "sections": [
+        ["240.200", 56, 143, "240/240.200.txt", "5cfa69aa0e360029fee29a46a3a36391579d0c31b286805ae4e53f8af42ac39a", []]
+      ]
+    },
+    "250.200.txt": {
+      "sha256": "cb9aced311969152f98ab73bb8788d2d86f98bd7a543ceb5adbba5488cfad86f",
+      "sections": [
+        ["250.200", 56, 139, "250/250.200.txt", "54b7b568c46c4889510ad2c77f495a235b73534a175858878f4896c0aab1049e", []]
+      ]
+    },
+    "260.200.txt": {
+      "sha256": "49a924155a9a16029416dffd27267c6967faf2669ac33cfaf554b864c7123fe3",
+      "sections": [
+        ["260.200", 56, 65, "260/260.200.txt", "ce29efe0370fcc31c60be7b9f61e731d92aef4fbebd7a13fd38afb9bd9fcb005", []]
+      ]
+    },
+    "260.210.txt": {
+      "sha256": "63579a90c24c936926cf2019e4e0172b5c7cb37e26ad936bb6c88412a0aefd5a",
+      "sections": [
+        ["260.210", 56, 84, "260/260.210.txt", "69d40e1f6a0c06303a48f80f5b0b8eb971e8386e0c5a0d871d85f57b502fd4de", []]
+      ]
+    },
+    "350.030.general-regulations.txt": {
+      "sha256": "1f521e45396403f92eca4597205a034005ae327b0b2dd5edaae19f614e7062e5",
+      "sections": [
+        ["350.030", 56, 69, "350/350.030.txt", "5eb679341f2594bb615a527ca39a005fd46ab7dc4966e7405d9d10d7ec10b35a", []]
+      ]
+    },
+    "350.045.required-spaces.txt": {
+      "sha256": "bfacb810af7fc2d37fe93a090b73ff8294236001bb5070d187c605d32dd23c9e",
+      "sections": [
+        ["350.045", 56, 172, "350/350.045.txt", "6f76cb38840aa32d6f643d720426d3bab70ffc3225d69034c7b133fad4b7dc9a", []]
+      ]
+    },
+    "350.050.txt": {
+      "sha256": "e643fe1eb42e9ba156c0809c9bc639df48239ee25246bb2657e3f0c0d54d2e7e",
+      "sections": [
+        ["350.050", 56, 61, "350/350.050.txt", "f1d29291f0394a6762be2fade020dbb4711b70b4fddf384142d8cda90e3e43c6", []]
+      ]
+    },
+    "350.055.one-and-two-unit.txt": {
+      "sha256": "96b4d24990b0a4860788ccfb4ab0b7d833ccbffa1a9cec622ed2f34fb6e41e7e",
+      "sections": [
+        ["350.055", 56, 67, "350/350.055.txt", "a3cb8ea5924a3463008692ed9251f7ac43a30ea3586f82fadda68cc0ebee8462", []]
+      ]
+    },
+    "350.065.all-other-uses.txt": {
+      "sha256": "c97be5fb2309f57e06b82b7e8a004d007ac6d618f4cdd83aa37f49d9c903d2ac",
+      "sections": [
+        ["350.065", 56, 136, "350/350.065.txt", "5765e5b02d3d908a0e2298f4550b38e8f79b77e5e7312864789d919b0de6611d", []]
+      ]
+    },
+    "390.020.applicability.txt": {
+      "sha256": "6511ef3d1bc9532b43b55b09647af6340d6c237de0129c8e34c7a1ec99e5d8f2",
+      "sections": [
+        ["390.020", 52, 59, "390/390.020.txt", "501c5f3b0513c652437879f867243d3f9593205b5b43231c79ee22ff3a603d40", []]
+      ]
+    },
+    "410.010.txt": {
+      "sha256": "4ea2a70ecd39f3e390067f0d25da638088567f3e5ddeef2f003bf2249c9aa061",
+      "sections": [
+        ["410.010", 52, 59, "410/410.010.txt", "ccaa07f5c6e6450301f9e624f340947bb00fb1219ab773a3265c3d432f0c80e9", []]
+      ]
+    },
+    "410.020.txt": {
+      "sha256": "e4fb32f917eb6057c86fb8191329034ea878a38311c41d81eaf2202e8df4a469",
+      "sections": [
+        ["410.020", 52, 57, "410/410.020.txt", "33aae6ffba1770e6af183685df65bc11283580f9a80f44c8fb8f56522c735901", []]
+      ]
+    },
+    "410.030.txt": {
+      "sha256": "913eae10f0941ce9e75e268818c3864ea8be4bcd68a4408939e01c0d1dd30dbc",
+      "sections": [
+        ["410.030", 52, 77, "410/410.030.txt", "2b05b6f2a1a7f1c89698335071c31f029c651ba96dbba283f656bfaf39bcf1d0", []]
+      ]
+    },
+    "410.040.txt": {
+      "sha256": "ec41b37d653348afa28c59644a1ad7aeb445438db641e63e9800c8d108d07f49",
+      "sections": [
+        ["410.040", 52, 57, "410/410.040.txt", "7f42f1422c6a9d7dc8cf2d4d81b03449d90c73cdca526b17eda993b50b48683a", []]
+      ]
+    },
+    "410.050.txt": {
+      "sha256": "5b9a3444c8769efc0eb14d1cedde54902889c60b60c3e37044e6de6c343a10f5",
+      "sections": [
+        ["410.050", 52, 71, "410/410.050.txt", "2b4b59fbdc78af249a76781064df8bc73efa0a96aa07724b780b4d2a0df5b8ba", []]
+      ]
+    },
+    "410.060.txt": {
+      "sha256": "952dcd626f4ceeb6dd0f0d1b13be84d9fd65c0a0150e4fd01ffb346c70752e00",
+      "sections": [
+        ["410.060", 52, 59, "410/410.060.txt", "3b162e7a92982344f2eb3d00d96b4016c4f03d64dca6d2e0277f35d02edc74d3", []]
+      ]
+    },
+    "410.070.txt": {
+      "sha256": "a6d91c052831a56ccb4f32c883ab5f1eb204cbabe00779cca95ca009f22a21db",
+      "sections": [
+        ["410.070", 52, 61, "410/410.070.txt", "dea14f972eac03032e8193da61a8774cbe9997cb78bb91590e12572c32c95a1c", []]
+      ]
+    },
+    "410.080.txt": {
+      "sha256": "b195f368bc86cbd346466d5596f24dec37b59ee8f02568e975efeec625c08f96",
+      "sections": [
+        ["410.080", 52, 59, "410/410.080.txt", "94fad7d7ed5a2fe7e44ed80b1840d05b56b4c03a67bab026e809b92a5528f4fd", []]
+      ]
+    },
+    "410.090.txt": {
+      "sha256": "0c5aaf26535a943a40bb4fdc068141acf37e1ed665efd95dbbbb1663c77be08b",
+      "sections": [
+        ["410.090", 52, 57, "410/410.090.txt", "7e8726c720c949436e21859635bd847524cadb9512d096bceb5e084150501993", []]
+      ]
+    },
+    "410.095.txt": {
+      "sha256": "939743cf48113a7fcd8fba9bc95168845dfd29258d1995acfac313dc70fc5487",
+      "sections": [
+        ["410.095", 52, 59, "410/410.095.txt", "17352dee6dd868298adc49cf0c9c14e1d74900e006fa8e7e1eaf16791d001f13", []]
+      ]
+    },
+    "420.010.txt": {
+      "sha256": "bc303d4e0fec219257d4b2d8248a3f80c3bc4048edaa567b5df5f254d65a1b12",
+      "sections": [
+        ["420.010", 52, 57, "420/420.010.txt", "7ac74c5e9b29faf52d615680dd9dfd1c11fe4ed11490e2fe083df6e687d0b3ae", []]
+      ]
+    },
+    "420.020.txt": {
+      "sha256": "6bbde76a8f2d957c840724f13ec5029d1a5a74f73246226e9e9505e7765295d4",
+      "sections": [
+        ["420.020", 52, 57, "420/420.020.txt", "eae4ab78c6f09976669461de1ce5d08c1c83895cd9159116899a08dbabe732fb", []]
+      ]
+    },
+    "420.030.txt": {
+      "sha256": "b30cd8cedaeb201eefce9a8a3a17cb7e2b99b76cde4f1ba08d4712927aa8ecaa",
+      "sections": [
+        ["420.030", 52, 57, "420/420.030.txt", "1360667f25fbcc5ff715eb721d05d567d6e0f36690d325a659c086f018217561", []]
+      ]
+    },
+    "420.040.txt": {
+      "sha256": "74f1014db6f4fe7883b4193805e56cc3d0fb3bb8b0a20b4cf6837f0c9f4760b3",
+      "sections": [
+        ["420.040", 52, 57, "420/420.040.txt", "a8890789eec04e0044ab1a410ad99ded29dd68edecbbbe4a9bd685d963c9e41c", []]
+      ]
+    },
+    "420.050.txt": {
+      "sha256": "8cb56747f9cec07e148d0183b81ddf13c13648c9d6a5b8ddd8eb986939d8f27d",
+      "sections": [
+        ["420.050", 52, 57, "420/420.050.txt", "1ccf7cf5d33c478a2cadc5491d220c55fed09bfcd9eb9307dd6fae4c44e34543", []]
+      ]
+    },
+    "710.100.txt": {
+      "sha256": "33ce1549f2fc9b4580eb6a92a93e0aab2fa435c2e77f19a97aaeb1cf3e3e4c72",
+      "sections": [
+        ["710.100", 56, 67, "710/710.100.txt", "ed3754b28aec181637d34caf75aa5f4babf6ddf23cc95552416b7a3b17ea7257", []]
+      ]
+    },
+    "720.030.definitions.txt": {
+      "sha256": "301910b236d88ffe140fb099ca60b3d1c8794beb89d15beafbf86ad82b49600d",
+      "sections": [
+        ["720.030", 52, 589, "720/720.030.txt", "6e3fbc55563f11ecf65f44d52635403a20c8e6f6d4bb03b8ac4d8da1ee2fca23", []]
+      ]
+    },
+    "730.010.txt": {
+      "sha256": "7ab19974ff7d34f18096f55387452923839a8f8c3806aecd96700b0271bb477b",
+      "sections": [
+        ["730.010", 52, 57, "730/730.010.txt", "1e2859dcca4db4e7f3825b31f1dafa009659a6e4c66e3786f081fe70575792dc", []]
+      ]
+    },
+    "730.020.txt": {
+      "sha256": "054c1f2bde911a6db1fac4898113fe133ce0d4f4345051059c6298e35982a96f",
+      "sections": [
+        ["730.020", 52, 61, "730/730.020.txt", "e1ac185481ff38b103fc1f162c8cc20c97d5c2feb127adab86a5f12c1663b7f6", []]
+      ]
+    },
+    "730.030.txt": {
+      "sha256": "71074e6b8821406917c3129ee5caecc9e0abbc40937cfb91c8a3f4f6cf54bcca",
+      "sections": [
+        ["730.030", 52, 81, "730/730.030.txt", "d24bf7c8e0cdcc038eac9a84b425ba96d544109c57e3e06f656aa1f33dfcb8f9", []]
+      ]
+    },
+    "730.040.txt": {
+      "sha256": "06a8e254418fe46d18d497e5cb4f8b79a7ad21f9843328f72a273e8033bef476",
+      "sections": [
+        ["730.040", 52, 57, "730/730.040.txt", "98cb77e7e18db520afd64128d56567ee1e3242d116c8fc1f16987ac58c352528", []]
+      ]
+    },
+    "730.050.txt": {
+      "sha256": "609da0488e149351034a1016454f0bdebed9eb83bbc9a45f721fff5f0702cd38",
+      "sections": [
+        ["730.050", 52, 75, "730/730.050.txt", "596ad794ea0009e494071c8f98e56cd4cc70cbf75a42d95dc5e7c55025c03b7e", []]
+      ]
+    },
+    "730.060.txt": {
+      "sha256": "f253f6c865705a80544727f5421ca668a82de869736e4ec133324296c415a1d7",
+      "sections": [
+        ["730.060", 52, 59, "730/730.060.txt", "f231931d93ddb9e189ce4327701d7751c877f60eaae61efc4ced967e8fd136cd", []]
+      ]
+    },
+    "730.070.txt": {
+      "sha256": "88e63461531c3ed48d15d635a9e65799d4bee31e469f7a7e4c99dbd3ace46888",
+      "sections": [
+        ["730.070", 52, 59, "730/730.070.txt", "bd7d5374b4376475ac53c9380d04a2d7fa50ab71c4e64847f74637b4376c9734", []]
+      ]
+    },
+    "730.080.txt": {
+      "sha256": "d8065f70ec1d8740320b5f5caf1ff1af84164f55ea7bb13fbb87b99251e85ddc",
+      "sections": [
+        ["730.080", 52, 65, "730/730.080.txt", "ab26e01d6b740d31772de95cb0af1f0ee02040f6933d6e4bec894c848c422c9f", []]
+      ]
+    },
+    "730.090.txt": {
+      "sha256": "4732a670864d72dc7e71ee978d7000e3b30e9c22f46daea188255dc8f4480b7a",
+      "sections": [
+        ["730.090", 52, 61, "730/730.090.txt", "45f7c153f427ce6212f44d0590a6b156f7d8148d810a74a7bb5310268a2a9835", []]
+      ]
+    },
+    "730.100.txt": {
+      "sha256": "3b15c618d0a9b34def6d8d50acb1d22fe3a353189d19bf988512b91833bd6a94",
+      "sections": [
+        ["730.100", 52, 59, "730/730.100.txt", "10ef37d1220fd08a2c3b8e2c61300461fe152f632abfe712718acbfad9db65ac", []]
+      ]
+    },
+    "730.110.txt": {
+      "sha256": "882d0248c49902a04e31d79d1f6e07932e186d03a46dca6974b342a9d28ece69",
+      "sections": [
+        ["730.110", 52, 65, "730/730.110.txt", "0e47fb1e12e0fa4491b10628110a2a9be335427cf5b11125545f704ae4167793", []]
+      ]
+    },
+    "730.120.txt": {
+      "sha256": "38283390770b92beb3a102e873d9fa42612dbdfc4c7ccaabf93842929cfdc0dd",
+      "sections": [
+        ["730.120", 52, 55, "730/730.120.txt", "c066567159547a10547373a2923e895d3a2fe7970ba5a04493f6ed4b20e6c32f", []]
+      ]
+    },
+    "730.130.txt": {
+      "sha256": "c2b75c6022c5555ad9be58106a493e0d1c312d6dfb73a4f11997fce71c05c63b",
+      "sections": [
+        ["730.130", 52, 57, "730/730.130.txt", "f9f4c4b3e699dd76460c43dbe06df984edde9beb714d3fb5f8361e04b9c62b24", []]
+      ]
+    }
+  }
+}

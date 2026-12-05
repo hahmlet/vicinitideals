@@ -1,0 +1,42 @@
+[
+ {
+  "field": "max_density_du_per_acre",
+  "layer": "or",
+  "new_fingerprint": "2ef6e6e285ddf5b99178cf542458964e05893c5afc57abf6629c8456f4982280",
+  "new_quote": "or/660/660-046-0220.txt#L35",
+  "old_fingerprint": "98fd18e874f5be9b670380dece55937b73a6431024243ef0db676e12f1fe4bc8",
+  "old_quote": "or/oar.660-046-0220.txt#L55",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or",
+  "new_fingerprint": "99ae26e4f19fb2a4bf42bf0e99f46c5632b9e39c2c9e5c7e6c136b6652e984a7",
+  "new_quote": "or/660/660-046-0220.txt#L59,L67-L68",
+  "old_fingerprint": "28688c549c779c10cdf43257d9139e7ce5193d0d2bbbf102bc7f787ca11377a5",
+  "old_quote": "or/oar.660-046-0220.txt#L79,L87-L88",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "clear_objective_housing",
+  "layer": "or",
+  "new_fingerprint": "c7346ea2b1a4b62bad19a3b891e9d12e71ed91f8214b81b38db731c9e0a360fc",
+  "new_quote": "or/197A/197A.400.txt#L1,L3,L15,L17",
+  "old_fingerprint": "4944dba6362819bc69e636222496010052a613018b14a67dcbebd6b35ce81dd9",
+  "old_quote": "or/ors.197a.400.txt#L1,L3,L15,L17",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "land_division_parent_standards",
+  "layer": "or",
+  "new_fingerprint": "9bead9afbdb5d65e1e950b8fcf39b5f3f24574edba5cb2125b144ccf0d8ac67e",
+  "new_quote": "or/92/92.031.txt#L7",
+  "old_fingerprint": "572b2c3c0fc5df9748d1f3aee7abe2b357c95c1ddac3a821d47774cd45542b1c",
+  "old_quote": "or/ors.92.031.txt#L7",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

@@ -1318,12 +1318,12 @@ crossrefs:
     outcome: other_path
     note: >-
       "Intersection spacing and access control shall be based on Subsection 3.08.110(E) of the
-      Metro Code" (zdo.1007.txt#L9). Fetched: or/metro/metro-code.3.08.txt. 3.08.110(E) reaches
+      Metro Code" (zdo.1007.txt#L9). Fetched: or/metro/metro-code.3.08.txt, cut 2026-12-05. 3.08.110(E) reaches
       only "proposed residential or mixed-use development of five or more acres [that] involves
-      construction of a new street" (#L210-L213); its 530 ft connection spacing, 330 ft
-      accessways and 200 ft / 25-dwelling cul-de-sac cap (#L218-L219, #L231-L235, #L254-L258)
+      construction of a new street" (or/metro/3.08/3.08.110.txt#L65-L66); its 530 ft connection spacing, 330 ft
+      accessways and 200 ft / 25-dwelling cul-de-sac cap (or/metro/3.08/3.08.110.txt#L70, #L76, #L85)
       are for the site plan of that new street. Subsection F hands parcels under five acres that
-      build new streets to the county's own standards (#L264-L268). A fourplex on an existing
+      build new streets to the county's own standards (or/metro/3.08/3.08.110.txt#L89-L91). A fourplex on an existing
       lot builds no new street, so neither branch is taken; nothing here sets a lot dimension,
       a setback or a driveway figure.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---------------------
@@ -2461,7 +2461,7 @@ defaults:
   # housing, and urban unincorporated Clackamas is a Large City under OAR
   # 660-046 ("unincorporated areas of counties within a metropolitan service
   # district that are provided with sufficient urban services",
-  # or/oar.660-046-0020.txt#L72). Division 46 as LCDC adopted it on
+  # or/660/660-046-0020.txt#L56-L58). Division 46 as LCDC adopted it on
   # 2026-08-27, 660-046-0205(5): "A Large City may require applicants of
   # Middle Housing to provide the same right-of-way dedications, frontage
   # improvements, and connectivity standards that would apply to detached

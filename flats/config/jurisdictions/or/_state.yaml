@@ -191,7 +191,7 @@ readings:
     note: >-
       old-cards (2026-12-04): ORS 197A.140 expedited land division eligibility; the 80 percent of
       maximum net density test decides whether a land division may use the fast path, and the pod
-      is placed on the lot as it stands with no division; or/ors.197a.140-146.txt#L39-L43;
+      is placed on the lot as it stands with no division; or/197A/197A.142.txt#L21-L25;
       _state.yaml#L230-L241
     fingerprint: 47a05dcefb7f384c
   "tvfr.2025.residential-guide.txt#2025":
@@ -479,7 +479,7 @@ defaults:
     url: "https://www.oregonlegislature.gov/bills_laws/ors/ors197A.html"
     retrieved: 2026-10-15
     status: draft
-    quote: "or/ors.197a.400.txt#L1,L3,L15,L17"
+    quote: "or/197A/197A.400.txt#L1,L3,L15,L17"
   # Splitting the four units onto four lots does not create four lots that each
   # have to meet the zone. ORS 92.031(2)(b) requires the plan to comply with the
   # land use regulations "applicable to the original lot or parcel", and
@@ -499,7 +499,7 @@ defaults:
     url: "https://www.oregonlegislature.gov/bills_laws/ors/ors092.html"
     retrieved: 2026-08-14
     status: draft
-    quote: "or/ors.92.031.txt#L7"
+    quote: "or/92/92.031.txt#L7"
   # NOT ENCODED, and looked for: Oregon's climate-friendly parking reform
   # (OAR 660-012-0400 through -0450) removes parking mandates near frequent
   # transit, which is a per-PARCEL question this file cannot answer and the
@@ -568,7 +568,7 @@ defaults:
   # do not allow a detached single-family dwelling. This layer applies its
   # defaults to every zone below it without asking which kind it is, so the
   # exemption reaches commercial columns the rule never entered. The rule is
-  # stored (oar.660-046-0010.txt#L30-L31, L33-L34) so the limit is quotable;
+  # stored (660-046-0010.txt#L10-L11,L13-L14) so the limit is quotable;
   # nothing enforces it.
   #
   # Measured rather than guessed at, and RE-MEASURED on 2026-09-08 because a
@@ -653,7 +653,7 @@ defaults:
     url: "https://oregon.public.law/rules/oar_660-046-0220"
     retrieved: 2026-08-19
     status: draft
-    quote: "or/oar.660-046-0220.txt#L55"
+    quote: "or/660/660-046-0220.txt#L35"
   parking_min_per_unit:
     # (2)(e)(B) is a ceiling on what a city may ASK, not a thing the state
     # asks -- hence `preempts: cap` -- and it is BANDED by lot size, which the
@@ -675,20 +675,20 @@ defaults:
     url: "https://oregon.public.law/rules/oar_660-046-0220"
     retrieved: 2026-08-12
     status: draft
-    quote: "or/oar.660-046-0220.txt#L79,L90-L91"
+    quote: "or/660/660-046-0220.txt#L59,L70-L71"
     variants:
       - spaces_total: 1
         band: {measure: lot_sqft, less_than: 3000}
         cite: "OAR 660-046-0220(2)(e)(B)(i)"
-        quote: "or/oar.660-046-0220.txt#L79,L81-L82"
+        quote: "or/660/660-046-0220.txt#L59,L61-L62"
       - spaces_total: 2
         band: {measure: lot_sqft, at_least: 3000, less_than: 5000}
         cite: "OAR 660-046-0220(2)(e)(B)(ii)"
-        quote: "or/oar.660-046-0220.txt#L79,L84-L85"
+        quote: "or/660/660-046-0220.txt#L59,L64-L65"
       - spaces_total: 3
         band: {measure: lot_sqft, at_least: 5000, less_than: 7000}
         cite: "OAR 660-046-0220(2)(e)(B)(iii)"
-        quote: "or/oar.660-046-0220.txt#L79,L87-L88"
+        quote: "or/660/660-046-0220.txt#L59,L67-L68"
 
   # OAR 660-046-0225(1)(c): a Large City that applies design standards to
   # middle housing may apply only the Model Code's, a less restrictive one, or
@@ -773,13 +773,13 @@ defaults:
   # surface parking beside it and no city may force a structure over the
   # stalls -- but it is the sentence that guarantees that, so it is written
   # down rather than passed over as irrelevant. Quote:
-  # or/oar.660-046-0220.txt#L96-L97, and (E) at
-  # or/oar.660-046-0220.txt#L99-L100.
+  # or/660/660-046-0220.txt#L76-L77, and (E) at
+  # or/660/660-046-0220.txt#L79-L80.
   #
   # NOT ENCODED: OAR 660-046-0220(2)(e)(C), on-street parking credits. A city
   # MAY let a space at the kerb count against the requirement, which can only
   # ever help a lot and never hurt it, so leaving it out is the conservative
-  # direction. Quote: or/oar.660-046-0220.txt#L93-L94.
+  # direction. Quote: or/660/660-046-0220.txt#L73-L74.
   #
   # NOT ENCODED: OAR 660-046-0220(2)(d), Height. Two limbs, and both were
   # checked against the corpus on 2026-09-09 rather than argued about. "A Large
@@ -803,7 +803,7 @@ defaults:
   # does not have, and adding one to express a rule that changes nothing today
   # is a change with no evidence behind it. If a zone is ever encoded below 26
   # feet, this is the sentence that rescues it and the shape is owed then.
-  # Quote: or/oar.660-046-0220.txt#L60-L61.
+  # Quote: or/660/660-046-0220.txt#L40-L41.
   #
   # 2026-09-29: that day came, and the floor still rescues nothing. Hillsboro's
   # "2 1/2 stories" at its ten-foot story (CDC 12.50.140 B.6, Steph's ruling)
@@ -823,7 +823,7 @@ defaults:
   # look -- 20 feet per townhouse lot against Milwaukie's 45-foot plex figure is
   # a different rule for the same four units -- but a cap on what a city MAY ask
   # can only widen the set of lots that pass. Quote:
-  # or/oar.660-046-0220.txt#L114-L118.
+  # or/660/660-046-0220.txt#L95-L102.
 # The Fire Code Applications Guide (FOLLOWUPS 28) cites the OFC section behind
 # every paragraph, and the OFC itself is not in the store: the ICC publishes it
 # behind a reader. Each section the guide names is ruled here, read against

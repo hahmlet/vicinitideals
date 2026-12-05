@@ -246,6 +246,10 @@ def test_the_state_does_not_survey_a_city_s_code(layers: dict[str, Layer]) -> No
 
     store = ProvenanceStore()
     held = {p for p in store.documents() if p.rsplit("/", 1)[0] == "or"}
+    # Since FOLLOWUPS 242a (2026-12-04) the state's statutes and rules are cut
+    # into chapter folders (or/197A/197A.142.txt); a section file belongs to
+    # the layer its cut names, and Metro's (or/metro/...) is not the state's.
+    held |= {p for p, part in store.parts().items() if part.layer == "or"}
 
     assert held, "the state layer does hold documents of its own"
     assert {r.path for r in uncited(layers["or"])} <= held

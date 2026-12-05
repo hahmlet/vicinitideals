@@ -113,57 +113,34 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
 
   READ 2026-11-29 (FOLLOWUPS 232), the sections the zone tables reach by a bare "See" and Section
   730, which the definitions chapter reaches at 720.030 SETBACK ("See Section 730 Measurements",
-  720.030.definitions.txt#L378). An earlier ruling here called "730" a breadcrumb misread; the
+  720.030.txt#L449-L453). An earlier ruling here called "730" a breadcrumb misread; the
   breadcrumb is at lines 11 and 13, but line 378 is a real reference, and the chapter is now held
   whole (730.010 to 730.130), so the ruling is retired.
 
   ENCODED: 210.350(B), "The maximum front or rear yard area which may be in hard surface is 40%"
-  (210.350.txt#L62), as parking_front_yard_max_pct and parking_rear_yard_max_pct 40 on LR 7.5 and
-  LR 12. The MR twin, 220.350(B), binds only "one and two family dwellings" (220.350.txt#L62) and
+  (210.350.txt#L9-L11), as parking_front_yard_max_pct and parking_rear_yard_max_pct 40 on LR 7.5 and
+  LR 12. The MR twin, 220.350(B), binds only "one and two family dwellings" (220.350.txt#L8-L10) and
   does not reach a fourplex. The Town Center height is now qualified by the Airport Overlay (410),
   see the TC max_height_ft.
 
   READ AND NOT ENCODED, each because it cannot tighten what is held. 210.350(A) and 220.350(A) send
   building coverage back to Tables 210-3, 220-3 and 220-4 (#L60), already encoded. 210.340(B) and
-  220.340(B) let chimneys, skylights and aerials rise 5 ft over the height limit (210.340.txt#L64),
+  220.340(B) let chimneys, skylights and aerials rise 5 ft over the height limit (210.340.txt#L10-L12),
   a relief. 210.330(B) lets the owner of a corner lot name either street the front, the opposite
-  side the rear (210.330.txt#L62), a choice the screen does not take. 730.030(D) counts covered
+  side the rear (210.330.txt#L8-L10), a choice the screen does not take. 730.030(D) counts covered
   porches and entrances in a setback measurement and leaves out eaves, chimneys and bay windows up
-  to 12 ft wide (730.030.txt#L74); the pod is drawn to its walls and its stoops are held by the step
+  to 12 ft wide (730.030.txt#L32-L36); the pod is drawn to its walls and its stoops are held by the step
   projection rule. 730.050 measures height from the highest ground within 5 ft of the wall, or from 10
-  ft above the lowest grade where that ground stands higher still (730.050.txt#L56-L62); on a slope
+  ft above the lowest grade where that ground stands higher still (730.050.txt#L5-L24); on a slope
   that reads less than the design height, never more. 730.090 takes lot width and depth between the
-  midpoints of opposite lot lines (730.090.txt#L56); the only zones holding a minimum width or depth
+  midpoints of opposite lot lines (730.090.txt#L5-L6); the only zones holding a minimum width or depth
   here (NC and the LR and MR zones) are refused or red on the roof pitch, so the method moves no colour.
   730.110 averaging is a relief. 235.430, 235.455 and 235.470 are the Town Center street table, plaza and
   gateway menus, design choices with no lot dimension. Section 420, the Soil Constraint Overlay,
-  sends a site to Public Works drainage review under the building code (420.040.txt#L56) and keeps
+  sends a site to Public Works drainage review under the building code (420.040.txt#L5-L8) and keeps
   the base-zone standards (420.030), a procedure with no number; 425 is the FEMA carve and 430 the
   water quality layers quadfit already holds.'
 readings:
-  "350.065.all-other-uses.txt#350.065":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are D(2)(b), only 50% of stalls
-      need standard size; D(4), 2 ft of a stall may be landscaped; the compact, disabled and
-      angled rows of Table 350-3; and E(1)(b), trees per four stalls in lots over 10 spaces. The
-      earlier ruling stands: the 90-degree standard 9x19 stall with 12/24 aisles is held, the rest
-      loosen or do not reach a 4-stall court, and the disabled row never fires for a two-storey
-      pod (wood-village.yaml#L947-L961;
-      or/multnomah/wood-village/350.065.all-other-uses.txt#L91,L111). Earlier (missed/duplicate):
-      Every statement here is either already held or already refused on the record, which is what
-      makes this a bookkeeping card rather than an alarm. Table 350-3's ninety-degree standard row
-      is the one this file encodes -- nine feet wide, nineteen deep, twelve-foot one-way and
-      twenty-four-foot two-way aisles -- and the uncited rows are the compact, disabled and angled
-      alternatives, deliberately not taken: 350.065(D)(2)(b) requires only half the required
-      spaces to meet the standard dimensions, so a court drawn to the standard stall everywhere is
-      the strict branch and fits wherever the mixed court fits. Table 350-2's third row, the
-      parking-area setback against an LR or MR lot line, already carries a NOT ENCODED comment in
-      this file with its own reasoning and its own citation to these exact lines. The interior
-      landscaping options are for surface parking areas of more than ten spaces and the pod has
-      four, which is also already recorded.
-    fingerprint: 0fe832aaf58cb7cf
   "230.310.txt#230.310":
     queue: missed
     outcome: not_here
@@ -176,7 +153,7 @@ readings:
       height this queue has surfaced and the reason the Troutdale card is being kept open as
       ordered work. Wood Village's town centre zone does permit a quadplex, and its own column of
       this table is not in the extracted text.
-    fingerprint: 15e9a636a4b90ce7
+    fingerprint: aa08cd9856b3f680
   "230.335.txt#230.335":
     queue: chapter
     outcome: nothing_here
@@ -190,39 +167,34 @@ readings:
       from either, all of them ceilings well above 26. The projections allowance for skylights and
       steeples relaxes. So this section is inert twice over, and the minimum height is recorded
       rather than encoded because the number that matters about it is the pod's, not the lot's.
-    fingerprint: a7d962e80be71cac
+    fingerprint: 942518f65860b121
   "230.390.txt#230.390":
     queue: chapter
     outcome: nothing_here
     note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card, NC zone design standards. The new lines are
-      the R5/R6 ground-floor windows and residential ground-floor options, R7 weather protection,
-      R8 utility screening, R13 light spacing and the Table 230-6 point-menu options (P2
-      recreation area, P3 floor height, P5 mural, P7 water feature, P17 wood). The earlier ruling
-      stands: NC holds quadplex_allowed false, because residential is allowed only as part of
-      mixed use, so nothing here can move a colour (wood-village.yaml#L1279-L1280;
-      or/multnomah/wood-village/230.390.txt#L70). Earlier (chapter/nothing_here): Neighborhood
-      Commercial zone design standards, and the sixteen measuring lines on this card are almost
-      all inside Table 230-6, which names itself: "Menu of Options for Additional Requirements",
-      with a point value printed against each option. That is the design-menu shape -- the
-      applicant buys points however is cheapest -- and the options this card surfaced are exactly
-      the ones that would have looked binding out of context: an 800 square foot plaza at 3
-      points, an 800 square foot outdoor recreation area with a minimum dimension of 20 by 20 at 1
-      point, a 15-foot ground floor at 2 points, a mural of at least 60 square feet, a water
-      feature of at least 25. None of them is required of anybody. The ground-floor window
-      standards above the table are facade treatments, and the five-foot setback and 25 percent
-      glazing they ask of ground-floor dwelling units apply to a residential ground floor in a
-      commercial building. Worth noting the zone as well: NC holds quadplex_allowed false at base
-      in this layer, with a conditional-use relief carrying the true, so even a binding standard
-      here would be reaching a lot the screen does not grade green on its own.
-    fingerprint: c5ba6568169a453e
-  "350.055.one-and-two-unit.txt#350.055":
+      RE-READ (2026-12-05, library-242a-fix): the card grew when the cut moved it; all 17 lines
+      read again in the section file
+      (or/multnomah/wood-village/230/230.390.txt#L82-L102,L108,L117,L158,L197-L207,L217,L231,L273).
+      They are the NC design standards: the ground-floor window rule for street-facing walls
+      within 20 ft of a street lot line or plaza, and its options for a residential ground floor
+      (a 5 ft landscaped setback with 25 percent windows, a finished floor 2 ft above the
+      sidewalk, or 25 percent windows); weather protection 9 ft clear; utilities 20 ft from street
+      lot lines; light fixtures no more than 30 ft apart; and the Table 230-6 point-menu options
+      (seating per 100 sq ft, a 100 sq ft play structure, up to 20 percent L1 planting, a 15 ft
+      commercial or 12 ft residential ground floor, a 60 sq ft mural, a 25 sq ft water feature,
+      FSC wood). Every one is written for a building in the NC zone, and NC holds quadplex_allowed
+      false: Household Living is conditional use and residential is allowed only within a
+      mixed-use development (or/multnomah/wood-village/230/230.200.txt#L27-L30,L72-L73). No line
+      can make an NC lot GREEN or move a colour, so nothing is encoded. The earlier rulings
+      (2026-12-04 and before, chapter/nothing_here) said the same.
+    fingerprint: 6a3d6e8b21517164
+  "350.055.txt#350.055":
     queue: nofield
     outcome: other_building
     note: >-
       RE-RULED (2026-12-04, new-cards): Moved card. The one line is 350.055(C): 9 by 19 stall and
       9 ft driveway. 350.055 applies to "houses, attached houses, duplexes, and manufactured
-      homes", not a quadplex (or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L64).
+      homes", not a quadplex (or/multnomah/wood-village/350/350.055.txt#L5-L8,L15-L17).
       Even read onto the townhouse form, 9x19 equals the held stall and the 9 ft drive is narrower
       than the pod's lane. The earlier ruling (does not reach) stands. Earlier
       (chapter/nothing_here): Wood Village's parking standards for one and two unit dwellings, and
@@ -237,8 +209,8 @@ readings:
       line. The stall it states, 9 by 19, is also not ours; this layer's defaults carry Wood
       Village's stall width, stall depth and both aisle widths from the general parking
       regulations that a quadplex actually goes to.
-    fingerprint: f1e1061919556297
-  "720.030.definitions.txt#720.030":
+    fingerprint: fd1387a467cfbd7d
+  "720.030.txt#720.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -252,7 +224,7 @@ readings:
       than 42 inches in height for 50 percent or more" of their perimeter. That one points the
       loosening way -- it takes area OUT of the count -- and it matters only where a standard is
       written in floor area, which none of Wood Village's residential dimensions are.
-    fingerprint: 0db96fda36a08701
+    fingerprint: 9c340c8312c2d648
   "210.375.txt#210.375":
     queue: nofield
     outcome: design
@@ -262,27 +234,28 @@ readings:
       which "at least four" are required. This is a design menu that sets no lot or footprint
       dimension. The earlier ruling stands: the flat-roof ban at B(3) is already encoded as
       min_roof_pitch_in_12 on LR 7.5/LR 12, which reds these lots anyway
-      (or/multnomah/wood-village/210.375.txt#L70,L86). Earlier (chapter/nothing_here): CORRECTED
-      2026-11-10 (false-green round 4, fg-rate-C): this reading missed B(3), "Roof pitch shall be
-      a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
-      (#L86). That is a ban the flat-roofed pod fails (rulings.yaml 2026-10-21-pod-roof-flat), now
-      encoded as min_roof_pitch_in_12 5 on LR 7.5 and LR 12. The card stays closed because the
-      work it orders is done. The original reading follows. Design Review for all residential
-      development in the LR7.5 and LR12 zones, and it does reach this building -- "all residential
-      development", Type I, no housing-type exception. It closes on WHAT it asks rather than WHO
-      it asks. Two required elements: the main entry of every street-facing unit must face the
-      street or sit within 45 degrees of it, and at least 20 percent of the street-facing wall
-      area must be windows or entrance doors. Both are facade treatments that change no dimension
-      of the rectangle or its place on the lot. Everything else is a menu -- "all street-facing
-      facades must include at least FOUR OF THE FOLLOWING" -- and the items the reader surfaced
-      are the menu's entries: a roof dormer at least four feet wide, a bay window projecting at
-      least three, a recessed entryway at least three deep, a covered entryway at least four deep,
-      an open porch of at least 36 square feet. Four of a list, chosen by the applicant, and
-      several of the options are surface treatments that project nothing. That is the design-menu
-      shape this project catalogues as a false positive, and the one thing worth watching is that
-      the projecting options would sit in the front yard as encroachments if chosen -- which is
-      the applicant's decision to avoid, not the lot's problem.
-    fingerprint: ec27ba16e0db4d60
+      (or/multnomah/wood-village/210/210.375.txt#L16,L32-L33). Earlier (chapter/nothing_here):
+      CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): this reading missed B(3), "Roof pitch
+      shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not
+      permitted" (#L86). That is a ban the flat-roofed pod fails (rulings.yaml
+      2026-10-21-pod-roof-flat), now encoded as min_roof_pitch_in_12 5 on LR 7.5 and LR 12. The
+      card stays closed because the work it orders is done. The original reading follows. Design
+      Review for all residential development in the LR7.5 and LR12 zones, and it does reach this
+      building -- "all residential development", Type I, no housing-type exception. It closes on
+      WHAT it asks rather than WHO it asks. Two required elements: the main entry of every
+      street-facing unit must face the street or sit within 45 degrees of it, and at least 20
+      percent of the street-facing wall area must be windows or entrance doors. Both are facade
+      treatments that change no dimension of the rectangle or its place on the lot. Everything
+      else is a menu -- "all street-facing facades must include at least FOUR OF THE FOLLOWING" --
+      and the items the reader surfaced are the menu's entries: a roof dormer at least four feet
+      wide, a bay window projecting at least three, a recessed entryway at least three deep, a
+      covered entryway at least four deep, an open porch of at least 36 square feet. Four of a
+      list, chosen by the applicant, and several of the options are surface treatments that
+      project nothing. That is the design-menu shape this project catalogues as a false positive,
+      and the one thing worth watching is that the projecting options would sit in the front yard
+      as encroachments if chosen -- which is the applicant's decision to avoid, not the lot's
+      problem.
+    fingerprint: 198e9bb0b8948200
   "220.355.txt#220.355":
     queue: nofield
     outcome: design
@@ -290,10 +263,10 @@ readings:
       RE-RULED (2026-12-04, new-cards): Moved card, the MR2/MR4 twin of 210.375. The new lines are
       the five B(2)(b) facade menu items ("at least four" of six). Design choices with no lot or
       footprint dimension. The earlier ruling stands: the B(3) flat-roof ban is encoded as
-      min_roof_pitch_in_12 on MR 2/MR 4 (or/multnomah/wood-village/220.355.txt#L70,L86). Earlier
-      (chapter/nothing_here): CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): like 210.375,
-      this reading missed B(3), the 5:12 minimum roof pitch with "Flat or shed style roof designs
-      are not permitted" (#L86), a ban the flat-roofed pod fails; now encoded as
+      min_roof_pitch_in_12 on MR 2/MR 4 (or/multnomah/wood-village/220/220.355.txt#L16,L32-L33).
+      Earlier (chapter/nothing_here): CORRECTED 2026-11-10 (false-green round 4, fg-rate-C): like
+      210.375, this reading missed B(3), the 5:12 minimum roof pitch with "Flat or shed style roof
+      designs are not permitted" (#L86), a ban the flat-roofed pod fails; now encoded as
       min_roof_pitch_in_12 5 on MR 2 and MR 4. The original reading follows. The MR2 and MR4 twin
       of 210.375, word for word: the same entry orientation within 45 degrees of the street, the
       same 20 percent of street-facing wall area in windows or doors, and the same "at least four
@@ -303,7 +276,7 @@ readings:
       zones, so a reader who has settled 210.375 has settled this. It reaches our building (MR2
       and MR4 both permit a quadplex in this layer) and it still states no dimension of the lot or
       of the building's footprint.
-    fingerprint: ec27ba16e0db4d60
+    fingerprint: 198e9bb0b8948200
   "235.330.txt#235.330":
     queue: chapter
     outcome: nothing_here
@@ -316,8 +289,8 @@ readings:
       skipped because a card headed "Height" in a corpus whose whole business is fit deserves an
       explicit answer, and the answer is that the number is already held and this section only
       gives some of it back to a chimney.
-    fingerprint: 56212f45de77ade1
-  "350.030.general-regulations.txt#350.030":
+    fingerprint: 407c7dbaa482331b
+  "350.030.txt#350.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -330,7 +303,7 @@ readings:
       because the opposite version -- a city that lets residential parking sit within 500 feet, as
       Portland's 33.266.100(C) does -- is a real relaxation this project declines, and the two
       should be findable side by side.
-    fingerprint: 5207747f38503b3d
+    fingerprint: 384cdc27d3803600
   "235.300.txt#235.300":
     queue: nofield
     outcome: other_building
@@ -393,7 +366,7 @@ readings:
       neighbour-zone shape again, and scoped to Table 220-4 only, so it does not reach the pod
       through this door. It DOES reach it through the Town Center's Table 235-2, which is open as
       its own work item on the 235.300 card.
-    fingerprint: 0e4b7d5e81e1a5ed
+    fingerprint: 5ffef4436e2e50fb
   "240.200.txt#240.200":
     queue: nofield
     outcome: other_building
@@ -402,46 +375,26 @@ readings:
       1,000 feet of a school attended primarily by minors or a public park, not within 1,000 feet
       of another marijuana facility. A use this building does not contain, and a separation
       measured between two establishments rather than a dimension of a lot.
-    fingerprint: 19dde53d0ca4df1c
-  "350.045.required-spaces.txt#350.045":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      RE-RULED (2026-12-04, new-cards): Moved card. The new lines are the joint-use parking
-      reduction, the non-residential rows of Table 350-1A (restaurants through daycare) and the 22
-      ft on-street credit length. The earlier ruling (other_building) stands: the pod owes the
-      Household Living row, and joint use and the on-street credit only lower the count
-      (or/multnomah/wood-village/350.045.required-spaces.txt#L97,L68,L136-L142). Earlier
-      (nofield/other_building): The required-spaces table for every category except the
-      residential one: retail at one per 300 square feet, restaurants at 8 per thousand,
-      drive-thrus at 9.9, sports clubs at 4.3, offices at one per 400, vehicle repair at one per
-      750, manufacturing at one per 625, schools at 0.2 per student, a religious institution at
-      half a space per seat, a medical centre and a daycare at one per 300. What the pod owes is
-      on the residential rows of the same table and is encoded in this layer as
-      parking_min_per_unit. One line does reach a residential site -- an on-street space may count
-      if it is at least twenty-two feet long, in a location where on-street parking is allowed and
-      clear of a sight-distance area -- and it LOOSENS, handing a required stall to the street;
-      the conservative default declines that throughout this corpus, for the plain reason that a
-      lot whose parking is in the street has not fitted a pod.
-    fingerprint: a34fab0272259fd0
+    fingerprint: e4f35120982d707e
   "210.340.txt#210.340":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): WVDC 210.340 Height. A points to Table 210-3 for the maximum, and
       B(1) lets skylights, chimneys and aerials rise up to 5 ft above it. A loosening for rooftop
-      objects the pod does not place (or/multnomah/wood-village/210.340.txt#L60,L64). The yaml
-      already records it as no change (wood-village.yaml#L498-L500).
-    fingerprint: 7b66ada32c29fcd2
+      objects the pod does not place (or/multnomah/wood-village/210/210.340.txt#L5-L6,L10-L12).
+      The yaml already records it as no change (wood-village.yaml#L498-L500).
+    fingerprint: 29e04396ebc6aab1
   "220.340.txt#220.340":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): WVDC 220.340 Height (MR). A points to Tables 220-3/220-4, and B(1)
       lets skylights, steeples, chimneys and aerials stand up to 5 ft above the limit. A loosening
-      for objects the pod does not place (or/multnomah/wood-village/220.340.txt#L60,L64), already
-      noted as no change (wood-village.yaml#L498-L500).
-    fingerprint: abf8625bc09b64b2
+      for objects the pod does not place
+      (or/multnomah/wood-village/220/220.340.txt#L5-L6,L10-L12), already noted as no change
+      (wood-village.yaml#L498-L500).
+    fingerprint: 29e04396ebc6aab1
   "235.455.txt#235.455":
     queue: chapter
     outcome: nothing_here
@@ -449,9 +402,9 @@ readings:
       new-cards (2026-12-04): WVDC 235.455 Town Center Public Plaza: a 14,500 sq ft public plaza
       placed by the Concept Plan, with 10% of the plaza landscaped. A standard for the plaza
       itself, not for a residential lot or building
-      (or/multnomah/wood-village/235.455.txt#L60,L64,L74). The yaml already reads 235.455 as a
-      design menu with no lot dimension (wood-village.yaml#L138).
-    fingerprint: fa5fff6f3107a208
+      (or/multnomah/wood-village/235/235.455.txt#L5-L6,L11-L12,L24). The yaml already reads
+      235.455 as a design menu with no lot dimension (wood-village.yaml#L138).
+    fingerprint: c976f3089d2bcaf3
   "410.030.txt#410.030":
     queue: chapter
     outcome: nothing_here
@@ -460,16 +413,16 @@ readings:
       7:1). The standard that uses them, 410.070(A) "no structure shall penetrate", is already
       held as the airport_imaginary_surface_unmeasured qualifier on the Town Center height.
       LR/MR/NC are already red or refused (wood-village.yaml#L1474-L1494;
-      or/multnomah/wood-village/410.030.txt#L64,L74).
-    fingerprint: 897c50d2caea7512
+      or/multnomah/wood-village/410/410.030.txt#L19-L20,L37-L38).
+    fingerprint: c833d6e94920551b
   "730.020.txt#730.020":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): WVDC 730.020 rounding rules: minimums round up, maximums round down.
       A measurement convention; with a maximum unit count, rounding down can never lift a fraction
-      to the pod's four (or/multnomah/wood-village/730.020.txt#L56-L60).
-    fingerprint: 87d97313770d28a1
+      to the pod's four (or/multnomah/wood-village/730/730.020.txt#L5-L13).
+    fingerprint: 23536764d2a8e07e
   "730.050.txt#730.050":
     queue: chapter
     outcome: nothing_here
@@ -477,8 +430,8 @@ readings:
       new-cards (2026-12-04): WVDC 730.050 measuring height. The carded line is B(2), deck height
       measured to the floor or to the rail. The pod has no deck. Building height for a flat roof
       is measured to the highest point of the roof (A), which the held 20 ft already reflects
-      (or/multnomah/wood-village/730.050.txt#L56,L74).
-    fingerprint: 32351b6b8decdf9f
+      (or/multnomah/wood-village/730/730.050.txt#L5-L14,L41-L42).
+    fingerprint: ec579813dd38c145
   "730.130.txt#730.130":
     queue: chapter
     outcome: nothing_here
@@ -486,8 +439,8 @@ readings:
       new-cards (2026-12-04): WVDC 730.130 vision clearance: no structure over 3 ft in the
       clear-vision areas. It could bind a corner or drive, but it is already held as clear_vision
       corner and driveway 15 by 15 ft legs (wood-village.yaml#L2355-L2373;
-      or/multnomah/wood-village/730.130.txt#L56).
-    fingerprint: c4e44dcd27490e89
+      or/multnomah/wood-village/730/730.130.txt#L5-L6).
+    fingerprint: 4ac145b0068a3f20
   "210.330.txt#210.330":
     queue: chapter
     outcome: nothing_here
@@ -496,7 +449,7 @@ readings:
       similar features to project up to 5 ft into the front yard. That is a loosening, and the LR
       zones are RED on their 5:12 roof (wood-village/210.330.txt#L66;
       wood-village.yaml#L1726-L1735).
-    fingerprint: 8e00f17a26618ef5
+    fingerprint: 3fc772996dfeb4cf
   "220.330.txt#220.330":
     queue: chapter
     outcome: nothing_here
@@ -504,7 +457,7 @@ readings:
       oldcards-mult (2026-12-04): MR building setbacks, the twin of 210.330: minor projections may
       extend into the front yard. A loosening, and the MR zones are RED on their 5:12 roof
       (wood-village/220.330.txt#L64; wood-village.yaml#L2096-L2105).
-    fingerprint: d1a1b18c385ceba7
+    fingerprint: db4217b7095fe595
   "235.440.txt#235.440":
     queue: nofield
     outcome: design
@@ -513,7 +466,7 @@ readings:
       equipment, Table 235-5). These are design rows, except building frontage % and ground-floor
       separation, which bind TC but cannot move a colour: TC is RED on the held 16 ft ground floor
       (wood-village/235.440.txt#L70-L141; wood-village.yaml#L1537-L1548).
-    fingerprint: 0818faa3d1c39114
+    fingerprint: d8be5c61f5c5fbb9
   "235.450.txt#235.450":
     queue: nofield
     outcome: design
@@ -523,6 +476,50 @@ readings:
       on the held 16 ft ground-floor height, so no colour moves (wood-village/235.450.txt#L76;
       wood-village.yaml#L1546,L1689-L1695).
     fingerprint: a9a60d8d5fb03493
+  "350.065.txt#350.065":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      RE-READ (2026-12-05, library-242a-fix): the card under its section-file name; it shows 12 of
+      the lines the earlier card showed and none new
+      (or/multnomah/wood-village/350/350.065.txt#L45,L57-L66,L70). D(2)(b) lets half the required
+      stalls be smaller than the standard size, and the other lines are the compact, disabled and
+      angled (0, 30, 45, 60 degree) rows of Table 350-3 and its 90-degree disabled row. The
+      90-degree standard row, 9 ft by 19 ft with 12 ft one-way and 24 ft two-way aisles, is the
+      one this layer encodes (#L68); a court drawn to the standard stall everywhere is the strict
+      branch and fits wherever a mixed or angled court fits, and the disabled row does not fire
+      for a two-storey pod with no required accessible stall. Same ruling as before
+      (missed/duplicate), filed under 350.065.all-other-uses.txt#350.065 until this cut.
+    fingerprint: 3e02d8cafd661c89
+  "350.045.txt#350.045":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      RE-READ (2026-12-05, library-242a-fix): the card under its section-file name; it shows 14 of
+      the lines the earlier card showed and none new
+      (or/multnomah/wood-village/350/350.045.txt#L55-L86,L103). The lines are the non-residential
+      rows of Table 350-1A -- restaurants 8 per 1,000 sq ft, sports clubs 4.3, drive-thru
+      restaurants 9.9, theatres 1 per 4 seats, office 1 per 400, quick vehicle servicing 1 per
+      500, vehicle repair 1 per 750, commercial recreation 4.3, manufacturing 1 per 625, wholesale
+      1 per 750, community service 1 per 400, medical centre and daycare 1 per 300 -- and the 22
+      ft length of an on-street credit space. The pod owes the Household Living row, "1 - 4 units,
+      1 per unit" (350/350.045.txt#L47-L48,L50), encoded as parking_min_per_unit. Joint-use
+      parking (#L17-L19) and the on-street credit (#L97-L103) only lower the count, which the
+      conservative default declines. Same ruling as before (nofield/other_building), filed under
+      350.045.required-spaces.txt#350.045 until this cut.
+    fingerprint: 4769a1cab605d8b3
+  "210.320.txt#210.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      READ (2026-12-05, library-242a-fix): Table 210-3 note (3), "For cottage housing the rear
+      setback and street side setback is ten (10) feet"
+      (or/multnomah/wood-village/210/210.320.txt#L36). Cottage housing is a cluster of small
+      detached dwellings around common open space (WVDC 220.400); a four-unit attached townhome is
+      not one, so the 10 ft does not reach the pod. The footnote ledger dismisses the same note
+      for the same reason (flats/config/footnotes/or/multnomah/wood-village.yaml, digest
+      6a2f01a842eb).
+    fingerprint: 83942b434890c520
 definitions:
   # Captured 2026-08-31, and the reason it was not captured before is that
   # nothing here could see it: WVDC 720.030 was fetched for the parking
@@ -574,7 +571,7 @@ definitions:
     # corner_lot): the per-bend reading is the alternative.
     curve_by: tangent
     drives_count: true
-    quote: "or/multnomah/wood-village/720.030.definitions.txt#L250"
+    quote: "or/multnomah/wood-village/720/720.030.txt#L262-L264"
     cite: "WVDC 720.030, Lot, Corner Lot"
 
 ingest:
@@ -664,7 +661,7 @@ code:
     allow_thin: true
   # 350.065.A sends "residential parking areas subject to the standards of
   # Section 350.050 through 350.055" out of the all-other-uses standards
-  # (350.065.all-other-uses.txt#L60). 350.050 is the purpose line of the
+  # (350.065.txt#L5-L6). 350.050 is the purpose line of the
   # one- and two-unit article (#L56-L60), so the four-unit pod's parking stays
   # under 350.065 as encoded. Read 2026-11-29 (FOLLOWUPS 105 round 6).
   - id: "350.050"
@@ -1145,13 +1142,13 @@ defaults:
     cite: WVDC 720.030, STREET; a lot with no alley has no line the alley reading reaches
     url: https://woodvillage.municipal.codes/WVDC/720.030
     retrieved: '2026-11-30'
-    quote: "or/multnomah/wood-village/720.030.definitions.txt#L486"
+    quote: "or/multnomah/wood-village/720/720.030.txt#L571"
     variants:
       - value: true
         when: [abuts_alley]
         cite: "WVDC 720.030, STREET (subdivision and land partition), \"including the term ... 'alley'\"; Alley, \"A narrow street\"; against STREET (transportation), \"street does not include alleys\""
-        quote: "or/multnomah/wood-village/720.030.definitions.txt#L486,L488"
-        via: "or/multnomah/wood-village/720.030.definitions.txt#L250,L268,L280,L526"
+        quote: "or/multnomah/wood-village/720/720.030.txt#L571,L573"
+        via: "or/multnomah/wood-village/720/720.030.txt#L262-L264,L288-L292,L309-L313,L617-L619"
   # Table 350-1A is headed "Minimum Required Parking Spaces in All Zones" and
   # is stated by use category rather than by district, so it belongs to the
   # layer rather than to any zone. Household Living, "1 - 4 units": one space
@@ -1168,7 +1165,7 @@ defaults:
     cite: "WVDC 350.045, Table 350-1A -- Household Living, 1-4 units"
     url: https://woodvillage.municipal.codes/WVDC/350.045
     retrieved: '2026-08-20'
-    quote: "or/multnomah/wood-village/350.045.required-spaces.txt#L94-L95,L97"
+    quote: "or/multnomah/wood-village/350/350.045.txt#L47-L48,L50"
   # And the ceiling, read 2026-08-30 off the table printed directly under the
   # one above. Table 350-1B is a real apparatus -- it caps a restaurant at 23
   # spaces per 1,000 sq ft, a medical office at 5.9, a college at 0.3, and it
@@ -1180,7 +1177,7 @@ defaults:
     cite: "WVDC 350.045, Table 350-1B Maximum Parking Ratios -- Household Living, no maximum"
     url: https://woodvillage.municipal.codes/WVDC/350.045
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.045.required-spaces.txt#L146,L148-L149"
+    quote: "or/multnomah/wood-village/350/350.045.txt#L107,L109-L110"
   #
   # THE GEOMETRY, and which of Section 350's articles states it.
   #
@@ -1217,13 +1214,13 @@ defaults:
     cite: "WVDC 350.065(D)(2)(a), Table 350-3, 90 degrees, Standard, Width (B)"
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68"
   parking_stall_depth_ft:
     value: 19
     cite: "WVDC 350.065(D)(2)(a), Table 350-3, 90 degrees, Standard, Stall Depth (E)"
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68"
   # STANDARD AND NOT COMPACT, on purpose. 350.065(D)(2)(b) requires only that
   # "at least 50% of required parking spaces" meet the standard dimensions, so
   # two of this building's four stalls could legally be 7 ft 6 in by 15 ft. A
@@ -1240,13 +1237,13 @@ defaults:
     cite: "WVDC 350.065(D)(2)(a), Table 350-3, 90 degrees, 1 Way Aisle Width (D)"
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68"
   parking_aisle_two_way_ft:
     value: 24
     cite: "WVDC 350.065(D)(2)(a), Table 350-3, 90 degrees, 2 Way Aisle Width (D)"
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68"
   # FIVE FEET, AND THE CODE OFFERS TEN AS THE ALTERNATIVE. Table 350-2's cell
   # reads "5 ft/L2 10 ft/L1" -- one cell, two compliance paths: five feet if
   # the strip is planted to the L2 standard, ten if only to L1. Five is what
@@ -1260,7 +1257,7 @@ defaults:
     cite: "WVDC 350.065(C), Table 350-2, Lot line abutting street, all zones except GM"
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
   # townhouse-branch sentence "No off-street parking shall be allowed in the
   # front yard or side yard of a townhouse", held apart from
@@ -1280,7 +1277,7 @@ defaults:
     cite: WVDC 350.065(C), Table 350-2, parking set back from a lot line abutting a street, and no side yard named
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26"
   # SIDE-YARD PARKING, ROUND 3 (FOLLOWUPS 146, read 2026-11-05). 720.030: "Unless otherwise
   # indicated, an unspecified setback refers to a building setback", so the
   # zone tables' side setback does not reach the court. The quadplex is
@@ -1296,30 +1293,30 @@ defaults:
     cite: WVDC 720.030 Setback, an unspecified setback is a building setback; 350.065(C) and Table 350-2 state the parking-area setbacks
     url: https://woodvillage.municipal.codes/WVDC/720.030
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/720.030.definitions.txt#L370,L378"
+    quote: "or/multnomah/wood-village/720/720.030.txt#L438-L439,L449-L453"
     variants:
       - value: lane_and_court
         when: [unit_lots]
         cite: WVDC 350.055(A)-(B), attached houses (townhouses, 720.030), parking kept only out of the first 10 ft from the front lot line, garages alone held to the base-zone setbacks
-        quote: "or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L62"
+        quote: "or/multnomah/wood-village/350/350.055.txt#L5-L8,L10-L13"
   parking_side_yard_stated:
     value: lane_and_court
     cite: WVDC 720.030 Setback and 350.065(C), Table 350-2, parking-area setbacks stated apart from the building setback
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L77"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L28"
     variants:
       - value: lane_and_court
         when: [unit_lots]
         cite: WVDC 350.055(B), the townhouse branch bars parking only near the front lot line
-        quote: "or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L62"
+        quote: "or/multnomah/wood-village/350/350.055.txt#L5-L8,L10-L13"
   parking_lot_line_buffer_ft:
     value: 5
     unless: [unit_lots]
     cite: WVDC 350.065(C), Table 350-2, lot line abutting an LR or MR zone lot line, 5 ft (the minimum of every non-street row)
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L77"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L28"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
@@ -1334,7 +1331,7 @@ defaults:
     cite: WVDC 350.065(C), Table 350-2, the placement rule, which names no street a corner lot must take access from
     url: https://woodvillage.municipal.codes/WVDC/350.065
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75"
+    quote: "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
   # lets the site plan know whether it may try each street as the front: only
   # `shortest` takes the choice away; `owner`, `entrance` and `both` leave it
@@ -1350,7 +1347,7 @@ defaults:
     cite: WVDC 720.030, Front Lot Lines, the shortest street lot line on a corner lot
     url: https://woodvillage.municipal.codes/WVDC/720.030
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/720.030.definitions.txt#L268"
+    quote: "or/multnomah/wood-village/720/720.030.txt#L288-L292"
   # WHICH STREET IS THE FRONT on a THROUGH lot -- streets along two opposite
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
@@ -1365,7 +1362,7 @@ defaults:
     cite: WVDC 720.030, Front Lot Lines, a through lot has two front lot lines
     url: https://woodvillage.municipal.codes/WVDC/720.030
     retrieved: '2026-08-30'
-    quote: "or/multnomah/wood-village/720.030.definitions.txt#L268"
+    quote: "or/multnomah/wood-village/720/720.030.txt#L288-L292"
   # NOT ENCODED: the other two rows of Table 350-2, both of which set a parking
   # area back from a side or rear lot line rather than from a street, and the
   # model holds only the street one. Against an LR or MR neighbour it is five
@@ -1376,7 +1373,7 @@ defaults:
   # yard, so the building envelope is already cut back at least this far on
   # every line a parking area could reach. Recorded because the day a Wood
   # Village zone states a side yard under five feet, this stops being true.
-  # (or/multnomah/wood-village/350.065.all-other-uses.txt#L72,L76-L77)
+  # (or/multnomah/wood-village/350/350.065.txt#L23,L27-L28)
   #
   # NOT ENCODED: the curb cut. WVDC 350.030(D) is the only sentence in the
   # chapter about the width of an access point and it states no width -- "Access
@@ -1388,7 +1385,7 @@ defaults:
   # number. There is nothing here to fetch and nothing to refuse a lot with, so
   # the drive and the cut fall to the design defaults, and the nine-foot
   # residential driveway of 350.055(C) is not borrowed for them.
-  # (or/multnomah/wood-village/350.030.general-regulations.txt#L66)
+  # (or/multnomah/wood-village/350/350.030.txt#L18-L20)
   #
   # NOT ENCODED: 350.065(D)(1)(b), forward access, and here it does reach.
   # "All parking areas must be designed to allow vehicles to enter and exit the
@@ -1401,7 +1398,7 @@ defaults:
   # field holds it in any of the four, and it is satisfied here the same way it
   # is there: the site plan draws a rear court with a turning bay because the
   # typology says so, not because this layer asked.
-  # (or/multnomah/wood-village/350.065.all-other-uses.txt#L85)
+  # (or/multnomah/wood-village/350/350.065.txt#L36-L37)
   #
   # READ AND DOES NOT REACH, so that nobody re-reads them: 350.065(E), interior
   # parking-area landscaping, which applies to "surface parking areas with more
@@ -1421,7 +1418,7 @@ zones:
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/wood-village/230.200.txt#L72-L75,L117-L118"
+      quote: "or/multnomah/wood-village/230/230.200.txt#L27-L30,L72-L73"
       #
       # Door closed by ruling, not by the table: Table 230-1 reads CU (conditional use review) for
       # Household Living, and 230.315.A.1 adds that residential is permitted only as part of a mixed
@@ -1435,15 +1432,15 @@ zones:
     min_lot_sqft:
       exempt: true
       cite: "WVDC 230.310.A (no minimum lot size or dimension) and Table 230-2 (Development Standards in Commercial Zones)"
-      quote: "or/multnomah/wood-village/230.310.txt#L60,L64-L67,L84"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L15,L32"
     min_lot_width_ft:
       exempt: true
       cite: "WVDC 230.310.A (no minimum lot size or dimension) and Table 230-2 (Development Standards in Commercial Zones)"
-      quote: "or/multnomah/wood-village/230.310.txt#L60,L64-L65,L68,L84"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L13,L16,L32"
     min_lot_depth_ft:
       exempt: true
       cite: "WVDC 230.310.A (no minimum lot size or dimension) and Table 230-2 (Development Standards in Commercial Zones)"
-      quote: "or/multnomah/wood-village/230.310.txt#L60,L64-L65,L69,L84"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L13,L17,L32"
     # "45 - 55 feet (see Figure 230-3)". The table prints a range and hands the
     # number to a map this system cannot read, so 45 is encoded -- the end of
     # the range that is true everywhere in the zone. A 26-foot pod clears it,
@@ -1452,7 +1449,7 @@ zones:
     max_height_ft:
       value: 45
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), Maximum Height, and note (2)"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L70,L86"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L18,L34-L36"
     # 3 feet minimum and 10 feet maximum, one row. The maximum is the standard
     # that is actually hard to meet: 230.330.B.3.a asks 75 percent of the
     # ground-level street-facing facade to sit within ten feet of the street
@@ -1460,29 +1457,29 @@ zones:
     setback_front_ft:
       value: 3
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), front setback"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L73"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L21"
     setback_front_max_ft:
       value: 10
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), front setback"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L73"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L21"
     setback_side_ft:
       exempt: true
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), side setback"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L74"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L22"
     setback_rear_ft:
       exempt: true
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), rear setback"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L75"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L23"
     min_landscaped_pct:
       value: 5
       cite: "WVDC 230.310 Table 230-2 (Development Standards in Commercial Zones), landscaping of site area, and note (3)"
-      quote: "or/multnomah/wood-village/230.310.txt#L64-L65,L78,L88"
+      quote: "or/multnomah/wood-village/230/230.310.txt#L12-L13,L26,L38"
     notes: >-
-      RED, RE-CHECKED 2026-10-14 under Steph's review rule: red on a measurable standard, not on the review: "Residential uses shall be permitted only when part of a mixed use development" (230.315.A.1, or/multnomah/wood-village/230.315.txt#L60-L62), and the pod is one use. The 2026-10-08 ruling read: the only way to a housing building here is a conditional use review,
+      RED, RE-CHECKED 2026-10-14 under Steph's review rule: red on a measurable standard, not on the review: "Residential uses shall be permitted only when part of a mixed use development" (230.315.A.1, or/multnomah/wood-village/230/230.315.txt#L5-L11), and the pod is one use. The 2026-10-08 ruling read: the only way to a housing building here is a conditional use review,
       and 230.315.A.1 also requires a mixed use development; a review is not by-right, so
       this zone is refused. The `conditional_use` + `mixed_use` variant was removed with the
       ruling and can go back if the ruling is reversed.
-      Table 230-1 reads CU on the Household Living row -- conditional use review required -- against Y for Mixed Use Residential and Commercial. So a pod on an NC lot is not refused; it needs a hearing. That is a different answer from a prohibition and the traffic light can only say so if the code's own distinction survives the encoding, which is why the base is false (the relief that carried the true was removed by the ruling above). The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710.100.txt#L56,L60.
+      Table 230-1 reads CU on the Household Living row -- conditional use review required -- against Y for Mixed Use Residential and Commercial. So a pod on an NC lot is not refused; it needs a hearing. That is a different answer from a prohibition and the traffic light can only say so if the code's own distinction survives the encoding, which is why the base is false (the relief that carried the true was removed by the ruling above). The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
 
 
       Three things in this zone are read and cannot be screened, and they are
@@ -1516,9 +1513,9 @@ zones:
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/wood-village/250.200.txt#L86-L89,L128-L132"
+      quote: "or/multnomah/wood-village/250/250.200.txt#L45-L48,L87-L91"
     notes: >-
-      Table 250-1 has one column and reads N on both residential rows, Household Living and Group Living. The zone exists to hold Metro Title 4 industrial land, and the table's limited-use notes are about how much retail may face the street rather than about housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710.100.txt#L56,L60.
+      Table 250-1 has one column and reads N on both residential rows, Household Living and Group Living. The zone exists to hold Metro Title 4 industrial land, and the table's limited-use notes are about how much retail may face the street rather than about housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
   GM:
     section: ["240.200", "710.100"]
     cite_default:
@@ -1527,9 +1524,9 @@ zones:
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/wood-village/240.200.txt#L90-L94,L132-L136"
+      quote: "or/multnomah/wood-village/240/240.200.txt#L54-L58,L97-L101"
     notes: >-
-      Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. General Manufacturing permits no dwelling of any kind, not even the caretaker unit some industrial codes carry. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710.100.txt#L56,L60.
+      Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. General Manufacturing permits no dwelling of any kind, not even the caretaker unit some industrial codes carry. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
   LM:
     section: ["240.200", "710.100"]
     cite_default:
@@ -1538,16 +1535,16 @@ zones:
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/wood-village/240.200.txt#L90-L94,L132-L136"
+      quote: "or/multnomah/wood-village/240/240.200.txt#L54-L58,L97-L101"
     notes: >-
-      Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. Light Manufacturing is the looser of the two on retail and office and is no different on housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710.100.txt#L56,L60.
+      Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. Light Manufacturing is the looser of the two on retail and office and is no different on housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
   TC:
     entrance_faces_street:
       value: unclear
       cite: "Wood Village 235.450.F: a primary entrance turned more than 45 degrees from the street must stand within 20 feet of a street sidewalk, a distance the screen does not measure (FOLLOWUPS 153)"
       url: https://woodvillage.municipal.codes/WVDC/235.450
       retrieved: '2026-10-22'
-      quote: "or/multnomah/wood-village/235.450.txt#L86"
+      quote: "or/multnomah/wood-village/235/235.450.txt#L43-L45"
     section: ["235.200", "235.300", "235.310", "235.320", "235.330", "235.340",
               "235.390", "235.410", "235.420", "235.440", "235.450", "235.465",
               "710.100"]
@@ -1565,7 +1562,7 @@ zones:
       zone: MR 2
       wins: local
       cite: WVDC 235.300 Table 235-2, "Lot size and dimensions" and "Maximum lot coverage" rows
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L71,L77"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L16,L22"
     min_roof_pitch_in_12:
       # Stated here because `like: MR 2` has no field list, and MR 2 holds
       # 220.355's 5:12 roof (2026-11-10). The Town Center has its own roof rule,
@@ -1575,10 +1572,10 @@ zones:
       # (rulings.yaml 2026-10-14-unchecked-design-details). No pitch floor.
       exempt: true
       cite: "WVDC 235.440.E: a sloped roof no flatter than 4:12 or a flat roof with a cornice"
-      quote: "or/multnomah/wood-village/235.440.txt#L62,L72"
+      quote: "or/multnomah/wood-village/235/235.440.txt#L8-L10,L25-L26"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/wood-village/235.200.txt#L60,L66,L68"
+      quote: "or/multnomah/wood-village/235/235.200.txt#L5-L7,L16,L18"
     # Table 235-5 states a minimum ground floor height by the street type a
     # site fronts: 16 feet on Town Center Main Street and Public Plaza, 14 on
     # Local, Universal and Service streets and on the multi-use path. 235.440.B
@@ -1591,7 +1588,7 @@ zones:
     min_ground_story_ft:
       value: 16
       cite: "WVDC 235.440.B and Table 235-5, Minimum Ground Floor Height: 16 feet (Main Street and Public Plaza), 14 feet (all other street types)"
-      quote: "or/multnomah/wood-village/235.440.txt#L62,L94-L99,L110-L114"
+      quote: "or/multnomah/wood-village/235/235.440.txt#L8-L10,L49-L54,L65-L69"
     min_density_du_per_acre:
       # Stated here because the pointer above has no field list. Table 235-2
       # hands three rows to MR2 by name -- lot size and dimensions, maximum lot
@@ -1609,7 +1606,7 @@ zones:
       # looked.
       exempt: true
       cite: "WVDC 235.300, Table 235-2 -- the Town Center's own list of development standards, which has no density row"
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L77"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L22"
     # 35 feet in the residential column against 115 in the nonresidential one,
     # which is the widest split in this city's tables. Footnote (2) hangs off
     # the 115 and not off the 35.
@@ -1630,11 +1627,11 @@ zones:
       # on a recorded noise disclosure and avigation easement, a clear and
       # objective test (rulings 2026-10-14-review-tiers).
       value: 35
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L72"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L14,L17"
       qualified_by:
         fact: airport_imaginary_surface_unmeasured
         cite: "WVDC 410.070(A): no structure shall penetrate into the Airport Imaginary Surfaces as defined above in Section 410.030(C)"
-        quote: "or/multnomah/wood-village/410.070.txt#L56-L58"
+        quote: "or/multnomah/wood-village/410/410.070.txt#L5-L7"
     # Footnote (5) is the only marker in Table 235-2 that sits in the
     # RESIDENTIAL column, and it hangs off both of these two cells -- "10
     # ft(5)" and "20 ft(5)". It is inert here twice over, and both reasons are
@@ -1647,10 +1644,10 @@ zones:
     # file said what became of it.
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L73"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L14,L18"
     setback_garage_entrance_ft:
       value: 20
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L74"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L14,L19"
     # Five feet, flat. MR2's townhouse column next door allows zero on the
     # attached side and Table 235-2 does not repeat it, so the pod is charged
     # the five on both of its side lot lines here. That costs nothing for a
@@ -1686,24 +1683,24 @@ zones:
     # which a forty-foot street and the ten-foot yard reach too.
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L75"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L14,L20"
       variants:
         - value: 15
           when: [abuts_residential_zone]
-          quote: "or/multnomah/wood-village/235.300.txt#L83"
+          quote: "or/multnomah/wood-village/235/235.300.txt#L30"
         - value: 25
           when: [abuts_residential_zone, abuts_lower_density_zone]
-          quote: "or/multnomah/wood-village/235.300.txt#L81"
+          quote: "or/multnomah/wood-village/235/235.300.txt#L26-L28"
           step_back:
             height_ft: 25
             rise_per_ft: 0.5
     setback_rear_ft:
       value: 15
-      quote: "or/multnomah/wood-village/235.300.txt#L68-L69,L76"
+      quote: "or/multnomah/wood-village/235/235.300.txt#L13-L14,L21"
       variants:
         - value: 25
           when: [abuts_residential_zone, abuts_lower_density_zone]
-          quote: "or/multnomah/wood-village/235.300.txt#L81"
+          quote: "or/multnomah/wood-village/235/235.300.txt#L26-L28"
           step_back:
             height_ft: 25
             rise_per_ft: 0.5
@@ -1715,7 +1712,7 @@ zones:
     open_space_min_pct:
       value: 20
       cite: "WVDC 235.465 (Open Space Requirement), a Development Plan within the Town Center shall contain a minimum of twenty (20) percent open space"
-      quote: "or/multnomah/wood-village/235.465.txt#L56,L60"
+      quote: "or/multnomah/wood-village/235/235.465.txt#L1,L5-L11"
     notes: >-
       Table 235-1 reads Y on the Household Living row, and 710.100 is what says
       that row covers a four-unit attached townhome: "the residential occupancy
@@ -1762,13 +1759,13 @@ zones:
       cite: "Wood Village 210.375(B)(1): All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street; for corner lots, the front entryway shall be whichever street is the official address of the dwelling (FOLLOWUPS 153)"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/210.375.txt#L60-L64,L90-L92"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L5-L10,L37-L39"
     entrance_angle_max_deg:
       value: 45
       cite: "Wood Village 210.375(B)(1): \"(1) Entry Orientation. All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street. For corner lots, the front entryway shall be whichever street is the official address of the dwelling.\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/210.375.txt#L64"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L9-L10"
     min_roof_pitch_in_12:
       # False-green round 4 (fg-rate-C, 2026-11-10). 210.375(B)(3) binds "All
       # residential development in the LR7.5 and LR12 zones" (210.375(A)): "Roof pitch
@@ -1783,7 +1780,7 @@ zones:
       cite: "Wood Village 210.375(B)(3): Roof pitch shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
-      quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L5,L32-L33"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -1810,11 +1807,11 @@ zones:
       # parenthesised (80%) beside the figure is still unexplained.
       value: 4.6
       cite: "WVDC 210.320, Table 210-3 -- Minimum Number of Dwellings Per Net Acre, LR7.5"
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L68"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L16"
       measured_on:
         fact: net_developable_area
         cite: "WVDC 720.030, Land Area, Net -- the project area minus the unbuildable areas it lists"
-        quote: "or/multnomah/wood-village/720.030.definitions.txt#L224,L228,L230,L232,L234"
+        quote: "or/multnomah/wood-village/720/720.030.txt#L229-L231,L235,L237,L239,L241"
         less: [floodplain]
         may_less: [metro_wetlands, metro_title3, metro_title13]
         assumed_none:
@@ -1826,76 +1823,76 @@ zones:
       # residential zones. Permitted outright by the city's own table, not by
       # the state mandate reaching a zone that allows detached houses.
       value: true
-      quote: "or/multnomah/wood-village/210.310.txt#L62-L63,L67,L73-L75"
+      quote: "or/multnomah/wood-village/210/210.310.txt#L8-L9,L13,L19-L21"
     min_lot_sqft:
       value: 7500
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L65"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L13"
       variants:
         # Footnote (2), which the table marks on lot area, width, depth and
         # side setback: a townhouse lot is 1,500 sq ft with a 20-foot width,
         # no depth requirement and no side yard where units attach.
         - value: 1500
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     min_lot_width_ft:
       value: 60
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L66"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L14"
       variants:
         - value: 20
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     min_lot_depth_ft:
       # Stated by Table 210-3 and carried by nothing. 100 feet of lot
       # against a 10-foot front and 15-foot rear yard is what a fixed-length
       # pod is actually measured against.
       value: 100
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L67"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L15"
       variants:
         - exempt: true
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L71"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L19"
     setback_garage_entrance_ft:
       # Footnote (1) adds that a garage may not sit forward of the plane of
       # the street-facing facade, which is a design rule rather than a
       # distance and is not encoded.
       value: 22
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L72,L82"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L20,L30-L31"
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L73"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L21"
       variants:
         # The Corner Lots block: on a corner lot the side yard is 10 in both
         # zones, which only moves LR 7.5.
         - value: 10
           when: [corner_lot]
-          quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L78"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L26"
         - value: 0
           when: [unit_lots, attached_wall]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     setback_rear_ft:
       value: 15
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L74"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L22"
       variants:
         # Corner Lots block again: 20 feet, both zones.
         - value: 20
           when: [corner_lot]
-          quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L79"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L27"
     setback_street_side_ft:
       value: 10
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L77"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L25"
     max_coverage_pct:
       value: 45
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L80"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L28"
       variants:
         - value: 70
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     max_height_ft:
       value: 35
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L69"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L17"
     # 210.350.B, fetched 2026-11-29 (FOLLOWUPS 105 round 6): Table 210-3's
     # coverage row says "See 210.350", and 210.350 adds a second cap the table
     # does not print: "The maximum front or rear yard area which may be in hard
@@ -1915,15 +1912,15 @@ zones:
       cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
       url: https://woodvillage.municipal.codes/WVDC/210.350
       retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
-      via: "or/multnomah/wood-village/210.320.txt#L80"
+      quote: "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11"
+      via: "or/multnomah/wood-village/210/210.320.txt#L28"
     parking_rear_yard_max_pct:
       value: 40
       cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
       url: https://woodvillage.municipal.codes/WVDC/210.350
       retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
-      via: "or/multnomah/wood-village/210.320.txt#L80"
+      quote: "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11"
+      via: "or/multnomah/wood-village/210/210.320.txt#L28"
     notes: 'quadfit confidence: verified. Quadplex is allowed outright and the zone minimum lot applies
       to it -- no quadplex-specific larger minimum.
 
@@ -1947,13 +1944,13 @@ zones:
       cite: "Wood Village 210.375(B)(1): All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street; for corner lots, the front entryway shall be whichever street is the official address of the dwelling (FOLLOWUPS 153)"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/210.375.txt#L60-L64,L90-L92"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L5-L10,L37-L39"
     entrance_angle_max_deg:
       value: 45
       cite: "Wood Village 210.375(B)(1): \"(1) Entry Orientation. All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street. For corner lots, the front entryway shall be whichever street is the official address of the dwelling.\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/210.375.txt#L64"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L9-L10"
     min_roof_pitch_in_12:
       # False-green round 4 (fg-rate-C, 2026-11-10). 210.375(B)(3) binds "All
       # residential development in the LR7.5 and LR12 zones" (210.375(A)): "Roof pitch
@@ -1968,7 +1965,7 @@ zones:
       cite: "Wood Village 210.375(B)(3): Roof pitch shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
       url: https://woodvillage.municipal.codes/WVDC/210.375
       retrieved: '2026-11-10'
-      quote: "or/multnomah/wood-village/210.375.txt#L60,L86"
+      quote: "or/multnomah/wood-village/210/210.375.txt#L5,L32-L33"
     section: ["210."]
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -1995,11 +1992,11 @@ zones:
       # parenthesised (25%) beside the figure is still unexplained.
       value: 0.9
       cite: "WVDC 210.320, Table 210-3 -- Minimum Number of Dwellings Per Net Acre, LR12"
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L68"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L16"
       measured_on:
         fact: net_developable_area
         cite: "WVDC 720.030, Land Area, Net -- the project area minus the unbuildable areas it lists"
-        quote: "or/multnomah/wood-village/720.030.definitions.txt#L224,L228,L230,L232,L234"
+        quote: "or/multnomah/wood-village/720/720.030.txt#L229-L231,L235,L237,L239,L241"
         less: [floodplain]
         may_less: [metro_wetlands, metro_title3, metro_title13]
         assumed_none:
@@ -2011,76 +2008,76 @@ zones:
       # residential zones. Permitted outright by the city's own table, not by
       # the state mandate reaching a zone that allows detached houses.
       value: true
-      quote: "or/multnomah/wood-village/210.310.txt#L62-L63,L67,L73-L75"
+      quote: "or/multnomah/wood-village/210/210.310.txt#L8-L9,L13,L19-L21"
     min_lot_sqft:
       value: 12000
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L65"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L13"
       variants:
         # Footnote (2), which the table marks on lot area, width, depth and
         # side setback: a townhouse lot is 1,500 sq ft with a 20-foot width,
         # no depth requirement and no side yard where units attach.
         - value: 1500
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     min_lot_width_ft:
       value: 80
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L66"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L14"
       variants:
         - value: 20
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     min_lot_depth_ft:
       # Stated by Table 210-3 and carried by nothing. 120 feet of lot
       # against a 10-foot front and 15-foot rear yard is what a fixed-length
       # pod is actually measured against.
       value: 120
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L67"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L15"
       variants:
         - exempt: true
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L71"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L19"
     setback_garage_entrance_ft:
       # Footnote (1) adds that a garage may not sit forward of the plane of
       # the street-facing facade, which is a design rule rather than a
       # distance and is not encoded.
       value: 22
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L72,L82"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L20,L30-L31"
     setback_side_ft:
       value: 10
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L73"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L21"
       variants:
         # The Corner Lots block: on a corner lot the side yard is 10 in both
         # zones, which only moves LR 7.5.
         - value: 10
           when: [corner_lot]
-          quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L78"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L26"
         - value: 0
           when: [unit_lots, attached_wall]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     setback_rear_ft:
       value: 15
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L74"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L22"
       variants:
         # Corner Lots block again: 20 feet, both zones.
         - value: 20
           when: [corner_lot]
-          quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L79"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L27"
     setback_street_side_ft:
       value: 20
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L77"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L25"
     max_coverage_pct:
       value: 45
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L80"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L28"
       variants:
         - value: 70
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/210.320.txt#L84"
+          quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     max_height_ft:
       value: 35
-      quote: "or/multnomah/wood-village/210.320.txt#L62-L63,L69"
+      quote: "or/multnomah/wood-village/210/210.320.txt#L10-L11,L17"
     # 210.350.B, fetched 2026-11-29 (FOLLOWUPS 105 round 6): Table 210-3's
     # coverage row says "See 210.350", and 210.350 adds a second cap the table
     # does not print: "The maximum front or rear yard area which may be in hard
@@ -2100,15 +2097,15 @@ zones:
       cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
       url: https://woodvillage.municipal.codes/WVDC/210.350
       retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
-      via: "or/multnomah/wood-village/210.320.txt#L80"
+      quote: "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11"
+      via: "or/multnomah/wood-village/210/210.320.txt#L28"
     parking_rear_yard_max_pct:
       value: 40
       cite: "WVDC 210.350.B: The maximum front or rear yard area which may be in hard surface is 40%"
       url: https://woodvillage.municipal.codes/WVDC/210.350
       retrieved: '2026-11-29'
-      quote: "or/multnomah/wood-village/210.350.txt#L56,L62"
-      via: "or/multnomah/wood-village/210.320.txt#L80"
+      quote: "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11"
+      via: "or/multnomah/wood-village/210/210.320.txt#L28"
     notes: 'quadfit confidence: verified. Quadplex is allowed outright and the zone minimum lot applies
       to it -- no quadplex-specific larger minimum.
 
@@ -2132,13 +2129,13 @@ zones:
       cite: "Wood Village 220.355(B)(1): All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street; for corner lots, the front entryway shall be whichever street is the official address of the dwelling (FOLLOWUPS 153)"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/220.355.txt#L60-L64"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L5-L10"
     entrance_angle_max_deg:
       value: 45
       cite: "Wood Village 220.355(B)(1): \"(1) Entry Orientation. All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street. For corner lots, the front entryway shall be whichever street is the official address of the dwelling.\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/220.355.txt#L64"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L9-L10"
     min_roof_pitch_in_12:
       # False-green round 4 (fg-rate-C, 2026-11-10). 220.355(B)(3) binds "All
       # residential development in the MR2 and MR4 zones" (220.355(A)): "Roof pitch
@@ -2153,7 +2150,7 @@ zones:
       cite: "Wood Village 220.355(B)(3): Roof pitch shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-11-10'
-      quote: "or/multnomah/wood-village/220.355.txt#L60,L86"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L5,L32-L33"
     section: ["220."]
     cite_default:
       cite: WVDC 220.310 Table 220-2 (housing types), 220.320 Table 220-3 (development standards),
@@ -2180,11 +2177,11 @@ zones:
       # parenthesised (.80) beside the figure is still unexplained.
       value: 8.7
       cite: "WVDC 220.320, Table 220-3 -- Minimum No. of Dwellings Per Net Acre, Duplex Triplex Quadplex"
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L77"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L27"
       measured_on:
         fact: net_developable_area
         cite: "WVDC 720.030, Land Area, Net -- the project area minus the unbuildable areas it lists"
-        quote: "or/multnomah/wood-village/720.030.definitions.txt#L224,L228,L230,L232,L234"
+        quote: "or/multnomah/wood-village/720/720.030.txt#L229-L231,L235,L237,L239,L241"
         less: [floodplain]
         may_less: [metro_wetlands, metro_title3, metro_title13]
         assumed_none:
@@ -2195,61 +2192,61 @@ zones:
       # Table 220-2, "Attached or Detached Tri- or Quadplex": Y in both
       # multi-residential zones.
       value: true
-      quote: "or/multnomah/wood-village/220.310.txt#L62-L63,L67,L74-L76"
+      quote: "or/multnomah/wood-village/220/220.310.txt#L8-L9,L13,L20-L22"
     min_lot_sqft:
       value: 7500
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L67"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L17"
       variants:
         - value: 1500
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L67"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L17"
     min_lot_width_ft:
       value: 60
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L68"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18"
       variants:
         - value: 20
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L68"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18"
     min_lot_depth_ft:
       value: 80
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L69"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19"
       variants:
         # The townhouse column is blank on this row, which LR's footnote (2)
         # spells out as "no minimum depth".
         - exempt: true
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L69"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19"
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L72"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L22"
     setback_garage_entrance_ft:
       value: 22
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L73"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L23"
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
       variants:
         # The townhouse cell is two standards in one: "5 ft; 0 ft on the
         # attached townhouse side".
         - value: 5
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
         - value: 0
           when: [unit_lots, attached_wall]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
     setback_rear_ft:
       value: 15
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L75"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L25"
     max_coverage_pct:
       value: 45
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L76"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26"
       variants:
         - value: 75
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L76"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26"
     max_height_ft:
       value: 35
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L70"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L20"
     notes: 'Re-encoded 2026-08-13 from WVDC Table 220-3 (Ord. 2-2022) once the table-aware extractor
       made its housing-type columns readable, then quoted and extended 2026-08-16. min_lot 8,000 ->
       7,500: the table states 7,500 for the "Duplex Triplex Quadplex" column, which is the pod''s
@@ -2278,13 +2275,13 @@ zones:
       cite: "Wood Village 220.355(B)(1): All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street; for corner lots, the front entryway shall be whichever street is the official address of the dwelling (FOLLOWUPS 153)"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/220.355.txt#L60-L64"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L5-L10"
     entrance_angle_max_deg:
       value: 45
       cite: "Wood Village 220.355(B)(1): \"(1) Entry Orientation. All street-facing units shall have the main entry facing the street or be at an angle of up to forty-five (45) degrees from the street. For corner lots, the front entryway shall be whichever street is the official address of the dwelling.\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-08-27'
-      quote: "or/multnomah/wood-village/220.355.txt#L64"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L9-L10"
     min_roof_pitch_in_12:
       # False-green round 4 (fg-rate-C, 2026-11-10). 220.355(B)(3) binds "All
       # residential development in the MR2 and MR4 zones" (220.355(A)): "Roof pitch
@@ -2299,7 +2296,7 @@ zones:
       cite: "Wood Village 220.355(B)(3): Roof pitch shall be a minimum of five to twelve (5 : 12) ... Flat or shed style roof designs are not permitted"
       url: https://woodvillage.municipal.codes/WVDC/220.355
       retrieved: '2026-11-10'
-      quote: "or/multnomah/wood-village/220.355.txt#L60,L86"
+      quote: "or/multnomah/wood-village/220/220.355.txt#L5,L32-L33"
     section: ["220."]
     cite_default:
       cite: WVDC 220.310 Table 220-2 (housing types), 220.320 Table 220-3 (development standards),
@@ -2326,11 +2323,11 @@ zones:
       # parenthesised (.80) beside the figure is still unexplained.
       value: 8.7
       cite: "WVDC 220.320, Table 220-3 -- Minimum No. of Dwellings Per Net Acre, Duplex Triplex Quadplex"
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L77"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L27"
       measured_on:
         fact: net_developable_area
         cite: "WVDC 720.030, Land Area, Net -- the project area minus the unbuildable areas it lists"
-        quote: "or/multnomah/wood-village/720.030.definitions.txt#L224,L228,L230,L232,L234"
+        quote: "or/multnomah/wood-village/720/720.030.txt#L229-L231,L235,L237,L239,L241"
         less: [floodplain]
         may_less: [metro_wetlands, metro_title3, metro_title13]
         assumed_none:
@@ -2341,61 +2338,61 @@ zones:
       # Table 220-2, "Attached or Detached Tri- or Quadplex": Y in both
       # multi-residential zones.
       value: true
-      quote: "or/multnomah/wood-village/220.310.txt#L62-L63,L67,L74-L76"
+      quote: "or/multnomah/wood-village/220/220.310.txt#L8-L9,L13,L20-L22"
     min_lot_sqft:
       value: 7500
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L67"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L17"
       variants:
         - value: 1500
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L67"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L17"
     min_lot_width_ft:
       value: 60
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L68"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18"
       variants:
         - value: 20
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L68"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18"
     min_lot_depth_ft:
       value: 80
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L69"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19"
       variants:
         # The townhouse column is blank on this row, which LR's footnote (2)
         # spells out as "no minimum depth".
         - exempt: true
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L69"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19"
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L72"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L22"
     setback_garage_entrance_ft:
       value: 22
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L73"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L23"
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
       variants:
         # The townhouse cell is two standards in one: "5 ft; 0 ft on the
         # attached townhouse side".
         - value: 5
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
         - value: 0
           when: [unit_lots, attached_wall]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L74"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24"
     setback_rear_ft:
       value: 15
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L75"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L25"
     max_coverage_pct:
       value: 45
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L76"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26"
       variants:
         - value: 75
           when: [unit_lots]
-          quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L76"
+          quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26"
     max_height_ft:
       value: 35
-      quote: "or/multnomah/wood-village/220.320.txt#L64-L66,L70"
+      quote: "or/multnomah/wood-village/220/220.320.txt#L14-L16,L20"
     notes: 'Identical to MR 2 for quadplexes -- Table 220-3 heads every column "MR4 and MR2", so one
       column states both zones. Re-encoded 2026-08-13 from that table and quoted 2026-08-16 the same
       way: coverage 45 is the "Duplex Triplex Quadplex" column and the 75 the ledger saw is the
@@ -2432,7 +2429,7 @@ zones:
       # cell has no Y. Six lots: the Halsey St frontage at 24200-24300 and
       # the NE 238th Dr parcel, city and park land.
       value: false
-      quote: "or/multnomah/wood-village/260.210.txt#L62,L64-L81"
+      quote: "or/multnomah/wood-village/260/260.210.txt#L8,L10-L27"
     notes: >-
       Encoded 2026-09-20 from Table 260-1. The one Wood Village zone whose
       table has no residential heading, so the refusal is the absence of a
@@ -2449,7 +2446,7 @@ neighbours:
   abuts_residential_zone:
     true_for: [LR 7.5, LR 12, MR 2, MR 4]
     false_for: [TC, NC, C/I, GM, LM, O]
-    quote: "or/multnomah/wood-village/235.300.txt#L83"
+    quote: "or/multnomah/wood-village/235/235.300.txt#L30"
     cite: WVDC 235.300 Table 235-2 note (3); WVDC Chapter 200, Section 210
       (Light Residential Zones) and Section 220 (Multi-Residential Zones)
     note: >-
@@ -2470,7 +2467,7 @@ neighbours:
   abuts_lower_density_zone:
     true_for: [LR 7.5, LR 12]
     false_for: [MR 2, MR 4, TC, NC, C/I, GM, LM, O]
-    quote: "or/multnomah/wood-village/235.300.txt#L81"
+    quote: "or/multnomah/wood-village/235/235.300.txt#L26-L28"
     cite: WVDC 235.300 Table 235-2 note (2); WVDC Chapter 200, Section 210
       (Light Residential Zones)
     note: >-
@@ -2486,7 +2483,7 @@ neighbours:
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.
 private_drives:
   street: true
-  quote: "or/multnomah/wood-village/720.030.definitions.txt#L526"
+  quote: "or/multnomah/wood-village/720/720.030.txt#L617-L619"
   says: "A public or private right-of-way"
   cite: "WVDC 720.030 (Street, Transportation-Related Definitions)"
   note: >-
