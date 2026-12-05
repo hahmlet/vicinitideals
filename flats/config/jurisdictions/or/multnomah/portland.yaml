@@ -8075,6 +8075,24 @@ zones:
           when: [pdx_eastern_pattern_area, corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
           via: "or/multnomah/portland/33.120/33.120.220.txt#L29-L31"
+        # PCC 33.595.270.B (West Portland Multicultural, pdx-plan-measures-3):
+        # on RM1, RM2 and RM3 sites in Subdistrict C (drawn area
+        # west_portland_subdistrict_c) the rear setback is "an amount equal
+        # to 25 percent of the total depth of the site"; corner lots and lots
+        # up to 100 feet deep are exempt and take Table 120-3's figure. Read
+        # as the Eastern Pattern Area twin above. Declined: the outdoor
+        # common area exemption (270.B.3.b, a site plan nothing here draws).
+        - pct_of_lot_depth: 25
+          when: [pdx_wp_subdistrict_c]
+          unless: [corner_lot]
+          band: {measure: lot_depth_ft, more_than: 100}
+          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
+        - value: 5
+          when: [pdx_wp_subdistrict_c, corner_lot]
+          quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
+          via: "or/multnomah/portland/33.595.txt#L443-L447"
       qualified_by:
         fact: pdx_johnson_creek_unmeasured
         cite: PCC 33.537.130, 33.537.140.E and 33.537.160 (Johnson Creek Basin plan district, which controls over the base zone, 33.500.040) -- along a lot line abutting the Springwater Corridor a 20 ft landscaped buffer (10 ft in C zones) with no building, parking or paving in it, and no vehicle area within 20 ft of that line; in the South subdistrict a land division's density is cut by the slope class of its land; and where any of a site is in the Flood Risk Area a land division is prohibited (the whole site) or must put that part in a tract. Nothing measures which line abuts the corridor, the slope classes or the Flood Risk Area's share of the site; held on the lots drawn_areas johnson_creek_unmeasured traces (the corridor reach), and on the townhouse form also on those johnson_creek_land_division traces, since 140.E and 160 govern land divisions and planned developments only (33.537.010, density "is limited by applying special regulations to new land division proposals"), so they reach the pod as four unit lots and not as one building on the one lot (FOLLOWUPS 58, 2026-11-08)
@@ -8098,7 +8116,7 @@ zones:
       # rear setback can be vehicle area." Only where that setback applies:
       # inside the area, on a lot more than 100 ft deep that is not a corner
       # lot (B.2.b(1)); silent everywhere else.
-      only_when: [pdx_eastern_pattern_area]
+      only_when: [pdx_eastern_pattern_area, pdx_wp_subdistrict_c]
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L26-L28"
       variants:
@@ -8109,6 +8127,11 @@ zones:
         - exempt: true
           when: [corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.220.txt#L31"
+        # PCC 33.595.270.B.2 (pdx-plan-measures-3): "No more than 50 percent
+        # of this setback can be vehicle area", the Subdistrict C rear setback.
+        - value: 50
+          when: [pdx_wp_subdistrict_c]
+          quote: "or/multnomah/portland/33.595.txt#L441-L442"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -8134,6 +8157,23 @@ zones:
     max_far:
       value: 1.0
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L28-L29"
+      variants:
+        # PCC 33.595.210.B (West Portland Multicultural): maximum FARs are
+        # shown on Map 595-4; the "0.5:1" areas are the City's layer 50
+        # features (drawn area west_portland_max_far_half,
+        # pdx-plan-measures-3). The 0.6, 0.8 and 1 to 1 areas hold only lots
+        # of 11,238 sq ft or more, where the pod never reaches them.
+        - value: 0.5
+          when: [pdx_wp_max_far_half]
+          cite: PCC 33.595.210.B; Map 595-4 Maximum Floor Area Ratios, "0.5:1"
+          url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
+          retrieved: '2026-11-09'
+          # A drawn figure has no text to quote; the text that sends the
+          # reader to the map is or/multnomah/portland/33.595.txt#L170.
+          quote: null
+          drawn: true
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
     max_coverage_pct:
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L62-L63"
@@ -8432,6 +8472,24 @@ zones:
           when: [pdx_eastern_pattern_area, corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
           via: "or/multnomah/portland/33.120/33.120.220.txt#L29-L31"
+        # PCC 33.595.270.B (West Portland Multicultural, pdx-plan-measures-3):
+        # on RM1, RM2 and RM3 sites in Subdistrict C (drawn area
+        # west_portland_subdistrict_c) the rear setback is "an amount equal
+        # to 25 percent of the total depth of the site"; corner lots and lots
+        # up to 100 feet deep are exempt and take Table 120-3's figure. Read
+        # as the Eastern Pattern Area twin above. Declined: the outdoor
+        # common area exemption (270.B.3.b, a site plan nothing here draws).
+        - pct_of_lot_depth: 25
+          when: [pdx_wp_subdistrict_c]
+          unless: [corner_lot]
+          band: {measure: lot_depth_ft, more_than: 100}
+          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
+        - value: 5
+          when: [pdx_wp_subdistrict_c, corner_lot]
+          quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
+          via: "or/multnomah/portland/33.595.txt#L443-L447"
       qualified_by:
         fact: pdx_johnson_creek_unmeasured
         cite: PCC 33.537.130, 33.537.140.E and 33.537.160 (Johnson Creek Basin plan district, which controls over the base zone, 33.500.040) -- along a lot line abutting the Springwater Corridor a 20 ft landscaped buffer (10 ft in C zones) with no building, parking or paving in it, and no vehicle area within 20 ft of that line; in the South subdistrict a land division's density is cut by the slope class of its land; and where any of a site is in the Flood Risk Area a land division is prohibited (the whole site) or must put that part in a tract. Nothing measures which line abuts the corridor, the slope classes or the Flood Risk Area's share of the site; held on the lots drawn_areas johnson_creek_unmeasured traces (the corridor reach), and on the townhouse form also on those johnson_creek_land_division traces, since 140.E and 160 govern land divisions and planned developments only (33.537.010, density "is limited by applying special regulations to new land division proposals"), so they reach the pod as four unit lots and not as one building on the one lot (FOLLOWUPS 58, 2026-11-08)
@@ -8455,7 +8513,7 @@ zones:
       # rear setback can be vehicle area." Only where that setback applies:
       # inside the area, on a lot more than 100 ft deep that is not a corner
       # lot (B.2.b(1)); silent everywhere else.
-      only_when: [pdx_eastern_pattern_area]
+      only_when: [pdx_eastern_pattern_area, pdx_wp_subdistrict_c]
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L26-L28"
       variants:
@@ -8466,6 +8524,11 @@ zones:
         - exempt: true
           when: [corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.220.txt#L31"
+        # PCC 33.595.270.B.2 (pdx-plan-measures-3): "No more than 50 percent
+        # of this setback can be vehicle area", the Subdistrict C rear setback.
+        - value: 50
+          when: [pdx_wp_subdistrict_c]
+          quote: "or/multnomah/portland/33.595.txt#L441-L442"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -8508,6 +8571,23 @@ zones:
     max_far:
       value: 1.5
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L28-L29"
+      variants:
+        # PCC 33.595.210.B (West Portland Multicultural): maximum FARs are
+        # shown on Map 595-4; the "0.5:1" areas are the City's layer 50
+        # features (drawn area west_portland_max_far_half,
+        # pdx-plan-measures-3). The 0.6, 0.8 and 1 to 1 areas hold only lots
+        # of 11,238 sq ft or more, where the pod never reaches them.
+        - value: 0.5
+          when: [pdx_wp_max_far_half]
+          cite: PCC 33.595.210.B; Map 595-4 Maximum Floor Area Ratios, "0.5:1"
+          url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
+          retrieved: '2026-11-09'
+          # A drawn figure has no text to quote; the text that sends the
+          # reader to the map is or/multnomah/portland/33.595.txt#L170.
+          quote: null
+          drawn: true
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
     max_coverage_pct:
       value: 60
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L62-L63"
@@ -8576,6 +8656,21 @@ zones:
           drawn: true
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
+        # PCC 33.595.210.C (West Portland Multicultural plan district, which
+        # controls over the base zone, 33.500.040): a minimum FAR of 1.5 to 1
+        # in Subdistricts A and B, but not in the single-dwelling or RM1
+        # zones. Drawn area west_portland_min_far (pdx-plan-measures-3); the
+        # more-pods ruling decides YELLOW or RED (rulings.yaml
+        # 2026-11-04-min-floor-area-more-pods); a lot the outline cuts is
+        # unanswered and YELLOW.
+        - value: 1.5
+          when: [pdx_wp_min_far]
+          cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
+          url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
+          retrieved: '2026-11-09'
+          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
   RM3:
     entrance_faces_street:
       value: required
@@ -8818,12 +8913,30 @@ zones:
           when: [pdx_eastern_pattern_area, corner_lot, low_rise]
           quote: "or/multnomah/portland/33.120/33.120.220.txt#L19-L23"
           via: "or/multnomah/portland/33.120/33.120.220.txt#L29-L31"
+        # PCC 33.595.270.B (West Portland Multicultural, pdx-plan-measures-3):
+        # on RM1, RM2 and RM3 sites in Subdistrict C (drawn area
+        # west_portland_subdistrict_c) the rear setback is "an amount equal
+        # to 25 percent of the total depth of the site"; corner lots and lots
+        # up to 100 feet deep are exempt and take Table 120-3's figure. Read
+        # as the Eastern Pattern Area twin above. Declined: the outdoor
+        # common area exemption (270.B.3.b, a site plan nothing here draws).
+        - pct_of_lot_depth: 25
+          when: [pdx_wp_subdistrict_c]
+          unless: [corner_lot]
+          band: {measure: lot_depth_ft, more_than: 100}
+          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
+        - value: 5
+          when: [pdx_wp_subdistrict_c, corner_lot]
+          quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
+          via: "or/multnomah/portland/33.595.txt#L443-L447"
     parking_rear_yard_max_pct:
       # 33.120.220.B.2.a: "No more than 50 percent of the Eastern Pattern Area
       # rear setback can be vehicle area." Only where that setback applies:
       # inside the area, on a lot more than 100 ft deep that is not a corner
       # lot (B.2.b(1)); silent everywhere else.
-      only_when: [pdx_eastern_pattern_area]
+      only_when: [pdx_eastern_pattern_area, pdx_wp_subdistrict_c]
       value: 50
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L26-L28"
       variants:
@@ -8834,6 +8947,11 @@ zones:
         - exempt: true
           when: [corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.220.txt#L31"
+        # PCC 33.595.270.B.2 (pdx-plan-measures-3): "No more than 50 percent
+        # of this setback can be vehicle area", the Subdistrict C rear setback.
+        - value: 50
+          when: [pdx_wp_subdistrict_c]
+          quote: "or/multnomah/portland/33.595.txt#L441-L442"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -10671,6 +10789,36 @@ zones:
           quote: "or/multnomah/portland/33.562.txt#L180-L186"
           read_by: flats-encoder pdx-plan-measures-2 (Opus)
           read_on: '2026-12-05'
+        # PCC 33.595.210.C (West Portland Multicultural plan district, which
+        # controls over the base zone, 33.500.040): a minimum FAR of 1.5 to 1
+        # in Subdistricts A and B, but not in the single-dwelling or RM1
+        # zones. Drawn area west_portland_min_far (pdx-plan-measures-3); the
+        # more-pods ruling decides YELLOW or RED (rulings.yaml
+        # 2026-11-04-min-floor-area-more-pods); a lot the outline cuts is
+        # unanswered and YELLOW.
+        - value: 1.5
+          when: [pdx_wp_min_far]
+          cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
+          url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
+          retrieved: '2026-11-09'
+          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
+        # PCC 33.538.220.B (Kenton plan district): minimum FARs are shown on
+        # Map 538-3, whose "Min. 1:1" areas are the City's layer 50 features
+        # MINFAR "1:1" (drawn area kenton_min_far, pdx-plan-measures-3). The
+        # figure is printed on the map, not in the text.
+        - value: 1.0
+          when: [pdx_kenton_min_far]
+          cite: PCC 33.538.220.B; Map 538-3 Floor Area Ratio, "Min. 1:1"
+          url: https://www.portland.gov/sites/default/files/code/538-kenton-pd_1.pdf
+          retrieved: '2026-11-13'
+          # A drawn figure has no text to quote; the text that sends the
+          # reader to the map is or/multnomah/portland/33.538.txt#L65-L67.
+          quote: null
+          drawn: true
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
   CM3:
     entrance_faces_street:
       value: required
@@ -11097,6 +11245,21 @@ zones:
           quote: "or/multnomah/portland/33.562.txt#L180-L186"
           read_by: flats-encoder pdx-plan-measures-2 (Opus)
           read_on: '2026-12-05'
+        # PCC 33.595.210.C (West Portland Multicultural plan district, which
+        # controls over the base zone, 33.500.040): a minimum FAR of 1.5 to 1
+        # in Subdistricts A and B, but not in the single-dwelling or RM1
+        # zones. Drawn area west_portland_min_far (pdx-plan-measures-3); the
+        # more-pods ruling decides YELLOW or RED (rulings.yaml
+        # 2026-11-04-min-floor-area-more-pods); a lot the outline cuts is
+        # unanswered and YELLOW.
+        - value: 1.5
+          when: [pdx_wp_min_far]
+          cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
+          url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
+          retrieved: '2026-11-09'
+          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          read_by: flats-encoder pdx-plan-measures-3 (Opus)
+          read_on: '2026-12-05'
   CE:
     entrance_faces_street:
       value: required
@@ -11415,6 +11578,18 @@ zones:
     max_far:
       value: 2.5
       quote: "or/multnomah/portland/33.130/33.130.210.txt#L65-L66"
+    driveway_walkway_ft:
+      # PCC 33.515.257 (Columbia South Shore, pdx-plan-measures-3): "All
+      # developments in the plan district are subject to the pedestrian
+      # standards of the EG2 zone", 33.140.240: an on-site pedestrian system
+      # at least 6 feet wide, kept apart from an auto travel lane (EX's
+      # reading of the same section). Inside the drawn area
+      # columbia_south_shore only; silent elsewhere. Houses, attached houses
+      # and duplexes are exempt from 33.140.240, but the quadplex is not.
+      only_when: [pdx_south_shore]
+      value: 6
+      quote: "or/multnomah/portland/33.140/33.140.240.txt#L6,L29,L31,L35"
+      via: "or/multnomah/portland/33.515.txt#L530-L531"
     max_coverage_pct:
       # Two rows, and which one applies is a pattern area on Map 130-2 that
       # this screen does not read. The Eastern/Western/River figure is
@@ -12705,6 +12880,84 @@ drawn_areas:
       1 in pod, the Kenton reading (rulings.yaml
       2026-12-05-ni-building-line-red-coordinator-call). A lot within 75 ft of
       a stretch the trace does not settle stays on plan_district_unmeasured.
+  west_portland_min_far:
+    condition: pdx_wp_min_far
+    zones: [CM2, CM3, RM2]
+    file: or/multnomah/portland/west-portland-min-far.geojson
+    source: >-
+      West Portland Multicultural Subdistricts A and B of
+      plan-subdistricts.geojson (Portland Maps BPS_Zoning_Code_Layers,
+      fetched 2026-10-22), copied unchanged. Drawn provenance in the file's
+      source block.
+    quote: "or/multnomah/portland/33.595.txt#L171-L174"
+    cite: PCC 33.595.210.C
+    note: >-
+      pdx-plan-measures-3 (2026-12-05). 210.C reaches every site in the two
+      subdistricts except the single-dwelling and RM1 zones, so only the
+      other zones in them are listed. A lot nine tenths inside takes min_far
+      1.5 (YELLOW where more pods could meet it, RED where clearly not:
+      rulings.yaml 2026-11-04-min-floor-area-more-pods); a lot the outline
+      cuts is unanswered and YELLOW.
+  west_portland_subdistrict_c:
+    condition: pdx_wp_subdistrict_c
+    zones: [RM1, RM2, RM3]
+    file: or/multnomah/portland/west-portland-subdistrict-c.geojson
+    source: >-
+      West Portland Multicultural Subdistrict C of plan-subdistricts.geojson
+      (Portland Maps BPS_Zoning_Code_Layers, fetched 2026-10-22), copied
+      unchanged. Drawn provenance in the file's source block.
+    quote: "or/multnomah/portland/33.595.txt#L437-L447"
+    cite: PCC 33.595.270.B
+    note: >-
+      pdx-plan-measures-3 (2026-12-05). The rear setback of 25 percent of the
+      site depth (no more than half of it vehicle area; corner lots and lots
+      up to 100 ft deep exempt) reaches RM1, RM2 and RM3 sites in the
+      subdistrict: setback_rear_ft and parking_rear_yard_max_pct variants,
+      read as the Eastern Pattern Area's. A lot the outline cuts is
+      unanswered and YELLOW.
+  west_portland_max_far_half:
+    condition: pdx_wp_max_far_half
+    zones: [RM1, RM2]
+    file: or/multnomah/portland/west-portland-max-far-half.geojson
+    source: >-
+      Portland Maps BPS_Zoning_Code_Layers layer 50 (plan district floor
+      area ratios), the West Portland Map 595-4 features FAR "0.5:1",
+      fetched 2026-12-05. Drawn provenance in the file's source block.
+    quote: "or/multnomah/portland/33.595.txt#L170"
+    cite: PCC 33.595.210.B, Map 595-4
+    note: >-
+      pdx-plan-measures-3 (2026-12-05). The 0.5 to 1 maximum FAR binds the
+      pod's 4,032 sq ft on a lot under 8,064 sq ft. The map's 0.6, 0.8 and 1
+      to 1 areas hold only lots of 11,238 sq ft or more (run-142 taxlots),
+      where the pod is at most .36 to 1, so they are not drawn.
+  kenton_min_far:
+    condition: pdx_kenton_min_far
+    zones: [CM2]
+    file: or/multnomah/portland/kenton-min-far.geojson
+    source: >-
+      Portland Maps BPS_Zoning_Code_Layers layer 50, the Kenton Map 538-3
+      features MINFAR "1:1", fetched 2026-12-05. Drawn provenance in the
+      file's source block.
+    quote: "or/multnomah/portland/33.538.txt#L65-L67"
+    cite: PCC 33.538.220.B, Map 538-3
+    note: >-
+      pdx-plan-measures-3 (2026-12-05). Every lot nine tenths inside is CM2
+      (run-142 taxlots); it takes min_far 1 (the more-pods ruling decides
+      YELLOW or RED). A lot the outline cuts is unanswered and YELLOW.
+  columbia_south_shore:
+    condition: pdx_south_shore
+    zones: [CE]
+    file: or/multnomah/portland/columbia-south-shore.geojson
+    source: >-
+      The Columbia South Shore (SS) outline of plan-districts.geojson
+      (Portland Maps BPS_Zoning_Code_Layers layer 0, fetched 2026-10-22),
+      copied unchanged. Drawn provenance in the file's source block.
+    quote: "or/multnomah/portland/33.515.txt#L530-L531"
+    cite: PCC 33.515.257
+    note: >-
+      pdx-plan-measures-3 (2026-12-05). The EG2 pedestrian standards
+      (33.140.240) reach every development in the plan district: CE, the one
+      zone there that allows the pod, takes driveway_walkway_ft 6 inside.
   plan_district_unmeasured:
     condition: pdx_plan_district_unmeasured
     zones: [RF, R20, R10, R7, R5, R2.5, RM1, RM2, RM3, RM4, RX, CM1, CM2, CM3, CE, CX, EX, CI1, CI2]
@@ -12858,6 +13111,28 @@ drawn_areas:
       touching a Map 562-4 0 ft area, all of Macadam (the Map 550-1 light
       rail centreline is held by no city layer), and every other district
       in the file.
+      pdx-plan-measures-3 (2026-12-05): West Portland, Powell Boulevard,
+      Columbia South Shore, Kenton and Glendoveer likewise. West Portland:
+      the Subdistrict A and B minimum FAR (west_portland_min_far), the
+      Subdistrict C rear setback (west_portland_subdistrict_c) and the Map
+      595-4 0.5 to 1 maximum FAR (west_portland_max_far_half) read here, the
+      commercial corridor vehicle-area share (250.C) and the residential
+      corridor access rules (260.C-D) measured on the plan; Subdistrict A
+      and B lots, and CM2 and CM3 lots, within 700 ft of I-5 stay held (the
+      Map 595-2 Employment Focus Area and the Barbur Transit Center are held
+      by no layer). Powell: the 8 ft wall (33.567.040) measured on the plan.
+      Columbia South Shore: held where the lot touches a mapped Airport Way
+      or Marine Drive streetscape, a major public trail, archaeological
+      sensitivity or confirmation testing, a 30 ft or lower view-corridor
+      height or an environmental zone (columbia-south-shore-held.geojson);
+      elsewhere answered, CE taking the 6 ft walk of the EG2 pedestrian
+      standards (columbia_south_shore). Kenton: the Map 538-3 minimum FAR
+      (kenton_min_far) read here and the Map 538-6 frontages measured on the
+      plan; a lot within 10 ft of a Map 538-4 line stays held. Glendoveer:
+      the flag-lot rule is read in flats/config/flag_lot.yaml (R7, 70 ft)
+      and held there on pdx_flag_lot. Still held: Macadam, Central City,
+      Central City and South Auditorium, and South Auditorium (the reasons
+      in flats.geom.pdx_plan_rules.HELD).
 
 # Which of this city's zones lie on which side of a lot line, for the
 # commercial chapters' "abuts an OS, RX, C, E or CI zone" / "abuts an RF
