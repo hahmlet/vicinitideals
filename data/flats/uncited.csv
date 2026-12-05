@@ -1275,6 +1275,7 @@ or/clackamas/gladstone,unread,min_lot_sqft,or/clackamas/gladstone/17.50.circulat
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,125,17.76.040,1,"Average of Adjacent Front Setbacks. If there are buildings on both abutting lots which are within one hundred feet (100’) of the intervening lot, and the buildings have front setbacks of less than the"
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,129,17.76.040,1,"Related to Abutting Front Setbacks. If there is a building on one (1) abutting lot which is within one hundred feet (100’) of the lot, and this building has a front setback of less than the minimum fo"
 or/clackamas/gladstone,unread,setback_front_ft,or/clackamas/gladstone/17.76.exceptions.txt,137,17.76.040,1,Front Setbacks from Private Streets or Flag Lot Accesses. Where the front lot line of a lot in an R-5 or R-7.2 zoning district abuts a private street or the narrow deeded strip of land or easement pro
+or/clackamas/gladstone,unread,max_height_ft,or/clackamas/gladstone/17.80.design-review.txt,77,17.80.021,1,"Utility lines and equipment cabinets, not including towers or substations, provided such equipment cabinets are no greater than 120 square feet in area and 10 feet in height;"
 or/clackamas/gladstone,unread,max_height_ft,or/clackamas/gladstone/pwds.5.streets.txt,510,5.0081,1,3. Standard luminaire and pole color shall be Bronze. Standard pole height 30’ with 6’ mast.
 or/clackamas/happy-valley,unfielded,,or/clackamas/happy-valley/16.12/16.12.030.txt,464,16.12.030,1,A minimum of 80 percent of the material is within two inches in diameter of each other.
 or/clackamas/happy-valley,unfielded,,or/clackamas/happy-valley/16.12/16.12.030.txt,1783,16.12.030,1,A sign projecting more than one foot from the wall of a building.
@@ -2650,6 +2651,7 @@ or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,19691
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,19696,17.80.110,1,minimum of twenty-five feet from all adjacent property
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,19703,17.80.110,1,an area of three hundred forty square feet and fifteen feet
 or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/17.zoning.txt,19788,17.80.110,1,twenty feet deep from the edge of the right-of-way (though
+or/clackamas/oregon-city,unfielded,,or/clackamas/oregon-city/historic-preservation.city-page.txt,13,,1,Alterations to Existing Resources & Additions Less Than 30% of the Original Structure
 or/clackamas/oregon-city,unread,max_units,or/clackamas/oregon-city/16.12/16.12.011.txt,3,16.12.011,1,B. Compliance with this chapter is also required for new construction or additions which exceed fifty percent of the existing square footage of all single-family detached residential and middle housin
 or/clackamas/oregon-city,unread,parking_min_per_unit,or/clackamas/oregon-city/16.12/16.12.026.txt,4,16.12.026,1,All al­ leys intended to provide access for emergency vehicles shall be a minimum width of twenty feet.
 or/clackamas/oregon-city,unread,parking_min_per_unit,or/clackamas/oregon-city/16.12/16.12.026.txt,5,16.12.026,1,The corners of al­ ley intersections shall have a radius of not less than ten feet and shall conform to standards approved by the city engineer.
@@ -7816,8 +7818,6 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,58,
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,62,33.140.215,1,− No more than 12 feet above the floor of the porch; and
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,65,33.140.215,1,− At least 30 percent solid.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,66,33.140.215,1,"This standard may be met by having 30 percent of the porch area covered with a solid roof, or by having the entire area covered with a trellis or other open material if no more than 70 percent of the "
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,69,33.140.215,1,(1) Standard 1: At least 50 percent of the length of the ground level street-facing facade of the building must be within the maximum setback;
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,70,33.140.215,1,(2) Standard 2: 100 percent of the length of the ground level street-facing facade of the building must be within the maximum setback;
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,115,33.140.215,1,"2. Exemption. The maximum building setbacks do not apply to primary structures under 500 square feet in floor area, or to detached accessory structures."
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,141,33.140.215,1,"2. Regulation. Sites with a building having at least 100,000 square feet of floor area in Retail Sales And Service uses are exempt from the maximum setback requirement of"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.140/33.140.215.txt,144,33.140.215,1,a. Other buildings on the site have ground level walls within the maximum setback for at least 25 percent of the frontage on a transit street or street in a Pedestrian District.
@@ -9040,9 +9040,6 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.555.txt,269,33.555.280
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.555.txt,335,33.266.210,1,4. The bicycle parking must be within 100 feet of a suspended cable transportation
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,57,33.561,1,for new buildings when at least 75 percent of the total floor area is in a residential
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,126,33.561.230,1,on the portion of the site within 15 feet of the lot line across the street from a site
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,158,33.561.270,1,must be at least 25 feet high. Sites where this standard applies are exempt from the
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,160,33.561.270,1,1. The building must extend to the street lot line along at least 75 percent of the lot
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,162,33.561.270,1,2. The building must extend to within 10 feet of the street lot line for 75 percent of the
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,180,33.561.280,1,standard must be met along at least 50 percent of the ground floor of that are at an angle
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,181,33.561.280,1,of 45 degrees or less from the street lot line of a street shown on Map 561-4.
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.561.txt,184,33.561.280,1,least 12 feet. The bottom of the structure above includes supporting beams;
@@ -9060,7 +9057,6 @@ or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,138,33.562,1,a
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,148,33.562,1,is 45 feet;
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,149,33.562,1,b. Exception. If at least 50 percent of the floor area of the structure containing the
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,151,33.562,1,the portion of the site in the RM3 and RM4 zones is 75 feet;
-or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,183,33.562.220,1,"b. In the CM3 zone, on the portion of a site within 200 feet of a main street or"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,214,33.562,1,"2. Where the site is larger than 10,000 square feet and up to 20,000 square feet, the"
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,260,33.245,1,bonuses. Where at least 50 percent of the accessory parking for a building is entirely
 or/multnomah/portland,unfielded,,or/multnomah/portland/33.562.txt,288,33.562.240,1,C. Required windows above the ground floor. On the portion of a site within 200 feet of a
