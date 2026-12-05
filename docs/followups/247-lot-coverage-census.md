@@ -22,3 +22,10 @@ Headline: 656,383 county records; 587,815 lots in run 142; 497,127 answered (5,6
 (f) Not counted above: every live answer rests on UNSIGNED rules (433,942 measured; 319 ambiguous). Signing is a
     separate, bigger question.
 North Plains, Banks and Gaston stay out (Steph, HUMAN_TODO 25D). Forest Grove and Molalla wait on HUMAN_TODO 28/29.
+
+**12-05 progress:** (a) reason-cites ab80e3fa4 (163 B/row keys); (b) flag-shape beb8ea152 (4,084 cleared); (c)
+street-class-maps a466abb6b (Hillsboro, Canby, Cornelius); (d) mostly moot after Steph's UGB/LO ruling
+(unscreened-colours 8aecf6031). Wave 2 lanes on the top-25 holds: holds-pdx (front max street, plan districts, drive
+setback street, neighbour exception), holds-reading (parking strip OAR, rule ambiguous, historic unsettled),
+holds-lotdims (width/depth on the code's line), holds-traces (Rockwood, street end, Beaverton frontage, access street).
+FIRE-DEAD-END (801) -> 245 q16. SIDE-YARD-PARKING-SILENT (1,168) stays per Steph 11-05.

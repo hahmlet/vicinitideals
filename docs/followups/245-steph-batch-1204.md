@@ -78,6 +78,10 @@ FYI coordinator calls 12-05 (cov-wash, leftovers): King City flood area -- a lot
 (as Clackamas); Beaverton Cooper Mountain zones and King City town centre YELLOW until their maps are traced;
 Milwaukie county roads take the county's widest width (green only if it fits there).
 
+16. **Fire trucks past the dead-end length (census, 801 lots held YELLOW):** where a street dead-ends longer than
+   the fire code's dead-end length, may the screen treat the truck as able to drive it anyway (more greens), or keep
+   these lots held for a fire-marshal look (built: held)?
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
