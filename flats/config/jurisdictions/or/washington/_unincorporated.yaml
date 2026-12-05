@@ -3031,6 +3031,16 @@ code:
   extraction: plain
   # The CDC writes "422-3.3", which fetch._SECTION_NO does not count.
   allow_thin: true
+- id: "cdc.430-46.flag-lot"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 430-46 - Flag Lot"
+  start: "430-46 Flag Lot"
+  end: "430-47 Forest Products"
+  extraction: plain
+  # Fetched 2026-12-05 (flag-shape lane, FOLLOWUPS 247): the definition and
+  # the middle-housing flag-lot standards flats/config/flag_lot.yaml reads.
+  # Thin by the same gate as 430-84 (section numbers "430-46.5").
+  allow_thin: true
 - id: "cdc.430-84.middle-housing"
   url: https://api.municode.com/PublicationPdfDownload/3090
   title: "CDC Section 430-84 - Middle Housing"

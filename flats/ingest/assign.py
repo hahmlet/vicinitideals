@@ -194,6 +194,7 @@ ROW_COLUMNS = (
     "sidewalk_easement_ft",
     "forms",
     "foundation_cap",
+    "flag_shape",
 )
 
 #: The flag type each gate raises on a lot the bridge never measured

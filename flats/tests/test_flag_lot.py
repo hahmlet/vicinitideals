@@ -202,6 +202,14 @@ def test_every_zone_with_flag_lot_standards_is_held_on_the_fact(trusted, layer, 
         assert FACT in got.levers, zone
 
 
+#: Zones leaning on the registry's `flag_lot` whose shape is deliberately not
+#: read (FOLLOWUPS 247, 2026-12-05): Multnomah County's LR-5/LR-7 also relax
+#: on a flag lot (a conditional use opens the quadplex), so a measured True
+#: would open as well as close; the assumption and the bound's worst reading
+#: stand there.
+UNREAD_REGISTRY = {("or/multnomah/_unincorporated", "flag_lot"): {"LR5", "LR7"}}
+
+
 def test_the_shape_is_read_in_every_zone_the_hold_reaches_and_no_other(trusted) -> None:
     """A zone held on the fact with no reading of the shape would hold every
     lot in it. CI1 is held through RM1, whose standards its housing takes
@@ -213,7 +221,16 @@ def test_the_shape_is_read_in_every_zone_the_hold_reaches_and_no_other(trusted) 
         for fact in flag_lot.FACTS:
             leaning = {z for z in layer.zones if fact in trusted.rules.resolve(layer_id, z).levers}
             mine = rules.get(layer_id)
+            if mine is not None and mine.fact == fact and mine.all_zones:
+                # The registry's `flag_lot` (FOLLOWUPS 247) is read in every
+                # zone of the place, so any lever it reaches is read.
+                read = set(layer.zones)
+                assert leaning <= read, (layer_id, fact)
+                continue
             read = set(mine.zones) if mine is not None and mine.fact == fact else set()
+            if (layer_id, fact) in UNREAD_REGISTRY:
+                assert leaning == UNREAD_REGISTRY[(layer_id, fact)], (layer_id, fact)
+                continue
             assert leaning == read, (layer_id, fact)
     assert set(load_rules()[PORTLAND].widths) == set(SINGLE + MULTI) | {"CI1"}
     assert set(load_rules()[COUNTY].widths) == set(POCKETS)

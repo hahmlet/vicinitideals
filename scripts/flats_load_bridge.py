@@ -628,6 +628,13 @@ def result_checks(row: dict[str, Any]) -> dict[str, Any]:
     forms = _clean(row.get("forms"))
     if isinstance(forms, str) and forms:
         checks["forms"] = json.loads(forms)
+    # The flag-lot shape reading (flats.geom.flag_lot.shape_record, FOLLOWUPS
+    # 247): the kind, the test that settled it, the pole and the body. Absent
+    # from a bridge run written before the bridge kept it, and on a lot no
+    # flag_lot.yaml entry reads.
+    shape = _clean(row.get("flag_shape"))
+    if isinstance(shape, str) and shape:
+        checks["flag_shape"] = json.loads(shape)
     return checks
 
 
