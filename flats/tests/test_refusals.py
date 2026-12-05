@@ -514,7 +514,10 @@ pytestmark = pytest.mark.unit
 # coverage row added) and the fringe limbs stay YELLOW under 2026-10-06-fema-fringe-stays-yellow.
 # rel17 coverage pack, after wash-gaps-2 (2026-12-05): 318 - 1 (Durham DDC 7.2) = 317 comments,
 # notes 161 (wash-gaps-2 sat on cov-wash, before cov-mult's -1), checked on the merged tree.
-EXPECTED ={"notes": 161, "comments": 317, "tests": 18}
+# rel17 third pack (2026-12-05): 317 -> 318 comments, holds-misc c36e6608d -- Washington County
+# CDC 408 fetched and read, its four crossref rulings (408-6, 408-8.2, 408-9, 408-9.8) moved to
+# a READ AND NOT ENCODED comment.
+EXPECTED ={"notes": 161, "comments": 318, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
