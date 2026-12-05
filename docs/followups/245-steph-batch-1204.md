@@ -61,6 +61,13 @@ FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b 
 - Estacada downtown: on streets the city plans to widen, the front yard runs from the future edge; we can't yet tell
   which streets, so downtown lots are "closer look" until a street list is found (data gap, not a judgement).
 
+FYI, from lanes overlays-204 (3913afcad) and flag-shape (beb8ea152), 12-05, applying standing rules (not asked):
+- Hillsboro: the city's own historic list now outranks the state survey (Steph 11-06 rule, as Gresham/West Linn):
+  67 lots RED, 15 YELLOW, ~178 held only by the state survey may go GREEN -- the move reader reads each.
+- Canby wetlands from an "illustration only" city map: used for YELLOW (closer look) only, never RED.
+- Flag lots whose shape can't be settled (6 G/Y, ~540 R in Hillsboro/Milwaukie/WashCo): screened both ways, worse
+  answer kept (no false GREEN), not held yellow like Portland.
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
