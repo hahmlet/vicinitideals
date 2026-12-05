@@ -43,6 +43,12 @@ FYI, coordinator calls from the rel16 move read (12-04, lane clack-assumed-yello
 
 Answered 12-04: Cedar Mill 98 ft plan width governs (Steph, rulings.yaml 2026-12-04-cedar-mill-asc12-98ft, rel17).
 
+FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
+- Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
+  county greenway rule. ~10-40 riverfront lots.
+- Estacada downtown: on streets the city plans to widen, the front yard runs from the future edge; we can't yet tell
+  which streets, so downtown lots are "closer look" until a street list is found (data gap, not a judgement).
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
