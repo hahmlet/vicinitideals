@@ -1,0 +1,668 @@
+408-1 Purpose and Intent
+This Section is intended to implement the safe and convenient bike and
+pedestrian access and access to transit provisions of the administrative rule of
+the Oregon Department of Land Conservation and Development implementing
+Statewide Planning Goal 12 - Transportation, and to meet the street connectivity
+requirements of Title 6, Section 3 of Metro's Urban Growth Management
+Functional Plan. In recognition of the role that local street design plays in
+helping to preserve the effectiveness of the arterial and collector street system,
+this Section includes standards requiring a connected local street network in
+new development. This supports local travel needs so that local trips are not
+forced onto the arterial or collector street system. This Section is not necessarily
+intended to require a grid street system, but is intended to provide a development
+pattern which provides choices and convenient circulation for pedestrians,
+bicyclists and transit users as well as motorists.
+This Section has been developed to provide a specific set of review standards
+which will result in a development pattern which is supportive of pedestrians,
+bicyclists and transit users. This section provides modification standards in
+recognition of the fact that any one or more of the specific review standards may
+not in all cases best meet the intent of the Transportation Planning Rule and/or
+Metro's Urban Growth Management Functional Plan.
+407 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:46
+408-2 Applicability
+408-2.1 Notwithstanding the requirements of Section 408-10, within an urban growth
+boundary the requirements of 408-4 - 408-9 shall apply as follows:
+A. To all Land Divisions which result in any lot or parcel less than 10 acres, not
+including Middle Housing Land Divisions (Article VI).
+B. To all Type II and Type III development except for the uses listed below:
+(1) Single Detached Dwelling Unit or Duplex on a lot of record;
+(2) Temporary Uses as defined in Section 430-135;
+(3) Home Occupations as defined in Section 430-63;
+(4) Floodplain Alterations;
+(5) Development of General Commercial and Industrial property except
+for the uses listed below:
+(a) Campground (430-25);
+(b) Campus Development uses as defined in 381-4.3;
+(c) Convenience Grocery (430-35);
+(d) Eating and Drinking Establishment;
+(e) Industrial Business Park (430-71) and permitted Accessory
+Uses (320-3.2);
+(f) Lodging Places;
+(g) Park and Ride Facility (430-89);
+(h) Public Building;
+(i) Services Establishments; and
+(j) Transit Center (430-137).
+(6) Specific land uses, as determined by the Review Authority, may be
+exempt from the provisions of this Section on a case-by-case basis,
+based on findings that:
+(a) The nature of the use will create minimal demand for pedestrians
+and bicycle use; and
+(b) The subject property does not front on an Arterial or Collector; or
+(c) All properties abutting the subject site that do not have frontage
+on an Arterial or Collector are developed; or
+(d) All properties abutting the subject site that do not have frontage
+on an Arterial or Collector are designated as Industrial or
+General Commercial; or
+ 408DEVELOPMENT STANDARDS
+IV:47
+(e) Walking distances to the nearest Arterial or Collector from all
+properties abutting the subject site that do not have frontage on
+an Arterial or Collector will not increase more than 200 feet if the
+subject property were found to be exempt from this Section.
+(7) Middle Housing.
+C. To construction of new parking lots or expansion of existing parking lots,
+except in conjunction with the land uses exempted in Section 408-2.1. B.
+(4) and (5).
+D. To Parks (Type I) - Section 430-97.
+E. On those undeveloped or underdeveloped lands of five acres or more that
+are added into the UGB after August 24, 2000, the effective date of
+A-Engrossed Ordinance 552, Local Street Connectivity, the provisions of
+Section 408-6 shall apply.
+408-2.2 Outside the Urban Growth Boundary the standards of Section 408-6.2 shall
+apply to all proposed Standard Land Divisions within an acknowledged Urban
+Reserve Area.
+(Ord. No. 885A, § 2.1.(Exh. 1, § 15.), 6-28-22, eff. 7-28-22; Ord. No. 890A, § 2.A.(Exh. 1,
+§ 1.), 2-7-23, eff. 3-9-23)
+408-3 Definitions
+As used in this Section, the words listed below have the following meaning:
+408-3.1 Accessway. An off-street way which is intended for use by pedestrians and/or
+bicycles. These are intended to be illuminated and paved pathways that provide
+pedestrian and bicycle access when a full street connection is not practicable.
+408-3.2 Bikeway. A road, path, or way open to bicycle travel regardless of whether such
+facilities are designed for the preferential use of bicycles or are to be shared with
+other transportation modes. This includes a shared roadway, shoulder bikeway,
+bike lane or bike path. The basic design treatments used for bicycle travel on
+roads are shared roadways, shoulder bikeways and bike lanes. Enhanced
+versions of bikeways on roads include buffered bike lanes, cycle tracks and
+neighborhood bikeways (also called neighborhood greenway s or bike
+boulevards). Off-street shared-use paths (also called multi-use trails) are also a
+type of bikeway.
+408-3.3 Greenway. Any off-street way which is intended for travel use by pedestrian and
+bicyclists, but also intended for recreational use. Greenways may include linear
+parks, open space corridors, or multi-purpose corridors, as long as they are
+particularly intended for travel use by pedestrians and bicyclists.
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:48
+408-3.4 Off-Site. All lands or facilities which are within the analysis area but are not
+on-site.
+408-3.5 On-Site. All lands in the development application and one-half the right-of-way
+(to centerline) of roads lying adjacent to such lands.
+408-3.6 Pedestrian Oriented Use. Those land uses which by their nature or
+neighborhood orientation attract a greater than average level of pedestrian use
+or serve as an essential destination. Pedestrian oriented uses include but are
+not limited to schools, parks, trails, transit stops and facilities, recreation
+centers, medical facilities, social service providers and commercial centers.
+408-3.7 Pedestrian Way. Any paved way designated for the use by pedestrians
+regardless of preferential use by other transportation modes.
+408-3.8 Sidewalk. A concrete way located generally parallel to a street and is generally
+within the right-of-way, which meets adopted design standards and is used
+primarily by pedestrians as a means of travel.
+408-3.9 Street. A way which provides access to property, or provides travel between
+places by means of vehicles or other modes. A street may serve as a bikeway or
+pedestrian way.
+408-3.10 Underdeveloped. A lot or parcel that has not been fully improved to a use
+permitted by the primary district through a Type II or III procedure, excluding the
+following Type II uses: home occupations, temporary uses, accessory uses and
+structures, and a detached dwelling.
+408-3.11 Trail. Any Regional Trail, Community Trail, or Trail Refinement Area identified in
+the Transportation System Plan. Trails are typically off-street facilities that
+accommodate pedestrians and/or bicycles.
+408-4 Circulation Analysis
+408-4.1 For all development on a site of two acres or less the applicant shall submit a
+circulation analysis which at a minimum meets the Off-Site analysis requirements
+of Section 404-1.4. A larger analysis area may be required in order for the
+applicant to demonstrate compliance with the requirements of 408-5 or 408-6.
+408-4.2 For all development on a site which exceeds two acres, the applicant shall
+submit a circulation analysis which at a minimum includes the subject site and
+the entirety of all property within 300 feet of the proposed development site. A
+larger analysis area may be required in order for the applicant to demonstrate
+compliance with the requirements of 408-5 or 408-6. This plan shall incorporate
+the following features both on-site and off-site:
+A. The neighborhood circulation plan shall be produced on paper that is 18"
+x 24" in size, or a size approved by the Director;
+ 408DEVELOPMENT STANDARDS
+IV:49
+B. Scale of Drawing - 1" to 100' is suggested, however, the scale may be
+increased or decreased at a scale approved by the Director;
+C. Existing and proposed topography for slopes of 10% of greater, with
+contour intervals not more than 10 feet;
+D. Drainage hazard areas, floodplains, and significant natural resources
+areas;
+E. The name, location, right-of-way, pattern and grades of all existing and
+approved streets, trails, bikeways, and pedestrian ways;
+F. Proposed streets, trails and/or off-street bikeways or pedestrian ways
+identified in the Transportation System Plan or Community Plans;
+G. All permanent structures;
+H. Property lines;
+I. Pedestrian oriented uses within 1,000 feet of the site;
+J. Regular Bus Service route, Frequent Bus Service route or an Existing High
+Capacity Transit station as designated on the Transportation System Plan;
+K. All streets and accessways proposed by the applicant;
+L. Future connections to established or planned roadways, accessways,
+trails, easements and other transportation facilities ide ntified on the
+Transportation System Plan including Roadway or Active Transportation
+Refinement Areas; and
+M. Within designated Roadway Refinement Areas, Regional Trail Refinement
+Areas and High Capacity Transit Study Corridors identified in the
+Transportation System Plan, the development application m ust
+demonstrate how practicable solutions to the transportation need will (at a
+minimum) not be precluded by the proposed development.
+408-5 Review Standards for Development on Lands Not Designated on the
+Community Plan Local Street Connectivity Maps or on Lands No t
+Designated as a Pedestrian/Bicycle District
+The following review standards shall: 1) Be used to provide a generally direct
+and uncircuitous pattern of streets and accessways to ensur e safe and
+convenient access for motor vehicles, pedestrians, bicyclists, and transit users;
+and 2) To ensure that proposed development will be designed in a manner
+which will not preclude properties within the circulation analysis area from
+meeting the requirements of Section 408-5. These standards are applicable to
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:50
+all lands that are not designated on a Community Plan's Local Street Connectivity
+map or as a Pedestrian/Bicycle District on the Transportation System Plan
+Pedestrian System map.
+408-5.1 For single-family or Duplex residential development, on-site streets shall be
+provided which meet the following:
+A. Block lengths for Local Streets, Neighborhood Routes and Collector
+Streets shall not exceed 600 feet between through streets, measured
+along the nearside right-of-way line of the through street, except when the
+provisions of Sections 408-5.1 E., 408-5.5, 408-5.6 or 408-7 are met.
+B. The total length of a perimeter of a block for Local Streets, Neighborhood
+Routes and Collector Streets shall not exceed 1,800 feet between through
+streets, measured along the nearside right-of-way line, except when the
+provisions of Sections 408-5.1 E., 408-5.5, 408-5.6 or 408-7 are met.
+C. Vehicular access to properties adjoining the subject site shall be provided
+when the adjoining property:
+(1) Only has frontage on a street classified as an arterial or collector
+street in the Transportation System Plan;
+(2) Does not have approved permanent access consistent with Section
+501-8.5 and does not qualify for an access on its frontage based on
+the standards in Section 501-8.5(B); and
+(3) Is considered to be redevelopable, for purposes of this section,
+based on either:
+a. Residential districts: The ability to partition, subdivide, or add
+attached dwelling units to meet minimum density standards; or
+b. Commercial, Industrial, or Institutional districts: Lac k of
+permanent access consistent with the spacing standards in
+Section 501-8.5.
+D. Cul-de-sacs and permanent dead-end streets shall be prohibited except
+where construction of a through street is found to be impracticable due to
+the provisions of Section 408-5.1 E., or application of Sections 408-5.5,
+408-5.6 or 408-7. When cul-de-sacs or closed end streets are allowed
+under these provisions, they shall be limited to 200 feet and no more than
+25 dwelling units unless impracticable.
+E. The Review Authority may approve a modification to the review standards
+of Section 408-5.1 A., B., C., or D. above based on findings that the
+modification is the minimum necessary to address the constraint and the
+application of the standard is impracticable due to the following:
+(1) Topography, although grades that may be too steep for a street are
+not necessarily too steep for an accessway;
+ 408DEVELOPMENT STANDARDS
+IV:51
+(2) Drainage hazard areas, wetlands, floodplains, or a Significant Natural
+Resource area;
+(3) Existing development patterns on abutting property which preclude
+the logical connection of streets or accessways;
+(4) Abutting undeveloped or underdeveloped property is not designated
+R-5, R-6, R-9, R-15, TO:R9-12, TO:R12-18, TO:R18-24, FD-20,
+FD-10 or an urban reserve area;
+(5) Arterial access restrictions; or
+(6) Railroads.
+F. Streets shall connect to all existing or approved stub streets which abut the
+development site.
+408-5.2 For single-family or Duplex residential development, an on-site pedestrian and
+bicycle circulation system shall be provided which meets the following:
+A. For blocks abutting an Arterial or Collector, when block lengths exceed 600
+feet, an accessway shall be provided to connect streets for every 400 feet
+of frontage or portion thereof;
+B. Trails and accessways shall connect with all existing or approved trails and
+accessways which abut the development site;
+C. Accessways shall provide direct access to abutting pedestrian oriented
+uses which are not served by a direct street connection from the subject
+property. Accessways shall provide future connection to ab utting
+underdeveloped or undeveloped property which is not served by a direct
+street connection from the subject property, where the abutting property
+line exceeds 100 feet, except for designated Industrial or G eneral
+Commercial land.
+Where the abutting property line exceeds 400 feet, additional accessways
+may be required by the Review Authority based on expected pedestrian
+demand. The Review Authority may reduce the number of requir ed
+accessways to abutting properties if a) Such a reduction results in spacing
+of streets and/or accessways of 330 feet or less, and b) Reasonably direct
+routes are still provided for pedestrian and bicycle travel in areas where
+pedestrians and bicycle travel is likely if connections are provided.
+Construction of a trail identified on the Transportation Sy stem Plan
+Pedestrian System map may substitute for such an accessway.
+D. Direct connection of cul-de-sacs and dead-end streets to the nearest
+available street or pedestrian oriented use;
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:52
+E. Accessways may be required to stub into adjacent developed property if
+the Review Authority determines that existing development patterns or
+other constraints do not physically preclude future development of an
+accessway on the developed property or the adjacent developed property
+attracts a greater than average level of pedestrian use. Construction of a
+trail identified on the Transportation System Plan Pedestrian System map
+may substitute for such an accessway.
+F. Trails identified on the Transportation System Plan shall be consistent with
+the identified alignment and may be required. Regional Trail Refinement
+Areas identified on the Transportation System Plan shall consider potential
+trail alignments and not preclude implementation of the trail. Construction
+of the Regional Trail identified by the refinement area may be required.
+408-5.3 For all development which is not single-family or Duplex residential, on-site
+streets and/or trails shall connect to all existing or approved stub streets or trails
+which abut the development site;
+408-5.4 For all development which is not single-family or Duplex residential, an on-site
+pedestrian and bicycle circulation system shall be provided which meets the
+following:
+A. Trails, accessways and internal pedestrian walks within t he site as required
+by Sections 408-9.13, 408-9.14, 408-9.17, and 408-10;
+B. Accessways shall provide future connection to abutting underdeveloped
+and undeveloped property for each abutting parcel where the property line
+exceeds 100 feet. Where abutting property lines exceed 400 feet, additional
+accessways may be required by the Review Authority based on expected
+pedestrian demand. Where the main building on the site is setback 50 feet
+or less, the Review Authority may modify the accessway requirement to
+abutting properties based on a determination that the sidewalk or trail in
+the public right-of-way provides a reasonably direct route.
+(1) Accessways are not required to abut underdeveloped or undeveloped
+properties that have an industrial land use designation or to abut
+undeveloped or underdeveloped residential property less than 1 acre
+in size.
+(2) Trails identified on the Transportation System Plan Pedestrian System
+map are required to be provided to the abutting property line along an
+alignment consistent with the Transportation System Plan regardless
+of land use designation or development status.
+C. Trails and accessways shall connect with all existing or approved trails or
+accessways which abut the development site;
+ 408DEVELOPMENT STANDARDS
+IV:53
+D. Accessways shall provide direct access to nearby pedestrian oriented
+uses which are not served by a direct street connection from the subject
+property;
+E. Direct connection of cul-de-sacs and dead-end streets to the nearest
+available street or pedestrian oriented use;
+F. Accessways may be required to stub into adjacent developed property if
+the Review Authority determines that existing development patterns or
+other constraints do not physically preclude future development of an
+accessway on the developed property and current or probable future use
+of the adjacent property will generate pedestrian or bicycle trips that are
+likely to use the accessway. Construction of a trail identified on the
+Transportation System Plan Pedestrian System map may substitute for
+such an accessway; and
+G. Trails identified on the Transportation System Plan shall be consistent with
+the identified alignment and may be required. Regional Trail Refinement
+Areas identified on the Transportation System Plan shall consider potential
+trail alignments and not preclude implementation of the trail. Construction
+of the Regional Trail identified by the refinement area may be required.
+408-5.5 The Review Authority may approve a modification to the review standards of
+Section 408-5 based on findings that strict compliance with the standards is not
+practicable due to topography, the standards of Sections 421 and 422, existing
+development patterns on abutting property which preclude the logical connection
+of streets or accessways, or the provisions of a Significant Natural Resource as
+identified in the Community Plan, and that the modification is the minimum
+necessary to address the constraint.
+408-5.6 The Review Authority may approve a modification to the dimensional standards
+in Section 408-5 based on findings that these standards conflict with the
+standards of Article V or other traffic safety concerns identified through the
+development review process and that the modification is the minimum necessary
+to address the constraint.
+(Ord. No. 851A, § 2.B.(Exh. 2), 8-27-19, eff. 9-27-19; Ord. No. 890A, § 2.A.(Exh. 1, § 1.),
+2-7-23, eff. 3-9-23)
+408-6 Review Standards for Development on Lands Designated in th e
+Community Plan Local Street Connectivity Maps or on Lands Designated
+as a Pedestrian/Bicycle District
+The following review standards shall apply to lands designated on a community
+plan's Local Street Connectivity map or as a Pedestrian/Bicycle District on the
+Transportation System Plan's Pedestrian System map and shall be used to:
+A. Meet Metro's street connectivity requirements;
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:54
+B. Provide a generally direct and uncircuitous pattern of str eets and
+accessways to ensure safe and convenient access for motor vehicles,
+pedestrians, bicyclists, and transit users; and
+C. Ensure that proposed development will be designed in a manner which will
+not preclude properties within the circulation analysis area from meeting
+the requirements of this section.
+408-6.1 In the event of a conflict between the standards in Section 408-6 and Local
+Street Connectivity maps element or specific Town Center or LRT Station
+Community Plan elements, the more specific Community Plan elements shall
+control.
+408-6.2 For residential, office, retail, and institutional development, on-site streets shall
+be provided which meet the following:
+A. Block lengths for Local Streets, Neighborhood Routes and Collector
+Streets shall not exceed 530 feet between through streets, measured
+along the nearside right-of-way line of the through street, except when the
+provisions of Sections 408-6.2 G., 408-6.4, 408-6.5 or 408-7 are met.
+B. The total length of a perimeter of a block for Local Streets, Neighborhood
+Routes and Collector Streets shall not exceed 1,800 feet between through
+streets, measured along the nearside right-of-way line, except when the
+provisions of Sections 408-6.2 G., 408-6.4, 408-6.5 or 408-7 are met.
+C. Vehicular access to properties adjoining the subject site shall be provided
+when the adjoining property:
+(1) Only has frontage on a street classified as an arterial or collector
+street in the Transportation System Plan;
+(2) Does not have approved permanent access consistent with Section
+501-8.5 and does not qualify for an access on its frontage based on
+the standards in Section 501-8.5(B); and
+(3) Is considered to be redevelopable, for purposes of this section,
+based on either:
+a. Residential districts: The ability to partition, subdivide, or add
+attached dwelling units to meet minimum density standards; or
+b. Commercial, Industrial, or Institutional districts: Lac k of
+permanent access consistent with the spacing standards in
+Section 501-8.5.
+D. Cul-de-sacs and permanent dead-end streets shall be prohibited except
+where construction of a through street is found to be impracticable due to
+the provisions of Section 408-6.2 G., or application of Sections 408-6.4,
+408-6.5 or 408-7.
+ 408DEVELOPMENT STANDARDS
+IV:55
+E. Streets shall connect to all existing or approved stub streets which abut the
+development site.
+F. When cul-de-sacs are allowed, they shall be limited to 200 feet and no
+more than 25 dwelling units unless impracticable.
+G. The Review Authority may modify the review standards of Section 408-6.2
+A., B., C., or D. above based on findings that the modification is the
+minimum necessary to address the constraint and the application of the
+standard is impracticable due to the following:
+(1) Topography, although grades that may be too steep for a street are
+not necessarily too steep for an accessway;
+(2) Drainage hazard areas, wetlands, floodplains, or a Significant Natural
+Resource area;
+(3) Existing development patterns on abutting property which preclude
+the logical connection of streets or accessways;
+(4) Abutting undeveloped or underdeveloped property is not designated
+with an urban residential district, a transit oriented district, FD-10,
+FD-20 or an urban reserve area;
+(5) Arterial access restrictions; or
+(6) Railroads.
+408-6.3 For residential, office, retail, and institutional devel opment, an on-site pedestrian
+and bicycle circulation system shall be provided which meets the following:
+A. For blocks abutting an Arterial or Collector, when block lengths exceed 530
+feet, an accessway shall be provided to connect streets for every 330 feet
+of frontage or portion thereof. A trail identified on the Transportation
+System Plan Pedestrian System map may substitute for such an
+accessway;
+B. Accessways shall connect with all existing or approved accessways which
+abut the development site;
+C. Accessways shall provide the most reasonably direct access to abutting
+pedestrian oriented uses which are not served by a direct street connection
+from the subject property. Accessways shall provide future connection to
+abutting underdeveloped or undeveloped property which is not served by
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:56
+a direct street connection from the subject property, where the abutting
+property line exceeds 100 feet, except for designated Industrial or General
+Commercial land.
+Where the abutting property line exceeds 400 feet, additional accessways
+may be required by the Review Authority based on expected pedestrian
+demand. The Review Authority may reduce the number of requir ed
+accessways to abutting properties if:
+1) Such a reduction results in spacing of streets and/or accessways of
+330 feet or less, and
+2) Reasonably direct routes are still provided for pedestrian and bicycle
+travel in areas where pedestrians and bicycle travel is likely if
+connections are provided.
+D. Direct connection of cul-de-sacs and dead-end streets to the nearest
+available street or pedestrian oriented use;
+E. Accessways may be required to stub into adjacent developed property if
+the Review Authority determines that existing development patterns or
+other constraints do not physically preclude future development of an
+accessway on the developed property and the adjacent developed property
+attracts a greater than average level of pedestrian use. A trail identified on
+the Transportation System Plan Pedestrian System map may substitute
+for such an accessway;
+F. Trails shall connect with all existing or approved trails which abut the
+development site. Trails identified on the Transportation System Plan shall
+be consistent with the identified alignment and may be required. Regional
+Trail Refinement Areas identified on the Transportation System Plan shall
+consider potential trail alignments and not preclude implementation of the
+trail. Construction of the Regional Trail identified by the refinement area
+may be required.
+408-6.4 The Review Authority may approve a modification to the review standards of
+Section 408-6, based on findings that strict compliance with the standards is not
+practicable due to:
+A. Topography;
+B. The standards of Sections 421 or 422;
+C. Existing development patterns on abutting property which preclude the
+logical connection of streets or accessways, or;
+D. The provisions of a Significant Natural Resource as identi fied in a
+Community Plan.
+ 408DEVELOPMENT STANDARDS
+IV:57
+The modification shall be the minimum necessary to address the constraint.
+408-6.5 The Review Authority may approve a modification to the dimensional standards
+in Section 408-6 based on findings that the application of these standards
+creates a conflict with the standards of Article V or other traffic safety concerns
+identified through the development review process and that the modification is
+the minimum necessary to address the constraint.
+(Ord. No. 851A, § 2.B.(Exh. 2), 8-27-19, eff. 9-27-19)
+408-7 Modification of Standards For an Alternate Design Through a Type III
+Procedure
+The Hearings Officer may approve a modification to the circulation analysis
+review standards of Section 408-5 or 408-6 through a Type III procedure based
+on findings that:
+408-7.1 The applicant has submitted an alternate design which serves the purpose of
+providing safe, convenient and direct pedestrian and bicycle access and access
+to transit consistent with the standards of the Transportation System Plan, the
+Community Plans, the Transportation Planning Rule (OAR 660-012), and
+Metro's Urban Growth Management Functional Plan; and
+408-7.2 The development's proposed circulation analysis for pedestrian, bicycle and
+access to transit meets the following criteria:
+A. Does not preclude abutting property from meeting the review standards of
+Section 408-5 or 408-6;
+B. Provides street, trail and accessway connections to all ex isting or approved
+stub streets, trails and accessways which abut the site;
+C. Provides streets, trails and accessways as required by Section 408-5 and
+408-6;
+D. Provides a street and pedestrian/bicycle circulation sys tem which is
+compatible with abutting developed property;
+E. Provides safe, convenient and generally direct access to transit and
+nearby pedestrian oriented uses;
+F. Walking distances on pedestrian ways within and from the n ew
+development are not increased from what would be developed under the
+requirements of Section 408-5 or 408-6; and
+G. Provides for all facilities identified on the Transportation System Plan.
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:58
+408-8 Ownership, Liability and Maintenance of Accessways
+To ensure that all accessways will be adequately maintained over time, the
+Review Authority shall require the following:
+408-8.1 The developer shall incorporate the accessway in a recorded tract, and shall
+convey the tract to the county for ownership, liability and maintenance. The
+assurance provisions of Section 501-8.8 shall apply; or
+408-8.2 The developer shall incorporate the accessway in a recorded easement or tract
+which specifically requires the property owner and future property owner(s) to
+provide for the ownership, liability, and maintenance of the accessway. In this
+case, the Review Authority shall determine whether the accessway shall be
+recorded as an easement or as a tract.
+408-9 Accessway, Trail and Greenway Design
+408-9.1 Accessways shall be direct with at least one end of the accessway always
+visible from any point along the accessway.
+408-9.2 Accessways shall have a maximum slope of 5% wherever practical.
+408-9.3 Accessways shall be no longer than 300 feet in length between streets.
+Accessways less than 150 feet in length shall include a 15-foot wide right-of-way
+with a 10-foot wide paved surface to safely accommodate both bicycles and
+pedestrians. For accessways over 150 feet, a 20-foot right-of-way shall be
+provided with a 10-foot wide paved surface. The length of the accessway shall
+be measured from the edge of right-of-way between streets.
+408-9.4 Fencing along or within ten feet of lot lines adjacent to accessways is permitted,
+provided that it is constructed of metal or wood and does not exceed five feet in
+height. Solid, opaque fences are not permitted.
+408-9.5 The paved portion of the accessway shall be free of horizontal obstruction and
+shall have a 9-foot, 6-inch vertical clearance to accommodate bicyclists.
+408-9.6 All accessways shall be landscaped. New landscaping materials shall be
+selected and sited in conformance with Section 407-2.3, and be limited to
+canopy trees, shrubs, ground cover, vines, flowers, lawns, brick, bark, timber,
+decorative rock or other decorative materials which meet requirements of
+Section 407-2.2.
+408-9.7 Existing trees within the right-of-way are subject to preservation or removal
+according to procedures in Section 407-3.
+408-9.8 Where street lighting is not present at accessway entrances, pedestrian scale
+lighting not to exceed 16 feet in height, having a minimum of 0.5 footcandles
+ 408DEVELOPMENT STANDARDS
+IV:59
+average illumination and a uniformity ratio not exceeding 5:1 shall be provided
+at both entrances to all accessways, and may also be required at intermediate
+points along the accessway as determined by the county engineer or building
+official. The following conditions shall also apply:
+A. The lamp shall include a high-pressure sodium bulb with an unbreakable
+lens; and
+B. Lamps shall be oriented so as not to shine excessive amounts of light upon
+adjacent residences or into nearby habitat areas.
+408-9.9 Accessway surfaces shall be constructed of asphaltic concrete according to the
+County Road Standards or other all-weather surfaces (including pervious
+paving materials) as approved by the County Engineer.
+408-9.10 Accessway curb ramps shall be provided where accessways intersect with
+streets.
+408-9.11 Accessways shall be signed to prohibit access by unauthorized motor vehicles
+where accessways intersect with streets.
+408-9.12 Accessways shall require a physical barrier at all intersections with streets, to
+prevent use of the facility by unauthorized motor vehicles. Barriers shall:
+A. Be removable, lockable posts permitting access by authorized vehicles;
+B. Be reflectorized for night visibility and painted a bright color for day
+visibility; and
+C. Be spaced 5 feet apart.
+408-9.13 When an accessway is provided between two properties, and at least one of the
+accessways is an internal connection, the accessway shall be 10 feet wide. For
+example, a shopping center required to provide a connection to an undeveloped
+office commercial property shall leave at least a 10-foot wide gap in any fence
+or berm built near the property line at the end of the connection.
+408-9.14 When an accessway is required to connect to an existing accessway, and the
+existing accessway has a paved width less than ten feet, a transition shall be
+provided between the two accessways as part of the required accessway.
+408-9.15 Greenways, intended to partially fulfill the circulation review standards in 408-5,
+shall include a minimum 30-foot wide right-of-way with a 10-foot wide paved
+surface. Greenways may exceed 300 feet. Greenways shall also meet the
+standards of 408-9.5 through 408-9.12.
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:60
+408-9.16 The Review Authority may modify the accessway and greenway design
+standards based on findings that strict compliance with the standards is not
+practicable, and that the modification is the minimum necessary to address the
+constraint.
+408-10 Internal Pedestrian Circulation
+408-10.1 Number of Pedestrian Connections
+A. All developments with 20 or more parking spaces or that generate 14 or
+more additional ADT shall provide a pedestrian connection between the
+street and the main entrance of the primary structure on the lot. For lots
+with more than one street frontage, a connection shall be provided to each
+street. As an alternate for new development on lots with multiple buildings,
+a pedestrian connection shall be provided between the street and the
+center of the internal pedestrian network. These requirements do not apply
+to single-family or Duplex residential development.
+B. All developments that generate 500 or more ADT shall provide:
+(1) A connection from the main entrance of the primary structure to within
+20 feet of any transit stop located along the frontage of the subject
+property;
+(2) A connection to within 20 feet of any mid-block pedestrian crossing;
+and
+(3) A connection for every 200 feet of street frontage includin g
+connections provided per (1) and (2) above. Connections shall be
+generally spaced to ensure direct access to buildings on the lot for
+pedestrians accessing the lot from any direction.
+C. As an alternative to 408-10.1 A. and B. (1-3) above, pedestrian connections
+shall be provided for new development as part of campus development
+which connect each building within the campus area and directly connect
+the building complex to the most appropriate street(s) or pedestrian
+route(s). More than one pedestrian connection may be required to a
+particular street or pedestrian route in order to decrease out of direction
+travel.
+D. In addition to pedestrian connections required by 408-10. 1 A. and 408-10.1
+B., connections shall be provided between the proposed development and
+all off-site pedestrian connections on adjacent properties or streets as
+required by Sections 408-5 or 408-6.
+E. The most reasonably direct internal pedestrian connections shall also be
+provided between different major developments on the lot, such as from
+ 408DEVELOPMENT STANDARDS
+IV:61
+one building to another, or between an on-site recreation facility to a
+building. Connections are not required between buildings or portions of a
+lot which are not intended for or likely to be used by pedestrians.
+F. For new development that is part of a larger existing use that shares
+common automobile parking spaces and access and is under common
+ownership, and the total larger use generates 500 or more ADT and does
+not meet the standards of 408-10.1 B. 408-10.1 C., 408-10.1 D. or
+408-10.1 E., the following pedestrian connections shall be provided:
+(1) For new development that results in an increase of more than 10%,
+but less than 50% of the ADT of the larger use, a pedestrian
+connection shall be provided between the abutting street with the
+highest functional classification (except freeways) and the internal
+pedestrian network of the larger use or the main entrance of the
+primary structure on the site. If one or more abutting streets of the
+larger use have the same functional classification, a connection shall
+be provided to all streets with the highest functional classification.
+Pedestrian connections shall be designed consistent with Section
+408-9.3.
+(2) For new development that results in an increase of 50% or more of
+the ADT of the larger use, the larger use shall meet the standards of
+408-9.1 B., 408-9.1 C., 408-9.1 D., and 408-9.1 E.
+408-10.2 Reduction of Number of Pedestrian Connections
+A reduction of the number of pedestrian connections required by 408-9.1 A.
+through D. may be granted by the Review Authority based on a determination
+that reducing the number of connections would not result in an increase in out of
+direction travel from the street or trail to any main building entrance for
+pedestrians or cyclists accessing the site from: 1) An off-site accessway or trail,
+2) The sidewalk or shoulder along the street where the property has frontage, 3)
+A transit stop, 4) Pedestrian crossings on Arterials and Collectors, and 5) from
+pedestrian oriented uses across a Collector, Neighborhood Route or Local
+Street.
+408-10.3 Pedestrian Connection Design
+A. Connections shall be as direct as practicable; circuitous routes shall be
+avoided.
+B. Where connections cross driveways, parking areas, or loading areas, the
+connection must be clearly identifiable through the use of striping, elevation
+changes, speed bumps, a different paving material, or other similar method.
+If striping is used to identify a connection, the striping must be thermal
+408 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:62
+plastic striping or other heavy-duty material that will have relatively little
+maintenance. Where connections are parallel and adjacent to an auto
+travel lane, the connection must be safely separated from the auto travel
+lane through the use of a raised path, a raised curb, bollards, landscaping
+or other physical barrier.
+C. Connections shall be at least 10 feet in paved unobstructed width when
+bicycles are intended to share the connection. When bicycle travel is
+otherwise adequately provided, connections shall be at least 5 feet in
+paved unobstructed width. Connections which are likely to be used at night
+must be lighted. If lighting for other purposes provides adequate light to a
+pedestrian connection, separate lighting is not required.
+(Ord. No. 827A, § 2.A.(Exh. 1, § 4), 10-24-17, eff. 11-24-17; Ord. No. 890A, § 2.A.(Exh. 1,
+§ 1.), 2-7-23, eff. 3-9-23)
+408-11 Community Plan Pedestrian Connectivity Areas
+408-11.1 Pedestrian connectivity areas are areas identified on the applicable community
+plans where pedestrian and bicycle facilities are needed to improve local
+pedestrian and bicycle connectivity. These are areas where the pedestrian and
+bicycle facilities will connect neighborhoods and/or provide a more direct route
+for pedestrians and cyclists to use. Each pedestrian connectivity area identifies
+the locations that are to be connected. The appropriate types of pedestrian and
+bicycle improvements within these areas are sidewalks alon g streets,
+accessways, off-street trails, off-street pathways, or a combination of these
+improvements.
+408-11.2 The pedestrian connectivity areas identify the entirety of each parcel where the
+pedestrian and bicycle facilities may be provided across is shown. For other
+pedestrian connectivity areas, a particular type of facility and its location is
+identified, such as an accessway. Through the development review process,
+the appropriate type of facilities to be provided in these areas and their location
+will be identified, except in those areas where a specific facility is shown. The
+required pedestrian and bicycle facilities shall be constructed as part of the
+development of the affected properties.
+409 PRIVATE STREETS
+A private street means any way that provides ingress to, or egress from,
+property by means of vehicles or other means, or that provides travel between
+places by means of vehicles, and over which the public has no right of use as a
+matter of public record.
+ 409DEVELOPMENT STANDARDS
+IV:63

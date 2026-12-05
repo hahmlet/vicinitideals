@@ -2973,6 +2973,18 @@ code:
   extraction: layout
   # The CDC writes "407-6.4", which fetch._SECTION_NO does not count.
   allow_thin: true
+# Fetched 2026-12-05 (holds-misc, Steph's standing download OK of 2026-11-09):
+# Neighborhood Circulation, the CDC section that applies the community plans'
+# Local Street Connectivity review standards (408-6) and says to which
+# development they apply (408-2.1).
+- id: "cdc.408.neighborhood-circulation"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 408 - Neighborhood Circulation"
+  start: "408-1 Purpose and Intent"
+  end: "409-1 Intent and Purpose"
+  extraction: plain
+  # The CDC writes "408-2.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
 # Fetched 2026-11-09 (FOLLOWUPS 105 round 4, Steph's standing download OK of
 # 2026-11-09): the alley width and pavement standards 430-84 cites for an
 # improved alley (409-3.3 A rows 10-11).
@@ -7907,6 +7919,27 @@ drawn_areas:
       #L1376-L1380); their lands reach R-24 and R-25+ lots too, so the hold
       sits on those front yards as well. Much of the land their maps shade
       has been divided and built since; it is held all the same.
+      CDC 408 read 2026-12-05 (holds-misc; cdc.408.neighborhood-circulation.txt),
+      the section whose 408-6 carries the review standards for "lands
+      designated on a community plan's Local Street Connectivity map"
+      (#L323-L327, L342-L349). Its applicability, 408-2.1, applies 408-4 to
+      408-9 within the UGB "To all Type II and Type III development except"
+      a "Single Detached Dwelling Unit or Duplex on a lot of record" and
+      "(7) Middle Housing" (#L24-L25, L28-L29, L63), and to land divisions
+      not including Middle Housing Land Divisions (#L26-L27). Three readings
+      keep the hold all the same: (1) 408-2.1 C applies it "To construction
+      of new parking lots", excepting only the uses of B(4) and B(5), not
+      Middle Housing (#L64-L66), and the pod's four-stall court is held to
+      413-3 and 413-4.10 as a parking lot here (STALL AND AISLE, the 407-6.4
+      strip); (2) 408-2.1 E applies 408-6 on "lands of five acres or more
+      that are added into the UGB after August 24, 2000" (#L68-L71), with
+      no exception named; (3) the Bull Mountain plan prints the review
+      standards in its own words (community-plan.bull-mountain.txt
+      #L1136-L1148), where the other six plans defer to "criteria in the
+      CDC". Whether (1) reaches a four-stall court is the open question
+      (holds-misc hand-off); were it answered no, the lots of the six other
+      plans outside the post-2000 UGB additions (Metro UGB history) would
+      be released.
 
 # Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).
 clear_vision:

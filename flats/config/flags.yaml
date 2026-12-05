@@ -4047,7 +4047,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "Each plan's Local Street Connectivity map is traced (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135); a held lot needs a county planner's word on whether, and where, an on-site street is required with the pod, and a lot the lands cut needs the line placed"
+    path: "Each plan's Local Street Connectivity map is traced (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135). CDC 408-2.1 B(7) exempts Middle Housing from the review standards, but 408-2.1 C applies them to the construction of a new parking lot with no Middle Housing exception, 408-2.1 E to five-acre lands added to the UGB after 2000-08-24, and Bull Mountain prints them in its own words (holds-misc, 2026-12-05): a ruling on whether the pod's four-stall court is a 'parking lot' there releases the lots of the six other plans inside the pre-2000 UGB; a lot the lands cut needs the line placed"
     priority: later
     status: pending
     approved_by: null
