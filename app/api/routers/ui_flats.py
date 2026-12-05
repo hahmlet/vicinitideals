@@ -91,6 +91,7 @@ from flats.encode.attribution import (
     HEADING_OTHER_FILE,
     HEADING_SAME_FILE,
     UNLOCATED,
+    claimed_sections,
     resolved_sections,
     section_at,
 )
@@ -3377,6 +3378,50 @@ def _forms_words(forms: Mapping[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+@lru_cache(maxsize=1)
+def _ruling_words() -> dict[str, str]:
+    """Each ruling id's one-line answer, for a reason's citation."""
+    from flats import rulings
+
+    try:
+        return {e.id: e.ruling for e in rulings.load()}
+    except Exception:  # noqa: BLE001 -- a bad register must not take the page down
+        return {}
+
+
+def _cite_view(cite: Any) -> dict[str, Any] | None:
+    """What one reason rests on, as the lot page and the lot report show it
+    (Steph 2026-12-05: "traceability to its reasoning"): each held code
+    passage with a link to its lines in the code library, each ruling id with
+    its answer, and the measurement or design note. None for a row written
+    before reasons carried citations."""
+    if not isinstance(cite, Mapping) or not cite:
+        return None
+    known = _known_documents()
+    words = _ruling_words()
+    code = []
+    for ref in cite.get("code") or ():
+        ref = str(ref)
+        document = ref.partition("#L")[0]
+        span = _span(ref)
+        held = document in known
+        code.append(
+            {
+                "ref": ref,
+                "section": next(iter(claimed_sections(ref)), "") or (
+                    section_at(_document_lines(document), span[0]) if held and span else ""
+                ),
+                "link": (f"/flats/code/{quote(document)}" + (f"#L{span[0]}" if span else "")) if held else None,
+            }
+        )
+    return {
+        "code": code,
+        "ruling": [{"id": str(r), "ruling": words.get(str(r), "")} for r in cite.get("ruling") or ()],
+        "measure": str(cite.get("measure") or ""),
+        "design": str(cite.get("design") or ""),
+    }
+
+
 def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The standards this design misses, each with the way round it the code
     offers -- logged, never counted on (Steph 2026-10-02: no variances)."""
@@ -3395,6 +3440,7 @@ def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "source": b.get("source") or "",
                 "relief": relief.replace("_", " ").replace("+", " and ") if relief else None,
                 "relief_tier": b.get("relief_tier"),
+                "cite": _cite_view(b.get("cite")),
             }
         )
     return out
@@ -3431,6 +3477,7 @@ def _flag_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "counts": line is not None and severity is not None and severity >= line,
                 "bounds": f.get("bounds"),
                 "source": f.get("source") or "",
+                "cite": _cite_view(f.get("cite")),
             }
         )
     out.sort(key=lambda r: (-(r["severity"] or 0), r["code"]))

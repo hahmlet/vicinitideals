@@ -101,7 +101,8 @@ def test_each_federal_layer_is_a_flag_at_the_widest_corridor(specs, key) -> None
     assert f"{key}_core" not in specs  # never carved
     assert "Table 709-1" in spec["citation"] and "not shown on the WQRA Map" in spec["citation"]
     assert f"flats/provenance/docs/{ZDO}#" in spec["citation"]
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     # Metro's Title 3 stays the first source, untouched.
     assert specs["clackamas_wqra"]["source"] == "metro_title3"
 
@@ -192,7 +193,8 @@ def test_each_wetland_map_is_a_200_ft_flag_in_the_county(specs, key, source) -> 
     assert spec["buffer_ft"] == 200 and spec["jurisdictions"] == [COUNTY]
     assert f"{key}_core" not in specs  # never carved
     assert "709.02(2)" in spec["citation"] and f"flats/provenance/docs/{ZDO}#L9-L19" in spec["citation"]
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     # The wetland map itself stays the state's touch flag everywhere.
     assert specs[source]["jurisdictions"] == "all" and specs[source].get("buffer_ft", 0) == 0
 

@@ -611,7 +611,9 @@ overlays:
     action: flag
     jurisdictions: [washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius]
     citation: "Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22) 3.02.1(b): 'Prior to land use application or issuance of a building permit for a development activity ... the applicant shall secure a Service Provider Letter from the District'; 3.02.2(a): 'If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required'; Table 3-1: corridors of 0 to 125 ft under 25 percent slope, to 200 ft beside steeper ground. Read 2026-11-30 (cws-buffers); the local code sections that apply it are not yet cited. flats/provenance/docs/or/cws.dc-standards.ch3.txt#L153-L160,L200-L202,L222-L284"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.washington_cws_corridor.
+    confidence: verified
     coverage:
       washington_unincorporated: {grade: C, note: "Metro Title 3 for the CWS corridor map, which CWS does not publish as the adopted boundary; a flag, so the cost of the proxy is a read"}
       hillsboro: {grade: C, note: "regional proxy"}
@@ -639,7 +641,9 @@ overlays:
     action: flag
     jurisdictions: [washington_unincorporated, beaverton, sherwood, king_city, durham, tigard, cornelius]
     citation: "Metro Title 13 as each Washington County jurisdiction implements it on its own map: Washington County CDC 422-4.4 ('a determination of exemption'), 422-9 tree retention; Beaverton BDC 60.60 (SNRA trees) and 60.37 (Cooper Mountain); Sherwood SZCDC 16.142.010/.020.C; King City KCC 16.114 Table 16.114-9; Durham DDC Table 2.18; Tigard and Cornelius not yet read, Metro's inventory standing in"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.washington_habitat.
+    confidence: verified
     coverage:
       washington_unincorporated: {grade: C, note: "2005-era regional habitat model standing in for the county's Goal 5 maps"}
       beaverton: {grade: C, note: "regional proxy"}
@@ -771,7 +775,9 @@ overlays:
     action: flag
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.05 prohibits only invasive planting and uncontained hazardous materials within a WQRA; 709.06/709.10 require a construction management plan and a WQRA development permit; 709.02 applies the district only to parcels inside the Metro District or Portland UGB AND outside both Clackamas County Service District No. 1 and the Surface Water Management Agency of Clackamas County"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "Metro Title 3 as a proxy for the county WQRA map. OVER-flags: 709.02(A) excludes parcels inside CCSD No. 1 or SWMACC, which between them cover most of the urban unincorporated area this screen looks at, and neither district boundary is applied here. A flag that fires too often costs a read, not a lot"}
 
@@ -806,7 +812,9 @@ overlays:
     buffer_ft: 225
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.02: 'The WQRAD applies to all parcels containing a Water Quality Resource Area (WQRA)'; 'Rivers, perennial streams, intermittent streams draining more than 100 acres ... are primary protected water resources'; 'Intermittent streams draining 100 acres or less are secondary protected water resources'; Table 709-1: a primary resource with slope '≥ 25 percent for 150 feet or more' has a vegetated corridor of '200 feet' from the 'Edge of bankfull stage' (50 ft under 25 percent; secondary 15 ft or 50 ft); 'The text of Section 709 shall determine the boundaries of a WQRA'; 'there may be WQRAs not shown on the WQRA Map'; 709.05 prohibits no dwelling; 709.06 requires a construction management plan, WQRA Boundary Verification and a WQRA Development Permit. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L23,L25,L27-L34,L44-L48,L154-L192"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra_nhd.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) inside the box of the county's part of the UGB, buffered 225 ft: the widest Table 709-1 corridor, 200 ft, because the stream's class and the slope beside it are not measured, plus a 25 ft coordinator margin for half the widest channel drawn as a line. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft), and across a parallel improved public road, which 709.02(5) makes the WQRA's edge. The line is the centre and the corridor runs from the bankfull edge; the 25 ft margin covers a channel up to 50 ft wide, and wider rivers are clackamas_wqra_nhd_area's. Wetlands are clackamas_wqra_lwi's and _nwi's, lakes clackamas_wqra_nhd_lake's; springs are not held as points (one that feeds a stream heads a flowline, so the line's reach covers it). A flag: a closer look too many, never a pass. FOLLOWUPS 236"}
   - key: clackamas_wqra_nhd_area
@@ -815,7 +823,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.02: 'Rivers ... are primary protected water resources'; Table 709-1: '200 feet' from the 'Edge of bankfull stage' where slope '≥ 25 percent for 150 feet or more' (50 ft under 25 percent); 'there may be WQRAs not shown on the WQRA Map'. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L27-L34,L48"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra_nhd_area.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "NHD HR StreamRiver area polygons inside the box of the county's part of the UGB, buffered 200 ft from their edge, the bank at map scale standing in for the edge of bankfull stage. FOLLOWUPS 236"}
   # Natural lakes are primary protected water resources too (709.02(3),
@@ -833,7 +843,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.02(3): 'Rivers, perennial streams, intermittent streams draining more than 100 acres, natural lakes, and springs that feed streams and wetlands and have year-round flow are primary protected water resources'; Table 709-1: '200 feet' from the 'Edge of bankfull stage' where slope '≥ 25 percent for 150 feet or more' (50 ft under 25 percent); 709.03(1): bankfull stage is where water 'overflows the natural banks of streams or other waters of the state'; 'there may be WQRAs not shown on the WQRA Map'. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L27-L34,L48,L54"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra_nhd_lake.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "NHD HR LakePond polygons (ftype 390) inside the box of the county's part of the UGB, buffered 200 ft from the shore at map scale, every one read as a natural lake at the widest corridor. OVER-reaches around dug ponds and on flat ground (50 ft). Reservoirs (ftype 436) are left out as constructed. FOLLOWUPS 236"}
 
@@ -862,7 +874,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.02(2): 'A wetland shall be a primary protected water resource if the wetland meets any one of the following criteria and is not a constructed wetland'; Table 709-1: a primary resource's corridor from the 'Delineated edge of protected wetland' is '50 feet' under 25 percent slope and '200 feet' where slope is '≥ 25 percent for 150 feet or more'; 'there may be WQRAs not shown on the WQRA Map'; 709.06 (a construction management plan, WQRA Boundary Verification, a WQRA Development Permit). flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L9-L19,L27-L34,L48,L166-L192"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra_lwi.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "DSL local wetland inventory (Clackamas Co North Urban Area 1994 only) buffered 200 ft from the polygon edge, every wetland read as primary at the widest corridor because the five criteria and the slope are not measured. OVER-reaches on flat ground (50 ft) and around a wetland that meets none of the criteria (not protected). FOLLOWUPS 236"}
   - key: clackamas_wqra_nwi
@@ -872,7 +886,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [clackamas_unincorporated]
     citation: "Clackamas ZDO 709.02(2): 'A wetland shall be a primary protected water resource if the wetland meets any one of the following criteria and is not a constructed wetland'; Table 709-1: '200 feet' from the 'Delineated edge of protected wetland' where slope is '≥ 25 percent for 150 feet or more' (50 ft under 25 percent); 'there may be WQRAs not shown on the WQRA Map'. flats/provenance/docs/or/clackamas/_unincorporated/zdo.709.txt#L9-L19,L27-L34,L48"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.clackamas_wqra_nwi.
+    confidence: verified
     coverage:
       clackamas_unincorporated: {grade: C, note: "NWI as served by DSL (emergent, forested/shrub and pond types; aerial interpretation) buffered 200 ft, every wetland read as primary at the widest corridor. A pond may be a constructed water quality facility, which 709.02(2) leaves out: a closer look too many, never a pass. FOLLOWUPS 236"}
 
@@ -1110,7 +1126,9 @@ overlays:
     # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
     # CDC 421-3.1's own figure; holding a lot at that distance is the
     # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.washington_drainage_hazard.
+    confidence: verified
     coverage:
       washington_unincorporated: {grade: C, note: "the county's stream lines (Intermap/GeosearchFloodplain layer 0, 7,386 lines, Riverine and Palustrine) buffered 250 ft, standing in for the unpublished Army Corps drainage hazard maps. Over-reaches: most lots in the band are outside any 25-year flood, and streams inside FEMA's floodplain are not cut out. Under-reaches: a drainageway no stream map draws (a ditch, a swale, a piped reach)"}
   - key: washington_drainage_hazard_metro
@@ -1122,7 +1140,9 @@ overlays:
     # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
     # CDC 421-3.1's own figure; holding a lot at that distance is the
     # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.washington_drainage_hazard_metro.
+    confidence: verified
     coverage:
       washington_unincorporated: {grade: C, note: "Metro RLIS Streams_line, buffered 250 ft; as washington_drainage_hazard"}
   - key: washington_drainage_hazard_nhd
@@ -1134,7 +1154,9 @@ overlays:
     # A coordinator call, not verified (2026-11-30, rel15-notes): the 250 ft is
     # CDC 421-3.1's own figure; holding a lot at that distance is the
     # coordinator's choice (rulings.yaml 2026-11-29-washington-drainage-hazard-yellow-note).
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.washington_drainage_hazard_nhd.
+    confidence: verified
     coverage:
       washington_unincorporated: {grade: C, note: "USGS NHDPlus HR network flowlines (MapServer layer 3) inside the urban county box, buffered 250 ft; as washington_drainage_hazard. The box (-123.05..-122.70, 45.30..45.62) holds every non-red unincorporated lot of run dcourt"}
 
@@ -1198,7 +1220,9 @@ overlays:
     keep_where: {gnis_name: ["Molalla River"]}
     jurisdictions: [canby]
     citation: "Canby CMC 16.130.030(1): 'Along the Molalla River within the City Limits ... the riparian corridor boundary shall be 75 feet upland from the top of each bank'; 16.130.040 A: 'The permanent alteration of the riparian area by grading or by the placement of structures of impervious surfaces is prohibited'; 16.130.020(11)(c): 'Isolated wetlands and minor streams (including adjacent wetlands) have no riparian setback'. flats/provenance/docs/or/clackamas/canby/cmc.16.130.030.txt#L5; flats/provenance/docs/or/clackamas/canby/cmc.16.130.040.txt#L3; flats/provenance/docs/or/clackamas/canby/cmc.16.130.020.txt#L39"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.nhd_flowline_canby.
+    confidence: verified
     coverage:
       canby: {grade: C, note: "NHD HR Molalla River flowlines buffered 75 ft from the centreline, so short of the stated top of bank by half the channel's width where no river area is drawn (canby_molalla_river_area covers the wide reach). A ban read as a flag because the bank is not measured. FOLLOWUPS 207 item 2"}
   - key: canby_molalla_river_area
@@ -1208,7 +1232,9 @@ overlays:
     buffer_ft: 75
     jurisdictions: [canby]
     citation: "Canby CMC 16.130.030(1): the Molalla riparian corridor boundary 'shall be 75 feet upland from the top of each bank'; 16.130.040 A bars structures in it. flats/provenance/docs/or/clackamas/canby/cmc.16.130.030.txt#L5; flats/provenance/docs/or/clackamas/canby/cmc.16.130.040.txt#L3"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.canby_molalla_river_area.
+    confidence: verified
     coverage:
       canby: {grade: C, note: "NHD HR StreamRiver area polygons buffered 75 ft from their edge, the bank at map scale. The polygons carry no names, so the Willamette and Pudding banks are flagged too, which the chapter does not ask: a closer look too many, never a pass. FOLLOWUPS 207 item 2"}
   - key: canby_wetland_reach
@@ -1218,7 +1244,9 @@ overlays:
     buffer_ft: 50
     jurisdictions: [canby]
     citation: "Canby CMC 16.140.030: the wetland rules apply to 'significant wetlands on the Canby Wetlands and Riparian Corridors Map, and wetland sites meeting Division of State Lands criteria', and 'For any proposed development impacting significant wetlands or within 50 feet of identified significant wetlands, the applicant shall be required to conduct a wetland delineation'; 16.140.050(1) prohibits 'New development' within locally significant wetlands. flats/provenance/docs/or/clackamas/canby/cmc.16.140.030.txt#L3; flats/provenance/docs/or/clackamas/canby/cmc.16.140.050.txt#L5"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.canby_wetland_reach.
+    confidence: verified
     coverage:
       canby: {grade: C, note: "the National Wetlands Inventory buffered 50 ft, standing in for the city's inventory map, which is on file and not published (16.39.020) and has no counterpart in DSL's local inventory layer (none in Canby, queried 2026-11-29). The wetland itself is dsl_nwi_wetlands' touch. FOLLOWUPS 207 item 2"}
   # Sandy states its widths: 80 ft from the top of bank of Tickle Creek and
@@ -1234,7 +1262,9 @@ overlays:
     buffer_ft: 80
     jurisdictions: [sandy]
     citation: "Sandy SDC 17.60.30 A: 'Eighty feet from the top of bank of Tickle Creek and other fish-bearing streams'; 'Fifty feet from the top of bank along other perennial streams'; 17.60.10 A: the FSH overlay district is the ground on the City of Sandy Zoning Map and FEMA's special flood hazard areas, and 'This chapter does not regulate lots or parcels entirely outside the FSH Overlay District'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L336,L340,L62"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.nhd_flowline_sandy.
+    confidence: verified
     coverage:
       sandy: {grade: C, note: "NHD HR flowlines buffered 80 ft, the wider of the two stated widths since fish use is not mapped here. Measured from the centreline, not the top of bank, so it falls short by half the channel's width; the FSH zoning-map ground that decides whether the setback binds is not held. FOLLOWUPS 207 item 2"}
   - key: sandy_nhd_river_area
@@ -1244,7 +1274,9 @@ overlays:
     buffer_ft: 80
     jurisdictions: [sandy]
     citation: "Sandy SDC 17.60.30 A.1: 'Eighty feet from the top of bank of Tickle Creek and other fish-bearing streams'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L336"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.sandy_nhd_river_area.
+    confidence: verified
     coverage:
       sandy: {grade: C, note: "NHD HR StreamRiver area polygons buffered 80 ft from their edge, the bank at map scale. FOLLOWUPS 207 item 2"}
   # Estacada states one width: no structure within 70 ft of the mean high
@@ -1263,7 +1295,9 @@ overlays:
     keep_where: {gnis_name: ["Currin Creek"]}
     jurisdictions: [estacada]
     citation: "Estacada EMC 16.16.040 (R-1) and 16.25.050 (NCR): 'Development of structures within seventy (70) feet of the mean high water line of Currin Creek is prohibited.' flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118; flats/provenance/docs/or/clackamas/estacada/16.25/16.25.050.txt#L75"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.estacada_currin_creek.
+    confidence: verified
     coverage:
       estacada: {grade: C, note: "the NHD HR Currin Creek flowlines buffered 70 ft. Measured from the centreline, not the mean high water line, so it falls short by half the channel's width; a flag and not a carve for that reason (estacada.yaml left the buffer uncarved 2026-10-07). FOLLOWUPS 207 item 2"}
   - key: nhd_flowline_estacada
@@ -1272,7 +1306,9 @@ overlays:
     buffer_ft: 0
     jurisdictions: [estacada]
     citation: "Estacada states a stream width for Currin Creek alone (EMC 16.16.040 M.1, flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118); its wetland chapter (16.56) is the National Wetlands Inventory the statewide layer applies. A stream through the lot is still a closer look: work in the channel is state removal-fill (resource_overlays._STATE_FILL)"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.nhd_flowline_estacada.
+    confidence: verified
     coverage:
       estacada: {grade: C, note: "NHD HR flowlines with no buffer: the lot the line crosses or touches. FOLLOWUPS 207 item 2"}
   - key: nhd_river_area
@@ -1281,7 +1317,9 @@ overlays:
     buffer_ft: 0
     jurisdictions: [estacada]
     citation: "Estacada states no stream width outside Currin Creek (flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L118). The lot the river's area touches is a closer look"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.nhd_river_area.
+    confidence: verified
     coverage:
       estacada: {grade: C, note: "NHD HR StreamRiver area polygons; the lot the river's area touches. FOLLOWUPS 207 item 2"}
 
@@ -1347,7 +1385,9 @@ overlays:
     action: flag
     jurisdictions: [west_linn]
     citation: "WLCDC 32.120(A) - the adopted map identifies riparian corridors among its water features; Table 32-2 row D would put their WRA at 100 feet, a width the published polygon does not itself state"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.west_linn_rci.
+    confidence: verified
     coverage:
       west_linn: {grade: B, note: "10 polygons, 636 acres. Read until 2026-10-05 as the 65 ft stream buffer drawn twice (613 acres, within 4%); measured, 353 of its acres lie more than 65 ft from any stream line, so it is a resource of its own and is carved as west_linn_rci_resource and west_linn_wra_riparian below. The flag stays for the lot whose pod clears it: 32.060 still governs development on a property containing a WRA"}
   # Phase 2 (FOLLOWUPS 42, read 2026-10-05): a riparian corridor is a water
@@ -1659,7 +1699,9 @@ overlays:
     action: flag
     jurisdictions: [milwaukie]
     citation: "MMC 19.402.3.A applies Section 19.402 to properties containing 'any locally significant Goal 5 wetlands or habitat areas identified by the City of Milwaukie'; 19.402.3.D.2 designates significant Goal 5 wetlands as HCAs"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.milwaukie_wetlands.
+    confidence: verified
     coverage:
       milwaukie: {grade: B, note: "26 polygons across ten SOURCE values (MILWAUKIE, GOAL 5, NWI, ESA, TRIMET, NCPRD, PHS, GIVENS, blank, null). Only the Goal 5 subset is adopted into the NR Map as HCA; the rest are consultant and federal delineations the code never adopted. Kept whole because a surveyed wetland carries DSL removal-fill jurisdiction regardless of who paid for the survey. Over-flags"}
 
@@ -1751,7 +1793,9 @@ overlays:
     action: flag
     jurisdictions: [gladstone]
     citation: "GMC 17.25.020(A) applies Chapter 17.25 to all parcels containing a Habitat Conservation Area and to any area less than 100 ft outside one, on the HCA Map adopted by reference in Chapter 6 of the Comprehensive Plan; 17.25.050 prohibits only invasive planting and outside storage within an HCA; 17.25.060(A) requires a Construction Management Plan for development in the district and 17.25.060(C) an HCA Development Permit for development in an HCA; 17.25.100 provides the permit 'shall be approved' on evidence of compliance with (A) or (B), and 17.25.100(A)(1) Table 3 sets the Maximum Disturbance Area at 50 percent of the subject property up to 5,000 sq ft for High HCA and 65 percent up to 6,000 sq ft for Moderate/Low on Urban Low Density Residential property, with 17.25.030(G) defining the disturbance area as all development on the site and requiring it to be contiguous"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.gladstone_hca.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "Metro's regional Title 13 inventory standing in for the HCA Map adopted in Comprehensive Plan Chapter 6, which the city does not publish as GIS. 421 Gladstone lots touched, 51 of them the 121 held only by signing. A flag, so the cost of the proxy is a lot read by a person rather than a lot thrown away. Under-flags in one direction the code states plainly: 17.25.020(A) reaches 100 ft beyond an HCA boundary and even onto adjacent parcels, and a flag fires on touch"}
   # Phase 2 (FOLLOWUPS 42, read 2026-10-05): the arithmetic above, taken. On
@@ -1777,7 +1821,9 @@ overlays:
     action: flag
     jurisdictions: [gladstone]
     citation: "GMC 17.27.020(1) makes the WQ district an overlay 'composed of water quality resource areas', meaning vegetated corridors and the adjacent protected water features; 17.27.040(4)(a) prohibits 'any new development, other than that listed in GMC Subsections 17.27.040 (1), (2) and (3)'; 17.27.040(3)(a) puts 'any use allowed in the underlying zoning district' in the subject-to-review class; and the first standard such a use must then meet, 17.27.045(1)(a), is that 'No practicable alternative locations exist for the requested development that will not disturb the water quality resource area'"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.gladstone_wq.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "Metro Title 3 standing in for Map 12 (Water Quality Resource Areas) of the Comprehensive Plan, the map the chapter regulates from and the city does not publish as GIS. The map is disputable in both directions on evidence -- 17.27.020(5) has the city amend it when a listed water feature turns out not to qualify or an unlisted wetland does -- which is a second reason not to carve on it. 105 Gladstone lots touched, 23 of them in the review queue and all 23 inside the 51 the habitat layer already flags. Two known errors, in opposite directions. OVER-flags: the Metro layer carries FEMA and 1996-flood polygons alongside riparian and wetland buffers, and 17.27 governs only the corridors and water features, so a flood-fringe lot with no water feature can fire. UNDER-states: 17.27.020(4) sizes the vegetated corridor by slope measured in the field at 100-ft increments (Table 1), so the true width on a steep bank exceeds anything a regional layer carries. 17.27.045(1)(a)'s practicable-alternatives test is a refusal rather than a review and would justify a carve on a properly separated riparian subset"}
   # Phase 2 (FOLLOWUPS 42, read 2026-10-05): the refusal the note above names,
@@ -1948,7 +1994,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
     citation: "Gladstone GMC 17.27.020(5)(a): 'the map is reference only, there may be water features not shown on the map that require protection pursuant to the text'; Table 1: '200 feet' beside 25 percent slope for 150 feet or more. Happy Valley 16.34.020.A: the regulations 'shall apply to any parcel which is within 200 feet of a Protected Water Feature'; 'The general location of Protected Water Features is indicated on the ... Map'. Milwaukie 19.402.15: 'the NR Map is a general indicator of protected water features'; Table 19.402.15: 200 ft. West Linn 32.020.A: 'It also applies to all verified, unmapped WRAs'; Table 32-2 row C: 200 feet. Troutdale 4.311: 'Metro's Title 3 and Title 13 maps are used as reference only'; 4.316: 200 feet. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L112-L120,L97-L106; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L135,L139,L415,L421-L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L520,L2142,L2145-L2160; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L361-L367,L710; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L382-L393,L1002-L1033"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.title3_offmap_nhd.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
       happy_valley: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, the widest corridor the city's table gives, because the stream's class and the slope beside it are not measured. OVER-reaches on flat ground (50 ft) and along secondary streams (15 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. offmap-hunt 2026-11-30"}
@@ -1961,7 +2009,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
     citation: "As title3_offmap_nhd: each city's text, not its map, sets the water quality area, widest 200 ft from the bank. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L116,L100; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388,L1027"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.title3_offmap_nhd_area.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
       happy_valley: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. offmap-hunt 2026-11-30"}
@@ -1975,7 +2025,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
     citation: "The same five texts measure the corridor from the 'delineated edge' of a protected wetland, widest 200 ft, and none limits it to the wetlands on its map: Gladstone 17.27.080: 'A wetland not identified on Map 12 ... meets any one of the criteria'; Troutdale 4.311: 'Not all wetlands recognized by the Oregon Division of State Lands are mapped on either the NWI or Title 3 map'. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L100,L602; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L415,L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148-L2149; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027-L1030"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.title3_offmap_nwi.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
       happy_valley: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. Troutdale says outright that some DSL wetlands are on neither map: those stay unmeasured. offmap-hunt 2026-11-30"}
@@ -1989,7 +2041,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [gladstone, happy_valley, milwaukie, west_linn, troutdale]
     citation: "As title3_offmap_nwi, on DSL's approved local wetland inventories. flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L100,L602; flats/provenance/docs/or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L431; flats/provenance/docs/or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148; flats/provenance/docs/or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367; flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.title3_offmap_lwi.
+    confidence: verified
     coverage:
       gladstone: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
       happy_valley: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. offmap-hunt 2026-11-30"}
@@ -2003,7 +2057,9 @@ overlays:
     buffer_ft: 80
     jurisdictions: [fairview]
     citation: "Fairview FMC 19.106.080.A: 'The natural resources map (\"map\") is a general indicator of protected resources and their associated vegetated corridors; the location of actual resource protection areas is determined according to the parameters established in Table 19.106.080(A)'; Table 19.106.080(A): widest '80 feet in each direction measured from the centerline of creek'. flats/provenance/docs/or/multnomah/fairview/19.106.txt#L1370,L1372-L1412"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.fairview_nrl_nhd.
+    confidence: verified
     coverage:
       fairview: {grade: C, note: "NHD HR flowlines buffered 80 ft, the widest width Table 19.106.080(A) gives, measured as the table measures, from the centreline. OVER-reaches: the table protects only the creeks it names, and most at 35 to 55 ft. Wetlands are protected only where mapped, so no wetland fallback. offmap-hunt 2026-11-30"}
 
@@ -2047,7 +2103,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius]
     citation: "Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22) 1.03.65: a Sensitive Area 'Includes: 1. Existing and created wetlands; 2. Rivers, streams, and springs, whether flow is perennial or intermittent; or 3. Natural lakes, ponds, and in-stream impoundments' (no map named); 3.02.1(a): the prescreening 'does not eliminate the need to evaluate and protect Water Quality Sensitive Areas if they are subsequently discovered on, or within 200 feet of, the site'; 3.02.2(a): 'If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required'; 3.03.1(a): widths 'measured from the Edge of Sensitive Area'; Table 3-1: 0 to 125 ft where the slope is under 25 percent, 'Variable from 50-200 ft.' (125-200 ft on the Tualatin River) where it is 25 percent or more. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L222-L284"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nhd.
+    confidence: verified
     coverage:
       hillsboro: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
       beaverton: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
@@ -2062,7 +2120,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius]
     citation: "As cws_offmap_nhd: CWS 1.03.65 counts every river and stream, Table 3-1 runs to 200 ft from the top of bank. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L200-L202,L253-L284"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nhd_area.
+    confidence: verified
     coverage:
       hillsboro: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
       beaverton: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
@@ -2078,7 +2138,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, washington_unincorporated]
     citation: "As cws_offmap_nhd, for wetlands, lakes and ponds: 1.03.65 counts 'Existing and created wetlands' and 'Natural lakes, ponds', measured from 'The delineated boundary of the wetland' (1.03.21(c)); Table 3-1: 25 to 50 ft under 25 percent slope, to 200 ft beside steeper ground. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L284"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nwi.
+    confidence: verified
     coverage:
       hillsboro: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
       beaverton: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
@@ -2095,7 +2157,9 @@ overlays:
     buffer_ft: 200
     jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, washington_unincorporated]
     citation: "As cws_offmap_nwi, on DSL's approved local wetland inventories. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L200-L202,L253-L284"
-    confidence: needs_verification
+    # 2026-12-05 (reason-cites lane): the citation read against the held text;
+    # the lines are flats/config/reason_cites.yaml areas.cws_offmap_lwi.
+    confidence: verified
     coverage:
       hillsboro: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
       beaverton: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}

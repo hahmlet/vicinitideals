@@ -123,10 +123,13 @@ class _Answered(tuple):
     plain four-tuple."""
 
     relief: Any = None
+    #: The quote of the zone's ``quadplex_allowed`` value, for the bind's cite.
+    quote: str | None = None
 
-    def __new__(cls, answer: UseGate, relief: Any) -> _Answered:
+    def __new__(cls, answer: UseGate, relief: Any, quote: str | None = None) -> _Answered:
         made = super().__new__(cls, answer)
         made.relief = relief
+        made.quote = quote
         return made
 
 #: Columns a bridge row carries (``flats.ingest.quadfit.row_for``); a synthetic
@@ -220,15 +223,18 @@ def _parts(lot: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _plan(flags: list[Any], binds: list[Any]) -> dict[str, Any]:
-    """The flag plan's three columns for a synthetic row."""
+def _plan(flags: list[Any], binds: list[Any], *, quotes: dict[str, str] | None = None) -> dict[str, Any]:
+    """The flag plan's three columns for a synthetic row. Each reason is
+    written with what it rests on (:mod:`flats.score.cites`), after the
+    colour is taken from the reasons without it."""
+    from flats.score import cites
     from flats.score import flags as flag_plan
 
     flag_plan.validate(flags)
     return {
         "colour": flag_plan.colour(binds, flags).value,
-        "flags": flag_plan.dumps(flags),
-        "binds": flag_plan.dumps(binds),
+        "flags": flag_plan.dumps(cites.cited(flags)),
+        "binds": flag_plan.dumps(cites.cited(binds, quotes=quotes)),
     }
 
 
@@ -316,10 +322,11 @@ def use_gate_for(rules: Any, relief: Any) -> Callable[[str, str], UseGate | None
             if use is not None and use.value is False and (not use.levers or _false_on_every_lever(layer_id, zone, use)):
                 path = relief.for_use(layer_id)
                 signed = "yellow" if path.available else "red"
+                quote = getattr(getattr(use, "prov", None), "quote", None)
                 if got.verdict is RuleVerdict.trusted:
-                    answer = _Answered((signed, USE_PROHIBITED, signed, USE_PROHIBITED), path)
+                    answer = _Answered((signed, USE_PROHIBITED, signed, USE_PROHIBITED), path, quote)
                 else:
-                    answer = _Answered(("unknown", got.reason or "RULE_UNVERIFIED", signed, USE_PROHIBITED), path)
+                    answer = _Answered(("unknown", got.reason or "RULE_UNVERIFIED", signed, USE_PROHIBITED), path, quote)
         memo[key] = answer
         return answer
 
@@ -366,7 +373,8 @@ def prohibited_row(lot: dict[str, Any], design: str, answer: UseGate) -> dict[st
         relief_tier=getattr(getattr(path, "tier", None), "value", None),
         relief_confirmed=bool(getattr(path, "confirmed", False)),
     )
-    row.update(_plan([], [bind]))
+    quote = getattr(answer, "quote", None)
+    row.update(_plan([], [bind], quotes={"quadplex_allowed": quote} if quote else None))
     return row
 
 
