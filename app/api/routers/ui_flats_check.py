@@ -496,6 +496,7 @@ _BANDS: dict[str, tuple[str, str]] = {
     "lot_width_ft": ("on lots {}", "ft wide"),
     "lot_depth_ft": ("on lots {}", "ft deep"),
     "lrt_station_ft": ("{} from a light-rail station", "ft"),
+    "lrt_station_land_ft": ("{} from a light-rail station's land", "ft"),
     "rail_stop_ft": ("{} from a rail stop", "ft"),
     "transit_stop_ft": ("{} from a transit stop", "ft"),
     "frequent_route_ft": ("{} from a frequent bus route", "ft"),
