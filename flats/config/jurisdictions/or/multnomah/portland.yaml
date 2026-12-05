@@ -2873,6 +2873,28 @@ readings:
       for an unidentified watercourse. Unsure whether any GREEN lot outside the environmental
       zones carries such a stream; queued so it is checked, not assumed.
     fingerprint: 23b938d6a0658ccc
+  # 24.70.070 and 24.70.090, read 2026-12-05 (FOLLOWUPS 202 item 2; no queue
+  # opens a card for either, so the reading is written here). 070.B: cut
+  # slopes no steeper than 2 horizontal to 1 vertical (24.70.txt#L159).
+  # 090.B and C send graded slopes to "Figure No. 2 and Table No. 24.70-C at
+  # the end of this Chapter" (#L201, #L203), which the stored page text does
+  # not carry: the City serves them as images on portland.gov/code/24/all
+  # (sites/default/files/2020/chapter-24-70-table-24-70c.gif, sha256
+  # 59a8502d...; title-24-figure-2.gif b6f6c768...; title-24-figure-3.gif
+  # 87db9a33...; copies in data/flats/books/grading/portland/, not in the
+  # store because an image has no text to hash). Read from those images:
+  # Table 24.70-C, setback of a graded slope from the permit area boundary
+  # by slope height H -- under 5 ft: toe (a) 0, top (b) 1; 5-30 ft: H/2 and
+  # H/5; over 30 ft: 15 and 6. Figure 3: a structure stands H/2 (15 ft at
+  # most) from the toe of a slope and its footing H/3 (40 ft at most) from
+  # the slope face. Nothing to encode: a GREEN pad is graded 5% or less
+  # (rulings.yaml 2026-10-04-slope-grade-bands), so a slope across the 80 ft
+  # pod is under 5 ft and the Table's first row (0 and 1 ft) sits inside
+  # every yard the screen holds; the pod's own foundation wall, not a graded
+  # slope, is what stands at a zero-setback line. Steeper ground is already
+  # YELLOW (SLOPE-GRADE) or RED (over 15%, removed before placement,
+  # 2026-10-04-steep-ground-before-placement), and 090.A lets retaining
+  # walls replace the slope setbacks (#L199), walls SLOPE-GRADE prices.
   "24.70.txt#24.70.080":
     queue: chapter
     outcome: nothing_here
