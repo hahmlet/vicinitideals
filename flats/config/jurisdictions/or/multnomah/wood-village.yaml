@@ -946,8 +946,10 @@ code:
     title: "WVDC 410.030 - Special Definitions (Airport Overlay)"
     allow_thin: true
     # The lettered list A-K (rel15 pack, 2026-11-29): the
-    # page around it is the publisher's furniture.
-    definitions_at: L56-L77
+    # page around it is the publisher's furniture. Re-pointed L56-L77 -> L5-L41 on
+    # 2026-12-05 (rel17 coverage pack): library-242a stripped that furniture from the
+    # stored text, so the list now starts at line 5.
+    definitions_at: L5-L41
   - id: "410.040"
     url: https://woodvillage.municipal.codes/WVDC/410.040
     title: "WVDC 410.040 - Use Restrictions"

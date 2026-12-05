@@ -119,10 +119,10 @@ def test_washington_s_own_sections_resolve(store) -> None:
     held = _held(store, WASHINGTON)
     assert held("431-8")
     assert held("407-6")
-    # 430-46 (flag lots) is a hyphen number, not a range "430 down to 46", and
-    # no Section 430 is held beyond 430-84: still unfetched.
+    # 430-46 (flag lots) is a hyphen number, not a range "430 down to 46". Unfetched until
+    # 2026-12-05: flag-shape stored cdc.430-46.flag-lot, so it resolves now (rel17 coverage pack).
     assert _range("430-46") is None
-    assert not held("430-46")
+    assert held("430-46")
 
 
 # -- a lettered part --------------------------------------------------------

@@ -477,7 +477,11 @@ def test_wood_village_sections_hold_no_site_menu_and_keep_header_margins() -> No
     margin over the value columns."""
     store = ProvenanceStore()
     root = store.root / "or/multnomah/wood-village"
-    files = sorted(root.glob("*/*.txt"))
+    # The cut's own files, from its manifest (2026-12-05, rel17 coverage pack): reason-cites
+    # stored 430/430.210.txt whole, publisher furniture and all, in a chapter folder; it is a
+    # document of its own, not a section of this cut.
+    manifest = json.loads((root / "sections.json").read_text(encoding="utf-8"))
+    files = sorted(root / s[3] for d in manifest["documents"].values() for s in d["sections"])
     assert len(files) == 73
     for f in files:
         text = f.read_text(encoding="utf-8")

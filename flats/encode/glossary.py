@@ -470,8 +470,10 @@ def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]
 #: and only inside a declared ``definitions_at`` span, so a lettered sub-list
 #: inside a whole-code glossary is read as before. Added by the rel15 pack
 #: (2026-11-29) for docs-b1-232's Wood Village 410.030.
+#: The body may stand on the next line (the stacked form): library-242a's clean
+#: text of 410.030 sets each term alone (rel17 coverage pack, 2026-12-05).
 _LETTERED = re.compile(
-    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.\s+(?P<body>\S.*)$"
+    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.(?:\s+(?P<body>\S.*))?$"
 )
 
 
@@ -493,12 +495,34 @@ def _quote_lettered(lines: list[str]) -> list[str]:
         return lines
     out = list(lines)
     for i, m in best:
-        out[i] = f'{m.group("mark")}. "{m.group("term")}". {m.group("body")}'
+        body = m.group("body")
+        # A term alone on its line is set as the stacked form reads it, unlettered.
+        out[i] = f'{m.group("mark")}. "{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
     return out
 
 
+#: The ORS pages are stored with every non-ASCII character as U+FFFD: the
+#: indent of non-breaking spaces, the curly quotes round a term and the section
+#: sign. Inside a glossary a leading run is the indent and any other one is
+#: taken as a quote, which is what stands round an ORS term ('(1) "County
+#: road" means'). Only the ORS documents hold the character, so no other
+#: reading moves. Added by the rel17 coverage pack (2026-12-05) when read-223-220
+#: stored ORS 368.001 and 801.305, the first ORS definitions held.
+_REPLACED_LEAD = re.compile("^\ufffd+")
+_ORS_HEADING = re.compile(r'^\d{1,3}[A-Z]?\.\d{3}\s+"[^"]+\."\s+(?=\(\d)')
+
+
+def _unreplace(line: str) -> str:
+    if "\ufffd" not in line:
+        return line
+    line = _REPLACED_LEAD.sub(lambda m: " " * len(m.group()), line).replace("\ufffd", '"')
+    # A one-definition section heads its text with the term: '801.305 "Highway."
+    # (1) "Highway" means ...'. The heading is blanked so the numbered entry reads.
+    return _ORS_HEADING.sub(lambda m: " " * len(m.group()), line)
+
+
 def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
-    lines = [_PADDED_HYPHEN.sub("-", line) for line in text.splitlines()]
+    lines = [_PADDED_HYPHEN.sub("-", _unreplace(line)) for line in text.splitlines()]
     if lettered:
         lines = _quote_lettered(lines)
     out: list[Entry] = []

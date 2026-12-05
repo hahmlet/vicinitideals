@@ -103,11 +103,20 @@ def test_the_quadplex_density_exemption_reaches_two_of_the_three(
     happy_valley: Layer,
 ) -> None:
     """Note 2 -- "duplexes, triplexes, quadplexes ... are exempt from the
-    density standards" -- is marked on the SFA and MUR-A cells. Both halves,
-    not the maximum alone: the sentence says "the density standards"."""
-    for zone in ("SFA", "MURA"):
-        for field in ("min_density_du_per_acre", "max_density_du_per_acre"):
-            assert happy_valley.zones[zone].values[field].exempt, f"{zone}.{field}"
+    density standards" -- reaches the cells it is marked on. Both SFA halves
+    and the MUR-A maximum carry [2]; the MUR-A minimum prints a bare
+    "10 du/net acre" (16.22.050.txt#L269), so it binds as 10 (2026-12-05,
+    hunts-201-58's reading, checked in the rel17 coverage pack: a note read past
+    its marker had exempted it)."""
+    marked = (
+        ("SFA", "min_density_du_per_acre"),
+        ("SFA", "max_density_du_per_acre"),
+        ("MURA", "max_density_du_per_acre"),
+    )
+    for zone, field in marked:
+        assert happy_valley.zones[zone].values[field].exempt, f"{zone}.{field}"
+    bare = happy_valley.zones["MURA"].values["min_density_du_per_acre"]
+    assert not bare.exempt and bare.value == 10
 
 
 def test_but_not_the_one_whose_cells_carry_a_different_footnote(

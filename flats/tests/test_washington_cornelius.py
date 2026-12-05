@@ -110,7 +110,10 @@ def test_the_refusals_hold_the_use_row_only(cornelius: Layer) -> None:
         assert held.values["quadplex_allowed"].value is False, zone
         if zone == "GMU":
             continue  # the townhouse path, below
-        assert set(held.values) == {"quadplex_allowed"}, zone
+        # CMU also holds the street-side parking bar since 2026-12-05 (read-223-220, FOLLOWUPS
+        # 223: 18.60.050 (B)(1)-(2) read as GMU's); the lot still reads UNKNOWN, no dimension held.
+        extra = {"parking_behind_building_lines"} if zone == "CMU" else set()
+        assert set(held.values) == {"quadplex_allowed"} | extra, zone
         if zone == "CMU":
             # Ground-floor dwellings are a conditional use (18.60.030(B)); ORS
             # 197A.400 reduces the hearing to clear and objective standards
