@@ -2026,6 +2026,19 @@ zones:
       exempt: true
       cite: "TDC 3.230.B (MU-2 density standards, see 3.140) and 3.140.B.4 (maximum density standards do not apply to a quadplex)"
       quote: "or/multnomah/troutdale/3.zoning-districts.txt#L506,L519-L522,L710"
+      variants:
+        # The same four units on four lots are a townhouse project, which
+        # Table 3.220 permits in MU-2 ("Townhouse ... P", 3/3.220.txt#L16) and
+        # 3.140.B.3.c caps: "In all other zoning districts where townhouses
+        # are permitted, the maximum density for a townhouse project shall not
+        # exceed twenty-five (25) units per net acre" -- as MU-1 carries it.
+        # Missed until 2026-12-05 (FOLLOWUPS 201 hunt, hunts-201-58): the
+        # state exemption lifts for the townhomes form (_state.yaml
+        # max_density_du_per_acre, unless: [unit_lots]).
+        - value: 25
+          when: [unit_lots]
+          cite: "TDC 3.230.B (MU-2 density standards, see 3.140) and 3.140.B.3.c (a townhouse project, 25 units per net acre)"
+          quote: "or/multnomah/troutdale/3.zoning-districts.txt#L506,L512,L517-L518,L710"
       measured_on:
         fact: net_developable_area
         cite: TDC 1.020 "Net Area"
@@ -2268,6 +2281,19 @@ zones:
       exempt: true
       cite: "TDC 3.230.B (MU-3 density standards, see 3.140) and 3.140.B.4 (maximum density standards do not apply to a quadplex)"
       quote: "or/multnomah/troutdale/3.zoning-districts.txt#L506,L519-L522,L710"
+      variants:
+        # The same four units on four lots are a townhouse project, which
+        # Table 3.220 permits in MU-3 ("Townhouse ... P", 3/3.220.txt#L16) and
+        # 3.140.B.3.c caps: "In all other zoning districts where townhouses
+        # are permitted, the maximum density for a townhouse project shall not
+        # exceed twenty-five (25) units per net acre" -- as MU-1 carries it.
+        # Missed until 2026-12-05 (FOLLOWUPS 201 hunt, hunts-201-58): the
+        # state exemption lifts for the townhomes form (_state.yaml
+        # max_density_du_per_acre, unless: [unit_lots]).
+        - value: 25
+          when: [unit_lots]
+          cite: "TDC 3.230.B (MU-3 density standards, see 3.140) and 3.140.B.3.c (a townhouse project, 25 units per net acre)"
+          quote: "or/multnomah/troutdale/3.zoning-districts.txt#L506,L512,L517-L518,L710"
       measured_on:
         fact: net_developable_area
         cite: TDC 1.020 "Net Area"

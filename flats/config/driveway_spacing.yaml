@@ -331,6 +331,31 @@ jurisdictions:
         basis: right_of_way_line
         cite: Cornelius Public Works Standards 2.c.1, and 25 feet back from the right-of-way of a local street
         quote: or/washington/cornelius/pws.2.streets.txt#L4-L5
+    # The zone's own code is STRICTER here, not a relief (FOLLOWUPS 201 hunt,
+    # hunts-201-58, 2026-12-05): the A-2, C-2, CR, GMU, LI and M-1 district
+    # sections each say, under Internal Access, "No entrance or exit shall be
+    # located closer than 100 feet to any intersection of a public street,
+    # unless there is no reasonable alternative" (A-2 L302) -- every
+    # intersection, local streets included, where the Public Works
+    # Standards hold 25 ft from a local one. Read from the cross street's
+    # right-of-way line (the stricter of the two places "the intersection"
+    # could be measured from). "Unless there is no reasonable alternative"
+    # is the city engineer's call (CR L304, GMU L603): a frontage short of
+    # 100 ft is BLOCKED, which this check makes YELLOW with a flag, never
+    # RED (rulings.yaml 2026-11-09-busy-road-driveway-spacing-yellow). Until
+    # now cornelius.yaml carried it as "A doubt" and nothing held it. The
+    # zone list carries Metro's spellings (A2, C2, M1) beside the code's.
+    zone_relief:
+      zones: [A-2, A2, C-2, C2, CR, GMU, LI, M-1, M1]
+      cite: Cornelius CMC 18.35 (A-2), 18.45 (C-2), 18.70 (CR), 18.75 (GMU), 18.54 (LI) and 18.55 (M-1), Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative
+      quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+      from_intersections:
+        - driveway_on: [local]
+          cross: [local, collector, arterial]
+          figure_ft: 100
+          basis: right_of_way_line
+          cite: Cornelius CMC 18.35 (A-2) Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative (the same sentence in 18.45 C-2, 18.54 LI, 18.55 M-1, 18.70 CR and 18.75 GMU)
+          quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
 
   or/washington/beaverton:
     map: street_class_beaverton

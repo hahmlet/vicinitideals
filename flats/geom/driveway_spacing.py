@@ -106,7 +106,10 @@ plex zones replace the Engineering Design Manual's corner clearance with
 BDC Table 60.05.60.2 S12's "as close as 3 or 6 feet from property lines"
 (FOLLOWUPS 201 item 3). On a lot in one of the relief's ``zones`` its own
 ``from_intersections`` stand in for the entry's (:meth:`SpacingRules.for_zone`);
-barred and unread classes stay as the entry holds them.
+barred and unread classes stay as the entry holds them. A zone's code may
+also be the stricter one: Cornelius's A-2, C-2, CR, GMU, LI and M-1 hold an
+entrance 100 ft from every intersection, local streets included (CMC 18.35
+Internal Access; FOLLOWUPS 201 hunt, 2026-12-05).
 """
 
 from __future__ import annotations

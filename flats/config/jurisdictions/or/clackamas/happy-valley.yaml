@@ -3765,10 +3765,15 @@ zones:
           - "public and private right-of-way"
           - "lands where an easement prohibits structures"
     min_density_du_per_acre:
-      # Exempt by the same sentence, which excuses these buildings from
-      # "the density standards" rather than from the maximum alone.
-      exempt: true
-      quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L267,L269,L338-L339"
+      # Table 16.22.050-2 prints the MUR-A minimum as a bare "10 du/net acre"
+      # (L269): the [2] that marks the SFA minimum beside it (L268) and the
+      # MUR-A maximum above it (L265) is not on this cell, so note 2's
+      # exemption (L338-L339) does not reach it. Until 2026-12-05 this was
+      # "exempt by the same sentence" (FOLLOWUPS 201 hunt, hunts-201-58: a
+      # note read past its marker). The number binds nothing: a minimum
+      # density missed is a flag (rulings.yaml 2026-10-02-minimum-density-a-flag).
+      value: 10
+      quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L255,L267,L269"
       # Stated per NET acre, which 16.12 defines as "one acre of developable
       # land, as calculated pursuant to Section 16.63.020(F)" -- a survey of
       # the parcel rather than an attribute of it.

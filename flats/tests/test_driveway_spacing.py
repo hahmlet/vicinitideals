@@ -496,6 +496,29 @@ def test_beaverton_plex_zones_take_s12_in_place_of_the_corner_clearance() -> Non
     assert ds.chain_answer(2000.0, [], "arterial", plex) == ds.BLOCKED
 
 
+def test_cornelius_multi_family_zones_hold_the_drive_100_ft_from_every_intersection() -> None:
+    # FOLLOWUPS 201 hunt (2026-12-05): CMC 18.35 Internal Access, "No entrance
+    # or exit shall be located closer than 100 feet to any intersection of a
+    # public street, unless there is no reasonable alternative"
+    # (cmc.18.35.a-2.txt#L302) -- stricter than the Public Works Standards'
+    # 25 ft from a local street. The engineer's way out makes a short
+    # frontage BLOCKED (YELLOW with a flag), never clear.
+    co = ds.rules_for("or/washington/cornelius")
+    assert co.zone_relief is not None
+    for zone in ("A-2", "A2", "CR", "GMU"):
+        held = co.for_zone(zone)
+        assert [r.figure_ft for r in held.intersections] == [100.0], zone
+        assert next(iter(held.intersections)).basis == "right_of_way_line"
+    # R-7 and R-10 print no such sentence: the entry's 25 ft stands.
+    assert co.for_zone("R-7") is co
+    a2 = co.for_zone("A-2")
+    # 80 ft of local frontage by a local corner (half-width 30): clear on
+    # 25 ft from the right-of-way, not on 100.
+    assert ds.chain_answer(80.0, [(0.0, 30.0, "local")], "local", co) == ds.CLEAR
+    assert ds.chain_answer(80.0, [(0.0, 30.0, "local")], "local", a2) != ds.CLEAR
+    assert ds.chain_answer(2000.0, [], "collector", a2) == ds.BLOCKED
+
+
 def test_the_bridge_reads_beaverton_by_the_lots_zone(tmp_path, monkeypatch) -> None:
     seen: dict[str, int] = {}
 
