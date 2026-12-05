@@ -2300,6 +2300,7 @@ _SIGHT_KEYS = frozenset({
     "exempt_at_lot_line", "note_only", "quote", "says", "source", "cite", "ruling", "note",
     "zone_legs_ft", "vehicles", "driveways", "vehicles_quote", "alley", "alley_legs_ft",
     "alley_quote", "class_map", "class_rank_min", "engineer_set", "wide_from_ft", "wide_legs_ft",
+    "row_width_legs_ft", "row_width_quote",
 })
 _SIGHT_KINDS = {"corner": ("triangle", "asymmetric", "wedge"), "driveway": ("edge", "apex", "wedge")}
 
@@ -2445,6 +2446,27 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
             problems.append(f"{at}.engineer_set: a ruling id, on an unsettled corner rule only")
             return None
         extras["engineer_set"] = engineer.strip()
+    if raw.get("row_width_legs_ft") is not None or raw.get("row_width_quote") is not None:
+        # A figure by right-of-way width (Gladstone GMC 17.54.020(1),
+        # FOLLOWUPS 239): printed [right-of-way, leg] rows, each leg one of
+        # the rule's own figures, on a corner triangle.
+        table = raw.get("row_width_legs_ft")
+        pairs: list[tuple[float, float]] = []
+        ok = which == "corner" and kind == "triangle" and isinstance(table, list) and bool(table)
+        for pair in table if ok else ():  # type: ignore[union-attr]
+            got = _feet(pair) if isinstance(pair, list) else None
+            if got is None or len(got) != 2 or got[1] not in nums.get("legs_ft", ()):  # type: ignore[operator]
+                ok = False
+                break
+            pairs.append((got[0], got[1]))
+        if not ok or not _pointer(raw.get("row_width_quote")):
+            problems.append(
+                f"{at}.row_width_legs_ft: [[right-of-way, leg], ...] with each leg one of legs_ft, "
+                "on a corner triangle, and row_width_quote (path#Lnn)"
+            )
+            return None
+        extras["row_width_legs_ft"] = tuple(pairs)
+        extras["row_width_quote"] = str(raw["row_width_quote"]).strip()
     zone_legs: dict[str, tuple[float, ...]] = {}
     for z, v in (raw.get("zone_legs_ft") or {}).items():
         got = _feet(v)

@@ -165,6 +165,15 @@ class Edge:
     #: FOLLOWUPS 67 (b)). Read only where the lot's code asks a dedication
     #: (:func:`flats.geom.dedication.depth_ft`).
     half_width_ft: float | None = None
+    #: The gap across the street from this street lot line to the first
+    #: private lot of the taxlot fabric, at the narrowest ray
+    #: (:func:`flats.geom.row_width.line_gap`, FOLLOWUPS 239). None -- the
+    #: default, and the answer outside :data:`flats.geom.row_width.LAYERS`
+    #: or where too few rays found a lot across -- is unmeasured. Read only
+    #: with :attr:`half_width_ft`, as the lesser of the two
+    #: (:func:`flats.geom.row_width.full_width_ft`), by a clear-vision rule
+    #: sized by right-of-way width.
+    row_gap_ft: float | None = None
     #: Each stretch-limited row of a named-street table whose street this
     #: line may be on, read for whether the line lies on the stretch, as
     #: ``(printed row label, True / False / None)`` pairs

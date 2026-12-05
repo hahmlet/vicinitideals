@@ -107,6 +107,9 @@ class Corner:
     ranks: tuple[int | None, int | None] = (None, None)
     #: Street ``b`` is an alley (:func:`alley_corners`).
     alley: bool = False
+    #: Each street's measured right-of-way width (:func:`_chain_width`);
+    #: None where any of its long lines is unmeasured.
+    widths: tuple[float | None, float | None] = (None, None)
 
 
 @dataclass(frozen=True)
@@ -159,6 +162,20 @@ def _chain_rank(chain: Sequence[Edge]) -> int | None:
     return max(r for r in ranks if r is not None)
 
 
+def _chain_width(chain: Sequence[Edge]) -> float | None:
+    """A street's right-of-way width beside the lot (FOLLOWUPS 239): the
+    narrowest :func:`flats.geom.row_width.full_width_ft` over its lines at
+    least :data:`flats.geom.row_width.MIN_EDGE_FT` long (a rounded corner's
+    chords are left out); None where any of them is unmeasured, or none is
+    that long."""
+    from flats.geom.row_width import MIN_EDGE_FT, full_width_ft
+
+    widths = [full_width_ft(e.half_width_ft, e.row_gap_ft) for e in chain if e.length_ft >= MIN_EDGE_FT]
+    if not widths or any(w is None for w in widths):
+        return None
+    return min(w for w in widths if w is not None)
+
+
 def _turn_deg(a: StreetLine, b: StreetLine) -> float:
     dot = max(-1.0, min(1.0, a.ux * b.ux + a.uy * b.uy))
     return math.degrees(math.acos(dot))
@@ -185,7 +202,14 @@ def corners(lot: BaseGeometry, edges: LotEdges | None) -> tuple[Corner, ...]:
                 # the same street bending is near 180.
                 turn = _turn_deg(a, b)
                 if CORNER_TURN_MIN_DEG <= turn <= 180.0 - CORNER_TURN_MIN_DEG:
-                    out.append(Corner(a, b, (_chain_rank(ci), _chain_rank(cj))))
+                    out.append(
+                        Corner(
+                            a,
+                            b,
+                            (_chain_rank(ci), _chain_rank(cj)),
+                            widths=(_chain_width(ci), _chain_width(cj)),
+                        )
+                    )
     return tuple(out)
 
 
@@ -283,7 +307,16 @@ def _corner_figures(
     """The figures at this corner: one, where the rule turns on the streets'
     class and both streets are ranked (the largest at a corner either of
     whose streets ranks ``class_rank_min`` or above, the smallest where both
-    rank below); every option otherwise."""
+    rank below), or on the right-of-way width and both streets are measured
+    (the leg the narrower width earns, ``row_width_legs_ft``); every option
+    otherwise."""
+    table = getattr(rule, "row_width_legs_ft", ())
+    if table and rule.kind == "triangle" and all(w is not None for w in c.widths):
+        from flats.geom.row_width import leg_ft
+
+        leg = leg_ft(min(w for w in c.widths if w is not None), table)
+        if leg is not None:
+            return [(leg,)]
     cmin = getattr(rule, "class_rank_min", None)
     if cmin is None or len(figures) < 2 or any(r is None for r in c.ranks):
         return figures
