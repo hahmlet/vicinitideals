@@ -89,3 +89,25 @@ def test_a_pitched_or_taller_pod_owes_no_roof_garden() -> None:
     assert roof_garden_owed(zone, DESIGN) == 2
     assert roof_garden_owed(zone, DESIGN.model_copy(update={"roof_pitch_in_12": 6})) is None
     assert roof_garden_owed(zone, DESIGN.model_copy(update={"stories": 3})) is None
+
+
+def test_every_district_permitting_the_pod_is_sorted_and_1005_districts_keep_the_hold(corpus) -> None:
+    """Coverage wave 1 guard (cov-clack-a, 2026-12-05; FOLLOWUPS 222 clack-uninc).
+
+    ZDO 1005.07 (Regional Center design standards, maps X-CRC-1/3/7a not held)
+    and any other Section 1005 standard the screen does not read reach only
+    districts Section 1005 applies to. Each of those keeps the ROOF-GARDEN
+    yellow (or, VA, its own RED), so none can be GREEN on an unread 1005 rule.
+    A district newly permitting a quadplex must be sorted here, or it would
+    slip past that hold unseen.
+    """
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    zones = yaml.safe_load((CONFIG_ROOT / f"{COUNTY}.yaml").read_text(encoding="utf-8"))["zones"]
+    rs = RuleSet(corpus)
+    permitting = {z for z in zones if rs.resolve(COUNTY, z).get("quadplex_allowed")}
+    assert permitting == set(REACHED) | set(EXCEPTED) | {"VA"}
+    for zone in REACHED:
+        assert rs.resolve(COUNTY, zone).get("flat_roof_outdoor_use_max_stories") == 2

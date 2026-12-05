@@ -5527,3 +5527,47 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-05-west-linn-curb-cut-5ft
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: clackamas, city: west-linn}
+  question: >-
+    West Linn's Public Works Design Standards keep a curb cut 5 ft from the
+    property line "unless a shared driveway is installed", measured from the
+    top of the driveway wing, and the city's driveway drawing shows a 5 ft
+    wing. A plan whose driveway stands closer than 10 ft to the side lot
+    line: RED or YELLOW?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. YELLOW, never
+    RED, as Gladstone's identical sentence (coordinator's brief 2026-11-18):
+    the shared-driveway way out is a neighbour's agreement the screen cannot
+    weigh, and the wing is read off a scanned drawing marked "typ.". GREEN
+    needs the full 10 ft.
+  effect: >-
+    flats/config/driveway_lot_line.yaml or/clackamas/west-linn: figure 10 ft
+    (5 ft + RD736 5 ft wing), side lines only, miss yellow. Only GREEN ->
+    YELLOW moves, on West Linn lots whose drawn drive runs within 10 ft of a
+    side line.
+  source: coordinator 2026-12-05 (coverage wave 1, cov-clack-a), FOLLOWUPS 222 west-linn
+  encoded_in: [flats/config/driveway_lot_line.yaml]
+
+- id: 2026-12-05-west-linn-driveway-line-of-sight-green
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: clackamas, city: west-linn}
+  question: >-
+    West Linn asks for "adequate line of sight pursuant to engineering
+    standards" at each driveway, with no distance or triangle printed. Hold
+    every lot, or let it pass?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Nothing to hold
+    on: the sight line is an engineer's sizing with no printed figure, as the
+    Oregon City and Hillsboro engineer-set sight areas Steph ruled GREEN
+    (2026-11-14) and judgement-only rules under ORS 197A.400 (2026-10-15).
+    The fixed corner clear vision area (CDC Chapter 42) still binds.
+  effect: >-
+    No colour moves; recorded as ruled out in west-linn.yaml beside the
+    driveway notes.
+  source: coordinator 2026-12-05 (coverage wave 1, cov-clack-a), FOLLOWUPS 222 west-linn
+  encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]

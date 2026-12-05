@@ -270,6 +270,44 @@ def test_oregon_city_short_of_five_feet_is_yellow_never_red(corpus, policies) ->
     assert "the code asks 5 ft (or/clackamas/oregon-city/16.12/16.12.035.txt#L20)" in said
 
 
+
+# --- West Linn PWDS 5.0070(F)(7) (coverage wave 1, cov-clack-a, 2026-12-05) ---
+
+
+def test_west_linn_s_figure_is_the_cut_s_5_ft_plus_its_drawn_wing() -> None:
+    place = dll.place_for("or/clackamas/west-linn", "R-10")
+    assert place is not None and dll.place_for("or/clackamas/west-linn", "MU") is place  # every zone
+    assert place.figures_ft == (10.0,) and place.unmeasured == ""  # 5 + 5' typ. (RD736)
+    assert place.lines == frozenset({"side"}) and place.miss == "yellow"
+    path, line = place.quote.split("#L")
+    text = (STORE / path).read_text(encoding="utf-8").splitlines()
+    assert "Curb cuts shall be a minimum of 5 ft. from the property line, unless a shared driveway is installed" in text[int(line) - 1]
+    assert "tops of the driveway wings" in " ".join(text[366:368])  # 5.0070(A), L367-L368
+    assert "applicable standard drawings" in text[375]  # 5.0070(C), L376
+    body = __import__("yaml").safe_load(dll.CONFIG.read_text(encoding="utf-8"))["places"]["or/clackamas/west-linn"]
+    assert [(w["value"], w["drawing"]) for w in body["wings_ft"]] == [(5, "RD736")]
+    via, at = body["via"].split("#L")
+    assert "the West Linn Public Works Design Standards" in (STORE / via).read_text(encoding="utf-8").splitlines()[int(at) - 1]
+
+
+def _west_linn(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
+    return _beaverton(corpus, policies, building_x0, lane_x0, zone="R-10", layer="or/clackamas/west-linn", **kw)
+
+
+def test_west_linn_clear_at_ten_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _west_linn(corpus, policies, 10, 85)  # 6 ft drawn, 5 ft room: 11
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_west_linn_short_of_ten_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
+    s = _west_linn(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    assert CLOSER_LOOK_DRIVEWAY_LOT_LINE in got.signed.reasons
+    assert DRIVEWAY_LOT_LINE not in got.signed.reasons
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 10 ft (or/clackamas/west-linn/pwds.5-street-requirements.txt#L401)" in said
+
 # --- bvt-drive-side: other placements, the slide's stop, the reason shown ------
 #
 # rel10 move read (rel10-full-moves.findings.md, findings 1 and 2): 31 Beaverton
