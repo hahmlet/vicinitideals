@@ -5365,11 +5365,11 @@
     for land development actions, wider than the county's road standard.
     Which figure does the screen take?
   ruling: >-
-    Coordinator call, NOT a Steph ruling (pending Steph): take the plan's
-    98 ft right-of-way (49 ft from the centre line) on the three stretches
-    until Steph rules, as for North Bethany's Springville Road
-    (2026-11-30-north-bethany-springville-53ft). It is the more specific
-    document and the conservative reading.
+    Steph 2026-12-04, verbatim: "Cedar Mill: 98'". The plan's 98 ft
+    right-of-way (49 ft from the centre line) governs on the three
+    stretches, as for North Bethany's Springville Road
+    (2026-11-30-north-bethany-springville-53ft). (Built first as a
+    coordinator call the same day; Steph confirmed it.)
   effect: >-
     The listed zones carry row_to_centerline_named_width_ft with the three
     stretches at 98 ft, only for a lot within 60 ft of the traced stretch
@@ -5377,7 +5377,7 @@
     width is halved to 49 ft from the centre line on lines facing those
     streets between the printed ends; a lot with no shape is held out of
     GREEN. It can only lose GREEN; roughly 0-5 lots are in reach.
-  source: FLATS coordinator 2026-12-04 (cedar-mill-roads brief), not a Steph ruling
+  source: Steph 2026-12-04 (chat, FOLLOWUPS 245 item 8); built by the coordinator's cedar-mill-roads brief
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml, flats/config/areas/or/washington/_unincorporated/cedar-mill-asc12-road.geojson]
 
 - id: 2026-11-30-beaverton-downtown-unmeasured-yellow

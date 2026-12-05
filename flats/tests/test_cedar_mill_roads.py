@@ -6,7 +6,7 @@ subsection b Murray Boulevard (Sherry Street to Cornell Road), c Barnes Road
 (Saltzman Road to 117th Avenue) and h Cornell Road (Dale Avenue to 143rd
 Avenue) -- community-plan.cedar-hills-cedar-mill.txt#L881, L887-L888,
 L891-L893, L898-L899, L966, L978-L979. Wider than the county standard, so the
-wider figure is taken (coordinator call pending Steph,
+wider figure is taken (Steph 2026-12-04, "Cedar Mill: 98'",
 rulings.yaml 2026-12-04-cedar-mill-asc12-98ft), and only on a lot within 60 ft
 of the traced stretch lines (drawn area cedar_mill_asc12_road).
 """
@@ -88,10 +88,11 @@ def test_the_traced_lines_are_the_printed_stretches() -> None:
     assert observed_within(None, FILE, 60) is None
 
 
-def test_the_ruling_is_registered_as_pending_steph() -> None:
+def test_the_ruling_is_registered_as_steph_s() -> None:
     import yaml
 
     rows = yaml.safe_load((loader.AREAS_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
     rows = rows if isinstance(rows, list) else rows.get("rulings", [])
     (got,) = [r for r in rows if r.get("id") == "2026-12-04-cedar-mill-asc12-98ft"]
-    assert "pending Steph" in got["ruling"]
+    assert "Steph 2026-12-04" in got["ruling"] and "pending" not in got["ruling"]
+    assert got["source"].startswith("Steph 2026-12-04")
