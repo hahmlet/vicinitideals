@@ -155,3 +155,8 @@ green + flag (232).
 
 25. **Private drive meeting the street next to a lot (driveway-unread-2 aa2a5bbff):** does it count as a street corner for the city's
    driveway-distance rule? Built: yes (holds more lots; ~740 Portland readings involve one).
+
+26. **Portland Gateway/Hollywood: is a drive past the building's side "between" the building and the street? (pdx-plan-measures
+   55a5c9e41)** Gateway bans any vehicle area between the building and a street. Built: a side drive is NOT between (the screen's
+   11-08 reading; 20 live Gateway greens already rest on it; coordinator call gateway-lane-between). The other reading (Portland's base
+   rule treats drives to rear parking as between) would make every Gateway lot without an alley RED/YELLOW.

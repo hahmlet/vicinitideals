@@ -28,6 +28,8 @@
 - **First pack DONE 12-05:** flats/rel17 dcba045d0 (25 lanes; suite fixed; batch/slope fail only in the full run, Copilot job flaky-order-tests).
   Second pack SENT to the packer 12-05 (the list below + West Portland repoint + HV MURA quadfit). New release-runner step: the bridge must
   measure Milwaukie's county-roads map or Milwaukie greens drop in bulk.
+- **Second pack DONE 12-05:** rel17 d012dd7e5 (7 lanes; holds-pdx drive-setback false GREEN fixed by packer; CI1 joins West Portland
+  Subdistrict C; West Portland text unchanged). Third pack SENT 12-05.
 - **Third pack list:** holds-outlines 222b3c29a (619 many-segment outlines read; releases 259 Y + 1,369 R; up to 67 R->G need the
   move read; needs quadfit's lot-shape stage re-run in the full re-screen).
   holds-misc c36e6608d (Hillsboro station distance two-way, ~49 resolve to the stricter row, ~267 newly held all non-green; Portland RM1-3
