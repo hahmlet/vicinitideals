@@ -3136,6 +3136,31 @@ zones:
       url: https://ecode360.com/print/FA4439?guid=50509772
       retrieved: '2026-11-08'
       quote: "or/multnomah/fairview/19.65/19.65.100.txt#L12-L16,L23-L26"
+    # THE CORNER YARD, READ AS GROUND (FOLLOWUPS 223 open part, 2026-12-05).
+    # 19.13 makes a setback "the distance between a building ... and a
+    # property line" (19.13.190.txt#L12) and a yard "the area defined by
+    # setbacks (i.e., between the setback line and respective property
+    # line)" (19.13.250.txt#L3). So the "side yards facing a street (i.e.,
+    # corner yards)" 19.65.100(A)(2) closes to surface parking is the ground
+    # between the side street lot line and a line through the building's
+    # nearest point, and 19.65.040(A)(2)(c)(iii)'s "setback area between the
+    # building and the street lot line" is the same ground at every street
+    # line. Read as a setback LINE, that line runs the lot's length, so a
+    # rear court reaching past the building's flank toward the side street
+    # stands in the corner yard -- Portland's building line. The other
+    # reading, the corner yard only beside the building (what
+    # `parking_front_prohibited` alone draws), finds support in (c)(iii)'s
+    # next sentence, which lets parking come within 10 ft of a street lot
+    # line on half the frontage (19.65.040.txt#L66). Held the stricter way,
+    # the conservative of the two: it can only take a corner lot out of
+    # GREEN, never put one in.
+    parking_behind_building_lines:
+      value: true
+      cite: "FMC 19.65.100(A)(2), side yards facing a street (corner yards) not used for surface parking; FMC 19.65.040(A)(2)(c)(iii), parking prohibited in the setback area between the building and the street lot line; 19.13 Setback and Yard, measured from the building"
+      url: https://ecode360.com/print/FA4439?guid=50509772
+      retrieved: '2026-11-08'
+      quote: "or/multnomah/fairview/19.65/19.65.100.txt#L26"
+      via: "or/multnomah/fairview/19.13/19.13.250.txt#L3"
     notes: >-
       This is the one Fairview district that permits the pod outright, and
       the encoding still opens with a refusal. The reason is a subarea:
