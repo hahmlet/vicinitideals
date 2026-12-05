@@ -2598,6 +2598,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-ESTACADA-STREET-WIDENING-UNREAD:
+    description: "Estacada's Downtown (D) zone adds a special street setback where the abutting street is proposed for widening or relocation: the front or street-side minimum 'plus one-half of the ultimate planned street right-of-way width, as measured from the street centerline' (EMC 16.26.040 (C)(4)); which downtown streets the 2024 TSP proposes to widen is not read per street line, so the yard is unknown on every D lot (lane cov-clack-b, 2026-12-05)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot, fact]
+    path: "Look the lot's streets up in the 2024 Estacada TSP project list (Section Six) and its cross-section figures; a street with no widening or relocation project adds nothing, and one with a project moves the yard to the zone minimum plus half the planned right-of-way from the centerline"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-DRIVEWAY-NEAR-INTERSECTION-100FT:
     description: "Durham forbids a driveway within 100 ft of a street intersection (3.7.1.7); not yet checked on this lot"
     kind: categorical

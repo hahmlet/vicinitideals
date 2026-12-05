@@ -928,6 +928,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert {t.key: t.red_ruling for t in TRACED} == {
         "clackamas_open_space": space, "pdx_flood_edge": "", "clackamas_greenway": "",
         "wilsonville_greenway": "",
+        "gladstone_greenway": "",
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
@@ -1390,6 +1391,84 @@ def test_a_county_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> N
     assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
+GL_WRG_FILE = "or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson"
+GL_WRG_RULING = "2026-12-05-gladstone-greenway-yellow-within-100ft"
+
+
+def test_gladstone_greenway_band_is_the_state_line_buffered_100_ft() -> None:
+    """GMC 17.28 (lane cov-clack-b, 2026-12-05): the GW district sits on a
+    city map nobody publishes as data; the coordinator extended Steph's
+    county "Yellow within 100 ft" to it. The file is the state's 1976 line
+    buffered 100 ft round the city, EDGE_FT 0, and the register says it is a
+    coordinator call, not Steph's."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "gladstone_greenway"]
+    assert area.jurisdiction == "gladstone" and area.file == GL_WRG_FILE
+    assert area.red_ruling == "" and GL_WRG_RULING in area.cite and CLACK_WRG_RULING in area.cite
+    doc = json.loads((AREAS_ROOT / GL_WRG_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    assert GL_WRG_RULING in src["ruling"] and "AD_Willamette_River_Greenway" in src["line"]
+    store = ProvenanceStore()
+    said = " ".join(store.quote(src["quote"]).split())
+    assert src["says"] in said and "Chapter 17.70 (conditional uses)" in said
+    assert "Gladstone Plan and Zoning Map" in store.quote("or/clackamas/gladstone/17.28.greenway.txt#L27")
+    assert "case-by-case basis" in store.quote("or/clackamas/gladstone/17.28.greenway.txt#L107")
+    feats = doc["features"]
+    assert len(feats) == 2
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert {f["properties"]["BUFFER_FT"] for f in feats} == {100.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    register = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8")
+    )
+    [entry] = [e for e in register if e["id"] == GL_WRG_RULING]
+    assert entry["ruling"].startswith("COORDINATOR CALL") and CLACK_WRG_RULING in entry["ruling"]
+    assert entry["scope"] == {"county": "clackamas", "city": "gladstone"}
+
+
+def test_a_gladstone_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> None:
+    """Within the band: YELLOW, never RED. A county lot on the same ground is
+    the county's entry, not this one; a lot well clear: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / GL_WRG_FILE).read_text(encoding="utf-8"))
+    band = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+    key = ("gladstone_greenway",)
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "gladstone")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = band.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert band.intersection(inside).area > 1
+    on = lot(inside)
+    assert traced_permits_on(on) == key and open_space_on(on) == ()
+    assert "gladstone_greenway" not in traced_permits_on(lot(inside, jurisdiction="milwaukie"))
+    far = box(*(v + 2000 for v in band.bounds[2:]), *(v + 2100 for v in band.bounds[2:]))
+    assert not band.intersects(far.buffer(0.5))
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(on).facts
+    assert facts.resource_permits == key and facts.open_space == ()
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
 WV_WRG_FILE = "or/clackamas/wilsonville/willamette-river-greenway.geojson"
 
 
@@ -1805,7 +1884,10 @@ def test_the_three_flood_greens_are_a_closer_look(tlid) -> None:
     on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
     # 21E24BA00300 is also inside West Linn's wider WRA (west_linn_wra_wide)
     assert area.key in traced_permits_on(on) and open_space_on(on) == ()
-    other = "gladstone"
+    # 2026-12-05 (cov-clack-b): was "gladstone"; Gladstone's greenway band
+    # (gladstone_greenway) now reaches the ground under 21E24BA00300, so a
+    # city with no traced area stands in as the other jurisdiction
+    other = "canby"
     assert traced_permits_on({**on, "jurisdiction": other}) == ()
     assert traced_permits_on(row(jurisdiction=city)) == ()
     facts = lot_from_row(on).facts

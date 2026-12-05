@@ -2153,6 +2153,26 @@ _C: tuple[ConditionDef, ...] = (
         ),
         assume=None,
     ),
+    # Lane cov-clack-b (2026-12-05, FOLLOWUPS 232 Estacada report item 5).
+    ConditionDef(
+        "estacada_street_widening_unread",
+        "site_fact",
+        "A street the Downtown (D) lot abuts is proposed for widening or "
+        "relocation, so Estacada's special street setback applies: the "
+        "zone's front or street-side setback 'plus one-half of the ultimate "
+        "planned street right-of-way width, as measured from the street "
+        "centerline' (EMC 16.26.040 (C)(4)). Which streets the city proposes "
+        "to widen is the 2024 Transportation System Plan's project list, "
+        "whose downtown entries upgrade streets to its cross sections "
+        "(e.g. A2 SW 3rd Ave, Figure 22) without saying whether the "
+        "right-of-way grows; no layer reads it per street line. Assumed "
+        "unknown: it decides the colour.",
+        evidence=(
+            "the 2024 TSP project list (Section Six) and cross sections, "
+            "street by street -- not held as data"
+        ),
+        assume=None,
+    ),
     ConditionDef(
         "oregon_city_historic_overlay",
         "site_fact",

@@ -898,6 +898,33 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="wilsonville",
         file="or/clackamas/wilsonville/willamette-river-greenway.geojson",
     ),
+    # Gladstone's Greenway Conditional Use District (GMC 17.28, read whole
+    # 2026-12-05, lane cov-clack-b). 17.28.030: every development of the
+    # primary zone's uses in the GW district is "subject to GMC Section
+    # 17.28.040 (requirements to obtain a development permit) and Chapter
+    # 17.70 (conditional uses)" (17.28.greenway.txt#L35), on findings made
+    # "to the greatest possible degree" (#L55-L59, #L67-L75), and 17.28.050(6)
+    # sets the greenway setback line "on a case-by-case basis" (#L107). The
+    # district is "as designated on the Gladstone Plan and Zoning Map" (#L27),
+    # which the city publishes with base zones only; the state's 1976 line
+    # (ORS 390.310-390.368, the statute 17.28 implements) is held. Coordinator
+    # call 2026-12-05 (rulings.yaml 2026-12-05-gladstone-greenway-yellow-
+    # within-100ft), by analogy to Steph's county ruling: a Gladstone lot
+    # within 100 ft of the line, either side, is a closer look, never RED.
+    Traced(
+        "gladstone_greenway",
+        "this lot is within 100 ft of Oregon's 1976 Willamette River Greenway line, so it may "
+        "lie in Gladstone's greenway district, where any new building needs a greenway "
+        "development permit and a conditional use, with a setback from the river set case by "
+        "case; the city's own map settles it (coordinator call 2026-12-05)",
+        "GMC 17.28.020 (the GW district as designated on the Gladstone Plan and Zoning Map); "
+        "17.28.030 (development subject to a 17.28.040 development permit and Chapter 17.70 "
+        "conditional uses); 17.28.050(6) (a greenway setback line established case by case); "
+        "ruling 2026-12-05-gladstone-greenway-yellow-within-100ft (coordinator call, by "
+        "analogy to 2026-11-28-clackamas-greenway-yellow-within-100ft)",
+        jurisdiction="gladstone",
+        file="or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson",
+    ),
     # Milwaukie's regulatory floodplain (FOLLOWUPS 202 and 222, Title 18 read
     # whole 2026-11-28). MMC 18.08.010 defines it as "floodplain mapped as either:
     # 1. The land area inundated by the base flood on the Flood Insurance Rate

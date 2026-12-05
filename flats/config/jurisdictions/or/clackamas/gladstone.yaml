@@ -1094,7 +1094,12 @@ code:
   # publishes the Willamette River Greenway boundary as a line, not an area,
   # and the city's zoning service carries base zones only, so there is nothing
   # to draw the kill from. Short because it defers to Chapter 17.70, not
-  # because the URL is wrong.
+  # because the URL is wrong. HELD SINCE 2026-12-05 (lane cov-clack-b,
+  # coordinator call 2026-12-05-gladstone-greenway-yellow-within-100ft, by
+  # analogy to the county's "Yellow within 100 ft"): a lot within 100 ft of
+  # the state's 1976 line, either side, is YELLOW (resource_overlays TRACED
+  # gladstone_greenway, 17.28.greenway.txt#L27,L35,L107). Never RED; a lot
+  # wholly inside the line and more than 100 ft from it is not reached.
   - id: "17.28.greenway"
     url: https://ecode360.com/print/GL4459?guid=51433409
     title: "Chapter 17.28 - Greenway Conditional Use District (GW)"
