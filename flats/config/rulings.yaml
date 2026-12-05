@@ -5527,3 +5527,36 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
+- id: 2026-12-05-gresham-sidewalk-in-strip
+  kind: ruling
+  date: 2026-12-05
+  scope: {county: multnomah, city: gresham}
+  question: >-
+    Gresham dedicates every street line to its Table A5.501 right-of-way
+    (a5.000.public-facilities.txt#L712-761; the unranked local line taken at
+    64 ft, 2026-10-14-road-dedication) and also assumes the sidewalk easement
+    (4/4.0130.txt#L173 note 1; A5.409 a5.000.public-facilities.txt#L674-680)
+    at its worst depth, 7 ft on a local street and 20 ft otherwise. Run 142
+    added the two together, so a lot giving up a 12 ft strip lost a further
+    7 ft of front yard behind it (392 fit-only reds where quadfit seats the
+    pod; 127 of the Gresham ones front-yard driven). Do they stack?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. They do not
+    stack. Both are measured in from the same lot line and a sidewalk
+    easement is ground behind the street edge, so where the new right-of-way
+    already holds the easement depth the yard runs from the new line; where
+    the easement reaches past it, the yard runs from the easement's edge.
+    Yard + max(strip, easement), never the sum. The lot still gives up the
+    whole strip in its area (dedicated_sqft unchanged), the easement depth
+    stays the worst case, and an unread class keeps the deepest right-of-way,
+    so no GREEN rests on a narrower street than the code allows.
+  effect: >-
+    flats/ingest/quadfit.py sidewalk_in_strip trims each street line's
+    dedication by the easement depth only where that line's yard is the
+    class's easement-shifted figure (envelope_for, _stair_ground). Expected
+    moves are R->Y/G on Gresham fit-only reds whose shortfall is under
+    min(strip, easement); small (single digits to low tens).
+  source: coordinator 2026-12-05 (behind-ground-392 brief)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/tests/test_sidewalk_easement.py

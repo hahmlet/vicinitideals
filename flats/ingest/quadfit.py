@@ -2304,6 +2304,62 @@ def dedicated(edges: LotEdges, rules: ZoneResolution, zone: str | None = None) -
     return dataclasses.replace(edges, edges=tuple(out))
 
 
+def _sidewalk_shift_ft(rules: ZoneResolution, name: str, depth_ft: float) -> float:
+    """How far :func:`flats.geom.sidewalk.easement_shifted` moved the yard
+    ``name`` for a sidewalk easement ``depth_ft`` deep: ``depth_ft`` where it
+    did (the code's own figure kept as ``shadowed``), else 0."""
+    held = rules.values.get(name)
+    if held is None or held.shadowed is None:
+        return 0.0
+    value, own = held.value, held.shadowed
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (value, own)):
+        return 0.0
+    return depth_ft if abs((float(value) - float(own)) - depth_ft) < 1e-6 else 0.0
+
+
+def sidewalk_in_strip(
+    edges: LotEdges, setbacks: Setbacks, rules: ZoneResolution, depth_ft: float | None
+) -> LotEdges:
+    """``edges`` (already :func:`dedicated`) with the road strip of each
+    street line shortened by the worst-case sidewalk easement the line's yard
+    already stands behind, so the two are not stacked.
+
+    Both are measured inward from the same street lot line. The easement
+    (Gresham Table 4.0131 note 1, taken at its worst, :mod:`flats.geom.
+    sidewalk`) is assumed to run ``depth_ft`` deep from it, and the yard is
+    measured from its inner edge; the dedication (GDC A5.409, Table A5.501)
+    hands over a strip to the full right-of-way, whose cross section holds
+    the sidewalk (every class but the Minor Access Street prints one), and
+    the yard is measured from the new line. The setback runs from whichever
+    line is nearer the house, so the building stands ``yard + max(strip,
+    easement)`` off the old line, never ``yard + strip + easement``: where the
+    strip is deeper the assumed easement lies wholly inside it, and where
+    the easement is deeper it reaches only that much past the new line
+    (behind-ground-392, 2026-12-05). The strip itself, and the lot area it
+    takes (:func:`dedicated_sqft`), are untouched.
+
+    Only on a line whose yard is the class's own shifted figure: a corridor,
+    scenic or arterial floor that replaced it carries no easement, and that
+    line keeps its whole strip (conservative)."""
+    if not depth_ft:
+        return edges
+    shift = {
+        EdgeClass.front: _sidewalk_shift_ft(rules, "setback_front_ft", depth_ft),
+        EdgeClass.street_side: (
+            _sidewalk_shift_ft(rules, "setback_street_side_ft", depth_ft)
+            if setbacks.street_side_ft is not None
+            else _sidewalk_shift_ft(rules, "setback_front_ft", depth_ft)
+        ),
+    }
+    out = []
+    for e in edges.edges:
+        credit = shift.get(e.cls, 0.0) if not e.alley else 0.0
+        if credit > 0 and e.dedication_ft > 0 and setbacks._plain(e) == setbacks.for_class(e.cls):
+            e = dataclasses.replace(e, dedication_ft=max(0.0, e.dedication_ft - credit))
+        out.append(e)
+    return dataclasses.replace(edges, edges=tuple(out))
+
+
 #: The layer whose urban yards grow for street widening (MCC 39.4910(F),
 #: 39.4782(E)), the condition that holds them, and the class map they read.
 WIDENING_LAYER = "or/multnomah/_unincorporated"
@@ -2525,6 +2581,11 @@ def envelope_for(
             if setbacks.alley_side_ft is None
             else max(setbacks.alley_side_ft, strip),
         )
+    # The road strip and the worst-case sidewalk easement are measured from
+    # the same street line: the deeper governs, they do not stack.
+    edges = sidewalk_in_strip(
+        edges, setbacks, rules if setback_rules is None else setback_rules, lot.sidewalk_easement_ft
+    )
     if not in_yards and lot.steep is not None and not lot.steep.is_empty:
         # Steep ground in the setbacks is left to the grader (Steph
         # 2026-10-04): only what lies where the building may stand comes
@@ -12153,7 +12214,10 @@ def _stair_setbacks(s: Screened, here: QuadfitLot, risers: Iterable[int]) -> tup
 
 
 def _stair_ground(s: Screened, here: QuadfitLot, setbacks: Setbacks) -> Any:
-    return buildable(here.lot_geom, dedicated(here.edges, s.rules, here.zone), setbacks, min_part_sqft=0.0)
+    edges = sidewalk_in_strip(
+        dedicated(here.edges, s.rules, here.zone), setbacks, s.rules, here.sidewalk_easement_ft
+    )
+    return buildable(here.lot_geom, edges, setbacks, min_part_sqft=0.0)
 
 
 def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | None:
