@@ -3312,6 +3312,7 @@ async def test_a_permit_area_flag_names_its_area() -> None:
     key = flag_plan.SEP.join(["washington_unincorporated", "R5", "", "", "", "T1", "clackamas_hca"])
     [row] = _flag_rows({"flags": [{"code": "RESOURCE-PERMIT", "key": key}]})
     assert "Clackamas County habitat conservation area" in row["what"]
-    assert "ZDO 706.05" in row["what"]
+    # 2026-12-04: the card now leads with ZDO 706.02(A) (the 100 ft release) and still names 706.05.
+    assert "ZDO 706.02" in row["what"] and "706.05" in row["what"]
     [other] = _flag_rows({"flags": [{"code": "RESOURCE-PERMIT", "key": "unheard_of"}]})
     assert "Here:" not in other["what"]

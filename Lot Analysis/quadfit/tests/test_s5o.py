@@ -72,6 +72,36 @@ def test_portland_1996_flood_area_flags_portland_lots_only():
     assert sqft[0] == pytest.approx(50 * 100, rel=1e-6) and sqft[1] == sqft[2] == 0.0
 
 
+def test_multnomah_county_part_5_maps_are_flags_on_county_ground():
+    """MCC Part 5 (FOLLOWUPS 232, read 2026-11-29): the county's own overlay
+    maps are published, so each is its own flag on unincorporated Multnomah.
+    The SEC, WRG and GH rows are clipped to the county's zoning layer, which
+    holds only county-administered land (the Portland pockets take Title 33);
+    the 1996 flood row is not, since 39.5030 reaches all of the county."""
+    from common import load_overlays
+    from s0_acquire import PHASE2_LAYERS
+
+    specs = {o.key: o for o in load_overlays().overlays if o.key.startswith("multco_")}
+    layers = {
+        "multco_flood_1996": "/AdditionalRegulatoryOverlays/MapServer/8",
+        "multco_sec": "/EnvZoning/MapServer/0",
+        "multco_sec_s": "/EnvZoning/MapServer/1",
+        "multco_sec_h": "/EnvZoning/MapServer/2",
+        "multco_sec_wr": "/EnvZoning/MapServer/5",
+        "multco_willamette_greenway": "/EnvZoning/MapServer/8",
+        "multco_geologic_hazard": "/EnvZoning/MapServer/15",
+    }
+    assert set(specs) == set(layers)
+    for key, tail in layers.items():
+        spec = specs[key]
+        assert spec.action == "flag" and spec.jurisdictions == ["multnomah_unincorporated"]
+        assert "MCC 39.5" in spec.citation
+        assert PHASE2_LAYERS[f"overlay_{key}"]["url"].endswith(tail)
+        clip = () if key == "multco_flood_1996" else ("multco_zoning",)
+        assert tuple(spec.within_layers) == clip
+    assert PHASE2_LAYERS["overlay_multco_zoning"]["url"].endswith("/BaseZoning/MapServer/0")
+
+
 def test_portland_river_environmental_overlay_is_carved_on_portland_lots_only():
     """PCC 33.475.440.O (FOLLOWUPS 202, 2026-11-18): the River Environmental
     overlay "e" is carved whole on Portland ground and nowhere else."""

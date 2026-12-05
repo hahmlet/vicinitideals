@@ -26,7 +26,7 @@ places:
   or/washington/beaverton:
     # 60.05.60.1.A: "the standards and guidelines in this section apply to
     # single-detached dwellings ... and middle housing in the RMA, RMB, RMC,
-    # and CM-RM zoning districts" (60.05/60.05.60.txt#L5).
+    # and CM-RM zoning districts" (60.05/60.05.60.txt#L6).
     zones: [RMA, RMB, RMC, CM-RM]
     figures_ft: [3, 6]
     unmeasured: >-
@@ -42,12 +42,12 @@ places:
       external to the development site
     quote: "or/washington/beaverton/60.05/60.05.60.txt#L397-L399"
     quote_also: "or/washington/beaverton/60.05/60.05.60.txt#L876"
-    via: "or/washington/beaverton/60.05/60.05.60.txt#L5"
-    # NOT CHANGED HERE (item 194's list, toward GREEN, needs a gain read):
+    via: "or/washington/beaverton/60.05/60.05.60.txt#L6"
     # S12 opens "Notwithstanding the corner clearance for driveway standards
-    # in the ... EDM", so for these zones the EDM 210.21 C corner clearance
-    # the screen applies to Beaverton (driveway_spacing.yaml, 25 / 50 / 150
-    # ft from the cross street) may be stricter than the code asks of the pod.
+    # in the ... EDM": for these zones driveway_spacing.yaml's zone_relief
+    # puts S12's 6 ft (3 ft unread) from the cross street's line in place of
+    # the EDM 210.21 C 25 / 50 ft corner clearance (FOLLOWUPS 201 item 3,
+    # 2026-11-29); collector and arterial frontages stay barred by 210.21 E.
 
   or/clackamas/gladstone:
     # GMC 17.50.040(14) installs curb cuts "according to city standards": the
@@ -106,3 +106,36 @@ places:
       approach wing"; Standard Drawings 503A (3' wings) and 503B (6' wings)
     quote: "or/clackamas/gladstone/pwds.5.streets.txt#L480"
     quote_also: "or/clackamas/gladstone/pwds.5.streets.txt#L442-L444,L453"
+
+  or/clackamas/oregon-city:
+    # OCMC 16.12.035.A, note 2 under Table 16.12.035.A: "All driveways, except
+    # for shared driveways, shall be placed a minimum of five feet from the
+    # property line." (16.12/16.12.035.txt#L20). Unlike the spacing rows above
+    # it, which exclude quadplexes and townhouses, the note carries no use,
+    # street-class or lot-size condition, so it reaches the pod in every zone.
+    # 16.12.035.B (L22-L23) says the same of the corner relief: a driveway
+    # moved as far from the intersection as possible still stands "no more
+    # than five feet to the neighboring property line". Recorded in
+    # oregon-city.yaml as a live gap for want of a field (FOLLOWUPS 240 card
+    # re-read, cards-clack 2026-11-30); this file is that field.
+    #
+    # Measured to SIDE lines only, as Gladstone's: note 3 measures the
+    # table's distances "at the right-of-way" (L21), so the note places the
+    # driveway against the property line beside it at the street; a rear line
+    # is no driveway's neighbour there. The whole drawn lane is measured, the
+    # stricter answer, as the lane runs straight from the street.
+    # One figure, so nothing unmeasured picks between two.
+    #
+    # Short of 5 ft is YELLOW, never RED (`miss: yellow`), on the same footing
+    # as Gladstone (coordinator's brief 2026-11-18): "except for shared
+    # driveways" is a way out the screen cannot weigh (a neighbour's
+    # agreement). GREEN needs the full 5 ft either way.
+    lines: [side]
+    miss: yellow
+    figures_ft: [5]
+    cite: >-
+      Oregon City Municipal Code 16.12.035.A, Table 16.12.035.A note 2: "All
+      driveways, except for shared driveways, shall be placed a minimum of five
+      feet from the property line."
+    quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L20"
+    quote_also: "or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L23"

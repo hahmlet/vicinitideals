@@ -270,7 +270,25 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 487, "numeric": 283, "marker": 0, "dash": 2, "silent": 7}
+EXPECTED = {"stated": 488, "numeric": 289, "marker": 0, "dash": 2, "silent": 8}
+# 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
+# the two moved different counts, so both stand.
+# 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):
+# min_frontage_doubt_ft in MDR is exempt: true on unit_lots, as the two yards above.
+# 282 -> 288 numeric on 2026-11-30 (rulings-1130b, Steph 2026-11-30 Troutdale ruling):
+# setback_front_doubt_ft and setback_rear_doubt_ft in LDR-1, LDR-2 and MDR are exempt: true
+# on unit_lots, the townhouse plat 8.130.B.1.b holds to 3.130.C with no single-family clause
+# (8/8.130.txt#L15-L19); the 20s are the single-house table's (3/3.130.txt#L14-L15,L20-L21).
+# 487 -> 488 stated on 2026-11-30 (flats/cards-mult): Gresham defaults
+# townhouse_offset_every_units exempt: true outside the Rockwood Design District
+# (7.0502, 7/7.0502.txt#L2,L7,L11-L12; the offset every two townhouses sits in a
+# variant under unit_lots + rockwood_design_district, rulings.yaml
+# 2026-11-30-gresham-townhouse-offset-red).
+# 283 -> 282 numeric, 7 -> 8 silent on 2026-11-29 (FOLLOWUPS 218, Gladstone on eCode360):
+# parking_side_prohibited read "numeric" only because its quote opened on the list label
+# "(2) Parking."; eCode360 prints the label on its own line, a bare "(2)" reads as a note
+# marker, so the quote now skips the labels (17.48/17.48.040.txt#L29,L49-L50) and the
+# rule it cites spells its figures ("four inches", "five feet"): silent, which it always was.
 # 272 -> 279 numeric on 2026-11-18 (flats/commercial-fixes, FOLLOWUPS 203): Gresham's seven
 # Downtown sub-districts (DCC, DTM, DMU, DEM, DCL, DRL-1, DRL-2) hold
 # ground_floor_commercial_min_pct exempt: true off the stretches GDC 4.1121(A) names "in the

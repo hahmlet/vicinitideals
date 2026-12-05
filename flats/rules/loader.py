@@ -181,7 +181,7 @@ def _parse_values(
             continue
         if isinstance(node, dict) and (
             {"value", "exempt", "per_dwelling", "sqft_per_unit", "per_units",
-             "spaces_total", "acres", "acres_per_dwelling", "per_height_ft",
+             "spaces_total", "acres", "metres", "acres_per_dwelling", "per_height_ft",
              "floor_ft", "same_as", "step_back", "qualified_by", "stories",
              "from_top_degrees", "width_to_depth"}
             & set(node)
@@ -199,6 +199,7 @@ def _parse_values(
             width_to_depth = body.pop("width_to_depth", None)
             spaces_total = body.pop("spaces_total", None)
             acres = body.pop("acres", None)
+            metres = body.pop("metres", None)
             acres_each = body.pop("acres_per_dwelling", None)
             per_height = body.pop("per_height_ft", None)
             from_top = body.pop("from_top_degrees", None)
@@ -379,6 +380,22 @@ def _parse_values(
                 # "80 acres in the EFU base zone" is 3,484,800 square feet, and
                 # 3,484,800 is in no ordinance anywhere.
                 value = _in_acres(float(acres))
+            if metres is not None:
+                if value is not None or exempt:
+                    problems.append(
+                        f"{where}.{key}: a value states a length in feet or in "
+                        f"metres, not both"
+                    )
+                    continue
+                if not isinstance(metres, (int, float)) or isinstance(metres, bool):
+                    problems.append(f"{where}.{key}: 'metres' expects a number")
+                    continue
+                if metres <= 0:
+                    problems.append(f"{where}.{key}: metres {metres} is not a length")
+                    continue
+                # Multnomah County's DCM Table 2.2.1 prints a 35.1 m
+                # right-of-way, and 115.157 feet is in no document anywhere.
+                value = _in_metres(float(metres))
             if acres_each is not None:
                 if value is not None or exempt:
                     problems.append(
@@ -625,6 +642,7 @@ def _parse_values(
             width_to_depth = None
             spaces_total = None
             acres = None
+            metres = None
             acres_each = None
             measured_on = measured_on_cite = measured_on_quote = None
             net_area = None
@@ -711,6 +729,7 @@ def _parse_values(
                     None if spaces_total is None else float(spaces_total)
                 ),
                 acres=None if acres is None else float(acres),
+                metres=None if metres is None else float(metres),
                 acres_per_dwelling=(
                     None if acres_each is None else float(acres_each)
                 ),
@@ -805,6 +824,20 @@ def _per_own_acre(rate: float, acre: float) -> float:
     allows.
     """
     return round(rate * SQFT_PER_ACRE / acre, 6)
+
+
+#: Feet in one metre's worth: the international foot is 0.3048 m exactly.
+METRE_FT = 1 / 0.3048
+
+
+def _in_metres(length: float) -> float:
+    """Metres to feet -- the unit every length field is defined in.
+
+    Multnomah County's Design and Construction Manual prints its urban
+    right-of-way widths in metres (Tables 2.2.1-2.2.4). The file keeps the
+    figure a reader will find on the page, and the feet are made here.
+    """
+    return round(length * METRE_FT, 3)
 
 
 def _in_acres(size: float) -> float:
@@ -956,6 +989,8 @@ def _parse_variants(
                 "acres_per_dwelling",
                 "sqft_per_unit",
                 "spaces_total",
+                "minimum_spaces",
+                "spaces_over_minimum",
                 "pct_of_lot_width",
                 "pct_of_lot_depth",
                 "stories",
@@ -965,7 +1000,8 @@ def _parse_variants(
             problems.append(
                 f"{at}: expected a mapping with a 'value', a 'reduce_pct', an "
                 f"'acres', a 'per_dwelling', an 'acres_per_dwelling', a "
-                f"'spaces_total', a 'pct_of_lot_width', or 'exempt: true'"
+                f"'spaces_total' (or 'minimum_spaces' + 'spaces_over_minimum'), a "
+                f"'pct_of_lot_width', or 'exempt: true'"
             )
             continue
         body = dict(node)
@@ -1157,6 +1193,41 @@ def _parse_variants(
             # detached single-family dwellings". The product is printed nowhere.
             value = round(float(value) * float(times), 3)
         spaces_total = body.pop("spaces_total", None)
+        minimum_spaces = body.pop("minimum_spaces", None)
+        over_minimum = body.pop("spaces_over_minimum", None)
+        if minimum_spaces is not None or over_minimum is not None:
+            # TDC 4.690 (Town Center Overlay) allows "at least one (1) parking
+            # space in excess of the minimum amount required", and TDC 9.010
+            # Table 1 prints that minimum. The file states the two printed
+            # figures; their sum is printed in neither chapter.
+            if minimum_spaces is None or over_minimum is None:
+                problems.append(
+                    f"{at}: 'minimum_spaces' and 'spaces_over_minimum' are the two "
+                    f"halves of one ceiling -- state both"
+                )
+                continue
+            if spaces_total is not None:
+                problems.append(
+                    f"{at}: a ceiling over a minimum states its two printed figures, "
+                    f"and its total is derived -- not 'spaces_total' as well"
+                )
+                continue
+            if any(
+                not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0
+                for n in (minimum_spaces, over_minimum)
+            ) or over_minimum <= 0:
+                problems.append(
+                    f"{at}: 'minimum_spaces' and 'spaces_over_minimum' expect counts "
+                    f"of spaces, the margin above zero"
+                )
+                continue
+            if not body.get("via"):
+                problems.append(
+                    f"{at}: the minimum is printed in another chapter -- cite where "
+                    f"in 'via', so it is checked against its own line"
+                )
+                continue
+            spaces_total = float(minimum_spaces) + float(over_minimum)
         if spaces_total is not None:
             if value is not None:
                 problems.append(
@@ -1304,6 +1375,12 @@ def _parse_variants(
                     times=None if times is None else float(times),
                     spaces_total=(
                         None if spaces_total is None else float(spaces_total)
+                    ),
+                    minimum_spaces=(
+                        None if minimum_spaces is None else float(minimum_spaces)
+                    ),
+                    spaces_over_minimum=(
+                        None if over_minimum is None else float(over_minimum)
                     ),
                     stories=None if v_stories is None else float(v_stories),
                     story_ft=None if v_stories is None else float(v_story_ft),
@@ -1830,7 +1907,7 @@ def _parse_zone_rulings(
                 f"one of {', '.join(sorted(ZONE_RULING_OUTCOMES))}"
             )
             continue
-        extra = set(why) - {"outcome", "note", "of", "zone", "observes"}
+        extra = set(why) - {"outcome", "note", "of", "zone", "observes", "lots", "lots_read"}
         if extra:
             problems.append(
                 f"{where}.zone_rulings.{code}: unexpected {', '.join(sorted(extra))}"
@@ -1865,8 +1942,37 @@ def _parse_zone_rulings(
         observes = _parse_observes(why.get("observes"), outcome, zones.get(of or ""), where=f"{where}.zone_rulings.{code}", problems=problems)
         if observes is None:
             continue
+        lots, lots_read = why.get("lots"), why.get("lots_read")
+        if lots is not None or lots_read is not None:
+            # A by-hand reading of another map, lot by lot: only where the
+            # label names no district, and never without saying which map.
+            if zone != POCKET_ZONE_FROM_MAP:
+                problems.append(
+                    f"{where}.zone_rulings.{code}: lots are read by hand only for a "
+                    f"pocket whose zone is {POCKET_ZONE_FROM_MAP}"
+                )
+                continue
+            if not isinstance(lots, dict) or not lots or not all(
+                str(k).strip() and isinstance(v, str) and v.strip() for k, v in lots.items()
+            ):
+                problems.append(f"{where}.zone_rulings.{code}: lots maps a TLID to the district a map reads on it")
+                continue
+            if not isinstance(lots_read, str) or len(lots_read.strip()) < MIN_RULING:
+                problems.append(
+                    f"{where}.zone_rulings.{code}: lots_read names the map, its date and the share "
+                    f"it covered, in at least {MIN_RULING} characters"
+                )
+                continue
+            lots = {str(k).rstrip(): v.strip() for k, v in lots.items()}
+            lots_read = " ".join(lots_read.split())
         out[code] = ZoneRuling(
-            outcome=outcome, note=" ".join(note.split()), of=of, zone=zone, observes=observes
+            outcome=outcome,
+            note=" ".join(note.split()),
+            of=of,
+            zone=zone,
+            observes=observes,
+            lots=lots or {},
+            lots_read=lots_read,
         )
     return out
 
@@ -2527,11 +2633,22 @@ def _parse_drawn_areas(
 def _line_area_problem(within: object, file: str) -> str | None:
     """Why a ``within_ft`` area is not one this loader accepts, or None: the
     distance is a positive number of feet, and every feature of ``file`` is a
-    line (a polygon there would be measured from its whole outline)."""
+    line. A polygon is refused, so a tracing of an area is never taken for the
+    line the code measures from, unless the feature says ``REACH: area``: an
+    area the code reaches as a whole (Washington County's TSP Special Area
+    Street Corridors, where the street's line is not yet drawn), which a lot
+    inside is at distance 0 from (:func:`flats.geom.drawn.within_line`)."""
     if isinstance(within, bool) or not isinstance(within, (int, float)) or within <= 0:
         return "a positive distance in feet"
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
-    kinds = {str((f.get("geometry") or {}).get("type")) for f in data["features"]}
+    kinds = {
+        str((f.get("geometry") or {}).get("type"))
+        for f in data["features"]
+        if not (
+            (f.get("properties") or {}).get("REACH") == "area"
+            and (f.get("geometry") or {}).get("type") in ("Polygon", "MultiPolygon")
+        )
+    }
     if not kinds <= {"LineString", "MultiLineString"}:
         return f"the file must hold lines only, not {', '.join(sorted(kinds))}"
     return None

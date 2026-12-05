@@ -290,3 +290,33 @@ def test_the_bridge_refuses_a_lot_list_mixed_with_a_whole_city_or_zone(capsys) -
     with pytest.raises(SystemExit) as stop:
         main(["--jurisdiction", "Gresham", "--tlid", "T1", "--out", "unused"])
     assert stop.value.code == 2 and "cannot be combined" in capsys.readouterr().err
+
+
+def test_remeasure_red_lets_a_red_lot_outside_the_scope_carry_a_new_measurement(tmp_path: Path) -> None:
+    """rel16 bound, 2026-12-04: a quadfit re-run filled ~79,000 missing widths county-wide,
+    mostly on RED lots the bound did not re-screen. --remeasure-red lets those RED lots
+    carry the new measurement and keep RED (only a gain can be missed); a non-RED lot
+    outside the scope still refuses, and the splice owes a full re-screen."""
+    s4a = _measured(tmp_path / "s4a.parquet", {"W1": 1.0, "W2": 2.0, "G1": 4.0})
+    s4b = _measured(tmp_path / "s4b.parquet", {"W1": 1.0, "W2": 2.5, "G1": 4.0, "T1": 3.0})
+    base = bridge(tmp_path / "full", {"W1": "red", "W2": "red", "G1": "green"}, s4=s4a)
+    part = bridge(tmp_path / "p", {"T1": "yellow"}, s4=s4b, tlids=["T1"])
+
+    with pytest.raises(SystemExit, match="changed 'area_sqft'"):
+        splice(base, part, tmp_path / "plain", change="x")
+    meta = splice(base, part, tmp_path / "out", change="x", remeasure_red=True)
+
+    assert meta["lineage"]["splices"][-1]["remeasured_red"] == {"s4": {"area_sqft": 1}}
+    got = pd.read_parquet(tmp_path / "out" / "lots.parquet")
+    assert dict(zip(got["TLID"], got["if_signed"])) == {"W1": "red", "W2": "red", "G1": "green", "T1": "yellow"}
+    assert any("remeasure-red" in why for why in due(meta))
+
+    # A lot whose rows read yellow (assign may still colour it RED) has no GREEN to keep: allowed.
+    base_y = bridge(tmp_path / "full_y", {"W1": "red", "W2": "yellow", "G1": "green"}, s4=s4a)
+    meta_y = splice(base_y, part, tmp_path / "out_y", change="x", remeasure_red=True)
+    assert meta_y["lineage"]["splices"][-1]["remeasured_red"] == {"s4": {"area_sqft": 1}}
+
+    s4c = _measured(tmp_path / "s4c.parquet", {"W1": 1.0, "W2": 2.0, "G1": 4.5, "T1": 3.0})
+    part2 = bridge(tmp_path / "p2", {"T1": "yellow"}, s4=s4c, tlids=["T1"])
+    with pytest.raises(SystemExit, match="changed 'area_sqft'"):
+        splice(base, part2, tmp_path / "out2", change="x", remeasure_red=True)

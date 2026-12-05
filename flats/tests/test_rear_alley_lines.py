@@ -30,6 +30,7 @@ from flats.geom.envelope import Setbacks
 from flats.ingest.quadfit import envelope_for, lot_from_row, rear_off_alley, screen_lot
 from flats.score import relief, slack
 from flats.score.configure import configure
+from flats.tests.test_quadfit_bridge import wide_streets
 
 pytestmark = pytest.mark.unit
 
@@ -181,6 +182,9 @@ def gresham(corpus):
             frontage_ft=130.0,
             lot_width_ft=25.0,
             lot_depth_ft=105.0,
+            # rel15 pack (2026-11-29): Gresham now makes a lot dedicate right-of-way
+            # (pws-gw); the street lines are measured wide so no strip is taken.
+            road_widths_json=wide_streets(GRESHAM_EDGES),
         ),
         corpus.layers,
     )

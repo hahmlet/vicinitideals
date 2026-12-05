@@ -2,7 +2,7 @@
 distance from the street's centre line -- and how far that takes its
 building line back.
 
-Seven codes in the screen's reach write the same idea two ways:
+Eight codes in the screen's reach write the same idea two ways:
 
 * **Dedication** -- the lot hands over the strip before its first building
   permit and its yards run from the new line. Washington County CDC 302-2.14
@@ -12,7 +12,11 @@ Seven codes in the screen's reach write the same idea two ways:
   already built to the county's final width. Oregon City 16.12.011.B: middle
   housing "shall provide any necessary dedications ... as identified in the
   transportation system plan and this chapter", to the right-of-way of Table
-  16.12.016 for the street's class.
+  16.12.016 for the street's class. Clackamas ZDO 1007.01(B): "Right-of-way
+  dedications ... shall be required of all new developments, including ...
+  quadplexes", half the street to the Roadway Standards' cross section for
+  its class (225.5(b), Standard Drawings C110 to C140) or the Comprehensive
+  Plan's wider one (Figures 5-1, the Chapter 10 plan-area streets).
 * **Added setback** -- the lot keeps the strip but may not build on it.
   Sherwood 16.106.030 D: "Additional setbacks shall be measured at right
   angles from the centerline of the street" (26 / 32 / 32 / 37 / 61 ft by
@@ -143,8 +147,9 @@ if TYPE_CHECKING:
 #: Layers whose lots are measured: every layer a zone with the distances can
 #: reach, its own or through a pocket of another layer's zoning (Beaverton's
 #: and Hillsboro's county land, King City's "(WC)" districts, the Milwaukie
-#: R-MD lots the Clackamas roll still calls unincorporated). A test holds it
-#: to the rules (`test_every_layer_a_dedication_reaches_is_measured`).
+#: R-MD lots the Clackamas roll still calls unincorporated, Happy Valley's
+#: retained county districts). A test holds it to the rules
+#: (`test_every_layer_a_dedication_reaches_is_measured`).
 LAYERS: tuple[str, ...] = (
     "or/washington/_unincorporated",
     "or/washington/beaverton",
@@ -156,7 +161,27 @@ LAYERS: tuple[str, ...] = (
     "or/clackamas/milwaukie",
     # CDC 38.030 C, 25 ft to every street's centre line (FOLLOWUPS 222).
     "or/clackamas/west-linn",
+    # GDC A5.401 / A5.409, Table A5.501 by class (lane pws-gw, 2026-11-29).
+    "or/multnomah/gresham",
+    # 4.177(.02)C.1 to the TSP's Chapter 3 widths, drawn (lane pws-gw,
+    # 2026-11-29), and (.02)C.3's arterial special setback.
+    "or/clackamas/wilsonville",
+    # ZDO 1007 (FOLLOWUPS 229), and the county districts Happy Valley's map
+    # still prints (its VR57 lot takes the county's answer).
     "or/clackamas/_unincorporated",
+    "or/clackamas/happy-valley",
+    # GMC 17.50.040(1)(a) and (6), reached for middle housing by Ord. 1545,
+    # and SDC 17.84.50 F.7.f / 17.84.90 E: the TSP's width by class, the
+    # class read off quiet streets only (lane dedicate-sandy-glad,
+    # 2026-11-30; ruling 2026-10-14-road-dedication).
+    "or/clackamas/gladstone",
+    "or/clackamas/sandy",
+    # MCC 39.4910(F) / 39.4782(E): the urban MR-4 and LR yards grow where the
+    # street is narrower than its class's width (FOLLOWUPS 232).
+    "or/multnomah/_unincorporated",
+    # Its National Scenic Area pocket inside Troutdale takes the county's
+    # zoning off the county map, so it is measured too (:data:`STREETS_FROM`).
+    "or/multnomah/troutdale",
 )
 
 #: The class-distance fields, by the class name each code prints. A code
@@ -166,6 +191,8 @@ CLASS_FIELDS: dict[str, str] = {
     "local": "row_to_centerline_local_ft",
     "neighborhood_route": "row_to_centerline_neighborhood_route_ft",
     "collector": "row_to_centerline_collector_ft",
+    "neighborhood_collector": "row_to_centerline_neighborhood_collector_ft",
+    "major_collector": "row_to_centerline_major_collector_ft",
     "arterial": "row_to_centerline_arterial_ft",
     "minor_arterial": "row_to_centerline_minor_arterial_ft",
     "major_arterial": "row_to_centerline_major_arterial_ft",
@@ -219,10 +246,20 @@ DESIGNATION_FIELD = "row_to_centerline_by_designation"
 #: Read by the screen; the unit lots a plat makes are always measured after.
 LOT_AREA_FIELD = "min_lot_sqft_before_dedication"
 
+#: A special setback on every ARTERIAL line, as the code prints it: the
+#: building at least so far from the street's centre line
+#: (:data:`ARTERIAL_CENTRE_FIELD`) or so far behind the planned right-of-way
+#: (:data:`ARTERIAL_ROW_FIELD`), whichever is greater (Wilsonville
+#: 4.177(.02)C.3, 55 and 25 feet). Read per line as the least yard the line
+#: takes behind its new lot line (:meth:`Rule.yard_floor`), never added on
+#: top of the zone's own yard.
+ARTERIAL_CENTRE_FIELD = "arterial_setback_from_centerline_ft"
+ARTERIAL_ROW_FIELD = "arterial_setback_from_row_ft"
+
 #: Every field this module reads.
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
-    EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD,
+    EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD, ARTERIAL_CENTRE_FIELD, ARTERIAL_ROW_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -256,6 +293,12 @@ CLASS_BY_MAP: dict[str, str] = {
     "oregon_city": "street_class_oregon_city",
     "tigard": "street_class_tigard",
     "milwaukie": "street_row_milwaukie",
+    "clackamas_county": "street_row_clackamas",
+    "multnomah_county": "street_class_multco",
+    "gresham": "street_row_gresham",
+    "wilsonville": "street_row_wilsonville",
+    "gladstone": "street_row_clackamas_city",
+    "sandy": "street_row_clackamas_city",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -275,6 +318,57 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "local": ("street_row_milwaukie", "local"),
         "truck route": ("street_route_milwaukie_truck", "route"),
         "transit route": ("street_route_milwaukie_transit", "route"),
+    },
+    # Gresham Table A5.501, Right-of-Way Width (a5.000.public-facilities.txt
+    # #L721-L761). The city's map says only "Local", so every local row --
+    # Local Queuing 58, Local Transitional 64, Local Industrial 60, Local
+    # Commercial 56, Minor Access Street 32 -- reads as the one class and the
+    # line takes the widest of them (:func:`_width_rows`): which local type a
+    # street is turns on volumes and block lengths nothing maps. Note 2's
+    # extra 4 feet in Pleasant Valley, Springwater and Kelley Creek is printed
+    # against the industrial and commercial rows only (64 and 60 with it), so
+    # it never passes the 64.
+    "gresham": {
+        "major arterial": ("street_row_gresham", "major_arterial"),
+        "standard arterial": ("street_row_gresham", "standard_arterial"),
+        "minor arterial": ("street_row_gresham", "minor_arterial"),
+        "major collector": ("street_row_gresham", "major_collector"),
+        "standard collector": ("street_row_gresham", "standard_collector"),
+        "minor collector": ("street_row_gresham", "minor_collector"),
+        "local queuing": ("street_row_gresham", "local"),
+        "local transitional": ("street_row_gresham", "local"),
+        "local industrial": ("street_row_gresham", "local"),
+        "local commercial": ("street_row_gresham", "local"),
+        "minor access street": ("street_row_gresham", "local"),
+    },
+    # Wilsonville TSP Chapter 3, one row per Figure 3-2 class, each the
+    # widest right-of-way any drawing prints for a street the map can rank
+    # that class (the wilsonville.yaml cite gives figure, page and box).
+    "wilsonville": {
+        "major arterial": ("street_row_wilsonville", "major_arterial"),
+        "minor arterial": ("street_row_wilsonville", "minor_arterial"),
+        "collector": ("street_row_wilsonville", "collector"),
+        "local street": ("street_row_wilsonville", "local"),
+    },
+    # Gladstone TSP (2017) Table 16, Right-of-way: Arterial, Collector,
+    # Local (tsp.2017.cross-sections.txt#L19-L24). The map reads only a
+    # quiet street (local); an arterial or collector line is unread and
+    # takes the widest.
+    "gladstone": {
+        "arterial": ("street_row_clackamas_city", "arterial"),
+        "collector": ("street_row_clackamas_city", "collector"),
+        "local": ("street_row_clackamas_city", "local"),
+    },
+    # Sandy TSP (2023) Table 4, Total ROW (tsp.2023.cross-sections.txt
+    # #L39-L46): a class's Standard and Minimum rows read as the one class,
+    # so the line takes the wider (the Minimum is note B's 17.66 variance).
+    # JUNKER STREET is one named downtown street, not a class: not read.
+    "sandy": {
+        "minor arterial – standard": ("street_row_clackamas_city", "minor_arterial"),
+        "minor arterial – minimum": ("street_row_clackamas_city", "minor_arterial"),
+        "collector – standard": ("street_row_clackamas_city", "collector"),
+        "collector – minimum": ("street_row_clackamas_city", "collector"),
+        "local": ("street_row_clackamas_city", "local"),
     },
 }
 
@@ -341,10 +435,47 @@ BUCKETS: dict[str, dict[int, str]] = {
     # PWS 5.0030 rows: Arterial (all subclassifications), Collector,
     # Neighborhood, Local.
     "street_row_milwaukie": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "arterial"},
+    # Clackamas Roadway Standard Drawings C110 (Local/Connector), C130
+    # (Collector) and Comprehensive Plan Figures 5-1b/5-1a (Minor and Major
+    # Arterial): a Connector takes the Local row it shares (FOLLOWUPS 229).
+    "street_row_clackamas": {
+        0: "local",
+        1: "local",
+        2: "collector",
+        3: "minor_arterial",
+        4: "major_arterial",
+    },
+    # Table A5.501 rows, each class its own (WIDTH_ROWS "gresham").
+    "street_row_gresham": {
+        0: "local",
+        1: "minor_collector",
+        2: "standard_collector",
+        3: "major_collector",
+        4: "minor_arterial",
+        5: "standard_arterial",
+        6: "major_arterial",
+    },
+    # TSP Figure 3-2 classes, each its own row (WIDTH_ROWS "wilsonville").
+    "street_row_wilsonville": {0: "local", 1: "collector", 2: "minor_arterial", 3: "major_arterial"},
+    # Gladstone and Sandy: only a street the county map leaves out and Metro
+    # and OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
+    "street_row_clackamas_city": {0: "local"},
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
     # street the city calls PRIVATE and Metro public takes the Local row.
+    # DCM Tables 2.2.1, 2.2.2 and 2.2.4 rows: Principal/Major Arterial (one
+    # row for both), Minor Arterial, Major Collector, Neighborhood Collector,
+    # Local (Residential, Commercial & Industrial). The county map's rural
+    # classes (Table 2.2.5, not read) rank nothing, so a line on one is unread.
+    "street_class_multco": {
+        0: "local",
+        1: "neighborhood_collector",
+        2: "major_collector",
+        3: "minor_arterial",
+        4: "major_arterial",
+        5: "principal_arterial",
+    },
     "street_class_tigard": {
         PRIVATE_RANK: "local",
         0: "local",
@@ -363,6 +494,11 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_oregon_city": ("or/clackamas/oregon-city",),
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
+    "street_row_clackamas": ("or/clackamas/_unincorporated", "or/clackamas/happy-valley"),
+    "street_class_multco": ("or/multnomah/_unincorporated", "or/multnomah/troutdale"),
+    "street_row_gresham": ("or/multnomah/gresham",),
+    "street_row_wilsonville": ("or/clackamas/wilsonville",),
+    "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -371,10 +507,81 @@ READS: dict[str, tuple[str, ...]] = {
     ),
 }
 
-#: A layer no class map serves whose lots a dedication reaches through a
-#: pocket, and the map whose streets reach them: the Milwaukie R-MD lots at
-#: the city's edge.
-STREETS_FROM: dict[str, str] = {"or/clackamas/_unincorporated": "street_class_milwaukie"}
+#: A layer whose half-widths are read off a map other than the first one
+#: serving it, and that map: the Clackamas County layer reads the county's own
+#: road map, which keeps Metro's whole street file (``unlisted``), so its own
+#: lots countywide and the Milwaukie R-MD pocket lots at the city's edge are
+#: all measured (FOLLOWUPS 229; until then it was Milwaukie's map, whose
+#: streets stop near the city). Happy Valley, which no class map serves,
+#: reads the same streets for its county pocket lots. Troutdale's National
+#: Scenic Area pocket of county zoning (its zone_rulings NSA) reads the
+#: Multnomah County map (FOLLOWUPS 232).
+STREETS_FROM: dict[str, str] = {
+    "or/clackamas/_unincorporated": "street_row_clackamas",
+    "or/clackamas/happy-valley": "street_row_clackamas",
+    "or/multnomah/troutdale": "street_class_multco",
+    # Gladstone and Sandy, which no class map serves, read the county
+    # inventory's whole Metro file the same way (``street_row_clackamas_city``).
+    "or/clackamas/gladstone": "street_row_clackamas_city",
+    "or/clackamas/sandy": "street_row_clackamas_city",
+}
+
+#: Layers whose code takes a right-of-way dedication on every street line at
+#: building permit to widths only its own class map's streets have: a line
+#: that map does not read (no class, or a road it leaves out) or a private
+#: road has a strip no text or drawing held measures, and a lot with one is
+#: held out of GREEN (:func:`flats.ingest.quadfit.row_width_unread_checked`;
+#: lane pws-gw, coordinator 2026-11-29: "keep MEASURE-ROW-WIDTH-UNREAD only
+#: for lines still unmeasurable: no class, a private road, or a state road").
+#: Each value is ``(class map key, what the flag says)``.
+#:
+#: Wilsonville 4.177(.02)C.1 takes the dedication "in accordance with the
+#: Transportation System Plan" before a building permit, and (.02)B the
+#: widths from "the ranges provided in Chapter 3"
+#: (4.planning.txt#L15746-L15753). The drawings' widths are held by class
+#: (wilsonville.yaml ``row_to_centerline_every_street_width_by_class``,
+#: ``drawn: true``) for the city's own streets (``street_row_wilsonville``,
+#: Jurisdiction COW). An ODOT road takes the state's width and a county road
+#: the county's (60th Avenue's Frog Pond drawing prints 76 and 82 feet where
+#: the map ranks it Local), a private road none the plan sets: each is
+#: unread on that map, takes the widest, and is held.
+WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
+    "or/clackamas/wilsonville": (
+        "street_row_wilsonville",
+        "Wilsonville 4.177(.02)C.1: right-of-way dedicated to the Transportation System Plan "
+        "width at building permit; a street line with no class on the city's map, or on a state, "
+        "county or private road, has a width the plan does not print",
+    ),
+    # Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to
+    # the TSP's width by functional class; neither city's class map is held,
+    # so only a street Metro and OpenStreetMap both call local is read (the
+    # Local row). Any other line -- a county road, a state highway (99E,
+    # US 26), a collector or arterial, a private road -- takes the widest
+    # and holds the lot (lane dedicate-sandy-glad, 2026-11-30).
+    "or/clackamas/gladstone": (
+        "street_row_clackamas_city",
+        "Gladstone GMC 17.50.040(1)(a): right-of-way dedicated to the width Table 16 of the "
+        "Transportation System Plan sets for the street's functional class; a street line that is "
+        "not a plain local street, or on a county, state or private road, has a class the screen "
+        "cannot read",
+    ),
+    "or/clackamas/sandy": (
+        "street_row_clackamas_city",
+        "Sandy SDC 17.84.50 F.7.f and 17.84.90 E: right-of-way dedicated to the width Table 4 of "
+        "the Transportation System Plan sets for the street's class; a street line that is not a "
+        "plain local street, or on a county, state or private road, has a class the screen cannot "
+        "read",
+    ),
+}
+
+
+def widths_unread(layer_id: str | None) -> tuple[str, str] | None:
+    """What :data:`WIDTHS_UNREAD` holds for ``layer_id``'s place, or None."""
+    for place, held in WIDTHS_UNREAD.items():
+        if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
+            return held
+    return None
+
 
 #: A street Metro types as a private road or drive is not a public street.
 PRIVATE_TYPES: frozenset[int] = frozenset({1700, 1800})
@@ -1145,6 +1352,25 @@ class Rule:
     #: reading it is (:data:`WIDTH_ROWS`): what :meth:`floor_for` narrows
     #: :attr:`floor` to on a line whose class is read.
     floor_rows: Mapping[tuple[str, str], float] = dataclasses.field(default_factory=dict)
+    #: :data:`ARTERIAL_CENTRE_FIELD` and :data:`ARTERIAL_ROW_FIELD`, as printed.
+    arterial_centre: float | None = None
+    arterial_row: float | None = None
+
+    def yard_floor(self, classes: Mapping[str, str | None], from_centre: float) -> float:
+        """The least yard one street line takes behind its new lot line for
+        the arterial special setback: the centre-line distance less the
+        ``from_centre`` the new line stands at, or the distance behind the
+        planned right-of-way, whichever is greater (Wilsonville
+        4.177(.02)C.3: "55 feet from the centerline or 25 feet from the
+        right-of-way designated on the Master Plan, whichever is greater").
+        Zero where the code has none, or on a line its class map reads as no
+        arterial; a line whose class is unread takes it."""
+        if self.arterial_centre is None and self.arterial_row is None:
+            return 0.0
+        bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
+        if bucket is not None and "arterial" not in bucket:
+            return 0.0
+        return max((self.arterial_centre or 0.0) - from_centre, self.arterial_row or 0.0, 0.0)
 
     def floor_for(
         self,
@@ -1322,6 +1548,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     floor = every / 2.0 if every is not None else None
     by = rules.get(CLASS_BY_FIELD)
     floor_rows = _width_rows(rules.get(EVERY_STREET_BY_CLASS_FIELD), by if isinstance(by, str) else None)
+    centre = _number(rules.get(ARTERIAL_CENTRE_FIELD))
+    behind = _number(rules.get(ARTERIAL_ROW_FIELD))
     if not classes and not named and other is None and floor is None and not floor_rows:
         return None
     rows = _designation_rows(rules.get(DESIGNATION_FIELD))
@@ -1337,6 +1565,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         labels=tuple(labels),
         floor=floor,
         floor_rows=floor_rows,
+        arterial_centre=centre,
+        arterial_row=behind,
     )
 
 
@@ -1344,7 +1574,8 @@ def _width_rows(table: object, class_by: str | None) -> dict[tuple[str, str], fl
     """:data:`EVERY_STREET_BY_CLASS_FIELD` as ``{(map key, class): half
     width}`` through :data:`WIDTH_ROWS`. A row the city's labels do not
     know, or without a figure, is not read; so the line it would have
-    narrowed keeps the widest."""
+    narrowed keeps the widest. Two rows the labels read as one class (Gresham
+    prints four local street types; its map says "Local") give the wider."""
     labels = WIDTH_ROWS.get(class_by or "", {})
     out: dict[tuple[str, str], float] = {}
     if not isinstance(table, (list, tuple)):
@@ -1355,7 +1586,7 @@ def _width_rows(table: object, class_by: str | None) -> dict[tuple[str, str], fl
         ft = _number(entry[1])
         reading = labels.get(" ".join(str(entry[0]).lower().split()))
         if ft is not None and reading is not None:
-            out[reading] = ft / 2.0
+            out[reading] = max(ft / 2.0, out.get(reading, 0.0))
     return out
 
 

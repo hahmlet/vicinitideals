@@ -428,9 +428,15 @@ notes:
 
   - quote: "or/multnomah/gresham/4/4.0420.txt#L81"
     digest: "557c23f91a1e"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      RTC quadplex_allowed [unit_lots] false variant on the Rockwood Stark
+      frontage
     reason: >-
-      requires ground-floor non-residential frontage inside the Rockwood Town Center Mixed-Use Area; it marks a cell in a district this layer does not encode
+      note 3 requires ground-floor non-residential frontage on Stark inside
+      the Rockwood Town Center; it marks the RTC townhouse cell, and RTC is
+      encoded with the note carried as the false variant. The CMF townhouse
+      cell is a bare P. Re-ruled 2026-11-29 (FOLLOWUPS 201 footnote hunt, 3.12)
 
   - quote: "or/multnomah/gresham/4/4.0420.txt#L85"
     digest: "dde70d112d42"
@@ -1932,9 +1938,9 @@ notes:
     reason: >-
       note 1 permits a temporary health hardship dwelling alongside a
       pre-existing single detached dwelling. Another housing type, and a
-      permission rather than a limit. The only Civic Neighborhood field
-      this layer encodes is quadplex_allowed, read off Table 4.1220(A)'s
-      Quadplex row, which reads NP
+      permission rather than a limit, so it can neither close nor open the
+      Civic Neighborhood unit-lot (townhouse) route the layer now carries.
+      Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote hunt, 3.14)
 
   - quote: "or/multnomah/gresham/4/4.1220.txt#L29-L30"
     digest: "7480057fec11"
@@ -2063,9 +2069,11 @@ notes:
     state: dismissed
     reason: >-
       note 1 says the street type column includes undesignated street
-      types and primary internal drives. The only Civic Neighborhood
-      field this layer encodes is quadplex_allowed, read off Table
-      4.1220(A)'s Quadplex row; no Civic Neighborhood setback is read
+      types and primary internal drives. It says which streets count as a
+      type; the Civic Neighborhood setbacks are held at the strictest figure
+      across all five street types, so which type a street is cannot move
+      them. Reason brought up to date 2026-11-29 (FOLLOWUPS 201 footnote
+      hunt, 3.15)
 
   - quote: "or/multnomah/gresham/4/4.1230.txt#L79"
     digest: "24655473da22"
@@ -2073,11 +2081,10 @@ notes:
     reason: >-
       note 2 defines side setback in Table 4.1230(B) as the interior
       side, not the common wall -- the same distinction Gresham draws
-      elsewhere between a shared wall and an exterior one. The only
-      Civic Neighborhood field this layer encodes is quadplex_allowed,
-      read off Table 4.1220(A)'s Quadplex row; no Civic Neighborhood
-      setback is read, and if one is ever added this note is the
-      definition it has to be read under
+      elsewhere between a shared wall and an exterior one. A definition
+      that relieves only a common wall; the held 5 ft interior side yard
+      is read under it and cites it. Reason brought up to date 2026-11-29
+      (FOLLOWUPS 201 footnote hunt, 3.16)
 
   - quote: "or/multnomah/gresham/4/4.1230.txt#L80"
     digest: "130602c355d5"
@@ -2388,3 +2395,45 @@ notes:
       alternative frontage exists or is planned; it decides which frontage the
       driveway comes off, not whether the pod fits, and this layer encodes no
       access-location standard at all
+
+  # --- Appendix 5.000 Table A5.501 and the whole Public Works Standards
+  # (lane pws-gw, 2026-11-29) ---------------------------------------------
+  - quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L759"
+    digest: "6419c239854f"
+    state: encoded
+    encoded_as: >-
+      defaults row_to_centerline_every_street_width_by_class, Local Queuing 58
+      and Local Transitional 64 as printed; the city map says only Local, so a
+      local line takes the 64
+    reason: >-
+      note 1 marks the Local Queuing and Local Transitional widths as the
+      maximum required. The exceptions it sends to the Public Works Standards
+      (6.02.05, pws.txt#L3275-L3281: the residential local is Queuing or
+      Transitional by A5.501 (A) and (B); pavement may narrow to save trees)
+      only ever lower a width, and the screen takes the widest local row
+
+  - quote: "or/multnomah/gresham/a5.000.public-facilities.txt#L760"
+    digest: "7aae8a78167d"
+    state: encoded
+    encoded_as: >-
+      inert by arithmetic in defaults row_to_centerline_every_street_width_by_class:
+      the 4 feet reach 64 on Local Industrial and 60 on Local Commercial, never
+      past the 64 every local line already takes
+    reason: >-
+      note 2 adds 4 feet of right-of-way in Pleasant Valley, Springwater and
+      Kelley Creek Headwaters; its marker is printed against the Local
+      Industrial (60) and Local Commercial (56) widths only (L752, L754), and
+      neither plan district (4.1400, 4.1500) prints a right-of-way width of
+      its own
+
+  - quote: "or/multnomah/gresham/pws.txt#L2992"
+    digest: "64fc6f55f03f"
+    state: dismissed
+    reason: >-
+      note 1 to the water meter sizing table sends meters over 8 inches to case
+      review, and the captured body runs on into the fire-service paragraph:
+      hydrant, sprinkler and detector-meter service lines run from the main to
+      the property line, a single-family or rowhouse sprinkler served through
+      its standard metered service. Utility connection design, paid and drawn
+      at permit; nothing in it places, sizes or excludes the building or its
+      parking on the lot

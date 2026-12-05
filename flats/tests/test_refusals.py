@@ -448,7 +448,51 @@ pytestmark = pytest.mark.unit
 # 50 ft river setback of the g* and r* overlays, read and not encoded as a figure (it touches
 # YELLOW lots only). The Title 17 driveway note is rewritten in place (17.28.110 now held), one row still.
 # 309 -> 310 comments on 2026-11-28 (rel13 merge of flats/pdx-overlay-chapters, the +1 above).
-EXPECTED = {"notes": 161, "comments": 314, "tests": 18}
+# 314 -> 315 -> 314 comments on 2026-11-29 (flats/clack-dedicate-229, FOLLOWUPS 229): Clackamas
+# Roadway Standards 160.4(a)'s 8 ft public utility easement along every front lot line was first
+# recorded as read and not encoded, then encoded the same day (easements.yaml, on the coordinator's
+# word), so the comment went.
+# 314 -> 313 comments on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): unincorporated
+# Multnomah's 39.4782(E) street-widening yard is no longer refused but HELD -- every LR and
+# MR-4 street yard carries qualified_by multco_street_widening_unmeasured (the lot YELLOW,
+# flagged by name). MR-4's 39.4910(F) note went 161 -> 162 -> 161 the same day for the same
+# reason.
+# 161 -> 162 notes on 2026-11-29 (flats/docs-b1-232, FOLLOWUPS 232): the Wood Village "READ AND NOT
+# ENCODED" paragraph (210/220.340-.350, 730, 235.4xx, 420) -- every item in it is a relief or a rule
+# that cannot tighten what is held.
+# 314 -> 315 comments on 2026-11-29 (flats/mil-wl-read): Milwaukie's NOT ENCODED block for the
+# rest of 19.700 and PWS Section 5 (frontage work in the right-of-way, 5.0015, 5.0093, 19.708.5-.6,
+# the 5.0082 100 ft spacing parity rules out).
+# 314 -> 313 comments on 2026-11-29 (flats/bvt-street-type): Beaverton's 70.15.15.1 crossref note
+# no longer says "not traced" -- the Street Typology Diagram is traced (street-typology.geojson).
+# 314 -> 316 comments on 2026-11-29 (flats/pws-gw): Gresham A5.501 note 2's 4 feet, read and not
+# encoded because it is inert by arithmetic; Wilsonville 4.177(.02)C, reopened and not encoded
+# while the TSP is not held.
+# 316 -> 315 comments on 2026-11-29 (flats/pws-gw, second pass): Wilsonville 4.177(.02)C.1 and C.3
+# are now encoded from the TSP drawings (drawn: true), so that card no longer refuses.
+# Merged in the rel15 pack (2026-11-29), each lane counted from the same base (161 notes, 314
+# comments): hv-trace notes +1; comments mult-docs -1, mil-wl-read +1, bvt-street-type -1,
+# pws-gw +1, docs-b1/docs-b2/crossref-6 and the rest as their own comments above say. The test's
+# own count on the merged corpus is 162 notes and 315 comments.
+# 315 -> 314 comments on 2026-11-30 (flats/street-class-41, FOLLOWUPS 41): Tualatin's "NOT
+# ENCODED: front_lot_line_through" block is gone -- 31.060's Front Lot Line definition is encoded
+# as `shortest` with Map 8-1's classes (street-class.geojson).
+# 314 -> 317 comments on 2026-11-30 (flats/through-drive-8): Estacada, Sandy and Sherwood each
+# record their through lot's front as read and NOT ENCODED (no front_lot_line_through value
+# holds EMC 16.08.010's "frontage", SDC 17.10's unnamed front, or SZCDC 16.60.010's access street).
+# 162 -> 163 notes on 2026-11-30 (flats/credit-crossref-fetch): Milwaukie 19.905, Conditional
+# Uses, fetched and read; it holds no standard for the pod and is recorded READ AND NOT ENCODED.
+# Both sides on 2026-11-30 (rel16 pack round 2): notes 163 (crossref-fetch), comments 317
+# (street-class-41 + through-drive-8). Re-checked against the merged tree at the end of round 2.
+# 315 -> 316 comments on 2026-11-30 (flats/dedicate-sandy-glad): Gladstone's 17.50.020 crossref
+# ruling went stale when Chapter 17.50 was fetched for the road dedication; its reasoning moved
+# into a READ AND NOT ENCODED comment beside the chapter's code entry (with 17.50.020(6)'s walkway).
+# Summed 2026-11-30 (rel16 pack round 2, +dedicate-sandy-glad); recomputed on the merged tree at the end.
+# 162 -> 161 notes and 315 -> 314 comments on 2026-11-30 (flats/cards-clack-2): Oregon City MUC-2's
+# note no longer refuses 17.29.060.G.3 (encoded as setback_street_side_max_ft), and West Linn's
+# comment no longer refuses 54.020(B)(3)(h)'s street strip (encoded as parking_street_setback_ft).
+# Summed 2026-11-30 (rel16 pack round 2, +cards-clack-2); recomputed on the merged tree at the end.
+EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

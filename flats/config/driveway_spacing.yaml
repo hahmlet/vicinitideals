@@ -54,6 +54,34 @@
 # `corner_unread` (Fairview, ruling 2026-11-14-fairview-hold-every-corner):
 # a lot with two street directions is never shown clear, whatever the
 # classes (its `ruling` names the register entry).
+#
+# `fail_figure_ft` (Portland, FOLLOWUPS 227): an intersection rule whose code
+# prints two figures by a condition no map holds (a signalized or an
+# unsignalized intersection): `figure_ft` is the larger, which a pass must
+# clear; `fail_figure_ft` the smaller, short of which the frontage fails
+# (`fail_quote` its line). Between the two the frontage is unread.
+# `lowest_only` (Portland TRN-10.40 D.6): on a lot with more than one street
+# frontage the driveway may use only the lowest-classified one (`order`
+# ranks the entry's class words, lowest 0; two words of one rank are one
+# tier, either street serving). The lot is then answered on those frontages
+# alone; where a frontage's class is unread and no read frontage is of the
+# lowest rank, which street is lowest is not known: unread.
+# `signals` (Portland): the signal map (`map`, a snapshot dataset) that
+# settles a rule of two figures: a signal within 50 ft of the intersection,
+# `figure_ft` (signalized) both ways; none, `fail_figure_ft` (unsignalized)
+# both ways. Unsettled (no snapshot, the cross street unread) as above.
+# Read unsignalized only where the maps cover whoever could run a signal
+# there: inside `covered` (a polygon dataset) by more than 50 ft, and within
+# 50 ft of a `state_routes` line only with `state_map` (one of `also`, the
+# state's signal map) loaded. Elsewhere unsettled: the larger figure passes.
+# `t_intersection` (Portland TRN-10.40 D.1): a driveway on a `driveway_on`
+# street may sit at the top of a "T" with a `cross` street, inside the stem's
+# pavement prolonged, in place of that intersection's separation; taken
+# only where every condition is measured (driveway_spacing.t_top_half).
+# `unlisted_default` (Portland): the code's own class for every street its
+# map does not draw; a street the map leaves out takes `rank` where Metro
+# types it a public local street (no OpenStreetMap agreement asked, as the
+# code states the class). Never with `unlisted_quiet`.
 
 jurisdictions:
   or/washington/tigard:
@@ -137,6 +165,19 @@ jurisdictions:
     # Class verbatim (the county's road inventory, county roads only). A
     # state highway or city street is not drawn and reads unread unless
     # Metro types it a minor residential street.
+    #
+    # 132ND AVENUE SOUTH OF SUNNYSIDE ROAD (FOLLOWUPS 229, 2026-11-29).
+    # Comprehensive Plan 10.MM.4.1: "No new residential driveway accesses
+    # shall be allowed on 132nd Avenue south of Sunnyside Road"
+    # (comp.10.sc-streets.txt#L3-L4). That whole stretch is one inventory
+    # line, RoadNo 22126, Class COLLECTOR (y 643,554 to 648,222 in EPSG:2913;
+    # Sunnyside Road crosses 132nd at y 648,217; the LOCAL line 22073 runs
+    # NORTH of Sunnyside, fetched 2026-11-29), so the collector row below
+    # already bars every frontage on it: a lot whose only frontage is that
+    # stretch is blocked, YELLOW with the access flag (the no-access pattern,
+    # rulings.yaml 2026-11-09-busy-road-driveway-spacing-yellow), and a lot
+    # with another street that clears takes its driveway there. Should the
+    # county ever reclass the line, the plan's ban would need its own row.
     classes:
       LOCAL: local
       CONNECTOR: connector
@@ -163,11 +204,19 @@ jurisdictions:
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
 
   or/clackamas/tualatin:
-    map: street_class_tualatin
-    # TYPE verbatim. The layer (December 2024) predates the 2045 TSP
-    # (Ord. 1451-25), which adds Neighborhood Routes; an undrawn street may
-    # be one, so a local frontage is also held to the Neighborhood Route's
-    # 100 feet from other intersections.
+    map: street_class_tualatin_tsp
+    # TYPE verbatim. Comprehensive Plan Map 8-1 as Ord. 1451-25 (2025-08-11,
+    # the 2045 TSP) amended it, which TDC 75.030(1) names (#L130-L131): the
+    # city's own GIS layer of the amended map (street_class.py
+    # street_class_tualatin_tsp, FOLLOWUPS 41). Until 2026-11-30 this read
+    # the Street Explorer layer (street_class_tualatin, December 2024), the
+    # map BEFORE the amendment: it held no Primary Arterial, so Table 75-1's
+    # 800 feet read as an Arterial's 400, and no Neighborhood Route, so a
+    # local frontage was also held to the Route's 100 feet in case an undrawn
+    # street was one. The amended map draws its Routes; a street it leaves
+    # out is Local only where Metro and OpenStreetMap both call it
+    # residential (rulings.yaml 2026-10-09-quiet-street-both-agree), and is
+    # otherwise unread.
     #
     # 75.020(4) (#L34-L38) exempts townhouses and quadplexes from ITS
     # driveway-to-intersection distances (the same 200 / 100 feet). 75.030(2)
@@ -177,14 +226,16 @@ jurisdictions:
     # exemption into the table could certify a GREEN the table forbids).
     # A miss is YELLOW, not RED: 75.030(3)'s variation for limited frontage
     # (#L145-L147) and 75.020(5)'s existing driveways (#L50-L53) are relief
-    # the screen cannot weigh.
+    # the screen cannot weigh. The Unrestricted column is read: the Limited
+    # one is for right-in/right-out intersections (#L139-L140), which no map
+    # here marks, and is never the larger figure.
     classes:
-      MAJOR ARTERIAL: arterial
-      MINOR ARTERIAL: arterial
-      MAJOR COLLECTOR: collector
-      MINOR COLLECTOR: collector
-      CONNECTOR COMMERCIAL INDUSTRIAL: connector
-      CONNECTOR DOWNTOWN CORE: connector
+      Primary Arterial: primary_arterial
+      Arterial: arterial
+      Collector: collector
+      Connector Commercial Industrial: connector
+      Connector Downtown Core: connector
+      Neighborhood Route: neighborhood_route
     unlisted: local
     frontage:
       collector:
@@ -193,22 +244,30 @@ jurisdictions:
         quote: or/clackamas/tualatin/75.access-management.txt#L134-L157
       arterial:
         figure_ft: 400
-        cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted (Primary Arterial 800 feet)
-        quote: or/clackamas/tualatin/75.access-management.txt#L155-L156
+        cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted
+        quote: or/clackamas/tualatin/75.access-management.txt#L156
+        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+      primary_arterial:
+        figure_ft: 800
+        cite: TDC 75.030 Table 75-1, Primary Arterial minimum access spacing 800 feet unrestricted
+        quote: or/clackamas/tualatin/75.access-management.txt#L155
+        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
     from_intersections:
-      - driveway_on: [local, connector]
-        cross: [arterial, collector]
+      # "an Arterial" is read to take in a Primary Arterial, the busier
+      # class of the same name (the stricter side).
+      - driveway_on: [local, connector, neighborhood_route]
+        cross: [primary_arterial, arterial, collector]
         figure_ft: 200
         basis: centreline
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L174-L175
+        quote: or/clackamas/tualatin/75.access-management.txt#L166-L175
         quote_also: or/clackamas/tualatin/75.access-management.txt#L137-L138
-      - driveway_on: [local, connector]
-        cross: [connector, local]
+      - driveway_on: [connector, neighborhood_route]
+        cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L168
+        quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
 
   or/washington/cornelius:
     # No city TSP layer is published (scouted 2026-11-09). Washington
@@ -335,6 +394,37 @@ jurisdictions:
         cite: EDM 210.21 C, for lots fronting on Local Streets the minimum distance between face of curb of intersecting street and nearside edge of driveway 25 feet
         quote: or/washington/beaverton/edm.210.21.driveways.txt#L23
         quote_also: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
+    # FOLLOWUPS 201 item 3 (2026-11-29). In the plex zones BDC Table
+    # 60.05.60.2 S12 reads: "Notwithstanding the corner clearance for
+    # driveway standards in the Beaverton Engineering Design Manual (EDM),
+    # driveways may be located as close as 3 or 6 feet from property lines
+    # depending on sidewalk type classified by the EDM" -- the EDM's own
+    # heading for 210.21 C is "Corner Clearance for Driveways", so S12
+    # names the table above and puts 3 or 6 ft in its place. Table
+    # 60.05.60.3 S12.a (townhouses, "Notwithstanding driveway standards in
+    # the ... EDM") prints the same 3 or 6 ft for lot lines external to the
+    # site. 60.05.60.1.A: these standards apply to middle housing in the
+    # RMA, RMB, RMC and CM-RM districts only. The property line a corner
+    # clearance is held from is the cross street's, its right-of-way line.
+    # The sidewalk type that picks 3 or 6 is not held, so a pass takes 6 ft
+    # (a plan that clears only 3 is unread, YELLOW). S12 relieves the corner
+    # clearance only: 210.21 E's spacing between driveways on arterials and
+    # collectors is its own standard, so those frontages stay barred.
+    # "Does not apply to shared driveways serving two lots": the pod's drive
+    # serves its own lot (a judgement for the townhouse form's four lots,
+    # where S12.a, not this sentence, governs).
+    zone_relief:
+      zones: [RMA, RMB, RMC, CM-RM]
+      cite: BDC 60.05.60.1.A, the design standards of 60.05.60 apply to middle housing in the RMA, RMB, RMC and CM-RM zoning districts
+      quote: or/washington/beaverton/60.05/60.05.60.txt#L6
+      from_intersections:
+        - driveway_on: [local, neighborhood_route]
+          cross: [local, neighborhood_route, collector, arterial]
+          figure_ft: 6
+          basis: right_of_way_line
+          cite: BDC Table 60.05.60.2 S12, notwithstanding the corner clearance for driveway standards in the EDM, driveways may be located as close as 3 or 6 feet from property lines depending on sidewalk type classified by the EDM (Table 60.05.60.3 S12.a the same for townhouses)
+          quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L399
+          quote_also: or/washington/beaverton/60.05/60.05.60.txt#L874-L876
   # --- FOLLOWUPS 178 (2026-11-13): the cities whose stored code holds a
   # spacing rule the screen did not apply. Each map was already registered
   # for the corner-lot lowest-class rule and serves its own city.
@@ -803,15 +893,34 @@ jurisdictions:
     # GREEN. NOT HELD: (C)(6), no backing onto a public street except for
     # single-family dwellings -- the pod's court turns on the lot.
     #
-    # NO MAP. Estacada publishes no street-class map the corpus holds (its
-    # TSP is not held), and the county road inventory serves it only under a
-    # ruling, as for Cornelius, Canby, Gladstone and Hillsboro; none has been
-    # made for Estacada. Until one is, every frontage is unread and every
-    # Estacada lot reads YELLOW on this check (never a false GREEN). Under a
-    # "yes", add: map: street_class_clackamas; map_ruling: <the ruling id>;
-    # classes: {LOCAL: local, COLLECTOR: collector, MINOR ARTERIAL: arterial,
-    # MAJOR ARTERIAL: arterial}; unlisted: local.
-    map: null
+    # THE MAP (2026-11-29: Steph sent the link to the 2024 TSP that day, in
+    # answer to the coordinator's question of which map to use). The city's 2024
+    # Transportation System Plan, adopted with Ord. 2023-007 on 2024-01-08
+    # and in effect 2024-02-08, classes every roadway in the city on its
+    # Figure 12 (tsp.functional-class.txt#L14-L17): Arterial (Highways 211
+    # and 224 only, #L45-L46), Major Collector, Minor Collector, Local
+    # (legend #L202-L205); "All City streets that are not designated as
+    # arterial streets or collector streets are local streets" (#L118-L120).
+    # The figure is a picture only, so it is traced onto Metro's centrelines
+    # (flats/config/areas/or/clackamas/estacada/street-class.geojson, drawn:
+    # true; its `source` says how). Both collector classes are the table's
+    # collector rows, barred. A planned collector the figure dashes over an
+    # existing street is taken as that collector (the stricter reading). A
+    # centreline no figure line runs along (the figure's streets date from
+    # 2022) is read by the text's catch-all, #L118-L120, as written
+    # (coordinator call 2026-11-29): Local when Metro types it a public local
+    # street with the city on at least one side and no collector's or
+    # arterial's drawn run ends within 50 ft of it (it may be that street's
+    # extension). Any other undrawn line stays "Undrawn", and a private road
+    # or drive, drawn grey or not, is "Private" -- the sentence reaches City
+    # streets only. Neither ranks: the frontage is unread and, as a cross
+    # street, the strictest class. Each held line says why (`held`).
+    map: street_class_estacada
+    classes:
+      Local: local
+      Minor Collector: collector
+      Major Collector: collector
+      Arterial: arterial
     frontage:
       collector:
         figure_ft: 100
@@ -960,3 +1069,148 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+
+  or/multnomah/portland:
+    # PCC 17.28.110 (FOLLOWUPS 222, 227): a driveway that does not conform to
+    # the chapter and to PBOT administrative rule TRN-10.40 needs a Driveway
+    # Design Exception (F, 17.28.110.txt#L31); G (#L33) names TRN-10.40,
+    # stored 2026-11-29 (trn-10.40.txt, the rule's page on portland.gov).
+    #
+    # D.1 (#L44): "Any portion of a driveway, excluding wings if required,
+    # must be separated from the corner of a lot where two streets
+    # intersect", the distance by Table 1 (#L52-L60): the SUBJECT street's
+    # traffic class (the street the driveway is on), every intersecting
+    # street ("All"). The corner of the lot is on the cross street's
+    # right-of-way line (`right_of_way_line`: its measured half-width, 40 ft
+    # where unmeasured; a rounded or cut corner lies farther along, so the
+    # right-of-way line's corner is the stricter). Table 1 splits District
+    # Collector and Major City Traffic by "Intersection Traffic Control",
+    # Signalized or Unsignalized. PBOT's signal inventory (pipeline.yaml
+    # signals_portland, `signals`) settles it: a signal within 50 ft of the
+    # intersection, the signalized figure (75 ft, 150 ft); none, the
+    # unsignalized one (50 ft, 75 ft), but only where no other agency could
+    # run the signal unseen: more than 50 ft inside the city limit, and by a
+    # state route only with ODOT's own inventory read too (signals_odot,
+    # state_highways_odot). Where it does not settle it (no snapshot, a
+    # cross street the TSP map does not read, the city's edge, a state route
+    # without ODOT's signals) a pass clears the
+    # signalized figure, a miss is short of the unsignalized one centreline
+    # to centreline, and between them the frontage is unread
+    # (`fail_figure_ft`).
+    #
+    # D.6 (#L78): "For any site with more than one frontage, driveway access
+    # is allowed only from the street with the lowest traffic classification
+    # per the adopted Transportation System Plan" (`lowest_only`). Its next
+    # sentence ("should", a frontage with a lower bicycle classification
+    # where the traffic classes are equal) is guidance and is not held: two
+    # frontages of one class both serve. Its last sentence (a fourplex site
+    # of 10,000 sq ft or less with alley frontage: only via the alley) is
+    # 33.266.120.C.3's alley rule, already held (parking_alley_access_required).
+    #
+    # THE WAY OUT. D.1's bullet: "Where these distances cannot be achieved,
+    # the applicant may seek a Design exception, but approved access may be
+    # restricted" (#L46) -- a discretionary exception, never taken: a lot
+    # blocked here is YELLOW with the call-the-city flag (rulings.yaml
+    # 2026-11-09-busy-road-driveway-spacing-yellow).
+    #
+    # THE "T" (#L50, `t_intersection`): "At a "T" intersection of two Local
+    # Service Traffic streets where separation from the property corner is
+    # unachievable, a driveway may be sited at the top of the "T" aligned
+    # with the opposing street. The driveway cannot be in the legal
+    # crosswalk. A driveway design exception is not required". Taken only
+    # where every part is measured (driveway_spacing.t_top_half): both
+    # streets read Local Service, the stem the only street there and wholly
+    # on the far side, square within 20 degrees, the through street running
+    # on 40 ft both ways, and the stem's pavement width recorded (PBOT's
+    # pavement segments, pipeline.yaml pave_width_portland). The legal
+    # crosswalks lie in the prolongation of the stem's sidewalks, outside its
+    # curbs, so the apron must sit inside the stem's pavement prolonged, less
+    # 3 ft for Metro's centreline straying off the pavement's middle.
+    #
+    # NOT TAKEN: D.8's narrow corner lot (#L126-L139), which D.1's second
+    # bullet (#L48) keeps to "Narrow corner lots ... with a single house";
+    # the pod is four homes, and D.8's first criterion (#L128, not within
+    # the legal crosswalk, marked or unmarked) is not measured on a corner.
+    # It only ever holds a lot YELLOW that could have cleared.
+    #
+    # THE MAP: the TSP's Traffic Classes layer (pipeline.yaml
+    # street_class_portland), coded. It draws the local streets too. A
+    # Regional Trafficway (RT, RTMCT) is not in Table 1 and is left unnamed:
+    # unread. N/A (paths, railroads), UNK and a blank rank nothing: unread.
+    # A street the layer leaves out is Local Service by the TSP's own words
+    # (`unlisted_default`; tsp-traffic-classifications.txt#L175-L177,
+    # "Streets that allow motor vehicles and are not classified as Regional
+    # Trafficways, Major City Traffic Streets, Traffic Access Streets,
+    # District Collectors, or Neighborhood Collectors are classified as
+    # Local Service Traffic Streets") where Metro types it a public local
+    # street (RLIS 1500/1550/1560); a private road or drive (1700/1800), a
+    # busier Metro type, or no Metro street at all stays unread. The code
+    # states the class, so OpenStreetMap need not agree (the 2026-10-09
+    # both-agree ruling reads a map's silence; here the TSP speaks).
+    # Traffic Access and Neighborhood Collector share a Table 1 row (#L56)
+    # and are one word here.
+    map: street_class_portland
+    classes:
+      LS: local_service
+      TA: traffic_access_neighborhood_collector
+      NC: traffic_access_neighborhood_collector
+      DC: district_collector
+      MCT: major_city_traffic
+    unlisted_default:
+      rank: 0
+      cite: Portland 2035 Transportation System Plan (March 2020) Chapter 3, Local Service Traffic Streets, Classification, streets that allow motor vehicles and are not classified as Regional Trafficways, Major City Traffic Streets, Traffic Access Streets, District Collectors, or Neighborhood Collectors are classified as Local Service Traffic Streets
+      quote: or/multnomah/portland/tsp-traffic-classifications.txt#L175-L177
+    signals:
+      map: signals_portland
+      also: [signals_odot]
+      covered: city_limits_portland
+      state_routes: state_highways_odot
+      state_map: signals_odot
+      cite: PBOT and ODOT traffic signal inventories, a signal within 50 ft of the intersection makes it signalized for TRN-10.40 Table 1; unsignalized only inside the city limit by more than 50 ft and, by a state route, with ODOT's signals read
+    t_intersection:
+      driveway_on: [local_service]
+      cross: [local_service]
+      cite: PBOT TRN-10.40 D.1, at a T intersection of two Local Service Traffic streets where separation from the property corner is unachievable, a driveway may be sited at the top of the T aligned with the opposing street, not in the legal crosswalk, with no design exception
+      quote: or/multnomah/portland/trn-10.40.txt#L50
+    frontage: {}
+    lowest_only:
+      order:
+        local_service: 0
+        traffic_access_neighborhood_collector: 1
+        district_collector: 2
+        major_city_traffic: 3
+      cite: PBOT TRN-10.40 D.6, for any site with more than one frontage driveway access is allowed only from the street with the lowest traffic classification per the adopted Transportation System Plan
+      quote: or/multnomah/portland/trn-10.40.txt#L78
+    from_intersections:
+      - driveway_on: [local_service]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 25
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, any portion of a driveway separated from the corner of a lot where two streets intersect; Local Service Traffic subject street, all intersecting streets, 25 feet
+        quote: or/multnomah/portland/trn-10.40.txt#L55
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [traffic_access_neighborhood_collector]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 50
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, Traffic Access or Neighborhood Collector subject street, all intersecting streets, 50 feet
+        quote: or/multnomah/portland/trn-10.40.txt#L56
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [district_collector]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 75
+        fail_figure_ft: 50
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, District Collector subject street, all intersecting streets, 75 feet signalized and 50 feet unsignalized
+        quote: or/multnomah/portland/trn-10.40.txt#L58
+        fail_quote: or/multnomah/portland/trn-10.40.txt#L57
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+      - driveway_on: [major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        figure_ft: 150
+        fail_figure_ft: 75
+        basis: right_of_way_line
+        cite: PBOT TRN-10.40 D.1 and Table 1, Major City Traffic subject street, all intersecting streets, 150 feet signalized and 75 feet unsignalized
+        quote: or/multnomah/portland/trn-10.40.txt#L60
+        fail_quote: or/multnomah/portland/trn-10.40.txt#L59
+        quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54

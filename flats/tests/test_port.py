@@ -275,7 +275,7 @@ def test_the_cul_de_sac_frontage_has_to_already_be_here() -> None:
             assert {float(v.value) for v in alone} == {number}, (jname, row["zone"], number)
             assert number < float(held.value), (jname, row["zone"])
             assert all("cul-de-sac" in v.prov.quote or v.prov.quote.endswith(
-                ("16.22.020.txt#L181", "16.22.030.txt#L176", "16.22.040.txt#L155", "4.124.txt#L122", "4.127.txt#L505-L506")) for v in alone), (jname, row["zone"])
+                ("16.22.020.txt#L181", "16.22.030.txt#L176", "16.22.040.txt#L155", "4.124.txt#L122", "4.127.txt#L506-L507")) for v in alone), (jname, row["zone"])
             # and quadfit's own pair reads the same way: the bulb row below the interior one
             assert number < float(row["min_frontage_ft"]), (jname, row["zone"])
             stated[(jname, row["zone"])] = number
@@ -573,6 +573,8 @@ def test_written_config_loads_through_the_real_loader() -> None:
     rules = RuleSet(load_rules())
 
     assert len(rules.layers) == 30  # 29 jurisdictions + the state layer
+    # 521 as of 2026-11-30: unincorporated Multnomah GGC and GSO, the Gorge
+    # districts Troutdale's NSA pocket lots sit in (FOLLOWUPS 8(b)); both refuse the pod.
     # 519 as of 2026-10-14: Clackamas uninc SHD, RCHDR, RTL, CC, C3, OC, RCC and RCO,
     # encoded on 1005.02(L)'s bearing and RED BY RULING for design review (FOLLOWUPS 61).
     # 511 as of 2026-10-09: Clackamas uninc HDR, RED BY RULING for design review (Steph).
@@ -706,7 +708,7 @@ def test_written_config_loads_through_the_real_loader() -> None:
     # use table permits a quadplex in and the port had never carried (2026-08-21),
     # then Wilsonville gained V and TC, the two zones its chapter states and no
     # ledger could see were absent.
-    assert sum(len(l.zones) for l in rules.layers.values()) == 519
+    assert sum(len(l.zones) for l in rules.layers.values()) == 521
 
 
 def test_state_parking_preemption_reaches_a_city_zone() -> None:

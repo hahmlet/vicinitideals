@@ -188,6 +188,10 @@ _DSL = "https://maps.dsl.state.or.us/arcgis/rest/services"
 DSL_BBOX_4326 = (-123.25, 45.15, -122.20, 45.75)
 _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwaukie_Zoning/FeatureServer"
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
+_MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
+_NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
+#: Clackamas County's part of the Metro UGB, padded ~400 m (ZDO 709 layers).
+_CLACK_UGB_BOX = (-122.815, 45.278, -122.368, 45.475)
 
 PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # Portland environmental zone GEOMETRY (not the OVRLY letters on zoning)
@@ -284,6 +288,92 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "where": "WETLAND_TYPE IN ('Freshwater Emergent Wetland', "
                  "'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')",
         "bbox": DSL_BBOX_4326},
+    # Federal stream map (FOLLOWUPS 207 item 2, 2026-11-29) for the three
+    # screened cities with no stream layer of their own: Canby, Sandy and
+    # Estacada. USGS's National Hydrography Dataset, high resolution
+    # (1:24,000), the network NHDPlus HR is built on; the NHDPlus_HR service's
+    # flowline layer timed out on a 60 s box query that this one answers in
+    # 3-10 s. Asked for city by city, because one box over all three takes
+    # 7,352 rural flowlines for the ~570 that reach a city. Streams (460),
+    # the paths through rivers and ponds (558) and the short connectors
+    # between them (334); canals and ditches (336), underground conduits (420)
+    # and pipelines (428) are not streams any cited sentence names. Each box
+    # is the city's extent padded by about 400 m, wider than any buffer read.
+    "overlay_nhd_flowline_canby": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.72, 45.24, -122.655, 45.30)},
+    "overlay_nhd_flowline_sandy": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.31, 45.375, -122.22, 45.43)},
+    "overlay_nhd_flowline_estacada": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.36, 45.275, -122.305, 45.32)},
+    # The rivers too wide for a line (the Willamette, Molalla and Pudding at
+    # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
+    # type 460 (StreamRiver). One box over the three cities, 31 polygons.
+    "overlay_nhd_river_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.72, 45.24, -122.22, 45.43)},
+    # ZDO 709 water quality resource areas off the county's map (FOLLOWUPS
+    # 236, 2026-11-30): the same federal map over the urban unincorporated
+    # county, a second source beside Metro's Title 3 (overlays.yaml
+    # clackamas_wqra_nhd, _nhd_area, _nhd_lake). The box is the county's part
+    # of the Metro UGB, where the WQRAD reaches (ZDO 709.02(1)), padded ~400 m
+    # (flats/config/pipeline.yaml says how it was measured).
+    "overlay_clackamas_wqra_nhd_lake": {
+        "url": f"{_NHD}/12",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 390",
+        "bbox": _CLACK_UGB_BOX},
+    "overlay_clackamas_wqra_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": _CLACK_UGB_BOX},
+    "overlay_clackamas_wqra_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": _CLACK_UGB_BOX},
+    # The water areas five cities' codes say their own maps leave out
+    # (offmap-hunt, 2026-11-30; overlays.yaml title3_offmap_*, and
+    # fairview_nrl_nhd at 80 ft). One box over Gladstone, Happy Valley,
+    # Milwaukie, West Linn, Troutdale and Fairview: the extent of every lot
+    # the pdxflood splice holds in them (-122.677..-122.373, 45.340..45.560),
+    # padded about 400 m.
+    "overlay_title3_offmap_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    "overlay_title3_offmap_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30;
+    # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
+    # Washington County run; here so a standalone s0 builds the same tree.
+    # One box over every lot the pdxflood splice holds in the CWS cities and
+    # unincorporated Washington County, padded about 400 m.
+    "overlay_cws_offmap_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+    "overlay_cws_offmap_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-123.077, 45.338, -122.740, 45.584)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas
@@ -678,6 +768,39 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "util_sewer_district_clackamas": {
         "url": "https://services3.arcgis.com/I2eWXOndpF9m8oKC/ArcGIS/rest/services/Sewer_Districts/FeatureServer/0",
         "fields": ["SEWER_DIST", "DISTRICT"], "gtype": "polygon"},
+    # Multnomah County's own overlay maps, MCC Chapter 39 Part 5 (FOLLOWUPS 232,
+    # 2026-11-29). The county publishes them; overlays.yaml once said it did not.
+    # multco_zoning is the county-administered zoning (BaseZoning layer 0: the
+    # rural plan areas and the Interlachen, Gresham and Pleasant Valley urban
+    # plan areas, no Portland-administered pocket), and is the clip the county's
+    # own overlays are read inside: the pockets take Title 33's overlays, not
+    # Part 5's, under the 2002 IGA (_unincorporated.yaml notes).
+    "overlay_multco_zoning": {
+        "url": f"{_MULTCO}/BaseZoning/MapServer/0",
+        "fields": ["Zone", "PlanName"]},
+    # MCC 39.5005: the February 1996 inundation within the Metro boundary is an
+    # Area of Special Flood Hazard beside the FIRM areas.
+    "overlay_multco_flood_1996": {
+        "url": f"{_MULTCO}/AdditionalRegulatoryOverlays/MapServer/8",
+        "fields": ["OBJECTID"]},
+    "overlay_multco_sec": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/0",
+        "fields": ["LayerName"]},
+    "overlay_multco_sec_s": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/1",
+        "fields": ["Name"]},
+    "overlay_multco_sec_h": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/2",
+        "fields": ["Name"]},
+    "overlay_multco_sec_wr": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/5",
+        "fields": ["Name"]},
+    "overlay_multco_willamette_greenway": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/8",
+        "fields": ["LayerName"]},
+    "overlay_multco_geologic_hazard": {
+        "url": f"{_MULTCO}/EnvZoning/MapServer/15",
+        "fields": ["Layer"]},
 }
 
 # USGS 3DEP 1 m DEM tiles for per-lot slope (urban Multnomah + Clackamas bbox,

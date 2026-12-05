@@ -28,6 +28,7 @@ from flats.ingest.quadfit import _Waived, lot_from_row, screen_lot  # noqa: E402
 from flats.score import flags as fp  # noqa: E402
 from flats.score import relief, slack  # noqa: E402
 from flats.score.screen import PARKING_STRIP_UNCONFIRMED, STRIP_FIELD  # noqa: E402
+from flats.tests.test_dedication import quiet_local_roads  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -73,6 +74,12 @@ def row(width: float, depth: float, juris: str = "gladstone", zone: str = "R7.2"
         "in_sewer_district": None,
         "wkb": shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + w - 5, Y0 + d - 10)),
         "lot_wkb": shapely.to_wkb(box(X0, Y0, X0 + w, Y0 + d)),
+        # 2026-12-01 (rel16 round 3): dedicate-sandy-glad (5f324345e) dedicates
+        # Gladstone's and Sandy's street lines to their TSP width by class and
+        # takes the widest on a line whose class is unread, which a fixture row
+        # (no road widths) always is. The street is read as a quiet local street
+        # already at full width, so nothing is dedicated; this test is not about it.
+        **({"road_widths_json": quiet_local_roads(edges)} if juris in ("gladstone", "sandy") else {}),
     }
 
 

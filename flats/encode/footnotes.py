@@ -309,6 +309,17 @@ ENDS_BLOCK = re.compile(
 #: by that mark.
 PROVISIONAL = ("lone", "letter")
 
+#: A note the codifier has emptied: "[4] Reserved.", "(Reserved)". Wilsonville
+#: struck the affordable-housing storey from Table 2 in Supp. No. 7 and kept
+#: its number, so 4.132 prints a note 4 that the height row no longer points at --
+#: correctly, because there is no longer anything to point from. Reported as
+#: ``unmarked`` it puts a document on the unreconciled list for a marker that
+#: was removed on purpose, and the list exists to say where a marker was LOST.
+#: The body is still captured and still has to be ruled; it only stops asking
+#: for a marker. The whole text must be the one word, so a note that says
+#: "Reserved." and then something else is held to the ordinary rule.
+VACANT = re.compile(r"^\W*(?:reserved|repealed|deleted)\W*$", re.I)
+
 #: A block cannot run forever. Past this the "unrecognised line continues the
 #: previous note" rule is doing more harm than good, and whatever we are
 #: reading is not a notes block any more.
@@ -1979,7 +1990,7 @@ def census(
         low, high = block.region
         pointing = {m.mark for m in markers if low <= m.line - 1 < high}
         for body in block.bodies:
-            if body.mark not in pointing:
+            if body.mark not in pointing and not VACANT.match(body.text.strip()):
                 unmarked.append(body)
         claimed.update(range(low, high))
     for marker in markers:

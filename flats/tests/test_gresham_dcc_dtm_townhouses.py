@@ -176,7 +176,13 @@ def test_a_lot_on_a_downtown_local_street_opens_as_townhouses(
     colour, binds, codes = _downtown(corpus, policies, 7_708_700.0, 675_373.0, zone)
     assert "FACT-GRESHAM-DOWNTOWN-BARRED-STREET" not in codes
     assert "use" not in binds
-    assert colour is not Colour.red
+    # 2026-12-01 (rel16 round 3): Steph's 2026-11-30-gresham-townhouse-offset-red
+    # (cards-mult, b1c54f947) encoded the townhouse offset every two units
+    # (GDC 4.1152 S10, 7.0512 S10) on the unit-lots path these districts
+    # open, so the pod's straight four-unit run is RED on it. The street answer still opens the use: RED on the offset
+    # alone, never on the use. (Was "not RED".)
+    assert colour is Colour.red
+    assert binds == {"townhouse_offset"}
     assert "CLEAR-OBJECTIVE" in codes
 
 

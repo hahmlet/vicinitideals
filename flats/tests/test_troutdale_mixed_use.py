@@ -259,4 +259,32 @@ def test_the_deferred_depth_carries_its_two_exceptions(troutdale: Layer) -> None
 def test_the_new_citations_all_point_at_their_own_sentence(troutdale: Layer) -> None:
     ready = readiness_for(troutdale, store=ProvenanceStore())
     assert ready.no_evidence == ()
+    # 2026-12-01 (rel16 round 3): the Town Center parking ceiling is stored as
+    # its printed parts (minimum_spaces + spaces_over_minimum), so the
+    # tolerance round 2 added is gone.
     assert ready.misquoted == ()
+
+
+@pytest.mark.parametrize(
+    ("zone", "quote", "printed", "alley"),
+    [
+        ("HDR", "or/multnomah/troutdale/3/3.130.txt#L82", "18 feet", 10),
+        ("MU-1", "or/multnomah/troutdale/3/3.230.txt#L53-L54", "18 feet", 0),
+        ("MU-2", "or/multnomah/troutdale/3/3.230.txt#L53-L54", "18 feet", 0),
+    ],
+)
+def test_the_street_side_yard_carries_eighteen_where_the_drive_comes_off_it(
+    zone: str, quote: str, printed: str, alley: int
+) -> None:
+    # "Street side yard setback is 18 feet if driveway access is taken from
+    # street side yard": a street side yard binds only a corner lot, and a
+    # corner lot's driveway comes off the side street unless the front is the
+    # quieter street (rulings.yaml 2026-10-05-corner-access-quieter-front), so
+    # the smaller figure could pass a lot the code would not (FOLLOWUPS 201
+    # footnote hunt, 2026-11-29). An alley behind takes the drive off both.
+    text = ProvenanceStore().quote(quote)
+    assert printed in text and "driveway access is taken from street side yard" in text
+    rules = RuleSet(load_rules())
+    assert rules.resolve(TROUTDALE, zone, POD).values["setback_street_side_ft"].value == 18
+    got = rules.resolve(TROUTDALE, zone, (*POD, "alley_at_rear")).values["setback_street_side_ft"]
+    assert got.value == alley

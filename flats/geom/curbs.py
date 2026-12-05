@@ -183,6 +183,12 @@ class StreetEdges:
         out[rows[found]] = gap[rows[found]] - nearest[found]
         return out
 
+    def width_beside(self, feet: np.ndarray, lines: np.ndarray) -> np.ndarray:
+        """The narrowest recorded pavement width running beside each foot
+        on its centreline ``lines[i]``; NaN where none (no drawn curb is
+        read: :mod:`flats.geom.driveway_spacing`'s "T" window, FOLLOWUPS 227)."""
+        return self._width(np.asarray(feet, dtype=float).reshape(-1, 2), np.asarray(lines, dtype=object))
+
     def _width(self, feet: np.ndarray, lines: np.ndarray) -> np.ndarray:
         """The narrowest recorded width running beside each foot; NaN where none."""
         out = np.full(len(feet), np.nan)

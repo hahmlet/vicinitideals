@@ -66,35 +66,65 @@ notes:
   # row.
   - quote: "or/multnomah/troutdale/3/3.130.txt#L54"
     digest: "c4700f359115"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      MDR and HDR setback_front_ft variants, when [troutdale_town_center] and
+      [unit_lots, troutdale_town_center], 20 ft
     reason: >-
-      attaches to the Town Center columns in both 3.130.B and 3.130.C, and no
-      Town Center district is encoded here; LDR-1, LDR-2, MDR and HDR print a
-      bare 10 front yard with no marker
+      the front-yard driveway note ("20 feet if driveway access is taken from
+      front yard") attaches to the Town Center columns of 3.130.B and, as
+      note 2, 3.130.C. The Town Center was opened 2026-10-28 and carries the
+      20 on its variants; LDR-1, LDR-2, MDR and HDR print a bare 10 with no
+      marker. Re-ruled 2026-11-29 (FOLLOWUPS 201 footnote hunt, 4.6/4.7)
 
   - quote: "or/multnomah/troutdale/3/3.130.txt#L55"
     digest: "4273dfc63f83"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      HDR setback_street_side_ft variant, when [troutdale_town_center], 20 ft
+      (10 with alley_at_rear)
     reason: >-
-      attaches to HDR (TC) in 3.130.B, which is not encoded here; the four
-      encoded columns print a bare 10 street side yard with no marker
+      note 2 of 3.130.B sits on HDR (TC) alone ("10 or 20 see note 2"); the
+      four other encoded columns print a bare 10. The Town Center variant
+      carries the 20, a corner lot's drive coming off the side street
+      (rulings.yaml 2026-10-05-corner-access-quieter-front). Re-ruled
+      2026-11-29 (FOLLOWUPS 201 footnote hunt, 4.9)
 
   - quote: "or/multnomah/troutdale/3/3.130.txt#L82"
     digest: "1ec1f39024ab"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      HDR, MU-1 and MU-2 setback_street_side_ft 18 ft, the smaller figure
+      with alley_at_rear
     reason: >-
-      attaches to the MDR (TC) and HDR (TC) columns of 3.130.C, neither of
-      which is encoded here
+      "Street side yard setback is 18 feet if driveway access is taken from
+      street side yard": in 3.130.C on HDR ("10 or 18") and HDR (TC) ("0 or
+      18"), and printed again as note 1 of 3.230.B on MU-1 and MU-2 ("0 or
+      18"). A street side yard binds only a corner lot, and a corner lot
+      takes its driveway off the side street unless the front is the quieter
+      street (rulings.yaml 2026-10-05-corner-access-quieter-front), so the
+      18 is carried and an alley behind leaves the smaller figure. Had been
+      dismissed as Town Center only and read as a design choice; re-ruled
+      2026-11-29 (FOLLOWUPS 201 footnote hunt, 4.8/4.10). One ruling for both
+      tables: rulings bind to the words, and the two notes print the same
+      sentence
 
   - quote: "or/multnomah/troutdale/3/3.130.txt#L80"
     digest: "14a25d638372"
     state: encoded
-    encoded_as: "min_frontage_ft variant, when [unit_lots], 15 ft"
+    encoded_as: >-
+      min_frontage_ft variant, when [unit_lots], 20 ft: the platting chapter's
+      frontage on a public street, the larger figure, overtakes the note's on
+      a unit lot
     reason: >-
       3.130.C states no frontage at all and hands the whole row to this note,
       so 15 is the only number the townhouse table gives; carried on the
       unit_lots variant rather than exempting the standard on a lot whose
-      parking has not been placed
+      parking has not been placed. Since 2026-11-29 (FOLLOWUPS 232 docs-b2)
+      the variant holds 20 instead: 8.130.B.1.b.iii sends a townhouse project
+      to Chapter 7, whose 7.050.C.1.c wants 20 feet on a public street
+      (7.land-divisions.txt#L186-L187,L195-L196), and the larger governs.
+      Re-worded by the rel15 pack the same day; the note itself is unchanged
 
   - quote: "or/multnomah/troutdale/3/3.130.txt#L83"
     digest: "1b03340f4814"

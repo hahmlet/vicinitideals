@@ -1,0 +1,116 @@
+{
+ "type": "FeatureCollection",
+ "name": "fuller_road_station_community",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2913"
+  }
+ },
+ "source": {
+  "map": "Clackamas County ZDO Map 1005-1, Regulating Plan, Fuller Road Station Community (the sheet prints 'Map 1700-1, March 7, 2011'), its dash-dot 'Station Area Boundary'; https://dochub.clackamas.us/documents/drupal/77880756-4810-450a-8288-f16d59cd252b, held as zdo-map-1005-1-fuller-road-regulating-plan.map-only.pdf (one page, embedded JPEG 2550 x 3300 px). The same Station Community is the red outline of Comprehensive Plan Map 10-CRC-1 (last amended 2013-02-11, https://dochub.clackamas.us/documents/drupal/7dd2a095-8f61-454a-a5ce-126c85bf17e4), which ZDO 1005.09 names; checked against it by eye, the same shape at a smaller scale.",
+  "quote": "or/clackamas/_unincorporated/1005/1005.09.txt#L3,L43-L44",
+  "says": "Subsection 1005.09 applies in the Fuller Road Station Community, as shown on Comprehensive Plan Map X-CRC-1",
+  "inputs": {
+   "roads": "Clackamas County ROAD_NETWORK_WFL1 FeatureServer layers 4 and 5 (RIMS road centrelines, EPSG:2913, fetched 2026-11-29): Fuller Rd, Otty Rd, Con Battin Rd, Johnson Creek Blvd",
+   "rail": "OpenStreetMap railway=light_rail ways (MAX Green Line), fetched 2026-11-29 through the Overpass API",
+   "check": "Clackamas County Zoning FeatureServer layer 0 and Taxlots FeatureServer layer 0 (fetched 2026-11-29), used for the check only"
+  },
+  "traced_by": "flats-encoder clack-dedicate-229 (Opus)",
+  "traced_on": "2026-11-29",
+  "drawn": true,
+  "how": "The boundary's four dash-dot runs were lifted from the raster by darkness (sum of RGB under 200) and fitted as straight lines -- west along 82nd Avenue, north along Johnson Creek Boulevard, the south step at the Fuller Road edge -- and the east run, between the light rail line and southbound I-205, was sampled every 150 px. The raster was registered to EPSG:2913 by a similarity transform (scale 1.3293 ft/px, rotation -0.57 degrees) fitted by least squares to seven control points: Fuller Rd at Otty Rd, Con Battin Rd and Johnson Creek Blvd, Otty Rd at 82nd Ave (the street bands fitted by colour), and the rail centre at the northings of Otty, Con Battin and Johnson Creek. Residuals 11 to 30 ft (mean 19). The scale agrees with two street spacings the county centrelines give (Otty to Johnson Creek 1,955 ft against 1,965; 82nd to Fuller on Otty 608 ft against 592).",
+  "check": "93.7 acres. Of the county taxlots it reaches, every SCMU lot (36) is wholly inside (none cut, none outside -- the 11.5 acres of SCMU zoning left outside are the rail and I-205 right-of-way east of the line), 30 CC lots between 82nd Avenue and Fuller Road are wholly inside, and 7 CC slivers along the 82nd Avenue frontage (1,316 to 2,704 sq ft, no situs) are cut and stay unanswered. No residential-zoned lot is inside or cut."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Fuller Road Station Community (ZDO Map 1005-1 Station Area Boundary)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7668599.66,
+       659590.69
+      ],
+      [
+       7670004.51,
+       659520.78
+      ],
+      [
+       7670009.62,
+       659474.74
+      ],
+      [
+       7670024.65,
+       659275.19
+      ],
+      [
+       7670045.52,
+       659075.58
+      ],
+      [
+       7670064.14,
+       658875.99
+      ],
+      [
+       7670088.07,
+       658676.35
+      ],
+      [
+       7670115.32,
+       658476.67
+      ],
+      [
+       7670135.93,
+       658277.07
+      ],
+      [
+       7670151.49,
+       658077.51
+      ],
+      [
+       7670187.12,
+       657877.75
+      ],
+      [
+       7670208.13,
+       657678.14
+      ],
+      [
+       7670246.15,
+       657478.36
+      ],
+      [
+       7670331.76,
+       657078.7
+      ],
+      [
+       7670382.64,
+       656841.2
+      ],
+      [
+       7669085.01,
+       656870.12
+      ],
+      [
+       7669125.75,
+       657089.99
+      ],
+      [
+       7668602.31,
+       657106.18
+      ],
+      [
+       7668599.66,
+       659590.69
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

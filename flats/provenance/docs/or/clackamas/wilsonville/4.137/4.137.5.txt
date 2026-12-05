@@ -1,7 +1,9 @@
-Section 4.137.5. Screening and Buffering (SB) Overlay Zone.
+Section 4.137.5.  Screening and Buffering (SB) Overlay Zone.
 (.01) Purpose. The Screening and Buffering Overlay Zone is intended to be used with any underlying base zone to specify appropriate screening and buffering standards for areas where residential and nonresidential uses abut.
 The "SB" Overlay Zone is used to assure that there is adequate separation and screening between potentially conflicting land uses.
-The buffering is achieved by restricting access, increasing setbacks, requiring additional landscaping, restricting signs, and, in some cases, by requiring additional information and proof of mitigation for uses that may otherwise cause off-site impacts or nuisances.
+The buffering is achieved by restricting
+access, increasing setbacks, requiring additional landscaping, restricting signs, and, in some cases, by requiring additional information and proof of mitigation for uses that may otherwise cause off-site impacts or nuisances.
+
 (.02) Where the "SB" Overlay Zone is to be Applied.
 The Screening and Buffering Overlay Zone is to be applied primarily along the edge of nonresidential zones abutting, or located directly across the street from, residential zones.
 As with any zoning, the "SB" Overlay Zone is only applied where established by action of the City Council.

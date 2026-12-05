@@ -29,6 +29,19 @@
 #
 # Side and rear lines take no easement yard (Steph: "just the side on a
 # street"); an alley is not a street.
+#
+# Gresham and unincorporated Clackamas County are the two entries here that
+# are NOT Steph's rulings (rel15 pack, 2026-11-29); neither extends the
+# Beaverton and Oregon City ones. Gresham is a coordinator reading
+# of a printed figure (2026-11-29, lane pws-gw): GDC 9.0301 has every
+# residential land division dedicate an 8-foot general utility easement along
+# its street lines, PWS 2.07 and Table 2.07 print the same 8 feet and forbid a
+# building or any structure over it (or/multnomah/gresham/9.0300.easements.txt#L16,
+# or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584). The width is known;
+# whether a given lot carries one is not, so every street line is taken to:
+# the building and its steps fit 8 ft back -> green; otherwise the lot keeps
+# the code's own yards and the question open (yellow), and is never red on
+# this alone (`yellow_ft: null`).
 
 utility_easement:
   or/washington/beaverton:
@@ -39,3 +52,23 @@ utility_easement:
     green_ft: 10.0
     yellow_ft: 5.0
     ruled: "Steph 2026-10-05 (FOLLOWUPS 43)"
+  # NOT a Steph ruling: the coordinator directed it (FOLLOWUPS 229,
+  # clack-dedicate-229, 2026-11-29), and the number is the county's printed
+  # one, so it awaits Steph's sign-off like the rows above. Roadway
+  # Standards 160.4(a): "an eight (8) foot wide easement along the entire
+  # abutting right-of-way of all front lot lines" (roadway.160.txt#L24-L27);
+  # Drawings C110/C130/C140 note it "IN ADDITION TO THE RIGHT OF WAY"
+  # (roadway.c110.txt#L62). ZDO 315 note [18] treats a public utility
+  # easement as something a building cannot stand in (315.04.txt#L1535).
+  # One number, so green and yellow are the same: fits clear of 8 ft on
+  # every street line -> answered; fits only inside it -> its miss is the
+  # answer. Every quadplex zone's front setback is 10 ft or more, so the
+  # floor bites on street-side yards only.
+  or/clackamas/_unincorporated:
+    green_ft: 8.0
+    yellow_ft: 8.0
+    ruled: "Roadway Standards 160.4(a), 8 ft PUE on all front lot lines; coordinator-directed 2026-11-29 (FOLLOWUPS 229), awaiting Steph"
+  or/multnomah/gresham:
+    green_ft: 8.0
+    yellow_ft: null
+    ruled: "coordinator 2026-11-29 (lane pws-gw), a reading of the printed 8-ft GUE (GDC 9.0301, PWS Table 2.07); not a Steph ruling"

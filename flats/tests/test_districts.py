@@ -206,6 +206,11 @@ RULINGS: dict[str, dict[str, str]] = {
         "WQRAD": (
             "overlay: Water Quality Resource Area District, ZDO Section 709."
         ),
+        # 2026-11-29 (FOLLOWUPS 58): zdo.709 stored; it prints the area itself.
+        "WQRA": (
+            "overlay: Water Quality Resource Area, the land ZDO Section 709 "
+            "covers (s5o flag clackamas_wqra)."
+        ),
         "HL": (
             "overlay: Historic Landmark, one of the three cultural resource "
             "designations ZDO 202 sends to Section 707."
@@ -255,6 +260,21 @@ RULINGS: dict[str, dict[str, str]] = {
         "WO": (
             "overlay: Wetland Overlay Zone, CMC 16.39 (cmc.16.12.010 L35 lists "
             "it as a designation; cmc.16.76.010 L13 names it)."
+        ),
+        # 2026-11-29 (FOLLOWUPS 207 item 2): 16.37 and 16.39 came into the
+        # store and print their overlay and two worked examples of it.
+        "RO": (
+            "overlay: Riparian Overlay Zone, CMC 16.37 (cmc.16.37.010 L3), carrying "
+            "16.130's Molalla corridor; flagged in quadfit as nhd_flowline_canby "
+            "and canby_molalla_river_area."
+        ),
+        "C-2/RO": (
+            "not-a-zone: the purpose statement's example of the overlay laid on a "
+            "base zone ('example: R-1/RO, C-2/RO, etc.', cmc.16.37.010 L3)."
+        ),
+        "C-2/WO": (
+            "not-a-zone: the purpose statement's example of the overlay laid on a "
+            "base zone ('example: R-1/WO, C-2/WO, etc.', cmc.16.39.010 L3)."
         ),
         "TC": (
             "overlay: the Transitional Commercial sub-area of the Downtown "
@@ -335,6 +355,18 @@ RULINGS: dict[str, dict[str, str]] = {
         # twelve lots, and the harvest stopped printing the token. The five
         # chapters print six tokens of their own, below.
         "NROZ": "overlay: Natural Resources Overlay Zone, HVMC 16.32.",
+        # 2026-11-29 (FOLLOWUPS 232): 16.36 and 16.37 came into the store and
+        # name their overlays. Both are mapped only on figures; hv-trace-232
+        # (2026-11-29) holds them as drawn_areas.center_overlays (PVNC from
+        # the city's layer, CR traced), qualified_by on quadplex_allowed.
+        "PVNC": (
+            "overlay: Pleasant Valley Neighborhood Center Overlay Zone, HVMC "
+            "16.36 (16.36.pleasant-valley-center.txt L17)."
+        ),
+        "CR": (
+            "overlay: Carver Riverfront Center Overlay Zone, HVMC 16.37 "
+            "(16.37.carver-riverfront.txt L17)."
+        ),
         "MUR": (
             "aliased: the family name 16.31 gives the mixed use residential "
             "districts (16.31.rock-creek-pmu.txt L27); the city's layer "
@@ -533,6 +565,12 @@ RULINGS: dict[str, dict[str, str]] = {
             "heading closes 54.cg.txt (L358). No Clackamas lot carries it, "
             "and none of the Washington side's (run 51, 2026-10-01)."
         ),
+        # 2026-11-29 (FOLLOWUPS 232): the definitions slice came into the store.
+        "CWS": (
+            "not-a-zone: Clean Water Services, 'A special service district' "
+            "(31.definitions-a.txt L189) -- the sewer and surface-water agency, "
+            "not a zoning district."
+        ),
         "TDC 73C": (
             "not-a-zone: a chapter reference split onto its own line -- "
             "'No minimum setback required adjacent to joint access approach "
@@ -628,6 +666,23 @@ RULINGS: dict[str, dict[str, str]] = {
         "SAP": "not-a-zone: a Specific Area Plan of the Villebois Village Master Plan (4.001 def. 301).",
         "SR": "overlay: a significant resource under the SROZ, 4.139.00 ('the significant resource (SR)').",
         "SRIR": "not-a-zone: a Significant Resource Impact Report (4.001 def. 290), an application document.",
+        # 2026-11-29, surfaced by Supp. No. 7 (FOLLOWUPS 218): the new 4.196
+        # variance text names FDA-H, and 4.132 relettered its sub-districts.
+        "FDA-H": (
+            "aliased: the Future Development Agricultural-Holding zone (4.120) "
+            "as the ordinance spells it; the map prints it with a plan letter "
+            "and the layer holds all five, FDAHC, FDAHI, FDAHP, FDAHR, FDAHV."
+        ),
+        "MS": (
+            "not-a-zone: Main Street, a Town Center sub-district (4.132, 'B. "
+            "Main Street (MS):'); the map zones the lot TC."
+        ),
+        # 2026-11-29, surfaced when lane pws-gw stored the TSP (tsp.txt).
+        "URD": (
+            "not-a-zone: an Urban Renewal District, a tax-increment financing "
+            "area the TSP names ('Urban Renewal Districts (URD) are \"blighted\" "
+            "areas', tsp.txt#L546), not a zoning district."
+        ),
     },
     "or/multnomah/_unincorporated": {
         # Three designations surfaced 2026-10-31 when FOLLOWUPS 73 batch 7 cut
@@ -648,6 +703,15 @@ RULINGS: dict[str, dict[str, str]] = {
             "its own sections are not in the store. Its 14 lots lie outside "
             "the urban growth boundary and are RED in run 99."
         ),
+        # 2026-11-29 (FOLLOWUPS 232), surfaced when Part 5 was stored.
+        "HP-1": (
+            "overlay: the Historic Preservation District, a site-by-site "
+            "historic designation on the zoning map (MCC 39.5105, "
+            "39.historic-preservation.txt#L22-L24); it keeps the base zone's "
+            "allowed uses (39.5160(A)(2), #L114-L115) and sends a building on "
+            "the premises through design review under 39.8450 (#L157-L160). "
+            "The county publishes no layer for it, so no lot is matched to it."
+        ),
     },
     "or/multnomah/troutdale": {
         # 2026-10-24, surfaced when the TDC was cut into readable sections.
@@ -658,6 +722,12 @@ RULINGS: dict[str, dict[str, str]] = {
         "CR": (
             "overlay: a Community Resource, a historic designation; 8.165 "
             "keeps a manufactured home from being sited next to one."
+        ),
+        # 2026-11-29 (FOLLOWUPS 232), surfaced when Chapter 4 was stored.
+        "VECO": (
+            "overlay: the Vegetation Corridor and Slope District (4.300), "
+            "carved from buildable ground by quadfit's troutdale_veco off "
+            "the city's own layer."
         ),
     },
     "or/multnomah/fairview": {
@@ -1199,6 +1269,13 @@ RULINGS: dict[str, dict[str, str]] = {
             "not-a-zone: Public Law 89-665, the National Historic Preservation "
             "Act of 1966, cited in the rule's definition of a National Register "
             "Resource (oar.660-023-0200.txt#L26)."
+        ),
+        # 2026-11-30, cws-buffers: Clean Water Services' D&C Standards stored
+        # at the state root (a county service district, as TVF&R's guide).
+        "IGA": (
+            "not-a-zone: Inter-Governmental Agreement, the District/City "
+            "agreement under which a city runs CWS's program "
+            "(cws.dc-standards.ch1.txt#L176)."
         ),
     },
 }

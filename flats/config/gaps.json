@@ -1,5 +1,5 @@
 {
-  "digest": "bf8085c9b0713439e7996036b3ef292595e23bfb2e786783cc766d915c8d9a72",
+  "digest": "cfd91903611c9aaba8afdb4c74accf14806d55788c0d9308efb35fafff6de88c",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -160,14 +160,14 @@
       "gaps": []
     },
     "or/clackamas/gladstone": {
-      "section_unread": 0,
+      "section_unread": 5,
       "misattributed": [
         {
           "zone": "C2",
           "field": "building_frontage_other_pct [gladstone_town_center]",
           "claimed": "17.21.060",
           "found": "17.21.010 17.21.060",
-          "quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L83",
+          "quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L105-L107",
           "kind": "heading_same_file"
         },
         {
@@ -175,7 +175,7 @@
           "field": "facade_glass_other_pct [gladstone_town_center]",
           "claimed": "17.21.070",
           "found": "17.21.010 17.21.070",
-          "quote": "or/clackamas/gladstone/17.21.dco.txt#L25,L123,L125",
+          "quote": "or/clackamas/gladstone/17.21.dco.txt#L17,L177-L179,L181-L183",
           "kind": "heading_same_file"
         }
       ],
@@ -584,7 +584,7 @@
       "gaps": []
     },
     "or/clackamas/sandy": {
-      "section_unread": 11,
+      "section_unread": 13,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -600,7 +600,7 @@
       "gaps": []
     },
     "or/clackamas/tualatin": {
-      "section_unread": 17,
+      "section_unread": 19,
       "misattributed": [],
       "label": "Tualatin",
       "counts": {},
@@ -791,7 +791,7 @@
       ]
     },
     "or/multnomah/gresham": {
-      "section_unread": 0,
+      "section_unread": 3,
       "misattributed": [
         {
           "zone": "(defaults)",
@@ -1334,7 +1334,7 @@
       "gaps": []
     },
     "or/multnomah/portland": {
-      "section_unread": 9,
+      "section_unread": 10,
       "misattributed": [
         {
           "zone": "CI2",
@@ -1606,7 +1606,7 @@
       "gaps": []
     },
     "or/multnomah/wood-village": {
-      "section_unread": 4,
+      "section_unread": 5,
       "misattributed": [],
       "label": "Wood Village",
       "counts": {},

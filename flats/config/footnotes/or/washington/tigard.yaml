@@ -157,3 +157,39 @@ notes:
       not final until a corridor plan is done. The layer does not use that
       row: Hall Boulevard is an arterial on the city's TSP map and takes the
       Arterial row, 128 ft, the wider.
+  # Chapter 18.510 Sensitive Lands, stored 2026-11-29 (FOLLOWUPS 232). Its
+  # notes blocks sit under Tables 18.510.2 and 18.510.3 in 18.510.110, the
+  # significant habitat areas and their "limit" decisions. The layer quotes no
+  # value from 18.510; Goal 5 habitat is flagged through quadfit's
+  # washington_habitat (Metro Title 13), not read off these tables.
+  - quote: "or/washington/tigard/tdc.18.510.sensitive-lands.txt#L692"
+    digest: "3ef89907fb53"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 18.510.2 says how a vegetative cover type was assigned
+      from aerial photographs (forest canopy needs a 1 acre patch). It sorts
+      habitat into classes; the layer reads no class and quotes nothing from
+      the table.
+  - quote: "or/washington/tigard/tdc.18.510.sensitive-lands.txt#L694"
+    digest: "c8411895f81d"
+    state: dismissed
+    reason: >-
+      Note 2 of Table 18.510.2 treats Metro habitats of concern as Class I
+      riparian. A habitat classification, not a standard on the pod; the
+      layer quotes nothing from the table.
+  - quote: "or/washington/tigard/tdc.18.510.sensitive-lands.txt#L707"
+    digest: "215bf7973301"
+    state: dismissed
+    reason: >-
+      Note 1 of Table 18.510.3: vegetated corridor standards apply throughout
+      the district and in high intensity urban areas supersede the "limit"
+      decision. The layer quotes nothing from the table; Clean Water
+      Services corridors are not held.
+  - quote: "or/washington/tigard/tdc.18.510.sensitive-lands.txt#L709"
+    digest: "1ced098ee4ef"
+    state: dismissed
+    reason: >-
+      Not a note: 18.510.110 B.2's body text (verifying upland habitat
+      boundaries, correcting the vegetative cover map) printed after Table
+      18.510.3's notes block under the item number "2.", which the census
+      took for a marker. Map correction procedure; nothing the layer reads.

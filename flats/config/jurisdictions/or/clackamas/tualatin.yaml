@@ -81,8 +81,11 @@ readings:
       seventy percent of the single-family building permits may issue before the other housing
       types are finished. That is a phasing plan for a developer building a neighbourhood. This
       project screens whether one pod fits one existing lot, so the relaxation is unavailable and
-      the conditions are unmeasurable, and both facts point the same way.
-    fingerprint: 846db3e14eb45ff8
+      the conditions are unmeasurable, and both facts point the same way. FOLLOWUPS 240
+      (2026-11-30): the card moved because the reader now sees numbers written in words; the new
+      lines read: L9,14 (not the pod): land division open space on a plat. The earlier reading
+      stands for the rest.
+    fingerprint: a72742eae36583d7
   "36.420.txt#36.420":
     queue: chapter
     outcome: nothing_here
@@ -135,8 +138,11 @@ readings:
       and this screen never asks how many units fit an acre -- it asks whether one pod fits one
       lot, and measures lot area, setbacks, coverage and the court. Recorded because seven cities
       in this corpus define net acre seven ways, and this is the one that also defines it two ways
-      within itself.
-    fingerprint: 63d895321c998a79
+      within itself. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L71 (not the pod): names another use,
+      structure or element (accessory, fence, sign, landscaping, cottage, commercial and the
+      like). The earlier reading stands for the rest.
+    fingerprint: 3f7c625907fb9189
   "40.320.txt#40.320":
     queue: nofield
     outcome: other_building
@@ -145,8 +151,11 @@ readings:
       square feet" -- a minimum floor area for a manufactured home placed on a lot, in the section
       of additional standards written for that one housing type. A factory-built four-unit
       attached townhome is not a manufactured home in this code's vocabulary, and a minimum
-      enclosed area for a single dwelling is not a dimension of land.
-    fingerprint: 26cad2023d891c7c
+      enclosed area for a single dwelling is not a dimension of land. FOLLOWUPS 240 (2026-11-30):
+      the card moved because the reader now sees numbers written in words; the new lines read: L11
+      (not the pod): names another use, structure or element (accessory, fence, sign, landscaping,
+      cottage, commercial and the like). The earlier reading stands for the rest.
+    fingerprint: d383fc7cc968f6ab
   "41.210.txt#41.210":
     queue: nofield
     outcome: other_building
@@ -331,8 +340,10 @@ readings:
       five-foot perimeter and the island area -- and what the section decides is what grows in and
       around a court whose size the stalls and aisle already fix. Its own exception also closes
       the interesting case: none of it applies where parking areas on separate lots adjoin and
-      connect.
-    fingerprint: 509b022d44c758af
+      connect. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers
+      written in words; the new lines read: L26 (not the pod): driveway landscaping for lots with
+      12 or more spaces. The earlier reading stands for the rest.
+    fingerprint: 5a6c2cf74ebde95d
   "40.300.txt#40.300":
     queue: missed
     outcome: not_here
@@ -442,8 +453,10 @@ readings:
       dwellings provide electrical service capacity for 20 percent of its off-street spaces --
       this building's four units are caught, but it is wiring in the stalls, not ground the
       building or the stalls need -- and 73C.030(13) applies only to parking areas of half an acre
-      or more, against four stalls here.
-    fingerprint: 33387378c501a473
+      or more, against four stalls here. FOLLOWUPS 240 (2026-11-30): the card moved because the
+      reader now sees numbers written in words; the new lines read: L22,32 (not the pod): carpool
+      share / landscape detail of larger parking lots. The earlier reading stands for the rest.
+    fingerprint: 2a6b69b24d04c03e
   "40.200.txt#40.200":
     queue: missed
     outcome: not_here
@@ -514,6 +527,109 @@ readings:
       green. Surfaced 2026-10-23 when the readable text joined the sentence the printed lines
       split.
     fingerprint: 9d414b7a3a727e69
+  "73C.050.txt#73C.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7,8,10 (not the pod): bicycle parking.
+    fingerprint: ba0285d79dd29eae
+  "40.310.txt#40.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "41.310.txt#41.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "42.310.txt#42.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "43.310.txt#43.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "44.310.txt#44.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "49.310.txt#49.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L2 (not the pod): projection allowance; loosens.
+    fingerprint: 8e6fcecbda6a3731
+  "75.access-management.txt#75":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L120 (not the pod): clear zone vertical band.
+    fingerprint: 2b6b49a90d4f2243
+  "31.definitions-a.txt#31":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L108-L109 (not the pod): definition of at
+      (200 ft) and near (300 ft) a major transit stop, a definition feeding reliefs. L294 (not the
+      pod): floor-area definition exclusion for porches enclosed by walls over 42 inches.
+      Definitions only. New word-number lines L289,348,350,351 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 8369d2920cae83cb
+  "53.210.txt#53.210":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L10-L11 (not the pod): conditional outdoor
+      storage, display and sales area of a store, 10%/15,000 sq ft and 50% roofed. Commercial use
+      only. New word-number lines L13 as triaged in missed_reading_2026_11_30.
+    fingerprint: 24147c45a9fe26b3
+  "54.220.txt#54.220":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5 (not the pod): a health club outdoor
+      area kept 500 ft from residential districts, limits the gym. L13-L14, L19-L21, L28-L29 (not
+      the pod): conditional outdoor storage of stores, home improvement stores and boat sales. All
+      commercial outdoor-use standards. New word-number lines L16,23,39,40 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: b0953686df1ebffc
+  "57.210.txt#57.210":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L4-L7 (not the pod): furniture-store
+      footprint and EV showroom size caps. L14-L15 (not the pod): conditional outdoor storage area
+      of a store. L23-L26 (not the pod): automobile service station frontage 120/150 ft, 40 ft
+      street setback, 15 ft pump island, a conditional commercial use. Nothing reaches a 4-unit
+      residential building. New word-number lines L17 as triaged in missed_reading_2026_11_30.
+    fingerprint: df57e18696a1996d
+  "58.510.txt#58.510":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L8, L12, L14 (not the pod): ML zone limits
+      on boat sales, take-out restaurants and home improvement stores. L16-L18, L24-L25 (not the
+      pod): outdoor storage area size, roof cover and screening for those stores. Commercial uses
+      only. New word-number lines L26 as triaged in missed_reading_2026_11_30.
+    fingerprint: 610d9c18a68861f4
 crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
@@ -531,7 +647,21 @@ crossrefs:
       (31/31.060.txt#L151). The pod's own housing type, the townhouse, is defined in the held 31.060
       (31/31.060.txt#L147).
 
-  # --- two use-table rows that are not this building -----------------------
+  # --- use-table rows that are not this building -----------------------
+  # FOLLOWUPS 105 round 8 (2026-11-30): 34.100 and 34.190 are printed only in table cells, which
+  # stale_rulings() now reads as well.
+  "34.100":
+    outcome: other_building
+    note: >-
+      "Child day care center, subject to TDC 34.100" (51/51.200.txt#L22-L23), a bullet in the
+      commercial uses row of a commercial zone's use table. A day care centre is a different building
+      from four dwelling units.
+  "34.190":
+    outcome: other_building
+    note: >-
+      "Manufactured Dwelling Park P Limited to locations designated by the Tualatin Community Plan Map
+      and subject to TDC 34.190" (41/41.220.txt#L19-L21). A manufactured dwelling park is a different
+      building and housing type from a 4-unit attached townhome.
   "34.400":
     outcome: other_building
     note: >-
@@ -570,6 +700,13 @@ crossrefs:
       MBP 64.210(4)(c): an expanded or new permitted use in the Tonquin overlay "must be
       reviewed according to TDC Chapter 32 (Procedures)" -- the review path, with no
       number in it (64.210.txt L32).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "53.410":
+    outcome: narrows_only
+    note: >-
+      "Height bonus available in limited locations, see TDC 53.410(1)" (53/53.300.txt#L38-L39). A
+      bonus only raises the height.
 
 definitions:
   # "Corner Lot. A lot abutting two intersecting streets other than an alley."
@@ -621,6 +758,34 @@ code:
     # FOLLOWUPS 232 (2026-11-29): the definitions above "Lot Types:", which
     # the 31.definitions slice opens on, so it never held them. Prose about
     # words; one number (the ten-foot triangular rear line).
+    allow_thin: true
+  # FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the rest of Chapter 31 that no
+  # slice held -- 31.010 to 31.060 from "Abutting" down to "Lot Line", and the
+  # stretch between "Lot Line Adjustment." and "Lot Types:" -- and Chapter 68,
+  # Historic Preservation, whose 68.040 landmark list names tax lots
+  # (flats/config/historic/tualatin.csv). The chapter-31 body repeats its
+  # contents' first line, so the second "TDC 31.010." is the text.
+  - id: "31.definitions-a"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC Chapter 31 - General Provisions and Definitions (31.010 to Lot Line)"
+    start: "TDC 31.010."
+    nth: 2
+    end: "Lot Line. The property line"
+    extraction: plain
+    allow_thin: true
+  - id: "31.definitions-lla"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC 31.060 Definitions - Lot Line Adjustment to Lot Types"
+    start: "Lot Line Adjustment."
+    end: "Lot Types:"
+    extraction: plain
+    allow_thin: true
+  - id: "68.historic-preservation"
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    title: "TDC Chapter 68 - Historic Preservation"
+    start: "CHAPTER 68"
+    end: "CHAPTER 69"
+    extraction: plain
     allow_thin: true
   - id: "40-41.residential"
     url: https://api.municode.com/PublicationPdfDownload/1818
@@ -1063,18 +1228,26 @@ defaults:
   # with the lowest functional classification (which nothing measures yet, so
   # a drawing treats it as `any` and says so), `any` names none.
   #
-  # 36.400(b) orients access on a DOUBLE FRONTAGE lot to the lowest
-  # classification street, and Chapter 31 defines that as "a lot having public
-  # right-of-way frontage on two sides, but is not a corner lot" -- a corner
-  # lot is defined separately, one line above, and no rule sends it anywhere.
-  # `any` on a corner lot; the double-frontage rule is for the through-lot
-  # slice (FOLLOWUPS 5 (iv)).
+  # `lowest_class` since 2026-11-30 (FOLLOWUPS 41). Until then `any`: the
+  # 2026-08-27 reading had only 36.400(1)(b), which orients access on a
+  # DOUBLE FRONTAGE lot -- by 31.060 not a corner lot -- to the lowest
+  # classification street. Chapter 75 was repealed and re-enacted by Ord.
+  # 1451-25 (2025-08-11), and its 75.020(1) reaches every lot with more than
+  # one street: "Lots that front on more than one street must locate motor
+  # vehicle access on the street with the lower functional classification, or
+  # as required by the City Manager." The Manager's alternative is discretion
+  # the screen cannot count on, so the stated street governs. Applicability,
+  # 75.010(2): "all new development". The classes are Map 8-1's as the 2045
+  # TSP amended it (flats/geom/street_class.py street_class_tualatin_tsp);
+  # a street the map ranks nothing leaves the corner's driveway tried off
+  # each street, the worse kept (ACCESS-STREET-RANK-UNKNOWN), and a through
+  # lot reads the same rule (front_lot_line_through below).
   corner_access_street:
-    value: any
-    cite: TDC 31.060, Lot Types, a double frontage lot is not a corner lot, and 36.400(b) sends only a double frontage lot to the lowest classification street
+    value: lowest_class
+    cite: TDC 75.020(1), lots that front on more than one street must locate motor vehicle access on the street with the lower functional classification; 36.400(1)(b), vehicular access on double frontage lots oriented towards the lowest classification street
     url: https://api.municode.com/PublicationPdfDownload/1818
-    retrieved: '2026-08-27'
-    quote: "or/clackamas/tualatin/31/31.060.txt#L2-L3"
+    retrieved: '2026-11-09'
+    quote: "or/clackamas/tualatin/75.access-management.txt#L12-L15"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
   # lets the site plan know whether it may try each street as the front: only
   # `shortest` takes the choice away; `owner`, `entrance` and `both` leave it
@@ -1109,18 +1282,30 @@ defaults:
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
   #
-  # NOT ENCODED: `front_lot_line_through`. TDC 31.060 defines a Through Lot
-  # and a Double Frontage Lot (31.060.txt#L3,L9), and its Front Lot Line
-  # definition (31.lot-lines.txt#L2-L6, stored 2026-11-29, FOLLOWUPS 232)
-  # makes the SHORTEST street line the front and the line "opposite and
-  # most distant" the rear (#L7). No `front_lot_line_through` value names
-  # "the shorter end is the front, the other end the rear", so the field
-  # stays unread, which is screened as the worst of both fronts and either
-  # end rear (`flats.geom.corner.through_plans`) -- never better than the
-  # definition. 36.400(1)(b) ("Vehicular access on double frontage lots
-  # must be oriented towards the lowest classification street") is access,
-  # not yards. No zone here states a rear above its front, so today that is
-  # the same envelope.
+  # `shortest` since 2026-11-30 (FOLLOWUPS 41). TDC 31.060 defines a
+  # Through Lot and a Double Frontage Lot (31.060.txt#L3,L9), and its Front
+  # Lot Line definition (31.lot-lines.txt#L2-L6, stored 2026-11-29, FOLLOWUPS
+  # 232) makes the SHORTEST street line the front, on equal lines "the lot
+  # line that abuts the street of the lower functional classification", on
+  # equal classes any line the applicant designates; the Rear Lot Line is
+  # "opposite and most distant from the front lot line" (#L7). Until this
+  # date no value named that and the field stayed unread (the worst of both
+  # fronts and either end rear). The class is Map 8-1's
+  # (street_class_tualatin_tsp); equal lines with an end the map ranks
+  # nothing stay read as unread (`flats.geom.corner.shortest_ends`).
+  #
+  # THE DRIVEWAY. 36.400(1)(b) and 75.020(1) send a through lot's access to
+  # the lower class street (corner_access_street above). The screen draws
+  # the court behind the building reached by a lane off the front; where the
+  # front is the busier street, or an end has no class, the court would be
+  # entered off the back street, which is not drawn, so that reading is held
+  # YELLOW (THROUGH-ACCESS-BACK-STREET), never GREEN.
+  front_lot_line_through:
+    value: shortest
+    cite: TDC 31.060 Front Lot Line, the shortest of the lot lines that abut a street is the front, on equal lines the one on the street of the lower functional classification, on equal classes any; Rear Lot Line, opposite and most distant from the front lot line
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-11-29'
+    quote: "or/clackamas/tualatin/31.lot-lines.txt#L2-L7"
   #
   # THE FIVE-FOOT PERIMETER, encoded 2026-10-02. 73C.210(3) requires
   # landscaping a "Minimum five feet in width in all off-street parking and
@@ -1314,7 +1499,8 @@ zones:
       turn it green, so it stays out of the encoding rather than being carried as relief. TDC 36.400
       is lot creation — double frontage, side lot lines at right angles, and a public-street frontage
       requirement on lots created after 1 September 1979 — none of which bind development on a lot
-      that already exists. NOT ENCODED, measured to reach no lot (FOLLOWUPS 52, 2026-10-09): "Any
+      that already exists, except its access sentence 36.400(1)(b), which is encoded with 75.020(1)
+      as corner_access_street lowest_class (2026-11-30, FOLLOWUPS 41). NOT ENCODED, measured to reach no lot (FOLLOWUPS 52, 2026-10-09): "Any
       Yard Area Adjacent to Basalt Creek Parkway 50 feet" (40.300.txt#L84-L85) is a row
       of its own and reaches this building, but measured against the street centrelines run 69
       screened with, the nearest Tualatin lot is 2,234 ft from the parkway. That file holds only the

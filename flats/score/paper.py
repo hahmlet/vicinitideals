@@ -1187,6 +1187,10 @@ class Across:
     lane_ft: float = 0.0
     #: One stall's width in this zone -- what one more seat costs across.
     stall_ft: float = 0.0
+    #: Planted islands at the row's ends (``parking_row_end_island_ft``),
+    #: already inside ``width_ft``; a court beside the building adds them to
+    #: its length.
+    island_ends_ft: float = 0.0
     #: The most stalls this zone lets the design draw: its preferred count,
     #: cut to the cap. Where the seat count reported beside the colour
     #: stops; never what a lot is charged for.
@@ -1306,6 +1310,13 @@ def court_across(
     (:attr:`flats.fit.rectangle.Fit.court_fix`); omitted, the least paving
     of those that work. ``turning=False`` skips the question -- for the
     ledger that answers it.
+
+    A court fed at its END -- straight off the side street, or out into a
+    side alley -- ends blind at its far side just the same, so it is asked
+    too (the side-court-turn lane, 2026-11-30): until then only a lane's
+    court was driven, and an end-on court exactly the row's width read
+    GREEN with nobody having asked whether a car could leave its far stall.
+    A rear alley the code sends the driveway to is not asked.
     """
     if not design.parking.court_depth_ft or design.parking.config not in _COURT_CONFIGS:
         return Across()
@@ -1336,6 +1347,12 @@ def court_across(
             deep = max(deep, stated)
         stall += island / deep
     lane = design.parking.lane_width_ft
+    # Fed at its END (the side-court-turn lane, 2026-11-30): a court with no
+    # lane whose aisle runs out across a side yard -- off the side street,
+    # or into a side alley -- is driven by the car too. Only a rear alley
+    # the code sends the driveway to is not: the row backs into it or the
+    # court meets it along the row (FOLLOWUPS 3), neither a dead-end aisle.
+    end_fed = False
     if alley_fed(rules, alley):
         # The court is reached from the alley behind it or beside it, and the
         # code forbids the street lane besides (Portland 33.266.120.C.3,
@@ -1343,16 +1360,18 @@ def court_across(
         # building.
         used.append("parking_alley_access_required")
         lane = 0.0
+        end_fed = alley is not None and not alley.at_rear
     elif side_street_fed(rules, alley, corner):
         used.append("corner_access_street")
         lane = 0.0
+        end_fed = True
     else:
         lane = drive_width(rules, lane, used)
     shape: Shape | None = None
     chosen: Fix = AS_DRAWN
     offered: tuple[Fix, ...] = ()
     turns: bool | None = True
-    if lane and stalls > 0:
+    if (lane or end_fed) and stalls > 0:
         deep = design.parking.stall_depth_ft
         if (stated := _number(rules, "parking_stall_depth_ft")) is not None:
             deep = max(deep, stated)
@@ -1364,7 +1383,10 @@ def court_across(
             gap = max(gap, stated)
         # The car drives the lane less any walkway beside it, and turns only
         # in the drawn stalls: planted islands are not ground it may use.
-        shape = Shape(stalls, bare, deep, aisle, lane, gap)
+        # Fed at its end, the standoff is no ground the car uses (no lane
+        # crosses it): the shape is held at gap 0, lane 0
+        # (:attr:`flats.fit.turning.Court.end_fed`).
+        shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0)
         if turning:
             found = fixes(shape)
             if isinstance(found, Unsearched):
@@ -1383,6 +1405,13 @@ def court_across(
                     turns = bool(offered)
                 if offered:
                     chosen = fix if fix is not None and fix in offered else offered[0]
+    ends_ft = 0.0
+    if stalls > 0 and (island_end := _number(rules, "parking_row_end_island_ft")) is not None and island_end > 0:
+        # Planted islands at each end of the row and one per 10 contiguous
+        # spaces past the first ten (Beaverton 70.20.05.8.A S10, 6 ft wide):
+        # charged as length along the row, so the court is that much longer.
+        used.append("parking_row_end_island_ft")
+        ends_ft = island_end * (2 + (stalls - 1) // 10)
     if lane and (walk := _number(rules, "driveway_walkway_ft")) is not None:
         # Durham 3.7.1.6: the access way carries "a pedestrian access on one
         # side at least an additional 5 feet wide", so the lane down the
@@ -1392,9 +1421,10 @@ def court_across(
     stall += chosen.stall_ft
     return Across(
         stalls=stalls,
-        width_ft=stalls * stall + chosen.dead_end_ft,
+        width_ft=stalls * stall + chosen.dead_end_ft + ends_ft,
         lane_ft=lane,
         stall_ft=stall,
+        island_ends_ft=ends_ft,
         most=most,
         from_code=tuple(used),
         fix=chosen,
@@ -1587,7 +1617,7 @@ def side_court(
             return None
     return Beside(
         band_ft=gap + aisle + stall,
-        length_ft=back + count * across.stall_ft,
+        length_ft=back + count * across.stall_ft + across.island_ends_ft,
         stalls=count,
         within_building=ban and not corner,
         aisle_ft=aisle,
@@ -2055,6 +2085,10 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_local_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_neighborhood_route_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
+                # rel15 pack (2026-11-29): mult-docs-232 encoded Multnomah's two
+                # collector rows (flats.geom.dedication.CLASS_FIELDS) undeclared.
+                "row_to_centerline_neighborhood_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_major_collector_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_minor_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_major_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
@@ -2066,6 +2100,8 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_class_by (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_stated_as_width (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_by_designation (right-of-way to centre line; the paper fit has no street lines)",
+                "arterial_setback_from_centerline_ft (arterial special setback; the paper fit has no street lines)",
+                "arterial_setback_from_row_ft (arterial special setback; the paper fit has no street lines)",
             ),
         )
         if best is None or _worse(best, candidate):

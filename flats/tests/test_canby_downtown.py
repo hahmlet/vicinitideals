@@ -57,7 +57,10 @@ FLOOR = DESIGN.ground_sqft * DESIGN.stories
 
 
 def test_a_lot_the_pods_floor_satisfies_carries_no_far_flag() -> None:
-    small = LotFacts(lot_sqft=FLOOR / 0.4 - 100, frontage_ft=60, lot_width_ft=60)
+    # Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227;
+    # rel15 pack 2026-11-29): these tests are not about spacing, so the fixture
+    # lot's frontage is read clear of the corner.
+    small = LotFacts(driveway_spacing="clear", lot_sqft=FLOOR / 0.4 - 100, frontage_ft=60, lot_width_ft=60)
     s = run(rules(min_far=0.4), lot=small, relief=NO_RELIEF)
     assert CLOSER_LOOK_MIN_FAR not in s.reasons
     assert "FAR-MIN" not in {f.code for f in s.flags}
@@ -67,7 +70,7 @@ def test_a_lot_the_pods_floor_satisfies_carries_no_far_flag() -> None:
 # Steph's 2026-11-04 ruling (2026-11-04-min-floor-area-more-pods): with no
 # buildable-area measurement, a minimum-FAR miss remains yellow.
 def test_a_lot_too_big_for_the_pods_floor_with_unknown_ground_is_yellow() -> None:
-    big = LotFacts(lot_sqft=FLOOR / 0.4 + 2000, frontage_ft=90, lot_width_ft=90)
+    big = LotFacts(driveway_spacing="clear", lot_sqft=FLOOR / 0.4 + 2000, frontage_ft=90, lot_width_ft=90)
     s = run(rules(min_far=0.4), lot=big, relief=NO_RELIEF)
     assert CLOSER_LOOK_MIN_FAR in s.reasons
     assert CLOSER_LOOK_MIN_DENSITY not in s.reasons
@@ -79,7 +82,7 @@ def test_a_lot_too_big_for_the_pods_floor_with_unknown_ground_is_yellow() -> Non
 
 
 def test_a_far_shortfall_beside_a_wall_is_red() -> None:
-    big = LotFacts(lot_sqft=FLOOR / 0.4 + 2000, frontage_ft=90, lot_width_ft=90)
+    big = LotFacts(driveway_spacing="clear", lot_sqft=FLOOR / 0.4 + 2000, frontage_ft=90, lot_width_ft=90)
     s = run(rules(min_far=0.4, max_height_ft=20), lot=big, relief=NO_RELIEF)
     assert s.colour is Colour.red
     assert [b.check for b in s.binds] == ["height_ft"]

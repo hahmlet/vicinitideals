@@ -924,10 +924,18 @@ datasets:
       CONNECTOR, COLLECTOR, MINOR ARTERIAL, MAJOR ARTERIAL (Roadway
       Standards Table 2-1's classes). State highways and city streets are
       not drawn: a street the map leaves out ranks local only where Metro
-      and OpenStreetMap both call it residential. Read only for Roadway
+      and OpenStreetMap both call it residential. Read twice: for Roadway
       Standards 220.3's access spacing (flats/config/driveway_spacing.yaml,
       FOLLOWUPS 169), through flats/geom/driveway_spacing.py's own map
-      list, so no corner-lot or dedication reading moves with it.
+      list, and since FOLLOWUPS 229 for ZDO 1007's road dedication, as
+      flats/geom/street_class.py's street_row_clackamas (dedication only,
+      access false), whose Metro streets also give the county layer's
+      half-widths. Read a third way since 2026-11-30 (lane
+      dedicate-sandy-glad) as street_row_clackamas_city, for Gladstone's and
+      Sandy's dedications: it ranks nothing it draws, so only a street it
+      leaves out that Metro and OpenStreetMap both call local reads. serves
+      stays the county's: listing the cities would bring the county's access
+      spacing to them. No corner-lot or access reading moves with it.
 
   street_class_tualatin:
     kind: arcgis
@@ -946,6 +954,25 @@ datasets:
       street it leaves out ranks local only where Metro and OpenStreetMap
       both call it residential. Read only for TDC 75.030 Table 75-1's
       access spacing (flats/config/driveway_spacing.yaml, FOLLOWUPS 169).
+
+  street_class_multco:
+    kind: arcgis
+    label: Multnomah County Road Functional Classification
+    provides: streets
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EPL_Layers/MapServer/46
+    geometry: polyline
+    fields: [RoadNumber, RoadName, FUNCT_CLASS, FUNCT_DESC]
+    serves: [or/multnomah/_unincorporated]
+    notes: >-
+      The county's functional classification of its own roads (297 lines,
+      read 2026-11-29): FUNCT_CLASS PA Principal Arterial, MaA Major
+      Arterial, MiA Minor Arterial, MaC Major Collector, NC Neighborhood
+      Collector, UL Urban Local, RA / RC / RL Rural Arterial / Collector /
+      Local. Read for the street-widening yard of MCC 39.4910(F) and
+      39.4782(E) against the Design and Construction Manual's urban cross
+      sections (flats/geom/dedication.py, FOLLOWUPS 232); the rural classes
+      rank nothing. A street it does not draw (a city or state road, a
+      private one) is unread, and the lot stays held.
 
   street_class_gresham:
     kind: arcgis
@@ -970,6 +997,100 @@ datasets:
       2026-10-22, rulings.yaml 2026-10-22-gresham-corner-frontage-main-street).
       Gresham's driveway rule names no class (corner_access_street: any), so
       no driveway reads these ranks, and it answers no local_street.
+
+  street_class_portland:
+    kind: arcgis
+    label: Portland TSP traffic classifications (Traffic Classes)
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Transportation_System_Plan/MapServer/4
+    geometry: polyline
+    fields: [TranPlanID, StreetName, Traffic]
+    serves: [or/multnomah/portland]
+    notes: >-
+      The adopted Transportation System Plan's street classifications
+      (Public/Transportation_System_Plan layer 4, "Traffic Classes"), the
+      same service as transit-streets.geojson (layer 3). Traffic, coded:
+      LS Local Service Traffic Street 28,965 lines, NC Neighborhood
+      Collector 3,962, MCT Major City Traffic Street 1,722, RT Regional
+      Trafficway 1,303, DC District Collector 1,180, TA Traffic Access
+      Street 740, RTMCT 263, N/A 684, UNK 27, blank 182 (counted
+      2026-11-29). It draws the local streets too. Read for PBOT
+      administrative rule TRN-10.40 (FOLLOWUPS 227): D.1 Table 1, a
+      driveway's separation from the property corner by the subject
+      street's class (flats/config/driveway_spacing.yaml), and D.6, access
+      only from the lowest-classified street (corner_access_street:
+      lowest_class). Matched to Metro's centrelines by position.
+
+  signals_portland:
+    kind: arcgis
+    label: Portland PBOT traffic signals
+    provides: streets
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/PBOT_Assets/MapServer/199
+    geometry: point
+    fields: [AssetID, LocationID, SignalNum, SignalType, Owner, MaintResp]
+    serves: [or/multnomah/portland]
+    notes: >-
+      PBOT's asset inventory of traffic signals, 1,174 points (counted
+      2026-11-29): Owner PDXTRANS 1,009, ODOT 159, Port of Portland 5,
+      Multnomah County 1; MaintResp PDXTRANS 1,147, ODOT 27. Each stands on
+      its street node (LocationID ...NODE...; within 1 ft of both streets'
+      TSP lines at 145 of 145 checked in SE Portland). Read for TRN-10.40
+      Table 1 (FOLLOWUPS 227): a District Collector's and a Major City
+      Traffic Street's separation is printed for a signalized and an
+      unsignalized intersection; a signal within 50 ft of the intersection
+      makes it signalized. A signal another city keeps (Gresham, Beaverton)
+      is not in it: a corner within 50 ft of the city limit
+      (city_limits_portland) or beyond it is never read unsignalized, and a
+      corner by a state route (state_highways_odot) only with ODOT's own
+      signals (signals_odot) loaded too.
+
+  signals_odot:
+    kind: arcgis
+    label: ODOT traffic signals (TransGIS) around Portland
+    provides: streets
+    url: https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/117
+    geometry: point
+    fields: [TSSU_ID, HWYNUMB, MP, ODOT_Owned, City_County, Not_Yet_Built]
+    bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    serves: [or/multnomah/portland]
+    notes: >-
+      ODOT's signal inventory, every signal ODOT owns (ODOT_Owned "ODOT" at
+      all 288 inside the box, 162 of them City_County PORTLAND, beside
+      PBOT's 159 ODOT-owned; counted 2026-11-29). With signals_portland it
+      covers both owners of a signal on a state route inside Portland
+      (FOLLOWUPS 227). Not_Yet_Built signals are kept: a signal counted
+      that is not there only asks the larger figure.
+
+  state_highways_odot:
+    kind: arcgis
+    label: ODOT state highways around Portland
+    provides: streets
+    url: https://gis.odot.state.or.us/arcgis1006/rest/services/data_layers/state_highways/MapServer/0
+    geometry: polyline
+    fields: [HWYNAME, HWYNUMB, RDWY_TYP]
+    bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    serves: [or/multnomah/portland]
+    notes: >-
+      The state highway system's lines (1,768 inside the box, 2026-11-29),
+      mainlines, connections and frontage roads. A Portland corner within
+      50 ft of one may be ODOT's signal: it reads unsignalized only where
+      neither signals_portland nor signals_odot holds a signal there
+      (FOLLOWUPS 227). Not a street map: the screen's streets stay RLIS.
+
+  city_limits_portland:
+    kind: arcgis
+    label: Portland city limits (Metro RLIS)
+    provides: streets
+    url: https://gis.oregonmetro.gov/arcgis/rest/services/OpenData/BoundaryDataWebMerc/MapServer/0
+    geometry: polygon
+    fields: [CITYNAME]
+    where: CITYNAME = 'Portland'
+    serves: [or/multnomah/portland]
+    notes: >-
+      The area PBOT's signal inventory covers (FOLLOWUPS 227): a corner
+      within 50 ft of its edge, or past it, may be Gresham's, Beaverton's
+      or another neighbour's signal and is never read unsignalized. Not a
+      jurisdiction boundary for the screen (lots carry their own).
 
   # --- curbs and pavement widths (flats/geom/curbs.py) ----------------------
   # Where the fire truck stands (FOLLOWUPS 29): the hose's 150 ft
@@ -1155,6 +1276,76 @@ datasets:
     fields: [OBJECTID]
     serves: [or/multnomah/gresham]
 
+  # Multnomah County's MCC Chapter 39 Part 5 overlay maps (FOLLOWUPS 232,
+  # 2026-11-29; read from the stored articles 39.flood-hazard, 39.sec,
+  # 39.willamette-greenway, 39.geologic-hazards). multco_zoning is the
+  # county-administered zoning the county's overlays are clipped to (quadfit
+  # overlays.yaml `within`), so a Portland-administered pocket is not held to
+  # them.
+  overlay_multco_zoning:
+    kind: arcgis
+    label: Multnomah County zoning (county-administered land)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/BaseZoning/MapServer/0
+    fields: [Zone, PlanName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_flood_1996:
+    kind: arcgis
+    label: Multnomah County 1996 flood inundation zone (MCC 39.5005)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/AdditionalRegulatoryOverlays/MapServer/8
+    fields: [OBJECTID]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec:
+    kind: arcgis
+    label: Multnomah County Significant Environmental Concern overlay (SEC)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/0
+    fields: [LayerName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_s:
+    kind: arcgis
+    label: Multnomah County SEC for streams (SEC-s)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/1
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_h:
+    kind: arcgis
+    label: Multnomah County SEC for wildlife habitat (SEC-h)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/2
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_sec_wr:
+    kind: arcgis
+    label: Multnomah County SEC for water resources (SEC-wr)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/5
+    fields: [Name]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_willamette_greenway:
+    kind: arcgis
+    label: Multnomah County Willamette River Greenway overlay (WRG)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/8
+    fields: [LayerName]
+    serves: [or/multnomah/_unincorporated]
+
+  overlay_multco_geologic_hazard:
+    kind: arcgis
+    label: Multnomah County Geologic Hazards overlay (GH)
+    provides: overlay
+    url: https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning/EnvZoning/MapServer/15
+    fields: [Layer]
+    serves: [or/multnomah/_unincorporated]
+
   overlay_troutdale_veco:
     kind: arcgis
     label: Troutdale Title 3 vegetated corridor
@@ -1224,6 +1415,195 @@ datasets:
       FOLLOWUPS 42(d). Everywhere the inventories do not reach. Wetland and
       pond types only: Riverine is the channel and Lake open water, both read
       through the stream maps and FEMA already.
+
+  overlay_nhd_flowline_canby:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Canby)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.72, 45.24, -122.655, 45.30]
+    serves: [or/clackamas/canby]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). The federal stream map for a city
+      with no published stream layer of its own. Only the Molalla is read,
+      75 ft for CMC 16.130.030(1) (overlays.yaml nhd_flowline_canby); Canby's
+      minor streams carry no setback. Asked for by the city's box, padded
+      about 400 m.
+
+  overlay_nhd_flowline_sandy:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Sandy)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.31, 45.375, -122.22, 45.43]
+    serves: [or/clackamas/sandy]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). Buffered 80 ft for SDC 17.60.30 A.1
+      (overlays.yaml nhd_flowline_sandy).
+
+  overlay_nhd_flowline_estacada:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Estacada)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.36, 45.275, -122.305, 45.32]
+    serves: [or/clackamas/estacada]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). Currin Creek buffered 70 ft for EMC
+      16.16.040 M.1 (overlays.yaml estacada_currin_creek); every other stream
+      where it crosses or touches the lot (nhd_flowline_estacada).
+
+  overlay_nhd_river_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.72, 45.24, -122.22, 45.43]
+    serves: [or/clackamas/canby, or/clackamas/sandy, or/clackamas/estacada]
+    notes: >-
+      FOLLOWUPS 207 item 2 (2026-11-29). The rivers too wide for a line, as
+      their area polygons (StreamRiver), for the three cities above.
+
+  # ZDO 709 water quality resource areas the county's map leaves out
+  # (FOLLOWUPS 236, 2026-11-30). "There may be WQRAs not shown on the WQRA
+  # Map" (zdo.709.txt#L48), so the same federal map is laid over the urban
+  # unincorporated county as a second source beside Metro's Title 3 polygons
+  # (overlays.yaml clackamas_wqra_nhd, _nhd_area, _nhd_lake). The WQRAD
+  # reaches every parcel inside the Metro boundary or the UGB (zdo.709.txt#L7),
+  # so the box is the county's part of the Metro UGB (-122.76..-122.373,
+  # 45.283..45.47, measured 2026-11-30 on s1_ugb clipped at the Multnomah
+  # line), padded about 400 m. It was first cut to the non-red unincorporated
+  # lots of the pdxflood splice (-122.75..-122.485, 45.325..45.47); a lot that
+  # turned non-red outside that box would have read dry, as the Multnomah-only
+  # NFHL filter once did (clack-709-nhd, 2026-11-30). Queried 2026-11-30:
+  # 5,593 flowlines, 14 river areas, 510 lakes and ponds.
+  overlay_clackamas_wqra_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (urban unincorporated Clackamas County)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
+    serves: [or/clackamas/_unincorporated]
+    notes: >-
+      FOLLOWUPS 236. Buffered 225 ft: 200 ft, the widest Table 709-1
+      corridor, since neither the stream's class (primary or secondary) nor
+      the slope beside it is measured here, plus a 25 ft coordinator margin
+      for the half channel between the line and the bankfull edge.
+
+  overlay_clackamas_wqra_nhd_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas (urban unincorporated Clackamas County)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
+    serves: [or/clackamas/_unincorporated]
+    notes: >-
+      FOLLOWUPS 236. The Willamette and Clackamas as their area polygons, so
+      the 200 ft is measured from the bank at map scale, not mid-channel.
+
+  overlay_clackamas_wqra_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes and ponds (urban unincorporated Clackamas County)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 390"
+    bbox_4326: [-122.815, 45.278, -122.368, 45.475]
+    serves: [or/clackamas/_unincorporated]
+    notes: >-
+      FOLLOWUPS 236 (clack-709-nhd). LakePond polygons: natural lakes are
+      primary protected water resources (zdo.709.txt#L21), held 200 ft from
+      the shore. Reservoirs (FTYPE 436) are constructed and left out.
+
+  # The water areas five cities' codes say their own maps leave out
+  # (offmap-hunt, 2026-11-30): Gladstone 17.27.020(5), Happy Valley
+  # 16.34.020.A, Milwaukie 19.402.15, West Linn 32.020.A and Troutdale 4.311
+  # make the text, not the map, the boundary (overlays.yaml title3_offmap_*,
+  # 200 ft); Fairview 19.106.080.A calls its map a general indicator
+  # (fairview_nrl_nhd, 80 ft). The box is the extent of every lot the
+  # pdxflood splice holds in the six cities (-122.677..-122.373,
+  # 45.340..45.560), padded about 400 m.
+  overlay_title3_offmap_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Gladstone, Happy Valley, Milwaukie, West Linn, Troutdale, Fairview)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale, or/multnomah/fairview]
+    notes: >-
+      offmap-hunt. Buffered 200 ft (80 ft in Fairview), the widest corridor
+      each table gives, since neither the stream's class nor the slope beside
+      it is measured here.
+
+  overlay_title3_offmap_nhd_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas (Gladstone, Happy Valley, Milwaukie, West Linn, Troutdale)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale]
+    notes: >-
+      offmap-hunt. The Willamette, Clackamas, Columbia and Sandy as their
+      area polygons, so the 200 ft is measured from the bank at map scale.
+
+  # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30).
+  # CWS Design and Construction Standards 1.03.65 makes any wetland, stream,
+  # spring, lake or pond a Sensitive Area by what it is, 3.02.2(a) asks for a
+  # site assessment whenever one appears within 200 ft of the site, and Table
+  # 3-1 runs the corridor to 200 ft beside steep ground (or/cws.dc-standards.
+  # ch3.txt#L200, #L253-L284). The screen held only Metro's Title 3 for it.
+  # The box is the extent of every lot the pdxflood splice holds in Hillsboro,
+  # Beaverton, Tigard, Sherwood, King City, Durham, Cornelius and
+  # unincorporated Washington County (-123.071..-122.746, 45.342..45.580),
+  # padded about 400 m.
+  overlay_cws_offmap_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Clean Water Services cities)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    notes: >-
+      cws-buffers. Streams (460), the paths through rivers and ponds (558) and
+      their connectors (334); CWS 1.03.65 excludes drainage ditches, so canals
+      and ditches (336) are not asked for. Buffered 200 ft, Table 3-1's widest.
+
+  overlay_cws_offmap_nhd_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas (Clean Water Services cities)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    notes: >-
+      cws-buffers. The Tualatin River and any other river too wide for a line,
+      so the 200 ft is measured from the bank at map scale.
 
   overlay_hillsboro_snro:
     kind: arcgis
@@ -1446,6 +1826,36 @@ datasets:
     fields: [UNIQUE_ID, REF_ID_COD]
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
+
+  # CDC 421 drainage hazard areas (FOLLOWUPS 228): the county publishes no
+  # map of them, so three stream maps stand in, each buffered 250 ft in
+  # quadfit (overlays.yaml washington_drainage_hazard, _metro, _nhd; ruling
+  # 2026-11-29-washington-drainage-hazard-yellow-note). Flags only.
+  overlay_washington_drainage_hazard:
+    kind: arcgis
+    label: Washington County streams (the county's floodplain-research map)
+    provides: overlay
+    geometry: polyline
+    url: https://gispub.co.washington.or.us/server/rest/services/Intermap/GeosearchFloodplain/MapServer/0
+    fields: [CLASS]
+    serves: [or/washington/_unincorporated]
+  overlay_washington_drainage_hazard_metro:
+    kind: arcgis
+    label: Metro RLIS streams (lines)
+    provides: overlay
+    geometry: polyline
+    url: https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Streams_line/FeatureServer/0
+    fields: [CLASS]
+    serves: [or/washington/_unincorporated]
+  overlay_washington_drainage_hazard_nhd:
+    kind: arcgis
+    label: USGS NHDPlus HR network flowlines, urban Washington County
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer/3
+    fields: [ftype, fcode, gnis_name]
+    bbox_4326: [-123.05, 45.30, -122.70, 45.62]
+    serves: [or/washington/_unincorporated]
 
   overlay_tualatin_nrpo:
     kind: arcgis
@@ -1836,6 +2246,14 @@ hazard_notes:
       class_field: Value
       #: Statewide_Landslide_Susceptibility_Overview_metadata.xml, attribute
       #: Description: "1=Low, 2=Moderate, 3=High, 4=Very high".
+      #: Value 0 (20 lots' worst cell, hazard-notes hand-off) has no class:
+      #: re-read 2026-11-29 (FOLLOWUPS 202 point 6), the metadata
+      #: (pubs.oregon.gov/dogami/SLIDO/4.5/XML/..._Overview_metadata.xml) and
+      #: the O-16-02 report both give four classes only ("Each 10-meter cell
+      #: ... can be either Low, Moderate, High, or Very High"). So 0 stays out
+      #: of this list: its note reads "not in the publication's legend" at
+      #: level undetermined, and the foundation reads it as unread ground
+      #: (flats/foundation/inputs.py hazard_facts), never as low.
       classes:
         - {code: "1", label: Low, level: low}
         - {code: "2", label: Moderate, level: moderate}

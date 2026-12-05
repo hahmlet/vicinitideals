@@ -36,8 +36,9 @@ def test_chapter_local_definitions_section() -> None:
     # Gladstone 17.25.030 "Definitions." -- "A. Bankfull Stage: The stage or elevation ..."
     rows = _by_term(_scan("or/clackamas/gladstone/17.25/17.25.030.txt"))
     assert rows["bankfull stage"].kind == "block"
-    assert rows["bankfull stage"].line == 5
-    assert rows["building footprint"].line == 8
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218): "A." on its own line.
+    assert rows["bankfull stage"].line == 7
+    assert rows["building footprint"].line == 12
     assert rows["building footprint"].text.startswith("The area that is covered by buildings")
 
 

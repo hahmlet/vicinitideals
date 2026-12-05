@@ -1734,3 +1734,53 @@ def test_the_cities_measured_from_followups_234():
     }
     assert juris["west_linn"].extra_width_measures == ["front_line"]
     assert juris["wilsonville"].extra_width_measures == ["mean_width"]
+
+
+#: 25 ft at the street, 85 ft across the back, 100 ft deep: narrower than
+#: WEDGE at the street, so it falls under Fairview's 30 and Multnomah's 45.
+NARROW_WEDGE = Polygon([(0, 0), (25, 0), (55, 100), (-30, 100)])
+NARROW_WEDGE_EDGES = [
+    [0, 0, 25, 0, "F"],
+    [25, 0, 55, 100, "S"],
+    [55, 100, -30, 100, "R"],
+    [-30, 100, 0, 0, "S"],
+]
+
+
+def test_fairview_and_multnomah_take_the_line_their_width_rows_name():
+    """FOLLOWUPS 232 (blindspots-3). Both define lot width midway, and both
+    print width rows on another line: Fairview "at Front Property Line"
+    (19.30.030.txt#L134), Multnomah "at the building line" (39.4990.txt#L11).
+    s4 takes that line as a second width; FLATS reads the narrower. On the
+    narrow wedge the midway width (55) passes both rows and the named line
+    (25.3 at Fairview's street, 37 at Multnomah MR-4's 20 ft building line)
+    fails them."""
+    from common import load_rules
+
+    juris = load_rules().jurisdictions
+    fairview, mult = juris["fairview"], juris["multnomah_unincorporated"]
+    assert fairview.lot_width_measure == "midway_front_rear"
+    assert fairview.extra_width_measures == ["front_line"]
+    assert mult.lot_width_measure == "midway_front_rear"
+    assert mult.extra_width_measures == ["building_line"]
+
+    f = dimensions(
+        NARROW_WEDGE, NARROW_WEDGE_EDGES, [0.0], "A",
+        width_measure=fairview.lot_width_measure, front_rule=fairview.front_lot_line_rule,
+        extra_width_measures=tuple(fairview.extra_width_measures),
+    )
+    assert f is not None and f.width_ft == 55.0
+    assert dict(f.extra) == {"front_line": 25.3}
+    assert dict(f.extra)["front_line"] < 30.0 <= f.width_ft
+
+    mr4 = mult.rule_for("LR5")
+    setback = mr4.effective_setback_front_ft(5000.0)
+    assert setback == 20.0
+    m = dimensions(
+        NARROW_WEDGE, NARROW_WEDGE_EDGES, [0.0], "A",
+        width_measure=mult.lot_width_measure, front_rule=mult.front_lot_line_rule,
+        front_setback_ft=setback, extra_width_measures=tuple(mult.extra_width_measures),
+    )
+    assert m is not None and m.width_ft == 55.0
+    assert dict(m.extra) == {"building_line": 37.0}
+    assert dict(m.extra)["building_line"] < 45.0 <= m.width_ft

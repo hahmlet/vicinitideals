@@ -40,6 +40,7 @@ from flats.score import flags as flag_plan
 from flats.score import relief, slack
 from flats.score.flags import fact_code
 from flats.tests.test_utility_easement import X0, Y0
+from flats.tests.test_dedication import quiet_local_roads
 from flats.tests.test_utility_easement import lot_row as _beaverton_row
 
 pytestmark = pytest.mark.unit
@@ -137,7 +138,8 @@ def test_c2s_permission_is_qualified_on_the_avenue_with_the_codes_own_words() ->
     assert held.value is True
     assert held.qualified_by == AVENUE_FACT
     assert "17.18.050(3)" in held.qualified_cite and "17.18.040(4)" in held.qualified_cite
-    assert held.qualified_quote == "or/clackamas/gladstone/17.18/17.18.050.txt#L9-L20"
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert held.qualified_quote == "or/clackamas/gladstone/17.18/17.18.050.txt#L15-L34"
     res = RuleSet(load_rules()).resolve(GLADSTONE, "C2", POD)
     assert AVENUE_FACT in res.unencoded
     assert AVENUE_FACT in res.values["quadplex_allowed"].levers
@@ -146,7 +148,8 @@ def test_c2s_permission_is_qualified_on_the_avenue_with_the_codes_own_words() ->
 def test_the_quoted_lines_are_the_avenue_limitations() -> None:
     from flats.provenance.store import ProvenanceStore
 
-    text = ProvenanceStore().quote("or/clackamas/gladstone/17.18.c-2.txt#L115-L121")
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    text = ProvenanceStore().quote("or/clackamas/gladstone/17.18.c-2.txt#L173-L187")
     assert "along Portland Avenue" in text
     assert "25 percent" in text
     assert "primary entrance facing Portland Avenue" in text
@@ -173,6 +176,12 @@ def policies():
 
 
 def _gladstone_row(w: float = 100.0, d: float = 200.0, **over: object) -> dict[str, object]:
+    # 2026-12-01 (rel16 round 3): dedicate-sandy-glad (5f324345e) dedicates
+    # Gladstone's and Sandy's street lines to their TSP width by class and
+    # takes the widest on a line whose class is unread, which a fixture row
+    # (no road widths) always is. The street is read as a quiet local street
+    # already at full width, so nothing is dedicated; this test is not about it.
+    over.setdefault("road_widths_json", quiet_local_roads([[X0, Y0, X0 + w, Y0, "F"]]))
     return _beaverton_row(w, d, TLID="22E20CA00000", jurisdiction="gladstone", zone="C2", **over)
 
 

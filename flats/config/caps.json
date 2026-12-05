@@ -1,5 +1,40 @@
 {
   "or/clackamas/_unincorporated": {
+    "(defaults)": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "C3": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "CC": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "OC": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "RCC": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "RCO": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
+    "RTL": {
+      "row_to_centerline_local_ft": [
+        "utility_easement"
+      ]
+    },
     "VA": {
       "building_frontage_band_ft": [
         "site_specific_limitation"
@@ -593,6 +628,10 @@
       ],
       "setback_side_ft": [
         "protected_water_feature"
+      ],
+      "setback_street_side_max_ft": [
+        "protected_water_feature",
+        "utility_easement"
       ]
     },
     "MUD": {

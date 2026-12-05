@@ -164,7 +164,9 @@ PERMITS: tuple[Permit, ...] = (
         "washington_habitat",
         "mapped Goal 5 habitat",
         "Metro Title 13 as each Washington County jurisdiction applies it through its own Goal 5 "
-        "overlay (Metro's map as proxy)",
+        "overlay (Metro's map as proxy); CDC 422-2 reaches only a property that contains "
+        "Significant Habitat, so an unincorporated lot 50 ft clear of the county's adopted 2024 SNR map "
+        "is released (flats.ingest.quadfit.washington_habitat_released)",
     ),
     Permit(
         "hillsboro_snro",
@@ -175,13 +177,44 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "clackamas_hca",
         "a Clackamas County habitat conservation area",
-        "ZDO 706.05 prohibits no dwelling; 706.06/706.10 require an HCA development permit",
+        "ZDO 706.02(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
+        "(a lot 100 ft or more from every High, Moderate or Low HCA is released, "
+        "flats.ingest.quadfit.clackamas_hca_released); 706.05 prohibits no dwelling; "
+        "706.06/706.10 require a construction management plan and an HCA development permit",
     ),
     Permit(
         "clackamas_wqra",
         "a Clackamas County water quality resource area",
         "ZDO 709.05 prohibits no dwelling; 709.06/709.10 require a construction management plan "
-        "and a WQRA development permit",
+        "and a WQRA development permit; inside CCSD No. 1 or SWMACC, which 709.02 leaves out, WES "
+        "Buffer Standards 2.2 (April 2023) require the WQRA boundary verification and permit instead",
+    ),
+    # The WQRAs the county's map leaves out (FOLLOWUPS 236, 2026-11-30): ZDO
+    # 709.02 sets the boundary by the text, not the map, and says some are not
+    # on it. The federal stream map and the two wetland maps are held at Table
+    # 709-1's widest corridor, 200 ft, because the resource's class and the
+    # slope beside it are not measured; a stream line, being the channel's
+    # centre, carries a 25 ft coordinator margin on top. Natural lakes
+    # (709.02(3)) joined on 2026-11-30 (clack-709-nhd). A closer look only.
+    *(
+        Permit(
+            key,
+            f"within {reach} ft of {source} (Clackamas County's water quality resource area "
+            "reaches up to 200 ft from a stream or wetland on steep ground, and the county's own "
+            "map does not show every one: a WQRA boundary verification decides it)",
+            "ZDO 709.02 (the district is every parcel holding a WQRA; the text, not the WQRA Map, "
+            "sets its boundary, and 'there may be WQRAs not shown on the WQRA Map'); Table 709-1 "
+            "(a corridor of 15 to 200 ft from the edge of bankfull stage or a wetland's delineated "
+            "edge by the resource's class and the slope beside it, neither measured here); 709.06 (a construction management "
+            "plan, WQRA Boundary Verification, and a WQRA Development Permit in the WQRA)",
+        )
+        for key, reach, source in (
+            ("clackamas_wqra_nhd", 225, "a stream line on the federal stream map"),
+            ("clackamas_wqra_nhd_area", 200, "a river's area on the federal stream map"),
+            ("clackamas_wqra_nhd_lake", 200, "a lake on the federal stream map"),
+            ("clackamas_wqra_lwi", 200, "a wetland on DSL's local wetland inventory"),
+            ("clackamas_wqra_nwi", 200, "a wetland on the National Wetlands Inventory"),
+        )
     ),
     Permit(
         "west_linn_rci",
@@ -226,7 +259,11 @@ PERMITS: tuple[Permit, ...] = (
     Permit(
         "gladstone_hca",
         "a Gladstone habitat conservation area",
-        "GMC 17.25.060 (an HCA development permit); 17.25.100 Table 3 caps the disturbance area",
+        "GMC 17.25.060 (an HCA development permit); 17.25.100 Table 3 caps the disturbance area; "
+        "17.25.020(A): the district is a parcel holding an HCA and any area under 100 ft outside one "
+        "(a lot 150 ft or more from every High, Moderate or Low HCA, the 100 ft plus a 50 ft "
+        "margin for the regional map's unstated accuracy, is released, "
+        "flats.ingest.quadfit.gladstone_hca_released)",
     ),
     Permit(
         "gladstone_wq",
@@ -334,7 +371,7 @@ PERMITS: tuple[Permit, ...] = (
         "fema_sfha",
         "the FEMA 100-year flood area outside the floodway",
         "fringe building stays by right with elevation and fill standards (Gresham GDC 5.0120, "
-        "Troutdale TDC Ch 14, MCC 39.5030, PCC 24.50; West Linn 27.070)",
+        "Troutdale TDC 4.500, MCC 39.5030, PCC 24.50; West Linn 27.070)",
     ),
     # Portland's own flood map beside FEMA's (FOLLOWUPS 202, 2026-11-18): the
     # same conditions, so the same closer look, under its own key so a lot
@@ -345,6 +382,49 @@ PERMITS: tuple[Permit, ...] = (
         "PCC 24.50.040 E adopts the map; 24.50.050 J sets the flood protection elevation 2 ft "
         "above the 1996 flood (1 ft by the Columbia); 24.50.060 F.2.a lowest floor at or above it, "
         "G.2.c 1:1 compensating excavation for fill",
+    ),
+    # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
+    # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
+    # Each asks for a county permit whose criteria nothing here measures.
+    Permit(
+        "multco_flood_1996",
+        "the county's 1996 flood area (an area of special flood hazard in unincorporated Multnomah)",
+        "MCC 39.5005 (the February 1996 flood area outside the FIRM is special flood hazard); "
+        "39.5015(A) a flood permit; 39.5030 development standards",
+    ),
+    Permit(
+        "multco_sec",
+        "the county's Significant Environmental Concern overlay (SEC)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5530 (Type II "
+        "criteria, among them 'balance functional considerations' and 'compatible with the "
+        "character')",
+    ),
+    Permit(
+        "multco_sec_s",
+        "the county's Significant Streams overlay (SEC-s)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5550, 39.5590",
+    ),
+    Permit(
+        "multco_sec_h",
+        "the county's Significant Wildlife Habitat overlay (SEC-h)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5540",
+    ),
+    Permit(
+        "multco_sec_wr",
+        "the county's Significant Water Resources overlay (SEC-wr)",
+        "MCC 39.5505(A), 39.5510(A)(1) (an SEC permit for all development); 39.5590",
+    ),
+    Permit(
+        "multco_willamette_greenway",
+        "the county's Willamette River Greenway overlay (WRG)",
+        "MCC 39.5905, 39.5910 (a Greenway Permit for any use); 39.5930 (findings of "
+        "compatibility with the Greenway Design plan)",
+    ),
+    Permit(
+        "multco_geologic_hazard",
+        "the county's Geologic Hazards overlay (GH)",
+        "MCC 39.5075 (no development on the mapped hazard area but by a Geological Hazards "
+        "permit); 39.5090 (the permit standards)",
     ),
     # Portland's Scenic Resource overlay "s" (FOLLOWUPS 204 item 1,
     # 2026-11-18). The scenic corridor setback is drawn per street line
@@ -431,6 +511,145 @@ PERMITS: tuple[Permit, ...] = (
         "engineering geology report before the development application)",
         "CDC 410-4.1 B (an engineering geology report before the development application on "
         "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
+    ),
+    # Washington County's drainage hazard areas, the 25-year flood ground off
+    # FEMA's map, admit no pod (CDC 106-63, 421-2.4, 421-5, 421-6) and are
+    # mapped only on Army Corps sheets kept at the county (421-1.2). A lot
+    # within 250 ft of a mapped stream (the reach 421-3.1 gives a mapped
+    # boundary) is a closer look, never carved, on three stream maps (ruling
+    # 2026-11-29-washington-drainage-hazard-yellow-note; FOLLOWUPS 228).
+    *(
+        Permit(
+            key,
+            f"within 250 ft of a stream on {source} (Washington County's drainage hazard areas, "
+            "the 25-year flood ground off FEMA's map, where a fourplex is not allowed, are mapped "
+            "only on Army Corps sheets at the county: ask Current Planning for a Drainage Hazard "
+            "Area Information Request, or have an engineer delineate the 25-year flood)",
+            "CDC 106-63 (a drainage hazard area: land outside the mapped base flood area "
+            "inundated in the four percent chance annual flood); 421-1.2 A (the Army Corps "
+            "Floodplain Series, on file at the county); 421-3.1 (an engineer's or surveyor's "
+            "delineation within 250 ft of a mapped boundary); 421-5, 421-6 (the listed uses, no "
+            "quadplex or townhouse); ruling 2026-11-29-washington-drainage-hazard-yellow-note",
+        )
+        for key, source in (
+            ("washington_drainage_hazard", "the county's floodplain map"),
+            ("washington_drainage_hazard_metro", "Metro's stream map"),
+            ("washington_drainage_hazard_nhd", "the USGS stream map"),
+        )
+    ),
+    # The water areas five cities' codes say their own maps leave out
+    # (offmap-hunt, 2026-11-30): Gladstone, Happy Valley, Milwaukie, West
+    # Linn and Troutdale make the text, not the map, the boundary, and their
+    # tables reach 200 ft from a stream or wetland on steep ground. The
+    # federal stream map and both wetland inventories are held at that
+    # widest corridor, because the class and the slope are not measured.
+    *(
+        Permit(
+            key,
+            f"within 200 ft of {source} (the city's water quality area reaches up to 200 ft "
+            "from a stream or wetland on steep ground, and its own map does not show every "
+            "one: a boundary verification or delineation decides it)",
+            "Gladstone 17.27.020(5) ('the map is reference only, there may be water features "
+            "not shown on the map'), Table 1; Happy Valley 16.34.020.A (the zone applies 'within "
+            "200 feet of a Protected Water Feature'), Table 16.34.060-1; Milwaukie 19.402.15 "
+            "('the NR Map is a general indicator'), Table 19.402.15; West Linn 32.020.A ('all "
+            "verified, unmapped WRAs'), Table 32-2; Troutdale 4.311 ('Title 3 and Title 13 maps "
+            "are used as reference only'), 4.316: each a corridor of 15 to 200 ft by the "
+            "feature's class and the slope beside it, neither measured here",
+        )
+        for key, source in (
+            ("title3_offmap_nhd", "a stream on the federal stream map"),
+            ("title3_offmap_nhd_area", "a river's area on the federal stream map"),
+            ("title3_offmap_nwi", "a wetland on the National Wetlands Inventory"),
+            ("title3_offmap_lwi", "a wetland on the state's local wetland inventory"),
+        )
+    ),
+    Permit(
+        "fairview_nrl_nhd",
+        "within 80 ft of a stream on the federal stream map (Fairview's natural resource map "
+        "is only a general indicator, and its creek corridors reach 80 ft from the centreline)",
+        "FMC 19.106.080.A (the map 'is a general indicator of protected resources'; the actual "
+        "resource protection areas follow Table 19.106.080(A), widest 80 ft each side of the "
+        "creek's centreline)",
+    ),
+    # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30):
+    # CWS counts any wetland, stream, spring, lake or pond as a Sensitive Area
+    # by what it is, wants a site assessment for one within 200 ft of the
+    # site, and runs the corridor to 200 ft beside steep ground. The federal
+    # stream map and both wetland inventories are held at that widest width.
+    *(
+        Permit(
+            key,
+            f"within 200 ft of {source} (Clean Water Services' corridor reaches up to 200 ft "
+            "from a stream or wetland on steep ground, and any one within 200 ft of the site, "
+            "mapped or not, needs a site assessment: its Service Provider Letter decides it)",
+            "Clean Water Services Design and Construction Standards 1.03.65 (a Sensitive Area is "
+            "any wetland, river, stream, spring, lake or pond), 3.02.2(a) ('If Water Quality "
+            "Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard "
+            "Site Assessment is required'), Table 3-1 (a corridor of 0 to 125 ft on ground under "
+            "25 percent slope, to 200 ft beside steeper ground, by the feature's type, neither "
+            "measured here)",
+        )
+        for key, source in (
+            ("cws_offmap_nhd", "a stream on the federal stream map"),
+            ("cws_offmap_nhd_area", "a river's area on the federal stream map"),
+            ("cws_offmap_nwi", "a wetland on the National Wetlands Inventory"),
+            ("cws_offmap_lwi", "a wetland on the state's local wetland inventory"),
+        )
+    ),
+    # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
+    # layer of its own (FOLLOWUPS 207 item 2, 2026-11-29): a closer look only.
+    Permit(
+        "nhd_flowline_canby",
+        "within 75 ft of the Molalla River on the federal stream map (Canby allows no structure "
+        "in its riparian corridor)",
+        "CMC 16.130.030(1) (the corridor 75 ft upland from the top of each bank) and 16.130.040 A "
+        "(no structures in it); the bank is not measured",
+    ),
+    Permit(
+        "canby_molalla_river_area",
+        "within 75 ft of a river's area on the federal stream map (Canby's Molalla riparian "
+        "corridor)",
+        "CMC 16.130.030(1) and 16.130.040 A; the bank is not measured",
+    ),
+    Permit(
+        "canby_wetland_reach",
+        "within 50 ft of a mapped wetland (Canby asks for a wetland delineation)",
+        "CMC 16.140.030 (a delineation for development within 50 ft of a significant wetland) "
+        "and 16.140.050(1) (no new development inside one)",
+    ),
+    Permit(
+        "nhd_flowline_sandy",
+        "within 80 ft of a stream on the federal stream map (Sandy's stream setback, where its "
+        "flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1-2 (80 ft from the top of bank of a fish-bearing stream, 50 ft of "
+        "another perennial one), inside the FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "sandy_nhd_river_area",
+        "within 80 ft of a river's area on the federal stream map (Sandy's stream setback, "
+        "where its flood-and-slope overlay reaches)",
+        "SDC 17.60.30 A.1 (80 ft from the top of bank of a fish-bearing stream), inside the "
+        "FSH overlay district (17.60.10 A)",
+    ),
+    Permit(
+        "estacada_currin_creek",
+        "within 70 ft of Currin Creek on the federal stream map (Estacada allows no structure "
+        "there)",
+        "EMC 16.16.040 M.1 and 16.25.050: no structure within 70 ft of the mean high water "
+        "line of Currin Creek",
+    ),
+    Permit(
+        "nhd_flowline_estacada",
+        "a stream on the federal stream map",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
+    ),
+    Permit(
+        "nhd_river_area",
+        "a river's area on the federal stream map",
+        "Estacada states no width outside Currin Creek; work in the channel is state "
+        "removal-fill (ORS 196.810)",
     ),
 )
 
@@ -545,6 +764,90 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="portland",
         file="or/multnomah/portland/flood-edge-24-50-050.geojson",
     ),
+    # The same rule past the 1,000 ft band pdx_flood_edge was traced in
+    # (FOLLOWUPS 202, pdx-flood-202 2026-11-29). 64 of its features run to the
+    # band's outer edge, where the trace stopped, not the ground. Every
+    # Portland GREEN 950-6,000 ft from FEMA's area was screened for ground at
+    # or below the nearest boundary sample's BFE plus the tolerance; the 60
+    # that were (all in the lidar gap of outer SE Portland, 1S2E12/14,
+    # 1S3E06/07) were traced again over a 3 sq mi clip with a 6,500 ft band
+    # on the 10 m DEM. The file is that trace. A full-city re-run with a wider
+    # band is still owed (hand-off). Same closer look, never RED.
+    Traced(
+        "pdx_flood_edge_wide",
+        "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
+        "level, from the edge of FEMA's mapped flood area more than 1,000 ft away, so "
+        "Portland's flood rule carries the flood area onto the lot though FEMA's map stops "
+        "short of it; the ground there is known only to the coarse 10 m map, so a survey "
+        "settles where the line falls",
+        "PCC 24.50.050 (where ground at the boundary of the special flood hazard area shown on "
+        "the FIRM is at or below the base flood elevation, the boundary is extended until it "
+        "intercepts the base flood elevation contour); 24.50.060 (flood hazard reduction); "
+        "ruling 2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="portland",
+        file="or/multnomah/portland/flood-edge-24-50-050-wide.geojson",
+    ),
+    # Gresham's FIRM boundaries (FOLLOWUPS 202, pdx-flood-202 2026-11-29).
+    # GDC 5.0103: "The Manager shall determine the exact location of the
+    # boundaries of the areas of special flood hazards (for example, where
+    # there appears to be a conflict between a mapped boundary and actual
+    # field conditions), based on data referenced in Section 5.0101"
+    # (5.0100.floodplain.txt#L55-L57) -- the flood study, whose base flood
+    # elevations are the elevations the ground is read against. Ground beside
+    # FEMA's line at or below its BFE is that conflict; where the Manager puts
+    # the line is the city's call, so the lot is the closer look, as FEMA's
+    # fringe is. Traced by scripts/flats_trace_flood_edge.py, as Portland's;
+    # Gresham has no 1 m lidar on the scan host, so the 10 m DEM (3 ft
+    # tolerance, 6 m cells, EDGE_FT 20) over a 3,000 ft band, in six clipped
+    # pieces dissolved. 1S3E10CA-12200, 4.5 ft off an AE line on ground below
+    # its BFE of 304 ft, was GREEN.
+    Traced(
+        "gresham_flood_edge",
+        "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
+        "level, from the edge of FEMA's mapped flood area, so where Gresham's flood boundary "
+        "falls here is the city's determination though FEMA's map stops short of the lot; a "
+        "survey settles where the line falls",
+        "GDC 5.0103 (the Manager determines the exact location of the special flood hazard "
+        "boundaries where a mapped boundary conflicts with actual field conditions); 5.0104 "
+        "(applicability); 5.0120 and 5.0125 (standards for development in the floodplain "
+        "overlay; flood management performance standards); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="gresham",
+        file="or/multnomah/gresham/flood-edge-5-0103.geojson",
+    ),
+    # Beaverton's floodplain limits (FOLLOWUPS 202, pdx-flood-202 2026-11-29).
+    # BDC 60.10.10.1: "For all development applications, the best available
+    # information as determined by the City Engineer shall be used in the
+    # determination of the floodplain limits"; 60.10.10.2: where "there
+    # appears to be a conflict between a mapped boundary and actual field
+    # conditions, or if a development application is received for a site
+    # where a floodplain is unclear or lacks an established elevation", a
+    # hydraulic report is required and "the base flood elevation shall be
+    # established by the City Engineer" (bdc.60.10.floodplain.txt#L52-L60).
+    # Two things follow, both closer looks: ground beside FEMA's line at or
+    # below its BFE (the same lidar trace as Portland's, 2 m cells, EDGE_FT
+    # 7, eight clipped pieces dissolved); and a 50 ft ring round every Zone A
+    # and AO polygon, where FEMA gives no elevation and the ground cannot
+    # settle the edge (HOW no_bfe_ring; the 50 ft is a judgement, the
+    # distance the FOLLOWUPS 202 near-edge read used). 1S116DA06200 (ground
+    # 199.04 ft against an AE BFE of 199), 1S116AC05500 and 1S116AC05900
+    # (Zone A, no BFE) were GREEN.
+    Traced(
+        "beaverton_flood_edge",
+        "this lot is on ground at or below FEMA's 100-year flood elevation beside FEMA's "
+        "mapped flood area, or within 50 ft of a mapped flood area FEMA gives no elevation "
+        "for, so Beaverton's City Engineer sets the floodplain limit here from a hydraulic "
+        "report though FEMA's map stops short of the lot; a survey settles where the line "
+        "falls",
+        "BDC 60.10.10.1 (the best available information as determined by the City Engineer "
+        "is used to determine the floodplain limits); 60.10.10.2 (a conflict between a mapped "
+        "boundary and field conditions, or a site where a floodplain is unclear or lacks an "
+        "established elevation: hydraulic report, base flood elevation set by the City "
+        "Engineer); 60.10.25 (residential uses in the floodway fringe); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="beaverton",
+        file="or/washington/beaverton/flood-edge-60-10-10.geojson",
+    ),
     # Clackamas County's Willamette River Greenway (ZDO 705, read whole
     # 2026-11-28, lane clack-zdo-overlays): "Section 705 applies to
     # development ... on lands and water within the Willamette River
@@ -652,6 +955,55 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch27-metro-flood.geojson",
     ),
+    # Oregon City's flood management areas (FOLLOWUPS 202, pdx-flood-202,
+    # OCMC 17.42 read 2026-11-29). 17.42.020.B: "The flood management areas
+    # which have been mapped include ... the area of inundation for the
+    # February 1996 flood; and 2. Lands that have physical or documented
+    # evidence of flooding within recorded history based on aerial photographs
+    # of the 1996 flooding and / or the water quality and flood management
+    # areas maps" (17.zoning.txt#L9931-L9942); the overlay "restricts the uses
+    # that are allowed in the base zone" (#L9928-L9929). quadfit measures FEMA's
+    # line and the city's own layers. Metro's Title 3 layer is the water
+    # quality and flood management areas map the section names (its FEMA
+    # part is the pre-2004 FIRM copy; its FLOOD96 part the 1996 flood). As
+    # Milwaukie's: the layer as published, EDGE_FT 0, a closer look. No GREEN
+    # touched it on run 137's base (FOLLOWUPS 202 title3-greens read).
+    Traced(
+        "oregon_city_flood_metro",
+        "Metro's water quality and flood management map, which Oregon City's flood overlay "
+        "names along with the 1996 flood, reaches this lot, so building on it falls under the "
+        "city's flood management overlay; a survey settles where the line falls",
+        "OCMC 17.42.020.A-B (the flood management overlay district includes all flood "
+        "management areas: FEMA's 2008 maps, the area of inundation for the February 1996 flood, "
+        "and lands with documented evidence of flooding on the water quality and flood "
+        "management areas maps); ruling 2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="oregon_city",
+        file="or/clackamas/oregon-city/17.42-metro-flood.geojson",
+    ),
+    # Gladstone's flood management areas (FOLLOWUPS 202, pdx-flood-202, GMC
+    # 17.29 read 2026-11-29). 17.29.030(3): "Flood management areas also
+    # include lands that have physical or documented evidence of flooding
+    # within recorded history, including areas of inundation for the February
+    # 1996 flood" (17.29.flood.txt#L109); (4) Map 13 is "a reference only"
+    # and "there may be flood management areas not shown on the map that are
+    # regulated pursuant to the text" (#L91); an FM district development
+    # permit is required for all structures (17.29.060(4), #L175). Metro's
+    # FLOOD96 polygons are the 1996 inundation area; the file holds only them
+    # (where FLOOD96=1), not Metro's copy of the older FEMA map, which the
+    # section does not name. EDGE_FT 0, a closer look. No GREEN touched it on
+    # run 137's base.
+    Traced(
+        "gladstone_flood_metro",
+        "Metro's map of the February 1996 flood, which Gladstone's flood management district "
+        "includes, reaches this lot, so building on it needs the city's flood management "
+        "permit; a survey settles where the line falls",
+        "GMC 17.29.030(3) (flood management areas include the areas of inundation for the "
+        "February 1996 flood); 17.29.030(4) (Map 13 a reference only); 17.29.060(4) (an FM "
+        "district development permit for all structures); ruling "
+        "2026-10-06-fema-fringe-stays-yellow",
+        jurisdiction="gladstone",
+        file="or/clackamas/gladstone/17.29-metro-flood.geojson",
+    ),
     # West Linn's WRA where it is wider than quadfit carves it (CDC 32 read
     # 2026-11-28). quadfit carves the mapped streams at Table 32-2 row A's
     # 65 ft and the riparian corridor streams at row D's 100 ft, and flags the
@@ -684,6 +1036,69 @@ TRACED: tuple[Traced, ...] = (
         "development on property containing a WRA)",
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch32-wra-steep-banks.geojson",
+    ),
+    # West Linn's Willamette and Tualatin River Protection Area where it holds
+    # a Metro HCA (FOLLOWUPS 105, CDC 28 read 2026-11-09, mapped 2026-11-29).
+    # 28.030.A.3: "if all, or any part, of a lot or parcel is in the
+    # Willamette Greenway and Tualatin River Protection Area boundaries, and
+    # there are HCAs on the lot or parcel, a Willamette and Tualatin River
+    # Protection Area permit shall be required" (28.river-protection.txt#L75),
+    # a quasi-judicial review (28.060, #L175) whose criteria are judgement
+    # (28.110.A.2 "avoided to the greatest degree possible") with one measured
+    # rule the screen does not measure: once on HCA land the house and its
+    # impermeable surfaces may total 5,000 sq ft (28.110.B.1-2). The judgement
+    # path alone would be GREEN with a flag inside the UGB
+    # (2026-10-15-clear-objective-green-flag); the unmeasured 5,000 sq ft cap
+    # makes it the closer look the other river greenways are: YELLOW, never
+    # GREEN, never RED. A lot in the protection area with no HCA on it needs
+    # no permit (28.040.S, T), so the file is the protection area intersected
+    # with the HCAs: on the city's taxlots every lot holding both holds them
+    # together (scripts/flats_west_linn_river_protection.py says how).
+    Traced(
+        "west_linn_river_protection",
+        "West Linn's Willamette and Tualatin River Protection Area reaches this lot where it "
+        "holds habitat Metro maps for conservation, so building here needs the city's river "
+        "protection permit, a hearing that steers the house off the habitat and caps the house "
+        "and its paving on habitat land at 5,000 sq ft, which nobody has measured for this lot",
+        "WLCDC 28.030.A.3 (a protection area permit where any part of the lot is in the Willamette "
+        "Greenway and Tualatin River Protection Area boundaries and there are HCAs on the lot); "
+        "28.040.S-T (no permit where development keeps out of the HCAs); 28.060 (quasi-judicial, "
+        "Chapter 99); 28.110.A-B (HCAs avoided; on HCA land the home and its impermeable surfaces "
+        "total at most 5,000 sq ft)",
+        jurisdiction="west_linn",
+        file="or/clackamas/west-linn/ch28-river-protection-hca.geojson",
+    ),
+    # Sandy's Flood and Slope Hazard overlay (SDC 17.60; overlays-204,
+    # FOLLOWUPS 204, 2026-11-30). 17.60.10: "This chapter does not regulate
+    # development on lots or parcels entirely outside the FSH Overlay
+    # District" (17.60/17.60.10.txt#L6), so a lot any part of which it
+    # reaches is regulated, and "No development shall occur within the FSH
+    # overlay district without first obtaining City approval" (#L18). Inside
+    # it the restricted development areas (the stream and wetland buffers and
+    # the slopes over 25 percent, 17.60.20 A, #L8) take only listed uses, a
+    # house or a duplex among them, not the fourplex (#L32, #L60); development
+    # wholly outside them is a Type II review on a third-party-reviewed site
+    # study (17.60.40 B.7, #L62), anything else Type III (#L72), and the
+    # authority may deny (17.60.60, #L4). Where the restricted areas fall on
+    # the lot nobody has measured, so the closer look: YELLOW, never GREEN.
+    # The flood fringe inside the district is carved RED on its own
+    # (sandy_flood_area, ruling 2026-11-29-sandy-flood-area-red). The file is
+    # the city's FSH layer as published.
+    Traced(
+        "sandy_fsh_overlay",
+        "Sandy's Flood and Slope Hazard overlay (stream and wetland buffers, slopes over 25 percent) "
+        "reaches this lot, so building here needs the city's approval after a site study, and inside "
+        "the overlay's restricted areas only a house or a duplex may be built; nobody has measured "
+        "where those areas fall on this lot",
+        "SDC 17.60.10 and 17.60.10 A (the FSH Overlay District is the area on the City of Sandy Zoning "
+        "Map and FEMA's flood areas; the chapter does not regulate lots entirely outside it); 17.60.10 "
+        "B (no development within the district without City approval); 17.60.20 A-B (restricted "
+        "development areas, where permitted uses are limited to a list whose only new home is a "
+        "single-family residence or duplex); 17.60.40 B.7, C "
+        "(Type II only for development completely outside restricted development areas, Type III for "
+        "all other); 17.60.60 (approve, approve with conditions, or deny)",
+        jurisdiction="sandy",
+        file="or/clackamas/sandy/fsh-overlay-17-60.geojson",
     ),
 )
 

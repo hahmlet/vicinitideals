@@ -2543,3 +2543,358 @@ notes:
     state: dismissed
     reason: >-
       extends Subsection 1002.09 to accessory structures; the pod is the primary dwelling and 1002 is not what the 1009 exemption rests on
+
+  # --- Roadway Standards drawing C110, Local/Connector Roadway Section (FOLLOWUPS 229,
+  # clack-dedicate-229, 2026-11-29) ---
+  # Quoted for its right-of-way column: URBAN 54 (the local width) and URBAN
+  # COMMERCIAL 60 (the commercial zones' local width). Its ten notes, read whole.
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L55"
+    digest: "41160f7404d0"
+    state: dismissed
+    reason: >-
+      points to drawing C100 for the pavement's structural section, which is below the surface and does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L56"
+    digest: "80426ed2f637"
+    state: dismissed
+    reason: >-
+      a road's maximum grade, a design limit on the roadway itself; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L57"
+    digest: "c6b328533916"
+    state: dismissed
+    reason: >-
+      the roadway's cross slope, a design limit on the pavement; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L58"
+    digest: "f04b6ba7bccc"
+    state: dismissed
+    reason: >-
+      slopes inside the roadside clear zone (Section 245), a design limit on the road's edge; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L59"
+    digest: "f8786bacebd9"
+    state: dismissed
+    reason: >-
+      gravel shoulders, allowed on RURAL sections only; the values held are the URBAN and URBAN COMMERCIAL rows, which have curbs and no shoulder
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L62"
+    digest: "119279a38694"
+    state: unmeasured
+    fact: utility_easement
+    reason: >-
+      the 8 ft public utility easement is IN ADDITION TO the right-of-way, and Roadway Standards 160.4(a) lays it "along the entire abutting right-of-way of all front lot lines" (roadway.160.txt#L24-L27); no county easement layer is held, so the easement waits on utility_easement and flats/config/easements.yaml answers it with an 8 ft street yard (coordinator-directed 2026-11-29, FOLLOWUPS 229). The width this value halves is unchanged by it
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L63"
+    digest: "3483b6c4a813"
+    state: dismissed
+    reason: >-
+      sends sidewalk width to ZDO 1007, and Table 1007-1 (zdo.1007.txt#L185-L189) asks 5 ft on a local or connector street beside residential and 7 ft beside commercial -- the 5 ft and 7 ft the URBAN and URBAN COMMERCIAL rows already carry inside their 54 and 60 ft, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which these two are not
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L65"
+    digest: "4fa37c3cabbf"
+    state: dismissed
+    reason: >-
+      slope behind the curb to the back of the easement, a grading limit; it does not change the right-of-way width this value halves
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L67"
+    digest: "0022e6be2d8e"
+    state: dismissed
+    reason: >-
+      URBAN ALTERNATE 1 and 2 are the narrower 48 and 42 ft sections, available only with engineering approval under Section 215 -- a relief by approval, not by right. The value holds the standard URBAN row, the wider one, which is the direction that keeps the dedication
+
+  - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L69"
+    digest: "b258bc412523"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_local_ft, where a Comprehensive Plan figure prints a differing section: those are held as zone overrides of the same field (Sunnyside Village, the Station Community zone) and as named-street rows, each cited to its own figure. The Station Community's boundary (ZDO Map 1005-1) is traced, and a CC lot inside it takes Figure 10-CRC-10's section as a variant of the same field; no residential district lies inside it
+
+
+  # --- Roadway Standards drawings C130 (Collector) and C140 (Arterial) Roadway Sections
+  # (stored by FOLLOWUPS 229; ruled 2026-11-30, rel15-notes). Four of C130's notes
+  # (1, 4, 5 and the 8 ft PUE, 7) print word for word as C110's and are answered by
+  # the C110 rulings above; C140's OCR differs, so its PUE note is ruled here, the
+  # same way. Nothing quotes either sheet: the collector and arterial values are
+  # held from the Comprehensive Plan's Figures 5-1c, 5-1b and 5-1a at the top of
+  # each range, because note 9 yields the drawing to a differing Plan section.
+  # The figures (drawn, re-viewed 2026-11-30) carry, at their widest, a left turn
+  # lane and raised median (5-1c 11'-13'; 5-1b and 5-1a 12'-14'), parking on both
+  # sides (5-1c and 5-1b, 7'-8'; 5-1a prints none), bikeways (6'-8'; 8') and
+  # pedestrian facilities (6'-8'). Two things neither figure nor drawing sizes are
+  # recorded in the reasons, not encoded: a right turn lane, which only a
+  # Section 295 traffic study and County staff can call for, and parking on a
+  # major arterial, which C140 allows with "W ADD'L R/W" of no stated width.
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L57"
+    digest: "3d31f28fed1d"
+    state: dismissed
+    reason: >-
+      note 2, a road's maximum grade on a residential street, a design limit on the roadway itself; it does not change the right-of-way width the collector value holds
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L58"
+    digest: "95b110d25faa"
+    state: dismissed
+    reason: >-
+      note 3, a road's maximum grade on a commercial, industrial or multifamily street, a design limit on the roadway itself; it does not change the right-of-way width the collector value holds
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L61"
+    digest: "ccb84ac2f9b0"
+    state: dismissed
+    reason: >-
+      note 6, gravel shoulders, allowed in RURAL areas only; the collector value is the Plan's urban section (Figure 5-1c), which has curbs and no shoulder, and no rural zone allows the building
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L65"
+    digest: "4a7e181b818a"
+    state: dismissed
+    reason: >-
+      note 8 (C130 #L65 and C140 #L66, the same words), sends sidewalk width to ZDO 1007, whose Table 1007-1 (zdo.1007.txt#L185-L191) asks 5 to 8 ft on a collector and 6 to 8 ft on an arterial; the Plan figures the collector and arterial values hold print an 8 ft pedestrian facility at their widest, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which the urban sections are not
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L67"
+    digest: "c8d9f5ccf557"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, row_to_centerline_minor_arterial_ft and row_to_centerline_major_arterial_ft, held from the Comprehensive Plan's differing sections (the top of each figure's range, under policy 5.R.2, comp.5.txt#L106-L112) rather than from Drawings C130 and C140; and row_to_centerline_named_ft where the Plan prints a named street's own section
+    reason: >-
+      note 9 (C130 #L67 and C140 #L68, the same words), the drawing yields to a differing Comprehensive Plan section, as C110's note 9 does (roadway.c110.txt#L69, ruled encoded above); the two agree
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L68"
+    digest: "8fb993f51261"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, held at the top of the Plan's collector figure, whose section includes a left turn lane and raised median
+    reason: >-
+      note 10, turn lanes per the Plan, the CIP or as warranted by Section 295. The left turn lane is inside the Plan section held (Figure 5-1c, 11'-13'). A right turn lane (12 ft minimum) is not, and it is no standard a lot is measured against: a traffic study is not required below twenty peak-hour vehicle trips unless the County names a safety issue (roadway.295.txt#L13-L15), and a met warrant "does not dictate its installation. County staff will make a determination" (#L263-L264). Recorded, not encoded, as Tigard's unstated "additional right-of-way as needed" is
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L71"
+    digest: "9ad8f761a545"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, held at the top of the Plan's collector figure
+    reason: >-
+      note 11, lane widths vary within the Plan's cross sections as Section 250.6.5 guides; 250.6.5 chooses within "a range of lane widths" the Plan and Standards present (roadway.250.txt#L3-L10), and the value holds the widest the Plan section allows
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L72"
+    digest: "737f6b00241c"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, held at the top of the Plan's collector figure, whose section includes parking on both sides
+    reason: >-
+      note 12, whether a collector gets parking is an engineering decision; the Plan section held (Figure 5-1c) already carries parking on both sides at 7'-8', so the decision cannot widen the right-of-way past the value
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L74"
+    digest: "1561d99173ab"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, held at the top of the Plan's collector figure, whose section includes a left turn lane, a raised median and parking on both sides
+    reason: >-
+      note 13, turn lanes, parking, medians, refuges and islands as engineering determines, which "may require additional right of way". The median, left turn lane and parking are inside the Plan section held; any further width is an engineering determination with no stated figure, through the Section 295 study a building under twenty peak-hour trips is not required to make (roadway.295.txt#L13-L15). Recorded, not encoded
+
+  - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L76"
+    digest: "b3dd10201e52"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_collector_ft, held at the top of the Plan's collector figure, whose section includes a bikeway each side
+    reason: >-
+      note 14, bicycle facilities consistent with the Active Transportation Plan and the TSP; 250.6.5(e) uses the Active Transportation Plan "for guidance on the type and width of bicycle facilities" inside the range of widths the Plan presents (roadway.250.txt#L3-L4,L10), and the value holds the Plan section's widest (Figure 5-1c, 6'-8')
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L57"
+    digest: "76fe78f534e3"
+    state: dismissed
+    reason: >-
+      note 1, points to drawing C100 for the pavement's structural section, which is below the surface and does not change the right-of-way width the arterial values hold (C110's note 1, ruled above, in other OCR)
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L58"
+    digest: "9fcb490bf1a6"
+    state: dismissed
+    reason: >-
+      note 2, a road's maximum grade on a residential street, a design limit on the roadway itself; it does not change the right-of-way width the arterial values hold
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L59"
+    digest: "cfa2f5647a9a"
+    state: dismissed
+    reason: >-
+      note 3, a road's maximum grade on a commercial, industrial or multifamily street, a design limit on the roadway itself; it does not change the right-of-way width the arterial values hold
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L60"
+    digest: "32c7ed2ae978"
+    state: dismissed
+    reason: >-
+      note 4, the roadway's cross slope, a design limit on the pavement; it does not change the right-of-way width the arterial values hold
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L62"
+    digest: "c68080944739"
+    state: dismissed
+    reason: >-
+      note 6, gravel shoulders, allowed in RURAL areas only; the arterial values are the Plan's urban sections (Figures 5-1b and 5-1a), which have curbs and no shoulder, and no rural zone allows the building
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L65"
+    digest: "a787fcfc519d"
+    state: unmeasured
+    fact: utility_easement
+    reason: >-
+      note 7, the 8 ft public utility easement IN ADDITION TO the right-of-way, the same sentence as C110's note 7 (roadway.c110.txt#L62) and C130's (roadway.c130.txt#L64) in other OCR, and ruled the same way: Roadway Standards 160.4(a) lays it along every front lot line (roadway.160.txt#L24-L27); no county easement layer is held, so it waits on utility_easement, and flats/config/easements.yaml answers it with an 8 ft yard on every street line, collectors and arterials included (coordinator-directed 2026-11-29, FOLLOWUPS 229). The width the arterial values hold is unchanged by it
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L69"
+    digest: "7c67974aa976"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_minor_arterial_ft and row_to_centerline_major_arterial_ft, held at the top of the Plan's arterial figures, whose sections include a left turn lane and raised median
+    reason: >-
+      note 10, turn lanes per the Plan, the CIP or as warranted by Section 295. The left turn lane is inside the Plan sections held (Figures 5-1b and 5-1a, 12'-14'). A right turn lane (12 ft minimum) is not, and it is no standard a lot is measured against: a traffic study is not required below twenty peak-hour vehicle trips unless the County names a safety issue (roadway.295.txt#L13-L15), and a met warrant "does not dictate its installation. County staff will make a determination" (#L263-L264). Recorded, not encoded
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L72"
+    digest: "69f68c9fd816"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_minor_arterial_ft and row_to_centerline_major_arterial_ft, held at the top of the Plan's arterial figures
+    reason: >-
+      note 11, lane widths vary within the Plan's cross sections as Section 250.6.5 guides; 250.6.5 chooses within "a range of lane widths" the Plan and Standards present (roadway.250.txt#L3-L10), and the values hold the widest the Plan sections allow
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L73"
+    digest: "278c6bcc4c4d"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_minor_arterial_ft, held at the top of the Plan's minor arterial figure, whose section includes parking on both sides
+    reason: >-
+      note 12, whether an arterial gets parking is an engineering decision. Figure 5-1b's widest minor arterial already carries parking on both sides (7'-8'). Figure 5-1a prints no parking lane on a major arterial, and C140 gives parking "W ADD'L R/W" with no width (roadway.c140.txt#L42-L48), so parking added to a major arterial is an engineering decision of no stated width: recorded, not encoded
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L75"
+    digest: "90a014dcb23f"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_minor_arterial_ft and row_to_centerline_major_arterial_ft, held at the top of the Plan's arterial figures, whose sections include a left turn lane and raised median
+    reason: >-
+      note 13, turn lanes, parking, medians, refuges and islands as engineering determines, which "may require additional right of way". The median and left turn lane are inside the Plan sections held (and parking inside Figure 5-1b's); any further width is an engineering determination with no stated figure, through the Section 295 study a building under twenty peak-hour trips is not required to make (roadway.295.txt#L13-L15). Recorded, not encoded
+
+  - quote: "or/clackamas/_unincorporated/roadway.c140.txt#L77"
+    digest: "cad7c3bf87aa"
+    state: encoded
+    encoded_as: >-
+      (defaults) row_to_centerline_minor_arterial_ft and row_to_centerline_major_arterial_ft, held at the top of the Plan's arterial figures, whose sections include a bikeway each side
+    reason: >-
+      note 14, bicycle facilities consistent with the Active Transportation Plan and the TSP; 250.6.5(e) uses the Active Transportation Plan "for guidance on the type and width of bicycle facilities" inside the range of widths the Plan presents (roadway.250.txt#L3-L4,L10), and the values hold the Plan sections' widest (Figures 5-1b and 5-1a, 8')
+
+  # --- ZDO 706, Habitat Conservation Area District (stored by cm-transit-zdo /
+  # FOLLOWUPS 58; ruled 2026-11-30, rel15-notes). The district is drawn from the
+  # adopted HCA Map: "all parcels containing a Habitat Conservation Area" and
+  # any area under 100 ft outside one, the HCAs "identified on maps adopted by
+  # reference" (zdo.706.txt#L7); an applicant may dispute the map by HCA Map
+  # Verification, which "does not amend the Comprehensive Plan" (#L9). Tables
+  # 706-1 and 706-2 are that verification's method (706.09(E), #L452-L464,
+  # #L507), so their notes say where an HCA lies inside the district, never
+  # whether the district reaches a lot. The five notes on Tables 706-3 to 706-5
+  # (#L543, #L545, #L554, #L573, #L575) set which maximum disturbance area
+  # applies inside an HCA; nothing is encoded from those tables, so they are
+  # left UNREAD on purpose, as Tables 510-3 and 513-2 are.
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L489"
+    digest: "3148cb649698"
+    state: dismissed
+    reason: >-
+      Table 706-1 note 1, how a vegetative cover type is assigned when riparian classes are located in HCA Map Verification (706.09(E), zdo.706.txt#L456-L464); the district is the adopted HCA Map's (706.02(A), #L7), so the note moves an HCA's edge inside it and never decides whether Section 706 reaches a lot
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L491"
+    digest: "b9d6e3b46fc6"
+    state: dismissed
+    reason: >-
+      Table 706-1 note 2, a high gradient stream's riparian class and the applicant's way to dispute it, in HCA Map Verification (706.09(E), zdo.706.txt#L464); the district is the adopted HCA Map's (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L493"
+    digest: "661aa08f512f"
+    state: dismissed
+    reason: >-
+      Table 706-1 note 3, habitats of concern taken as Class I riparian in HCA Map Verification (706.09(E), zdo.706.txt#L464); the district is the adopted HCA Map's (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L495"
+    digest: "543542597b24"
+    state: dismissed
+    reason: >-
+      Table 706-1 note 4, a small remnant flood area treated as developed and not habitat, in HCA Map Verification (706.09(E), zdo.706.txt#L464): a relaxation, and the district is the adopted HCA Map's (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L497"
+    digest: "7ce592df1862"
+    state: dismissed
+    reason: >-
+      Table 706-1 note 5, limits a flood-area row to land within 300 ft of a river or stream, in HCA Map Verification (706.09(E), zdo.706.txt#L464): a narrowing, and the district is the adopted HCA Map's (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L519"
+    digest: "3bfa37806021"
+    state: dismissed
+    reason: >-
+      Table 706-2 note 1, the 2040 design types of high urban development value; the table's own note says these are "only for use when making an adjustment pursuant to Subsection 706.09(E)(5)(a)" (zdo.706.txt#L517), HCA Map Verification, and the district is the adopted HCA Map's (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L521"
+    digest: "e19745189e24"
+    state: dismissed
+    reason: >-
+      Table 706-2 note 2, the 2040 design types of medium urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (zdo.706.txt#L517), HCA Map Verification
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L523"
+    digest: "a0d93ec96421"
+    state: dismissed
+    reason: >-
+      Table 706-2 note 3, the 2040 design types of low urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (zdo.706.txt#L517), HCA Map Verification
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L525"
+    digest: "1c83f05557ce"
+    state: dismissed
+    reason: >-
+      Table 706-2 note 4, the HCA category of habitat in publicly owned parks and open spaces, a category assigned in HCA Map Verification (706.09(E), zdo.706.txt#L507-L515); it grades an HCA inside the district and does not draw the district (#L7)
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L712"
+    digest: "9d4dd14cc591"
+    state: dismissed
+    reason: >-
+      Table 706-7 note 1, which wetlands count as hydrologically connected in the ecological-function table that 706.10(B) uses to compare practicable alternatives when development cannot avoid an HCA (zdo.706.txt#L682-L692): another application path, a judgement with no dimension
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L714"
+    digest: "364a19a30e65"
+    state: dismissed
+    reason: >-
+      Table 706-7 note 2, developed flood areas are not HCAs, in the ecological-function table of 706.10(B)'s alternatives analysis (zdo.706.txt#L682-L692): another application path, and a relaxation
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L716"
+    digest: "cfd2c17aa91a"
+    state: dismissed
+    reason: >-
+      Table 706-7 note 3, what "other water body" includes, in the ecological-function table of 706.10(B)'s alternatives analysis (zdo.706.txt#L682-L692): another application path, a judgement with no dimension
+
+  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L765"
+    digest: "c30f072dce71"
+    state: dismissed
+    reason: >-
+      Table 706-8 note 1, lets newer habitat-friendly practices stand in for the table's list, which 706.10(B) asks a development in an HCA to use "to the extent practicable" (zdo.706.txt#L720-L728): a relaxation of a design list with no dimension
+
+  # --- ZDO 709, Water Quality Resource Area District (stored by cm-transit-zdo;
+  # ruled 2026-11-30, rel15-notes). Table 709-1's four notes set or relax the
+  # width of the WQRA vegetated corridor. Notes 3 and 4 only narrow it. Notes 1
+  # (how slope is measured, #L36) and 2 (measured horizontally, #L38) were left
+  # UNREAD on purpose while nothing was encoded from the table; FOLLOWUPS 236
+  # then held the table's widest figure, 200 ft, on the federal stream, lake
+  # and wetland flags (quadfit overlays.yaml clackamas_wqra_nhd, _nhd_area,
+  # _nhd_lake, _lwi, _nwi), so both were read on 2026-11-30 (clack-709-nhd).
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L36"
+    digest: "27673e28e3cb"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 1, how slope beside the resource is measured: at least three measurements per property, in 25 ft horizontal steps away from the resource until slope drops under 25 percent or 150 ft from the starting point is reached, and the top of a ravine or gully as the slope break. It picks the row and the break; the flags hold the table's widest row, 200 ft, whatever the slope (quadfit overlays.yaml clackamas_wqra_nhd and its siblings). It never widens past that: measuring stops 150 ft out, and a ravine whose top lies 150 ft or more away is 25 percent "for 150 feet or more", the 200 ft row, not the break-plus-50 row, which is for less than 150 ft (zdo.709.txt#L31-L32). It can only narrow the held reach
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L38"
+    digest: "695120417b52"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 2, the corridor's width is measured horizontally; the flags buffer on the map's plane, which is a horizontal distance, so the 200 ft held is the note's measure (quadfit overlays.yaml clackamas_wqra_nhd and its siblings)
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L40"
+    digest: "90d942d36efe"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 3, a corridor wider than 50 ft (or 15 ft) on a steep slope applies only uphill of the water resource: it narrows the corridor, a relaxation
+
+  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L42"
+    digest: "ae5d0f96443d"
+    state: dismissed
+    reason: >-
+      Table 709-1 note 4, up to 25 ft off the corridor beyond the slope break where a geotechnical report shows the slope stable: a relief by submittal that only narrows the corridor

@@ -272,31 +272,43 @@ readings:
       not exceed fifty percent, accessory structures under a hundred and twenty square feet and
       ten feet in height, freestanding art and statuary over ten feet tall. None of them states
       the height of a dwelling, and the section decides which permit an application runs on rather
-      than what may be built.
-    fingerprint: 4e88489624b28ce6
+      than what may be built. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now
+      sees numbers written in words; the new lines read: L75,89 (not the pod): historic skylights.
+      The earlier reading stands for the rest.
+    fingerprint: 31bd885da121028d
   "25.070.txt#25.070":
-    queue: condition
-    outcome: applies
+    queue: missed
+    outcome: duplicate
     note: >-
-      The Willamette Historic District's general standards do reach this building, and reading the
-      card found that only two of the nine West Linn zones had been qualified for them. 25.070(C)
-      states four yards and a height for new construction inside the district: the front yard is
-      the average of the adjacent homes on the block face, the side is five feet, the side street
-      ten, the rear a minimum of twenty, and residential structures are limited to 28 feet.
-      Compared zone by zone against what this layer holds, the side and side street are looser
-      everywhere, so they can be read and left. The front is unbounded in both directions -- an
-      average of two buildings the code does not describe -- and R-10 and R-5 were qualified on it
-      when the district was first read; the other seven zones were not, and have been now. The
-      rear is the sharper find: 25.070(C)(4) requires twenty feet and R-3 and R-2.1 both print
-      fifteen, which is the one place in West Linn where the district is stricter than the
-      underlying zone, and those two now carry the qualifier as well. The district is a boundary
-      on the zoning map rather than a list of base zones, so no zone could be ruled out. The
-      28-foot height is deliberately not encoded: the pod is 26 feet, so the limit cannot bind it,
-      and a qualifier on a standard that cannot change an answer would cap the verdict on every
-      West Linn lot for nothing. The 18-inch projection allowance is a relaxation. Left open
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
+      the full card. The prior note stands: the district yards reach the pod and are held (front
+      qualified_by willamette_historic_district on every zone, the 20 ft rear of 25.070(C)(4)
+      qualifying R-3 and R-2.1), and the yaml also holds (C)(8) max_building_width_ft 35 and
+      (C)(9) min_roof_pitch_in_12 6 inside the district. The three unread lines add nothing
+      unheld: L61 lets bays, porches and chimneys project into side yards (a relaxation); L82 caps
+      cupolas and towers at 50 ft; L81 caps residential structures at 28 ft, which the pod clears
+      at its tested 20 ft, and even at a 30 ft dial every district lot already fails the 35 ft
+      width and the 6:12 roof pitch (flat roof, ruling 2026-10-21-pod-roof-flat), so the height
+      cap cannot change an answer. The height line is now quoted here. Earlier reading (applies),
+      kept for the record: The Willamette Historic District's general standards do reach this
+      building, and reading the card found that only two of the nine West Linn zones had been
+      qualified for them. 25.070(C) states four yards and a height for new construction inside the
+      district: the front yard is the average of the adjacent homes on the block face, the side is
+      five feet, the side street ten, the rear a minimum of twenty, and residential structures are
+      limited to 28 feet. Compared zone by zone against what this layer holds, the side and side
+      street are looser everywhere, so they can be read and left. The front is unbounded in both
+      directions -- an average of two buildings the code does not describe -- and R-10 and R-5
+      were qualified on it when the district was first read; the other seven zones were not, and
+      have been now. The rear is the sharper find: 25.070(C)(4) requires twenty feet and R-3 and
+      R-2.1 both print fifteen, which is the one place in West Linn where the district is stricter
+      than the underlying zone, and those two now carry the qualifier as well. The district is a
+      boundary on the zoning map rather than a list of base zones, so no zone could be ruled out.
+      The 28-foot height is deliberately not encoded: the pod is 26 feet, so the limit cannot bind
+      it, and a qualifier on a standard that cannot change an answer would cap the verdict on
+      every West Linn lot for nothing. The 18-inch projection allowance is a relaxation. Left open
       because the height line is still unquoted and that is a decision worth being able to find
       again.
-    fingerprint: 253f6a95cd965880
+    fingerprint: c58f75d6cf49ccd1
   "02.definitions.txt#02.030":
     queue: condition
     outcome: never
@@ -447,6 +459,138 @@ readings:
       intersection, so encoding it would mean charging every lot in the city for a corner lot's
       problem.
     fingerprint: a1175ad68dea3420
+  "41.005.txt#41.005":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L6,8,20 (not the pod): how height is measured on sloped lots; a method,
+      not a limit (the pod's height dial covers it).
+    fingerprint: ce73a2eb63b91cc8
+  "38.yards.txt#38.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L51,53,55,65 (not the pod): projection allowance or zero-setback zones;
+      loosens.
+    fingerprint: 546bed2839c8d795
+  "27.flood-management.txt#27.045":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L97 (not the pod): flood; overlay.
+    fingerprint: 06718a30e1c7a7b0
+  "27.flood-management.txt#27.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L309 (not the pod): flood; overlay.
+    fingerprint: 9995663ad14abb7a
+  "38.yards.txt#38.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L19 (not the pod): projection allowance or zero-setback zones; loosens.
+    fingerprint: cc42f774a6132eea
+  "41.010.txt#41.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L5 (not the pod): permissive slope exception (garage at 3 ft).
+    fingerprint: c0ea37a4479b1660
+  "42.clear-vision.txt#42.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L19 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 957807a0f9f4af1d
+  "48.080.txt#48.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): multifamily pedestrian connection.
+    fingerprint: e47a3b2b945aa88f
+  "02.030.txt#02.030":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 02.030 is the
+      West Linn definitions section. L224 defines a cottage cluster (footprints under 900 sq ft
+      around a 150 sq ft courtyard), another building type. L368 defines a flag lot by the 35 ft
+      minimum street frontage, consistent with the yaml frontage and flag reading. L550 is the
+      recreational vehicle size; L635 exempts mostly-buried basements from FAR (only loosens; the
+      pod has no basement); L947 a wireless minor modification; L1452 the tree definition. L1476
+      defines Type II lands as slopes over 25 percent, which the yaml already handles through FAR
+      measured_on may_less slope_25. None of these can change the answer for the pod beyond what
+      the yaml holds.
+    fingerprint: 693c39241421ff48
+  "28.river-protection.txt#28.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Chapter 28,
+      river protection (HCA). L266 limits disturbance on habitat conservation area land (5,000 sq
+      ft cap on impervious area); a lot touching the mapped HCA is already held off GREEN by the
+      west_linn_river_protection resource-permit overlay, so nothing more is unheld. L335 offers
+      height or density incentives for public access to commercial, industrial, multifamily and
+      mixed-use projects (a bonus, never a limit). L373 and L379 govern docks and private
+      boathouses; L397 and L399 cap utility corridor widths at 10 and 15 ft. None sets a figure
+      that binds the pod beyond the held overlay.
+    fingerprint: 3635230d4fab5daa
+  "54.landscaping.txt#54.020":
+    queue: condition
+    outcome: applies
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 54.020(B)
+      sets landscaping by use. L41, (B)(1): residential uses (non-single-family) must landscape at
+      least 25 percent of gross site area including parking. The yaml reads the one-lot pod as
+      non-single-family (it already applies the 5 ft lot-line strip of (B)(3)(h) unless unit_lots)
+      and its own comment says the 25 percent of (B)(1) is NOT ENCODED; with a 2,000 sq ft
+      footprint plus court and drive, a small lot can fall below 25 percent unpaved, so it can
+      bind: possible miss. L47 (one shade tree per 8 spaces) is planting detail. L69, (i), widens
+      the street strip to 15 ft where parking covers over half an arterial frontage; with the 10
+      ft street strip of (h) at L61 it is not held either: second possible miss. Ruling
+      2026-11-09-west-linn-pod-single-family covers clear vision only, so the coordinator should
+      confirm scope. Encoded on this branch: L41's 25 percent as min_landscaped_pct in defaults
+      (unless unit_lots). Left open for L61/L69, the 10 ft (15 ft arterial) strip between a
+      parking area and the street, which reaches the site plan only through quadfit's
+      footprints.yaml.
+    fingerprint: cd6ecdcc957fb573
+  "46.150.txt#46.150":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 46.150 holds
+      the off-street parking design standards. L46 shields lighting; L65 limits commercial,
+      office, industrial and public parking lots to 50 percent of frontage; L94 sets walkway width
+      through parking lots; L120 is the accessible-space row for 501 to 999 spaces; L150 and L161
+      place bicycle parking within 50 ft of the entrance and set 1 space per multifamily unit, 50
+      percent covered (storage the pod can provide at its units, a design detail under ruling
+      2026-10-14-unchecked-design-details); L163 to L185 are non-residential bicycle rates; L197
+      and L198 are the 45 and 60 degree layouts (the pod parks at 90 degrees); L206 is canopy for
+      new parking lots; L213 to L215 are EV-ready shares for commercial and 5+ unit buildings.
+      None can change the answer for the pod beyond what the yaml holds.
+    fingerprint: a3e44817a5f98bff
+  "27.flood-management.txt#27.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line of Chapter 27, flood management areas: L337 requires the bottom of flood openings in an
+      enclosed area below the lowest floor to be no higher than 1 ft above grade. It is a
+      construction detail for buildings inside the regulated flood area, which the yaml handles as
+      an overlay (FAR measured_on less floodplain and may_less west_linn_flood, plus the chapter
+      overlay notes). It sets no setback, height, coverage or parking figure that would move the
+      pod on its lot.
+    fingerprint: 19e5267aac0c831e
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater
@@ -491,8 +635,15 @@ definitions:
 #   HCAs" first, and once on HCA land the house plus its impermeable surfaces may total 5,000 sq ft
 #   (28.110.B.1-2, #L239-L262). The Metro Title 13 map is not laid over West Linn (quadfit
 #   overlays.yaml carries it for Wood Village only), so a West Linn pod on HCA land is not caught.
-#   NOT ENCODED; recorded as a possible false GREEN beside the two rivers (a quadfit overlay change
-#   for the coordinator).
+#   SINCE ENCODED (FOLLOWUPS 105 round 6, 2026-11-29), on the bridge with no quadfit change: the
+#   city publishes both maps (geo.westlinnoregon.gov Operational/WRG_TRP and Operational/HCA), and
+#   flats/config/areas/or/clackamas/west-linn/ch28-river-protection-hca.geojson is the protection
+#   area intersected with the HIGH, MODERATE and LOW HCAs. A lot touching it is RESOURCE-PERMIT
+#   west_linn_river_protection, YELLOW (flats/rules/resource_overlays.py TRACED): the hearing is
+#   judgement, but the 5,000 sq ft cap on HCA land is a measured rule nothing measures. A lot in
+#   the area with no HCA needs no permit (28.040.S, T) and is not reached. Not modelled, both only
+#   loosening: "tree canopy only" HCAs (28.110.A.1, 28.070) and the Planning Director's verified
+#   habitat exceptions (HCA/MapServer/0).
 #   The 28.040 crossref ruling (an exemption list inside Chapter 2's definition of Development,
 #   which can only narrow what counts as development) went with it: the chapter now resolves it.
 crossrefs:
@@ -559,13 +710,45 @@ crossrefs:
       manufactured homes (16/16.050.txt#L15-L23) -- detached units, not the attached pod; the
       other mentions are block length and subdivision paths (48/48.025.txt#L66, #L71;
       48/48.080.txt#L7), a plat no pod declares.
-  # 32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 32 is now held (32.water-resource-areas.txt); its
-  #   reading is still to do, so the row no longer
-  # dangles and a ruling on it would be stale. It read: outcome: fetch Chapter 32 CDC, Water Resource Area
-  #   Protection: "Any water resource or riparian area identified in the West Linn WRA Map and the adjacent
-  #   area of varying widths, established pursuant to Chapter 32 CDC, in which development activities are
-  #   restricted" (02/02.030.txt#L1519; 59/59.100.txt#L9). A mapped area with a width on the lot; neither the
-  #   chapter nor the WRA map is held. Same shape as Chapter 28.
+  # 32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 32 is now held (32.water-resource-areas.txt), so the
+  #   row no longer dangles. Read whole 2026-11-29 (mil-wl-read): the WRA is a mapped area of Table 32-2
+  #   widths (#L361-L380) that parking, driveways and structures stay out of (#L85, #L112-L114, #L211;
+  #   roads and driveways avoid it, #L398-L402), with hardship relief (#L632-L706) and a map that "does not
+  #   delineate exact boundaries" (#L710). The screen already carves the WRA layers off the lot and asks the
+  #   building, lane and court clear of them (resource_overlays west_linn_wra_*_site, plan_on_carve_checked);
+  #   nothing in the chapter adds a figure off the WRA.
+  # Chapter 32's own rows (mil-wl-read, 2026-11-29).
+  # 32.020.A: the chapter "also applies to all verified, unmapped WRAs" (#L71), and the WRA
+  # Map "is not intended to delineate the exact WRA boundaries" (#L710). Since 2026-11-30
+  # (offmap-hunt) the federal stream map and both wetland inventories are flagged at Table
+  # 32-2's widest fixed width, row C's 200 ft (#L367): quadfit title3_offmap_nhd, _nhd_area,
+  # _nwi, _lwi. A flag, not a carve: the stream is not verified until the city says so.
+  "99.035":
+    outcome: procedure
+    note: >-
+      "The Planning Director may modify the submittal requirements per CDC 99.035"
+      (32.water-resource-areas.txt#L303; the same in 28.river-protection.txt). What a WRA application
+      files.
+  "3.07":
+    outcome: narrows_only
+    note: >-
+      "Metro Code Chapter 3.07 Urban Growth Management Functional Plan -- Exempt uses and conditioned
+      activities. Where construction of a residence was completed before January 1, 2006, the owners or
+      residents shall not be restricted from engaging in any development that was allowed prior to ..."
+      (32.water-resource-areas.txt#L239; the 02/02.040.txt#L43 row is the acronym list). An exemption
+      for an existing house: it can only lift a WRA limit, which the screen keeps.
+  "92.010":
+    outcome: procedure
+    note: >-
+      "A storm detention and treatment plan and narrative statement pursuant to CDC 92.010(E)", and
+      facilities complying with the Public Works drainage standards (32.water-resource-areas.txt#L259,
+      #L357; the same in 28.river-protection.txt). A WRA permit's submittal; no width on the lot.
+  "98":
+    outcome: procedure
+    note: >-
+      "Amendments to the WRA Map may be made in accordance with the provisions of Chapters 98 and 99 CDC"
+      (32.water-resource-areas.txt#L712; the same for the zoning map, 05/05.030.txt#L8). A map
+      amendment process.
   "34": >-
     Accessory Structures, Accessory Dwelling Units, and Accessory Uses, and the twenty-two mentions
     are two sentences. Every zone chapter says "Accessory uses are allowed in this zone as provided by
@@ -683,6 +866,26 @@ crossrefs:
       "A traffic analysis prepared by a qualified professional may be required"; its applicability
       and standards are in CDC 85.170(B)(2) (48.025.txt#L9-L10). A study to file, not ground
       taken.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      The city's Technical Notes for work in the right-of-way, fetched 2026-11-29
+      (pwds.technical-notes.txt#L35-L36), give a driveway approach of 16 ft minimum and 36 ft
+      maximum, the same pair CDC 48.060 states and this file encodes. The Section 5 street
+      requirements PDF the city lists returned 404 (not held). The other mentions are drainage and
+      permeable parking construction (46/46.150.txt#L43, L103), storm facilities
+      (32.water-resource-areas.txt#L357), a street for five or more homes (48/48.030.txt#L48; the
+      pod is four) and the approval criteria for relief from access spacing
+      (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
+  "58.090":
+    outcome: other_path
+    note: >-
+      Willamette Falls Drive Commercial Design District relief cited in the General Commercial zone
+      (19/19.070.txt#L11, L13) and in 38.030's three-foot rule for zones with no side or rear yard
+      (38.yards.txt#L19). GC permits no dwelling but one above a commercial use (quadplex_allowed
+      false in GC), and the residential zones state their own yards.
 code:
   # The CDC gives every residential zone its own chapter, and Code
   # Publishing serves each chapter as one server-rendered HTML page —
@@ -708,6 +911,15 @@ code:
     start: "Table 14: Highway 43 Access Spacing Standards"
     nth: 2
     end: "Access Consolidation through Management"
+    extraction: plain
+    allow_thin: true
+  # FOLLOWUPS 105 round 6 (2026-11-29): the Public Works Design Standards'
+  # Technical Notes for work in the right-of-way. Note 3: "Approach maximum
+  # width is 36', minimum width is 16'" (pwds.technical-notes.txt#L35-L36),
+  # the same pair CDC 48.060 states and this file encodes; nothing new.
+  - id: "pwds.technical-notes"
+    url: https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5931/technical_notes.pdf
+    title: "West Linn Public Works Design Standards - Technical Notes"
     extraction: plain
     allow_thin: true
   - id: "28.river-protection"
@@ -1122,8 +1334,21 @@ defaults:
   # single-family attached by 02.030 (attached units on separate lots, which
   # "may be further defined as a duplex, triplex, or quadplex"), so that path
   # is out; a quadplex on one lot is in.
-  # NOT ENCODED: (h)'s 10-foot strip at a street, and (B)(1)'s 25 percent
-  # landscaped area (FOLLOWUPS 146 round 4 hand-off).
+  # THE STREET STRIP, ENCODED 2026-11-30 (cards-clack-2) as
+  # parking_street_setback_ft below, and mirrored by hand into quadfit's
+  # footprints.yaml west_linn driveway block, which carries it to the site
+  # plan.
+  # (B)(1)'s 25 percent landscaped area is ENCODED below as min_landscaped_pct
+  # (cards-clack 2026-11-30, the FOLLOWUPS 240 card re-read): same heading,
+  # same reach as the five-foot strip -- "Residential uses (non-single-family)"
+  # takes the quadplex on one lot and not the four unit lots.
+  min_landscaped_pct:
+    value: 25
+    unless: [unit_lots]
+    cite: West Linn CDC 54.020(B)(1), residential uses (non-single-family), a minimum of 25 percent of the gross site area including parking, loading and service areas shall be landscaped
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
+    retrieved: '2026-11-05'
+    quote: "or/clackamas/west-linn/54.landscaping.txt#L41"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: West Linn CDC 02.030, a yard is clear only of structures 30 inches or more above the ground; no chapter bars parking from a side yard
@@ -1143,6 +1368,26 @@ defaults:
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
     retrieved: '2026-11-05'
     quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61"
+  # 54.020(B)(3)(h): "A parking, loading, or service area which abuts a
+  # street shall be set back from the right-of-way line by perimeter
+  # landscaping in the form of a landscaped strip at least 10 feet in width"
+  # (L61). (i) widens it to 15 feet "If over 50 percent of the lineal
+  # frontage of the main street or arterial adjacent to the development site
+  # comprises parking lot" (L69), on one frontage. Which street is the "main
+  # street", and how much of its frontage the court takes, are not measured,
+  # so the 15 is charged on every street line (conservative; it can only
+  # cost). Same heading and reach as the five-foot strip above: (B)(3) is
+  # "residential uses (non-single-family)", so not the four unit lots
+  # (02.030). Every West Linn zone's front and street-side setback is 12 ft
+  # or more, so it binds only where a court would stand nearer a street than
+  # the building may.
+  parking_street_setback_ft:
+    value: 15
+    unless: [unit_lots]
+    cite: West Linn CDC 54.020(B)(3)(h) and (i), parking set back from the right-of-way by a landscaped strip at least 10 ft wide, 15 ft where parking lot exceeds half the main street or arterial frontage (the 15 charged everywhere, conservative); (B)(3) reaches residential uses (non-single-family)
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
+    retrieved: '2026-11-05'
+    quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61,L69"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
@@ -1152,6 +1397,12 @@ defaults:
   # 48.025(B)(5), Double-frontage lots: "When a lot or parcel has frontage
   # onto two or more streets, access shall be provided first from the street
   # with the lowest classification."
+  #
+  # A double-frontage (through) lot reads it too (lane through-drive-5,
+  # 2026-11-30): both ends are fronts (Chapter 2, no rear lot line), the drawn
+  # plan says which the drive takes, and a drive off the busier street, or a
+  # street the map does not class, is held (THROUGH_ACCESS_BACK_STREET;
+  # flats.geom.corner.through_drive_held). Ends of one class hold neither.
   corner_access_street:
     value: lowest_class
     cite: West Linn CDC 48.025(B)(5), access first from the street with the lowest classification

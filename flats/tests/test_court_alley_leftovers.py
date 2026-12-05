@@ -233,7 +233,10 @@ def test_an_s5o_envelope_holds_the_court_out_of_green() -> None:
     from flats.score.screen import COURT_GROUND_UNREAD, LotFacts, Triage, screen
     from flats.tests.test_screen import DESIGN, POLICY, fit, rules
 
-    facts = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
+    # Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227;
+    # rel15 pack 2026-11-29): these tests are not about spacing, so the fixture
+    # lot's frontage is read clear of the corner.
+    facts = LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60)
     clear = screen(rules(), facts, DESIGN, fit(), policy=POLICY)
     assert clear.triage is Triage.green
     held = screen(

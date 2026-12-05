@@ -32,7 +32,7 @@ from flats.score import relief, slack
 from flats.score.flags import colour_rules, registry
 from flats.score.paper import front_lot_line_through_rule
 from flats.tests.test_corner import GRESHAM_BEARING, at_gresham
-from flats.tests.test_quadfit_bridge import X0, Y0, pod, row
+from flats.tests.test_quadfit_bridge import X0, Y0, pod, row, wide_streets
 
 pytestmark = pytest.mark.unit
 
@@ -139,8 +139,9 @@ def test_the_rule_is_read_as_the_code_states_it(corpus) -> None:
         "or/multnomah/gresham": "manager",
         "or/clackamas/happy-valley": "owner",
         "or/clackamas/milwaukie": "owner",
+        # 31.060's Front Lot Line definition (FOLLOWUPS 41, 2026-11-30).
+        "or/clackamas/tualatin": "shortest",
         # Silent in the stored code: screened at the worst reading.
-        "or/clackamas/tualatin": None,
         "or/multnomah/fairview": None,
     }
     for layer_id, value in want.items():
@@ -190,7 +191,11 @@ def test_gresham_cuts_both_ends_as_fronts_and_flags_the_guess(corpus, policies) 
     # flag." Each street a front, as Gresham's Rear Lot Line definition and
     # Table 4.0131 note 2 say: LDR-5's 10 ft front at both ends, not the 20
     # ft rear at one end the worse reading took until then.
-    s = screened(corpus, policies, jurisdiction="gresham", zone="LDR-5")
+    # Both street lines measured wide, so Gresham's dedication (pws-gw) takes no
+    # strip and the cut is the yards alone (rel15 pack, 2026-11-29).
+    s = screened(
+        corpus, policies, jurisdiction="gresham", zone="LDR-5", road_widths_json=wide_streets(THROUGH)
+    )
     assert front_lot_line_through_rule(s.rules) == "manager"
     yards = s.envelope.setbacks
     assert yards.rear_ft > yards.front_ft

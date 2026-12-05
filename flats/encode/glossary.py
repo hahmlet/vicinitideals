@@ -101,10 +101,15 @@ ENTRY = re.compile(
 #: its own line, the meaning beneath -- and a rule that only knew a full stop
 #: or a colon read thirty-two of its entries out of 1,812 lines (2026-10-01).
 #: The dash is taken as the separator only after a closing quote, so the
-#: unquoted shape reads exactly as it did before.
+#: unquoted shape reads exactly as it did before -- except an en or em dash
+#: with a space before it. Multnomah County sets "Term – meaning" inline, and
+#: where the meaning opens with a list it puts the term alone: "Building
+#: Height –" over "(a) The vertical distance above a reference datum", and
+#: the county's height definition was in no reading (FOLLOWUPS 232). A
+#: hyphen still needs the quote: "Dead-" is a broken word.
 STACKED = re.compile(
     rf"^(?:{_SECTION}\s+)?" r"[\"“]?(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:(?:,\s|[ ,])(?:[A-Za-z0-9'’/()\-]+)){0,6})"
-    r"[\"”]?(?:\s*[.:]|(?<=[\"”])\s*[–—-])?\s*$"
+    r"[\"”]?(?:\s*[.:]|(?<=[\"”])\s*[–—-]|\s+[–—])?\s*$"
 )
 
 #: The stacked form behind a bullet, which only readable section text makes.
@@ -347,6 +352,10 @@ class Chapter:
     disorder: tuple[Entry, ...]
     #: Lines in the stored document, so thinness can be measured.
     lines: int = 0
+    #: Entries that define a word by sending it to another: "Street – See
+    #: road." Kept apart from ``entries``, which are meanings (FOLLOWUPS 232).
+    #: ``text`` is the term pointed at.
+    pointers: tuple[Entry, ...] = ()
 
     @property
     def orderly(self) -> bool:
@@ -431,6 +440,12 @@ QUALIFIED = re.compile(
 )
 _NUMBERED = re.compile(rf"^{_SECTION}\s")
 
+#: eCode360's section heading, "§ 17.06.290. Lot, corner.", and the codifier's
+#: reference line it prints under every section.
+_SIGNED_HEADING = re.compile(rf"^§\s*{_SECTION}\.\s+(?P<rest>\S.*)$")
+_STATUTORY = re.compile(r"^statutory reference\b", re.I)
+_MEANS = re.compile(r"\bmeans\b")
+
 
 def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]:
     """A QUALIFIED heading at line ``i``, and the last line it used."""
@@ -447,8 +462,45 @@ def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]
     return None, i
 
 
-def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]:
+#: A glossary lettered A., B., C. with the term unquoted: "A. Airport Hazard. Any
+#: structure ..." (Wood Village 410.030). A bare letter needs a quoted term in
+#: :data:`ENTRY` (Fairview's reason), so a run of these is quoted in place --
+#: only where the markers run A, B, C ... unbroken from A, at least three deep,
+#: which is the shape of a list of terms and not of a capitalised sentence --
+#: and only inside a declared ``definitions_at`` span, so a lettered sub-list
+#: inside a whole-code glossary is read as before. Added by the rel15 pack
+#: (2026-11-29) for docs-b1-232's Wood Village 410.030.
+_LETTERED = re.compile(
+    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.\s+(?P<body>\S.*)$"
+)
+
+
+def _quote_lettered(lines: list[str]) -> list[str]:
+    """``lines`` with an unbroken A, B, C ... run of lettered terms quoted."""
+    best: list[tuple[int, re.Match[str]]] = []
+    run: list[tuple[int, re.Match[str]]] = []
+    for i, line in enumerate(lines):
+        m = _LETTERED.match(line.strip())
+        if m is None:
+            continue
+        if m.group("mark") == chr(ord("A") + len(run)):
+            run.append((i, m))
+        elif m.group("mark") == "A":
+            run = [(i, m)]
+        if len(run) > len(best):
+            best = list(run)
+    if len(best) < 3:
+        return lines
+    out = list(lines)
+    for i, m in best:
+        out[i] = f'{m.group("mark")}. "{m.group("term")}". {m.group("body")}'
+    return out
+
+
+def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
     lines = [_PADDED_HYPHEN.sub("-", line) for line in text.splitlines()]
+    if lettered:
+        lines = _quote_lettered(lines)
     out: list[Entry] = []
     spoken_for: set[int] = set()
     for i, raw in enumerate(lines):
@@ -524,21 +576,77 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]
                 )
                 spoken_for.update(range(i + 1, last + 1))
                 continue
-        stacked = _stacked(stripped)
-        if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
-            continue
-        at, raw_body = _below(lines, i)
-        body = _collapse(raw_body)
-        whole = _whole(lines, i + 2, body)
-        if len(whole) < MIN_BODY or NOT_A_DEFINITION.match(body):
+        heading = _SIGNED_HEADING.match(stripped)
+        if heading is not None:
+            # eCode360 prints each defined word as its own section, "§ 17.06.290.
+            # Lot, corner." over a "Statutory Reference:" line and then the
+            # meaning (Gladstone since 2026-11, FOLLOWUPS 218). The term is the
+            # heading's and the body is the line under the reference, or under
+            # the heading where a section prints none. Only with the reference
+            # line or a quoted term and "means" beneath: a chapter heading such
+            # as "§ 19.201. Definitions." over its opening sentence is not an
+            # entry, nor is Cornelius's letter heading "§ 18.195.060. F
+            # definitions." over its first stacked term.
+            head = heading.group("rest")
+            at, raw_body = _below(lines, i)
+            if at >= 0 and _STATUTORY.match(raw_body):
+                at, raw_body = _below(lines, at)
+            elif not (raw_body.startswith(("“", '"')) and _MEANS.search(raw_body)):
+                continue
+            if at < 0:
+                continue
+            stacked = _stacked(head)
+            if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
+                continue
+            body = _collapse(raw_body)
+            whole = _whole(lines, at + 1, body)
+            whole_but_short = False
+        else:
+            head = stripped
+            stacked = _stacked(stripped)
+            if stacked is None or not MIN_TERM <= len(stacked.group("term")) <= MAX_TERM:
+                continue
+            at, raw_body = _below(lines, i)
+            body = _collapse(raw_body)
+            whole = _whole(lines, i + 2, body)
+            # The stacked twin of `_short_but_whole`. eCode360 sets a quoted
+            # term on its own line over its meaning, and Gladstone 17.27.090(25)
+            # is then "“Top of bank”" over "means the same as “bank-full
+            # stage.”" -- 37 characters, under the floor, and dropped on the
+            # 2026-11 re-fetch where the one-line print had kept it. The quotes
+            # on the term, the verb opening the body and the closing stop are
+            # what say the meaning was read to its end.
+            whole_but_short = (
+                stripped.startswith(("“", '"'))
+                and _MEANS.match(body) is not None
+                and whole.rstrip("”\"").endswith(".")
+            )
+        # A term the codifier marked is over its meaning by the codifier's own
+        # say-so, whatever word the meaning opens with. Tigard's '"Lot width" -'
+        # opens "For lots with straight front lot lines, lot width is ..." and
+        # the "for" that marks a standard dropped the city's own definition, so
+        # the word card led with the pointer "Lot Width - See Lot-Related
+        # Definitions" and the measuring point went unread (FOLLOWUPS 232,
+        # 18.30/18.30.020.txt#L542-L543).
+        # A marked "See ..." is still a pointer (Tigard's "Special flood hazard
+        # area" - 'See "Area of special flood hazard" above').
+        marked = bool(_MARKED.search(stripped)) and not body.lower().startswith("see ")
+        if (len(whole) < MIN_BODY and not whole_but_short) or (
+            NOT_A_DEFINITION.match(body) and not marked
+        ):
             continue
         if APPARATUS.match(stacked.group("term")) or APPARATUS.match(body):
             continue
         if _misfiled(stacked.group("term"), body):
             continue
-        if _carries_on(stripped, body):
+        if _carries_on(head, body):
             continue
-        if _stacked(body) or FURNITURE.match(body):
+        if (_stacked(body) and not _MARKED.search(stripped)) or FURNITURE.match(body):
+            # A term the codifier marked (Tigard's '"Building height" -') is
+            # over its body by the codifier's own say-so: "The exterior
+            # vertical measurement of a building." is a sentence with a full
+            # stop, a stacked term's shape, and reading it as the next term
+            # lost Tigard's building height (FOLLOWUPS 232).
             # The line beneath is another term, or the page stamp between two
             # of them. Either way this entry's body is somewhere we did not
             # look, and inventing one from the next heading would put one
@@ -560,6 +668,38 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]
         # again would file one meaning twice under two line numbers.
         if at >= 0:
             spoken_for.add(at)
+    return out
+
+
+#: A pointer's body: "See road." and nothing else.
+_SEE_ONLY = re.compile(r"^[Ss]ee\s+(?P<target>[A-Za-z][A-Za-z ,'\-]{1,60}?)\s*\.?$")
+
+
+def _pointers(text: str, *, layer: str, doc: str, offset: int = 0) -> list[Entry]:
+    """Entries that send a word to another: "Street – See road." (FOLLOWUPS 232).
+
+    The guard that keeps "see" out of a meaning is right -- a pointer is not
+    a definition -- and it threw the word away with it, so a code that
+    defines *street* by sending it to *road* read as silent on street.
+    """
+    out: list[Entry] = []
+    for i, raw in enumerate(text.splitlines()):
+        inline = ENTRY.match(raw.strip())
+        if inline is None or not MIN_TERM <= len(inline.group("term")) <= MAX_TERM:
+            continue
+        see = _SEE_ONLY.match(inline.group("body").strip())
+        if see is None:
+            continue
+        out.append(
+            Entry(
+                layer=layer,
+                doc=doc,
+                line=i + 1 + offset,
+                term=inline.group("term").strip(),
+                text=see.group("target").strip(),
+                shape="pointer",
+            )
+        )
     return out
 
 
@@ -861,7 +1001,7 @@ def read_all(layer: Layer) -> list[Chapter]:
     for doc in declared_all(layer):
         path = stored.get(doc.id)
         if path is not None:
-            out.append(_read_one(layer, doc, path))
+            out.extend(_read_one(layer, doc, path, span) for span in _spans(doc))
             continue
         # A declared chapter cut into section files is read in its sections,
         # so every entry is quoted where a citation of it points. A span is
@@ -870,7 +1010,7 @@ def read_all(layer: Layer) -> list[Chapter]:
         if proof is None:
             continue
         if doc.definitions_at:
-            out.append(_read_one(layer, doc, DOCS / proof.proof))
+            out.extend(_read_one(layer, doc, DOCS / proof.proof, span) for span in _spans(doc))
             continue
         # One chapter, read section by section: the entries are quoted where
         # they stand, and the order and density are asked of the chapter.
@@ -888,31 +1028,108 @@ def read_all(layer: Layer) -> list[Chapter]:
                     entries=entries,
                     disorder=tuple(_disorder(entries)),
                     lines=sum(part.lines for part in parts),
+                    pointers=tuple(p for part in parts for p in part.pointers),
                 )
             )
+    merged = _per_section(layer, stored)
+    absorbed = {d for _, docs in merged for d in docs}
+    return [c for c, _ in merged] + [c for c in out if c.doc not in absorbed]
+
+
+#: A section id and the chapter it is in: "cmc.16.04.380" -> "cmc.16.04".
+_SECTION_ID = re.compile(r"^(?P<chapter>(?:[a-z]{2,7}\.)?\d+\.\d+)\.\d+[A-Z]?$")
+
+
+def _per_section(
+    layer: Layer, stored: dict[str, Path]
+) -> list[tuple[Chapter, frozenset[str]]]:
+    """A definitions chapter the store holds one section per document.
+
+    Canby's codifier serves every section of Chapter 16.04 as its own page,
+    so the store holds ``cmc.16.04.380`` (Lot width), ``cmc.16.04.230``
+    (Height of building) and about 140 more, each a document of its own.
+    Only one of their titles says "interpretation", so the glossary was that
+    one section: 1 entry, and every Canby word card read "silent" over a
+    chapter of definitions (FOLLOWUPS 232). A declared section whose chapter
+    is held this way stands for the chapter, and every sibling is read.
+    """
+    out: list[tuple[Chapter, frozenset[str]]] = []
+    seen: set[str] = set()
+    for doc in declared_all(layer):
+        m = _SECTION_ID.match(doc.id)
+        if m is None or m.group("chapter") in seen:
+            continue
+        chapter = m.group("chapter")
+        siblings = [
+            d
+            for d in layer.code
+            if (s := _SECTION_ID.match(d.id)) is not None
+            and s.group("chapter") == chapter
+            and d.id in stored
+        ]
+        if len(siblings) < 2:
+            continue
+        seen.add(chapter)
+        parts = [_read_one(layer, d, stored[d.id]) for d in siblings]
+        entries = tuple(e for part in parts for e in part.entries)
+        if not entries:
+            continue
+        whole = Chapter(
+            layer=layer.layer,
+            doc=f"{layer.layer}/{chapter}",
+            entries=entries,
+            disorder=tuple(_disorder(entries)),
+            lines=sum(part.lines for part in parts),
+            pointers=tuple(p for part in parts for p in part.pointers),
+        )
+        # Siblings that are one glossary read in alphabetical order, one term
+        # per section. Canby's parking chapter 16.10 also holds a declared
+        # "Definitions" section (16.10.020), and its siblings read as
+        # "General requirements", "Parking lots and access" and table rows,
+        # five of 28 out of order: that chapter is not a glossary, and its
+        # declared section stands alone as before (FOLLOWUPS 232, 2026-11-29).
+        if not whole.orderly:
+            continue
+        # The declared section was read on its own above; it is now part of
+        # its chapter, and one chapter is reported, not two.
+        out.append((whole, frozenset(part.doc for part in parts)))
     return out
 
 
-def _read_one(layer: Layer, doc: CodeDocument, path: Path) -> Chapter:
+def _spans(doc: CodeDocument) -> tuple[tuple[int, int] | None, ...]:
+    """Each glossary a document declares, or the whole document (None)."""
+    return doc.definition_spans or (None,)
+
+
+def _read_one(
+    layer: Layer, doc: CodeDocument, path: Path, span: tuple[int, int] | None = None
+) -> Chapter:
     name = path.relative_to(DOCS).as_posix()
     text = path.read_text(encoding="utf-8", errors="replace")
     offset = 0
-    if doc.definitions_at:
+    if span is None and doc.definitions_at:
+        span = doc.definition_spans[0]
+    if span is not None:
         # The glossary is a chapter of a larger document, so the scan is
         # bounded and every entry's line number is still the line in the file
         # a reviewer will open. An offset rather than a re-fetch: the same
         # sentence under two document ids would be the same rule with two
         # citations, and the drift check would then have two answers.
-        first, last = _span(doc.definitions_at)
+        first, last = span
         text = "\n".join(text.splitlines()[first - 1 : last])
         offset = first - 1
-    entries = _entries(text, layer=layer.layer, doc=name, offset=offset)
+    entries = _entries(text, layer=layer.layer, doc=name, offset=offset, lettered=bool(doc.definitions_at))
+    # A list the codifier sorted by kind is not asked for an alphabet: King
+    # City's 16.24.030 runs residential, then commercial, then community uses
+    # (FOLLOWUPS 232). The span is a reader's declaration that it was read.
+    by_kind = span is not None and span in doc.spans_by_category
     return Chapter(
         layer=layer.layer,
         doc=name,
         entries=tuple(entries),
-        disorder=tuple(_disorder(entries)),
+        disorder=() if by_kind else tuple(_disorder(entries)),
         lines=len(text.splitlines()),
+        pointers=tuple(_pointers(text, layer=layer.layer, doc=name, offset=offset)),
     )
 
 

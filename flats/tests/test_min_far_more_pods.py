@@ -16,6 +16,9 @@ from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_MIN_FAR, LotFacts, Triage  # noqa: E402
 from flats.tests.test_screen import DESIGN, NO_RELIEF, POLICY, run, rules  # noqa: E402
 
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): the fixture lots in this file are read clear of the corner.
+
 pytestmark = pytest.mark.unit
 
 FLOOR_SQFT = DESIGN.ground_sqft * DESIGN.stories
@@ -23,7 +26,7 @@ FOOTPRINT_SQFT = DESIGN.footprint.width_ft * DESIGN.footprint.depth_ft
 
 
 def _general(buildable_sqft: float | None, *, lot_sqft: float = 9_000):
-    lot = LotFacts(
+    lot = LotFacts(driveway_spacing="clear", 
         lot_sqft=lot_sqft,
         frontage_ft=100,
         lot_width_ft=100,
@@ -213,7 +216,7 @@ def test_a_part_overlay_strip_narrower_than_a_pod_is_yellow_when_a_straddling_po
 
 
 def test_a_pod_meeting_min_far_keeps_the_existing_green_result() -> None:
-    lot = LotFacts(lot_sqft=8_000, frontage_ft=100, lot_width_ft=100)
+    lot = LotFacts(driveway_spacing="clear", lot_sqft=8_000, frontage_ft=100, lot_width_ft=100)
 
     result = run(rules(min_far=0.5), lot=lot, relief=NO_RELIEF)
 

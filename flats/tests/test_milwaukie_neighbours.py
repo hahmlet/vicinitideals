@@ -111,3 +111,26 @@ def test_a_dmu_lot_reads_its_shared_lines_and_is_held_on_the_street(corpus) -> N
     assert ACROSS not in s.lot.observed
     assert fact_code(ACROSS) in {f.code for f in s.signed.flags}
     assert fact_code(ABUTS) not in {f.code for f in s.signed.flags}
+
+
+def test_nmu_and_smu_street_setbacks_take_the_residential_edge(corpus) -> None:
+    # MMC 19.303.4.C.2.a: no minimum street setback "except for residential
+    # street edges per Subsection 19.303.5", which reaches "development that
+    # occurs adjacent to or abutting residential zone" in every commercial
+    # mixed-use zone: 15 ft (FOLLOWUPS 201 footnote hunt, 2026-11-29). NMU
+    # had held 0, against its 10 ft maximum, and could certify a lot beside
+    # R-MD the code does not.
+    rules = RuleSet(corpus)
+    quote = "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+    text = ProvenanceStore().quote(quote)
+    assert "adjacent to or abutting residential zone" in text
+    assert "A minimum setback of 15 ft shall apply." in text
+    for zone, base in (("NMU", 0), ("SMU", 10)):
+        assert rules.resolve(MIL, zone).values["setback_front_ft"].value == base
+        assert rules.resolve(MIL, zone, {ABUTS}).values["setback_front_ft"].value == 15
+    for field in ("setback_front_ft", "setback_street_side_ft"):
+        held = corpus[MIL].zones["NMU"].values[field]
+        assert held.qualified_by == ACROSS, field
+        assert held.qualified_quote == quote
+        assert rules.resolve(MIL, "NMU", {ABUTS}).values[field].value == 15
+    assert ACROSS in rules.resolve(MIL, "NMU").unencoded

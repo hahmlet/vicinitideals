@@ -43,6 +43,10 @@ SUB_DISTRICT_BLOCKS = {2, 3, 15, 16, 17, 18, 19, 20, 22, 23}
 
 def test_every_drawn_condition_is_a_registered_condition() -> None:
     assert DRAWN_CONDITIONS == (
+        # Beaverton Downtown's Future Connections blocks and S4 corners,
+        # Figures 70.20.05.3.1 and 70.20.05.4.2 (cards-wash, 2026-11-30).
+        "beaverton_downtown_connections_unmeasured",
+        "beaverton_downtown_corner_enhancement",
         # Beaverton's Significant Groves, the city's own 2009 inventory polygons (FOLLOWUPS 204).
         "beaverton_significant_grove",
         # Bethany ASC 1 and 1A, Map 5 of the Bethany Community Plan (FOLLOWUPS 130).
@@ -55,11 +59,20 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "clackamas_historic_landmark",
         # East Hillsboro's Reedville and TV Highway R-5 lots, Hillsboro's standards laid over (FOLLOWUPS 138).
         "east_hillsboro_city_standards",
+        # Valley View Airport's safety and compatibility overlay, EMC 16.54,
+        # built from 16.08.010's definitions (FOLLOWUPS 204, 2026-11-30).
+        "estacada_airport_overlay",
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),
         # the complement of its shading (FOLLOWUPS 52, 2026-11-08).
         "fairview_outside_storefront_district",
+        # The Fuller Road Station Community, ZDO Map 1005-1's Station Area Boundary
+        # (FOLLOWUPS 229, clack-dedicate-229, 2026-11-29).
+        "fuller_road_station_community",
         "gladstone_parking_exception_area",
         "gladstone_town_center",
+        # Happy Valley's PVNC and Carver Riverfront Center overlays, Figures
+        # 16.36.020-1 and 16.37.020-1 (FOLLOWUPS 232, 2026-11-29).
+        "happy_valley_center_overlay",
         # South Hillsboro's Town and Village Center Core Areas, Figure 12.65.930-A
         # (FOLLOWUPS 147, 2026-11-04).
         "hillsboro_center_core",
@@ -107,7 +120,13 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # The South Hillsboro Plan District, 12.65.020.A, for 12.65.710's side and
         # rear windows (FOLLOWUPS 187, 2026-11-11).
         "south_hillsboro_plan_district",
+        # Sunnyside Village Resource Protection Areas, Map 10-SV-1 (ZDO 1002.09;
+        # FOLLOWUPS 229, 2026-11-29).
+        "sunnyside_village_resource_protection",
         "tigard_bridgeport_village",
+        # Troutdale Airport's TDC 1.030 surfaces over the FAA runway and 3DEP ground
+        # (FOLLOWUPS 232, 2026-11-29).
+        "troutdale_airport_surface",
         "troutdale_cfec_parking_area",
         "troutdale_town_center",
         # Raleigh Hills - Garden Home and Bull Mountain, Maps 5.1 and 8.1
@@ -115,6 +134,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "washington_local_street_connectivity",
         "washington_plan_review",
         "washington_plan_rule_unmeasured",
+        # The TSP Special Area Street Overlay, 501-8.1 E outside TO districts
+        # (FOLLOWUPS 222, 2026-11-30).
+        "washington_special_area_street",
         # Witch Hazel Village South, Figure 12.68.020-A, for 12.68.520.E's
         # PUD-only parking court (FOLLOWUPS 222, 2026-11-28).
         "whvs_plan_district",

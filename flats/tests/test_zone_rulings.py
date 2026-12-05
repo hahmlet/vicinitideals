@@ -116,6 +116,27 @@ def test_a_pocket_names_the_zone_it_screens_under_in_the_other_layer(tmp_path: P
     assert rulings["NSA"].zone == POCKET_ZONE_FROM_MAP and rulings["NSA"].pocket_code("NSA") is None
 
 
+def test_a_map_pocket_may_carry_a_reading_of_its_lots_by_hand(tmp_path: Path) -> None:
+    """``lots`` / ``lots_read`` (FOLLOWUPS 8(b)): TLIDs keep their inner blanks
+    and lose trailing ones, and :meth:`ZoneRuling.read_by_hand` looks a lot up
+    the same way."""
+    block = f"""zone_rulings:
+  County:
+    outcome: pocket
+    of: or/clackamas/_unincorporated
+    zone: map
+    note: >-
+      {NOTE}
+    lots_read: >-
+      {NOTE}
+    lots:
+      "31E12A 01900  ": FU10
+"""
+    ruling = load_rules(_corpus(tmp_path, block, R5), strict=True)["or/clackamas/somewhere"].zone_rulings["County"]
+    assert ruling.lots == {"31E12A 01900": "FU10"} and ruling.lots_read
+    assert ruling.read_by_hand("31E12A 01900 ") == "FU10" and ruling.read_by_hand("31E12A01900") is None
+
+
 @pytest.mark.parametrize(
     "block, complaint",
     [
@@ -128,6 +149,11 @@ def test_a_pocket_names_the_zone_it_screens_under_in_the_other_layer(tmp_path: P
         ("zone_rulings:\n  QQ: just a string\n", "an outcome, a note"),
         ("zone_rulings:\n  QQ:\n    outcome: to_read\n    zone: R5\n    note: " + NOTE + "\n", "only a pocket names the zone"),
         ("zone_rulings:\n  QQ:\n    outcome: pocket\n    of: or/x\n    zone: ''\n    note: " + NOTE + "\n", "only a pocket names the zone"),
+        # A by-hand reading of lots (FOLLOWUPS 8(b)): only for a `zone: map`
+        # pocket, a TLID -> district mapping, and never without the map named.
+        ("zone_rulings:\n  QQ:\n    outcome: pocket\n    of: or/x\n    lots: {A1: R5}\n    lots_read: " + NOTE + "\n    note: " + NOTE + "\n", "read by hand only"),
+        ("zone_rulings:\n  QQ:\n    outcome: pocket\n    of: or/x\n    zone: map\n    lots: {A1: R5}\n    note: " + NOTE + "\n", "lots_read names the map"),
+        ("zone_rulings:\n  QQ:\n    outcome: pocket\n    of: or/x\n    zone: map\n    lots: [A1]\n    lots_read: " + NOTE + "\n    note: " + NOTE + "\n", "maps a TLID"),
     ],
 )
 def test_a_ruling_that_does_not_hold_together_is_refused(tmp_path: Path, block: str, complaint: str) -> None:

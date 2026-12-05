@@ -301,3 +301,44 @@ notes:
       that row carries no marker in any of the three zones -- it reads a
       bare N. They reach it only because a declared note's region is the
       whole table it names
+
+  # --- 235.430, Table 235-4: Town Center street and path types -------------
+  #
+  # Stored 2026-11-29 (FOLLOWUPS 232). The table is a street cross-section:
+  # right-of-way, pavement, lane, parking-lane and sidewalk widths for streets
+  # the city builds or a developer dedicates. None of its four notes names a
+  # lot, a setback or a building, so none of them can move a number the
+  # screen tests on a lot; the right-of-way widths themselves are a
+  # dedication question, which is the road-dedication lane's, not a note's.
+  - quote: "or/multnomah/wood-village/235.430.txt#L80"
+    digest: "4cf2c48aa4b0"
+    state: dismissed
+    reason: >-
+      Defines the table's "target speed" column as a target rather than a
+      design speed, by reference to a CNU/ITE manual. A street design term;
+      it states no lot or building standard.
+
+  - quote: "or/multnomah/wood-village/235.430.txt#L82"
+    digest: "385ebcf6780e"
+    state: dismissed
+    reason: >-
+      Lets the Town Center Main Street's on-street parking lane be parallel,
+      diagonal or both. On-street parking is in the street, not on the lot;
+      it states no lot or building standard.
+
+  - quote: "or/multnomah/wood-village/235.430.txt#L84"
+    digest: "908e73ef185a"
+    state: dismissed
+    reason: >-
+      Lets Universal and Service Streets carry no on-street parking, parallel,
+      diagonal or both. On-street parking is in the street, not on the lot;
+      it states no lot or building standard.
+
+  - quote: "or/multnomah/wood-village/235.430.txt#L86"
+    digest: "8999eccf548f"
+    state: dismissed
+    reason: >-
+      Where a multi-use path must link Town Center Main Street to NE Park
+      Lane, the Universal Street standards may be substituted along it. A
+      choice between two street cross-sections; it states no lot or building
+      standard.

@@ -8,7 +8,7 @@
   }
  },
  "source": {
-  "quote": "or/clackamas/gladstone/17.48/17.48.010.txt#L5,L7,L9,L13",
+  "quote": "or/clackamas/gladstone/17.48/17.48.010.txt#L7-L9,L11-L13,L15-L17,L23-L25",
   "says": "These exception areas are identified on the Gladstone Parking Mandate Exception Map and are measured using a straight line.",
   "inputs": {
    "town_center": "or/clackamas/gladstone/town-center.geojson (Ordinance 1539 map, traced 2026-10-29)"

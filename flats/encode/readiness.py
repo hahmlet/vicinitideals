@@ -242,6 +242,8 @@ def _printed(value: object) -> object:
         if getattr(value, "spaces_total", None) is not None
         else value.acres
         if getattr(value, "acres", None) is not None
+        else value.metres
+        if getattr(value, "metres", None) is not None
         else value.acres_per_dwelling
         if getattr(value, "acres_per_dwelling", None) is not None
         # A standard measured off the building is checked against the ratio
@@ -321,6 +323,12 @@ def _printed_variant(variant: object) -> object:
         # Table 1 prints 3, and "four times" it, never 12.
         else round(variant.value / variant.times, 3)
         if getattr(variant, "times", None) and isinstance(variant.value, (int, float))
+        # A ceiling stated as a margin over a minimum is checked against the
+        # margin, which is what its own sentence prints: TDC 4.690 prints
+        # "one (1)" and prints the totals it comes to nowhere. The minimum
+        # gets its own row, against the chapter that prints it.
+        else variant.spaces_over_minimum
+        if getattr(variant, "spaces_over_minimum", None) is not None
         else variant.spaces_total
         if getattr(variant, "spaces_total", None) is not None
         # A height in stories, as on a base value: checked against the count
@@ -397,6 +405,16 @@ def _rows(
                 f"{name} [{'+'.join(sorted(variant.when))}] <{variant.measured_on}>",
                 variant.measured_on_quote,
                 None,
+                False,
+            )
+        if getattr(variant, "minimum_spaces", None) is not None:
+            # The other half of a ceiling over a minimum, printed in the
+            # chapter `via` names (TDC 9.010 Table 1), so checked there.
+            yield (
+                where,
+                f"{name} [{'+'.join(sorted(variant.when))}] [minimum]",
+                variant.prov.via,
+                variant.minimum_spaces,
                 False,
             )
         if getattr(variant, "story_ft_quote", None):

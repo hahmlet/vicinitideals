@@ -1,0 +1,461 @@
+Table 8-2: Access Spacing Standards for City Street Facilities**
+Street Facility
+
+Maximum Access
+Spacing
+Minimum Access
+Spacing with Full
+Access
+Minimum Access
+Spacing with Limited
+Access*
+Major Arterial - 1,000 feet 500 feet
+Minor Arterial - 600 feet 300 feet
+Collector - 400 feet 200 feet
+Neighborhood 530 feet - -
+Local 530 feet - -
+Note:  Intersection and driveway spacing is measured parallel to the edge of the roadway, from the nearest
+edge of pavement of the first access to the nearest edge of pavement of the second access.
+* Limited Access – Vehicles are restricted to right-in/right-out turn movements.  In some cases, left-in turn
+movements may be permitted.
+** Special access spacing standards may be established in Corridor Management Plans and master plans.
+
+Access management is not easy to implement and often requires long institutional memory of the
+impacts of short access spacing – increased collisions, reduced capacity, poor sight distance and
+greater pedestrian exposure to vehicle conflicts.  The most common opposition response to
+access control is that “there are driveways all over the place at closer spacing than mine – just
+look out there”.
+These statements are commonly made without historical reference.  Many of the pre-existing
+driveways that do not meet access spacing requirements were constructed when traffic volumes
+were substantially lower, and no access spacing criteria were mandated. With higher and higher
+traffic volume in the future, the need for access control on all arterial and collector roadways is
+critical – the outcome of not managing access properly is additional wider roadways which have
+much greater impact than access control.
+
+4 Sunrise Project, I-205 to Rock Creek Junction, Final Environmental Impact Statement, Figure PA-5, December 2010.
+5 Metro Regional Transportation Plan, 2014.
+
+Happy Valley Transportation System Plan
+Chapter 8. Motor Vehicle Plan
+Page 8-8
+March 2023
+
+Traffic Calming Designs and Devices
+Happy Valley has traffic management elements in place, such as speed humps, on streets within
+the study area.  The city will consider additional traffic calming measures and work with the
+community to find the traffic calming solution that best meets their needs and maintains roadway
+function.  Table 8-3 lists common traffic management applications and suggests which devices
+may be supported by the Clackamas County Fire District.  Traffic management projects will
+include coordination with emergency agency staff to assure public safety.
+Table 8-3: Traffic Management Measures by Roadway Functional Classification
+Traffic Calming Measure
+Roadway Classification
+Arterial Collector Neighborhood/
+Local Street
+Curb Extensions Not Supported Supported*
+Traffic calming
+measures are
+acceptable on lesser
+emergency response
+routes that have
+connectivity (more than
+two accesses) and are
+accepted by the City of
+Happy Valley.
+Raised Medians Supported Supported
+Pavement Texture Not Supported Supported
+Speed Hump Not Supported Not Supported
+Roundabout Supported** Supported
+Raised Crosswalk Not Supported Not Supported
+Speed Cushion
+(provides emergency pass-through
+with no vertical deflection)
+Not Supported Not Supported
+Choker6 Not Supported Not Supported
+On-Street Parking Not Supported Not Supported
+Traffic Circle Not Supported Not Supported
+Diverter (with emergency vehicle
+pass through) Not Supported Not Supported
+*  Only supported on roadways with on-street parking.
+** In special cases to be determined by City staff.
+Note: It is desirable to have all traffic calming measures meet Clackamas County Fire District guidelines
+including minimum street width, emergency vehicle turning radius, and accessibility/connectivity.
+Connectivity Improvements
+Local Street Connectivity
+Much of the local street network in Happy Valley is built but is not well connected.  Multiple
+access opportunities for entering or exiting neighborhoods are limited. There are a number of
+locations where neighborhood traffic is funneled onto one single street.  This type of street
+network results in out-of-direction travel for motorists and an imbalance of traffic volumes that
+may impact residential frontage.  The outcome can result in the need for wider roads, traffic
+signals and turn lanes (which can negatively impact traffic flow).  By providing connectivity
+between neighborhoods, out-of-direction travel and vehicle miles traveled (VMT) can be reduced,
+accessibility between various travel modes can be enhanced and traffic levels can be balanced out
+between various streets.  Additionally, public safety response time is reduced.
+
+6 Chokers are not supported when they do not shadow parking.  If parking is shadowed, see curb extensions.
+
+Happy Valley Transportation System Plan
+Chapter 8. Motor Vehicle Plan
+Page 8-9
+March 2023
+
+Some of these local connections can contribute with other street improvements to mitigate
+capacity deficiencies by better dispersing traffic.  Several roadway connections will be needed
+within neighborhood areas to reduce out of direction travel for vehicles, pedestrians and
+bicyclists. This is most important in the areas where a significant amount of new development is
+possible.
+Figure 8-2 shows the proposed Local Street Connectivity Plan for Happy Valley.  In most cases, the
+connector alignments are not specific and are aimed at reducing potential neighborhood traffic
+impacts by better balancing traffic flows on local neighborhood routes. The arrows shown in the
+figure represent potential connections and the general direction for the placement of the
+connection.  In each case, the specific alignments and design will be better determined upon
+development review.
+The criteria used for providing local connections are based on the Metro RTP requirements for
+new residential or mixed-use developments.
+• Every 330 feet, a grid for pedestrians and bicycles
+• Every 530 feet, a grid for automobiles
+To protect existing neighborhoods from potential traffic impacts of extending stub end streets,
+connector roadways will incorporate neighborhood traffic management into their design and
+construction.  All stub streets will have signs indicating the potential for future connectivity.
+Additionally, new development that constructs new streets, or street extensions, must provide a
+proposed street plan that:
+• Provides full street connections with spacing of no more than 530 feet between
+connections except where prevented by barriers
+• Provides bike and pedestrian access ways in lieu of streets with spacing of no more
+than 330 feet except where prevented by barriers
+• Limits use of cul-de-sacs and other closed-end streets to situations where barriers
+prevent full street connections
+• Includes no cul-de-sacs and other close-end streets longer than 200 feet or having no
+more than 10 dwelling units
+• Includes street cross-sections demonstrating dimensions of ROW improvements, with
+streets designed for posted or expected speed limits
+The arrows shown on Figure 8-2 indicate priority for local and neighborhood connections only.
+Other stub end streets in the road network may become cul-de-sacs, extended cul-de-sacs or
+provide collector or arterial connections.  Pedestrian connections from the end of any stub end
+street that results in a cul-de-sac will be considered mandatory as future development occurs.
+The goal would continue to be improved city connectivity for all modes of transportation.
+Topography and environmental conditions limit the level of connectivity in several areas of Happy
+Valley.  The area north and south of Sunnyside Road between 152nd Avenue and Rock Creek and
+the Scouter Mountain area between 145th Avenue and 162nd Avenue are recognized as being
+particularly challenging and may require exceptional treatment to avoid overloading of narrow
+local streets.
+
+Happy Valley Transportation System Plan
+Chapter 8. Motor Vehicle Plan
+Page 8-10
+March 2023
+
+The local street networks that are created adjacent to arterial street corridors, such as 172nd
+Avenue, are particularly important.  They reduce reliance on the arterials for local trips and
+provide a street system that parallels those arterials. The city and community have carefully
+planned East Happy Valley and the 172nd Avenue-190th Drive corridors. These plans integrate land
+use and transportation planning.  Their success will depend, in part, on the development of a
+connected local street network in areas adjacent to the corridor. The ideal situation is that there
+is a continuous and connected local street system that parallels 172nd Avenue and 190th Drive for
+the length of the corridor.
+Functional Classification
+The functional classification of roadways was developed following detailed review of the existing
+Happy Valley TSP, Clackamas County TSP, the Rock Creek Comprehensive Plan, the East Happy
+Valley Comprehensive Plan, the 172nd Avenue-190th Drive Corridor Management Plan, the Happy
+Valley Town Center Plan, Rock Creek Employment Infrastructure Plan and Pleasant Valley North
+Carver Comprehensive Plan. A proposed roadway system has been developed within the planned
+growth areas of the TSP study area.  The functional classification of these roadways is shown in
+Figure 8-3.
+The criteria used to assess functional classification have two components: the extent of
+connectivity and the frequency of the facility type. Maps can be used to determine regional,
+city/district and neighborhood connections. The frequency or need for facilities of certain
+classifications is not routine or easy to package into a single criterion. While planning textbooks
+call for arterial spacing of a mile, collector spacing of a quarter to a half-mile, and neighborhood
+connections at an eighth to a sixteenth of a mile, this does not form the only basis for defining
+functional classification.
+Changes in land use, environmental issues or barriers, topographic constraints, and demand for
+facilities can change the frequency for routes of certain functional classifications. While spacing
+standards can be a guide, they must consider other features and potential long term uses in the
+area (some areas would not experience significant changes in demand, where others will).  It is
+acceptable for the city to re-classify street functional designations to have different naming
+conventions than the RTP street functional classifications, however, the general intent and
+purpose of the facility, whatever the name, will be consistent with regional, state and federal
+guidelines.
+
+W
+ILLIAM
+SE
+OTTY RD
+SE 132ND AVE
+SE SAGER RD
+SE BAXTER RD
+170TH AVE
+HEMRICH RD
+TROGE RD
+VOGEL   RD
+§¨¦
+205
+SE     92ND AVE
+I-205 FW
+Y
+SE  STEVENS  RD
+SE      122ND
+SUMMERS L N
+HWY 212
+ARMSTRONG CIR
+SE TILLSTROM RD
+MONTEREY
+AVE
+SE TONG RD
+HW
+Y    224
+SE FOSTER        RD
+ROCK  CREEK   BLVD
+SE 162ND   AVE
+SE    147TH AVE
+CAUSEY AVE
+SUNNYBR OOK BLVD
+SE MATHER RD
+M ISTY
+DR
+SCHUM
+ACHER
+BOB
+RD
+Johnson CreekBlvd
+CROSSROADS AVE
+Clatsop
+Butte
+Riverside Park
+Glenwood Park
+Altamont
+Park
+Eastridge Park
+Village Green
+Park
+Rebstock
+Park
+Summerfield
+Park
+Butler Creek Neighbor
+Mount
+Talbert
+Nature
+Park
+Eagle Landing
+Golf Course
+Hidden Falls
+Nature Park
+Scouters Mtn
+Nature Park
+Leach
+Botanical
+Garden
+Sah-hah-lee
+Golf Course
+Lincoln
+Memorial
+Park
+Willamette
+National
+Cemetery
+Gethsemani Cem.
+Happy Valley
+Nature Park
+SE 169TH AVE
+Springwater Rd
+SE 187TH AVE
+SE 172ND AVE
+SE 190TH DR
+SE 145TH AVE
+SE CLATSOP ST
+SE 82ND DR
+SE MATHER RD
+SE IDLEMAN RD
+SE 152ND DR
+SE 152ND AVE
+SE 97TH AVE
+SE 142ND AVE
+SE 162ND AVE
+SE KING RD
+SE RIDGECREST RD
+SE 132ND AVE
+SE 129TH AVE
+SE 112TH AVE
+SE HUBBARD RD
+SE 130TH AVESE 102ND AVE
+SE SUNNYSIDE RD
+212
+224
+MT SCOTT BLVD SE FOSTER
+RD
+SE MT SCOTT
+BLVD
+SE HAGEN RD
+SE 162ND AVE
+SE MONNER RD
+SE VALLEY VIEW
+ TER
+SE MOU NTAIN
+GA
+TE
+RD
+SE CHELDELIN RD
+July 2020
+0 0.2 0.4 0.6 0.80.1
+miles
+City Limits
+Parks / Open Space
+LEGEND
+[
+City of Happy Valley
+TRANSPORTATION SYSTEM PLAN
+Local Street Connectivity 8-2
+FIGURE
+Source: City of Happy Valley, DKS, and RLIS
+Local/Neighborhood
+Street Connection
+Tax Lots
+
+W
+ILLIAM
+SE
+OTTY RD
+SE 132ND AVE
+SE SAGER RD
+SE BAXTER RD
+170TH AVE
+HEMRICH RD
+TROGE RD
+VOGEL   RD
+§¨¦
+205
+SE     92ND AVE
+I-205 FWY
+SE  STEVENS  RD
+SE      122ND
+SUMMERS LN
+HWY 212
+ARMSTRONG CIR
+SE TILLSTROM RD
+MONTEREY    AVE
+SE TONG RD
+HWY    224
+SE FOSTER        RD
+ROCK  CREEK   BLVD
+SE 162ND   AVE
+SE    147TH AVE
+CAUSEY AVE
+SUNNYBROOK BLVD
+SE MATHER RD
+MISTY
+DR
+SCHUMACHER
+BOB
+RD
+Johnson Creek Blvd
+CROSSROADS AVE
+Mt Scott
+ Nature Park
+WOODED HTS DR
+SE FOSTER RD
+SE SUNNYSIDE RD
+Clatsop
+Butte
+Riverside Park
+Glenwood Park
+Altamont
+Park
+Eastridge Park
+Village Green
+Park
+Rebstock
+Park
+Summerfield
+Park
+Butler Creek Neighborhood Park
+Mount
+Talbert
+Nature
+Park
+Eagle Landing
+Golf Course
+Hidden Falls
+Nature Park
+Scouters Mtn
+Nature Park
+Leach
+Botanical
+Garden
+Sah-hah-lee
+Golf Course
+Lincoln
+Memorial
+Park
+Willamette
+National
+Cemetery
+Gethsemani Cem.
+Happy Valley
+Nature Park
+SE 169TH AVE
+Springwater Rd
+SE 187TH AVE
+BORGES RD
+SCOUTERS MTN RD
+REMOVED
+SE 172ND AVE
+SE 190TH DR
+SE 145TH AVE
+SE CLATSOP ST
+SE 82ND DR
+SE MATHER RD
+SE IDLEMAN RD
+SE 152ND DR
+SE 152ND AVE
+SE 97TH AVE
+SE 142ND AVE
+SE 162ND AVE
+SE KING RD
+SE RIDGECREST RD
+SE 132ND AVE
+SE 129TH AVE
+SE 112TH AVE
+SE HUBBARD RD
+SE 130TH AVE
+SE 102ND AVE
+SE SUNNYSIDE RD
+212
+224
+MT SCOTT BLVD SE FOSTER RD
+SE MT SCOTT BLVD
+SE HAGEN RD
+SE 162ND AVE
+SE MONNER RD
+SE VALLEY VIEW TER
+SE MOUNTAIN GATE RD
+SE CHELDELIN RD
+Feb 2023
+0 0.2 0.4 0.6 0.80.1
+miles
+City Limits
+!!
+Parks / Open Space
+[
+City of Happy Valley
+TRANSPORTATION SYSTEM PLAN
+Functional Classification 8-3
+FIGURE
+Source: City of Happy Valley, DKS, and RLIS
+LEGEND
+Existing Streets
+Major Arterial
+Expressway
+Minor Arterial
+Collector
+Functional ClassificationPlanned Streets
+Neighborhood
+LocalN/A
+School Land
+
+Happy Valley Transportation System Plan
+Chapter 8. Motor Vehicle Plan
+Page 8-13
+March 2023
+
+Transportation Management Areas

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import pathlib
 
 import pytest
 import shapely
@@ -33,6 +34,7 @@ from flats.ingest.quadfit import (
     dedicated,
     envelope_for,
     lot_from_row,
+    observed_widening,
     road_standin,
     screen_lot,
 )
@@ -49,6 +51,8 @@ MILWAUKIE = "or/clackamas/milwaukie"
 TIGARD = "or/washington/tigard"
 HILLSBORO = "or/washington/hillsboro"
 WEST_LINN = "or/clackamas/west-linn"
+CLACKAMAS = "or/clackamas/_unincorporated"
+GRESHAM = "or/multnomah/gresham"
 # A lot in unincorporated Washington County near Bull Mountain.
 X0, Y0 = 7_620_000.0, 650_000.0
 FRONT = [X0, Y0, X0 + 50, Y0, "F"]
@@ -93,6 +97,20 @@ def row(half: float | None, washington: str | None, public: bool = True, names=N
         "lot_wkb": shapely.to_wkb(shapely.box(X0, Y0, X0 + 50, Y0 + 100)),
         "road_widths_json": json.dumps([road(half, public, names, got)]),
     }
+
+
+def quiet_local_roads(edges: list, half_ft: float = 45.0) -> str:
+    """``road_widths_json`` for a fixture lot whose every street line ("F")
+    is a public street Metro and OpenStreetMap both call local, ``half_ft``
+    from its centre line: Gladstone's and Sandy's class read
+    (``street_row_clackamas_city`` rank 0, lane dedicate-sandy-glad
+    5f324345e), on a street already as wide as any row their TSPs print, so
+    nothing is dedicated. For tests not about the dedication."""
+    return json.dumps([
+        [*dedication.key(*e[:4]), half_ft, True, None, {"street_row_clackamas_city": 0}]
+        for e in edges
+        if e[4] == "F"
+    ])
 
 
 class _TableOnly:
@@ -818,8 +836,10 @@ def test_hillsboro_unread_street_takes_the_deepest(rules) -> None:
 
 
 def test_hillsboro_lists_all_thirty_eight_rows(rules) -> None:
+    # 38 printed rows; the Padgett row is held on the three streets it may
+    # name (FOLLOWUPS 205 item 5, 2026-11-29), so 40.
     table = rules.resolve(HILLSBORO, "R-10").get(dedication.NAMED_FIELD)
-    assert len(table) == 38
+    assert len(table) == 40
     assert sorted({ft for _, ft in table}) == [27, 30, 35, 37, 49, 61]
     # Every row's street reads as a street name: nothing of its stretch is
     # left in the name (a nested bracket would leave some).
@@ -830,7 +850,7 @@ def test_hillsboro_lists_all_thirty_eight_rows(rules) -> None:
 def test_every_hillsboro_zone_holds_the_widening_table(rules, layers) -> None:
     for zone in layers[HILLSBORO].zones:
         rule = dedication.rule_of(rules.resolve(HILLSBORO, zone))
-        assert rule is not None and len(rule.named) == 38, zone
+        assert rule is not None and len(rule.named) == 40, zone
 
 
 def test_a_bentley_street_lot_is_measured_from_the_future_right_of_way(rules) -> None:
@@ -1399,7 +1419,13 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         )
 
     stating = {lid for lid, layer in layers.items() if states(layer)}
-    assert stating == {WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN}
+    # + unincorporated Multnomah's urban MR-4 and LR zones, 2026-11-29 (FOLLOWUPS 232).
+    assert stating == {
+        WASHCO, SHERWOOD, KING_CITY, OREGON_CITY, MILWAUKIE, TIGARD, HILLSBORO, WEST_LINN, CLACKAMAS,
+        MULTCO, GRESHAM, "or/clackamas/wilsonville",
+        # + Gladstone and Sandy, 2026-11-30 (lane dedicate-sandy-glad).
+        "or/clackamas/gladstone", "or/clackamas/sandy",
+    }
     reached = set(stating)
     for lid, layer in layers.items():
         for ruling in layer.zone_rulings.values():
@@ -1415,6 +1441,140 @@ def test_every_class_by_names_a_map_with_buckets() -> None:
         assert key in CLASS_MAPS, by
         assert key in dedication.BUCKETS, by
         assert key in dedication.READS, by
+
+
+# --- Clackamas County, ZDO 1007 (FOLLOWUPS 229) ---------------------------
+
+CLACK_DOCS = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "_unincorporated"
+
+
+def _clack_line(doc: str, n: int) -> str:
+    return " ".join(CLACK_DOCS.joinpath(f"{doc}.txt").read_text(encoding="utf-8").splitlines()[n - 1].split())
+
+
+def test_the_clackamas_widths_are_the_stored_ones() -> None:
+    """Each width the county layer holds as text is on the stored line it
+    cites (the three Figure 5-1 widths are pictures, held ``drawn``)."""
+    assert "quadplexes" in _clack_line("zdo.1007", 5) and "Roadway Standards" in _clack_line("zdo.1007", 5)
+    assert _clack_line("roadway.225", 49) == (
+        "Std R/W = Dedicate half street right-of-way per Section 225.5.a and 225.5.b"
+    )
+    assert _clack_line("roadway.c110", 39) == "URBAN 54 32 2 16 BOlH SIDES 5 5"
+    assert _clack_line("roadway.c110", 46) == "URBAN COMMERCIAL 60 32 2 16 BOlH SIDES 5 7"
+    assert _clack_line("roadway.c130", 44).startswith("UBRAN 54 36 2 6 12 0 W ADD' L R/W")
+    assert _clack_line("comp.10.sv1", 25) == "61' -63'"
+    assert _clack_line("comp.10.crc3", 33).startswith("154 , 158' ROW WITH UTILITY EASEMENTS")
+    assert _clack_line("comp.10.crc8", 26) == "96'"
+    assert _clack_line("comp.10.crc9", 25) == "74'"
+    assert "82 '" in _clack_line("comp.10.crc10", 26)
+    assert "Battin Road" in _clack_line("comp.10.crc10", 35)
+
+
+def test_the_clackamas_rule_holds_half_of_each_printed_width(rules) -> None:
+    rule = dedication.rule_of(rules.resolve(CLACKAMAS, "R10"))
+    assert rule is not None and rule.class_by == "clackamas_county"
+    assert dict(rule.classes) == {"local": 27.0, "collector": 52.5, "minor_arterial": 61.0, "major_arterial": 53.0}
+    assert dict(rule.named) == {"SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0}
+    assert rule.unstated == ("132ND AVE",)
+    # An unread name and 132nd Avenue take the deepest; an unread class on a
+    # street whose name is read, the widest class row.
+    assert rule.deepest() == 79.0
+    assert rule.required(None, _clack("local")) == 79.0
+    assert rule.required(["OAK ST"], _clack(None)) == 61.0
+
+
+def test_the_clackamas_map_is_the_spacing_map_read_for_the_dedication() -> None:
+    from flats.geom import driveway_spacing as ds
+
+    spec = CLASS_MAPS["street_row_clackamas"]
+    assert spec.dataset == "street_class_clackamas" and not spec.access
+    assert dict(spec.rank) == dict(ds.SPACING_MAPS["street_class_clackamas"].rank)
+    # C110 is the Local/Connector sheet.
+    assert dedication.BUCKETS["street_row_clackamas"] == {
+        0: "local", 1: "local", 2: "collector", 3: "minor_arterial", 4: "major_arterial",
+    }
+    assert dedication.CLASS_BY_MAP["clackamas_county"] == "street_row_clackamas"
+    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley")
+    # Its streets keep Metro's whole file, so county lots far from Milwaukie
+    # (and the Milwaukie R-MD pocket lots) are measured.
+    assert dedication.STREETS_FROM[CLACKAMAS] == "street_row_clackamas" and spec.unlisted is not None
+    # Happy Valley's retained VR57 lot takes the county's answer (a pocket).
+    assert dedication.STREETS_FROM["or/clackamas/happy-valley"] == "street_row_clackamas"
+
+
+def _clack(cls: str | None) -> dict[str, str | None]:
+    return {"street_row_clackamas": cls}
+
+
+@pytest.mark.parametrize(
+    "zone, cls, name, half, due",
+    [
+        ("R10", "local", "SE OAK ST", 25.0, 2.0),
+        ("R10", "local", "SE OAK ST", 27.0, 0.0),
+        ("R7", "collector", "SE KING RD", 30.0, 22.5),
+        ("R7", "minor_arterial", "SE KING RD", 40.0, 21.0),
+        ("R7", "major_arterial", "SE HARMONY RD", 40.0, 13.0),
+        # A class the map does not read takes the widest class row (a minor
+        # arterial's 122 ft); a street whose name is read is not one of the
+        # named ones, whose rows are deeper.
+        ("R10", None, "SE OAK ST", 30.0, 31.0),
+        # By name: Fuller Road is LOCAL on the county map in stretches.
+        ("R10", "local", "SE FULLER RD", 25.0, 23.0),
+        ("R10", "major_arterial", "SE SUNNYSIDE RD", 50.0, 29.0),
+        ("R10", "collector", "SE 132ND AVE", 30.0, 49.0),
+        # Sunnyside Village: every village street to Figure 10-SV-1.
+        ("VR57", "local", "SE VILLAGE DR", 25.0, 6.5),
+        ("VR45", "local", "SE VILLAGE DR", 25.0, 6.5),
+        ("VA", "local", "SE VILLAGE DR", 25.0, 6.5),
+        # Commercial districts: C110's URBAN COMMERCIAL row.
+        ("RCC", "local", "SE OAK ST", 25.0, 5.0),
+        ("C3", "local", "SE OAK ST", 25.0, 5.0),
+        # The Fuller Road Station Community: Type "D", 82 ft.
+        ("SCMU", "local", "SE OAK ST", 25.0, 16.0),
+        # A residential district's collector is not widened by zone.
+        ("VR57", "collector", "SE OAK ST", 30.0, 22.5),
+    ],
+)
+def test_a_clackamas_lot_gives_up_its_half_street(rules, zone, cls, name, half, due) -> None:
+    assert strip(rules, CLACKAMAS, zone, half, names=[dedication.street_key(name)], classes=_clack(cls)) == (
+        pytest.approx(due)
+    )
+
+
+def test_a_clackamas_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
+    assert strip(rules, CLACKAMAS, "R10", None, names=["OAK ST"], classes=_clack("local")) == 27.0
+    assert dedication.applies(CLACKAMAS)
+
+
+def test_a_cc_lot_inside_the_fuller_road_station_community_takes_type_d(rules) -> None:
+    """ZDO Map 1005-1's Station Area Boundary, traced (``drawn: true``): a CC
+    lot inside it builds its local streets to Figure 10-CRC-10's Type "D",
+    82 ft; outside, C110's URBAN COMMERCIAL 60 ft."""
+    outside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC"))
+    inside = dedication.rule_of(rules.resolve(CLACKAMAS, "CC", ("fuller_road_station_community",)))
+    assert outside is not None and dict(outside.classes)["local"] == 30.0
+    assert inside is not None and dict(inside.classes)["local"] == 41.0
+    assert "82 '" in _clack_line("comp.10.crc10", 26)
+    area = json.loads(
+        (pathlib.Path(__file__).resolve().parents[1] / "config" / "areas" / "or" / "clackamas" / "_unincorporated"
+         / "fuller-road-station-community.geojson").read_text(encoding="utf-8")
+    )
+    assert area["source"]["drawn"] is True
+    assert area["crs"]["properties"]["name"].endswith("2913")
+
+
+def test_132nd_south_of_sunnyside_is_barred_by_its_collector_row() -> None:
+    """Comprehensive Plan 10.MM.4.1 bans new residential driveways on 132nd
+    Avenue south of Sunnyside Road. The county inventory classes that whole
+    stretch COLLECTOR, a class the spacing entry bars, so a lot fronting only
+    it is blocked (YELLOW with the access flag)."""
+    from flats.geom import driveway_spacing as ds
+
+    assert _clack_line("comp.10.sc-streets", 3).startswith("10.MM.4.1 No new residential driveway accesses")
+    assert _clack_line("comp.10.sc-streets", 4) == "Avenue south of Sunnyside Road."
+    entry = ds.load_rules()[CLACKAMAS]
+    assert entry.classes["COLLECTOR"] == "collector" and "collector" in entry.frontage
+    assert ds.chain_answer(400.0, [], "collector", entry) == ds.BLOCKED
 
 
 # --- the lot area the strip takes (FOLLOWUPS 77) ---------------------------
@@ -1608,7 +1768,12 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 54 -> 58 on 2026-11-28 (rel12, FOLLOWUPS 205 item 5): Hillsboro's four
     # rows printed with a quadrant but no readable stretch (NW Brogden St, SE
     # Elm St, SE Maple Ct, NE Birchwood Ln) are read for their quadrant.
-    assert len(got) == 58
+    # 58 -> 60 on 2026-11-29 (FOLLOWUPS 205 item 5): the Padgett row held on
+    # NW 10th Ave (Padgett to Donelson) and NW Donelson St.
+    # 60 -> 61 on 2026-11-30 (cards-wash, coordinator call
+    # 2026-11-30-north-bethany-springville-53ft): North Bethany's
+    # NW Springville Road row, read for its compass word.
+    assert len(got) == 61
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
@@ -1865,15 +2030,19 @@ def test_printed_direction_reads_the_rows_compass_word() -> None:
 def test_a_ne_tenth_avenue_line_is_off_the_se_tenth_rows(rules) -> None:
     """The six false reds of FOLLOWUPS 205 item 5: NE 10th Ave lots charged
     SE 10th's 61 ft."""
-    streets = (SE_TENTH, NE_TENTH, MAIN, WALNUT, OAK)
-    names = ("SE 10TH AVE", "NE 10TH AVE", "E MAIN ST", "SE WALNUT ST", "SE OAK ST")
-    got_names, on = _hillsboro_readings([HX + 30, HY + 1500, HX + 30, HY + 1550, "F"], streets, names)
+    # NW 10th Ave runs about 7,000 ft west of NE 10th (the Padgett row's
+    # NW 10th stretch, held since 2026-11-29): a NE line is off it too.
+    nw_tenth = LineString([(HX - 7000, HY + 3000), (HX - 7000, HY + 6000)])
+    streets = (SE_TENTH, NE_TENTH, MAIN, WALNUT, OAK, nw_tenth)
+    names = ("SE 10TH AVE", "NE 10TH AVE", "E MAIN ST", "SE WALNUT ST", "SE OAK ST", "NW 10TH AVE")
+    labels = (*TENTH_ROWS, NW_TENTH_ROW)
+    got_names, on = _hillsboro_readings([HX + 30, HY + 1500, HX + 30, HY + 1550, "F"], streets, names, labels=labels)
     assert got_names == ["10TH AVE"]
-    assert on == {label: False for label in TENTH_ROWS}
+    assert on == {label: False for label in labels}
     rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
     assert rule.required(["10TH AVE"], {}, on) == 0
     # The SE 10th line itself keeps its row (its stretch read as before).
-    _, on_se = _hillsboro_readings([HX + 30, HY - 3000, HX + 30, HY - 2950, "F"], streets, names)
+    _, on_se = _hillsboro_readings([HX + 30, HY - 3000, HX + 30, HY - 2950, "F"], streets, names, labels=labels)
     assert on_se[TENTH_ROWS[1]] is not False
     assert rule.required(["10TH AVE"], {}, on_se) >= 49
 
@@ -1903,6 +2072,51 @@ def test_a_ne_line_beside_an_unprefixed_street_holds_the_row() -> None:
     names = ("SE 10TH AVE", "NE 10TH AVE", "10TH AVE")
     _, on = _hillsboro_readings([HX - 20, HY + 1500, HX - 20, HY + 1550, "F"], streets, names)
     assert all(v is not False for v in on.values())
+
+
+# --- the Padgett row (FOLLOWUPS 205 item 5, 2026-11-29) ---------------------
+#
+# "NW Padgett Rd (NW 10th Ave and NW Donelson St) 27" (12.50.130.txt#L161).
+# Padgett meets NW 10th Ave and never NW Donelson St, so the bracket is no
+# stretch of Padgett; it may name the streets the row also covers. Held on
+# all three: NW 10th Ave from Padgett to Donelson, and NW Donelson St.
+
+PADGETT_ROW = "NW Padgett Rd (NW 10th Ave and NW Donelson St)"
+NW_TENTH_ROW = "NW 10th Ave (NW Padgett Rd to NW Donelson St)"
+
+
+def test_the_padgett_row_is_held_on_nw_tenth_and_donelson(rules) -> None:
+    rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
+    labels = dict(zip(rule.labels, (ft for _, ft in rule.named), strict=False))
+    assert labels[PADGETT_ROW] == labels[NW_TENTH_ROW] == labels["NW Donelson St"] == 27
+    assert dedication.stretch_of(NW_TENTH_ROW) == dedication.Stretch("10TH AVE", "between", ("PADGETT RD", "DONELSON ST"))
+    assert NW_TENTH_ROW in rule.stretch_labels() and "NW Donelson St" in rule.stretch_labels()
+    # Read off its stretch (and off SE 10th's quadrant), a NW 10th line owes nothing.
+    off = {label: False for label in rule.stretch_labels() if dedication.street_key(label) == "10TH AVE"}
+    assert rule.required(["10TH AVE"], {}, off) == 0
+    on = {**off, NW_TENTH_ROW: True}
+    assert rule.required(["10TH AVE"], {}, on) == 27
+    assert rule.required(["DONELSON ST"], {}, {}) == 27
+
+
+def test_a_nw_tenth_line_between_padgett_and_donelson_holds_the_row(rules) -> None:
+    """879 NW 10th Ave (1N336BA00800): on NW 10th between Padgett and
+    Donelson, freed of SE 10th's rows by its quadrant, held by this one."""
+    nw_tenth = LineString([(HX, HY - 3000), (HX, HY + 3000)])
+    padgett = LineString([(HX - 1500, HY + 1000), (HX, HY + 1000)])
+    donelson = LineString([(HX, HY - 1000), (HX + 1500, HY - 1000)])
+    se_tenth = LineString([(HX + 7000, HY - 9000), (HX + 7000, HY - 5000)])
+    streets = (nw_tenth, padgett, donelson, se_tenth)
+    names = ("NW 10TH AVE", "NW PADGETT RD", "NW DONELSON ST", "SE 10TH AVE")
+    labels = (*TENTH_ROWS, NW_TENTH_ROW)
+    _, on = _hillsboro_readings([HX - 30, HY, HX - 30, HY + 100, "F"], streets, names, labels=labels)
+    assert on[NW_TENTH_ROW] is True
+    assert all(on[label] is False for label in TENTH_ROWS)
+    rule = dedication.rule_of(rules.resolve(HILLSBORO, "R-10"))
+    assert rule.required(["10TH AVE"], {}, on) == 27
+    # South of Donelson the line is off this row too.
+    _, south = _hillsboro_readings([HX - 30, HY - 2500, HX - 30, HY - 2400, "F"], streets, names, labels=labels)
+    assert south[NW_TENTH_ROW] is False
 # --- West Linn CDC 38.030 C (FOLLOWUPS 222) --------------------------------
 
 
@@ -1927,3 +2141,397 @@ def test_west_linn_strip_narrows_the_envelope(rules) -> None:
     narrow = envelope_for(lot_from_row(row(15.0, None)), rules.resolve(WEST_LINN, "R-4.5"))
     assert narrow.sqft < wide.sqft
     assert dedication.applies(WEST_LINN)
+
+
+# --- unincorporated Multnomah (MCC 39.4910(F), 39.4782(E); FOLLOWUPS 232) ----
+
+MULTCO = "or/multnomah/_unincorporated"
+MULTCO_MAP = "street_class_multco"
+URBAN = ("MR4", "LR5", "LR7", "LR10")
+
+
+@pytest.mark.parametrize("zone", URBAN)
+def test_multnomah_holds_the_manuals_maximum_widths_in_metres(rules, layers, zone) -> None:
+    """DCM Tables 2.2.1, 2.2.2 and 2.2.4 draw each urban class's right-of-way
+    in metres; the file keeps the printed maximum and the loader makes the
+    feet (1 m = 1 / 0.3048 ft). Read off the page, so each is ``drawn``."""
+    printed = {
+        "principal_arterial": 35.1,
+        "major_arterial": 35.1,
+        "minor_arterial": 32.1,
+        "major_collector": 29.7,
+        "neighborhood_collector": 21.9,
+        "local": 20.7,
+    }
+    got = rules.resolve(MULTCO, zone)
+    values = layers[MULTCO].zones[zone].values
+    for cls, metres in printed.items():
+        name = dedication.CLASS_FIELDS[cls]
+        assert values[name].metres == metres, (zone, cls)
+        assert got.get(name) == pytest.approx(metres / 0.3048, abs=0.001), (zone, cls)
+        assert values[name].prov.drawn and values[name].prov.read_by, (zone, cls)
+    assert got.get(dedication.WIDTH_FIELD) is True
+    assert got.get(dedication.CLASS_BY_FIELD) == "multnomah_county"
+
+
+def test_multnomah_takes_half_the_maximum_by_the_county_class(rules) -> None:
+    def at(bucket):
+        return strip(rules, MULTCO, "LR7", 0.0, classes={MULTCO_MAP: bucket})
+
+    half = {
+        "local": 20.7,
+        "neighborhood_collector": 21.9,
+        "major_collector": 29.7,
+        "minor_arterial": 32.1,
+        "major_arterial": 35.1,
+        "principal_arterial": 35.1,
+    }
+    for bucket, metres in half.items():
+        assert at(bucket) == pytest.approx(metres / 0.3048 / 2, abs=0.001), bucket
+    # A road the county map does not class (a city or state road, a rural
+    # class) takes the deepest.
+    assert at(None) == pytest.approx(35.1 / 0.3048 / 2, abs=0.001)
+
+
+def test_a_multnomah_road_at_its_width_gives_up_nothing(rules) -> None:
+    assert strip(rules, MULTCO, "MR4", 34.0, classes={MULTCO_MAP: "local"}) == 0.0
+    assert strip(rules, MULTCO, "MR4", 30.0, classes={MULTCO_MAP: "local"}) == pytest.approx(20.7 / 0.3048 / 2 - 30.0, abs=0.001)
+
+
+def test_the_county_pockets_and_rural_zones_take_no_widening(rules) -> None:
+    lot = lot_from_row(row(20.0, None, classes={MULTCO_MAP: "local"}))
+    for zone in ("R5", "R7", "R10", "R20", "EFU", "RR"):
+        assert dedicated(lot.edges, rules.resolve(MULTCO, zone)) is lot.edges, zone
+
+
+def test_the_county_map_ranks_the_urban_classes_and_not_the_rural_ones() -> None:
+    from flats.geom.street_class import class_rank
+
+    spec = CLASS_MAPS[MULTCO_MAP]
+    assert not spec.access
+    buckets = dedication.BUCKETS[MULTCO_MAP]
+    assert {c: buckets[class_rank(c, spec)] for c in ("UL", "NC", "MaC", "MiA", "MaA", "PA")} == {
+        "UL": "local",
+        "NC": "neighborhood_collector",
+        "MaC": "major_collector",
+        "MiA": "minor_arterial",
+        "MaA": "major_arterial",
+        "PA": "principal_arterial",
+    }
+    for rural in ("RA", "RC", "RL", ""):
+        assert class_rank(rural, spec) is None, rural
+    assert dedication.applies(MULTCO)
+    assert dedication.CLASS_BY_MAP["multnomah_county"] == MULTCO_MAP
+
+
+@pytest.mark.parametrize(
+    ("half", "bucket", "layer", "answer"),
+    [
+        (20.0, "local", MULTCO, {"multco_street_widening_unmeasured": False}),
+        (None, "local", MULTCO, {}),
+        (20.0, None, MULTCO, {}),
+        (None, None, MULTCO, {}),
+        (20.0, "local", WASHCO, {}),
+    ],
+    ids=["measured-and-classed", "no-right-of-way", "no-class", "neither", "other-layer"],
+)
+def test_the_widening_hold_lifts_only_where_every_street_line_is_read(half, bucket, layer, answer) -> None:
+    lot = lot_from_row(row(half, None, classes={MULTCO_MAP: bucket}))
+    assert observed_widening(layer, lot.edges) == answer
+
+
+def test_a_private_road_asks_no_widening_and_a_lot_without_streets_stays_held() -> None:
+    lot = lot_from_row(row(None, None, public=False, classes={MULTCO_MAP: None}))
+    assert observed_widening(MULTCO, lot.edges) == {}
+    assert observed_widening(MULTCO, None) == {}
+
+
+def test_a_county_lot_carries_the_answer_into_the_screen() -> None:
+    read = lot_from_row({**row(20.0, None, classes={MULTCO_MAP: "local"}), "jurisdiction": "multnomah_unincorporated"})
+    assert read.observed.get("multco_street_widening_unmeasured") is False
+    blind = lot_from_row({**row(None, None, classes={MULTCO_MAP: "local"}), "jurisdiction": "multnomah_unincorporated"})
+    assert "multco_street_widening_unmeasured" not in blind.observed
+
+
+# --- Gresham: GDC A5.401/A5.409 dedicate to the Table A5.501 width by class
+# (lane pws-gw, 2026-11-29).
+
+GRESHAM_ROW = "street_row_gresham"
+
+
+def _gresham_rule(rules, zone: str = "CMU"):
+    return dedication.rule_of(rules.resolve(GRESHAM, zone))
+
+
+@pytest.mark.parametrize(
+    ("cls", "half"),
+    [
+        # The city map says only "Local", so a local line takes the widest local
+        # row the table prints (Local Transitional, 64 ft), not the last one read.
+        ("local", 32.0),
+        ("minor_collector", 30.0),
+        ("standard_collector", 30.0),
+        ("major_collector", 37.0),
+        ("minor_arterial", 37.0),
+        ("standard_arterial", 48.0),
+        ("major_arterial", 52.0),
+        (None, 52.0),
+    ],
+)
+def test_gresham_takes_its_class_row(rules, cls, half) -> None:
+    assert _gresham_rule(rules).floor_for({GRESHAM_ROW: cls}, "CMU", ("CMU",)) == half
+
+
+def test_gresham_a_street_off_every_map_takes_the_widest(rules) -> None:
+    assert _gresham_rule(rules).floor_for({}, "CMU", ("CMU",)) == 52.0
+
+
+def test_gresham_every_zone_holds_the_class_rows(rules, layers) -> None:
+    for zone in layers[GRESHAM].zones:
+        rule = dedication.rule_of(rules.resolve(GRESHAM, zone))
+        assert rule is not None and rule.class_by == "gresham", zone
+        assert rule.floor == 52.0 and rule.deepest() == 52.0, zone
+        assert sorted(rule.floor_rows.values()) == [30.0, 30.0, 32.0, 37.0, 37.0, 48.0, 52.0], zone
+
+
+def test_a_class_two_rows_read_into_takes_the_wider() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.EVERY_STREET_WIDTH_FIELD: 104,
+            dedication.CLASS_BY_FIELD: "gresham",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [
+                ["Local Transitional", 64], ["Local Commercial", 56], ["Minor Access Street", 32],
+            ],
+        }
+    )
+    assert rule.floor_rows == {(GRESHAM_ROW, "local"): 32.0}
+
+
+def test_gresham_row_map_is_dedication_only() -> None:
+    spec = CLASS_MAPS[GRESHAM_ROW]
+    assert spec.access is False and spec.unlisted == 0
+    assert spec.dataset == "street_class_gresham"
+
+
+# --- Wilsonville 4.177(.02)C.1 to the TSP Chapter 3 drawn widths, and C.3's
+# arterial special setback (lane pws-gw, coordinator 2026-11-29).
+
+WILSONVILLE = "or/clackamas/wilsonville"
+WILSONVILLE_ROW = "street_row_wilsonville"
+
+
+@pytest.mark.parametrize(
+    ("cls", "half"),
+    [
+        # The widest each class's drawings print, halved: Figure 3-6's 107,
+        # Stafford Road's 82, Figure 3-8's 93, Frog Pond's 66.
+        ("major_arterial", 53.5),
+        ("minor_arterial", 41.0),
+        ("collector", 46.5),
+        ("local", 33.0),
+        # A line the city map does not read (no class, or a state, county or
+        # private road it is kept from) takes the widest.
+        (None, 53.5),
+    ],
+)
+def test_wilsonville_takes_its_class_row(rules, cls, half) -> None:
+    rule = dedication.rule_of(rules.resolve(WILSONVILLE, "R"))
+    assert rule.class_by == "wilsonville"
+    assert rule.floor_for({WILSONVILLE_ROW: cls}) == half
+    assert rule.required(None, {WILSONVILLE_ROW: cls}) == half
+
+
+def test_wilsonville_every_zone_holds_the_rows_and_the_arterial_setback(rules, layers) -> None:
+    for zone in layers[WILSONVILLE].zones:
+        rule = dedication.rule_of(rules.resolve(WILSONVILLE, zone))
+        assert rule is not None and rule.class_by == "wilsonville", zone
+        assert rule.deepest() == 53.5, zone
+        assert (rule.arterial_centre, rule.arterial_row) == (55.0, 25.0), zone
+
+
+def test_wilsonville_rows_are_drawn_and_cite_page_and_figure(layers) -> None:
+    defaults = layers[WILSONVILLE].defaults
+    for field in (dedication.EVERY_STREET_WIDTH_FIELD, dedication.EVERY_STREET_BY_CLASS_FIELD):
+        prov = defaults[field].prov
+        assert prov.drawn and prov.read_by and prov.read_on, field
+        assert "PDF page" in prov.cite and "Figure" in prov.cite, field
+        assert "web.archive.org" in prov.url, field
+
+
+def test_the_arterial_setback_is_the_least_yard_behind_the_new_line() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.CLASS_BY_FIELD: "wilsonville",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [["Major Arterial", 107], ["Local Street", 66]],
+            dedication.ARTERIAL_CENTRE_FIELD: 55,
+            dedication.ARTERIAL_ROW_FIELD: 25,
+        }
+    )
+    # 25 ft behind a line 53.5 ft out beats 55 from the centre line.
+    assert rule.yard_floor({WILSONVILLE_ROW: "major_arterial"}, 53.5) == 25.0
+    # A line only 20 ft out owes 35 to reach 55 from the centre line.
+    assert rule.yard_floor({WILSONVILLE_ROW: "minor_arterial"}, 20.0) == 35.0
+    # No arterial, no special setback; an unread class takes it.
+    assert rule.yard_floor({WILSONVILLE_ROW: "local"}, 33.0) == 0.0
+    assert rule.yard_floor({WILSONVILLE_ROW: "collector"}, 33.0) == 0.0
+    assert rule.yard_floor({WILSONVILLE_ROW: None}, 53.5) == 25.0
+    # A code without it states none.
+    bare = dedication.rule_of({dedication.EVERY_STREET_WIDTH_FIELD: 50})
+    assert bare.yard_floor({}, 0.0) == 0.0
+
+
+def test_wilsonville_an_arterial_line_keeps_the_building_25_ft_behind_the_strip(rules) -> None:
+    res = rules.resolve(WILSONVILLE, "R")
+
+    def front(cls, half=20.0):
+        lot = lot_from_row(row(half, None, classes={WILSONVILLE_ROW: cls}))
+        (got,) = [e for e in dedicated(lot.edges, res).edges if e.cls is EdgeClass.front]
+        return got
+
+    arterial = front("major_arterial")
+    assert arterial.dedication_ft == pytest.approx(33.5)  # 53.5 - 20
+    assert arterial.yard_floor_ft == pytest.approx(25.0)
+    local = front("local")
+    assert local.dedication_ft == pytest.approx(13.0)  # 33 - 20
+    assert local.yard_floor_ft == 0.0
+    # The envelope takes the larger of the zone's yard and the floor, then the strip.
+    lot = lot_from_row(row(20.0, None, classes={WILSONVILLE_ROW: "major_arterial"}))
+    setbacks = envelope_for(lot, res).setbacks
+    assert setbacks.for_edge(arterial) == pytest.approx(max(setbacks.front_ft, 25.0) + 33.5)
+    assert setbacks.for_edge(local) == pytest.approx(setbacks.front_ft + 13.0)
+
+
+def test_wilsonville_row_map_is_the_citys_own_streets() -> None:
+    spec = CLASS_MAPS[WILSONVILLE_ROW]
+    assert spec.access is False and spec.dataset == "street_class_wilsonville"
+    assert spec.keep == {"Jurisdiction": frozenset({"COW"})}
+    assert dedication.applies(WILSONVILLE)
+
+
+# --- Gladstone GMC 17.50.040 and Sandy SDC 17.84.50 F.7.f, the TSP's width by
+# class, read off quiet streets only (lane dedicate-sandy-glad, 2026-11-30).
+
+GLADSTONE = "or/clackamas/gladstone"
+SANDY = "or/clackamas/sandy"
+CITY_ROW = "street_row_clackamas_city"
+_DOCS = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas"
+
+
+def _doc_line(path: str, n: int) -> str:
+    return " ".join(_DOCS.joinpath(path).read_text(encoding="utf-8").splitlines()[n - 1].split())
+
+
+def test_the_gladstone_and_sandy_widths_are_the_stored_ones() -> None:
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 22) == "Arterial 46-76 feet; 46-88 feet in Commercial Zones"
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 23) == "Collector 46-74 feet; 46-90 feet in Commercial Zones"
+    assert _doc_line("gladstone/tsp.2017.cross-sections.txt", 24) == "Local 34-64 feet"
+    assert "Table 16" in _doc_line("gladstone/17.50.circulation.txt", 219)
+    assert "additional right-of-way" in _doc_line("gladstone/17.50.circulation.txt", 263)
+    assert "GMC Chapter 17.50" in _doc_line("gladstone/amended/ord1545.txt", 231)
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 42).startswith("MINOR ARTERIAL – STANDARD 86 ")
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 44).startswith("COLLECTOR – STANDARD 82 ")
+    assert _doc_line("sandy/tsp.2023.cross-sections.txt", 46).startswith("LOCAL 54 ")
+    assert "Table 4" in _doc_line("sandy/17.84/17.84.50.txt", 366)
+    assert "dedications shall be required" in _doc_line("sandy/17.84/17.84.90.txt", 34)
+
+
+def _city(cls: str | None) -> dict[str, str | None]:
+    return {CITY_ROW: cls}
+
+
+@pytest.mark.parametrize(
+    "layer, zone, cls, half, due",
+    [
+        # Gladstone's Local at the bottom of its range, 34 ft (Steph
+        # 2026-11-30): a 50 ft street gives up nothing, a 30 ft one 2 ft.
+        (GLADSTONE, "R7.2", "local", 25.0, 0.0),
+        (GLADSTONE, "R5", "local", 15.0, 2.0),
+        (GLADSTONE, "MR", "local", 17.0, 0.0),
+        # Any line the screen cannot class takes the widest: 76, or 90 in
+        # the Commercial Zones.
+        (GLADSTONE, "R7.2", None, 25.0, 13.0),
+        (GLADSTONE, "C2", None, 25.0, 20.0),
+        (GLADSTONE, "C2", "local", 15.0, 2.0),
+        # Sandy's LOCAL 54: a 50 ft street gives up 2 ft; unread, 86.
+        (SANDY, "R-1", "local", 25.0, 2.0),
+        (SANDY, "R-2", "local", 27.0, 0.0),
+        (SANDY, "R-3", None, 25.0, 18.0),
+    ],
+)
+def test_a_gladstone_or_sandy_lot_gives_up_its_strip(rules, layer, zone, cls, half, due) -> None:
+    assert dedication.applies(layer)
+    assert strip(rules, layer, zone, half, classes=_city(cls)) == pytest.approx(due)
+
+
+def test_a_gladstone_or_sandy_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
+    assert strip(rules, GLADSTONE, "R7.2", None, classes=_city("local")) == 17.0
+    assert strip(rules, SANDY, "R-1", None, classes=_city("local")) == 27.0
+
+
+def test_gladstone_and_sandy_every_zone_reads_the_city_rows(rules, layers) -> None:
+    for layer, by, deepest in ((GLADSTONE, "gladstone", 38.0), (SANDY, "sandy", 43.0)):
+        for zone in layers[layer].zones:
+            rule = dedication.rule_of(rules.resolve(layer, zone))
+            assert rule is not None and rule.class_by == by, (layer, zone)
+            if layer == GLADSTONE and zone in ("C1", "C2", "C3"):
+                assert rule.deepest() == 45.0, zone
+            else:
+                assert rule.deepest() == deepest, (layer, zone)
+
+
+def test_the_city_row_map_ranks_only_a_quiet_street() -> None:
+    spec = CLASS_MAPS[CITY_ROW]
+    assert spec.dataset == "street_class_clackamas" and not spec.access
+    # Every county road it draws is unread; an undrawn street ranks local
+    # only where Metro and OpenStreetMap agree.
+    assert dict(spec.rank) == {} and spec.unlisted == 0 and spec.unlisted_osm
+    assert dedication.BUCKETS[CITY_ROW] == {0: "local"}
+    assert dedication.READS[CITY_ROW] == (GLADSTONE, SANDY)
+    assert dedication.STREETS_FROM[GLADSTONE] == CITY_ROW == dedication.STREETS_FROM[SANDY]
+    assert dedication.CLASS_BY_MAP["gladstone"] == CITY_ROW == dedication.CLASS_BY_MAP["sandy"]
+    for layer in (GLADSTONE, SANDY):
+        held = dedication.widths_unread(layer)
+        assert held is not None and held[0] == CITY_ROW
+
+
+def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> None:
+    """Steph 2026-11-30 (2026-11-30-gladstone-narrowest-width): a read class
+    takes the bottom of its Table 16 range; an unread one keeps the widest."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-gladstone-narrowest-width"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "gladstone"}
+    assert "Steph 2026-11-30" in ruling["source"]
+    assert "lesser standards than the maximum" in _doc_line("gladstone/tsp.2017.cross-sections.txt", 11)
+    for zone in ("R7.2", "R5", "MR", "C1", "C2", "C3"):
+        rule = dedication.rule_of(rules.resolve(GLADSTONE, zone))
+        assert rule.floor_for(_city("local")) == 17.0, zone
+        assert dict(rule.floor_rows) == {
+            (CITY_ROW, "arterial"): 23.0, (CITY_ROW, "collector"): 23.0, (CITY_ROW, "local"): 17.0,
+        }, zone
+        assert rule.floor_for(_city(None)) == (45.0 if zone.startswith("C") else 38.0), zone
+
+
+def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
+    """Steph 2026-11-30 (2026-11-30-estacada-shared-drive-easement): the four
+    lots' drive may be an easement across them, so it sets no yard; the code
+    lets a private road be made "by deed or easement" and asks no tract. The
+    four-lot form keeps the private road's 20 ft and its judgement review,
+    and states nothing more about the drive."""
+    import yaml
+
+    from flats.rules.loader import CONFIG_ROOT
+
+    register = yaml.safe_load((CONFIG_ROOT.parent / "rulings.yaml").read_text(encoding="utf-8"))
+    (ruling,) = [r for r in register if r.get("id") == "2026-11-30-estacada-shared-drive-easement"]
+    assert ruling["scope"] == {"county": "clackamas", "city": "estacada"}
+    assert "deed or easement" in _doc_line("estacada/16.08/16.08.010.txt", 452)
+    one = rules.resolve("or/clackamas/estacada", "R-1")
+    four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
+    added = {k for k in four.values if four.get(k) != one.get(k)}
+    assert added == {
+        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion", "parking_min_per_unit",
+    }

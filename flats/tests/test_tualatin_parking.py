@@ -291,4 +291,6 @@ def test_four_refusals_against_ten_values(tualatin: Layer) -> None:
     # 15 -> 17 on 2026-11-05: parking_side_yard_allowed and _stated (FOLLOWUPS 146).
     # 17 -> 18 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
     # 18 -> 19 on 2026-11-12 (rel8, flats/roof-rereads): roof_design_elements_min.
-    assert len(tualatin.defaults) == 19
+    # 19 -> 20 on 2026-11-30 (rel16 pack): front_lot_line_through, shortest (TDC 31.060;
+    # flats/street-class-41 d5809346), a through-lot field, not a parking one.
+    assert len(tualatin.defaults) == 20

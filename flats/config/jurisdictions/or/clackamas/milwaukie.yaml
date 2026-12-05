@@ -15,6 +15,21 @@ notes: Ported from quadfit rules.yaml. Every value is `draft` — quadfit's veri
   field and is named in the DMU notes). Exempt there are additions to existing buildings,
   accessory structures, and buildings under 1,000 sq ft of floor area -- the pod is twice that.
   (or/clackamas/milwaukie/19.304/19.304.5.txt#L61-L63,L71,L75-L76,L123-L135.)
+
+
+  READ AND NOT ENCODED -- 19.905, Conditional Uses (fetched 2026-11-30, FOLLOWUPS 105). Every NMU and SMU
+  dwelling row of Table 19.303.2 cites it, and the ORS 197A.400 ruling (Steph 2026-10-15) already opens
+  those rows to the clear and objective standards. The section holds none of its own that bind a
+  4-unit attached townhome. The approval criteria are judgements, "suitable", "reasonably compatible"
+  and "mitigated to the extent practicable" (19.905.conditional-uses.txt#L45-L69). Criterion 5 points
+  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (L61).
+  Those standards (19.905.9, L287-L401) start "A conditional use shall comply with the standards of the
+  base zone" (L289). Extra yards "may be imposed as a condition of approval" (L295). The City "may limit
+  or prohibit vehicle access ... to a residential street" (L301). For multifamily dwellings the
+  Planning Commission "shall consider" neighbouring uses, street access and terrain (L361-L375). Every
+  one of these is discretionary, and the only numbers are for surface mining, junk yards and building
+  openings (L301-L329). A Type III review is required (L31). The base-zone standards encoded below are
+  the whole clear and objective set.
 ingest:
   geoid: null
   juris_city_codes:
@@ -411,8 +426,11 @@ readings:
       put and answered on 2026-09-08 and the answer was that there is none. Recorded rather than
       skipped because an accessory-structure setback wearing the zone's citation is the expensive
       kind of wrong, and this is the third city whose accessory chapter has matched a setback
-      field for that reason.
-    fingerprint: f251b57301a85e4e
+      field for that reason. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now
+      sees numbers written in words; the new lines read: L193 (not the pod): names another use,
+      structure or element (accessory, fence, sign, landscaping, cottage, commercial and the
+      like). The earlier reading stands for the rest.
+    fingerprint: d7d9732c5edc3212
   "19.300.base-zones.txt#19.303.4":
     queue: condition
     outcome: cant_tell
@@ -481,6 +499,10 @@ readings:
       is a dock. The grading and tree-cutting prohibition in the buffer is corridor geometry the
       overlay layer holds.
     fingerprint: 0ac2b58758ca81c8
+  # 19.402.15: "the NR Map is a general indicator of protected water features"; the WQR is
+  # where Table 19.402.15 puts it (19.400.overlays.txt#L2142, #L520). Since 2026-11-30
+  # (offmap-hunt) the federal stream map and both wetland inventories are flagged at the
+  # table's widest corridor, 200 ft (#L2148): quadfit title3_offmap_nhd, _nhd_area, _nwi, _lwi.
   "19.402.15.txt#19.402.15":
     queue: chapter
     outcome: nothing_here
@@ -725,7 +747,65 @@ readings:
       large a secondary use may be inside an industrial district. A different zone and a different
       building, and a maximum in any case.
     fingerprint: 7986e09682f5f655
+  "18.flood-hazard.txt#18.24.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L1301 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 744a347276bdf6d3
+  "19.508.4.txt#19.508.4":
+    queue: condition
+    outcome: applies
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: DMU design
+      elements. In DMU the pod is permitted only as townhouses on unit lots, and townhouses take
+      only elements A, E and M, plus 19.505.5 (19.508.2.A.2, 19.508.2.txt#L17-L33). So the B, C,
+      D, G-L and N lines (L194-L1319, L1481-L1485) do not reach it. Where they would, they are
+      design or heights above 35/45 ft. L575 is for nonresidential buildings, L90 for Main Street,
+      and L1365-L1394 are plaza design details. Element A does bind. L35 sets 50 percent frontage
+      occupancy on tertiary streets, and milwaukie.yaml DMU holds no building_frontage_min_pct
+      (the notes call it unencoded, with no field, but that field now exists). L59 asks for a 0-2
+      ft build-to on the mapped block faces, where the yaml holds only setback_front_max_ft 10. No
+      false GREEN today: the DMU variant needs inside_mapped_use_area.
+    fingerprint: 5f66badc08ed02c7
+  "12.24.030.txt#12.24.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: MMC 12.24.030
+      sets the clear vision area requirements: what may stand in the triangle at driveways and
+      corners. L16 lets open wire fencing that blocks 10 percent of sight or less rise to six feet
+      inside it. That is a fence rule. The pod places no fence, and L16 loosens the 3 ft
+      obstruction limit for wire fences in any case. The triangle itself is held in milwaukie.yaml
+      clear_vision (AASHTO sight distance, ruling 2026-11-10-milwaukie-clear-vision-aashto-held).
+      The 45/35 ft heights the card matched are building heights and have nothing to do with a
+      fence. Nothing binds the pod.
+    fingerprint: db98e047feb4ecd2
+  "16.32.tree-code.txt#16.32.042":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: MMC 16.32.042
+      D sets how tree canopy credits are counted toward the 40 percent canopy rule for development
+      in residential zones. L783 (D.1.b) credits 75 percent of the future mature crown area of
+      planted on-site trees. That is a counting rule for landscaping. The canopy requirement it
+      serves can be met by planting or by fee in lieu (16.32.042 E, L839-L843), so it cannot keep
+      the pod off a lot, and a planted tree's crown is not a siting constraint on the building.
+      Nothing binds.
+    fingerprint: 18bd70dee4d9e549
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "19.904":
+    outcome: other_building
+    note: >-
+      Community Service Uses: the CSU column of the use tables ("CSU = Permitted with Community
+      Service Use approval subject to provisions of Section 19.904", 19.301/19.301.2.txt#L27,
+      L34), solar and wind equipment reviewed as a CSU (19.502/19.502.3.txt#L25, L94) and the
+      transit setback for "commercial, industrial, or institutional Development"
+      (19.504/19.504.8.txt#L5). Institutional uses, not a dwelling row. 19.905, Conditional Uses,
+      is a different row and stays open.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).
   # 16.32: ruling retired 2026-11-29 (rel14 pack) -- Chapter 16.32 is now held (16.32.tree-code.txt), so the row
@@ -896,6 +976,77 @@ crossrefs:
       "Specific Standards for Residential Care Facilities" -- the row it qualifies reads "assisted
       living, nursing facilities, and memory care communities". A different use with its own
       licensing, not four dwelling units.
+  # 19.700 and PWS Section 5 rows (mil-wl-read, 2026-11-29; both read whole).
+  "19.1000":
+    outcome: procedure
+    note: >-
+      "Chapter 19.1000 contains the City's land use review procedures" (19.106/19.106.1.txt#L5;
+      19.107/19.107.3.txt#L4); 19.700 names it for who decides mitigation and for notice
+      (19.700.public-facility-improvements.txt#L535, #L625). Process only.
+  "19.1009":
+    outcome: procedure
+    note: >-
+      "Appeal of a land use decision is subject to the provisions of Chapter 19.1009"
+      (19.700.public-facility-improvements.txt#L343). An appeal, no standard.
+  "13.28":
+    outcome: procedure
+    note: >-
+      Capital Improvements: 19.700 coordinates with it (19.700.public-facility-improvements.txt#L17)
+      and pays for oversizing the City Engineer asks through "a reimbursement district or a system
+      development charge (SDC) credit in accordance with Chapter 13.28" (#L1050). Money owed or
+      credited, no ground and no dimension.
+  "13.30":
+    outcome: procedure
+    note: >-
+      Reimbursement Districts: coordination (19.700.public-facility-improvements.txt#L17) and a way to
+      be repaid for "off-site Public facility improvements fronting other properties" (#L1038). Money
+      between owners, no ground on this lot.
+  "13.32":
+    outcome: fee_in_lieu
+    note: >-
+      Fee in Lieu of Construction: improvements are built "except as allowed by Chapter 13.32 Fee in
+      Lieu of Construction" and "the applicant may request to pay a fee in lieu of constructing the
+      required transportation facility improvements" (19.700.public-facility-improvements.txt#L247,
+      #L329). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
+      waives.
+  "15.36":
+    outcome: procedure
+    note: >-
+      "Chapter 15.36 Public Works Standards" (19.700.public-facility-improvements.txt#L17) is the
+      chapter adopting the PWS; the PWS sections 19.700 sends a lot to are held and read
+      (pws.5-transportation.txt, pws.5-transportation-curb-access.txt). Adoption, no figure of its own.
+  "12.04":
+    outcome: procedure
+    note: >-
+      "Abutting property owners are responsible for maintaining sidewalks and landscape strips in
+      accordance with Chapter 12.04" (19.700.public-facility-improvements.txt#L850). Upkeep of the
+      right-of-way, after the fact.
+  "12.08":
+    outcome: procedure
+    note: >-
+      "Utility improvements are subject to the requirements of Chapter 12.08" in a sentence on the
+      City Engineer monitoring project completion, inspection, bond release and enforcement
+      (19.700.public-facility-improvements.txt#L1054). Permits for work in the right-of-way.
+  "3.08":
+    outcome: other_path
+    note: >-
+      "Formation of a local improvement district in accordance with Chapter 3.08 for off-site public
+      facility improvements fronting other properties" (19.700.public-facility-improvements.txt#L1042):
+      one way to finance work off the lot, a branch the screen does not take.
+  "5.0191":
+    outcome: design
+    note: >-
+      "See Section 5.0191.D for additional street lighting requirements in the downtown area"
+      (pws.5-transportation-curb-access.txt#L463). Lights in a downtown street; the downtown corner
+      is taken at the largest stored return with no width behind the curb (corner_radius.yaml
+      behind_curb_unread_zones).
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "16.66":
+    outcome: misread
+    note: >-
+      A ratio, not a section: "Meeting room, club, lodge, or association. 16.66 spaces per 1,000 sq
+      ft of floor area" (19.605/19.605.1.txt#L54).
 definitions:
   # "Corner lot" means a lot abutting 2 or more streets, other than an alley,
   # at their intersection."
@@ -1017,6 +1168,14 @@ code:
   - id: "16.32.tree-code"
     url: https://ecode360.com/print/MI4969?guid=43858977
     title: "MMC Chapter 16.32 - Tree Code"
+  # FOLLOWUPS 105 (fetched 2026-11-30): the conditional-use section every NMU and SMU dwelling row
+  # cites. Its chapter (19.900) has no guid this fetcher can see, so it is sliced out of the
+  # Title 19 print (guid 43860127).
+  - id: "19.905.conditional-uses"
+    url: https://ecode360.com/print/MI4969?guid=43860127
+    title: "MMC Section 19.905 - Conditional Uses"
+    start: "§ 19.905. Conditional Uses"
+    end: "§ 19.906. Development Review"
   # 19.708.2 hands every street's cross section to the Public Works
   # Standards; Section 5's table is what the default full-width section is.
   - id: "pws.5-transportation"
@@ -1024,6 +1183,17 @@ code:
     title: "Public Works Standards (2026) - Section 5 Transportation, 5.0015-5.0030"
     start: "5.0015  Half  Street"
     end: "5.0040  PAVEMENT DESIGN"
+  # The rest of what 19.708 hands the PWS for a frontage (mil-wl-read,
+  # 2026-11-29): the curb return radius the corner dedication must hold
+  # (5.0051, 19.708.1.D.3), sidewalk widths (5.0061), accessways (5.0080-
+  # 5.0085, the PWS copy of 12.16.040) and street trees (5.0093). The
+  # contents page prints the same heading first, hence nth 2.
+  - id: "pws.5-transportation-curb-access"
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    title: "Public Works Standards (2026) - Section 5 Transportation, 5.0040-5.0093"
+    start: "5.0040  PAVEMENT DESIGN"
+    nth: 2
+    end: "5.0100  DEAD-END"
 
 defaults:
   entrance_faces_street:
@@ -1140,6 +1310,45 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43863213
     retrieved: '2026-11-28'
     quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
+  # THE REST OF 19.700 AND PWS SECTION 5 (mil-wl-read, read whole 2026-11-29).
+  # ENCODED elsewhere: the corner a curb return dedicates (19.708.1.D.3 "at
+  # the corners of street Intersections to accommodate the required turning
+  # radii", 19.700.public-facility-improvements.txt#L697; PWS 5.0051, 25 or
+  # 35 ft, pws.5-transportation-curb-access.txt#L43-L49) is
+  # flats/config/corner_radius.yaml, cut from the corner the strip above
+  # leaves, so the two are never counted twice; the straight strip itself is
+  # the one figure above (Table 19.501.2.A and 19.708 are the deeper of the
+  # two, never the sum).
+  # NOT ENCODED, read and found not to take the lot or limit the drive:
+  #  * the frontage improvements themselves (19.703.3.C.5 paved and
+  #    right-of-way widths, 19.700...#L255-L287; sidewalks 19.708.2,
+  #    #L838; PWS 5.0061 widths, curb-access#L79-L97): built inside the
+  #    dedicated right-of-way ("Sidewalks shall be located within the
+  #    dedicated public right-of-way", curb-access#L96), a cost, not ground;
+  #    5.0061's narrowest width is the corner arc's d (corner_radius.yaml);
+  #  * PWS 5.0015, a lot on an unimproved street builds a connection to the
+  #    nearest developed street (pws.5-transportation.txt#L10-L11): off-site
+  #    work, a cost;
+  #  * street trees (PWS 5.0093, curb-access#L586-L593) stand in the planter
+  #    strip, in the right-of-way, 25 ft from a corner: no ground on the lot;
+  #  * paths and accessways (19.708.5, 15 ft right-of-way, #L926) and transit
+  #    stop dedication or easement (19.708.6, #L954, #L968): asked of a lot by
+  #    the City Engineer where the TSP or the transit agency names one; no map
+  #    of either is held, and no lot is chosen by it;
+  #  * PWS 5.0082 accessway spacing, item 2, "At least 100 ft for multifamily
+  #    residential properties" from the nearest intersecting street
+  #    (curb-access#L356-L361): 12.16.040 gives plexes and townhouses of up
+  #    to four units the single-family 45 ft with its existing-lot relief
+  #    (12.16/12.16.040.txt#L64-L65), and OAR 660-046-0220 has a Large City
+  #    apply "the same off-street parking surfacing, dimensional,
+  #    landscaping, access, and circulation standards that apply to
+  #    single-family detached dwellings in the same zone"
+  #    (or/oar.660-046-0220.txt#L100, #L139), so 19.700's most-restrictive
+  #    rule (#L17) cannot raise the pod to 100 ft; item 1's 45 ft carries
+  #    the same relief (curb-access#L356-L358), as driveway_spacing.yaml's
+  #    Milwaukie block reads it. 5.0082's first sentence, access "first from
+  #    the street with the lowest classification" (curb-access#L327-L330),
+  #    is the corner-lot rule the screen already takes (the quieter street).
   # LOT AREA AND THE STRIP (FOLLOWUPS 77). 19.501.2.A is a yard, and 19.708
   # (above) dedicates the right-of-way, so the screen takes the strip as
   # handed over: the lot area the coverage cap is measured on loses it.
@@ -1168,8 +1377,9 @@ defaults:
   #    off-street parking spaces per dwelling unit are required."
   #
   # So the requirement is half a space per unit -- two for this pod -- unless
-  # the frontage is a local street, and nothing measures street classification
-  # yet. Arterial is therefore the base, the same way Lake Oswego's 20 ft
+  # the frontage is a local street. The city's TSP map (street_class_milwaukie)
+  # answers `local_street` since 2026-10-04, but no figure is held for the
+  # local-street side (below). Arterial is therefore the base, the same way Lake Oswego's 20 ft
   # street side yard is the base and its 7.5 ft local-street figure is the
   # variant: it is the half that cannot turn a RED lot green by mistake.
   #
@@ -1177,9 +1387,10 @@ defaults:
   # citable figure. A zero is encodable where a code prints "None" or says "no
   # minimum"; Milwaukie says neither, it simply publishes a table with no
   # minimum column, and inventing a quotable zero out of a missing column is
-  # the kind of thing this system exists to refuse. It costs nothing today --
-  # `local_street` is assumed unknown, so a variant would never fire -- and it
-  # is what a reader has to be told before anyone wires the street layer up.
+  # the kind of thing this system exists to refuse. It can only cost a lot on
+  # a local street half a space per unit too many (a stricter answer, never a
+  # false GREEN). (Until 2026-11-29 this said `local_street` was assumed
+  # unknown here; the street layer has answered it since 2026-10-04.)
   parking_min_per_unit:
     value: 0.5
     cite: MMC 19.605.1, Table 19.605.1 footnote 1 (Middle Housing)
@@ -1379,6 +1590,16 @@ defaults:
   # development with a corner lot to "a single driveway on the side of the
   # corner lot", with the City Engineer able to alter it on street
   # classification.
+  #
+  # The variant is a corner lot's only (FOLLOWUPS 41, 2026-11-30): F.2.b
+  # governs "Townhouse development that includes a corner lot", and F.2.c,
+  # the development without one, names no street (19.505/19.505.5.txt#L309-L310). A through lot
+  # is no corner lot here (19.201 B, "abutting 2 or more streets ... at their
+  # intersection", 19/19.201.txt#L365), so on four unit lots its driveway
+  # still takes the lowest-class street by 12.16.040(B)(2), and the screen
+  # holds a through lot whose front is the busier street
+  # (THROUGH_ACCESS_BACK_STREET). Under `when: [unit_lots]` alone it read
+  # `side`, which names no end of a through lot, and no end was checked.
   corner_access_street:
     value: lowest_class
     cite: MMC 12.16.040(B)(2), Double Frontage, access first from the street with the lowest classification
@@ -1387,7 +1608,7 @@ defaults:
     quote: "or/clackamas/milwaukie/12.16/12.16.040.txt#L34-L37"
     variants:
       - value: side
-        when: [unit_lots]
+        when: [unit_lots, corner_lot]
         cite: MMC 19.505.5.F.2.b, townhouse development that includes a corner lot takes access from a single driveway on the side of the corner lot
         quote: "or/clackamas/milwaukie/19.505/19.505.5.txt#L301-L303"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
@@ -1615,7 +1836,11 @@ defaults:
   # needs one.
   # (or/clackamas/milwaukie/12.16/12.16.040.txt#L26,L30,L101)
   #
-  # NOT ENCODED: the clear vision area, MMC 12.24.030 and 12.24.040. It bans
+  # The clear vision area, MMC 12.24.030 and 12.24.040, is now encoded in
+  # `clear_vision` below, its triangle taken from the AASHTO sight distances
+  # the Clackamas County Roadway Standards reproduce. Until 2026-11-29
+  # (FOLLOWUPS 232) this note said it was not encoded; its reading follows,
+  # as first written. It bans
   # any structure over 3 ft in a triangle at every driveway and every corner,
   # it cannot be varied ("The provisions of this chapter relate to safety.
   # They shall not be modified by variance and are not subject to appeal"),
@@ -2637,8 +2862,46 @@ zones:
       value: 45
       quote: "or/clackamas/milwaukie/19.303/19.303.4.txt#L66"
     setback_front_ft:
+      # 19.303.4.C.2.a: "No minimum street setbacks are required, except for
+      # residential street edges per Subsection 19.303.5", and 19.303.5 reaches
+      # "development that occurs adjacent to or abutting residential zone"
+      # whatever the zone: "A minimum setback of 15 ft shall apply"
+      # (19.303.5.txt#L3,L7). Table note 1 ties the Figure 19.303.5 edges to
+      # the GMU cell only (19.303.3.txt#L135), so the figure does not reach
+      # NMU; the abutting half does. 19.504.4.A's NMU exception (front yards)
+      # is for 19.504.4's own 20 ft, not 19.303.5. "Adjacent" is Milwaukie's
+      # word for across a right-of-way (19.504.4.txt#L8), a street line no
+      # lot-level reading holds, so held open as GMU's are. On a lot that
+      # abuts a residential zone the 15 ft minimum passes the 10 ft maximum
+      # (19.303.4.C.2.c); the code leaves that to the 19.501.2 yard
+      # exceptions, which this screen does not take. FOLLOWUPS 201 footnote
+      # hunt (2.20), 2026-11-29.
       value: 0
       quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L996-L998,L1184"
+      qualified_by:
+        fact: faces_residential_zone_across_street
+        cite: MMC 19.303.5, development adjacent to a residential zone takes a 15 ft minimum setback; a street line, so held open until Milwaukie reads the zone across the street per line
+        quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+    setback_street_side_ft:
+      # The same street setback on a corner lot's second street (above).
+      value: 0
+      quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L996-L998,L1184"
+      qualified_by:
+        fact: faces_residential_zone_across_street
+        cite: MMC 19.303.5, development adjacent to a residential zone takes a 15 ft minimum setback; a street line, so held open until Milwaukie reads the zone across the street per line
+        quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
     setback_front_max_ft:
       value: 10
       quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L1000-L1002,L1200"
@@ -2873,6 +3136,12 @@ zones:
     setback_front_ft:
       value: 10
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L60-L63"
+      variants:
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: MMC 19.303.4.C.2.a and 19.303.5.A, residential street edges -- development adjacent to or abutting a residential zone takes a minimum setback of 15 ft (FOLLOWUPS 201 footnote hunt, 2026-11-29; the across-street half is moot while SMU reads UNKNOWN on its side and rear yards)
+          url: https://ecode360.com/print/MI4969?guid=43860500
+          quote: "or/clackamas/milwaukie/19.303/19.303.5.txt#L3,L7"
     setback_front_max_ft:
       value: 15
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L64-L67"
@@ -2944,7 +3213,7 @@ clear_vision:
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     quote: or/clackamas/milwaukie/12.24.clear-vision.txt#L48-L70
@@ -2962,13 +3231,17 @@ clear_vision:
       reproduction -- 280 ft at 25 mph, the driver 14.5 ft back from the edge of
       the nearest travel lane -- with the curb middle way. 12.24.030 bars
       'planting, fence, wall, structure'. Speed unmapped: 280 ft the sure figure
-      (25 mph), 450 ft the largest plausible.
+      (25 mph), 500 ft the largest plausible: a 45 mph street takes 500 ft (Steph
+      2026-11-14, rulings.yaml 2026-11-14-milwaukie-sight-45mph-500; the held
+      AASHTO table prints "45 ... 500 ft.",
+      data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L77).
+      It was 450 until 2026-11-30.
   driveway:
     status: read
     kind: wedge
     sight_ft:
     - 280
-    - 450
+    - 500
     eye_back_ft: 14.5
     basis: travel_lane
     quote: or/clackamas/milwaukie/12.24.clear-vision.txt#L48-L70
@@ -2978,4 +3251,5 @@ clear_vision:
     ruling: 2026-11-10-milwaukie-clear-vision-aashto-held
     note: >-
       12.24.040(A) covers driveway accessways too: the same held AASHTO figures,
-      the driver on the drive 14.5 ft back from the near travel lane's edge.
+      the driver on the drive 14.5 ft back from the near travel lane's edge;
+      500 ft at 45 mph as at the corner (2026-11-14-milwaukie-sight-45mph-500).

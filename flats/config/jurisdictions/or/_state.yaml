@@ -15,12 +15,22 @@ notes: >-
 readings:
   "oar.660-046-0220.txt#660-046-0220":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      The state siting rule for Large Cities. OAR 660-046-0020(8) makes its reach depend on
-      jurisdiction status; the old hierarchy applied this value by default to every city.
-      Estacada is now marked outside that class, while every other jurisdiction keeps prior
-      behavior. Of the five statements on this card,
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
+      the full card. The prior note's reading stands; only its outcome changes. L61 (height) is a
+      floor under a city's maximum: not below 25 ft or two stories, and parity with detached
+      houses. It limits what a Large City may impose, so it can only raise a ceiling, never bind
+      the pod. L76 is the triplex tier; the quadplex tiers are held as the preempts: cap in
+      _state.yaml. L118 (20 ft frontage cap), L166 (cottage setbacks) and L169 (900 sf cottage
+      footprint) are caps for townhouses and cottage clusters. The prior 'applies' concerned the
+      model having no floor shape, not a miss, and leaving a relief unencoded is conservative. One
+      fact the prior count missed: Gresham LDR-5/LDR-7/LDR-PV/TLDR/TR carry a 22 ft flag-lot
+      height (4.0136.A.3.a) that this floor could lift. That is a possible gain, not a false
+      GREEN. Earlier reading (applies), kept for the record: The state siting rule for Large
+      Cities. OAR 660-046-0020(8) makes its reach depend on jurisdiction status; the old hierarchy
+      applied this value by default to every city. Estacada is now marked outside that class,
+      while every other jurisdiction keeps prior behavior. Of the five statements on this card,
       three are other building types and two are answered by arithmetic rather than by reading.
       Line 76 is the TRIPLEX parking tier, three spaces at 5,000 square feet; the quadplex tier is
       four lines further down and is already encoded here in full, one space under 3,000, two to
@@ -45,8 +55,7 @@ readings:
       one to express a rule that moves nothing today is a change with no evidence behind it; the
       day a zone is encoded below 26 feet, this sentence is what rescues it and the shape is owed
       then. The card stays open holding that.
-    fingerprint: 14ec08a20c07666e
-
+    fingerprint: 5af42ba0700195e4
   "oar.660-046-0020.txt#660-046-0020":
     queue: chapter
     outcome: nothing_here
@@ -65,6 +74,63 @@ readings:
       and that limitation is already written into the unincorporated Multnomah parking note.
       Nothing on this card changes it.
     fingerprint: c0ba9aa075b8d890
+  "oar.660-047.draft-v5.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Division 47
+      (Oregon Homes) is a DRAFT (v5) and an opt-in path: 0020(3) keeps the applicant's right to
+      use the otherwise applicable standards. L62 caps buildable area at 2,200 sf per unit (pod
+      ~1,000 sf a home). L75-L77 are the Oregon Homes Lot eligibility tests (1,500-20,000 sf,
+      slope under 15 pct). L211 is one of four entry-orientation choices. L222 is the 50 pct
+      garage/parking frontage cap. L230 is trash storage for developments over four units. L237 is
+      the 10 pct variance allowance. L273 is the 15 pct outdoor-area rule, and L291 one item of a
+      garden menu. Every line governs only an application filed under the Oregon Homes program,
+      which the pod's ordinary path never invokes, so none is a standard on the lot. _state.yaml
+      stores the doc and encodes nothing from it.
+    fingerprint: 286b2e244f201625
+  "oar.660-046.adopted-2026-08.txt#660-046":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Four lines of
+      Division 46 as adopted 2026-08. L222 is the Cottage Cluster definition (average floor area
+      up to 1,400 sf), and L753 is the cottage-cluster unit-size rule. Both are a different
+      building. L665 is the TRIPLEX parking tier (one space under 3,000 sf). L675 is the quadplex
+      tier, four spaces at 7,000 sf and up. It caps what a Large City may require; it is not a
+      standard on the lot. _state.yaml already carries it as parking_min_per_unit spaces_total 4,
+      preempts: cap, large_city_only, with the 1/2/3 lower bands as variants. Nothing here binds
+      the pod's fit; the only quadplex line is already held as the state cap.
+    fingerprint: f455ad32b41c5938
+  "ofc.2022.applications-guide.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: The
+      superseded 2022 edition of Clackamas Fire's guide. L139 (26 ft width for dead-end roads over
+      500 ft), L169 (13 ft 6 in clearance), L199 (28/48 ft radius), L206 (gate 30 ft back) and
+      L218 (no-parking posting) set how a fire road on the site must be built. The screen builds
+      none and reads streets through fire_roads.yaml (crossrefs 503.2.5, 503.2.1, 503.2.4, 503.5,
+      503.3 are other_path). L175 (aerial road for buildings over 30 ft) never reaches the pod at
+      25-30 ft. L250 and L291-L314 cover fire flow and hydrant spacing: water infrastructure and
+      cost, not ground (crossrefs 102.8, 507.5.1 are fee_in_lieu). L414 (radio coverage, 50,000
+      sf) never reaches the pod. The one siting rule, 503.1.1's 150 ft, is held as
+      fire_access_max_ft from the 2025 edition.
+    fingerprint: 70d828d1b54f0dca
+  "ofc.2025.applications-guide.txt#":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: The current
+      2025 edition, which fire_access_max_ft cites. The unread lines restate the 2022 guide. L142
+      (26 ft width for dead-end roads over 500 ft), L173 (13 ft 6 in clearance), L205 (28/48 ft
+      radius) and L225 (fire lane posting) set how a fire road on the site must be built, which
+      the screen never does; streets are read through fire_roads.yaml (crossrefs 503.2.5, 503.2.1,
+      503.2.4, 503.3 other_path). L179 (aerial road for buildings over 30 ft) does not reach a pod
+      of 25-30 ft. L257 and L304-L328 are fire flow and the hydrant table and footnotes: water
+      infrastructure and cost, not ground (102.8, 507.5.1 fee_in_lieu). L429 (radio coverage,
+      50,000 sf) never reaches. No line states a figure that binds the pod and is missing.
+    fingerprint: b6a3821adbc1f6c5
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large
@@ -208,6 +274,32 @@ code:
   # Read for its fire access pages (L121-L232); most of the rest is diagrams
   # and policy memos, which is why the fetcher's code-text test calls it thin.
   allow_thin: true
+# Clean Water Services' Design and Construction Standards (cws-buffers,
+# 2026-11-30). CWS, a county service district, sets the stream and wetland
+# corridor for the whole urban Washington County: every city there and the
+# county send a development to it for a Service Provider Letter. Its own site
+# answers a plain client with a browser check, which is not bypassed, so the
+# text is the Internet Archive's copy of the files CWS publishes as current
+# ("R&O 19-5 as Amended by R&O 19-22, adopted November 12, 2019"; the
+# standards page still says so in its 2026-04-23 capture, with a stormwater
+# revision due by November 2026). A frozen copy: --check cannot see an
+# amendment, so re-check the standards page before relying on it after that.
+# Chapter 3 is the corridor itself: Table 3-1 (#L253-L284) runs from 0 to
+# 125 ft on ground under 25 percent slope and to 200 ft beside steeper
+# ground, measured from the Edge of Sensitive Area (Chapter 1, 1.03.21); a
+# Sensitive Area is any wetland, stream, spring, lake or pond (1.03.65), by
+# what it is and not by any map; and a site assessment is needed whenever one
+# appears "on or within 200 feet" of the site (3.02.1(a), 3.02.2(a)). Cited
+# by quadfit's washington_cws_corridor and cws_offmap_* overlays.
+- id: cws.dc-standards.ch3
+  url: http://web.archive.org/web/20220721191422id_/https://cleanwaterservices.org/wp-content/uploads/2022/06/final-chapter-3.pdf
+  title: Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22), Chapter 3 Sensitive Areas and Vegetated Corridors (Internet Archive copy, 2022-07-21)
+- id: cws.dc-standards.ch1
+  url: http://web.archive.org/web/20250523143755id_/https://cleanwaterservices.org/wp-content/uploads/2022/06/final-chapter-1.pdf
+  title: Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22), Chapter 1 General Requirements and Administrative Provisions (definitions) (Internet Archive copy, 2025-05-23)
+  # Section 1.03, "Definitions", runs from L78 to Section 1.04 at L831; the rest of
+  # Chapter 1 is administration, read as fourteen terms out of order (rel16 pack, 2026-11-30).
+  definitions_at: L78-L830
 # The 2022-code edition, superseded by the one above. Kept: rulings dated
 # before 2026-11-27 (rulings.yaml) quote its lines as the text they were made on.
 - id: ofc.2022.applications-guide
@@ -228,15 +320,44 @@ code:
 # agent, 2026-11-11). BCD's own summary of the 2021 ORSC prints Oregon's
 # R302.1, its one-table Table R302.1 (no 3-5 ft band) and the opening of the
 # Oregon townhouse section R302.2 in full; that slice is what
-# `wall_opening_min_ft` cites (FOLLOWUPS 183, 186). EDITION NOTE: BCD's 2026
-# ORSC review matrix (26orsc-matrix.pdf) retains both Oregon amendments; the
-# 2026 integrated book is not out, so the 2021 text is cited until it is.
+# `wall_opening_min_ft` cited first (FOLLOWUPS 183, 186).
+# EDITION NOTE (FOLLOWUPS 71, read 2026-11-30): the 2021 ORSC is two editions
+# old. BCD's orsc-adoption page: the 2026 ORSC (2024 IRC) took effect
+# 2026-10-01 with a phase-in to 2027-04-01 during which "use of the 2023 ORSC
+# or the 2026 ORSC is permitted"; "The integrated 2026 ORSC is currently being
+# published with ICC", so no 2026 text exists to read. The value now cites the
+# 2023 ORSC through BCD's 2023 Summary of Amendments (below), the newest
+# edition whose text is published. Its R302.1 is the same 3 ft: openings "Not
+# allowed" under 3 ft, "Unlimited" at 3 ft or more, the IRC's 25% band struck,
+# IRC Table R302.1(2) not adopted -- checked against the rendered page (p. 38,
+# red strike-through and blue insertions) and the integrated 2023 ORSC
+# (reference copy, data/flats/books/building-codes/orsc-2023/, Table R302.1:
+# "Not allowed NA < 3 feet", "Unlimited 0 hours >= 3 feet"). BCD's 2026 ORSC
+# review matrix (https://www.oregon.gov/bcd/codes-stand/Documents/26orsc-
+# matrix.pdf, p. 3) keeps R302.1's Oregon amendment ("revises the fire
+# separation distance of 5 feet to 3 feet ... deletes IRC Table R302.1(2)",
+# outcome Retain) and Oregon's own R302.2 townhouse text (Retain), so the
+# figure is not expected to move; re-read when the 2026 book is out.
+# Superseded by the 2023 summary below; kept because the reading history
+# (FOLLOWUPS 183, 186, 226) points at its lines.
 - id: orsc.2021.significant-changes
   url: https://www.oregon.gov/bcd/codes-stand/Documents/2021orsc-significant-changes.pdf
   title: 2021 Oregon Residential Specialty Code, significant changes summary (BCD, April 2021), R302.1-R302.2
   start: "Fire separation distance."
   end: "Sections R302.2.1 through R302.2.11."
   allow_thin: true
+# BCD's 2023 ORSC Summary of Amendments, sliced to R302.1-R302.2.4. It prints
+# the IRC text with Oregon's changes marked in colour, and plain text keeps
+# both: a struck figure sits beside its replacement ("< 3 0 feet", ">= 3 5
+# feet"; the first is Oregon's), and the struck "25% maximum of wall area"
+# row (L36) still prints. Read against the rendered pages, never the text
+# alone (see the edition note above).
+- id: orsc.2023.summary-of-amendments
+  url: https://www.oregon.gov/bcd/codes-stand/Documents/23orsc-summaryofamendments.pdf
+  title: 2023 Oregon Residential Specialty Code, Summary of Amendments (BCD), R302.1-R302.2.4
+  start: "R302.1 Exterior walls."
+  end: "R302.2.4.1 Porches and decks"
+  extraction: plain
 defaults:
   # Steph 2026-10-15 (FOLLOWUPS 85): inside an urban growth boundary a city
   # or county "may adopt and apply only clear and objective standards,
@@ -415,11 +536,13 @@ defaults:
   wall_opening_min_ft:
     value: 3
     preempts: always
-    cite: "ORSC 2021 R302.1 and Table R302.1, Openings in walls (BCD 2021 ORSC significant changes summary)"
-    url: "https://www.oregon.gov/bcd/codes-stand/Documents/2021orsc-significant-changes.pdf"
-    retrieved: 2026-11-11
+    # FOLLOWUPS 71 (2026-11-30): re-cited from the 2021 ORSC; same 3 ft. L36
+    # (the IRC's 25% row) is struck in the 2023 text and left out of the quote.
+    cite: "ORSC 2023 R302.1 and Table R302.1, Openings in walls (BCD 2023 ORSC Summary of Amendments)"
+    url: "https://www.oregon.gov/bcd/codes-stand/Documents/23orsc-summaryofamendments.pdf"
+    retrieved: 2026-11-30
     status: draft
-    quote: "or/orsc.2021.significant-changes.txt#L3-L5,L40-L41"
+    quote: "or/orsc.2023.summary-of-amendments.txt#L1-L4,L34-L35,L37"
   max_density_du_per_acre:
     exempt: true
     preempts: always
@@ -755,3 +878,111 @@ crossrefs:
   "508.1.7":
     outcome: other_building
     note: "Fire command center: high-rise buildings and F-1/S-1 over 500,000 sf."
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "302.2.4":
+    outcome: design
+    note: >-
+      ORSC R302.2.4, fire-resistance-rated wall continuity between townhouses
+      (orsc.2023.summary-of-amendments.txt#L106-L109): how the separating wall is built, which the
+      factory-built pod meets by construction. Building code, agent reference only (not encoded).
+  # FOLLOWUPS 71 (2026-11-30): the rows the 2023 ORSC summary slice brings. Each
+  # target was read in the 2023 ORSC (integrated reference copy,
+  # data/flats/books/building-codes/orsc-2023/, Chapter 3) or in the slice itself.
+  "703.3":
+    outcome: design
+    note: >-
+      Building Code 703.3, the methods that prove an assembly's fire-resistance rating, named in the
+      rated-wall row of Table R302.1 (struck in Oregon's 2023 text, orsc.2023.summary-of-amendments.txt#L24-L26)
+      and in the figure notes: how a rated wall is built and tested. It sets no distance; the
+      opening row wall_opening_min_ft reads (#L34-L35) does not depend on it.
+  "703.2.2":
+    outcome: design
+    note: >-
+      Building Code 703.2.2, the test standard for the listed townhouse wall assemblies of R302.2.1
+      item 4 (orsc.2023.summary-of-amendments.txt#L84-L86): wall build-up, no ground.
+  "302.2.1":
+    outcome: design
+    note: >-
+      Oregon R302.2.1, townhouse separation wall assemblies (two 1-hour walls, a "modified" or common
+      2-hour wall, or a listed assembly), printed in full at orsc.2023.summary-of-amendments.txt#L59-L88:
+      wall build-up between units, which the factory-built pod meets by construction.
+  "302.2.1.1":
+    outcome: other_path
+    note: >-
+      Oregon R302.2.1.1 (orsc.2023.summary-of-amendments.txt#L89-L92): the separation wall may drop to
+      1 hour with an NFPA 13D sprinkler system. Sprinklers are not assumed.
+  "302.2.2":
+    outcome: other_building
+    note: >-
+      Oregon R302.2.2 (orsc.2023.summary-of-amendments.txt#L93-L99): mixed occupancies are not permitted
+      in townhouses. The pod is four homes and nothing else. The struck "R302.2.2" in R302.2 is the IRC's
+      common-wall section, not adopted (#L58).
+  "302.2.3":
+    outcome: design
+    note: >-
+      Oregon R302.2.3 (orsc.2023.summary-of-amendments.txt#L100-L105): each townhouse gets its own utility
+      services, none run beneath or through another unit. Routing inside the building, no ground.
+  "302.2.5":
+    outcome: design
+    note: >-
+      Named only in the struck IRC tail of R302.2 (orsc.2023.summary-of-amendments.txt#L55-L56). Oregon's
+      2023 R302.2.5 is townhouse parapets (30 in above the roof, or a rated roof edge instead): roof
+      construction, no ground.
+  "302.2.6.1":
+    outcome: design
+    note: >-
+      Oregon R302.2.6.1, roof/ceiling assemblies meeting the townhouse separation walls (rated sheathing
+      4 ft either side of the common line, or a rated upper ceiling), named at
+      orsc.2023.summary-of-amendments.txt#L117 and #L130: roof construction, no ground.
+  "302.2.14":
+    outcome: other_building
+    note: >-
+      Oregon R302.2.14, named as the end of the range every townhouse is built to
+      (orsc.2023.summary-of-amendments.txt#L54-L55): accessibility applies where four or more contiguous
+      townhouses include a single-storey one. Every pod unit is two storeys, so it does not reach the
+      pod; the accessible-parking answer stays the OSSC 1108.7.2 chain the city layers cite.
+  "302.4.2.1":
+    outcome: design
+    note: >-
+      Oregon R302.4.2.1, membrane penetrations (electrical boxes and the like) in townhouse rated walls,
+      named at orsc.2023.summary-of-amendments.txt#L70-L71: wall detailing, no ground.
+  # Clean Water Services Design and Construction Standards (R&O 19-5), Chapters 1 and 3,
+  # stored by cws-buffers 2026-11-30; rows ruled in the rel16 pack (2026-11-30). None sits
+  # beside a number the screen uses.
+  "1-10":
+    outcome: procedure
+    note: >-
+      The definition of "This Resolution and Order": "this Exhibit A, Chapters 1-10 and Appendices A
+      and B" (cws.dc-standards.ch1.txt#L731-L733). It names the whole standard's scope, not a rule;
+      the corridor widths the screen uses are Chapter 3's, which is held.
+  "198":
+    outcome: procedure
+    note: >-
+      "Any municipal or public corporation or special district, as defined by ORS Chapter 198"
+      (cws.dc-standards.ch1.txt#L399-L400), one entry in the same definition of a public agency as
+      "190". Who counts as a public body; no siting rule. Read since 2026-11-30 (mcc-linebreak):
+      "ORS" ends L399, and the reader took "Chapter 198" on L400 for a heading.
+  "190":
+    outcome: procedure
+    note: >-
+      "Any intergovernmental agency ... created under ORS Chapter 190" (cws.dc-standards.ch1.txt#L404-L405),
+      one entry in the definition of a public agency. Who counts as a public body; no siting rule.
+  "3.09.1":
+    outcome: other_path
+    note: >-
+      Printed in the held chapter (cws.dc-standards.ch3.txt#L863-L869, contents #L57): a development
+      that creates multiple parcels puts the Sensitive Area and Vegetated Corridor in a separate
+      tract. A land-division rule; the screen never divides a lot.
+  "3.11.1":
+    outcome: other_path
+    note: >-
+      Wetland fills (cws.dc-standards.ch3.txt#L944-L1004): Section 3.11 prints its parts as a-e and no
+      3.11.1, and "Sections 3.11.1.a-d" (#L1001-L1003) points at those parts. A permit route for filling
+      a wetland, which the screen never takes.
+  "3.11.2":
+    outcome: other_path
+    note: >-
+      "As provided in Section 3.11.2 (c)" (cws.dc-standards.ch3.txt#L835), a ground for paying to
+      provide an eliminated Sensitive Area. Section 3.11 (wetland fills) prints no 3.11.2; a mitigation
+      route, which the screen never takes.

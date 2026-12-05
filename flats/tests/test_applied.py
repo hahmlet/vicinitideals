@@ -168,8 +168,33 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     ("Larger minimum setbacks in overlay zone and plan district supersede
     this setback"), held as setback_scenic_corridor_ft 20 taken per street
     line as the larger of it and the line's own setback.
+
+    95 -> 96 on 2026-11-29 (FOLLOWUPS 229, clack-dedicate-229), Clackamas
+    County: Roadway Standards drawing C110 note 10 ("These standard shall apply
+    except where Comprehensive Plan requirements specify a differing section"),
+    held as the layer's row_to_centerline_local_ft giving way to the plan's
+    figures -- zone overrides and named-street rows, each cited to its figure.
+    95 -> 104 on 2026-11-29 (FOLLOWUPS 201 footnote-scope hunt): notes already
+    carried but ledgered as dismissed, and two newly carried. Troutdale six
+    (3.130 notes on the driveway-access 20 and 18 ft yards, two sentences
+    printed in 3.130.A/B/C and 3.230.B; the 18 is now carried on HDR, MU-1 and
+    MU-2), Gresham 4.0420 note 3 (RTC Stark frontage), Happy Valley 16.22.050
+    note 8 (MUR-A unit-lot height 45, new) and Cornelius 18.70.050 note 1 (CR
+    min lot qualified on flag lots).
+    Both together: 105 (rel15 pack, 2026-11-29).
+    105 -> 116 on 2026-11-29 (lane pws-gw, the rel15 pack): Wilsonville's
+    TSP Chapter 3 street-section notes (tsp.txt#L2761-L2833, nine) and
+    Gresham Table A5.501 notes 1 and 2 (a5.000.public-facilities.txt#L759,
+    #L760), encoded on the layers' row_to_centerline_every_street_width_by_class.
+    The Gresham two read as confirmed once the ledger reads a by-class table's
+    rows as figures (flats.encode.applied._numbers_of, same day).
+    116 -> 128 on 2026-11-30 (rel15-notes): Clackamas Roadway Standard
+    Drawings C130 and C140, notes 9 to 14 on each (12): the drawing yields to
+    the Plan's differing section, and the turn lane, lane width, parking,
+    median and bicycle notes sit inside the Plan section the collector and
+    arterial values hold.
     """
-    assert len(rows) == 95
+    assert len(rows) == 128
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

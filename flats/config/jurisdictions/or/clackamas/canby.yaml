@@ -37,6 +37,183 @@ ingest:
   zoning_layer: zoning_canby
   zone_field: ZONE
   strip_lowercase_suffix: false
+readings:
+  "cmc.16.08.110.txt#16.08.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L7,9,11,15,19,25 (not the pod): names another use, structure or element
+      (accessory, fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: e1ae5866f81a382c
+
+  "cmc.16.08.030.txt#16.08.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): zone boundary rule.
+    fingerprint: 7fb7be26f3c13356
+  "cmc.16.50.060.txt#16.50.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L5 (not the pod): conditional height increase; loosens.
+    fingerprint: a728a4907e01b403
+  "cfd.conditions-of-construction.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Canby Fire
+      District guide. L117 (turnaround past 300 ft) is held: fire_roads.yaml dead_end_ft
+      or/clackamas/canby 300, ruling 2026-11-10-canby-fire-dead-end-300. L169-L172 are gate widths
+      and setbacks; the pod has no gate. L250, L260, L268, L272 are aerial-apparatus roads, needed
+      only above 30 ft to eave or parapet (L234-L239); the pod is 25-30 ft, never more than 30.
+      L94 (26 ft within 20 ft of a hydrant) is the state guide's own rule (ofc.2025 guide L172),
+      and hydrant positions are not measured. L85 is the open one: Canby prints a 26 ft driving
+      surface for EVERY fire access road (L83-L84). The state guide prints 20 ft, and
+      fire_roads.yaml narrow_row clear_ft holds 20. That is stricter and not held. It is district
+      practice, like the 300 ft that Steph accepted, so a ruling is needed (see misses).
+    fingerprint: 7cabca31a34b715e
+  "cmc.16.20.030.txt#16.20.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: R-2
+      development standards. L23 (D)(5)(a) is the landscaping, fence and tree planting inside the
+      15-ft buffer next to R-1/R-1.5. That is landscaping detail. The buffer width itself is held:
+      canby.yaml R-2 setback_side_ft and setback_rear_ft variants 15 when
+      abuts_lower_density_zone, with the 1:1 step-back. L45 (E)(4) caps building length at 120 ft;
+      the pod is 80 ft, so it never binds (the yaml's NOT ENCODED block says the same). L61 (G)(4)
+      asks recreation space only of multi-family developments over ten units; the pod is four. No
+      line binds the pod.
+    fingerprint: 674e45353f8aed77
+  "cmc.16.76.010.txt#16.76.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.76.010
+      sets the minimum requirements for a residential planned unit development. L5 asks for 15
+      percent open space of a PUD's gross area. L23 is a PUD density bonus of up to 20 percent,
+      which loosens. L33 is one criterion of that bonus (5 percent single-story accessible units).
+      The pod is screened as one building on one existing lot in R-1.5, R-2, C-R or C-1 TC, not as
+      a PUD, so none of this reaches it. The base density is held separately (R-1.5 max 13). No
+      binding standard here.
+    fingerprint: 79ad6c1baa61749e
+  "cmc.16.16.030.txt#16.16.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.030 is
+      the R-1 development standards. The pod is not permitted in R-1: canby.yaml R-1
+      quadplex_allowed false (16.16.010 lists single-family, duplex and cottage cluster, and
+      townhouses only inside a PUD). L7 is the single-family lot area (7,000-10,000), L13 R-1
+      density 6/acre, L19 lot averaging in a land division, L41 the 7 ft interior yard, L49 the 35
+      ft height, and L79 townhouse groups of six in a PUD. All of them govern a zone where the pod
+      is refused at the use gate, so none binds it. The earlier lane triaged the rest of the card
+      the same way (R-1: quadplex not permitted).
+    fingerprint: ae405770ddd4cfb1
+  "cmc.16.18.030.txt#16.18.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L23 is
+      16.18.030 (B)(1)(a), R-1.5 lot-area exceptions. The Planning Commission may allow lots
+      outside the 5,000-6,500 range in a subdivision or partition if the average of all lots and
+      open-space tracts created stays within 5,000-6,500 sq ft. That is a land-division averaging
+      rule about creating new lots. The pod goes on an existing GIS tax lot, which is a legal lot
+      of record. The lot area the pod is tested against is held separately: R-1.5 min_lot_sqft
+      5,000 (L7), 3,000 on unit lots (L11). So this line belongs to another stage (land division),
+      not to the pod's fit.
+    fingerprint: 32ca2ae2f7ea4c03
+  "cmc.16.28.030.txt#16.28.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.28.030 is
+      the C-2 development standards. The pod is not permitted in C-2: canby.yaml C-2
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (none, except ten feet abutting a residential zone,
+      L13, L15) and the 45 ft height for all other structures (L21). None of these lines governs a
+      zone where the pod can stand, so nothing binds it.
+    fingerprint: ece54b0f6f469bcc
+  "cmc.16.32.030.txt#16.32.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.32.030 is
+      the M-1 development standards. The pod is not permitted in M-1: canby.yaml M-1
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (ten feet abutting a residential zone, L13, L15), the
+      freestanding sign height (L19) and the 45 ft height (L21). M-1 lists only a caretaker's
+      dwelling (16.32.010 D). None of these lines governs a zone where the pod can stand, so
+      nothing binds it.
+    fingerprint: 24aee3558ef9b654
+  "cmc.16.34.030.txt#16.34.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.34.030 is
+      the M-2 development standards. The pod is not permitted in M-2: canby.yaml M-2
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the street yard (10/20 ft, L11), the interior and rear yards (twenty feet abutting
+      a residential zone, L13, L15), the sign height (L19) and the 45 ft height (L21). M-2 lists
+      no dwelling. None of these lines governs a zone where the pod can stand, so nothing binds
+      it.
+    fingerprint: 70fe65e22745be18
+  "cmc.16.16.020.txt#16.16.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.020
+      lists the R-1 conditional uses. L31 (N) allows zero-lot-line development 'for uses otherwise
+      allowed', with a 7 ft side yard next to housing with standard setbacks, plus an easement. In
+      R-1 the pod is not an otherwise-allowed use: canby.yaml R-1 quadplex_allowed false
+      (16.16.010 has no three- or four-family dwelling, and townhouses only in a PUD). The 7 ft
+      figure is also the side yard already held in every zone where the pod is permitted (R-1.5,
+      R-2, C-R, C-1 TC setback_side_ft 7). Nothing binds the pod here.
+    fingerprint: c955099976a97b1f
+  "cmc.16.22.030.txt#16.22.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: C-1
+      development standards. In C-1 the pod is permitted only in the Downtown Canby Overlay's
+      Transitional Commercial sub-area (16.41.030 A), on R-2 standards with the overlay's
+      16.41.050 over them. L11 asks for a street yard of ten feet where the lot adjoins a
+      residential zone. In TC, Table 1 prints a 0 ft minimum and a 15 ft maximum, with 60 percent
+      of each frontage built at the minimum. 16.41.050 says the DCO standards supersede the base
+      zone where they conflict (cmc.16.41.050.txt#L3). The yaml holds C-1 setback_front_ft 0,
+      setback_front_max_ft 15 and parking_street_setback_ft 15, so L11 is displaced there. L19 is
+      sign height. L21's 45 ft is looser than the 35 ft held (R-2 by 16.41.030 A). Nothing unheld
+      binds.
+    fingerprint: 78fee4ea26859581
+  "cmc.16.24.030.txt#16.24.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: C-R
+      development standards. C-R takes R-1.5's uses and standards (16.24.010 A; canby.yaml C-R
+      like R-1.5), with C-R's stricter figures laid over them. L11, the 20 ft street yard, is
+      held: R-1.5 setback_front_ft 20 and setback_street_side_ft 20, inherited by C-R (the C-R
+      notes say the street yard already meets C-R's). L19 is freestanding sign height, another
+      structure. L21's 45 ft for all other structures is looser than R-1.5's 35 ft, which C-R
+      keeps. No line needs a field. The one line that is not held is a sign rule, hence
+      other_building.
+    fingerprint: f92d4d7595df9b78
+  "cmc.16.30.030.txt#16.30.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.30.030 is
+      the C-M development standards. The pod is not permitted in C-M: canby.yaml C-M
+      quadplex_allowed false, and the earlier lane triaged this card the same way. The unread
+      lines are the interior and rear yards (ten feet abutting a residential zone, L13, L15), the
+      sign height (L19) and the 45 ft height (L21). C-M excludes dwelling units except a
+      caretaker's (16.30.010 A, C). None of these lines governs a zone where the pod can stand, so
+      nothing binds it.
+    fingerprint: 4ea32506424eacdc
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section
@@ -1861,6 +2038,137 @@ code:
 - id: "cfd.conditions-of-construction"
   url: https://cfpd.specialdistrict.org/files/1b3c80534/CFD+Conditions+of+Construction+rev10.28.pdf
   title: "Canby Fire District, Conditions of Construction (rev 10.28)"
+# The resource overlays and the chapters they carry, fetched into the store 2026-11-29
+# (FOLLOWUPS 207 item 2; read 2026-11-18 under FOLLOWUPS 204 from saved copies). Read by
+# quadfit overlays.yaml nhd_flowline_canby, canby_molalla_river_area and canby_wetland_reach.
+- id: "cmc.16.37.010"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39167
+  title: "CMC 16.37.010 Purpose"
+  start: "16.37.010 Purpose"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39169
+  title: "CMC 16.37.020 Canby Wetlands and Riparian Map"
+  start: "16.37.020 Canby Wetlands and Riparian Map"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39171
+  title: "CMC 16.37.030 Uses permitted outright and conditional uses"
+  start: "16.37.030 Uses permitted outright and conditional uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.37.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39173
+  title: "CMC 16.37.040 Development standards"
+  start: "16.37.040 Development standards"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.010"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39224
+  title: "CMC 16.39.010 Purpose"
+  start: "16.39.010 Purpose"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39226
+  title: "CMC 16.39.020 Wetlands and Riparian Map"
+  start: "16.39.020 Wetlands and Riparian Map"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39228
+  title: "CMC 16.39.030 Uses permitted outright and conditional uses."
+  start: "16.39.030 Uses permitted outright and conditional uses."
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.39.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-39230
+  title: "CMC 16.39.040 Development standards"
+  start: "16.39.040 Development standards"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41942
+  title: "CMC 16.130.020 Definitions"
+  start: "16.130.020 Definitions"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41970
+  title: "CMC 16.130.030 Applicability and generalized mapping"
+  start: "16.130.030 Applicability and generalized mapping"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41976
+  title: "CMC 16.130.040 Permitted and prohibited activities"
+  start: "16.130.040 Permitted and prohibited activities"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.130.080"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42003
+  title: "CMC 16.130.080 Molalla river riparian reduction"
+  start: "16.130.080 Molalla river riparian reduction"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.020"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42036
+  title: "CMC 16.140.020 Definitions"
+  start: "16.140.020 Definitions"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.030"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42046
+  title: "CMC 16.140.030 Applicability and Generalized Mapping"
+  start: "16.140.030 Applicability and Generalized Mapping"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.040"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42049
+  title: "CMC 16.140.040 Permitted uses"
+  start: "16.140.040 Permitted uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
+- id: "cmc.16.140.050"
+  url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-42067
+  title: "CMC 16.140.050 Prohibited uses"
+  start: "16.140.050 Prohibited uses"
+  nth: 2
+  end: "Disclaimer:"
+  extraction: plain
+  allow_thin: true
 # READ AND NOT ENCODED (FOLLOWUPS 105, CMC 16.41.060 fetched 2026-11-08 with Steph's OK; was a
 # crossref ruling until it came into the store): 16.41.050 (A)(4)(a) keeps parking and maneuvering
 # from between a building and the street for "primary street facing facades and secondary street
@@ -1891,7 +2199,21 @@ code:
 #   map, georeferenced with the lots placed on it, shows no RO, WO or H on any green; the Metro and
 #   state wetland layers show none within 200 ft (clackamas-overlay-check, 2026-11-18). An
 #   unmapped wetland that later meets DSL's criteria is the same removal-fill risk any city carries.
+# ENCODED AS FLAGS 2026-11-29 (FOLLOWUPS 207 item 2; the sections are now in the store, above):
+# the Molalla's 75 ft riparian corridor (cmc.16.130.030.txt#L5), in which 16.130.040 A bars
+# structures (cmc.16.130.040.txt#L3), is flagged 75 ft from the federal map's Molalla line and
+# river areas, YELLOW and not carved because the top of bank is not measured; minor streams have
+# no riparian setback (cmc.16.130.020.txt#L39), so they are no longer flagged where they touch a
+# lot; and the 16.140.030 delineation reach, 50 ft from a wetland (cmc.16.140.030.txt#L3), is
+# flagged around the National Wetlands Inventory, the city's own map not being public.
 crossrefs:
+  # 2026-11-30 (mcc-linebreak): read once "OFC" at a line end counts as a wrap.
+  "33":
+    outcome: other_building
+    note: >-
+      Fire code Chapter 33, fire safety during construction: "Four and five story wood frame
+      structures require a pre-fire protection plan ... (see OFC Chapter 33)"
+      (cfd.conditions-of-construction.txt#L340-L342). The pod is two storeys.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held, except where a note names the held text).
   "16.55":
@@ -2213,6 +2535,14 @@ defaults:
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38523
     retrieved: '2026-11-29'
     quote: "or/clackamas/canby/cmc.16.04.320.txt#L3"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). 16.04.320 names a
+  # front for a corner lot alone (cmc.16.04.320.txt#L3), so
+  # front_lot_line_through stays unread; 16.10.070(B)(9)(c): "Double frontage
+  # lots and corner lots may be limited to access from a single street,
+  # usually the lower classification street" (cmc.16.10.070.txt#L219). The
+  # city may send the drive to the quieter street, so a through lot whose
+  # drawn drive takes the busier end, or an end the county inventory leaves
+  # unread, is held (flats.geom.corner.through_drive_held).
   # WHICH STREET THE DRIVEWAY USES. The street yard is larger "on side with
   # driveway" (L39) and nothing says which street takes the drive; Steph's
   # rule of 2026-10-02 (more than one street: the side street) is carried by

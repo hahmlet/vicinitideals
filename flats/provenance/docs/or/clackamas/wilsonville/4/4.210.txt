@@ -1,4 +1,4 @@
-Section 4.210. Application Procedure.
+Section 4.210.  Application Procedure.
 (.01) Pre-application conference.
 Prior to submission of a tentative condominium, partition, or subdivision plat, a person proposing to divide land in the City shall contact the Planning Department to arrange a pre-application conference as set forth in Section 4.010.
 A. Preparation of Tentative Plat.
@@ -7,9 +7,9 @@ The applicant shall cause to be prepared a tentative plat, together with improve
 The Tentative Plat shall be prepared by an Oregon licensed professional land surveyor or engineer.
 An affidavit of the services of such surveyor or engineer shall be furnished as part of the submittal.
 B. Tentative Plat Submission.
-The purpose of the Tentative Plat is to present a study of the proposed subdivision to the Planning Department and Development Review Board and to receive approval or recommendations for revisions before preparation of a final Plat.
-The
-design and layout of this plan plat shall meet the guidelines and requirements set forth in this Code.
+The purpose of the Tentative Plat is to present a study of the proposed subdivision to the Planning Department and review authority and to receive approval or recommendations for revisions before preparation of a final Plat.
+The design and
+layout of this plan plat shall meet the guidelines and requirements set forth in this Code.
 The Tentative Plat shall be submitted to the Planning Department with the following information:
 1. Site development application form completed and signed by the owner of the land or a letter of authorization signed by the owner.
 A preliminary title report or other proof of ownership is to be included with the application form.
@@ -39,7 +39,7 @@ The Tentative Plat shall be considered as the Stage I Preliminary Plan.
 The proposed By-Laws must address the maintenance of any parks, common areas, or facilities.
 20. Any plat bordering a stream or river shall indicate areas subject to flooding and shall comply with the provisions of Section 4.172.
 21. Proposed use or treatment of any property designated as open space by the City of Wilsonville.
-22. A list of the names and addresses of the owners of all properties within 250 feet of the subject property, printed on self-adhesive mailing labels.
+22. A list of the names and addresses of the owners of all properties within 100 feet of the subject property, printed on self-adhesive mailing labels.
 The list shall be taken from the latest available property ownership records of the Assessor's office of the affected county.
 23. A completed "liens and assessments" form, provided by the City Finance Department.
 24. Locations of all areas designated as a Significant Resource Overlay Zone by the City, as well as any wetlands shall be shown on the tentative plat.
@@ -47,20 +47,18 @@ The list shall be taken from the latest available property ownership records of 
 Any plans to phase the construction or use of utilities shall be indicated.
 26. A traffic study, prepared under contract with the City, shall be submitted as part of the tentative plat application process, unless specifically waived by the Community Development Director.
 C. Action on proposed tentative plat:
-1. Consideration of tentative subdivision plat.
-The Development Review Board shall consider the tentative plat and the reports of City staff and other agencies at a regular Board meeting no more than 90days after tentative plat application has been accepted as complete by the City.
+1. Consideration of tentative subdivision plats for residential development or in the Coffee Creek Industrial Design Overlay District: The review authority shall consider the tentative plat per the provisions of Section 4.030(.01)B.5.
+The tentative plat shall be approved if the review authority determines that the tentative plat conforms in all respects to the requirements of this code.
+2. Consideration of all other tentative subdivision plats: The Development Review Board shall consider the tentative plat and the reports of City staff and other agencies at a regular Board meeting.
 Final action on the proposed tentative plat shall occur within the time limits specified in Section 4.013.
 The tentative plat shall be approved if the Development Review Board determines that the tentative plat conforms in all respects to the requirements of this Code.
-2. Consideration of tentative partition plat.
-The Planning Director shall review and consider any proposed land partition plat through the procedures for Administrative Reviews specified in Section 4.030 and 4.035.
-3. The Board shall, by Resolution, adopt its decision, together with findings and a list of all Conditions of Approval or required changes to be reflected on the Final Plat.
-4. Limitations on Deed Restrictions. The City may limit content of deed restrictions in order to promote local, regional and state interests in affordable housing and/or comply with applicable statute, rules and policies; the Board may limit the content that will be accepted within proposed deed restrictions or covenants.
-In adopting conditions of
-approval for a residential land division, the Board or Planning Director may prohibit such things as mandatory minimum construction costs, minimum unit sizes, prohibi-tions of manufactured housing, etc.
-The City shall, in all cases, ensure no deed restrictions or covenants limit construction of any housing allowed by City zoning for the subject land.
-5. Effect of Approval. After approval of a tentative plat, the applicant may proceed with final surveying, improvement construction and preparation of the final plat.
+3. Consideration of tentative partition plat: The review authority shall review and consider any proposed land partition plat through the procedures for Administrative Reviews specified in Section 4.030 and 4.035.
+4. The review authority shall issue its decision, together with findings and a list of all Conditions of Approval or required changes to be reflected on the Final Plat.
+5. Limitations on Deed Restrictions. The City may limit content of deed restrictions in order to promote local, regional and state interests in affordable housing and/or comply with applicable statute, rules and policies; the review authority may limit the content that will be accepted within proposed deed restrictions or covenants.
+In adopting conditions of approval for a residential land division, the review authority shall, in all cases, ensure no deed restrictions or covenants limit construction of any housing allowed by City zoning for the subject land.
+6. Effect of Approval. After approval of a tentative plat, the applicant may proceed with final surveying, improvement construction and preparation of the final plat.
 Approval shall be effective for a period of two years, and if the final plat is not submitted to the Planning Department within such time, the tentative plat shall be submitted again and the entire procedure shall be repeated for consideration of any changed conditions which may exist.
-Except, however, that the Development Review Board may grant a time extension as provided in Section 4.023.
+Except, however, that the Planning Director may grant a time extension as provided in Section 4.023.
 D. Land division phases to be shown.
 Where the applicant intends to develop the land in phases, the schedule of such phasing shall be presented for review at the time of the tentative plat.
 In acting on an application for tentative plat approval, the Planning Director or Development Review Board may set time limits for the completion of the phasing schedule which, if not met, shall result in an expiration of the tentative plat approval.
@@ -69,5 +67,5 @@ Tentative plats shall clearly show all affected property as part of the applicat
 All remainder tracts, regardless of size, shall be shown and counted among the parcels or lots of the division.
 F . Replats subject to same procedures as new plats.
 Proposals to replat any previously platted land shall be subject to the same standards and procedures as a new application for tentative plat approval.
-Except, however, that a replat that proposes the same number of lots or parcels as the originally recorded land division, and that is determined by the Planning Director to create no significant adverse impacts on adjacent properties beyond that of the original division, may be reviewed through Class II Administrative Review procedures.
-(Ord. No. 682, 9-9-2010; Ord. No. 892, § 2(Exh. A), 12-2-2024)
+Except, however, that a replat that proposes the same number of lots or parcels as the originally recorded land division, and that is determined by the review authority to create no significant adverse impacts on adjacent properties beyond that of the original division, may be reviewed through Class II Administrative Review procedures.
+(Ord. No. 682, 9-9-2010; Ord. No. 892, § 2(Exh. A), 12-2-2024; Ord. No. 903, 6-15-2026)

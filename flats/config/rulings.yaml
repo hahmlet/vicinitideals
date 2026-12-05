@@ -3480,9 +3480,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml]
 - id: 2026-11-14-clackamas-sight-45mph-500
   kind: ruling
   date: 2026-11-14
@@ -3492,9 +3495,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
 - id: 2026-11-14-wilsonville-sight-45mph-500
   kind: ruling
   date: 2026-11-14
@@ -3504,9 +3510,12 @@
     figure does a 45 mph street take?
   ruling: '"500"'
   effect: >-
-    A 45 mph street takes the 500 ft sight distance. Already encoded that way;
-    no change. Moot today.
+    A 45 mph street takes the 500 ft sight distance. The corner and driveway
+    areas were drawn at 450 ft as their largest plausible size (the
+    "already encoded" read here was wrong); encoded 500 on 2026-11-30
+    (FOLLOWUPS 161). Can only hold more corner lots YELLOW, never open one.
   source: Steph 2026-11-14 (chat, question sheet item 6), ../vicinitideals-worktrees/sight-leftovers.handoff.md
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
 - id: 2026-11-14-gresham-mdr24-alley-corner-width-16
   kind: ruling
   date: 2026-11-14
@@ -4486,6 +4495,44 @@
     - flats/rules/resource_overlays.py
     - flats/config/pipeline.yaml
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+- id: 2026-11-29-washington-drainage-hazard-yellow-note
+  kind: ruling
+  date: 2026-11-29
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County's flood area is a floodplain or a drainage hazard area
+    (CDC 421-2.4), and in either the pod is no listed use (421-5, 421-6). A
+    drainage hazard area is the 25-year flood ground outside FEMA's mapped
+    base flood area (106-63), mapped only on the Army Corps "Floodplain
+    Series" of 1974-1983 kept at the county (421-1.2 A). No digitised copy
+    is published (county, Metro and Clean Water Services services searched
+    2026-11-29). How should a lot near an unmapped drainage hazard area be
+    held?
+  ruling: >-
+    Coordinator call 2026-11-29, not a Steph ruling (proposed by lane washco-drain-228). The
+    250 ft is CDC 421-3.1's own figure; holding a lot at that distance is the coordinator's choice:
+    YELLOW with a note naming the county's Drainage Hazard Area Information
+    Request (or an engineer's 25-year flood delineation), for a lot within
+    250 ft of a mapped stream, the reach 421-3.1 gives a mapped boundary.
+  effect: >-
+    An unincorporated Washington County lot within 250 ft of a stream on the
+    county's floodplain-research map, Metro's RLIS streams or USGS NHDPlus HR
+    is YELLOW with RESOURCE-PERMIT washington_drainage_hazard /
+    washington_drainage_hazard_metro / washington_drainage_hazard_nhd
+    (CLOSER_LOOK_RESOURCE); flagged only, never carved, never RED on this
+    ground alone. Sized on run dcourt: 67 unincorporated greens within 250 ft
+    of a stream outside FEMA (7 within 100 ft). Streams inside FEMA's
+    floodplain are not cut out (about 3 greens more). A drainageway no stream
+    map draws is not reached. Needs the three sources acquired and the s5o
+    stage re-run on 137 before a bound sees it.
+  source: coordinator call 2026-11-29 (not a Steph ruling; the 250 ft is CDC 421-3.1's figure, holding at it the coordinator's choice); ../vicinitideals-worktrees/washco-drain-228.handoff.md (FOLLOWUPS 228)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/pipeline.yaml
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
 - id: 2026-11-28-corner-court-sliver-3ft
   kind: ruling
   date: 2026-11-28
@@ -4616,3 +4663,709 @@
     `entrance`).
   source: Steph 2026-11-29 (chat)
   encoded_in: [flats/config/jurisdictions/or/clackamas/canby.yaml]
+- id: 2026-11-30-gresham-stairs-side-yards
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham 9.0901.A names the stairs twice: A.1 lets "paved terraces, decks,
+    and stairs" project into required front, side or rear yards; A.2 lets
+    "unroofed landings and stairs" project into required front and rear
+    yards only. Which governs the side yards for the pod's precast steps?
+  ruling: >-
+    "Side yards allowed too": A.1 governs, so the steps may stand in the
+    side yards as well as the front and rear.
+  effect: >-
+    step_projections.yaml row gre-9.0901.A.1 lets the steps into the entire
+    front, street-side, side and rear yards (neither sentence prints a
+    distance). The street side counts as a side yard by Gresham's own
+    definitions (Side Lot Line: any lot line not a front or rear lot line,
+    3.0100.definitions.txt#L1352). Street yards stay floored at an assumed
+    utility or sidewalk easement as for every city. Replaces the A.2-only
+    reading that kept the side yards whole (rel14-moves F3).
+  source: Steph 2026-11-30 (chat)
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-gladstone-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Gladstone prints its only step, porch and deck allowance into a setback
+    under the accessory-structure sections (GMC 17.10.030(4), 17.12.030,
+    17.14.030). Does it cover a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Gladstone: the precast steps keep out of
+    every required setback, as since step-setbacks (2026-11-27). No screen
+    change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-happy-valley-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Happy Valley prints its only deck and stair allowance into a setback
+    under the accessory-structure section (HVMC 16.44.055.F). Does it cover
+    a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Happy Valley: the precast steps keep out of
+    every required setback. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-cornelius-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: cornelius
+    zones: [R-7, R-10, CR]
+  question: >-
+    Cornelius R-7, R-10 and CR reach CMC 18.150.010(E) (decks, porches and
+    steps in a residential yard) only through their accessory-structure
+    provisions. Does it cover a home's front steps there (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    R-7, R-10 and CR keep every setback whole for the precast steps. A-2,
+    whose setbacks apply "Except as provided in CMC 18.150.010", keeps its
+    rows. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-estacada-shed-section-steps-blocked
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada prints its only deck, porch and step allowance into a setback
+    under the accessory-structure section (EMC 16.60.030(3)). Does it cover
+    a home's front steps (FOLLOWUPS 214)?
+  ruling: >-
+    "No, keep blocked": the accessory-structure allowance does not cover a
+    home's front steps.
+  effect: >-
+    No step-projection row for Estacada: the precast steps keep out of every
+    required setback. No screen change.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 1
+  encoded_in: [flats/config/step_projections.yaml]
+- id: 2026-11-30-wood-village-precast-steps-attached
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: wood-village
+    zones: [LR 7.5, LR 12, MR 2, MR 4, TC]
+  question: >-
+    WVDC 210.330(C)(1), 220.330(B)(1) and 235.320(B)(1) let uncovered
+    stairways "which are attached to the building" into the setbacks. Do
+    factory precast steps set tight against the wall count as attached
+    (FOLLOWUPS 214)?
+  ruling: >-
+    "Yes, count as attached".
+  effect: >-
+    The precast steps take Wood Village's stair allowance: in LR 7.5, LR 12,
+    MR 2 and MR 4, 5' into the front and 2 1/2 feet into a side or rear
+    setback (the street side of a corner lot stays whole); in TC, twenty
+    percent of any setback's depth, never within three feet of a lot line.
+    Rows wv-210.330.C.1, wv-220.330.B.1, wv-235.320.B.1.
+  source: Steph 2026-11-30 (chat), the steps-214 hand-off question 2
+  encoded_in:
+    - flats/config/step_projections.yaml
+    - flats/rules/step_projections.py
+- id: 2026-11-30-happy-valley-center-overlays-green-flag
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Inside Happy Valley's Pleasant Valley Neighborhood Center and Carver
+    Riverfront Center overlays (HVMC 16.36, 16.37) development needs a
+    master plan, or in Carver under five acres a showing of the overlay's
+    alignments; whether state middle-housing law (OAR 660-046) lets a
+    fourplex on an existing lot skip it reads unclear. Is a lot there held
+    YELLOW, or GREEN with a flag (FOLLOWUPS 232)?
+  ruling: >-
+    "Green with a warning".
+  effect: >-
+    A lot inside either overlay, or one the overlay's line cuts, is no
+    longer held YELLOW for the master-plan / center-plan requirement alone:
+    it keeps the colour its other checks give and carries
+    HAPPY-VALLEY-CENTER-PLAN (severity 2, below the yellow line), the
+    2026-10-15-clear-objective-green-flag pattern. quadplex_allowed is no
+    longer qualified_by happy_valley_center_overlay; the screen raises the
+    flag from the drawn area (AREA_FLAGS). A lot with any other hold keeps
+    its colour.
+  source: Steph 2026-11-30 (chat), the hv-trace-232 hand-off and FOLLOWUPS 232's OAR 660-046 reading
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/happy-valley.yaml
+    - flats/config/flags.yaml
+    - flats/score/screen.py
+    - app/api/routers/ui_flats.py
+
+- id: 2026-11-30-washington-special-area-map-2015
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [TO:R9-12, TO:R12-18, TO:R18-24, TO:R24-40, TO:R40-80]
+  question: >-
+    In Washington County's Transit Oriented districts, CDC 501-8.1 E and
+    501-8.2 H record a 9-10 ft walkway/utility easement along a Special
+    Area street frontage, and every lot in those districts was held YELLOW
+    for it. The county's map of those streets (TSP_Layers Special Area
+    Streets) cites its 2015 transport plan. Should lots that are not on one
+    of those mapped streets be released?
+  ruling: >-
+    "Trust the 2015 map".
+  effect: >-
+    A lot in TO:R9-12, TO:R12-18, TO:R18-24, TO:R24-40 or TO:R40-80 is held
+    (YELLOW, never RED) on washington_special_area_street only where it lies
+    within 60 ft of a Special Area street on the county's map (collectors
+    included) or of a Special Area street corridor (drawn_areas
+    washington_special_area_street_tod), replacing the district-wide
+    sidewalk_easement hold. Other lots in those districts are released from
+    this hold and keep any other. The map is not checked against the
+    2024-11-18 TSP.
+  source: Steph 2026-11-30 (chat); ../vicinitideals-worktrees/more-222-left.handoff.md open question
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/config/areas/or/washington/_unincorporated/washington-special-area-streets-tod.geojson
+- id: 2026-11-30-tigard-rowhouse-porch-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    Tigard asks "Each rowhouse in a grouping must include a porch that is a
+    minimum of 48 square feet in area with no horizontal dimension less than
+    six feet" (TDC 18.280.040.I, tigard/tdc.18.280.rowhouses.txt#L213,
+    18.280/18.280.040.txt#L166), and the pod is a rowhouse development here
+    (18.30). The chapter binds rowhouse development in RES-A to RES-E, MUC
+    and MUR (18.280.020.A, 18.280/18.280.020.txt#L5). The pod has no porch
+    (2026-11-08-no-porch-end-door). Does that make the lot RED, as Oregon
+    City's porch does (2026-11-28-oregon-city-south-end-porch-red), FOLLOWUPS
+    232?
+  ruling: >-
+    "RED, like Oregon City": the pod has no porch, so it fails. This narrows
+    2026-10-14-unchecked-design-details (porch area does not block green) for
+    this standard and place only.
+  effect: >-
+    front_porch_min_sqft 48 (as printed) in RES-A to RES-E, MUC and MUR, the
+    zones 18.280.020.A names (beside flat_roof_cornice_min_in); the screen's
+    porch check (front_porch_sqft) fails against the pod's none and no
+    zoning relief reaches it, RED on every lot whose rowhouse path is the
+    one screened -- in Tigard that is every lot in those zones, on one lot
+    or on unit lots. Not set in MU-CBD or TMU (18.280.020.C). The three
+    branches this lane recorded are settled: the apartment election is not
+    the pod's (2026-11-30-tigard-no-apartment-election), Bridgeport Village
+    and the River Terrace Boulevard frontages stay RED
+    (2026-11-30-tigard-plan-district-porch-red), and the building has no
+    balcony to substitute (2026-11-30-tigard-no-balcony-substitute). Before it, those lots were GREEN with
+    the porch unread (tigard.yaml NOT ENCODED note). Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml, flats/rules/fields.py]
+
+- id: 2026-11-30-alley-as-street-yellow-happy-valley
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: happy-valley
+  question: >-
+    Happy Valley defines Street as "A public right-of-way or private tract
+    ... for motor vehicle ... access to abutting property" and lists "7.
+    Alley" among the street types (HVMC 16.12.030,
+    happy-valley/16.12/16.12.030.txt#L1955-L1958,L1987-L1989). A front lot
+    line "abuts a street" (#L1050) and a through lot has frontage on more
+    than one street (#L1090-L1092); only the street lot line excludes lines
+    that abut an alley (#L1065). Does an alley or a shared drive count as a
+    "street", adding street setbacks on that side (FOLLOWUPS 232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone; a lot it does not touch keeps its colour. Extends
+    2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on Happy Valley's defaults, true on a lot that
+    abuts an alley (abuts_alley); the screen holds such a lot YELLOW with
+    ALLEY-AS-STREET (CLOSER_LOOK_ALLEY_STREET). A private drive on a tract
+    was already a street here (private_drives, street true), read in full,
+    and a shared driveway on an easement is screened both ways with the
+    worse kept; both are left as they were. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/happy-valley.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-alley-as-street-yellow-wood-village
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: wood-village
+  question: >-
+    Wood Village holds two STREET definitions: the subdivision one includes
+    "'lane', 'avenue', 'alley'" and calls an alley "A narrow street" (WVDC
+    720.030, wood-village/720.030.definitions.txt#L486,L488); the
+    transportation one says "street does not include alleys" (#L526), as the
+    street lot line does (#L280). A front lot line "abuts a street" (#L268)
+    and a corner lot has frontage on more than one intersecting street
+    (#L250). Does an alley or a shared drive count as a "street" (FOLLOWUPS
+    232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone. Extends 2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on Wood Village's defaults, true on a lot that
+    abuts an alley; YELLOW with ALLEY-AS-STREET. The corner test keeps
+    alleys out (corner_lot) as before. A private right-of-way was already a
+    street (private_drives, street true) and is left as it was. Not live
+    until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/wood-village.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-alley-as-street-yellow-king-city
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: king-city
+  question: >-
+    King City defines "Street" a second time as "a way which provides access
+    to property, or provides travel between places by means of vehicles or
+    other modes" (KCMC 16.24.020, king-city/kcc.16.24.definitions.txt#L958-L962),
+    beside "'Road' or 'street' means a public or private way that is created
+    to provide access for persons to one or more lots" (#L589-L591), and
+    defines no alley. A front lot line "abuts a street" (#L464-L465). Does an
+    alley or a shared drive count as a "street", making another front with
+    its 26 ft maximum (FOLLOWUPS 232)?
+  ruling: >-
+    "YELLOW, like Milwaukie": where the code may treat an alley or shared
+    drive as a street, the lot is held YELLOW with a flag, never RED on this
+    alone. Extends 2026-11-28-milwaukie-street-includes-alley.
+  effect: >-
+    alley_read_as_street on King City's defaults, true on a lot that abuts
+    an alley; YELLOW with ALLEY-AS-STREET. A mapped private drive was already
+    a street here (private_drives, street true) and is left as it was. Not
+    live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/washington/king-city.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-troutdale-single-house-setbacks-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [LDR-1, LDR-2, MDR]
+  question: >-
+    TDC 8.120.B.1.a.ii holds a triplex or quadplex to "All other clear and
+    objective development standards that apply to detached single-family
+    dwellings in the same zone (including, but not limited to, lot size and
+    dimensions, minimum and maximum setbacks, and building height), unless
+    those standards conflict with this Code" (troutdale/8/8.120.txt#L12).
+    The single-house table (3.130.A, 3/3.130.txt#L14,L20) prints a 20 ft
+    front (MDR "10 or 20") and a "15 or 20" rear yard; the screen reads the
+    quadplex table (3.130.B, #L44,L49), 10 and 10 (troutdale.yaml LDR-1 to
+    MDR). Is a lot that passes only on the quadplex figures GREEN (FOLLOWUPS
+    232)?
+  ruling: >-
+    "YELLOW, like the Troutdale parking ruling": a lot that passes only on
+    the quadplex figures is YELLOW with a flag that the stricter reading is
+    open, never GREEN (2026-11-05-troutdale-parking-abutting-setback).
+  effect: >-
+    New fields setback_front_doubt_ft and setback_rear_doubt_ft, 20 and 20
+    (the larger limb of each printed figure), in LDR-1, LDR-2 and MDR,
+    exempt on the townhouse plat (unit_lots: 8.130.B.1.b holds townhouse
+    projects to 3.130.C with no single-family clause). The quadplex figures
+    stay the screen's; the bridge screens a GREEN plan again the whole way
+    with the yards raised (flats.ingest.quadfit.single_house_checked) and
+    holds it YELLOW with SINGLE-HOUSE-SETBACKS
+    (CLOSER_LOOK_SINGLE_HOUSE_SETBACKS) where that second screen is not
+    GREEN, or was not fitted on FLATS' own envelope. HDR has no single-house
+    column (N/A) and HDR (TC) prints the same front and rear in both tables,
+    so neither is touched. MDR (TC)'s single-house frontage (20 ft against
+    the quadplex 16) rides the same second screen
+    (2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow, a coordinator
+    call). Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Coordinator call 2026-11-30 (not a Steph ruling): a lot RED only
+    because a mapped private drive is read as a street stays RED; easing it
+    to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-wilsonville-front-yard-averaging-flag
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: wilsonville
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V]
+  question: >-
+    WC 4.182: "In any residential zone" where two existing front yards on
+    adjoining lots or within 150 ft on the same block front average more or
+    less than the code's front yard, "the front yard depth shall not be less
+    than the average depth, nor more than the greater depth, of existing
+    front yards on at least two adjoining lots within 150 feet"
+    (wilsonville/4/4.182.txt#L2-L3). The neighbours' front yards are not
+    measured, so the screen does not check it. Which front setback holds,
+    and is the lot held back from GREEN (FOLLOWUPS 232)?
+  ruling: >-
+    "GREEN with a warning flag": add a flag and keep the colour.
+  effect: >-
+    New field front_yard_averaging, true in Wilsonville's residential zones
+    (R, OTR, PDR1 to PDR6, RN, V); the screen raises FRONT-YARD-AVERAGING
+    (FRONT_YARD_AVERAGING, severity 2, below the yellow line) and moves no
+    colour. The corner-lot reduction (4.182, #L4) is a relaxation and is not
+    taken. Not live until released.
+  source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml, flats/rules/fields.py, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-tigard-no-apartment-election
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    "An applicant may elect to apply the standards of Chapter 18.230,
+    Apartments, when proposing rowhouse development in base zones where
+    apartment development is allowed" (TDC 18.280.020.A,
+    tigard/18.280/18.280.020.txt#L7). The apartment standards ask no porch.
+    Is that path open to the pod, so a lot where apartments are allowed
+    escapes the rowhouse porch (2026-11-30-tigard-rowhouse-porch-red)?
+  ruling: >-
+    No: the apartment path is not available for the pod; those lots stay RED.
+  effect: >-
+    None in config: the screen never took the election, so
+    front_porch_min_sqft 48 stands in every zone 18.280.020.A names and the
+    lot is RED on the porch. Settles the first branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-tigard-plan-district-porch-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+  question: >-
+    Bridgeport Village's standards apply "In addition to other applicable
+    standards of this title" to "all development located within the
+    Bridgeport Village Plan District" (TDC 18.620.020,
+    tigard/18.620/18.620.020.txt#L5,L11), and River Terrace Boulevard's to
+    "all apartment, rowhouse, and small form residential development" on lots
+    abutting it (18.640.060, 18.640/18.640.060.txt#L7,L29). Do they displace
+    the rowhouse porch, so a lot there is not RED on it?
+  ruling: >-
+    No: Bridgeport Village and the River Terrace Boulevard frontages stay RED.
+  effect: >-
+    None in config: front_porch_min_sqft 48 stands on those lots (MUC for
+    Bridgeport; the River Terrace lots under their base zone). Bridgeport asks
+    a porch itself, "First-story dwelling units must include porches that are
+    at least 48 square feet in area with no dimension less than 6 feet"
+    (18.620/18.620.080.txt#L17). Settles the second branch recorded under
+    2026-11-30-tigard-rowhouse-porch-red. Not live until released.
+  source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-tigard-no-balcony-substitute
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: tigard
+    zones: [RES-A, RES-B, RES-C, RES-D, RES-E, MUC, MUR]
+  question: >-
+    TDC 18.280.040.I lets a balcony on the entrance facade stand in for the
+    48 sq ft porch (I.1-I.4, tigard/18.280/18.280.040.txt#L166). The design
+    states no balcony. May the screen assume one?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling: the building is fixed;
+    assume it has no front balcony.
+  effect: >-
+    None in config: the porch check fails against the pod's none and no
+    balcony is credited (2026-11-30-tigard-rowhouse-porch-red). Not live until
+    released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 3)
+  encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
+
+- id: 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [MDR]
+  question: >-
+    Inside the Town Center, MDR (TC)'s single-house table prints 20 ft of
+    minimum frontage (TDC 3.130.A, troutdale/3/3.130.txt#L12) and its
+    quadplex table 16 (3.130.B, #L42); 8.120.B.1.a.ii holds a quadplex to the
+    single-house "lot size and dimensions" too (8/8.120.txt#L12). Is a lot
+    that meets 16 but not 20 GREEN?
+  ruling: >-
+    Coordinator call 2026-11-30, not a Steph ruling, in the spirit of
+    2026-11-30-troutdale-single-house-setbacks-yellow: such a lot is YELLOW.
+  effect: >-
+    New field min_frontage_doubt_ft 20 in MDR (both MDR columns of 3.130.A
+    print 20), exempt on unit_lots (8.130.B.1.b); it raises anything only
+    inside the Town Center (troutdale_town_center), where min_frontage_ft is
+    16. The bridge's single_house_checked second screen raises the frontage
+    with the yards and holds a GREEN that misses YELLOW with
+    SINGLE-HOUSE-SETBACKS. Not live until released.
+  source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 5)
+  encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
+
+- id: 2026-11-30-troutdale-ttd-visual-runway
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: troutdale
+    zones: [LDR-1, LDR-2, MDR, HDR]
+  question: >-
+    TDC 4.114.A bars any structure from the airport imaginary surfaces of
+    TDC 1.030 (4.zoning-district-overlays.txt#L258-L260; the overlay takes in
+    the land beneath them, 4.110, #L199-L201), and 1.030 sizes those surfaces
+    by runway kind -- 5,000 ft arcs and a 20:1 approach 5,000 ft long for a
+    visual runway, 10,000 ft arcs and a 34:1 approach 10,000 ft long for a
+    non-precision instrument one (1/1.030.txt#L6, #L10, #L18, #L20,
+    #L29-L30). Troutdale's code never says which kind Troutdale Airport's
+    runway 7/25 is, nor defines a visual runway, and the city's Airport
+    Approach and Clear Zone Map (4.110) is not published. Is runway 7/25 a
+    visual runway?
+  ruling: >-
+    Treat Troutdale Airport runway 7/25 as a "visual" runway for Troutdale's
+    airport overlay (TDC 4.114.A, 4.110), using the federal meaning in
+    14 CFR 77.3, since Troutdale's code never defines "visual".
+  effect: >-
+    The traced surfaces (troutdale.yaml drawn_areas airport_surface,
+    areas/or/multnomah/troutdale/airport-surface.geojson) are the visual,
+    other-than-utility ones of 1.030 and 14 CFR 77.19 (faa/14cfr.77.19.txt
+    #L7, #L21, #L35, #L47): a 500 ft primary surface, a 20:1 approach
+    5,000 ft long widening to 1,500 ft, 5,000 ft horizontal arcs and the
+    4,000 ft conical. Why visual: 77.3 makes a visual runway one with no
+    straight-in instrument approach and no instrument designation on a plan
+    (faa/14cfr.77.3.txt#L31); the FAA's only procedure for TTD is the
+    circling-only RNAV (GPS)-A (faa/dtpp.TTD.2612.txt#L533,
+    faa/dtpp.2612.00649RA.rnav-gps-a.txt#L62), and the Port's 2016 master
+    plan report designates the runway "RDC B-II-Visual", says it "will
+    remain" so and plans only a visual approach
+    (port/ttd-pac-report.txt#L2797-L2798, #L2779, #L1491; the 3/4-mile
+    instrument approach was Alternative D's, not carried forward, #L1499,
+    #L2760). Why other than utility: the FAA files the runway Part 77 B(V),
+    other than utility (NASR APT_RWY_END, effective 2026-11-26, in the
+    trace's source block), and where utility (77.3 #L29, propeller aircraft
+    of 12,500 lb or less) cannot be ruled out from stored text the larger
+    size is taken: 1,500 ft at the approach's end and a 500 ft primary
+    surface against 1,250 and 250. Residential ground the 20 ft pod carries into a
+    surface falls from about 1,039 acres to about 432 (LDR-1, LDR-2, MDR,
+    HDR); a lot still inside is held YELLOW on max_height_ft, never failed.
+    FOLLOWUPS 232.
+  source: Steph 2026-11-30 (chat); evidence stored on flats/credit-ttd-pac (76f36534b)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/troutdale.yaml
+    - flats/config/areas/or/multnomah/troutdale/airport-surface.geojson
+    - flats/rules/conditions.py
+
+- id: 2026-11-30-gladstone-narrowest-width
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    GMC 17.50.040(1)(a) dedicates right-of-way to TSP (2017) Table 16 by
+    functional class, which prints ranges (Local 34-64 ft, Collector 46-74,
+    Arterial 46-76; 46-90 and 46-88 in Commercial Zones), and the TSP lets
+    the City use "lesser standards than the maximum" when widening an
+    existing street. Top or bottom of the range?
+  ruling: >-
+    "If code permits narrower streets, then great": where the code permits
+    a narrower width, take the narrowest it permits. A street whose class
+    is unread keeps the widest strip and the YELLOW hold.
+  effect: >-
+    gladstone.yaml row_to_centerline_every_street_width_by_class is the
+    bottom of each range (Arterial 46, Collector 46, Local 34;
+    tsp.2017.cross-sections.txt#L10-L12,L22-L24); every_street_width_ft
+    stays 76 (90 in C-1, C-2, C-3) for unread lines, held by
+    MEASURE-ROW-WIDTH-UNREAD.
+  source: Steph 2026-11-30 (chat, via coordinator)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/gladstone.yaml]
+
+- id: 2026-11-30-estacada-shared-drive-easement
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    On the four-townhouse-lot form the pod's one drive is an EMC 16.08.010
+    Private road (three to six lots), and a yard abutting a street is a
+    front yard. Must the drive be its own tract (every unit lot then takes
+    a front yard along it), or may it be an easement across the lots?
+  ruling: >-
+    "Probably not? That would be unusual": an easement across the lots is
+    fine, so the unit lots take no front yard along the shared drive. The
+    code itself allows "deed or easement" (16.08/16.08.010.txt#L452) and
+    asks no separate tract.
+  effect: >-
+    No hold on the four-lot form for the drive's yards; estacada.yaml
+    records the reading (the 20 ft private-road width and the judgement
+    review stand).
+  source: Steph 2026-11-30 (chat, via coordinator)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+
+- id: 2026-11-30-canby-fire-road-26
+  kind: ruling
+  date: 2026-11-30
+  scope: {county: clackamas, city: canby}
+  question: >-
+    Canby Fire District's Conditions of Construction print a 26 ft driving
+    width for every fire apparatus access road (the state fire code says 20).
+    Steph already took the same guide's 300 ft dead-end figure for Canby.
+    Should Canby's narrow-street test use 26 ft too?
+  ruling: >-
+    Coordinator call, not a Steph ruling: take the guide's 26 ft, the stricter
+    figure, on the same footing as the 300 ft Steph took from it. The guide's
+    general paragraph (OFC D103.1) states no height or apparatus condition,
+    and its one way down (12 ft surface) is for two or fewer dwelling units.
+  effect: >-
+    Canby lots read the narrow-street test at 26 ft of road plus curbs (28 ft
+    of right-of-way between the private lots, a recorded pavement of 26 ft or
+    more clearing it), on a fire-road cut of their own. A Canby lot the truck
+    reaches only along a narrower street is YELLOW with FIRE-NARROW-STREET,
+    never GREEN; the code-as-written narrow test (under 20 ft) is unchanged.
+    The district's rural area outside the city keeps the state's width.
+  source: Coordinator 2026-11-30 (cards-clack-2 brief), on the cards-clack hand-off question 1
+  encoded_in: [flats/config/fire_roads.yaml, flats/fit/fire_roads.py, flats/ingest/quadfit.py]
+
+- id: 2026-11-30-north-bethany-springville-53ft
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+  question: >-
+    On the north side of NW Springville Road in North Bethany, the county's
+    road standard dedicates 45 ft from the centreline, while the North
+    Bethany Subarea Plan says property on the north side dedicates up to
+    53 ft from the centreline. Which figure does the screen take?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling (pending Steph): take the stricter
+    53 ft from centreline (the area plan's figure) instead of 45 ft until
+    Steph rules. It is the more specific document and the conservative
+    reading.
+  effect: >-
+    The four North Bethany zones carry row_to_centerline_named_ft
+    [NW Springville Road, 53] (North Bethany Subarea Plan, ASC Road
+    Corridors 4A and 4B, community-plan.north-bethany-subarea.txt#L2263-L2264,
+    L2288-L2289); every other street keeps its class distance. A lot fronting
+    Springville loses the extra 8 ft of depth; it can only lose GREEN.
+  source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
+  encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
+
+- id: 2026-11-30-beaverton-downtown-unmeasured-yellow
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: washington
+    city: beaverton
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+  question: >-
+    Four Beaverton Downtown standards were left out of the screen: the streets
+    and public paths tied to Figure 70.20.05.3.1 Future Connections (Table
+    70.20.05.3.A S1-S5), the extra paving at the eight named S4 corners
+    (Table 70.20.05.4.A S4), the landscape islands at the ends of a parking
+    row (Table 70.20.05.8.A S10), and the drive inside the 10 ft
+    residential buffer (Table 70.20.05.7.A S9). What does the screen do?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling: where any of them could bind a lot
+    and the screen cannot check it, hold that lot YELLOW with a flag, never
+    GREEN. Keep it narrow, so that only lots where the rule can actually
+    apply are held (the eight corners are named, so only those corner lots).
+  effect: >-
+    Future Connections: the figure's large blocks and area determined at
+    development are traced (downtown-connections-unmeasured.geojson); a lot
+    on or cut by them is held on FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED.
+    S4 corners: a lot within 100 ft of a crossing of the two named streets
+    (Farmington's south side only) is held on
+    FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT
+    (downtown-corner-enhancement.geojson). Row-end islands: measured rather
+    than held, as parking_row_end_island_ft 6 (S10.a-b), which widens the
+    rear court by 6 ft at each row end and one more per 10 spaces past ten.
+    S9: no hold needed; the 10 ft side and 10/20 ft rear yards abutting
+    residential, and no lane in the side yard, already keep the building and
+    drive out of the strip. Every move is GREEN to YELLOW or RED.
+  source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+    - flats/config/areas/or/washington/beaverton/downtown-connections-unmeasured.geojson
+    - flats/config/areas/or/washington/beaverton/downtown-corner-enhancement.geojson
+    - flats/rules/conditions.py
+    - flats/rules/fields.py
+    - flats/score/paper.py
+
+- id: 2026-11-30-gresham-townhouse-offset-red
+  kind: ruling
+  date: 2026-11-30
+  scope:
+    county: multnomah
+    city: gresham
+    zones: [CNTH, CNTM, CNRM, DCC, DTM, DMU, DEM, DCL, RTC, OFR, MDR-12, MDR-24, CMF, SC, CMU, SC-RJ]
+  question: >-
+    Gresham's Civic Neighborhood standard 4.1252(B)(1)(S9) says "For buildings
+    with 4 or more contiguous townhouse or townhouse style units in length,
+    offset every two dwelling units from the next dwelling unit by a minimum 2
+    feet in exterior wall offset. The offset shall be for the full height of
+    the building" (gresham/4/4.1252.txt#L1858-L1862). The pod has one straight
+    front and cannot jog. Is a lot where it applies RED, or is the offset a
+    design detail the pod can be adapted to?
+  ruling: >-
+    "RED": where the standard applies to the pod, the lot is RED. This
+    narrows 2026-10-14-unchecked-design-details for this standard and place
+    only.
+  effect: >-
+    New field townhouse_offset_every_units (2, as printed); the screen holds
+    the pod's four homes in one straight front against it and fails the check
+    (townhouse_offset) with no relief, RED. Applied, at the coordinator's direction, to the
+    same mandatory standard, word for word, in Downtown 4.1152(B)(1)(S10)
+    (DCC, DTM, DMU, DEM, DCL; 4.1102(C) sends DRL-1/DRL-2 townhouses to
+    7.0431) and the Rockwood Design District 7.0512(B)(7)(S10) (unit lots
+    inside the traced rockwood_design_district, in whichever zone). The
+    townhouse (unit lot) form only: a quadplex on one lot is outside all
+    three sections (4.1102(C), 7.0502(B); NP in the CN zones). The
+    Discretionary Track each district offers (4.1250, 4.1150, 7.0510) is
+    not credited. Left alone as menus, one option among several: 4.1252(B)
+    L2462, 4.1152(B) L2234, 7.0512(B) L2400 and 7.0431 L95 (item d., a 2 ft
+    facade offset, in a "one of the following" list).
+  source: Steph 2026-11-30 (chat, via the coordinator's cards-mult message)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/gresham.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/score/relief.py
+

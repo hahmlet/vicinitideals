@@ -82,9 +82,10 @@ def test_exactly_one_document_opens_a_block_this_way(store: ProvenanceStore) -> 
     lines = _lines(store, doc)
     assert [i + 1 for i in range(len(lines)) if _glued_run(lines, i)] == []
     got = census("\n".join(lines), doc=doc)
-    assert [(b.line, b.mark) for b in got.bodies if 5285 <= b.line <= 5295] == [
-        (5290, "1"),
-        (5291, "2"),
+    # Supp. No. 7 (2026-11-29, FOLLOWUPS 218) moved the pair 50 lines down.
+    assert [(b.line, b.mark) for b in got.bodies if 5335 <= b.line <= 5345] == [
+        (5340, "1"),
+        (5341, "2"),
     ]
 
 

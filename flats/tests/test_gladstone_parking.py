@@ -68,19 +68,23 @@ def test_a_waiver_of_the_requirement_is_not_a_waiver_of_the_standards(
     """
     lines = _lines(store, PARKING)
 
-    assert lines[18].startswith("17.48.010 Applicability.")
-    assert lines[20] == (
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218): a list label sits on
+    # its own line, so the label and its words are pinned apart.
+    assert lines[14].endswith("17.48.010. Applicability.")
+    assert lines[18] == (
         "Off-street parking and loading standards shall apply to all development "
         "permits, except:"
     )
-    assert lines[22] == "(1) Off-street parking is not required within:"
-    assert "Gladstone Town Center boundary" in lines[24]
-    assert "One-quarter-mile" in lines[26]
-    assert "One-half-mile of McLoughlin Boulevard" in lines[28]
+    assert lines[20] == "(1)"
+    assert lines[22] == "Off-street parking is not required within:"
+    assert "Gladstone Town Center boundary" in lines[26]
+    assert "One-quarter-mile" in lines[30]
+    assert "One-half-mile of McLoughlin Boulevard" in lines[34]
 
     # The half the ruling never reached.
-    assert "must meet the standards of this chapter" in lines[32]
-    assert "at the discretion of the property owner" in lines[32]
+    assert lines[40] == "(3)"
+    assert "must meet the standards of this chapter" in lines[42]
+    assert "at the discretion of the property owner" in lines[42]
 
 
 def test_a_quadplex_is_not_multi_household_here_and_the_code_says_so_with_a_number(
@@ -96,11 +100,12 @@ def test_a_quadplex_is_not_multi_household_here_and_the_code_says_so_with_a_numb
     """
     lines = _lines(store, DEFINITIONS)
 
-    assert lines[556].startswith("17.06.141 Dwelling, multi-household.")
-    assert "designed for occupancy by five or more households" in lines[558]
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert lines[298].endswith("17.06.141. Dwelling, multi-household.")
+    assert "designed for occupancy by five or more households" in lines[303]
 
-    assert lines[586].startswith("17.06.145 Dwelling, four-household or quadplex.")
-    assert "four attached or detached dwelling units on a single lot" in lines[588]
+    assert lines[332].endswith("17.06.145. Dwelling, four-household or quadplex.")
+    assert "four attached or detached dwelling units on a single lot" in lines[335]
 
     assert DWELLINGS == 4
 
@@ -117,19 +122,20 @@ def test_the_pod_takes_the_named_row_and_the_row_has_no_ceiling(
     """
     lines = _lines(store, PARKING)
 
-    assert lines[171] == "Duplex, Triplex, Quadplex, Townhouse, Cottage"
-    assert lines[172] == "1 space per dwelling unit"
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert lines[271] == "Duplex, Triplex, Quadplex, Townhouse, Cottage"
+    assert lines[272] == "1 space per dwelling unit"
     # The Zone A cell is two paragraphs; Zone B is the third line.
-    assert lines[173] == "Min: None"
-    assert lines[174] == "Max: None"
-    assert lines[175] == "Not Applicable"
+    assert lines[273] == "Min: None"
+    assert lines[274] == "Max: None"
+    assert lines[275] == "Not Applicable"
 
     assert gladstone.defaults["parking_min_per_unit"].value == 1
     assert gladstone.defaults["parking_max_per_unit"].exempt is True
 
     # The apparatus that makes the empty column a reading.
-    assert "Zone A shall include those areas identified in GMC Section" in lines[118]
-    assert "exempt from the maximum parking ratios" in lines[120]
+    assert "Zone A shall include those areas identified in GMC Section" in lines[198]
+    assert "exempt from the maximum parking ratios" in lines[202]
 
 
 ORD1545 = "or/clackamas/gladstone/amended/ord1545.txt"
@@ -174,8 +180,9 @@ def test_nine_and_a_half_feet_is_the_widest_stall_in_the_corpus(
     dimensions the safe half of the design-review doubt.
     """
     lines = _lines(store, PARKING)
-    assert lines[484].split() == ["Parking", "Angle", "Stall", "Width", "Stall", "Depth", "Aisle", "Width"]
-    assert lines[487].split() == ["90°", "9.5'", "18.0'", "24.0'"]
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert lines[620].split() == ["Parking", "Angle", "Stall", "Width", "Stall", "Depth", "Aisle", "Width"]
+    assert lines[623].split() == ["90°", "9.5'", "18.0'", "24.0'"]
 
     assert gladstone.defaults["parking_stall_width_ft"].value == 9.5
     assert gladstone.defaults["parking_stall_depth_ft"].value == 18
@@ -218,8 +225,9 @@ def test_the_parking_setback_is_swallowed_by_every_setback_the_zones_state(
     layer starts costing something and this test is where it will be noticed.
     """
     lines = _lines(store, PARKING)
-    assert "set back a minimum of five feet from the property line" in lines[465]
-    assert "curb at least four inches high" in lines[465]
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert "set back a minimum of five feet from the property line" in lines[585]
+    assert "curb at least four inches high" in lines[585]
 
     assert gladstone.defaults["parking_street_setback_ft"].value == 5
 
@@ -251,8 +259,10 @@ def test_the_forward_access_rule_stops_one_stall_short_of_this_building(
     fifth at 1.5 per unit.
     """
     lines = _lines(store, PARKING)
-    assert lines[463].startswith("(d) Groups of more than four parking spaces")
-    assert "no backing movements" in lines[463]
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218): "(d)" on its own line.
+    assert lines[579] == "(d)"
+    assert lines[581].startswith("Groups of more than four parking spaces")
+    assert "no backing movements" in lines[581]
 
     owed = gladstone.defaults["parking_min_per_unit"].value * DWELLINGS
     assert owed == 4
@@ -320,7 +330,10 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 17.58 on 2026-11-18: Grading and Fill and Circulation (17.50), read whole
     # from Steph's saved code (FOLLOWUPS 204/205); a building-permit study and
     # unprinted spacing figures, so a reading, not a refusal of 17.48.
-    elsewhere = ("17.25", "17.10.065", "17.12.065", "R7.2", "17.21.040", "17.76", "17.58")
+    # 17.50.020 on 2026-11-30 (dedicate-sandy-glad; rel16 pack round 2): its crossref
+    # ruling moved into a READ AND NOT ENCODED comment beside Chapter 17.50's code
+    # entry (with 17.50.020(6)'s walkway), a reading of 17.50, not a refusal of 17.48.
+    elsewhere = ("17.25", "17.10.065", "17.12.065", "R7.2", "17.21.040", "17.76", "17.58", "17.50.020")
     parking = [r for r in mine if not any(x in r.text for x in elsewhere)]
     # 7 -> 6 on 2026-10-02: the side and rear halves of 17.48.040(2)(e)
     # encoded as `parking_lot_line_buffer_ft`.
@@ -328,10 +341,13 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 10 -> 11 on 2026-10-29: 17.21.040(2), above.
     # 11 -> 12 on 2026-11-08: 17.76, above.
     # 12 -> 13 on 2026-11-18: 17.58 and 17.50, above.
-    assert len(mine) == 13
+    # 13 -> 14 on 2026-11-30: 17.50.020, above (dedicate-sandy-glad).
+    assert len(mine) == 14
     # 7 -> 10 on 2026-09-19: the three corner-lot placement fields (FOLLOWUPS 5).
     # 10 -> 11 on 2026-09-29: front_lot_line_through (FOLLOWUPS 6(i)).
     # 11 -> 12 on 2026-10-02: parking_lot_line_buffer_ft.
     # 12 -> 14 on 2026-11-05: parking_side_yard_allowed and _stated (FOLLOWUPS 146).
     # 14 -> 15 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
-    assert len(load_rules()[GLADSTONE].defaults) == 15
+    # 15 -> 18 on 2026-11-30 (dedicate-sandy-glad; rel16 pack round 2): the street dedication's
+    # row_to_centerline_every_street_width_ft, _by_class and row_to_centerline_class_by.
+    assert len(load_rules()[GLADSTONE].defaults) == 18

@@ -59,6 +59,7 @@ def test_the_r_and_vr_districts_owe_no_share(corpus: RuleSet, zone: str) -> None
 def _c3_lot(corpus: RuleSet, width: float, depth: float = 200.0):
     from flats.ingest.quadfit import lot_from_row, screen_lot
     from flats.tests.test_fire import X0, Y0, bridge_row
+    from flats.tests.test_quadfit_bridge import wide_streets
 
     edges = [
         [X0, Y0, X0 + width, Y0, "F"],
@@ -71,6 +72,9 @@ def _c3_lot(corpus: RuleSet, width: float, depth: float = 200.0):
         zone="C3",
         TLID="22E00AA99999",
         edges_json=json.dumps(edges),
+        # rel15 pack (2026-11-29): clack-dedicate-229 makes this layer dedicate
+        # right-of-way; the fixture's street lines are measured and already wide.
+        road_widths_json=wide_streets(edges),
         frontage_ft=width,
         lot_width_ft=width,
         lot_depth_ft=depth,

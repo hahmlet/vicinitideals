@@ -152,6 +152,11 @@ class Edge:
     #: the default, and the answer on every line that is not a street, or
     #: that no map reads -- ranks nothing.
     street_rank: int | None = None
+    #: The same rank read off a map that serves a through lot's two ends and
+    #: nothing else (:attr:`flats.geom.street_class.ClassSpec.through_access`,
+    #: Clackamas County's road inventory): read only by
+    #: :func:`flats.geom.corner.end_rank`, where :attr:`street_rank` is None.
+    through_rank: int | None = None
     #: How far the street's centreline runs from this street lot line, at
     #: the narrowest point measured (:func:`flats.geom.dedication.half_width_ft`).
     #: None -- the default, and the answer where too little of the line has a
@@ -196,6 +201,11 @@ class Edge:
     #: The strip this street line gives up to the right-of-way, in feet:
     #: added to the line's setback (:meth:`flats.geom.envelope.Setbacks.for_edge`).
     dedication_ft: float = 0.0
+    #: The least yard this street line takes behind its new lot line, in
+    #: feet, whatever the zone's own yard: an arterial special setback
+    #: (Wilsonville 4.177(.02)C.3; :meth:`flats.geom.dedication.Rule.
+    #: yard_floor`). Zero -- the default -- adds nothing.
+    yard_floor_ft: float = 0.0
     #: A street line on a public way -- s4's ``street_kind_json`` read
     #: ``street`` for it, not a private road or a drive. Clackamas ZDO
     #: 1005.02(L) relieves a line "abutting a public, County or state road"

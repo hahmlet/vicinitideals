@@ -1,158 +1,258 @@
-Chapter 17.48
+Close
+Print
+Resize:
 
-OFF-STREET PARKING AND LOADING
+City of Gladstone, OR
 
-Sections:
+[print date]
 
-17.48.010 Applicability.
+Title 17. Zoning and Development
 
-17.48.020 Single-household and middle housing residential standards.
+Division IV. DEVELOPMENT STANDARDS
 
-17.48.030 Standards for developments subject to design review.
+Chapter 17.48. OFF-STREET PARKING AND LOADING
 
-17.48.040 Design requirements for permanent off-street parking and loading.
+§ 17.48.010. Applicability.
 
-17.48.050 Bicycle parking standards.
-
-17.48.060 Carpool and vanpool parking.
-
-17.48.010 Applicability.
+Statutory Reference: ORS Ch. 197 and 227
 
 Off-street parking and loading standards shall apply to all development permits, except:
 
-(1) Off-street parking is not required within:
+(1)
 
-(a) The Gladstone Town Center boundary.
+Off-street parking is not required within:
 
-(b) One-quarter-mile of the Gladstone Town Center boundary.
+(a)
 
-(c) One-half-mile of McLoughlin Boulevard (a high-frequency transit corridor).
+The Gladstone Town Center boundary.
 
-(2) These exception areas are identified on the Gladstone Parking Mandate Exception Map and are measured using a straight line.
+(b)
 
-(3) Parking may be provided at the discretion of the property owner within the mandate exception areas identified in subsection (1) of this section. Any off-street parking provided within these and other areas within the city must meet the standards of this chapter.
+One-quarter-mile of the Gladstone Town Center boundary.
+
+(c)
+
+One-half-mile of McLoughlin Boulevard (a high-frequency transit corridor).
+
+(2)
+
+These exception areas are identified on the Gladstone Parking Mandate Exception Map and are measured using a straight line.
+
+(3)
+
+Parking may be provided at the discretion of the property owner within the mandate exception areas identified in subsection (1) of this section. Any off-street parking provided within these and other areas within the city must meet the standards of this chapter.
+
+(Ord. 1131 § 2, 1990; Ord. 1289 § 1, 2000; Ord. 1535 § 1 (Exh. A), 2024)
+
+§ 17.48.020. Single-household and middle housing residential standards.
 
 Statutory Reference: ORS Ch. 197 and 227
-
-History: Ord. 1131 §2, 1990; Ord. 1289 §1, 2000; Ord. 1535 §1 (Exh. A), 2024.
-
-17.48.020 Single-household and middle housing residential standards.
 
 At the time of construction or substantial exterior improvement of a single-household dwelling or middle housing dwelling unit, any required parking per GMC Section 17.48.030 shall be provided.
 
+(Ord. 1131 § 2, 1990; Ord. 1289 § 1, 2000; Ord. 1515 § 2 (Exh. B), 2022; Ord. 1535 § 1 (Exh. A), 2024)
+
+§ 17.48.030. Standards for developments subject to design review.
+
 Statutory Reference: ORS Ch. 197 and 227
-
-History: Ord. 1131 §2, 1990; Ord. 1289 §1, 2000; Ord. 1515 §2 (Exh. B), 2022; Ord. 1535 §1 (Exh. A), 2024.
-
-17.48.030 Standards for developments subject to design review.
 
 At the time of construction, enlargement, or change of use of any structure or development subject to GMC Chapter 17.80 (Design Review), except as provided in the C-2 district, off-street parking spaces shall be provided as follows unless greater requirements are otherwise established under this title:
 
-(1) Calculation of Parking Requirements.
+(1)
 
-(a) Square Footage as Basis for Requirement. Where square feet of the structure or use is specified as the basis for the parking requirement, the calculation shall be based on the gross leasable area (GLA).
+Calculation of Parking Requirements.
 
-(b) Number of Employees as Basis of Requirement. When the number of employees is specified as the basis for the parking space requirement, the calculation shall be based on the number of employees working on the premises during the largest shift at peak season.
+(a)
 
-(c) If more than one use occupies a single structure or lot, the owners of two or more uses, structures or lots may agree to utilize jointly the same parking and loading spaces.
+Square Footage as Basis for Requirement. Where square feet of the structure or use is specified as the basis for the parking requirement, the calculation shall be based on the gross leasable area (GLA).
 
-(d) When calculation of a minimum or maximum parking requirement results in a fractional space requirement, such fraction shall be rounded down to the nearest whole number.
+(b)
 
-(e) Garages and carports are not required but if provided shall count as off-street parking.
+Number of Employees as Basis of Requirement. When the number of employees is specified as the basis for the parking space requirement, the calculation shall be based on the number of employees working on the premises during the largest shift at peak season.
 
-(f) On-street parking may count towards fulfilling the off-street parking requirements where on-street parking is allowed and the applicant can demonstrate that on-street parking is available. On-street parking must be available on the subject site’s frontage in order to be credited towards the off-street parking requirement. A minimum 22 feet of uninterrupted curb is required per on-street parking space. On-street parking credited for a specific use may not be used exclusively by that use, but shall be available for general public use at all times. No signs or actions limiting general public use of on-street spaces is permitted.
+(c)
 
-(g) Parking spaces fulfilling the minimum off-street parking space requirement shall not be used for display or storage and shall not be rented, leased or assigned to any other person or organization, except as authorized under subsection (l)(e) of this section.
+If more than one use occupies a single structure or lot, the owners of two or more uses, structures or lots may agree to utilize jointly the same parking and loading spaces.
 
-(h) Off-Site Parking. Vehicle parking spaces required by this chapter may be located on another parcel of land, provided the parcel is within 2,000 feet walking distance of the use it serves. The distance from the parking area to the use shall be measured from the nearest parking space to a building entrance, following a sidewalk or other pedestrian route. The right to use the off-site parking must be evidenced by a recorded deed, lease, easement, or similar written instrument.
+(d)
 
-(i) Any new development that includes more than one-half acre of new off-street surface parking on a lot or parcel (measured based on the perimeter of all new off-street spaces, maneuvering lanes, and maneuvering areas, including driveways and drive aisles) must provide:
+When calculation of a minimum or maximum parking requirement results in a fractional space requirement, such fraction shall be rounded down to the nearest whole number.
 
-(A) A pedestrian circulation system plan consistent with GMC Section 17.50.020.
+(e)
 
-(B) A tree canopy plan that is done in coordination with the local electric utility, including pre-design, design, building and maintenance phases. Trees must be planted and maintained to maximize their root health and chances for survival, including having ample high-quality soil, space for root growth, and reliable irrigation according to the needs of the species. Trees should be planted in continuous trenches where possible. The minimum standards for tree planting are the 2021 American National Standards Institute A300 standards. Trees shall be planted either along driveways or within parking areas to create a minimum of 30 percent tree canopy coverage over parking areas. Developments are not required to provide trees along drive aisles. The tree spacing and species planted must be designed to maintain a continuous canopy, except when interrupted by driveways, drive aisles, and other site design considerations. Developments providing 40 percent tree canopy to comply with subsection (1)(i)(C), comply with this subsection.
+Garages and carports are not required but if provided shall count as off-street parking.
 
-(C) Development on privately owned property must provide a climate mitigation action that includes:
+(f)
 
-(i) Installation of solar panels with a generation capacity of at least one-half kilowatt per new off-street parking space. Panels may be located anywhere on the property.
+On-street parking may count towards fulfilling the off-street parking requirements where on-street parking is allowed and the applicant can demonstrate that on-street parking is available. On-street parking must be available on the subject site’s frontage in order to be credited towards the off-street parking requirement. A minimum 22 feet of uninterrupted curb is required per on-street parking space. On-street parking credited for a specific use may not be used exclusively by that use, but shall be available for general public use at all times. No signs or actions limiting general public use of on-street spaces is permitted.
 
-(ii) Payment of at least $1,500 per new off-street parking space into a city fund dedicated to equitable solar or wind energy development or a fund at the Oregon Department of Energy designated for such purpose;
+(g)
 
-(iii) Tree canopy covering at least 40 percent of the new parking lot area at maturity but no more than 15 years after planting; or
+Parking spaces fulfilling the minimum off-street parking space requirement shall not be used for display or storage and shall not be rented, leased or assigned to any other person or organization, except as authorized under subsection (l)(e) of this section.
 
-(iv) A mixture of actions under subsections (1)(i)(A) through (1)(i)(C) of this section that the city deems to meet the purpose of this section.
+(h)
 
-(j) Conversion and redevelopment of underutilized parking areas for other uses is allowed. The city may allow the conversion of underused parking areas for uses permitted in the applicable zone. A request for conversion to a use shall include evidence that the parking spaces are underutilized (vacant most hours of most days) and that adequate vehicle parking, either off- or on-street, exists to support the use on site. Request for conversion shall be reviewed pursuant to GMC Section 17.94.060 and may be reviewed concurrently with a design review application for redevelopment of the converted parking spaces.
+Off-Site Parking. Vehicle parking spaces required by this chapter may be located on another parcel of land, provided the parcel is within 2,000 feet walking distance of the use it serves. The distance from the parking area to the use shall be measured from the nearest parking space to a building entrance, following a sidewalk or other pedestrian route. The right to use the off-site parking must be evidenced by a recorded deed, lease, easement, or similar written instrument.
 
-(k) Conversion of a building in a commercial zoning district from commercial to residential shall not require additional parking beyond that which was required for the existing use.
+(i)
 
-(l) Parking spaces for rented or leased commercial uses shall be unbundled from the commercial use upon lease creation or renewal. If parking is desired by the tenant, the fee for parking shall be listed as a separate line item within the lease or shall be subject to a separate rental or lease agreement. The minimum unbundled parking rate shall not be less than $100.00 per standard parking space per month. This provision does not apply to the following commercial uses:
+Any new development that includes more than one-half acre of new off-street surface parking on a lot or parcel (measured based on the perimeter of all new off-street spaces, maneuvering lanes, and maneuvering areas, including driveways and drive aisles) must provide:
 
-(A) Hotels and motels;
+(A)
 
-(B) Motor vehicle sales and services;
+A pedestrian circulation system plan consistent with GMC Section 17.50.020.
 
-(C) Truck and bus yards;
+(B)
 
-(D) Mini-warehousing or self/auto storage; and
+A tree canopy plan that is done in coordination with the local electric utility, including predesign, design, building and maintenance phases. Trees must be planted and maintained to maximize their root health and chances for survival, including having ample high-quality soil, space for root growth, and reliable irrigation according to the needs of the species. Trees should be planted in continuous trenches where possible. The minimum standards for tree planting are the 2021 American National Standards Institute A300 standards. Trees shall be planted either along driveways or within parking areas to create a minimum of 30 percent tree canopy coverage over parking areas. Developments are not required to provide trees along drive aisles. The tree spacing and species planted must be designed to maintain a continuous canopy, except when interrupted by driveways, drive aisles, and other site design considerations. Developments providing 40 percent tree canopy to comply with subsection (1)(i)(C), comply with this subsection.
 
-(E) Vehicle fueling stations or car wash facilities.
+(C)
 
-(m) Commercial parking lots shall be subject to the provisions of GMC Chapter 3.14.
+Development on privately owned property must provide a climate mitigation action that includes:
 
-(n) Property owners may redevelop any portion of existing off-street parking areas for bicycle-oriented and transit-oriented facilities, including bicycle parking, bus stops and pullouts, bus shelters, park and ride stations and similar facilities. Redevelopment for these uses may result in parking supply below the existing mandated minimum. Redevelopment for these uses shall not impact required emergency vehicle access or required loading areas.
+(i)
 
-(o) Parking mandates shall be reduced (reductions are cumulative and not capped):
+Installation of solar panels with a generation capacity of at least one-half kilowatt per new off-street parking space. Panels may be located anywhere on the property.
 
-(A) By one off-street parking space for each three kilowatts of capacity in solar panels or wind power that will be provided in a development;
+(ii)
 
-(B) By one off-street parking space for each dedicated car-sharing parking space in a development. Dedicated car-sharing parking spaces shall count as spaces for parking mandates;
+Payment of at least $1,500 per new off-street parking space into a city fund dedicated to equitable solar or wind energy development or a fund at the Oregon Department of Energy designated for such purpose;
 
-(C) By two off-street parking spaces for every electric vehicle charging station provided in a development. Parking spaces that include electric vehicle charging while an automobile is parked shall count towards parking mandates; and
+(iii)
 
-(D) By one off-street parking space for every two units in a development above minimum requirements that are fully accessible to people with mobility disabilities.
+Tree canopy covering at least 40 percent of the new parking lot area at maturity but no more than 15 years after planting; or
 
-(2) Minimum and Maximum Permitted Parking.
+(iv)
 
-(a) The number of surface parking spaces provided at no charge for a particular use shall not be less than the minimum nor exceed the maximum parking ratios identified for that use in Table 1. Minimum parking ratios for those uses not identified in Table 1 (below) shall be determined by the Planning Commission during design review.
+A mixture of actions under subsections (1)(i)(A) through (1)(i)(C) of this section that the city deems to meet the purpose of this section.
 
-(b) For purposes of the maximum parking ratios identified in Table 1 below, Zone A shall include those areas identified in GMC Section 17.48.010(1). Zone B shall include all other areas.
+(j)
 
-(c) The following types of parking spaces are exempt from the maximum parking ratios:
+Conversion and redevelopment of underutilized parking areas for other uses is allowed. The city may allow the conversion of underused parking areas for uses permitted in the applicable zone. A request for conversion to a use shall include evidence that the parking spaces are underutilized (vacant most hours of most days) and that adequate vehicle parking, either off-or on-street, exists to support the use on site. Request for conversion shall be reviewed pursuant to GMC Section 17.94.060 and may be reviewed concurrently with a design review application for redevelopment of the converted parking spaces.
 
-(A) Parking spaces in parking structures;
+(k)
 
-(B) Fleet parking spaces;
+Conversion of a building in a commercial zoning district from commercial to residential shall not require additional parking beyond that which was required for the existing use.
 
-(C) Parking spaces used to store vehicles that are for sale, lease or rent;
+(l)
 
-(D) Employee carpool parking spaces that are clearly delineated with signs;
+Parking spaces for rented or leased commercial uses shall be unbundled from the commercial use upon lease creation or renewal. If parking is desired by the tenant, the fee for parking shall be listed as a separate line item within the lease or shall be subject to a separate rental or lease agreement. The minimum unbundled parking rate shall not be less than $100.00 per standard parking space per month. This provision does not apply to the following commercial uses:
 
-(E) Dedicated valet parking spaces.
+(A)
 
-(d) Upon expansion of a nonconforming development or nonconforming use that does not comply with minimum or maximum parking ratios, additional parking spaces shall be provided as follows:
+Hotels and motels;
 
-(A) If the existing number of parking spaces is less than the minimum parking ratio in Table 1 (below), the number of additional parking spaces required shall be based only on the floor area or capacity added and not on the area or capacity existing prior to the expansion.
+(B)
 
-(B) If the existing number of parking spaces exceeds the maximum parking ratio in Table 1 (below), additional parking spaces may only be provided if compliance with the maximum parking ratio will be met for the entire development or use following the expansion.
+Motor vehicle sales and services;
 
-(e) Exceptions to the minimum and maximum parking ratios may be granted pursuant to GMC Section 17.80.090 (Minor exception). Exceptions exceeding 25 percent of the requirement shall be subject to GMC Chapter 17.72 (Variances).
+(C)
+
+Truck and bus yards;
+
+(D)
+
+Mini-warehousing or self/auto storage; and
+
+(E)
+
+Vehicle fueling stations or car wash facilities.
+
+(m)
+
+Commercial parking lots shall be subject to the provisions of GMC Chapter 3.14.
+
+(n)
+
+Property owners may redevelop any portion of existing off-street parking areas for bicycle-oriented and transit-oriented facilities, including bicycle parking, bus stops and pullouts, bus shelters, park and ride stations and similar facilities. Redevelopment for these uses may result in parking supply below the existing mandated minimum. Redevelopment for these uses shall not impact required emergency vehicle access or required loading areas.
+
+(o)
+
+Parking mandates shall be reduced (reductions are cumulative and not capped):
+
+(A)
+
+By one off-street parking space for each three kilowatts of capacity in solar panels or wind power that will be provided in a development;
+
+(B)
+
+By one off-street parking space for each dedicated car-sharing parking space in a development. Dedicated car-sharing parking spaces shall count as spaces for parking mandates;
+
+(C)
+
+By two off-street parking spaces for every electric vehicle charging station provided in a development. Parking spaces that include electric vehicle charging while an automobile is parked shall count towards parking mandates; and
+
+(D)
+
+By one off-street parking space for every two units in a development above minimum requirements that are fully accessible to people with mobility disabilities.
+
+(2)
+
+Minimum and Maximum Permitted Parking.
+
+(a)
+
+The number of surface parking spaces provided at no charge for a particular use shall not be less than the minimum nor exceed the maximum parking ratios identified for that use in Table 1. Minimum parking ratios for those uses not identified in Table 1 (below) shall be determined by the Planning Commission during design review.
+
+(b)
+
+For purposes of the maximum parking ratios identified in Table 1 below, Zone A shall include those areas identified in GMC Section 17.48.010(1). Zone B shall include all other areas.
+
+(c)
+
+The following types of parking spaces are exempt from the maximum parking ratios:
+
+(A)
+
+Parking spaces in parking structures;
+
+(B)
+
+Fleet parking spaces;
+
+(C)
+
+Parking spaces used to store vehicles that are for sale, lease or rent;
+
+(D)
+
+Employee carpool parking spaces that are clearly delineated with signs;
+
+(E)
+
+Dedicated valet parking spaces.
+
+(d)
+
+Upon expansion of a nonconforming development or nonconforming use that does not comply with minimum or maximum parking ratios, additional parking spaces shall be provided as follows:
+
+(A)
+
+If the existing number of parking spaces is less than the minimum parking ratio in Table 1 (below), the number of additional parking spaces required shall be based only on the floor area or capacity added and not on the area or capacity existing prior to the expansion.
+
+(B)
+
+If the existing number of parking spaces exceeds the maximum parking ratio in Table 1 (below), additional parking spaces may only be provided if compliance with the maximum parking ratio will be met for the entire development or use following the expansion.
+
+(e)
+
+Exceptions to the minimum and maximum parking ratios may be granted pursuant to GMC Section 17.80.090 (Minor exception). Exceptions exceeding 25 percent of the requirement shall be subject to GMC Chapter 17.72 (Variances).
 
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 USE
 USE
 MINIMUM REQUIRED
@@ -437,49 +537,85 @@ Parallel Parking                                        45° Parking
 Minimum Turning Radius                                  60° Parking
                                                         90° Parking
 
+(Ord. 1131 § 2, 1990; Ord. 1269 § 1, 1998; Ord. 1282 § 1, 1998; Ord. 1298 § 1, 2000; Ord. 1483 § 2 (Exh. 5), 2017; Ord. 1515 § 2 (Exh. B), 2022; Ord. 1535 § 1 (Exh. A), 2024)
+
+§ 17.48.040. Design requirements for permanent off-street parking and loading.
+
 Statutory Reference: ORS Ch. 197 and 227
-
-History: Ord. 1131 §2, 1990; Ord. 1269 §1, 1998; Ord. 1282 §1, 1998; Ord. 1298 §1, 2000; Ord. 1483 §2 (Exh. 5), 2017; Ord. 1515 §2 (Exh. B), 2022; Ord. 1535 §1 (Exh. A), 2024.
-
-17.48.040 Design requirements for permanent off-street parking and loading.
 
 All structures and developments subject to design review shall provide required permanent off-street parking and loading as follows:
 
-(1) Parking and Loading.
+(1)
 
-(a) Parking and loading areas shall be paved with asphalt and/or concrete meeting city standards, maintained adequately for all weather use and so drained as to avoid flow of water across public sidewalks;
+Parking and Loading.
 
-(b) Off-street parking and loading areas shall be screened from abutting properties located in a residential zoning district unless such abutting properties are developed with nonresidential uses. Required screening shall be accomplished by building placement, a landscaped earth berm or a sight-obscuring fence or hedge. Required screening shall be a minimum of six feet high and shall not conflict with GMC Chapter 17.54 (Clear Vision).
+(a)
 
-(c) Areas for standing and maneuvering vehicles, other than for the off-street parking and storage of truck tractors and/or semitrailers, shall be paved with an asphalt and/or concrete surface meeting city standards. The parking of truck tractors and/or semitrailers in off-street parking areas used exclusively for the parking and/or storage of said vehicles may be allowed utilizing a durable and dustless surface other than an asphalt and/or concrete surface. Such surface must be graded, compacted and surfaced in such a manner that it will adequately support these vehicles, including trailer standing gear, will not produce dust, will not produce tracking of mud or other materials onto adjoining streets or properties, and otherwise complies with other applicable provisions of this code.
+Parking and loading areas shall be paved with asphalt and/or concrete meeting city standards, maintained adequately for all weather use and so drained as to avoid flow of water across public sidewalks;
 
-(2) Parking.
+(b)
 
-(a) Required parking spaces for people with disabilities shall be located not further than 200 feet from the building or use they are required to serve, measured in a straight line from the building;
+Off-street parking and loading areas shall be screened from abutting properties located in a residential zoning district unless such abutting properties are developed with nonresidential uses. Required screening shall be accomplished by building placement, a landscaped earth berm or a sight-obscuring fence or hedge. Required screening shall be a minimum of six feet high and shall not conflict with GMC Chapter 17.54 (Clear Vision).
 
-(b) Required parking shall be provided in the same zoning district or a different zoning district of a more intensive use;
+(c)
 
-(c) In no case shall required parking for a commercial or industrial use be provided in a residential district, except for approved conditional uses;
+Areas for standing and maneuvering vehicles, other than for the off-street parking and storage of truck tractors and/or semitrailers, shall be paved with an asphalt and/or concrete surface meeting city standards. The parking of truck tractors and/or semi-trailers in off-street parking areas used exclusively for the parking and/or storage of said vehicles may be allowed utilizing a durable and dustless surface other than an asphalt and/or concrete surface. Such surface must be graded, compacted and surfaced in such a manner that it will adequately support these vehicles, including trailer standing gear, will not produce dust, will not produce tracking of mud or other materials onto adjoining streets or properties, and otherwise complies with other applicable provisions of this code.
 
-(d) Groups of more than four parking spaces shall be permanently marked and so located and served by driveways that their use will require no backing movements or other maneuvering within a street right-of-way other than an alley;
+(2)
 
-(e) Parking spaces along the outer boundaries of a parking lot shall be contained by a curb at least four inches high and set back a minimum of five feet from the property line. A bumper rail may be substituted for a curb;
+Parking.
 
-(f) Off-street parking and loading areas, including parking spaces and access aisles, shall meet or exceed the minimum dimensional standards identified in Tables 2 and 3 and Figure 1 (of this chapter). Access aisles shall be of sufficient width for all vehicular turning and maneuvering;
+(a)
 
-(g) Up to 50 percent of required parking spaces may be provided for compact cars;
+Required parking spaces for people with disabilities shall be located not further than 200 feet from the building or use they are required to serve, measured in a straight line from the building;
 
-(h) Parking areas shall be designed, to the maximum extent practicable, to avoid large, uninterrupted rows of parking spaces;
+(b)
 
-(3) Loading.
+Required parking shall be provided in the same zoning district or a different zoning district of a more intensive use;
 
-(a) A driveway designed for continuous forward flow of passenger vehicles for the purpose of loading and unloading passengers shall be located on the site of any school having a capacity greater than 25 students;
+(c)
 
-(b) Buildings or structures to be built or substantially altered which receive and distribute material or merchandise by truck shall provide and maintain off-street loading berths in sufficient numbers and size to adequately handle the needs of the particular use. If loading space has been provided in connection with an existing use or is added to an existing use, the loading space shall not be eliminated if elimination would result in less space than is required to adequately handle the needs of the particular use;
+In no case shall required parking for a commercial or industrial use be provided in a residential district, except for approved conditional uses;
 
-(c) Off-street parking areas used to fulfill the requirements of this section shall not be used for loading and unloading operations except during periods of the day when not required to take care of parking needs;
+(d)
 
-(d) Loading facilities shall be located at least 20 feet from residential property. Loading spaces shall be located on the site and directly accessible to the main structure.
+Groups of more than four parking spaces shall be permanently marked and so located and served by driveways that their use will require no backing movements or other maneuvering within a street right-of-way other than an alley;
+
+(e)
+
+Parking spaces along the outer boundaries of a parking lot shall be contained by a curb at least four inches high and set back a minimum of five feet from the property line. A bumper rail may be substituted for a curb;
+
+(f)
+
+Off-street parking and loading areas, including parking spaces and access aisles, shall meet or exceed the minimum dimensional standards identified in Tables 2 and 3 and Figure 1 (of this chapter). Access aisles shall be of sufficient width for all vehicular turning and maneuvering;
+
+(g)
+
+Up to 50 percent of required parking spaces may be provided for compact cars;
+
+(h)
+
+Parking areas shall be designed, to the maximum extent practicable, to avoid large, uninterrupted rows of parking spaces;
+
+(3)
+
+Loading.
+
+(a)
+
+A driveway designed for continuous forward flow of passenger vehicles for the purpose of loading and unloading passengers shall be located on the site of any school having a capacity greater than 25 students;
+
+(b)
+
+Buildings or structures to be built or substantially altered which receive and distribute material or merchandise by truck shall provide and maintain off-street loading berths in sufficient numbers and size to adequately handle the needs of the particular use. If loading space has been provided in connection with an existing use or is added to an existing use, the loading space shall not be eliminated if elimination would result in less space than is required to adequately handle the needs of the particular use;
+
+(c)
+
+Off-street parking areas used to fulfill the requirements of this section shall not be used for loading and unloading operations except during periods of the day when not required to take care of parking needs;
+
+(d)
+
+Loading facilities shall be located at least 20 feet from residential property. Loading spaces shall be located on the site and directly accessible to the main structure.
 
 17.48.040 Table STANDARD PARKING DIMENSIONS IN FEET  17.48.040 Table STANDARD PARKING DIMENSIONS IN FEET  17.48.040 Table STANDARD PARKING DIMENSIONS IN FEET  17.48.040 Table STANDARD PARKING DIMENSIONS IN FEET
 Parking Angle                                        Stall Width                                          Stall Depth                                          Aisle Width
@@ -488,91 +624,154 @@ Parking Angle                                        Stall Width                
 90°                                                  9.5'                                                 18.0'                                                24.0'
 
 17.48.040 Table COMPACT PARKING DIMENSIONS IN FEET  17.48.040 Table COMPACT PARKING DIMENSIONS IN FEET  17.48.040 Table COMPACT PARKING DIMENSIONS IN FEET  17.48.040 Table COMPACT PARKING DIMENSIONS IN FEET
-Parking Angle                                       Stall Width                                         Stall Depth                                         Aisle Width
 45°                                                 8.5'                                                16.0'                                               14.0'
 60°                                                 8.5'                                                16.0'                                               16.0'
 90°                                                 8.5'                                                16.0'                                               24.0'
 
-(e) Exceptions and Adjustments. Loading areas within a street right-of-way in areas zoned mixed-use commercial in the C-2 zoning district may be approved when all of the following conditions are met:
+(e)
 
-(A) Loading areas must be signed to limit the duration of the activity, which may not exceed one hour for each loading operation.
+Exceptions and Adjustments. Loading areas within a street right-of-way in areas zoned mixed-use commercial in the C-2 zoning district may be approved when all of the following conditions are met:
 
-(B) Proposed loading areas must support a use that requires infrequent loading activity. Infrequent loading activity is defined as less than three operations that occur daily between 5:00 a.m. and 12:00 a.m., or all operations that occur between 12:00 a.m. and 5:00 a.m. at a location that is not adjacent to a residential zone.
+(A)
 
-(C) The proposed loading area:
+Loading areas must be signed to limit the duration of the activity, which may not exceed one hour for each loading operation.
 
-(i) Does not unreasonably obstruct traffic;
+(B)
 
-(ii) Will be limited to one loading activity at a time;
+Proposed loading areas must support a use that requires infrequent loading activity. Infrequent loading activity is defined as less than three operations that occur daily between 5:00 a.m. and 12:00 a.m., or all operations that occur between 12:00 a.m. and 5:00 a.m. at a location that is not adjacent to a residential zone.
 
-(iii) Notwithstanding Portland Avenue, does not obstruct a primary emergency response route; and
+(C)
 
-(iv) Is acceptable to the applicable roadway authority.
+The proposed loading area:
 
-Statutory Reference: ORS Ch. 197 and 227
+(i)
 
-History: Ord. 1131 §2, 1990; Ord. 1298 §1, 2000; Ord. 1483 §2 (Exh. 5), 2017; Ord. 1535 §1 (Exh. A), 2024.
+Does not unreasonably obstruct traffic;
 
-17.48.050 Bicycle parking standards.
+(ii)
 
-(1) General Provisions.
+Will be limited to one loading activity at a time;
 
-(a) Applicability. Standards for bicycle parking apply to full-site design review of new construction for multi-household residential (four units and larger) and new commercial/industrial/institutional developments. The Planning Commission may grant exemptions to bicycle parking requirements in connection with temporary uses or uses that are not likely to generate the need for bicycle parking.
+(iii)
 
-(b) Types of Spaces. Bicycle parking facilities shall be provided in terms of short-term bicycle parking and long-term bicycle parking. Short-term bicycle parking is intended to encourage customers and other visitors to use bicycles by providing a convenient and readily accessible place to park bicycles. Long-term bicycle parking provides a weather-protected place to park bicycles for employees, students, residents, commuters, and others who generally stay at a site for at least several hours.
+Notwithstanding Portland Avenue, does not obstruct a primary emergency response route; and
 
-(c) Minimum Number of Spaces. All developments required to comply with this section shall provide a minimum five percent bicycle parking spaces based on the city’s required minimum number of automobile parking spaces. In addition, the following applies:
+(iv)
 
-(A) All development shall have a minimum two short-term bicycle parking spaces; and
+Is acceptable to the applicable roadway authority.
 
-(B) If more than seven bicycle parking spaces are required, at least 50 percent of the spaces shall be provided as long-term bicycle parking.
+(Ord. 1131 § 2, 1990; Ord. 1298 § 1, 2000; Ord. 1483 § 2 (Exh. 5), 2017; Ord. 1535 § 1 (Exh. A), 2024)
 
-(C) Notwithstanding subsection (1)(a)(A) of this section, 100 percent of all bicycle parking spaces for multi-household development of four units and more shall be provided as long-term bicycle parking.
-
-(2) Location and Design.
-
-(a) Short-Term Bicycle Parking. Short-term bicycle parking facilities are lockers or racks that meet the standards of this section and that are located inside a building, or located outside within 30 feet of the main entrance to the building or at least as close as the nearest vehicle parking space, whichever is closer;
-
-(b) Long-Term Bicycle Parking. Long-term bicycle parking includes:
-
-(A) Racks, storage rooms, or lockers in areas that are secure or monitored (e.g., visible to employees or customers or monitored by security).
-
-(B) Covered outside bicycle parking spaces that meet the requirements of subsection (2)(g) of this section and are located within 100 feet of an entrance to the building;
-
-(c) Signs. If the bicycle parking is not visible from the street or main building entrance, then a sign conforming to the city’s standards for on-site traffic control, GMC Section 17.52.060(1), shall be posted indicating the location of the parking facilities;
-
-(d) Rack Type and Dimensions.
-
-(A) Bicycle racks must hold bicycles securely by the frame and be securely anchored;
-
-(B) Bicycle racks must accommodate:
-
-(i) Locking the frame and one wheel to the rack with a high-security U-shaped shackle lock, or approved substitute; or
-
-(ii) Locking the frame and both wheels to the rack with a chain or cable not longer than six feet;
-
-(C) The Planning Commission may approve alternate bicycle racks provided they are convenient and secure;
-
-(e) Bicycle parking spaces must be at least six feet long and two feet wide. An aisle five feet wide for bicycle maneuvering must be provided;
-
-(f) Areas set aside for required bicycle parking must be clearly marked and reserved for bicycle parking only;
-
-(g) Covered Parking (Weather Protection).
-
-(A) When required, covered bicycle parking shall be provided in one of the following ways: inside buildings, under roof overhangs or awnings, in bicycle lockers, or within or under other structures.
-
-(B) Where required covered bicycle parking is not proposed to be located within a building or locker, the cover must be permanent and designed to protect the bicycle from rainfall and provide seven-foot minimum overhead clearance.
-
-(C) Where required bicycle parking is provided in lockers, the lockers shall be securely anchored.
+§ 17.48.050. Bicycle parking standards.
 
 Statutory Reference: ORS Ch. 197 and 227
 
-History: Ord. 1175 §3 (A), 1993; Ord. 1483 §2 (Exh. 5), 2017; Ord. 1535 §1 (Exh. A), 2024.
+(1)
 
-17.48.060 Carpool and vanpool parking.
+General Provisions.
+
+(a)
+
+Applicability. Standards for bicycle parking apply to full-site design review of new construction for multi-household residential (four units and larger) and new commercial/industrial/institutional developments. The Planning Commission may grant exemptions to bicycle parking requirements in connection with temporary uses or uses that are not likely to generate the need for bicycle parking.
+
+(b)
+
+Types of Spaces. Bicycle parking facilities shall be provided in terms of short-term bicycle parking and long-term bicycle parking. Short-term bicycle parking is intended to encourage customers and other visitors to use bicycles by providing a convenient and readily accessible place to park bicycles. Long-term bicycle parking provides a weather-protected place to park bicycles for employees, students, residents, commuters, and others who generally stay at a site for at least several hours.
+
+(c)
+
+Minimum Number of Spaces. All developments required to comply with this section shall provide a minimum five percent bicycle parking spaces based on the city’s required minimum number of automobile parking spaces. In addition, the following applies:
+
+(A)
+
+All development shall have a minimum two short-term bicycle parking spaces; and
+
+(B)
+
+If more than seven bicycle parking spaces are required, at least 50 percent of the spaces shall be provided as long-term bicycle parking.
+
+(C)
+
+Notwithstanding subsection (1)(a)(A) of this section, 100 percent of all bicycle parking spaces for multi-household development of four units and more shall be provided as long-term bicycle parking.
+
+(2)
+
+Location and Design.
+
+(a)
+
+Short-Term Bicycle Parking. Short-term bicycle parking facilities are lockers or racks that meet the standards of this section and that are located inside a building, or located outside within 30 feet of the main entrance to the building or at least as close as the nearest vehicle parking space, whichever is closer;
+
+(b)
+
+Long-Term Bicycle Parking. Long-term bicycle parking includes:
+
+(A)
+
+Racks, storage rooms, or lockers in areas that are secure or monitored (e.g., visible to employees or customers or monitored by security).
+
+(B)
+
+Covered outside bicycle parking spaces that meet the requirements of subsection (2)(g) of this section and are located within 100 feet of an entrance to the building;
+
+(c)
+
+Signs. If the bicycle parking is not visible from the street or main building entrance, then a sign conforming to the city’s standards for on-site traffic control, GMC Section 17.52.060(1), shall be posted indicating the location of the parking facilities;
+
+(d)
+
+Rack Type and Dimensions.
+
+(A)
+
+Bicycle racks must hold bicycles securely by the frame and be securely anchored;
+
+(B)
+
+Bicycle racks must accommodate:
+
+(i)
+
+Locking the frame and one wheel to the rack with a high-security U-shaped shackle lock, or approved substitute; or
+
+(ii)
+
+Locking the frame and both wheels to the rack with a chain or cable not longer than six feet;
+
+(C)
+
+The Planning Commission may approve alternate bicycle racks provided they are convenient and secure;
+
+(e)
+
+Bicycle parking spaces must be at least six feet long and two feet wide. An aisle five feet wide for bicycle maneuvering must be provided;
+
+(f)
+
+Areas set aside for required bicycle parking must be clearly marked and reserved for bicycle parking only;
+
+(g)
+
+Covered Parking (Weather Protection).
+
+(A)
+
+When required, covered bicycle parking shall be provided in one of the following ways: inside buildings, under roof overhangs or awnings, in bicycle lockers, or within or under other structures.
+
+(B)
+
+Where required covered bicycle parking is not proposed to be located within a building or locker, the cover must be permanent and designed to protect the bicycle from rainfall and provide seven-foot minimum overhead clearance.
+
+(C)
+
+Where required bicycle parking is provided in lockers, the lockers shall be securely anchored.
+
+(Ord. 1175 § 3 (A), 1993; Ord. 1483 § 2 (Exh. 5), 2017; Ord. 1535 § 1 (Exh. A), 2024)
+
+§ 17.48.060. Carpool and vanpool parking.
+
+Statutory Reference: ORS Ch. 197 and 227
 
 New industrial, institutional and office developments requiring full site design review, including government offices, with 50 or more employee parking spaces, shall designate at least 10 percent of the parking spaces for carpool or vanpool parking. The carpool/vanpool spaces shall be clearly marked “reserved—carpool/vanpool only.” Carpool and vanpool parking spaces shall be located closer to the primary employee entrance than all other parking spaces with the exception of ADA parking spaces.
 
-Statutory Reference: ORS Ch. 197 and 227
-
-History: Ord. 1175 §3 (B), 1993; Ord. 1535 §1 (Exh. A), 2024.
+(Ord. 1175 § 3 (B), 1993; Ord. 1535 § 1 (Exh. A), 2024)

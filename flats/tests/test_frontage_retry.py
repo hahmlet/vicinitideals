@@ -61,6 +61,7 @@ def corpus() -> RuleSet:
 def _screen(corpus: RuleSet):
     from flats.ingest.quadfit import lot_from_row, screen_lot
     from flats.tests.test_fire import bridge_row
+    from flats.tests.test_quadfit_bridge import wide_streets
 
     row = bridge_row(
         TLID="22E06AD01800",
@@ -68,7 +69,14 @@ def _screen(corpus: RuleSet):
         zone="R10",
         tier="B",
         edges_json=json.dumps(EDGES),
+        # rel15 pack (2026-11-29): clack-dedicate-229 makes this layer dedicate
+        # right-of-way; the fixture's street lines are measured and already wide.
+        road_widths_json=wide_streets(EDGES),
         front_bearings_json="[63.98, 1.16]",
+        # rel15 pack (2026-11-29): 227 read every test_fire.bridge_row lot clear of
+        # driveway spacing; this one was written (rel9 F1) with the spacing unread,
+        # which is where the court stands along the line, so it stays unread.
+        driveway_spacing=None,
         frontage_ft=232.3,
         lot_width_ft=None,
         lot_depth_ft=None,

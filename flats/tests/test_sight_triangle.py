@@ -25,6 +25,9 @@ from flats.rules.model import SightRule
 FRONT, SIDE, REAR, STREET = EdgeClass.front, EdgeClass.side, EdgeClass.rear, EdgeClass.street_side
 
 
+# Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
+# 2026-11-29): the fixture lots in this file are read clear of the corner.
+
 def _lot(points: list[tuple[float, float]], classes: list[EdgeClass]) -> tuple[Polygon, LotEdges]:
     """A lot from its ring (counter-clockwise) and each edge's class."""
     edges = []
@@ -220,7 +223,13 @@ def test_every_eligible_city_declares_its_clear_vision_rule(layers) -> None:
     assert layers["or/washington/beaverton"].clear_vision.corner.legs_ft == (15.0,)
     # Steph 2026-11-10: Milwaukie takes the held AASHTO figures, read, the curb middle way.
     milwaukie = layers["or/clackamas/milwaukie"].clear_vision.corner
-    assert milwaukie.status == "read" and milwaukie.sight_ft == (280.0, 450.0)
+    assert milwaukie.status == "read" and milwaukie.sight_ft == (280.0, 500.0)
+    # Steph 2026-11-14 (rulings.yaml 2026-11-14-*-sight-45mph-500): a 45 mph
+    # street takes 500 ft, so the largest plausible area is 500 ft, not 450
+    # (encoded 2026-11-30), corner and drive alike.
+    for city in ("milwaukie", "_unincorporated", "wilsonville"):
+        cv = layers[f"or/clackamas/{city}"].clear_vision
+        assert max(cv.corner.sight_ft) == max(cv.driveway.sight_ft) == 500.0, city
     assert milwaukie.eye_back_ft == 14.5 and milwaukie.basis == "travel_lane"
     assert layers["or/clackamas/west-linn"].clear_vision.driveway.depth_from == "front_setback"
 
@@ -267,7 +276,7 @@ def _screen(**facts):
     from flats.score.screen import LotFacts, screen
     from flats.tests.test_screen import DESIGN, POLICY, fit, rules
 
-    lot = LotFacts(lot_sqft=6000, frontage_ft=60, lot_width_ft=60, **facts)
+    lot = LotFacts(driveway_spacing="clear", lot_sqft=6000, frontage_ft=60, lot_width_ft=60, **facts)
     return screen(rules(), lot, DESIGN, fit(), policy=POLICY)
 
 
@@ -316,7 +325,7 @@ def _cuts(r: SightRule, env_geom: Polygon):
     lot = SimpleNamespace(
         clear_vision=SimpleNamespace(corner=r, driveway=None), lot_geom=lot_geom, edges=edges, zone="R"
     )
-    here = _Here(LotFacts(lot_sqft=10000))
+    here = _Here(LotFacts(driveway_spacing="clear", lot_sqft=10000))
     return sight_cut(here, lot, Envelope(env_geom, None, "flats"))
 
 
@@ -459,7 +468,7 @@ def test_the_bridge_holds_a_court_or_drive_in_the_corner_area(monkeypatch) -> No
             lot_geom=lot_geom, edges=edges, zone="R",
         )
         green = SimpleNamespace(triage=Triage.green, colour=None)
-        s = _S(LotFacts(lot_sqft=10000), green, green,
+        s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                {"fits": True, "court": court, "lane": lane, "building": _ring(50, 50, 90, 90)})
         return quadfit.sight_corner_court_checked(s, lot, policy=None, relief=None)
 
@@ -563,7 +572,7 @@ def test_the_bridge_flags_a_court_in_the_engineer_set_area(monkeypatch) -> None:
     green = SimpleNamespace(triage=Triage.green, colour=None)
 
     def run(court: list):
-        s = _S(LotFacts(lot_sqft=10000), green, green,
+        s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                {"fits": True, "court": court, "lane": None, "building": _ring(50, 50, 90, 90)})
         return quadfit.sight_corner_court_checked(s, lot, policy=None, relief=None)
 

@@ -33,12 +33,18 @@ def _kept(jurisdiction, zone, risers):
     return sp.kept(jurisdiction, zone, risers, riser_in=FS.riser_in, handrail_risers=FS.handrail_risers)
 
 
+def _kept_on(jurisdiction, zone, risers, observed):
+    return sp.kept(jurisdiction, zone, risers, riser_in=FS.riser_in, handrail_risers=FS.handrail_risers,
+                   observed=observed)
+
+
 # --- the printed figures -----------------------------------------------------------
 
 
 @pytest.mark.parametrize(("printed", "ft"), [
     ("2-1/2 feet", 2.5), ("30 inches", 2.5), ("three feet", 3.0), ("three-foot", 3.0), ("2½ ft.", 2.5),
     ("36 in", 3.0), ("24 inches", 2.0), ("5 ft.", 5.0), ("4 feet", 4.0), ("thirty-six inches", 3.0),
+    ("5'", 5.0), ("2 ½ feet", 2.5),
 ])
 def test_a_printed_length_reads_as_printed(printed, ft) -> None:
     assert sp.length_ft(printed) == pytest.approx(ft)
@@ -56,11 +62,12 @@ ROWS = sp.rows()
 def test_the_file_holds_the_cities_read() -> None:
     assert {r.jurisdiction for r in ROWS} == {
         "or/multnomah/portland", "or/multnomah/_unincorporated", "or/multnomah/gresham",
-        "or/multnomah/troutdale", "or/multnomah/fairview", "or/washington/_unincorporated",
+        "or/multnomah/troutdale", "or/multnomah/fairview", "or/multnomah/wood-village", "or/washington/_unincorporated",
         "or/washington/beaverton", "or/washington/hillsboro", "or/washington/cornelius",
         "or/washington/tigard", "or/washington/durham", "or/washington/king-city", "or/washington/sherwood",
         "or/clackamas/milwaukie", "or/clackamas/sandy", "or/clackamas/_unincorporated", "or/clackamas/canby",
         "or/clackamas/oregon-city", "or/clackamas/wilsonville", "or/clackamas/tualatin",
+        "or/clackamas/west-linn",
     }
     assert len({r.id for r in ROWS}) == len(ROWS)
     assert {r.raw.get("kind", sp.STEPS) for r in ROWS} <= set(sp.KINDS)
@@ -100,7 +107,8 @@ def test_every_printed_figure_is_printed_there(row) -> None:
         assert v.lower() in text, f"{row.id}: {v!r} not printed at {row.cite}"
     for a in row.yards.values():
         if a.share is not None:
-            assert f"{a.printed['into'].split()[0]} percent" in text
+            # As printed up to the word "percent": "20 percent", "twenty (20) percent".
+            assert a.printed["into"].lower().split(" percent")[0] + " percent" in text
 
 
 @pytest.mark.parametrize("row", ROWS, ids=lambda r: r.id)
@@ -117,10 +125,49 @@ SB = Setbacks(front_ft=10.0, side_ft=5.0, rear_ft=15.0)
 
 def test_a_city_with_no_row_keeps_every_setback_whole() -> None:
     """Gladstone's only uncovered allowance sits under its accessory uses:
-    held for Steph, so no row and every setback whole."""
+    Steph 2026-11-30, "No, keep blocked", so no row and every setback whole."""
     k = _kept("or/clackamas/gladstone", "R-7.2", range(1, 9))
     assert k.none and k.rows == ()
     assert sp.setbacks_kept(SB, k) == SB
+
+
+@pytest.mark.parametrize(("jurisdiction", "zone"), [
+    ("or/clackamas/gladstone", "R-7.2"), ("or/clackamas/happy-valley", "R5"),
+    ("or/clackamas/estacada", "R-1"), ("or/washington/cornelius", "R-7"),
+    ("or/washington/cornelius", "R-10"), ("or/washington/cornelius", "CR"),
+])
+def test_a_shed_section_allowance_does_not_reach_the_steps(jurisdiction, zone) -> None:
+    """Steph 2026-11-30 ("No, keep blocked"): a step, porch or deck allowance
+    printed only under the accessory-structure section does not cover a
+    home's front steps. No row in these places: every setback whole, at every
+    height."""
+    k = _kept(jurisdiction, zone, range(1, 13))
+    assert k.none and k.rows == ()
+    assert sp.setbacks_kept(SB, k) == SB
+
+
+def test_wood_village_precast_steps_count_as_attached() -> None:
+    """Steph 2026-11-30 ("Yes, count as attached"): WVDC 210.330(C)(1) and
+    220.330(B)(1) let attached uncovered stairways 5 ft into the front and
+    2 1/2 ft into a side or rear setback, at any height; the street side
+    stays whole. 235.320(B)(1) (TC) lets them 20 percent into every yard,
+    never within three feet of a lot line."""
+    j = "or/multnomah/wood-village"
+    for zone in ("LR 7.5", "LR7.5", "LR 12", "MR 2", "MR4"):
+        for risers in ([2], [FS.handrail_risers], [1, 8]):
+            got = sp.setbacks_kept(SB, _kept(j, zone, risers))
+            assert got.front_ft == pytest.approx(5.0), zone
+            assert got.side_ft == pytest.approx(2.5), zone
+            assert got.rear_ft == pytest.approx(12.5), zone
+            assert got.street_side_ft == pytest.approx(SB.street_side_ft or SB.front_ft), zone
+    tc = sp.setbacks_kept(SB, _kept(j, "TC", [2, FS.handrail_risers]))
+    assert tc.front_ft == pytest.approx(8.0)
+    assert tc.side_ft == pytest.approx(4.0)
+    assert tc.rear_ft == pytest.approx(12.0)
+    shallow = sp.setbacks_kept(dataclasses.replace(SB, side_ft=3.5), _kept(j, "TC", [2]))
+    assert shallow.side_ft == pytest.approx(3.0)  # the three-foot floor
+    # The zones that refuse the pod read no row.
+    assert _kept(j, "NC", [2]).none and _kept(j, "GM", [2]).none
 
 
 def test_a_zone_the_row_does_not_name_keeps_every_setback_whole() -> None:
@@ -165,16 +212,37 @@ def test_a_street_side_the_code_does_not_name_stays_whole() -> None:
     assert got.side_ft == pytest.approx(3.0)
 
 
-def test_washington_county_low_steps_get_nothing() -> None:
-    """418-1.2 names steps over 30 inches only: a unit at or under it reads
-    no row and keeps the whole yard; one above it projects 30 inches into
-    the front."""
+def test_washington_county_low_steps_take_the_whole_yard() -> None:
+    """418-1.3 lets an uncovered ground level deck at or under 30 inches into
+    any yard (a porch row, 2026-11-27-steps-count-as-porch): a unit under it
+    takes every yard. A railed unit reads over 30 inches: 418-1.2 alone,
+    30 inches into the front and 4 feet into the rear, the side whole."""
     j = "or/washington/_unincorporated"
-    platform = 4 * FS.riser_in
-    assert platform <= 30.0 and FS.handrail_risers == 4
-    assert sp.setbacks_kept(SB, _kept(j, "R-5", [3])).front_ft == pytest.approx(10.0)
-    got = _kept(j, "R-5", [5])
-    assert sp.setbacks_kept(SB, got).front_ft == pytest.approx(7.5)
+    assert 3 * FS.riser_in <= 30.0 and FS.handrail_risers == 4
+    low = sp.setbacks_kept(SB, _kept(j, "R-5", [3]))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == (0.0, 0.0, 0.0)
+    tall = sp.setbacks_kept(SB, _kept(j, "R-5", [5]))
+    assert (tall.front_ft, tall.side_ft, tall.rear_ft) == pytest.approx((7.5, 5.0, 11.0))
+
+
+def test_portland_commercial_keeps_five_feet_only_off_a_residential_neighbour() -> None:
+    """33.130.215.B.3: the 5 ft is owed only to a lot line abutting an RF -
+    RM4 or RMP lot. A street line abuts no lot; a side or rear line keeps the
+    5 ft unless every non-street line is measured against a non-residential
+    zone (`abuts_nonresidential_zone` True). The code measures the surface:
+    five risers is the first unit over 2-1/2 feet."""
+    j, z = "or/multnomah/portland", "CM2"
+    sb = Setbacks(front_ft=5.0, side_ft=10.0, rear_ft=10.0, street_side_ft=5.0)
+    for observed in ({}, {"abuts_nonresidential_zone": False}):
+        low = sp.setbacks_kept(sb, _kept_on(j, z, [2], observed))
+        assert (low.front_ft, low.street_side_ft, low.side_ft, low.rear_ft) == pytest.approx((0.0, 0.0, 5.0, 5.0))
+        tall = sp.setbacks_kept(sb, _kept_on(j, z, [5], observed))
+        assert (tall.front_ft, tall.side_ft) == pytest.approx((4.0, 8.0))
+    clear = {"abuts_nonresidential_zone": True}
+    low = sp.setbacks_kept(sb, _kept_on(j, z, [2], clear))
+    assert (low.side_ft, low.rear_ft) == (0.0, 0.0)
+    tall = sp.setbacks_kept(sb, _kept_on(j, z, [5], clear))
+    assert (tall.side_ft, tall.rear_ft) == pytest.approx((8.0, 8.0))
 
 
 def test_every_row_that_holds_is_a_permission_and_the_most_generous_stands() -> None:
@@ -190,11 +258,94 @@ def test_every_row_that_holds_is_a_permission_and_the_most_generous_stands() -> 
 
 
 def test_the_specific_stairs_sentence_governs_the_side_yard() -> None:
-    """Gresham 9.0901.A.2 and Troutdale 5.020.B.2 name the stairs for the
-    front and rear only: the side yard stays whole."""
-    for j, zone, front in (("or/multnomah/gresham", "LDR-7", 0.0), ("or/multnomah/troutdale", "LDR-1", 5.0)):
-        got = sp.setbacks_kept(SB, _kept(j, zone, [2, FS.handrail_risers]))
-        assert got.front_ft == pytest.approx(front) and got.side_ft == pytest.approx(5.0)
+    """Troutdale 5.020.B.2 names the stairs for the front and rear only: the
+    side yard stays whole."""
+    got = sp.setbacks_kept(SB, _kept("or/multnomah/troutdale", "LDR-1", [2, FS.handrail_risers]))
+    assert got.front_ft == pytest.approx(5.0) and got.side_ft == pytest.approx(5.0)
+
+
+def test_gresham_stairs_go_into_the_side_yards_too() -> None:
+    """Steph 2026-11-30 (2026-11-30-gresham-stairs-side-yards): 9.0901.A.1
+    ("front, side or rear yards") governs, not A.2 ("front and rear yards
+    only"). Every yard is open to the steps, the street side as a side yard
+    (Gresham's Side Lot Line is any line not a front or rear), low or railed;
+    the street yards still stop at the assumed 8 ft utility easement."""
+    sb = dataclasses.replace(SB, street_side_ft=10.0, side_larger_ft=10.0)
+    assert {r.id for r in ROWS if r.jurisdiction == "or/multnomah/gresham"} == {"gre-9.0901.A.1"}
+    for risers in ([1], [2, FS.handrail_risers], [FS.handrail_risers + 2]):
+        k = _kept("or/multnomah/gresham", "LDR-7", risers)
+        assert k.rows == ("gre-9.0901.A.1",)
+        got = sp.setbacks_kept(sb, k)
+        assert (got.front_ft, got.street_side_ft, got.side_ft, got.side_larger_ft, got.rear_ft) == pytest.approx(
+            (0.0, 0.0, 0.0, 0.0, 0.0))
+        held = sp.setbacks_kept(sb, k, easement_ft=8.0)
+        assert (held.front_ft, held.street_side_ft, held.side_ft) == pytest.approx((8.0, 8.0, 0.0))
+
+
+def test_a_fact_the_row_turns_on_must_be_measured() -> None:
+    """West Linn 38.060 E and F stop at the Willamette Historic District; the
+    row holds only where the traced district is measured False. Inside it,
+    or where it is not measured, every setback stays whole."""
+    j, z = "or/clackamas/west-linn", "R-7"
+    sb = Setbacks(front_ft=20.0, side_ft=5.0, rear_ft=20.0)
+    for observed in (None, {}, {"willamette_historic_district": True}):
+        assert _kept_on(j, z, [2], observed).none
+    out = {"willamette_historic_district": False}
+    low = sp.setbacks_kept(sb, _kept_on(j, z, [2], out))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == pytest.approx((5.0, 3.0, 5.0))
+    # A railed unit reads over 30 inches: F alone, five feet into the front
+    # and rear; the side stays whole.
+    tall = sp.setbacks_kept(sb, _kept_on(j, z, [FS.handrail_risers], out))
+    assert (tall.front_ft, tall.side_ft, tall.rear_ft) == pytest.approx((15.0, 5.0, 15.0))
+
+
+def test_a_when_fact_opens_the_row_only_where_measured_true() -> None:
+    """South Hillsboro 12.65.130.B: 4 feet into the front and rear inside the
+    traced plan district; off it, or unmeasured, the railed unit keeps the
+    yard (12.50.130's 24 inches is its only other row)."""
+    j, z = "or/washington/hillsboro", "R-7"
+    tall = [FS.handrail_risers]
+    assert sp.setbacks_kept(SB, _kept_on(j, z, tall, {})).front_ft == pytest.approx(10.0)
+    assert sp.setbacks_kept(SB, _kept_on(j, z, tall, {"south_hillsboro_plan_district": False})) == SB
+    got = sp.setbacks_kept(SB, _kept_on(j, z, tall, {"south_hillsboro_plan_district": True}))
+    assert (got.front_ft, got.side_ft, got.rear_ft) == pytest.approx((6.0, 5.0, 11.0))
+    mu = sp.setbacks_kept(SB, _kept_on(j, "MU-N", tall, {}))
+    assert (mu.front_ft, mu.side_ft, mu.rear_ft) == pytest.approx((6.0, 5.0, 11.0))
+
+
+def test_portland_ex_keeps_the_landscape_buffer() -> None:
+    """33.140.215.B.4: low steps fully into the setback, a railed unit 20
+    percent, and neither nearer than Table 140-3's 5 ft buffer on a side or
+    rear line; a 0 setback stays 0."""
+    sb = Setbacks(front_ft=0.0, side_ft=10.0, rear_ft=10.0)
+    low = sp.setbacks_kept(sb, _kept("or/multnomah/portland", "EX", [2]))
+    assert (low.front_ft, low.side_ft, low.rear_ft) == pytest.approx((0.0, 5.0, 5.0))
+    tall = sp.setbacks_kept(sb, _kept("or/multnomah/portland", "EX", [FS.handrail_risers]))
+    assert (tall.side_ft, tall.rear_ft) == pytest.approx((8.0, 8.0))
+    zero = Setbacks(front_ft=0.0, side_ft=0.0, rear_ft=0.0)
+    assert sp.setbacks_kept(zero, _kept("or/multnomah/portland", "EX", [2])) == zero
+
+
+def test_a_row_naming_an_unregistered_fact_is_refused() -> None:
+    with pytest.raises(KeyError):
+        sp._row("or/x", {"id": "x", "zones": "all", "when": ["no_such_fact"], "yards": {"front": {"into": "entire"}},
+                         "cite": "x#L1"})
+
+
+def test_a_figure_the_page_wrapped_reads_as_printed() -> None:
+    """33.140's "2-" / "1/2 feet" joins without a space."""
+    assert "no more than 2-1/2 feet above the ground" in sp.cited_text("or/multnomah/portland/33.140.txt#L692-L693")
+
+
+def test_the_stair_ground_reads_the_lot_s_facts(plain_lines) -> None:
+    """stair_yards_of passes the lot's measured facts to the rows."""
+    sb = Setbacks(front_ft=20.0, side_ft=5.0, rear_ft=20.0)
+    inside = plain_lines.stair_yards_of(_screened("or/clackamas/west-linn", "R-7", setbacks=sb,
+                                                  observed={"willamette_historic_district": True}))
+    outside = plain_lines.stair_yards_of(_screened("or/clackamas/west-linn", "R-7", setbacks=sb,
+                                                   observed={"willamette_historic_district": False}))
+    assert inside.rule == "none" and "wl-38.060.E" in outside.rule
+    assert outside.ground[2].area > inside.ground[2].area
 
 
 def test_a_silent_zone_takes_the_whole_setback() -> None:
@@ -305,10 +456,10 @@ def _square_edges(size=100.0):
                     convexity=1.0)
 
 
-def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None):
+def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None, observed=None):
     lot = shapely.box(0, 0, 100, 100)
     here = SimpleNamespace(lot_geom=lot, edges=_square_edges(), zone=zone, sidewalk_easement_ft=None,
-                           facts=SimpleNamespace(easement_street_ft=None))
+                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {})
     env = SimpleNamespace(geom=shapely.box(5, 10, 95, 85), setbacks=setbacks)
     return SimpleNamespace(envelope=env, rules=SimpleNamespace(jurisdiction=jurisdiction, zone=zone),
                            screened_on=None, lot=here, design=SimpleNamespace(stairs=stairs))

@@ -45,7 +45,10 @@ or/clackamas/tualatin:
     31.definitions: "31.060"
   # The four lot-line definitions of 31.060 (FOLLOWUPS 232, 2026-11-29),
   # stored as their own twelve-line slice above "Lot Types:"; no heading in it.
-  uncut: [31.lot-lines]
+  # The rest of Chapter 31 and Chapter 68 (FOLLOWUPS 232, docs-b1-232) are
+  # stored as slices of their own and left whole rather than recut, so no
+  # section file collides with the 31/ cut of 31.definitions.
+  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla, 68.historic-preservation]
   # The Municode footer "TDC40:4Supp. No. 12" (chapter:page, then the
   # supplement), the running header "TDC 40.220 TUALATIN DEVELOPMENT CODE",
   # and the chapter-title header the extraction glues to its number, "TDC
@@ -235,15 +238,14 @@ or/clackamas/west-linn:
           25.willamette-historic, 41.steep-lots, 43.sidewall, 46.parking, 48.access, 59.mu]
 
 or/clackamas/gladstone:
-  # codepublishing web text: "17.10.050 Dimensional standards." on its own
-  # line, once in the chapter's list and again over the text.
-  heading: '^(?P<n>17\.\d+\.\d+)\s+[A-Z]'
-  # A repealed section's history note ("17.18.030 History: ... Repealed by
-  # Ord. 1517") and a table or figure caption ("17.48.030 Table 1",
-  # "17.48.030 FIGURE 1 ...") open with a section number and are not headings.
-  furniture: '^17\.\d+\.\d+\s+(?:History:|Table\b|FIGURE\b)'
-  # Each print opens "Chapter 17.10 / R-7.2—SINGLE-HOUSEHOLD RESIDENTIAL
-  # DISTRICT".
+  # eCode360 print (since 2026-11, FOLLOWUPS 218; codepublishing now serves a
+  # "moved to eCode360" stub): "§ 17.10.050. Dimensional standards." on its
+  # own line, printed once (no contents list). A repealed section is listed
+  # under the chapter title as "Prior history:" / "17.06.025" / its history
+  # note, with no section sign, so it is not a heading.
+  heading: '^§ (?P<n>17\.\d+\.\d+)\.\s+["A-Z]'
+  # Each print opens with the viewer's buttons and the title, division and
+  # chapter lines ("Close / Print / Resize: / City of Gladstone, OR / ...").
   front: [17.06.definitions, 17.10.r-7.2, 17.12.r-5, 17.14.mr, 17.16.c-1, 17.18.c-2,
           17.20.c-3, 17.22.op, 17.24.li, 17.25.hcad, 17.26.os, 17.27.wq, 17.28.greenway,
           17.29.flood, 17.48.parking]
@@ -252,8 +254,12 @@ or/clackamas/gladstone:
   # ..."). Readable text joins a whole line that ran to the margin onto the
   # next, so the three notes would read as one and the footnote census would
   # lose two of them. Left whole until readable text can tell a note's number
-  # from a sentence that carries on.
-  uncut: [17.27.wq]
+  # from a sentence that carries on. (Written of the codepublishing text. On
+  # eCode360, checked 2026-11-29, the notes print once, "[1] ..." one to a
+  # line, so the reason may be gone; cutting it is left for its own change.)
+  # 17.21.dco and 17.76.exceptions were stored after the last cut and never
+  # cut; they stay whole, as they were (FOLLOWUPS 218).
+  uncut: [17.27.wq, 17.21.dco, 17.76.exceptions]
 
 or/multnomah/fairview:
   # ecode360 print: "§ 19.70.040. Dimensional standards." on its own line,
@@ -427,8 +433,11 @@ or/clackamas/wilsonville:
   # running header -- "§ 4.001 WILSONVILLE CODE" on the left page, "§
   # 4.001PLANNING AND LAND DEVELOPMENT" on the right, either without its
   # number on a contents page. Measured 2026-10-28 on every page start.
-  page_furniture: '^\s*(?:CD\s?4:\d+(?:\.\d+)?(?:\s?Supp\. No\. \d+)?|(?:§\s?4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT))\s*$'
-  page_head: '^\s*(?:§\s?4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT)\s*$'
+  # Supp. No. 7 (Ord. 903, 2026) prints the running head on its replaced
+  # pages with the section mark twice -- "§ § 4.131PLANNING AND LAND
+  # DEVELOPMENT" -- measured 2026-11-29: 33 page starts (FOLLOWUPS 218).
+  page_furniture: '^\s*(?:CD\s?4:\d+(?:\.\d+)?(?:\s?Supp\. No\. \d+)?|(?:(?:§\s?){1,2}4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT))\s*$'
+  page_head: '^\s*(?:(?:§\s?){1,2}4\.\d+(?:\.\d+)?\s?)?(?:WILSONVILLE CODE|PLANNING AND LAND DEVELOPMENT)\s*$'
   # A division's title in capitals over its first section: "ZONING", "LAND
   # DIVISIONS", "WILLAMETTE RIVER GREENW A Y" (letter-spaced as printed).
   # Measured 2026-10-28: 10, each over the section the contents list opens

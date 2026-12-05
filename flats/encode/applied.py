@@ -162,7 +162,10 @@ _FIGURES = (
     "per_units",
     "width_to_depth",
     "spaces_total",
+    "minimum_spaces",
+    "spaces_over_minimum",
     "acres",
+    "metres",
     "acres_per_dwelling",
     "times",
     "per_height_ft",
@@ -194,6 +197,15 @@ def _numbers_of(value) -> Iterable[float]:
             continue
         if isinstance(raw, (int, float)):
             yield float(raw)
+        elif isinstance(raw, (list, tuple)):
+            # A by-class table ([["Local Transitional", 64], ...]) states one
+            # figure per row; a ruling quotes the row it rests on. Added by
+            # the rel15 pack (2026-11-29) for Gresham's Table A5.501 rows.
+            for item in raw:
+                cells = item if isinstance(item, (list, tuple)) else (item,)
+                for cell in cells:
+                    if isinstance(cell, (int, float)) and not isinstance(cell, bool):
+                        yield float(cell)
     for band in getattr(value, "bands", ()) or ():
         for attr in _BOUNDS:
             raw = getattr(band, attr, None)

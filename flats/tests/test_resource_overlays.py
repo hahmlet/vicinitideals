@@ -339,6 +339,43 @@ def test_the_flag_holds_the_lot_at_yellow() -> None:
     assert kind.severity >= flag_plan.colour_rules().yellow_at_severity
 
 
+# --- unincorporated Multnomah's Part 5 maps ---------------------------------
+
+
+MULTCO = (
+    "multco_flood_1996",
+    "multco_sec",
+    "multco_sec_s",
+    "multco_sec_h",
+    "multco_sec_wr",
+    "multco_willamette_greenway",
+    "multco_geologic_hazard",
+)
+
+
+@pytest.mark.parametrize("key", MULTCO)
+def test_a_lot_on_a_multnomah_county_overlay_is_a_closer_look(key, quadfit_specs) -> None:
+    """MCC Part 5 (FOLLOWUPS 232, 2026-11-29): each county overlay asks for a
+    permit whose criteria nothing measures, so a lot it touches is YELLOW,
+    never GREEN and never RED on the map alone."""
+    area = BY_KEY[key]
+    assert area.cite.startswith("MCC 39.5") and not area.red_ruling
+    assert area.column in S5O_COLUMNS
+    assert quadfit_specs[key]["jurisdictions"] == ["multnomah_unincorporated"]
+
+    inside = lot_from_row(row(**{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=inside.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+    assert lot_from_row(row(**{area.column: False})).facts.resource_permits == ()
+
+
+def test_the_county_s_1996_flood_area_is_its_own_answer_beside_fema_s() -> None:
+    both = lot_from_row(row(ovl_fema_sfha=True, ovl_multco_flood_1996=True)).facts
+    assert set(both.resource_permits) == {"fema_sfha", "multco_flood_1996"}
+
+
 # --- Milwaukie's Willamette Greenway ---------------------------------------
 
 
@@ -894,6 +931,13 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
+        "west_linn_river_protection": "",
+        "sandy_fsh_overlay": "",
+        "pdx_flood_edge_wide": "",
+        "gresham_flood_edge": "",
+        "beaverton_flood_edge": "",
+        "oregon_city_flood_metro": "",
+        "gladstone_flood_metro": "",
     }
     import flats.score.screen as screened
 
@@ -977,6 +1021,159 @@ def test_a_portland_lot_on_the_traced_flood_edge_is_a_closer_look() -> None:
     assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
     assert got.reasons == (CLOSER_LOOK_RESOURCE,)
     assert "FEMA" in AREAS["pdx_flood_edge"].words and "survey" in AREAS["pdx_flood_edge"].words
+
+
+# --- the same edge past Portland's band, and in Gresham and Beaverton (FOLLOWUPS 202) ---
+
+#: key -> (jurisdiction, file, words the stored quote holds, EDGE_FT, HOW)
+EDGE_TRACES = {
+    "pdx_flood_edge_wide": (
+        "portland", "or/multnomah/portland/flood-edge-24-50-050-wide.geojson",
+        "the boundary of the special flood hazard area will be extended until it intercepts the elevation "
+        "contour equal to the base flood elevation", {20.0}, {"dem_trace"},
+    ),
+    "gresham_flood_edge": (
+        "gresham", "or/multnomah/gresham/flood-edge-5-0103.geojson",
+        "The Manager shall determine the exact location of the boundaries of the areas of special flood "
+        "hazards (for example, where there appears to be a conflict between a mapped boundary and actual "
+        "field conditions)", {20.0}, {"dem_trace"},
+    ),
+    "beaverton_flood_edge": (
+        "beaverton", "or/washington/beaverton/flood-edge-60-10-10.geojson",
+        "a site where a floodplain is unclear or lacks an established elevation", {7.0, 0.0},
+        {"dem_trace", "no_bfe_ring"},
+    ),
+}
+
+
+@pytest.mark.parametrize("key", sorted(EDGE_TRACES))
+def test_the_other_flood_edges_are_traced_the_same_way_and_say_so(key) -> None:
+    """Gresham (GDC 5.0103) and Beaverton (BDC 60.10.10.1-2) send a conflict
+    between FEMA's line and the ground to the city; Portland's 24.50.050
+    extension runs past the 1,000 ft band it was first traced in. Each is
+    traced as pdx_flood_edge is, a closer look, and the file says how; a
+    tracing on the 10 m DEM says so and carries its wider edge."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    city, file, said_words, edges, hows = EDGE_TRACES[key]
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.jurisdiction == city and area.file == file and area.red_ruling == ""
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite and "survey" in area.words
+    assert AREAS[key] is area and key not in BY_KEY
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"] and not doc.get("drawn")
+    src = doc["source"]
+    assert {"rule", "quote", "says", "traced", "mapped_area", "bfe", "ground", "tolerance_ft", "edge", "clip"} <= set(src)
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said and said_words in said
+    assert src["stats"]["low"] > 0 and src["stats"]["none"] == 0
+    assert ("10 m DEM only" in src["ground"]) == (src["stats"]["lidar"] == 0)
+    feats = doc["features"]
+    assert {f["properties"]["EDGE_FT"] for f in feats} == edges
+    assert {f["properties"]["HOW"] for f in feats} == hows
+    for f in feats[:300]:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    if key == "beaverton_flood_edge":
+        ring = [f for f in feats if f["properties"]["HOW"] == "no_bfe_ring"]
+        assert ring and {f["properties"]["RING_FT"] for f in ring} == {50.0}
+        assert "no_bfe_ring" in src
+
+
+#: The GREENs FOLLOWUPS 202 read as wrong (quadfit s2 lot shapes, EPSG:2913,
+#: to 0.1 ft): Gresham 1S3E10CA -12200, 4.5 ft off an AE line on ground
+#: below its BFE of 304 ft; Beaverton 1S116DA06200, ground 199.04 ft at an AE
+#: BFE of 199; 1S116AC05500 and 1S116AC05900 beside Zone A, which has no BFE;
+#: Portland 1S2E14DC -00100, 1,113 ft from FEMA's area, past the first band.
+EDGE_GREENS = {
+    "1S3E10CA  -12200": ("gresham", "gresham_flood_edge", (
+        "POLYGON ((7707759.2 671999.3, 7707723.6 672045.3, 7707686.6 672090.3, 7707648.4 672134.2, "
+        "7707988.9 672138.3, 7708046.8 672002.4, 7707759.2 671999.3))")),
+    "1S116DA06200": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7609744.3 670304.3, 7609708.9 670438.2, 7609904.3 670404, 7609918.4 670350.8, "
+        "7609744.3 670304.3))")),
+    "1S116AC05500": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7608032.3 671692.2, 7608085.6 671614.6, 7607964.7 671619.9, 7607971.8 671782, "
+        "7607973.3 671841.1, 7607973.3 671841.7, 7607973.3 671842.2, 7607973.4 671842.7, 7607973.5 671843.2, "
+        "7607973.7 671843.6, 7607973.9 671844.1, 7607974.1 671844.5, 7607974.4 671845, 7607974.7 671845.4, "
+        "7607975.1 671845.7, 7607975.5 671846.1, 7607975.9 671846.4, 7607976.3 671846.6, 7607976.7 671846.9, "
+        "7607977.2 671847.1, 7607977.7 671847.2, 7607978.2 671847.3, 7607978.7 671847.4, 7607979.2 671847.4, "
+        "7607979.7 671847.4, 7607980.2 671847.4, 7607980.7 671847.2, 7607981.2 671847.1, 7607981.7 671846.9, "
+        "7607982.1 671846.7, 7607982.6 671846.4, 7607983 671846.1, 7608088.2 671762.8, 7608032.3 671692.2))")),
+    "1S116AC05900": ("beaverton", "beaverton_flood_edge", (
+        "POLYGON ((7608096.2 671193.7, 7607964.3 671199.5, 7607962.8 671199.6, 7607961.3 671199.9, "
+        "7607959.9 671200.2, 7607958.5 671200.7, 7607957.1 671201.3, 7607955.8 671202.1, 7607954.5 671202.9, "
+        "7607953.4 671203.8, 7607954.2 671222.2, 7607947.3 671222.5, 7607950.7 671300.2, 7608100.6 671293.6, "
+        "7608096.2 671193.7))")),
+    "1S2E14DC  -00100": ("portland", "pdx_flood_edge_wide", (
+        "POLYGON ((7683582.3 667231.4, 7683466.6 667230.4, 7683468.9 667376.2, 7683586.6 667372.9, "
+        "7683582.3 667231.4))")),
+}
+
+
+@pytest.mark.parametrize("tlid", sorted(EDGE_GREENS))
+def test_the_flood_edge_greens_are_a_closer_look(tlid) -> None:
+    """Each was GREEN; each is reached by its city's traced flood edge, so
+    each is YELLOW, never RED. Another city's lot, or one with no shape:
+    nothing."""
+    import shapely
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+
+    city, key, wkt = EDGE_GREENS[tlid]
+    on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
+    assert key in traced_permits_on(on) and open_space_on(on) == ()
+    assert traced_permits_on({**on, "jurisdiction": "tualatin"}) == ()
+    assert traced_permits_on(row(jurisdiction=city)) == ()
+    facts = lot_from_row(on).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+
+
+@pytest.mark.parametrize(("key", "file", "where", "fields", "says"), [
+    (
+        "oregon_city_flood_metro", "or/clackamas/oregon-city/17.42-metro-flood.geojson", "FEMA=1 OR FLOOD96=1",
+        {"FEMA", "FLOOD96", "FEMA+FLOOD96"},
+        "the water quality and flood management areas maps",
+    ),
+    (
+        "gladstone_flood_metro", "or/clackamas/gladstone/17.29-metro-flood.geojson", "FLOOD96=1",
+        {"FLOOD96", "FEMA+FLOOD96"},
+        "Flood management areas also include lands that have physical or documented evidence of flooding "
+        "within recorded history, including areas of inundation for the February 1996 flood",
+    ),
+])
+def test_oregon_city_and_gladstone_take_metro_s_1996_flood_map(key, file, where, fields, says) -> None:
+    """OCMC 17.42.020.B and GMC 17.29.030(3) put the February 1996 flood (and,
+    in Oregon City, the water quality and flood management areas maps) in the
+    flood management area; quadfit measured FEMA's line alone. Each file is
+    Metro's Title 3 layer as published, EDGE_FT 0; Gladstone's only its 1996
+    flood, the part the section names."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == key]
+    assert area.file == file and area.red_ruling == ""
+    assert "2026-10-06-fema-fringe-stays-yellow" in area.cite
+    doc = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    src = doc["source"]
+    assert "Title_3_Land" in src["layer"] and src["where"].startswith(where)
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said and says in said
+    feats = doc["features"]
+    assert {f["properties"]["FIELDS"] for f in feats} == fields
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
 
 
 # --- Gresham Development Code Article 5 (FOLLOWUPS 222, read 2026-11-28) ---
@@ -1280,6 +1477,78 @@ def test_a_wilsonville_lot_in_the_greenway_is_a_closer_look_and_never_green() ->
     assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
+WL_CH28_FILE = "or/clackamas/west-linn/ch28-river-protection-hca.geojson"
+
+
+def test_west_linn_river_protection_is_the_city_area_where_it_holds_an_hca() -> None:
+    """WLCDC 28.030.A.3: a lot in the Willamette and Tualatin River Protection
+    Area that holds an HCA needs the Chapter 28 permit (FOLLOWUPS 105 round 6).
+    The file is the city's protection area intersected with Metro's HCA
+    classes, EDGE_FT 0, and it says so. No ruling makes it RED."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "west_linn_river_protection"]
+    assert area.jurisdiction == "west_linn" and area.file == WL_CH28_FILE
+    assert area.red_ruling == ""
+    assert "28.030.A.3" in area.cite and "28.110" in area.cite
+    doc = json.loads((AREAS_ROOT / WL_CH28_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    said = " ".join(ProvenanceStore().quote(src["quote"]).split())
+    assert src["says"] in said
+    assert "WRG_TRP/MapServer/0" in src["area"] and "HCA/MapServer/1" in src["hca"]
+    feats = doc["features"]
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert sorted(f["properties"]["HCA_VALUE"] for f in feats) == ["HIGH", "LOW", "MODERATE"]
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_a_west_linn_lot_on_river_habitat_is_a_closer_look_and_never_green() -> None:
+    """Inside any HCA class of the protection area: YELLOW, never RED. Another
+    city's lot, or a lot well clear of it: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / WL_CH28_FILE).read_text(encoding="utf-8"))
+    key = "west_linn_river_protection"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "west_linn")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    def square_at(g) -> object:
+        part = max(getattr(g, "geoms", [g]), key=lambda q: q.area)
+        p = part.representative_point()
+        return box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+
+    for f in doc["features"]:
+        inside = square_at(shape(f["geometry"]))
+        on = lot(inside)
+        assert key in traced_permits_on(on) and open_space_on(on) == ()
+        assert key not in traced_permits_on(lot(inside, jurisdiction="oregon_city"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert not whole.intersects(far)
+    assert traced_permits_on(lot(far)) == ()
+    high = next(shape(f["geometry"]) for f in doc["features"] if f["properties"]["HCA_VALUE"] == "HIGH")
+    facts = lot_from_row(lot(square_at(high))).facts
+    assert key in facts.resource_permits
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
 WASHCO = "washington_unincorporated"
 WASHCO_FLOOD_RED = "2026-11-28-washington-flood-area-red"
 WASHCO_SLIDE = "2026-11-28-washington-landslide-yellow-note"
@@ -1339,6 +1608,88 @@ def test_sandy_s_flood_area_is_carved_like_washington_county(quadfit_specs) -> N
     assert entry["kind"] == "ruling" and entry["scope"] == {"county": "clackamas", "city": "sandy"}
     # Steph confirmed the coordinator's call in chat 2026-11-29 ("Red (Recommended)").
     assert entry["source"].startswith("Steph 2026-11-29")
+
+
+SANDY_FSH_FILE = "or/clackamas/sandy/fsh-overlay-17-60.geojson"
+
+
+def test_sandy_s_fsh_overlay_is_the_city_layer_and_held_as_a_closer_look() -> None:
+    """SDC 17.60.10: the chapter regulates lots the FSH Overlay District
+    reaches, and its restricted development areas take a house or a duplex,
+    not the fourplex (overlays-204, FOLLOWUPS 204). The file is the city's
+    zoning-map layer as published, EDGE_FT 0. No ruling makes it RED."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "sandy_fsh_overlay"]
+    assert area.jurisdiction == "sandy" and area.file == SANDY_FSH_FILE
+    assert area.red_ruling == ""
+    assert "17.60.10" in area.cite and "17.60.40 B.7" in area.cite and "17.60.60" in area.cite
+    doc = json.loads((AREAS_ROOT / SANDY_FSH_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    said = " ".join(store.quote(src["quote"]).split())
+    assert src["says"] in said
+    assert "Zoning_Web_Map_WFL1/FeatureServer/5" in src["layer"] and src["count"] == 18
+    sec = "or/clackamas/sandy/17.60"
+    assert "No development shall occur within the FSH overlay district" in store.quote(f"{sec}/17.60.10.txt#L18")
+    assert "Permitted uses within restricted development areas are limited" in store.quote(
+        f"{sec}/17.60.20.txt#L32"
+    )
+    assert "single-family residence or duplex" in store.quote(f"{sec}/17.60.20.txt#L60")
+    assert "completely outside restricted development areas" in store.quote(f"{sec}/17.60.40.txt#L62")
+    assert "or deny" in store.quote(f"{sec}/17.60.60.txt#L4")
+    feats = doc["features"]
+    assert len(feats) == 18 and {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    acres = sum(shape(f["geometry"]).area for f in feats) / 43_560
+    assert 480 < acres < 500
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+
+
+def test_a_sandy_lot_the_fsh_overlay_reaches_is_a_closer_look_and_never_green() -> None:
+    """A Sandy lot any part of which the overlay reaches: YELLOW, never RED.
+    Another city's lot on the same ground, or a Sandy lot well clear: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / SANDY_FSH_FILE).read_text(encoding="utf-8"))
+    key = "sandy_fsh_overlay"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "sandy")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    part = max(getattr(whole, "geoms", [whole]), key=lambda q: q.area)
+    p = part.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert key in traced_permits_on(lot(inside))
+    assert key not in traced_permits_on(lot(inside, jurisdiction="estacada"))
+    # A lot only its corner reaches is still reached: 17.60.10 regulates any
+    # lot not entirely outside the district.
+    bx = part.exterior.coords[0]
+    corner = box(bx[0] - 99, bx[1] - 99, bx[0] + 1, bx[1] + 1)
+    assert corner.intersects(whole) and not corner.within(whole)
+    assert key in traced_permits_on(lot(corner))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert not whole.intersects(far)
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(lot(inside)).facts
+    assert key in facts.resource_permits
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
 @pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])

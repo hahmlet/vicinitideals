@@ -185,8 +185,11 @@ readings:
       feet and affordable housing are exempt from minimum parking, and the electric-vehicle
       capacity rule reaches only new buildings of five or more dwellings and leaves townhouses
       out. The residential rows of the same table are encoded (minimum 1 per dwelling, maximum 2.0
-      per non-studio unit for the quadplex row).
-    fingerprint: b094257ca8f87afb
+      per non-studio unit for the quadplex row). FOLLOWUPS 240 (2026-11-30): the card moved
+      because the reader now sees numbers written in words; the new lines read: L481 (not the
+      pod): landscaping, screening, gates, carpool share; not the building. The earlier reading
+      stands for the rest.
+    fingerprint: ebcdc496d2985b7e
   "16.22.residential.txt#16.22.010":
     queue: missed
     outcome: not_here
@@ -213,36 +216,46 @@ readings:
     fingerprint: 39b63ce573f62267
   "16.22.050.txt#16.22.050":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
-      Left open on one row, and the row is a real one. Table 16.22.050-2 governs SFA, MUR-A and
-      VTH -- all three permit a quadplex and all three are encoded here -- and its last row reads
-      "Shared outdoor recreation areas: 400 sq. ft./unit provided in accordance with Section
-      16.42.080", printed identically in all three columns. Four units is 1,600 square feet of the
-      site, which on a 5,000-foot lot is a third of it, so this is a fitment standard and not a
-      landscaping nicety. It cannot be closed either way today. Section 16.42.080's own first
-      sentence says "the standards of this section apply to subdivisions of 30 or more units", and
-      its tract standard asks each recreation area to be 100 feet by 100 -- ten thousand square
-      feet, which nothing sized at 1,600 could ever satisfy. Read alone that would close the row.
-      But 16.42.080.B exempts "multifamily housing subject to the outdoor recreation area
-      requirements of Section 16.44.010(C)(9)", and Chapter 16.44 was not in the store when this
-      was first read. So the table pointed at a section written for subdivisions, which in turn
-      pointed at a chapter nobody here had read. The chapter has since been fetched (2026-10-15)
-      and does not settle it: the recreation
-      standard is now 16.44.010.B.9, written for "Multifamily residential development ...
-      containing more than five dwelling units", and 16.12 defines multifamily as five or more
-      families, so the exemption in 16.42.080.B never reaches a fourplex. That leaves the row
-      pointing only at a section addressed to subdivisions of 30 or more units; whether the
-      table's own 400 feet binds a four-unit lot anyway is the open question, and it stays a
-      question rather than a dismissal. The other statements on this card are answered and none of them reaches
-      this building: footnote 8 caps single-family DETACHED floor area at 2,000 square feet in
-      MUR-A inside the Town Center Plan Area; footnote 3 sets 20-foot setbacks for public and
-      institutional uses in SFA and a 10-foot perimeter for cottage clusters; footnote 8 again
-      gives single-family detached and attached 45 feet at the front elevation and 49 at the side
-      and rear, which is a housing type this screen does not place; and 16.22.050's
-      accessory-structure block governs sheds. VTH's 18-foot maximum front setback, which is the
-      one genuinely binding number in the same table, is already encoded from L998,L1001.
-    fingerprint: 2a18e257e2299291
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
+      the full card. The prior cant_tell rested on L328, Table 16.22.050-2: shared outdoor
+      recreation areas, 400 sq. ft./unit provided in accordance with Section 16.42.080. Followed
+      to 16.42.080: (A) says its standards apply to subdivisions of 30 or more units
+      (16.42/16.42.080.txt#L5), and its tracts must be 100 by 100 ft with street frontage. A row
+      provided in accordance with a section limited to 30-unit subdivisions does not reach a
+      four-unit lot or a four-lot plat. No site fact is involved, so cant_tell does not fit; the
+      yaml top note (1) reads it the same way. Other lines: L249 detached houses, L341 and
+      L381-L393 public and institutional setbacks, L364 detached-house coverage, L449-L489 VTH
+      accessory structures and ADUs. Nothing binds the pod. Earlier reading (cant_tell), kept for
+      the record: Left open on one row, and the row is a real one. Table 16.22.050-2 governs SFA,
+      MUR-A and VTH -- all three permit a quadplex and all three are encoded here -- and its last
+      row reads "Shared outdoor recreation areas: 400 sq. ft./unit provided in accordance with
+      Section 16.42.080", printed identically in all three columns. Four units is 1,600 square
+      feet of the site, which on a 5,000-foot lot is a third of it, so this is a fitment standard
+      and not a landscaping nicety. It cannot be closed either way today. Section 16.42.080's own
+      first sentence says "the standards of this section apply to subdivisions of 30 or more
+      units", and its tract standard asks each recreation area to be 100 feet by 100 -- ten
+      thousand square feet, which nothing sized at 1,600 could ever satisfy. Read alone that would
+      close the row. But 16.42.080.B exempts "multifamily housing subject to the outdoor
+      recreation area requirements of Section 16.44.010(C)(9)", and Chapter 16.44 was not in the
+      store when this was first read. So the table pointed at a section written for subdivisions,
+      which in turn pointed at a chapter nobody here had read. The chapter has since been fetched
+      (2026-10-15) and does not settle it: the recreation standard is now 16.44.010.B.9, written
+      for "Multifamily residential development ... containing more than five dwelling units", and
+      16.12 defines multifamily as five or more families, so the exemption in 16.42.080.B never
+      reaches a fourplex. That leaves the row pointing only at a section addressed to subdivisions
+      of 30 or more units; whether the table's own 400 feet binds a four-unit lot anyway is the
+      open question, and it stays a question rather than a dismissal. The other statements on this
+      card are answered and none of them reaches this building: footnote 8 caps single-family
+      DETACHED floor area at 2,000 square feet in MUR-A inside the Town Center Plan Area; footnote
+      3 sets 20-foot setbacks for public and institutional uses in SFA and a 10-foot perimeter for
+      cottage clusters; footnote 8 again gives single-family detached and attached 45 feet at the
+      front elevation and 49 at the side and rear, which is a housing type this screen does not
+      place; and 16.22.050's accessory-structure block governs sheds. VTH's 18-foot maximum front
+      setback, which is the one genuinely binding number in the same table, is already encoded
+      from L998,L1001.
+    fingerprint: f1346893ad89344f
   "16.12.definitions.txt#16.12.030":
     queue: chapter
     outcome: nothing_here
@@ -368,8 +381,10 @@ readings:
       on its own terms this does not fire -- and even where it does, what it requires is a buffer
       planted along the edge of an area the stalls and aisle have already sized. Recorded rather
       than skipped because "within 100 feet of any property line" reads like a setback and is a
-      trigger for planting.
-    fingerprint: 8ccde37daff14aec
+      trigger for planting. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L24,25,124,213,222 (not the pod): landscaping,
+      screening, gates, carpool share; not the building. The earlier reading stands for the rest.
+    fingerprint: 1584441c15528dfe
   "16.42.landscaping.txt#16.42.050":
     queue: nofield
     outcome: design
@@ -396,8 +411,10 @@ readings:
       Outdoor bicycle spaces must be visible from the building entrance or the right-of-way and
       within 50 feet of the public entrance. A rack's placement, ruled the same way in Portland,
       Milwaukie, Wilsonville and Fairview in this pass. No field in this registry measures a
-      bicycle space.
-    fingerprint: 1f8410a8ab090278
+      bicycle space. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees
+      numbers written in words; the new lines read: L47,49 (not the pod): landscaping, screening,
+      gates, carpool share; not the building. The earlier reading stands for the rest.
+    fingerprint: 8486ded8753b22f8
   "16.63.land-divisions.txt#16.63.020":
     queue: nofield
     outcome: other_stage
@@ -443,7 +460,175 @@ readings:
       larger than most lots this screen looks at, which is itself the tell that the requirement is
       addressed to a subdivision rather than to a building.
     fingerprint: 426989dc0589940f
+  "16.34.050.txt#16.34.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L30 (not the pod): HCA maximum density; overlay.
+    fingerprint: f8451dfd70468d51
+  "16.42.050.txt#16.42.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L138 (not the pod): landscaping, screening, gates, carpool share; not the
+      building.
+    fingerprint: ed9f1abcdf55d2b6
+  "16.63.050.txt#16.63.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L58 (not the pod): names another use, structure or element (accessory,
+      fence, sign, landscaping, cottage, commercial and the like).
+    fingerprint: 7a4201e09d024fad
+  "16.44.055.txt#16.44.055":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.055
+      governs accessory uses and structures. L15 and L19 cap fence and wall heights (8 ft behind
+      the building, 4 ft in front); L101 lets retaining walls wholly below the right-of-way reach
+      25 ft (a relaxation; the pod carries no retaining wall and slope is screened separately);
+      L126, L134, L138 and L143 are the accessory-structure rules (headings, 3 ft side and rear
+      for sheds up to 14 ft, accessory height at half the primary or 26 ft). None reaches the
+      pod's building, court or drive. L25 keeps corner-lot vision clear between 2.5 and 10 ft per
+      the Engineering Design and Standards Manual: held as clear_vision.corner, legs 25 ft from
+      the EDM, vehicles true. Nothing conditional here changes the answer.
+    fingerprint: fcaaab6abc87f97c
+  "16.12.030.txt#16.12.030":
+    queue: condition
+    outcome: never
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.12.030 is
+      the definitions chapter. The unread lines define words: L123 counts roofs 30 ft above street
+      grade among alternative antenna supports (wireless); L259 and L824 leave unenclosed porches
+      out of building area and floor area (only lowers a measure); L464 decorative rock; L639 a
+      quadplex's units share a common wall of at least 20 ft, and L657 a townhouse shares walls of
+      at least 20 ft -- the pod's party walls are its 25 ft depth, so it meets both definitions as
+      the yaml already assumes; L1783 projecting sign; L1878 to L2058 wireless facility
+      thresholds; L1910 steep slopes are 15 percent or more, see Chapter 16.32, the overlay the
+      yaml already flags (REVIEW) with the slope screen; L2183 excludes slopes over 25 percent and
+      wetlands from usable open space, a measure the yaml deliberately does not encode. None
+      changes a held figure.
+    fingerprint: 6225134a2531012a
+  "16.25.010.txt#16.25.010":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.25.010 is
+      the industrial districts section (EC and IC). The yaml refuses the pod in both: EC allows
+      residential only in mixed-use form and IC marks new residential uses not permitted, so both
+      blocks carry quadplex_allowed false. None of the unread lines reaches a lot the screen can
+      pass: L186 caps an accessory use at 20 percent of site area; L255-L266 are the EC/IC table
+      (coverage 85/75 percent, open space 15 percent, front 10, rear 10/20/50, side 0/10/20/50,
+      height 45); L270 raises side and rear by half a foot per foot above 20 ft; L274 allows 55 ft
+      mixed-use height in Rock Creek; L320 and L328 are the IC masonry wall and tree buffer
+      against residential districts. Nothing binds the pod.
+    fingerprint: 6e6a199565c53516
+  "16.44.020.txt#16.44.020":
+    queue: missed
+    outcome: not_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Two unread
+      lines of 16.44.020, the wireless communication facility (WCF) standards. L115 is a table
+      note permitting WCF outright in the industrial districts up to 200 ft; L476 lets an antenna
+      attached to an existing support structure add 20 ft to its overall height. Both govern
+      towers and antennas, not a dwelling, and neither touches the residential building heights
+      the yaml holds for the zones where the pod is allowed. Nothing on this card binds the pod.
+    fingerprint: 0b19c30a30a2881f
+  "16.44.060.txt#16.44.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.060 is
+      the affordable-housing density bonus. L6, L49, L57, L59 and L80 describe the incentives: up
+      to 25 percent more dwelling units, combinations of extra units and other incentives of equal
+      value, and a higher bonus up to 35 percent when 25 percent of units go to low-income and 10
+      percent to very-low-income households. They only add units for a qualifying affordable
+      project; they never reduce what the pod may build. The pod is screened as market-rate
+      housing (ruling 2026-10-19-page-check-market-rate), so these rows describe a different kind
+      of project and need no field.
+    fingerprint: f0d550e8e2bf0aac
+  "16.44.010.txt#16.44.010":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.010
+      holds the multifamily design standards. Happy Valley defines multifamily as five or more
+      units, and the pod is four, so the section does not reach it read literally. L164 is a
+      facade recess of 4 ft; L182 and L187 require a private outdoor area of 48 sq ft per
+      ground-level or upper unit; L204 requires shared recreation areas for multifamily
+      developments of more than five units. Each is a design or amenity rule for a 5+ unit
+      building, and the last also names its own size trigger the pod never reaches.
+    fingerprint: aea0267bdfb13057
+  "16.42.060.txt#16.42.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line of 16.42.060: L13 says landscaping used for required screening must be at least 6 ft
+      tall and 80 percent opaque. It sets how a screen is planted once screening is required; it
+      is landscaping detail, not a dimension that moves the building, court or drive on the lot.
+      Under ruling 2026-10-14-unchecked-design-details this kind of planting detail is left for
+      design and does not change the colour.
+    fingerprint: 6484c9561566f461
+  "16.44.120.txt#16.44.120":
+    queue: nofield
+    outcome: design
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.120
+      sets residential design standards for street-facing units. L10 exempts dwelling units more
+      than 100 ft from the public right-of-way. L39, L63 and L111 are items on a menu of design
+      elements a unit picks from: a roof dormer at least 4 ft wide, a porch at least 4 ft deep and
+      40 sq ft, a garage recessed 2 ft behind the living space (the pod has no garage). A menu of
+      facade choices is a design detail; ruling 2026-10-14-unchecked-design-details leaves these
+      to design without changing the colour.
+    fingerprint: d468b13d0828f304
+  "16.35.flood-management.txt#16.35.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: One unread
+      line of the flood management chapter, 16.35.040: L86 limits excavation in the floodplain to
+      no more than 50 percent more area than fill (balanced cut and fill). It governs grading
+      within the regulated floodplain, which the yaml note on 16.35 says is screened already by
+      the fema_floodway carve and fema_sfha flag in every jurisdiction, and it sets no setback,
+      height, coverage or parking figure for the pod. Nothing binding here is unheld.
+    fingerprint: d8a707ae11ef6e63
+  "16.44.070.txt#16.44.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.070
+      governs the keeping of livestock and other animals. L12 to L20 are its table of minimum lot
+      areas by animal count: 40,000 sq ft for one or two large animals, 60,000 for three, 80,000
+      for four, 95,000 plus 15,000 per animal over five, 10,000 per smaller animal, and 10,000 or
+      15,000 plus 5,000 per llama over three. These say how much land a lot needs before animals
+      may be kept on it; they do not govern a dwelling, its setbacks or its parking, so nothing
+      here touches the pod or needs a screen field.
+    fingerprint: 70be6ff32096f045
+  "16.44.080.txt#16.44.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.44.080
+      sets standards for neighborhood commercial uses. The unread lines L58, L62, L66 and L70 are
+      that use's building setbacks: front 20 ft, rear 10 ft, side 10 ft, street side 8 ft. They
+      govern a commercial building, not a residential one, so they do not reach the pod; the pod's
+      setbacks in each residential zone come from the zone tables the yaml already holds. No field
+      is needed.
+    fingerprint: 99e74d2f89755edf
 crossrefs:
+  # FOLLOWUPS 105 round 7 (2026-11-30).
+  "16.6":
+    outcome: procedure
+    note: >-
+      "Following master plan approval, detailed development plans are subject to design review
+      and other applicable review processes of Article 16.6" (16.36.pleasant-valley-center.txt#L83,
+      16.37.carver-riverfront.txt#L95). Review processes after a master plan; no standard in the
+      citing sentence.
 
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows -------------------
   # Ruled from the citing sentence; the target is not held.
@@ -591,13 +776,14 @@ crossrefs:
     note: >-
       "Temporary buildings for uses incidental to construction work ... Such buildings shall be
       removed upon completion." A construction trailer.
-  "16.65":
-    outcome: narrows_only
-    note: >-
-      Lot Size Averaging -- "single-family residential lot size may be averaged to allow lots less
-      than the minimum lot size in residential districts." It lowers a minimum, so reading it
-      could only admit lots this screen rejects on size. Chapter 16.65 is Master Planned
-      Developments, which is also a discretionary path this screen does not take.
+  # Stale since the rel15 pack (2026-11-29): the chapter is now stored, so the reference no longer dangles and the ruling below is kept as a record only.
+  # "16.65":
+  #   outcome: narrows_only
+  #   note: >-
+  #     Lot Size Averaging -- "single-family residential lot size may be averaged to allow lots less
+  #     than the minimum lot size in residential districts." It lowers a minimum, so reading it
+  #     could only admit lots this screen rejects on size. Chapter 16.65 is Master Planned
+  #     Developments, which is also a discretionary path this screen does not take.
   "16.50.080":
     outcome: procedure
     note: >-
@@ -679,6 +865,21 @@ definitions:
     cite: "HV LDC 16.12.030, Corner lot"
 
 code:
+# The March 2023 Transportation System Plan, Chapter 8's functional
+# classification: Table 8-2 (the classes, busiest first) through Figure 8-3
+# (the map, dated Feb 2023, and its legend). 16.44.120.B.4.b.iv sends a lot
+# with more than one frontage to "the street with the lowest street
+# classification in the Transportation System Plan"; this is where the class
+# is. Figure 8-3 is traced in flats/config/areas/or/clackamas/happy-valley/
+# street-class.geojson (FOLLOWUPS 100(b), 2026-11-29).
+- id: "tsp.functional-class"
+  url: https://www.happyvalleyor.gov/wp-content/uploads/2023/02/EXH-E-City-of-Happy-Valley-Transportation-System-Plan-TSP-Update-March-2023.pdf
+  title: "Transportation System Plan (March 2023) - Chapter 8 Functional Classification, Table 8-2 and Figure 8-3"
+  start: "Table 8-2: Access Spacing Standards for City Street Facilities"
+  nth: 2
+  end: "Sunrise Project Interchange Management Areas"
+  extraction: plain
+  allow_thin: true
 - id: "16.72.nonconforming"
   url: https://ecode360.com/print/HA4934?guid=43529984
   title: "HV LDC Chapter 16.72 - Nonconforming Uses, Structures and Lots"
@@ -710,6 +911,11 @@ code:
 - id: 16.32.steep-slopes
   url: https://ecode360.com/print/HA4934?guid=43529950
   title: HV LDC Chapter 16.32 - Steep Slopes Development Overlay Zone
+# 16.34.020.A: the overlay "shall apply to any parcel which is within 200 feet of a
+# Protected Water Feature", and the map shows only "the general location"
+# (16.34.natural-resources.txt#L87, #L135, #L415). Since 2026-11-30 (offmap-hunt) a lot
+# within 200 ft of a stream on the federal map or a wetland on either inventory is flagged
+# (quadfit title3_offmap_nhd, _nhd_area, _nwi, _lwi), beside the city's own NROZ map.
 - id: 16.34.natural-resources
   url: https://ecode360.com/print/HA4934?guid=43529952
   title: HV LDC Chapter 16.34 - Natural Resources Overlay Zone
@@ -760,6 +966,57 @@ code:
   # That guid is Article 16.3 whole -- every overlay chapter through 16.37 --
   # so the slice stops where 16.32 begins.
   end: "Chapter 16.32."
+# FOLLOWUPS 232 (docs-b1-232, 2026-11-29): the overlay chapters the
+# completeness report found unheld, and 16.21, which this file already quoted
+# ("The use of land is limited to the uses allowed...") without holding it.
+# Read whole the same day:
+#   16.21 -- the district map, classification and boundary rules; no number.
+#   16.33 -- a designated feature's demolition waits on a City Council hearing
+#     (16.33.050(C), #L109), approved only on an error, a lost significance or
+#     an owner's unfair economic burden (E, #L173-L185); on the last the
+#     Council may hold it 120 days and then "it shall be approved". The same
+#     suspend-then-issue shape as Milwaukie's, so protection.yaml keeps Happy
+#     Valley "doubtful", now on the chapter itself. Designation is by plan
+#     amendment (16.33.030(A)) and no list is held, so it moves no lot.
+#   16.35 -- the FEMA 100-year floodplain (16.35.020(A), #L31): balanced cut
+#     and fill, a floor 1 ft over the design flood (16.35.040(A)(7), #L106), Type II
+#     environmental review. Screened already by quadfit's fema_floodway carve
+#     and fema_sfha flag, which run in every jurisdiction.
+#   16.36 / 16.37 -- the Pleasant Valley Neighborhood Center and Carver
+#     Riverfront Center overlays (Ord. 573, 2023). Inside them a master plan
+#     with public rights-of-way of 53 to 103 ft, trails, stubs and a park is
+#     required (16.36.030(A); 16.37.030(A) at 5 acres or more, and B holds a
+#     smaller site to the same 16.37.040 standards). The areas are drawn only
+#     on Figures 16.36.020-1 and 16.37.020-1. Held since hv-trace-232
+#     (2026-11-29): drawn_areas.center_overlays (the city's PVNC layer, CR
+#     traced from its figure and held beside the city's CR layer) answers
+#     happy_valley_center_overlay. Steph 2026-11-30 ("Green with a warning",
+#     rulings.yaml 2026-11-30-happy-valley-center-overlays-green-flag): an
+#     inside or cut lot keeps its colour and carries HAPPY-VALLEY-CENTER-PLAN,
+#     below the yellow line; it was YELLOW 2026-11-29 to 11-30.
+- id: 16.21.district-administration
+  url: https://ecode360.com/print/HA4934?guid=43524604
+  title: HV LDC Chapter 16.21 - Land Use District Administration
+  # Read 2026-11-29: four short sections (map, classification, boundaries),
+  # no dimensioned standard, hence thin.
+  allow_thin: true
+- id: 16.33.historic-properties
+  url: https://ecode360.com/print/HA4934?guid=43529951
+  title: HV LDC Chapter 16.33 - Historic Properties Overlay Zone
+- id: 16.35.flood-management
+  url: https://ecode360.com/print/HA4934?guid=43529953
+  title: HV LDC Chapter 16.35 - Flood Management Overlay Zone
+- id: 16.36.pleasant-valley-center
+  url: https://ecode360.com/print/HA4934?guid=43529954
+  title: HV LDC Chapter 16.36 - Pleasant Valley Neighborhood Center Overlay Zone
+- id: 16.37.carver-riverfront
+  url: https://ecode360.com/print/HA4934?guid=43529955
+  title: HV LDC Chapter 16.37 - Carver Riverfront Center Overlay Zone
+# FOLLOWUPS 232 (hv-trace-232, 2026-11-29): the master plan chapter 16.36.030(A)
+# and 16.37.030(A) send development in the PVNC and CR overlays to.
+- id: 16.65.master-plans
+  url: https://ecode360.com/print/HA4934?guid=43529979
+  title: HV LDC Chapter 16.65 - Master Plans
 - id: 16.67.plan-amendments
   url: https://ecode360.com/print/HA4934?guid=43529981
   title: HV LDC Chapter 16.67 - Comprehensive Plan Map, Specific Area Plans, Land Use District Map and Text Amendments
@@ -790,6 +1047,30 @@ code:
   # table; this screen places a dwelling.
 
 defaults:
+  # ALLEY READ AS A STREET (Steph 2026-11-30, rulings.yaml
+  # 2026-11-30-alley-as-street-yellow-happy-valley; the Milwaukie ruling of
+  # 2026-11-28 extended). HVMC 16.12.030 defines Street as "A public
+  # right-of-way or private tract ... for motor vehicle ... access to abutting
+  # property" (L1955-L1958) and lists the alley as street type 7 (L1987-L1989).
+  # A front lot line "abuts a street" (L1050) and a through lot has "frontage
+  # on more than one street" (L1090-L1092); only the street lot line says it
+  # "does not include lot lines that abut an alley" (L1065). An alley may so
+  # add a front, a through-lot rear or a street side yard. The screen reads an
+  # alley as an alley, so a lot that abuts one is held YELLOW with
+  # ALLEY-AS-STREET, never RED on this alone. A private drive on a tract is
+  # already a street here (`private_drives`), so the doubt is the alley's.
+  alley_read_as_street:
+    value: false
+    cite: HVMC 16.12.030, Street; a lot with no alley has no line the alley reading reaches
+    url: https://ecode360.com/print/HA4934?guid=43529904
+    retrieved: '2026-11-30'
+    quote: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1955-L1958"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "HVMC 16.12.030, Street, \"Street types include\" 7. Alley; Lot line, front, \"abuts a street\"; Through lot, frontage on more than one street"
+        quote: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1955-L1958,L1987-L1989"
+        via: "or/clackamas/happy-valley/16.12/16.12.030.txt#L1050,L1065,L1090-L1092"
   entrance_faces_street:
     value: not_required
     cite: "Happy Valley HVMC 16.44.010 design standards reach multifamily housing only; the 16.22.050 rowhouse orientation reaches attached single-family dwellings in VTH, not a quadplex on one lot (whole-document grep) (FOLLOWUPS 153)"
@@ -1042,9 +1323,18 @@ defaults:
   # and parcels with more than one frontage shall access the street with the
   # lowest street classification in the Transportation System Plan." B.4.b
   # governs "Development with access directly from a public or private
-  # street". Happy Valley has no class map in this pipeline, so a corner lot
-  # here is an unranked corner: yellow under the 2026-10-09 ruling, never a
-  # guessed street.
+  # street". The TSP's Figure 8-3 is traced onto Metro's centrelines
+  # (street_class_happy_valley, FOLLOWUPS 100(b), 2026-11-29), so a corner
+  # whose streets it ranks takes the lowest; a street it does not rank (built
+  # since, a private road) leaves an unranked corner: yellow under the
+  # 2026-10-09 ruling, never a guessed street.
+  #
+  # On a THROUGH lot (FOLLOWUPS 41, 2026-11-30) the same sentence sends the
+  # driveway to the quieter end. The owner names the front
+  # (`front_lot_line_through: owner`), and the screen draws the court off
+  # the front, so a reading whose front is the busier end, or one with an
+  # end the figure does not rank, is held (THROUGH_ACCESS_BACK_STREET) and
+  # weighed as held when the better reading is chosen.
   #
   # NOT ENCODED, conservative: B.4 says "This section is not applicable to
   # middle housing child lots", so a pod divided onto unit lots would be free
@@ -1177,6 +1467,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1405,6 +1700,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1631,6 +1931,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L54"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -1857,6 +2162,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2074,6 +2384,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2291,6 +2606,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L51"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2597,6 +2917,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L37"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2864,6 +3189,11 @@ zones:
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L37"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # The note over this use table, in every one of the three it appears
         # in: "Applies to a parent lot. Duplexes, triplexes, quadplexes, and
@@ -2955,6 +3285,11 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94-L95"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
     min_lot_sqft:
       value: 2000
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L271-L272"
@@ -3113,6 +3448,11 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94,L96"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
     min_lot_sqft:
       value: 3000
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L271,L273"
@@ -3195,8 +3535,16 @@ zones:
       # elevations may not exceed 49 feet in height." That is a relief
       # above the cell figure for SFA and a restriction below it for
       # MUR-A's 65; either way the pod stands 26 feet and clears both.
+      # Carried 2026-11-29 (FOLLOWUPS 201 footnote hunt, 2.7) as the variant
+      # it is on the townhouse (single-family attached) route, at the front
+      # elevation's 45, the tighter of the two; no colour moves.
       value: 65
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L323,L325"
+      variants:
+        - value: 45
+          when: [unit_lots]
+          cite: HVMC Table 16.22.050, note 8, maximum building height for single-family detached/attached is 45 feet at the front elevation (49 at side and rear)
+          quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L325,L350"
     max_density_du_per_acre:
       # Note 2: "Residential care homes/facilities, duplexes, triplexes,
       # quadplexes, cottage clusters, and accessory dwellings are exempt
@@ -3275,6 +3623,11 @@ zones:
       # three lower-density use tables only.
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.050.txt#L94,L97"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. 16.22.050(D)(2)(c), for "Attached
       # Single-Family Dwellings in the VTH District": "Hipped, gambrel, or
@@ -3580,7 +3933,8 @@ zones:
   # code prints as its own row wherever it means it (16.22.050's attached
   # districts) and leaves out where it does not. 16.21.020 closes the lists:
   # "The use of land is limited to the uses allowed by the applicable land
-  # use district and/or overlay zone." Where a commercial table does admit
+  # use district and/or overlay zone." (16.21.district-administration.txt#L23,
+  # held since 2026-11-29.) Where a commercial table does admit
   # housing it is upstairs -- "residential uses on upper floors of mixed use
   # buildings" -- or freestanding only when a nonresidential use occupies
   # the street side of the same parcel, which a four-unit building on its
@@ -3605,6 +3959,11 @@ zones:
       # from the same table on 2026-09-08 as FU-10; the map spells it FU10.
       value: false
       quote: "or/clackamas/happy-valley/16.22/16.22.010.txt#L14,L16,L18-L34"
+      # hv-trace-232 (FOLLOWUPS 232, 2026-11-29) held this permission
+      # qualified_by happy_valley_center_overlay. Steph 2026-11-30 (rulings.yaml
+      # 2026-11-30-happy-valley-center-overlays-green-flag): the master-plan
+      # requirement is GREEN with HAPPY-VALLEY-CENTER-PLAN, so it qualifies no
+      # standard here (drawn_areas.center_overlays; flats/score/screen.py AREA_FLAGS).
       variants:
         # State law over the city's table (Steph 2026-09-30, FOLLOWUPS 21(b)):
         # ORS 197A.420(2) has a city over 1,000 inside Metro allow every
@@ -3950,6 +4309,42 @@ zones:
 # names; a pocket or an unencodable district gates ZONE_POCKET / ZONE_UNENCODABLE
 # in the copy instead of ZONE_NOT_ENCODED and folds away on the County copy
 # page.
+drawn_areas:
+  # hv-trace-232 (FOLLOWUPS 232, 2026-11-29). The two center overlays are
+  # drawn only on code figures (16.36.020(A), 16.37.020(A)); the zones are
+  # every block whose quadplex_allowed can open. Since Steph 2026-11-30 no
+  # standard turns on the fact: it only carries HAPPY-VALLEY-CENTER-PLAN.
+  center_overlays:
+    condition: happy_valley_center_overlay
+    zones: [R40, R20, R15, R10, R8.5, R7, R5, MURS, SFA, MURA, VTH, FU10]
+    file: or/clackamas/happy-valley/center-overlays.geojson
+    source: >-
+      PVNC is the city's own layer, Pleasant_Valley_Downtown_Overlay
+      (services5.arcgis.com/fuVQ9NIPGnPhCBXp, item
+      9a64eac7c529491e80bbcfe642f1afe5, edited 2025-06-10), which matches
+      Figure 16.36.020-1. CR is traced from Figure 16.37.020-1 (ecode360
+      attachment HA4934--Image-9) and registered to the city's
+      Carver_Riverfront_Overlay layer (item fdc65b743f824f8386a51f55a4f9a0ab)
+      where the two agree; the layer is held beside the tracing because it
+      takes 14.2 acres in the north-west the figure leaves out and leaves out
+      3.5 acres by the OR 224 bridge the figure takes. Drawn provenance in
+      the file's source block.
+    quote: "or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L53,L71"
+    cite: HVMC 16.36.020(A), 16.36.030(A); 16.37.020(A), 16.37.030(A)-(B) (or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83); 16.65.060(C) (16.65.master-plans.txt#L229)
+    note: >-
+      Inside either overlay development needs a master plan that meets
+      Chapter 16.65 and the overlay's alignment section (PVNC always, CR at
+      five acres or more), or in CR under five acres a showing of 16.37.040's
+      street, pedestrian corridor, Riverfront Trail and park alignments. The
+      rights-of-way (53 to 103 ft), corridors, trails, the park and 20
+      percent useable open space are ground nothing here measures. Steph
+      2026-11-30 (rulings.yaml 2026-11-30-happy-valley-center-overlays-green-flag,
+      "Green with a warning"): a lot is no longer held YELLOW for that alone;
+      it keeps the colour its other checks give and carries
+      HAPPY-VALLEY-CENTER-PLAN, below the yellow line, naming the requirement.
+      A lot at least 90 percent inside is in, at most 10 percent is out, and
+      one an edge cuts carries the flag too (FOLLOWUPS 188).
+
 zone_rulings:
   # MUR-M's three density tiers. Table 16.22.060-2 is headed "Development
   # Standards for MUR-M1, MUR-M2 and MUR-M3 Districts" and the MURM block's

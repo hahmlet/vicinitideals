@@ -1,0 +1,108 @@
+2.2 ROADWAY CROSS SECTIONS
+
+2.2.1 Typical Sections for Functional/Design Classification
+
+Tables 2.2.1 through 2.2.4 present the cross section st andards for new or reconstructed Multnomah
+County arterials, collectors, boulevards, and local streets within the urban growth boundary of the
+County.  Table 2.2.5 presents cross section standards for arterials, collectors, and local streets standards
+for the rural portion of the County, outside the urban growth boundary.
+
+A minimum, preferred, and maximum cross section is shown for each street functional classification.
+Variations from the preferred cross section may be considered when right-of-way is restricted, on-street
+parking is necessary due to the lack of off-str eet parking, bicycle lanes are required on all streets
+classified as collector or above.  Design elements less than the minimums or greater than the maximums
+shall only be approved by the County Engineer.
+
+Urban Arterials - Principal arterials can be as wide as seven lanes, while major and minor arterials can
+have a five lane cross section.  Detached sidewalk s and planter strips, which can improve the visual
+aesthetics of the street and improve pedestrian safety are preferred.  Bicycle lanes are also required on
+all urban arterials.  On-street parking may be allowed on urban arterials in fully developed areas (CBD,
+regional center, LRT station area).  Either a raised median or center tw o-way left turn lane are to be
+provided on all arterials.  Where a raised median is provided, periodic median openings will be provided
+to maintain adequate local access to adjacent properties (see access management spacing criteria, section
+1.2 of the Design part of this manual).
+
+Urban Collectors - Major collectors are designated as three lane facilities, with a center left turn lane
+treatment.  Major collectors have striped bicycle lanes, on-street parking lanes will be allowed in certain
+cases.  Neighborhood collectors, the preferred cross-s ection includes two travel lanes, bike lanes and
+with on-street parking lanes on bot h sides.  Detached sidewalks and planting strips should also be
+incorporated into the roadway cross-section.
+
+Urban Local Streets - On local residential streets, a 9.7 m pavement width characteristic of traditional
+subdivision streets is preferred, with on-street parking lanes.  Bikes share pavement with motor vehicles.
+ Narrower cross sections may be allowed through:  1) reduction in travel way to 3.6 m ("queuing"
+street), or 2) provision of parking on only one side of the street or both.
+
+Rural Arterials, Collectors, and Local Streets  - The rural street typical cross sections reflect the
+provision of shoulders as opposed to curbing as an edge of road treatment.  Paved shoulders are needed
+to accommodate bikes and pedestrians for arterial and collector roads.  (See table 2.2.5)  A portion of the
+shoulder will need to be gravel in areas of anticipated equestrian use.  See Transportation Planning.
+
+Private Accessways - The private accessway typical section will differ according to the number of
+residents it serves. See Table 1.2.4.  Its intersection with the through street will have a 6 meter landing
+of no more than 3%. The landing will be measured from the curb line of the through street. Horizontal
+and vertical alignments will meet Current AASHTO Standards, design speed shall be 30 km/h minimum.
+
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 3
+Table 2.2.1  Urban Arterial Cross Sections
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 4
+Table 2.2.2  Urban Collector Cross Sections
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 5
+Table 2.2.3  Boulevard Cross Sections
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 6
+Table 2.2.4  Urban Local Cross Sections
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 7
+Table 2.2.5  Rural Cross Sections
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 8
+2.2.2 Widths for Roadway Cross Section Elements
+
+Except in overlay zones or approved by County Engineer.
+
+Travel Lanes - Travel lane widths vary from 3.6 m to 4.2 m on principal/major arterials, and 3.0 m to
+4.2 m on minor arterials and collectors.  There are no striped lanes on local streets, with the designated
+travel way varying from 3.6 m to 6 m for residential, and 6 m to 7.3 m for commercial.
+
+Medians - Center Two Way Left Turn Lane (TWLTL)  widths vary from 4.3 m on principal/major
+arterials, to 3.6 m on minor arterials and major collectors.
+
+Non Traversable Median (raised) width is 3.6 m with an allowance of 0.6 m of clear area for striping
+each side of the median, giving a total of 4.8 m of median width.  See figure 2.2.1
+
+Parking Lanes - Where on-street parking is provided, a 2.7 m wide parking lane should be provided
+(2.4 m can be provided in certain circumstances where only compact vehicles are parked along a
+roadway, and a bike lane provides a buffer from the travel lane).
+
+Bicycle Lanes - The preferred on-street bike lanes is 1.8 m., 1.5 m is acceptable if physical constraints
+or limited ROW prohibit the full width.  The width of the bike lane is measured from the center of the
+200 mm strip to the face of curb or edge of pavement.
+
+Planting Strips - The planting strip separati ng the street from the sidewalk on arterial, collector and
+local streets varies in width from 2.4 m on principal/major arterials, to 1.8 m to 2.4 m on minor arterials,
+1.5 m on minor arterials and major collectors, and 1.2 m on neighborhood collectors and local streets.
+See section 8.0, Landscape/Urban Design, for criteria related to placement of landscaping in the planting
+strip area.
+
+Sidewalks - As a basic treatment, sidewalks should be detached from the curb on all urban street cross-
+sections. In fully developed areas (CBD, regional center, LRT station areas), the sidewalk may be
+extended into the planting strip with tree wells within the sidewalk.  The layout of trees, etc. should take
+into consideration the traffic sign installation and maintenance requirements.  Detached sidewalks shall
+be designed to allow the sidewalk transitions at  driveway locations to meet ADA maximum grade
+requirements.  Minimum sidewalk width varies fr om 1.8 m on principal/major arterials, to 1.5 m on
+minor arterials, collectors, and local streets. If sidewalk abuts curb and its width exceeds 1.5 m, traffic
+signs will be placed in sidewalk.  See local jurisdictions for requirements.
+
+Multnomah County Design Standards Part I – Design Manual
+
+   2 - 9

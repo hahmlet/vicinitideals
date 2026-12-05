@@ -89,6 +89,11 @@ def row(jurisdiction: str, zone: str, *, width: float = 80.0, depth: float = 120
         frontage_ft=width,
         lot_width_ft=width,
         lot_depth_ft=depth,
+        # 2026-12-01 (rel16 round 3): width-line (fd78632ee) reads Fairview's
+        # width rows at the front property line too (FMC 19.30.030.A row 5),
+        # unmeasured where s4 gave no such line. The lot's front line is
+        # measured here as s4 does for a real lot; these tests are not about it.
+        lot_widths_json=json.dumps({"front_line": width}),
         edges_json=json.dumps(edges),
         wkb=shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + width - 5, Y0 + depth - 5)),
         lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + width, Y0 + depth)),
@@ -144,6 +149,11 @@ def slanted_row(
         frontage_ft=frontage,
         lot_width_ft=frontage,
         lot_depth_ft=max(y for _, y in points) - Y0,
+        # 2026-12-01 (rel16 round 3): width-line (fd78632ee) reads Fairview's
+        # width rows at the front property line too (FMC 19.30.030.A row 5),
+        # unmeasured where s4 gave no such line. The lot's front line is
+        # measured here as s4 does for a real lot; these tests are not about it.
+        lot_widths_json=json.dumps({"front_line": frontage}),
         edges_json=json.dumps(edges),
         front_bearings_json="[0.0]",
         wkb=shapely.to_wkb(lot),

@@ -1,36 +1,62 @@
-17.48.030 Standards for developments subject to design review.
+§ 17.48.030. Standards for developments subject to design review.
+
+Statutory Reference: ORS Ch. 197 and 227
 
 At the time of construction, enlargement, or change of use of any structure or development subject to GMC Chapter 17.80 (Design Review), except as provided in the C-2 district, off-street parking spaces shall be provided as follows unless greater requirements are otherwise established under this title:
 
-(1) Calculation of Parking Requirements.
+(1)
 
-(a) Square Footage as Basis for Requirement. Where square feet of the structure or use is specified as the basis for the parking requirement, the calculation shall be based on the gross leasable area (GLA).
+Calculation of Parking Requirements.
 
-(b) Number of Employees as Basis of Requirement. When the number of employees is specified as the basis for the parking space requirement, the calculation shall be based on the number of employees working on the premises during the largest shift at peak season.
+(a)
 
-(c) If more than one use occupies a single structure or lot, the owners of two or more uses, structures or lots may agree to utilize jointly the same parking and loading spaces.
+Square Footage as Basis for Requirement. Where square feet of the structure or use is specified as the basis for the parking requirement, the calculation shall be based on the gross leasable area (GLA).
 
-(d) When calculation of a minimum or maximum parking requirement results in a fractional space requirement, such fraction shall be rounded down to the nearest whole number.
+(b)
 
-(e) Garages and carports are not required but if provided shall count as off-street parking.
+Number of Employees as Basis of Requirement. When the number of employees is specified as the basis for the parking space requirement, the calculation shall be based on the number of employees working on the premises during the largest shift at peak season.
 
-(f) On-street parking may count towards fulfilling the off-street parking requirements where on-street parking is allowed and the applicant can demonstrate that on-street parking is available.
+(c)
+
+If more than one use occupies a single structure or lot, the owners of two or more uses, structures or lots may agree to utilize jointly the same parking and loading spaces.
+
+(d)
+
+When calculation of a minimum or maximum parking requirement results in a fractional space requirement, such fraction shall be rounded down to the nearest whole number.
+
+(e)
+
+Garages and carports are not required but if provided shall count as off-street parking.
+
+(f)
+
+On-street parking may count towards fulfilling the off-street parking requirements where on-street parking is allowed and the applicant can demonstrate that on-street parking is available.
 On-street parking must be available on the subject site’s frontage in order to be credited towards the off-street parking requirement.
 A minimum 22 feet of uninterrupted curb is required per on-street parking space.
 On-street parking credited for a specific use may not be used exclusively by that use, but shall be available for general public use at all times.
 No signs or actions limiting general public use of on-street spaces is permitted.
 
-(g) Parking spaces fulfilling the minimum off-street parking space requirement shall not be used for display or storage and shall not be rented, leased or assigned to any other person or organization, except as authorized under subsection (l)(e) of this section.
+(g)
 
-(h) Off-Site Parking. Vehicle parking spaces required by this chapter may be located on another parcel of land, provided the parcel is within 2,000 feet walking distance of the use it serves.
+Parking spaces fulfilling the minimum off-street parking space requirement shall not be used for display or storage and shall not be rented, leased or assigned to any other person or organization, except as authorized under subsection (l)(e) of this section.
+
+(h)
+
+Off-Site Parking. Vehicle parking spaces required by this chapter may be located on another parcel of land, provided the parcel is within 2,000 feet walking distance of the use it serves.
 The distance from the parking area to the use shall be measured from the nearest parking space to a building entrance, following a sidewalk or other pedestrian route.
 The right to use the off-site parking must be evidenced by a recorded deed, lease, easement, or similar written instrument.
 
-(i) Any new development that includes more than one-half acre of new off-street surface parking on a lot or parcel (measured based on the perimeter of all new off-street spaces, maneuvering lanes, and maneuvering areas, including driveways and drive aisles) must provide:
+(i)
 
-(A) A pedestrian circulation system plan consistent with GMC Section 17.50.020.
+Any new development that includes more than one-half acre of new off-street surface parking on a lot or parcel (measured based on the perimeter of all new off-street spaces, maneuvering lanes, and maneuvering areas, including driveways and drive aisles) must provide:
 
-(B) A tree canopy plan that is done in coordination with the local electric utility, including pre-design, design, building and maintenance phases.
+(A)
+
+A pedestrian circulation system plan consistent with GMC Section 17.50.020.
+
+(B)
+
+A tree canopy plan that is done in coordination with the local electric utility, including predesign, design, building and maintenance phases.
 Trees must be planted and maintained to maximize their root health and chances for survival, including having ample high-quality soil, space for root growth, and reliable irrigation according to the needs of the species.
 Trees should be planted in continuous trenches where possible.
 The minimum standards for tree planting are the 2021 American National Standards Institute A300 standards.
@@ -39,101 +65,167 @@ Developments are not required to provide trees along drive aisles.
 The tree spacing and species planted must be designed to maintain a continuous canopy, except when interrupted by driveways, drive aisles, and other site design considerations.
 Developments providing 40 percent tree canopy to comply with subsection (1)(i)(C), comply with this subsection.
 
-(C) Development on privately owned property must provide a climate mitigation action that includes:
+(C)
 
-(i) Installation of solar panels with a generation capacity of at least one-half kilowatt per new off-street parking space.
+Development on privately owned property must provide a climate mitigation action that includes:
+
+(i)
+
+Installation of solar panels with a generation capacity of at least one-half kilowatt per new off-street parking space.
 Panels may be located anywhere on the property.
 
-(ii) Payment of at least $1,500 per new off-street parking space into a city fund dedicated to equitable solar or wind energy development or a fund at the Oregon Department of Energy designated for such purpose;
+(ii)
 
-(iii) Tree canopy covering at least 40 percent of the new parking lot area at maturity but no more than 15 years after planting; or
+Payment of at least $1,500 per new off-street parking space into a city fund dedicated to equitable solar or wind energy development or a fund at the Oregon Department of Energy designated for such purpose;
 
-(iv) A mixture of actions under subsections (1)(i)(A) through (1)(i)(C) of this section that the city deems to meet the purpose of this section.
+(iii)
 
-(j) Conversion and redevelopment of underutilized parking areas for other uses is allowed.
+Tree canopy covering at least 40 percent of the new parking lot area at maturity but no more than 15 years after planting; or
+
+(iv)
+
+A mixture of actions under subsections (1)(i)(A) through (1)(i)(C) of this section that the city deems to meet the purpose of this section.
+
+(j)
+
+Conversion and redevelopment of underutilized parking areas for other uses is allowed.
 The city may allow the conversion of underused parking areas for uses permitted in the applicable zone.
-A request for conversion to a use shall include evidence that the parking spaces are underutilized (vacant most hours of most days) and that adequate vehicle parking, either off- or on-street, exists to support the use on site.
+A request for conversion to a use shall include evidence that the parking spaces are underutilized (vacant most hours of most days) and that adequate vehicle parking, either off-or on-street, exists to support the use on site.
 Request for conversion shall be reviewed pursuant to GMC Section 17.94.060 and may be reviewed concurrently with a design review application for redevelopment of the converted parking spaces.
 
-(k) Conversion of a building in a commercial zoning district from commercial to residential shall not require additional parking beyond that which was required for the existing use.
+(k)
 
-(l) Parking spaces for rented or leased commercial uses shall be unbundled from the commercial use upon lease creation or renewal.
+Conversion of a building in a commercial zoning district from commercial to residential shall not require additional parking beyond that which was required for the existing use.
+
+(l)
+
+Parking spaces for rented or leased commercial uses shall be unbundled from the commercial use upon lease creation or renewal.
 If parking is desired by the tenant, the fee for parking shall be listed as a separate line item within the lease or shall be subject to a separate rental or lease agreement.
 The minimum unbundled parking rate shall not be less than $100.00 per standard parking space per month.
 This provision does not apply to the following commercial uses:
 
-(A) Hotels and motels;
+(A)
 
-(B) Motor vehicle sales and services;
+Hotels and motels;
 
-(C) Truck and bus yards;
+(B)
 
-(D) Mini-warehousing or self/auto storage; and
+Motor vehicle sales and services;
 
-(E) Vehicle fueling stations or car wash facilities.
+(C)
 
-(m) Commercial parking lots shall be subject to the provisions of GMC Chapter 3.14.
+Truck and bus yards;
 
-(n) Property owners may redevelop any portion of existing off-street parking areas for bicycle-oriented and transit-oriented facilities, including bicycle parking, bus stops and pullouts, bus shelters, park and ride stations and similar facilities.
+(D)
+
+Mini-warehousing or self/auto storage; and
+
+(E)
+
+Vehicle fueling stations or car wash facilities.
+
+(m)
+
+Commercial parking lots shall be subject to the provisions of GMC Chapter 3.14.
+
+(n)
+
+Property owners may redevelop any portion of existing off-street parking areas for bicycle-oriented and transit-oriented facilities, including bicycle parking, bus stops and pullouts, bus shelters, park and ride stations and similar facilities.
 Redevelopment for these uses may result in parking supply below the existing mandated minimum.
 Redevelopment for these uses shall not impact required emergency vehicle access or required loading areas.
 
-(o) Parking mandates shall be reduced (reductions are cumulative and not capped):
+(o)
 
-(A) By one off-street parking space for each three kilowatts of capacity in solar panels or wind power that will be provided in a development;
+Parking mandates shall be reduced (reductions are cumulative and not capped):
 
-(B) By one off-street parking space for each dedicated car-sharing parking space in a development.
+(A)
+
+By one off-street parking space for each three kilowatts of capacity in solar panels or wind power that will be provided in a development;
+
+(B)
+
+By one off-street parking space for each dedicated car-sharing parking space in a development.
 Dedicated car-sharing parking spaces shall count as spaces for parking mandates;
 
-(C) By two off-street parking spaces for every electric vehicle charging station provided in a development.
+(C)
+
+By two off-street parking spaces for every electric vehicle charging station provided in a development.
 Parking spaces that include electric vehicle charging while an automobile is parked shall count towards parking mandates; and
 
-(D) By one off-street parking space for every two units in a development above minimum requirements that are fully accessible to people with mobility disabilities.
+(D)
 
-(2) Minimum and Maximum Permitted Parking.
+By one off-street parking space for every two units in a development above minimum requirements that are fully accessible to people with mobility disabilities.
 
-(a) The number of surface parking spaces provided at no charge for a particular use shall not be less than the minimum nor exceed the maximum parking ratios identified for that use in Table 1.
+(2)
+
+Minimum and Maximum Permitted Parking.
+
+(a)
+
+The number of surface parking spaces provided at no charge for a particular use shall not be less than the minimum nor exceed the maximum parking ratios identified for that use in Table 1.
 Minimum parking ratios for those uses not identified in Table 1 (below) shall be determined by the Planning Commission during design review.
 
-(b) For purposes of the maximum parking ratios identified in Table 1 below, Zone A shall include those areas identified in GMC Section 17.48.010(1).
+(b)
+
+For purposes of the maximum parking ratios identified in Table 1 below, Zone A shall include those areas identified in GMC Section 17.48.010(1).
 Zone B shall include all other areas.
 
-(c) The following types of parking spaces are exempt from the maximum parking ratios:
+(c)
 
-(A) Parking spaces in parking structures;
+The following types of parking spaces are exempt from the maximum parking ratios:
 
-(B) Fleet parking spaces;
+(A)
 
-(C) Parking spaces used to store vehicles that are for sale, lease or rent;
+Parking spaces in parking structures;
 
-(D) Employee carpool parking spaces that are clearly delineated with signs;
+(B)
 
-(E) Dedicated valet parking spaces.
+Fleet parking spaces;
 
-(d) Upon expansion of a nonconforming development or nonconforming use that does not comply with minimum or maximum parking ratios, additional parking spaces shall be provided as follows:
+(C)
 
-(A) If the existing number of parking spaces is less than the minimum parking ratio in Table 1 (below), the number of additional parking spaces required shall be based only on the floor area or capacity added and not on the area or capacity existing prior to the expansion.
+Parking spaces used to store vehicles that are for sale, lease or rent;
 
-(B) If the existing number of parking spaces exceeds the maximum parking ratio in Table 1 (below), additional parking spaces may only be provided if compliance with the maximum parking ratio will be met for the entire development or use following the expansion.
+(D)
 
-(e) Exceptions to the minimum and maximum parking ratios may be granted pursuant to GMC Section 17.80.090 (Minor exception).
+Employee carpool parking spaces that are clearly delineated with signs;
+
+(E)
+
+Dedicated valet parking spaces.
+
+(d)
+
+Upon expansion of a nonconforming development or nonconforming use that does not comply with minimum or maximum parking ratios, additional parking spaces shall be provided as follows:
+
+(A)
+
+If the existing number of parking spaces is less than the minimum parking ratio in Table 1 (below), the number of additional parking spaces required shall be based only on the floor area or capacity added and not on the area or capacity existing prior to the expansion.
+
+(B)
+
+If the existing number of parking spaces exceeds the maximum parking ratio in Table 1 (below), additional parking spaces may only be provided if compliance with the maximum parking ratio will be met for the entire development or use following the expansion.
+
+(e)
+
+Exceptions to the minimum and maximum parking ratios may be granted pursuant to GMC Section 17.80.090 (Minor exception).
 Exceptions exceeding 25 percent of the requirement shall be subject to GMC Chapter 17.72 (Variances).
 
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 17.48.030 Table 1
 MINIMUM AND MAXIMUM OFF-STREET PARKING REQUIREMENTS
-(Outside of those areas identified in GMC 17.48.010(1))
+(Outside of those areas identified in GMC § 17.48.010(1))
 USE
 USE
 MINIMUM REQUIRED
@@ -418,7 +510,5 @@ Parallel Parking                                        45° Parking
 Minimum Turning Radius                                  60° Parking
 90° Parking
 
-Statutory Reference: ORS Ch. 197 and 227
-
-History: Ord. 1131 §2, 1990; Ord. 1269 §1, 1998; Ord. 1282 §1, 1998; Ord. 1298 §1, 2000; Ord. 1483 §2 (Exh. 5), 2017; Ord. 1515 §2 (Exh. B), 2022; Ord. 1535 §1 (Exh. A), 2024.
+(Ord. 1131 § 2, 1990; Ord. 1269 § 1, 1998; Ord. 1282 § 1, 1998; Ord. 1298 § 1, 2000; Ord. 1483 § 2 (Exh. 5), 2017; Ord. 1515 § 2 (Exh. B), 2022; Ord. 1535 § 1 (Exh. A), 2024)
 

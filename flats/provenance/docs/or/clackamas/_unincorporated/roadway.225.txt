@@ -1,0 +1,73 @@
+225.5 Structural and Surface Road                        Improvements            Related to Development
+
+a)                              The County cross section standards of            Standard Drawings C110 to C140          , community plans in the
+         Comprehensive Plan or design equivalents, shall be applied to the roadway design and constructed in the
+         course of the development or redevelopment along the site frontage and extended to an off -site roadway
+         as established in site specific land use requirements          .
+b)                         Road right-                                   of-way or easement width dedications for roadway or public utility purposes along the site
+         frontage (see Section 1                     60.5) is required to meet the adopted cross section width and any additional width
+         identified in a traffic impact analysis.
+c)                             Frontage improvements shall typically be designed and constructed to the standard                        cross section           .
+d)                         Staff may rely upon Table2                             -3 as a guideline or other alternatives when the full standards                                  cannot be
+         required.
+e)                             The extent of frontage improvements typically are based on providing a half street improvement.
+         Occasionally, a situation may           call for            more than a half street improvement and will be determined based
+         on:
+         1)                           Location of the existing pavement in relation to the right                                                     -of-way;
+         2)                           Pavement width;
+         3)                           Pavement condition;
+         4)                           Centered crown, offset crown, shed or other;
+         5)                           Cross slope;
+         6)                           Road grade;
+         7)                           Elevation of existing curbs within 300’ of the property lines, including opposite the development.
+f)                                 The extent of offsite tapers will be determined per Section 2                     50.6.4 and            by           the           need to:
+         1)                           Match an offset crown;
+         2)                           Match to existing grades and cross slopes
+g)                            When a fee in lieu of improvements (“                                   FILO”) is paid                     , a development’s site frontage            sh           ould meet
+         minimum widths l          isted in Table 2          -3.  When FILO is paid and                       the minimum frontage improvements are
+         existing, the applicant shall still provide roadway improvements compliant with utility restoration
+         standards of Chapter 7 and Standard Drawings U         275 to U290.
+
+Clackamas County Roadway Standards                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 42
+Table 2-3.  Frontage Improvement Guidelines
+
+                                                                                                                            Required Frontage Improvements
+       Type of Development                                                                                                  Inside UGB                                                                    Outside UGB
+       Cell Towers, Solar Facilities                                                                                        None                                                                          None
+                                                                                                                            Std or
+       Partitions, Marijuana subject to land                                                                                When FILO            is paid          : Std                                   R/W, Min 20' clear           roadway
+       use, Duplexes, Triplexes                                                                                             R/W with Min 16' paved
+                                                                                                                            & Min 20' clear roadway
+                                                                                                                                                                                                          Adjacent to local/connector: Std
+       Short Subdivisions (4-10 lots)                                                                                                                                                                                                         Std  R/W, Min. 20' clear roadway
+                                                                                                                            Std                                                                                                                                                                                                                                                                                                                                                                                                                                 Adjacent to collector/arterial: Std
+       Long Subdivisions (11+)                                                                                                                                                                                                                                                                                          Std                                                                                                                                                                                                                                                                                                                                                                                                                                 Std
+       Commercial/Industrial/Institutional/
+       Multi-         Family                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     Std                                                                                                                                                                                                                                                                                                                                                                                                                                 Std
+
+  Std = Dedicate half street right                                         -of-way and construct standard half street cross sections per Section 225.5.a and 225.5.b
+  Std R/W = Dedicate half street right-of-way per Section 225.5.a and 225.5.b
+
+h)                         The applicantmay be required to provide an analysis of the pav                                                                                                         ement and base structural sections to
+           determine the structural section and the current condition of the road.  When required, t                       he analysis shall
+           include:
+           1)                           Surface Defects
+                       i.                                                             Raveling & Loss of Surface Aggregate
+                     ii.                                                             Flushing
+           2)                           Surface Deformations (due to a weak sub                     -base or instability in the pavement)
+                       i.                                                             Rippling and Shoving
+                     ii.                                                             Wheel Track Rutting
+                   iii.                                                             Distortion
+           3)                           Cracking (caused by either           thermal stresses or weak base)
+                       i.                                                             Longitudinal Wheel Track Single and Multiple, Alligator
+                     ii.                                                             Centerline Single and Multiple, Alligator
+                   iii.                                                             Pavement Edge Single and Multiple, Alligator
+                   iv.                                                             Transverse Single and Multiple, Alligator
+                     v.                                                             Longitudinal -                      Meander or Mid-lane
+i)                                     The County will review the analysis to determine if an overlay, grind and inlay or full depth
+           reconstruction is warranted based on the existing conditions of the road, the proposed construction
+           impacts and the ADT with the added development.            Different causes of the pavement condition will
+           warrant different remedies.
+j)                                     If an existing County or public road terminates along a development’s f rontage without the benefit of a
+           cul-de-sac or turnaround and the roadway cannot be extended, the development shall construct a full
+           County cul-de-sac per Standard Drawing C         300 or approved turnaround per Standard Drawing C         350.

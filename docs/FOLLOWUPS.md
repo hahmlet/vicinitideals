@@ -49,7 +49,8 @@ full re-screen lands. (Index lines carry a shortened tag; the item file has
 the full one.)
 
 ## 1. Claude -- priority
-244. [Claude] [scan: YES (proof run)] **A bound must not take two days** (Steph 12-04) -- rel16 ~30 h pass + memory-starved tail (1 worker of 16 busy); (a) tail/memory fix first, (c) home pool 65, (b) scope by reach. [file](followups/244-bound-two-days.md)
+246. [Claude] [scan: YES] **After rel16 (run 142, LIVE 12-05): owed** -- full re-screen (splice --remeasure-red lineage; bound covered 162,557 of 447,022 lots); foundation stage for run 142 (157 gained greens have no foundation record; carry old soil class forward per stair-churn hand-off); rel17 packing (rounds 1-4). [file](followups/246-after-rel16.md)
+244. [Claude] [scan: YES (proof run)] **A bound must not take two days** (Steph 12-04) -- rel16 ~30 h pass + memory-starved tail (1 worker of 16 busy); (a) BUILT flats/bound-tail-244 311d3027e (idle-worker retire, book saved per chunk, reserve, held-log, parent drops rows; worker memory now own-only) -- proof run on 137 after rel16; (c) home pool 65 -- proof running 12-05 after rel16 (run 142), merges BEFORE 244(a), which then rebases on it; (b) scope by reach. [file](followups/244-bound-two-days.md)
 217. [Claude] [scan: NO] **Spend the monthly API credit ($200) in tiers, never over** -- RUN DAY IS THE 8TH (credit refreshes the 7th; due notice at session start). Dec 8: security pass (code check SKIPPED in Dec), building-code watch, completeness on the 3 places not yet checked, then builds. All 30 places from Jan 8. Green check cut. Workers sealed on this PC 12-01; ledger counts each credit month. [file](followups/217-api-credit-tiers.md)
 218. [Claude] [scan: maybe] **Code changes from the 11-27 sweep: Wilsonville amended (lines shift, Village path looser), Gladstone moved to eCode360, OAR/ORS footer-only** -- refresh/repoint + re-point Gladstone URLs. [file](followups/218-code-changes-2026-11.md)
 222. [Claude] [Steph: 6 questions] [scan: YES] **"Do we have everything?" 9-place check (11-27)** -- 7 likely false-GREEN gaps in held text (Milwaukie vegetation, Clackamas 1009 landscaping, Gresham FAR, Oregon City Thimble Creek, Hillsboro stub ends, West Linn 38.030, Beaverton Cooper Mtn) -> t3 build jobs; questions + fetch list in file. Green check 30 lots: 23 right / 0 wrong / 7 can't tell. [file](followups/222-completeness-2026-11.md)
@@ -60,7 +61,7 @@ the full one.)
 236. [Claude] [scan: YES -- possible false GREEN] **Clackamas ZDO 709: streams the map leaves out are not caught** -- add NHDPlus as a second source, YELLOW only. [file](followups/236-clack-wqra-unmapped-streams.md)
 237. [Claude] [scan: maybe] **Clean Water Services standards held from an archive copy: check the 2026 revision** -- on the monthly sweep. [file](followups/237-cws-standards-revision.md)
 223. [Claude] [scan: YES] **Portland corner lots: parking court not kept behind the side-street building line (33.266.120.C.1.a)** -- BUILT in rel15 (8e089630f, 20fe34506), test ece78f56d on flats/pdx-court-sideline; open: undrawn lots skip court checks (lane undrawn-greens). [file](followups/223-corner-court-side-street-line.md)
-224. [Claude] [scan: maybe] **pypdf held at 6.19 (18 security alerts open; all others cleared 11-28)** -- the extraction hold breaks from 6.20.1; re-extract the corpus and compare, then lift the `<6.20` cap. [file](followups/224-pypdf-past-6-19.md)
+224. [Claude] [scan: maybe] **pypdf held at 6.19 (18 security alerts open; all others cleared 11-28)** -- 12-04 trial: pypdf 7.2 reads 150 of 279 PDFs differently (kerning mends), so citations move; do WITH 242 after rel16. [file](followups/224-pypdf-past-6-19.md)
 231. [Claude] [scan: NO] **Monthly credit runner as its own container on VM 104 docker-ai (Steph 12-01)** -- scraper deleted, 26 GB free, sealed container (Steph 12-01); build before Jan 8. Due-reminder BUILT. [file](followups/231-monthly-runner-off-pc.md)
 241. [Claude] [Steph: delete the pre-upgrade snapshot?] [scan: NO] **Proxmox storage pool 92% full** -- 114 cleaned to 25 GB free (12-01); 360 GB pre-Proxmox-9 snapshot is the big win; dead easyocr/qdrant on 104. [file](followups/241-vm114-disk.md)
 
@@ -156,11 +157,12 @@ the full one.)
 
 239. [Claude] [scan: YES, Y/R->G] **Gladstone clear-vision corner by street width** -- needs a safe full-ROW measure; all corners held at 40 ft today. [file](followups/239-gladstone-sight-by-street-width.md)
 
-240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- triage DONE 8c710648 (0 encoded); 327 cards / 3,707 older lines being read (cards-clack/wash/mult). [file](followups/240-missed-word-measures.md)
+240. [Claude] [scan: YES, possible false GREEN] **981 measures written in words beside screened fields** -- ALL READ 12-04 (flats/cards-240-rest aae78603a): 0 moves; Lake Oswego floor-area formula cap would bind R-7.5/R-10 if LO is switched on; ~17 cards open for work, not reading; 8 OC stale cards -> lane oc-stale-cards. [file](followups/240-missed-word-measures.md)
 
 
 ## 2. Waiting on Steph
 
+245. [Claude] [Steph] [scan: YES] **Questions from the 12-04 lanes: Wilsonville driveways on every lot?, Gresham trails yellow?** -- plus carried 232/239 batch items. [file](followups/245-steph-batch-1204.md)
 242. [Claude] [scan: NO] (Steph 12-02: GO after rel16 ships) **Code library catch-up: 240 documents added since 10-31 are not cut into readable sections** -- after rel16; plus a guard test so new documents cannot skip the cut. [file](followups/242-code-library-catch-up.md)
 238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
 179. [Claude] [Steph] [scan: YES if adopted] **End-door variant: windows needed** -- 80x25 recount 11-12: 15% rule = 7 windows + door (5 at ~20 ft); ~10,500 lots back; state rule checked, does not reach a single pod; Steph 11-14: perfecting doors on the LONG walls first; end-wall door assessed later (parked). [file](followups/179-end-door-variant.md)
@@ -175,7 +177,7 @@ the full one.)
 55. [Steph] [scan: NO] **Expansion scouting on the credit item 54 leaves** -- background scouting; waits until we choose a place to encode. [file](followups/55-expansion-scouting.md)
 22. [Steph] [scan: YES if Milwaukie 22 ft aisle adopted] **Portland aisle 20 ft** -- Portland DONE (bacea669, run 44); open: Milwaukie 22 ft aisle, waits on Steph (no ruling on file 11-13). [file](followups/22-portland-aisle.md)
 32. [Steph] [(B) Copilot-able after a yes] [scan: NO] **Windows CPU spikes** -- measured: bursts come from test runs and hooks; waits on Steph. [file](followups/32-windows-cpu.md)
-65. [Steph] [scan: YES (proof run)] **The Windows PC as an idle-time scan helper** (widened 11-29: home pool -- laptop, micro PC, main-PC compute-mode toggle) -- Steph GO 12-02; BUILT on flats/pool-65 (not merged); laptop UP + matched; next (after rel16): Ray on 137, proof run. [file](followups/65-windows-scan-helper.md)
+65. [Steph] [scan: YES (proof run)] **The Windows PC as an idle-time scan helper** (widened 11-29: home pool -- laptop, micro PC, main-PC compute-mode toggle) -- Steph GO 12-02; BUILT on flats/pool-65 (not merged); Ray on 137 (head, 0 CPUs) + laptop joined 12-04; Steph: priority, ahead of 244; next (after rel16): rebase, /root/pool/proof.sh, merge. [file](followups/65-windows-scan-helper.md)
 62. [Steph] [scan: YES] **Roof shape: teach the screen gable vs flat** -- offered 2026-10-09; nothing signed. [file](followups/62-roof-shape.md)
 40. [Steph] [scan: YES if started] **Easements from maps** -- odds answered 2026-10-04; not started. [file](followups/40-easements-from-maps.md)
 72. [Steph] [scan: NO] **Oregon Explorer statewide map** -- PARKED. [file](followups/72-oregon-explorer.md)

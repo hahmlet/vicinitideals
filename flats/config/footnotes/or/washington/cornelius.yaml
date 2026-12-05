@@ -8,16 +8,15 @@
 notes:
   - quote: "or/washington/cornelius/18.70/18.70.050.txt#L18"
     digest: "86ebf8614542"
-    state: dismissed
+    state: encoded
+    encoded_as: "CR min_lot_sqft, held open on a flag lot (qualified_by)"
     reason: >-
       "In the case of flag lots, the pole portion of the lot shall not count
       towards the required lot area." The note on the MINIMUM LOT SIZE
-      column of 18.70.050 (A). It says what area to count on a flag lot, not
-      what is required; the 7,000 sq ft the layer quotes is the row's own
-      figure. Nothing measures a flag pole, and `flag_lot` is registered and
-      assumed false, which is where the gap is carried (as Portland's
-      33.110 flag-lot note). R-7 says the same thing in prose (18.20.050
-      (A)(2), 18.20.050.txt L20), recorded in the layer.
+      column of 18.70.050 (A). It says what area to count on a flag lot; CR's
+      min_lot_sqft is held qualified on flag_lot_by_code, quoting this line.
+      R-7 says the same thing in prose (18.20.050 (A)(2), 18.20.050.txt L20).
+      Re-ruled 2026-11-29 (FOLLOWUPS 201 footnote hunt, 4.18)
   - quote: "or/washington/cornelius/18.90/18.90.070.txt#L212"
     digest: "481a480eba0e"
     state: dismissed

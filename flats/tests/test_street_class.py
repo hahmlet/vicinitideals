@@ -197,7 +197,14 @@ def test_every_ranking_map_starts_local_at_zero_and_ranks_no_proposal() -> None:
     for key, spec in CLASS_MAPS.items():
         # A spec reading another's layer (street_row_milwaukie) names it.
         source = spec.dataset or key
-        assert source in datasets and datasets[source].serves, key
+        if spec.traced:
+            # A picture traced into the repository (Happy Valley's TSP
+            # Figure 8-3) names the places it serves itself.
+            from flats.rules.loader import AREAS_ROOT
+
+            assert spec.serves and (AREAS_ROOT / spec.traced).is_file(), key
+        else:
+            assert source in datasets and datasets[source].serves, key
         if spec.every_line is not None:
             # A route map: every line drawn ranks the same.
             assert spec.every_line == 0 and not spec.rank, key
@@ -309,7 +316,10 @@ def test_the_loader_keeps_metros_whole_file_and_reads_the_snapshots_openstreetma
             write(OSM_ROADS_KEY, [
                 {"type": "Feature", "geometry": mapping(far), "properties": {"fclass": "residential"}},
             ])
-        (washington,) = [m for m in load_class_maps(tmp_path, with_osm) if m.unlisted == 0]
+        # A traced map (Tualatin's) loads from the repo whatever the snapshot.
+        (washington,) = [
+            m for m in load_class_maps(tmp_path, with_osm) if m.unlisted == 0 and m.key == "street_class_washington"
+        ]
         assert len(washington.streets.lines) == 1  # far from the zone, kept
         assert (washington.osm is not None) is (case == "with")
         edge = [100.0, 50_000.0, 200.0, 50_000.0, "F"]

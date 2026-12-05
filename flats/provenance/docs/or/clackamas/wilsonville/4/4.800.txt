@@ -3,6 +3,7 @@ Purpose:
 Wireless Communications Facilities ("WCF") play an important role in meeting the communication needs of the Wilsonville community.
 This Section aims to balance the proliferation of and need for WCF with the importance of keeping Wilsonville a livable and attractive City, consistent with City regulations for undergrounding utilities to the greatest extent possible.
 In accordance with the guidelines and intent of Federal law and the Telecommunications Act of 1996, these regulations are intended to: 1) protect and promote the public health, safety, and welfare of the
+
 Wilsonville community; 2) preserve neighborhood character and overall City-wide aesthetic quality; and
 3) encourage siting of WCF in locations and by means that minimize visible impact through careful site selection, design, configuration, screening, and camouflaging techniques.
 As used herein, reference to Wireless Communications Facilities is broadly construed to mean any facility, along with all of its ancillary equipment, used to transmit and/or receive electromagnetic waves, radio or television signals including, but not limited to, antennas, dish antennas, microwave antennas, small cells, distributed antenna systems ("DAS"), 5G, small cell sites/DAS, and any other types of equipment for transmission or receipt of signals, including telecommunication towers, poles, and similar supporting structures, equipment cabinets or buildings, parking and storage areas, and all other accessory development.

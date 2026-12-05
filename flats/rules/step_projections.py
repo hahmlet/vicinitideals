@@ -34,6 +34,7 @@ from typing import Any
 import yaml
 
 from flats.geom.envelope import Setbacks
+from flats.rules.conditions import condition
 
 PATH = Path(__file__).resolve().parents[1] / "config" / "step_projections.yaml"
 #: Where a row's ``cite`` paths live.
@@ -60,8 +61,12 @@ _PAREN = re.compile(r"\s*\(\s*\d+(?:\.\d+)?\s*[½¼¾]?\s*\)")
 _AND_HALF = re.compile(r"^([a-z-]+) and one-half(?=[\s(])")
 _FRACTION = {"½": 0.5, "¼": 0.25, "¾": 0.75}
 _NUMBER = r"(\d+(?:\.\d+)?)(?:\s*-\s*(\d+)/(\d+)|\s*([½¼¾]))?"
-_LENGTH = re.compile(rf"^(?:{_NUMBER}|([a-z-]+?))[\s-]*(feet|foot|ft\.?|inches|inch|in\.?)$")
-_SHARE = re.compile(r"^(\d+(?:\.\d+)?)\s*percent of the depth of the setback$")
+#: The unit: a word, or the foot mark a code prints after a figure ("5'",
+#: Wood Village 210.330(C)(1)).
+_LENGTH = re.compile(rf"^(?:{_NUMBER}|([a-z-]+?))[\s-]*(feet|foot|ft\.?|inches|inch|in\.?|'|’)$")
+#: "20 percent of the depth of the setback"; "twenty (20) percent of its
+#: depth" (Wood Village 235.320(B)(1)), the parenthesised numeral dropped.
+_SHARE = re.compile(r"^(\d+(?:\.\d+)?|[a-z-]+)\s*percent of (?:the depth of the setback|its depth)$")
 
 
 def _number(m: re.Match[str], first: int) -> float:
@@ -134,8 +139,14 @@ def _allowance(spec: Mapping[str, Any]) -> Allowance:
         text = str(into).strip().lower()
         if text == ENTIRE:
             entire = True
-        elif (m := _SHARE.match(text)) is not None:
-            share = float(m.group(1)) / 100.0
+        elif (m := _SHARE.match(_PAREN.sub("", text))) is not None:
+            n = m.group(1)
+            if n[0].isdigit():
+                share = float(n) / 100.0
+            elif n in _WORDS:
+                share = _WORDS[n] / 100.0
+            else:
+                raise ValueError(f"not a number: {n!r}")
         else:
             into_ft = length_ft(text)
     return Allowance(entire, into_ft, share, None if line is None else length_ft(str(line)), printed)
@@ -156,9 +167,17 @@ class Row:
     cite: str
     quote: tuple[str, ...]
     raw: Mapping[str, Any]
+    #: Site facts the row turns on: it holds only where every ``when`` fact
+    #: is observed True and every ``unless`` fact observed False. A fact not
+    #: measured on the lot holds the row back (the yard stays whole).
+    when: frozenset[str] = frozenset()
+    unless: frozenset[str] = frozenset()
 
-    def reaches(self, zone: str | None) -> bool:
-        return self.zones is None or (zone is not None and _zone_key(zone) in self.zones)
+    def reaches(self, zone: str | None, observed: Mapping[str, bool] | None = None) -> bool:
+        if not (self.zones is None or (zone is not None and _zone_key(zone) in self.zones)):
+            return False
+        seen = observed or {}
+        return all(seen.get(f) is True for f in self.when) and all(seen.get(f) is False for f in self.unless)
 
     def holds(self, height_in: float) -> bool:
         if self.up_to_in is not None and not height_in <= self.up_to_in + 1e-9:
@@ -182,6 +201,14 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
     if spec.get("measured") not in (None, SURFACE):
         raise ValueError(f"{spec.get('id')}: measured must be '{SURFACE}' or absent")
     quote = spec.get("quote") or ()
+    facts: dict[str, frozenset[str]] = {}
+    for key in ("when", "unless"):
+        names = spec.get(key) or []
+        if not isinstance(names, list):
+            raise ValueError(f"{spec.get('id')}: {key} must be a list of site facts")
+        for name in names:
+            condition(str(name))  # refuses an unregistered fact
+        facts[key] = frozenset(str(n) for n in names)
     return Row(
         id=str(spec["id"]),
         jurisdiction=jurisdiction,
@@ -193,6 +220,8 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
         cite=str(spec["cite"]),
         quote=(quote,) if isinstance(quote, str) else tuple(quote),
         raw=dict(spec),
+        when=facts["when"],
+        unless=facts["unless"],
     )
 
 
@@ -203,8 +232,10 @@ def rows(path: Path = PATH) -> tuple[Row, ...]:
     return tuple(_row(j, spec) for j, specs in (raw.get("jurisdictions") or {}).items() for spec in specs)
 
 
-def rows_for(jurisdiction: str | None, zone: str | None) -> tuple[Row, ...]:
-    return tuple(r for r in rows() if r.jurisdiction == jurisdiction and r.reaches(zone))
+def rows_for(
+    jurisdiction: str | None, zone: str | None, observed: Mapping[str, bool] | None = None,
+) -> tuple[Row, ...]:
+    return tuple(r for r in rows() if r.jurisdiction == jurisdiction and r.reaches(zone, observed))
 
 
 def readings_in(risers: int, *, riser_in: float, handrail_risers: int) -> tuple[float, ...]:
@@ -242,10 +273,13 @@ def kept(
     *,
     riser_in: float,
     handrail_risers: int,
+    observed: Mapping[str, bool] | None = None,
 ) -> Kept:
     """What steps of every count in ``risers`` keep of each yard in this
-    city and zone -- every reading of every unit, the tightest standing."""
-    found = rows_for(jurisdiction, zone)
+    city and zone -- every reading of every unit, the tightest standing.
+    ``observed`` is the lot's measured site facts, for a row's ``when`` and
+    ``unless``."""
+    found = rows_for(jurisdiction, zone, observed)
     got: dict[str, list[tuple[Allowance, ...]]] = {y: [] for y in YARDS}
     used: list[str] = []
     for k in sorted(set(risers)):
@@ -312,7 +346,8 @@ def setbacks_kept(
 
 def cited_text(cite: str, docs: Path = DOCS) -> str:
     """The stored lines a ``path#Lnn,Lmm-Lpp`` cite names, joined, with
-    whitespace collapsed."""
+    whitespace collapsed. A line that ends in a hyphen joins the next without
+    a space: a figure the page wrapped ("2-" / "1/2 feet") reads as printed."""
     path, _, spans = cite.partition("#")
     lines = (docs / path).read_text(encoding="utf-8").splitlines()
     out: list[str] = []
@@ -322,4 +357,5 @@ def cited_text(cite: str, docs: Path = DOCS) -> str:
         if not 1 <= lo <= hi <= len(lines):
             raise ValueError(f"{cite}: lines {lo}-{hi} not in {path} ({len(lines)} lines)")
         out.extend(lines[lo - 1:hi])
-    return " ".join(" ".join(out).split())
+    text = "\n".join(line.strip() for line in out)
+    return " ".join(re.sub(r"(?<=\w-)\n", "", text).split())

@@ -72,7 +72,10 @@ def test_a_reference_split_across_a_table_cell_is_read():
         header=False,
         lines=(14, 15),
     )
-    assert (14, "40.220") not in {(n, r) for n, r, _ in mentions_in(text)}
+    # 2026-11-30 (rel16 pack round 2): flats/mcc-linebreak (5e4ab6ab) pairs a code
+    # abbreviation ending a line with the number opening the next, so the line pass
+    # now reads 40.220 itself. Was: assert (14, "40.220") not in mentions_in(text).
+    assert (14, "40.220") in {(n, r) for n, r, _ in mentions_in(text)}
     assert (14, "40.220") in {(n, r) for n, r, _ in mentions_in(text, [cell])}
 
 

@@ -55,6 +55,39 @@ def test_a_term_alone_above_its_body_is_an_entry() -> None:
     assert got[0].text.startswith("A lot abutting")
 
 
+def test_an_ecode360_section_heading_names_its_term() -> None:
+    """Gladstone since 2026-11 (FOLLOWUPS 218): each word is its own eCode360
+    section, the heading names it in the code's filing order ("Lot, corner")
+    and a "Statutory Reference:" line sits between it and the meaning. Read
+    from the body alone the chapter fell out of alphabetical order."""
+    text = "\n".join(
+        [
+            "§ 17.06.290. Lot line, front.",
+            "",
+            "Statutory Reference: ORS Ch. 197, Ch. 227",
+            "",
+            "“Front lot line” means a lot line separating a lot from a street other than an alley.",
+        ]
+    )
+    got = read(text)
+    assert [(e.term, e.shape, e.line) for e in got] == [("Lot line, front", "stacked", 1)]
+    assert got[0].text.startswith("“Front lot line” means")
+
+
+def test_an_ecode360_letter_heading_is_not_a_term() -> None:
+    """Cornelius heads each letter "§ 18.195.060. F definitions." over its first
+    stacked term; that heading is not a word being defined."""
+    text = "\n".join(
+        [
+            "§ 18.195.060. F definitions.",
+            "",
+            '"Facing" or "surface"',
+            "means the surface of the sign upon, against or through which the message is displayed.",
+        ]
+    )
+    assert "F definitions" not in [e.term for e in read(text)]
+
+
 # --- and the things set exactly like one that are not ------------------
 
 
@@ -307,20 +340,27 @@ def test_an_encoded_definition_lands_on_a_captured_entry(corpus: list[Chapter]) 
     already on the list of chapters we did not really read. A disagreement
     nobody is told about is the only outcome ruled out.
     """
-    by_layer = {c.layer: c for c in corpus}
     agreed, disagreed = 0, []
     for layer_id, layer in load_rules().items():
         defn = layer.definitions.get("corner_lot")
-        chapter_read = by_layer.get(layer_id)
-        if defn is None or chapter_read is None:
+        if defn is None:
             continue
         doc, _, ref = defn.quote.partition("#L")
-        if doc != chapter_read.doc:
-            continue
         # 2026-09-29: Sherwood's quote is a comma list ("L488,L885-L886", the
         # corner-lot definition and then the street definition its drives
         # count comes from); the definition is the first span.
         line = int(ref.split(",")[0].split("-")[0])
+        # 2026-11-30 (FOLLOWUPS 232): a document can hold two glossaries (King
+        # City's definitions_at now holds 16.24.020 and 16.24.030), so the
+        # chapter asked is the one of this document whose lines hold the quote,
+        # not the last chapter read for the layer.
+        held = [c for c in corpus if c.layer == layer_id and c.doc == doc]
+        chapter_read = next(
+            (c for c in held if any(abs(e.line - line) <= 2 for e in c.entries)),
+            held[0] if held else None,
+        )
+        if chapter_read is None:
+            continue
         if any(abs(e.line - line) <= 2 for e in chapter_read.entries):
             agreed += 1
         else:
@@ -630,16 +670,39 @@ def test_a_quoted_term_closed_by_a_dash_is_a_stacked_entry() -> None:
     assert got[0].text.startswith("A type of attached housing")
 
 
+def test_a_short_stacked_meaning_read_to_its_stop_is_an_entry() -> None:
+    """Gladstone 17.27.090(25) on eCode360: the quoted term alone on its line
+    and "means the same as “bank-full stage.”" beneath, 37 characters. Under
+    the floor, but quoted, opened by the verb and closed by a stop, so it is a
+    finished meaning. Without the stop it is a fragment and stays out."""
+    got = read("\n".join(["“Top of bank”", "means the same as “bank-full stage.”"]))
+
+    assert [(e.term, e.shape, e.line) for e in got] == [("Top of bank", "stacked", 1)]
+
+    cut = read("\n".join(["“Top of bank”", "means the same as the"]))
+    assert cut == []
+
+    bare = read("\n".join(["Top of bank", "means the same as bankfull."]))
+    assert bare == []
+
+
 def test_tigards_chapter_is_read_whole_with_its_nouns(corpus: list[Chapter]) -> None:
     """Before the dash was taught (2026-10-01), thirty-two entries out of 1,812
     lines, seven out of order: skimmed and thin. After, 228 and none out of
-    order. "Front lot line" stays out: its body opens "In the case of", the
-    preposition guard's shape, and the layer quotes that line by hand."""
+    order. "Front lot line" stayed out until 2026-11-30: its body opens "In
+    the case of", the preposition guard's shape; a marked term is now read
+    whatever its body opens with, except "See" (FOLLOWUPS 232)."""
     tigard = next(c for c in corpus if c.layer == "or/washington/tigard")
     terms = {e.term: e.quote for e in tigard.entries}
 
     assert tigard.read_whole
-    assert len(tigard.entries) == 228
+    # 229 since 2026-11-29: "Building height" (18.30.020#L112) is read now
+    # that a spaced dash after the term opens a body (FOLLOWUPS 232).
+    # 235 since 2026-11-30: a marked term whose body opens with "For", "In"
+    # or "All" is read (FOLLOWUPS 232, blindspots-3): Lot width (#L542),
+    # Front lot line, Business, Column, Marijuana and Square footage.
+    assert len(tigard.entries) == 235
+    assert terms["Lot width"] == "or/washington/tigard/18.30/18.30.020.txt#L542"
     assert terms["Rowhouse"] == "or/washington/tigard/18.30/18.30.020.txt#L261"
     assert terms["Quad"] == "or/washington/tigard/18.30/18.30.020.txt#L257"
     assert terms["Corner lot"] == "or/washington/tigard/18.30/18.30.020.txt#L485"

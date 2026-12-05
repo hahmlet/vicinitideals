@@ -23,7 +23,91 @@ ingest:
 # 2026-09-29, each read where it is printed. None is on the pod's path in a
 # way that moves a figure the layer holds; the floodplain chapter is the
 # one that can take ground from a lot, and it only narrows.
+readings:
+  "16.50.060.txt#16.50.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L3 (not the pod): small structures and decks.
+    fingerprint: 08db80206ff1c37d
+
+  "16.10.020.txt#16.10.020":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L55, L87, L166-L168, L179, L209, L250,
+      L277, L321-L325, L353, L397, L406-L408, L431, L440, L455 (definitions): common-wall
+      dwelling, cottage cluster, floor area exclusions and FAR example, footcandle, junk-yard,
+      explosive limit, net buildable acre, recreational vehicle, significant vegetation, half
+      story, bikeways, structure, substantial damage, surrounding. None states a standard; the pod
+      shares full walls, past the 25 percent common-wall test. New word-number lines
+      L37,L38,L65,L438 as triaged in missed_reading_2026_11_30.
+    fingerprint: 62f7a032421002c5
+  "16.162.060.txt#16.162.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L3 (not the pod): RC minimum lot inside
+      Old Town; RC refuses the pod. L7, L10, L11 (not an encoded zone): Old Town height cap,
+      appurtenance allowance and 16 ft minimum in RC and HDR, all In the OT overlay zone (L2);
+      zone_rulings Old Town rules the overlay unencodable, so no lot is screened on them. New
+      word-number lines L9 as triaged in missed_reading_2026_11_30.
+    fingerprint: 1c6e466d548acfac
+  "16.162.080.txt#16.162.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L15-L125 (not the pod): Old Cannery Area
+      standards for new commercial, institutional and mixed-use structures (L2), inside the Old
+      Town overlay that zone_rulings Old Town rules unencodable; the pod is residential and no Old
+      Town lot is screened on these figures. Landscaping, arcade, corner, porch, parking-coverage,
+      materials, roof-equipment, window and cornice items all sit under that heading. New
+      word-number lines L130 as triaged in missed_reading_2026_11_30.
+    fingerprint: b1a8ad7b22e4468e
+  "16.162.090.txt#16.162.090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L86-L177 (not the pod): Old Town
+      Smockville commercial design standards (zero setback, glazing, 40/16 ft commercial heights,
+      30 ft bays, doors, materials, awnings). L238-L239, L330-L333, L368-L370 (not an encoded
+      zone): Old Town residential standards (40 ft cap, 16 ft ridge floor, porch sizes, gate
+      heights); zone_rulings Old Town rules the overlay unencodable, so no lot is screened on
+      them; porches are design (2026-10-14-unchecked-design-details). New word-number lines L174
+      as triaged in missed_reading_2026_11_30.
+    fingerprint: b48b228b68ddf234
+  "16.50.010.txt#16.50.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L7-L15 (not the pod): accessory buildings
+      and structures (600 sq ft and 15 ft caps, 3 ft in front yards, 3/5/10 ft side and rear
+      spacing); the pod is the principal building and has none. New word-number lines L10 as
+      triaged in missed_reading_2026_11_30.
+    fingerprint: 35c1117c5a6de5a4
+  "16.94.020.txt#16.94.020":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L219 (not the pod): small-unit parking
+      row. L267-L270 (not the pod): note 3, single-family detached. L271 (not the pod): visitor
+      parking for Multi-Family over 10 spaces; a quadplex is not multi-family (16.10.020) and
+      needs 4. L277, L310, L331 (loosen): compact stalls, landscape overhang, reductions. L308 (no
+      figure moves): wheel stop inside the held 20 ft stall. L314 (held): service-drive triangle
+      inside clear_vision.driveway 20 ft legs. L322-L324 (not the pod): on-street credit excludes
+      residential. L347-L382 (not the pod): bicycle parking; Table 4 asks None of other
+      residential types (L393-L394). New word-number lines L311 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 0cfe1a162e5dbf11
 crossrefs:
+  # --- FOLLOWUPS 105 round 7 (2026-11-30) ---
+  "16.60.050":
+    outcome: misread
+    note: >-
+      Not a reference: the editor's note under 16.60.040 recording that Ord. 2011-003 repealed
+      "former Ch. 16.60, §§ 16.60.010~ 16.60.050" and adopted the present chapter
+      (sdc.16.60.yards.txt#L36-L38). The present chapter is held whole.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.84":
     outcome: other_path
@@ -166,6 +250,27 @@ crossrefs:
       derivation, "Former Ch. 16.31, §§ 16.31.010-16.31.100, pertained to
       the Employment Industrial district" (sdc.16.31.industrial.txt). A
       repealed chapter's history.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "16.26":
+    outcome: misread
+    note: >-
+      Editor's history note: Ord. 2012-011 "amended the Code by consolidating the provisions of Chs.
+      16.22, 16.26, 16.28 and 16.30" (16.22/16.22.020.txt#L10-L17). Former chapters, not a rule.
+  "16.28":
+    outcome: misread
+    note: >-
+      The same history note (16.22/16.22.020.txt#L10-L17).
+  "16.30":
+    outcome: misread
+    note: >-
+      The same history note (16.22/16.22.020.txt#L10-L17).
+  "16.62":
+    outcome: narrows_only
+    note: >-
+      Chimneys, spires and antennas "may exceed these height limits with a conditional use permit,
+      per Chapter 16.62" (sdc.16.12.residential.txt#L450-L451). Can only raise a height for
+      appurtenances.
 code:
 # Municode client Sherwood, publication 3865 ("Zoning and Community
 # Development Code"). The unsigned publication endpoint, per
@@ -242,6 +347,20 @@ code:
   end: "Chapter 16.62"
   extraction: plain
   allow_thin: true
+# Chapter 16.142 Wetland, Habitat and Natural Areas (the brief's "16.144.030":
+# Ord. 2023-002 renumbered 16.144 to 16.142), read 2026-11-29 for FOLLOWUPS
+# 232. 16.142.010 reaches sites on the City Wetland Inventory, the Natural
+# Resource Inventory or Metro's habitat map, which quadfit's CWS corridor and
+# washington_habitat layers already carve and flag; 16.142.030's exceptions
+# only loosen (a smaller lot, a 30 percent setback cut to 5 ft, density and
+# parking credits in exchange for protection).
+- id: "sdc.16.142.wetland-habitat"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC Chapter 16.142 - Wetland, Habitat and Natural Areas"
+  start: "WETLAND, HABITAT AND NATURAL AREAS*"
+  end: "Chapter 16.144"
+  extraction: plain
+  allow_thin: true
 - id: "sdc.16.58.vision-clearance"
   url: https://api.municode.com/PublicationPdfDownload/3865
   title: "SZCDC Chapter 16.58 - Vision Clearance and Fence Standards"
@@ -282,6 +401,21 @@ code:
   title: "SZCDC Chapter 16.162 - Old Town (OT) Overlay District"
   start: "OLD TOWN (OT) OVERLAY DISTRICT*"
   end: "LANDMARK REVIEW*"
+  extraction: plain
+# Chapters 16.164-16.170, the landmark chapters (FOLLOWUPS 232, hv-trace-232,
+# 2026-11-29): Landmark Review, Designation, Alteration and Incentives. Read
+# whole. A designated landmark's demolition waits on the Landmarks Advisory
+# Board, which may approve, approve with conditions or deny it (16.168.010(2)),
+# on judgement standards (16.168.020). Designations are listed in the
+# Comprehensive Plan's Community Development Plan and on an official landmark
+# map (16.166.030(C)); neither is published, and the Sherwood 2040 plan
+# (Ord. 2021-012, Policy 1.8) asks for the 1989 survey to be updated "to
+# determine designated landmarks", so no list is held and no lot is placed.
+- id: "sdc.16.164.landmarks"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC Chapters 16.164-16.170 - Landmark Review, Designation, Alteration and Incentives"
+  start: "LANDMARK REVIEW*"
+  end: "RESOLUTION LIST"
   extraction: plain
 # Ordinance 2022-004, "Amending Code Housing Choices", Exhibit 1 (the clean
 # text), as the city publishes it. The Municode PDF drops the pages that
@@ -391,6 +525,33 @@ private_drives:
     L170); a drive through the lot itself is screened both ways anyway.
 
 defaults:
+  lot_of_record_relief:
+    # FOLLOWUPS 232 (docs-b1-232, 2026-11-29). 16.60.040(A): a lot "recorded or
+    # platted prior to the effective date of this Code" that misses an area or
+    # dimension "may be put to a use permitted outright, subject to the other
+    # requirements of the zone". Every taxlot is a lot of record (rulings.yaml
+    # 2026-10-21-existing-taxlots-are-lots-of-record), but this one turns on a
+    # date the parcel history we hold does not give, so the relief can only
+    # make a lot YELLOW (MEASURE-LOT-OF-RECORD), never GREEN. B.1 stops it at
+    # 3,200 sq ft for anything but a townhome, and the single-lot pod is a
+    # quadplex. B.2's infill yards and 16.68 only loosen.
+    value: lot_standards
+    cite: "Sherwood SZCDC 16.60.040(A): a lot recorded or platted prior to the effective date of this Code with an area or dimension which does not meet the requirements of this Code may be put to a use permitted outright"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L31-L35"
+  lot_of_record_condition:
+    value: creation_date
+    cite: "Sherwood SZCDC 16.60.040(A): recorded or platted prior to the effective date of this Code"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L32"
+  lot_of_record_floor_sqft:
+    value: 3200
+    cite: "Sherwood SZCDC 16.60.040(B)(1): a dwelling cannot be built on a lot with less area than thirty-two hundred (3,200) square feet, except for townhomes"
+    url: https://api.municode.com/PublicationPdfDownload/3865
+    retrieved: '2026-11-29'
+    quote: "or/washington/sherwood/sdc.16.60.yards.txt#L42-L46"
   entrance_faces_street:
     value: required
     cite: "Sherwood SZCDC 16.14 residential design: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -535,9 +696,12 @@ defaults:
   # parking_area_max_frontage_pct (garages, parking and maneuvering area),
   # which a rear court's lane never touches.
   #
-  # NOT ENCODED: A.4, "applicable driveway spacing standards for local
-  # streets", and A.5.b, the collector and arterial access standards. Both
-  # turn on the street's class and the neighbours' driveways.
+  # A.4, "applicable driveway spacing standards for local streets", and
+  # A.5.b, the collector and arterial access standards, are the 16.106.040.M
+  # spacing now encoded in flats/config/driveway_spacing.yaml on the city's
+  # TSP map (street_class_sherwood); no map holds the neighbours' driveways,
+  # so a frontage spaced from them is barred there, never cleared. (Until 2026-11-29 this read "NOT ENCODED";
+  # FOLLOWUPS 232.)
   driveway_approach_max_width_ft:
     value: 20
     cite: Sherwood SZCDC 16.14.030 A.3, shared driveway approach no wider than 20 feet (Ordinance 2022-004 Exhibit 1)
@@ -550,6 +714,16 @@ defaults:
     url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/03/ordinance-2022-004-amending-code-housing-choices.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/ord.2022-004.16.14.030.txt#L1-L3,L6"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). A.5 governs a lot
+  # with more than one frontage, a through lot among them, and 16.106.040's
+  # "The lowest functional classification street available to the legal lot
+  # ... shall take precedence for new access points" (16.106/16.106.040.txt
+  # #L74) says it again. The front is NOT ENCODED: 16.60.010 puts the front
+  # yard on "the street frontage where the lot receives vehicle access"
+  # (sdc.16.60.yards.txt#L9-L11), a front no value holds, so the unread
+  # rule keeps the worse reading. The county's TSP map ranks the two ends
+  # (street_through_washington); a drive off the busier end, or an unread
+  # end, is held.
   # CORNER ACCESS AND THE ALLEY. A.5: "lots or parcels with more than one
   # frontage must comply with the following: a. Lots or parcels must access
   # the street with the lowest classification. For lots or parcels abutting
@@ -586,6 +760,15 @@ defaults:
     retrieved: '2026-09-29'
     quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L9-L11,L33-L35,L285-L288"
   front_lot_line_corner:
+    # 16.60, read whole 2026-11-29 (FOLLOWUPS 232), changes nothing here.
+    # 16.60.010 makes a through lot's front the street it takes vehicle access
+    # from (sdc.16.60.yards.txt#L9-L11); 16.60.020 lets a corner lot take its
+    # short street side as the front, with the long street side then holding
+    # the zone's front yard (#L14-L20) -- both choices the owner may make, and
+    # `both` already holds the deeper yard on every street line, which no
+    # choice can beat. 16.60.020(A)'s 25 ft front (#L16-L18) is the price of
+    # that election only, and the screen does not take it. 16.60.030(B)'s 3 ft minimum where no side or rear yard is
+    # required (#L28-L29) is under every residential side yard held.
     value: both
     cite: Sherwood SZCDC 16.10.020, Lot Line, Front (as many front lines as there are street frontages)
     url: https://api.municode.com/PublicationPdfDownload/3865
@@ -618,7 +801,9 @@ defaults:
 # (sdc.16.12.residential.txt#L446-L447). It states no figure; the table's
 # width is held on every lot.
 #
-# NOT ENCODED: 16.58.010, the clear vision area: 20 feet along each street
+# 16.58.010 is now encoded in `clear_vision` below; its 25-foot curb-to-
+# driveway distance is still unchecked (until 2026-11-29 this whole note
+# read "NOT ENCODED"; FOLLOWUPS 232). The clear vision area: 20 feet along each street
 # line from a corner, and "the minimum distance from corner curb to any
 # driveway shall be twenty-five (25) feet" (sdc.16.58.vision-clearance.txt
 # #L5-L24). The triangle's hypotenuse runs from 20 feet up one line to 20

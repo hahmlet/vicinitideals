@@ -323,7 +323,7 @@ def test_both_refused_parking_setbacks_are_swallowed_by_the_narrowest_yard(
 def test_lr7_owes_an_open_space_reserve_because_of_how_its_use_is_approved(
     county: Layer, store: ProvenanceStore
 ) -> None:
-    """Four links, no judgement in any of them, and no other zone owes it.
+    """Four links, no judgement in any of them.
 
     39.4856(C) makes a multiplex a CONDITIONAL use in LR-7. 39.8020(A) applies
     design review to conditional uses in any base zone. 39.8020(B) would let a
@@ -332,9 +332,13 @@ def test_lr7_owes_an_open_space_reserve_because_of_how_its_use_is_approved(
     39.8045(A)(2) asks shared outdoor recreation space of any apartment
     residential development.
 
-    MR-4 permits the pod outright, so design review never starts there; the
-    Portland-administered pockets are governed by PCC. LR-7 is the only zone in
-    this layer where the chain closes.
+    Read until 2026-11-29 as LR-7's alone: "MR-4 permits the pod outright, so
+    design review never starts there". Wrong -- MCC 39.4960, in the MR-4
+    general provisions held since 2026-11-27 but first read whole for
+    FOLLOWUPS 232, puts every permitted use but single-family and two-unit
+    dwellings through 39.8000-39.8050, so MR-4 owes the same reserve, and LR-5
+    owes it through 39.4826(C). The Portland-administered pockets are governed
+    by PCC.
     """
     review = _lines(store, REVIEW)
     assert "through 39.8050 shall apply to all conditional" in review[44]
@@ -354,7 +358,15 @@ def test_lr7_owes_an_open_space_reserve_because_of_how_its_use_is_approved(
     assert reserve.per_dwelling == 300
     assert reserve.value == 1200
 
-    assert "open_space_min_sqft" not in county.zones["MR4"].values
+    # MR-4 by 39.4960 (FOLLOWUPS 232, 2026-11-29); LR-5 by 39.4826(C).
+    general = _lines(store, "or/multnomah/_unincorporated/39.urban-mdr-general.txt")
+    assert "Uses permitted in the Urban Medium Density" in general[275]
+    assert "two-unit dwellings, mobile homes on individual" in general[277]
+    for zone in ("MR4", "LR5"):
+        held = county.zones[zone].values["open_space_min_sqft"]
+        assert (held.per_dwelling, held.value) == (300, 1200)
+        assert county.zones[zone].values["min_landscaped_pct"].value == 15
+    assert county.zones["MR4"].values["review_discretion"].value == "judgement"
     # The pockets owe Title 33's outdoor area instead (2026-11-09), never this one.
     for pocket in ("R5", "R7", "R10", "R20"):
         assert county.zones[pocket].values["open_space_min_sqft"].value == 250
@@ -403,3 +415,45 @@ def test_the_chapter_refused_nearly_twice_what_it_kept() -> None:
     # 10 -> 11 on 2026-10-02: parking_lot_line_buffer_ft.
     # 13 -> 14 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
     assert len(load_rules()[COUNTY].defaults) == 14
+
+
+# --- the street-widening yard (FOLLOWUPS 232, 2026-11-29) ---------------------
+
+WIDENING = "multco_street_widening_unmeasured"
+
+
+def test_the_street_widening_yard_holds_every_county_urban_lot(
+    county: Layer, store: ProvenanceStore
+) -> None:
+    """39.4782(E) (LR) and 39.4910(F) (MR-4) deepen a street yard where the
+    road is narrower than its class's county width. The widths are the
+    manual's drawn cross sections (row_to_centerline_*, test_dedication), and
+    both street yards carry the fact: the bridge answers it False only where
+    every public street line is measured and classed on the county's map
+    (flats.ingest.quadfit.observed_widening); unanswered, the lot is held,
+    never GREEN."""
+    from flats.rules.conditions import CONDITIONS
+    from flats.score import flags as flag_plan
+
+    fact = CONDITIONS[WIDENING]
+    assert fact.kind == "site_fact" and fact.assume is None
+    code = flag_plan.fact_code(WIDENING)
+    assert flag_plan.registry().types[code].severity >= flag_plan.colour_rules().yellow_at_severity
+
+    ldr = " ".join(store.quote("or/multnomah/_unincorporated/39/39.4782.txt#L14-L15").split())
+    mdr = " ".join(store.quote("or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86").split())
+    for text in (ldr, mdr):
+        assert "shall be increased to provide for street widening" in text
+        assert "Transportation System Plan" in text
+    dcm = " ".join(store.quote("or/multnomah/_unincorporated/dcm.cross-sections.txt#L5-L7").split())
+    assert "within the urban growth boundary" in dcm
+
+    for zone in ("MR4", "LR5", "LR7", "LR10"):
+        for field in ("setback_front_ft", "setback_street_side_ft"):
+            held = county.zones[zone].values[field]
+            assert held.qualified_by == WIDENING, (zone, field)
+        res = RuleSet(load_rules()).resolve(COUNTY, zone, ("multi_story", "attached_wall"))
+        assert WIDENING in res.unencoded, zone
+    # the Portland-administered pockets take Title 33, which has no such yard
+    for pocket in ("R5", "R7", "R10", "R20"):
+        assert county.zones[pocket].values["setback_front_ft"].qualified_by != WIDENING

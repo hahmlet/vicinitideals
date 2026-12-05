@@ -82,7 +82,7 @@ def test_nobody_measuring_leaves_the_check_unrun() -> None:
 def test_a_zone_asking_no_glass_still_holds_the_door_walls() -> None:
     # FOLLOWUPS 226: the pod's door walls carry doors in every zone, so ORSC
     # Table R302.1 (no opening under 3 ft, flats/provenance/docs/or/
-    # orsc.2021.significant-changes.txt#L40) is read with no glass rule too;
+    # orsc.2023.summary-of-amendments.txt#L35) is read with no glass rule too;
     # the bridge measures only the door walls there (door_wall_ft).
     near = run(facts(wall_opening_gap_ft=2.0, wall_opening_tried=True), rules(wall_opening_min_ft=3))
     assert check(near, WALL_OPENINGS).verdict is Verdict.fails
@@ -267,9 +267,17 @@ def test_beaverton_commercial_and_multiple_use_zones_ask_30(corpus, zone) -> Non
     assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") == 30
 
 
-@pytest.mark.parametrize("zone", ["RC-BC", "RC-OT", "RC-MU", "RC-DT", "MR", "RMA"])
-def test_beaverton_downtown_and_residential_zones_do_not(corpus, zone) -> None:
+@pytest.mark.parametrize("zone", ["MR", "RMA"])
+def test_beaverton_residential_zones_do_not(corpus, zone) -> None:
     assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") is None
+
+
+@pytest.mark.parametrize("zone", ["RC-BC", "RC-OT", "RC-MU", "RC-DT"])
+def test_beaverton_downtown_asks_25_under_its_own_table(corpus, zone) -> None:
+    # Downtown is exempt from 60.05 (70.05.15.7) but its own Table 70.20.10.4.A
+    # S5.b/S6 glazes residential facades: 25 percent, the stricter of the two
+    # rows (cards-wash, 2026-11-30).
+    assert corpus.resolve(BEAVERTON, zone).get("facade_glass_other_pct") == 25
 
 
 OREGON_CITY = "or/clackamas/oregon-city"
@@ -331,6 +339,7 @@ def _screened(corpus, wide: float, deep: float, zone: str):
     from flats.ingest.quadfit import lot_from_row, screen_lot
     from flats.score import relief, slack
     from flats.tests.test_fire import X0, Y0, bridge_row
+    from flats.tests.test_quadfit_bridge import wide_streets
 
     edges = [
         [X0, Y0, X0 + wide, Y0, "F"],
@@ -347,6 +356,10 @@ def _screened(corpus, wide: float, deep: float, zone: str):
         # driveway-spacing rule; the lot's frontage is read clear, as it would be
         # mid-block on a local street. These tests are not about spacing.
         driveway_spacing="clear",
+        # rel15 pack (2026-11-29): Gresham now makes a lot dedicate right-of-way
+        # (pws-gw); the street line is measured wide so no strip is taken. These
+        # tests are not about dedication.
+        road_widths_json=wide_streets(edges),
     )
     lot = lot_from_row(row, corpus.layers)
     (s,) = screen_lot(

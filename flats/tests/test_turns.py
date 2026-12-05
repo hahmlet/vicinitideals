@@ -180,6 +180,11 @@ def test_a_mixed_fix_is_asked_only_between_two_answers() -> None:
     assert turns.mixed_wanted({"aisle_ft": None, "stall_ft": None, "dead_end_ft": 20.0}) == []
     assert turns.mixed_wanted({"aisle_ft": 1.0, "stall_ft": 0.5, "dead_end_ft": 1.0}) == []
     assert turns.mixed_wanted(dict.fromkeys(LEVERS, 0.0)) == []
+    # A court fed at its end is asked the three levers alone (2026-11-30).
+    held = {"aisle_ft": 4.0, "stall_ft": 2.0, "dead_end_ft": 13.0}
+    assert turns.mixed_wanted(held, END) == []
+    assert turns.mixed_wanted({**held, "shape": END.key}) == []
+    assert turns.mixed_wanted({**held, "shape": OWN.key}) == [1, 2, 3]
 
 
 def test_a_deeper_aisle_is_charged_as_depth_and_paved(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -437,3 +442,92 @@ def test_no_other_fix_passing_keeps_the_least_paving() -> None:
         (DEEPER, DEAD_END, WIDER),
     )
     assert got[0] is start
+
+
+# -- A court fed at its end (the side-court-turn lane, 2026-11-30) ----------
+
+#: The design's own court fed at its end: no lane, no standoff the car uses.
+END = Shape(4, 9.0, 18.0, 24.0, 0.0, 0.0)
+SIDE_STREET = ({"corner_access_street": "any"}, None, True)
+SIDE_ALLEY = (
+    {"parking_alley_access_required": True},
+    Alley(at_rear=False, at_side=True, width_ft=16.0),
+    False,
+)
+
+
+@pytest.mark.parametrize("values,alley,corner", [SIDE_STREET, SIDE_ALLEY])
+def test_a_court_fed_at_its_end_is_asked(values, alley, corner) -> None:
+    """Off the side street or into a side alley the row still ends blind at
+    its far side: the car is asked, on the court as the car sees it."""
+    rules = Rules(parking_building_buffer_ft=8, **values)
+    across = court_across(pod(), rules, alley, corner=corner, turning=False)
+    assert across.lane_ft == 0.0
+    assert across.turn_shape is not None
+    assert across.turn_shape[1:] == END[1:] and across.turn_shape.stalls == across.stalls
+
+
+def test_a_court_fed_from_a_rear_alley_is_still_not_asked() -> None:
+    rules = Rules(parking_alley_access_required=True)
+    for alley in (
+        Alley(at_rear=True, width_ft=16.0),
+        Alley(at_rear=True, at_side=True, width_ft=16.0),
+    ):
+        assert court_across(pod(), rules, alley).turn_shape is None
+
+
+@pytest.mark.parametrize("values,alley,corner", [SIDE_STREET, SIDE_ALLEY])
+def test_a_court_fed_at_its_end_takes_the_ledger_s_room(
+    monkeypatch: pytest.MonkeyPatch, values, alley, corner
+) -> None:
+    """The same fixes, charged the same way: a dead end across, a deeper
+    aisle in depth -- and none at all leaves the court unusable."""
+    rules = Rules(**values)
+    monkeypatch.setattr(paper, "fixes", offer(DEEPER, DEAD_END))
+    across = court_across(pod(), rules, alley, corner=corner)
+    assert across.fix == DEEPER and across.fixes == (DEEPER, DEAD_END)
+    row = across.stalls * 9.0
+    assert court_across(pod(), rules, alley, corner=corner, fix=DEAD_END).width_ft == row + 13.0
+    assert court_depth(pod(), rules, alley, corner=corner, fix=DEEPER)[0] == 5 + 18 + 24 + 4
+    monkeypatch.setattr(paper, "fixes", offer())
+    assert court_across(pod(), rules, alley, corner=corner).turns is False
+    monkeypatch.setattr(paper, "fixes", lambda shape: turns.UNSEARCHED)
+    assert court_across(pod(), rules, alley, corner=corner).turns is None
+
+
+def test_the_corpus_holds_courts_fed_at_their_end() -> None:
+    assert END in corpus_shapes()
+    assert all(not s.gap_ft for s in corpus_shapes() if not s.lane_ft)
+
+
+@pytest.mark.parametrize(
+    "lot,values",
+    [
+        ({"corner": True}, {"corner_access_street": "any"}),
+        ({"alley_at_side": True, "alley_width_ft": 16.0}, {"parking_alley_access_required": True}),
+    ],
+)
+def test_a_court_fed_at_its_end_the_car_cannot_use_is_red(
+    monkeypatch: pytest.MonkeyPatch, lot, values
+) -> None:
+    """Before 2026-11-30 nobody asked, and the court read GREEN on silence.
+    Unusable is RED (no relief); never asked is never GREEN."""
+    from flats.score.screen import FACT_UNOBSERVED
+    from flats.tests.test_fire import check, facts, rules, run
+
+    asked: list[Shape] = []
+
+    def unusable(shape: Shape) -> tuple[Fix, ...]:
+        asked.append(shape)
+        return ()
+
+    monkeypatch.setattr(paper, "fixes", unusable)
+    result = run(facts(fire_route_ft=140.0, fire_route_tried=True, **lot), rules(**values))
+    got = check(result, "court_turns")
+    assert got is not None and got.verdict is Verdict.fails
+    assert result.triage is Triage.red
+    assert any(shape[1:] == END[1:] for shape in asked)
+    monkeypatch.setattr(paper, "fixes", lambda shape: turns.UNSEARCHED)
+    result = run(facts(fire_route_ft=140.0, fire_route_tried=True, **lot), rules(**values))
+    assert "court_turns" in result.unchecked and FACT_UNOBSERVED in result.reasons
+    assert result.triage is not Triage.green

@@ -101,7 +101,12 @@ _LABELS: dict[str, str] = {
     "roof_style_book_unread": "roof form set by a style book not yet read",
     "front_porch_within_ft": "front porch required on a home this near the street",
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
+    "townhouse_offset_every_units": "townhouses offset at least every so many homes",
     "alley_read_as_street": "the code's \"street\" includes an alley",
+    "setback_front_doubt_ft": "possible stricter front setback (single-house figure)",
+    "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
+    "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
+    "front_yard_averaging": "front setback set by the neighbours' front yards",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
@@ -141,6 +146,7 @@ _LABELS: dict[str, str] = {
     "parking_area_frontage_front_yard": "parking share capped in the front yard(s)",
     "building_frontage_min_pct": "min. building share of street frontage",
     "building_frontage_min_pct_least": "min. building share of frontage (lowest street type)",
+    "building_frontage_min_pct_by_street_type": "min. building share of frontage, by street type",
     "building_frontage_other_pct": "min. building share of other street frontages",
     "building_frontage_through_one": "through lot owes the building share on one street",
     "building_frontage_less_drive": "driveway width comes off the frontage",
@@ -153,6 +159,7 @@ _LABELS: dict[str, str] = {
     "parking_side_yard_allowed": "parking allowed in one side yard",
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
+    "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -198,6 +205,7 @@ _LABELS: dict[str, str] = {
     "setback_side_total_ft": "combined side setbacks",
     "setback_side_larger_ft": "larger of two unequal side setbacks",
     "setback_side_max_ft": "max. side setback",
+    "setback_street_side_max_ft": "max. corner side yard (street side) setback",
     "setback_street_side_ft": "corner side yard (street side) setback",
     "setback_alley_side_ft": "alley-side setback",
     "setback_street_off_corridor_ft": "street setback off a mapped corridor",
@@ -206,6 +214,8 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_local_ft": "right-of-way to centerline, local street",
     "row_to_centerline_neighborhood_route_ft": "right-of-way to centerline, neighborhood route",
     "row_to_centerline_collector_ft": "right-of-way to centerline, collector",
+    "row_to_centerline_neighborhood_collector_ft": "right-of-way to centerline, neighborhood collector",
+    "row_to_centerline_major_collector_ft": "right-of-way to centerline, major collector",
     "row_to_centerline_arterial_ft": "right-of-way to centerline, arterial",
     "row_to_centerline_minor_arterial_ft": "right-of-way to centerline, minor arterial",
     "row_to_centerline_major_arterial_ft": "right-of-way to centerline, major arterial",
@@ -218,6 +228,8 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
     "min_lot_sqft_before_dedication": "min. lot area measured before the road strip",
+    "arterial_setback_from_centerline_ft": "arterial special setback, from the centre line",
+    "arterial_setback_from_row_ft": "arterial special setback, behind the planned right-of-way",
     "setback_north_ft": "setback from a lot line to the north (by bearing)",
     "setback_east_west_ft": "setback from a lot line to the east or west (by bearing)",
     "setback_north_street_credit_ft": "street credit toward the north setback",
@@ -378,6 +390,24 @@ _F: tuple[FieldDef, ...] = (
         + _ROW_TO_CENTERLINE,
         False,
     ),
+    # Multnomah County's Design and Construction Manual splits the collector
+    # in two (Table 2.2.2: Major Collector, Neighborhood Collector), each with
+    # its own right-of-way; held apart rather than folded into the collector
+    # row, so each class keeps the width its own row prints.
+    FieldDef(
+        "row_to_centerline_neighborhood_collector_ft",
+        "length_ft",
+        "How far from the centre line of a neighborhood collector a lot's building line must sit before "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_major_collector_ft",
+        "length_ft",
+        "How far from the centre line of a major collector a lot's building line must sit before "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
     FieldDef(
         "row_to_centerline_arterial_ft",
         "length_ft",
@@ -495,12 +525,42 @@ _F: tuple[FieldDef, ...] = (
         "Whose Transportation System Plan classifies the streets the "
         "row_to_centerline_*_ft classes are read against: the county's for "
         "Washington County's districts (and its pockets inside cities), the "
-        "city's own for Sherwood, Oregon City, Tigard and Milwaukie (whose "
-        "class picks a row_to_centerline_every_street_width_by_class row). Picks the map "
+        "city's own for Sherwood, Oregon City, Tigard, Milwaukie, Gresham and Wilsonville (whose "
+        "class picks a row_to_centerline_every_street_width_by_class row), "
+        "Clackamas County's road inventory for its unincorporated districts, and "
+        "Multnomah County's Road Functional Classification for its urban "
+        "MR-4 and LR districts, and for Gladstone and Sandy (no class map "
+        "held) the quiet streets Metro and OpenStreetMap both call local. Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
-        choices=("washington_county", "sherwood", "oregon_city", "tigard", "milwaukie"),
+        choices=(
+            "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
+            "clackamas_county", "multnomah_county", "gresham", "wilsonville",
+            "gladstone", "sandy",
+        ),
+    ),
+    FieldDef(
+        "arterial_setback_from_centerline_ft",
+        "length_ft",
+        "A special setback on every ARTERIAL street line, the centre-line half: "
+        "the building stands at least this far from the street's centre line, or "
+        "arterial_setback_from_row_ft behind the planned right-of-way, whichever "
+        "is greater (Wilsonville 4.177(.02)C.3: \"55 feet from the centerline or "
+        "25 feet from the right-of-way designated on the Master Plan\"). Read per "
+        "line as the least yard behind the line the dedication leaves, never "
+        "added to the zone's own yard; a line whose class the "
+        "row_to_centerline_class_by map leaves unread takes it "
+        "(flats/geom/dedication.py Rule.yard_floor).",
+        False,
+    ),
+    FieldDef(
+        "arterial_setback_from_row_ft",
+        "length_ft",
+        "The other half of arterial_setback_from_centerline_ft: how far behind the "
+        "planned right-of-way line the building stands on every ARTERIAL street "
+        "line, whichever of the two is greater (Wilsonville 4.177(.02)C.3, 25 ft).",
+        False,
     ),
     FieldDef(
         "min_lot_sqft_before_dedication",
@@ -570,6 +630,23 @@ _F: tuple[FieldDef, ...] = (
         "max_front_setback",
     ),
     FieldDef(
+        "setback_street_side_max_ft",
+        "length_ft",
+        "MAXIMUM corner side yard: the farthest the building may stand from "
+        "the side lot line abutting a street on a corner lot. Oregon City "
+        "17.29.060.G.3, MUC-2, \"Corner side yard abutting street: Twenty "
+        "feet\" (17.zoning.txt#L7162); a corner side yard's width is \"the "
+        "minimum distance from the side lot line abutting the street to the "
+        "main building\" (17.04.1530, #L3871-L3875), so the drawn building's "
+        "NEAREST point is measured. Read on the streets the maximum front "
+        "setback measures (`LotFacts.front_max_streets`): with one front "
+        "named, every other street; with none or several, every street. "
+        "Within it passes; beyond it, a corner with one street measured, or "
+        "nothing drawn, is held out of GREEN (MEASURE-STREET-SIDE-MAX), never "
+        "failed. Absent, no street-side maximum.",
+        True,
+    ),
+    FieldDef(
         "setback_front_max_streets",
         "enum",
         "Which of a lot's streets the maximum front setback "
@@ -593,10 +670,24 @@ _F: tuple[FieldDef, ...] = (
         "every street the map reads clear, outside every district, owes no "
         "maximum. A building beyond it on a street it reaches is held out of "
         "GREEN, never failed, and a lot off the maps is read as `conditional`. "
+        "`transit_else_one`: the lot's transit streets on the same map, or "
+        "where it fronts none, one street of the applicant's choosing "
+        "(Portland CE outside a Pedestrian District, 33.130.215.C.2.d): a "
+        "building within the maximum on every street the map does not read "
+        "clear (any one where it reads them all clear) passes, one beyond it "
+        "on every street fails, and a lot off the maps is read as absent. "
         "Absent, nothing says which: the screen passes a building within the "
         "maximum of every street, fails one beyond it on every street, and "
         "holds the rest out of GREEN.",
-        choices=("every", "front", "one", "corner_every", "conditional", "transit_or_district"),
+        choices=(
+            "every",
+            "front",
+            "one",
+            "corner_every",
+            "conditional",
+            "transit_or_district",
+            "transit_else_one",
+        ),
     ),
     FieldDef(
         "setback_front_max_facade_pct",
@@ -863,8 +954,25 @@ _F: tuple[FieldDef, ...] = (
         "(rulings.yaml 2026-11-08-no-porch-end-door), so wherever it reaches "
         "the check fails, RED (extended by the coordinator from Steph's "
         "South End ruling, 2026-11-28-oregon-city-south-end-porch-red). "
+        "Tigard TDC 18.280.040.I, \"Each rowhouse in a grouping must include "
+        "a porch that is a minimum of 48 square feet\", the same RED (Steph "
+        "2026-11-30, rulings.yaml 2026-11-30-tigard-rowhouse-porch-red). "
         "Optional: absent means no such rule was read.",
         False,
+    ),
+    FieldDef(
+        "townhouse_offset_every_units",
+        "count",
+        "The most townhouses that may stand in one unbroken front before the "
+        "wall must step by a stated offset: Gresham GDC 4.1252(B)(1)(S9), "
+        "4.1152(B)(1)(S10) and 7.0512(B)(7)(S10), \"offset every two dwelling "
+        "units from the next dwelling unit by a minimum 2 feet in exterior "
+        "wall offset ... for the full height of the building\". Stored as "
+        "printed (2). The pod's four homes share one straight front and "
+        "cannot jog, so wherever it reaches the check fails, RED (Steph "
+        "2026-11-30, rulings.yaml 2026-11-30-gresham-townhouse-offset-red). "
+        "Optional: absent means no such rule was read.",
+        True,
     ),
     FieldDef(
         "alley_read_as_street",
@@ -874,10 +982,67 @@ _F: tuple[FieldDef, ...] = (
         "parking kept from between the facade and an abutting street) may "
         "reach the lot's alley line: Milwaukie MMC 19.201, Street, "
         "\"includes the terms ... 'alley'\", read literally (Steph "
-        "2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley). "
+        "2026-11-28, rulings.yaml 2026-11-28-milwaukie-street-includes-alley); "
+        "Happy Valley, Wood Village and King City, whose definitions may "
+        "count an alley as a street (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-alley-as-street-yellow-happy-valley, -wood-village and -king-city). "
         "The screen reads an alley as an alley, so a lot on one is held "
         "YELLOW with ALLEY-AS-STREET, never GREEN and never RED on this "
         "alone. Optional: absent means the code's streets are streets.",
+    ),
+    FieldDef(
+        "setback_front_doubt_ft",
+        "length_ft",
+        "A stricter front setback the code may also owe, read beside the "
+        "one encoded and never in place of it: Troutdale TDC 8.120.B.1.a.ii "
+        "holds a quadplex to \"All other clear and objective development "
+        "standards that apply to detached single-family dwellings in the "
+        "same zone (including ... minimum and maximum setbacks ...)\", and "
+        "the single-house table (3.130.A) prints a deeper front yard than "
+        "the quadplex table (3.130.B). The bridge screens a GREEN plan again "
+        "with the front yard at this figure; one that misses there is held "
+        "YELLOW with SINGLE-HOUSE-SETBACKS (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-troutdale-single-house-setbacks-yellow). Stored as the "
+        "larger limb of what is printed. Optional: absent means no stricter "
+        "reading is held.",
+        False,
+    ),
+    FieldDef(
+        "setback_rear_doubt_ft",
+        "length_ft",
+        "The rear-yard twin of ``setback_front_doubt_ft``: Troutdale's "
+        "single-house rear yard, \"15 or 20\" (TDC 3.130.A), against the "
+        "quadplex table's 10 (3.130.B), read only as a second screen that "
+        "can hold a GREEN YELLOW (Steph 2026-11-30). Optional: absent means "
+        "no stricter reading is held.",
+        False,
+    ),
+    FieldDef(
+        "min_frontage_doubt_ft",
+        "length_ft",
+        "The frontage twin of ``setback_front_doubt_ft``: Troutdale's "
+        "single-house minimum frontage (TDC 3.130.A), read through "
+        "8.120.B.1.a.ii beside the quadplex table's (3.130.B). Only MDR (TC) "
+        "prints a narrower quadplex figure (16 against 20); a lot that meets "
+        "16 and not 20 is held YELLOW with SINGLE-HOUSE-SETBACKS by the "
+        "bridge's second screen (coordinator 2026-11-30, in the spirit of "
+        "Steph's 2026-11-30 Troutdale ruling). Optional: absent means no "
+        "stricter reading is held.",
+        False,
+    ),
+    FieldDef(
+        "front_yard_averaging",
+        "bool",
+        "True where the code sets the required front yard from the existing "
+        "front yards of the neighbouring lots on the same block front: "
+        "Wilsonville WC 4.182, in any residential zone, \"the front yard depth "
+        "shall not be less than the average depth, nor more than the greater "
+        "depth, of existing front yards on at least two adjoining lots "
+        "within 150 feet\". The neighbours' front yards are not measured, so "
+        "the lot keeps its colour and carries FRONT-YARD-AVERAGING, below the "
+        "yellow line (Steph 2026-11-30, rulings.yaml "
+        "2026-11-30-wilsonville-front-yard-averaging-flag). Optional: absent "
+        "means no averaging rule was read.",
     ),
     FieldDef(
         "roof_design_elements_min",
@@ -1768,10 +1933,18 @@ _F: tuple[FieldDef, ...] = (
         "faces the busier street, so the parking entrance goes on another "
         "side), a through lot keeping its own ruling. `any`: the code names no "
         "street (Portland, which routes to the alley first and is otherwise "
-        "silent; Gladstone; Wood Village; Tualatin, whose "
-        "36.400(b) sends only a double-frontage lot -- by 31 not a corner -- "
-        "to the lowest class; unincorporated Multnomah). Not read on a lot "
-        "with one street.",
+        "silent; Gladstone; Wood Village; unincorporated Multnomah). Tualatin "
+        "is `lowest_class` since 2026-11-30: 75.020(1) (Ord. 1451-25) sends "
+        "every lot that fronts more than one street to the lower class, and "
+        "its through lots read it too (`front_lot_line_through: shortest`). "
+        "Happy Valley and Milwaukie through lots (`owner`) read it per "
+        "reading since 2026-11-30: a front on the busier, or an unclassed, "
+        "end is held (THROUGH_ACCESS_BACK_STREET). Through lots whose code "
+        "leaves both ends a front (`both`, `both_unless_no_access`: Oregon "
+        "City, West Linn, Wilsonville, Portland, Fairview, unincorporated "
+        "Clackamas) read it on the drawn plan: a drive off the busier, or an "
+        "unclassed, end is held; ends of one class hold neither. Not read on "
+        "a lot with one street.",
         None,
         choices=("any", "side", "lowest_class"),
     ),
@@ -1863,6 +2036,22 @@ _F: tuple[FieldDef, ...] = (
         "the pod's four, on the ground the court needs. Charged as width "
         "along the row (`paper.court_across`): each stall's share, spread one "
         "stall deep. Optional: absent means no island is asked.",
+        False,
+    ),
+    FieldDef(
+        "parking_row_end_island_ft",
+        "length_ft",
+        "Least width of the planted island a code asks at EACH END of a "
+        "parking row, and one more for every 10 contiguous spaces past the "
+        "first ten. Beaverton Downtown Table 70.20.05.8.A S10: \"Landscape "
+        "islands shall be provided at a rate of one for every 10 contiguous "
+        "parking spaces and at the end of each parking row\", each \"a "
+        "minimum area of 70 square feet ... and a minimum width of 6 "
+        "feet\". Charged as length along the row (`paper.court_across`): "
+        "both ends, read as two islands (the stricter reading of \"the "
+        "end\"), at this width; standing one stall deep, an island of 6 ft "
+        "already passes 70 square feet. Optional: absent means no island is "
+        "asked.",
         False,
     ),
     FieldDef(
@@ -2021,6 +2210,25 @@ _F: tuple[FieldDef, ...] = (
         "reach it on any street fails; one between this and "
         "`building_frontage_min_pct` is held out of GREEN on the unheld "
         "street type, never failed on it. Absent, the two are one number.",
+        False,
+    ),
+    FieldDef(
+        "building_frontage_min_pct_by_street_type",
+        "street_table",
+        "The share `building_frontage_min_pct` asks of each street TYPE, where "
+        "the code prints it by type and stretch and a traced map types the "
+        "lot's streets: Beaverton Downtown Table 70.20.05.4.A S1 by Figure "
+        "70.15.15.1 (Hall and Watson between Canyon and Fourth 90, Commercial "
+        "90, Local 75, Canyon between Rose Biggi and East 70, other Major 50, "
+        "...). Held as a list of [row as the code prints it, percent]; each of "
+        "the lot's streets names its row "
+        "(`LotFacts.street_line_typology`, flats/geom/street_typology.py), and "
+        "the primary frontage is the street of the highest type (70.15.15.1.B). "
+        "Read only where every street of the lot was typed and its row is "
+        "listed: the primary owes its own row's share (RED where no pod and no "
+        "row of pods could fill it), every other street its own row's share "
+        "for GREEN (never RED). Anything unread keeps `building_frontage_min_pct` "
+        "and `_least` as the band.",
         False,
     ),
     FieldDef(
@@ -2244,13 +2452,22 @@ _F: tuple[FieldDef, ...] = (
         "lots); screened as `both`, the reading the city's own Rear Lot Line "
         "definition and Table 4.0131 note 2 give, with the guess flagged "
         "THROUGH-FRONT-GUESSED below the yellow line (Steph's page check of "
-        "2026-10-20, id 297: \"This would be a green flag\"). Unread (Tualatin, "
-        "Fairview's residential districts) is screened like "
+        "2026-10-20, id 297: \"This would be a green flag\"). `shortest`: the "
+        "code's Front Lot Line definition names it -- the shorter street line, "
+        "on equal lines the street of the lower functional class, on equal "
+        "classes the applicant's choice -- and the far line is the rear "
+        "(Tualatin 31.060); equal lines with an end unclassed read as unread, "
+        "and where the code sends the driveway to the lowest-class street a "
+        "reading whose rear street is the quieter, or unclassed, is held "
+        "(THROUGH_ACCESS_BACK_STREET, FOLLOWUPS 41); under `owner` the same "
+        "reading is held and the reading fronting the quieter street, where "
+        "one exists, is the one kept (Happy Valley, Milwaukie). Unread (Fairview's "
+        "residential districts) is screened like "
         "`both_unless_no_access`: the worst of both fronts and either end "
         "rear, since a rear setback larger than the front makes \"both "
         "fronts\" the lenient reading. Read by :mod:`flats.geom.corner`.",
         None,
-        choices=("both", "both_unless_no_access", "owner", "manager"),
+        choices=("both", "both_unless_no_access", "owner", "manager", "shortest"),
     ),
     FieldDef(
         "rear_lot_line_corner",
@@ -2536,6 +2753,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_local_ft",
         "row_to_centerline_neighborhood_route_ft",
         "row_to_centerline_collector_ft",
+        "row_to_centerline_neighborhood_collector_ft",
+        "row_to_centerline_major_collector_ft",
         "row_to_centerline_arterial_ft",
         "row_to_centerline_minor_arterial_ft",
         "row_to_centerline_major_arterial_ft",
@@ -2547,6 +2766,14 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",
+        # The arterial special setback behind the dedication line: one code
+        # states it (Wilsonville 4.177(.02)C.3, 55 ft from the centre line or
+        # 25 ft behind the planned right-of-way). A code silent about it owes
+        # only its zone yards behind the dedicated line. Added 2026-11-29 by
+        # the rel15 pack: pws-gw (5cc5b314) declared the two fields required,
+        # which counted every other zone in the corpus short of them.
+        "arterial_setback_from_centerline_ft",
+        "arterial_setback_from_row_ft",
         # Said only by a code that measures lot area before the road strip;
         # silence keeps the conservative reading (the strip off the lot).
         "min_lot_sqft_before_dedication",
@@ -2564,6 +2791,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "setback_side_larger_ft",
         # One city states a maximum side setback (Hillsboro SCR-MD, SCR-HD, SCR-DNC).
         "setback_side_max_ft",
+        # One zone states a maximum corner side yard (Oregon City MUC-2).
+        "setback_street_side_max_ft",
         "setback_front_max_ft",
         "setback_front_max_streets",
         "setback_front_max_facade_pct",
@@ -2601,8 +2830,18 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "front_porch_within_ft",
         # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
         "front_porch_min_sqft",
-        # A code whose "street" takes in an alley (Milwaukie 19.201) alone.
+        # Gresham's full-height townhouse offset (4.1252 S9, 4.1152 S10,
+        # 7.0512 S10), stated in three design districts and nowhere else.
+        "townhouse_offset_every_units",
+        # A code whose "street" takes in an alley (Milwaukie 19.201; Happy
+        # Valley, Wood Village, King City, Steph 2026-11-30) alone.
         "alley_read_as_street",
+        # Troutdale's single-house setbacks, a second screen only (8.120.B.1.a.ii).
+        "setback_front_doubt_ft",
+        "setback_rear_doubt_ft",
+        "min_frontage_doubt_ft",
+        # Wilsonville's front-yard averaging (4.182), a flag only.
+        "front_yard_averaging",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
         # 3): a handful of districts state them and most zones state none.
         "max_mass_footprint_sqft",
@@ -2671,6 +2910,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # the street frontage; most zones ask none.
         "building_frontage_min_pct",
         "building_frontage_min_pct_least",
+        "building_frontage_min_pct_by_street_type",
         "building_frontage_other_pct",
         "building_frontage_through_one",
         "building_frontage_less_drive",
@@ -2714,6 +2954,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_side_yard_allowed",
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",
+        "parking_row_end_island_ft",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

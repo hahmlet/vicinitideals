@@ -246,6 +246,14 @@ OPEN = {
     #   (16.23.010.txt#L162-L172), already quoted in RCMU's
     #   quadplex_allowed: false. A process, in a zone that is closed.
     "or/clackamas/happy-valley 16.23.010 -> 16.23.010D",
+    # 2026-11-29 (rel15 pack): hv-trace-232 stored Chapter 16.65, Master
+    # Planned Developments (16.65.master-plans.txt), so these two pointers now
+    # land in a held chapter nothing cites inside. Both send a planned mixed
+    # use area (RCMU, 16.23.010.txt#L176) or a 20-acre Mixed Commercial Center
+    # development (16.23.030.txt#L236) to a master plan: a discretionary path
+    # this screen does not take (the layer's old 16.65 crossref note).
+    "or/clackamas/happy-valley 16.23.010 -> 16.65",
+    "or/clackamas/happy-valley 16.23.030 -> 16.65",
     # - 50.04.003.10, Lake Oswego: the exceptions to minimum density. They lift
     #   a floor, so they can only admit (the old crossrefs ruling, narrows_only).
     #   The layer is switched off.

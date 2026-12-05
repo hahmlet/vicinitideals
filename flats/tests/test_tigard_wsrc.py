@@ -219,10 +219,13 @@ def test_mur_is_red_in_the_apartment_subdistrict_and_open_outside_it(
         .representative_point()
     )
     outside = _at(rules, policies, "MUR", wsrc_only)
-    # 2026-11-12 (rel7 release): ruling 2026-11-10-tigard-cornice-yellow makes a
-    # Tigard flat-roof GREEN YELLOW (cornice flag), so "open" now reads yellow.
-    assert outside.signed.colour is Colour.yellow
-    assert "CLOSER_LOOK_ROOF_CORNICE" in repr(outside.signed)
+    # 2026-12-01 (rel16 round 3): Steph's 2026-11-30-tigard-rowhouse-porch-red
+    # (rulings-1130b, f36dd60c4) sets the 48 sq ft rowhouse porch in MUR and
+    # MUC, so every lot here is RED on it. "Open" now means the area's refusal
+    # does not reach the lot: RED on the porch alone, never on the use. (Was
+    # YELLOW for the cornice flag, 2026-11-12.)
+    assert outside.signed.colour is Colour.red
+    assert {b.check for b in outside.signed.binds} == {"front_porch_sqft"}
 
 
 def test_muc_is_red_in_wsrc_and_open_outside_it(rules, policies) -> None:
@@ -231,10 +234,13 @@ def test_muc_is_red_in_wsrc_and_open_outside_it(rules, policies) -> None:
     assert "use" in {b.check for b in inside.signed.binds}
 
     outside = _screen(rules, policies, _row("MUC", *FAR))
-    # 2026-11-12 (rel7 release): ruling 2026-11-10-tigard-cornice-yellow makes a
-    # Tigard flat-roof GREEN YELLOW (cornice flag), so "open" now reads yellow.
-    assert outside.signed.colour is Colour.yellow
-    assert "CLOSER_LOOK_ROOF_CORNICE" in repr(outside.signed)
+    # 2026-12-01 (rel16 round 3): Steph's 2026-11-30-tigard-rowhouse-porch-red
+    # (rulings-1130b, f36dd60c4) sets the 48 sq ft rowhouse porch in MUR and
+    # MUC, so every lot here is RED on it. "Open" now means the area's refusal
+    # does not reach the lot: RED on the porch alone, never on the use. (Was
+    # YELLOW for the cornice flag, 2026-11-12.)
+    assert outside.signed.colour is Colour.red
+    assert {b.check for b in outside.signed.binds} == {"front_porch_sqft"}
 
 
 def test_a_large_bridgeport_lot_is_not_green(rules, policies) -> None:
@@ -251,6 +257,8 @@ def test_a_large_bridgeport_lot_is_not_green(rules, policies) -> None:
     assert got.signed.triage.value != "green"
     elsewhere = _screen(rules, policies, _row("MUC", FAR[0], FAR[1], width=w, depth=d))
     assert "min_density_du_per_acre" not in {c.check for c in elsewhere.signed.checks}
-    # 2026-11-12 (rel7 release): yellow for the cornice ruling, nothing else.
-    assert elsewhere.signed.triage.value == "yellow"
-    assert "CLOSER_LOOK_ROOF_CORNICE" in repr(elsewhere.signed)
+    # 2026-12-01 (rel16 round 3): RED on the rowhouse porch alone (Steph's
+    # 2026-11-30-tigard-rowhouse-porch-red, f36dd60c4); was yellow for the
+    # cornice ruling. The density floor is still Bridgeport's only.
+    assert elsewhere.signed.triage.value == "red"
+    assert {b.check for b in elsewhere.signed.binds} == {"front_porch_sqft"}

@@ -754,6 +754,28 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "airport_imaginary_surface_unmeasured",
+        "site_fact",
+        "The pod's roof would rise into an airport's imaginary surfaces, which "
+        "a city airport overlay forbids outright. Wood Village 410.070(A): "
+        "\"no structure shall penetrate into the Airport Imaginary Surfaces\" "
+        "of Troutdale Airport, the lowest of which over the city is the "
+        "horizontal plane 150 ft above the airport elevation (410.030(F)). "
+        "Ground in the Town Center stands within a few tens of feet of that "
+        "plane on the 10 m elevation model, so a two-storey roof can reach it. "
+        "Three things nothing here holds: the Port of Portland's Master Height "
+        "Restriction Map the overlay is drawn from (410.010), the runway's "
+        "class (which sets 5,000 or 10,000 ft arcs), and the airport elevation "
+        "the code names but does not print. Assumed unknown, which caps the "
+        "verdict.",
+        evidence=(
+            "the Port of Portland Master Height Restriction Map for Troutdale "
+            "Airport, or the runway ends, class and airport elevation, cut "
+            "against ground elevation plus the pod's height"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "established_residential_area",
         "site_fact",
         "The lot sits in an area platted before a stated date, and an existing "
@@ -1183,6 +1205,29 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "troutdale_airport_surface",
+        "site_fact",
+        "The pod would reach one of Troutdale Airport's imaginary surfaces "
+        "on this lot. TDC 4.114.A: \"no structure shall penetrate into the "
+        "airport imaginary surfaces as defined in Section 1.030\", and the "
+        "Airport Landing Field overlay takes in all the land beneath them "
+        "(4.110). Inside the arcs the horizontal surface is 150 ft above the "
+        "airport (188.9 ft), and beyond it the conical surface climbs 20:1, "
+        "so a two-storey building on Troutdale's hills reaches them. The "
+        "ground is traced from the FAA's runway ends and the USGS 3DEP "
+        "elevation model on the visual-runway reading of 1.030 (Steph's "
+        "ruling 2026-11-30: 14 CFR 77.3's meaning of a visual runway, as "
+        "the FAA's circling-only approach and the Port's B-II-Visual plan "
+        "show; the city's Airport Approach and Clear Zone Map is not held). "
+        "Nothing measures the pad's own elevation against the surface, so a "
+        "lot inside or cut by the line is held, never failed.",
+        evidence=(
+            "TDC 1.030 surfaces over the FAA runway and the 3DEP ground -- "
+            "held as Troutdale's drawn_areas airport_surface"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "hillsboro_downtown_plan_district",
         "site_fact",
         "The lot lies inside Hillsboro's Downtown Plan District, whose "
@@ -1223,6 +1268,36 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "sunnyside_village_resource_protection",
+        "site_fact",
+        "The lot lies inside a Resource Protection Area of the Sunnyside "
+        "Village Plan (Comprehensive Plan Map 10-SV-1, the successor of the "
+        "Map X-SV-1 that ZDO 1002.09 names). In the VR-4/5 and VR-5/7 "
+        "districts a dwelling there needs a Type I review and its buildings "
+        "and yards must fit a 5,000 sq ft disturbed area, which nothing here "
+        "measures, so a lot inside is held open. The county publishes no "
+        "layer; the areas are traced from the map's own vector drawing.",
+        evidence=(
+            "Map 10-SV-1's Resource Protection clipping paths, registered to "
+            "the county road centrelines -- held as the county's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "fuller_road_station_community",
+        "site_fact",
+        "The lot lies inside the Fuller Road Station Community of "
+        "unincorporated Clackamas County (ZDO 1005.09, Comprehensive Plan Map "
+        "10-CRC-1), whose local connecting streets are Figure 10-CRC-10's "
+        "Type D, an 82 ft right-of-way. The county publishes no layer; the "
+        "line is traced from the Station Area Boundary of ZDO Map 1005-1.",
+        evidence=(
+            "ZDO Map 1005-1 traced and registered to the county road "
+            "centrelines -- held as the county's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "gladstone_town_center",
         "site_fact",
         "The lot lies inside the Gladstone Town Center adopted by Ordinance "
@@ -1234,6 +1309,40 @@ _C: tuple[ConditionDef, ...] = (
         evidence=(
             "the Ordinance 1539 map traced and registered to the city zoning "
             "layer -- held as Gladstone's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "happy_valley_center_overlay",
+        "site_fact",
+        "The lot lies inside Happy Valley's Pleasant Valley Neighborhood "
+        "Center or Carver Riverfront Center overlay (HVMC 16.36, 16.37), "
+        "each drawn only on a code figure. Development there needs a master "
+        "plan (16.65: street, corridor, trail and park alignments, 20 percent "
+        "useable open space) or, in Carver under five acres, a showing of "
+        "compliance with those alignments, none of which is measured here. "
+        "Steph 2026-11-30: the answer only carries HAPPY-VALLEY-CENTER-PLAN, "
+        "below the yellow line, so no standard leans on it.",
+        evidence=(
+            "the city's PVNC layer and Figure 16.37.020-1 traced beside the "
+            "city's Carver layer -- held as Happy Valley's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "estacada_airport_overlay",
+        "site_fact",
+        "The lot lies in or within 25 ft of Valley View Airport's Airport "
+        "Safety and Compatibility overlay as Estacada's code defines it (EMC "
+        "16.54; 16.08.010: the direct impact area within 5,000 ft of the "
+        "runway, the runway protection zone, the approach and transitional "
+        "surfaces). Housing there is barred (runway protection zone, "
+        "transitional surface), capped at 1 to 4 units an acre (approach), "
+        "or limited by a rule the code does not state (direct impact area), "
+        "and no published map draws the surfaces.",
+        evidence=(
+            "the surfaces built from 16.08.010's definitions on the FAA's "
+            "Valley View runway polygon -- held as Estacada's drawn_areas"
         ),
         assume=None,
     ),
@@ -1388,6 +1497,30 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "washington_special_area_street",
+        "site_fact",
+        "The Washington County lot lies within 60 ft of the centreline of a "
+        "designated Special Area street on the county TSP's Special Area "
+        "Street Overlay: outside a Transit Oriented district a Neighborhood "
+        "Route, Commercial Street or Local Street (CDC 501-8.1 E); inside one "
+        "those or a Special Area Collector (501-8.2 H), or within 60 ft of a "
+        "Special Area street corridor. A 9 or 10 ft pedestrian/utility "
+        "easement is then recorded along that frontage, and yards are "
+        "measured from an easement for public travel (106-221), so the "
+        "street yards start an unknown distance inside the lot. Answered from "
+        "the county's TSP_Layers Special Area Streets layers, held as "
+        "Washington County's drawn_areas (FOLLOWUPS 222, 2026-11-30; inside "
+        "the TO districts since Steph's ruling of 2026-11-30, 'Trust the 2015 "
+        "map'); the lot is held YELLOW, never RED.",
+        evidence=(
+            "Washington County TSP_Layers MapServer layers 8 (Special Area "
+            "Streets) and 9 (Special Area Streets Corridors), fetched "
+            "2026-11-30 (drawn_areas washington_special_area_street and "
+            "washington_special_area_street_tod)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "washington_local_street_connectivity",
         "site_fact",
         "The lot lies on the Local Street Connectivity Lands of a Washington "
@@ -1477,6 +1610,41 @@ _C: tuple[ConditionDef, ...] = (
             "Community Plan (Washington County, November 2024 edition), traced "
             "2026-10-31; City of Hillsboro Comprehensive Plan Land Use "
             "(LandUseGallery_Prod MapServer layer 21), queried 2026-10-31"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "beaverton_downtown_connections_unmeasured",
+        "site_fact",
+        "The lot lies on a large block or the area determined at time of "
+        "development of Beaverton's Figure 70.20.05.3.1 Future Connections, "
+        "where streets or public paths are built and dedicated as the "
+        "figure draws them, within 25 ft of the mapped spot (Table "
+        "70.20.05.3.A S1, S2, S4, S5). Nothing measures where the path falls "
+        "on the lot, so the lot stays in review (coordinator call "
+        "2026-11-30). Assumed unknown: it decides the colour.",
+        evidence=(
+            "Figure 70.20.05.3.1 of the Beaverton Development Code (PDF page "
+            "562), traced 2026-11-30 on the base map the Active Frontage "
+            "trace registered -- held as Beaverton's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "beaverton_downtown_corner_enhancement",
+        "site_fact",
+        "Some of the lot lies within 100 ft of one of the eight Downtown "
+        "intersections Beaverton's Table 70.20.05.4.A S4 names (Canyon and "
+        "Watson, Canyon and Hall, Farmington and Watson or Hall on the south "
+        "side, Cedar Hills and Canyon, Millikan, Westgate/Dawson or Hall), "
+        "whose corner takes a 10 by 10 ft hardscaped area of 400 sq ft, open "
+        "space, or a building held 20 ft from the curb. Nothing places that "
+        "corner on the lot, so the lot stays in review (coordinator call "
+        "2026-11-30). Assumed unknown: it decides the colour.",
+        evidence=(
+            "The crossings of the named RLIS centrelines, checked against "
+            "Figure 70.20.05.4.2 (PDF page 569), traced 2026-11-30 -- held as "
+            "Beaverton's drawn_areas"
         ),
         assume=None,
     ),
@@ -1926,6 +2094,29 @@ _C: tuple[ConditionDef, ...] = (
         ),
         assume=None,
     ),
+    # FOLLOWUPS 232 (2026-11-29): MCC 39.4782(E) (LR) and 39.4910(F) (MR-4).
+    ConditionDef(
+        "multco_street_widening_unmeasured",
+        "site_fact",
+        "A street lot line of the lot abuts a road narrower than the width the "
+        "Multnomah County Transportation System Plan specifies for its "
+        "functional classification, so the county's urban yard grows by the "
+        "street widening (MCC 39.4782(E) in LR-5, LR-7 and LR-10; 39.4910(F) "
+        "in MR-4). The widths are the Design and Construction Manual's urban "
+        "cross sections (Tables 2.2.1-2.2.4, drawn in metres), read at their "
+        "maximum and held as row_to_centerline_*; the yard is measured from "
+        "where the widened street would end (flats/geom/dedication.py). "
+        "Answered False only where every public street line of the lot has a "
+        "measured right-of-way and a class on the county's map; a line with "
+        "neither, a city or state road the county map does not draw, or a "
+        "rural class leaves it unknown. Assumed unknown: it decides the colour.",
+        evidence=(
+            "every public street lot line's half-width off Metro's centrelines "
+            "and its class on the county's Road Functional Classification "
+            "(LandUsePlanning EPL_Layers 46, pipeline street_class_multco)"
+        ),
+        assume=None,
+    ),
     ConditionDef(
         "oregon_city_historic_overlay",
         "site_fact",
@@ -2266,15 +2457,20 @@ PARK_CONDITIONS: tuple[str, ...] = ("abuts_park",)
 #: inside a zone -- on a map nobody publishes as data, in a layer the city
 #: publishes apart from its zoning, or along a line the code names in words.
 DRAWN_CONDITIONS: tuple[str, ...] = (
+    "beaverton_downtown_connections_unmeasured",
+    "beaverton_downtown_corner_enhancement",
     "beaverton_significant_grove",
     "bethany_asc_1",
     "bethany_asc_1a",
     "bethany_asc_3",
     "clackamas_historic_landmark",
     "east_hillsboro_city_standards",
+    "estacada_airport_overlay",
     "fairview_outside_storefront_district",
+    "fuller_road_station_community",
     "gladstone_parking_exception_area",
     "gladstone_town_center",
+    "happy_valley_center_overlay",
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",
@@ -2305,12 +2501,15 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "rockwood_design_district",
     "sandy_bornstedt_village",
     "south_hillsboro_plan_district",
+    "sunnyside_village_resource_protection",
     "tigard_bridgeport_village",
+    "troutdale_airport_surface",
     "troutdale_cfec_parking_area",
     "troutdale_town_center",
     "washington_local_street_connectivity",
     "washington_plan_review",
     "washington_plan_rule_unmeasured",
+    "washington_special_area_street",
     "whvs_plan_district",
     "willamette_historic_district",
 )

@@ -637,6 +637,100 @@ DRIVE_AT_LINE_FT = 1.0
 #: setback line is inside it.
 BAND_TOL_FT = 0.5
 
+#: How near a lot line a piece of the drive's run to the street must lie to
+#: be on it, feet: the run is clipped by the lot itself, so its edge lies on
+#: the line to float dust.
+ON_LINE_TOL_FT = 0.1
+
+#: How much of the drive's run may meet another line than the street it
+#: crosses, feet: a rounded corner's buffer picks up a sliver of the next
+#: street at the shared vertex. More than this and the crossing is not one
+#: street's.
+STRAY_FT = 1.0
+
+#: How far the drive must keep off every other street line for its
+#: crossing to be read as one street's, feet: Beaverton counts "vehicle
+#: parking and circulation areas within 10 feet of a street lot line"
+#: against that line (BDC 60.05.15.6.C,
+#: ``or/washington/beaverton/60.05/60.05.15.txt#L129``), so a drive running
+#: alongside the other street within that strip is that street's too. Held
+#: everywhere: a drive hugging the other street is not plainly the crossed
+#: street's alone.
+OTHER_STREET_CLEAR_FT = 10.0
+
+
+def drive_street_crossed(
+    lot: BaseGeometry,
+    edges: LotEdges,
+    approach: BaseGeometry | None,
+    lane: BaseGeometry | None,
+) -> int | None:
+    """The street the drawn driveway crosses, as an index in
+    :func:`street_chains` order, or None where it crosses no one street
+    line that can be measured (FOLLOWUPS 100(a)).
+
+    ``approach`` is the drawn lane run on straight past its street end
+    (:attr:`flats.fit.draw.Drawing.approach`). Clipped by the lot, the piece
+    that joins the lane is the drive's run from the room to the lot's edge,
+    and where that run meets the lot's edge is where the drive leaves the
+    lot. It is one street's only where all of that meeting, but for a
+    corner's sliver (:data:`STRAY_FT`), lies on that one street's line, at
+    least as wide as the lane itself crosses it, and the drive keeps
+    :data:`OTHER_STREET_CLEAR_FT` off every other street line. A run that
+    meets a side lot line, an alley, two streets, or nothing, or a drive
+    alongside another street, is None: which street the drive takes stays
+    the question it was.
+    """
+    if approach is None or approach.is_empty or lane is None or lane.is_empty:
+        return None
+    chains = street_chains(edges)
+    if not chains:
+        return None
+    strip = approach.intersection(lot)
+    if strip.is_empty:
+        return None
+    lane_in = lane.intersection(lot)
+    if lane_in.is_empty:
+        return None
+    parts = [g for g in getattr(strip, "geoms", (strip,)) if g.area > 0 and g.intersects(lane_in)]
+    if len(parts) != 1:
+        return None
+    run = parts[0]
+    contact = run.boundary.intersection(lot.boundary.buffer(ON_LINE_TOL_FT))
+    total = contact.length
+    if total <= 0:
+        return None
+    on: list[float] = []
+    for chain in chains:
+        line = shapely.MultiLineString([((e.x1, e.y1), (e.x2, e.y2)) for e in chain])
+        on.append(contact.intersection(line.buffer(ON_LINE_TOL_FT)).length)
+    best = max(range(len(chains)), key=lambda i: on[i])
+    others = sum(v for i, v in enumerate(on) if i != best)
+    if others > STRAY_FT or total - on[best] > STRAY_FT:
+        return None
+    width = _lane_width(lane)
+    if width is None or on[best] < width - STRAY_FT:
+        return None
+    drive = run.union(lane_in)
+    for i, chain in enumerate(chains):
+        if i == best:
+            continue
+        line = shapely.MultiLineString([((e.x1, e.y1), (e.x2, e.y2)) for e in chain])
+        if drive.distance(line) < OTHER_STREET_CLEAR_FT - ON_LINE_TOL_FT:
+            return None
+    return best
+
+
+def _lane_width(lane: BaseGeometry) -> float | None:
+    """The lane's width, feet: the short side of the drawn rectangle."""
+    ring = shapely.minimum_rotated_rectangle(lane)
+    coords = list(getattr(getattr(ring, "exterior", None), "coords", ()))
+    if len(coords) < 4:
+        return None
+    a = math.dist(coords[0], coords[1])
+    b = math.dist(coords[1], coords[2])
+    return min(a, b)
+
 
 def building_runs(
     lot: BaseGeometry,
@@ -724,10 +818,14 @@ def building_runs_bounded(
 __all__ = [
     "BAND_TOL_FT",
     "DRIVE_AT_LINE_FT",
+    "ON_LINE_TOL_FT",
+    "OTHER_STREET_CLEAR_FT",
+    "STRAY_FT",
     "STEP_FT",
     "along",
     "building_runs",
     "building_runs_bounded",
+    "drive_street_crossed",
     "parking_share",
     "parking_share_bounded",
     "parking_share_pct",

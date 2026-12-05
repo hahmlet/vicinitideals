@@ -241,6 +241,46 @@ def test_a_reference_that_wrapped_across_a_column_is_not_a_heading() -> None:
     assert _numbers(_headings(wrapped, {"33"}, {"33.110"})) == {"33.110.250"}
 
 
+def test_a_reference_wrapped_after_a_code_abbreviation_is_read_and_not_a_heading() -> None:
+    """Multnomah's Gorge copies wrap "MCC" at the line end (mcc-linebreak, 2026-11-30).
+
+    The real lines of 38.openspace.txt (L46-L48, L272-L274). The number opens
+    the next line, and the reader took it for a heading the document prints:
+    38.0530 and 38.7345 read as held, six Gorge rulings went stale in the
+    rel16 pack, and the reference itself was never paired with its "MCC".
+    A heading under an all-capitals title must still count.
+    """
+    from flats.encode.crossrefs import _wrapped_refs
+
+    text = (
+        "(A) The following uses may be allowed on\n"
+        "lands designated GGO, pursuant to MCC\n"
+        "38.0530 (B) and upon findings that the NSA\n"
+        "\n"
+        "purpose of enhancing scenic, cultural, re c-\n"
+        "reation or natural resources, subject to MCC\n"
+        "38.7345. These projects may include vege-\n"
+        "\n"
+        "GORGE GENERAL OPEN SPACE GGO\n"
+        "38.2615 USES\n"
+    )
+
+    assert _numbers(_headings(text, {"38"})) == {"38.2615"}
+    # The file is named 38.openspace, which claims all of Chapter 38 (id "38"):
+    # a whole-title name does not make every wrapped 38.x one of its headings.
+    assert _numbers(_headings(text, {"38"}, {"38"})) == {"38.2615"}
+    # A two-group id still answers for its own sections across a wrap.
+    assert _numbers(_headings("subject to MCC\n38.2615 USES\n", {"38"}, {"38.2615"})) == {
+        "38.2615"
+    }
+    lines = text.splitlines()
+    assert list(_wrapped_refs(lines)) == [(2, "38.0530"), (6, "38.7345")]
+    # A state code wraps the line too, but its number is not a city reference.
+    assert list(_wrapped_refs(["pursuant to ORS", "197.307 and the"])) == []
+    # A zone code at a line end is not an abbreviation of a code.
+    assert _numbers(_headings("designated GGC\n38.3205 AREA AFFECTED\n", {"38"})) == {"38.3205"}
+
+
 def test_a_held_chapter_still_answers_for_its_own_sections() -> None:
     """The guard above must not cost a real heading.
 
@@ -351,7 +391,12 @@ def test_a_section_symbol_is_part_of_the_heading(
     # chapter's number stopped counting as a heading of 19.300 it listed as
     # what it is, unfetched. If it is ever fetched, replace it with whatever
     # else the ledger still lists rather than loosening the check.
-    assert "19.905" in refs
+    #
+    # 19.905 was fetched on 2026-11-30 (FOLLOWUPS 105 round 8). 19.903,
+    # Interpretations, stands in its place: 19.301.2, 19.302.2 and 19.304.2 name
+    # it in their pointer lists, and Chapter 19.900 is not held whole.
+    assert "19.905" not in refs
+    assert "19.903" in refs
 
 
 def test_only_the_section_symbol_earns_that(layers: dict[str, Layer]) -> None:
@@ -501,7 +546,8 @@ def test_a_reference_can_be_settled_by_reading_it(layers: dict[str, Layer]) -> N
     assert ruled["17.62.070"].mentions == 11
     assert ruled["17.62.070"].binding == 10
     assert "mobile home park" in ruled["17.62.070"].ruling
-    assert "17.14.040.txt#L11" in ruled["17.62.070"].ruling
+    # Re-cited 2026-11-29 (FOLLOWUPS 218, eCode360 print); the old line was a slip.
+    assert "17.14/17.14.040.txt#L19-L21" in ruled["17.62.070"].ruling
 
 
 def test_a_ruled_reference_stops_leading_the_queue(layers: dict[str, Layer]) -> None:
@@ -675,8 +721,13 @@ def test_the_fields_are_carried_into_the_ledger(
     row = next(r for r in back if r["ref"] == "10.0420")
     # min_frontage_line joined 2026-11-10 (corner-min-frontage, FOLLOWUPS 175:
     # which line the frontage minimum is measured on; rel7 assembly).
-    assert row["fields"] == "quadplex_allowed min_frontage_ft min_frontage_line min_lot_width_ft"
-    assert row["slack_fields"] == "min_frontage_ft min_lot_width_ft"
+    # townhouse_offset_every_units joined 2026-11-30 (cards-mult, Gresham townhouse offset;
+    # rel16 pack round 2): a quote of the new field sits near a 10.0420 mention.
+    assert row["fields"] == (
+        "quadplex_allowed min_frontage_ft min_frontage_line min_lot_width_ft"
+        " townhouse_offset_every_units"
+    )
+    assert row["slack_fields"] == "min_frontage_ft min_lot_width_ft townhouse_offset_every_units"
     assert row["outcome"] == "other_building"
 
 
@@ -797,6 +848,27 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 48.025(B)(6)(a) applies to curb cuts: a plan, numbered by table,
         # not a codified chapter (drive-spacing, FOLLOWUPS 178, 2026-11-13).
         "or/clackamas/west-linn/tsp.access-spacing.txt",
+        # West Linn's Public Works Technical Notes, the approach widths the
+        # Public Works Standards mentions answer to: a public works handout
+        # numbered by note, not a codified chapter (FOLLOWUPS 105 round 6, 2026-11-29).
+        "or/clackamas/west-linn/pwds.technical-notes.txt",
+        # Estacada's 2024 TSP functional classification (Ord. 2023-007), the
+        # street classes EMC 16.116.010 spaces driveways by: a plan, numbered
+        # by figure, not a codified chapter (estacada-tsp, 2026-11-29).
+        "or/clackamas/estacada/tsp.functional-class.txt",
+        # PBOT administrative rule TRN-10.40, the driveway rule PCC 17.28.110.G
+        # names: a bureau's rule, numbered by its own letters, not a codified
+        # chapter (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).
+        "or/multnomah/portland/trn-10.40.txt",
+        # The TSP's traffic classification descriptions (Chapter 3), a plan's
+        # chapter, not a code's: the Local Service default class it states
+        # (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).
+        "or/multnomah/portland/tsp-traffic-classifications.txt",
+        # Happy Valley's March 2023 TSP functional classification, the street
+        # classes 16.44.120.B.4.b.iv's lowest-class access reads: a plan,
+        # numbered by figure, not a codified chapter (yg-drive-street,
+        # FOLLOWUPS 100(b), 2026-11-29).
+        "or/clackamas/happy-valley/tsp.functional-class.txt",
         # The same TSP's roadway cross sections, Exhibits 6-9, and Milwaukie's
         # Public Works Standards Section 5, which MMC 19.708.2 hands every
         # street's cross section to: a plan and a design manual, numbered by
@@ -804,6 +876,52 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 222, 2026-11-28).
         "or/clackamas/west-linn/tsp.cross-sections.txt",
         "or/clackamas/milwaukie/pws.5-transportation.txt",
+        # The county Roadway Standards' typical sections C110, C130 and C140,
+        # which Table 2-3 sizes a half-street dedication by: engineering
+        # drawings with a sheet number and no chapter, like P100 and P200
+        # (clack-dedicate-229, FOLLOWUPS 229, 2026-11-29).
+        "or/clackamas/_unincorporated/roadway.c110.txt",
+        "or/clackamas/_unincorporated/roadway.c130.txt",
+        "or/clackamas/_unincorporated/roadway.c140.txt",
+        # The rest of that Section 5 (5.0040-5.0093: curb return radius,
+        # sidewalk widths, accessways, street trees), stored the same way
+        # (mil-wl-read, 2026-11-29).
+        "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt",
+        # The whole Public Works Standards of Gresham (July 2026) and
+        # Wilsonville (2017), and Gresham's Development Code Appendix 5.000,
+        # stored by lane pws-gw (2026-11-29): two design manuals numbered by
+        # their own chapters and an appendix whose sections read A5.xxx, none
+        # a codified chapter of the development code.
+        "or/multnomah/gresham/pws.txt",
+        "or/clackamas/wilsonville/pws.txt",
+        "or/multnomah/gresham/a5.000.public-facilities.txt",
+        # Wilsonville's 2013 TSP as amended through Ord. 877 (2023), which
+        # WC 4.177(.02)B and C.1 send the right-of-way widths to (lane
+        # pws-gw, 2026-11-29): a plan numbered by chapter and figure, not a
+        # codified chapter.
+        "or/clackamas/wilsonville/tsp.txt",
+        # The Multnomah County Design and Construction Manual's typical street
+        # cross sections, which the street-widening yard is sized by
+        # (mult-docs-232, dd46a967; set in the rel15 pack 2026-11-29): drawn
+        # sheets numbered by figure, not a codified chapter.
+        "or/multnomah/_unincorporated/dcm.cross-sections.txt",
+        # Clean Water Services Design and Construction Standards, Chapters 1 and 3
+        # (cws-buffers, c5546db1; set in the rel16 pack 2026-11-30): a district's
+        # resolution and order numbered by its own chapters, not a city's code.
+        "or/cws.dc-standards.ch1.txt",
+        "or/cws.dc-standards.ch3.txt",
+        # The evidence for Troutdale's visual-runway ruling (rulings.yaml
+        # 2026-11-30-troutdale-ttd-visual-runway; FOLLOWUPS 232): two
+        # sections of a federal regulation (14 CFR 77.3, 77.19), the FAA's
+        # chart list for TTD, and the Port's 2016 master plan report -- none a
+        # codified chapter of the Troutdale code. Metro Code 3.08, which ZDO
+        # 1007 points to, is a chapter of another government's code, claiming
+        # no section of the county's (credit-ttd-pac, 2026-11-30).
+        "or/multnomah/troutdale/faa/14cfr.77.3.txt",
+        "or/multnomah/troutdale/faa/14cfr.77.19.txt",
+        "or/multnomah/troutdale/faa/dtpp.TTD.2612.txt",
+        "or/multnomah/troutdale/port/ttd-pac-report.txt",
+        "or/metro/metro-code.3.08.txt",
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).
@@ -948,7 +1066,9 @@ def test_a_standard_can_be_answered_with_money(layers: dict[str, Layer]) -> None
         if row.outcome == "fee_in_lieu"
     ]
     assert paid, "nothing in the corpus is ruled fee_in_lieu"
-    assert {ref for _, ref in paid} == {"11", "11.50", "102.8", "507.5.1"}
+    # 13.32, Milwaukie's Fee in Lieu of Construction, which 19.700 lets pay
+    # for the frontage improvements (mil-wl-read, 2026-11-29).
+    assert {ref for _, ref in paid} == {"11", "11.50", "102.8", "507.5.1", "13.32"}
     # One layer, and which one is the point. Portland was ruled here first and
     # the ruling went stale the same hour, because reading a chapter means
     # fetching it and a fetched chapter no longer dangles. That reading lives in
@@ -964,7 +1084,9 @@ def test_a_standard_can_be_answered_with_money(layers: dict[str, Layer]) -> None
     # The fire code's water supply (FOLLOWUPS 28, 2026-10-01): an on-site
     # hydrant, or a tank where no hydrant system exists, is built and paid
     # for -- a cost, not ground -- and the state layer holds the guide.
-    assert {lid for lid, ref in paid if not ref.startswith("11")} == {"or"}
+    assert {lid for lid, ref in paid if not ref.startswith("11") and ref != "13.32"} == {"or"}
+    # Milwaukie's fee in lieu of frontage construction (mil-wl-read, 2026-11-29).
+    assert {lid for lid, ref in paid if ref == "13.32"} == {"or/clackamas/milwaukie"}
 
 
 def test_a_parking_table_cell_is_not_a_section_number() -> None:

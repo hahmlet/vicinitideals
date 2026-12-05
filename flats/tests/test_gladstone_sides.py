@@ -54,7 +54,7 @@ PROV = Provenance(
     cite="GMC 17.12.050",
     url="https://www.codepublishing.com/OR/Gladstone/html/Gladstone17/Gladstone1712.html",
     retrieved="2026-08-20",
-    quote=f"{GLADSTONE}/17.12.r-5.txt#L171-L173",
+    quote=f"{GLADSTONE}/17.12.r-5.txt#L267-L269",  # eCode360 print since 2026-11-29 (FOLLOWUPS 218)
 )
 
 
@@ -110,7 +110,8 @@ def test_the_row_it_was_reading_before_is_still_on_the_page(
     housing type. The encoding is a choice about how to be wrong safely, not a
     transcription anybody got right.
     """
-    assert store.quote(f"{GLADSTONE}/17.10.r-7.2.txt#L189-L190").split() == [
+    # eCode360 print since 2026-11-29 (FOLLOWUPS 218).
+    assert store.quote(f"{GLADSTONE}/17.10.r-7.2.txt#L277-L278").split() == [
         "Interior",
         "side",
         "setback",
@@ -179,7 +180,7 @@ def test_the_smaller_of_the_two_townhouse_figures_does_not_govern(
 ) -> None:
     """5,000 is printed first and 1,500-per-dwelling below it, and a file that
     took the 5,000 would pass a 5,000 sq ft lot the code refuses."""
-    cited = store.quote(f"{GLADSTONE}/17.12.r-5.txt#L171-L173")
+    cited = store.quote(f"{GLADSTONE}/17.12.r-5.txt#L267-L269")  # eCode360 since 2026-11-29
 
     assert "5,000 sf" in cited
     assert "average minimum lot area for a townhouse dwelling shall be 1,500 sf" in cited

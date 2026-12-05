@@ -16,6 +16,106 @@ ingest:
   geoid: null
   juris_city_codes:
   - BEAVERTON
+readings:
+  "bdc.60.10.floodplain.txt#60.10.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
+      written in words). L156 (not the pod): definition text (flood, telecom support structures).
+    fingerprint: 31049f723338d261
+
+  "60.05.25.txt#60.05.25":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L15, L248 (not the pod): Compact Detached
+      open space. L22-L201 (not the pod): subsection 3 serves 8+ units, non-residential or mixed
+      use (#L18); the pod takes 2.A, held at 15 percent. L128-L133: plant specs. L261-L398, L564:
+      walls, fences, other-use buffers and planting; middle housing reads N/A (crossref
+      60.05.25.13). L588-L589 (held): Cooper Mountain share within held open_space_min_pct 15.
+      L592-L616: method lines, CM-CS plaza. New word-number lines L251, L253, L277 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: 6250a2ddc25df026
+  "60.05.30.txt#60.05.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. All older lines are lighting: L16-L23 and
+      L203-L228 luminaire pole and wall heights; L46-L48 cutoff rules; L66-L73 public recreation
+      and Cooper Mountain park lighting; L88-L93 trail lighting; L105-L123 Natural Area
+      foot-candles and fixture heights. None sets a dimension, siting or parking standard for the
+      building. New word-number lines L94 as triaged in missed_reading_2026_11_30.
+    fingerprint: c8e0c05ca9c8d938
+  "60.05.60.txt#60.05.60":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L327 (missed): 25 ft Cooper Mountain
+      Nature Park buffer, yaml NOT ENCODED, boundary unmeasured. Held: L308 (CM-RM tract
+      qualifier), L382 and L852 (50 percent frontage), L398 and L876 (3/6 ft driveway, ruling
+      2026-11-28), L421-L424 (32 ft approaches), L640-L644 (S4 bands), L777 (CM-RM 15). Not
+      binding: small-scale commercial L66-L158, L592-L609; windows L97-L108, L617-L627; trees with
+      fee-in-lieu L179-L234, L670-L720; buffer planting, grading, lighting, waste, screening,
+      loosenings; cottage clusters L1019-L1499. New word-number lines L457, L460, L912 as triaged
+      in missed_reading_2026_11_30.
+    fingerprint: 95749771ef2b2569
+  "60.30.10.txt#60.30.10":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L203: maximum parking for small-scale
+      commercial uses. L267, L306, L335: commercial and places-of-assembly table rows. L416-L417:
+      compact spaces for non-residential uses only; residential spaces are standard size (#L414).
+      None reaches the pod. New word-number lines L424 as triaged in missed_reading_2026_11_30.
+    fingerprint: ae59aa73a4d5b8d6
+  "60.55.25.txt#60.55.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L76: pedestrian connections within 200
+      feet of a Major Transit Stop reach commercial and institution buildings only (#L75), not the
+      pod. New word-number lines L66 as triaged in missed_reading_2026_11_30.
+    fingerprint: 1b17fc219a168297
+  "70.20.05.txt#70.20.05":
+    queue: missed
+    outcome: encode
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. Missed: L60-L63 14 ft multi-use path in 20
+      ft right of way on mapped Future Connections; L190 10x10 ft corner hardscape at eight named
+      intersections; L561 (now held for the court) the S9 10 ft buffer, encoded by cards-wash as
+      parking_lot_line_buffer_ft 5 (S5.c) and 10 beside a residential zone; the drive lane in it
+      is not modelled; L588 70 sq ft, 6 ft island at each parking row end. Not binding: L75-L76
+      path detail, L133-L137 loosenings, L168 multi-building, L221-L243 setback treatment,
+      L274-L352 encroachments, fences, walkways, paving, L414-L476 screening and 1 acre sites,
+      L497-L602 planting specs. New word-number lines L595 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: b97416dc681487ef
+  "70.20.10.txt#70.20.10":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L257-L269 (now held): S5.b and S6
+      residential glazing, 25 percent on street-visible facades and 20 on all others, encoded by
+      cards-wash as facade_glass_other_pct 25 in RC-BC, RC-OT, RC-MU and RC-DT (the shared-line
+      exemption is not modelled, the conservative side). L50-L243 (thresholds never reached): 200
+      ft facades, 30 ft buildings, step-downs above 45 ft, S10 transition. L260-L385, L439-L482,
+      L612-L743, L787-L808: non-residential, design menus, frontage options, roofs, structured
+      parking, materials, historic facades. L516-L600: 12+ units, PAOS, community room. New
+      word-number lines L412-L457 as triaged in missed_reading_2026_11_30.
+    fingerprint: 061395447bff57e6
+  "bdc.90.definitions.txt#":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. All older lines are definitions: arcade
+      and canopy clearance (L139, L382), transit-stop distance (L162), cutoff luminaire (L581),
+      DBH and root zone (L658, L2246), cottage cluster and townhouse (L755, L804), floor area
+      exclusions (L1064-L1066), grade and grade plane (L1129, L1138), corner lot (L1414), Parks
+      Overlay developable-area slope deductions for alternative park locations (L1815-L1816,
+      20.22.45.3.C), wireless modifications (L2527-L2544). None is a standard. New word-number
+      lines L243, L2529 as triaged in missed_reading_2026_11_30.
+    fingerprint: 872cd06481069650
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
@@ -291,6 +391,25 @@ crossrefs:
     note: >-
       Title 47 of the Code of Federal Regulations, cited for amateur radio operators' antennas. Not
       the pod.
+  # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
+  # rows left beside a field the screen uses.
+  "70.15.15.1":
+    outcome: read
+    note: >-
+      Figure 70.15.15.1 Street Typology Diagram (70.15/70.15.15.txt#L8;
+      70.20/70.20.05.txt#L110-L111, L146-L147), traced 2026-11-29 onto the RLIS centrelines
+      (areas/or/washington/beaverton/street-typology.geojson, drawn; flats/geom/street_typology.py).
+      Each Downtown street's type and S1 row feed building_frontage_min_pct_by_street_type, and the
+      type orders the primary frontage (70.15.15.txt#L12-L18). A street the figure leaves undrawn
+      keeps the 90/50 band (held out of GREEN): 70.15.15's only catch-all is for new streets and
+      leaves them to the Director (#L6). Driveway S3 (70.20.05.txt#L376-L385) and S5.a's primary
+      frontage are not read off it.
+  "60.61.30":
+    outcome: design
+    note: >-
+      The Technical Specifications for Tree Preservation and Planting, the planting standard for one
+      of the ways Cooper Mountain S8 open space may be provided (60.05/60.05.60.txt#L305). How the
+      tract is planted, not how much ground it takes; the 15 percent is encoded.
 code:
 - id: "bdc.30.15.nonconforming-lots"
   url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -762,6 +881,15 @@ defaults:
     url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/beaverton/bdc.90.definitions.txt#L1420-L1422"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30): "for through lots,
+  # each street has a front lot line" (L1424), and again under Through Lot
+  # (L2618-L2619). Both ends are fronts.
+  front_lot_line_through:
+    value: both
+    cite: Beaverton BDC Chapter 90, Lot Line, Front and Through Lot (in the case of a through lot, each street has a front lot line)
+    url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+    retrieved: '2026-11-30'
+    quote: "or/washington/beaverton/bdc.90.definitions.txt#L1421,L1424,L2618-L2619"
 
 # THE LAYER-WIDE REFUSALS, one per standard, read 2026-09-29. Each applies
 # in every zone below unless the zone says otherwise.
@@ -839,6 +967,12 @@ defaults:
 # (bdc.90.definitions.txt#L44-L46); the vegetated corridors behind them are
 # Clean Water Services' Design and Construction Standards, not the BDC.
 # Overlay work.
+# Since 2026-11-30 (cws-buffers) the CWS text is stored (or/cws.dc-standards.ch3.txt,
+# the Internet Archive's copy; ch1 for the definitions): a Sensitive Area is any wetland,
+# stream, spring, lake or pond, mapped or not (ch1 #L669-L689), a site assessment is
+# needed for one within 200 ft (ch3 #L200-L202), and Table 3-1 runs the corridor to
+# 200 ft beside steep ground (#L253-L284). A lot within 200 ft of a stream on the
+# federal map or a wetland on either inventory is flagged (quadfit cws_offmap_*).
 #
 # THE ANNEXATION CONDITION (UPAA §V.D). "When partially completed
 # developments ... are annexed to the CITY after receiving development
@@ -3215,12 +3349,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.30
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (RC-E 0.30); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3412,12 +3551,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.50
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (TC-MU 0.50); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3609,12 +3753,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.30
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (TC-HDR 0.30); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -3815,12 +3964,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.40
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-MU 0.40); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -4022,12 +4176,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.40
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-HDR 0.40); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -4227,12 +4386,17 @@ zones:
       # stand. Row B.2's lower figure needs a PUD or Design Review Build-Out
       # Concept Plan, an application the pod does not make, so B.1 is held.
       #
-      # A DOUBT, held: 20.25.10.1.C and .4 send "Multiple Use Developments with
-      # single-use residential buildings" to "minimum residential densities and
-      # non-residential minimum FARs ... as follows", and what follows is
-      # Figure 20.25.10.A, an image not stored. It may spare a residential-only
-      # building the FAR floor (row A.1 is the "Minimum for residential only
-      # project" density). Unread, so the floor is held (the conservative side).
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): 20.25.10.1.C
+      # and .4 (and Figure 20.25.10.A, an image not stored) govern "Multiple
+      # Use Developments with single-use residential buildings". A Multiple
+      # Use Development is "a building or groups of buildings ... which include
+      # a mixture of two or more of the following uses: residential, office,
+      # retail ..." (bdc.90.definitions.txt#L1611-L1613); the pod on its lot is
+      # one use, so that method does not reach it. Row A.1's "Minimum for
+      # residential only project" sets a density and says nothing of FAR, and
+      # nothing in 20.20.15 or 20.25.10 spares a residential-only project row
+      # B.1; with no express exception the printed floor governs
+      # (rulings.yaml 2026-09-29-stated-number-governs). Held.
       value: 0.60
       cite: "Beaverton BDC Table 20.20.15, B.1 Floor Area Ratio (FAR) - Minimum (SC-S 0.60); note 3 and 20.25.10.1.A"
       quote: "or/washington/beaverton/20.20/20.20.15.txt#L13-L15,L20-L22,L105"
@@ -4311,6 +4475,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.1.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L23,L25-L33"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 12
       cite: "Beaverton BDC Table 70.15.10.1.B, Front setback with ground floor residential units (maximum)"
@@ -4344,6 +4514,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.1.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L23,L25-L32,L36"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4355,6 +4531,51 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.1.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L239-L247,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4374,13 +4595,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4391,6 +4612,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4490,6 +4733,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.2.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L80,L82-L83"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 16
       cite: "Beaverton BDC Table 70.15.10.2.B, Front setback with ground floor residential units (maximum)"
@@ -4517,6 +4766,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.2.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L80,L82,L86"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4528,6 +4783,51 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.2.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L307-L308,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4547,13 +4847,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4564,6 +4864,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4660,6 +4982,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.3.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L133,L135-L136"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 16
       cite: "Beaverton BDC Table 70.15.10.3.B, Front setback with ground floor residential units (maximum)"
@@ -4689,6 +5017,12 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.15.10.3.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L133,L135,L139"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4700,6 +5034,51 @@ zones:
       value: 6
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.3.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L372-L373,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4719,13 +5098,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4736,6 +5115,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -4847,6 +5248,12 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.15.10.4.B, Front setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L183,L185-L186"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots the Future Connections blocks reach.
+        fact: beaverton_downtown_connections_unmeasured
+        cite: "Beaverton BDC Table 70.20.05.3.A S1-S5 (streets or public paths built and dedicated as Figure 70.20.05.3.1 Future Connections draws them, within 25 feet of the mapped location) -- held only on the lots the figure's large blocks and area determined at development cover (drawn_areas beaverton_downtown_connections_unmeasured)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L62-L63"
     setback_front_max_ft:
       value: 20
       cite: "Beaverton BDC Table 70.15.10.4.B, Front setback with ground floor residential units (maximum)"
@@ -4873,6 +5280,12 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.15.10.4.B, Street facing side or rear setback with ground floor residential units (minimum)"
       quote: "or/washington/beaverton/70.15/70.15.10.txt#L183,L185,L189"
+      qualified_by:
+        # Coordinator call 2026-11-30 (rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-yellow):
+        # held only on the lots within 100 ft of an S4 crossing.
+        fact: beaverton_downtown_corner_enhancement
+        cite: "Beaverton BDC Table 70.20.05.4.A S4 (at the eight named intersections a 10 by 10 foot hardscaped corner of 400 square feet, open space, or a 20 foot building-to-curb distance) -- held only on the lots within 100 ft of the crossing (drawn_areas beaverton_downtown_corner_enhancement)"
+        quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
     parking_front_prohibited:
       value: true
       cite: "Beaverton BDC Table 70.20.05.7.A S5.a, surface parking not along the primary frontage between the building facade and the street"
@@ -4884,6 +5297,51 @@ zones:
       value: 10
       cite: "Beaverton BDC Table 70.20.05.7.A S5.b-c, surface parking outside the front minimum setback and 5 feet from all property lines; front minimum setback from Table 70.15.10.4.B"
       quote: "or/washington/beaverton/bdc.70.downtown.txt#L432-L433,L1431,L1437-L1444"
+    parking_lot_line_buffer_ft:
+      # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). S5.c keeps surface
+      # parking 5 ft off every property line; parking_street_setback_ft above
+      # carries it only on the street lines. S9 adds a 10 ft landscape-only
+      # buffer along a line shared with residentially zoned property outside
+      # the Regional Center (abuts_residential_zone's true side is exactly the
+      # six 10.25 Residential Districts, none of them RC). S5.d exempts alley
+      # frontages; an alley line is held to the strip anyway (conservative).
+      # S9 keeps the whole 10 ft strip landscaping only. The building and the
+      # drive lane stay out of it already: abutting a residential zone the side
+      # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
+      # side yard here (parking_side_yard_allowed unset), so only the court
+      # needed this figure (cards-wash, coordinator call 2026-11-30).
+      value: 5
+      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Beaverton BDC Table 70.20.05.8.A S9, a 10 foot landscape buffer from a property line shared with residentially zoned property outside the Regional Center; only landscaping in the buffer"
+          quote: "or/washington/beaverton/70.20/70.20.05.txt#L561-L563"
+    facade_glass_other_pct:
+      # cards-wash (2026-11-30). Table 70.20.10.4.A S5.b.I: a residential
+      # facade visible from a public street or primary internal drive glazes
+      # 25 percent of its ground floor and of its whole area; S6 every other
+      # facade 20 percent. Every wall read as seen (the stricter figure, as
+      # CM-HDR), so each stands where the building code allows windows
+      # (wall_opening_min_ft). Both rows exempt "facades built at shared
+      # property lines"; the wall-opening check does not model that, so an end
+      # wall on a 0 ft side line is held 3 ft off it (conservative).
+      value: 25
+      cite: "Beaverton BDC Table 70.20.10.4.A S5.b.I, residential uses: a minimum of 25% of the ground floor facade and 25% of the total facade glazed on facades visible from a public street or primary internal drive (S6: 20% on all other facades)"
+      quote: "or/washington/beaverton/70.20/70.20.10.txt#L257-L258,L262-L263,L268-L269"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    parking_row_end_island_ft:
+      # Table 70.20.05.8.A S10 (cards-wash, coordinator call 2026-11-30): surface
+      # parking takes a planted island "at the end of each parking row" and one
+      # for every 10 contiguous spaces, each at least 70 sq ft and 6 ft wide.
+      # Read as an island at both ends of the court's row (the stricter reading)
+      # and charged as length along it; 6 ft one stall deep passes 70 sq ft.
+      value: 6
+      cite: "Beaverton BDC Table 70.20.05.8.A S10.a-b, surface parking landscape islands at the end of each parking row and one per 10 contiguous spaces, minimum 70 square feet and 6 feet wide"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L586-L588"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     open_space_min_sqft:
       per_dwelling: 48
       cite: "Beaverton BDC Table 70.20.10.7.A S2, residential-only buildings 48 square feet of Usable Open Space per unit"
@@ -4903,13 +5361,13 @@ zones:
     building_frontage_min_pct:
       # Table 70.20.05.4.A S1: buildings occupy a share of the site frontage
       # between the minimum and the maximum setback, set by street type
-      # (Figure 70.15.15.1, not held): Commercial Streets and Hall/Watson
+      # (Figure 70.15.15.1, traced: _by_street_type): Commercial Streets and Hall/Watson
       # between Canyon and Fourth 90; the other Loop segments, Fourth and
       # Fifth, Millikan and Local Streets 75; Canyon and Farmington Major
       # segments 70; Cedar Hills 60, other Connectors 60; other Major 50.
       # The highest is held here and the lowest in _least: below 50 the pod
-      # fails on any street, between them the street type decides (held out
-      # of GREEN). Accessory and non-habitable structures do not count; the
+      # fails on any street, between them the street type decides -- read off
+      # _by_street_type where every street is traced, else held out of GREEN. Accessory and non-habitable structures do not count; the
       # pod is neither. S1.f's recesses and public open space may count
       # toward it; not measured, so not counted (the stricter share).
       value: 90
@@ -4920,6 +5378,28 @@ zones:
       value: 50
       cite: "Beaverton BDC Table 70.20.05.4.A S1.c.IV, all other Major Street frontages, 50 percent (the lowest street type)"
       quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L112,L122-L126"
+      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+    building_frontage_min_pct_by_street_type:
+      # Table 70.20.05.4.A S1 row by row. Figure 70.15.15.1 is traced
+      # (street-typology.geojson, flats/geom/street_typology.py, 2026-11-29)
+      # and names each street's row; the primary frontage is the street of
+      # the highest type (70.15.15.1.B: Loop, Commercial, Connector, Major,
+      # Local). A street the figure leaves undrawn keeps the 90/50 band above.
+      value:
+        - ["Loop Streets: Hall and Watson North of Canyon", 75]
+        - ["Loop Streets: Hall and Watson between Canyon and Fourth Street", 90]
+        - ["Loop Streets: Hall and Watson south of Fourth Street", 75]
+        - ["Loop Streets: Fourth Street and Fifth Streets", 75]
+        - ["Commercial Streets", 90]
+        - ["Major streets: Canyon between Rose Biggi and East", 70]
+        - ["Major streets: Farmington between Main and Tucker", 70]
+        - ["Major streets: Cedar Hills between Beaverton Creek and Millikan", 60]
+        - ["Major streets: All other Major Street frontages", 50]
+        - ["Connector Streets: Millikan between Cedar Hills and East", 75]
+        - ["Connector Streets: All other Connector Street frontages", 60]
+        - ["Local Streets", 75]
+      cite: "Beaverton BDC Table 70.20.05.4.A S1.a-e, minimum building frontage along streets by street typology as identified in Figure 70.15.15.1, row by row"
+      quote: "or/washington/beaverton/70.20/70.20.05.txt#L109-L130"
       via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
     building_frontage_other_pct:
       # S2: the full share on the primary frontage; ONE non-primary frontage
@@ -5110,6 +5590,63 @@ zone_rulings:
       ruled here. Second, whether the county's zoning map still shows a
       district on a lot after annexation was not checked; if it does not,
       the pocket resolves to nothing. Both are in the handoff.
+      Checked 2026-11-30 (FOLLOWUPS 8(b)): it does not. The county's land use
+      district layer (LUD) covers none of the 55 WAcnty lots by more than 5% on the
+      2026-11-10 snapshot -- annexed land drops off it. Metro's regional
+      zoning fabric still carries the county district on 33 of them, in
+      polygons whose CITY is "Beaverton" and whose ZONE is a county code
+      (TO: BUS, TO: RC, TO: R24-40, INST, AF-20), which is what 10.40.1 says
+      the lot keeps; those are read below, lot by lot, where one covers at
+      least half the lot. Not read: R5-GC (one lot, 9141 SW Canyon Rd), a
+      code no county district is spelled as, and the 22 lots no map covers
+      by half;
+      they stay pockets. R5-GC checked again 2026-11-30 (pockets-measure):
+      Metro's polygon (CITY Beaverton, ZONE_CLASS CG, ZONEGEN_CL COM, 293,189
+      sq ft) is the lot itself; the county's LUD layer holds no code with
+      "GC" in it but GC (CDC 314), no stored CDC section or community plan
+      spells "R5-GC" or an R-5/GC pairing, Beaverton has no R5, and the
+      city's own map prints WAcnty (comment "IN CL ROW OR GAP"). Which
+      district it carries is not read; it stays a pocket. The first doubt does not reach the use: 10.40.1
+      supersedes only Chapters 30-80, and the land-use lists are the county's.
+    lots_read: >-
+      Metro RLIS zoning (rlis_zoning_metro, ZONE field, snapshot 2026-11-10),
+      polygons with CITY "Beaverton"; the code covering the largest share of
+      the lot, kept only at 50% or more (0.92 to 1.0 on every lot below).
+      Metro prints the transit-oriented districts with a space after the
+      colon ("TO: BUS"); the county and this corpus spell them "TO:BUS".
+    lots:
+      "1S102CC00300": "TO:BUS"
+      "1S103BA00100": "TO:BUS"
+      "1S103BA00200": "TO:BUS"
+      "1S103BA00300": "TO:BUS"
+      "1S103BA00400": "TO:BUS"
+      "1S103BA00600": "TO:BUS"
+      "1S103BA00700": "TO:BUS"
+      "1S103BA00800": "TO:BUS"
+      "1S103BA01500": "TO:BUS"
+      "1S103BA01600": "TO:BUS"
+      "1S103BA01700": "TO:BUS"
+      "1S103BA01800": "TO:BUS"
+      "1S103BA01900": "TO:BUS"
+      "1S103BA02000": "TO:BUS"
+      "1S103BA02700": "TO:BUS"
+      "1S103BA01300": "TO:RC"
+      "1S103BA02300": "TO:RC"
+      "1S103BA02600": "TO:RC"
+      "1S126BC90000": "TO:R24-40"
+      "1N134C000201": INST
+      "1S103BA00900": INST
+      "1S103BA01000": INST
+      "1S105CB08100": INST
+      "1S105CC00400": INST
+      "1S123DC04200": INST
+      "1S124DB01800": INST
+      "1S1260000100": INST
+      "1S1260000500": INST
+      "1S1260000600": INST
+      "2S106B000202": AF-20
+      "2S2010000400": AF-20
+      "2S2010000500": AF-20
   ROW:
     outcome: unencodable
     note: >-
@@ -5123,6 +5660,53 @@ zone_rulings:
 
 # Areas the city's own layers trace (flats/geom/drawn.py). FOLLOWUPS 204 item 4.
 drawn_areas:
+  beaverton_downtown_connections_unmeasured:
+    condition: beaverton_downtown_connections_unmeasured
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+    file: or/washington/beaverton/downtown-connections-unmeasured.geojson
+    source: >-
+      BDC Figure 70.20.05.3.1 Future Connections (PDF page 562): its six purple
+      large blocks and its orange area determined at time of development,
+      traced by colour on the base map the Active Frontage trace registered
+      (affine reused, about 4.88 ft a pixel). Drawn provenance in the file's
+      source block (traced 2026-11-30, cards-wash).
+    quote: "or/washington/beaverton/70.20/70.20.05.txt#L45,L54,L62-L63"
+    cite: BDC Table 70.20.05.3.A S1-S5, through 70.15.05
+    note: >-
+      Coordinator call 2026-11-30 (not a Steph ruling): where one of these
+      Downtown standards could bind a lot and the screen cannot check it, the
+      lot is YELLOW with a flag, never GREEN, and only there. S1 builds and
+      S2 dedicates the streets and public paths the figure draws, S4 makes a
+      new path 14 ft wide in a 20 ft right of way and S5 puts it within 25 ft
+      of the mapped spot: the large blocks and the area left to development
+      are where that can fall. Asked as a share: a lot on a block is held
+      (setback_front_ft's qualifier, FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED),
+      one the traced edge cuts is unknown and held, one wholly off is not.
+  beaverton_downtown_corner_enhancement:
+    condition: beaverton_downtown_corner_enhancement
+    zones: [RC-BC, RC-OT, RC-MU, RC-DT]
+    file: or/washington/beaverton/downtown-corner-enhancement.geojson
+    # Any portion of the lot within 100 ft of a crossing of the two named
+    # centrelines: every corner lot of the intersection, and no lot further
+    # along the block. 100 ft is a judgement (the code names the corner, not
+    # a distance), on the wide side.
+    within_ft: 100
+    source: >-
+      BDC Figure 70.20.05.4.2 Pedestrian Enhancement Locations (PDF page 569)
+      and the eight intersections Table 70.20.05.4.A S4 names: a 0.1 ft stub
+      at each crossing of the two named RLIS centrelines (the street-type
+      trace's lines and the 2026-11-13 downtown fetch), the two on Farmington
+      moved 70 ft south of its centreline so the reach stops inside its
+      right-of-way (south side only). Each crossing lies within 4.6-81 ft of
+      the figure's square (Westgate/Dawson's offset crossing the 81).
+    quote: "or/washington/beaverton/70.20/70.20.05.txt#L180-L193"
+    cite: BDC Table 70.20.05.4.A S4, through 70.15.05
+    note: >-
+      Coordinator call 2026-11-30 (not a Steph ruling). S4 asks the corner of
+      each named intersection for a hardscaped 10 by 10 ft area of 400 sq ft
+      with the sidewalk, open space, or a 20 ft building-to-curb distance;
+      nothing here places it. A lot the reach meets is held on
+      setback_street_side_ft's qualifier, FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT.
   beaverton_significant_grove:
     condition: beaverton_significant_grove
     zones: [MR, RMA, RMB, RMC, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S, RC-BC, RC-OT, RC-MU, RC-DT]

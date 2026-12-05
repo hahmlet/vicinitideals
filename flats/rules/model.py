@@ -363,6 +363,15 @@ class ZoneRuling(BaseModel):
     Troutdale's ``LDR-1``), or :data:`POCKET_ZONE_FROM_MAP` when the label
     names no district at all (Troutdale's ``NSA``, Oregon City's ``County``)
     and the ``of`` layer's own zoning map has to be read for each lot.
+
+    ``lots`` is, for a ``zone: map`` pocket only, a per-lot reading of another
+    map where the ``of`` layer's own map prints nothing on the lot: TLID ->
+    the district that map shows covering the lot, and ``lots_read`` names the
+    map, its date and the share it covered (Beaverton's ``WAcnty`` -- the
+    county's map drops annexed land, Metro's regional fabric keeps the
+    county district; Oregon City's ``County`` -- Metro's fabric has a hole
+    there, the county's own map does not). The of-layer's map still wins
+    where it reads a district; a lot neither reads stays a pocket.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -371,6 +380,8 @@ class ZoneRuling(BaseModel):
     note: str
     of: str | None = None
     zone: str | None = None
+    lots: dict[str, str] = Field(default_factory=dict)
+    lots_read: str | None = None
     #: For an ``alias`` only: site facts a lot holds BY BEING MAPPED with this
     #: code. Fairview's map prints ``FLX`` for the "VC flex" area that FMC
     #: 19.135.030(A)(1)(e) draws inside the VC zone, and VC's use variant is
@@ -385,6 +396,10 @@ class ZoneRuling(BaseModel):
         if self.zone == POCKET_ZONE_FROM_MAP:
             return None
         return self.zone or code
+
+    def read_by_hand(self, tlid: object) -> str | None:
+        """The district ``lots`` reads for this TLID (trailing blanks off), or None."""
+        return self.lots.get(str(tlid).rstrip()) if self.lots else None
 
 
 class SetAside(BaseModel):
@@ -1319,6 +1334,15 @@ class Variant(BaseModel):
     #: `acres_per_dwelling`: the file states the figure a reader will find and
     #: the arithmetic runs through :data:`DWELLINGS` where it can be checked.
     spaces_total: float | None = None
+    #: A parking ceiling a code states as a margin over a minimum another
+    #: chapter prints, and never as a total. Troutdale's Town Center Overlay
+    #: (TDC 4.690) allows "at least one (1) parking space in excess of the
+    #: minimum"; TDC 9.010 Table 1 prints the quadplex minimum (1, 2, 3, 4 by
+    #: lot size). The file states both printed figures -- the minimum checked
+    #: against ``via``, the margin against ``quote`` -- and ``spaces_total``
+    #: holds their sum, which neither chapter prints.
+    minimum_spaces: float | None = None
+    spaces_over_minimum: float | None = None
     #: A height this exception states in stories, and the feet a story may be,
     #: with that second figure's own citation -- the variant twin of the base
     #: value's ``stories`` / ``story_ft``. East Hillsboro's overlay (FOLLOWUPS
@@ -1734,6 +1758,14 @@ class Value(BaseModel):
     #: `per_dwelling` and `sqft_per_unit`, and it exists because every rural
     #: zone in Oregon states its lot minimum this way.
     acres: float | None = None
+    #: The length the code prints in METRES, where it states a length that
+    #: way. Multnomah County's Design and Construction Manual draws its urban
+    #: cross sections in metres (Table 2.2.1: a principal arterial's
+    #: right-of-way is 35.1 m at most) and prints 115.157 feet nowhere.
+    #: `value` carries the feet because that is the unit every length field is
+    #: defined in; this carries the figure the page shows. Same bargain as
+    #: `acres`.
+    metres: float | None = None
     #: The acreage the code prints where it states an area PER DWELLING UNIT.
     #: Multnomah County's Planned Development overlay computes the units a site
     #: may hold by dividing the site by "the minimum lot area per dwelling unit
@@ -2051,6 +2083,19 @@ class Value(BaseModel):
             )
         if self.acres <= 0:
             raise ValueError(f"{self.name}: acres {self.acres} is not an area")
+        return self
+
+    @model_validator(mode="after")
+    def _metres_is_a_positive_length(self) -> Value:
+        if self.metres is None:
+            return self
+        if field(self.name).kind != "length_ft":
+            raise ValueError(
+                f"{self.name}: 'metres' states a length in the unit the code "
+                f"prints it in, and applies to length fields only"
+            )
+        if self.metres <= 0:
+            raise ValueError(f"{self.name}: metres {self.metres} is not a length")
         return self
 
     @model_validator(mode="after")
@@ -2981,20 +3026,52 @@ class CodeDocument(BaseModel):
     #: id would give one sentence two citations.
     definitions_at: str = ""
 
+    #:
+    #: Several ranges, comma-separated, where a chapter prints more than one
+    #: glossary and they do not read as one alphabet: King City's 16.24.020
+    #: (the alphabet) and 16.24.030 (land use types, sorted by category), whose
+    #: "single-family attached ... Also referred to as a townhome or townhouse"
+    #: sat outside the one range a span could hold (FOLLOWUPS 232). Each range
+    #: is read as a glossary of its own. A range followed by "by category" is
+    #: a list the codifier sorted by kind rather than by letter, so it is not
+    #: judged by the alphabet: "L20-L1117, L1119-L1512 by category".
+
     @field_validator("definitions_at")
     @classmethod
     def _span_is_a_line_range(cls, raw: str) -> str:
         if not raw:
             return raw
-        match = re.fullmatch(r"L(\d+)-L(\d+)", raw.strip())
-        if match is None:
-            raise ValueError(
-                f"definitions_at {raw!r}: expected a line range like 'L834-L4015'"
-            )
-        first, last = int(match.group(1)), int(match.group(2))
-        if first < 1 or last < first:
-            raise ValueError(f"definitions_at {raw!r}: not a range")
-        return raw.strip()
+        last_end = 0
+        for part in raw.split(","):
+            match = re.fullmatch(r"L(\d+)-L(\d+)(?:\s+by category)?", part.strip())
+            if match is None:
+                raise ValueError(
+                    f"definitions_at {raw!r}: expected a line range like 'L834-L4015'"
+                )
+            first, last = int(match.group(1)), int(match.group(2))
+            if first < 1 or last < first or first <= last_end:
+                raise ValueError(f"definitions_at {raw!r}: not a range")
+            last_end = last
+        return ", ".join(part.strip() for part in raw.split(","))
+
+    @property
+    def definition_spans(self) -> tuple[tuple[int, int], ...]:
+        """``definitions_at`` as 1-based inclusive (first, last) line pairs."""
+        out: list[tuple[int, int]] = []
+        for part in self.definitions_at.split(",") if self.definitions_at else ():
+            first, _, last = part.strip().split()[0].partition("-")
+            out.append((int(first.lstrip("L")), int(last.lstrip("L"))))
+        return tuple(out)
+
+    @property
+    def spans_by_category(self) -> frozenset[tuple[int, int]]:
+        """The ranges marked "by category": sorted by kind, not by letter."""
+        parts = self.definitions_at.split(",") if self.definitions_at else []
+        return frozenset(
+            span
+            for span, part in zip(self.definition_spans, parts)
+            if part.strip().endswith("by category")
+        )
 
     @model_validator(mode="after")
     def _id_is_a_filename(self) -> CodeDocument:

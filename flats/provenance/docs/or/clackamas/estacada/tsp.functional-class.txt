@@ -1,0 +1,249 @@
+STREET FUNCTIONAL CLASSIFICATION
+Street functional classification is an important tool
+for managing the roadway network. The street
+functional classification system recognizes that
+individual streets do not act independently of one
+another but instead form a network that works
+together to serve travel needs on a local and
+regional level. By designating the management and
+design requirements for each roadway classification,
+this hierarchal system supports a network of streets
+that perform as desired.
+The street functional classification system for
+roadways in the City of Estacada is described below.
+The functional classification map (Figure 12) shows
+the designated classification for all roadways in the
+city, including new collector streets proposed as
+part of this plan.
+Classifications shown for County roads inside the
+Estacada UGB reflect the City’s desired function for
+those facilities. These classifications may not match
+those shown in Clackamas County’s TSP. As County
+roads within the UGB and city limits are improved
+(e.g., as part of development frontage improvements
+or County projects), Clackamas County will strive to
+meet County standards for those facilities. However,
+County design standards do include some flexibility
+and it is County practice to use this flexibility to work
+with local agencies and implement designs that
+match or are similar to the City’s desired design.
+ARTERIALS
+Arterials provide
+a high degree of
+mobility between
+major centers of
+metropolitan areas,
+as well as rural areas.
+They often serve
+high volumes of
+traffic (>8,000 daily vehicles) over long distances,
+typically maintain higher posted speeds (35 mph
+to 55 mph) and minimize direct access to adjacent
+land to support the safe and efficient movement of
+people and goods. Inside UGBs, speeds may be
+reduced to reflect the roadside environment and
+surrounding land uses. Highway 211 and Highway
+224 are the only arterials in the city.
+Arterial streets are often the fastest and most direct
+routes for all modes of travel, including people
+walking and biking. However, facilities for people
+walking and biking should be designed to provide
+a greater degree of separation from the higher
+volumes and speeds of auto traffic. Wider and more
+heavily traveled arterial streets can also present
+barriers for people walking and biking where they
+need to cross the street to reach a destination.
+Therefore, the need for enhanced crossing
+opportunities may be greater.
+Suggested spacing of arterial streets varies from
+2 to 3 miles in suburban fringes to not more than 1
+mile in fully developed areas. Access to adjacent
+land is provided but is
+a low priority.
+MAJOR AND
+MINOR COLLECTORS
+Collectors serve a
+critical role in the
+roadway network
+by connecting traffic
+from local streets
+with the arterial network. Major collector routes
+are generally distinguished from minor collector
+routes by longer length, lower connecting driveway
+densities, higher speed limits, greater spacing
+intervals, higher traffic volumes, and may have more
+travel lanes. The general traffic volume on a major
+collector ranges from 2,000 to 8,000 daily vehicles
+and speeds are often managed between 25 mph
+and 40 mph. The typical traffic volume on a minor
+collector ranges from 1,200 to 5,000 daily vehicles
+and speeds are managed to no more than 25 mph.
+
+ESTACADA TRANSPORTATION SYSTEM PLAN
+29
+StandardS
+SECTION FIVE
+Due to the lower auto traffic volumes and speeds
+compared to arterials, traveling on major and minor
+collectors is generally more comfortable for people
+walking and biking. However, separate biking
+facilities are required on major collectors and are
+still recommended on minor collectors.
+The maximum interval for spacing collector streets
+should be approximately 1,500 feet. While access
+and mobility are more balanced than on arterials,
+new driveways serving residential units should not be
+permitted on collectors where traffic volume forecasts
+for the street exceed 5,000 vehicles per day.
+LOCAL STREETS
+Local streets
+prioritize provision
+of immediate
+access to adjacent
+land. These streets
+should be designed
+to enhance
+the livability of
+neighborhoods and should generally accommodate
+less than 2,000 vehicles per day. When traffic
+volumes reach 1,000 to 1,200 vehicles per day
+through residential areas, safety and livability can
+be degraded. A well-connected grid system of
+relatively short blocks can minimize excessive
+volumes of motor vehicles, limit out-of-direction
+travel, and encourage walking and biking. Speeds
+are not normally posted, with a statutory 25 mph
+speed limit in effect. Local streets are not intended
+to support long distance travel and are often
+designed to discourage through traffic. All City
+streets that are not designated as arterial streets
+or collector streets are local streets.
+Local streets typically provide low-stress travel
+routes for people walking and biking. Due to lower
+vehicle volumes and speeds, dedicated bicycle
+facilities are not required on local streets and
+cyclists can share the lane with vehicles. Dedicated
+pedestrian facilities are required, and even curb-
+adjacent sidewalks on local streets can still provide
+a high level of comfort.
+
+ESTACADA TRANSPORTATION SYSTEM PLAN
+30
+StandardS
+SECTION FIVE
+Figure 12. Street Functional Classification Map
+MAPLE
+3RD
+        1ST AVE
+N BROADWWAY ST
+NE MAIN ST
+SE CURRIN ST
+ELMFOREST
+CANARY RD
+GROVE
+POPLAR RD
+NE 6TH AVE
+IVY
+ENDIVE RD
+LARCHLAKESHORE DR
+NW 6TH AVE211-224 HWY
+ESPINOSA
+SE BRYANT RD
+NW WADE ST
+SE COUPLAND RD
+SE REGAN HILL RD
+S HWY 211
+                   SHAFFORD AVE
+SE GINSENG DR
+SE LAWRENCE RD
+SE MOSS HILL RD
+NW 8TH AVE
+HINMAN RD
+CEMETERY RD
+NW PARK AVE
+WOODLAND RD
+FARMSTEAD RD
+RIVER MILL RD
+NE HILL WAY
+WREN RD
+EAGLE CREEK RD
+DUUS RD
+SUNVIEW LN
+21 MP
+22 MP
+24 MP
+SE HWY 224
+SE EAGLE CREEK RD
+SE 4TH AVE
+SW 2ND AVE
+NE 2ND AVE
+NE 6TH AVE
+SE HINMAN RD
+SE COUPLAND RD
+SW HWY 224
+NW WADE ST
+SE MAIN ST
+NW WADE ST
+S BROADWAY ST
+SE RIVER MILL RD
+SE CEMETERY RD
+SE DUUS RD
+SE HWY 224
+NW HWY 224
+SE WREN RD
+211
+224
+211 224
+224
+Milo McIver
+State Park
+SWEETWATER
+CURRINCREEK DR
+Arterial
+Major Collector
+Minor Collector
+Local
+New Collectors
+Major
+Minor
+Downtown
+Park
+School
+Outside Urban Growth Boundary
+City Limits
+0 0.25 0.5 Miles
+Figure 12: Street Functional Classification Map
+STREETS DATA LAST UPDATED IN 2022
+ESTACADA TRANSPORTATION SYSTEM PLAN
+31
+StandardS
+SECTION FIVE
+CHANGES TO EXISTING FUNCTIONAL CLASSIFICATION
+The following changes to street functional classifications are proposed to improve the network design
+and mobility within the City of Estacada. Changes to the existing functional classifications will require
+coordination with ODOT to follow the formal process to update the federal classification map. 7
+Table 1. Functional Classification Changes to Existing Roadways
+ROAD EXISTING
+CLASSIFICATION NEW CLASSIFICATION
+SE WOODLAND ROAD from SE Lawrence Road
+to its west terminus. Would be extended to the
+new NE Gardiner Dr Extension minor collector.
+Local Minor Collector
+SE COUPLAND ROAD from NE Cemetery
+Road to SE Lawrence Road. Minor Collector Major Collector
+SE DUUS ROAD from SE Eagle Creek
+Road to the eastern UGB. Minor Collector Major Collector
+SE LAWRENCE ROAD from SE Coupland Road
+to its current northern terminus. Would be
+extended as a major collector to SE Duus Road.
+Local Major Collector
+NE HILL WAY from NE Cemetery Road in
+the west to the new SE Woodland Road
+Extension in the east.
+Local Minor Collector
+NE EVERGREEN WAY Minor Collector Local
+SE FARMSTEAD ROAD (Reclassifying SE
+Farmstead Road as a minor collector may be
+reconsidered in the future if the urban growth
+boundary is expanded in this area.)
+Minor Collector Local

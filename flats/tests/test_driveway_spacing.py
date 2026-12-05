@@ -45,11 +45,20 @@ def test_every_map_is_registered_and_every_class_is_on_it() -> None:
         if rules.map is None:
             assert not rules.classes, layer
             continue
-        assert rules.map in datasets, rules.map
-        # A map borrowed from another place only under a ruling.
-        assert layer in datasets[rules.map].serves or rules.map_ruling, (layer, rules.map)
         spec = ds.spec_of(rules.map)
         assert spec is not None, rules.map
+        if spec.traced:
+            # A map published only as a picture, traced into the repository
+            # (Estacada's TSP Figure 12): it names the places it serves.
+            from flats.rules.loader import AREAS_ROOT
+
+            assert (AREAS_ROOT / spec.traced).is_file(), spec.traced
+            serves = spec.serves
+        else:
+            assert rules.map in datasets, rules.map
+            serves = datasets[rules.map].serves
+        # A map borrowed from another place only under a ruling.
+        assert layer in serves or rules.map_ruling, (layer, rules.map)
         assert set(rules.classes) <= set(spec.rank), layer
         named = {*rules.classes.values(), *([rules.unlisted] if rules.unlisted else [])}
         for word in rules.frontage:
@@ -412,10 +421,12 @@ def test_a_clear_reading_adds_no_reason(corpus, policies) -> None:
 
 
 def test_the_bridge_without_a_snapshot_leaves_tigard_unread(tmp_path) -> None:
-    rows = [_lot_2s110db01500(driveway_spacing=None), _row(100.0, 200.0, jurisdiction="portland")]
+    # Durham keeps its own check (no entry here). Portland was the no-rule
+    # lot until TRN-10.40 was encoded (FOLLOWUPS 227, 2026-11-29).
+    rows = [_lot_2s110db01500(driveway_spacing=None), _row(100.0, 200.0, jurisdiction="durham")]
     assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 1
     assert rows[0]["driveway_spacing"] == ds.UNREAD
-    assert rows[1]["driveway_spacing"] == ds.CLEAR  # Portland: no rule, untouched
+    assert rows[1]["driveway_spacing"] == ds.CLEAR  # Durham: no rule, untouched
 
 # --- Beaverton (fg4-fixes, round 4 batch D) ------------------------------
 
@@ -459,6 +470,57 @@ def test_a_beaverton_local_frontage_by_a_corner() -> None:
     assert ds.chain_answer(130.0, [(0.0, 30.0, "local")], "neighborhood_route", bv) == ds.CLEAR
 
 
+def test_beaverton_plex_zones_take_s12_in_place_of_the_corner_clearance() -> None:
+    # FOLLOWUPS 201 item 3: BDC Table 60.05.60.2 S12, "Notwithstanding the
+    # corner clearance for driveway standards in the ... EDM, driveways may be
+    # located as close as 3 or 6 feet from property lines" (60.05.60.txt#L397),
+    # in the zones 60.05.60.1.A names. 6 ft from the cross street's line for a
+    # pass; the sidewalk type that would allow 3 is not held.
+    bv = ds.rules_for(BEAVERTON)
+    assert bv.zone_relief is not None
+    assert bv.zone_relief.zones == {"RMA", "RMB", "RMC", "CM-RM"}
+    plex = bv.for_zone("RMC")
+    assert [r.figure_ft for r in plex.intersections] == [6.0]
+    assert next(iter(plex.intersections)).basis == "right_of_way_line"
+    # 70 ft of local frontage by a corner (half-width 30): unread on the EDM's
+    # 25 ft (30 + 25 + 20 + 5 = 80), clear on S12's 6 ft (30 + 6 + 20 + 5 = 61).
+    assert ds.chain_answer(70.0, [(0.0, 30.0, "local")], "local", bv) == ds.UNREAD
+    assert ds.chain_answer(70.0, [(0.0, 30.0, "local")], "local", plex) == ds.CLEAR
+    # A Neighborhood Route frontage of 100 ft: unread on 50 ft, clear on 6.
+    assert ds.chain_answer(100.0, [(0.0, 30.0, "local")], "neighborhood_route", plex) == ds.CLEAR
+    # Too short for 6 ft: still not clear.
+    assert ds.chain_answer(50.0, [(0.0, 30.0, "local")], "local", plex) != ds.CLEAR
+    # 210.21 E (spacing between driveways on collectors and arterials) is
+    # untouched: those frontages stay barred in the plex zones too.
+    assert ds.chain_answer(2000.0, [], "collector", plex) == ds.BLOCKED
+    assert ds.chain_answer(2000.0, [], "arterial", plex) == ds.BLOCKED
+
+
+def test_the_bridge_reads_beaverton_by_the_lots_zone(tmp_path, monkeypatch) -> None:
+    seen: dict[str, int] = {}
+
+    def fake(edges, bearings, network, cmap, rules, *a, **k):
+        seen[str(len(seen))] = len(rules.intersections)
+        return ds.CLEAR, "stub"
+
+    monkeypatch.setattr(ds, "read_lot", fake)
+    rows = [
+        _row(100.0, 200.0, TLID="A", jurisdiction="beaverton", zone="RMA"),
+        _row(100.0, 200.0, TLID="B", jurisdiction="beaverton", zone="GC"),
+    ]
+    assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 2
+    # RMA takes S12's one rule; GC keeps the EDM's two.
+    assert seen == {"0": 1, "1": 2}
+
+
+def test_beaverton_s12_does_not_reach_other_zones() -> None:
+    bv = ds.rules_for(BEAVERTON)
+    for zone in ("GC", "SC-HDR", "TC-MU", None, ""):
+        assert bv.for_zone(zone) is bv
+    # Other places hold no relief.
+    assert ds.rules_for(TIGARD).for_zone("R-7") is ds.rules_for(TIGARD)
+
+
 def _lot_1s128aa04601(**over: object) -> dict[str, object]:
     """8165 SW Sorrento Rd's shape: a Beaverton RMC lot, 78 ft on Sorrento Rd."""
     return _row(78.0, 200.0, TLID="1S128AA04601", jurisdiction="beaverton", zone="RMC", **over)
@@ -476,3 +538,36 @@ def test_a_beaverton_lot_nothing_read_is_held(corpus, policies) -> None:
     row = _lot_1s128aa04601(driveway_spacing=None)
     got = _screen(corpus, policies, lot_from_row(row, corpus.layers))
     assert DRIVEWAY_SPACING_UNREAD in got.signed.reasons
+
+
+def test_tualatin_reads_map_8_1_as_ord_1451_25_amended_it() -> None:
+    # FOLLOWUPS 41 left-out item (2026-11-30): the spacing read the Street
+    # Explorer layer of December 2024, the map before the 2045 TSP, which
+    # holds no Primary Arterial (Table 75-1: 800 feet) and no Neighborhood
+    # Route. It reads the amended Map 8-1 the through-lot rule reads.
+    tualatin = ds.rules_for("or/clackamas/tualatin")
+    assert tualatin is not None and tualatin.map == "street_class_tualatin_tsp"
+    spec = ds.spec_of(tualatin.map)
+    assert spec is not None and spec.serves == ("or/clackamas/tualatin",)
+    # Every class the map draws has the table's word, and an undrawn
+    # residential street is Local.
+    assert set(tualatin.classes) == set(spec.rank)
+    words = {v: tualatin.class_of_rank(r, spec) for v, r in spec.rank.items()}
+    assert words["Primary Arterial"] == "primary_arterial"
+    assert words["Neighborhood Route"] == "neighborhood_route"
+    assert tualatin.class_of_rank(0, spec) == "local"
+    assert tualatin.frontage["primary_arterial"].figure_ft == 800.0
+    assert tualatin.frontage["arterial"].figure_ft == 400.0
+    assert ds.chain_answer(2000.0, [], "primary_arterial", tualatin) == ds.BLOCKED
+    # A Primary Arterial is an Arterial to the 200 ft intersection rule.
+    assert ds.chain_answer(150.0, [(0.0, 30.0, "primary_arterial")], "local", tualatin) == ds.BLOCKED
+    # A Neighborhood Route keeps 100 ft from a local intersection; a Local
+    # street, now that the map draws the Routes, owes only the 200 ft from an
+    # Arterial or Collector.
+    assert ds.chain_answer(110.0, [(0.0, 30.0, "local")], "neighborhood_route", tualatin) == ds.UNREAD
+    assert ds.chain_answer(110.0, [(0.0, 30.0, "local")], "local", tualatin) == ds.CLEAR
+    for quote, figure, _ in tualatin.quotes():
+        text = ProvenanceStore().quote(quote)
+        assert text, quote
+        if figure is not None:
+            assert f"{figure:g} feet" in text, (quote, figure)

@@ -24,7 +24,54 @@ ingest:
   geoid: null
   juris_city_codes:
   - HILLSBORO
+readings:
+  "12.50.130.txt#12.50.130":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L25-L26 (not the pod): light-rail
+      garage-door setbacks; the pod has no garage, and SCR-OTC/SCR-DNC hold 19 anyway. L37 (not
+      the pod): 75% facade rule for multi-dwelling and commercial; middle housing uses C.3.a
+      (held). L54-L55 (not the pod): subdivision setback variation. L63-L95 (not the pod): deck,
+      projection, accessory and mixed-use encroachment allowances, loosenings. New word-number
+      lines L86 as triaged in missed_reading_2026_11_30.
+    fingerprint: 933b105b479fe35e
+
+  "12.62.300.txt#12.62.300":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L13 (held): no quadplex on Orenco lots
+      under 7,500 sq ft, SCR-OTC min_lot_sqft 7500. L14 (held): substandard 50x150 lots, SCR-OTC
+      min_lot_width_ft 50, min_lot_depth_ft 150. L16, L20 (not the pod): partition pattern and
+      exemptions. L26-L34, L128-L134, L172-L174 (not the pod): ADU siting, street trees, swale and
+      culvert works, front-yard fence/hedge heights; SCR-OTC is RED for the flat roof anyway
+      (2026-10-21-pod-roof-flat). New word-number lines L22,24,25 as triaged in
+      missed_reading_2026_11_30.
+    fingerprint: a43aede5d347d32c
+  "12.64.370.txt#12.64.370":
+    queue: nofield
+    outcome: design
+    note: >-
+      FOLLOWUPS 240 wash (2026-11-30), whole card read. L5 (not the pod): AmberGlen
+      bicycle-parking exemption for units with an enclosed garage or carport of 80 sq ft, a
+      loosening. Bicycle parking is not a modelled placement standard (no bicycle field in
+      hillsboro.yaml). New word-number lines L3 as triaged in missed_reading_2026_11_30.
+    fingerprint: 7a2493269db51a0a
 crossrefs:
+  # 2026-11-30 (mcc-linebreak): two rows the rel16 pack listed, both state law read as CDC numbers.
+  "141":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: the definition of Local Wetlands Inventory, "in accordance with
+      the requirements of OAR Chapter 141, Division 086" (12.01/12.01.500.txt#L308), the
+      Department of State Lands' inventory rules. It stands near the through-lot definition only
+      because the definitions are alphabetical.
+  "086":
+    outcome: misread
+    note: >-
+      State law, not a CDC section: "OAR Chapter 141, Division 086" in the Local Wetlands Inventory
+      definition (12.01/12.01.500.txt#L308); see "141".
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "92":
     outcome: other_path
@@ -495,6 +542,10 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.715.txt#L1,L7,L12-L13"
+  # THROUGH LOTS (lane through-drive-8, 2026-11-30): C.2.c governs every lot
+  # "with more than 1 frontage", a double frontage lot among them. The
+  # county's TSP map ranks its two ends (street_through_washington); a drive
+  # off the busier end, or an unread end, is held.
   # CORNER ACCESS AND THE ALLEY. C.2.c.i: "Lots or parcels must access the
   # street with the lowest functional classification for vehicle traffic.
   # For lots or parcels abutting an alley that is improved according to the
@@ -522,6 +573,18 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.01/12.01.500.txt#L349-L351,L354-L357"
+  # THROUGH LOTS (lane through-drive-8, read 2026-11-30). A "Lot, Double
+  # Frontage" is "A lot having street frontage on 2 streets that do not
+  # intersect. Also called a reverse frontage lot or a through lot"
+  # (L315-L317); every street line is a front lot line (L349-L350), and
+  # "double frontage lots ... do not have a rear lot line" (L356). Both ends
+  # are fronts.
+  front_lot_line_through:
+    value: both
+    cite: Hillsboro CDC 12.01.500, Lot, Double Frontage (a through lot) and Lot Line, Rear (double frontage lots do not have a rear lot line); Lot Line, Front (the property line(s) separating a lot from a street)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-11-30'
+    quote: "or/washington/hillsboro/12.01/12.01.500.txt#L315-L317,L349-L350,L354-L356"
   # STREET WIDENING (FOLLOWUPS 205). 12.50.130 J.2: "additional setbacks
   # beyond the minimum standards in the base zones shall be required on the
   # streets identified in Table 12.50.130-1 ... the front setback shall be
@@ -531,7 +594,9 @@ defaults:
   # yard is measured from a line the listed distance off the centre line
   # (flats/geom/dedication.py): the strip is the distance less the measured
   # half-width. Every one of the table's 38 rows is held, the feet as
-  # printed, the street first and its printed stretch in brackets after it.
+  # printed, the street first and its printed stretch in brackets after it;
+  # the Padgett row is held three times, on the three streets it may name
+  # (40 rows; see the row).
   #
   # How a stretch is read. A row holds along the WHOLE street unless the
   # bridge reads the lot line off its stretch, and it reads only the two
@@ -598,6 +663,19 @@ defaults:
       - ["N Dennis Ave (NW Garibaldi St to NW Forest St)", 27]
       - ["NE 11th Dr (E Main St to NE 12th Ave)", 27]
       - ["NW Padgett Rd (NW 10th Ave and NW Donelson St)", 27]
+      # The one row whose bracket names streets without "from ... to":
+      # "NW Padgett Rd (NW 10th Ave and NW Donelson St) 27"
+      # (12.50.130.txt#L161). Padgett ends at NW 10th Ave and never meets
+      # NW Donelson St, so the bracket is no stretch of Padgett; read the way
+      # the Hyde row's "(NE 28th Ave)" is, it names the streets the old
+      # Padgett line runs on as well -- NW 10th Ave from Padgett south to
+      # Donelson, then Donelson. Which reading the City means is not stated,
+      # so the row is held on all three, the reading that cannot turn a lot
+      # green by mistake (FOLLOWUPS 205 item 5, 2026-11-29: 879 NW 10th Ave,
+      # 1N336BA00800, sits on that stretch and was about to gain green when
+      # the quadrant fix freed NW 10th of SE 10th's 61 ft).
+      - ["NW 10th Ave (NW Padgett Rd to NW Donelson St)", 27]
+      - ["NW Donelson St", 27]
       - ["E Main St (5th Ave to 10th Ave)", 35]
       - ["SE 10th Ave (SE Maple St to SE Walnut St)", 49]
       - ["SE 10th Ave (SE Walnut St to SE Oak St)", 61]
@@ -744,6 +822,12 @@ defaults:
 # flag-lot rule, and the UC zones' Retail Focus Frontage Area clause
 # (encoded per zone below). Nothing else prohibits it.
 #
+# Since 2026-11-30 (cws-buffers) the CWS text is stored (or/cws.dc-standards.ch3.txt,
+# the Internet Archive's copy; ch1 for the definitions): a Sensitive Area is any wetland,
+# stream, spring, lake or pond, mapped or not (ch1 #L669-L689), a site assessment is
+# needed for one within 200 ft (ch3 #L200-L202), and Table 3-1 runs the corridor to
+# 200 ft beside steep ground (#L253-L284). A lot within 200 ft of a stream on the
+# federal map or a wetland on either inventory is flagged (quadfit cws_offmap_*).
 # Clean Water Services, where each pointer lands (overlay work, local):
 # - the net-acre definition subtracts vegetated corridors and buffers "as
 #   required by Clean Water Services" (12.01.500.txt#L21);
@@ -1074,11 +1158,13 @@ zones:
       exempt: true
       cite: "Hillsboro CDC 12.61.800.A.1 and B: the roof rule applies only within the boundaries shown on Figure 12.61.200-A"
       quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7"
+      via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
       variants:
         - value: 4
           when: [hillsboro_downtown_plan_district]
           cite: "Hillsboro CDC 12.61.800.B.7: flat roofs not permitted as the primary roof form; minimum pitch 4/12 hipped, 6/12 gabled (every lot inside Figure 12.61.200-A, Steph 2026-11-14)"
           quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7,L26-L31"
+          via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
     facade_glass_other_pct:
       # FOLLOWUPS 187. South Hillsboro Plan District only (12.65.020.A): 12.65.710
       # reaches quadplexes and townhouses there (B.2), and D.2.b asks each side
@@ -2103,11 +2189,13 @@ zones:
       exempt: true
       cite: "Hillsboro CDC 12.61.800.A.1 and B: the roof rule applies only within the boundaries shown on Figure 12.61.200-A"
       quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7"
+      via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
       variants:
         - value: 4
           when: [hillsboro_downtown_plan_district]
           cite: "Hillsboro CDC 12.61.800.B.7: flat roofs not permitted as the primary roof form; minimum pitch 4/12 hipped, 6/12 gabled (every lot inside Figure 12.61.200-A, Steph 2026-11-14)"
           quote: "or/washington/hillsboro/12.61/12.61.800.txt#L3,L7,L26-L31"
+          via: "or/washington/hillsboro/12.61/12.61.200.txt#L2"
     facade_glass_other_pct:
       # FOLLOWUPS 187. South Hillsboro Plan District only (12.65.020.A): 12.65.710
       # reaches quadplexes and townhouses there (B.2), and D.2.b asks each side
@@ -4256,10 +4344,17 @@ zones:
       # exemption needs an approved Concept Development Plan, which the pod
       # does not have.
       #
-      # A DOUBT, held: 12.50.150.A says the floors "are intended to achieve
-      # an increased intensity of non-residential development", and the UC
-      # zones' carve-out for residential-only parcels (12.24.030 G.4) is not
-      # written for SCR-V. The purpose words are not a rule; the floor is held.
+      # Residential-only, read 2026-11-29 (FOLLOWUPS 203 item 4): the floor
+      # reaches it. 12.50.150.A's "intended to achieve an increased intensity
+      # of non-residential development" is a purpose; B.1's "projects ...
+      # must comply" is the rule, and its only ways out are C, D and a
+      # Variance or Adjustment (12.50/12.50.150.txt#L7, L21-L31). The one
+      # residential-only carve-out, "Minimum FAR standards apply to parcels
+      # containing only non-residential development", is written "In the UC
+      # zones" (12.24/12.24.030.txt#L40-L42), and 12.24.010 lists SCR-V apart
+      # from the six UC zones (12.24/12.24.010.txt#L6-L12). No express
+      # exception, so the printed floor governs (rulings.yaml
+      # 2026-09-29-stated-number-governs). Held.
       value: 0.5
       cite: Hillsboro CDC Table 12.24.460-1, Minimum FAR, < 1,300 feet from an LRT station; 12.50.150.B.1
       quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12-L13,L33-L34"

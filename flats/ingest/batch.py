@@ -112,6 +112,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import time
 import traceback
@@ -865,11 +866,40 @@ def _input_digest(path: Path | None) -> str | None:
     return hashlib.sha256(("\n".join(entries) + f"\n{path.resolve()}").encode("utf-8")).hexdigest()
 
 
+#: Packages installed only for the machine pool (FOLLOWUPS 65): Ray and what
+#: it brings that 137's venv does not already hold (measured 2026-12-02 against
+#: 137's own package list, which no single ``uv sync`` extra reproduces). They
+#: move work between machines and compute no answer -- no module under
+#: ``flats`` but :mod:`flats.ingest.pool` imports them, which ``test_pool``
+#: checks -- so they are left out of the answer cache's key: a machine with the
+#: pool installed keys its answers as one without it. Names are compared
+#: normalised (``rpds_py`` is ``rpds-py``); the key itself lists names as the
+#: packages spell them, unchanged.
+POOL_ONLY_PACKAGES = frozenset({
+    "filelock", "jsonschema", "jsonschema-specifications", "msgpack", "protobuf", "ray", "referencing", "rpds-py",
+})
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _vendored_by_ray(dist: Any) -> bool:
+    """A package Ray carries inside itself (``ray/thirdparty_files``: psutil,
+    colorama), which Ray puts on the import path of whatever process imports
+    it -- so a slot would list them and a driver that has not yet imported Ray
+    would not, and every slot would be refused (seen 2026-12-04)."""
+    where = Path(str(dist.locate_file("")))
+    return where.name == "thirdparty_files" and where.parent.name == "ray"
+
+
 def _packages() -> list[str]:
     from importlib import metadata
 
     return sorted(
-        f"{(d.metadata['Name'] or '?').lower()}=={d.version}" for d in metadata.distributions()
+        f"{(d.metadata['Name'] or '?').lower()}=={d.version}"
+        for d in metadata.distributions()
+        if _norm(d.metadata["Name"] or "?") not in POOL_ONLY_PACKAGES and not _vendored_by_ray(d)
     )
 
 
@@ -1048,9 +1078,13 @@ class Batch:
     deaths: list[str] = field(default_factory=list)
     #: Idle workers retired to hand their memory back (FOLLOWUPS 244).
     retired: int = 0
+    #: What the machine pool did (:class:`flats.ingest.pool.PoolReport`), when one ran.
+    pool: Any = None
 
     def meta(self) -> dict[str, Any]:
+        extra = {"pool": self.pool.meta()} if self.pool is not None else {}
         return {
+            **extra,
             "order": "costliest first",
             "chunks": self.chunks,
             "cache": self.cache,
@@ -1076,6 +1110,7 @@ def screen_rows(
     log: Any = print,
     release_rows: bool = False,
     guard: Callable[[], None] | None = None,
+    pool: Callable[..., Any] | None = None,
 ) -> tuple[Any, Any, Batch]:
     """Screen ``rows``; return their records in row order, the per-lot
     timings, and what was done.
@@ -1095,6 +1130,12 @@ def screen_rows(
     ``guard`` (a :class:`RunGuard`) is called before any worker is spawned
     after the first ones: a worker set up mid-run reads its inputs then, and
     must read what the run's key was made from.
+    (and the cache) as it finishes, and the book takes every lot's timing.
+
+    ``pool``, given, screens the chunks on other machines as well
+    (:func:`flats.ingest.pool.run_pool`, FOLLOWUPS 65): it is called as
+    ``pool(chunks, rows, keep, chunk_of, numbers, batch, book)`` in place of this
+    machine's workers, and what it returns is kept as ``batch.pool``.
     """
     import pandas as pd
 
@@ -1160,9 +1201,11 @@ def screen_rows(
         timings.extend(timed)
         finished += len(done)
         parts += 1
-        if book is not None and timed:
+        if book is not None and timed and pool is None:
             # As each chunk finishes, so a run killed part way keeps what its
             # lots cost (FOLLOWUPS 244: a relaunch found none of them booked).
+            # On the machine pool, pool.run_pool books and saves each chunk
+            # itself (FOLLOWUPS 65), so it is not booked twice here.
             book.record(timed)
             unsaved += len(timed)
             save_book(force=sum(float(t.get("seconds") or 0.0) for t in timed) >= BOOK_SAVE_SECONDS)
@@ -1176,7 +1219,10 @@ def screen_rows(
             log(f"  {finished:,}/{len(todo):,}  {time.time() - t0:,.0f}s")
 
     try:
-        if processes <= 1:
+        if pool is not None:
+            if chunks:
+                batch.pool = pool(chunks, rows, keep, chunk_of, numbers, batch, book)
+        elif processes <= 1:
             init(*initargs)
             while chunks:
                 chunk = chunks.pop(0)

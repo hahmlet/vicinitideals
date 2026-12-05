@@ -415,10 +415,12 @@ def test_portland_reads_both_streets_of_a_corner_and_half_the_facade(corpus, zon
     assert got.get("setback_front_max_facade_pct") == 50
 
 
-def test_portland_ce_leaves_its_streets_unread(corpus) -> None:
+def test_portland_ce_reads_its_streets_off_the_transit_map(corpus) -> None:
+    # Unread until 2026-11-29; 33.130.215.C.2.d is now read off the city's
+    # transit map (FOLLOWUPS 58, flats/tests/test_front_max_ce.py).
     got = corpus.resolve(PORTLAND, "CE")
     assert got.get("setback_front_max_facade_pct") == 50
-    assert got.get("setback_front_max_streets") is None
+    assert got.get("setback_front_max_streets") == "transit_else_one"
 
 
 @pytest.mark.parametrize("zone", ["TO:R24-40", "TO:R40-80"])
@@ -529,6 +531,16 @@ def test_beaverton_mr_exempts_the_maximum_check(corpus) -> None:
 DEEP = 220.0
 WIDE = 110.0
 
+#: The zone the bridge tests screen in. 2026-12-01 (rel16 round 3): was Tigard
+#: RES-B (front minimum and maximum both 20 ft). Steph's ruling
+#: 2026-11-30-tigard-rowhouse-porch-red (rulings-1130b, f36dd60c4) makes every
+#: RES-B lot RED on the porch, and the bridge tries the front-maximum redraw
+#: only where the maximum is all that holds the plan, so these tests now screen
+#: Troutdale MU-3: the same 20 ft minimum and 20 ft maximum on the front (TDC
+#: 3.230), no porch, the same drawing on the same lot. Tigard RES-B's own
+#: figures are still pinned above (test_tigard_holds_every_street_line...).
+BRIDGE_ZONE = ("or/multnomah/troutdale", "troutdale", "MU-3")
+
 
 def tigard_row() -> dict[str, object]:
     edges = [
@@ -539,8 +551,8 @@ def tigard_row() -> dict[str, object]:
     ]
     return bridge_row(
         TLID="2S103AA  -99999",
-        jurisdiction="tigard",
-        zone="RES-B",
+        jurisdiction=BRIDGE_ZONE[1],
+        zone=BRIDGE_ZONE[2],
         area_sqft=WIDE * DEEP,
         lot_depth_ft=DEEP,
         frontage_ft=WIDE,
@@ -589,7 +601,8 @@ def test_a_building_drawn_far_back_is_moved_within_the_maximum(corpus, policies,
     monkeypatch.setattr(quadfit, "drawing_for", back)
     s = screened(corpus, policies)
     assert pushed["done"]
-    assert corpus.resolve(TIGARD, "RES-B").get("setback_front_ft") == 20
+    assert corpus.resolve(BRIDGE_ZONE[0], BRIDGE_ZONE[2]).get("setback_front_ft") == 20
+    assert corpus.resolve(BRIDGE_ZONE[0], BRIDGE_ZONE[2]).get("setback_front_max_ft") == 20
     ((_, near, _, _),) = s.facts.front_max_streets
     assert near == pytest.approx(20.0)
     assert check(s.signed, FRONT_MAX).verdict is Verdict.passes
@@ -793,7 +806,7 @@ def test_a_turn_that_takes_the_room_off_the_envelope_does_not_snap() -> None:
     assert snapped is None or s.envelope.geom.buffer(0.05).covers(shapely.Polygon(snapped["room"]))
 
 
-def _turned_by(deg: float, monkeypatch) -> dict:
+def _turned_by(deg: float, monkeypatch, *, shift_ft: float = 12.0) -> dict:
     """Every drawing at the fit's spot turned ``deg`` about a front corner and
     stood with its near corner 1.15 ft behind where it was cut, as the raster
     left 2S103BA00137; 12 ft in from the side yard, so the turned room stays on
@@ -818,7 +831,7 @@ def _turned_by(deg: float, monkeypatch) -> dict:
         low = min(y for _, y in moved["building"])
         for key in ("room", "building", "lane", "court"):
             if moved.get(key):
-                moved[key] = [[x + 12.0, y + (low0 + 1.15 - low)] for x, y in moved[key]]
+                moved[key] = [[x + shift_ft, y + (low0 + 1.15 - low)] for x, y in moved[key]]
         return moved
 
     monkeypatch.setattr(quadfit, "drawing_for", turned)
@@ -850,7 +863,11 @@ def test_a_turn_too_far_to_snap_is_a_question_never_a_fail_nor_a_pass(corpus, po
     # yard; turned the old way the lane's inner corner led and its drive crossed
     # the building, so the slide was rightly refused. Turned the other way the
     # outer corner leads again, which is what this test is about.
-    _turned_by(-1.5, monkeypatch)
+    # 2026-12-01 (rel16 round 3): the lot now screens in Troutdale MU-3
+    # (BRIDGE_ZONE), where the first drawing's lane and room stand where the
+    # 12 ft shift east takes the turned room off the envelope; turned -1.5
+    # and left where the raster cut it, the outer corner leads as before.
+    _turned_by(-1.5, monkeypatch, shift_ft=0.0)
     s = screened(corpus, policies)
     ((_, near, far, _),) = s.facts.front_max_streets
     assert near <= 21.0 < far  # the near corner within, the far end past

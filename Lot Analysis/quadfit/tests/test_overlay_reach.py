@@ -46,27 +46,9 @@ FLOOD_EVERYWHERE = frozenset({"fema_floodway", "fema_sfha", "dsl_lwi_wetlands", 
 #: been read. Deleting a line without wiring the overlay is how the original
 #: bug comes back.
 UNSCREENED: dict[str, str] = {
-    "canby": (
-        "2026-10-07: Canby's housing zones were encoded first; its habitat, "
-        "riparian, floodplain-district and river-corridor chapters "
-        "are not yet read and no city map is wired, so only the statewide "
-        "flood and wetland layers reach it. Greens at stake: not measured "
-        "until the first Canby bound, see FOLLOWUPS 53."
-    ),
-    # "sandy" came off 2026-11-29 (flats rel14-b, FOLLOWUPS 232): 17.60's flood
-    # ban is wired (overlays.yaml sandy_flood_area) and Bornstedt Village (17.54)
-    # is encoded in flats. Still a debt, written here so it is not lost: the
-    # FSH district's slope-hazard ground and the city-map FSH additions
-    # (17.60.10 A), and the Cultural/Historic Resource overlay (17.62), are
-    # not wired; only the statewide layers reach them.
-    "estacada": (
-        "2026-10-08: Estacada's overlays were read. Wetlands (EMC 16.56) is the "
-        "National Wetlands Inventory the statewide layer already applies; "
-        "Historic (16.48) covers inventoried buildings, not a lot map; the "
-        "Airport Safety overlay (16.54) bars or limits housing near the "
-        "runway and no zone map is stored (HUMAN_TODO 30). Greens at stake: "
-        "not measured until the first Estacada bound, see FOLLOWUPS 53."
-    ),
+    # Canby and Estacada came off 2026-11-29 (FOLLOWUPS 207 item 2): the
+    # federal stream map is flagged over both (overlays.yaml nhd_flowline_*,
+    # nhd_river_area, estacada_currin_creek), with Estacada's Currin Creek at its stated 70 ft.
 }
 #: Emptied 2026-09-03. Gladstone and Tualatin were the last two names on it and
 #: both were wired the same day. Keep the dict rather than deleting it: it is

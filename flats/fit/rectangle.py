@@ -39,6 +39,7 @@ from flats.fit.raster import (
     cells_for,
     court_windows,
     ground_for,
+    l_windows,
     rasterize,
 )
 
@@ -110,6 +111,23 @@ class Fit:
     court_fix: tuple[float, float, float] | None = None
     #: The same lot fit after reducing side-yard reach to what the code states.
     side_yard_stated_fit: Fit | None = _dc_field(default=None, compare=False, repr=False)
+    #: THE L COURT (FOLLOWUPS 4(a), Steph 2026-11-30: "build the L-shaped
+    #: parking court"). Set only by :meth:`Fitter.fit_l`: the court behind the
+    #: building was searched at this width, narrower than ``across_ft`` (the
+    #: building, its lane and any stair strip), standing against the lane's
+    #: outer edge -- the plan :class:`flats.fit.turning.Court` already proves
+    #: a car can use (lane, aisle and the row from the lane's edge, nothing
+    #: else). ``None`` is the rectangle: the court as wide as the room.
+    #: ``placement`` is then the building's strip alone, ``across_ft`` wide
+    #: and the building deep, and ``best_depth_ft`` the building's depth plus
+    #: the deepest run the court holds behind it at this width.
+    court_across_ft: float | None = None
+
+    @property
+    def court_shape(self) -> str:
+        """``"L"`` where the court behind is narrower than the room
+        (:attr:`court_across_ft`), else ``"rect"``."""
+        return "L" if self.court_across_ft is not None else "rect"
 
     @property
     def required_ft(self) -> float:
@@ -647,6 +665,152 @@ class Fitter:
         if hit is None:
             return fit
         return dataclasses.replace(fit, placement=grid.to_world(hit[0], hit[1], d_cells, w_cells))
+
+    def l_masks(
+        self,
+        grid: Grid,
+        b_d: int,
+        b_w: int,
+        c_d: int,
+        c_w: int,
+        over_ft: float,
+        *,
+        lane_high: bool,
+    ) -> tuple[np.ndarray, np.ndarray] | None:
+        """:func:`flats.fit.raster.l_windows` on one of this Fitter's grids:
+        the building strip's windows (``b_d`` x ``b_w`` cells) whose court,
+        ``c_w`` cells wide against the lane's edge (the strip's high-``x``
+        side where ``lane_high``, else its low side), holds ``c_d`` more
+        rows of envelope and then its run ``over_ft`` onto the court's
+        ground, past the high-row end and past the low-row end."""
+        off = b_w - c_w if lane_high else 0
+        return l_windows(
+            grid, self._ground(grid), b_d, b_w, c_d, c_w, self._over_cells(over_ft), off
+        )
+
+    def _l_has(
+        self,
+        grid: Grid,
+        b_d: int,
+        b_w: int,
+        c_d: int,
+        c_w: int,
+        over_ft: float,
+        sides: tuple[bool, ...],
+    ) -> bool:
+        for lane_high in sides:
+            got = self.l_masks(grid, b_d, b_w, c_d, c_w, over_ft, lane_high=lane_high)
+            if got is not None and bool(got[0].any() or got[1].any()):
+                return True
+        return False
+
+    def fit_l(
+        self,
+        width_ft: float,
+        depth_ft: float,
+        *,
+        lane_ft: float,
+        court_width_ft: float,
+        beyond_ft: float,
+        over_ft: float,
+        allow_flip: bool = True,
+        placement: bool = True,
+        lane_low_only: bool = False,
+    ) -> Fit | None:
+        """The building and its lane in one strip, and the court behind it
+        only as wide as the court -- an L, not the rectangle :meth:`fit`
+        searches (FOLLOWUPS 4(a), Steph 2026-11-30).
+
+        ``lane_ft`` is what the lane (and any stair strip) adds to the
+        building's side, ``court_width_ft`` the court's width, both as
+        :meth:`fit` takes them. The court stands against the lane's outer
+        edge, so the lane runs straight onto its aisle: the plan the
+        turning ledger (:class:`flats.fit.turning.Court`) models, and no
+        other -- a court centred on the strip, or against the building's
+        far end (a T, or a court the lane does not meet), is never tried.
+        ``beyond_ft`` is the court's depth the envelope must hold behind
+        the strip (:func:`flats.score.screen._court_beyond_rear`) and
+        ``over_ft`` its run past that onto the rear-yard ground, as for
+        :meth:`fit`. ``lane_low_only``: the lane or court is let into the
+        side yard (:func:`flats.score.paper.side_yard_lane_overlap_ft`),
+        which the drawing stands on the strip's low-``x`` side only.
+
+        Only an orientation whose court is narrower than its strip is an L;
+        one as wide is the rectangle, already answered. ``None`` where no
+        orientation holds the L -- the caller keeps the rectangle and its
+        miss. Where it holds, the deepest court run is reported, so the
+        margin is real: ``best_depth_ft`` is the strip's depth plus the
+        court's in-envelope run, both in whole cells (rounded up as the
+        rasterizer always rounds -- never more ground than the lot has).
+        """
+        options: list[tuple[Orientation, float, float]] = [
+            (Orientation.width_facing, width_ft, depth_ft)
+        ]
+        if allow_flip and width_ft != depth_ft:
+            options.append((Orientation.depth_facing, depth_ft, width_ft))
+        if self.doors is not None:
+            options = [o for o in options if self.door_angles(o[0])]
+        sides = (False,) if lane_low_only else (True, False)
+        best: tuple[int, Fit, Grid, int, int, int, int] | None = None
+        for orientation, side, deep in options:
+            strip_ft = side + lane_ft
+            if court_width_ft <= 0 or court_width_ft >= strip_ft - 1e-9:
+                continue
+            b_w, b_d = cells_for(strip_ft, self.res), cells_for(deep, self.res)
+            c_w = cells_for(court_width_ft, self.res)
+            if c_w >= b_w:
+                continue
+            c_d = cells_for(beyond_ft, self.res) if beyond_ft > 1e-9 else 0
+            if c_d == 0 and self._over_cells(over_ft) == 0:
+                # No court behind the strip at all: not an L.
+                continue
+            angles = self.door_angles(orientation)
+            for grid in self._grids(angles):
+                if grid.cols < b_w or grid.rows < b_d + c_d:
+                    continue
+                if not grid.has_window(b_d, b_w):
+                    continue
+                if not self._l_has(grid, b_d, b_w, c_d, c_w, over_ft, sides):
+                    continue
+                # The deepest court run this grid holds: monotone in the
+                # run (a shallower court keeps its ground), so a binary
+                # search up from the run that held.
+                lo, hi = c_d, grid.rows - b_d
+                while lo < hi:
+                    mid = (lo + hi + 1) // 2
+                    if self._l_has(grid, b_d, b_w, mid, c_w, over_ft, sides):
+                        lo = mid
+                    else:
+                        hi = mid - 1
+                if best is not None and lo <= best[0]:
+                    continue
+                got_ft = (b_d + lo) * self.res
+                fit = Fit(
+                    fits=True,
+                    width_ft=width_ft,
+                    depth_ft=depth_ft,
+                    best_depth_ft=got_ft,
+                    slack_ft=got_ft - deep,
+                    angle_deg=grid.angle_deg,
+                    orientation=orientation,
+                    across_ft=strip_ft,
+                    court_across_ft=court_width_ft,
+                )
+                best = (lo, fit, grid, b_d, b_w, c_d, c_w)
+        if best is None:
+            return None
+        _lo, fit, grid, b_d, b_w, c_d, c_w = best
+        if not placement:
+            return fit
+        for lane_high in sides:
+            masks = self.l_masks(grid, b_d, b_w, c_d, c_w, over_ft, lane_high=lane_high)
+            if masks is None:
+                continue
+            hits = np.argwhere(masks[0] | masks[1])
+            if len(hits):
+                row, col = int(hits[0][0]), int(hits[0][1])
+                return dataclasses.replace(fit, placement=grid.to_world(row, col, b_d, b_w))
+        return fit
 
     def fit_design(
         self,
