@@ -97,6 +97,10 @@ Historical Sites page (5 lots RED); Hillsboro street-class map from a university
 county map; Canby county roads take the stricter of city and county spacing. Wilsonville planned streets are being
 traced (lane wilsonville-future-streets) rather than left as a gap.
 
+FYI coordinator calls 12-05 (wash-gaps-2 bf1ed7bf6): King City town-centre parks/city hall are an "illustrated" sketch
+in the code, lined up to ~130 ft -- lots within 150 ft held YELLOW, never RED (127 of ~395 held, the rest released);
+Beaverton Cooper Mountain habitat area -- building within 25 ft needs a special review -> YELLOW (review tiers).
+
 Answered by standing rulings, so not asked: Happy Valley streets the city map leaves undrawn stay YELLOW (10-09
 unranked-street ruling).
 
