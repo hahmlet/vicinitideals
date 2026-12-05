@@ -24,17 +24,30 @@ lot like the carve (:attr:`flats.ingest.quadfit.QuadfitLot.corridor_off`),
 answers the fact False, and checks the drawn plan clear of it after the fit
 (:func:`breached`) -- a plan that stands in it is held, never passed.
 
-**Measured only where it is plain.** A lot abuts the corridor where
-:data:`MIN_ABUT_FT` of its boundary lies within :data:`ABUT_FT` of the
-corridor's land: the trace's own test. A lot the trace held only for lying
-within 25 ft (a line misdrawn or a strip between, "not shown to be apart"),
-one that overlaps the corridor's land (:data:`OWN_SHARE`), or one in a zone
-the section does not name (OS, CI, IR) is not measured, and keeps its hold.
-Every edge of the lot with :data:`MIN_ABUT_FT` of its length within
-:data:`ABUT_FT` of the corridor is an abutting line, the whole of it (a side
-line that only meets the corridor at its end is not); the strip also covers
-every foot of the lot within 20 ft of any stretch of its boundary that near
-the corridor, and within 20 ft of the corridor's land itself.
+**Measured where it is plain, and read as abutting where it may be.** A
+lot abuts the corridor where :data:`MIN_ABUT_FT` of its boundary lies within
+:data:`ABUT_FT` of the corridor's land: the trace's own test. Every edge of
+the lot with :data:`MIN_ABUT_FT` of its length within :data:`ABUT_FT` of the
+corridor is an abutting line, the whole of it (a side line that only meets
+the corridor at its end is not); the strip also covers every foot of the lot
+within 20 ft of any stretch of its boundary that near the corridor, and
+within 20 ft of the corridor's land itself.
+
+A lot the trace held for lying within :data:`NEAR_FT` (25 ft) of the land
+without touching it -- a misdrawn line, or a strip between that the zoning
+map may count as corridor, "not shown to be apart" -- is read as abutting
+along the lines that face it: the same test, with the gap added to
+:data:`ABUT_FT` (2026-12-05, FOLLOWUPS 58 hunts lane). Where the lot does
+not truly abut, 33.537.130 does not reach it at all ("apply to sites that
+abut the Springwater Corridor", 33.537.txt#L264), so the strip can only
+cost colour, never buy it. Likewise a lot whose overlap with the corridor's
+land is only a sliver along the shared line (no more than :data:`OWN_SHARE`
+of it deeper than :data:`ABUT_FT` inside the land: the parcel fabric's own
+misfit) is measured, the sliver inside the strip. A lot that overlaps the
+land deeper (the corridor's own lots, or one the corridor crosses), one
+farther than :data:`NEAR_FT`, one that comes that near only at a point, or
+one in a zone the section does not name (OS, CI, IR) is not measured, and
+keeps its hold.
 """
 
 from __future__ import annotations
@@ -74,9 +87,14 @@ STRIP_FT = max(VEHICLE_SETBACK_FT, BUFFER_R_FT, BUFFER_CEI_FT)
 ABUT_FT = 3.0
 #: How much of the lot's boundary must lie that near, feet (the trace's).
 MIN_ABUT_FT = 5.0
-#: A lot this share or more inside the corridor's land is the corridor's own
-#: or overlaps it: not measured.
+#: A lot this share or more inside the corridor's land, deeper than
+#: :data:`ABUT_FT` from its edge, is the corridor's own or overlaps it: not
+#: measured.
 OWN_SHARE = 0.01
+#: How far from the corridor's land a lot the trace holds may stand and still
+#: be read as abutting it, feet (the trace's "within 25 ft": not shown to be
+#: apart).
+NEAR_FT = 25.0
 #: Drawn parts a plan may not stand in the strip with, square feet: the
 #: drawing rounds its rings to a tenth of a foot.
 TOL_SQFT = 1.0
@@ -118,9 +136,15 @@ def strip(
     if lot_geom is None or lot_geom.is_empty or not named_zone(zone):
         return None
     land = corridor() if land is None else land
-    if lot_geom.area <= 0 or lot_geom.intersection(land).area >= OWN_SHARE * lot_geom.area:
+    if lot_geom.area <= 0:
         return None
-    near = land.buffer(ABUT_FT)
+    if lot_geom.intersection(land.buffer(-ABUT_FT)).area >= OWN_SHARE * lot_geom.area:
+        return None
+    # The gap between the lot and the land: 0 where they touch or overlap.
+    gap = float(lot_geom.distance(land))
+    if gap > NEAR_FT:
+        return None
+    near = land.buffer(gap + ABUT_FT)
     if lot_geom.boundary.intersection(near).length < MIN_ABUT_FT:
         return None
     if not edges:
@@ -130,7 +154,7 @@ def strip(
     abutting = [ln for ln in lines if ln.length > 0 and ln.intersection(near).length >= MIN_ABUT_FT]
     shared = lot_geom.boundary.intersection(near)
     reach = shapely.union_all(
-        [ln.buffer(STRIP_FT) for ln in abutting] + [shared.buffer(STRIP_FT), land.buffer(STRIP_FT)]
+        [ln.buffer(STRIP_FT) for ln in abutting] + [shared.buffer(STRIP_FT), land.buffer(gap + STRIP_FT)]
     )
     out = lot_geom.intersection(reach)
     return None if out.is_empty else out
@@ -160,6 +184,7 @@ __all__ = [
     "CORRIDOR",
     "FACT",
     "MIN_ABUT_FT",
+    "NEAR_FT",
     "OWN_SHARE",
     "PORTLAND",
     "QUOTE",
