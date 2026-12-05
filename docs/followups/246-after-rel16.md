@@ -16,3 +16,8 @@
   (221 F-A corners, F-B held-at-first yellows, 225's 151 dcourt reds). Recipe/runner: the bound control rule counts
   only NEW reason codes and runs with foundation classes; cmp's move label must show plan/form switches (225 findings 2-3).
   Coverage-lane hand-offs (cov-*.handoff.md, carve-drive-206, flood-gaps-202-205) list their lots to read too.
+- **Lanes to merge into the pack before the full re-screen (12-05):** cov-mult 22437cbea, cov-clack-b b7bf500f7,
+  cov-clack-a 4d092236e, carve-drive-206 95f13aa8e (206 closed: drive-vs-carve live since 72f0d4c2f; adds cited flags;
+  0 moves), plus running: cov-wash, cov-clack-c, flood-gaps-202-205, hunts-201-58, library-242a, reason-cites,
+  flag-shape, street-class-maps, unscreened-colours, bound-tail-244. None has run the full flats suite (PC load):
+  the packer runs it once on the merged tree.
