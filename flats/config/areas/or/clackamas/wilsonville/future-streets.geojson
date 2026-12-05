@@ -15,7 +15,7 @@
   "traced_by": "Claude (wilsonville-future-streets worker, coverage wave 1)",
   "traced_on": "2026-12-05",
   "drawn": true,
-  "how": "The TSP draws planned streets only on raster figures marked NO SCALE (tsp.txt#L223-L225: the figures show 2013 conditions). Figure 3-2 (PDF page 45) was carried to the ground by matching its coloured class lines to the city's functional-class centrelines (ICP, median 19 ft, p90 37 ft). The quadrant figures 5-3/5-8 (one base map), 5-4 and 5-5 were fitted by least squares on 4-7 street intersections read off the figure and taken from the city street centrelines; they are schematic (residuals up to 141 ft). Each project line was hand-digitised on a 4x zoom and snapped to the figure's own coloured dashes (TRACE_COVERAGE, TRACE_OFFSET_P90_FT per feature). RE-16 (Figure 5-6, a thin black dashed local street) is drawn from the built west end of Courtside Drive at Park Place straight west to Town Center Loop West, the figure's own endpoints on the city centrelines. The city's 14 'Future' functional-class lines from its 2012 layer are kept as a second drawing; they agree with the traces at a median of 3 to 57 ft (Kinsman south of 612456 N and an old Brown Road leg 133-140 ft). Figure 5-9 (Wiedemann) was not used: its fit was 376 ft off at its own Wiedemann/Parkway point, and Figure 3-2 plus the city vector already draw that street. Built since (coordinator call 2026-12-05-wilsonville-built-future-streets): each line was cut into 20 ft pieces; a piece is built where a public Metro RLIS street centreline (Streets FeatureServer/0, queried 2026-12-05; not TYPE 1600 alley, 1700/1800 private, 2000, 8224 unknown, nor 1100s freeway and ramps) runs within the line's own EDGE_FT at a bearing within 30 degrees. A built run of 100 ft or more is a released stretch (RELEASED true, BUILT_ALONG names the RLIS street): the screen measures that real street and its setbacks, and the stretch holds no lot. Shorter runs and every unbuilt stretch keep the hold; a lot any unbuilt stretch reaches stays held. LINE_FT and LINE_BUILT_FT give the whole traced line and its released length.",
+  "how": "The TSP draws planned streets only on raster figures marked NO SCALE (tsp.txt#L223-L225: the figures show 2013 conditions). Figure 3-2 (PDF page 45) was carried to the ground by matching its coloured class lines to the city's functional-class centrelines (ICP, median 19 ft, p90 37 ft). The quadrant figures 5-3/5-8 (one base map), 5-4 and 5-5 were fitted by least squares on 4-7 street intersections read off the figure and taken from the city street centrelines; they are schematic (residuals up to 141 ft). Each project line was hand-digitised on a 4x zoom and snapped to the figure's own coloured dashes (TRACE_COVERAGE, TRACE_OFFSET_P90_FT per feature). RE-16 (Figure 5-6, a thin black dashed local street) is drawn from the built west end of Courtside Drive at Park Place straight west to Town Center Loop West, the figure's own endpoints on the city centrelines. The city's 14 'Future' functional-class lines from its 2012 layer are kept as a second drawing; they agree with the traces at a median of 3 to 57 ft (Kinsman south of 612456 N and an old Brown Road leg 133-140 ft). Figure 5-9 (Wiedemann) was not used: its fit was 376 ft off at its own Wiedemann/Parkway point, and Figure 3-2 plus the city vector already draw that street. Built since (coordinator call 2026-12-05-wilsonville-built-future-streets): each line was cut into 20 ft pieces; a piece is built where a public Metro RLIS street centreline (Streets FeatureServer/0, queried 2026-12-05; not TYPE 1600 alley, 1700/1800 private, 2000, 8224 unknown, nor 1100s freeway and ramps) runs at a bearing within 30 degrees AND either carries the planned street's own name (from the project title or the city vector's STREETNAME: Brown, Kinsman, Wiedemann, Brisband, Park Place, Courtside, Basalt Creek, Java, Day, Boones Ferry, Pioneer) within the line's EDGE_FT, or lies within 30 ft of the traced line whatever its name. A parallel street of another name inside a wide figure tolerance is not the planned street and releases nothing; Nutting Road (met by the Brown Road extension's line at its 5th Street end) and Greenhill Lane (by the Basalt Creek overcrossing's) were named so by the coordinator and never release. A built run of 100 ft or more is a released stretch (RELEASED true, BUILT_ALONG names the RLIS street): the screen measures that real street and its setbacks, and the stretch holds no lot. Shorter runs and every unbuilt stretch keep the hold; a lot any unbuilt stretch reaches stays held. LINE_FT and LINE_BUILT_FT give the whole traced line and its released length.",
   "edge": "Per feature. WITHIN_FT is the widest required setback measured from the centreline for the line's legend class: major arterial 78.5 (25 ft past the 107 ft row's edge, 4.177), minor arterial 66 (25 ft past the 82 ft row), collector and main street 66.5 (the 20 ft street setback past the 93 ft row), local 53 (20 ft past the 66 ft row), a class the legend does not hold 78.5; the row widths are wilsonville.yaml's row_to_centerline_every_street_width_by_class. EDGE_FT is the figure's worst fit residual plus the trace's p90 offset plus 15 ft of half stroke, rounded up to 5 ft (60-210 ft); RE-16 60; city vectors 10. Every residual is larger than the setback's own position inside it, so no lot can be shown to be inside the setback: a lot within WITHIN_FT + EDGE_FT of any line is held (yellow), never refused."
  },
  "features": [
@@ -2783,7 +2783,7 @@
     "TRACE_COVERAGE": 0.89,
     "TRACE_OFFSET_P90_FT": 5.4,
     "LINE_FT": 713,
-    "LINE_BUILT_FT": 396
+    "LINE_BUILT_FT": 337
    },
    "geometry": {
     "type": "LineString",
@@ -2855,6 +2855,18 @@
      [
       7624063.7,
       612263.6
+     ],
+     [
+      7624063.2,
+      612243.8
+     ],
+     [
+      7624062.7,
+      612223.9
+     ],
+     [
+      7624062.1,
+      612204.1
      ]
     ]
    }
@@ -2873,7 +2885,7 @@
     "TRACE_COVERAGE": 0.89,
     "TRACE_OFFSET_P90_FT": 5.4,
     "LINE_FT": 713,
-    "LINE_BUILT_FT": 396,
+    "LINE_BUILT_FT": 337,
     "RELEASED": true,
     "BUILT_ALONG": [
      "WILLOW CREEK DR (1500)"
@@ -2882,18 +2894,6 @@
    "geometry": {
     "type": "LineString",
     "coordinates": [
-     [
-      7624063.7,
-      612263.6
-     ],
-     [
-      7624063.2,
-      612243.8
-     ],
-     [
-      7624062.7,
-      612223.9
-     ],
      [
       7624062.1,
       612204.1
@@ -3431,11 +3431,7 @@
     "TRACE_COVERAGE": 0.9,
     "TRACE_OFFSET_P90_FT": 21.6,
     "LINE_FT": 604,
-    "LINE_BUILT_FT": 604,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "HAZEL ST (1500)"
-    ]
+    "LINE_BUILT_FT": 0
    },
    "geometry": {
     "type": "LineString",
@@ -3588,8 +3584,7 @@
     "LINE_BUILT_FT": 876,
     "RELEASED": true,
     "BUILT_ALONG": [
-     "PARK PL (1450)",
-     "PARKWAY CT (1450)"
+     "PARK PL (1450)"
     ]
    },
    "geometry": {
@@ -3970,7 +3965,7 @@
     "TRACE_COVERAGE": 0.98,
     "TRACE_OFFSET_P90_FT": 62.9,
     "LINE_FT": 2760,
-    "LINE_BUILT_FT": 660,
+    "LINE_BUILT_FT": 460,
     "RELEASED": true,
     "BUILT_ALONG": [
      "BROWN RD (1500)"
@@ -4092,7 +4087,7 @@
     "TRACE_COVERAGE": 0.98,
     "TRACE_OFFSET_P90_FT": 62.9,
     "LINE_FT": 2760,
-    "LINE_BUILT_FT": 660
+    "LINE_BUILT_FT": 460
    },
    "geometry": {
     "type": "LineString",
@@ -4520,36 +4515,6 @@
      [
       7615959.9,
       603164.3
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F32-brown#3",
-    "PROJECT": "RE-04B Brown Road Extension (5th Street Connection)",
-    "CLASS": "collector",
-    "FIGURE": "Figure 3-2 Functional Classification",
-    "PDF_PAGE": 45,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 115.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.98,
-    "TRACE_OFFSET_P90_FT": 62.9,
-    "LINE_FT": 2760,
-    "LINE_BUILT_FT": 660,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "NUTTING RD (1500)"
-    ]
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      7615959.9,
-      603164.3
      ],
      [
       7615976.9,
@@ -4845,7 +4810,7 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "F54-re12a#1",
+    "id": "F54-re12a",
     "PROJECT": "RE-12A Frog Pond West Neighborhood Collector Roads",
     "CLASS": "collector",
     "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
@@ -4856,11 +4821,7 @@
     "TRACE_COVERAGE": 0.72,
     "TRACE_OFFSET_P90_FT": 15.4,
     "LINE_FT": 2695,
-    "LINE_BUILT_FT": 2296,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "WILLOW CREEK DR (1500)"
-    ]
+    "LINE_BUILT_FT": 0
    },
    "geometry": {
     "type": "LineString",
@@ -5028,64 +4989,7 @@
      [
       7624105.2,
       611768.2
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F54-re12a#2",
-    "PROJECT": "RE-12A Frog Pond West Neighborhood Collector Roads",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
-    "PDF_PAGE": 95,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 135.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.72,
-    "TRACE_OFFSET_P90_FT": 15.4,
-    "LINE_FT": 2695,
-    "LINE_BUILT_FT": 2296
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      7624105.2,
-      611768.2
      ],
-     [
-      7624105.8,
-      611748.3
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F54-re12a#3",
-    "PROJECT": "RE-12A Frog Pond West Neighborhood Collector Roads",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
-    "PDF_PAGE": 95,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 135.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.72,
-    "TRACE_OFFSET_P90_FT": 15.4,
-    "LINE_FT": 2695,
-    "LINE_BUILT_FT": 2296,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "LARKSPUR TER (1500)",
-     "WILLOW CREEK DR (1500)"
-    ]
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
      [
       7624105.8,
       611748.3
@@ -5386,32 +5290,6 @@
       7624154.9,
       610272.5
      ],
-     [
-      7624156.4,
-      610252.7
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F54-re12a#4",
-    "PROJECT": "RE-12A Frog Pond West Neighborhood Collector Roads",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
-    "PDF_PAGE": 95,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 135.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.72,
-    "TRACE_OFFSET_P90_FT": 15.4,
-    "LINE_FT": 2695,
-    "LINE_BUILT_FT": 2296
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
      [
       7624156.4,
       610252.7
@@ -5882,7 +5760,7 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "F54-re11#1",
+    "id": "F54-re11",
     "PROJECT": "RE-11 Meridian Creek Middle School Site Improvements",
     "CLASS": "collector",
     "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
@@ -5893,7 +5771,7 @@
     "TRACE_COVERAGE": 0.68,
     "TRACE_OFFSET_P90_FT": 16.9,
     "LINE_FT": 1090,
-    "LINE_BUILT_FT": 515
+    "LINE_BUILT_FT": 0
    },
    "geometry": {
     "type": "LineString",
@@ -6014,36 +5892,6 @@
       7625878.2,
       609151.5
      ],
-     [
-      7625878.9,
-      609131.7
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F54-re11#2",
-    "PROJECT": "RE-11 Meridian Creek Middle School Site Improvements",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-4 Higher Priority Projects (Northeast Quadrant)",
-    "PDF_PAGE": 95,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 135.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.68,
-    "TRACE_OFFSET_P90_FT": 16.9,
-    "LINE_FT": 1090,
-    "LINE_BUILT_FT": 515,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "HAZEL ST (1500)"
-    ]
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
      [
       7625878.9,
       609131.7
@@ -8160,7 +8008,7 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "F58-rep6#1",
+    "id": "F58-rep6",
     "PROJECT": "RE-P6 Basalt Creek Overcrossing (west approach)",
     "CLASS": "minor arterial",
     "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
@@ -8171,11 +8019,7 @@
     "TRACE_COVERAGE": 0.3,
     "TRACE_OFFSET_P90_FT": 15.0,
     "LINE_FT": 524,
-    "LINE_BUILT_FT": 504,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "GREENHILL LN (1500)"
-    ]
+    "LINE_BUILT_FT": 0
    },
    "geometry": {
     "type": "LineString",
@@ -8284,32 +8128,6 @@
       7619133.6,
       620885.9
      ],
-     [
-      7619153.0,
-      620886.1
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F58-rep6#2",
-    "PROJECT": "RE-P6 Basalt Creek Overcrossing (west approach)",
-    "CLASS": "minor arterial",
-    "FIGURE": "Figure 5-8 Additional Planned Projects (Northwest Quadrant)",
-    "PDF_PAGE": 105,
-    "WITHIN_FT": 66.0,
-    "EDGE_FT": 175.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.3,
-    "TRACE_OFFSET_P90_FT": 15.0,
-    "LINE_FT": 524,
-    "LINE_BUILT_FT": 504
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
      [
       7619153.0,
       620886.1
@@ -9135,7 +8953,7 @@
     "TRACE_COVERAGE": 0.6,
     "TRACE_OFFSET_P90_FT": 19.1,
     "LINE_FT": 3190,
-    "LINE_BUILT_FT": 678,
+    "LINE_BUILT_FT": 319,
     "RELEASED": true,
     "BUILT_ALONG": [
      "BROWN RD (1500)"
@@ -9229,7 +9047,7 @@
     "TRACE_COVERAGE": 0.6,
     "TRACE_OFFSET_P90_FT": 19.1,
     "LINE_FT": 3190,
-    "LINE_BUILT_FT": 678
+    "LINE_BUILT_FT": 319
    },
    "geometry": {
     "type": "LineString",
@@ -9721,36 +9539,6 @@
      [
       7616206.6,
       603277.9
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F55-re04-main#3",
-    "PROJECT": "RE-04 Brown Road Extension",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-5 Higher Priority Projects (Southwest Quadrant)",
-    "PDF_PAGE": 97,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 120.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.6,
-    "TRACE_OFFSET_P90_FT": 19.1,
-    "LINE_FT": 3190,
-    "LINE_BUILT_FT": 678,
-    "RELEASED": true,
-    "BUILT_ALONG": [
-     "5TH ST (1500)"
-    ]
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      7616206.6,
-      603277.9
      ],
      [
       7616213.7,
@@ -9820,32 +9608,6 @@
       7616480.9,
       603121.5
      ],
-     [
-      7616495.3,
-      603112.9
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "F55-re04-main#4",
-    "PROJECT": "RE-04 Brown Road Extension",
-    "CLASS": "collector",
-    "FIGURE": "Figure 5-5 Higher Priority Projects (Southwest Quadrant)",
-    "PDF_PAGE": 97,
-    "WITHIN_FT": 66.5,
-    "EDGE_FT": 120.0,
-    "HOW": "raster_trace_affine",
-    "TRACE_COVERAGE": 0.6,
-    "TRACE_OFFSET_P90_FT": 19.1,
-    "LINE_FT": 3190,
-    "LINE_BUILT_FT": 678
-   },
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
      [
       7616495.3,
       603112.9

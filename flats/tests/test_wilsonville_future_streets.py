@@ -82,7 +82,7 @@ def test_the_file_names_the_adopted_tsp_and_every_line_states_its_reach() -> Non
     assert "5c4b351d9876e2636400ba96feac114f2e5e2fe49d993eb2c211860ce16fcff6" in src["map"]
     assert src["quote"] == "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
     feats = data["features"]
-    assert len(feats) == 57
+    assert len(feats) == 49
     projects = " ".join(f["properties"]["PROJECT"] for f in feats)
     # Every roadway extension the TSP lists that a figure draws as a line.
     for re_no in ("RE-04", "RE-11", "RE-12A", "RE-12C", "RE-13", "RE-14", "RE-15", "RE-16", "RE-17",
@@ -102,8 +102,8 @@ def test_each_line_reaches_its_own_setback_plus_its_own_edge() -> None:
     from flats.geom.drawn import line_reaches, observed_within
 
     reaches = line_reaches(FILE)
-    # 57 stretches, 20 of them released as built since: 37 hold lots.
-    assert reaches is not None and len(reaches) == 37
+    # 49 stretches, 13 of them released as built since: 36 hold lots.
+    assert reaches is not None and len(reaches) == 36
     p, line = _feature("F53-re14#2")  # Basalt Creek Parkway east of its built end, a major arterial
     assert (p["WITHIN_FT"], p["EDGE_FT"]) == (78.5, 205.0)
     mid = line.interpolate(0.5, normalized=True)
@@ -152,24 +152,33 @@ def test_the_hold_cites_the_code() -> None:
 def test_a_stretch_built_since_is_released_and_holds_no_lot() -> None:
     """Coordinator call 2026-12-05-wilsonville-built-future-streets: where a
     traced planned street now runs along a public RLIS street of the same
-    alignment, within the line's own edge, the screen measures the real
-    street; that stretch holds no lot. Unbuilt stretches keep the hold."""
+    alignment that carries the planned street's name (within the line's
+    edge) or lies within 30 ft of the traced line, the screen measures the
+    real street; that stretch holds no lot. A parallel street of another
+    name inside a wide figure tolerance releases nothing. Unbuilt stretches
+    keep the hold."""
     from flats.geom.drawn import line_reaches, observed_within
 
     feats = _file()["features"]
     released = [f["properties"] for f in feats if f["properties"].get("RELEASED") is True]
-    assert len(released) == 20
+    assert len(released) == 13
     for p in released:
         assert p["BUILT_ALONG"] and all(not n.endswith(("(1600)", "(1700)", "(1800)")) for n in p["BUILT_ALONG"])
+        # Named by the coordinator as not the planned street (2026-12-05).
+        assert not any(n.startswith(("NUTTING", "GREENHILL")) for n in p["BUILT_ALONG"]), p["id"]
+    ids = {f["properties"]["id"] for f in feats}
+    # Frog Pond West's collector matched Willow Creek Drive only inside the
+    # figure's 135 ft tolerance, under no name of its own: still held whole.
+    assert "F54-re12a" in ids and not any(i.startswith("F54-re12a#") for i in ids)
     assert "2026-12-05-wilsonville-built-future-streets" in _file()["source"]["how"]
-    # Frog Pond West's collector, built as Willow Creek Drive and Larkspur Terrace.
-    p, line = _feature("F54-re12a#3")
-    assert p["RELEASED"] is True and "WILLOW CREEK DR (1500)" in p["BUILT_ALONG"]
+    # The north end of the Park Place extension, built as Park Place.
+    p, line = _feature("F32-tc-main#1")
+    assert p["RELEASED"] is True and "PARK PL (1450)" in p["BUILT_ALONG"]
     mid = line.interpolate(0.5, normalized=True)
     lot = _box(mid.x, mid.y)
     assert all(geom.distance(lot) > within + edge for geom, within, edge in line_reaches(FILE))
     assert observed_within(lot, FILE, 78.5) is False
     # The same line's unbuilt stretch still holds a lot on it.
-    _, unbuilt = _feature("F54-re12a#2")
+    _, unbuilt = _feature("F32-tc-main#2")
     u = unbuilt.interpolate(0.5, normalized=True)
     assert observed_within(_box(u.x, u.y), FILE, 78.5) is True

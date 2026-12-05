@@ -4870,8 +4870,8 @@ drawn_areas:
       figures 5-3, 5-4, 5-5, 5-6 and 5-8, georeferenced on street
       intersections and the city's centrelines, plus the city's own 14
       'Future' lines from its 2012 functional-class layer. 39 lines cut into
-      57 stretches; each states its project, legend class, WITHIN_FT and
-      EDGE_FT, and 20 stretches built since are RELEASED. The file's
+      49 stretches; each states its project, legend class, WITHIN_FT and
+      EDGE_FT, and 13 stretches built since are RELEASED. The file's
       source block holds the method, residuals and edge.
     quote: "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
     cite: WDC 4.113(.02) A.4, B.4; 4.177(.02)C.3; TSP Roadway Extensions RE-04 to RE-17 and RE-P1 to RE-P15
@@ -4892,7 +4892,9 @@ drawn_areas:
       qualified_by on arterial_setback_from_centerline_ft; False lifts it.
       4.113 governs residential development in every zone, so all 21 zones
       are asked. A stretch now built as a public RLIS street of the same
-      alignment, within the line's edge, is released (RELEASED, BUILT_ALONG):
+      alignment, carrying the planned street's name within the line's edge
+      or lying within 30 ft of the traced line, is released (RELEASED,
+      BUILT_ALONG):
       the screen measures that real street and its setbacks (coordinator call
       2026-12-05-wilsonville-built-future-streets). A lot any unbuilt stretch
       reaches stays held.

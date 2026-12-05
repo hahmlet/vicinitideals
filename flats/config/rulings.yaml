@@ -5643,15 +5643,22 @@
     once built is no longer a future street: it is in Metro RLIS, and the
     screen already measures the real street and the zone's normal setbacks
     from it. Release the hold on each stretch of a traced line that runs
-    along a built public street centreline of the same alignment within the
-    line's own tracing tolerance. Unbuilt stretches keep the hold, and a lot
-    near both stays held if any unbuilt stretch reaches it.
+    along a built public street centreline of the same alignment that
+    EITHER carries the planned street's name (or a renaming the TSP states)
+    within the line's tracing tolerance, OR lies within 30 ft of the traced
+    line whatever the tolerance. A parallel street of another name inside a
+    wide figure tolerance is not the planned street (Brown Road against
+    Nutting Road, the Basalt Creek overcrossing against Greenhill Lane) and
+    releases nothing. Unbuilt stretches keep the hold, and a lot near both
+    stays held if any unbuilt stretch reaches it.
   effect: >-
     future-streets.geojson cut into 20 ft pieces; a piece is built where a
     public RLIS centreline (not TYPE 1600, 1700, 1800, 2000, 8224, nor the
-    1100s freeways and ramps) lies within the line's EDGE_FT at a bearing
-    within 30 degrees; built runs of 100 ft or more are RELEASED stretches
-    (20 of 57, BUILT_ALONG names the street), which flats.geom.drawn skips.
+    1100s freeways and ramps) at a bearing within 30 degrees either bears
+    the planned name within the line's EDGE_FT or lies within 30 ft (Nutting
+    and Greenhill never count); built runs of 100 ft or more are RELEASED
+    stretches (13 of 49, BUILT_ALONG names the street), which
+    flats.geom.drawn skips. Wilsonville lots held: 207 (Metro taxlots).
   source: coordinator call 2026-12-05 (lane wilsonville-future-streets, coverage wave 1)
   encoded_in:
     - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
