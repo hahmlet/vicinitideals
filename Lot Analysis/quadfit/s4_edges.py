@@ -76,7 +76,12 @@ number.
 Tiers:
   A  clean, near-convex, one street frontage direction
   B  corner (2+ distinct frontage directions) — both bearings kept for fit
-  C  irregular / flag / concave — s5 uses the conservative uniform envelope
+  C  irregular / flag / concave — s5 uses the conservative uniform envelope.
+     `tier_why` says which: a concave outline, a flag lot's pole, or more
+     boundary segments than `MAX_EDGES_REGULAR` that do not read as that
+     many lot lines (`read_as_lines`: a curve digitised as many chords, or a
+     small jog, is one line; the lot keeps A or B only where its lines and
+     its segments are classed alike). Empty on every other tier.
   D  landlocked (no street within threshold) — excluded from headline stats
 
 RLIS taxlots hold MOST of the right-of-way as polygons of their own
@@ -132,6 +137,28 @@ BEARING_CLUSTER_TOL_DEG = 20.0
 CONVEXITY_IRREGULAR = 0.80
 MAX_EDGES_REGULAR = 10
 POLE_TEST_BUFFER_FT = -7.5  # flag-lot pole thinner than 15 ft collapses
+
+# The outline read as a person reads it (`read_as_lines`, holds-outlines
+# 2026-12-05). `MAX_EDGES_REGULAR` counts boundary SEGMENTS, and a curve the
+# county digitised as twenty chords, or a fence-line jog of two feet, is
+# twenty segments, or three, where a person sees one lot line. A lot tier C
+# only for that count -- near-convex, no pole -- is read again as lot lines,
+# and keeps tier A or B only where that reading and the segment-by-segment
+# one say the same thing about every line (see `read_as_lines`).
+#: Douglas-Peucker tolerance for the lines a person sees: a jog or a wobble
+#: this small is part of the line it sits on (twice the 1.5 ft simplify).
+READ_TOL_FT = 3.0
+#: Two lines meeting at less than this turn are one line with a bend.
+READ_STRAIGHT_DEG = 12.0
+#: A run shorter than this between two turns the same way, each under
+#: `ROUND_CORNER_MAX_TURN_DEG`, is a rounded or cut-off corner, not a line.
+ROUND_CORNER_FT = 30.0
+ROUND_CORNER_MAX_TURN_DEG = 75.0
+#: A line within this of the `PARALLEL_TOL_DEG` cut-off is too close to
+#: call rear or side, and the lot stays tier C.
+READ_MARGIN_DEG = 5.0
+#: The street directions the lines give must match the segments' to this.
+FRONT_AGREE_DEG = 10.0
 
 # The alley's width, measured across the gap in the taxlot fabric (see
 # `_alley_width`).
@@ -316,6 +343,192 @@ def cluster_bearings(bearings_lengths: list[tuple[float, float]]) -> list[float]
             clusters.append([b, ln])
     clusters.sort(key=lambda c: -c[1])
     return [c[0] for c in clusters]
+
+
+def _turn_deg(a: float) -> float:
+    """A direction change folded into [-180, 180)."""
+    return (a + 180.0) % 360.0 - 180.0
+
+
+def _direction_deg(p, q) -> float:
+    return math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+
+
+def _dp_keep(pts: list, tol: float) -> list[int]:
+    """The indices of an open polyline Douglas-Peucker keeps at ``tol``."""
+    keep = {0, len(pts) - 1}
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        (x1, y1), (x2, y2) = pts[a], pts[b]
+        span = math.hypot(x2 - x1, y2 - y1)
+        best, at = -1.0, None
+        for i in range(a + 1, b):
+            x, y = pts[i]
+            d = (abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / span
+                 if span > 0 else math.hypot(x - x1, y - y1))
+            if d > best:
+                best, at = d, i
+        if best > tol:
+            keep.add(at)
+            stack += [(a, at), (at, b)]
+    return sorted(keep)
+
+
+def _beside_street(classed: list) -> list[bool]:
+    """Which ``S`` edges are the neighbour stretch `_street_touch` cut off a
+    street line: collinear with, and touching, an ``F`` edge next to it."""
+    n = len(classed)
+    out = []
+    for i, e in enumerate(classed):
+        hit = False
+        if e[4] == "S":
+            b = bearing_deg(*e[:4])
+            for j in ((i - 1) % n, (i + 1) % n):
+                o = classed[j]
+                if o[4] != "F" or bearing_delta(b, bearing_deg(*o[:4])) > 0.01:
+                    continue
+                if (math.hypot(o[2] - e[0], o[3] - e[1]) < 0.05
+                        or math.hypot(o[0] - e[2], o[1] - e[3]) < 0.05):
+                    hit = True
+        out.append(hit)
+    return out
+
+
+def read_as_lines(classed: list, beside: list | None = None,
+                  fronts: list | None = None) -> tuple[bool, str, int | None]:
+    """Read one lot's classed edges as the lot lines a person sees, and say
+    whether the segment-by-segment classes stand on that reading.
+
+    ``classed`` is `classify_lot`'s ``edges`` (``[x1, y1, x2, y2, cls]`` in
+    ring order), ``beside`` which ``S`` edges are a street line's neighbour
+    stretch (None: found by `_beside_street`), ``fronts`` the street
+    bearings the segments gave (None: clustered here from the ``F`` edges).
+    Returns ``(reads, why, lines)``.
+
+    The person's outline: the ring simplified at `READ_TOL_FT` (a jog or a
+    wobble that small is part of its line), bends under `READ_STRAIGHT_DEG`
+    straightened, and a run under `ROUND_CORNER_FT` between two turns the
+    same way taken as a rounded or cut-off corner -- the curb return of a
+    corner lot is a corner, not two more lot lines. The lot reads when:
+
+    - it has three to `MAX_EDGES_REGULAR` lines -- the count tier A and B
+      already allow, now of lines rather than segments;
+    - the street directions from the lines' chords (weighted by the street
+      frontage on each line) are the segments' own: the same count of one
+      or more than one, and each of the first two within `FRONT_AGREE_DEG`
+      of one the segments give, both ways;
+    - every line with an ordinary (not street, alley or street-neighbour)
+      segment is plainly rear or plainly side -- its chord more than
+      `READ_MARGIN_DEG` from the `PARALLEL_TOL_DEG` cut-off -- and every
+      such segment on it already carries that class;
+    - a lot with side lines has a rear line or an alley too (else the
+      strips would set no rear setback anywhere).
+
+    Nothing is reclassed: a lot reads only where the classes the segments
+    were given are the classes its lines take. Edges on a rounded corner
+    keep theirs. A lot that does not read stays tier C, and ``why`` says
+    which test it failed.
+    """
+    n = len(classed)
+    if n < 3:
+        return False, "fewer than three lot lines", None
+    if beside is None:
+        beside = _beside_street(classed)
+    status = [
+        e[4] if e[4] in ("F", "A") else ("B" if b else "O")
+        for e, b in zip(classed, beside)
+    ]
+    seg_len = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in classed]
+    if fronts is None:
+        fronts = cluster_bearings(
+            [(bearing_deg(*e[:4]), ln) for e, ln in zip(classed, seg_len) if e[4] == "F"]
+        )
+    if not fronts:
+        return False, "no street line", None
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    # Douglas-Peucker holds its two ends fixed; start the ring at the vertex
+    # farthest from the vertices' mean, which is a corner of any outline.
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    s0 = max(range(n), key=lambda i: (pts[i][0] - cx) ** 2 + (pts[i][1] - cy) ** 2)
+    order = [(s0 + k) % n for k in range(n)] + [s0]
+    kept = [order[i] for i in _dp_keep([pts[i] for i in order], READ_TOL_FT)][:-1]
+    straightened = True
+    while straightened and len(kept) > 3:
+        straightened = False
+        for j in range(len(kept)):
+            a, b, c = pts[kept[j - 1]], pts[kept[j]], pts[kept[(j + 1) % len(kept)]]
+            if abs(_turn_deg(_direction_deg(b, c) - _direction_deg(a, b))) < READ_STRAIGHT_DEG:
+                kept.pop(j)
+                straightened = True
+                break
+    k = len(kept)
+    if k < 3:
+        return False, "fewer than three lot lines", None
+    turns = [
+        _turn_deg(_direction_deg(pts[kept[j]], pts[kept[(j + 1) % k]])
+                  - _direction_deg(pts[kept[j - 1]], pts[kept[j]]))
+        for j in range(k)
+    ]
+    # Run j goes from kept[j] to kept[j + 1].
+    run_len = [math.dist(pts[kept[j]], pts[kept[(j + 1) % k]]) for j in range(k)]
+    rounded = [
+        run_len[j] < ROUND_CORNER_FT
+        and turns[j] * turns[(j + 1) % k] > 0
+        and abs(turns[j]) < ROUND_CORNER_MAX_TURN_DEG
+        and abs(turns[(j + 1) % k]) < ROUND_CORNER_MAX_TURN_DEG
+        for j in range(k)
+    ]
+    lines = [j for j in range(k) if not rounded[j]]
+    if len(lines) < 3:
+        return False, "fewer than three lot lines once its corners are read", len(lines)
+    if len(lines) > MAX_EDGES_REGULAR:
+        return False, f"{len(lines)} lot lines, more than {MAX_EDGES_REGULAR}", len(lines)
+
+    def under(j: int) -> list[int]:
+        out, q = [], kept[j]
+        while q != kept[(j + 1) % k]:
+            out.append(q)
+            q = (q + 1) % n
+        return out
+
+    chord = {j: bearing_deg(*pts[kept[j]], *pts[kept[(j + 1) % k]]) for j in lines}
+    weighted = []
+    for j in lines:
+        street = sum(seg_len[q] for q in under(j) if status[q] == "F")
+        if street > 0:
+            weighted.append((chord[j], street))
+    if not weighted:
+        return False, "its street lines are all on rounded corners", len(lines)
+    mine = cluster_bearings(weighted)
+    if (len(mine) >= 2) != (len(fronts) >= 2) or any(
+        not any(bearing_delta(a, b) <= FRONT_AGREE_DEG for b in other)
+        for these, other in ((mine[:2], fronts), (fronts[:2], mine))
+        for a in these
+    ):
+        return False, "its lines face the streets differently from its segments", len(lines)
+    wants = set()
+    for j in lines:
+        ordinary = [q for q in under(j) if status[q] == "O"]
+        if not ordinary:
+            continue
+        off = min(bearing_delta(chord[j], fb) for fb in mine)
+        if abs(off - PARALLEL_TOL_DEG) < READ_MARGIN_DEG:
+            return False, "a lot line too close to call rear or side", len(lines)
+        want = "R" if off <= PARALLEL_TOL_DEG else "S"
+        if any(classed[q][4] != want for q in ordinary):
+            return False, "its segments class a lot line differently from the line", len(lines)
+        wants.add(want)
+    # A person reads a rear on a lot that has side lines: the line facing
+    # away from the street. When every non-street line reads as a side (a
+    # skewed back, a through lot) and no alley closes the back, the strips
+    # would carry no rear setback at all -- keep it whole-lot (tier C).
+    if "S" in wants and "R" not in wants and "A" not in status:
+        return False, "no rear lot line", len(lines)
+    return True, f"read as {len(lines)} lot lines", len(lines)
 
 
 def _alley_width(x1: float, y1: float, x2: float, y2: float, outward: float,
@@ -862,7 +1075,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
         if ln < 1.0:
             continue
         edges.append((x1, y1, x2, y2, ln, bearing_deg(x1, y1, x2, y2)))
-    none = {"tier": "D", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
+    none = {"tier": "D", "tier_why": "", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
             "alley_width_ft": None, "alley_edges_demoted": 0,
             "neighbour_samples": [], "street_rays": [], "alley_cover": []}
     if not edges:
@@ -1076,11 +1289,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     pole_like = len(parts) > 1 and max((p.area for p in parts), default=0) < 0.8 * sum(
         p.area for p in parts
     )
-    irregular = (
-        convexity < CONVEXITY_IRREGULAR
-        or len(edges) > MAX_EDGES_REGULAR
-        or pole_like
-    )
+    # Why a lot is tier C, in words a reviewer reads off the GEOM-UNREADABLE
+    # flag. A lot C only for its segment count is read again as lot lines
+    # (`read_as_lines`) and keeps A or B where that reading stands.
+    why = []
+    if convexity < CONVEXITY_IRREGULAR:
+        why.append(f"concave outline (area {convexity:.2f} of its convex hull)")
+    if pole_like:
+        why.append("a flag lot's pole")
+    if len(edges) > MAX_EDGES_REGULAR:
+        if why:
+            why.append(f"{len(edges)} boundary segments")
+        else:
+            reads, line_why, _lines = read_as_lines(classed, beside, front_bearings)
+            if not reads:
+                why.append(f"{len(edges)} boundary segments: {line_why}")
+    irregular = bool(why)
     if irregular:
         tier = "C"
     elif len(front_bearings) >= 2:
@@ -1090,6 +1314,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
 
     return {
         "tier": tier,
+        "tier_why": "; ".join(why),
         "edges": classed,
         "front_bearings": [round(b, 2) for b in front_bearings[:2]],
         "frontage_ft": round(frontage_ft, 1),
@@ -1514,7 +1739,7 @@ def without_streets(r: dict, drop: set[int]) -> dict:
     if not any(front) and any(alley):
         front, alley = alley, [False] * len(edges)
     if not any(front):
-        return {"tier": "D", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
+        return {"tier": "D", "tier_why": "", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
                 "alley_width_ft": None, "alley_edges_demoted": r.get("alley_edges_demoted", 0),
                 "neighbour_samples": [], "alley_cover": []}
     lengths = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in edges]
@@ -1552,8 +1777,16 @@ def without_streets(r: dict, drop: set[int]) -> dict:
     cover = [c if cls[4] == "A" else None
              for c, cls in zip(r.get("alley_cover") or [None] * len(edges), classed)]
     tier = "C" if r["tier"] == "C" else ("B" if len(fronts) >= 2 else "A")
+    why = r.get("tier_why", "") if tier == "C" else ""
+    if tier != "C" and len(classed) > MAX_EDGES_REGULAR:
+        # A lot `read_as_lines` let out of tier C is read again on the
+        # classes the streets that are left give it.
+        reads, line_why, _lines = read_as_lines(classed, None, fronts)
+        if not reads:
+            tier, why = "C", f"{len(classed)} boundary segments: {line_why}"
     return {
         "tier": tier,
+        "tier_why": why,
         "edges": classed,
         "front_bearings": [round(b, 2) for b in fronts[:2]],
         "frontage_ft": round(sum(ln for ln, f in zip(lengths, front) if f), 1),
@@ -1767,6 +2000,9 @@ def main() -> None:
             print(f"  {n:,}/{len(lots):,}")
 
     lots["tier"] = [r["tier"] for r in results]
+    # Why a tier-C lot is C (`classify_lot`), carried onto FLATS's
+    # GEOM-UNREADABLE flag; empty on every other tier.
+    lots["tier_why"] = [r.get("tier_why", "") for r in results]
     lots["edges_json"] = [json.dumps(r["edges"]) for r in results]
     lots["front_bearings_json"] = [json.dumps(r["front_bearings"]) for r in results]
     lots["frontage_ft"] = [r["frontage_ft"] for r in results]
@@ -1979,6 +2215,7 @@ def main() -> None:
                 sans[li] = {}
             sans[li][key] = {
                 "tier": alt["tier"],
+                "tier_why": alt.get("tier_why", ""),
                 "edges": alt["edges"],
                 "front_bearings": alt["front_bearings"],
                 "frontage_ft": alt["frontage_ft"],

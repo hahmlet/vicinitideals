@@ -425,6 +425,21 @@ def test_a_lot_with_no_area_is_flagged_not_silent() -> None:
     assert s.triage is Triage.unknown
     assert "GEOM-UNREADABLE" in {f.code for f in s.flags}
     assert s.colour is Colour.yellow
+    (f,) = [f for f in s.flags if f.code == "GEOM-UNREADABLE"]
+    assert f.source == "no lot area"
+
+
+def test_an_unreadable_outline_says_why_on_its_flag() -> None:
+    """quadfit s4's ``tier_why`` rides on GEOM-UNREADABLE as its source, so
+    a reviewer reads which kind of outline held the lot (holds-outlines)."""
+    from flats.geom.edges import Tier as GeometryTier
+
+    why = "14 boundary segments: 14 lot lines, more than 10"
+    lot = replace(LOT, geometry=GeometryTier.irregular, geometry_why=why)
+    s = run(lot=lot)
+    (f,) = [f for f in s.flags if f.code == "GEOM-UNREADABLE"]
+    assert f.source == why
+    assert s.colour is not Colour.green
 
 
 # --- the invariants, over every shape of lot the screen tests build -----------
