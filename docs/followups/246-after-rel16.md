@@ -26,4 +26,5 @@
   flats.encode.port_quadfit --write); mirror test then 31/31. Also done/pushed: unscreened-colours 8aecf6031 (UGB/LO RED,
   6 cities YELLOW+flag; applied at assign), flag-shape beb8ea152, overlays-204 3913afcad, flood-gaps-202-205 8b0171854.
 - **Second pack list (lanes finished after the first packer's list):** holds-traces e04a3325c; holds-pdx 2e0f5e670 (mirror count 43->44); holds-lotdims 97b3a26a2 (735 of 1,194 width/depth holds close); pdx-plan-measures 55a5c9e41 (Gateway/East
-  Corridor; 4 likely false greens on E Burnside -> yellow); pdx-plan-measures-2, holds-reading (running).
+  Corridor; 4 likely false greens on E Burnside -> yellow); pdx-plan-measures-2 42750ce0e
+  (6 districts; 3 false greens in North Interstate); pdx-plan-measures-3, holds-reading (running).

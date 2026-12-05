@@ -86,6 +86,17 @@ Milwaukie county roads take the county's widest width (green only if it fits the
    neither with a bus -- the code doesn't say which street needs building along 60% of it. Let the owner choose
    (more greens), or keep it yellow unless the building covers 60% of both (built)?
 
+18. **Portland Northwest main-street parking (pdx-plan-measures-2 42750ce0e):** parking on a big main-street site
+   must sit behind a building meeting the 12 ft ground-floor shop-height rule; homes are excused from that rule until
+   2029. Does an excused building count as meeting it (more greens)? Built: no, those lots stay YELLOW.
+
+19. **Portland Hollywood Subdistrict A:** it bans "single-dwelling residential development" without defining it.
+   Do four attached homes on their own lots count? Built: held YELLOW (75 lots).
+
+FYI coordinator call 12-05: Portland North Interstate -- walls on the mapped building lines must be at least 25 ft
+high and the pod is ~19 ft, so lots within reach of a required building line go RED (as Kenton's same wording); 3
+live greens become RED (1N1E22CB -07100, -07300, 1N1E16DD -20000).
+
 FYI, coordinator calls from coverage lane cov-clack-b (12-05, flats/cov-clack-b b7bf500f7; Steph may overrule):
 - Gladstone river greenway: a lot within 100 ft of the state's 1976 greenway line is "closer look" (YELLOW), as the
   county greenway rule. ~10-40 riverfront lots.
