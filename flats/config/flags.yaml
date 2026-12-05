@@ -2556,6 +2556,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-COOPER-MOUNTAIN-PARKS-OVERLAY:
+    description: "Whether the lot includes Beaverton's Cooper Mountain Parks Overlay: there the site's required open space must go inside the overlay first, joined to the overlay open space next door, and be recorded as a separate tract (BDC 20.22.45.4, 20.22.45.txt#L28-L29,L36,L42). The overlay map is not held, so the lot is held for a closer look (coverage wave 1, 2026-12-05)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Check the lot against Beaverton's Cooper Mountain Parks Overlay map; if it is inside, plan the open space as a recorded tract inside the overlay"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-KING-CITY-REGULATING-PLAN-RESERVED:
+    description: "Whether the lot lies on ground King City's Kingston Terrace Regulating Plan reserves in the Town Center for the Municipal Zone (City Hall, library, the pump station site) or for public parks and open space (KCMC 16.114.100.B.2-B.4, 16.114.100.txt#L22-L26,L30-L31). The plan is a picture in the code and is not traced, so the lot is held for a closer look (coverage wave 1, 2026-12-05)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Check the lot against Figure 16.114-9, the Kingston Terrace Regulating Plan, in King City code 16.114.070"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-NEAR-NAMED-STREET-200FT:
     description: "Whether the lot lies within 200 ft of a street the code names (Estacada NCR: Eagle Creek Rd or Hinman Rd, or a major collector)"
     kind: categorical

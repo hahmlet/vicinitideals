@@ -280,8 +280,13 @@ pytestmark = pytest.mark.unit
 # 290 -> 292 numeric on 2026-12-05 (flats/glad-sight-240, FOLLOWUPS 240): Estacada R-2 is
 # encoded; min_lot_width_ft and max_impervious_pct are exempt: true as in R-3 -- 16.20.040
 # states no lot width and no impervious cap (16.20/16.20.040.txt#L7-L12,L17 and #L77-L82).
-# 2026-12-05 coverage pack (rel17): hunts' stated -1 and glad-sight's numeric +2 combined.
-EXPECTED = {"stated": 487, "numeric": 292, "marker": 0, "dash": 2, "silent": 8}
+# 488 -> 492 stated on 2026-12-05 (coverage wave 1, cov-wash): Hillsboro MR-2, MR-3, SCR-HD and
+# MU-N open_space_min_pct exempt: true for a plex (their tables print no quadplex row, so 12.50.210
+# reaches them only for townhouses; the share sits in a variant under unit_lots,
+# 12.50/12.50.210.txt#L21-L25,L50-L51).
+# 2026-12-05 coverage pack (rel17): hunts' stated -1, cov-wash's stated +4 and glad-sight's
+# numeric +2 combined (487 + 4 = 491 stated; 290 + 2 = 292 numeric).
+EXPECTED = {"stated": 491, "numeric": 292, "marker": 0, "dash": 2, "silent": 8}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

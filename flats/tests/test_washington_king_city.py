@@ -99,7 +99,11 @@ def test_only_kingston_terrace_admits_the_pod(king_city: Layer) -> None:
     for zone in KINGSTON_TERRACE:
         use = _use(king_city, zone)
         assert use.variants == (), zone
-        assert use.qualified_by is None, zone
+        # 2026-12-05 (coverage wave 1, cov-wash): KTTC's row is held on its
+        # Regulating Plan (16.114.100), whose reserved park and Municipal Zone
+        # sites are not traced -- YELLOW until they are (test_cov_wash.py).
+        expect = "king_city_regulating_plan_reserved" if zone == "KTTC" else None
+        assert use.qualified_by == expect, zone
         text = _text(use.prov.quote)
         assert "Duplex, Triplex, Fourplex1 Y Y Y Y" in text, zone
         assert "exempt from development plan review" in text, zone

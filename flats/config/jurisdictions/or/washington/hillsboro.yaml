@@ -1155,7 +1155,9 @@ readings:
       hillsboro.yaml holds open space only in MU-N, MU-C and MU-VTC (#L1078-L1085, #L4129, #L4291,
       #L4563), so the 3% is not held. Neither is the townhouse 5% in MR-2, MR-3, SCR-HD and MU-N,
       which are review-gated YELLOW. The D exemption is never credited;
-      or/washington/hillsboro/12.50/12.50.210.txt#L22,L40-L42,L50-L51
+      or/washington/hillsboro/12.50/12.50.210.txt#L22,L40-L42,L50-L51. ENCODED coverage wave 1
+      (cov-wash 2026-12-05): open_space_min_pct 3 (banded) in the ten middle housing zones,
+      and the townhouse row (unit_lots) in MR-2, MR-3, SCR-HD and MU-N.
     fingerprint: 7397fc66f8342041
   "12.50.220.txt#12.50.220":
     queue: missed
@@ -2655,14 +2657,17 @@ defaults:
 # first ceilings in the corpus under 26 feet. B.6 names residential zones
 # only, so the commercial "35 feet or 2½ stories" row keeps its feet.
 #
-# NOT ENCODED: 12.50.210 usable open space, "Variable" in the zone tables
+# 12.50.210 usable open space, "Variable" in the zone tables
 # (cdc.12.50.100-270.lot-and-site.txt#L744-L850), with an exemption list at
-# D (L756-L769) and a per-zone table at F (L783-L844). Only MU-N and MU-C
-# encode it: MU-N its own table's 100 square feet a unit, MU-C the 200 a
-# unit Table 12.50.210-1 asks of MU-C development with residential, which
-# is more than its own table's 100. The rest is a reading for the reviewer,
-# and the D exemption (small middle housing developments near a park) is a
-# relief on facts nobody measures.
+# D (L756-L769) and a per-zone table at F (L783-L844). MU-N holds its own
+# table's 100 square feet a unit and MU-C the 200 a unit Table 12.50.210-1
+# asks of MU-C development with residential. Since coverage wave 1
+# (cov-wash 2026-12-05) the middle housing zones (R-10 to R-4.5, SCR-LD,
+# SCR-OTC, SCR-DNC, MR-1, SCR-MD) hold the Single Detached row F.1 sends
+# them to, 3 percent under 3.0 acres, and MR-2, MR-3, SCR-HD and MU-N the
+# Duplex and Townhouses row for the townhouse form (a lone quadplex has no
+# row there). The D exemption (small developments near a park) is a relief
+# on facts nobody measures and is never taken.
 #
 # NOT ENCODED: 12.40.104 B.3 lets "middle housing in middle housing zones"
 # exceed the maximum lot coverage "by up to 10%" (cdc.12.40.special-uses.txt
@@ -2908,6 +2913,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.150-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.150.txt#L42,L49-L50"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.150.txt#L53"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 10,000 sq ft lot, 70 x 90, frontage 12;
       min 3.5 du/na, max density off for quadplexes; yards 20 / 10 / 20;
@@ -3052,6 +3089,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.250-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.250.txt#L44,L53-L54"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.250.txt#L57"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 8,500 sq ft lot, 65 x 90, frontage 12;
       min 4 du/na, max density off for quadplexes; yards 20 / 6 (8 corner) /
@@ -3217,6 +3286,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.350-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.350.txt#L40,L49-L50"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.350.txt#L53"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft lot, 60 x 90, frontage 12;
       min 5 du/na, max density off for quadplexes; yards 20 / 5 (sum 13) /
@@ -3369,6 +3470,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.450-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.450.txt#L50,L61-L62"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.450.txt#L65"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 55 x 85,
       frontage 12; min 6 du/na, max density off for quadplexes; yards 20 /
@@ -3581,6 +3714,38 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L15"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.550.txt#L68"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 50 x 80,
       frontage 12; min 8 du/na, max density off for quadplexes; yards 15
@@ -3720,6 +3885,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.650-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L71"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.650.txt#L72"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, width and
       frontage 30, no depth; min 9 du/na, max density off for quadplexes;
@@ -3863,6 +4060,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.750-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.750.txt#L73,L97"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.750.txt#L98"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -4046,7 +4275,12 @@ zones:
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L73,L79"
     setback_front_max_ft:
       # NOT ENCODED: the front-yard averaging of 12.61.700.D, Average Setback
-      # Conformance (12.61.700.txt#L9-L11), a relief.
+      # Conformance (12.61.700.txt#L9-L11). Not a relief: where the block
+      # face's existing homes sit more than 5 feet behind the table's front
+      # setback, new construction must match their average, a DEEPER front
+      # yard (corrected coverage wave 1, cov-wash 2026-12-05). No layer holds
+      # the neighbours' setbacks; every SCR-DNC lot is RED on its flat roof
+      # (max roof pitch above), which this cannot turn.
       value: 25
       cite: Hillsboro CDC Table 12.21.850-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L73-L74"
@@ -4062,6 +4296,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.850-1, Maximum Building Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L95"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.850.txt#L96"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -4334,6 +4600,38 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L16"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.22/12.22.150.txt#L72"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 50 x 85,
       frontage 12; min 11 du/na, max density off for quadplexes; yards 15
@@ -4549,6 +4847,39 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L17"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.250.txt#L51"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -4773,6 +5104,39 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L18"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.350.txt#L56"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -4957,6 +5321,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.22.460-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.22/12.22.460.txt#L63,L90"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.22/12.22.460.txt#L91"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, width and
       frontage 22, no depth; min 18 du/na, max density off for quadplexes;
@@ -5125,6 +5521,39 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.22.560-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.22/12.22.560.txt#L61,L81"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.560.txt#L82"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -5734,6 +6163,42 @@ zones:
       per_dwelling: 100
       cite: Hillsboro CDC Table 12.24.160-1, Minimum Usable Open Space (residential development)
       quote: "or/washington/hillsboro/12.24/12.24.160.txt#L55,L88-L90"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      # The zone table's own 100 sq ft a unit stays as open_space_min_sqft;
+      # 12.50.210.B reaches every zone whose base table states usable open
+      # space, and Table 12.50.210-1's first column names MU-N, so both hold.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.24/12.24.160.txt#L55,L88-L90"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new

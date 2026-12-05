@@ -5919,3 +5919,101 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/tests/test_sidewalk_easement.py
+
+- id: 2026-12-05-king-city-flood-area-red
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: king-city
+  question: >-
+    King City's floodplain chapter (KCMC 16.140, fetched 2026-12-05) is
+    Washington County CDC 421's twin: inside FEMA's special flood hazard area
+    (16.140.040 A-B) the only dwelling it lists is one detached dwelling on a
+    lot short of ground outside it (16.140.020 B.2.a), and a permit within
+    250 ft of the map boundary needs an engineer's delineation of the
+    floodplain and of the 25-year "drainage hazard area" (16.140.040 B.2), a
+    ground no map draws. Steph made the county's ban RED ("Red, like
+    Clackamas", 2026-11-28-washington-flood-area-red) and Sandy's too
+    (2026-11-29-sandy-flood-area-red); the coordinator held the county's
+    unmapped drainage hazard ground YELLOW within 250 ft
+    (2026-11-29-washington-drainage-hazard-yellow-note). Does King City
+    follow?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, by
+    analogy: the same unlisted-use ban is RED, and the same unmapped 25-year
+    ground is a closer look within 250 ft of the mapped boundary.
+  effect: >-
+    quadfit carves FEMA's special flood hazard area out of a King City lot's
+    buildable ground (overlays.yaml king_city_flood_area, source fema_sfha):
+    a lot where the building, court and drive cannot be fitted clear of it
+    is RED, one where they fit keeps fema_sfha's YELLOW. A King City lot
+    within 250 ft of FEMA's area is YELLOW with RESOURCE-PERMIT
+    king_city_drainage_hazard (flats/rules/resource_overlays.py), never
+    carved. Narrows 2026-10-06-fema-fringe-stays-yellow for King City. Needs
+    the s5o stage re-run on 137 before a bound sees it.
+  source: coordinator call 2026-12-05 (coverage wave 1, lane cov-wash; not a Steph ruling)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+
+- id: 2026-12-05-cooper-mountain-unmapped-holds
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Three Cooper Mountain standards turn on things nothing maps: the 25 ft
+    side or rear yard on a line shared with Cooper Mountain Nature Park
+    (Table 20.22.15 G.6, note 25), open space placed in a recorded tract
+    inside the Cooper Mountain Parks Overlay where a property includes it
+    (20.22.45.4), and no driveway onto a Cooper Mountain Neighborhood Route
+    between intersections 350 ft or less apart (60.55.35.3.E). How are the
+    CM lots held?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Held out of
+    GREEN, never RED, on each, as the CM-RM open space tract already is
+    (coordinator 2026-11-28, rel12): YELLOW where the fact is unknown or may
+    be true, cleared where it is known false.
+  effect: >-
+    CM-RM, CM-MR, CM-HDR and CM-CS side and rear yards carry qualified_by
+    abuts_park, read from Metro ORCA through beaverton.yaml's new parks:
+    block (Park and Natural Area true, so any park across a line holds the
+    lot; ORCA cannot single out the Nature Park). CM-MR, CM-HDR and CM-CS
+    open space carries qualified_by cooper_mountain_parks_overlay (no map;
+    every lot held, FACT-COOPER-MOUNTAIN-PARKS-OVERLAY). driveway_spacing.yaml
+    bars Neighborhood Route frontage in the four CM zones (zone_bar), held
+    YELLOW with the driveway flag where it is the lot's only frontage; the
+    "west of SW 175th" limb is not measured.
+  source: coordinator call 2026-12-05 (coverage wave 1, lane cov-wash; not a Steph ruling)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+    - flats/rules/conditions.py
+
+- id: 2026-12-05-king-city-regulating-plan-yellow
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: king-city
+  question: >-
+    King City's Kingston Terrace Regulating Plan (Figure 16.114-9, a picture
+    in KCMC 16.114.070) places a Municipal Zone and the Town Center's public
+    parks and open space (16.114.100 B.2, B.4). No layer draws it. How is a
+    KTTC lot held?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Every KTTC lot
+    is held YELLOW until the figure is traced; a lot on the Municipal Zone or
+    a mapped park is then RED (touching mapped open space is RED outright,
+    Steph 2026-11-18).
+  effect: >-
+    KTTC quadplex_allowed carries qualified_by
+    king_city_regulating_plan_reserved (FACT-KING-CITY-REGULATING-PLAN-RESERVED);
+    nothing answers it yet, so every KTTC lot is held out of GREEN, named.
+  source: coordinator call 2026-12-05 (coverage wave 1, lane cov-wash; not a Steph ruling)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/king-city.yaml
+    - flats/rules/conditions.py

@@ -118,6 +118,12 @@ map draws a frontage's street, that frontage is also read by the county
 entry's rules (``rules_of``) off the county map, and takes the stricter
 answer of the two (blocked over unread over clear); a frontage the county
 map draws but cannot class is unread.
+**A zone's own barred streets** (an entry's ``zone_bar``). Beaverton BDC
+60.55.35.3.E allows no vehicular access onto a Cooper Mountain Neighborhood
+Route between intersections 350 feet apart or less, and one access per 350
+feet beyond; no map holds the accesses already there, so on a lot in one of
+the bar's ``zones`` the bar's ``frontage`` classes are barred on top of the
+entry's (:meth:`SpacingRules.for_zone`).
 """
 
 from __future__ import annotations
@@ -450,6 +456,16 @@ class ZoneRelief:
 
 
 @dataclass(frozen=True)
+class ZoneBar:
+    """Street classes a zone's own code bars driveways onto, beyond the entry's."""
+
+    zones: frozenset[str]
+    frontage: Mapping[str, FrontageRule]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class SpacingRules:
     """One jurisdiction's spacing rules (one entry of the config file)."""
 
@@ -488,14 +504,22 @@ class SpacingRules:
     #: The county's roads inside the city, read by the county's rules too
     #: (Canby); None elsewhere.
     county_roads: CountyRoads | None = None
+    #: Zones whose own code bars more street classes (Beaverton 60.55.35.3.E).
+    zone_bar: ZoneBar | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
-        takes the relief's intersection rules in place of the entry's."""
+        takes the relief's intersection rules in place of the entry's, and a
+        ``zone_bar`` zone has the bar's classes barred as well."""
+        out = self
+        z = str(zone or "")
         relief = self.zone_relief
-        if relief is None or str(zone or "") not in relief.zones:
-            return self
-        return replace(self, intersections=relief.intersections, zone_relief=None)
+        if relief is not None and z in relief.zones:
+            out = replace(out, intersections=relief.intersections, zone_relief=None)
+        bar = self.zone_bar
+        if bar is not None and z in bar.zones:
+            out = replace(out, frontage={**out.frontage, **bar.frontage}, zone_bar=None)
+        return out
 
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
@@ -543,6 +567,12 @@ class SpacingRules:
                 out.append((r.quote, r.figure_ft, r.cite))
                 if r.quote_also:
                     out.append((r.quote_also, None, r.cite))
+        if self.zone_bar is not None:
+            out.append((self.zone_bar.quote, None, self.zone_bar.cite))
+            for f in self.zone_bar.frontage.values():
+                out.append((f.quote, f.figure_ft, f.cite))
+                if f.quote_also:
+                    out.append((f.quote_also, None, f.cite))
         return out
 
     def class_of_rank(self, rank: int | None, spec: ClassSpec | None) -> str | None:
@@ -629,6 +659,19 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if not relief.zones or not relief.intersections:
             raise ValueError(f"{layer}: zone_relief needs zones and from_intersections")
+    bar = None
+    if raw.get("zone_bar"):
+        z = raw["zone_bar"]
+        bar = ZoneBar(
+            frozenset(str(v) for v in z["zones"]),
+            _frontage_rules(z["frontage"]),
+            str(z["cite"]),
+            str(z["quote"]),
+        )
+        if not bar.zones or not bar.frontage:
+            raise ValueError(f"{layer}: zone_bar needs zones and frontage")
+        if set(bar.frontage) & set(unread):
+            raise ValueError(f"{layer}: a zone_bar class the entry holds unread: {sorted(set(bar.frontage) & set(unread))}")
     applies = None
     if raw.get("applies"):
         a = raw["applies"]
@@ -712,6 +755,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         unlisted_default=default,
         zone_relief=relief,
         county_roads=county,
+        zone_bar=bar,
     )
 
 
@@ -1533,6 +1577,7 @@ __all__ = [
     "SPACING_MAPS",
     "UNREAD",
     "SpacingRules",
+    "ZoneBar",
     "ZoneRelief",
     "chain_answer",
     "LowestOnly",

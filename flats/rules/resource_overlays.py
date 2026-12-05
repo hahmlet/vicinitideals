@@ -545,6 +545,20 @@ PERMITS: tuple[Permit, ...] = (
             ("washington_drainage_hazard_nhd", "the USGS stream map"),
         )
     ),
+    # King City's identical chapter (KCMC 16.140, coverage wave 1, cov-wash
+    # 2026-12-05): no map of its 25-year flood ground, and a delineation for a
+    # permit within 250 ft of FEMA's boundary (16.140.040 B.2), so a lot that
+    # near FEMA's area is the same closer look, never carved.
+    Permit(
+        "king_city_drainage_hazard",
+        "within 250 ft of FEMA's flood area (King City's drainage hazard areas, the 25-year flood "
+        "ground where a fourplex is not allowed, are on no map: have an engineer delineate the "
+        "floodplain and the 25-year flood before applying)",
+        "KCMC 16.24 (a drainage hazard area floods in a twenty-five year storm); 16.140.040 B.2 "
+        "(a registered engineer's or surveyor's delineation within 250 ft of the map boundary); "
+        "16.140.020 (no quadplex or townhouse listed); rulings "
+        "2026-11-29-washington-drainage-hazard-yellow-note and 2026-12-05-king-city-flood-area-red",
+    ),
     # The water areas five cities' codes say their own maps leave out
     # (offmap-hunt, 2026-11-30): Gladstone, Happy Valley, Milwaukie, West
     # Linn and Troutdale make the text, not the map, the boundary, and their
