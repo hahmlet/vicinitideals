@@ -195,3 +195,24 @@ jurisdictions:
     notch_sqft: 250
     tolerance_ft: 0.5
     zones: [R-7, R-10, A-2, CR]
+  # West Linn (cov-clack-a, coverage wave 1, 2026-12-05; FOLLOWUPS 222
+  # west-linn finding 3). CDC 02.030 "Lot area" is the land "exclusive of
+  # public and private roads, and easements of access to other property or
+  # the private driveway area of a flag lot" (02/02.030.txt#L867), and the
+  # minimum lot size every residential zone holds a quadplex to is a lot area.
+  # A flag lot "does not meet the minimum street frontage requirement of 35
+  # feet" (#L368), so the frontage here is that 35 in every zone, the
+  # definition's own figure, not each zone's lot width. MU is left out: its
+  # 4,500 sq ft yields to an existing lot of record (lot_of_record_relief).
+  or/clackamas/west-linn:
+    fact: flag_lot_by_code
+    definition:
+      cite: West Linn CDC 02.030, Flag lot
+      quote: "or/clackamas/west-linn/02/02.030.txt#L368"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    frontage_ft:
+      - zones: {R-40: 35, R-20: 35, R-15: 35, R-10: 35, R-7: 35, R-5: 35, R-4.5: 35, R-3: 35, R-2.1: 35}
+        cite: West Linn CDC 02.030, a flag lot does not meet the minimum street frontage requirement of 35 feet
+        quote: "or/clackamas/west-linn/02/02.030.txt#L368"

@@ -1896,6 +1896,23 @@ code:
   # -- the same publication, a different part of it. It turned out to hold
   # what Title 17 does not: the approach width table this building is
   # dimensioned by.
+  #
+  # Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 oregon-city),
+  # three readings that leave the pod untouched:
+  #   Coverage does not count the parking court. The residential tables' row
+  #   is "Maximum building lot coverage" (17.zoning.txt#L4125,L4320), and
+  #   where the code means parking too it says so: "Maximum lot coverage of
+  #   the building and parking lot" (#L7129). max_coverage_pct counts the
+  #   building only, as encoded.
+  #   17.14.035 (corner lots and through lots, #L4912) does not reach the
+  #   pod: 17.14.020 applies the chapter to "single-family detached
+  #   residential units and duplexes, referred to herein as 'residences'"
+  #   (#L4792-L4795), and 17.16.060.B sends a quadplex only to 17.14.030
+  #   (#L5395-L5397).
+  #   16.12.035.G (no backing onto a collector or arterial,
+  #   16.12/16.12.035.txt#L33) is met: the parking court turns a car on the
+  #   lot (ruling 2026-10-02-three-point-turn), as Estacada's C(6)
+  #   (driveway_spacing.yaml).
   - id: "16.12.streets"
     url: https://api.municode.com/PublicationPdfDownload/1377
     title: "Title 16, Chapter 16.12 - Streets, Sidewalks and Public Places"

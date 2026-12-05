@@ -2130,6 +2130,40 @@ code:
 #        (#L149,L155). The dedication depth is encoded in `defaults:`
 #        (FOLLOWUPS 229) from the Roadway Standards' cross sections and the
 #        Comprehensive Plan's; the chain is declared below.
+# Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 clack-uninc),
+# what the rest of 1003 and 1005.07 and the 700 series do to the pod:
+#   1003.03 flood hazard areas (zdo.1003.txt#L49-L55): "no more than
+#        necessary" clearing and siting to "minimize alteration of terrain",
+#        judgement, on land the FEMA flood ban already makes RED. Ruled out.
+#   1003.04 soil hazard areas (#L57-L61): "siting and design safeguards" for
+#        foundation and drainage on wet, shrink-swell, organic or shallow
+#        soils, from DOGAMI Bulletin 99 and site studies: foundation design,
+#        not lot fit (ruling 2026-12-04-pile-ground-green-with-flag). Ruled out.
+#   1003.05 fire hazard areas (#L63-L73): (1), (2) and (4) are water, hydrant
+#        and fire-protection services; (3) keeps dwellings out of "areas
+#        subject to extreme fire hazard, such as areas of heavy fuel
+#        concentration, draws, etc." with no map named and no measure, a
+#        judgement-only bar (2026-10-15-clear-objective-green-flag: GREEN + flag inside the
+#        UGB). Ruled out.
+#   1005.07 Clackamas Regional Center Area (zdo.1005.txt#L414-L416), on
+#        Comprehensive Plan Map X-CRC-1 (not held), with its own setback,
+#        entrance and private-street rules (#L436,L478). It reaches only
+#        districts Section 1005 applies to, and every such district that
+#        permits a quadplex carries the ROOF-GARDEN yellow (ruling
+#        2026-11-11-clackamas-pitched-roof-yellow; VA RED on 1005.11(F)), so
+#        no lot is GREEN on an unread 1005.07 rule. Guarded by
+#        flats/tests/test_clackamas_roof.py (every permitting district sorted).
+#   700 series index (clackamas.us/planning, 701-714): besides 703, 705, 706,
+#        707 and 709 (held above and below), 708 (MAO), 710 (SBH), 711
+#        (Government Camp), 712 and 713 (airports) are overlay districts on
+#        the County zoning map. The County's own zoning layer (ArcGIS Online
+#        Zoning FeatureServer layer 0, field ZOVER, JUR 5, queried
+#        2026-12-05) carries only HL, HD and LUZ on any unincorporated
+#        polygon: none of 708 or 710-713 is drawn there. LUZ is on C3 (3
+#        polygons), OC (1), VR57 (1) and on FF10, FU10, RC and RI, none of
+#        which is GREEN today (C3 and OC hold the ROOF-GARDEN yellow, VR57 is
+#        RED on Table 315-3's pitch, the rest permit no quadplex). No ZDO
+#        text defines LUZ; an open question in the cov-clack-a hand-off.
 - id: zdo.705
   url: https://www.clackamas.us/planning/zdo705
   title: Clackamas County ZDO Section 705 - Willamette River Greenway (WRG)

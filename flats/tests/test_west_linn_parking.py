@@ -301,9 +301,12 @@ def test_the_three_standards_this_model_cannot_hold_are_still_refused(
     # 2026-12-03 (FOLLOWUPS 222, fg-222-rest): five -- 38.030 B's TSP Exhibits 6-9 are read
     # (every constrained half-width within the 25 ft held) and the lines they cannot
     # measure are held (MEASURE-ROW-WIDTH-UNREAD), so its comment refuses nothing now.
-    assert len(mine) == 5, [r.text[:60] for r in mine]
+    # 2026-12-05 (coverage wave 1, cov-clack-a): four -- 48.060(C)/(D) curb cut spacing
+    # has been encoded in driveway_spacing.yaml since the street-class layer arrived, and
+    # its stale "NOT ENCODED" comment now says so, so it refuses nothing now.
+    assert len(mine) == 4, [r.text[:60] for r in mine]
     subjects = " ".join(r.text.lower() for r in mine)
-    assert "curb cut spacing" in subjects
+    assert "curb cut spacing" not in subjects
     assert "alley" not in subjects
     assert "grade" in subjects
     assert "clearance" in subjects

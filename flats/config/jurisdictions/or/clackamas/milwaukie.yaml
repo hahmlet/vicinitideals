@@ -1449,6 +1449,16 @@ code:
   - id: "19.400.overlays"
     url: https://ecode360.com/print/MI4969?guid=43861241
     title: "Chapter 19.400 - Overlay Zones and Special Areas"
+    # RULED OUT, the L-F Aircraft Landing Facility zone, 19.405 (coverage wave
+    # 1, cov-clack-a, 2026-12-05; FOLLOWUPS 222 milwaukie). 19.405.2.A limits
+    # height "according to requirements established by the Planning
+    # Commission or by other appropriate authorities" (19.405/19.405.2.txt#L7),
+    # no figure of its own, and 19.405.3.B says an L-F zone "shall be
+    # identified on the Zoning Map ... with the letters 'L-F'"
+    # (19.405/19.405.3.txt#L11-L12). The city's zoning service (ArcGIS Online
+    # COM_Zoning_SDE FeatureServer, read 2026-12-05) draws no L-F layer, and
+    # its zoning layer's ZONE values (BI, C-CS, C-G, DMU, GMU, M, MUTSA, NME,
+    # NMU, OS, R-HD, R-MD, SMU) carry no "L-F" suffix: no lot is in one.
   - id: "19.500.supplementary"
     url: https://ecode360.com/print/MI4969?guid=43861924
     title: "MMC Chapter 19.500 - Supplementary Development Regulations"

@@ -139,3 +139,54 @@ places:
       feet from the property line."
     quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L20"
     quote_also: "or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L23"
+
+  or/clackamas/west-linn:
+    # CDC 48.025(B)(1): "Street accesses shall comply with access spacing
+    # standards in subsection (B)(6) of this section, the West Linn Public
+    # Works Design Standards, and TSP" (48/48.025.txt#L17). The current PWDS
+    # Section Five (redline to public 10-21-25, linked from
+    # westlinnoregon.gov/publicworks/design-standards; stored 2026-12-05,
+    # coverage wave 1, FOLLOWUPS 222 west-linn) says at 5.0070(F)(7): "Curb
+    # cuts shall be a minimum of 5 ft. from the property line, unless a shared
+    # driveway is installed." (pwds.5-street-requirements.txt#L401), and at
+    # 5.0070(A) "Curb cuts are measured between the tops of the driveway
+    # wings." (#L367-L368). (C) holds driveways to "the applicable standard
+    # drawings" (#L376). West Linn's only driveway drawing is Standard Drawing
+    # RD736 (sheet WL-RD736, 02/22/22,
+    # https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5537/wl-rd736.pdf),
+    # a scan with no text layer, read off the page image 2026-12-05: it draws
+    # a "5' typ." transition (wing) each side of the throat and does not
+    # dimension the approach to the property line. The screen draws the lane,
+    # the throat, so the lane must stand the 5 ft plus the 5 ft wing off the
+    # line: 10 ft. One drawing, one figure, so nothing unmeasured picks.
+    #
+    # Same shape as Gladstone, whose PWDS prints the identical sentence:
+    # every zone (5.0070 governs every driveway in the right-of-way), SIDE
+    # lines only (the cut is placed at the street off the property line
+    # beside it), the whole drawn lane measured (the stricter answer).
+    #
+    # Short of 10 ft is YELLOW, never RED (`miss: yellow`): "unless a shared
+    # driveway is installed" is a way out the screen cannot weigh, and the
+    # wing figure is read off a scanned drawing marked "typ.". COORDINATOR
+    # CALL (rulings.yaml 2026-12-05-west-linn-curb-cut-5ft), by analogy with
+    # the coordinator's Gladstone brief of 2026-11-18; Steph may overrule.
+    lines: [side]
+    miss: yellow
+    offset_ft:
+      value: 5
+      cite: West Linn Public Works Design Standards Section Five 5.0070(F)(7), curb cuts a minimum of 5 ft from the property line unless a shared driveway is installed; 5.0070(A) measures a curb cut between the tops of the driveway wings
+      quote: "or/clackamas/west-linn/pwds.5-street-requirements.txt#L401"
+    wings_ft:
+      - value: 5
+        cite: West Linn Public Works Standard Drawing RD736 (sheet WL-RD736, 02/22/22), driveway approach, 5' typ. transition each side of the throat (single-sheet PDF p.1; scan, no text layer)
+        drawing: "RD736"
+        page: 1
+    cite: >-
+      West Linn PWDS Section Five 5.0070(F)(7): "Curb cuts shall be a minimum
+      of 5 ft. from the property line, unless a shared driveway is
+      installed."; 5.0070(A): "Curb cuts are measured between the tops of the
+      driveway wings."; Standard Drawing RD736 (5' typ. transitions); applied
+      by CDC 48.025(B)(1)
+    quote: "or/clackamas/west-linn/pwds.5-street-requirements.txt#L401"
+    quote_also: "or/clackamas/west-linn/pwds.5-street-requirements.txt#L367-L368,L376"
+    via: "or/clackamas/west-linn/48/48.025.txt#L17"

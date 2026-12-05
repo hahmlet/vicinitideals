@@ -29,11 +29,14 @@ TIGARD = "or/washington/tigard"
 CANBY = "or/clackamas/canby"
 ESTACADA = "or/clackamas/estacada"
 CORNELIUS = "or/washington/cornelius"
+WEST_LINN = "or/clackamas/west-linn"
 ZONES = {
     TIGARD: {"RES-A", "RES-B", "RES-C", "RES-D", "RES-E", "MUR", "MUC", "MU-CBD", "TMU"},
     CANBY: {"R-1.5", "R-2", "C-R", "C-1"},
     ESTACADA: {"C-2", "CMU", "R-3", "NCR"},
     CORNELIUS: {"R-7", "R-10", "A-2", "CR"},
+    # cov-clack-a 2026-12-05: CDC 02.030 lot area leaves out a flag lot's drive.
+    WEST_LINN: {"R-40", "R-20", "R-15", "R-10", "R-7", "R-5", "R-4.5", "R-3", "R-2.1"},
 }
 #: The pole-exclusion sentence each layer's hold quotes.
 POLE = {
@@ -41,6 +44,7 @@ POLE = {
     CANBY: "excluding the access strip servicing a flag lot",
     ESTACADA: "staff portion of a flag lot",
     CORNELIUS: "pole portion",
+    WEST_LINN: "private driveway area of a flag lot",
 }
 #: Tigard's MUC and TMU state no lot area; only the 10 ft side yard reaches them.
 SIDE_ONLY = {"MUC", "TMU"}
@@ -66,6 +70,8 @@ def test_the_four_cities_read_their_own_fact_on_the_zones_they_hold() -> None:
     assert set(rules[TIGARD].frontage) == ZONES[TIGARD]
     assert rules[CANBY].frontage == {"R-1.5": 40.0, "R-2": 20.0, "C-R": 60.0, "C-1": 20.0}
     assert not rules[ESTACADA].frontage and not rules[CORNELIUS].frontage
+    # West Linn's definition prints one frontage, 35 ft, for every zone.
+    assert rules[WEST_LINN].frontage == dict.fromkeys(ZONES[WEST_LINN], 35.0)
 
 
 @pytest.mark.parametrize("layer", sorted(ZONES))
@@ -124,6 +130,10 @@ def test_the_city_s_frontage_settles_a_lot_the_outline_cannot() -> None:
     # Estacada and Cornelius define no frontage: the outline only.
     assert observed_flag_lot(ell, ESTACADA, "R-3") == {}
     assert observed_flag_lot(ell, CORNELIUS, "R-7") == {}
+    # West Linn: 35 ft of frontage or more is no flag lot (CDC 02.030).
+    assert observed_flag_lot(ell, WEST_LINN, "R-10") == {CODE_FACT: False}
+    short = ring([(0, 0), (30, 0), (30, 50), (100, 50), (100, 150), (0, 150)], {0})
+    assert observed_flag_lot(short, WEST_LINN, "R-10") == {}
 
 
 def test_the_bridge_reads_the_alias_zone(trusted) -> None:

@@ -497,7 +497,11 @@ pytestmark = pytest.mark.unit
 # within the 25 ft held) and the lines they cannot measure are held (MEASURE-ROW-WIDTH-UNREAD).
 # 162 -> 161 notes on 2026-12-05 (flats/cov-mult, FOLLOWUPS 222): Multnomah MR4's note no longer
 # refuses 39.4990(K) (the LR-line yard, held in lot_line_buffers.yaml).
-EXPECTED ={"notes": 161, "comments": 316, "tests": 18}
+# 316 -> 315 comments on 2026-12-05 (coverage wave 1, cov-clack-a): West Linn's stale
+# refusal of 48.060(C)/(D) curb cut spacing now points at driveway_spacing.yaml, where it
+# has been encoded since the street-class layer arrived; it refuses nothing now.
+# 2026-12-05 coverage pack (rel17): cov-mult's notes -1 and cov-clack-a's comments -1 combined.
+EXPECTED ={"notes": 161, "comments": 315, "tests": 18}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
