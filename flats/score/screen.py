@@ -446,6 +446,13 @@ CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
 #: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
 #: the court as drawn has no way in. Never GREEN on it.
 CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
+#: No drive as wide as the plan's runs from the drawn parking to a street
+#: line (a street, an alley or a private road a car may come in from) over
+#: the lot, clear of the building: neither the lane run on straight nor any
+#: route the lot leaves (:func:`flats.fit.front_drive.reaches_street`,
+#: :func:`flats.ingest.quadfit.drive_street_checked`; drive-to-side-line,
+#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it.
+CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7173,6 +7180,7 @@ __all__ = [
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
+    "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
