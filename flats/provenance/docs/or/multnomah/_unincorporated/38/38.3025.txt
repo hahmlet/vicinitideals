@@ -31,14 +31,14 @@ This combined size limit refers to all accessory buildings on a parcel, inclu d-
 (7) Land divisions, pursuant to the prov i-sions of MCC 38.7725 (A).
 
 (8) Placement of Structures necessary for continued public safety, or the protection of essential public services or protection of private or public existing structures, utility facilities, roadways, driveways, accessory uses and exterior improveme nts damaged during an emergency/disaster event.
-This includes replacement of temporary stru c-tures erected during such events with pe r-manent structures performing an identical or related function.
+This includes replacement of temporary stru ctures erected during such events with pe r-manent structures performing an identical or related function.
 Land use proposals for such structures shall be submitted wi thin 12 months following an emergency/disaster event.
 Applicants are responsible for all other applicable local, state and federal permitting requirements.
 
 (9) Property line adjustments that would r e-sult in the potential to create additional pa r-cels through subsequent land divisions, subject to 38.7970.
 
 (10) Resource enhancement projects for the purpose of enhancing scenic, cultural, re creation and  natural resources, subject to
-MCC 38.7345. These projects may include new structures (e.g., fish ladders, se diment barriers) or activities (e.g., closing and re-vegetating unused roads, recontouring abandoned quarries).
+MCC 38.7345. These projects may include new structures (e.g., fish ladders, se diment barriers) or activities (e.g., closing and revegetating unused roads, recontouring abandoned quarries).
 
 (11) Agri cultural structures in conjunction with agricultural use, including new cultivation.
 
@@ -65,7 +65,7 @@ MCC 38.7797.
 
 3. The system is mounted to a ground mount, to the roof of the dwelling or accessory structure, or to a wind tower;
 
-(b) The overall height of solar energy systems shall not exceed the peak of the roof of the building on which the sy s-tem is mounted;
+(b) The overall height of solar energy systems shall not exceed the peak of the roof of the building on which the sy stem is mounted;
 
 (c) For wind turbine systems:
 
@@ -106,12 +106,12 @@ This combined size limit refers to all accessory buildings on a parce l, includi
 (5) Forest practices, pursuant  to the prov i-sions of MCC 38.2025 (B).
 
 (6) Placement of Structures necessary for continued public safety, or the protection of essential public services or protection of private or public existing structures, utility facilities, roadways, driveways, acces sory uses and exterior improvements damaged during an emergency/disaster event.
-This includes replacement of temporary stru c-tures erected during such events with pe r-manent structures performing an identical or related function.
+This includes replacement of temporary stru ctures erected during such events with pe r-manent structures performing an identical or related function.
 Land use proposals for such structures shall be submitted within 12 months following an emergency/disaster event.
 Applicants are responsible for all other applicable local, state and federal permitting requirements.
 
 (7) Resource enhancement projects for the purpose of enhancing scen ic, cultural, re creation and natural resources, subject to
-MCC 38.7345. These projects may include new structures (e.g., fish ladders, sediment barriers) or activities (e.g., closing and re-vegetating unused roads, re -contouring abandoned quarries).
+MCC 38.7345. These projects may include new structures (e.g., fish ladders, sediment barriers) or activities (e.g., closing and revegetating unused roads, re -contouring abandoned quarries).
 
 (8) On a parcel of 40 acres or greater with an existing dwelling, a temporary dwelling for health hardship, pursuant to MCC
 38.7320.
@@ -140,7 +140,7 @@ MCC 38.7797.
 
 3. The system is mounted to a ground mount, to the roof of the dwelling or accessory structure, or to a wind tower;
 
-(b) The overall height of solar en ergy systems shall not exceed the peak of the roof of the building on which the sy s-tem is mounted
+(b) The overall height of solar en ergy systems shall not exceed the peak of the roof of the building on which the sy stem is mounted
 
 (c) For wind turbine systems:
 

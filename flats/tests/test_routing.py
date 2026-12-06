@@ -619,10 +619,6 @@ OPEN = {
     # heading finder misses that file's "§ 39.3140" first line and credits
     # its lines to the "39.3005" a sentence opens with at L7. Really followed;
     # a ledger artifact, not an unread section.
-    "or/multnomah/_unincorporated 39.4830 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4862 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4878 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4990 -> 39.3140",
     # 2026-11-12 (rel7 release): Hillsboro 12.61.800 and 12.62.400 each say the
     # standard "does not apply to accessory dwelling units created pursuant to
     # 12.40.100.C.1". The pod is not an ADU, so the pointer is set aside, unread.
@@ -828,6 +824,12 @@ FOLLOWED = {
     # quoted as 16.16/16.16.010, and its pointer to Chapter 16.21 is followed
     # by citations now landing inside 16.21's section files.
     "or/clackamas/canby 16.16.010 -> 16.21",
+    # 2026-12-06 (county-cuts): 39.3140 is now a section file, and the Multnomah zone
+    # sections that point to it have citations landing inside it.
+    "or/multnomah/_unincorporated 39.4830 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4862 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4878 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4990 -> 39.3140",
 }
 
 

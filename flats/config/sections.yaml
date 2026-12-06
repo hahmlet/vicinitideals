@@ -615,6 +615,12 @@ or/multnomah/_unincorporated:
   # read as terms, which tips the chapter into the glossary's skimmed class (9 out
   # of order in 177). Left whole it reads as before (measured 2026-10-30).
   uncut: ['33.100', '33.110', '33.140', '33.266', '33.418', '39.2000.definitions']
+  # Eight Subpart 5 overlay prints open with the subpart's title ("5.D - AIRPORT
+  # LANDING FIELD", "5.C - HERITAGE AND HISTORIC / PRESERVATION") above the first
+  # section: a title, not code (county-cuts 2026-12-06).
+  front: [39.airport-landing-field, 39.flood-hazard, 39.geologic-hazards,
+          39.historic-preservation, 39.noise-impact, 39.protected-aggregate, 39.sec,
+          39.willamette-greenway]
 
 or/washington/_unincorporated:
   # Washington County Community Development Code, one Municode PDF extract per

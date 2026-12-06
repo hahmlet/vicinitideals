@@ -1018,7 +1018,7 @@ readings:
       applies design review to "all conditional and community service uses, and to specified
       uses", which takes in LR-5 and LR-7 (a conditional multiplex) and, since FOLLOWUPS 232 read
       MR-4's general provisions on 2026-11-29, MR-4 too: 39.4960 specifies every permitted use there
-      but single-family and two-unit dwellings (39.urban-mdr-general.txt#L275-L281). This card
+      but single-family and two-unit dwellings (39.4960.txt#L1-L4). This card
       used to say MR-4 escaped because the pod is permitted outright; it does not. Its measured
       limbs that are not internals are encoded on those three zones: (A)'s outdoor recreation
       space as open_space_min_sqft and (C)(1)'s 15 percent as min_landscaped_pct. The rest are
@@ -1555,13 +1555,13 @@ readings:
     note: >-
       FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 6 unread lines. 39.4910,
       Exceptions to Dimensional Requirements for MR-4, read (A)-(J)
-      (39.urban-mdr-general.txt#L35-L109). L50 and L65 are land-division stage: an
+      (39.4910.txt#L1-L24). L50 and L65 are land-division stage: an
       approval-authority exception and a pre-existing structure beside a new accessway (L47-L67).
       L73-L74 are a chimney projection allowance and L97 a chimney and antenna height exemption:
       loosening, and the pod has neither. L91 is fence height, an element FLATS does not place.
       The one subsection that tightens, (F) street widening (L81-L86), is already held as
       multco_street_widening_unmeasured on the MR4 front setback (qualified_by, quoting
-      39.urban-mdr-general.txt#L81-L86).
+      39.4910.txt#L17-L18).
     fingerprint: 29df7f9bfb05623a
   "39.4245.txt#39.4245":
     queue: missed
@@ -1647,7 +1647,7 @@ readings:
     note: >-
       FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 7 unread lines. All seven
       lines are MCC 39.5030(B)-(C) building standards for structures inside an area of special
-      flood hazard (39.flood-hazard.txt#L679-L860): services and lowest floor a foot above base
+      flood hazard (39.5030.txt#L13-L66): services and lowest floor a foot above base
       flood elevation (L691, L835), flood openings (L729), below-grade crawlspace limits (L763,
       L769, L784), and a recommendation (L797). They shape how a building is built in the flood
       area, not whether it fits the lot. Lots touching the area are already flagged by fema_sfha
@@ -1666,24 +1666,24 @@ readings:
       (_unincorporated.yaml#L2325-L2342); the Title 33 pockets take Title 33 parking instead
       (L4048-L4060). Same reading as 39.parking.txt#39.6590 (_unincorporated.yaml#L1249).
     fingerprint: 7718b01a194e7f3b
-  "38.commercial.txt#38.3260":
+  "38.3260.txt#38.3260":
     queue: missed
     outcome: not_here
     note: >-
       new-cards (2026-12-04): MCC 38.3260 Dimensional Requirements of the Gorge General Commercial
       (GGC) district, where yards, the 35 ft height and the 50 ft front lot line bind only
       buildings the district allows. GGC allows only "One single-family dwelling on a legally
-      created and existing parcel" (or/multnomah/_unincorporated/38.commercial.txt#L49-L50). The
+      created and existing parcel" (or/multnomah/_unincorporated/38/38.3225.txt#L6). The
       yaml holds GGC quadplex_allowed false, and townhouses are not listed either, so every GGC
       lot is already RED. These dimensions cannot reach the pod.
-    fingerprint: 22f28ede77507353
+    fingerprint: 91c2b85bbbda0226
   "38.commercial.txt#38.7085":
     queue: missed
     outcome: not_here
     note: >-
       new-cards (2026-12-04): The card is not MCC 38.7085. Its lines are GGC review uses
       38.3225(C)-(D) for accessory buildings over 200 sq ft or 10 ft, a 1,500 sq ft combined
-      footprint and a 24 ft height (or/multnomah/_unincorporated/38.commercial.txt#L71-L92). The
+      footprint and a 24 ft height (or/multnomah/_unincorporated/38/38.3225.txt#L16-L24). The
       heading was taken from "MCC 38.7000 through 38.7085" at L52-L53. The pod is not an accessory
       building, and GGC refuses it (quadplex_allowed false).
     fingerprint: bb8af2b80fbb81e2
@@ -1694,18 +1694,18 @@ readings:
       new-cards (2026-12-04): The card is not MCC 38.7970. Its one line is GGC review use
       38.3225(G), "Additions to existing buildings greater than 200 square feet in area or greater
       than the height of the existing building"
-      (or/multnomah/_unincorporated/38.commercial.txt#L108-L110). The heading came from "subject
+      (or/multnomah/_unincorporated/38/38.3225.txt#L32-L33). The heading came from "subject
       to MCC 38.7970" at L106. That is an addition to an existing building, not new construction
       on a lot, and GGC refuses the pod anyway.
     fingerprint: 957c3dc531e45b0d
-  "38.openspace.txt#38.2660":
+  "38.2660.txt#38.2660":
     queue: missed
     outcome: not_here
     note: >-
       new-cards (2026-12-04): MCC 38.2660, the Gorge open space (GGO/GSO) dimensional table; GSO
       refuses the pod at the use gate (quadplex_allowed false, _unincorporated.yaml#L6643) and GGO
-      has no zone block in this layer, so no lot here screens GREEN (38.openspace.txt#L360-L390).
-    fingerprint: 414e5c7b2f4b0bd8
+      has no zone block in this layer, so no lot here screens GREEN (38.2660.txt#L1-L21).
+    fingerprint: 91c2b85bbbda0226
   "39.4665.txt#39.4665":
     queue: nofield
     outcome: other_building
@@ -1755,7 +1755,7 @@ readings:
       new-cards (2026-12-04): MCC 39.5020 exemptions from the flood development standards for
       parcels a surveyed foot (critical facility three feet) above base flood elevation; a
       loosening, and flood lots stay YELLOW by ruling 2026-10-06-fema-fringe-stays-yellow
-      (39.flood-hazard.txt#L567-L586).
+      (39.5020.txt#L1-L8).
     fingerprint: 01802969f96a7994
   "39.flood-hazard.txt#39.5030":
     queue: chapter
@@ -1772,7 +1772,7 @@ readings:
     note: >-
       new-cards (2026-12-04): The flood article's definitions (base flood, crawlspace, floodway,
       recreational vehicle, substantial damage and improvement); definitions only, and every lot
-      they reach is already flagged YELLOW (39.flood-hazard.txt#L251-L482).
+      they reach is already flagged YELLOW (39.5005.txt#L211-L288).
     fingerprint: df990ea58cc48c56
   "39.geologic-hazards.txt#39.5073":
     queue: chapter
@@ -1780,7 +1780,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5073 definitions for the Geologic Hazards overlay
       (development threshold, topographic map interval); definitions only, and GH lots are flagged
-      by multco_geologic_hazard (overlays.yaml#L2252) (39.geologic-hazards.txt#L27-L108).
+      by multco_geologic_hazard (overlays.yaml#L2252) (39.5073.txt#L4-L28).
     fingerprint: eea90ac54048738a
   "39.geologic-hazards.txt#39.5080":
     queue: chapter
@@ -1797,7 +1797,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5085 GH permit application contents, a submittal list; the
       line asks for a ground-disturbance figure in square feet and states no standard
-      (39.geologic-hazards.txt#L265-L310).
+      (39.5085.txt#L1-L22).
     fingerprint: a604fafc6cd45f03
   "39.geologic-hazards.txt#39.5090":
     queue: chapter
@@ -1814,7 +1814,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5215 Noise Impact performance standard, sound insulation to
       45 dBA inside the 65 Ldn contour; a construction standard the pod meets by build-out, and
-      the line is the reconstruction trigger for existing buildings (39.noise-impact.txt#L39-L48).
+      the line is the reconstruction trigger for existing buildings (39.5215.txt#L1-L3).
     fingerprint: 3d2b95fb3250704c
   "39.sec.txt#39":
     queue: chapter
@@ -1822,7 +1822,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5520 SEC definitions of development and forested area;
       definitions only, and SEC lots are flagged by the multco_sec rows
-      (overlays.yaml#L2207-L2237) (39.sec.txt#L346-L364).
+      (overlays.yaml#L2207-L2237) (39.5520.txt#L4-L8).
     fingerprint: 1d95d9a63a7aacfe
   "39.sec.txt#39.5505":
     queue: chapter
@@ -1830,7 +1830,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5520 definitions for protected wetlands and SEC-h habitat
       including its 25 ft root-zone buffer; definitions of mapped areas whose lots the
-      multco_sec_h and metro_title3 rows already flag or carve (39.sec.txt#L455-L461, L521-L528).
+      multco_sec_h and metro_title3 rows already flag or carve (39.5520.txt#L53,L93-L97).
     fingerprint: d7da491969198590
   "39.sec.txt#39.5520":
     queue: chapter
@@ -1847,7 +1847,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5525 lets a lawfully established structure destroyed by
       casualty be rebuilt without an SEC permit within 75% of its foundation lines plus 400 sq ft;
-      an existing-building exemption, not the pod (39.sec.txt#L596-L617).
+      an existing-building exemption, not the pod (39.5525.txt#L6-L13).
     fingerprint: d6ebf41a9a6401d4
   "39.sec.txt#39.5530":
     queue: chapter
@@ -1855,7 +1855,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5530(B) SEC permit submittal list; the line is the contour
       interval for the site plan, not a standard, and SEC lots are flagged by multco_sec
-      (39.sec.txt#L657-L678).
+      (39.5530.txt#L14-L25).
     fingerprint: ee03fd2d4d8bfcdf
   "39.sec.txt#39.5540":
     queue: chapter
@@ -1863,7 +1863,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5540 SEC-h permit: submittal, siting rules (200 ft from a
       road, 500 ft drive, 300 ft of a side line) and mitigation planting; binds only on SEC-h
-      lots, all flagged YELLOW by multco_sec_h (overlays.yaml#L2225) (39.sec.txt#L813-L1159).
+      lots, all flagged YELLOW by multco_sec_h (overlays.yaml#L2225) (39.5540.txt#L1-L128).
     fingerprint: ad2eb7ad9a4ce183
   "39.sec.txt#39.5560":
     queue: chapter
@@ -1872,7 +1872,7 @@ readings:
       new-cards (2026-12-04): MCC 39.5560 SEC-sw Type I criteria (24 ft to ridgeline, window
       reflectivity, glass share); the county's SEC-sw layer holds no polygon in the urban plan
       areas and the rural zones refuse the pod (overlays.yaml#L2192-L2193)
-      (39.sec.txt#L1227-L1265).
+      (39.5560.txt#L1-L24).
     fingerprint: fab5870a0da563b2
   "39.sec.txt#39.5580":
     queue: chapter
@@ -1880,7 +1880,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5580 SEC-w wetland permit criteria, a 50 ft buffer from the
       wetland for upland activity; SEC-w holds no urban polygon and metro_title3 carves the
-      stand-in (overlays.yaml#L444-L460) (39.sec.txt#L1773-L1777).
+      stand-in (overlays.yaml#L444-L460) (39.5580.txt#L38).
     fingerprint: 1362a2880f565170
   "39.sec.txt#39.5590":
     queue: chapter
@@ -1889,7 +1889,7 @@ readings:
       new-cards (2026-12-04): MCC 39.5590 SEC-wr and SEC-s permit (Type I route at 100 ft from top
       of bank, ravine measure, tree and stormwater rules); binds only on lots the multco_sec_s and
       multco_sec_wr rows already flag YELLOW (overlays.yaml#L2216, L2234)
-      (39.sec.txt#L1850-L2122).
+      (39.5590.txt#L1-L102).
     fingerprint: c197b526353b7358
   "39.sec.txt#39.6810":
     queue: chapter
@@ -1897,7 +1897,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5515(A)(10) SEC permit exceptions for flag poles, fuel tanks
       and mechanical equipment, and screened wall changes; exceptions for small items, not the pod
-      (39.sec.txt#L267-L314).
+      (39.5515.txt#L58-L71).
     fingerprint: 8ae6d6a3f7a4d2af
   "39.sec.txt#39.6900":
     queue: chapter
@@ -1905,7 +1905,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5515(A)(5)-(10) SEC permit exceptions for home occupations,
       roof solar, small energy systems and SEC-v colours; loosenings for existing buildings and
-      small items (39.sec.txt#L197-L271).
+      small items (39.5515.txt#L36-L58).
     fingerprint: 723a15a7fb9ed232
   "39.urban-mdr-general.txt#39.4955":
     queue: nofield
@@ -1913,7 +1913,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.4955 conditional use standards for an ambulance/emergency
       substation in MR-4, including one small sign set back ten feet; another use entirely
-      (39.urban-mdr-general.txt#L215-L272).
+      (39.4955.txt#L11-L32).
     fingerprint: 94d18cb2379da503
   "39.willamette-greenway.txt#39.5915":
     queue: chapter
@@ -1921,7 +1921,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5915 Greenway definition of farm use, letting farm dwellings
       stand 150 ft or more from low water; farm dwellings only, and WRG lots are flagged by
-      multco_willamette_greenway (overlays.yaml#L2243) (39.willamette-greenway.txt#L96-L137).
+      multco_willamette_greenway (overlays.yaml#L2243) (39.5915.txt#L24-L32).
     fingerprint: bb56fa108d813e59
   "39.willamette-greenway.txt#39.5935":
     queue: chapter
@@ -1929,7 +1929,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5940(B)(4) Greenway wetland criteria, a 50 ft buffer between
       a significant wetland and upland activity; inside a WRG permit on lots flagged by
-      multco_willamette_greenway (overlays.yaml#L2243) (39.willamette-greenway.txt#L400-L404).
+      multco_willamette_greenway (overlays.yaml#L2243) (39.5940.txt#L21).
     fingerprint: a526f05eaa5d9f82
   "39.willamette-greenway.txt#39.5940":
     queue: chapter
@@ -1937,7 +1937,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5940 significant wetlands in the Greenway, the source map
       scale and the site plan contour interval; definitions and submittal, not standards
-      (39.willamette-greenway.txt#L327-L346).
+      (39.5940.txt#L1-L6).
     fingerprint: 9cb901e34e0e314b
   "39.willamette-greenway.txt#39.7300":
     queue: chapter
@@ -1945,7 +1945,7 @@ readings:
     note: >-
       new-cards (2026-12-04): MCC 39.5935(Q) Greenway Design Plan building setback of 150 ft from
       the Willamette low-water line, in rural and natural resource base zones only; those zones
-      refuse the pod and WRG lots are flagged (39.willamette-greenway.txt#L311-L318).
+      refuse the pod and WRG lots are flagged (39.5935.txt#L22-L23).
     fingerprint: 5ed65738da94d3ec
   "33.110.txt#33.110.202":
     queue: nofield
@@ -2519,7 +2519,7 @@ crossrefs:
     outcome: procedure
     note: >-
       Written Planning Director interpretations, given deference on appeal (39/39.1160.txt#L33-L34)
-      and named in the flood chapter (39.flood-hazard.txt#L523). How the code is interpreted, not a
+      and named in the flood chapter (39.5010.txt#L9). How the code is interpreted, not a
       standard.
   "39.1105":
     outcome: procedure
@@ -2537,7 +2537,7 @@ crossrefs:
     outcome: other_building
     note: >-
       "Proposals for mineral extraction and processing shall satisfy the criteria of MCC 39.7315"
-      (39/39.7015.txt#L22; 39.protected-aggregate.txt#L51). Mining, not a dwelling.
+      (39/39.7015.txt#L22; 39.5410.txt#L12). Mining, not a dwelling.
   "39.8200":
     outcome: other_path
     note: >-
@@ -2568,7 +2568,7 @@ crossrefs:
   # "39.9400":
   #   outcome: procedure
   #   note: >-
-  #     "A future street plan approved under MCC 39.9400 through 39.9470" (39.future-street-plans.txt#L41-L42).
+  #     "A future street plan approved under MCC 39.9400 through 39.9470" (39.9455.txt#L7).
   #     This is 39.9455(B), which waives a new plan where an approved one already sets the street layout.
   #     It is the land division procedure that files the plan and sets no lot standard.
   # --- FOLLOWUPS 105 round 7 (2026-11-30): binding rows beside quadplex_allowed and the DCM ---
@@ -2577,7 +2577,7 @@ crossrefs:
     note: >-
       Community Service Uses, "pursuant to the provisions of MCC 39.7500 through MCC 39.7810"
       (39/39.4320.txt#L3-L5, 39/39.4710.txt#L3-L4, 39/39.4826.txt#L4, 39/39.4080.txt#L3-L7,
-      39.willamette-greenway.txt#L226-L227). Ruled with 39.7525: fire stations, schools and the
+      39.5925.txt#L7). Ruled with 39.7525: fire stations, schools and the
       like, not a dwelling.
   "39.7810":
     outcome: other_building
@@ -2650,7 +2650,7 @@ crossrefs:
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   # Retired 2026-12-03 (mult-ch39-xref): 39.6850 is now held (39/39.6850.txt, cut from
   # 39.lighting-emergency) and read; see the READING NOTES on that `code:` entry. The note this
-  # line carried until then was wrong: 39.sec.txt#L1260 only CITES 39.6850 ("Dark Sky Lighting
+  # line carried until then was wrong: 39.5560.txt#L22 only CITES 39.6850 ("Dark Sky Lighting
   # Standards of MCC 39.6850"), it does not print it, so the row was open again on rel16.
   # The ruling below is kept as a record only.
   # "39.6850":
@@ -3183,29 +3183,29 @@ crossrefs:
     outcome: other_path
     note: >-
       Expedited review: "The uses listed in MCC 38.1010 may be allowed on land designated GGC,
-      pursuant to MCC 38.7100" (38.commercial.txt#L39-L40), and the same on GGO, GGO-GW, GSO and
-      GSO-SP (38.openspace.txt#L39-L41). The route for the 38.1010 list (ruled above), which the GGC
+      pursuant to MCC 38.7100" (38.3223.txt#L3), and the same on GGO, GGO-GW, GSO and
+      GSO-SP (38.2623.txt#L3-L4). The route for the 38.1010 list (ruled above), which the GGC
       block reads as holding no new dwelling. GGC and GSO are refused.
   "38.3295":
     outcome: other_path
     note: >-
       The last section of the GGC part: "MCC 38.3200 through 38.3295 shall apply to those areas
-      designated GGC" (38.commercial.txt#L15-L16) and "the uses listed in MCC 38.3220 through
+      designated GGC" (38.3205.txt#L3) and "the uses listed in MCC 38.3220 through
       38.3295" (#L25-L26). The stored copy runs to 38.3290 (Access) and ends on a bare "§"
       (#L262-L264), so 38.3295 is not held; the GGO part's matching last section is 38.2695 Signs
-      (38.openspace.txt#L412-L414). The use lists, 38.3220-38.3230, are held and read in the GGC
+      (38.2695.txt#L1-L3). The use lists, 38.3220-38.3230, are held and read in the GGC
       block: GGC is refused.
   "38.7331":
     outcome: other_building
     note: >-
       "(L) A Type A home occupation in an existing dwelling unit pursuant to MCC 38.7331"
-      (38.commercial.txt#L177-L178), a GGC review use: a business in a house that already stands,
+      (38.3225.txt#L70), a GGC review use: a business in a house that already stands,
       not a new dwelling. GGC is refused.
   "38.7370":
     outcome: other_building
     note: >-
       GSO resource enhancement projects "may include vegetation management and forest practices
-      (subject to MCC 38.7370 for the restoration of forest health" (38.openspace.txt#L272-L277):
+      (subject to MCC 38.7370 for the restoration of forest health" (38.2625.txt#L104-L106):
       forest work, no building. GSO is refused.
   # Two more the fix exposed: both were read as headings of 38.commercial (a "subject to MCC" /
   # "38.7335." wrap) and are not held.
@@ -3213,13 +3213,13 @@ crossrefs:
     outcome: other_building
     note: >-
       "(E) Home occupations in an existing dwelling unit or accessory building, pursuant to MCC
-      38.7330" (38.commercial.txt#L205-L207), a GGC conditional use, and the same on GGR land
+      38.7330" (38.3230.txt#L14-L15), a GGC conditional use, and the same on GGR land
       (38/38.3030.txt#L25-L26, L35-L36, L62-L63): a business in a building that already stands. GGC
       and GGR2 are refused.
   "38.7335":
     outcome: other_building
     note: >-
-      "(A) Bed and breakfast inns, subject to MCC 38.7335" (38.commercial.txt#L195-L196), a GGC
+      "(A) Bed and breakfast inns, subject to MCC 38.7335" (38.3230.txt#L6-L7), a GGC
       conditional use: lodging, not household living. GGC is refused.
   "39.7200":
     outcome: other_path
@@ -3263,7 +3263,7 @@ code:
 # FOLLOWUPS 105 round 6 (2026-11-29): the general lot-of-record test the
 # district sections cite. A lot of record is one that "satisfied all
 # applicable zoning laws and satisfied all applicable land division laws"
-# when created (39.3005.lot-of-record.txt#L1-L15). Not a screen field: an
+# when created (39.3005.txt#L1-L7). Not a screen field: an
 # existing taxlot is taken as a lot of record (2026-10-21-existing-taxlots-
 # are-lots-of-record).
 - id: "39.3005.lot-of-record"
@@ -3296,7 +3296,7 @@ code:
 #
 # 39.1160 APPEALS (39/39.1160.txt#L1-L5). Cited from ten "the decision of the
 # Planning Director may be appealed ... pursuant to MCC 39.1160" sentences
-# (39.urban-mdr-general.txt#L145-L147 and copies). Who may appeal, when, and
+# (39.4930.txt#L6 and copies). Who may appeal, when, and
 # how the hearing runs. Procedure; takes no ground and opens no path.
 #
 # 39.6850 DARK SKY LIGHTING (39/39.6850.txt#L27-L33). New exterior lighting
@@ -3304,7 +3304,7 @@ code:
 # within the boundaries of the Lot of Record" (C)(2). A fixture choice: no
 # distance, no area, nothing the fit can miss. Cited from fifteen "All
 # exterior lighting shall comply with MCC 39.6850" lines (39/39.4830.txt#L26-L27
-# and copies) and the SEC-sw criteria (39.sec.txt#L1257-L1260).
+# and copies) and the SEC-sw criteria (39.5560.txt#L20-L22).
 #
 # 39.6900 RESPONSES TO AN EMERGENCY/DISASTER EVENT (39/39.6900.txt#L1-L5).
 # What may be done in a disaster response and the notice and restoration that
@@ -4433,7 +4433,7 @@ zones:
       cite: "MCC 39.4960 (design review for every permitted use but single-family and two-unit dwellings), 39.8020(A) and (C), 39.8010; 39.8040(A)(1)(a) 'relate harmoniously', (A)(1)(c) 'attractively serve its function', (A)(5) 'harmonious with proposed and neighboring buildings' (39/39.8040.txt#L5,L7,L15)"
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-11-27'
-      quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+      quote: "or/multnomah/_unincorporated/39/39.4960.txt#L1-L4"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L5-L7"
     # 39.8045(A): each ground-level unit "an accessible outdoor private space of
     # not less than 48 square feet" (1), and shared outdoor recreation space "in
@@ -4449,7 +4449,7 @@ zones:
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-08-30'
       quote: "or/multnomah/_unincorporated/39/39.8045.txt#L5,L8-L11"
-      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+      via: "or/multnomah/_unincorporated/39/39.4960.txt#L1-L4"
     # 39.8045(C)(1): "A minimum of 15% of the development area shall be
     # landscaped", for "developments subject to design review plan approval"
     # (C). The parking-strip landscaping of (C)(3) is already charged in
@@ -4460,7 +4460,7 @@ zones:
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-08-30'
       quote: "or/multnomah/_unincorporated/39/39.8045.txt#L16-L17"
-      via: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281"
+      via: "or/multnomah/_unincorporated/39/39.4960.txt#L1-L4"
     min_lot_sqft:
       # 39.4990(C): 4,000 square feet for EACH dwelling unit in a multiplex
       # dwelling structure, so 16,000 for the pod. The lowest per-unit figure
@@ -4476,13 +4476,13 @@ zones:
       # (B), or less front lot line (C). Width stays. The date is parcel history
       # we do not hold. YELLOW, not GREEN.
       value: lot_area_frontage
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11"
     lot_of_record_floor_sqft:
       value: 3000
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9"
     max_height_ft:
       value: 35
       cite: MCC 39.4990(J)
@@ -4500,7 +4500,7 @@ zones:
       qualified_by:
         fact: multco_street_widening_unmeasured
         cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
-        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
+        quote: "or/multnomah/_unincorporated/39/39.4910.txt#L17-L18"
     # 39.6580(A), stated as equal to the building setback -- see the note in
     # `defaults:`. `same_as` resolves against the front setback above it, and
     # the sentence carries no figure of its own for anything to be typed from.
@@ -4523,7 +4523,7 @@ zones:
       qualified_by:
         fact: multco_street_widening_unmeasured
         cite: "MCC 39.4910(F): the minimum yard 'shall be increased to provide for street widening in the event a yard abuts a street having a width less than that specified for the functional classification in the Multnomah County Transportation System Plan' -- the urban widths sit in the Design and Construction Manual's drawn cross sections, Tables 2.2.1-2.2.4 (dcm.cross-sections.txt#L5-L7), never in text, and nothing here measures the abutting right-of-way"
-        quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
+        quote: "or/multnomah/_unincorporated/39/39.4910.txt#L17-L18"
     # THE STREET-WIDENING YARD, measured (2026-11-29, FOLLOWUPS 232). MCC
     # 39.4910(F) here and 39.4782(E) in the LR districts grow the minimum yard
     # "in the event a yard abuts a street having a width less than that
@@ -4559,7 +4559,7 @@ zones:
       cite: "MCC 39.4910(F), the width specified for the functional classification in the Multnomah County Transportation System Plan: the county's Road Functional Classification map"
       url: https://multco.us/file/chapter_39_-_zoning_code/download
       retrieved: '2026-08-20'
-      quote: "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86"
+      quote: "or/multnomah/_unincorporated/39/39.4910.txt#L17-L18"
     row_to_centerline_stated_as_width:
       value: true
       cite: "Multnomah County Design and Construction Manual 2.2.1, Tables 2.2.1 through 2.2.4 present the cross section standards for urban arterials, collectors, boulevards and local streets; each prints the whole Right-of-Way"
@@ -4709,7 +4709,7 @@ zones:
       yard requirement shall be increased to provide for street widening in the
       event a yard abuts a street having a width less than that specified for
       the functional classification in the Multnomah County Transportation
-      System Plan" (39.urban-mdr-general.txt#L81-L86). The sentence states no
+      System Plan" (39.4910.txt#L17-L18). The sentence states no
       figure of its own, and the 2016 TSP prints rural standards only and
       defers to the Design and Construction Manual, whose urban cross sections
       (Tables 2.2.1-2.2.4) are drawings in metres giving a minimum, preferred
@@ -4830,13 +4830,13 @@ zones:
       # (B), or less front lot line (C). Width stays. The date is parcel history
       # we do not hold. YELLOW, not GREEN.
       value: lot_area_frontage
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11"
     lot_of_record_floor_sqft:
       value: 3000
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9"
     max_height_ft:
       # 39.4830(H): "Maximum Structure Height - 35 feet", and then exception
       # (4), which is the one height rule in this corpus a 26 ft pod actually
@@ -5107,13 +5107,13 @@ zones:
       # (B), or less front lot line (C). Width stays. The date is parcel history
       # we do not hold. YELLOW, not GREEN.
       value: lot_area_frontage
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11"
     lot_of_record_floor_sqft:
       value: 3000
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9"
     max_height_ft:
       value: 35
       cite: MCC 39.4878(F)
@@ -7562,13 +7562,13 @@ zones:
       # (B), or less front lot line (C). Width stays. The date is parcel history
       # we do not hold. YELLOW, not GREEN.
       value: lot_area_frontage
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11"
     lot_of_record_floor_sqft:
       value: 3000
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L10"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12"
+      quote: "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9"
     notes: 'County plan areas (Interlachen). CORRECTED: the yards were encoded front 10 / rear 10 from
       the state Model Code Exhibit B, which is not a stored document, while side 5 and street-side 10
       were quoted from MCC 39.4862(H) — two columns read off a row and two overridden from an uncited
