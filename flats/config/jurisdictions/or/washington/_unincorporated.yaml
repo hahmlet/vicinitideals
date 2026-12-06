@@ -5763,6 +5763,28 @@ zones:
       value: true
       cite: Washington County CDC 390-9.3 A (Attached Dwelling Units, Type II) + 390-16.2 A-B + 106-70.1 B
       quote: "or/washington/_unincorporated/cdc.390.north-bethany.txt#L510,L516,L1525-L1531,L1536-L1537"
+    parking_lot_street_required:
+      # nb-connectivity (FOLLOWUPS 246, 2026-12-06): R-6 NB and R-15 NB take
+      # this row from R-6 and R-15 through `like`; this district does not
+      # borrow R-9's or R-24's rows, so it is stated here. The pod here is
+      # not Middle Housing but Attached Dwelling Units, a Type II use
+      # (390-9.3 A, quadplex_allowed above), so 408-2.1 B applies 408-4 to 408-9 to it
+      # directly (no exception names it), and 408-2.1 C does too, the court
+      # being a parking lot (Steph 2026-12-05, rulings.yaml
+      # 2026-12-05-washco-parking-lot-definition). On Local Street
+      # Connectivity Lands, here Map 19 of the North Bethany Subarea Plan,
+      # 408-6.2 says "on-site streets shall be provided" (#L342-L344), and
+      # the plan's General Design Element 10 a sends new development to
+      # "standards for Local Street Connectivity lands"
+      # (community-plan.north-bethany-subarea.txt#L923-L927). Owed, so RED:
+      # check parking_lot_street, no relief (408-6.2 G, 408-6.4 and 408-7 are
+      # findings, discretionary). A lot the lands cut stays held by the
+      # drawn-area condition.
+      only_when: [washington_local_street_connectivity]
+      value: true
+      cite: Washington County CDC 408-2.1 B and C, the review standards apply to Type II development other than the listed uses and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided; North Bethany Subarea Plan Map 19 and General Design Element 10 a (Steph 2026-12-05, RED if owed)
+      quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      via: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L771,L923-L927"
     review_discretion:
       value: conditions
       cite: 'Washington County CDC 390-9.3, the Attached Dwelling Units this zone is read through are a Type II use; "Approval may be further conditioned by the Review Authority pursuant to Section 207-5" (Steph 2026-10-14: a review on measurable standards whose decider may add conditions is YELLOW, FOLLOWUPS 79)'
@@ -6033,6 +6055,28 @@ zones:
       cite: Washington County CDC 390-11.3 A (Attached Dwelling Units, Type II) + 390-16.2 + 106-70.1 B
       quote: "or/washington/_unincorporated/cdc.390.north-bethany.txt#L887,L893,L1525-L1530"
       via: "or/washington/_unincorporated/cdc.390.north-bethany.txt#L847"
+    parking_lot_street_required:
+      # nb-connectivity (FOLLOWUPS 246, 2026-12-06): R-6 NB and R-15 NB take
+      # this row from R-6 and R-15 through `like`; this district does not
+      # borrow R-9's or R-24's rows, so it is stated here. The pod here is
+      # not Middle Housing but Attached Dwelling Units, a Type II use
+      # (390-11.3 A, quadplex_allowed above), so 408-2.1 B applies 408-4 to 408-9 to it
+      # directly (no exception names it), and 408-2.1 C does too, the court
+      # being a parking lot (Steph 2026-12-05, rulings.yaml
+      # 2026-12-05-washco-parking-lot-definition). On Local Street
+      # Connectivity Lands, here Map 19 of the North Bethany Subarea Plan,
+      # 408-6.2 says "on-site streets shall be provided" (#L342-L344), and
+      # the plan's General Design Element 10 a sends new development to
+      # "standards for Local Street Connectivity lands"
+      # (community-plan.north-bethany-subarea.txt#L923-L927). Owed, so RED:
+      # check parking_lot_street, no relief (408-6.2 G, 408-6.4 and 408-7 are
+      # findings, discretionary). A lot the lands cut stays held by the
+      # drawn-area condition.
+      only_when: [washington_local_street_connectivity]
+      value: true
+      cite: Washington County CDC 408-2.1 B and C, the review standards apply to Type II development other than the listed uses and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided; North Bethany Subarea Plan Map 19 and General Design Element 10 a (Steph 2026-12-05, RED if owed)
+      quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      via: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L771,L923-L927"
     review_discretion:
       value: conditions
       cite: 'Washington County CDC 390-11.3 A, Attached Dwelling Units are a Type II use; "Approval may be further conditioned by the Review Authority pursuant to Section 207-5" (Steph 2026-10-14: a review on measurable standards whose decider may add conditions is YELLOW, FOLLOWUPS 79)'
@@ -8065,7 +8109,14 @@ drawn_areas:
       Special Area streets and are left out.
   washington_local_street_connectivity:
     condition: washington_local_street_connectivity
-    zones: [R-5, R-6, R-9, R-15, R-24, R-25+]
+    # North Bethany (nb-connectivity, FOLLOWUPS 246, 2026-12-06): Bethany's
+    # Map 7.1 sends the subarea to its own maps ("See North Bethany Subarea
+    # Plan maps, Chapter 2", community-plan.bethany.txt#L1669-L1671), and
+    # Chapter 2's Map 19 is a Local Street Connectivity map of the same county
+    # template. R-6 NB and R-15 NB take parking_lot_street_required from R-6
+    # and R-15 through `like`; R-9 NB and R-24 NB state it themselves. R-25+
+    # NB and the non-residential NB districts refuse the pod.
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB]
     file: or/washington/_unincorporated/washington-local-street-connectivity-lots.geojson
     source: >-
       Map 7.1 Local Street Connectivity of the Raleigh Hills - Garden Home
@@ -8074,14 +8125,33 @@ drawn_areas:
       Reedville - Cooper Mountain, Cedar Hills - Cedar Mill and Sunset West
       map sets and of Bethany's Chapter 1 (retrieved 2026-10-31, FOLLOWUPS
       135) and of Metzger - Progress (chunk 8; West Tigard's, East
-      Hillsboro's and Sherwood's draw no lands), the "Local Street Connectivity Lands" green read from the
+      Hillsboro's and Sherwood's draw no lands), and Map 19 of the North
+      Bethany Subarea Plan maps (Chapter 2 maps 11-2024, printed 04/20/2021,
+      retrieved 2026-12-06, FOLLOWUPS 246), the "Local Street Connectivity Lands" green read from the
       rendered page and placed by each frame's GeoPDF affine, over the
       county's taxlots and zoning. The file holds the residential lots at
       least 90 percent inside, whole, and the lots the lands cut at their
       share. Drawn provenance in the file's source block.
     quote: "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1306-L1312"
-    cite: Raleigh Hills - Garden Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West, Bethany and Metzger - Progress Community Plans, Local Street Connectivity (CDC 300-1)
+    cite: Raleigh Hills - Garden Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West, Bethany (with the North Bethany Subarea Plan's Map 19) and Metzger - Progress Community Plans, Local Street Connectivity (CDC 300-1, 390-3)
     note: >-
+      North Bethany (2026-12-06, FOLLOWUPS 246): the subarea plan's own
+      text sends its development to the same standards: "All development
+      shall be consistent with the following design elements"
+      (community-plan.north-bethany-subarea.txt#L771), and General Design
+      Element 10 a, "New development shall connect the Primary Street system
+      using CDC Sections 390-22.3 and 408 regarding standards for Local
+      Street Connectivity lands" (#L923-L927); 390-22.3 applies "In addition
+      to the requirements of Section 408" (cdc.390.north-bethany.txt
+      #L3506-L3507), and 390-3 holds all development in the subarea to the
+      plan (390/390-3.txt#L1-L3). Map 19 shades the North Bethany land
+      round the unshaded Arbor Oaks Subarea north of NW Springville Road
+      (community-plan.north-bethany-subarea.txt#L144-L146; no NB zoning);
+      3,155 of the 3,158
+      R-6 NB, R-9 NB, R-15 NB and R-24 NB lots are inside, two are cut, one
+      659 sq ft strip reads outside. The R-9 NB and R-24 NB pod is not Middle
+      Housing (Attached Dwelling Units, Type II), so 408-2.1 B reaches it
+      directly as well as C.
       Coordinator ruling 2026-10-30: the connectivity text reaches
       development, not only land division. Bull Mountain: "For residential,
       office, retail, and institutional development on lands as shown on

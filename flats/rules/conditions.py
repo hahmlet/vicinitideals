@@ -1596,20 +1596,22 @@ _C: tuple[ConditionDef, ...] = (
         "The lot lies on the Local Street Connectivity Lands of a Washington "
         "County community plan (Raleigh Hills - Garden Home, Bull Mountain, "
         "Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, "
-        "Sunset West, Bethany or Metzger - Progress), where development must "
-        "provide on-site "
+        "Sunset West, Bethany with its North Bethany Subarea, or Metzger - "
+        "Progress), where development must provide on-site "
         "streets that connect to the street system (Bull Mountain: blocks no "
         "longer than 530 ft). The street's ground is not measured, so the lot "
         "cannot be GREEN (coordinator ruling 2026-10-30). Answered from each "
         "plan's Local Street Connectivity map, traced as Washington County's "
         "drawn_areas (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135 chunk 6 "
-        "re-read); a lot the lands cut stays unknown.",
+        "re-read, FOLLOWUPS 246 North Bethany); a lot the lands cut stays "
+        "unknown.",
         evidence=(
             "The Local Street Connectivity maps of the Raleigh Hills - Garden "
             "Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar "
             "Hills - Cedar Mill, Sunset West, Bethany and Metzger - Progress "
             "Community Plans (Washington County), traced 2026-10-30 and "
-            "2026-10-31"
+            "2026-10-31, and Map 19 of the North Bethany Subarea Plan, traced "
+            "2026-12-06"
         ),
         assume=None,
     ),

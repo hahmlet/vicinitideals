@@ -133,13 +133,18 @@ def test_a_green_court_lot_turns_red_when_the_court_owes_a_street() -> None:
     assert got.colour is Colour.red
 
 
-@pytest.mark.parametrize("zone", (*WASHCO_ZONES, "R-6 NB"))
+#: North Bethany: R-6 NB and R-15 NB take the row through `like`, R-9 NB and
+#: R-24 NB state it (nb-connectivity, FOLLOWUPS 246, Map 19).
+NB_ZONES = ("R-6 NB", "R-9 NB", "R-15 NB", "R-24 NB")
+
+
+@pytest.mark.parametrize("zone", (*WASHCO_ZONES, *NB_ZONES))
 def test_washco_owes_the_street_inside_the_lands_only(corpus, zone) -> None:  # noqa: F811
     assert corpus.resolve(WASHCO, zone, INSIDE).get(PARKING_LOT_STREET_FIELD) is True
     assert corpus.resolve(WASHCO, zone).get(PARKING_LOT_STREET_FIELD) is None
 
 
-@pytest.mark.parametrize("zone", WASHCO_ZONES)
+@pytest.mark.parametrize("zone", (*WASHCO_ZONES, "R-9 NB", "R-24 NB"))
 def test_the_value_quotes_408s_parking_lot_clause_and_on_site_streets(zone) -> None:
     held = load_rules()[WASHCO].zones[zone].values[PARKING_LOT_STREET_FIELD]
     text = " ".join(ProvenanceStore().quote(held.prov.quote).split()).lower()
