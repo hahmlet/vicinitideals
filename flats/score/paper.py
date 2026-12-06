@@ -749,15 +749,28 @@ def side_yard_stated_mode(rules: "ZoneResolution") -> str:
     return min((allowed, stated), key=("none", "lane", "lane_and_court").index)
 
 
-def _side_yard_clearance_ft(rules: "ZoneResolution") -> float:
-    """The side setback available to parking after the lot-line strip."""
+def _side_yard_clearance_ft(rules: "ZoneResolution", *, lane: bool = False) -> float:
+    """The side setback available to parking after the lot-line strip; for
+    the drive ``lane``, the whole setback where the strip names the parking
+    spaces only (:func:`strip_reaches_lane`)."""
     side = _number(rules, "setback_side_ft")
     total = _number(rules, "setback_side_total_ft")
     if total is not None:
         side = max(side or 0.0, total / 2)
     if side is None:
         return 0.0
+    if lane and not strip_reaches_lane(rules):
+        return side
     return max(0.0, side - lot_line_buffer_ft(rules))
+
+
+def strip_reaches_lane(rules: "ZoneResolution") -> bool:
+    """Whether the planted strip (:func:`lot_line_buffer_ft`) keeps the drive
+    lane off the lot line as well as the court: True unless the code names
+    the parking spaces only (``parking_lot_line_buffer_lane`` False,
+    Gladstone 17.48.040(2)(e); rulings.yaml
+    2026-12-05-planted-strip-designed-in-gladstone)."""
+    return rules.get("parking_lot_line_buffer_lane") is not False
 
 
 def side_yard_lane_overlap_ft(
@@ -766,7 +779,7 @@ def side_yard_lane_overlap_ft(
     """How much of the lane may overlap one side setback."""
     if corner or side_yard_mode(rules) == "none":
         return 0.0
-    return min(max(0.0, lane_ft), _side_yard_clearance_ft(rules))
+    return min(max(0.0, lane_ft), _side_yard_clearance_ft(rules, lane=True))
 
 
 def side_yard_court_overlap_ft(

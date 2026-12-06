@@ -350,4 +350,6 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 14 -> 15 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
     # 15 -> 18 on 2026-11-30 (dedicate-sandy-glad; rel16 pack round 2): the street dedication's
     # row_to_centerline_every_street_width_ft, _by_class and row_to_centerline_class_by.
-    assert len(load_rules()[GLADSTONE].defaults) == 18
+    # 18 -> 20 on 2026-12-05 (flats/rulings-1205-strip): parking_lot_line_buffer_binds (the
+    # strip designed in, Steph) and parking_lot_line_buffer_lane (17.48.040(2)(e) names spaces).
+    assert len(load_rules()[GLADSTONE].defaults) == 20

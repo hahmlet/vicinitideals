@@ -2392,6 +2392,31 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L72,L88,L92"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-hillsboro): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): F.1 reaches "common
+    # parking areas serving 3 or more dwelling units" (#L71); F.3.a's three
+    # options are a planter strip "at the width specified in Table
+    # 12.50.360-1" with trees (i) or a hedge (ii), or a 30-42 in wall or
+    # fence (iii) -- but the wall is "parallel to and at least 2 feet from the
+    # right-of-way line" (#L79-L86), a street option only. The table prints
+    # 6 ft on an arterial, 5 ft on other streets and 4 ft "At any other
+    # perimeter location" (#L87-L92). F.3.c's exceptions -- lots sharing
+    # driveways, landscaped open space beside (#L94-L95) -- are neighbours
+    # nothing measures, so they are not taken.
+    value: true
+    cite: Hillsboro CDC 12.50.360.F.1, F.3.a and Table 12.50.360-1, 4 ft perimeter planter strip, held as designed in (Steph 2026-12-05)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-12-05'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L71,L79-L92,L94-L95"
   parking_row_end_island_ft:
     # ENCODED 2026-12-04 (oldcards-hbt, card 12.50.360): F.4.a.i asks a
     # protected planting island "at the end of each parking row", each "at
@@ -2407,6 +2432,27 @@ defaults:
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.360.txt#L98-L102"
     via: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L71"
+  parking_assigned_stalls_exempt:
+    # ASSIGNED STALLS (Steph 2026-12-06, rulings.yaml
+    # 2026-12-06-hillsboro-assigned-stalls: "Yes, try assigned stalls").
+    # A.1.b reaches middle housing only "where parking is provided in common
+    # parking areas", which are "for the shared use of more than 2 dwelling
+    # units" (#L7-L8); A.2: parking in "individual garages, carports, or
+    # spaces, which are adjacent and assigned to individual units, is
+    # subject only to the standards of Subsection 12.50.360.C. regarding
+    # parking space dimensions" (#L9). So F.3's perimeter strip and F.4's
+    # row-end islands are not owed where each stall stands beside its own
+    # unit. The screen tries that layout after the drawn-strip court and
+    # takes it only where the drawn plan places every stall within its own
+    # unit's stretch of wall, across no more than the 5 ft walk
+    # (flats.geom.assigned_stalls; "adjacent" is a coordinator call: the
+    # definition at cdc.12.01.general.txt#L456-L458 speaks to separate lots
+    # and states no distance -- kept from it, no building in between).
+    value: true
+    cite: Hillsboro CDC 12.50.360.A.1.b and A.2, spaces adjacent and assigned to individual units are subject only to 12.50.360.C (space dimensions)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-12-06'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L7-L9"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Hillsboro CDC 12.50.350.C.1 permits surface parking in side-yard setbacks, subject to its location rule

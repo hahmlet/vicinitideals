@@ -1367,6 +1367,42 @@ defaults:
     url: https://ecode360.com/51434026
     retrieved: '2026-08-29'
     quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L27-L29,L47-L50"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-gladstone): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): 17.48.040(2)(e) sets
+    # "Parking spaces along the outer boundaries of a parking lot" back "a
+    # minimum of five feet from the property line", contained by a 4 in curb
+    # for which only a bumper rail may substitute (#L47-L50): no wall or
+    # planting option narrows the five feet. It reaches "All structures and
+    # developments subject to design review" (#L5). The spaces, not the aisle,
+    # are named; the screen keeps the whole court five feet off (conservative).
+    value: true
+    cite: GMC 17.48.040(2)(e), parking spaces set back five feet from the property line, held as designed in (Steph 2026-12-05)
+    url: https://ecode360.com/51434026
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L5,L47-L50"
+  parking_lot_line_buffer_lane:
+    # The five feet of 17.48.040(2)(e) is owed by "Parking spaces along the
+    # outer boundaries of a parking lot" (#L49): the spaces, not the access
+    # aisle or the drive. So the strip designed in (Steph 2026-12-05,
+    # rulings.yaml 2026-12-05-planted-strip-designed-in-gladstone) keeps the
+    # court off the lot line and leaves the drive lane free to use the side
+    # setback (`parking_side_yard_allowed` lane_and_court, below). The lane's
+    # own gap to the line is still asked by the driveway floor
+    # (flats/config/driveway_lot_line.yaml, PWDS 5.0070(D)(5)).
+    value: false
+    cite: GMC 17.48.040(2)(e), the five-foot setback is owed by parking spaces along the outer boundaries of a parking lot
+    url: https://ecode360.com/51434026
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L47-L50"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
   # townhouse-branch sentence "No off-street parking shall be allowed in the
   # front yard or side yard of a townhouse", held apart from

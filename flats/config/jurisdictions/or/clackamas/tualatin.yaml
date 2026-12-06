@@ -1779,6 +1779,28 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-08-30'
     quote: "or/clackamas/tualatin/73C/73C.210.txt#L1-L2,L6"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-tualatin): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): 73C.210(3) "Perimeter.
+    # Minimum five feet in width in all off-street parking and vehicular
+    # circulation areas" (#L6), for "All development where new parking is
+    # provided" (#L2), planted with trees, shrubs and 30 in headlight screening
+    # (#L7-L9). No wall alternative is printed. Its one exception, parking
+    # areas on separate lots that adjoin and connect (#L11), is a neighbour
+    # nothing measures, so it is not taken.
+    value: true
+    cite: TDC 73C.210(3), perimeter landscaping at least five feet wide around off-street parking and vehicular circulation areas, held as designed in (Steph 2026-12-05)
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/tualatin/73C/73C.210.txt#L2,L6-L9,L11"
   # THE LANDSCAPE ISLANDS, encoded 2026-10-02. 73C.210(4) asks a "Minimum 25
   # square feet per parking space" of landscape island -- a hundred square
   # feet for the pod's four -- and (c) puts them "at aisle ends", inside the

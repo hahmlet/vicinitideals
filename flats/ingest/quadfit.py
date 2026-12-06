@@ -176,7 +176,7 @@ from flats.geom.neighbour import (
     street_lines_clear,
 )
 from flats.geom.park import PARK_FACTS, observed_parks
-from flats.geom import historic_lists
+from flats.geom import assigned_stalls, historic_lists
 from flats.geom import lot_line_buffer
 from flats.geom import pdx_overlays as pdx
 from flats.geom import split_zone as split_zones
@@ -277,6 +277,7 @@ from flats.score.relief import ReliefPolicy
 from flats.score.room import Room, room_for
 from flats.score.paper import (
     ENTRANCE_TURN_DEG,
+    _number,
     _row_ft,
     alley_fed,
     court_across,
@@ -303,6 +304,7 @@ from flats.score.paper import (
     side_court,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
+    strip_reaches_lane,
     side_street_fed,
 )
 from flats.score.screen import (
@@ -9709,6 +9711,12 @@ def _screen_lot_once(
             won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, bound=bound, terrain=terrain,
         )
+        # Hillsboro 12.50.360.A.2: each stall beside its own unit owes no
+        # strip and no islands (Steph 2026-12-06).
+        won = stalls_assigned(
+            won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, bound=bound, terrain=terrain,
+        )
         won = rear_court_checked(won, policy=policy, relief=relief)
         won = court_yard_checked(won, policy=policy, relief=relief)
         won = alley_court_checked(won, policy=policy, relief=relief)
@@ -10022,28 +10030,209 @@ def strip_waived(
     miss the strip could move is read again (:data:`STRIP_MOVES`,
     :data:`STRIP_REACH`).
 
-    Not where the zone states ``parking_lot_line_buffer_binds``: there the
-    OAR cannot reach (no new detached house, or zoned primarily commercial),
-    so the strip stands and the miss is the answer (2026-12-05).
+    Where the zone states ``parking_lot_line_buffer_binds`` the strip
+    stands: the OAR cannot reach (no new detached house, or zoned primarily
+    commercial), or Steph ruled the strip designed into the plan (Washington
+    County unincorporated, Hillsboro, Tualatin, Gladstone, 2026-12-05). There
+    the second reading is no question: it is kept only where its DRAWN plan
+    keeps the strip -- court, and lane where the strip reaches it, at least
+    the strip's width off every lot line that is not a street
+    (:func:`strip_drawn_clear`) -- and carries PARKING-STRIP-DRAWN, a note
+    below the yellow line. The fit's own sums charge the strip coarsely (the
+    envelope's sides held the strip off for the building too, the court's
+    side-yard credit cut by it), so a plan they miss can still stand clear
+    of it as drawn (lane rulings-1205-strip, 2026-12-06: 22E17BA02700,
+    1S107BB01700); a drawn plan inside the strip keeps the miss.
     """
     strip = lot_line_buffer_ft(s.rules)
     binds = s.signed.binds
-    if strip <= 0 or not binds or lot.facts.strip_waived:
+    if strip <= 0 or not binds or lot.facts.strip_waived or lot.facts.strip_drawn:
         return s
-    if s.rules.get("parking_lot_line_buffer_binds") is True:
+    if lot.facts.stalls_assigned:
         return s
+    designed_in = s.rules.get("parking_lot_line_buffer_binds") is True
     for b in binds:
         if b.check not in STRIP_MOVES:
             return s
         if b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip:
             return s
-    waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_waived=True))
+    marked = {"strip_drawn": True} if designed_in else {"strip_waived": True}
+    waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, **marked))
     (alt,) = _screen_lot_once(
         waived, [s.design], rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
         policy=policy, relief=relief, step_deg=step_deg, roads=roads, bound=bound,
         terrain=terrain,
     )
-    return s if alt.signed.binds else alt
+    if alt.signed.binds:
+        return s
+    if designed_in and not strip_drawn_clear(alt, lot, s.rules):
+        return s
+    return alt
+
+
+def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bool:
+    """Whether ``s``'s drawn plan keeps the planted strip ``rules`` state
+    (:func:`lot_line_buffer_ft`): the court, and where the strip reaches it
+    (:func:`flats.score.paper.strip_reaches_lane`) the lane and the drive
+    run to the street (:func:`_front_drives`), each at least the strip's
+    width off every lot line that is not a street -- rear and side lines,
+    alleys included. The drive is not measured against the line it enters
+    by (a street, an alley or a private road, as :func:`_front_drives`
+    takes them): the strip runs along its sides, and every code reaches the
+    lot through it at the entrance (Washington County 407-6.6 gives the
+    entryway the same 5 ft along it). False wherever the drawing or the
+    lot's lines are not there to measure: never a pass on a guess."""
+    import shapely
+
+    strip = lot_line_buffer_ft(rules)
+    plan = s.drawing
+    if strip <= 0:
+        return True
+    if not plan or not plan.get("fits") or lot.edges is None:
+        return False
+
+    def poly(ring: Any) -> Any:
+        if not ring or len(ring) < 4:
+            return None
+        got = shapely.Polygon(ring)
+        return got if got.is_valid else got.buffer(0)
+
+    court = poly(plan.get("court"))
+    if court is None and s.design.parking.parks:
+        return False
+    paved = [court] if court is not None else []
+    drives: tuple[Any, ...] = ()
+    if strip_reaches_lane(rules):
+        lane = poly(plan.get("lane"))
+        if lane is not None:
+            paved.append(lane)
+        drives = _front_drives(s, lot, plan)
+    lines = [
+        shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in lot.edges.edges
+        if e.cls not in (EdgeClass.front, EdgeClass.street_side) and e.street_rank is None
+    ]
+    if not all(g.distance(line) + 1e-6 >= strip for g in paved for line in lines):
+        return False
+    if not drives:
+        return True
+    # The lines a drive comes in from, as _front_drives finds them; each lot
+    # line loses what lies along one (within a foot), so the drive's mouth
+    # is not read as hugging a boundary. The rest of every line still counts.
+    edges = getattr(s, "street_edges", None) or lot.edges
+    entry = [
+        shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in edges.edges
+        if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ] + [shapely.LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lot.access]
+    mouth = shapely.unary_union(entry).buffer(1.0) if entry else None
+    sides = [line.difference(mouth) if mouth is not None else line for line in lines]
+    sides = [line for line in sides if not line.is_empty]
+    return all(g.distance(line) + 1e-6 >= strip for g in drives for line in sides)
+
+
+#: The standards a layout of stalls each beside its own unit and assigned to
+#: it does not owe where the zone states ``parking_assigned_stalls_exempt``
+#: (Hillsboro 12.50.360.A.2): the planted perimeter strip and the planting
+#: islands at the row's ends.
+ASSIGNED_WAIVES: tuple[str, ...] = (STRIP_FIELD, "parking_row_end_island_ft")
+
+
+def stalls_assigned(
+    s: Screened,
+    lot: QuadfitLot,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+    bound: bool,
+    terrain: Any = None,
+) -> Screened:
+    """``s``, or the same design screened as four stalls each beside its own
+    unit and assigned to it, where the zone states that such parking owes
+    only the stall dimensions (``parking_assigned_stalls_exempt``: Hillsboro
+    12.50.360.A.2, ``12.50/12.50.360.txt#L9``; Steph 2026-12-06, rulings.yaml
+    ``2026-12-06-hillsboro-assigned-stalls``: "Yes, try assigned stalls").
+
+    The drawn-strip court (:func:`strip_waived`'s designed-in answer) is the
+    first option and stands wherever it binds nothing. Where it misses only
+    on what the strip and the row's planting islands could move
+    (:data:`STRIP_MOVES`, at any shortfall), the design is screened again
+    the whole way on rules without
+    either (:data:`ASSIGNED_WAIVES`), and that answer is kept only where it
+    binds nothing AND its drawn plan really places every stall beside its
+    own unit (:func:`flats.geom.assigned_stalls.stalls_adjacent`: within the
+    unit's stretch of wall, across no more than the walk -- a coordinator
+    call, the code states no distance). The kept answer carries
+    PARKING-STALLS-ASSIGNED, a note below the yellow line. Anything else
+    keeps the strip's answer: never a pass the drawing does not show.
+    """
+    if s.rules.get("parking_assigned_stalls_exempt") is not True:
+        return s
+    binds = s.signed.binds
+    if not binds or lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
+        return s
+    strip = lot_line_buffer_ft(s.rules)
+    island = _number(s.rules, "parking_row_end_island_ft") or 0.0
+    if strip <= 0 and island <= 0:
+        return s
+    # No shortfall cap (unlike :data:`STRIP_REACH`): the miss reported can be
+    # another orientation's, far larger than the near plan's the strip held
+    # (lane rulings-1205-strip, 2026-12-06: 1N231DB03100 reports end-on
+    # short 40.5 ft where across it missed by the strip), and a cap there is
+    # a wrong red.
+    if any(b.check not in STRIP_MOVES for b in binds):
+        return s
+    assigned = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, stalls_assigned=True))
+    waived = _Waived(rules, ASSIGNED_WAIVES)
+    (alt,) = _screen_lot_once(
+        assigned, [s.design], rules=waived,  # type: ignore[arg-type]
+        policy=policy, relief=relief, step_deg=step_deg, roads=roads, bound=bound,
+        terrain=terrain,
+    )
+    if alt.signed.binds or not assigned_adjacent(alt):
+        return s
+    return alt
+
+
+def assigned_adjacent(s: Screened) -> bool:
+    """Whether ``s``'s drawn plan parks every stall beside its own unit
+    (:func:`flats.geom.assigned_stalls.stalls_adjacent`), at the stall, walk
+    and aisle figures the court was charged at.
+
+    The aisle is the code's (else the design's) without the turning room a
+    packed row's end stalls need (:attr:`flats.score.paper.Across.fix`):
+    spread one to a unit's stretch, every stall has open paving beside it
+    (a 20 ft stretch less a 9 ft stall). The drawn court keeps whatever fix
+    the fit took; the band is only asked to stand on ground the drawing
+    holds. Where the stair-room pass keeps room for the steps
+    (:meth:`flats.designs.model.Design.reserving` raises the walk to it), the
+    walk may be as deep as those steps run out: the unit's own steps stand
+    between it and its stall, no building does."""
+    design = s.design
+    parking = design.parking
+    across = court_across(design, s.rules)
+    gap = parking.building_gap_ft
+    if (stated := _number(s.rules, "parking_building_buffer_ft")) is not None:
+        gap = max(gap, stated)
+    depth = parking.stall_depth_ft
+    if (stated := _number(s.rules, "parking_stall_depth_ft")) is not None:
+        depth = max(depth, stated)
+    aisle = parking.aisle_ft
+    if (stated := _number(s.rules, "parking_aisle_two_way_ft")) is not None:
+        aisle = stated
+    return assigned_stalls.stalls_adjacent(
+        s.drawing,
+        units=design.units,
+        stalls=across.stalls,
+        stall_ft=across.stall_ft,
+        stall_depth_ft=depth,
+        aisle_ft=aisle,
+        gap_ft=gap,
+        steps_ft=design.stairs.court_ft if design.stairs is not None else 0.0,
+    )
 
 
 class _Raised:

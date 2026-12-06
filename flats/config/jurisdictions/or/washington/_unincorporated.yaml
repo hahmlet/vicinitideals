@@ -3333,6 +3333,31 @@ freeways:
   connectors_says: "means the entire right of way of any public or private way that provides ingress to or egress from property by means of vehicles or other means or that provides travel between places by means of vehicles"
 
 defaults:
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-unincorporated): "Can we not design
+    # in the strip so that in those areas, we have a stripped parking lot?"
+    # The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not read
+    # to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's width
+    # between the court and lane and every lot line that is not a street, so
+    # a plan that fits with it passes this rule and one that misses only by
+    # it misses (`flats.ingest.quadfit.strip_waived`). Stated county-wide and
+    # inert where a zone states no strip.
+    # The strip as printed (lane rulings-1205-strip): 407-6.4 "A minimum
+    # 5-foot landscape strip shall be created along any parking lot boundary,
+    # including access roads, except where the use of joint parking or a zero
+    # setback is approved" (#L304-L306), reached by "All parking lots shall be
+    # landscaped as required by Section 407-6" (413/413-4.txt#L22). No wall or
+    # narrower planting option is printed; joint parking and an approved zero
+    # setback are approvals nothing measures, so neither is taken. 407-6.6
+    # borders an entryway with the same 5 ft (#L311-L312): the drive's street
+    # end, inside the front yard the building already stands behind.
+    value: true
+    cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10; held as designed in (Steph 2026-12-05)
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-12-05'
+    quote: "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306,L311-L312"
   # AN IMPROVED ALLEY (FOLLOWUPS 105, coordinator 2026-11-08). 430-84 lets
   # middle housing take access from an alley only where it is "improved
   # (defined as meeting alley width and pavement standards under Section
