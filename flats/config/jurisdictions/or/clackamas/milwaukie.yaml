@@ -1566,6 +1566,38 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43861924
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.505/19.505.1.txt#L238"
+  # TOWNHOUSE PORCH (Steph 2026-12-05, rulings.yaml
+  # 2026-12-05-milwaukie-townhouse-porch-red; found by oldcards-clack).
+  # 19.505.5.C.5: "Townhouses must include an area of transition between the
+  # public realm of the right-of-Way and the entry to the private dwelling":
+  # a vertical one, "an uncovered flight of stairs ... [that] must rise at
+  # least 3 ft, and not more than 8 ft, from grade", or a horizontal one, "a
+  # covered porch with a depth of at least 5 ft" (19.505.5.txt#L230-L241).
+  # The pod has neither (2026-11-08-no-porch-end-door; the ruling's question,
+  # "The pod has neither"). C's design standards "apply to townhouses when the
+  # closest wall of the street-facing facade is within 50 ft of a front or
+  # street side lot line" (#L36), so the printed 50 is held as
+  # front_porch_within_ft, the Oregon City South End mechanism
+  # (flats/ingest/porch.py): the drawn building's nearest distance to every
+  # street line, less the road strip and any sidewalk easement (nearer than
+  # the lot line, so stricter), another placement past 50 ft looked for, and
+  # within it the check fails, RED. C's way out is a Type III variance
+  # (#L39), not credited. TOWNHOUSES ONLY: 19.505.5 applies "to single
+  # dwellings on their own lot" sharing a common wall across a side lot line
+  # (B.1, #L17), and "Dwelling units that share a common side wall and are
+  # not on separate lots are subject to the standards for single detached
+  # dwellings, middle housing, or multi-unit housing" (B.3, #L26) -- so the
+  # quadplex on one lot is not reached; 19.505.1 (middle housing) offers a
+  # porch only as one choice in its menus (19.505.1.txt#L163,L238-L255,L268),
+  # never as a requirement. Hence only_when: [unit_lots].
+  front_porch_within_ft:
+    value: 50
+    only_when: [unit_lots]
+    cite: "Milwaukie MMC 19.505.5.C and C.5, townhouse design standards where the closest wall of the street-facing facade is within 50 ft of a front or street side lot line: a vertical transition (stairs rising 3 to 8 ft) or a horizontal transition (a covered porch at least 5 ft deep) at each entry; the pod has neither (Steph 2026-12-05, rulings.yaml 2026-12-05-milwaukie-townhouse-porch-red); townhouses on their own lots only (19.505.5.B.1, B.3)"
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/milwaukie/19.505/19.505.5.txt#L36,L230-L241"
+    via: "or/clackamas/milwaukie/19.505/19.505.5.txt#L17,L26"
   # ADDITIONAL YARD ON MAJOR STREETS. 19.501.2.A: "buildings along certain
   # major streets are subject to additional yard requirements ... the
   # minimum distance from the center line of the right-of-way to the closest

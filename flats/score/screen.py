@@ -948,6 +948,7 @@ CHECK_FIELD: dict[str, str] = {
     "wall_opening_gap_ft": "wall_opening_min_ft",
     "front_porch_gap_ft": "front_porch_within_ft",
     "front_porch_sqft": "front_porch_min_sqft",
+    "front_porch_depth_ft": "front_porch_min_depth_ft",
     "townhouse_offset": "townhouse_offset_every_units",
     "front_yard_vehicle_share": "parking_front_yard_max_pct",
     "side_street_yard_vehicle_share": "parking_side_street_yard_max_pct",
@@ -1355,6 +1356,28 @@ FRONT_PORCH_AREA = "front_porch_sqft"
 #: The pod's porch, square feet: it has none (rulings.yaml
 #: 2026-11-08-no-porch-end-door); the design catalog holds no porch field.
 POD_PORCH_SQFT = 0.0
+#: Every primary entrance must have a covered porch of a printed least depth
+#: (Sandy SDC 17.82.20, the second C: "Primary dwelling entrances ... shall
+#: include a covered porch at least five feet in depth", on all residential
+#: development adjacent to a transit street, 17.82.10). The check's name: the
+#: pod's porch depth, none (:data:`POD_PORCH_DEPTH_FT`), against that floor --
+#: it FAILS wherever the field reaches. Steph 2026-12-05, "Yes, red", as
+#: Oregon City and Tigard (rulings.yaml 2026-12-05-sandy-townhouse-porch-red).
+FRONT_PORCH_DEPTH = "front_porch_depth_ft"
+#: The pod's porch depth, feet: it has none (rulings.yaml
+#: 2026-11-08-no-porch-end-door).
+POD_PORCH_DEPTH_FT = 0.0
+#: ``front_porch_streets`` where the porch is owed only on a lot adjacent to a
+#: transit street, read off the map the maximum front setback reads
+#: (``setback_front_max_streets: transit_or_district``; Sandy 17.82.10,
+#: :attr:`LotFacts.front_max_classes`).
+FRONT_PORCH_TRANSIT = "transit"
+#: The porch is owed only beside a transit street, and the map cannot say
+#: whether the lot has one: a street it reads MAYBE (a bus route, or a line
+#: the traced figure only partly covers), a lot off the map, a lot line
+#: nothing calls a street line with a transit segment abreast of it, or
+#: nothing measured. Held out of GREEN, never failed.
+FRONT_PORCH_STREET = "front_porch_street"
 
 #: Townhouses must step their front every so many homes (Gresham GDC
 #: 4.1252(B)(1)(S9), 4.1152(B)(1)(S10), 7.0512(B)(7)(S10): "offset every two
@@ -1749,6 +1772,15 @@ class LotFacts:
     #: neither set means nobody measured, and the check goes unrun.
     front_porch_gap_ft: float | None = None
     front_porch_tried: bool = False
+    #: How the city's transit map reads each of ``front_max_streets``, in the
+    #: same order: ``transit``, ``clear`` or ``maybe``
+    #: (:func:`flats.geom.pdx_transit.front_max_classes`), where the zone
+    #: holds its maximum front setback only on a transit street
+    #: (``transit_or_district``); None where nothing measured it or the map
+    #: does not reach the lot. Read by a porch owed only beside a transit
+    #: street (``front_porch_streets: transit``, Sandy 17.82.10;
+    #: :func:`_front_porch_depth`).
+    front_max_classes: tuple[str, ...] | None = None
     #: The lot's named streets are two, and one unbroken run of lot line turns
     #: from one onto the other (:func:`flats.ingest.quadfit.front_max_corner`).
     #: A corner whatever the angle between them, where ``corner`` -- the
@@ -3322,6 +3354,9 @@ def _checks(
     )
     # A porch on every home, at any distance (Park Place, 17.21.050.A).
     _front_porch_area(rules, check)
+    # A covered porch of a least depth at every entrance (Sandy 17.82.20 C,
+    # beside a transit street; Steph 2026-12-05).
+    _front_porch_depth(rules, lot, check, unchecked, unmeasured)
     # A step in the front every so many townhouses (Gresham, 2026-11-30).
     _townhouse_offset(rules, check)
 
@@ -5626,6 +5661,38 @@ def _front_porch_area(rules: ZoneResolution, check: Callable[..., None]) -> None
     check(FRONT_PORCH_AREA, POD_PORCH_SQFT, least, is_maximum=False)
 
 
+def _front_porch_depth(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    check: Callable[..., None],
+    unchecked: list[str],
+    unmeasured: set[str],
+) -> None:
+    """The pod's porch against a covered porch of a least depth every
+    primary entrance must have (:data:`FRONT_PORCH_DEPTH`; Sandy SDC 17.82.20
+    C). Where the code owes it only beside a transit street
+    (``front_porch_streets: transit``, 17.82.10), the lot's streets as the
+    city's map reads them decide (:attr:`LotFacts.front_max_classes`): a
+    street it reads ``transit`` and the check fails; every street ``clear``
+    (and no lot line nothing calls a street line with a transit segment
+    abreast) and the porch is not owed; anything else is
+    :data:`FRONT_PORCH_STREET`, held out of GREEN, never failed."""
+    least = _pct(rules, "front_porch_min_depth_ft")
+    if least is None or least <= 0:
+        return
+    if rules.get("front_porch_streets") == FRONT_PORCH_TRANSIT:
+        from flats.geom.pdx_transit import CLEAR as MAP_CLEAR, TRANSIT as MAP_TRANSIT
+
+        classes = lot.front_max_classes
+        if not classes or MAP_TRANSIT not in classes:
+            if classes and not lot.front_max_reach_hidden and all(c == MAP_CLEAR for c in classes):
+                return
+            unchecked.append(FRONT_PORCH_DEPTH)
+            unmeasured.add(FRONT_PORCH_STREET)
+            return
+    check(FRONT_PORCH_DEPTH, POD_PORCH_DEPTH_FT, least, is_maximum=False)
+
+
 def _townhouse_offset(rules: ZoneResolution, check: Callable[..., None]) -> None:
     """The pod's one straight front against a step every so many townhouses
     (:data:`TOWNHOUSE_OFFSET`; Gresham 4.1252 S9, 4.1152 S10, 7.0512 S10)."""
@@ -6366,6 +6433,7 @@ _MEASURED_FLAG: dict[str, str] = {
     DRIVE_GRADE_HELD: "MEASURE-DRIVE-GRADE",
     WALL_OPENINGS_DRAWN: "MEASURE-WALL-OPENINGS",
     FRONT_PORCH_DRAWN: "MEASURE-FRONT-PORCH",
+    FRONT_PORCH_STREET: "MEASURE-FRONT-PORCH-STREET",
     ENTRANCE_TURNED: "ENTRANCE-TURNED",
     ENTRANCE_STREET: "ENTRANCE-STREET",
     ENTRANCE_DRAWN: "ENTRANCE-DRAWN",
@@ -6967,6 +7035,10 @@ __all__ = [
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
     "POD_PORCH_SQFT",
+    "FRONT_PORCH_DEPTH",
+    "POD_PORCH_DEPTH_FT",
+    "FRONT_PORCH_TRANSIT",
+    "FRONT_PORCH_STREET",
     "CLOSER_LOOK_SECOND_APPROACH",
     "CLOSER_LOOK_ROOF_CORNICE",
     "CLOSER_LOOK_HEIGHT_AS_MEASURED",

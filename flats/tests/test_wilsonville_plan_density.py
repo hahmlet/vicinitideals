@@ -3,7 +3,8 @@ development are capped at the lesser of four times the maximum net density the
 approved plan set for the lot, or 25 units an acre (wilsonville/4/4.140.txt#L160).
 No plan's density, nor which lots lie in an approved planned development, is
 held, so the townhouse plan is held YELLOW (never RED); a quadplex on one lot is
-exempt (4.140(.10)D.4, #L154,L158). Lane clack-gaps-1204, 2026-12-04.
+exempt (4.140(.10)D.4, #L154,L158). Lane clack-gaps-1204, 2026-12-04; Planned
+Development zones only since Steph 2026-12-05.
 """
 
 from __future__ import annotations
@@ -24,10 +25,16 @@ def corpus():
     return load_trusted(strict=False).rules
 
 
-@pytest.mark.parametrize("zone", ["R", "OTR", "PDR1", "PDR2", "PDR3", "PDR4", "PDR5", "PDR6", "RN"])
+@pytest.mark.parametrize("zone", ["PDR1", "PDR2", "PDR3", "PDR4", "PDR5", "PDR6", "RN", "V"])
 def test_the_townhouse_plan_alone_is_held(corpus, zone) -> None:
     assert corpus.resolve(WILSONVILLE, zone, ("unit_lots",)).get("townhouse_density_plan_unread") is True
     assert corpus.resolve(WILSONVILLE, zone, ()).get("townhouse_density_plan_unread") is None
+
+
+@pytest.mark.parametrize("zone", ["R", "OTR"])
+def test_only_planned_development_zones_are_held(corpus, zone) -> None:
+    # Steph 2026-12-05, "Only PD zones held" (2026-12-05-wilsonville-pd-only-held).
+    assert corpus.resolve(WILSONVILLE, zone, ("unit_lots",)).get("townhouse_density_plan_unread") is None
 
 
 def test_no_other_place_states_it(corpus) -> None:
