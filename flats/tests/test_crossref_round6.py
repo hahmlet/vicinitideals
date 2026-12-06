@@ -58,7 +58,9 @@ RULED = (
     ("or/multnomah/fairview", "Standard Specifications for Public Works Construction", "fetch"),
     ("or/washington/_unincorporated", "Table A", "misread"),
     ("or/washington/_unincorporated", "Table B", "misread"),
-    ("or/washington/_unincorporated", "408-8.2", "other_path"),
+    # Washington County 408-8.2 / other_path dropped 2026-12-05 (rel17 third pack): holds-misc
+    # fetched and read CDC 408 (c36e6608d), so the ruling went stale and is a READ AND NOT
+    # ENCODED comment now.
     ("or/washington/king-city", "16.178", "other_building"),
     ("or/multnomah/_unincorporated", "Part 7", "procedure"),
     ("or/multnomah/_unincorporated", "39.7525", "other_building"),
