@@ -820,6 +820,10 @@ FOLLOWED = {
     # 2026-12-04 (rel17 round 3, clack-gaps-1204): the townhouse plan-density hold
     # quotes 4.140 (L160), so the 4.001 pointer's target is now read from.
     "or/clackamas/wilsonville 4.001 -> 4.140",
+    # 2026-12-05 (FOLLOWUPS 242 Canby cut): 16.16.010 is now section-cut and
+    # quoted as 16.16/16.16.010, and its pointer to Chapter 16.21 is followed
+    # by citations now landing inside 16.21's section files.
+    "or/clackamas/canby 16.16.010 -> 16.21",
 }
 
 
