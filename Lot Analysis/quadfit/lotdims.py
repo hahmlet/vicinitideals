@@ -2029,6 +2029,102 @@ def dimension_bounds(
     return bounds(orients)
 
 
+def _directed(m) -> float:
+    """A street run's direction of travel round the ring, 0-360 degrees,
+    length-weighted (``_bearing`` is modulo 180 and cannot tell a run from
+    the one opposite it)."""
+    x = sum(_length(e) * math.cos(math.atan2(e[3] - e[1], e[2] - e[0])) for e in m)
+    y = sum(_length(e) * math.sin(math.atan2(e[3] - e[1], e[2] - e[0])) for e in m)
+    return math.degrees(math.atan2(y, x)) % 360.0
+
+
+def _turned(a: float, b: float) -> float:
+    """How far two directions of travel differ, 0 (same way) to 180."""
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def not_a_front(geom, edges, groups, bearing, members) -> str | None:
+    """Why the street run ``members`` (one of ``groups``, at ``bearing``) of
+    a regular lot may be no front lot line, or ``None`` where it may be one.
+
+    The "narrowest" and "applicant's choice" rules choose among the lot's
+    street runs, and the line across the lot is then drawn parallel to the
+    run chosen. A run that is no front lot line, chosen, runs that line down
+    the lot: on odd-shaped lots a Tigard 3 ft jog read as the front gave a
+    width of 651 ft and a Gresham 21 ft corner chord one of 837 ft
+    (rulings-1205-shapes), and the same runs reach regular lots.
+    :func:`front_groups` already drops the clipped corner between two long
+    streets; of what it keeps, a run on a lot with another street run is
+    refused here as
+
+    * ``"short"``: under :data:`_NARROWEST_FRONT_FT`, this module's floor for
+      a front by itself, less s4's simplify tolerance (:data:`_EDGE_TOL_FT`)
+      so a surveyed 24.95 ft plat front is not refused for its rounding --
+      save the whole end of a strip between two parallel streets, which
+      ``front_groups`` keeps as a front for the same reason;
+    * ``"not the whole side"``: up to :data:`_CLIP_MAX_FT`, where the lot
+      :data:`_EDGE_TOL_FT` behind the run is more than half as wide again as
+      the run itself. A front lot line is the lot's whole side on its
+      street; a jog, the end of a side line or one piece of a broken street
+      line has lot on either side of it, and a lot widening behind a real
+      narrow front widens by inches, not by half, in a foot and a half;
+    * ``"jog"``: up to :data:`_CLIP_MAX_FT`, its two neighbouring street runs
+      round the ring carry on the same way (within :data:`_OPPOSITE_TOL_DEG`):
+      a step in one street line, not a second street;
+    * ``"chord"``: up to :data:`_CLIP_MAX_FT`, between two street runs that
+      turn a corner (60 to 120 degrees) and diagonal (30 to 60) to both: the
+      corner arc or chamfer ``front_groups`` keeps where one of the streets
+      is shorter than a clip.
+
+    The 25 to 45 ft end of a narrow corner lot and the back street of a
+    through lot are none of these and stay fronts. Coordinator call
+    2026-12-06-regular-lot-width-faults.
+    """
+    if len(groups) < 2:
+        return None
+    long = sum(_length(e) for e in members)
+    if long > _CLIP_MAX_FT:
+        return None
+    n = len(edges)
+    at = {tuple(e[:4]): i for i, e in enumerate(edges)}
+    runs = [{at[tuple(e[:4])] for e in m if tuple(e[:4]) in at} for _, m in groups]
+    mine = {at[tuple(e[:4])] for e in members if tuple(e[:4]) in at}
+    before = after = None
+    if mine:
+        start = next((i for i in mine if (i - 1) % n not in mine), min(mine))
+        end = next((i for i in mine if (i + 1) % n not in mine), max(mine))
+
+        def beside(i):
+            for (_, m), idx in zip(groups, runs):
+                if idx != mine and i in idx:
+                    return m
+            return None
+
+        before, after = beside((start - 1) % n), beside((end + 1) % n)
+    turn = None if before is None or after is None else _turned(_directed(before), _directed(after))
+    f = _frame(geom, members, bearing)
+    behind = None if f is None else _row(f.rg, f.fy + f.rise + _EDGE_TOL_FT)
+    whole = behind is None or behind <= 1.5 * long
+    if long < _NARROWEST_FRONT_FT - _EDGE_TOL_FT:
+        # The end of a strip between two parallel streets is its front
+        # (`front_groups` keeps it for the same reason): a 20 by 766 ft
+        # Oregon City lot.
+        if whole and turn is not None and turn >= 180.0 - _OPPOSITE_TOL_DEG:
+            return None
+        return "short"
+    if not whole:
+        return "not the whole side"
+    if turn is None:
+        return None
+    if turn <= _OPPOSITE_TOL_DEG:
+        return "jog"
+    if 60.0 <= turn <= 120.0 and all(
+        30.0 <= _turned(_directed(members), _directed(m)) <= 60.0 for m in (before, after)
+    ):
+        return "chord"
+    return None
+
+
 def dimensions(
     geom,
     edges,
@@ -2066,6 +2162,18 @@ def dimensions(
     no choice the applicant has (a Gresham lot "chose" a 21 ft corner chord
     and was 837 ft wide), so it is set aside; a lot with no other front is
     not measured.
+
+    A regular lot (``odd`` False) takes the same three guards
+    (regular-width-faults, coordinator call
+    2026-12-06-regular-lot-width-faults): a dropped front under
+    ``narrowest`` or with no rule leaves it unmeasured as above, and the
+    short-run guard is :func:`not_a_front` rather than the 45 ft cap, which
+    on a regular lot would refuse every narrow corner lot's real 25 to 45 ft
+    front. Under ``narrowest`` a shortest run that is no front leaves the
+    lot unmeasured -- never re-picked from the longer runs, since the run
+    refused may yet be the front the code names and the longer one reads
+    wider; under ``applicant_choice`` such a run is set aside, which only
+    ever takes a choice away.
     """
     orients = orientations(
         geom, edges, front_bearings, tier,
@@ -2076,14 +2184,17 @@ def dimensions(
         extra_width_measures=tuple(extra_width_measures),
         odd=odd,
     )
-    if odd and orients and front_rule in (None, "narrowest"):
-        groups = front_groups(edges)
-        bulb = width_measure == "center_parallel" and groups and bulb_front(edges, groups) is not None
-        if front_rule == "narrowest" and not bulb and len(groups) > 1 and min(
-            sum(_length(e) for e in m) for _, m in groups
-        ) <= _CLIP_MAX_FT:
-            return None
-        if not bulb and len(orients) < len(groups):
+    groups = front_groups(edges) if orients and front_rule in (None, "narrowest", "applicant_choice") else []
+    bulb = bool(width_measure == "center_parallel" and groups and bulb_front(edges, groups) is not None)
+    if orients and front_rule in (None, "narrowest") and not bulb:
+        if front_rule == "narrowest" and len(groups) > 1:
+            b0, m0 = min(groups, key=lambda g: (sum(_length(e) for e in g[1]), g[0]))
+            if odd:
+                if sum(_length(e) for e in m0) <= _CLIP_MAX_FT:
+                    return None
+            elif not_a_front(geom, edges, groups, b0, m0):
+                return None
+        if len(orients) < len(groups):
             if front_rule is None:
                 return None
             # A dropped front no longer than the one picked (a tie goes by
@@ -2096,8 +2207,15 @@ def dimensions(
                     seen.remove(key)
                 elif key[1] <= got.front_ft + 0.01:
                     return None
-    if odd and orients and front_rule == "applicant_choice" and len(front_groups(edges)) > 1:
-        orients = tuple(o for o in orients if o.front_ft > _CLIP_MAX_FT)
+    if orients and front_rule == "applicant_choice" and len(groups) > 1:
+        if odd:
+            orients = tuple(o for o in orients if o.front_ft > _CLIP_MAX_FT)
+        else:
+            refused = [
+                (round(b, 2), round(sum(_length(e) for e in m), 2))
+                for b, m in groups if not_a_front(geom, edges, groups, b, m)
+            ]
+            orients = tuple(o for o in orients if (o.bearing, o.front_ft) not in refused)
         if not orients:
             return None
     return pick(orients, front_rule, min_width_ft=min_width_ft, min_depth_ft=min_depth_ft)

@@ -2065,8 +2065,9 @@ def test_an_odd_lot_whose_narrowest_front_could_be_a_jog_is_not_measured():
     # read from it the line "across" runs down the lot.
     pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
     assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest") is None
-    plain = _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False)
-    assert plain.front_ft == 3.0 and plain.width_ft == pytest.approx(200.0)
+    # A regular lot is no longer read off the jog either (regular-width-faults):
+    # it gave front 3 ft, width 200 ft.
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False) is None
 
 
 def test_an_applicant_cannot_choose_a_corner_chord_as_the_front_of_an_odd_lot():
@@ -2078,3 +2079,94 @@ def test_an_applicant_cannot_choose_a_corner_chord_as_the_front_of_an_odd_lot():
     assert got is not None and got.front_ft > 45.0
     assert _odd("midway_front_rear", pts=[(0, 0), (30, 0), (50, 20), (50, 400), (0, 400)],
                 fronts=(0, 1), rule="applicant_choice") is None
+
+
+# --- regular lots: the same three faults (regular-width-faults, 2026-12-06) ---
+
+
+def _reg(pts, fronts, measure="midway_front_rear", rule="narrowest", **kw):
+    from lotdims import dimensions
+
+    return dimensions(Polygon(pts), _ring_edges(pts, fronts), [0.0], "B",
+                      width_measure=measure, front_rule=rule,
+                      front_setback_ft=10.0, rear_setback_ft=10.0, **kw)
+
+
+JOG = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+
+
+def test_a_regular_lot_whose_narrowest_run_is_a_jog_is_not_measured():
+    # Before: the 3 ft jog was the "narrowest front" and the lot 200 ft wide.
+    from lotdims import front_groups, not_a_front
+
+    edges = _ring_edges(JOG, (0, 1, 2))
+    groups = front_groups(edges)
+    jog = min(groups, key=lambda g: sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]))
+    assert not_a_front(Polygon(JOG), edges, groups, *jog) == "short"
+    assert _reg(JOG, (0, 1, 2)) is None
+
+
+def test_a_regular_lot_whose_narrowest_run_is_a_longer_jog_is_not_measured():
+    # A 30 ft step between two pieces of one street line: not a second street.
+    pts = [(0, 0), (60, 0), (60, 30), (100, 30), (100, 200), (0, 200)]
+    from lotdims import front_groups, not_a_front
+
+    edges = _ring_edges(pts, (0, 1, 2))
+    groups = front_groups(edges)
+    step = [g for g in groups if abs(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]) - 30) < 0.01][0]
+    assert not_a_front(Polygon(pts), edges, groups, *step) in ("not the whole side", "jog")
+    assert _reg(pts, (0, 1, 2)) is None
+
+
+def test_a_narrow_corner_lots_real_front_is_still_the_front():
+    # 30 x 100 corner lot: the 30 ft street is the narrowest front, and the
+    # lot is 30 ft wide from it. A through lot's 37 ft ends likewise.
+    corner = [(0, 0), (30, 0), (30, 100), (0, 100)]
+    o = _reg(corner, (0, 1))
+    assert o is not None and o.front_ft == 30.0 and o.width_ft == pytest.approx(30.0, abs=0.01)
+    through = [(0, 0), (37, 0), (37, 100), (0, 100)]
+    o = _reg(through, (0, 2))
+    assert o is not None and o.width_ft == pytest.approx(37.0, abs=0.01)
+    # A surveyed 24.95 ft plat front is not refused for its rounding.
+    plat = [(0, 0), (24.95, 0), (24.95, 100), (0, 100)]
+    assert _reg(plat, (0, 1)).width_ft == pytest.approx(24.95, abs=0.01)
+
+
+def test_a_piece_of_a_street_line_is_not_the_whole_side():
+    # Only the first 30 ft of a 100 ft street line is classed a front; the
+    # lot behind it is 100 ft across, so it is no front on its own.
+    pts = [(0, 0), (30, 0), (100, 0), (100, 100), (0, 100)]
+    edges = _ring_edges(pts, (0, 2))
+    from lotdims import dimensions, front_groups, not_a_front
+
+    groups = front_groups(edges)
+    piece = [g for g in groups if abs(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]) - 30) < 0.01][0]
+    assert not_a_front(Polygon(pts), edges, groups, *piece) == "not the whole side"
+    assert dimensions(Polygon(pts), edges, [0.0], "B", width_measure="midway_front_rear",
+                      front_rule="narrowest") is None
+
+
+def test_an_applicant_cannot_choose_a_stub_as_the_front_of_a_regular_lot():
+    # A 5 ft stub classed a front beside the real 100 ft front: set aside;
+    # the applicant's choice is the street.
+    pts = [(0, 0), (100, 0), (100, 5), (100, 120), (0, 120)]
+    o = _reg(pts, (0, 1), rule="applicant_choice", min_width_ft=50.0)
+    assert o is not None and o.front_ft == 100.0
+    # A real second street stays a choice.
+    pts = [(0, 0), (100, 0), (100, 120), (0, 120)]
+    o = _reg(pts, (0, 1), rule="applicant_choice", min_width_ft=110.0)
+    assert o is not None and o.front_ft == 120.0
+
+
+def test_a_regular_lot_whose_named_front_dropped_out_is_not_measured(monkeypatch):
+    # Two street runs, the shorter not measurable: the longer must not stand
+    # in for it under "narrowest", nor answer with no rule.
+    import lotdims
+    from lotdims import Orientation
+
+    pts = [(0, 0), (40, 0), (40, 100), (0, 100)]
+    monkeypatch.setattr(lotdims, "orientations",
+                        lambda *a, **k: (Orientation(bearing=90.0, front_ft=100.0, width_ft=40.0, depth_ft=None),))
+    assert _reg(pts, (0, 1)) is None
+    assert _reg(pts, (0, 1), rule=None) is None
+    assert _reg(pts, (0, 1), rule="applicant_choice") is not None

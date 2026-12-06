@@ -6881,6 +6881,44 @@
   source: coordinator 2026-12-06 (lane rulings-1205-shapes)
   encoded_in: [Lot Analysis/quadfit/lotdims.py]
 
+- id: 2026-12-06-regular-lot-width-faults
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    The three lot-width faults found on odd-shaped lots (2026-12-06-odd-lot-width-reading
+    call (4)) reach regular lots too: a front that cannot be measured lets "narrowest"
+    pick a wider one, a short jog, stub or corner chord is taken as the narrowest front,
+    and a corner lot with no front rule is measured from its one measurable front. Each
+    reads the lot far wider than it is (a 40 ft street piece gave 651 ft). How are
+    regular lots guarded?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Extends call (4) of
+    2026-12-06-odd-lot-width-reading to regular lots. (a) A dropped front, under
+    "narrowest" no longer than the one picked, or on any lot with no front rule, leaves
+    the lot unmeasured, as on odd lots. (b) The 45 ft cap is NOT used on regular lots:
+    it would refuse the real 25 to 45 ft front of every narrow corner lot (it would move
+    25,738 regular lots; this moves 9,440). A street run is instead no front when it is
+    under 23.5 ft (lotdims' 25 ft floor less the 1.5 ft simplify tolerance), save the
+    whole end of a strip between two parallel streets; or, up to 45 ft, when the lot
+    1.5 ft behind it is more than 1.5 times as wide as the run (a jog, a stub, a piece of
+    a longer street line); or when its two neighbouring street runs carry on the same
+    way (a jog) or turn a corner with the run diagonal to both (a chord). (c) Under
+    "narrowest" a shortest run that is no front leaves the lot UNMEASURED, never
+    re-picked from the longer runs, since it may yet be the front the code names and the
+    longer runs read wider. Under "applicant_choice" such runs are set aside, which only
+    takes a choice away. All three only ever unmeasure a lot or remove an applicant's
+    choice; none can make a lot greener.
+  effect: >-
+    Lot Analysis/quadfit/lotdims.py `not_a_front`, `dimensions`. Takes effect at the next
+    s4 run. Run-142 s4, regular lots: 9,440 readings change (8,870 unmeasured, 570
+    re-picked); 15 live GREENs rested on a width or depth read off a run that is no
+    front and go YELLOW; 4 West Linn REDs that failed only on a front-line width read off
+    a corner stub go YELLOW. Hand-check of 40 lots drawn with the picked front and the
+    measured width, 2026-12-06 (lane regular-width-faults).
+  source: coordinator 2026-12-06 (lane regular-width-faults)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py]
+
 - id: 2026-12-05-milwaukie-townhouse-porch-red
   kind: ruling
   date: 2026-12-05
