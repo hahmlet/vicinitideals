@@ -446,3 +446,43 @@ def test_proof_says_same_only_for_identical_records():
     ok, notes = proof.same(a, moved)
     assert not ok and any("slack" in n for n in notes)
     assert not proof.same(a, pd.DataFrame({"TLID": ["Z"], "design": ["pod"], "slack": [1.0]}))[0]
+
+
+def test_screen_rows_with_released_rows_on_the_pool(tmp_path, monkeypatch):
+    # quadfit hands the pool its rows with release_rows (FOLLOWUPS 244): a
+    # kept lot's row is let go, a dead chunk's rows still run again, the
+    # answers match a run that holds its rows, and each lot is booked once
+    # (by the pool; screen_rows' own keep books only off the pool).
+    booked: list[str] = []
+    orig = batch.LotBook.record
+
+    def counting(self, timings):
+        timings = list(timings)
+        booked.extend(str(t.get("TLID")) for t in timings)
+        return orig(self, timings)
+
+    monkeypatch.setattr(batch.LotBook, "record", counting)
+
+    def go(where: Path, release: bool):
+        rows = rows_of(24)
+        fake = FakePool({"137": {"slots": 2, "speed": 1.0}, "laptop": {"slots": 2, "speed": 1.0}}, die_once={7})
+
+        def hook(chunks, rows_, keep, chunk_of, numbers, b, book):
+            return pool.run_pool(chunks, rows_, fake, STAMP, keep, chunk_of, numbers, b, where=where,
+                                 clock=fake.clock, poll=1.0, log=lambda *_: None, book=book)
+
+        cache = batch.AnswerCache(where / "cache", {"format": 1, "code": "abc", "step_deg": 1.0})
+        parts = where / "parts"
+        parts.mkdir(parents=True)
+        frame, _, b = batch.screen_rows(rows, parts, processes=4, chunk_size=3, init=lambda: None, initargs=(),
+                                        cache=cache, pool=hook, log=lambda *_: None, release_rows=release)
+        return frame, rows, b
+
+    held, _, _ = go(tmp_path / "held", False)
+    booked.clear()
+    freed, rows, b = go(tmp_path / "freed", True)
+    assert held.drop(columns=[c for c in held if c.startswith("_")], errors="ignore").equals(
+        freed.drop(columns=[c for c in freed if c.startswith("_")], errors="ignore"))
+    assert all(r is None for r in rows)
+    assert b.deaths == ["T7"]
+    assert sorted(booked) == sorted(f"T{i}" for i in range(24))
