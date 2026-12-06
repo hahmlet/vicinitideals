@@ -1507,6 +1507,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  ACCESS-DRIVE-NO-STREET:
+    description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan so a drive as wide as the code asks reaches the street (another placement may), or show a shared driveway with a recorded easement or a narrower lane the code allows"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_NO_STREET]
   PLAN-L-COURT-UNDRAWN:
     description: "The parking court fits only as an L, narrower than the building and its lane and set against the lane's outer edge (FOLLOWUPS 4(a)), and the plan kept for the lot shows no such court drawn on it"
     kind: categorical

@@ -311,6 +311,7 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
+    CLOSER_LOOK_DRIVE_NO_STREET,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
@@ -6865,9 +6866,19 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
     """The drive runs ``plan`` needs from a street to its parking, on the lot
     (:func:`flats.fit.front_drive.corridors`): the lot's own lines extend a
     lot polygon that stops short of the street line, and the street lines,
-    alleys and any private road are where a car may come in."""
+    alleys and any private road are where a car may come in. A drive meets
+    one of them across its whole width, routed over the lot where no straight
+    run does (drive-to-side-line, 2026-12-06), as wide as the drawn lane, or
+    where none is drawn the drive :func:`flats.score.paper.drive_width` asks."""
     from flats.fit.front_drive import corridors
 
+    return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+
+
+def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
+    """What :func:`flats.fit.front_drive.corridors` reads of the lot: all
+    its classified lines, the ones a car may come in from (street lines,
+    alleys, a private road) and the drive's width where no lane is drawn."""
     edges = getattr(s, "street_edges", None) or lot.edges
     lines = () if edges is None else tuple((e.x1, e.y1, e.x2, e.y2) for e in edges.edges)
     streets = () if edges is None else tuple(
@@ -6876,7 +6887,59 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
         if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
     )
     streets = streets + tuple(lot.access)
-    return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lines=lines, streets=streets)
+    wide = drive_width(s.rules, s.design.parking.lane_width_ft) or None
+    return {"lines": lines, "streets": streets, "width_ft": wide}
+
+
+DRIVE_NO_STREET = "ACCESS-DRIVE-NO-STREET"
+
+
+def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where no drive reaches the drawn parking from
+    a street (drive-to-side-line, 2026-12-06).
+
+    The drive is drawn as :func:`_front_drives` draws it: the lane run on
+    straight where its whole width meets a street line (a street, an alley
+    or a private road a car may come in from), else routed over the lot,
+    clear of the building, as wide as the drawn lane or the drive the code
+    asks (:func:`flats.fit.front_drive.reaches_street`). Where neither
+    reaches one -- a flag lot's pole narrower than the drive, a lane boxed
+    in a corner by a skewed side line -- the parking as drawn has no way in,
+    and a GREEN (on either reading) is YELLOW with ACCESS-DRIVE-NO-STREET,
+    never RED: another placement, a shared drive or a narrower lane may
+    still answer it. Only a GREEN with a fitting drawing and street lines
+    known is asked (a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's); a
+    YELLOW or RED is left as it is. Never moves a lot toward GREEN."""
+    from flats.fit.front_drive import reaches_street
+
+    if Triage.green not in (s.screening.triage, s.signed.triage):
+        return s
+    plan = s.drawing
+    if not plan or not plan.get("fits"):
+        return s
+    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+    if got is not False:
+        return s
+    flag = flag_plan.Flag(
+        DRIVE_NO_STREET,
+        flag_plan.LOT,
+        CLOSER_LOOK_DRIVE_NO_STREET,
+        source=(
+            "no drive as wide as the plan's lane runs from the drawn parking to a street, "
+            "alley or private road line over the lot, clear of the building"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        if x.triage is not Triage.green:
+            return x
+        reasons = (
+            x.reasons if CLOSER_LOOK_DRIVE_NO_STREET in x.reasons else (*x.reasons, CLOSER_LOOK_DRIVE_NO_STREET)
+        )
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
@@ -9649,6 +9712,8 @@ def _screen_lot_once(
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
         won = court_end_checked(won)
+        # Parking no drive reaches from any street line (drive-to-side-line).
+        won = drive_street_checked(won, lot)
         # A court held only as an L must stand drawn as one (FOLLOWUPS 4(a)).
         won = l_court_checked(won)
         # A lane through a street setback the code bars access through

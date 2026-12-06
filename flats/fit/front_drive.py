@@ -32,6 +32,22 @@ it), else the one nearest the fit's angle; with neither, both are drawn. The
 street face is the building's end away from the court (else the room); where
 neither says, both ends are drawn. Every doubt draws more drive, never less:
 more ground measured can only hold a lot, never pass one.
+
+**The drive reaches a street (drive-to-side-line, 2026-12-06).** A straight
+run is a drive only where its whole width meets a street line (``streets``:
+street lines, alleys, a private road): on a skewed or pie-shaped lot the lot's
+side line can cut the run off short of the front (2S108BA01600, 1N128BD00800),
+and where the fit stood the building's street face toward a side line
+(1N231AA00200) the straight run meets only that side line. A car does not come
+in across a neighbour's lot, so such a run is no drive. Where no straight run
+meets a street with its whole width, the drive is routed instead
+(:func:`_route`): the cheapest path, as wide as the drive, from the parking
+over the lot (the building stands in the way, the parking does not) to a
+street line, keeping :data:`PREFER_CLEAR_FT` off every lot line that is not a
+street wherever the lot has the room. Where no such path exists, nothing
+reaches a street: the straight runs are kept as they were (more ground
+measured), and :func:`reaches_street` says so plainly. Without ``streets``
+nothing is classified and every run is kept, as before.
 """
 
 from __future__ import annotations
@@ -53,6 +69,21 @@ TOL_FT = 0.6
 MOUTH_FT = 0.5
 #: A run reaches a street or alley line this near.
 LINE_FT = 0.5
+#: The drive's width where the plan draws no lane to read it from: the
+#: design's lane (:attr:`flats.designs.model.ParkingSpec.lane_ft`, 12 ft).
+DRIVE_FT = 12.0
+#: A routed drive keeps this far off every lot line that is not a street
+#: wherever the lot has the room: wider than any planted parking-lot strip
+#: the codes ask (5 ft, Washington County 407-6.6), so a strip check reads the
+#: drive a real plan would pave, not one hugging the line.
+PREFER_CLEAR_FT = 6.0
+#: How much dearer a foot of drive with no spare clearance is than one with
+#: :data:`PREFER_CLEAR_FT` spare: the route bends well out of its way to keep
+#: off the lines.
+CROWD_COST = 20.0
+#: The routing raster has at most this many cells along its longer side
+#: (never finer than a foot).
+ROUTE_CELLS = 300
 
 Line = tuple[float, float, float, float]
 
@@ -167,25 +198,93 @@ def corridors(
     angle_deg: float | None = None,
     lines: Iterable[Line] = (),
     streets: Iterable[Line] = (),
+    width_ft: float | None = None,
 ) -> tuple[BaseGeometry, ...]:
     """The drive runs ``plan`` needs from a street to its parking, each on the
     lot (see the module docstring). ``lines`` are all the lot's classified
     lines (they extend a lot polygon that stops short), ``streets`` the ones a
-    car may come in from (street lines, alleys, a private road). Empty where
-    nothing fitting is drawn, no building is drawn, or the plan parks nothing.
+    car may come in from (street lines, alleys, a private road). ``width_ft``
+    is the drive's width where no lane is drawn to read it from (else
+    :data:`DRIVE_FT`). Empty where nothing fitting is drawn, no building is
+    drawn, or the plan parks nothing.
     """
+    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)[0]
+
+
+def reaches_street(
+    plan: Mapping[str, Any] | None,
+    lot: BaseGeometry | None,
+    *,
+    angle_deg: float | None = None,
+    lines: Iterable[Line] = (),
+    streets: Iterable[Line] = (),
+    width_ft: float | None = None,
+) -> bool | None:
+    """Whether a drive as wide as the plan's runs from its parking to a
+    street line over the lot (a straight run, else a routed one; see the
+    module docstring). None where nothing is drawn to ask, or no street line
+    is known."""
+    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)[1]
+
+
+def _drives(
+    plan: Mapping[str, Any] | None,
+    lot: BaseGeometry | None,
+    *,
+    angle_deg: float | None,
+    lines: Iterable[Line],
+    streets: Iterable[Line],
+    width_ft: float | None,
+) -> tuple[tuple[BaseGeometry, ...], bool | None]:
+    lines = tuple(lines)
+    streets = tuple(streets)
     if not plan or not plan.get("fits"):
-        return ()
+        return (), None
     building = _poly(plan.get("building"))
     if building is None:
-        return ()
+        return (), None
     lane, court, room = (_poly(plan.get(k)) for k in ("lane", "court", "room"))
     if lane is None and court is None:
-        return ()
+        return (), None
     land = ground(lot, lines)
     if land is None or land.is_empty:
-        return ()
+        return (), None
+    runs = _straight(building, lane, court, room, land, angle_deg)
     street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
+    if not street_lines:
+        return tuple(runs), None
+    wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
+    # The street line a run takes in: the run crosses it (a lot polygon may
+    # run a little past its lines) or ends on it, across its whole width.
+    street = shapely.union_all(street_lines)
+    full = [r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT]
+    if full:
+        return tuple(full), True
+    parking = shapely.union_all([g for g in (lane, court) if g is not None])
+    routed = _route(parking, building, land, street_lines, wide)
+    if routed is not None:
+        return (routed,), True
+    return tuple(runs), False
+
+
+def _width(lane: BaseGeometry | None, building: BaseGeometry) -> float | None:
+    """The drawn lane's width: its narrower side in the building's frame."""
+    if lane is None:
+        return None
+    x0, y0, x1, y1 = _bounds(lane, _axis_deg(building), building.centroid)
+    got = min(x1 - x0, y1 - y0)
+    return got if got > TOL_FT else None
+
+
+def _straight(
+    building: BaseGeometry,
+    lane: BaseGeometry | None,
+    court: BaseGeometry | None,
+    room: BaseGeometry | None,
+    land: BaseGeometry,
+    angle_deg: float | None,
+) -> list[BaseGeometry]:
+    """Every straight run the drawing could mean (see the module docstring)."""
     o = building.centroid
     out: list[BaseGeometry] = []
     for ang in _frames(building, lane, angle_deg):
@@ -200,7 +299,7 @@ def corridors(
             if cx1 <= bx0 + TOL_FT or cx0 >= bx1 - TOL_FT:
                 mouths.append((cx0, cx1))
             else:
-                out.extend(_side_fed(court, b, ang, o, land, street_lines))
+                out.extend(_side_fed(court, b, ang, o, land))
                 continue
         for far in _far(ang, o, b, (court, room)):
             face = by0 if far == +1 else by1
@@ -212,7 +311,7 @@ def corridors(
                 got = _run(strip, LineString(((mx0, face), (mx1, face))), ang, o, land)
                 if got is not None:
                     out.append(got)
-    return tuple(out)
+    return out
 
 
 def _side_fed(
@@ -221,11 +320,10 @@ def _side_fed(
     ang: float,
     o: Any,
     land: BaseGeometry,
-    streets: Sequence[LineString],
 ) -> list[BaseGeometry]:
     """A court behind the building with no lane: its runs out each side and
-    out the back (never toward the building, which stands in that way);
-    those reaching a street or alley line, else all of them."""
+    out the back (never toward the building, which stands in that way); the
+    caller keeps those meeting a street or alley line."""
     cx0, cy0, cx1, cy1 = _bounds(court, ang, o)
     _, by0, _, by1 = b
     candidates = [
@@ -236,6 +334,101 @@ def _side_fed(
         candidates.append((box(cx0, cy1, cx1, cy1 + REACH_FT), LineString(((cx0, cy1), (cx1, cy1)))))
     if cy0 < by0 - TOL_FT:
         candidates.append((box(cx0, cy0 - REACH_FT, cx1, cy0), LineString(((cx0, cy0), (cx1, cy0)))))
-    runs = [got for strip, mouth in candidates if (got := _run(strip, mouth, ang, o, land)) is not None]
-    reach = [r for r in runs if any(r.distance(s) < LINE_FT for s in streets)]
-    return reach or runs
+    return [got for strip, mouth in candidates if (got := _run(strip, mouth, ang, o, land)) is not None]
+
+
+def _route(
+    parking: BaseGeometry,
+    building: BaseGeometry,
+    land: BaseGeometry,
+    streets: Sequence[LineString],
+    wide: float,
+) -> BaseGeometry | None:
+    """The drive, ``wide`` across, from ``parking`` to a street line over
+    ``land``, or None where none fits.
+
+    A raster of the lot (a foot a cell, coarser on a big lot): a cell may
+    carry the drive's centre where it is on the lot and half the drive's width
+    clear of the building and of every lot line that is not a street, and it
+    sets out from the parking's cells that are (from any, where none is). Dijkstra from the parking's cells to the first cell
+    that brings the drive onto a street line; a foot of drive costs more the
+    less of :data:`PREFER_CLEAR_FT` it keeps spare off those lines
+    (:data:`CROWD_COST`); it may run hard against the building. The path ends with its centre on the
+    street line; it is buffered by half the width and kept on the lot."""
+    import heapq
+
+    import numpy as np
+
+    half = wide / 2.0
+    x0, y0, x1, y1 = land.bounds
+    res = max(1.0, max(x1 - x0, y1 - y0) / ROUTE_CELLS)
+    xs = np.arange(x0 + res / 2.0, x1, res)
+    ys = np.arange(y0 + res / 2.0, y1, res)
+    if not len(xs) or not len(ys):
+        return None
+    gx, gy = np.meshgrid(xs, ys)
+    flat_x, flat_y = gx.ravel(), gy.ravel()
+    shapely.prepare(land)
+    on = shapely.contains_xy(land, flat_x, flat_y)
+    street = shapely.union_all(list(streets))
+    walls = land.boundary.difference(street.buffer(TOL_FT))
+    pts = shapely.points(flat_x, flat_y)
+    off_building = shapely.distance(pts, building)
+    clear = np.full(len(flat_x), np.inf) if walls.is_empty else shapely.distance(pts, walls)
+    shapely.prepare(parking)
+    inside = shapely.contains_xy(parking, flat_x, flat_y) & on
+    ok = on & (clear >= half - TOL_FT) & (off_building >= half - TOL_FT)
+    # The drive leaves from where the parking holds its whole width; a lane
+    # drawn narrower than the drive, or hard on a line, still starts it.
+    paved = inside & ok
+    if not paved.any():
+        paved = inside
+        ok = ok | inside
+    # The drive's centre comes onto the street line: its end spans the line
+    # across its whole width, clear of the lines either side.
+    target = ok & (shapely.distance(pts, street) <= res)
+    if not paved.any() or not target.any():
+        return None
+    spare = np.clip((half + PREFER_CLEAR_FT - clear) / PREFER_CLEAR_FT, 0.0, 1.0)
+    weight = np.where(inside, 1.0, 1.0 + CROWD_COST * spare)
+    nx, ny = len(xs), len(ys)
+    dist = np.full(nx * ny, np.inf)
+    prev = np.full(nx * ny, -1, dtype=np.int64)
+    heap: list[tuple[float, int]] = []
+    for i in np.flatnonzero(paved):
+        dist[i] = 0.0
+        heap.append((0.0, int(i)))
+    heapq.heapify(heap)
+    steps = [(dx, dy, math.hypot(dx, dy) * res) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+    end = -1
+    while heap:
+        d, i = heapq.heappop(heap)
+        if d > dist[i]:
+            continue
+        if target[i]:
+            end = i
+            break
+        r, c = divmod(i, nx)
+        for dx, dy, step in steps:
+            rr, cc = r + dy, c + dx
+            if not (0 <= rr < ny and 0 <= cc < nx):
+                continue
+            j = rr * nx + cc
+            if not ok[j]:
+                continue
+            nd = d + step * (weight[i] + weight[j]) / 2.0
+            if nd < dist[j]:
+                dist[j] = nd
+                prev[j] = i
+                heapq.heappush(heap, (nd, j))
+    if end < 0:
+        return None
+    cells = []
+    i = end
+    while i >= 0:
+        cells.append((float(flat_x[i]), float(flat_y[i])))
+        i = int(prev[i])
+    cells.reverse()
+    path = shapely.Point(cells[0]) if len(cells) < 2 else LineString(cells).simplify(res / 2.0)
+    drive = path.buffer(half).intersection(land)
+    return None if drive.is_empty else drive
