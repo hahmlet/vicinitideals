@@ -453,11 +453,14 @@ CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
-#: Gateway (PCC 33.526.340.C.1): a drawn vehicle area stands between the
-#: building and the lot's only street, in front or past the building's side
-#: (Steph 2026-12-05, rulings.yaml ``2026-12-05-gateway-side-drive-is-between``),
-#: on a lot with no alley and no private road, so no placement clears it: the
-#: standard fails (:func:`flats.geom.pdx_plan_parking.barred`).
+#: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
+#: (33.536.300.C): a drawn vehicle area stands between the building and the
+#: lot's only street, in front or past the building's side (Steph 2026-12-05,
+#: rulings.yaml ``2026-12-05-gateway-side-drive-is-between``; East Corridor and
+#: Hollywood the same, Steph 2026-12-06), on a lot with no alley and no
+#: private road, so no placement clears it: the standard fails
+#: (:func:`flats.geom.pdx_plan_parking.barred`,
+#: :func:`flats.geom.pdx_plan_rules.barred`).
 PDX_PLAN_VEHICLE_AREA = "PDX_PLAN_VEHICLE_AREA"
 #: The pod is taken here only through a review whose decider may add
 #: conditions, or whose criteria weigh judgement words beside the measurable
@@ -6513,7 +6516,8 @@ def _account(
                 "the only street line is a private road over a neighbour's land or across the lot; "
                 "the right to use it is assumed (Steph 2026-12-05, "
                 "2026-12-05-private-road-right-assumed) and is for the title report to confirm; "
-                "the road's surface is not known and not assumed paved"
+                "the road's surface is not known and not assumed paved: paving is for the title report "
+                "and the site visit (Steph 2026-12-06, 2026-12-06-private-road-green-without-paving)"
             ),
         )
     if any(

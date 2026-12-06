@@ -6720,7 +6720,7 @@
     (PDX_PLAN_VEHICLE_AREA: every placement is barred, C.1.a-b need two or
     more frontages, C.1.c serves parking inside the building); elsewhere the
     miss stays MEASURE-PDX-PLAN-PARKING (YELLOW). East Corridor and
-    Hollywood: see the two coordinator calls below.
+    Hollywood: the same as Gateway, 2026-12-06-east-corridor-hollywood-same-as-gateway.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/geom/pdx_plan_parking.py
@@ -6890,6 +6890,7 @@
   source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
   encoded_in:
     - flats/geom/pdx_plan_parking.py
+  superseded_by: 2026-12-06-east-corridor-hollywood-same-as-gateway
 - id: 2026-12-05-hollywood-side-between-coordinator-call
   kind: ruling
   date: 2026-12-05
@@ -6911,6 +6912,54 @@
   source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
   encoded_in:
     - flats/geom/pdx_plan_rules.py
+  superseded_by: 2026-12-06-east-corridor-hollywood-same-as-gateway
+- id: 2026-12-06-east-corridor-hollywood-same-as-gateway
+  kind: ruling
+  date: 2026-12-06
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor (PCC 33.521.290.C.1, 33.521.txt#L303-L304) and Hollywood
+    (33.536.300.C, "Vehicle areas are prohibited between the building and
+    Sandy Boulevard", 33.536.txt#L462-L466) use Gateway's words. Held
+    YELLOW by coordinator call; should they be RED like Gateway?
+  ruling: >-
+    Steph 2026-12-06 chose "Same as Gateway (red)".
+  effect: >-
+    Read exactly as Gateway (2026-12-05-gateway-side-drive-is-between): a
+    court, lane or drive nearer a street than the building's far face is
+    between. On a lot with one street frontage, no alley and no private
+    road the lot is RED (PDX_PLAN_VEHICLE_AREA); with a second street, an
+    alley or a private road the miss is the YELLOW hold
+    (MEASURE-PDX-PLAN-PARKING in East Corridor, MEASURE-PDX-PLAN-RULE in
+    Hollywood). East Corridor's own C.3.b straight driveway
+    (33.521.txt#L332-L336) still clears a straight lane to a court behind.
+    Hollywood fails only on a Sandy Boulevard site whose one frontage is
+    read on Sandy (a line that only may be on it is held).
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/geom/pdx_plan_rules.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-06-private-road-green-without-paving
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    A lot released by 2026-12-05-private-road-right-assumed has no record of
+    whether the private road is paved. GREEN anyway, or hold it?
+  ruling: >-
+    Steph 2026-12-06 chose "Green anyway".
+  effect: >-
+    The released lot may be GREEN with no paving record; paving is left to
+    the title report and the site visit, noted on the lot by
+    ACCESS-ROAD-RIGHT-ASSUMED (severity 1). Pavement is still never assumed
+    or read.
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/flags.yaml
 
 - id: 2026-12-05-private-drive-is-a-corner
   kind: ruling

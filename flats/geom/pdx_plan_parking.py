@@ -74,18 +74,20 @@ C.1.a-b exceptions or a drive from the other side may clear it, and the
 miss stays the YELLOW hold. The 33.526.340.C.1.c driveway is to parking
 inside the building, which the pod has none of.
 
-**East Corridor by analogy (COORDINATOR CALL, rulings.yaml**
-``2026-12-05-east-corridor-side-court-between-coordinator-call``**).**
+**East Corridor the same as Gateway (Steph 2026-12-06, rulings.yaml**
+``2026-12-06-east-corridor-hollywood-same-as-gateway``**; it replaces the
+coordinator call** ``2026-12-05-east-corridor-side-court-between-coordinator-call``**).**
 33.521.290.C.1 uses the same words for parking and loading areas ("not
 allowed between a primary structure and any street", ``33.521.txt#L303-L304``),
-so a court beside the building is read between there too. Its driveways
-read differently: C.3.b (``33.521.txt#L332-L336``) allows a driveway
-between a building and a street where it is a straight line connection to
-allowed parking, "not more than 20 feet longer or 120 percent of the
-straight line distance from the property line to the parking", whichever
-is less (:func:`straight_enough`). A lane beside the building that is not
-read straight is held. Both are YELLOW only: the reading is the
-coordinator's, toward caution, not Steph's.
+so a court beside the building is between there too. Its driveways read
+differently, as its text grants: C.3.b (``33.521.txt#L332-L336``) allows a
+driveway between a building and a street where it is a straight line
+connection to allowed parking, "not more than 20 feet longer or 120 percent
+of the straight line distance from the property line to the parking",
+whichever is less (:func:`straight_enough`); a lane past the side not read
+straight is between. As in Gateway, on one frontage with no alley and no
+private road the lot is RED (:func:`barred`), elsewhere the miss is the
+YELLOW hold.
 
 A lot is read here only where it lies at least :data:`flats.geom.drawn.INSIDE_SHARE`
 inside the two districts' outlines together (``plan-districts.geojson``
@@ -156,6 +158,9 @@ STRAIGHT_FILL = 0.9
 #: The rulings.yaml entries this module rests on.
 STEPH_RULING = "2026-12-05-gateway-side-drive-is-between"
 EC_CALL = "2026-12-05-east-corridor-side-court-between-coordinator-call"
+#: Steph's ruling that replaced the East Corridor and Hollywood coordinator
+#: calls: "Same as Gateway (red)".
+SAME_AS_GATEWAY = "2026-12-06-east-corridor-hollywood-same-as-gateway"
 
 
 @lru_cache(maxsize=None)
@@ -292,6 +297,16 @@ def straight_enough(
     return False
 
 
+def connection(parts: Iterable[tuple[str, Any]]) -> Any | None:
+    """The drawn run from the street to the court: every vehicle area that
+    is not the court (the lane and the drive out to the street), joined, as
+    C.3.b asks of the driveway whole; None where there is none."""
+    from shapely.ops import unary_union
+
+    runs = [p for n, p in parts if n != "court" and p is not None and not p.is_empty]
+    return unary_union(runs) if runs else None
+
+
 def barred(
     district: str,
     building: Any,
@@ -301,25 +316,35 @@ def barred(
     alley: bool,
     private_road: bool,
 ) -> list[str]:
-    """What makes a Gateway plan fail outright under 33.526.340.C.1 read as
-    Steph read it (rulings.yaml ``2026-12-05-gateway-side-drive-is-between``):
-    a vehicle area between the building and a street, on a lot whose
-    ``street_lines`` are :func:`one_frontage` with no alley and no private
-    road. There every placement parks the car in front of the building or
-    brings it in past its side, the C.1.a-b exceptions need two or more
-    frontages, and C.1.c's driveway serves parking inside the building, which
-    the pod has none of. Empty where the lot is not so placed or nothing is
-    between; East Corridor's reading is a coordinator call and never bars."""
+    """What makes a Gateway or East Corridor plan fail outright under
+    33.526.340.C.1 / 33.521.290.C.1 read as Steph read them (rulings.yaml
+    ``2026-12-05-gateway-side-drive-is-between``,
+    ``2026-12-06-east-corridor-hollywood-same-as-gateway``): a vehicle area
+    between the building and a street, on a lot whose ``street_lines`` are
+    :func:`one_frontage` with no alley and no private road. There every
+    placement parks the car in front of the building or brings it in past
+    its side, the C.1.a-b exceptions need two or more frontages, and
+    Gateway's C.1.c driveway serves parking inside the building, which the
+    pod has none of. East Corridor's C.3.b grants a straight driveway
+    between (``33.521.txt#L332-L336``): there a lane or drive counts only
+    where it is not :func:`straight_enough` to the court; its court counts as
+    in Gateway. Empty where the lot is not so placed or nothing is between."""
     from flats.fit.draw import court_between
 
-    if district != GATEWAY or alley or private_road or not one_frontage(street_lines):
+    if district not in READ or alley or private_road or not one_frontage(street_lines):
         return []
+    parts = list(parts)
+    court = next((p for n, p in parts if n == "court" and p is not None and not p.is_empty), None)
+    straight = district == EAST_CORRIDOR and straight_enough(connection(parts), court, street_lines)
     out: list[str] = []
     for name, part in parts:
         if part is None or part.is_empty:
             continue
-        if court_between(building, part, street_lines) or beside_between(building, part, street_lines):
-            out.append(f"the {name} stands between the building and the lot's only street")
+        if not (court_between(building, part, street_lines) or beside_between(building, part, street_lines)):
+            continue
+        if straight and name != "court":
+            continue
+        out.append(f"the {name} stands between the building and the lot's only street")
     return out
 
 
@@ -343,6 +368,7 @@ def misses(
     )
     parts = list(parts)
     court = next((p for n, p in parts if n == "court" and p is not None and not p.is_empty), None)
+    straight = district == EAST_CORRIDOR and straight_enough(connection(parts), court, street_lines)
     out: list[str] = []
     for name, part in parts:
         if part is None or part.is_empty:
@@ -353,11 +379,11 @@ def misses(
             out.append(f"the {name} stands beside the building between it and a street ({STEPH_RULING})")
         elif street_lines and district == EAST_CORRIDOR and beside_between(building, part, street_lines):
             if name == "court":
-                out.append(f"the {name} stands beside the building between it and a street ({EC_CALL})")
-            elif not straight_enough(part, court, street_lines):
+                out.append(f"the {name} stands beside the building between it and a street ({SAME_AS_GATEWAY})")
+            elif not straight:
                 out.append(
                     f"the {name} runs beside the building between it and a street and is not read as "
-                    f"33.521.290.C.3.b's straight line connection ({EC_CALL})"
+                    f"33.521.290.C.3.b's straight line connection ({SAME_AS_GATEWAY})"
                 )
         if asks_rail:
             gap = part.distance(rail)
@@ -381,6 +407,7 @@ __all__ = [
     "MAX_LINES",
     "NAMES",
     "ONE_FRONTAGE_TURN_DEG",
+    "SAME_AS_GATEWAY",
     "QUOTES",
     "READ",
     "SERVES",
@@ -391,6 +418,7 @@ __all__ = [
     "STRAIGHT_RATIO",
     "barred",
     "beside_between",
+    "connection",
     "district_of",
     "max_lines",
     "misses",

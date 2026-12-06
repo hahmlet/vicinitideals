@@ -6770,6 +6770,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                     if e.alley and line not in other:
                         other.append(line)
             other.extend(a for a in lot.access if a not in other and a not in lines)
+            barred = pdx_plan_rules.barred(district, building, parts, tuple(lines), tuple(other))
             floor = float(s.design.ground_sqft) * float(s.design.stories)
             on = pdx_plan_rules.misses(
                 district,
@@ -6785,17 +6786,28 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 r_lines=_r_lines(lot),
             )
     if barred:
+        if district in pdx_plan_parking.NAMES:
+            name_of, quote_of = pdx_plan_parking.NAMES[district], pdx_plan_parking.QUOTES[district]
+        else:
+            name_of = pdx_plan_rules.NAMES.get(district, district)
+            quote_of = pdx_plan_rules.QUOTES.get(district, "")
+        ruled = (
+            pdx_plan_parking.STEPH_RULING
+            if district == pdx_plan_parking.GATEWAY
+            else pdx_plan_parking.SAME_AS_GATEWAY
+        )
+        if district == pdx_plan_parking.EAST_CORRIDOR:
+            quote_of += "; a straight driveway as C.3.b grants is not counted (33.521.txt#L332-L336)"
         bind = flag_plan.Bind(
             PDX_PLAN_VEHICLE_AREA,
             float(len(barred)),
             0.0,
             -float(len(barred)),
             source=(
-                f"{pdx_plan_parking.NAMES[district]}: \"Vehicle areas are not allowed between a primary "
-                f"structure and any street\" ({pdx_plan_parking.QUOTES[district]}), a drive or lane past the "
-                f"building's side read as between (Steph 2026-12-05, rulings.yaml "
-                f"{pdx_plan_parking.STEPH_RULING}); one street frontage, no alley, no private road, so every "
-                f"placement is barred: {'; '.join(dict.fromkeys(barred))}"
+                f"{name_of}: vehicle areas are not allowed between the building and the street "
+                f"({quote_of}), a drive or lane past the building's side read as between (Steph, rulings.yaml "
+                f"{ruled}); one street frontage, no alley, no private road, so every placement is barred: "
+                f"{'; '.join(dict.fromkeys(barred))}"
             ),
         )
 

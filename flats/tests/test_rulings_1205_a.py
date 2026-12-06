@@ -81,13 +81,19 @@ def register():
         "2026-12-05-washco-parking-lot-definition",
         pp.EC_CALL,
         "2026-12-05-hollywood-side-between-coordinator-call",
+        pp.SAME_AS_GATEWAY,
+        "2026-12-06-private-road-green-without-paving",
     ],
 )
 def test_each_ruling_names_where_it_is_built(register, rid) -> None:
     entry = register[rid]
     assert entry.get("encoded_in")
     if rid.endswith("coordinator-call"):
+        # Steph answered both on 2026-12-06: "Same as Gateway (red)".
         assert "COORDINATOR CALL" in entry["ruling"]
+        assert entry["superseded_by"] == pp.SAME_AS_GATEWAY
+    if rid.startswith("2026-12-06"):
+        assert entry["source"] == "Steph 2026-12-06 (chat, question tool)"
 
 
 # --- 1. Washington County: the court is a parking lot ------------------------
@@ -189,6 +195,8 @@ def test_the_assumed_right_is_a_note_that_holds_no_green() -> None:
     assert got.triage is Triage.green and STREET_UNCONFIRMED not in got.reasons
     flag = next(f for f in got.flags if f.code == "ACCESS-ROAD-RIGHT-ASSUMED")
     assert "title report" in flag.source and "not assumed paved" in flag.source
+    # Steph 2026-12-06 "Green anyway": no paving record, still GREEN.
+    assert "site visit" in flag.source
     assert ROAD_RIGHT_ASSUMED == "ROAD_RIGHT_ASSUMED"
 
 
@@ -233,12 +241,24 @@ def test_gateway_reads_the_side_lane_between_east_corridor_takes_a_straight_one(
 def test_east_corridor_holds_a_side_court_and_a_bent_lane() -> None:
     side_court = box(35, 30, 58, 90)
     got = pp.misses(pp.EAST_CORRIDOR, LOT, BUILDING, [("court", side_court)], FRONT, rail=FAR_RAIL)
-    assert got and pp.EC_CALL in got[0]
+    assert got and pp.SAME_AS_GATEWAY in got[0]
     # An L-shaped lane to the court behind: not a straight line connection.
     bent = box(40, 0, 52, 120).union(box(0, 100, 52, 108))
     assert not pp.straight_enough(bent, COURT_BEHIND, FRONT)
     got = pp.misses(pp.EAST_CORRIDOR, LOT, BUILDING, [("court", COURT_BEHIND), ("lane", bent)], FRONT, rail=FAR_RAIL)
-    assert got and pp.EC_CALL in got[0]
+    assert got and pp.SAME_AS_GATEWAY in got[0]
+
+
+def test_the_lane_and_drive_are_judged_straight_together() -> None:
+    lane, drive = box(40, 20, 52, 110), box(40, 0, 52, 20)
+    joined = pp.connection([("court", COURT_BEHIND), ("lane", lane), ("drive", drive)])
+    assert pp.straight_enough(joined, COURT_BEHIND, FRONT)
+    assert not pp.straight_enough(lane, COURT_BEHIND, FRONT)
+    assert pp.connection([("court", COURT_BEHIND)]) is None
+    kw = dict(alley=False, private_road=False)
+    parts = [("court", COURT_BEHIND), ("lane", lane), ("drive", drive)]
+    assert pp.barred(pp.EAST_CORRIDOR, BUILDING, parts, FRONT, **kw) == []
+    assert pp.barred(pp.GATEWAY, BUILDING, parts, FRONT, **kw)
 
 
 def test_a_straight_lane_too_long_for_the_court_is_not_straight_enough() -> None:
@@ -254,7 +274,14 @@ def test_barred_only_on_one_gateway_frontage_with_no_other_way_in() -> None:
     parts = [("court", COURT_BEHIND), ("lane", LANE_BESIDE)]
     kw = dict(alley=False, private_road=False)
     assert pp.barred(pp.GATEWAY, BUILDING, parts, FRONT, **kw)
+    # East Corridor (Steph 2026-12-06, same as Gateway): C.3.b's straight
+    # lane to the court behind is granted; a side court or a bent lane fails.
     assert pp.barred(pp.EAST_CORRIDOR, BUILDING, parts, FRONT, **kw) == []
+    side = [("court", box(35, 30, 58, 90))]
+    assert pp.barred(pp.EAST_CORRIDOR, BUILDING, side, FRONT, **kw)
+    bent = box(40, 0, 52, 120).union(box(0, 100, 52, 108))
+    assert pp.barred(pp.EAST_CORRIDOR, BUILDING, [("court", COURT_BEHIND), ("lane", bent)], FRONT, **kw)
+    assert pp.barred(pp.EAST_CORRIDOR, BUILDING, side, FRONT, alley=True, private_road=False) == []
     assert pp.barred(pp.GATEWAY, BUILDING, parts, FRONT, alley=True, private_road=False) == []
     assert pp.barred(pp.GATEWAY, BUILDING, parts, FRONT, alley=False, private_road=True) == []
     corner = (*FRONT, (60.0, 0.0, 60.0, 200.0))
@@ -296,9 +323,24 @@ def test_the_drawn_plan_on_one_frontage_is_barred_for_real(ended, monkeypatch) -
     monkeypatch.setattr(pp, "max_lines", lambda file=pp.MAX_LINES: FAR_RAIL)
     got = plan_parking_checked(s, lot)
     assert got.signed.triage is Triage.red and PDX_PLAN_VEHICLE_AREA in got.signed.reasons
-    # The same plan in East Corridor is a hold at most, never a fail.
+    # Without the drive out to the street the lane reaches no street, so
+    # East Corridor reads no straight connection and fails, saying why.
     ec = plan_parking_checked(s, dataclasses.replace(lot, plan_parking=pp.EAST_CORRIDOR))
-    assert PDX_PLAN_VEHICLE_AREA not in ec.signed.reasons and ec.signed.triage is not Triage.red
+    bind = next(b for b in ec.signed.binds if b.check == PDX_PLAN_VEHICLE_AREA)
+    assert "33.521.txt#L332-L336" in bind.source and pp.SAME_AS_GATEWAY in bind.source
+
+
+def test_east_corridor_takes_the_real_plans_straight_drive_and_lane(ended, monkeypatch) -> None:  # noqa: F811
+    """With its real drive, the corpus plan's lane runs straight from the
+    street past the building to the court behind: C.3.b grants it in East
+    Corridor (33.521.txt#L332-L336), while Gateway still fails it."""
+    lot, s = ended
+    monkeypatch.setattr(pp, "max_lines", lambda file=pp.MAX_LINES: FAR_RAIL)
+    ec = plan_parking_checked(s, dataclasses.replace(lot, plan_parking=pp.EAST_CORRIDOR))
+    assert PDX_PLAN_VEHICLE_AREA not in ec.signed.reasons
+    assert ec.signed.triage is Triage.green
+    ga = plan_parking_checked(s, lot)
+    assert ga.signed.triage is Triage.red and PDX_PLAN_VEHICLE_AREA in ga.signed.reasons
 
 
 def test_an_unbarred_miss_stays_the_yellow_hold(ended, monkeypatch) -> None:  # noqa: F811
@@ -319,8 +361,35 @@ def test_hollywood_holds_a_side_lane_on_a_sandy_site(monkeypatch) -> None:
     got = pr.misses(
         pr.HOLLYWOOD, LOT, BUILDING, [("court", COURT_BEHIND), ("lane", LANE_BESIDE)], FRONT, (), 3000.0
     )
-    assert any("hollywood-side-between-coordinator-call" in m and "lane" in m for m in got)
+    assert any(pp.SAME_AS_GATEWAY in m and "lane" in m for m in got)
     assert not any("court" in m for m in got)
+
+
+def test_hollywood_fails_on_one_sandy_frontage_with_no_other_way_in(monkeypatch) -> None:
+    """Steph 2026-12-06, "Same as Gateway (red)": 33.536.300.C prohibits
+    vehicle areas between the building and Sandy Boulevard."""
+    parts = [("court", COURT_BEHIND), ("lane", LANE_BESIDE)]
+    monkeypatch.setattr(pr, "sandy_blvd", lambda: None)
+    monkeypatch.setattr(pr, "line_on", lambda ln, named: pr.ON)
+    assert pr.barred(pr.HOLLYWOOD, BUILDING, parts, FRONT)
+    assert pr.barred(pr.HOLLYWOOD, BUILDING, [("court", COURT_BEHIND)], FRONT) == []
+    assert pr.barred(pr.HOLLYWOOD, BUILDING, parts, FRONT, ((0.0, 200.0, 60.0, 200.0),)) == []
+    assert pr.barred(pr.HOLLYWOOD, BUILDING, parts, (*FRONT, (60.0, 0.0, 60.0, 200.0))) == []
+    assert pr.barred(pr.SANDY, BUILDING, parts, FRONT) == []
+    monkeypatch.setattr(pr, "line_on", lambda ln, named: pr.MAYBE)
+    assert pr.barred(pr.HOLLYWOOD, BUILDING, parts, FRONT) == []
+
+
+def test_a_barred_hollywood_plan_is_red_citing_its_section(ended, monkeypatch) -> None:  # noqa: F811
+    lot, s = ended
+    hw = dataclasses.replace(lot, plan_parking=pr.HOLLYWOOD)
+    monkeypatch.setattr(quadfit, "_front_drives", lambda *a: ())
+    monkeypatch.setattr(pr, "misses", lambda *a, **k: [])
+    monkeypatch.setattr(pr, "barred", lambda *a, **k: ["the lane stands between the building and Sandy Boulevard"])
+    got = plan_parking_checked(s, hw)
+    assert got.signed.triage is Triage.red and got.screening.triage is Triage.red
+    bind = next(b for b in got.signed.binds if b.check == PDX_PLAN_VEHICLE_AREA)
+    assert "33.536.txt" in bind.source and pp.SAME_AS_GATEWAY in bind.source
 
 
 def test_the_reason_words_cover_the_new_codes() -> None:
