@@ -32,7 +32,9 @@
   Subdistrict C; West Portland text unchanged). Third pack SENT 12-05.
 - **Third pack DONE 12-05:** rel17 0cb105979 (holds-outlines, holds-misc, driveway-street-end chain; suite green).
 - **Fourth pack list:** flaky-order-tests 5fe82fafa (Copilot), canby-cut 3f2d61a35 (Copilot; 201 citations moved), rulings-1205 fc4ae4b64 +
-  lanes rulings-1205-a/-strip/-shapes when done; rulings-1205-b DONE 41eeda365 (Milwaukie/Sandy porch, Wilsonville PD-only + driveways every lot). 244: local proof SAME; pooled 600-lot check running -> then merge bound-tail-244.
+  bound-tail-244 f60cca4b2 (244(a) PROVEN: local SAME 1,199 lots, B 26% faster, solo big lot OK, pooled 600 SAME);
+  lanes rulings-1205-a/-strip/-shapes when done (12-06 follow-ups: Hollywood/EC red, paving green, Hillsboro assigned stalls,
+  odd-lot width, 9 possible wrong strip reds); rulings-1205-b DONE 41eeda365 (Milwaukie/Sandy porch, Wilsonville PD-only + driveways every lot). 244: local proof SAME; pooled 600-lot check running -> then merge bound-tail-244.
 - **Third pack list:** holds-outlines 222b3c29a (619 many-segment outlines read; releases 259 Y + 1,369 R; up to 67 R->G need the
   move read; needs quadfit's lot-shape stage re-run in the full re-screen).
   holds-misc c36e6608d (Hillsboro station distance two-way, ~49 resolve to the stricter row, ~267 newly held all non-green; Portland RM1-3
