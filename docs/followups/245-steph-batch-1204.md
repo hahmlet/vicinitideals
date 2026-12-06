@@ -166,3 +166,6 @@ green + flag (232).
 
 FYI coordinator call 12-05 (rulings-1205-b 41eeda365): Sandy's porch rule names every home's front door beside a transit street, not
 only townhouses, so the one-lot fourplex is covered too (RED beside a mapped transit street, YELLOW where the map doesn't settle it).
+
+27. **No driveway fits as the building is placed (drive-to-side-line d1311bbbb; ~426 run-142 plans, 8 green):** yellow (another
+   placement might work -- built) or red?
