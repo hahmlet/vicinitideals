@@ -126,6 +126,10 @@ SILENTLY_UNREAD = frozenset(
         # middle housing where the OAR cannot reach is read by the bridge
         # (`quadfit` strip re-read skips it), not by a flats/score module.
         "parking_lot_line_buffer_binds",
+        # 2026-12-06 (rel17 fourth pack, rulings-1205-strip): Hillsboro's
+        # 12.50.360.A.2 assigned-stall exemption is read by the bridge
+        # (`quadfit.stalls_assigned`), not by a flats/score module.
+        "parking_assigned_stalls_exempt",
     }
 )
 

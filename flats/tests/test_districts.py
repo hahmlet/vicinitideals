@@ -291,6 +291,13 @@ RULINGS: dict[str, dict[str, str]] = {
             "not-a-zone: the defined term Central business district "
             "(cmc.16.04.110 L1), not a district with a use list."
         ),
+        # 2026-12-06 (rel17 fourth pack, canby-cut): the section cut puts the
+        # bakery row's trailing industry code on a line of its own.
+        "SIC 5461": (
+            "not-a-zone: the Standard Industrial Classification code for retail "
+            "bakeries closing the C-1 and C-R use-list rows (16.22/16.22.010 L39, "
+            "16.24/16.24.010 L12), not a district."
+        ),
     },
     "or/clackamas/sandy": {
         # 2026-10-07: SFR, R-1, R-2, R-3, C-1, C-2, C-3, I-1, I-2, I-3 and POS
