@@ -1405,6 +1405,30 @@
   effect: Sandy is screened on its own code with no state middle-housing relief for the pod.
   source: Steph 2026-10-08 (memory feedback_by_right_only.md)
 
+- id: 2026-09-01-wilsonville-pws-driveways-route-only
+  kind: ruling
+  date: 2026-09-01
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Do the Public Works Standards' driveway rules (201.2.23: 50 ft from the
+    nearest intersection, 12 / 20 ft minimum width, Table 2.12 access
+    spacing) reach this building in Wilsonville?
+  ruling: >-
+    A reading, recorded in wilsonville.yaml (the pws.201.2.23 card and the
+    layer's parking note), not a Steph ruling: Chapter 4 sends the building
+    to the manual in one sentence only, 4.113(.14)D.4.c.ii, lots with more
+    than one frontage all on collectors or arterials
+    (wilsonville/4/4.113.txt#L353-L357); elsewhere not reached.
+  effect: >-
+    Only a lot whose every frontage (two or more) is a collector or arterial
+    took Table 2.12 (driveway_spacing.yaml `applies: every_frontage_busy`);
+    the 50 ft and the widths were held nowhere.
+  source: flats/config/jurisdictions/or/clackamas/wilsonville.yaml (pws.201.2.23 card, 2026-09-01; driveway_spacing.yaml FOLLOWUPS 178)
+  encoded_in: [flats/config/driveway_spacing.yaml, flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
+  superseded_by: 2026-12-05-wilsonville-driveway-rules-every-lot
+
 - id: 2026-09-13-wilsonville-alley-readings
   kind: ruling
   date: 2026-09-13
@@ -6786,9 +6810,23 @@
     Steph 2026-12-05 chose "Yes, red (Recommended)", same as Oregon City and
     Tigard.
   effect: >-
-    The four-townhouse plan fails this rule (RED) in this city. To be built by
-    lane rulings-1205-simple.
+    The four-townhouse plan fails this rule (RED) in this city. Built by lane
+    rulings-1205-b as Oregon City's South End is: front_porch_within_ft 50
+    (as printed) on Milwaukie's defaults, only_when unit_lots -- MMC
+    19.505.5.C's standards "apply to townhouses when the closest wall of the
+    street-facing facade is within 50 ft of a front or street side lot line"
+    (milwaukie/19.505/19.505.5.txt#L36) and C.5 asks the vertical (stairs
+    rising 3 to 8 ft) or horizontal (covered porch at least 5 ft deep)
+    transition (#L230-L241). The bridge measures the drawn building against
+    every street line (flats/ingest/porch.py), tries a placement past 50 ft,
+    and the check (front_porch_gap_ft) fails where none is found, no relief
+    (the Type III variance, #L39, not credited). The quadplex on one lot is
+    not reached: 19.505.5 covers dwellings on their own lots (B.1, #L17), and
+    attached units not on separate lots take the middle housing standards
+    (B.3, #L26), whose porch is only a menu choice
+    (19.505.1.txt#L163,L238-L255,L268). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml, flats/ingest/porch.py, flats/score/screen.py, flats/rules/fields.py]
 
 - id: 2026-12-05-sandy-townhouse-porch-red
   kind: ruling
@@ -6804,9 +6842,47 @@
     Steph 2026-12-05 chose "Yes, red (Recommended)", same as Oregon City and
     Tigard.
   effect: >-
-    The four-townhouse plan fails this rule (RED) in this city. To be built by
-    lane rulings-1205-simple.
+    The four-townhouse plan fails this rule (RED) in this city. Built by lane
+    rulings-1205-b: front_porch_min_depth_ft 5 (as printed) on Sandy's
+    defaults, from SDC 17.82.20's second C, "Primary dwelling entrances ...
+    shall include a covered porch at least five feet in depth"
+    (sandy/17.82/17.82.20.txt#L30), with front_porch_streets transit: the
+    chapter "applies to all residential development located adjacent to a
+    transit street" (17.82.10, #L4-L5). The screen's check
+    (front_porch_depth_ft) fails against the pod's none, no relief, where the
+    traced TSP Figure 13 reads a lot's street a collector or arterial; every
+    street clear and the porch is not owed; a street read maybe (a bus
+    route), off the map or unmeasured is YELLOW with
+    MEASURE-FRONT-PORCH-STREET. The rule names no building type, so it also
+    reaches the quadplex on one lot (coordinator call,
+    2026-12-05-sandy-porch-reaches-one-lot). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/sandy.yaml, flats/ingest/quadfit.py, flats/score/screen.py, flats/score/relief.py, flats/rules/fields.py, flats/config/flags.yaml]
+
+- id: 2026-12-05-sandy-porch-reaches-one-lot
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: sandy
+  question: >-
+    Steph ruled Sandy's covered porch RED for the four-townhouse plan
+    (2026-12-05-sandy-townhouse-porch-red). The rule itself, SDC 17.82.20's
+    second C, names "Primary dwelling entrances" on "all residential
+    development located adjacent to a transit street" (17.82.10,
+    sandy/17.82/17.82.10.txt#L4; 17.82.20.txt#L30), not townhouses, and its
+    only exception is flag lots of single-family homes and duplexes (E,
+    #L38). Does it reach the quadplex on one lot too?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes: the code
+    names every residential development beside a transit street, and the
+    pod has no porch on either plan, so the reasoning of Steph's ruling
+    reaches both plans. Built on both.
+  effect: >-
+    front_porch_min_depth_ft and front_porch_streets sit on Sandy's defaults
+    with no unless/only_when, so both plans fail beside a transit street.
+  source: coordinator call 2026-12-05 (lane rulings-1205-b), by analogy with 2026-12-05-sandy-townhouse-porch-red
+  encoded_in: [flats/config/jurisdictions/or/clackamas/sandy.yaml]
 
 - id: 2026-12-05-wilsonville-pd-only-held
   kind: ruling
@@ -6823,9 +6899,21 @@
     Steph 2026-12-05 chose "Only PD zones held".
   effect: >-
     The hold (clack-gaps-1204 e8724bbd2) applies only in Wilsonville's
-    planned-development zones; other zones are answered. To be built by lane
-    rulings-1205-simple.
+    planned-development zones; other zones are answered. Built by lane
+    rulings-1205-b: townhouse_density_plan_unread moved from Wilsonville's
+    defaults into the zone blocks of the Planned Development zones that
+    allow the pod. WC 4.110(.01) names them (wilsonville/4/4.110.txt): PDR-1
+    to PDR-7 (#L5-L12), PDC and PDI (#L13-L14), RN "a Planned Development
+    Residential zone" (#L18-L19) and TC "a Planned Development zone"
+    (#L20-L21); the city's Zoning layer maps PDR1 to PDR6, PDC, PDI,
+    PDI-RSIA, RN and TC. PDC, PDI, PDI-RSIA and TC refuse the pod, so the
+    hold sits on PDR1 to PDR6 and RN, and on V by judgement (4.125(.22),
+    4.125.txt#L1020, treats the Village's approved plans as planned
+    developments; V is held by its pattern book anyway). R and OTR are
+    answered: "not intended to be Planned Developments" (4.122.txt#L3,
+    4.123.txt#L3). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
 
 - id: 2026-12-05-washco-parking-lot-definition
   kind: ruling
@@ -6990,5 +7078,21 @@
     streets only).
   effect: >-
     Wilsonville's driveway spacing and width rules apply on every lot; some
-    greens go YELLOW or RED. To be built by lane rulings-1205-simple.
+    greens go YELLOW or RED. Built by lane rulings-1205-b. The route: WC
+    4.177(.01) sends development to the Public Works Standards
+    (wilsonville/4.planning.txt#L15734-L15735) and PWS 201.1.04(b) sends all
+    road access to 201.2.23 (pws.txt#L2381-L2383). In
+    flats/config/driveway_spacing.yaml the every-frontage-busy gate
+    (4.113(.14)D.4.c.ii) is gone: Table 2.12 bars every collector and
+    arterial frontage (201.2.23(g), pws.201.2.23.txt#L42-L44), and (e)'s 50
+    ft from the nearest intersection (#L18-L20) holds the driveway on every
+    street, passed past the cross street's right-of-way plus the 35 ft
+    return allowance, failed short of 50 ft centreline to centreline,
+    unread between (YELLOW with the access flag, never RED on spacing
+    alone). In wilsonville.yaml (l)'s widths (#L84):
+    driveway_min_width_two_way_ft 20 and driveway_min_width_one_way_ft 12,
+    which widen the drawn lane to 20 ft, so a narrow lot can lose its fit
+    (RED). Supersedes 2026-09-01-wilsonville-pws-driveways-route-only. Not
+    live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/config/driveway_spacing.yaml, flats/config/jurisdictions/or/clackamas/wilsonville.yaml]

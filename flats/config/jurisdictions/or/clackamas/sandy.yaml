@@ -1324,9 +1324,9 @@ defaults:
   # District). On a corner the transit street is held, and where both are,
   # both (17.82.20 D lets the entrance face either, or the corner; the screen
   # does not choose). The first C's lighted route (no more than 20 ft longer
-  # or 120 percent of the straight line, L22-L25) and the second C's covered
-  # porch at least five feet deep (L30) are not held: a porch question is in
-  # the clack-gaps-1204 hand-off.
+  # or 120 percent of the straight line, L22-L25) is not held. The second
+  # C's covered porch at least five feet deep (L30) is held below
+  # (front_porch_min_depth_ft, since 2026-12-05).
   setback_front_max_ft:
     value: 25
     cite: Sandy SDC 17.82.20 A.2 with B, a primary entrance oriented toward a transit street, located within 25 feet of the street; held on the streets the traced TSP Figure 13 and the bus routes may make transit streets (17.82.10)
@@ -1338,6 +1338,40 @@ defaults:
     cite: Sandy SDC 17.82.10, the chapter applies to residential development adjacent to a transit street, any street designated as a collector or arterial (TSP 2023 Figure 13, traced; other streets local) or meeting the 2020 Transit Master Plan's transit street definition (none printed; streets with fixed-route service held)
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
     retrieved: '2026-12-04'
+    quote: "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"
+  # COVERED PORCH (Steph 2026-12-05, rulings.yaml
+  # 2026-12-05-sandy-townhouse-porch-red; found by clack-gaps-1204). 17.82.20,
+  # the second C: "Primary dwelling entrances shall be visible from the
+  # street, shall include a covered porch at least five feet in depth"
+  # (17.82/17.82.20.txt#L30). The pod has no porch
+  # (2026-11-08-no-porch-end-door), so the check fails, RED, as Oregon City
+  # (11-28) and Tigard (11-30). No distance and no building type limits it:
+  # the chapter "applies to all residential development located adjacent to
+  # a transit street" (17.82.10, L4), so it reaches the quadplex on one lot
+  # as well as the four townhouses -- the rule does not name townhouses (the
+  # ruling's question did), and E's flag-lot exception names single-family
+  # homes and duplexes only (L38). Reaching the one-lot plan is a
+  # coordinator call by the ruling's own reasoning (rulings.yaml
+  # 2026-12-05-sandy-porch-reaches-one-lot). WHERE: only beside a transit
+  # street, read off the same map as the 25 ft maximum above
+  # (front_porch_streets: transit; flats/geom/pdx_transit.py front_max_map):
+  # a street the traced TSP Figure 13 makes a collector or arterial
+  # (TRANSIT) and the lot is RED; every street CLEAR and the porch is not
+  # owed; a street read MAYBE (a bus route the 2020 plan's missing
+  # definition may make a transit street), a lot off the map, or nothing
+  # measured, and the lot is held YELLOW with MEASURE-FRONT-PORCH-STREET.
+  front_porch_min_depth_ft:
+    value: 5
+    cite: Sandy SDC 17.82.20 (the second C), primary dwelling entrances shall include a covered porch at least five feet in depth; on residential development adjacent to a transit street (17.82.10); the pod has none (Steph 2026-12-05, rulings.yaml 2026-12-05-sandy-townhouse-porch-red)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/sandy/17.82/17.82.20.txt#L30"
+    via: "or/clackamas/sandy/17.82/17.82.10.txt#L4"
+  front_porch_streets:
+    value: transit
+    cite: Sandy SDC 17.82.10, the chapter applies to all residential development located adjacent to a transit street, any street designated as a collector or arterial or meeting the 2020 Transit Master Plan's transit street definition
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-05'
     quote: "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"
   # PARKING COUNT. 17.98.40 table: single family detached/attached 2 per
   # dwelling unit (L157); multi-family 1.5 per studio or one-bedroom unit and

@@ -940,28 +940,36 @@ jurisdictions:
     # Functional_Class verbatim (the TSP's four classes). The map draws
     # local streets too; a street it leaves out is unread.
     #
-    # The Public Works Standards' driveway rules reach middle housing in one
-    # sentence only, Planning Code 4.113(.14)D.4.c.ii (triplexes and
-    # quadplexes; G.5.c.ii says the same of cluster housing): a lot with more
-    # than one frontage, every one a collector or arterial, meets the
-    # access standards of the Public Works Standards (the route the
-    # wilsonville.yaml refusal of pws.201.2.23 records). There PWS
-    # 201.2.23(g) Table 2.12 spaces access along a collector (100 ft
-    # minimum) and arterials (600 / 1,000 ft): barred, as no map holds
-    # driveways. A lot with any local frontage, or with one frontage, is
-    # not reached. 201.2.23(g)(2)'s deviation is the engineer's call the
-    # flag names.
+    # EVERY LOT (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-wilsonville-driveway-rules-every-lot: "Every lot"). Until
+    # then the Public Works Standards' driveway rules were read as reaching
+    # middle housing only through Planning Code 4.113(.14)D.4.c.ii (a lot
+    # with more than one frontage, every one a collector or arterial;
+    # 4/4.113.txt#L353-L357), an `applies: every_frontage_busy` gate here --
+    # the 2026-09-01 route reading, superseded (rulings.yaml
+    # 2026-09-01-wilsonville-pws-driveways-route-only). The route that reaches
+    # every lot: 4.177(.01), "Development ... shall comply with ... the
+    # Wilsonville Public Works Standards" (4.planning.txt#L15734-L15735), and
+    # PWS 201.1.04(b), "Access to city, county, and public roads shall conform
+    # to ... Section 201.2.23, 'Driveways'" (pws.txt#L2381-L2383).
+    #
+    # 201.2.23(g) Table 2.12 spaces access along a collector (100 ft minimum)
+    # and arterials (600 / 1,000 ft): barred, as no map holds driveways.
+    # 201.2.23(e): "For residential developments, driveway access from the
+    # nearest intersection shall be a minimum of 50 feet (as measured from
+    # near edge of driveway drop to near face of curb at intersection)". No
+    # map holds the curb; the pass bound measures from the cross street's
+    # right-of-way line plus the 35 ft return allowance (`curb_return`, the
+    # cautious reading of "near face of curb at intersection"), the fail
+    # bound centreline to centreline; between, unread. (e)'s "unless
+    # otherwise approved in writing" and (g)(2)'s deviation are the
+    # engineer's call the flag names. The driveway width (201.2.23(l), 12 ft
+    # one-way, 20 ft two-way) is in wilsonville.yaml.
     classes:
       Local Street: local
       Collector: collector
       Minor Arterial: arterial
       Major Arterial: arterial
-    applies:
-      cite: Wilsonville Planning Code 4.113(.14)D.4.c.ii, lots or parcels with more than one frontage and frontages only on collectors and/or arterial streets must meet the access standards in the Wilsonville Public Works Standards
-      quote: or/clackamas/wilsonville/4/4.113.txt#L353-L357
-      quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L24-L25
-      when: every_frontage_busy
-      busy: [collector, arterial]
     frontage:
       collector:
         figure_ft: 100
@@ -973,7 +981,14 @@ jurisdictions:
         cite: Wilsonville PWS 201.2.23(g) Table 2.12, Minor Arterial access spacing minimum 600 feet (Major Arterial 1000)
         quote: or/clackamas/wilsonville/pws.201.2.23.txt#L43
         quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L42
-    from_intersections: []
+    from_intersections:
+      - driveway_on: [local, collector, arterial]
+        cross: [local, collector, arterial]
+        figure_ft: 50
+        basis: curb_return
+        cite: Wilsonville PWS 201.2.23(e), for residential developments driveway access from the nearest intersection a minimum of 50 feet, measured from near edge of driveway drop to near face of curb at intersection (every lot, Steph 2026-12-05)
+        quote: or/clackamas/wilsonville/pws.201.2.23.txt#L18-L20
+        quote_also: or/clackamas/wilsonville/pws.txt#L2381-L2383
 
   # --- FOLLOWUPS 205: Canby, Gladstone, Hillsboro -------------------------
   #
@@ -990,9 +1005,9 @@ jurisdictions:
   # Canby and Hillsboro read their own TSP figures since FOLLOWUPS 247(c)
   # (2026-12-05): Canby's Figure 18 traced, Hillsboro's Figure 5-1 layer.
     street_end:
-      cite: DC 4.113 c.ii, lots with frontages only on collectors and/or arterial streets meet the Public Works Standards; PWS 201.2.23 g, access spacing, including driveways, alleys and streets
-      quote: or/clackamas/wilsonville/4/4.113.txt#L357
-      words: "frontages only on collectors and/or arterial streets"
+      cite: PWS 201.2.23 e, driveway access from the nearest intersection, measured to near face of curb at intersection; g, access spacing, including driveways, alleys and streets
+      quote: or/clackamas/wilsonville/pws.201.2.23.txt#L18
+      words: "driveway access from the nearest intersection"
       quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L24
       words_also: "Access spacing, including driveways"
 
@@ -1316,8 +1331,8 @@ jurisdictions:
     # with a Neighborhood Route: it takes the 100 ft, never the 25.
     #
     # Read for every lot, a judgement: c.ii names only lots "with more than
-    # 1 frontage" all on collectors or arterials, the sentence Wilsonville
-    # and Washington County are read by (`applies`), but here the standards
+    # 1 frontage" all on collectors or arterials, the sentence Washington
+    # County is read by (`applies`; Wilsonville too until 2026-12-05), but here the standards
     # reach a driveway on their own terms (12.50.510 B.1) and b sends even
     # a local street's approaches to them. The stored standards are a
     # second-hand copy (hillsboro.yaml `code:` dcs.230.6.driveways).

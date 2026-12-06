@@ -101,6 +101,8 @@ _LABELS: dict[str, str] = {
     "roof_style_book_unread": "roof form set by a style book not yet read",
     "front_porch_within_ft": "front porch required on a home this near the street",
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
+    "front_porch_min_depth_ft": "covered porch at every entrance, at least this deep",
+    "front_porch_streets": "streets beside which the porch is owed",
     "townhouse_offset_every_units": "townhouses offset at least every so many homes",
     "alley_read_as_street": "the code's \"street\" includes an alley",
     "vehicle_access_to_entrance_max_ft": "vehicle access within this far of the entrances",
@@ -977,9 +979,15 @@ _F: tuple[FieldDef, ...] = (
         "2026-11-08-no-porch-end-door), so the drawn building must stand "
         "farther from every street line than this (flats.ingest.porch); "
         "within it is RED (Steph 2026-11-28, rulings.yaml "
-        "2026-11-28-oregon-city-south-end-porch-red). Stored as printed; the "
-        "screen asks the building to stand past it. Optional: absent means "
-        "no such rule was read.",
+        "2026-11-28-oregon-city-south-end-porch-red). Milwaukie MMC "
+        "19.505.5.C with C.5, townhouses only (on their own lots, the "
+        "`unit_lots` plan): the design standards apply \"when the closest "
+        "wall of the street-facing facade is within 50 ft of a front or "
+        "street side lot line\", and a townhouse must have a covered porch "
+        "at least 5 ft deep or front steps rising 3 to 8 ft; the same RED "
+        "(Steph 2026-12-05, 2026-12-05-milwaukie-townhouse-porch-red). "
+        "Stored as printed; the screen asks the building to stand past it. "
+        "Optional: absent means no such rule was read.",
         False,
     ),
     FieldDef(
@@ -997,6 +1005,32 @@ _F: tuple[FieldDef, ...] = (
         "2026-11-30, rulings.yaml 2026-11-30-tigard-rowhouse-porch-red). "
         "Optional: absent means no such rule was read.",
         False,
+    ),
+    FieldDef(
+        "front_porch_min_depth_ft",
+        "length_ft",
+        "The least depth of the covered porch every primary entrance must "
+        "have: Sandy SDC 17.82.20, the second C, \"Primary dwelling entrances "
+        "... shall include a covered porch at least five feet in depth\", on "
+        "all residential development adjacent to a transit street (17.82.10; "
+        "`front_porch_streets: transit`). The pod has no porch (rulings.yaml "
+        "2026-11-08-no-porch-end-door), so wherever it reaches the check "
+        "fails, RED (Steph 2026-12-05, rulings.yaml "
+        "2026-12-05-sandy-townhouse-porch-red). Stored as printed. Optional: "
+        "absent means no such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "front_porch_streets",
+        "enum",
+        "Which lots `front_porch_min_depth_ft` reaches. `transit`: only a lot "
+        "adjacent to a transit street, read off the map the maximum front "
+        "setback reads (`setback_front_max_streets: transit_or_district`; "
+        "Sandy SDC 17.82.10): a street the map reads transit and the porch is "
+        "owed; every street clear and it is not; anything else (a street "
+        "read maybe, off the map, unmeasured) is held out of GREEN, never "
+        "passed. Absent, every lot the field reaches.",
+        choices=("transit",),
     ),
     FieldDef(
         "townhouse_offset_every_units",
@@ -2976,6 +3010,9 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "front_porch_within_ft",
         # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
         "front_porch_min_sqft",
+        # Sandy's covered porch beside a transit street (17.82.20 C) alone.
+        "front_porch_min_depth_ft",
+        "front_porch_streets",
         # Gresham's full-height townhouse offset (4.1252 S9, 4.1152 S10,
         # 7.0512 S10), stated in three design districts and nowhere else.
         "townhouse_offset_every_units",

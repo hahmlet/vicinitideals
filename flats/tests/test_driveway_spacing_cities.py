@@ -106,8 +106,11 @@ def test_the_printed_figures() -> None:
     assert local.figure_ft == 10 and local.basis == "curb_return"
 
     wv = _rules(WILSONVILLE)
-    assert wv.applies is not None and wv.applies.when == "every_frontage_busy"
+    # Every lot since Steph 2026-12-05 (2026-12-05-wilsonville-driveway-rules-every-lot).
+    assert wv.applies is None
     assert {k: v.figure_ft for k, v in wv.frontage.items()} == {"collector": 100, "arterial": 600}
+    (any_street,) = wv.intersections
+    assert any_street.figure_ft == 50 and any_street.basis == "curb_return"
 
 
 def test_the_class_words_off_each_map() -> None:
@@ -313,14 +316,20 @@ def _midblock() -> tuple[str, list[float]]:
     return json.dumps(edges), [0.0]
 
 
-def test_wilsonville_reaches_only_a_lot_with_every_frontage_busy(monkeypatch) -> None:
+def test_wilsonville_reaches_every_lot(monkeypatch) -> None:
+    # Steph 2026-12-05 (2026-12-05-wilsonville-driveway-rules-every-lot): a
+    # single arterial frontage is barred too, and PWS 201.2.23(e)'s 50 ft from
+    # the nearest intersection holds a corner driveway on local streets.
     wv = _rules(WILSONVILLE)
     midblock, bearings = _midblock()
     monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "arterial")
-    assert ds.read_lot(midblock, bearings, None, None, wv)[0] == ds.CLEAR
+    assert ds.read_lot(midblock, bearings, None, None, wv)[0] == ds.BLOCKED
     assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.BLOCKED
     monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "local")
-    assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.CLEAR
+    # No centrelines here, so the 50 ft from an intersection is unread.
+    assert ds.read_lot(midblock, bearings, None, None, wv)[0] == ds.UNREAD
+    assert ds.chain_answer(100.0, [], "local", wv) == ds.CLEAR
+    assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] != ds.CLEAR
     monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: None)
     assert ds.read_lot(_corner(), [0.0, 90.0], None, None, wv)[0] == ds.UNREAD
 

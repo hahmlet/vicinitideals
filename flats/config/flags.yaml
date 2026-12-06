@@ -1040,7 +1040,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONT-PORCH:
-    description: "Oregon City's South End asks a front porch of any home within 20 ft of the public sidewalk or front property line (OCMC 17.22.050.A) and the pod has none; no fitting building was drawn to measure how far it stands from the street"
+    description: "The code asks a front porch of any home this near the street and the pod has none (Oregon City's South End, within 20 ft of the public sidewalk or front property line, OCMC 17.22.050.A; Milwaukie townhouses, within 50 ft of a front or street side lot line, MMC 19.505.5.C and C.5); no fitting building was drawn to measure how far it stands from the street"
     kind: categorical
     risk: possible
     severity: 6
@@ -1049,6 +1049,21 @@ types:
     scope: per_lot
     key: [lot, design]
     path: "Measure the drawn building against every street line, less any road strip the lot gives up (OCMC 17.22.050.A; Steph 2026-11-28, rulings.yaml 2026-11-28-oregon-city-south-end-porch-red)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
+  MEASURE-FRONT-PORCH-STREET:
+    description: "Sandy asks a covered porch at least 5 ft deep at every primary entrance of residential development beside a transit street (SDC 17.82.10, 17.82.20 C) and the pod has none; the transit map cannot say whether this lot is beside one (a street it reads maybe, such as a bus route, a lot off the map, or a lot line nothing calls a street line)"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Settle whether each of the lot's streets is a collector, arterial or Transit Master Plan transit street (SDC 17.82.10; TSP 2023 Figure 13); beside one the lot is RED (Steph 2026-12-05, rulings.yaml 2026-12-05-sandy-townhouse-porch-red), beside none the porch is not owed"
     priority: next
     status: pending
     approved_by: null

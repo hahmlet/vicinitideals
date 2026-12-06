@@ -586,8 +586,13 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      Wilsonville's Public Works Standards 201.2.23, Driveways -- fetched on 2026-09-01 for one
-      reason, to settle whether the drive aisle this city never dimensions in its code is
+      SUPERSEDED IN PART 2026-12-05: Steph ruled the driveway rules reach every lot
+      (rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot), overturning the route
+      reading below (2026-09-01-wilsonville-pws-driveways-route-only). 201.2.23(l)'s 12 / 20 ft
+      width is now driveway_min_width_one_way_ft / driveway_min_width_two_way_ft, and (e)'s 50 ft
+      and (g)'s Table 2.12 are read on every lot in flats/config/driveway_spacing.yaml. The aisle
+      finding stands. Earlier: Wilsonville's Public Works Standards 201.2.23, Driveways -- fetched
+      on 2026-09-01 for one reason, to settle whether the drive aisle this city never dimensions in its code is
       dimensioned in its engineering manual, and the answer written into this layer is that it is
       not. All nine lines on this card are inside that read. THE AISLE IS NOT HERE: the word
       appears seven times in 224 pages and every one is in 201.2.23(m), which is the THROAT, not
@@ -1483,7 +1488,9 @@ readings:
       Left open: 201.2.23 driveway rules (50 ft from intersection, 12/20 ft width, 50 ft
       stall-free throat) were refused on the 2026-09-01 route reading, but 4.177(.01) sends every
       development to the PWS (4.planning.txt#L15734-L15735) and PWS 201.1.04(b) sends all road
-      access to 201.2.23 (pws.txt#L2381-L2383). Not held; could hold corner lots YELLOW.
+      access to 201.2.23 (pws.txt#L2381-L2383). Held since Steph 2026-12-05 (every lot,
+      2026-12-05-wilsonville-driveway-rules-every-lot): (e) and (g) in driveway_spacing.yaml, (l)
+      as the driveway widths; the (m) stall-free throat is a parking-lot rule, not held.
     fingerprint: 497df66e83d30e32
   "tsp.txt#":
     queue: chapter
@@ -1645,7 +1652,8 @@ readings:
       plan's net density or 25 units per acre (4.140.txt#L160). The PDR blocks hold four times the
       Table 1 maximum or 25 instead (yaml PDR1 L2540-L2545), and a plan's own density is not
       stored; since clack-gaps-1204 (2026-12-04) the townhouse plan is held YELLOW
-      (townhouse_density_plan_unread). Separately, #L161-L163 opens middle housing on single-family lots in PDC/PDI master
+      (townhouse_density_plan_unread), in the Planned Development zones only since Steph
+      2026-12-05 (2026-12-05-wilsonville-pd-only-held). Separately, #L161-L163 opens middle housing on single-family lots in PDC/PDI master
       plans, which the yaml closes. That is a possible false RED, not GREEN.
     fingerprint: 7436d4f5dd120909
   "4.156.07.txt#4.156.07":
@@ -1801,8 +1809,10 @@ code:
   # standards, and it holds two figures the Development Code does not -- a
   # 12-foot one-way and 20-foot two-way access driveway minimum, and a
   # 50-foot clear drive aisle at the mouth of a parking lot with no stalls in
-  # it. Neither is encoded, because the route the code opens is narrow and
-  # conditional; the reading is in this layer's parking note.
+  # it. Until 2026-12-05 neither was encoded, because the route the code
+  # opens was read narrow and conditional; Steph ruled the driveway rules
+  # reach every lot (2026-12-05-wilsonville-driveway-rules-every-lot), and
+  # the widths are now held (this layer's parking note).
   #
   # Sliced to the driveway subsection. The manual is 224 pages of pavement
   # sections, water mains and trench backfill, and nothing else in it is about
@@ -1908,22 +1918,27 @@ defaults:
   # the lesser of: (1) Four times the maximum net density for the lot(s) or
   # parcel(s) established in the approved plan, or (2) 25 units per acre"
   # (4/4.140.txt#L160). D exempts a quadplex from density beyond one unit a
-  # lot (#L154, L158), so only the townhouse plan is reached. The zone blocks
-  # hold four times their Table 1 maximum or 25; an approved plan may have set
-  # the lot lower, and no plan's density is held -- nor which lots lie in an
-  # approved planned development: the PDR and RN zones are planned
-  # development zones (4.124, 4.127(.01) "a Planned Development zone"), and R
-  # sends larger properties through planned development procedures (4.122,
-  # L22). So the townhouse plan is held YELLOW in every zone, never RED (V is
-  # already held by its pattern book). Stated in the defaults: the
-  # non-residential zones are refused for the pod anyway.
-  townhouse_density_plan_unread:
-    value: true
-    only_when: [unit_lots]
-    cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes"
-    url: https://api.municode.com/PublicationPdfDownload/1951
-    retrieved: '2026-12-04'
-    quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+  # lot (#L154, L158), so only the townhouse plan is reached. No plan's
+  # density is held, nor which lots lie in one. Until 2026-12-05 the
+  # townhouse plan was held YELLOW in every zone. PD ZONES ONLY since Steph
+  # 2026-12-05 ("Only PD zones held", rulings.yaml
+  # 2026-12-05-wilsonville-pd-only-held): townhouse_density_plan_unread now
+  # sits on the planned-development zones alone, in their zone blocks below.
+  # 4.110(.01) names them (4/4.110.txt): C, "Planned Development Residential,
+  # which shall be designated 'PDR'" (PDR-1 to PDR-7, L5-L12); D and E, PDC
+  # and PDI (L13-L14); I, RN, "The RN zone is a Planned Development
+  # Residential zone" (L18-L19; 4.127(.01), 4/4.127.txt#L3); J, TC, "The TC
+  # zone is a Planned Development zone" (L20-L21). The city's Zoning layer
+  # maps PDR1-PDR6 (no PDR-7), PDC, PDI, PDI-RSIA, RN, TC (layer note above).
+  # PDC, PDI, PDI-RSIA and TC refuse the pod, so the hold is set in PDR1 to
+  # PDR6 and RN. V is held too, a judgement on the cautious side: 4.110 does
+  # not call V a Planned Development zone, but 4.125(.22) treats the Village
+  # zone's approved SAPs, PDPs and FDPs as "approved plans" that become
+  # non-conforming "in the same manner as other planned developments"
+  # (4/4.125.txt#L1020); V is held already by its pattern book, so nothing
+  # moves there. Answered: R ("Developments in the 'R' zone are not intended
+  # to be Planned Developments", 4/4.122.txt#L3) and OTR (the same words,
+  # 4/4.123.txt#L3).
   row_to_centerline_class_by:
     value: wilsonville
     cite: "Wilsonville 4.177(.02)B, the City Engineer determines right-of-way widths using the ranges provided in Chapter 3 of the Transportation System Plan, and C.1, dedication in accordance with the TSP before a building permit; TSP Chapter 3, the roadway classifications throughout the city are shown in Figure 3-2 (the city's Transportation Service layer, Functional_Class, kept to the city's own streets: street_row_wilsonville)"
@@ -2085,6 +2100,14 @@ defaults:
   # the drawing is a raster scan with no text layer at all, where P100 at
   # least published its stall size in a title block. Nothing was read off it.
   #
+  # SUPERSEDED 2026-12-05 (Steph, "Every lot", rulings.yaml
+  # 2026-12-05-wilsonville-driveway-rules-every-lot): the route argument in
+  # the next three paragraphs is overturned. 4.177(.01) sends all development
+  # to the Public Works Standards (4.planning.txt#L15734-L15735) and PWS
+  # 201.1.04(b) sends all road access to 201.2.23 (pws.txt#L2381-L2383), so
+  # (l)'s widths are held below (driveway_min_width_*) and (e) and (g) in
+  # flats/config/driveway_spacing.yaml, on every lot. Kept as written:
+  #
   # THE MANUAL DOES HOLD TWO NUMBERS THE CODE DOES NOT, and neither is
   # encoded, because of the route rather than the reading. 201.2.23(l):
   # "Access driveways shall have a minimum width of 12 feet for one-way
@@ -2132,6 +2155,30 @@ defaults:
   # fronting only local streets may have either two approaches totalling 32
   # feet on one frontage or one 16-foot approach per frontage. Street class,
   # alley presence and frontage count are three site facts nothing measures.
+  # DRIVEWAY WIDTH (Steph 2026-12-05, every lot). PWS 201.2.23(l): "Access
+  # driveways shall have a minimum width of 12 feet for one-way traffic and
+  # 20 feet for two way traffic" (pws.201.2.23.txt#L84). The pod's court is
+  # reached by one drive, two-way unless a loop is drawn, so the 20 raises
+  # the drawn lane (flats.score.paper.drive_width). (j)'s case-by-case
+  # maximum is discretion and not held; 4.113(.14)D.4's 32 ft approach total
+  # below still caps it. E.5.b's 12 ft parking and maneuvering cap on a
+  # townhouse lot (parking_maneuvering_max_width_ft) is a condition of the
+  # front-access option (4/4.113.txt#L404-L412), not of the pod's rear court
+  # (flats.score.paper.drive_width docstring), so it does not meet this 20.
+  driveway_min_width_two_way_ft:
+    value: 20
+    cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 20 feet for two way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L84-L85"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
+  driveway_min_width_one_way_ft:
+    value: 12
+    cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 12 feet for one-way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L84-L85"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
   driveway_approach_max_width_ft:
     value: 32
     cite: Wilsonville Development Code 4.113(.14)D.4, total width of all driveway approaches per frontage
@@ -2819,6 +2866,17 @@ zones:
       against 25), so OTR stays RED. quadfit confidence:
       needs_verification.'
   PDR1:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3005,6 +3063,17 @@ zones:
     notes: 'quadfit confidence: verified | PDR-1 base min lot 20,000sf (>10,000 -> 20/10/20 setbacks).
       Depth 100ft, height 35ft. Permits duplex/triplex/quadplex outright.'
   PDR2:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3179,6 +3248,17 @@ zones:
     notes: 'quadfit confidence: verified | Base min lot 7,000sf. Depth 70ft, height 35ft. Coverage curve
       45/40/25 as lot grows. 2-story: side 7/rear 20.'
   PDR3:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3364,6 +3444,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (note B, PDR-3..7; base lot min 4,500).
       Depth 60ft, height 35ft. 2-story: side 7/rear 20. 24 ft frontage on a cul-de-sac.'
   PDR4:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3548,6 +3639,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 3,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR5:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3721,6 +3823,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 2,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR6:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3894,6 +4007,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (no base lot minimum). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   RN:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -4140,6 +4264,18 @@ zones:
       when East/South lots appear in the fabric (Table 8B, and (.06)F lets any single-family lot
       there be built as middle housing) or if the city declares West''s initial development done.'
   V:
+    # Held as a planned-development zone by 4.125(.22) (a judgement, layer
+    # note in defaults): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.125.txt#L1020"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining

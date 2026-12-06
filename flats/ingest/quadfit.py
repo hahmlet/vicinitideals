@@ -10466,6 +10466,34 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     return reach, hidden
 
 
+def front_max_classes(s: Screened) -> tuple[str, ...] | None:
+    """How the city's transit map reads each of the streets
+    :func:`front_max_streets` measures (``transit``, ``clear``, ``maybe``;
+    :func:`flats.geom.pdx_transit.front_max_classes`), where the zone holds
+    its maximum front setback only on a transit street
+    (``transit_or_district``) and asks a porch only beside one
+    (``front_porch_streets: transit``, Sandy SDC 17.82.10 with 17.82.20 C;
+    :attr:`LotFacts.front_max_classes`). None elsewhere, off the map, or with
+    nothing to measure: the porch is then held, never passed."""
+    from flats.geom import pdx_transit
+    from flats.score.screen import FRONT_PORCH_TRANSIT, TRANSIT_OR_DISTRICT
+
+    if s.rules.get("setback_front_max_streets") != TRANSIT_OR_DISTRICT:
+        return None
+    if s.rules.get("front_porch_streets") != FRONT_PORCH_TRANSIT:
+        return None
+    maps = pdx_transit.front_max_map(getattr(s.lot, "jurisdiction", None))
+    edges = _front_max_edges(s)
+    if maps is None or edges is None:
+        return None
+    tm, _districts = maps
+    if s.envelope is not None and s.envelope.source == "flats":
+        edges = dedicated(edges, s.rules, s.lot.zone)
+    return pdx_transit.front_max_classes(
+        tm, getattr(s.lot, "lot_geom", None), _front_max_chains(edges)
+    )
+
+
 #: Two streets of a lot this nearly parallel, and at least this far apart, are
 #: the two ends of a through lot and not a corner (:func:`front_max_highest`).
 FRONT_MAX_THROUGH_DEG = 30.0
@@ -10542,6 +10570,7 @@ def _front_max_screened(s: Screened, *, policy: SlackPolicy, relief: ReliefPolic
         front_max_reach=reach,
         front_max_reach_hidden=hidden,
         front_max_highest=front_max_highest(s),
+        front_max_classes=front_max_classes(s),
     )
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
     shadow = _if_signed(
