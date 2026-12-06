@@ -6297,6 +6297,7 @@
     - flats/geom/pdx_plan_parking.py
     - flats/ingest/quadfit.py
     - flats/config/areas/or/multnomah/portland/max-lines.geojson
+  superseded_by: 2026-12-05-gateway-side-drive-is-between
 - id: 2026-12-05-ni-building-line-red-coordinator-call
   kind: ruling
   date: 2026-12-05
@@ -6553,3 +6554,441 @@
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
     - flats/ingest/quadfit.py
+
+# ---------------------------------------------------------------------------
+# Steph rulings 2026-12-05 (FOLLOWUPS 245 batch, question tool)
+# ---------------------------------------------------------------------------
+
+- id: 2026-12-05-planted-strip-designed-in-unincorporated
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    The code asks a planted strip beside the neighbour's line for every
+    parking area, houses included, but a single house almost never has a
+    parking area, so in practice only the fourplex meets it. Does the state's
+    same-parking-rules-as-a-house rule (OAR 660-046-0220(2)(e)(E)) cancel the
+    strip?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "Can we not design in the strip so that in
+    those areas, we have a stripped parking lot?" The strip is not cancelled
+    and is not left as a closer look: the plan draws the planted strip into
+    its parking layout. Where the court, lane and strip fit, the lot passes on
+    this rule; where the strip stops the plan fitting, the rule fails.
+  effect: >-
+    Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
+    185ff59fd) in these places: the fit draws the strip at the code's printed
+    width along the neighbour's line beside the court and lane. To be built by
+    lane rulings-1205-strip on flats/rel17; until built the hold stays YELLOW.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-planted-strip-designed-in-hillsboro
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    The code asks a planted strip beside the neighbour's line for every
+    parking area, houses included, but a single house almost never has a
+    parking area, so in practice only the fourplex meets it. Does the state's
+    same-parking-rules-as-a-house rule (OAR 660-046-0220(2)(e)(E)) cancel the
+    strip?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "Can we not design in the strip so that in
+    those areas, we have a stripped parking lot?" The strip is not cancelled
+    and is not left as a closer look: the plan draws the planted strip into
+    its parking layout. Where the court, lane and strip fit, the lot passes on
+    this rule; where the strip stops the plan fitting, the rule fails.
+  effect: >-
+    Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
+    185ff59fd) in these places: the fit draws the strip at the code's printed
+    width along the neighbour's line beside the court and lane. To be built by
+    lane rulings-1205-strip on flats/rel17; until built the hold stays YELLOW.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-planted-strip-designed-in-tualatin
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: tualatin
+  question: >-
+    The code asks a planted strip beside the neighbour's line for every
+    parking area, houses included, but a single house almost never has a
+    parking area, so in practice only the fourplex meets it. Does the state's
+    same-parking-rules-as-a-house rule (OAR 660-046-0220(2)(e)(E)) cancel the
+    strip?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "Can we not design in the strip so that in
+    those areas, we have a stripped parking lot?" The strip is not cancelled
+    and is not left as a closer look: the plan draws the planted strip into
+    its parking layout. Where the court, lane and strip fit, the lot passes on
+    this rule; where the strip stops the plan fitting, the rule fails.
+  effect: >-
+    Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
+    185ff59fd) in these places: the fit draws the strip at the code's printed
+    width along the neighbour's line beside the court and lane. To be built by
+    lane rulings-1205-strip on flats/rel17; until built the hold stays YELLOW.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-planted-strip-designed-in-gladstone
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    The code asks a planted strip beside the neighbour's line for every
+    parking area, houses included, but a single house almost never has a
+    parking area, so in practice only the fourplex meets it. Does the state's
+    same-parking-rules-as-a-house rule (OAR 660-046-0220(2)(e)(E)) cancel the
+    strip?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "Can we not design in the strip so that in
+    those areas, we have a stripped parking lot?" The strip is not cancelled
+    and is not left as a closer look: the plan draws the planted strip into
+    its parking layout. Where the court, lane and strip fit, the lot passes on
+    this rule; where the strip stops the plan fitting, the rule fails.
+  effect: >-
+    Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
+    185ff59fd) in these places: the fit draws the strip at the code's printed
+    width along the neighbour's line beside the court and lane. To be built by
+    lane rulings-1205-strip on flats/rel17; until built the hold stays YELLOW.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-fire-dead-end-held
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Where a street dead-ends longer than the fire code's dead-end length, may
+    the screen treat a fire truck as able to drive it anyway, or keep the lot
+    held for a fire marshal?
+  ruling: >-
+    Steph 2026-12-05 chose "Keep held (yellow)": the fire marshal decides.
+  effect: >-
+    Confirms the built FIRE-DEAD-END hold (about 801 lots YELLOW). No change.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-west-linn-access-strip-close-calls
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: west-linn
+  question: >-
+    West Linn measures lot area without any strip that carries a neighbour's
+    access across the lot, and no map of those strips is held. Hold West Linn
+    lots in case one crosses?
+  ruling: >-
+    Steph 2026-12-05 asked "how does this impact us? lot density
+    measurements?"; told it is lot area (minimum lot size, homes per acre,
+    coverage and floor area), chose "Hold only close calls".
+  effect: >-
+    A West Linn lot that passes an area-based limit only by a thin margin is
+    held YELLOW (unseen access strip); a lot with plenty of room is not held.
+    The margin is set and cited by lane rulings-1205-shapes; until built
+    nothing is held (as before).
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-gateway-side-drive-is-between
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Gateway bars vehicle areas between a primary structure and any street (PCC
+    33.526.340.C.1). Is a drive running past the side of the building to
+    parking behind it between the building and the street?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "Yes, it counts". Overrules the between half
+    of 2026-12-05-gateway-lane-between-coordinator-call; its light-rail half
+    (250 ft from the MAX centreline, nearer YELLOW never RED) stands.
+  effect: >-
+    In the Gateway plan district a lane or drive from a street to parking
+    behind the building is a vehicle area between the building and that
+    street; the 20 run-142 Gateway greens resting on the other reading lose
+    GREEN. Scoped to Gateway; East Corridor and Hollywood wording is for the
+    encoding lane to read and report. To be built by lane rulings-1205-simple.
+    Built by lane rulings-1205-a: a court, lane or drive nearer a street
+    than the building's far face (past the 3 ft sliver) is between; on a lot
+    with one street frontage, no alley and no private road the lot is RED
+    (PDX_PLAN_VEHICLE_AREA: every placement is barred, C.1.a-b need two or
+    more frontages, C.1.c serves parking inside the building); elsewhere the
+    miss stays MEASURE-PDX-PLAN-PARKING (YELLOW). East Corridor and
+    Hollywood: the same as Gateway, 2026-12-06-east-corridor-hollywood-same-as-gateway.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+
+- id: 2026-12-05-private-road-right-assumed
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    A lot reached only by a private road crossing a neighbour's land or the
+    lot itself (most addressed on that road, some mapped paved): assume the
+    right to use it exists and leave it to the title report?
+  ruling: >-
+    Steph 2026-12-05 chose "Assume the right exists", as lots are taken as
+    legal (2026-10-21 lots-are-legal).
+  effect: >-
+    The about 190 ACCESS-STREET-UNCONFIRMED lots of lane access-street-400
+    whose only holder is the right of use are not held for it; the right is
+    assumed and noted for the title report. Pavement is never assumed. To be
+    built by lane rulings-1205-simple. Built by lane rulings-1205-a: where the
+    only way in is a doubtful private road or drive (the lot's own, a
+    neighbour's, or past another lot) and the city counts private drives as
+    streets, the hold is released and the lot carries the note
+    ACCESS-ROAD-RIGHT-ASSUMED (severity 1, never holds a green). Where the
+    city does not count private drives as streets (Canby, Tualatin, Gresham,
+    Cornelius) or says nothing (Fairview) the hold stays.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-05-odd-shapes-screen-decides
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    About 1,400 odd-shaped lots (L-shaped, notched, flag poles) are held
+    because which lines are back and which are sides is unclear. Should the
+    screen decide back versus side itself?
+  ruling: >-
+    Steph 2026-12-05 chose "Screen decides".
+  effect: >-
+    The lot reader labels back and side lines itself on these lots (rule set
+    and proof by lane rulings-1205-shapes, extending holds-outlines 222b3c29a)
+    instead of holding them for a person; where the code's own definition of a
+    rear or side lot line settles it, that definition governs.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-milwaukie-townhouse-porch-red
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: milwaukie
+  question: >-
+    Townhouses must have a covered porch at least 5 ft deep (Milwaukie also
+    allows front steps rising 3-8 ft) between the street and each front door.
+    The pod has neither. RED as Oregon City (11-28) and Tigard (11-30)?
+  ruling: >-
+    Steph 2026-12-05 chose "Yes, red (Recommended)", same as Oregon City and
+    Tigard.
+  effect: >-
+    The four-townhouse plan fails this rule (RED) in this city. To be built by
+    lane rulings-1205-simple.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-sandy-townhouse-porch-red
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: sandy
+  question: >-
+    Townhouses must have a covered porch at least 5 ft deep (Milwaukie also
+    allows front steps rising 3-8 ft) between the street and each front door.
+    The pod has neither. RED as Oregon City (11-28) and Tigard (11-30)?
+  ruling: >-
+    Steph 2026-12-05 chose "Yes, red (Recommended)", same as Oregon City and
+    Tigard.
+  effect: >-
+    The four-townhouse plan fails this rule (RED) in this city. To be built by
+    lane rulings-1205-simple.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-wilsonville-pd-only-held
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Inside an existing planned development density is capped by that plan's
+    approved density, and no PD boundaries or densities are held. The
+    four-townhouse plan was held YELLOW in every Wilsonville zone. Hold only
+    the planned-development zones?
+  ruling: >-
+    Steph 2026-12-05 chose "Only PD zones held".
+  effect: >-
+    The hold (clack-gaps-1204 e8724bbd2) applies only in Wilsonville's
+    planned-development zones; other zones are answered. To be built by lane
+    rulings-1205-simple.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-washco-parking-lot-definition
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    The county excuses a fourplex from its street-connectivity rule (CDC 408)
+    but the same rule covers construction of new parking lots. Is the pod's
+    four-car court a parking lot?
+  ruling: >-
+    Steph 2026-12-05, verbatim: "check their rules of what a "parking lot" is.
+    If we have to build a street connection, the lots won't work anyways".
+  effect: >-
+    The code's own definition of parking lot decides. If the court is a
+    parking lot under it, the street connection is owed and the lot fails
+    (RED, not YELLOW); if not, the 257
+    FACT-WASHINGTON-LOCAL-STREET-CONNECTIVITY holds release. To be read and
+    built by lane rulings-1205-simple. Read by lane rulings-1205-a: the CDC
+    defines no "parking lot" (CDC 106 has none; 106-1.3 sends undefined
+    words to Webster's Third), and its own uses make the court one: 413-3
+    "All off-street parking lots" sizes it, 413-4.10 "All parking lots shall
+    be landscaped", and the county calls a drive serving "four or less
+    residential units" a "parking lot driveway"
+    (or/washington/_unincorporated/cdc.390.north-bethany.txt#L3560-L3567). CDC 408-2.1 C
+    excepts only B(4)-(5), not Middle Housing (B(7)), from the parking-lot
+    clause (cdc.408.neighborhood-circulation.txt#L63-L66), and 408-6.2 owes on-site streets
+    (#L342-L344). So a lot inside the connectivity lands is RED
+    (parking_lot_street); a lot the lands' line cuts stays held.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/score/court_ban.py
+    - flats/score/screen.py
+    - flats/score/relief.py
+    - flats/rules/fields.py
+- id: 2026-12-05-east-corridor-side-court-between-coordinator-call
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor bars "parking and loading areas" "between a primary
+    structure and any street" (PCC 33.521.290.C.1, 33.521.txt#L303-L304), the
+    same words Steph read for Gateway. Is a court beside the building, or a
+    lane past its side, between there too?
+  ruling: >-
+    COORDINATOR CALL by analogy to 2026-12-05-gateway-side-drive-is-between,
+    toward caution; not Steph's words. A court beside the building, nearer a
+    street than the building's far face, is between. A lane is a driveway
+    (33.910 Parking Area excludes driveways) and C.3.b allows a driveway
+    between a building and a street where it is a straight line connection
+    no more than 20 ft longer or 120 percent of the straight distance from
+    the property line to the parking, whichever is less
+    (33.521.txt#L332-L336); a lane past the side not read so is between.
+  effect: >-
+    Such an East Corridor lot is held MEASURE-PDX-PLAN-PARKING (YELLOW, never
+    RED; a GREEN goes YELLOW). A straight side lane to a court behind stays
+    clear.
+  source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+  superseded_by: 2026-12-06-east-corridor-hollywood-same-as-gateway
+- id: 2026-12-05-hollywood-side-between-coordinator-call
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Hollywood says "Vehicle areas are prohibited between the building and
+    Sandy Boulevard. Vehicle areas are not allowed between the building and
+    other transit street frontages" (PCC 33.536.300.C, 33.536.txt#L462-L466),
+    Gateway's words. Is a vehicle area beside the building between there too?
+  ruling: >-
+    COORDINATOR CALL by analogy to 2026-12-05-gateway-side-drive-is-between,
+    toward caution; not Steph's words. On a Sandy Boulevard site a court,
+    lane or drive nearer a street than the building's far face is between.
+  effect: >-
+    Such a lot is held MEASURE-PDX-PLAN-RULE (YELLOW, never RED; a GREEN goes
+    YELLOW).
+  source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
+  encoded_in:
+    - flats/geom/pdx_plan_rules.py
+  superseded_by: 2026-12-06-east-corridor-hollywood-same-as-gateway
+- id: 2026-12-06-east-corridor-hollywood-same-as-gateway
+  kind: ruling
+  date: 2026-12-06
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor (PCC 33.521.290.C.1, 33.521.txt#L303-L304) and Hollywood
+    (33.536.300.C, "Vehicle areas are prohibited between the building and
+    Sandy Boulevard", 33.536.txt#L462-L466) use Gateway's words. Held
+    YELLOW by coordinator call; should they be RED like Gateway?
+  ruling: >-
+    Steph 2026-12-06 chose "Same as Gateway (red)".
+  effect: >-
+    Read exactly as Gateway (2026-12-05-gateway-side-drive-is-between): a
+    court, lane or drive nearer a street than the building's far face is
+    between. On a lot with one street frontage, no alley and no private
+    road the lot is RED (PDX_PLAN_VEHICLE_AREA); with a second street, an
+    alley or a private road the miss is the YELLOW hold
+    (MEASURE-PDX-PLAN-PARKING in East Corridor, MEASURE-PDX-PLAN-RULE in
+    Hollywood). East Corridor's own C.3.b straight driveway
+    (33.521.txt#L332-L336) still clears a straight lane to a court behind.
+    Hollywood fails only on a Sandy Boulevard site whose one frontage is
+    read on Sandy (a line that only may be on it is held).
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/geom/pdx_plan_rules.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-06-private-road-green-without-paving
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    A lot released by 2026-12-05-private-road-right-assumed has no record of
+    whether the private road is paved. GREEN anyway, or hold it?
+  ruling: >-
+    Steph 2026-12-06 chose "Green anyway".
+  effect: >-
+    The released lot may be GREEN with no paving record; paving is left to
+    the title report and the site visit, noted on the lot by
+    ACCESS-ROAD-RIGHT-ASSUMED (severity 1). Pavement is still never assumed
+    or read.
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-05-private-drive-is-a-corner
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    When a private driveway or private road meets the street next to a lot,
+    does it count as a street corner for the city's
+    driveway-distance-from-a-corner rule?
+  ruling: >-
+    Steph 2026-12-05 chose "Yes, counts as corner".
+  effect: >-
+    Confirms what lane driveway-unread-2 aa2a5bbff built (about 740 Portland
+    readings). No change.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-05-wilsonville-driveway-rules-every-lot
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Do Wilsonville's driveway rules (distance from a corner, driveway width)
+    apply to every lot, or only to lots on new streets?
+  ruling: >-
+    Steph 2026-12-05 chose "Every lot". Overturns the September reading (new
+    streets only).
+  effect: >-
+    Wilsonville's driveway spacing and width rules apply on every lot; some
+    greens go YELLOW or RED. To be built by lane rulings-1205-simple.
+  source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)

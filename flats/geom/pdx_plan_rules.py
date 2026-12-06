@@ -871,9 +871,23 @@ def misses(
             named_streets(HOLLYWOOD), street_lines, other_lines, parts, "an Enhanced Pedestrian Street"
         )
         if any(line_on(ln, sandy_blvd()) != OFF for ln in street_lines):
+            from flats.geom.pdx_plan_parking import beside_between
+
             for name, part in parts:
-                if part is not None and not part.is_empty and court_between(building, part, street_lines):
+                if part is None or part.is_empty:
+                    continue
+                if court_between(building, part, street_lines):
                     out.append(f"the {name} stands between the building and a street on a Sandy Boulevard site")
+                elif beside_between(building, part, street_lines):
+                    # 33.536.300.C (33.536.txt#L462-L466) uses Gateway's words,
+                    # "Vehicle areas ... between the building and" the street:
+                    # read as Gateway (Steph 2026-12-06, "Same as Gateway
+                    # (red)", 2026-12-06-east-corridor-hollywood-same-as-gateway).
+                    # A hold here; :func:`barred` makes the fail.
+                    out.append(
+                        f"the {name} stands beside the building between it and a street on a Sandy "
+                        "Boulevard site (2026-12-06-east-corridor-hollywood-same-as-gateway)"
+                    )
     elif district == SANDY:
         reads = [(ln, line_on(ln, sandy_blvd())) for ln in street_lines]
         if any(c == MAYBE for _, c in reads):
@@ -898,6 +912,40 @@ def misses(
         out += powell_misses(lot_geom, building, parts, street_lines, r_lines)
     elif district == KENTON:
         out += kenton_misses(parts, street_lines)
+    return out
+
+
+def barred(
+    district: str,
+    building: Any,
+    parts: Iterable[tuple[str, Any]],
+    street_lines: Sequence[tuple[float, float, float, float]],
+    other_lines: Sequence[tuple[float, float, float, float]] = (),
+) -> list[str]:
+    """What makes a Hollywood plan fail outright under 33.536.300.C read as
+    Gateway (Steph 2026-12-06, rulings.yaml
+    ``2026-12-06-east-corridor-hollywood-same-as-gateway``): "Vehicle areas
+    are prohibited between the building and Sandy Boulevard"
+    (``33.536.txt#L462-L466``). On a lot whose street lines are one
+    frontage, read on Sandy Boulevard (not a line that only may be), with no
+    alley or private road (``other_lines``), every placement parks the car in
+    front of the building or brings it in past its side, so a vehicle area
+    between (:func:`flats.fit.draw.court_between` or
+    :func:`flats.geom.pdx_plan_parking.beside_between`) fails. The section
+    grants no exception. Empty for every other district or lot."""
+    from flats.fit.draw import court_between
+    from flats.geom.pdx_plan_parking import beside_between, one_frontage
+
+    if district != HOLLYWOOD or other_lines or not one_frontage(street_lines):
+        return []
+    if not all(line_on(ln, sandy_blvd()) == ON for ln in street_lines):
+        return []
+    out: list[str] = []
+    for name, part in parts:
+        if part is None or part.is_empty:
+            continue
+        if court_between(building, part, street_lines) or beside_between(building, part, street_lines):
+            out.append(f"the {name} stands between the building and Sandy Boulevard, the lot's only street")
     return out
 
 
@@ -1076,6 +1124,7 @@ def far_misses(lot_geom: Any, floor_area_sqft: float | None) -> list[str]:
 
 
 __all__ = [
+    "barred",
     "FACT",
     "HELD",
     "NAMES",

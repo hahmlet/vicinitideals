@@ -177,6 +177,7 @@ _LABELS: dict[str, str] = {
     "parking_side_prohibited": "parking banned beside the building",
     "parking_required_yard_prohibited": "parking banned in required yards",
     "parking_court_prohibited": "parking court allowed only through a PUD",
+    "parking_lot_street_required": "a new parking lot owes an on-site street connection",
     "parking_covered_required": "covered parking required",
     "solar_shade_limit": "height capped by shade on the lot to the north",
     "alley_improved_required": "alley access only from an improved alley",
@@ -1918,6 +1919,27 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_lot_street_required",
+        "bool",
+        "True where building the pod's court, a \"parking lot\" in the "
+        "code's own words, brings review standards that require on-site "
+        "streets the lot cannot carry. Washington County CDC 408-2.1 C "
+        "applies 408-4 to 408-9 \"To construction of new parking lots\" "
+        "excepting only the uses of 408-2.1 B(4) and (5), not Middle "
+        "Housing, and on a community plan's Local Street Connectivity "
+        "Lands 408-6.2 says \"on-site streets shall be provided\". The "
+        "CDC defines no \"parking lot\" (106), and uses the words for "
+        "every off-street parking area of stalls and aisles (413-3), "
+        "including one serving four or fewer homes (390, 431). Steph "
+        "2026-12-05: \"If we have to build a street connection, the lots "
+        "won't work anyways\" (rulings.yaml "
+        "`2026-12-05-washco-parking-lot-definition`). The check is "
+        "`parking_lot_street` and no adjustment or variance carries it. A "
+        "design that parks nothing on the lot is untouched. Absent means "
+        "no such standard reaches the court.",
+        None,
+    ),
+    FieldDef(
         "parking_required_yard_prohibited",
         "bool",
         "True where the code keeps required parking out of every REQUIRED "
@@ -3061,6 +3083,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # district's PUD-only court is a sentence a code prints, not a row
         # every zone owes (flats/score/court_ban.py).
         "parking_court_prohibited",
+        # Washington County's 408-2.1 C on a parking lot (Steph 2026-12-05).
+        "parking_lot_street_required",
         "parking_rear_yard_max_pct",
         "min_frontage_one_street",
         "min_frontage_line",

@@ -328,6 +328,7 @@ from flats.score.screen import (
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
     DRIVEWAY_LOT_LINE,
+    PDX_PLAN_VEHICLE_AREA,
     EDGE_SAG_READ,
     CLOSER_LOOK_SPLIT_ZONE,
     CLOSER_LOOK_DISTRICT_EDGE,
@@ -2925,6 +2926,40 @@ def drive_reading(
     return None, None
 
 
+def road_right_assumed(
+    row: Mapping[str, Any], layers: Mapping[str, Layer] | None, key: str | None
+) -> bool:
+    """Whether a lot left with no street but a private road s4 doubts is
+    read on that road with the right to use it assumed (Steph 2026-12-05,
+    rulings.yaml ``2026-12-05-private-road-right-assumed``: "Assume the
+    right exists", as lots are taken as legal).
+
+    The road is a mapped private road (RLIS 1700/1800) that runs over a
+    neighbour's land or across the lot itself (``drive_off_lot`` /
+    ``drive_on_lot``, :data:`DOUBTFUL_STREET_KINDS`), and without it s4
+    found no street (the caller's case). With the right assumed the road
+    stands to the lot as a road it abuts does, so the city's own
+    ``private_drives`` setting decides, as it does for every such road
+    (:func:`drive_reading`): where the code counts a private road as a
+    street (``street: true``, with or without ``access_choice`` -- the road
+    is then the only way in, and so the front) the line is the lot's street
+    and the lot is screened on s4's reading; where the code says a street is
+    a public way (``street: false``) or says nothing, there is no reading
+    to screen and the lot stays STREET_UNCONFIRMED. ``key`` must be
+    ``doubtful``: a lot whose lines also include a private road the code
+    does not count (``drives``) keeps the hold. The road's surface is never
+    read here, and never assumed paved: nothing in the release rests on it.
+    """
+    if key != "doubtful" or layers is None:
+        return False
+    kinds = _street_kinds(row) or []
+    if not any(k in DOUBTFUL_STREET_KINDS for k in kinds):
+        return False
+    home = _home_layer(row, layers)
+    ruling = home.private_drives if home is not None else None
+    return ruling is not None and bool(ruling.street)
+
+
 #: s4's ``street_kind_json`` values for a street edge whose way gives a lot
 #: no frontage, driveway or fire standing (``s4_edges.LIMITED_KINDS``):
 #: ``connector`` -- a slip road of the ordinary street grid (RLIS
@@ -3199,6 +3234,7 @@ def lot_from_row(
     key, how = drive_reading(row, layers)
     second: QuadfitLot | None = None
     unconfirmed = False
+    right_assumed = False
     limited, limited_side = limited_reading(row, layers)
     if limited is not None:
         # A street line on a freeway, a ramp or beyond a railroad: the drive
@@ -3228,8 +3264,12 @@ def lot_from_row(
                 second = _with_drive_lines(lot_from_row(alt, layers, corridors), row)
         elif alt is None or alt["tier"] == "D":
             # No second reading to screen, or no street left without the
-            # drive: nobody can say this lot fronts a street.
-            unconfirmed = True
+            # drive: nobody can say this lot fronts a street -- unless the
+            # right to use the road is all that is in doubt (below).
+            if road_right_assumed(row, layers, key):
+                right_assumed = True
+            else:
+                unconfirmed = True
         else:
             second = _with_drive_lines(lot_from_row(alt, layers, corridors), row)
             if key == "drives":
@@ -3333,6 +3373,9 @@ def lot_from_row(
         # A street line only a drive makes, with no reading of the lot
         # without it to screen, or none with a street left (FOLLOWUPS 4).
         street_unconfirmed=unconfirmed,
+        # The private road is the only street, its right of use assumed
+        # (Steph 2026-12-05): a note for the title report.
+        road_right_assumed=right_assumed,
         transit_ft=transit_from_row(row),
         # What a city's net area may take off the lot (option A, Steph
         # 2026-10-02): an existing lot dedicates nothing, so only what s5o
@@ -6676,6 +6719,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
 
     plan = s.drawing
     building = None
+    barred: list[str] = []
     if plan and plan.get("fits"):
         ring = plan.get("building")
         if ring and len(ring) >= 4:
@@ -6705,6 +6749,15 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley and line not in lines:
                     lines.append(line)
         if district in pdx_plan_parking.NAMES:
+            alley = any(
+                e.alley
+                for edges in (s.lot.edges, getattr(s, "street_edges", None))
+                if edges is not None
+                for e in edges.edges
+            )
+            barred = pdx_plan_parking.barred(
+                district, building, parts, tuple(lines), alley=alley, private_road=bool(lot.access)
+            )
             lines.extend(a for a in lot.access if a not in lines)
             on = pdx_plan_parking.misses(district, lot.lot_geom, building, parts, tuple(lines))
         else:
@@ -6717,6 +6770,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                     if e.alley and line not in other:
                         other.append(line)
             other.extend(a for a in lot.access if a not in other and a not in lines)
+            barred = pdx_plan_rules.barred(district, building, parts, tuple(lines), tuple(other))
             floor = float(s.design.ground_sqft) * float(s.design.stories)
             on = pdx_plan_rules.misses(
                 district,
@@ -6731,6 +6785,39 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 drawing=plan,
                 r_lines=_r_lines(lot),
             )
+    if barred:
+        if district in pdx_plan_parking.NAMES:
+            name_of, quote_of = pdx_plan_parking.NAMES[district], pdx_plan_parking.QUOTES[district]
+        else:
+            name_of = pdx_plan_rules.NAMES.get(district, district)
+            quote_of = pdx_plan_rules.QUOTES.get(district, "")
+        ruled = (
+            pdx_plan_parking.STEPH_RULING
+            if district == pdx_plan_parking.GATEWAY
+            else pdx_plan_parking.SAME_AS_GATEWAY
+        )
+        if district == pdx_plan_parking.EAST_CORRIDOR:
+            quote_of += "; a straight driveway as C.3.b grants is not counted (33.521.txt#L332-L336)"
+        bind = flag_plan.Bind(
+            PDX_PLAN_VEHICLE_AREA,
+            float(len(barred)),
+            0.0,
+            -float(len(barred)),
+            source=(
+                f"{name_of}: vehicle areas are not allowed between the building and the street "
+                f"({quote_of}), a drive or lane past the building's side read as between (Steph, rulings.yaml "
+                f"{ruled}); one street frontage, no alley, no private road, so every placement is barred: "
+                f"{'; '.join(dict.fromkeys(barred))}"
+            ),
+        )
+
+        def red(x: Screening) -> Screening:
+            if any(b.check == PDX_PLAN_VEHICLE_AREA for b in x.binds):
+                return x
+            reasons = x.reasons if PDX_PLAN_VEHICLE_AREA in x.reasons else (*x.reasons, PDX_PLAN_VEHICLE_AREA)
+            return dataclasses.replace(x, triage=Triage.red, binds=(*x.binds, bind), reasons=reasons)
+
+        s = dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
     if not on:
         return s
     if district in pdx_plan_parking.NAMES:
