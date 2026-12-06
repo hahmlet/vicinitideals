@@ -2161,9 +2161,10 @@ defaults:
   # reached by one drive, two-way unless a loop is drawn, so the 20 raises
   # the drawn lane (flats.score.paper.drive_width). (j)'s case-by-case
   # maximum is discretion and not held; 4.113(.14)D.4's 32 ft approach total
-  # below still caps it. On four unit lots E.5.b caps the parking and
-  # maneuvering area at 12 ft (parking_maneuvering_max_width_ft): the two
-  # may not both be met there.
+  # below still caps it. E.5.b's 12 ft parking and maneuvering cap on a
+  # townhouse lot (parking_maneuvering_max_width_ft) is a condition of the
+  # front-access option (4/4.113.txt#L404-L412), not of the pod's rear court
+  # (flats.score.paper.drive_width docstring), so it does not meet this 20.
   driveway_min_width_two_way_ft:
     value: 20
     cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 20 feet for two way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)
