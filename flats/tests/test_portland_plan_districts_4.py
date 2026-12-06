@@ -134,7 +134,6 @@ def test_the_figures_are_drawn_read_and_unquoted(portland, zone: str) -> None:
     assert floor.prov.quote in (
         "or/multnomah/portland/33.526.txt#L179-L180",
         "or/multnomah/portland/33.521.txt#L126-L127",
-        "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",  # the same sentence, cut 2026-12-06
     )
     by_fact = {var.when: var for var in floor.variants}
     # Northwest's text-printed 1.5 rides CM2 and CM3 too (pdx-plan-measures-2).
