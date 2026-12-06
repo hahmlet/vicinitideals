@@ -7008,6 +7008,47 @@
   source: coordinator 2026-12-06 (lane regular-width-faults)
   encoded_in: [Lot Analysis/quadfit/lotdims.py]
 
+- id: 2026-12-06-jogged-front-one-line
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    Where a lot's line along one street steps (two pieces of the same street, joined by a
+    short step), the pieces were read as separate street runs, and since
+    2026-12-06-regular-lot-width-faults a piece too short to be a front leaves the lot
+    unmeasured (15 live GREENs went YELLOW). Is a stepped street line one front lot line?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, on regular lots, when the
+    step is no longer than 10 ft. Every held definition names the front lot line per street:
+    "A lot line, or segment of a lot line, that abuts a street" (Portland
+    33.910.definitions.txt#L767-768; Happy Valley 16.12#L900), "The lot line(s) common to
+    the lot and a street" (West Linn 02#L626), "Interior lots have 1 front lot line; corner lots
+    have 2" (Hillsboro 12.01.500#L350-351), "That portion of a lot on one side of a street"
+    (Multnomah 39.2000 Frontage #L629-631). The edges carry no street name, so "the same
+    street" is read from geometry: both pieces run the same way (within the module's
+    opposite tolerance), each is longer than the step, the step turns off both, the pieces
+    bend less than a curve may sweep, and the line wanders no more than 10 ft in all (a
+    staircase is not joined). The 10 ft bound is where the corpus breaks: single steps
+    between parallel street pieces number about 1,114 at 1-10 ft, then 22 at 11 ft and a
+    thin tail at 20, 25 and 30 ft that are platted notches, not drafting steps. Where the
+    front sits along the step is not stated, so every width or depth read on a stepped
+    front carries the range from the front on either piece's line, widened by the step,
+    and stands only when that whole range falls on one side of the city's minimum;
+    otherwise it is not measured (YELLOW at best). Odd-shaped lots, longer steps and
+    staircases keep today's caution.
+  effect: >-
+    Lot Analysis/quadfit/lotdims.py `_front_runs`, `front_groups`, `orientations`
+    (`Orientation.jog`), `_steady`, `dimensions`. Takes effect at the next s4 run. Rel16
+    s4, regular A/B lots in measured places: 911 have a joined step and 715 readings change.
+    7 of the 15 lots made YELLOW by 2026-12-06-regular-lot-width-faults read measured
+    again and clear their minimums (Portland 1N2E36CC -02500, 1S2E05DC -07400, 1S2E21CC
+    -04300, 1S2E07BA -08500, 1S2E10AB -00100; Oregon City 22E28CA00702, 22E28CB01309);
+    the other 8 are not jogs and stay YELLOW. About 27 lots newly fail a width or depth
+    their real front now shows short (16 already RED), and about 9 lose a pass whose
+    margin lies within the step. Lane jog-front.
+  source: coordinator 2026-12-06 (lane jog-front)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py]
+
 - id: 2026-12-05-milwaukie-townhouse-porch-red
   kind: ruling
   date: 2026-12-05

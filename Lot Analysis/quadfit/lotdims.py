@@ -297,6 +297,7 @@ and 264 of the 291 fail facing *every* street they touch.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from dataclasses import dataclass
 
@@ -418,6 +419,25 @@ _BULB_MAX_RADIUS_FT = 80.0
 #: three chords that merely happen to turn the same way do not.
 _BULB_FIT_TOL_FT = 1.5
 
+#: The longest step in one street's lot line that still leaves one front lot
+#: line (jog-front, coordinator call 2026-12-06-jogged-front-one-line). Every
+#: code in reach names the front lot line per STREET -- "the lot line
+#: abutting a street" on an interior lot, and on a corner lot the shortest
+#: of the lines on its streets: Portland 33.910 and Happy Valley 16.12 take
+#: "a lot line, or segment of a lot line, that abuts a street"; West Linn
+#: 02.030 "the lot line(s) common to the lot and a street"; Hillsboro
+#: 12.01.500 "interior lots have 1 front lot line; corner lots have 2";
+#: Multnomah 39.2000 frontage is the lot "on one side of a street between two
+#: intersecting streets". Two pieces of one street's line joined by a step
+#: are that one line, not a corner lot's two. The cap is where the corpus
+#: stops being steps: of the regular lots in the rel16 s4 with a street run
+#: between two parallel street runs running the same way, 1,114 steps are 1
+#: to 10 ft (the ROW dedication and survey offsets, with a bump at 9-10 ft),
+#: then 22 at 11 ft and a thin tail spiking at plat dimensions (20, 25, 30
+#: ft): a whole lot's frontage notched out, not a step. Under s4's 1.5 ft
+#: simplify tolerance there is no step to see.
+_JOG_MAX_FT = 10.0
+
 _EPS = 1e-6
 
 WIDTH_MEASURES = frozenset({
@@ -456,6 +476,14 @@ class Orientation:
     #: beside its average, Wilsonville's mean beside its building line), and
     #: it is read on the front the first one was judged on.
     extra: tuple[tuple[str, float | None], ...] = ()
+    #: A front stepped in its street line (:func:`_front_runs` ``jogs``): the
+    #: least and the most the width and the depth read with the front lot
+    #: line put on each of its pieces' lines in turn, widened by the step on
+    #: both sides, as ``((w_lo, w_hi) | None, (d_lo, d_hi) | None)``; None
+    #: per axis where any reading failed. :func:`dimensions` keeps a reading
+    #: only where its standard sits outside the range. None on every other
+    #: front.
+    jog: tuple | None = None
 
 
 # --- the frame ---------------------------------------------------------------
@@ -483,8 +511,16 @@ def _offset(b: float, base: float) -> float:
     return ((b - base + 90.0) % 180.0) - 90.0
 
 
-def front_groups(edges) -> list[tuple[float, list]]:
+def front_groups(edges, jogs: bool = True) -> list[tuple[float, list]]:
     """The distinct street-facing runs of this lot's boundary, longest first.
+    (:func:`_front_runs` with the steps it joined left off.)"""
+    return _front_runs(edges, jogs)[0]
+
+
+def _front_runs(edges, jogs: bool = True) -> tuple[list[tuple[float, list]], frozenset]:
+    """The distinct street-facing runs of this lot's boundary, longest first,
+    and the lot lines (``tuple(e[:4])``) that are steps joined into one
+    (``jogs``; empty where none was, or ``jogs`` is False).
 
     Each run is one candidate front lot line. They are found by walking the
     boundary in order and breaking where the street stops or the boundary
@@ -580,13 +616,30 @@ def front_groups(edges) -> list[tuple[float, list]]:
     runs, and that end is its front, not a clip. Where every run on the lot
     would go that way nothing is dropped, because a lot has to have a front
     and a sliver made of clips is a shape for tier C, not for this.
+
+    And a step in one street's line is not a front either (``jogs``,
+    jog-front, coordinator call 2026-12-06-jogged-front-one-line). Two street
+    runs travelling the same way (within :data:`_OPPOSITE_TOL_DEG`), joined
+    by street-facing runs no longer than :data:`_JOG_MAX_FT` all told and
+    each longer than that join, are one street's lot line stepped by a
+    dedication or a survey offset: an 8 ft step between a 70 ft and a 140 ft
+    piece of one Portland street made the step the "narrowest front" and the
+    lot 303 ft wide (regular-width-faults). The pieces and the step become
+    one run, whose bearing is the pieces' alone. The steps along one run may
+    not wander more than the cap from its first piece's line all told (a
+    staircase is a diagonal street, not a step), nor its pieces sweep more
+    than :data:`_CURVE_MAX_SWEEP_DEG`. Odd-shaped lots (``jogs`` False) keep
+    their own guard. :func:`orientations` reads a stepped front on both its
+    pieces' lines and keeps a reading only where the step cannot change it
+    (:func:`dimensions`).
     """
     n = len(edges)
     is_front = [
         bool(len(e) > 4 and e[4] == "F" and _length(e) > _EPS) for e in edges
     ]
     if not any(is_front):
-        return []
+        return [], frozenset()
+    steps: set[int] = set()
     # The last 50 ft of a side lot line: straight on from a lot line that is
     # not street-facing, and turning a corner into one that is.
     tails = [
@@ -643,7 +696,9 @@ def front_groups(edges) -> list[tuple[float, list]]:
         radius = min(_length(ea), _length(eb)) / (2.0 * math.sin(math.radians(turn) / 2.0))
         if radius < _CURVE_MIN_RADIUS_FT:
             return False
-        joined = a + b
+        # A step joined into either run turns twice and says nothing of the
+        # street's sweep (`_join_step`).
+        joined = [i for i in a + b if i not in steps]
         sweep = abs(sum(
             _offset(_bearing(edges[j]), _bearing(edges[i]))
             for i, j in zip(joined, joined[1:])
@@ -758,7 +813,8 @@ def front_groups(edges) -> list[tuple[float, list]]:
         return len(chain) >= 2 and _tight_arc(path, step)
 
     def _mean_bearing(idx: list[int]) -> float:
-        members = [edges[i] for i in idx]
+        # A step joined into the run says nothing of the street's direction.
+        members = [edges[i] for i in idx if i not in steps] or [edges[i] for i in idx]
         total = sum(_length(e) for e in members)
         base = _bearing(members[0])
         return (base + sum(_length(e) * _offset(_bearing(e), base) for e in members) / total) % 180.0
@@ -768,9 +824,98 @@ def front_groups(edges) -> list[tuple[float, list]]:
     # chord's step and reads as an arc twice as wide as the corner really
     # is, so the clips go first; and a run that is short in every piece is
     # long once joined, and only then bounds the corner beside it.
+    def _wander(idx: list[int], marked: set[int]) -> float:
+        """How far the steps in ``idx`` carry its pieces off the first
+        piece's line, end to end of the band they span."""
+        cum = lo = hi = 0.0
+        ref = None
+        for i in idx:
+            e = edges[i]
+            dx, dy = e[2] - e[0], e[3] - e[1]
+            if i in marked:
+                if ref is not None:
+                    cum += ref[0] * dy - ref[1] * dx
+                    lo, hi = min(lo, cum), max(hi, cum)
+                continue
+            ln = math.hypot(dx, dy)
+            if ln > _EPS:
+                ref = (dx / ln, dy / ln)
+        return hi - lo
+
+    def _link(k: int, step: int) -> tuple[list[int], int] | None:
+        """From ``runs[k]`` in direction ``step``: the step runs and the
+        street piece past them (see the docstring), or None."""
+        L = len(runs)
+        chain: list[int] = []
+        j = k
+        while True:
+            j2 = (j + step) % L
+            if j2 == k:
+                return None
+            x, y = (runs[j], runs[j2]) if step > 0 else (runs[j2], runs[j])
+            if not _contiguous(x, y):
+                return None
+            step_len = sum(_run_len(runs[c]) for c in chain)
+            if chain and step_len <= _JOG_MAX_FT:
+                ea = edges[runs[k][-1] if step > 0 else runs[k][0]]
+                eb = edges[runs[j2][0] if step > 0 else runs[j2][-1]]
+                # A step turns off the street line, where a chord of a
+                # curve turns along it (no more than `_on_a_curve` joins).
+                off = all(
+                    abs(_offset(_bearing(edges[i]), _bearing(ref))) > _OPPOSITE_TOL_DEG
+                    for c in chain for i in runs[c] for ref in (ea, eb)
+                )
+                if (
+                    off
+                    and _run_len(runs[k]) > step_len
+                    and _run_len(runs[j2]) > step_len
+                    and _turned(_directed([ea]), _directed([eb])) <= _OPPOSITE_TOL_DEG
+                ):
+                    return chain, j2
+            if step_len + _run_len(runs[j2]) > _JOG_MAX_FT:
+                return None
+            chain.append(j2)
+            j = j2
+
+    def _join_step() -> bool:
+        """Join one step (see the docstring); True if one was."""
+        L = len(runs)
+        for s0 in range(L):
+            got = _link(s0, +1)
+            if got is None:
+                continue
+            chain, b = got
+            # The whole stepped line this step is part of, both ways: a
+            # staircase wanders off its first piece's line step by step.
+            seq, marked = [s0, *chain, b], steps | {i for c in chain for i in runs[c]}
+            for end, way in ((s0, -1), (b, +1)):
+                k = end
+                while (more := _link(k, way)) is not None and more[1] not in seq:
+                    marked |= {i for c in more[0] for i in runs[c]}
+                    seq = [more[1], *more[0], *seq] if way < 0 else [*seq, *more[0], more[1]]
+                    k = more[1]
+            if _wander([i for r in seq for i in runs[r]], marked) > _JOG_MAX_FT:
+                continue
+            here = steps | {i for c in chain for i in runs[c]}
+            joined = runs[s0] + [i for c in chain for i in runs[c]] + runs[b]
+            pieces = [i for i in joined if i not in here]
+            sweep = abs(sum(
+                _offset(_bearing(edges[q]), _bearing(edges[p]))
+                for p, q in zip(pieces, pieces[1:])
+            ))
+            if sweep > _CURVE_MAX_SWEEP_DEG:
+                continue
+            steps.update(here)
+            gone = {(s0 + t) % L for t in range(1, len(chain) + 2)}
+            runs[:] = [joined if k == s0 else runs[k] for k in range(L) if k not in gone]
+            return True
+        return False
+
     moved = True
     while moved:
         moved = False
+        while jogs and len(runs) > 2 and _join_step():
+            moved = True
         kept = [runs[k] for k in range(len(runs)) if not _is_clip(k)]
         if kept and len(kept) < len(runs):
             runs = kept
@@ -792,9 +937,10 @@ def front_groups(edges) -> list[tuple[float, list]]:
                 break
 
     groups = [(_mean_bearing(idx), [edges[i] for i in idx]) for idx in runs]
+    kept_steps = {i for idx in runs for i in idx} & steps
     return sorted(
         groups, key=lambda g: sum(_length(e) for e in g[1]), reverse=True
-    )
+    ), frozenset(tuple(edges[i][:4]) for i in kept_steps)
 
 
 def _turn(a, b) -> float:
@@ -1820,7 +1966,7 @@ def orientations(
         return ()
 
     out: list[Orientation] = []
-    groups = front_groups(edges)
+    groups, steps = _front_runs(edges, jogs=not odd)
     # Under Tualatin's form a lot whose whole frontage is the arc of a
     # cul-de-sac bulb has one front lot line, the arc, whatever s4's
     # clustering or the sweep cap made of it, and its width is taken
@@ -1839,11 +1985,12 @@ def orientations(
     # lots); with no rule `pick` refuses the corner whatever this measures. A
     # lot s4 saw two streets on and this module one front keeps s4's bearings,
     # and is refused as before.
-    one_each = arc_bearing is not None or len(groups) > 1
-    for bearing, members in groups:
-        f = _frame(geom, members, bearing)
-        if f is None:
-            continue
+    # A front stepped in one street's line is one street's front: s4's second
+    # bearing is the step's, and the centre line runs parallel to THIS front.
+    one_each = arc_bearing is not None or len(groups) > 1 or bool(steps)
+
+    def read(f, members, bearing):
+        """(width, depth, extra) with the front lot line framed as ``f``."""
         d = None
         band: list = []
         row = ends = None
@@ -1889,7 +2036,43 @@ def orientations(
             d = average_depth_ft(f.rg, f.fy, f.fx0, f.fx1, f.rise, ends)
         elif depth_measure == "mid_width":
             d = mid_width_depth_ft(f.rg, f.fy, f.fx0, f.fx1, f.rise, ends)
+        return w, d, extra
 
+    for bearing, members in groups:
+        f = _frame(geom, members, bearing)
+        if f is None:
+            continue
+        w, d, extra = read(f, members, bearing)
+        jog = None
+        stepped = [e for e in members if tuple(e[:4]) in steps]
+        if stepped:
+            # Every code here measures from "the front lot line", and a
+            # stepped one stands on two lines: read the lot from each
+            # piece's line in turn (and from the mean line the reading
+            # above took), widen the spread by the step itself -- the
+            # midpoint of the line, the building line off each piece and
+            # the side lines' lean all move by no more than it -- and let
+            # `dimensions` keep a reading only where no placement of the
+            # front could turn its verdict.
+            pieces = [e for e in members if tuple(e[:4]) not in steps]
+            ys = [(y0 + y1) / 2.0 for _, y0, _, y1 in _in_frame(pieces, f)]
+            lo_y, hi_y = min(ys), max(ys)
+            top = f.fy + f.rise
+            got = [(w, d)]
+            for fy in (lo_y, hi_y):
+                g = dataclasses.replace(f, fy=fy, rise=max(top - fy, 0.0))
+                got.append(read(g, members, bearing)[:2])
+            pad = hi_y - lo_y
+
+            def spread(vals, pad=pad):
+                if any(v is None for v in vals):
+                    return None
+                return (round(min(vals) - pad, 2), round(max(vals) + pad, 2))
+
+            jog = (spread([g[0] for g in got]), spread([g[1] for g in got]))
+            # A second width row is judged in FLATS against a figure this
+            # module is not given, so on a stepped front it is not taken.
+            extra = tuple((m, None) for m, _ in extra)
         if w is None and d is None and all(v is None for _, v in extra):
             continue
         out.append(
@@ -1899,6 +2082,7 @@ def orientations(
                 width_ft=w,
                 depth_ft=d,
                 extra=extra,
+                jog=jog,
             )
         )
     return tuple(out)
@@ -1979,12 +2163,15 @@ def bounds(orients: tuple[Orientation, ...]) -> dict[str, list[float]]:
     out: dict[str, list[float]] = {}
     if len(orients) < 2:
         return out
-    for key, got in (
-        ("width", [o.width_ft for o in orients]),
-        ("depth", [o.depth_ft for o in orients]),
-    ):
-        if all(v is not None for v in got):
-            out[key] = [min(got), max(got)]
+    for axis, key in ((0, "width"), (1, "depth")):
+        # A stepped front (``Orientation.jog``) counts as its whole range.
+        got = [
+            (o.jog[axis] if o.jog is not None
+             else None if v is None else (v, v))
+            for o, v in zip(orients, [o.width_ft if axis == 0 else o.depth_ft for o in orients])
+        ]
+        if all(g is not None for g in got):
+            out[key] = [min(g[0] for g in got), max(g[1] for g in got)]
     return out
 
 
@@ -2009,7 +2196,7 @@ def dimension_bounds(
     unused, so s4 can hand both functions the same terms."""
     if front_rule != "every":
         return {}
-    groups = front_groups(edges)
+    groups = front_groups(edges, jogs=not odd)
     # A bulb lot has one front, the arc (:func:`orientations`): pick answers.
     if width_measure == "center_parallel" and groups and bulb_front(edges, groups) is not None:
         return {}
@@ -2125,6 +2312,28 @@ def not_a_front(geom, edges, groups, bearing, members) -> str | None:
     return None
 
 
+def _steady(o: Orientation, min_width_ft: float | None, min_depth_ft: float | None) -> Orientation:
+    """A stepped front's width and depth, kept only where the step cannot
+    change the verdict: its standard lies outside ``Orientation.jog``'s range
+    (every placement clears it, or every placement misses it). With no
+    standard to judge, there is no verdict to protect, and nothing to show
+    a person that the step did not move -- not taken."""
+    if o.jog is None:
+        return o
+
+    def keep(v, rng, need):
+        if v is None or rng is None or not need:
+            return None
+        lo, hi = rng
+        return v if lo >= float(need) or hi < float(need) else None
+
+    return dataclasses.replace(
+        o,
+        width_ft=keep(o.width_ft, o.jog[0], min_width_ft),
+        depth_ft=keep(o.depth_ft, o.jog[1], min_depth_ft),
+    )
+
+
 def dimensions(
     geom,
     edges,
@@ -2174,6 +2383,16 @@ def dimensions(
     refused may yet be the front the code names and the longer one reads
     wider; under ``applicant_choice`` such a run is set aside, which only
     ever takes a choice away.
+
+    A regular lot whose street line steps (two pieces of one street joined
+    by a step of at most `_JOG_MAX_FT`, see :func:`_front_runs`; coordinator
+    call 2026-12-06-jogged-front-one-line) is read with that line as ONE
+    front, so the pieces are no longer separate (and refused) runs. Where the
+    front sits along the step is not stated, so its readings carry the range
+    from the front on either piece's line, widened by the step
+    (`Orientation.jog`), and `_steady` keeps a reading only when that whole
+    range falls on one side of the city's minimum; otherwise the figure is
+    not measured.
     """
     orients = orientations(
         geom, edges, front_bearings, tier,
@@ -2184,7 +2403,13 @@ def dimensions(
         extra_width_measures=tuple(extra_width_measures),
         odd=odd,
     )
-    groups = front_groups(edges) if orients and front_rule in (None, "narrowest", "applicant_choice") else []
+    # A stepped front's readings stand only where the step cannot turn them
+    # (`Orientation.jog`).
+    orients = tuple(_steady(o, min_width_ft, min_depth_ft) for o in orients)
+    groups = (
+        front_groups(edges, jogs=not odd)
+        if orients and front_rule in (None, "narrowest", "applicant_choice") else []
+    )
     bulb = bool(width_measure == "center_parallel" and groups and bulb_front(edges, groups) is not None)
     if orients and front_rule in (None, "narrowest") and not bulb:
         if front_rule == "narrowest" and len(groups) > 1:
