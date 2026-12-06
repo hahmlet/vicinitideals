@@ -36,7 +36,8 @@
   rulings-1205-a DONE cb33a56a2; rulings-1205-shapes DONE 6712c5aed (odd-lot widths: 790 meet, 125 short); regular-width-faults DONE 650313600
   (chains shapes; 15 live greens measured off a stub/jog -> yellow, none a real false green on drawing; 4 West Linn R->Y; lead: read a
   jog's two street pieces as one front would return some of the 15);
-  lanes rulings-1205-strip when done (12-06 follow-ups: Hollywood/EC red, paving green, Hillsboro assigned stalls,
+  rulings-1205-strip DONE 36a37ed4a (~430 Y->R, ~70 Y->G incl ~50 Hillsboro assigned stalls). FOURTH PACK SENT 12-06.
+  Lane drive-to-side-line running (~2% of sampled reds draw the drive to a side line: possible wrong REDs). (12-06 follow-ups: Hollywood/EC red, paving green, Hillsboro assigned stalls,
   odd-lot width, 9 possible wrong strip reds); rulings-1205-b DONE 41eeda365 (Milwaukie/Sandy porch, Wilsonville PD-only + driveways every lot). 244: local proof SAME; pooled 600-lot check running -> then merge bound-tail-244.
 - **Third pack list:** holds-outlines 222b3c29a (619 many-segment outlines read; releases 259 Y + 1,369 R; up to 67 R->G need the
   move read; needs quadfit's lot-shape stage re-run in the full re-screen).
