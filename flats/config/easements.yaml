@@ -36,7 +36,7 @@
 # of a printed figure (2026-11-29, lane pws-gw): GDC 9.0301 has every
 # residential land division dedicate an 8-foot general utility easement along
 # its street lines, PWS 2.07 and Table 2.07 print the same 8 feet and forbid a
-# building or any structure over it (or/multnomah/gresham/9.0300.easements.txt#L16,
+# building or any structure over it (or/multnomah/gresham/9/9.0301.txt#L3,
 # or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584). The width is known;
 # whether a given lot carries one is not, so every street line is taken to:
 # the building and its steps fit 8 ft back -> green; otherwise the lot keeps
