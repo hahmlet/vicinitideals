@@ -3,7 +3,7 @@
 [Claude] [Steph] [scan: YES]
 
 **ANSWERED 12-05 (question tool; registered flats/rulings-1205 fc4ae4b64; lanes rulings-1205-a/-b/-strip/-shapes building):** q1 every lot; q4 RED both; q6 PD zones only; q9 hold close calls only; q16 keep held; q20 DRAW the strip into the layout (fits=pass, else fail); q22 screen decides; q23 the code's parking-lot definition decides, RED if owed; q24 assume the right; q25 yes corner; q26 side drive IS between. 12-06: Hollywood + East Corridor same as Gateway (RED); private-road lots GREEN without a paving record; q5 Hillsboro try assigned stalls (yes); measure width on odd-shaped lots (build).
-**Still open (ask next):** q2 Gresham trails, q3 Portland design-overlay corners, q7 Sandy transit streets, q10 LUZ, q11 Gladstone sight, q12 Gresham bulbs, q13 Gresham widening+sidewalk, q14 untyped streets, q15 Hillsboro open space, q17 Beaverton tie, q18 NW excused shop height, q19 Hollywood single-dwelling, q21 Fairview delay; plus the FYI coordinator calls.
+**Still open (ask next):** q2 Gresham trails, q3 Portland design-overlay corners, q7 Sandy transit streets, q10 LUZ, q11 Gladstone sight, q12 Gresham bulbs, q13 Gresham widening+sidewalk, q14 untyped streets, q15 Hillsboro open space, q17 Beaverton tie, q18 NW excused shop height, q19 Hollywood single-dwelling, q21 Fairview delay, q27 no-driveway colour, q28 WashCo single-family, q29 WashCo walkway strip; plus the FYI coordinator calls.
 
 From new-cards (flats/new-cards b0bef5337; hand-off ../vicinitideals-worktrees/new-cards.handoff.md):
 1. **Wilsonville driveways:** do the city's driveway rules (distance from a corner, driveway width) apply to every lot,
@@ -169,3 +169,9 @@ only townhouses, so the one-lot fourplex is covered too (RED beside a mapped tra
 
 27. **No driveway fits as the building is placed (drive-to-side-line d1311bbbb; ~426 run-142 plans, 8 green):** yellow (another
    placement might work -- built) or red?
+
+28. **WashCo: does a row of four townhomes count as "single-family" in the county's street-connection rule? (wash-408-5 0241c7288)**
+   The county lists houses and duplexes apart from middle housing. Built: NOT single-family, so the stricter connection rules reach the pod.
+
+29. **WashCo: the county may require a 15 ft walkway/trail strip across a lot to a big neighbouring parcel (wash-408-5).** Fail or closer
+   look? Built: closer look (yellow) -- the county can waive it and nothing says where it would go (7,460 lots held).
