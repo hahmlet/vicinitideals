@@ -168,6 +168,37 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [GEOMETRY_UNREADABLE]
+  GEOM-LINES-BY-RULE:
+    description: "An odd-shaped lot (an L, a notch, a flag lot, a peaked back, a line on the boundary between back and side) whose back and side lot lines the screen labelled itself: by the city's own definition of the rear and side lot line where it writes one (flats/config/lot_lines.yaml), else by one consistent geometric rule. Steph 2026-12-05 (rulings.yaml 2026-12-05-odd-shapes-screen-decides): \"Screen decides\""
+    kind: categorical
+    risk: unlikely
+    # Marks the reading, never holds a green: below the yellow line.
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The source names the reading (imaginary, nearly_opposite, opposite, fallback) and why the outline was odd; a person may check the labels on the map"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LINES_BY_RULE]
+  AREA-ACCESS-STRIP-UNSEEN:
+    description: "The lot passes an area-based limit (minimum lot size, density, coverage, floor area) by less than a typical access strip -- 20 ft wide along the lot's depth -- and its code leaves strips carrying a neighbour's access out of lot area (West Linn CDC 02.030 Lot area); no map of those strips is held. Steph 2026-12-05 (rulings.yaml 2026-12-05-west-linn-access-strip-close-calls): \"Hold only close calls\""
+    kind: categorical
+    risk: unlikely
+    severity: 5
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "The title report shows whether an access easement to another property crosses the lot; with none, the full area stands"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [AREA_ACCESS_STRIP_UNSEEN]
   ACCESS-NO-FRONTAGE:
     description: "The lot touches no street; access would rest on an easement nobody has seen"
     kind: categorical

@@ -231,7 +231,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import access_setback, driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, access_strip, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import foundation_cap
@@ -666,6 +666,13 @@ S4_COLUMNS: tuple[str, ...] = (
     "jurisdiction",
     "zone",
     "tier",
+    # Why s4 left the lot tier C (GEOM-UNREADABLE's source), which reading
+    # labelled an odd-shaped lot's lines (GEOM-LINES-BY-RULE's source), and
+    # the imaginary rear lot lines that reading drew (Steph 2026-12-05,
+    # rulings.yaml 2026-12-05-odd-shapes-screen-decides).
+    "tier_why",
+    "lines_by",
+    "rear_lines_json",
     "area_sqft",
     "frontage_ft",
     "lot_width_ft",
@@ -2102,6 +2109,22 @@ def lot_edges(
         front_bearings=bearings,
         frontage_ft=_finite(row.get("frontage_ft")) or 0.0,
         convexity=geom.area / hull if hull else 1.0,
+        rear_lines=rear_lines_of(row),
+    )
+
+
+def rear_lines_of(row: Mapping[str, Any]) -> tuple[tuple[float, float, float, float], ...]:
+    """s4's imaginary rear lot lines (``rear_lines_json``), or none."""
+    raw = row.get("rear_lines_json")
+    if not isinstance(raw, str) or not raw:
+        return ()
+    try:
+        got = json.loads(raw)
+    except ValueError:
+        return ()
+    return tuple(
+        (float(a), float(b), float(c), float(d))
+        for a, b, c, d in (line[:4] for line in got if isinstance(line, list) and len(line) >= 4)
     )
 
 
@@ -3071,6 +3094,9 @@ def _sans_row(row: Mapping[str, Any], key: str) -> dict[str, Any] | None:
     return {
         **row,
         "tier": alt["tier"],
+        "tier_why": alt.get("tier_why", ""),
+        "lines_by": alt.get("lines_by", ""),
+        "rear_lines_json": dumped(alt.get("rear_lines")),
         "edges_json": json.dumps(alt.get("edges") or []),
         "front_bearings_json": json.dumps(alt.get("front_bearings") or []),
         "frontage_ft": alt.get("frontage_ft"),
@@ -3267,6 +3293,17 @@ def lot_from_row(
         geometry_why=row["tier_why"]
         if tier is Tier.irregular and isinstance(row.get("tier_why"), str)
         else "",
+        geometry_lines_by=row["lines_by"] if isinstance(row.get("lines_by"), str) else "",
+        # West Linn's lot area leaves out an access strip nobody has mapped
+        # (Steph 2026-12-05, rulings.yaml 2026-12-05-west-linn-access-strip-
+        # close-calls): the area a typical one could take, for the close calls.
+        access_strip_sqft=access_strip.strip_sqft(
+            _layer_id(row),
+            lot_geom,
+            edges,
+            _finite(row.get("area_sqft")) or 0.0,
+            _finite(row.get("lot_depth_ft")),
+        ),
         # s5 recorded its cut under s4's own class letter, so the key is s4's
         # reading of the rear line, not the registry's stricter one.
         envelope_rear_ft=carved_rear_ft(row, s4_alley),

@@ -38,6 +38,8 @@ flags:
   USE-NOT-ENCODED: {fields: [quadplex_allowed], measure: "whether the zone permits a four-unit building is not encoded"}
   STD-NOT-ENCODED: {measure: "the code imposes a required standard here that no encoded field supplies"}
   GEOM-UNREADABLE: {measure: "the lot outline is too irregular or broken to measure"}
+  GEOM-LINES-BY-RULE: {ruling: ["2026-12-05-odd-shapes-screen-decides", "2026-12-05-odd-shapes-geometric-rule"], measure: "an odd-shaped lot whose rear and side lines the screen labelled itself, by the place's own lot-line definition where it has one (flats/config/lot_lines.yaml)"}
+  AREA-ACCESS-STRIP-UNSEEN: {ruling: ["2026-12-05-west-linn-access-strip-close-calls", "2026-12-05-west-linn-access-strip-margin"], doc: ["or/clackamas/west-linn/02.definitions.txt#L614", "or/clackamas/west-linn/48.access.txt#L111", "or/clackamas/west-linn/48.access.txt#L125"], measure: "an area-based limit passes on the taxlot's area and fails once a 20 ft access strip the lot's depth is taken off it"}
   ACCESS-NO-FRONTAGE: {measure: "the lot touches no street line; any access easement is unseen"}
   ACCESS-STREET-UNCONFIRMED: {measure: "a line read as a street exists only because of a private drive the lot may not abut; nothing measured shows the lot abuts it, and there is no reading without it to screen"}
   ACCESS-DRIVEWAY-SPACING: {ruling: ["2026-11-09-busy-road-driveway-spacing-yellow"], config: driveway_spacing, measure: "every street frontage fails the code's driveway spacing from intersections or other driveways at every placement (flats/config/driveway_spacing.yaml)"}

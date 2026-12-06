@@ -599,6 +599,18 @@ def _larger_side_edges(edges: LotEdges, setbacks: Setbacks) -> frozenset[int]:
     return frozenset(i for i, e in enumerate(edges.edges) if e.cls is EdgeClass.side)
 
 
+def _imaginary_rear(edges: LotEdges, setbacks: Setbacks) -> list[Polygon]:
+    """The rear setback taken from each imaginary rear lot line s4 drew
+    (:attr:`LotEdges.rear_lines`): every point within the rear yard of the
+    line (the depth-proportional rear where the zone states one, the line
+    standing farthest from the front). None where it drew none or the rear
+    yard is zero."""
+    rear = max(setbacks.rear_ft, setbacks.depth_rear_ft or 0.0)
+    if not edges.rear_lines or rear <= 0:
+        return []
+    return [_strip(x1, y1, x2, y2, rear) for x1, y1, x2, y2 in edges.rear_lines]
+
+
 def buildable(
     lot: BaseGeometry,
     edges: LotEdges,
@@ -660,15 +672,18 @@ def buildable(
                             extra, cap_style="square", join_style="mitre"
                         )
                     )
+            strips += _imaginary_rear(edges, setbacks)
             if strips:
                 env = env.difference(shapely.union_all(strips))
             env = _by_bearing(lot, env, edges, setbacks)
             return _clean(_less(env, less), min_part_sqft)
         env = lot.buffer(-shrink) if shrink > 0 else lot
+        if imaginary := _imaginary_rear(edges, setbacks):
+            env = env.difference(shapely.union_all(imaginary))
         env = _by_bearing(lot, env, edges, setbacks)
         return _clean(_less(env, less), min_part_sqft)
 
-    strips = []
+    strips = _imaginary_rear(edges, setbacks)
     rings = _rings(lot)
     larger = _larger_side_edges(edges, setbacks)
     for i, edge in enumerate(edges.edges):

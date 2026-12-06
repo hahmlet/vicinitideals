@@ -177,6 +177,26 @@ READ_MARGIN_DEG = 5.0
 #: The street directions the lines give must match the segments' to this.
 FRONT_AGREE_DEG = 10.0
 
+# The screen labels an odd-shaped lot's rear and side lines itself (Steph
+# 2026-12-05, rulings.yaml 2026-12-05-odd-shapes-screen-decides: "Screen
+# decides"; lane rulings-1205-shapes). Each place's own definition of the
+# rear and side lot lines, and which reading it takes, is in
+# flats/config/lot_lines.yaml (`screen_labels`).
+LOT_LINES_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "lot_lines.yaml"
+#: A line whose chord is within this of a street direction faces the street
+#: and is labelled a rear line: the `PARALLEL_TOL_DEG` cut-off plus the
+#: `READ_MARGIN_DEG` band that used to leave a line "too close to call".
+#: The rear is the larger yard everywhere `screen_labels` labels (a zone
+#: whose side setback exceeds its rear is held instead).
+LABEL_REAR_DEG = PARALLEL_TOL_DEG + READ_MARGIN_DEG
+#: The codes' imaginary rear lot line of an irregular or triangular lot: "a
+#: line 10 feet in length within the lot parallel to and at a maximum
+#: distance from the front lot line" (e.g. Gladstone 17.06.295, Milwaukie
+#: 19.201, Beaverton 90; flats/config/lot_lines.yaml ``imaginary``).
+IMAGINARY_REAR_FT = 10.0
+#: The readings `screen_labels` knows (flats/config/lot_lines.yaml).
+LABEL_MODES = frozenset({"imaginary", "nearly_opposite", "opposite", "fallback", "held"})
+
 # The alley's width, measured across the gap in the taxlot fabric (see
 # `_alley_width`).
 ALLEY_RAY_FT = 80.0        # how far past the edge the far side is looked for
@@ -419,6 +439,66 @@ def _beside_street(classed: list) -> list[bool]:
     return out
 
 
+def _person_lines(classed: list) -> tuple[list[int], list[bool], list[int]] | str:
+    """The ring of ``classed`` read as the lot lines a person sees
+    (`read_as_lines`), or why it cannot be: ``(kept, rounded, lines)`` --
+    the vertex indices the reading keeps (run ``j`` goes from ``kept[j]`` to
+    ``kept[j + 1]``), which runs are a rounded or cut-off corner, and the
+    runs that are lines. Simplified at `READ_TOL_FT`, bends under
+    `READ_STRAIGHT_DEG` straightened, a run under `ROUND_CORNER_FT` between
+    two turns the same way a corner."""
+    n = len(classed)
+    if n < 3:
+        return "fewer than three lot lines"
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    # Douglas-Peucker holds its two ends fixed; start the ring at the vertex
+    # farthest from the vertices' mean, which is a corner of any outline.
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    s0 = max(range(n), key=lambda i: (pts[i][0] - cx) ** 2 + (pts[i][1] - cy) ** 2)
+    order = [(s0 + k) % n for k in range(n)] + [s0]
+    kept = [order[i] for i in _dp_keep([pts[i] for i in order], READ_TOL_FT)][:-1]
+    straightened = True
+    while straightened and len(kept) > 3:
+        straightened = False
+        for j in range(len(kept)):
+            a, b, c = pts[kept[j - 1]], pts[kept[j]], pts[kept[(j + 1) % len(kept)]]
+            if abs(_turn_deg(_direction_deg(b, c) - _direction_deg(a, b))) < READ_STRAIGHT_DEG:
+                kept.pop(j)
+                straightened = True
+                break
+    k = len(kept)
+    if k < 3:
+        return "fewer than three lot lines"
+    turns = [
+        _turn_deg(_direction_deg(pts[kept[j]], pts[kept[(j + 1) % k]])
+                  - _direction_deg(pts[kept[j - 1]], pts[kept[j]]))
+        for j in range(k)
+    ]
+    run_len = [math.dist(pts[kept[j]], pts[kept[(j + 1) % k]]) for j in range(k)]
+    rounded = [
+        run_len[j] < ROUND_CORNER_FT
+        and turns[j] * turns[(j + 1) % k] > 0
+        and abs(turns[j]) < ROUND_CORNER_MAX_TURN_DEG
+        and abs(turns[(j + 1) % k]) < ROUND_CORNER_MAX_TURN_DEG
+        for j in range(k)
+    ]
+    lines = [j for j in range(k) if not rounded[j]]
+    if len(lines) < 3:
+        return "fewer than three lot lines once its corners are read"
+    return kept, rounded, lines
+
+
+def _under(kept: list[int], j: int, n: int) -> list[int]:
+    """The segments of a ring of ``n`` that run ``j`` of `_person_lines` covers."""
+    out, q = [], kept[j]
+    stop = kept[(j + 1) % len(kept)]
+    while q != stop:
+        out.append(q)
+        q = (q + 1) % n
+    return out
+
+
 def read_as_lines(classed: list, beside: list | None = None,
                   fronts: list | None = None) -> tuple[bool, str, int | None]:
     """Read one lot's classed edges as the lot lines a person sees, and say
@@ -470,52 +550,17 @@ def read_as_lines(classed: list, beside: list | None = None,
         )
     if not fronts:
         return False, "no street line", None
-    pts = [(float(e[0]), float(e[1])) for e in classed]
-    # Douglas-Peucker holds its two ends fixed; start the ring at the vertex
-    # farthest from the vertices' mean, which is a corner of any outline.
-    cx = sum(p[0] for p in pts) / n
-    cy = sum(p[1] for p in pts) / n
-    s0 = max(range(n), key=lambda i: (pts[i][0] - cx) ** 2 + (pts[i][1] - cy) ** 2)
-    order = [(s0 + k) % n for k in range(n)] + [s0]
-    kept = [order[i] for i in _dp_keep([pts[i] for i in order], READ_TOL_FT)][:-1]
-    straightened = True
-    while straightened and len(kept) > 3:
-        straightened = False
-        for j in range(len(kept)):
-            a, b, c = pts[kept[j - 1]], pts[kept[j]], pts[kept[(j + 1) % len(kept)]]
-            if abs(_turn_deg(_direction_deg(b, c) - _direction_deg(a, b))) < READ_STRAIGHT_DEG:
-                kept.pop(j)
-                straightened = True
-                break
+    got = _person_lines(classed)
+    if isinstance(got, str):
+        return False, got, None
+    kept, rounded, lines = got
     k = len(kept)
-    if k < 3:
-        return False, "fewer than three lot lines", None
-    turns = [
-        _turn_deg(_direction_deg(pts[kept[j]], pts[kept[(j + 1) % k]])
-                  - _direction_deg(pts[kept[j - 1]], pts[kept[j]]))
-        for j in range(k)
-    ]
-    # Run j goes from kept[j] to kept[j + 1].
-    run_len = [math.dist(pts[kept[j]], pts[kept[(j + 1) % k]]) for j in range(k)]
-    rounded = [
-        run_len[j] < ROUND_CORNER_FT
-        and turns[j] * turns[(j + 1) % k] > 0
-        and abs(turns[j]) < ROUND_CORNER_MAX_TURN_DEG
-        and abs(turns[(j + 1) % k]) < ROUND_CORNER_MAX_TURN_DEG
-        for j in range(k)
-    ]
-    lines = [j for j in range(k) if not rounded[j]]
-    if len(lines) < 3:
-        return False, "fewer than three lot lines once its corners are read", len(lines)
+    pts = [(float(e[0]), float(e[1])) for e in classed]
     if len(lines) > MAX_EDGES_REGULAR:
         return False, f"{len(lines)} lot lines, more than {MAX_EDGES_REGULAR}", len(lines)
 
     def under(j: int) -> list[int]:
-        out, q = [], kept[j]
-        while q != kept[(j + 1) % k]:
-            out.append(q)
-            q = (q + 1) % n
-        return out
+        return _under(kept, j, n)
 
     chord = {j: bearing_deg(*pts[kept[j]], *pts[kept[(j + 1) % k]]) for j in lines}
     weighted = []
@@ -551,6 +596,301 @@ def read_as_lines(classed: list, beside: list | None = None,
     if "S" in wants and "R" not in wants and "A" not in status:
         return False, "no rear lot line", len(lines)
     return True, f"read as {len(lines)} lot lines", len(lines)
+
+
+def load_lot_lines(path: Path | None = None) -> dict:
+    """flats/config/lot_lines.yaml as ``{"default": mode, "jurisdictions":
+    {name: {"mode": ..., "why": ...}}}``; an unknown mode is an error."""
+    import yaml
+
+    raw = yaml.safe_load((path or LOT_LINES_PATH).read_text(encoding="utf-8")) or {}
+    default = raw.get("default", "fallback")
+    places = {}
+    for name, entry in (raw.get("jurisdictions") or {}).items():
+        mode = (entry or {}).get("mode", default)
+        if mode not in LABEL_MODES:
+            raise ValueError(f"lot_lines.yaml: {name}: unknown mode {mode!r}")
+        places[name] = {"mode": mode, "why": (entry or {}).get("why", "")}
+    if default not in LABEL_MODES:
+        raise ValueError(f"lot_lines.yaml: unknown default mode {default!r}")
+    return {"default": default, "jurisdictions": places}
+
+
+def lot_lines_for(table: dict, jurisdiction: str) -> dict:
+    """One place's entry of `load_lot_lines`, the default where it has none."""
+    return table["jurisdictions"].get(jurisdiction) or {"mode": table["default"], "why": ""}
+
+
+def side_over_rear(rule) -> bool:
+    """Whether a zone's side setback is larger than its rear one: there the
+    rear is not the stricter label, and `screen_labels` holds the lot."""
+    if rule is None:
+        return False
+    side = getattr(rule, "setback_side_ft", None)
+    rear = getattr(rule, "setback_rear_ft", None)
+    return side is not None and rear is not None and float(side) > float(rear)
+
+
+def imaginary_rear_lines(geom, classed: list, fronts: list) -> list:
+    """The codes' imaginary rear lot line, one per street direction: a line
+    parallel to the front and at the greatest distance from it at which the
+    lot is at least `IMAGINARY_REAR_FT` across. Returned at its full run
+    across the lot at that depth (``[x1, y1, x2, y2]``), which only stands
+    nearer the building than ten feet of it would. Empty where one cannot be
+    drawn. The same construction as FLATS's Gresham court test
+    (``flats.ingest.quadfit._imaginary_rear_line``)."""
+    import shapely
+    from shapely.geometry import LineString
+
+    if geom is None or geom.is_empty:
+        return []
+    front = [e for e in classed if e[4] == "F"]
+    if not front or not fronts:
+        return []
+    ring = shapely.get_coordinates(geom)
+    lo, hi = ring.min(axis=0), ring.max(axis=0)
+    reach = math.hypot(float(hi[0] - lo[0]), float(hi[1] - lo[1])) + 1.0
+    centre = geom.centroid
+    out = []
+    for fb in fronts[:2]:
+        t = math.radians(float(fb))
+        ux, uy = math.cos(t), math.sin(t)
+        nx, ny = -uy, ux
+        mine = [e for e in front
+                if bearing_delta(bearing_deg(*e[:4]), fb) <= BEARING_CLUSTER_TOL_DEG] or front
+        lens = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in mine]
+        total = sum(lens) or 1.0
+        across = sum(ln * ((e[0] + e[2]) / 2 * nx + (e[1] + e[3]) / 2 * ny)
+                     for e, ln in zip(mine, lens)) / total
+        if centre.x * nx + centre.y * ny < across:
+            nx, ny, across = -nx, -ny, -across
+        deepest = float((ring[:, 0] * nx + ring[:, 1] * ny).max())
+        along = centre.x * ux + centre.y * uy
+
+        def chord(at: float, ux=ux, uy=uy, nx=nx, ny=ny, along=along):
+            bx, by = at * nx + along * ux, at * ny + along * uy
+            ruler = LineString(((bx - reach * ux, by - reach * uy), (bx + reach * ux, by + reach * uy)))
+            cut = ruler.intersection(geom)
+            pieces = [q for q in getattr(cut, "geoms", (cut,))
+                      if q.geom_type == "LineString" and q.length >= IMAGINARY_REAR_FT]
+            return max(pieces, key=lambda q: q.length) if pieces else None
+
+        at = deepest - 0.5
+        while at > across and chord(at) is None:
+            at -= 0.5
+        found = chord(at)
+        if found is None:
+            return []
+        high = at + 0.5
+        for _ in range(8):
+            middle = (at + high) / 2
+            got = chord(middle)
+            if got is None:
+                high = middle
+            else:
+                at, found = middle, got
+        (x1, y1), (x2, y2) = list(found.coords)[0], list(found.coords)[-1]
+        out.append([round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)])
+    return out
+
+
+#: How near a street line, in feet, a part of the lot counts as "at the
+#: street", and how much wider than that part the lot may be elsewhere before
+#: it reads as a flag lot (FLATS's own flag-shape reading, flats/geom/flag_lot.py
+#: `widest_at_street`, reach 10 ft).
+FLAG_REACH_FT = 10.0
+FLAG_WIDER_FT = 1.0
+
+
+def wider_behind(geom, classed: list) -> bool:
+    """Whether the lot is wider somewhere behind its street lines than it is
+    at them -- a flag lot, or any lot whose access narrows to the street. The
+    widest disc that fits in the lot against the widest that fits with its
+    edge within `FLAG_REACH_FT` of a street line. `screen_labels` keeps such a
+    lot on the largest yard all round, since codes put a flag lot's front lot
+    line on a line of the flag itself (lot_lines.yaml)."""
+    import shapely
+    from shapely.geometry import LineString
+
+    if geom is None or geom.is_empty:
+        return False
+    street = [LineString([(e[0], e[1]), (e[2], e[3])]) for e in classed if e[4] == "F"]
+    if not street:
+        return False
+    widest = 2.0 * float(shapely.maximum_inscribed_circle(geom, 0.25).length)
+    front = shapely.union_all(street)
+
+    def reaches(width: float) -> bool:
+        core = geom.buffer(-width / 2.0)
+        return not core.is_empty and core.distance(front) - width / 2.0 <= FLAG_REACH_FT
+
+    target = widest - FLAG_WIDER_FT
+    return target > 0 and not reaches(target)
+
+
+def _front_run_bearings(classed: list, least_ft: float = 10.0) -> list[float]:
+    """The bearing of the chord across each unbroken run of street (F)
+    segments, from its first point to its last, where that chord is at least
+    ``least_ft`` long: the direction a curved or broken front runs as a whole,
+    which its segments' own bearings do not give."""
+    n = len(classed)
+    street = [e[4] == "F" for e in classed]
+    if not any(street) or all(street):
+        return []
+    start = next(i for i in range(n) if street[i] and not street[i - 1])
+    out: list[float] = []
+    i = start
+    for _ in range(n):
+        if street[i] and not street[i - 1]:
+            j = i
+            while street[(j + 1) % n]:
+                j = (j + 1) % n
+            x1, y1 = classed[i][0], classed[i][1]
+            x2, y2 = classed[j][2], classed[j][3]
+            if math.hypot(x2 - x1, y2 - y1) >= least_ft:
+                out.append(bearing_deg(x1, y1, x2, y2))
+        i = (i + 1) % n
+    return out
+
+
+def screen_labels(r: dict, mode: str, *, geom=None, side_over: bool = False,
+                  held_why: str = "") -> dict:
+    """`classify_lot`'s record for a lot it left tier C for its shape, its
+    rear and side lines labelled by the screen (Steph 2026-12-05, rulings.yaml
+    2026-12-05-odd-shapes-screen-decides) in the reading ``mode`` of the
+    lot's place (flats/config/lot_lines.yaml). Any other record comes back
+    as it went in.
+
+    The lot is read as the lines a person sees (`_person_lines`). Street,
+    alley and street-neighbour segments keep their class; every ordinary
+    segment takes its line's label: rear where the line's chord is within
+    `LABEL_REAR_DEG` of a street direction, else side. Where no line faces
+    a street and no alley closes the back, ``nearly_opposite`` and
+    ``opposite`` make every line touching no street line a rear line (none:
+    the triangle), and ``opposite`` draws the imaginary rear line too, as
+    ``imaginary`` and ``fallback`` always do (`imaginary_rear_lines`,
+    returned as ``rear_lines``). A flag lot (s4's pole or `wider_behind`) keeps tier C -- the largest yard
+    on every line, which holds every code's reading of a flag lot's front
+    line -- and every other labelled lot takes A or B by its street
+    directions. ``lines_by`` says which reading labelled it and why the lot
+    was irregular; ``lines_mode`` and ``irregular_why`` let
+    `without_streets` label its second readings the same way.
+
+    A lot stays tier C, held, with the reason added to ``tier_why``: in a
+    ``held`` place (``held_why``), in a zone whose side setback is larger
+    than its rear (``side_over``), and where the lines or the imaginary rear
+    line cannot be read.
+    """
+    if r.get("tier") != "C" or not r.get("edges"):
+        return r
+    base = r.get("tier_why", "")
+
+    def hold(why: str) -> dict:
+        return {**r, "tier_why": f"{base}; {why}" if base else why}
+
+    if mode == "held":
+        return hold(held_why or "the code sets these lot lines by a means not held as text")
+    if side_over:
+        return hold("the zone's side setback is larger than its rear, so a line in doubt "
+                    "has no stricter label")
+    classed = r["edges"]
+    beside = r.get("beside")
+    if beside is None or len(beside) != len(classed):
+        beside = _beside_street(classed)
+    status = [
+        e[4] if e[4] in ("F", "A") else ("B" if b else "O")
+        for e, b in zip(classed, beside)
+    ]
+    fronts = list(r.get("front_bearings") or [])
+    if not fronts:
+        seg = [(bearing_deg(*e[:4]), math.hypot(e[2] - e[0], e[3] - e[1]))
+               for e in classed if e[4] == "F"]
+        fronts = cluster_bearings(seg)
+    if not fronts:
+        return hold("no street line to label the others from")
+    # A line faces a street where it runs with a street direction, or with
+    # the chord of a whole run of street line (a curved front's ends): only
+    # ever more rear lines, never fewer.
+    facing = fronts + _front_run_bearings(classed)
+    got = _person_lines(classed)
+    if isinstance(got, str):
+        return hold(got)
+    kept, rounded, lines = got
+    n, k = len(classed), len(kept)
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    under = {j: _under(kept, j, n) for j in range(k)}
+    on_street = {j: any(status[q] == "F" for q in under[j]) for j in range(k)}
+    label: dict[int, str] = {}
+    for j in lines:
+        if not any(status[q] == "O" for q in under[j]):
+            continue
+        chord = bearing_deg(*pts[kept[j]], *pts[kept[(j + 1) % k]])
+        off = min(bearing_delta(chord, fb) for fb in facing)
+        label[j] = "R" if off <= LABEL_REAR_DEG else "S"
+
+    def touches_street(j: int) -> bool:
+        for step in (-1, 1):
+            q = (j + step) % k
+            while q != j:
+                if on_street[q]:
+                    return True
+                if not rounded[q]:
+                    break
+                q = (q + step) % k
+        return False
+
+    imaginary = mode in ("imaginary", "fallback")
+    if "R" not in label.values() and "A" not in status and mode in ("nearly_opposite", "opposite"):
+        for j in [j for j in label if not touches_street(j)]:
+            label[j] = "R"
+        if mode == "opposite":
+            imaginary = True
+
+    def beside_label(j: int, step: int) -> str | None:
+        q = (j + step) % k
+        while q != j and rounded[q]:
+            q = (q + step) % k
+        return label.get(q)
+
+    edges = [list(e) for e in classed]
+    for j in range(k):
+        if rounded[j]:
+            near = {beside_label(j, -1), beside_label(j, 1)}
+            cls = "R" if "R" in near else "S"
+        elif j in label:
+            cls = label[j]
+        else:
+            continue
+        for q in under[j]:
+            if status[q] == "O":
+                edges[q][4] = cls
+    from shapely.geometry import Polygon
+
+    shape = geom
+    if shape is None:
+        shape = Polygon(pts)
+        if not shape.is_valid:
+            shape = shape.buffer(0)
+    rear_lines: list = []
+    if imaginary:
+        rear_lines = imaginary_rear_lines(shape, edges, fronts)
+        if not rear_lines:
+            return hold("its imaginary rear lot line cannot be drawn")
+    pole = bool(r.get("pole")) or wider_behind(shape, classed)
+    tier = "C" if pole else ("B" if len(fronts) >= 2 else "A")
+    out = {
+        **r,
+        "tier": tier,
+        "tier_why": base if tier == "C" else "",
+        "edges": edges,
+        "lines_by": f"{mode}: {base}" if base else mode,
+        "lines_mode": mode,
+        "irregular_why": base,
+        "rear_lines": rear_lines,
+    }
+    if pole:
+        out["lines_by"] += " (flag lot: the largest yard on every line)"
+    return out
 
 
 def _alley_width(x1: float, y1: float, x2: float, y2: float, outward: float,
@@ -1579,6 +1919,10 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
         "alley_cover": cover,
         "way_kinds": [k if c[4] == "F" else None for k, c in zip(way_kinds, classed)],
         "public_way": [True if p and c[4] == "F" else None for p, c in zip(public_way, classed)],
+        # For `screen_labels`: whether the lot is a flag lot, and which S
+        # edges are a street line's neighbour stretch.
+        "pole": bool(pole_like),
+        "beside": list(beside),
     }
 
 
@@ -2121,15 +2465,16 @@ def without_streets(r: dict, drop: set[int]) -> dict:
             ])
     cover = [c if cls[4] == "A" else None
              for c, cls in zip(r.get("alley_cover") or [None] * len(edges), classed)]
-    tier = "C" if r["tier"] == "C" else ("B" if len(fronts) >= 2 else "A")
-    why = r.get("tier_why", "") if tier == "C" else ""
+    labelled = r.get("lines_mode")
+    tier = "C" if r["tier"] == "C" or labelled else ("B" if len(fronts) >= 2 else "A")
+    why = (r.get("irregular_why", "") if labelled else r.get("tier_why", "")) if tier == "C" else ""
     if tier != "C" and len(classed) > MAX_EDGES_REGULAR:
         # A lot `read_as_lines` let out of tier C is read again on the
         # classes the streets that are left give it.
         reads, line_why, _lines = read_as_lines(classed, None, fronts)
         if not reads:
             tier, why = "C", f"{len(classed)} boundary segments: {line_why}"
-    return {
+    out = {
         "tier": tier,
         "tier_why": why,
         "edges": classed,
@@ -2140,6 +2485,11 @@ def without_streets(r: dict, drop: set[int]) -> dict:
         "neighbour_samples": samples,
         "alley_cover": cover,
     }
+    if labelled:
+        # A lot the screen labelled (`screen_labels`) is labelled again on
+        # the streets that are left, by the same reading.
+        out = screen_labels({**out, "pole": r.get("pole", False)}, labelled)
+    return out
 
 
 def with_way_kinds(kinds: list, results: list) -> list:
@@ -2369,7 +2719,34 @@ def main() -> None:
         if n and n % 20000 == 0:
             print(f"  {n:,}/{len(lots):,}")
 
+    # The odd-shaped lots the screen labels itself (Steph 2026-12-05,
+    # rulings.yaml 2026-12-05-odd-shapes-screen-decides): each place's own
+    # reading of its rear and side lot lines (flats/config/lot_lines.yaml).
+    lot_lines = load_lot_lines()
+    for n, (geom, juris, zraw) in enumerate(zip(lots["geom"], lots["jurisdiction"], lots["zone_raw"])):
+        r = results[n]
+        if r["tier"] != "C":
+            continue
+        place = lot_lines_for(lot_lines, juris)
+        j = rules.jurisdictions.get(juris)
+        rule = j.rule_for(zraw) if j is not None else None
+        results[n] = screen_labels(r, place["mode"], geom=geom, side_over=side_over_rear(rule),
+                                   held_why=place["why"])
+    from collections import Counter as _LCounter
+
+    _labelled = _LCounter(r["lines_mode"] for r in results if r.get("lines_mode"))
+    print("s4 odd-shaped lots labelled by the screen: "
+          + (", ".join(f"{m} {v:,}" for m, v in sorted(_labelled.items())) or "none")
+          + f"; still tier C: {sum(1 for r in results if r['tier'] == 'C' and not r.get('lines_mode')):,}")
+
     lots["tier"] = [r["tier"] for r in results]
+    # Which reading labelled an odd-shaped lot's lines (`screen_labels`),
+    # carried onto FLATS's GEOM-LINES-BY-RULE flag; empty where s4's own
+    # classes stand. And the imaginary rear lot lines the envelope also
+    # takes the rear setback from, where that reading draws them.
+    lots["lines_by"] = [r.get("lines_by", "") for r in results]
+    lots["rear_lines_json"] = [json.dumps(r["rear_lines"]) if r.get("rear_lines") else None
+                               for r in results]
     # Why a tier-C lot is C (`classify_lot`), carried onto FLATS's
     # GEOM-UNREADABLE flag; empty on every other tier.
     lots["tier_why"] = [r.get("tier_why", "") for r in results]
@@ -2530,9 +2907,14 @@ def main() -> None:
         rule = j.rule_for(zraw)
         a = None if area is None else float(area)
         terms = _dimension_terms(j, rule, a)
-        o = dimensions(geom, r["edges"], r["front_bearings"], r["tier"], **terms)
+        # A lot the screen labelled is not measured: "the two principal
+        # opposite side lot lines" of an L or a notched lot is a phrase
+        # without a referent (`lotdims.MEASURABLE_TIERS`), and a width
+        # nobody took holds the lot, never passes it.
+        tier = "C" if r.get("lines_by") else r["tier"]
+        o = dimensions(geom, r["edges"], r["front_bearings"], tier, **terms)
         every = None if o is not None else dimension_bounds(
-            geom, r["edges"], r["front_bearings"], r["tier"], **terms
+            geom, r["edges"], r["front_bearings"], tier, **terms
         )
         widths.append(
             float("nan") if o is None or o.width_ft is None else o.width_ft
@@ -2577,11 +2959,12 @@ def main() -> None:
                 rule = j.rule_for(zone_l[li])
                 a = None if area_l[li] is None else float(area_l[li])
                 terms = _dimension_terms(j, rule, a)
-                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], alt["tier"], **terms)
+                tier = "C" if alt.get("lines_by") else alt["tier"]
+                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], tier, **terms)
                 if o is not None:
                     w, d = o.width_ft, o.depth_ft
                 every = None if o is not None else dimension_bounds(
-                    geoms[li], alt["edges"], alt["front_bearings"], alt["tier"], **terms
+                    geoms[li], alt["edges"], alt["front_bearings"], tier, **terms
                 )
                 widths_more = _extra_json(o, j, every)
             if sans[li] is None:
@@ -2589,6 +2972,8 @@ def main() -> None:
             sans[li][key] = {
                 "tier": alt["tier"],
                 "tier_why": alt.get("tier_why", ""),
+                "lines_by": alt.get("lines_by", ""),
+                "rear_lines": alt.get("rear_lines") or None,
                 "edges": alt["edges"],
                 "front_bearings": alt["front_bearings"],
                 "frontage_ft": alt["frontage_ft"],

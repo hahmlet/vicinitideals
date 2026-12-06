@@ -2998,6 +2998,8 @@ _REASON_WORDS = {
     "FACT_UNOBSERVED": "a fact about the site nothing has measured decides which number applies",
     "FACT_ASSUMED": "a fact about the site was assumed rather than measured",
     "GEOMETRY_UNREADABLE": "the lot's outline could not be read",
+    "LINES_BY_RULE": "the lot's odd outline was read by the city's own definition of its back and side lot lines (or, where the code has none, one consistent rule), so it is screened, not held for a person to look at",
+    "AREA_ACCESS_STRIP_UNSEEN": "the lot passes a lot-area limit (minimum lot size, homes per acre, coverage or floor area) only by a thin margin, and West Linn leaves out of lot area any strip that carries a neighbour's access across the lot; no map shows such strips, so it is held until someone checks the title",
     "NO_FRONTAGE": "no street frontage was found",
     "STANDARD_NOT_ENCODED": "a standard the zone states is not encoded",
     "USE_NOT_ENCODED": "whether the zone allows a fourplex is not encoded",

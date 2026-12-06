@@ -253,6 +253,13 @@ class LotEdges:
     frontage_ft: float
     #: Lot area over convex-hull area. 1.0 is convex.
     convexity: float
+    #: The imaginary rear lot lines quadfit s4 drew on an odd-shaped lot the
+    #: screen labelled itself (Steph 2026-12-05, rulings.yaml
+    #: 2026-12-05-odd-shapes-screen-decides; s4 ``rear_lines_json``): "a line
+    #: 10 feet in length within the lot parallel to and at a maximum distance
+    #: from the front lot line", ``(x1, y1, x2, y2)`` each. The envelope takes
+    #: the rear setback from each of them too (:func:`flats.geom.envelope.buildable`).
+    rear_lines: tuple[tuple[float, float, float, float], ...] = ()
 
     @property
     def landlocked(self) -> bool:
