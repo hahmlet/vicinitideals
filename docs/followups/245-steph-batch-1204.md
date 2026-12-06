@@ -163,3 +163,6 @@ green + flag (232).
    55a5c9e41)** Gateway bans any vehicle area between the building and a street. Built: a side drive is NOT between (the screen's
    11-08 reading; 20 live Gateway greens already rest on it; coordinator call gateway-lane-between). The other reading (Portland's base
    rule treats drives to rear parking as between) would make every Gateway lot without an alley RED/YELLOW.
+
+FYI coordinator call 12-05 (rulings-1205-b 41eeda365): Sandy's porch rule names every home's front door beside a transit street, not
+only townhouses, so the one-lot fourplex is covered too (RED beside a mapped transit street, YELLOW where the map doesn't settle it).
