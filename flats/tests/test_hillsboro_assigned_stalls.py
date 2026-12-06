@@ -206,8 +206,13 @@ def _plan(court_x0: float = 5.0, lane=(88.0, 95.0)) -> SimpleNamespace:
         "lane": rect(lane[0], 20.0, lane[1], 45.0),
         "court": rect(court_x0, 45.0, 95.0, 94.0),
     }
-    design = SimpleNamespace(parking=SimpleNamespace(parks=True))
-    return SimpleNamespace(drawing=drawing, design=design, fit=SimpleNamespace(angle_deg=0.0), street_edges=None)
+    # 2026-12-06 (rel17 fourth pack): drive-to-side-line's _drive_lines reads
+    # the zone's drive width (s.rules, design lane); the drawn lane still sets
+    # the width here, so an empty rule set and the pod's 12 ft lane stand in.
+    design = SimpleNamespace(parking=SimpleNamespace(parks=True, lane_width_ft=12.0))
+    return SimpleNamespace(
+        drawing=drawing, design=design, fit=SimpleNamespace(angle_deg=0.0), street_edges=None, rules={}
+    )
 
 
 class _Rules(dict):
