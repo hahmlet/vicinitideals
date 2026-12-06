@@ -58,6 +58,8 @@ the comparison shows them as quadfit RED against whatever FLATS found.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
 import functools
 import itertools
@@ -8472,7 +8474,99 @@ def _screen_lot_whole(
     roads: Any = None,
     terrain: Any = None,
 ) -> list[Screened]:
-    """:func:`screen_lot` at the widths the jurisdiction files hold."""
+    """:func:`screen_lot` at the widths the jurisdiction files hold, the
+    strip's other readings kept only where no worse
+    (:func:`strip_alternates_kept`)."""
+    def whole() -> list[Screened]:
+        return _screen_lot_whole_once(
+            lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    got = whole()
+    if not any(_took_alternate(s) for s in got):
+        return got
+    with strip_alternates_off():
+        plain = whole()
+    return [strip_alternate_kept(a, p) if _took_alternate(a) else a for a, p in zip(got, plain)]
+
+
+#: Whether :func:`strip_waived`'s drawn-strip reading (in the places where the
+#: strip is designed in) and :func:`stalls_assigned` may be tried. Switched
+#: off for :func:`_screen_lot_whole`'s second screen of a lot that took one.
+_STRIP_ALTERNATES: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_alternates", default=True)
+
+#: The notes the strip's other readings leave on the answer they win.
+_ALTERNATE_FLAGS = frozenset({"PARKING-STRIP-DRAWN", "PARKING-STALLS-ASSIGNED"})
+
+
+@contextlib.contextmanager
+def strip_alternates_off() -> Iterator[None]:
+    """Screen with neither the drawn-strip reading nor assigned stalls."""
+    token = _STRIP_ALTERNATES.set(False)
+    try:
+        yield
+    finally:
+        _STRIP_ALTERNATES.reset(token)
+
+
+def _took_alternate(s: Screened) -> bool:
+    """Whether ``s`` stands on the drawn-strip reading or assigned stalls."""
+    facts = s.facts
+    if facts is not None and (facts.strip_drawn or facts.stalls_assigned):
+        return True
+    return any(f.code in _ALTERNATE_FLAGS for x in (s.screening, s.signed) for f in x.flags)
+
+
+def _holding_flags(s: Screened) -> frozenset[str]:
+    """The flags on ``s``, either reading, at a severity that holds a lot
+    out of GREEN (``yellow_at_severity``)."""
+    line = flag_plan.colour_rules().yellow_at_severity
+    return frozenset(
+        f.code for x in (s.screening, s.signed) for f in x.flags if flag_plan.severity_of(f) >= line
+    )
+
+
+def strip_alternate_kept(alt: Screened, plain: Screened) -> Screened:
+    """``alt`` -- the whole screen's answer standing on the strip's other
+    reading (the drawn strip, or Hillsboro's assigned stalls) -- where it is
+    no worse than ``plain``, the whole screen's answer without it; else
+    ``plain`` (coordinator 2026-12-06, the rule the re-stands keep).
+
+    The other reading replaces a plan the strip's sums missed at the point
+    it is taken, but what follows reads only the plan kept: the side-door
+    and narrow-lane searches run only for a plan that missed, and the
+    six-step cap and stair room land on the new placement. So the swap can
+    end worse (lane drive-to-side-line's sample: 1N127DB04600 YELLOW to
+    RED on the steps cap, 1S113BB05000 GREEN to YELLOW). Kept only where
+    neither reading's colour is worse; where the map colour is the same,
+    also no check failed that ``plain`` passes and no flag at the holding
+    severity ``plain`` lacks. A strictly better map colour is kept: a
+    YELLOW is no worse than the RED the strip's sums leave."""
+    for a, p in ((alt.screening, plain.screening), (alt.signed, plain.signed)):
+        if _COLOUR[a.colour] > _COLOUR[p.colour]:
+            return plain
+    if _COLOUR[alt.signed.colour] < _COLOUR[plain.signed.colour]:
+        return alt
+    if _fails(alt) - _fails(plain):
+        return plain
+    if _holding_flags(alt) - _holding_flags(plain):
+        return plain
+    return alt
+
+
+def _screen_lot_whole_once(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """:func:`_screen_lot_whole` with whatever strip readings it takes."""
     def once(some: Sequence[Design] = designs) -> list[Screened]:
         got = _screen_lot_plain(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -10088,6 +10182,8 @@ def strip_waived(
     if lot.facts.stalls_assigned:
         return s
     designed_in = s.rules.get("parking_lot_line_buffer_binds") is True
+    if designed_in and not _STRIP_ALTERNATES.get():
+        return s
     for b in binds:
         if b.check not in STRIP_MOVES:
             return s
@@ -10206,7 +10302,7 @@ def stalls_assigned(
     PARKING-STALLS-ASSIGNED, a note below the yellow line. Anything else
     keeps the strip's answer: never a pass the drawing does not show.
     """
-    if s.rules.get("parking_assigned_stalls_exempt") is not True:
+    if s.rules.get("parking_assigned_stalls_exempt") is not True or not _STRIP_ALTERNATES.get():
         return s
     binds = s.signed.binds
     if not binds or lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
