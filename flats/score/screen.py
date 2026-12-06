@@ -150,6 +150,18 @@ class Triage(str, enum.Enum):
 #: Reasons a lot lands in UNKNOWN that are not a failed check.
 NO_FRONTAGE = "NO_FRONTAGE"
 GEOMETRY_UNREADABLE = "GEOMETRY_UNREADABLE"
+#: An odd-shaped lot whose rear and side lines the screen labelled itself, by
+#: its place's own definition or the coordinator's geometric rule (Steph
+#: 2026-12-05, rulings.yaml 2026-12-05-odd-shapes-screen-decides). A note:
+#: never holds a lot (flag GEOM-LINES-BY-RULE, severity 1).
+LINES_BY_RULE = "LINES_BY_RULE"
+#: An area-based limit (minimum lot size, density, coverage, floor area) the
+#: lot passes on the taxlot's area and fails once a typical access strip --
+#: which the code leaves out of lot area and no map shows -- is taken off it
+#: (Steph 2026-12-05, rulings.yaml 2026-12-05-west-linn-access-strip-close-
+#: calls: "Hold only close calls"; :mod:`flats.geom.access_strip`). Held
+#: YELLOW (flag AREA-ACCESS-STRIP-UNSEEN).
+AREA_ACCESS_STRIP_UNSEEN = "AREA_ACCESS_STRIP_UNSEEN"
 STANDARD_NOT_ENCODED = "STANDARD_NOT_ENCODED"
 USE_NOT_ENCODED = "USE_NOT_ENCODED"
 #: A standard here is written per corner, per alley, per slope — and the
@@ -1514,6 +1526,18 @@ class LotFacts:
     #: GEOM-UNREADABLE flag as its source so a reviewer sees which; empty
     #: where s4 recorded none.
     geometry_why: str = ""
+    #: Which reading labelled this odd-shaped lot's rear and side lines,
+    #: and why it was odd (quadfit s4 ``lines_by``; Steph 2026-12-05,
+    #: rulings.yaml 2026-12-05-odd-shapes-screen-decides): the screen
+    #: decides, so the lot is not held for its outline. Rides on the
+    #: GEOM-LINES-BY-RULE note. Empty where s4's own classes stand.
+    geometry_lines_by: str = ""
+    #: The lot area an access strip nobody has mapped could take off this
+    #: lot, in square feet, where the lot's code leaves such strips out of
+    #: lot area (West Linn CDC 02.030; :mod:`flats.geom.access_strip`).
+    #: Zero everywhere else. A lot whose area-based limit passes only by
+    #: less than this is held (:data:`AREA_ACCESS_STRIP_UNSEEN`).
+    access_strip_sqft: float = 0.0
     #: The rear setback the envelope was CUT with, in feet, when the envelope
     #: came from somewhere other than these rules -- quadfit's s5 carves the
     #: unconditioned number from its own zone table, and the screen resolves
@@ -5011,6 +5035,43 @@ def _unwaived(
     return kept
 
 
+def _access_strip_close(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    design: Design,
+    fit: Fit,
+    policy: SlackPolicy,
+    checks: Sequence[CheckResult],
+) -> tuple[str, ...]:
+    """The limits this lot passes on the taxlot's area and fails once an
+    unseen access strip (:attr:`LotFacts.access_strip_sqft`) is taken off its
+    lot area: West Linn's close calls (Steph 2026-12-05, rulings.yaml
+    2026-12-05-west-linn-access-strip-close-calls). Every standard is
+    measured again on the smaller area; only one that moves from not failing
+    to failing counts, so a lot with room to spare is not held. Empty where
+    the lot's code takes no strip out (``access_strip_sqft`` zero)."""
+    if lot.access_strip_sqft <= 0 or lot.lot_sqft <= 0:
+        return ()
+    less = dataclasses.replace(
+        lot,
+        lot_sqft=max(lot.lot_sqft - lot.access_strip_sqft, 1.0),
+        access_strip_sqft=0.0,
+    )
+    after, _, _ = _checks(rules, less, design, fit, policy)
+    before = {c.check: c.verdict for c in checks}
+    return tuple(
+        sorted(
+            {
+                c.check
+                for c in after
+                if c.verdict is Verdict.fails
+                and c.check in before
+                and before[c.check] is not Verdict.fails
+            }
+        )
+    )
+
+
 def screen(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -5050,6 +5111,7 @@ def screen(
     where = rules.jurisdiction
     across = court_across(design, rules, lot.alley, corner=lot.corner)
     checks, unchecked, unmeasured = _checks(rules, lot, design, fit, policy)
+    strip_close = _access_strip_close(rules, lot, design, fit, policy, checks)
     min_far_no_room = _min_far_cannot_fit(checks, lot, design)
     parking_setback_doubt = _parking_setback_doubt_fails(
         rules, lot, design, fit, checks, unchecked, policy
@@ -5167,6 +5229,7 @@ def screen(
         min_far_no_room=min_far_no_room,
         parking_setback_doubt=parking_setback_doubt,
         side_yard_silent=stated_fit_fails,
+        access_strip_close=strip_close,
     )
 
     if lot.open_space:
@@ -5214,8 +5277,10 @@ def screen(
             reasons.append(FACT_ASSUMED)
     if lot.landlocked:
         reasons.append(NO_FRONTAGE)
-    if lot.geometry is GeometryTier.irregular:
+    if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
         reasons.append(GEOMETRY_UNREADABLE)
+    if strip_close:
+        reasons.append(AREA_ACCESS_STRIP_UNSEEN)
     if lot.street_unconfirmed:
         reasons.append(STREET_UNCONFIRMED)
     if (spacing := _driveway_spacing_reason(rules, lot)) is not None:
@@ -6561,6 +6626,7 @@ def _account(
     warnings: Sequence[str],
     min_far_no_room: bool,
     side_yard_silent: bool = False,
+    access_strip_close: Sequence[str] = (),
 ) -> tuple[tuple[Flag, ...], tuple[Bind, ...]]:
     """The flag plan's record of one screening: every unknown as a flag and
     every confirmed miss as a bind (Steph's flag plan, 2026-10-02).
@@ -6598,8 +6664,17 @@ def _account(
         flag(_MEASURED_FLAG.get(name) or fact_code(name), FACT_UNOBSERVED, fact=name, source="unmeasured")
     if lot.landlocked:
         flag("ACCESS-NO-FRONTAGE", NO_FRONTAGE)
-    if lot.geometry is GeometryTier.irregular:
+    if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
         flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, source=lot.geometry_why)
+    if lot.geometry_lines_by:
+        flag("GEOM-LINES-BY-RULE", LINES_BY_RULE, source=lot.geometry_lines_by)
+    if access_strip_close:
+        flag(
+            "AREA-ACCESS-STRIP-UNSEEN",
+            AREA_ACCESS_STRIP_UNSEEN,
+            source=f"passes only by less than a {lot.access_strip_sqft:,.0f} sq ft access strip: "
+            + ", ".join(access_strip_close),
+        )
     if lot.street_unconfirmed:
         flag("ACCESS-STREET-UNCONFIRMED", STREET_UNCONFIRMED)
     if lot.road_right_assumed:
@@ -7127,6 +7202,8 @@ __all__ = [
     "CLOSER_LOOK_ROOF_ELEMENTS",
     "CLOSER_LOOK_REVIEW_CONDITIONS",
     "GEOMETRY_UNREADABLE",
+    "LINES_BY_RULE",
+    "AREA_ACCESS_STRIP_UNSEEN",
     "MIN_DENSITY_CHECKS",
     "SOFT_FLOOR_CHECKS",
     "NO_FRONTAGE",

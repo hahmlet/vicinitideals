@@ -138,8 +138,14 @@ def setback_strip(x1: float, y1: float, x2: float, y2: float, d: float):
     return Polygon(arc(x2, y2, nx, ny, ux, uy) + arc(x1, y1, -nx, -ny, -ux, -uy))
 
 
-def build_envelope(geom, edges: list, setbacks: dict[str, float], tier: str):
-    """Returns MultiPolygon envelope (possibly empty)."""
+def build_envelope(geom, edges: list, setbacks: dict[str, float], tier: str,
+                   rear_lines: list | None = None):
+    """Returns MultiPolygon envelope (possibly empty).
+
+    ``rear_lines`` are the imaginary rear lot lines s4 drew on an odd-shaped
+    lot the screen labelled (`s4_edges.imaginary_rear_lines`, s4's
+    ``rear_lines_json``): the rear setback is taken from each of them too,
+    on any tier, on top of the lot's own lines."""
     import shapely
     from shapely.geometry import MultiPolygon
 
@@ -155,6 +161,11 @@ def build_envelope(geom, edges: list, setbacks: dict[str, float], tier: str):
                 continue
             strips.append(setback_strip(x1, y1, x2, y2, d))
         env = geom.difference(shapely.union_all(strips)) if strips else geom
+    rear = setbacks.get("R", 0.0)
+    if rear_lines and rear > 0:
+        env = env.difference(shapely.union_all(
+            [setback_strip(x1, y1, x2, y2, rear) for x1, y1, x2, y2 in rear_lines]
+        ))
     parts = [
         p for p in shapely.get_parts(env)
         if p.geom_type == "Polygon" and p.area >= MIN_PART_SQFT
@@ -184,7 +195,9 @@ def main() -> None:
         # reads an alley as a street, so it has no A edge to relieve.
         setbacks = lot_setbacks(rule, float(row.area_sqft), row.tier)
         edges = json.loads(row.edges_json)
-        env = build_envelope(row.geom, edges, setbacks, row.tier)
+        raw_rear = getattr(row, "rear_lines_json", None)
+        rear_lines = json.loads(raw_rear) if isinstance(raw_rear, str) and raw_rear else None
+        env = build_envelope(row.geom, edges, setbacks, row.tier, rear_lines)
         envs.append(env)
         env_area.append(env.area)
         made = cuts_made(setbacks, edges, row.tier)

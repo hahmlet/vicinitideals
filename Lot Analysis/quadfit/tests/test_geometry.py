@@ -2012,3 +2012,223 @@ def test_a_street_end_meeting_a_real_lot_line_at_state_plane_coordinates():
     assert math.hypot(pub[0][2] - pub[0][0], pub[0][3] - pub[0][1]) == pytest.approx(25, abs=1.5)
     assert r["frontage_ft"] == pytest.approx(18.0 + 25, abs=1.5)
     assert r["tier"] == "B"
+
+
+# ---------------------------------------------------------------------------
+# s4 -- the screen labels odd-shaped lots (Steph 2026-12-05 "Screen decides")
+# ---------------------------------------------------------------------------
+
+
+def _l_lot():
+    """A 100 x 100 lot with its back right 65 x 55 cut away (an L), street
+    south: concave (0.78 of its hull), so s4 leaves it tier C."""
+    lot = Polygon([(0, 0), (100, 0), (100, 45), (35, 45), (35, 100), (0, 100)])
+    return lot, [LineString([(-60, -30), (160, -30)])]
+
+
+def _hand(points, front_idx=(0,)):
+    """A tier-C record by hand: ``points`` the ring, the edges from
+    ``front_idx`` street lines, every other edge "S"."""
+    n = len(points)
+    edges = [[*points[i], *points[(i + 1) % n], "F" if i in front_idx else "S"]
+             for i in range(n)]
+    return {"tier": "C", "tier_why": "13 boundary segments: no rear lot line",
+            "edges": edges, "front_bearings": [0.0], "pole": False}
+
+
+def _cls_at(r, a, b):
+    for e in r["edges"]:
+        if (round(e[0]), round(e[1]), round(e[2]), round(e[3])) == (*a, *b):
+            return e[4]
+    raise AssertionError(f"no edge {a}->{b}")
+
+
+def test_an_l_lot_is_labelled_rear_where_its_lines_face_the_street():
+    from s4_edges import screen_labels
+
+    lot, streets = _l_lot()
+    r = _classify(lot, streets)
+    assert r["tier"] == "C" and "concave outline" in r["tier_why"] and r["pole"] is False
+    got = screen_labels(r, "nearly_opposite", geom=lot)
+    assert got["tier"] == "A" and got["tier_why"] == ""
+    assert got["lines_by"].startswith("nearly_opposite: concave outline")
+    assert got["lines_mode"] == "nearly_opposite" and got["irregular_why"] == r["tier_why"]
+    assert _cls_at(got, (100, 45), (35, 45)) == "R"     # the notch's back, facing the street
+    assert _cls_at(got, (35, 100), (0, 100)) == "R"     # the far back
+    assert _cls_at(got, (35, 45), (35, 100)) == "S"
+    assert _cls_at(got, (100, 0), (100, 45)) == "S"
+    assert got["rear_lines"] == []                      # nearly_opposite draws none
+    # imaginary: the same labels plus the 10 ft line at the greatest depth.
+    imag = screen_labels(r, "imaginary", geom=lot)
+    assert imag["tier"] == "A" and len(imag["rear_lines"]) == 1
+    x1, y1, x2, y2 = imag["rear_lines"][0]
+    assert y1 > 99 and y2 > 99 and abs(x2 - x1) >= 34
+
+
+def test_a_peaked_back_has_rear_lines_where_they_touch_no_street_line():
+    from s4_edges import screen_labels
+
+    r = _hand([(0, 0), (100, 0), (100, 60), (50, 120), (0, 60)])
+    near = screen_labels(r, "nearly_opposite")
+    assert near["tier"] == "A"
+    assert _cls_at(near, (100, 60), (50, 120)) == "R"
+    assert _cls_at(near, (50, 120), (0, 60)) == "R"
+    assert _cls_at(near, (100, 0), (100, 60)) == "S"
+    assert near["rear_lines"] == []
+    opp = screen_labels(r, "opposite")
+    assert _cls_at(opp, (50, 120), (0, 60)) == "R" and len(opp["rear_lines"]) == 1
+    fb = screen_labels(r, "fallback")
+    assert _cls_at(fb, (50, 120), (0, 60)) == "S" and len(fb["rear_lines"]) == 1
+    assert fb["lines_by"].startswith("fallback: ")
+
+
+def test_a_triangle_has_no_rear_line_but_the_imaginary_one():
+    from s4_edges import screen_labels
+
+    r = _hand([(0, 0), (100, 0), (50, 100)])
+    near = screen_labels(r, "nearly_opposite")
+    assert near["tier"] == "A" and near["rear_lines"] == []
+    assert [e[4] for e in near["edges"]].count("S") == 2
+    imag = screen_labels(r, "imaginary")
+    assert imag["tier"] == "A" and len(imag["rear_lines"]) == 1
+    x1, y1, x2, y2 = imag["rear_lines"][0]
+    assert abs(x2 - x1) == pytest.approx(10.0, abs=0.5) and y1 == pytest.approx(90.0, abs=0.5)
+
+
+def test_a_flag_lot_is_labelled_but_keeps_the_largest_yard_all_round():
+    from s4_edges import screen_labels
+
+    lot = Polygon([(0, 60), (34, 60), (34, 0), (46, 0), (46, 60), (80, 60), (80, 140), (0, 140)])
+    r = _classify(lot, [LineString([(-60, -30), (160, -30)])])
+    # s4's own pole test wants the shrunk lot in pieces; this pole vanishes
+    # whole, so it is the body's width against the pole's that finds it.
+    assert r["tier"] == "C" and r["pole"] is False
+    got = screen_labels(r, "imaginary", geom=lot)
+    assert got["tier"] == "C" and got["tier_why"] == r["tier_why"]
+    assert "flag lot" in got["lines_by"] and got["lines_mode"] == "imaginary"
+    # A lot whose narrow arm reaches the street and widens behind it too.
+    arm = Polygon([(0, 0), (20, 0), (20, 60), (100, 60), (100, 140), (0, 140)])
+    r2 = _classify(arm, [LineString([(-60, -30), (160, -30)])])
+    assert screen_labels(r2, "nearly_opposite", geom=arm)["tier"] == "C"
+
+
+def test_wider_behind_is_the_flag_shape():
+    from s4_edges import wider_behind
+
+    flag = Polygon([(0, 60), (34, 60), (34, 0), (46, 0), (46, 60), (80, 60), (80, 140), (0, 140)])
+    assert wider_behind(flag, [[34, 0, 46, 0, "F"]])
+    lot, _ = _l_lot()
+    assert not wider_behind(lot, [[0, 0, 100, 0, "F"]])
+    assert not wider_behind(lot, [])
+
+
+def test_a_lot_stays_held_where_the_code_or_the_zone_leaves_no_call():
+    from s4_edges import screen_labels
+
+    lot, streets = _l_lot()
+    r = _classify(lot, streets)
+    held = screen_labels(r, "held", geom=lot, held_why="figure not held")
+    assert held["tier"] == "C" and "lines_by" not in held
+    assert held["tier_why"].endswith("; figure not held")
+    over = screen_labels(r, "imaginary", geom=lot, side_over=True)
+    assert over["tier"] == "C" and "lines_by" not in over and "side setback" in over["tier_why"]
+    square, sq_streets = _square_lot()
+    plain = _classify(square, sq_streets)
+    assert screen_labels(plain, "imaginary", geom=square) is plain
+
+
+def test_side_over_rear_and_the_lot_lines_table():
+    from types import SimpleNamespace
+
+    from s4_edges import LABEL_MODES, load_lot_lines, lot_lines_for, side_over_rear
+
+    assert side_over_rear(SimpleNamespace(setback_side_ft=10, setback_rear_ft=5))
+    assert not side_over_rear(SimpleNamespace(setback_side_ft=5, setback_rear_ft=15))
+    assert not side_over_rear(SimpleNamespace(setback_side_ft=None, setback_rear_ft=5))
+    assert not side_over_rear(None)
+    table = load_lot_lines()
+    assert lot_lines_for(table, "portland")["mode"] == "nearly_opposite"
+    assert lot_lines_for(table, "gresham")["mode"] == "imaginary"
+    assert lot_lines_for(table, "hillsboro")["mode"] == "held"
+    assert "Figure 12.50.130-C" in lot_lines_for(table, "hillsboro")["why"]
+    assert lot_lines_for(table, "nowhere")["mode"] == "fallback"
+    assert all(e["mode"] in LABEL_MODES for e in table["jurisdictions"].values())
+
+
+def test_the_lot_lines_table_refuses_an_unknown_mode(tmp_path):
+    from s4_edges import load_lot_lines
+
+    bad = tmp_path / "lot_lines.yaml"
+    bad.write_text("default: fallback\njurisdictions:\n  x: {mode: guess}\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_lot_lines(bad)
+
+
+def test_a_labelled_lot_read_again_without_a_street_stays_labelled():
+    from s4_edges import screen_labels, without_streets
+
+    lot, _ = _l_lot()
+    streets = [LineString([(-60, -30), (160, -30)]), LineString([(-30, -60), (-30, 160)])]
+    r = _classify(lot, streets)
+    got = screen_labels(r, "imaginary", geom=lot)
+    assert got["tier"] == "B"
+    west = next(i for i, e in enumerate(got["edges"])
+                if e[4] == "F" and round(e[0]) == 0 and round(e[2]) == 0)
+    alt = without_streets(got, {west})
+    assert alt["tier"] in ("A", "B") and alt.get("lines_mode") == "imaginary"
+    assert alt["lines_by"].startswith("imaginary: concave outline")
+
+
+def test_an_imaginary_rear_line_takes_the_rear_setback_in_the_envelope():
+    import s5_envelope
+
+    lot = Polygon([(0, 0), (100, 0), (100, 100), (0, 100)])
+    edges = [[0, 0, 100, 0, "F"], [100, 0, 100, 100, "S"],
+             [100, 100, 0, 100, "S"], [0, 100, 0, 0, "S"]]
+    sb = {"F": 10.0, "S": 5.0, "R": 20.0, "A": 0.0}
+    plain = s5_envelope.build_envelope(lot, edges, sb, "A")
+    with_rear = s5_envelope.build_envelope(lot, edges, sb, "A", rear_lines=[[0, 95, 100, 95]])
+    assert with_rear.area < plain.area
+    assert with_rear.bounds[3] <= 75.0 + 1e-6
+
+
+def test_a_curved_front_faces_the_line_across_from_its_ends():
+    """A half-round lot: the straight back runs with the chord across the
+    curved front's ends, so it is the rear line, not a side."""
+    from s4_edges import _front_run_bearings, screen_labels
+
+    arc = [(50 + 50 * math.cos(math.radians(a)), 50 * math.sin(math.radians(a)))
+           for a in range(0, 181, 15)]
+    n = len(arc)   # the last edge closes the ring along the straight base
+    edges = [[*arc[i], *arc[(i + 1) % n], "F" if i < n - 1 else "S"] for i in range(n)]
+    assert [round(b) % 180 for b in _front_run_bearings(edges)] == [0]
+    r = {"tier": "C", "tier_why": "13 boundary segments: no rear lot line", "edges": edges,
+         "front_bearings": [45.0, 135.0], "pole": False}
+    got = screen_labels(r, "opposite")
+    assert [e[4] for e in got["edges"] if e[4] != "F"] == ["R"]
+
+
+def test_which_odd_lots_are_measured_for_width():
+    """Steph 2026-12-06 (2026-12-06-odd-lot-width-measured): a lot the screen
+    labelled is measured on its shape; a flag lot is not."""
+    from s4_edges import measure_tier, screen_labels, street_width_ft
+
+    street = [LineString([(-60, -30), (160, -30)])]
+    square, _ = _square_lot()
+    plain = _classify(square, street)
+    assert measure_tier(plain, square, 50.0) == (plain["tier"], False)
+    # A pole 12 ft wide is a flag lot: unmeasured whatever the zone asks.
+    flag = Polygon([(0, 60), (34, 60), (34, 0), (46, 0), (46, 60), (80, 60), (80, 140), (0, 140)])
+    rf = screen_labels(_classify(flag, street), "imaginary", geom=flag)
+    assert street_width_ft(flag, rf["edges"], 30.0) < 30.0
+    assert measure_tier(rf, flag, 25.0) == ("C", False)
+    # A labelled tier-C lot whose street part is wider than 30 ft and the
+    # zone's minimum is measured as odd; one narrower than the minimum is not.
+    wide = Polygon([(0, 0), (50, 0), (50, 60), (100, 60), (100, 140), (0, 140)])
+    rw = dict(_classify(wide, street), tier="C", lines_by="test", pole=False)
+    assert street_width_ft(wide, rw["edges"], 60.0) == pytest.approx(50.0, abs=0.2)
+    assert measure_tier(rw, wide, 40.0) == ("A", True)
+    assert measure_tier(rw, wide, 60.0) == ("C", False)
+    assert measure_tier(dict(rw, pole=True), wide, 40.0) == ("C", False)
+    # A labelled lot on per-line yards is measured as odd at its own tier.
+    assert measure_tier(dict(rw, tier="B"), wide, 60.0) == ("B", True)

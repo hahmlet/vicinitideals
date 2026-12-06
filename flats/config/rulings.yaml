@@ -6761,6 +6761,37 @@
     The margin is set and cited by lane rulings-1205-shapes; until built
     nothing is held (as before).
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/geom/access_strip.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/config/flags.yaml]
+
+- id: 2026-12-05-west-linn-access-strip-margin
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: clackamas
+    city: west-linn
+  question: >-
+    Under "Hold only close calls" (2026-12-05-west-linn-access-strip-close-calls),
+    how big an unseen access strip should a West Linn lot's area be tested
+    without?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. A strip 20 ft
+    wide running the lot's whole depth from its longest street line. 20 ft is
+    the widest access West Linn asks for a driveway serving a neighbour's
+    homes: "14- to 20-foot-wide paved or all-weather surface" for two to four
+    homes (CDC 48.050.B.2, or/clackamas/west-linn/48.access.txt#L111) and "the
+    total horizontal clearance is 20 feet" past 150 ft (48.050.C.4, #L125); a
+    flag lot's access strip is "no less than 15 feet in width" (02.030,
+    02.definitions.txt#L281). Lot area leaves out "easements of access to
+    other property or the private driveway area of a flag lot" (02.030,
+    02.definitions.txt#L614).
+  effect: >-
+    Each area-based check (minimum lot size, density, coverage, floor area)
+    is run again on the lot area less 20 ft x the lot's depth (never more than
+    the lot); a check that passes on the taxlot but fails on the reduced area
+    holds the lot YELLOW (AREA_ACCESS_STRIP_UNSEEN, flag
+    AREA-ACCESS-STRIP-UNSEEN). Only West Linn GREEN -> YELLOW moves.
+  source: coordinator 2026-12-05 (lane rulings-1205-shapes, FOLLOWUPS 245)
+  encoded_in: [flats/geom/access_strip.py, flats/score/screen.py]
 
 - id: 2026-12-05-gateway-side-drive-is-between
   kind: ruling
@@ -6839,6 +6870,143 @@
     instead of holding them for a person; where the code's own definition of a
     rear or side lot line settles it, that definition governs.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in: [flats/config/lot_lines.yaml, Lot Analysis/quadfit/s4_edges.py, Lot Analysis/quadfit/s5_envelope.py, flats/ingest/quadfit.py, flats/geom/envelope.py, flats/score/screen.py, flats/config/flags.yaml]
+
+- id: 2026-12-05-odd-shapes-geometric-rule
+  kind: ruling
+  date: 2026-12-05
+  scope: {}
+  question: >-
+    Under "Screen decides" (2026-12-05-odd-shapes-screen-decides), how does the
+    screen label the back and side lines of an odd-shaped lot where the
+    place's code defines no rear or side lot line, or leaves a case open?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. (1) In every
+    place a line facing a street (within 35 deg of a street line's direction,
+    or of the chord across a whole curved or broken run of street line) is a
+    rear line, every other ordinary line a side line; a stepped or notch
+    line facing the street therefore takes the rear yard, the larger one. (2)
+    Where the code defines no rear lot line (Canby, Fairview, Durham,
+    Cornelius, Rivergrove, Johnson City, Lake Oswego) the strictest reading
+    any held code writes is used: a rear line drawn 10 ft long within the lot
+    at the greatest distance from the front, here at its full run across the
+    lot, on top of (1). (3) A flag lot -- any lot wider somewhere behind its
+    street lines than at them -- keeps the largest yard on every line, which
+    holds every code's reading of where its front is. (4) A zone whose
+    side setback exceeds its rear setback stays held (labelling rear would
+    not be the stricter call). (5) Hillsboro, which sets these lines by a
+    figure not held as text, stays held. Each lot records which rule
+    labelled it.
+  effect: >-
+    flats/config/lot_lines.yaml names each place's mode and its cites; quadfit
+    s4 labels tier-C outlines by it (`screen_labels`) and writes `lines_by`
+    and `rear_lines_json`; FLATS shows GEOM-LINES-BY-RULE (a note) instead of
+    holding the lot for GEOM-UNREADABLE. Lot width and depth on labelled
+    lots: 2026-12-06-odd-lot-width-measured. Takes effect at the next s4 run
+    (the full re-screen).
+  source: coordinator 2026-12-05 (lane rulings-1205-shapes, FOLLOWUPS 245)
+  encoded_in: [flats/config/lot_lines.yaml, Lot Analysis/quadfit/s4_edges.py]
+
+- id: 2026-12-06-odd-lot-width-measured
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    On odd-shaped lots (L-shaped, notched, flag lots, curved fronts) the app
+    labels back and side lines itself but did not measure lot width or depth,
+    so zones with a minimum width held them for a person. Teach the app to
+    measure width on odd shapes (more lots answered, some risk of
+    mis-measuring), or leave them unmeasured (safer)?
+  ruling: >-
+    Steph 2026-12-06 chose "Build it".
+  effect: >-
+    quadfit s4 measures labelled odd-shaped lots by each city's own lot width
+    and depth definition (the forms and cites in Lot Analysis/quadfit/lotdims.py
+    and config/rules.yaml), with `odd=True`: a line across the lot must cross
+    it once and end on side lot lines both ends; side_midpoints needs exactly
+    two principal side lines; midpoints depth one rear line; average and
+    mid-width depth columns must end on a line opposite the front. Where a
+    definition names no one line on the shape the lot stays unmeasured
+    (held). Flag lots (s4's pole, or a street part narrower than 30 ft and the
+    zone's minimum width while the lot widens behind) stay unmeasured: the
+    codes measure them on the flag portion (Portland 33.110 note 5, Tigard
+    18.40.080) or put the front lot line on the flag. The calls on how a
+    definition meets an odd shape are 2026-12-06-odd-lot-width-reading.
+    Takes effect at the next s4 run.
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py, Lot Analysis/quadfit/s4_edges.py]
+
+- id: 2026-12-06-odd-lot-width-reading
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    Measuring odd-shaped lots by each city's width definition
+    (2026-12-06-odd-lot-width-measured): which lines are the sides, and when
+    does a definition fail to name one line on the shape?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. (1) The side lot
+    lines are the ones the screen labelled (2026-12-05-odd-shapes-screen-decides):
+    a line it labelled rear is not a side, however it is tilted (a wedge whose
+    long converging lines the screen made rear is measured between its short
+    side lines). Other streets' lines across this front stay sides, as on any
+    corner lot. (2) A side-midpoints join more than 30 deg off the front runs
+    down the lot, not across it ("generally at approximately right angles",
+    Oregon City 17.04.700): no width; a nearer one counts only its run across.
+    (3) A front bowed deeper than the front setback has no straight building
+    line: not measured. (4) Under "narrowest", a front that was not measured
+    and is no longer than the one picked leaves the lot unmeasured, as does a
+    corner lot with no front rule; a lot whose shortest street run is no
+    longer than a corner clip (45 ft, lotdims _CLIP_MAX_FT) is not measured,
+    since the run may be a clip or a jog. Under "applicant_choice" such runs
+    are no choice and are set aside. Calls (2) to (4) only ever leave a lot
+    unmeasured; call (1) can measure a lot wider than the line between its
+    rear lines would.
+  effect: >-
+    Lot Analysis/quadfit/lotdims.py `_sides_facing(odd=True)`,
+    `side_midpoints_width_ft`, `_odd_building_line`, `dimensions`. Hand-check
+    of 90 lots (30 each of L/notched, curved or many-segment, flag/uniform),
+    drawn with the measured line, 2026-12-06.
+  source: coordinator 2026-12-06 (lane rulings-1205-shapes)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py]
+
+- id: 2026-12-06-regular-lot-width-faults
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    The three lot-width faults found on odd-shaped lots (2026-12-06-odd-lot-width-reading
+    call (4)) reach regular lots too: a front that cannot be measured lets "narrowest"
+    pick a wider one, a short jog, stub or corner chord is taken as the narrowest front,
+    and a corner lot with no front rule is measured from its one measurable front. Each
+    reads the lot far wider than it is (a 40 ft street piece gave 651 ft). How are
+    regular lots guarded?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Extends call (4) of
+    2026-12-06-odd-lot-width-reading to regular lots. (a) A dropped front, under
+    "narrowest" no longer than the one picked, or on any lot with no front rule, leaves
+    the lot unmeasured, as on odd lots. (b) The 45 ft cap is NOT used on regular lots:
+    it would refuse the real 25 to 45 ft front of every narrow corner lot (it would move
+    25,738 regular lots; this moves 9,440). A street run is instead no front when it is
+    under 23.5 ft (lotdims' 25 ft floor less the 1.5 ft simplify tolerance), save the
+    whole end of a strip between two parallel streets; or, up to 45 ft, when the lot
+    1.5 ft behind it is more than 1.5 times as wide as the run (a jog, a stub, a piece of
+    a longer street line); or when its two neighbouring street runs carry on the same
+    way (a jog) or turn a corner with the run diagonal to both (a chord). (c) Under
+    "narrowest" a shortest run that is no front leaves the lot UNMEASURED, never
+    re-picked from the longer runs, since it may yet be the front the code names and the
+    longer runs read wider. Under "applicant_choice" such runs are set aside, which only
+    takes a choice away. All three only ever unmeasure a lot or remove an applicant's
+    choice; none can make a lot greener.
+  effect: >-
+    Lot Analysis/quadfit/lotdims.py `not_a_front`, `dimensions`. Takes effect at the next
+    s4 run. Run-142 s4, regular lots: 9,440 readings change (8,870 unmeasured, 570
+    re-picked); 15 live GREENs rested on a width or depth read off a run that is no
+    front and go YELLOW; 4 West Linn REDs that failed only on a front-line width read off
+    a corner stub go YELLOW. Hand-check of 40 lots drawn with the picked front and the
+    measured width, 2026-12-06 (lane regular-width-faults).
+  source: coordinator 2026-12-06 (lane regular-width-faults)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py]
 
 - id: 2026-12-05-milwaukie-townhouse-porch-red
   kind: ruling
