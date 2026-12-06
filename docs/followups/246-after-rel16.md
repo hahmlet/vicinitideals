@@ -33,8 +33,9 @@
 - **Third pack DONE 12-05:** rel17 0cb105979 (holds-outlines, holds-misc, driveway-street-end chain; suite green).
 - **Fourth pack list:** flaky-order-tests 5fe82fafa (Copilot), canby-cut 3f2d61a35 (Copilot; 201 citations moved), rulings-1205 fc4ae4b64 +
   bound-tail-244 f60cca4b2 (244(a) PROVEN: local SAME 1,199 lots, B 26% faster, solo big lot OK, pooled 600 SAME);
-  rulings-1205-a DONE cb33a56a2; rulings-1205-shapes DONE 6712c5aed (odd-lot widths: 790 meet, 125 short); lane regular-width-faults
-  (possible FALSE GREENs: inflated widths on regular lots) running;
+  rulings-1205-a DONE cb33a56a2; rulings-1205-shapes DONE 6712c5aed (odd-lot widths: 790 meet, 125 short); regular-width-faults DONE 650313600
+  (chains shapes; 15 live greens measured off a stub/jog -> yellow, none a real false green on drawing; 4 West Linn R->Y; lead: read a
+  jog's two street pieces as one front would return some of the 15);
   lanes rulings-1205-strip when done (12-06 follow-ups: Hollywood/EC red, paving green, Hillsboro assigned stalls,
   odd-lot width, 9 possible wrong strip reds); rulings-1205-b DONE 41eeda365 (Milwaukie/Sandy porch, Wilsonville PD-only + driveways every lot). 244: local proof SAME; pooled 600-lot check running -> then merge bound-tail-244.
 - **Third pack list:** holds-outlines 222b3c29a (619 many-segment outlines read; releases 259 Y + 1,369 R; up to 67 R->G need the
