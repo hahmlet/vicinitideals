@@ -3030,6 +3030,8 @@ _REASON_WORDS = {
     "SIGHT_DRIVEWAY_NOTE": "Portland's driveway clear zone may reach the building; a note for the street permit, the colour is unchanged",
     "COURT_GROUND_UNREAD": "the lot's yards could not be read from the lot lines, so it is not known whether the parking court stays out of the front and side yards",
     "PARKING_STRIP_UNCONFIRMED": "fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes that strip is still open",
+    "PARKING_STALLS_ASSIGNED": "fits with each of the four parking spaces beside its own townhouse and assigned to it, which Hillsboro lets skip the planted strip and parking islands; a note, the colour is unchanged",
+    "PARKING_STRIP_DRAWN": "the parking court and drive as drawn stand clear of the planted strip the city keeps along the neighbours' lines; a note, the colour is unchanged",
     "FIRE_HOSE_START": "the fire hose reaches if measured from the curb, not from 10 ft out from it; where the street's width is not measured, from the curb of the narrowest street a fire truck may use",
     "FIRE_WIDE_ROAD": "the fire hose reaches with the fire engine standing on a wide main road or state highway beside the lot, its centre line more than 50 ft from the lot line; Steph ruled 2026-11-19 that this counts, and the fire chief makes the final call",
     "FIRE_HOSE_VALIDATE": "the fire hose route measures over the code's 150 ft; up to 155 ft is green because the hose is already measured from a cautious starting point (Steph 2026-11-21), but the length needs checking on the site plan",

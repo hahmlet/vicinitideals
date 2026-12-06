@@ -2432,6 +2432,27 @@ defaults:
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.360.txt#L98-L102"
     via: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L71"
+  parking_assigned_stalls_exempt:
+    # ASSIGNED STALLS (Steph 2026-12-06, rulings.yaml
+    # 2026-12-06-hillsboro-assigned-stalls: "Yes, try assigned stalls").
+    # A.1.b reaches middle housing only "where parking is provided in common
+    # parking areas", which are "for the shared use of more than 2 dwelling
+    # units" (#L7-L8); A.2: parking in "individual garages, carports, or
+    # spaces, which are adjacent and assigned to individual units, is
+    # subject only to the standards of Subsection 12.50.360.C. regarding
+    # parking space dimensions" (#L9). So F.3's perimeter strip and F.4's
+    # row-end islands are not owed where each stall stands beside its own
+    # unit. The screen tries that layout after the drawn-strip court and
+    # takes it only where the drawn plan places every stall within its own
+    # unit's stretch of wall, across no more than the 5 ft walk
+    # (flats.geom.assigned_stalls; "adjacent" is a coordinator call: the
+    # definition at cdc.12.01.general.txt#L456-L458 speaks to separate lots
+    # and states no distance -- kept from it, no building in between).
+    value: true
+    cite: Hillsboro CDC 12.50.360.A.1.b and A.2, spaces adjacent and assigned to individual units are subject only to 12.50.360.C (space dimensions)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-12-06'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L7-L9"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Hillsboro CDC 12.50.350.C.1 permits surface parking in side-yard setbacks, subject to its location rule

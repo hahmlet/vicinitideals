@@ -303,6 +303,43 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PARKING_STRIP_UNCONFIRMED]
+  PARKING-STALLS-ASSIGNED:
+    description: "The plan parks each of the four cars beside its own townhouse and assigns it, so Hillsboro's planted strip and parking islands are not owed (12.50.360.A.2, Steph 2026-12-06); a note, the colour unchanged"
+    kind: categorical
+    risk: unlikely
+    # A note only (rulings.yaml 2026-12-06-hillsboro-assigned-stalls): below
+    # the yellow line. What "adjacent" means for a stall on the same lot is a
+    # coordinator call (flats/geom/assigned_stalls.py): within the unit's own
+    # stretch of wall, across no more than the 5 ft walk.
+    severity: 1
+    absorbs: parking
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "At the site plan: draw each stall against its own unit and record the assignment"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PARKING_STALLS_ASSIGNED]
+  PARKING-STRIP-DRAWN:
+    description: "Where Steph ruled the planted strip designed in, the plan's own sums missed with it but the court and drive as drawn stand clear of it; a note, the colour unchanged"
+    kind: categorical
+    risk: unlikely
+    # A note only (rulings.yaml 2026-12-05-planted-strip-designed-in-*): below
+    # the yellow line. The strip is measured on the drawn plan
+    # (flats.ingest.quadfit.strip_drawn_clear), not assumed.
+    severity: 1
+    absorbs: parking
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "At the site plan: keep the court and drive where drawn, the strip planted between them and the neighbours' lines"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PARKING_STRIP_DRAWN]
   PARKING-SETBACK-DOUBT:
     description: "The court clears the encoded building setback but the code may mean the single-house figure (Steph's ruling 2026-11-05-troutdale-parking-abutting-setback)"
     kind: categorical

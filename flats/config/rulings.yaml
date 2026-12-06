@@ -6581,10 +6581,15 @@
     Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
     185ff59fd) in these places: parking_lot_line_buffer_binds true in the
     place's defaults, so flats.ingest.quadfit.strip_waived no longer
-    re-screens without the strip. The fit already draws the strip at the
+    holds a lot as a question. The fit already draws the strip at the
     code's printed width: the envelope's sides stand it off, the court's
     ground keeps it off the rear line, and the court stands it behind the
     building (flats.ingest.quadfit envelope, flats.score.paper.behind_wall_ft).
+    Those sums are coarse (the building is held off too), so a plan they
+    miss is screened once more without the strip and kept where its DRAWN
+    court and lane stand at least the strip's width off every lot line that
+    is not a street (flats.ingest.quadfit.strip_drawn_clear, 2026-12-06),
+    with the note PARKING-STRIP-DRAWN; a drawn plan inside the strip misses.
     Built by lane rulings-1205-strip.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
@@ -6612,10 +6617,15 @@
     Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
     185ff59fd) in these places: parking_lot_line_buffer_binds true in the
     place's defaults, so flats.ingest.quadfit.strip_waived no longer
-    re-screens without the strip. The fit already draws the strip at the
+    holds a lot as a question. The fit already draws the strip at the
     code's printed width: the envelope's sides stand it off, the court's
     ground keeps it off the rear line, and the court stands it behind the
     building (flats.ingest.quadfit envelope, flats.score.paper.behind_wall_ft).
+    Those sums are coarse (the building is held off too), so a plan they
+    miss is screened once more without the strip and kept where its DRAWN
+    court and lane stand at least the strip's width off every lot line that
+    is not a street (flats.ingest.quadfit.strip_drawn_clear, 2026-12-06),
+    with the note PARKING-STRIP-DRAWN; a drawn plan inside the strip misses.
     Built by lane rulings-1205-strip.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
@@ -6643,10 +6653,15 @@
     Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
     185ff59fd) in these places: parking_lot_line_buffer_binds true in the
     place's defaults, so flats.ingest.quadfit.strip_waived no longer
-    re-screens without the strip. The fit already draws the strip at the
+    holds a lot as a question. The fit already draws the strip at the
     code's printed width: the envelope's sides stand it off, the court's
     ground keeps it off the rear line, and the court stands it behind the
     building (flats.ingest.quadfit envelope, flats.score.paper.behind_wall_ft).
+    Those sums are coarse (the building is held off too), so a plan they
+    miss is screened once more without the strip and kept where its DRAWN
+    court and lane stand at least the strip's width off every lot line that
+    is not a street (flats.ingest.quadfit.strip_drawn_clear, 2026-12-06),
+    with the note PARKING-STRIP-DRAWN; a drawn plan inside the strip misses.
     Built by lane rulings-1205-strip.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
@@ -6674,10 +6689,15 @@
     Replaces the PARKING-STRIP-UNCONFIRMED hold (built YELLOW by holds-reading
     185ff59fd) in these places: parking_lot_line_buffer_binds true in the
     place's defaults, so flats.ingest.quadfit.strip_waived no longer
-    re-screens without the strip. The fit already draws the strip at the
+    holds a lot as a question. The fit already draws the strip at the
     code's printed width: the envelope's sides stand it off, the court's
     ground keeps it off the rear line, and the court stands it behind the
     building (flats.ingest.quadfit envelope, flats.score.paper.behind_wall_ft).
+    Those sums are coarse (the building is held off too), so a plan they
+    miss is screened once more without the strip and kept where its DRAWN
+    court and lane stand at least the strip's width off every lot line that
+    is not a street (flats.ingest.quadfit.strip_drawn_clear, 2026-12-06),
+    with the note PARKING-STRIP-DRAWN; a drawn plan inside the strip misses.
     Built by lane rulings-1205-strip.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
@@ -6882,3 +6902,39 @@
     Wilsonville's driveway spacing and width rules apply on every lot; some
     greens go YELLOW or RED. To be built by lane rulings-1205-simple.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+
+- id: 2026-12-06-hillsboro-assigned-stalls
+  kind: ruling
+  date: 2026-12-06
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Hillsboro excuses parking spaces that are "adjacent and assigned to
+    individual units" from its parking-area design rules, all but the space
+    sizes (12.50.360.A.2). If the plan lays each of the four stalls out next
+    to its own townhouse and assigns it, does that count, so the planted
+    strip along the neighbour's line and the planting islands at the row's
+    ends are not needed? Also answers FOLLOWUPS 245 q5 (Hillsboro parking
+    islands).
+  ruling: >-
+    Steph 2026-12-06, verbatim: "Yes, try assigned stalls". The screen tries a
+    layout with each stall beside its own unit and assigned to it; where that
+    layout fits, the strip and the islands are not owed. The drawn-strip
+    court (2026-12-05-planted-strip-designed-in-hillsboro) stays the other
+    option, and the better answer is taken.
+  effect: >-
+    parking_assigned_stalls_exempt true in Hillsboro's defaults
+    (12.50.360.txt#L7-L9). Where the drawn-strip court misses only on what
+    the strip and islands could move, flats.ingest.quadfit.stalls_assigned
+    screens the design again without either and keeps that answer only where
+    it binds nothing and its drawn plan places every stall within its own
+    unit's stretch of wall, across no more than the 5 ft walk
+    (flats.geom.assigned_stalls). That distance is a coordinator call: the
+    code's definition of adjacent (cdc.12.01.general.txt#L456-L458) speaks to
+    separate lots and states none; kept from it, no building in between. A
+    kept answer carries PARKING-STALLS-ASSIGNED, a note below the yellow
+    line. Built by lane rulings-1205-strip.
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/hillsboro.yaml

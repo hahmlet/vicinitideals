@@ -161,6 +161,7 @@ _LABELS: dict[str, str] = {
     "parking_lot_line_buffer_doubt_ft": "possible stricter parking setback from other lot lines",
     "parking_lot_line_buffer_binds": "parking strip from other lot lines stands for middle housing",
     "parking_lot_line_buffer_lane": "parking strip from other lot lines keeps the drive lane off too",
+    "parking_assigned_stalls_exempt": "stalls beside and assigned to their own units skip the parking-area strip and islands",
     "parking_side_yard_allowed": "parking allowed in one side yard",
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
@@ -2120,6 +2121,18 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_assigned_stalls_exempt",
+        "bool",
+        "True where the code exempts parking in spaces adjacent to and "
+        "assigned to individual units from its parking-area design standards "
+        "but the space dimensions (Hillsboro 12.50.360.A.2), so a plan whose "
+        "stalls each stand beside their own unit owes no planted strip and "
+        "no planting islands (`flats.ingest.quadfit.stalls_assigned`, Steph "
+        "2026-12-06). Optional: absent means every court owes them -- the "
+        "conservative reading.",
+        None,
+    ),
+    FieldDef(
         "parking_side_yard_allowed",
         "enum",
         "Where parking and vehicle access areas may use one required side "
@@ -3098,6 +3111,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_lot_line_buffer_doubt_ft",
         "parking_lot_line_buffer_binds",
         "parking_lot_line_buffer_lane",
+        "parking_assigned_stalls_exempt",
         "parking_side_yard_allowed",
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",

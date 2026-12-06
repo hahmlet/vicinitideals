@@ -732,6 +732,20 @@ THROUGH_ACCESS_BACK_STREET = "THROUGH_ACCESS_BACK_STREET"
 PARKING_STRIP_UNCONFIRMED = "PARKING_STRIP_UNCONFIRMED"
 #: The field :data:`PARKING_STRIP_UNCONFIRMED` waives.
 STRIP_FIELD = "parking_lot_line_buffer_ft"
+#: The plan parks each stall beside its own unit and assigned to it, so the
+#: zone's planted strip and planting islands are not owed (Hillsboro
+#: 12.50.360.A.2, ``12.50/12.50.360.txt#L9``; Steph 2026-12-06: "Yes, try
+#: assigned stalls"). A note below the yellow line: "adjacent" is a
+#: coordinator call on the drawn plan (:mod:`flats.geom.assigned_stalls`).
+#: The bridge sets :attr:`LotFacts.stalls_assigned`.
+PARKING_STALLS_ASSIGNED = "PARKING_STALLS_ASSIGNED"
+PARKING_STALLS_ASSIGNED_RULING = "2026-12-06-hillsboro-assigned-stalls"
+#: Where Steph ruled the strip designed in (2026-12-05), the plan's sums
+#: missed with the strip but its drawn court and lane stand at least the
+#: strip's width off every lot line that is not a street: the strip is kept
+#: as drawn. A note below the yellow line, the colour unchanged. The bridge
+#: sets :attr:`LotFacts.strip_drawn`.
+PARKING_STRIP_DRAWN = "PARKING_STRIP_DRAWN"
 #: A lot fits the encoded setback but not the stricter single-house reading.
 PARKING_SETBACK_DOUBT = "PARKING_SETBACK_DOUBT"
 PARKING_SETBACK_DOUBT_RULING = "2026-11-05-troutdale-parking-abutting-setback"
@@ -1525,6 +1539,18 @@ class LotFacts:
     #: parking and the lot lines (:data:`PARKING_STRIP_UNCONFIRMED`). False
     #: everywhere but the bridge's second reading of a lot the strip held.
     strip_waived: bool = False
+    #: The plan parks each stall beside its own unit and assigns it, so the
+    #: zone's planted strip and planting islands are not owed (Hillsboro
+    #: 12.50.360.A.2; :data:`PARKING_STALLS_ASSIGNED`). False everywhere but
+    #: the bridge's assigned-stall reading
+    #: (:func:`flats.ingest.quadfit.stalls_assigned`).
+    stalls_assigned: bool = False
+    #: The plan was screened without the strip where Steph ruled it designed
+    #: in, and its drawn court and lane keep the strip's width off every lot
+    #: line that is not a street (:data:`PARKING_STRIP_DRAWN`;
+    #: :func:`flats.ingest.quadfit.strip_drawn_clear`). False everywhere but
+    #: the bridge's drawn-strip reading.
+    strip_drawn: bool = False
     #: The mapped permit areas the lot touches, by quadfit overlay key
     #: (:data:`CLOSER_LOOK_RESOURCE`, :func:`flats.rules.resource_overlays.permits_on`).
     #: Empty where nothing read the overlays, which is every caller but the
@@ -6493,6 +6519,10 @@ def _account(
         flag("ACCESS-LIMITED-WAY", STREET_LINE_LIMITED_WAY, source=lot.limited_way)
     if lot.strip_waived:
         flag("PARKING-STRIP-UNCONFIRMED", PARKING_STRIP_UNCONFIRMED, field=STRIP_FIELD)
+    if lot.stalls_assigned:
+        flag("PARKING-STALLS-ASSIGNED", PARKING_STALLS_ASSIGNED, source=PARKING_STALLS_ASSIGNED_RULING)
+    if lot.strip_drawn:
+        flag("PARKING-STRIP-DRAWN", PARKING_STRIP_DRAWN, field=STRIP_FIELD)
     if lot.rear_court_short:
         flag("PARKING-REAR-COURT-SHORT", REAR_COURT_SHORT)
     if lot.court_front_yard:
@@ -6982,6 +7012,9 @@ __all__ = [
     "NO_FRONTAGE",
     "OPTIMISTIC_CHECKS",
     "PARKING_STRIP_UNCONFIRMED",
+    "PARKING_STALLS_ASSIGNED",
+    "PARKING_STALLS_ASSIGNED_RULING",
+    "PARKING_STRIP_DRAWN",
     "PARKING_SETBACK_DOUBT",
     "PARKING_SETBACK_DOUBT_RULING",
     "REAR_COURT_SHORT",
