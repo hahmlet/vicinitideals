@@ -390,7 +390,6 @@ OPEN = {
     # clauses (19.309.2.G, 19.310.2.F), and the marijuana pointers sit in a
     # Standards column beside no quoted line.
     "or/clackamas/milwaukie 19.607.1 -> 19.505.4",
-    "or/clackamas/milwaukie 19.607.1 -> 19.505.5",
     # 2026-10-08, Milwaukie GMU (draft). Table 19.303.2 note 1 (L922): "The
     # limit of 4 consecutive townhouses established in 19.505.5 does not
     # apply in the GMU Zone." A relaxation of a limit of four, and the pod is
@@ -399,8 +398,8 @@ OPEN = {
     # placement and D's entry transition are the townhouse rules R-MD and
     # R-HD already carry. E.1 (two abutting lots meeting Tables 19.301.4 /
     # 19.302.4) is recorded unencoded on the DMU notes; no citation lands in
-    # the section for GMU, so the row stays open.
-    "or/clackamas/milwaukie 19.303.2 -> 19.505.5",
+    # the section for GMU, so the row stays open. (2026-12-06: followed now,
+    # by the townhouse porch quote; the row moved to FOLLOWED.)
     # 2026-10-08, Milwaukie GMU (draft). 19.303.4.B.3 (L1148): up to two
     # development-incentive bonuses "in Subsection 19.303.4.B.3.a. and Section
     # 19.510". 19.510 (L4521) only defines the green-building certifications
@@ -645,6 +644,11 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # 2026-12-06 (rel17 fourth pack, rulings-1205-b): Milwaukie's townhouse porch
+    # (19.505.5.C.5, front_porch_within_ft on unit_lots) quotes 19.505.5, so the
+    # 19.607.1 and 19.303.2 pointers to it now land inside a quoted section.
+    "or/clackamas/milwaukie 19.607.1 -> 19.505.5",
+    "or/clackamas/milwaukie 19.303.2 -> 19.505.5",
     # 2026-11-08 (FOLLOWUPS 153): 18.100.040 quoted for Cornelius's entrance
     # rules (B, Nonresidential Design Standards). Followed for the entrance
     # reading; 18.100.030 and .070 stay open above.
