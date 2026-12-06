@@ -2893,7 +2893,7 @@ _CHECK_WORDS = {
     "parking_stalls": "fewer parking spaces than required",
     "parking_cap": "more parking spaces than allowed",
     "parking_court": "the plan parks in a shared parking court, which this plan district allows only as part of a planned unit development (PUD), not on an ordinary lot",
-    "parking_lot_street": "the plan's parking court is a parking lot under the county code, and building one on these Local Street Connectivity lands owes a new on-site street connection the lot cannot carry",
+    "parking_lot_street": "the plan's parking court is a parking lot under the county code, and building one here (on Local Street Connectivity lands, in a Pedestrian/Bicycle District, or where a street ends at the lot to be carried through it) owes a new street connection the lot cannot carry",
     "covered_parking": "covered parking required",
     "open_space_pct": "less open space than required",
     "open_space_sqft": "less open space than required",

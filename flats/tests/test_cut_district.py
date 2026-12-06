@@ -147,10 +147,16 @@ def test_every_gate_is_a_fact_nobody_assumes() -> None:
     # answers abuts_alley on every lot it traces (edge class A); only an untraced
     # tier-D lot, which has no edges and so no fit, falls back to the assumption.
     measured_everywhere = {"abuts_alley"}
+    # 2026-12-06 (wash-408-5): Washington County's parking-lot street row is
+    # stated `only_when: [..., abuts_stub_street]` (CDC 408-5.3). Looked at: the
+    # bridge reads it off s1's street ends (flats.geom.stub_street) and nobody
+    # assumes it, so an unread lot is held both ways, never passed.
+    unassumed_bridge_facts = {"abuts_stub_street"}
     assert all(
         kind != "site_fact"
         or (name in DRAWN_CONDITIONS and assume is None)
         or name in measured_everywhere
+        or (name in unassumed_bridge_facts and assume is None)
         for name, (kind, assume) in kinds.items()
     ), kinds
 

@@ -4333,6 +4333,53 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  # 2026-12-06 (wash-408-5): CDC 408-5 off the connectivity maps, modelled on
+  # FACT-WASHINGTON-SPECIAL-AREA-STREET. Unobserved, severity 5 holds YELLOW.
+  FACT-ABUTS-STUB-STREET:
+    description: "Whether a public street ends at the lot's line, so that it is to be carried on into or through the site (Washington County CDC 408-5.3, 408-6.2 E, 418-2.3): a street connection owed, which fails the pod's parking court (check parking_lot_street, Steph 2026-12-05); unknown where the street's end lies near the lot but not surely on it, or where s1's street ends were not read"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "flats/geom/stub_street.py reads the end of every street centreline in s1 within 200 ft of the lot (the bridge's stub_streets_json); a held lot needs the bridge re-run, or the street's right-of-way end checked on the county's tax map or plat: a stub ending at the lot line is RED, one ending short of it with no right-of-way to the lot clears"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-PEDESTRIAN-BICYCLE-DISTRICT:
+    description: "Whether the lot lies in a Pedestrian/Bicycle District on the Washington County TSP Pedestrian System map, where CDC 408-6 owes on-site streets for a new parking lot as on the Local Street Connectivity lands (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands): inside is RED (check parking_lot_street); a lot the district's line cuts is held"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The county TSP_Layers layer 13 Pedestrian/Bicycle District polygons (flats/config/areas/or/washington/_unincorporated/washington-pedestrian-bicycle-districts.geojson); a held lot needs the district line placed on it against the adopted TSP map"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-408-ACCESSWAY:
+    description: "Whether CDC 408-5.4 may owe an accessway (15 ft right-of-way, 10 ft paved) across the lot to an abutting parcel along a line over 100 ft, or a TSP trail to the lot line, or 408-2.1 E reaches a lot of five acres or more: nothing places the strip and its waiver is the Review Authority's, so the lot is held YELLOW, never RED"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson lists the lots it may reach, with the reason; a held lot needs the accessway's place and width drawn into the fit (or the abutting parcel shown developed, industrial, or residential under 1 acre), then the fit run again"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   # 2026-12-04 (rel17 round 3, cedar-mill-roads): the gate fact of the Cedar Mill
   # ASC 12 98 ft right-of-way, modelled on FACT-WASHINGTON-SPECIAL-AREA-STREET.
   # Flags never make RED; unobserved, severity 5 holds the lot at YELLOW.

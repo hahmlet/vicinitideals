@@ -7163,6 +7163,37 @@
     - flats/score/screen.py
     - flats/score/relief.py
     - flats/rules/fields.py
+- id: 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands
+  kind: ruling
+  date: 2026-12-06
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    CDC 408-6 owes on-site streets on lands "designated on a community plan's
+    Local Street Connectivity map or as a Pedestrian/Bicycle District on the
+    Transportation System Plan's Pedestrian System map"
+    (cdc.408.neighborhood-circulation.txt#L326-L328). Steph ruled the
+    connectivity lands RED for the pod's court. Do the Pedestrian/Bicycle
+    Districts get the same answer?
+  ruling: >-
+    COORDINATOR CALL by analogy to 2026-12-05-washco-parking-lot-definition,
+    toward caution; not Steph's words. The same section, in the same
+    sentence, applies to both kinds of land, and 408-6.2's "on-site streets
+    shall be provided" (#L342-L344) reaches both alike. A lot inside a
+    Pedestrian/Bicycle District is RED (check parking_lot_street); a lot the
+    district's line cuts is held YELLOW.
+  effect: >-
+    Drawn area washington_pedestrian_bicycle_district (the county's TSP
+    layer 13, 13 districts, fetched 2026-12-06) gates
+    parking_lot_street_required in R-5, R-6, R-9, R-15, R-24, R-25+ and the
+    NB R zones. Three districts hold residential land of these zones (about
+    430 acres in all, Bethany Village, Aloha and OBJECTID 12). Lane
+    wash-408-5.
+  source: coordinator call 2026-12-06 (not a Steph ruling; lane wash-408-5)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/config/areas/or/washington/_unincorporated/washington-pedestrian-bicycle-districts.geojson
 - id: 2026-12-05-east-corridor-side-court-between-coordinator-call
   kind: ruling
   date: 2026-12-05

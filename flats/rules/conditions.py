@@ -1616,6 +1616,62 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "abuts_stub_street",
+        "site_fact",
+        "A public street stops at the lot, end-on, so that carrying it on "
+        "would run it into or through the site. Washington County CDC 408-5.3 "
+        "has on-site streets connect to every existing or approved stub "
+        "street that abuts the development site (408-6.2 E on the mapped "
+        "lands), and 418-2.3 keeps structures off the stub's extension; the "
+        "pod's court is a parking lot that 408-2.1 C brings under 408 (Steph "
+        "2026-12-05), so the lot fails check parking_lot_street. True where "
+        "the street's line carried on enters the lot within 40 ft of a public "
+        "street's true end; False where no street ends within 200 ft or none "
+        "carried on meets the lot; unknown where a private road ends there, "
+        "the line meets the lot 40-80 ft past the end, or the ends were not "
+        "read (flats.geom.stub_street). An approved stub not yet built is in "
+        "no centreline file.",
+        evidence="quadfit s1 street centrelines' end points (RLIS TYPE; whole and public networks), each carried on in the direction its street ran, against the taxlot (flats.geom.stub_street, bridge column stub_streets_json)",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_pedestrian_bicycle_district",
+        "site_fact",
+        "The lot lies in a Pedestrian/Bicycle District of the Washington "
+        "County Transportation System Plan's Pedestrian System map. CDC 408-6 "
+        "applies its review standards to these lands exactly as to a "
+        "community plan's Local Street Connectivity Lands, and 408-6.2 says "
+        "on-site streets shall be provided; the pod's court is a parking lot "
+        "that 408-2.1 C brings under 408 (Steph 2026-12-05), so a lot inside "
+        "fails check parking_lot_street (coordinator call "
+        "2026-12-06-washco-ped-bike-district-same-as-connectivity-lands). "
+        "Answered from the county's TSP_Layers layer 13 (drawn_areas "
+        "washington_pedestrian_bicycle_district); a lot the line cuts stays "
+        "unknown.",
+        evidence="Washington County TSP_Layers MapServer layer 13 (Pedestrian polygons), the 13 features of Type 'Pedestrian/Bicycle District', fetched 2026-12-06",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_408_accessway",
+        "site_fact",
+        "Building the pod's court (a parking lot, 408-2.1 C) on land no "
+        "Local Street Connectivity map shows may owe a pedestrian and bicycle "
+        "way across the lot under Washington County CDC 408-5.4: an "
+        "accessway to each abutting undeveloped or underdeveloped parcel "
+        "whose shared line exceeds 100 ft (408-5.4 B; not to industrial land "
+        "or residential land under 1 acre, B(1)), and a trail where the "
+        "county's Transportation System Plan draws one (408-5.4 B(2), C, G; "
+        "408-5.3's stub trails). An accessway is a 15 or 20 ft right-of-way "
+        "with 10 ft paved (408-9.3) that nothing places, and its waiver for "
+        "a building set back 50 ft or less is the Review Authority's "
+        "(408-5.4 B), so a lot it may reach is held. Answered from the "
+        "county's taxlots and land use districts and TSP trail layers "
+        "(drawn_areas washington_408_accessway): True on the lots the file "
+        "holds, False elsewhere.",
+        evidence="Washington County Open_Data_AGOL MapServer layers 1 (Tax Lots) and 2 (Land Use Districts) and TSP_Layers layers 11 (Trails) and 14 (Regional Trail Refinement Areas), fetched 2026-12-06 (drawn_areas washington_408_accessway)",
+        assume=None,
+    ),
+    ConditionDef(
         "washington_plan_review",
         "site_fact",
         "The lot lies where a Washington County community plan sends every "
@@ -2801,7 +2857,9 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "troutdale_airport_surface",
     "troutdale_cfec_parking_area",
     "troutdale_town_center",
+    "washington_408_accessway",
     "washington_local_street_connectivity",
+    "washington_pedestrian_bicycle_district",
     "washington_plan_review",
     "washington_plan_rule_unmeasured",
     "washington_special_area_street",

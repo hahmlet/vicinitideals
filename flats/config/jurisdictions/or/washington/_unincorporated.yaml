@@ -3918,10 +3918,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 302-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -3929,6 +3950,10 @@ zones:
       value: 7000
       cite: Washington County CDC 302-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/302/302-7.txt#L2-L3,L6"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -4308,10 +4333,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 303-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -4319,6 +4365,10 @@ zones:
       value: 7000
       cite: Washington County CDC 303-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/303/303-7.txt#L2-L3,L6"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -4553,10 +4603,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 304-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -4564,6 +4635,10 @@ zones:
       value: 7000
       cite: Washington County CDC 304-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/304/304-7.txt#L2-L3,L6"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -4793,10 +4868,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 305-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -4804,6 +4900,10 @@ zones:
       value: 7000
       cite: Washington County CDC 305-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/305/305-7.txt#L2-L3,L6"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1500
           when: [unit_lots]
@@ -5090,10 +5190,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 306-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -5101,6 +5222,10 @@ zones:
       value: 7000
       cite: Washington County CDC 306-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/306/306-7.txt#L2-L4,L7"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1300
           when: [unit_lots]
@@ -5452,10 +5577,31 @@ zones:
       # #L1136-L1142). Owed, so RED: check parking_lot_street, no relief
       # (408-6.2 G, 408-6.4 and 408-7 are findings, discretionary). A lot the
       # lands cut stays held by the drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 C, the review standards apply to construction of new parking lots (no Middle Housing exception), and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     min_lot_sqft:
       # 307-7.1 A measures the parent lot before any right-of-way
       # dedication. Townhouse lots are an average, not a floor on each lot;
@@ -5463,6 +5609,10 @@ zones:
       value: 7000
       cite: Washington County CDC 307-7.1 A(3), Quadplex minimum lot area (parent lot)
       quote: "or/washington/_unincorporated/307/307-7.txt#L2-L3,L6"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 C with 408-5.4 B, C and G and 408-5.3, building the court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owes an accessway (15 or 20 ft right-of-way, 10 ft paved, 408-9.3) to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, other than industrial land or residential land under 1 acre, and the TSP trail drawn across or beside the lot; nothing places that ground and its waiver is the Review Authority's, so a lot the county's taxlots and TSP trail layers put it on is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
       variants:
         - value: 1300
           when: [unit_lots]
@@ -5780,11 +5930,32 @@ zones:
       # check parking_lot_street, no relief (408-6.2 G, 408-6.4 and 408-7 are
       # findings, discretionary). A lot the lands cut stays held by the
       # drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 B and C, the review standards apply to Type II development other than the listed uses and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided; North Bethany Subarea Plan Map 19 and General Design Element 10 a (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
       via: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L771,L923-L927"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     review_discretion:
       value: conditions
       cite: 'Washington County CDC 390-9.3, the Attached Dwelling Units this zone is read through are a Type II use; "Approval may be further conditioned by the Review Authority pursuant to Section 207-5" (Steph 2026-10-14: a review on measurable standards whose decider may add conditions is YELLOW, FOLLOWUPS 79)'
@@ -6072,11 +6243,32 @@ zones:
       # check parking_lot_street, no relief (408-6.2 G, 408-6.4 and 408-7 are
       # findings, discretionary). A lot the lands cut stays held by the
       # drawn-area condition.
-      only_when: [washington_local_street_connectivity]
+      # wash-408-5 (2026-12-06): off the maps 408-5 governs (#L161-L174),
+      # and for development that is not single-family or Duplex (a quadplex
+      # or townhouse court is Middle Housing, 408-2.1 B(7), listed apart
+      # from B(1)'s Single Detached Dwelling Unit or Duplex) it owes on-site
+      # streets only where a stub street abuts (408-5.3, #L263-L265): read
+      # end-on by flats.geom.stub_street (abuts_stub_street). Lands a TSP
+      # Pedestrian/Bicycle District covers take 408-6, as the mapped lands do
+      # (#L323-L328; coordinator call
+      # 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands).
+      # 408-5.4's accessways and TSP trails are not streets and are held
+      # YELLOW on min_lot_sqft (washington_408_accessway).
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
       value: true
       cite: Washington County CDC 408-2.1 B and C, the review standards apply to Type II development other than the listed uses and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided; North Bethany Subarea Plan Map 19 and General Design Element 10 a (Steph 2026-12-05, RED if owed)
       quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
       via: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L771,L923-L927"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     review_discretion:
       value: conditions
       cite: 'Washington County CDC 390-11.3 A, Attached Dwelling Units are a Type II use; "Approval may be further conditioned by the Review Authority pursuant to Section 207-5" (Steph 2026-10-14: a review on measurable standards whose decider may add conditions is YELLOW, FOLLOWUPS 79)'
@@ -8195,6 +8387,83 @@ drawn_areas:
       parking_lot_street_required note), so the on-site street is owed and
       a lot inside fails check parking_lot_street, RED; a lot the lands cut
       stays held here.
+  # wash-408-5 (2026-12-06): CDC 408-6 reaches a second kind of land, the
+  # TSP Pedestrian System map's Pedestrian/Bicycle Districts, in the same
+  # sentence as the connectivity maps; the county publishes those districts.
+  washington_pedestrian_bicycle_district:
+    condition: washington_pedestrian_bicycle_district
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+    file: or/washington/_unincorporated/washington-pedestrian-bicycle-districts.geojson
+    source: >-
+      Washington County TSP Pedestrian System map, Pedestrian/Bicycle
+      Districts, as the county publishes them: TSP_Layers MapServer layer 13,
+      "Pedestrian polygons", the 13 features of Type "Pedestrian/Bicycle
+      District", fetched 2026-12-06. The layer's metadata cites the TSP
+      User's Guide; the file has not been checked against the 2024-11-18
+      TSP's map. Provenance in the file's source block.
+    quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L323-L328"
+    cite: Washington County CDC 408-6, lands designated as a Pedestrian/Bicycle District on the Transportation System Plan Pedestrian System map
+    note: >-
+      408-5 is for "all lands that are not designated on a Community Plan's
+      Local Street Connectivity map or as a Pedestrian/Bicycle District on
+      the Transportation System Plan Pedestrian System map" (#L170-L174);
+      408-6 applies "to lands designated on a community plan's Local Street
+      Connectivity map or as a Pedestrian/Bicycle District on the
+      Transportation System Plan's Pedestrian System map" (#L326-L328), and
+      408-6.2 says "on-site streets shall be provided" (#L342-L344). Steph's
+      2026-12-05 ruling made a lot on the connectivity lands RED
+      (2026-12-05-washco-parking-lot-definition); the same rule in the same
+      sentence reaches these districts, so a lot inside fails check
+      parking_lot_street, RED, and a lot the line cuts stays unanswered
+      (coordinator call
+      2026-12-06-washco-ped-bike-district-same-as-connectivity-lands). On
+      the 2026-12-06 fetch three districts hold residential land of these
+      zones: about 81 acres of R-9, R-24, R-15 and R-6 (OBJECTID 1, Bethany
+      Village), about 299 acres of R-24, R-5, R-25+, R-9 and R-15
+      (OBJECTID 3, Aloha), and about 48 acres of R-6 and R-5 (OBJECTID 12);
+      the rest touch these zones by slivers only.
+  # wash-408-5 (2026-12-06): 408-5.4's accessways and the TSP's trails, the
+  # part of 408-5 that is not a street: held YELLOW, never RED.
+  washington_408_accessway:
+    condition: washington_408_accessway
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+    file: or/washington/_unincorporated/washington-408-accessway-lots.geojson
+    source: >-
+      Computed 2026-12-06 from the county's taxlots and Land Use Districts
+      (Open_Data_AGOL MapServer layers 1 and 2) and the TSP's Trails and
+      Regional Trail Refinement Areas (TSP_Layers layers 11 and 14), all
+      fetched that day: the residential lots of these zones that share more
+      than 100 ft of line with a parcel 408-5.4 B reaches, that lie within
+      30 ft of a TSP trail line or touch a refinement area, or that are five
+      acres or more (408-2.1 E). Each held lot is stored whole with the
+      reason; provenance and counts in the file's source block.
+    quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L266-L286"
+    cite: Washington County CDC 408-5.4 B, C and G, accessways and trails, with 408-2.1 C (parking lots) and E (lands added to the UGB after 2000-08-24)
+    note: >-
+      408-2.1 C brings the pod's court, a parking lot (Steph 2026-12-05),
+      under 408-4 to 408-9 (#L64-L66). Off the connectivity maps 408-5
+      governs (#L161-L174), and the pod is not "single-family or Duplex
+      residential" development (408-2.1 lists a "Single Detached Dwelling
+      Unit or Duplex" at B(1) and "Middle Housing" apart at B(7), #L29,
+      L63; 106-124 makes a quadplex and townhouses Middle Housing), so
+      408-5.3 and 408-5.4 are its standards. 408-5.3's street connection is
+      read by abuts_stub_street (RED). 408-5.4 B: "Accessways shall provide
+      future connection to abutting underdeveloped and undeveloped property
+      for each abutting parcel where the property line exceeds 100 feet",
+      not to industrial land or to residential land under 1 acre (B(1),
+      #L279-L282); B(2), C and G: TSP trails "are required to be provided
+      to the abutting property line" and abutting trails connected
+      (#L283-L288, L304-L308). An accessway is 15 ft of right-of-way with
+      10 ft paved, 20 ft past 150 ft long (408-9.3, #L495-L500), in a tract
+      or easement (408-8); nothing places it, and the waiver for a building
+      set back 50 ft or less is the Review Authority's "may" (#L275-L278),
+      so a lot it may reach is held YELLOW, not RED: it is not a street
+      connection. Development status is not read (408-3.10 counts a lot
+      holding only a detached dwelling as underdeveloped, #L114-L117), so
+      every abutting parcel is taken as reached. 408-2.1 E applies 408-6 to
+      undeveloped or underdeveloped lands of five acres or more added to the
+      UGB after 2000-08-24 (#L68-L71); the UGB date is not read, so every
+      lot of five acres or more is held here too.
 
 # Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).
 clear_vision:

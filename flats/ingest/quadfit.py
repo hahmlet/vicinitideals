@@ -228,6 +228,8 @@ from flats.geom.stub_end import (
     street_lines_off_end_ft,
     stub_end_column,
 )
+from flats.geom.stub_street import ROW_KEY as STUB_STREETS_KEY
+from flats.geom.stub_street import observed_stub_street, stub_street_column
 from flats.geom.durham_apron import (
     DURHAM_APRON_MIN_CLEARANCE_FT,
     load_street_network,
@@ -3319,6 +3321,17 @@ def lot_from_row(
             _finite(row.get("street_end_ft")), _is_true(row.get("fronts_cul_de_sac")), off_end
         )
     )
+    # Washington County CDC 408-5.3 / 408-6.2 E: a public street stopping
+    # at the lot is carried on through it (flats.geom.stub_street).
+    observed.update(
+        observed_stub_street(
+            row.get(STUB_STREETS_KEY),
+            lot_geom,
+            [e for chain in street_chains(edges) for e in chain] if edges is not None else (),
+            _finite(row.get("street_end_ft")),
+            cul_de_sac=_is_true(row.get("fronts_cul_de_sac")),
+        )
+    )
     raw_edges = json.loads(row.get("edges_json") or "[]")
     s4_alley = (
         observed_alley(raw_edges, json.loads(row.get("front_bearings_json") or "[]"))
@@ -4304,6 +4317,9 @@ def iter_rows(
             # The street ends near each lot, with the way each street runs
             # into its end: Hillsboro 12.50.110 D.4, line by line.
             stub_ends_json=stub_end_column(frame, streets),
+            # The same ends read for Washington County CDC 408-5.3: a public
+            # street that truly stops (flats.geom.stub_street).
+            stub_streets_json=stub_street_column(frame, streets),
             named_street_ft=named_street_column(frame, streets),
             avenue_ft=avenue_column(frame, streets),
             one_street=one_street_column(frame, streets),

@@ -152,9 +152,15 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "troutdale_airport_surface",
         "troutdale_cfec_parking_area",
         "troutdale_town_center",
+        # CDC 408-5.4 accessways, trails and 408-2.1 E five-acre lands, computed
+        # from the county's taxlots and TSP layers (wash-408-5, 2026-12-06).
+        "washington_408_accessway",
         # Raleigh Hills - Garden Home and Bull Mountain, Maps 5.1 and 8.1
         # (FOLLOWUPS 109 chunk 7, 2026-10-30).
         "washington_local_street_connectivity",
+        # CDC 408-6's Pedestrian/Bicycle Districts, the county's TSP layer 13
+        # (wash-408-5, 2026-12-06).
+        "washington_pedestrian_bicycle_district",
         "washington_plan_review",
         "washington_plan_rule_unmeasured",
         # The TSP Special Area Street Overlay, 501-8.1 E outside TO districts
