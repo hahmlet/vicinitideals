@@ -2066,8 +2066,11 @@ def test_an_odd_lot_whose_narrowest_front_could_be_a_jog_is_not_measured():
     pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
     assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest") is None
     # A regular lot is no longer read off the jog either (regular-width-faults):
-    # it gave front 3 ft, width 200 ft.
-    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False) is None
+    # it gave front 3 ft, width 200 ft. Since jog-front the step joins the two
+    # pieces into one 103 ft front; with no standard to judge, a stepped
+    # front's width is not taken.
+    o = _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False)
+    assert o is not None and o.front_ft == pytest.approx(103.0) and o.width_ft is None
 
 
 def test_an_applicant_cannot_choose_a_corner_chord_as_the_front_of_an_odd_lot():
@@ -2097,13 +2100,95 @@ JOG = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
 
 def test_a_regular_lot_whose_narrowest_run_is_a_jog_is_not_measured():
     # Before: the 3 ft jog was the "narrowest front" and the lot 200 ft wide.
+    # With the step left a run of its own (as on an odd lot), it still is
+    # refused as a front.
     from lotdims import front_groups, not_a_front
 
     edges = _ring_edges(JOG, (0, 1, 2))
-    groups = front_groups(edges)
+    groups = front_groups(edges, jogs=False)
     jog = min(groups, key=lambda g: sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]))
     assert not_a_front(Polygon(JOG), edges, groups, *jog) == "short"
-    assert _reg(JOG, (0, 1, 2)) is None
+
+
+# --- a front stepped in one street's line (jog-front, 2026-12-06) ---
+
+
+def test_a_step_in_one_street_line_joins_its_pieces_into_one_front():
+    # 60 ft and 40 ft of one street, 3 ft apart: one front, bearing the
+    # pieces', the step's length counted in it.
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(JOG, (0, 1, 2)))
+    assert len(groups) == 1 and groups[0][0] == pytest.approx(0.0, abs=0.01)
+    assert sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in groups[0][1]) == pytest.approx(103.0)
+    assert steps == {(60, 0, 60, 3)}
+    # Measured, and kept, where every placement of the front clears it.
+    o = _reg(JOG, (0, 1, 2), min_width_ft=50.0)
+    assert o.front_ft == pytest.approx(103.0) and o.width_ft == pytest.approx(100.0, abs=0.01)
+    lo, hi = o.jog[0]
+    assert lo <= 100.0 <= hi and hi - lo == pytest.approx(6.0, abs=0.01), "widened by the 3 ft step"
+    # Every placement misses it: kept, so the lot fails on a true figure.
+    assert _reg(JOG, (0, 1, 2), min_width_ft=120.0).width_ft == pytest.approx(100.0, abs=0.01)
+    # A standard inside the step's reach: not taken, held for a person.
+    assert _reg(JOG, (0, 1, 2), min_width_ft=101.0).width_ft is None
+
+
+def test_a_notched_street_line_is_one_front_and_a_corner_lot_keeps_its_two():
+    # A Portland RM1 lot (1S2E21CC -04300): its one street line notched 5 ft
+    # in and out again. One front, 144 ft with the steps; 134 ft wide and
+    # 138 ft deep.
+    pts = [(0, 0), (34.9, 0), (34.9, 5), (66, 5), (66, 0), (134, 0), (134, 138), (0, 138)]
+    o = _reg(pts, (0, 1, 2, 3, 4), min_width_ft=33.0, depth_measure="midpoints", min_depth_ft=100.0)
+    assert o.front_ft == pytest.approx(144.0, abs=0.1)
+    assert o.width_ft == pytest.approx(134.0, abs=0.01)
+    # The depth from the mean line (136.75), kept: from either piece's line,
+    # less or more the step, it still clears 100.
+    assert o.depth_ft == pytest.approx(136.75, abs=0.01)
+    assert o.jog[1] == pytest.approx((128.0, 143.0), abs=0.01)
+    # 1N2E36CC -02500's shape on a corner: a stepped front and a real second
+    # street. Two fronts; the shorter, a whole street, is the front.
+    pts = [(0, 0), (70, 0), (70, 8), (210, 8), (210, 300), (0, 300)]
+    from lotdims import front_groups
+
+    edges = _ring_edges(pts, (0, 1, 2, 3))
+    assert sorted(round(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in m)) for _, m in front_groups(edges)) == [218, 292]
+
+
+def test_a_step_longer_than_the_cap_or_than_its_pieces_is_not_joined():
+    from lotdims import _front_runs
+
+    # 12 ft: over the 10 ft cap, still two runs and a step.
+    pts = [(0, 0), (60, 0), (60, 12), (100, 12), (100, 200), (0, 200)]
+    groups, steps = _front_runs(_ring_edges(pts, (0, 1, 2)))
+    assert len(groups) == 3 and not steps
+    # A 6 ft piece past a 7 ft step: the step is not between two pieces of
+    # street (a stub, as test_a_stub_past_a_corner... reads it).
+    pts = [(0, 0), (96, 0), (96, 7), (102, 7), (102, 60), (0, 60)]
+    groups, steps = _front_runs(_ring_edges(pts, (0, 1, 2)))
+    assert not steps
+    # A strip end between two parallel streets travels back the other way:
+    # its front, never a step.
+    pts = [(0, 0), (8, 0), (8, 300), (0, 300)]
+    groups, steps = _front_runs(_ring_edges(pts, (1, 2, 3)))
+    assert not steps
+
+
+def test_a_staircase_is_not_a_stepped_street_line():
+    # 30 ft treads, 8 ft risers, three times: 24 ft off the first tread's
+    # line, a diagonal street, not a step. None of its rises joins.
+    pts = [(0, 0), (30, 0), (30, 8), (60, 8), (60, 16), (90, 16), (90, 24), (120, 24),
+           (120, 200), (0, 200)]
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(pts, tuple(range(7))))
+    assert not steps and len(groups) == 7
+
+
+def test_an_odd_lot_keeps_its_step_as_a_run():
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(JOG, (0, 1, 2)), jogs=False)
+    assert len(groups) == 3 and not steps
 
 
 def test_a_regular_lot_whose_narrowest_run_is_a_longer_jog_is_not_measured():
@@ -2170,3 +2255,22 @@ def test_a_regular_lot_whose_named_front_dropped_out_is_not_measured(monkeypatch
     assert _reg(pts, (0, 1)) is None
     assert _reg(pts, (0, 1), rule=None) is None
     assert _reg(pts, (0, 1), rule="applicant_choice") is not None
+
+
+def test_a_stepped_front_under_every_is_one_front_and_bounds_take_its_range():
+    from lotdims import dimension_bounds, dimensions
+
+    # Tualatin's centre line: s4 saw the step as a second bearing; the lot
+    # has one street, so it is measured parallel to it, not refused.
+    edges = _ring_edges(JOG, (0, 1, 2))
+    o = dimensions(Polygon(JOG), edges, [0.0, 90.0], "B", width_measure="center_parallel",
+                   front_rule="every", min_width_ft=50.0)
+    assert o is not None and o.width_ft == pytest.approx(100.0, abs=0.01)
+    # A corner lot whose one street line is stepped: the bounds across its
+    # fronts take the stepped front's whole range.
+    pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+    edges = _ring_edges(pts, (0, 1, 2, 3))
+    got = dimension_bounds(Polygon(pts), edges, [0.0, 90.0], "B",
+                           width_measure="midway_front_rear", front_rule="every",
+                           front_setback_ft=10.0, rear_setback_ft=10.0)
+    assert got["width"][0] <= 97.0 + 0.01 and got["width"][1] >= 197.0 - 0.01
