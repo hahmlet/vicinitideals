@@ -62,6 +62,13 @@
 # the outline; the flag-lot standards themselves stay where flag_lot.yaml
 # holds them (FACT-PDX-FLAG-LOT, flats/geom/flag_lot.py).
 #
+# Lot width and depth on these lots (Steph 2026-12-06, rulings.yaml
+# 2026-12-06-odd-lot-width-measured) are measured by each city's own width
+# and depth definition, the forms and cites in Lot Analysis/quadfit/lotdims.py
+# and config/rules.yaml (`lot_width_measure`, `lot_depth_measure`), read
+# strictly on the shape (lotdims "Odd-shaped lots"); a flag lot is not
+# measured (`s4_edges.measure_tier`).
+#
 # Keys are quadfit's jurisdiction names (rules.yaml). A place missing here is
 # `fallback`. Cites are path#line under flats/provenance/docs.
 

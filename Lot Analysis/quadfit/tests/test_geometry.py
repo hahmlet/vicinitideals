@@ -2206,3 +2206,29 @@ def test_a_curved_front_faces_the_line_across_from_its_ends():
          "front_bearings": [45.0, 135.0], "pole": False}
     got = screen_labels(r, "opposite")
     assert [e[4] for e in got["edges"] if e[4] != "F"] == ["R"]
+
+
+def test_which_odd_lots_are_measured_for_width():
+    """Steph 2026-12-06 (2026-12-06-odd-lot-width-measured): a lot the screen
+    labelled is measured on its shape; a flag lot is not."""
+    from s4_edges import measure_tier, screen_labels, street_width_ft
+
+    street = [LineString([(-60, -30), (160, -30)])]
+    square, _ = _square_lot()
+    plain = _classify(square, street)
+    assert measure_tier(plain, square, 50.0) == (plain["tier"], False)
+    # A pole 12 ft wide is a flag lot: unmeasured whatever the zone asks.
+    flag = Polygon([(0, 60), (34, 60), (34, 0), (46, 0), (46, 60), (80, 60), (80, 140), (0, 140)])
+    rf = screen_labels(_classify(flag, street), "imaginary", geom=flag)
+    assert street_width_ft(flag, rf["edges"], 30.0) < 30.0
+    assert measure_tier(rf, flag, 25.0) == ("C", False)
+    # A labelled tier-C lot whose street part is wider than 30 ft and the
+    # zone's minimum is measured as odd; one narrower than the minimum is not.
+    wide = Polygon([(0, 0), (50, 0), (50, 60), (100, 60), (100, 140), (0, 140)])
+    rw = dict(_classify(wide, street), tier="C", lines_by="test", pole=False)
+    assert street_width_ft(wide, rw["edges"], 60.0) == pytest.approx(50.0, abs=0.2)
+    assert measure_tier(rw, wide, 40.0) == ("A", True)
+    assert measure_tier(rw, wide, 60.0) == ("C", False)
+    assert measure_tier(dict(rw, pole=True), wide, 40.0) == ("C", False)
+    # A labelled lot on per-line yards is measured as odd at its own tier.
+    assert measure_tier(dict(rw, tier="B"), wide, 60.0) == ("B", True)

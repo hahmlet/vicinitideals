@@ -6812,10 +6812,74 @@
     flats/config/lot_lines.yaml names each place's mode and its cites; quadfit
     s4 labels tier-C outlines by it (`screen_labels`) and writes `lines_by`
     and `rear_lines_json`; FLATS shows GEOM-LINES-BY-RULE (a note) instead of
-    holding the lot for GEOM-UNREADABLE. Lot width and depth stay unmeasured
-    on labelled lots. Takes effect at the next s4 run (the full re-screen).
+    holding the lot for GEOM-UNREADABLE. Lot width and depth on labelled
+    lots: 2026-12-06-odd-lot-width-measured. Takes effect at the next s4 run
+    (the full re-screen).
   source: coordinator 2026-12-05 (lane rulings-1205-shapes, FOLLOWUPS 245)
   encoded_in: [flats/config/lot_lines.yaml, Lot Analysis/quadfit/s4_edges.py]
+
+- id: 2026-12-06-odd-lot-width-measured
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    On odd-shaped lots (L-shaped, notched, flag lots, curved fronts) the app
+    labels back and side lines itself but did not measure lot width or depth,
+    so zones with a minimum width held them for a person. Teach the app to
+    measure width on odd shapes (more lots answered, some risk of
+    mis-measuring), or leave them unmeasured (safer)?
+  ruling: >-
+    Steph 2026-12-06 chose "Build it".
+  effect: >-
+    quadfit s4 measures labelled odd-shaped lots by each city's own lot width
+    and depth definition (the forms and cites in Lot Analysis/quadfit/lotdims.py
+    and config/rules.yaml), with `odd=True`: a line across the lot must cross
+    it once and end on side lot lines both ends; side_midpoints needs exactly
+    two principal side lines; midpoints depth one rear line; average and
+    mid-width depth columns must end on a line opposite the front. Where a
+    definition names no one line on the shape the lot stays unmeasured
+    (held). Flag lots (s4's pole, or a street part narrower than 30 ft and the
+    zone's minimum width while the lot widens behind) stay unmeasured: the
+    codes measure them on the flag portion (Portland 33.110 note 5, Tigard
+    18.40.080) or put the front lot line on the flag. The calls on how a
+    definition meets an odd shape are 2026-12-06-odd-lot-width-reading.
+    Takes effect at the next s4 run.
+  source: Steph 2026-12-06 (chat, question tool)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py, Lot Analysis/quadfit/s4_edges.py]
+
+- id: 2026-12-06-odd-lot-width-reading
+  kind: ruling
+  date: 2026-12-06
+  scope: {}
+  question: >-
+    Measuring odd-shaped lots by each city's width definition
+    (2026-12-06-odd-lot-width-measured): which lines are the sides, and when
+    does a definition fail to name one line on the shape?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. (1) The side lot
+    lines are the ones the screen labelled (2026-12-05-odd-shapes-screen-decides):
+    a line it labelled rear is not a side, however it is tilted (a wedge whose
+    long converging lines the screen made rear is measured between its short
+    side lines). Other streets' lines across this front stay sides, as on any
+    corner lot. (2) A side-midpoints join more than 30 deg off the front runs
+    down the lot, not across it ("generally at approximately right angles",
+    Oregon City 17.04.700): no width; a nearer one counts only its run across.
+    (3) A front bowed deeper than the front setback has no straight building
+    line: not measured. (4) Under "narrowest", a front that was not measured
+    and is no longer than the one picked leaves the lot unmeasured, as does a
+    corner lot with no front rule; a lot whose shortest street run is no
+    longer than a corner clip (45 ft, lotdims _CLIP_MAX_FT) is not measured,
+    since the run may be a clip or a jog. Under "applicant_choice" such runs
+    are no choice and are set aside. Calls (2) to (4) only ever leave a lot
+    unmeasured; call (1) can measure a lot wider than the line between its
+    rear lines would.
+  effect: >-
+    Lot Analysis/quadfit/lotdims.py `_sides_facing(odd=True)`,
+    `side_midpoints_width_ft`, `_odd_building_line`, `dimensions`. Hand-check
+    of 90 lots (30 each of L/notched, curved or many-segment, flag/uniform),
+    drawn with the measured line, 2026-12-06.
+  source: coordinator 2026-12-06 (lane rulings-1205-shapes)
+  encoded_in: [Lot Analysis/quadfit/lotdims.py]
 
 - id: 2026-12-05-milwaukie-townhouse-porch-red
   kind: ruling

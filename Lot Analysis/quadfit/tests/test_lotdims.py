@@ -1935,3 +1935,146 @@ def test_s4_writes_the_bounds_where_the_bridge_reads_them():
     assert _extra_json(None, SimpleNamespace(extra_width_measures=[]), {}) is None
     band = json.loads(_extra_json(None, SimpleNamespace(extra_width_measures=["band_least", "band_most"])))
     assert band == {"band_least": None, "band_most": None}
+
+
+# --- odd-shaped lots (Steph 2026-12-06, 2026-12-06-odd-lot-width-measured) ----
+
+
+def _ring_edges(pts, fronts=(0,)):
+    n = len(pts)
+    out = []
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        out.append([x1, y1, x2, y2, "F" if i in fronts else "S"])
+    return out
+
+
+L_PTS = [(0, 0), (100, 0), (100, 45), (35, 45), (35, 100), (0, 100)]
+
+
+def _odd(measure=None, depth=None, pts=L_PTS, fronts=(0,), setback=10.0, odd=True, rule=None):
+    from lotdims import dimensions
+
+    return dimensions(Polygon(pts), _ring_edges(pts, fronts), [0.0], "A",
+                      width_measure=measure, depth_measure=depth, front_rule=rule,
+                      front_setback_ft=setback, rear_setback_ft=10.0, odd=odd)
+
+
+def test_an_l_lot_is_measured_where_the_definition_names_one_line():
+    assert _odd("building_line").width_ft == pytest.approx(100.0, abs=0.01)
+    assert _odd("midway_front_rear").width_ft == pytest.approx(35.0, abs=0.01)
+    assert _odd("front_line").width_ft == pytest.approx(100.0, abs=0.01)
+    assert _odd(depth="midpoints").depth_ft == pytest.approx(math.hypot(50 - 17.5, 100), abs=0.01)
+
+
+def test_an_l_lot_is_not_measured_where_the_definition_would_be_a_guess():
+    # Three principal side lines: which two are "the two" is a guess.
+    assert _odd("side_midpoints") is None
+    assert _odd("side_midpoints", odd=False) is not None
+    # Columns over the notch end on its side, not on a line opposite the front.
+    assert _odd(depth="average") is None
+    # Every line across the L ends on side lines: the mean is of the L itself.
+    assert _odd("mean_width").width_ft == pytest.approx(64.25, abs=1.5)
+
+
+def test_a_line_crossing_the_lot_twice_measures_nothing():
+    u = [(0, 0), (100, 0), (100, 100), (70, 100), (70, 40), (30, 40), (30, 100), (0, 100)]
+    assert _odd("midway_front_rear", pts=u) is None
+    assert _odd("midway_front_rear", pts=u, odd=False).width_ft == pytest.approx(30.0, abs=0.01)
+    assert _odd("building_line", pts=u).width_ft == pytest.approx(100.0, abs=0.01)
+
+
+def test_a_stepped_back_has_no_one_rear_midpoint():
+    step = [(0, 0), (100, 0), (100, 80), (50, 80), (50, 100), (0, 100)]
+    assert _odd(depth="midpoints", pts=step) is None
+    assert _odd(depth="midpoints", pts=step, odd=False) is not None
+
+
+def test_a_broken_front_takes_the_narrowest_building_line():
+    # A front of two chords, 0 to 10 ft apart in depth; the lot narrows going back.
+    pts = [(0, 0), (50, 10), (100, 0), (90, 120), (10, 120)]
+    o = _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest")
+    assert o is not None
+    # The narrowest line between 10 and 20 ft back from the front's points.
+    assert o.width_ft == pytest.approx(100 - 2 * (20 + 0) / 12.0, abs=0.6)
+
+
+def test_a_front_bowed_deeper_than_the_setback_is_not_measured():
+    # The front bows 10 ft into the lot, deeper than a 5 ft setback: no
+    # straight line is at the setback line all along it.
+    pts = [(0, 0), (50, 10), (100, 0), (90, 120), (10, 120)]
+    assert _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest", setback=5.0) is None
+    assert _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest", setback=10.0) is not None
+
+
+def test_an_odd_lot_whose_named_front_is_not_measured_is_not_measured():
+    # A notched corner lot: the short east street front is the narrowest;
+    # read from it, the line midway to the rear crosses the lot twice, so it
+    # drops. The longer south front must not stand in for it.
+    from lotdims import orientations
+
+    pts = [(0, 0), (100, 0), (100, 30), (40, 30), (40, 70), (100, 70), (100, 100), (0, 100)]
+    kw = dict(width_measure="midway_front_rear", front_setback_ft=10.0, rear_setback_ft=10.0)
+    edges = _ring_edges(pts, fronts=(0, 1))
+    odd = orientations(Polygon(pts), edges, [0.0, 90.0], "B", odd=True, **kw)
+    assert len(odd) == 1 and odd[0].front_ft == 100.0
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1), rule="narrowest") is None
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1)) is None
+    got = _odd("midway_front_rear", pts=pts, fronts=(0, 1), rule="applicant_choice")
+    assert got is not None and got.front_ft == 100.0
+
+
+def test_on_an_odd_lot_the_screens_rear_lines_are_not_sides():
+    # A wedge: two short side lines off the front, two long lines the screen
+    # labelled rear. The midpoints are those of the side lines it labelled.
+    from lotdims import dimensions
+
+    pts = [(0, 0), (70, 0), (70, 30), (40, 300), (0, 30)]
+    edges = [[0, 0, 70, 0, "F"], [70, 0, 70, 30, "S"], [70, 30, 40, 300, "R"],
+             [40, 300, 0, 30, "R"], [0, 30, 0, 0, "S"]]
+
+    def w(odd):
+        return dimensions(Polygon(pts), edges, [0.0], "A", width_measure="side_midpoints", odd=odd).width_ft
+
+    assert w(True) == pytest.approx(70.0, abs=0.01)
+    assert w(False) == pytest.approx(35.0, abs=0.01)
+
+
+def test_on_an_odd_lot_side_midpoints_must_be_across_the_lot():
+    # Side midpoints 50 ft apart down a 60 ft lot: the join runs 40 degrees
+    # off the front, down the lot, and is no width; at 27 degrees it counts
+    # its run across the lot only.
+    from lotdims import dimensions
+
+    def w(pts, labels, odd):
+        n = len(pts)
+        edges = [[*pts[i], *pts[(i + 1) % n], labels[i]] for i in range(n)]
+        o = dimensions(Polygon(pts), edges, [0.0], "A", width_measure="side_midpoints", odd=odd)
+        return None if o is None else o.width_ft
+
+    steep = [(0, 0), (60, 0), (60, 200), (0, 100)]
+    assert w(steep, "FSRS", True) is None
+    assert w(steep, "FSRS", False) == pytest.approx(math.hypot(30, 50), abs=0.01)
+    mild = [(0, 0), (60, 0), (60, 40), (20, 200), (0, 200)]
+    assert w(mild, "FSSRS", True) == pytest.approx(40.0, abs=0.01)
+    assert w(mild, "FSSRS", False) == pytest.approx(math.hypot(40, 20), abs=0.01)
+
+
+def test_an_odd_lot_whose_narrowest_front_could_be_a_jog_is_not_measured():
+    # A 3 ft jog in the street line, classed a front, is the narrowest run:
+    # read from it the line "across" runs down the lot.
+    pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest") is None
+    plain = _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False)
+    assert plain.front_ft == 3.0 and plain.width_ft == pytest.approx(200.0)
+
+
+def test_an_applicant_cannot_choose_a_corner_chord_as_the_front_of_an_odd_lot():
+    # A 20 ft chord across the corner, classed a front: read from it the lot
+    # is 140 ft "wide" on the diagonal. The applicant's fronts are the streets.
+    pts = [(0, 0), (80, 0), (100, 20), (100, 100), (0, 100)]
+    kw = dict(pts=pts, fronts=(0, 1, 2), rule="applicant_choice")
+    got = _odd("midway_front_rear", **kw)
+    assert got is not None and got.front_ft > 45.0
+    assert _odd("midway_front_rear", pts=[(0, 0), (30, 0), (50, 20), (50, 400), (0, 400)],
+                fronts=(0, 1), rule="applicant_choice") is None

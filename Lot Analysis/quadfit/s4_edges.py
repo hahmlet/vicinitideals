@@ -753,6 +753,65 @@ def _front_run_bearings(classed: list, least_ft: float = 10.0) -> list[float]:
     return out
 
 
+#: A lot whose street part is narrower than this (and than the zone's minimum
+#: lot width) while it widens behind is read as a flag lot and not measured:
+#: FLATS's flag-shape reading takes a pole to be no wider than 30 ft
+#: (flats/geom/flag_lot.py ``pole_max_ft``), and Portland's flag lot is one
+#: whose pole "at any point is less than the minimum lot width for the zone"
+#: (33.910.030.txt#L503-L507).
+FLAG_POLE_MAX_FT = 30.0
+
+
+def street_width_ft(geom, classed: list, most: float) -> float:
+    """The widest disc (at most ``most`` across) that fits in the lot with
+    its edge within `FLAG_REACH_FT` of a street line, to 0.1 ft; 0 where none."""
+    import shapely
+    from shapely.geometry import LineString
+
+    street = [LineString([(e[0], e[1]), (e[2], e[3])]) for e in classed if e[4] == "F"]
+    if geom is None or geom.is_empty or not street:
+        return 0.0
+    front = shapely.union_all(street)
+
+    def reaches(width: float) -> bool:
+        core = geom.buffer(-width / 2.0)
+        return not core.is_empty and core.distance(front) - width / 2.0 <= FLAG_REACH_FT
+
+    if reaches(most):
+        return most
+    lo, hi = 0.0, most
+    if not reaches(min(1.0, most)):
+        return 0.0
+    while hi - lo > 0.1:
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if reaches(mid) else (lo, mid)
+    return lo
+
+
+def measure_tier(r: dict, geom, min_width_ft: float | None) -> tuple[str, bool]:
+    """The tier `lotdims.dimensions` measures this lot at, and whether it is
+    an odd-shaped lot the screen labelled (``odd``: Steph 2026-12-06,
+    rulings.yaml 2026-12-06-odd-lot-width-measured).
+
+    A lot s4 classed plainly keeps its tier. A labelled lot on per-line
+    yards (A/B) is measured as odd. A labelled lot kept on the largest yard
+    all round (tier C, `wider_behind`) is measured as odd only where its
+    street part is at least `FLAG_POLE_MAX_FT` and the zone's minimum lot
+    width across -- no flag lot by either reading; a pole (s4's, or a narrower
+    street part) is not measured, since the codes measure a flag lot on its
+    flag portion. Anything else: tier C, unmeasured."""
+    if not r.get("lines_by"):
+        return r["tier"], False
+    if r["tier"] in ("A", "B"):
+        return r["tier"], True
+    if r.get("pole"):
+        return "C", False
+    need = max(FLAG_POLE_MAX_FT, float(min_width_ft or 0.0))
+    if street_width_ft(geom, r["edges"], need) < need:
+        return "C", False
+    return ("B" if len(r.get("front_bearings") or []) >= 2 else "A"), True
+
+
 def screen_labels(r: dict, mode: str, *, geom=None, side_over: bool = False,
                   held_why: str = "") -> dict:
     """`classify_lot`'s record for a lot it left tier C for its shape, its
@@ -2907,14 +2966,13 @@ def main() -> None:
         rule = j.rule_for(zraw)
         a = None if area is None else float(area)
         terms = _dimension_terms(j, rule, a)
-        # A lot the screen labelled is not measured: "the two principal
-        # opposite side lot lines" of an L or a notched lot is a phrase
-        # without a referent (`lotdims.MEASURABLE_TIERS`), and a width
-        # nobody took holds the lot, never passes it.
-        tier = "C" if r.get("lines_by") else r["tier"]
-        o = dimensions(geom, r["edges"], r["front_bearings"], tier, **terms)
+        # A lot the screen labelled is measured by the same definition, as
+        # an odd shape (Steph 2026-12-06, `measure_tier`, lotdims "Odd-shaped
+        # lots"): each form only where it names one line; a flag lot not.
+        tier, odd = measure_tier(r, geom, terms["min_width_ft"])
+        o = dimensions(geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms)
         every = None if o is not None else dimension_bounds(
-            geom, r["edges"], r["front_bearings"], tier, **terms
+            geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms
         )
         widths.append(
             float("nan") if o is None or o.width_ft is None else o.width_ft
@@ -2959,12 +3017,13 @@ def main() -> None:
                 rule = j.rule_for(zone_l[li])
                 a = None if area_l[li] is None else float(area_l[li])
                 terms = _dimension_terms(j, rule, a)
-                tier = "C" if alt.get("lines_by") else alt["tier"]
-                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], tier, **terms)
+                tier, odd = measure_tier(alt, geoms[li], terms["min_width_ft"])
+                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], tier,
+                               odd=odd, **terms)
                 if o is not None:
                     w, d = o.width_ft, o.depth_ft
                 every = None if o is not None else dimension_bounds(
-                    geoms[li], alt["edges"], alt["front_bearings"], tier, **terms
+                    geoms[li], alt["edges"], alt["front_bearings"], tier, odd=odd, **terms
                 )
                 widths_more = _extra_json(o, j, every)
             if sans[li] is None:
