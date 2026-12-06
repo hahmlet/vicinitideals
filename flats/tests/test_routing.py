@@ -237,6 +237,10 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
+    # trees in the right-of-way to 407-3 (stored, not yet read for a value). Left OPEN, unread;
+    # listed for the coordinator.
+    "or/washington/_unincorporated 408-9 -> 407-3",
     # 2026-12-05 (rel17 coverage pack): two pointers out of sources the pack's lanes now quote.
     # Each was read:
     # - 20.22.45.4.E -> 60.50.25.15 (20.22.45.txt#L44-L45; 60.50.25.txt#L81), Beaverton: the

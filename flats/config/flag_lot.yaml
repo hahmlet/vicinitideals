@@ -344,7 +344,7 @@ jurisdictions:
       # the figure a lot may fall below only "as allowed through Section
       # 430-46 (flag lots)": a lot that wide at the street does not use it.
       cite: Washington County CDC 430-46, Flag Lot
-      quote: "or/washington/_unincorporated/cdc.430-46.flag-lot.txt#L1-L2"
+      quote: "or/washington/_unincorporated/430/430-46.txt#L1-L2"
     all_zones: true
     confirm: true
     widest_reaches_street: true
@@ -380,4 +380,4 @@ jurisdictions:
       # provisions apply to Middle Housing under Section 409". 409 is not
       # read here and no field holds the strip.
       - cite: Washington County CDC 430-46.1 and 430-46.5 A to C, middle housing on a flag lot keeps a 15 ft strip and a private-street driveway
-        quote: "or/washington/_unincorporated/cdc.430-46.flag-lot.txt#L4-L10,L25-L30"
+        quote: "or/washington/_unincorporated/430/430-46.txt#L4-L9,L19-L22"

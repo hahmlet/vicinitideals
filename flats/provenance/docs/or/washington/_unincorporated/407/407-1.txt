@@ -1,0 +1,85 @@
+407-1        Minimum Landscape Standards
+
+407-1.1     The minimum landscaping area requirements may include landscaping around buildings and in parking and loading areas, outdoor recreational use areas, screening  and  buffering  as  required  under  Section  411,  and  vegetated stormwater facilities as defined by Section 106-198.1.
+
+407-1.2     Areas determined unbuildable due to slopes, floodplains, water quality sensitive areas, vegetated corridors, or are required as open space under Sections 405 or landscaping within parking areas under Section 407-1.7, shall not be used to calculate or satisfy minimum landscape requirements.
+
+407-1.3     Residential:
+A minimum percentage of the buildable land area pursuant to Section 407-1.2 shall be used for landscaping in residential districts.
+Redevelopment or additions to buildings that include attached dwelling units shall meet the following minimum landscape area requirements:
+
+IV:36
+DEVELOPMENT STANDARDS                                                  407
+
+DWELLING/DEVELOPMENT TYPE  MINIMUM PERCENT OF THE
+BUILDABLE LAND AREA
+REQUIRED FOR LANDSCAPING
+Single Detached Dwelling Units,
+Duplexes*                                                               No minimum
+Middle Housing, Middle Housing
+Land Division                                                          No minimum
+Multi-dwelling attached units (not on
+individual lots and other than Middle                               15%
+Housing) in R-15, R-24, and R-25+ land use districts
+All other residential development                                  25%
+
+*On a lot of record located in an urban residential district or rural district
+
+407-1.4     Commercial, Industrial and Institutional Districts:
+
+A.    For new development, the minimum area required for landscaping shall be
+15% of the land area.
+
+B.    For developed areas where 15% of the land area is not landscaped, where there are additions, alterations or changes, the following amounts of landscaping shall be provided until the 15% requirement is satisfied:
+
+(1)   On sites of two acres or less:
+
+(a)   Changes in use as defined in Section 106-33 or structural additions up to 1,999 square feet, shall be required to landscape at least 5% of the entire developed site area.
+
+(b)   Structural additions of 2,000 to 4,999 square feet shall be required to landscape at least 10% of the entire developed site area.
+
+(c)    Structural additions of 5,000 square feet or more shall be required to meet the current minimum landscape requirement for new development.
+
+(2)   On sites of more than two acres, any structural additions shall be required to provide landscaping proportional to the additional footage being proposed.
+
+Supp. No. 1                                         IV:37
+407            WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+
+Example:
+Lot Area × 15% required landscaping    = X (Existing)
+Building Floor Area    = Y
+Proposed Building Floor Area    = Z
+Z / Y    = A (Addition as percent of total building area)
+X × A    = Required amount of landscaping
+
+(3)   Where  successive  occupancy  changes  or  additions  occur  the landscape requirement shall accumulate until total conformance is reached.
+
+407-1.5     All areas of a building site not identified in a site plan or development plan application as intended for a specified immediate use, shall be landscaped except where enclosed and blocked from the view of public streets by solid fencing or buildings.
+
+407-1.6     The minimum landscape area required by Sections 407-1.3 and 407-1.4 may be reduced when the requirements of A. or B. below are met.
+Subsection
+407-1.6 shall not be used to satisfy the requirements of Subsection 407-1.7.
+
+A.    A reduction of up to 20% of the required landscape area is permitted when the following construction design features and materials are used in the development.
+The amount of reduction is related to the extent of the proposed improvements (more improvements result in a greater reduction).
+The application shall include a recommendation from Clean Water Services that  indicates  the  amount  of  reduction  warranted  by  the  proposed improvements.
+(1)   Structure(s) incorporate vegetated roofs; or other low-impact features designed to reduce storm water runoff; or
+(2)   Required  driveways,  sidewalks  or  off-street  parking  areas  are designed and constructed to reduce stormwater runoff rates and volumes through the use of pervious materials and/or other on-site stormwater management techniques;
+
+B.    Up to 50% of the verified Upland Wildlife Habitat on a site may be used as a credit to reduce the required amount of landscaping when the portion of
+Upland Wildlife Habitat that is used as a credit is:
+(1)   Preserved  and  maintained  consistent  with  the  requirements  of
+Sections 405-4 and 405-5; and
+(2)   Used to retain or replace native trees in accordance with Section 422.
+
+Supp. No. 1                                         IV:38
+DEVELOPMENT STANDARDS                                                  407
+
+407-1.7     The following interior landscaping requirements shall apply to all parking areas for ten or more vehicles:
+A.    Ten square feet of landscaping per parking space, excluding perimeter landscaping;
+B.    Landscaped islands shall be a minimum of 120 square feet.
+(Ord. No. 842, § 2.A.(Exh. 1, § 5), 9-18-18, eff. 11-23-18; Ord. No. 885A, § 2.1.(Exh. 1,
+§ 14.), 6-28-22, eff. 7-28-22; Ord. No. 890A, § 2.A.(Exh. 1, §§ 1., 17.), 2-7-23, eff. 3-9-23;
+Ord. No. 903, § 2.M.(Exh. 13, § 18.), 10-15-24, eff. 11-14-24; Ord. No. 902A, § 2.B.(Exh. 2,
+§ 32.), 11-5-24, eff. 12-5-24)
+

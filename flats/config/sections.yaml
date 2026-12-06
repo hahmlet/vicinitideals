@@ -649,7 +649,11 @@ or/washington/_unincorporated:
   # same printed page. The eleven community plans (community-plan.*) print no
   # section numbers at all -- unnumbered capitals, a "Design Element 1" under
   # each subarea -- so no heading rule cuts them; they have no page map either.
-  uncut: [cdc.106.definitions, cdc.430-84.middle-housing, cdc.431.transit-design]
+  # And 421, 422: each opens with applicability text above its first section
+  # ("This Section applies to identified Significant Natural Resource Areas as
+  # follows"), code that belongs to no section; left whole (county-cuts 2026-12-06).
+  uncut: [cdc.106.definitions, cdc.430-84.middle-housing, cdc.431.transit-design,
+          cdc.421.floodplain-drainage-hazard, cdc.422.significant-natural-resources]
   # The running footer and header of the Municode print: "III:8Supp. No. 1",
   # the bare "III:9" and "IV:12" page tags, "302 WASHINGTON COUNTY COMMUNITY
   # DEVELOPMENT CODE", and the chapter's title with its number glued on

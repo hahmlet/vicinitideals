@@ -1,0 +1,81 @@
+411-5 Screening and Buffering Matrix
+ADJACENT LAND USE DISTRICT
+DEVELOPED  VACANT
+R-5
+R-6
+R-9/R-15
+TO:R9-12
+R-24/R-25+
+TO:R12-18
+NC/OC
+TO:R18-24
+NMU
+CBD/GC
+TO:BUS
+TO:RC
+TO:R24-40
+CCMU
+IND
+TO:EMP
+TO:R40-80
+TO:R80-120
+OTHER1
+R-5
+R-6
+R-9/R-15
+TO:R9-12
+R-24/R-25+
+TO:R12-18
+NC/OC
+TO:18-24
+NMU
+CBD/GC
+TO:BUS
+TO:RC
+TO:R24-40
+CCMU
+IND
+TO:EMP
+TO:R40-80
+TO:R80-120
+OTHER1
+R-5
+R-6
+0 1 2 2 3 3 0 1 2 2 3 3
+R-9/R-15
+TO:R9-12
+2 0 0 1 3 4 1 0 0 1 1 3
+R-24/R-25+
+TO:R12-18
+3 2 0 1 3 4 2 1 0 1 1 1
+NC/OC
+TO:R18-24
+NMU
+4 4 3 0 0 3 3 3 2 0 0 1
+CBD/GC
+TO:BUS
+TO:RC
+TO:R24-40
+CCMU
+5 4 4 0 0 1 4 3 3 0 0 0
+IND
+TO:EMP
+TO:R40-80
+TO:R-80-120
+6 6 6 5 4 0 5 5 4 3 1 1
+Other
+1 to be determined by review authority
+
+1When adjacent to the Urban Growth Boundary, City Limits or the Institutional District, the Screening and Buffering shall be determined by the Review Authority.
+411 WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE
+IV:90
+411-5.1 The numbers in the Screening and Buffering Matrix refer to the Screening and
+Buffering Standards in Section 411-6.
+411-5.2 Required fences shall be located as near the property line as practical or most effective.
+411-5.3 Walls, fences and berms shall be the requirement of the higher intensity use.
+411-5.4 All plant unit fractions are rounded up, and existing vegetation may be used to satisfy planting requirements.
+411-5.5 Screening and Buffering requirements for Commercial, Industrial, Institutional
+Districts and special uses outside the Urban Growth Boundar y shall be determined by the Review Authority based on impact to surrounding uses.
+411-5.6 Gaps in berms, fences, walls or landscaping are allowed if required by Section
+408.
+(Ord. No. 857, § 2.D.(Exh. 4, § 4), 8-27-19, 11-28-19)
