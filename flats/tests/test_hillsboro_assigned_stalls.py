@@ -271,3 +271,79 @@ def test_a_drive_along_a_side_line_past_its_entrance_still_fails(monkeypatch) ->
     lot = _lot_100x150()
     lot.access = ((100.0, 30.0, 100.0, 50.0),)
     assert not strip_drawn_clear(_plan(), lot, STRIP5)
+
+
+# --- the strip's other readings kept only where no worse (2026-12-06) -------
+
+from flats.score.flags import Colour, Flag  # noqa: E402
+from flats.score.slack import Verdict  # noqa: E402
+
+
+def _answer(colour: Colour, *, fails=(), flags=(), drawn: bool = False) -> SimpleNamespace:
+    reading = SimpleNamespace(
+        colour=colour,
+        checks=tuple(SimpleNamespace(check=c, verdict=Verdict.fails) for c in fails),
+        flags=tuple(Flag(code, "k", "r", severity=sev) for code, sev in flags),
+    )
+    facts = SimpleNamespace(strip_drawn=drawn, stalls_assigned=False)
+    return SimpleNamespace(screening=reading, signed=reading, facts=facts)
+
+
+DRAWN = ("PARKING-STRIP-DRAWN", 1)
+
+
+def test_a_drawn_strip_answer_red_on_the_steps_cap_leaves_the_yellow() -> None:
+    # 1N127DB04600 (WashCo R-9): the drawn-strip plan's door lands 55.1 in
+    # against the 51.5 in cap; without it the side-door search stood a
+    # YELLOW plan.
+    from flats.ingest.quadfit import strip_alternate_kept
+
+    alt = _answer(Colour.red, fails=("foundation_steps_cap",), flags=(DRAWN,), drawn=True)
+    plain = _answer(Colour.yellow, flags=(("ENTRANCE-SIDE-DOOR", 3),))
+    assert strip_alternate_kept(alt, plain) is plain
+
+
+def test_a_drawn_strip_answer_yellow_leaves_the_green() -> None:
+    # 1S113BB05000 (WashCo R-5): GREEN without the drawn strip, YELLOW with it.
+    from flats.ingest.quadfit import strip_alternate_kept
+
+    alt = _answer(Colour.yellow, flags=(DRAWN, ("FIT-TIGHT", 3)), drawn=True)
+    plain = _answer(Colour.green)
+    assert strip_alternate_kept(alt, plain) is plain
+
+
+def test_a_drawn_strip_answer_better_than_the_strips_red_is_kept() -> None:
+    from flats.ingest.quadfit import strip_alternate_kept
+
+    alt = _answer(Colour.yellow, flags=(DRAWN, ("FIT-TIGHT", 3)), drawn=True)
+    plain = _answer(Colour.red, fails=("fit_ft",))
+    assert strip_alternate_kept(alt, plain) is alt
+    green = _answer(Colour.green, flags=(DRAWN,), drawn=True)
+    assert strip_alternate_kept(green, plain) is green
+
+
+def test_at_the_same_colour_a_new_fail_or_holding_flag_leaves_the_plain_answer() -> None:
+    from flats.ingest.quadfit import strip_alternate_kept
+
+    plain = _answer(Colour.yellow, flags=(("FIT-TIGHT", 3),))
+    assert strip_alternate_kept(_answer(Colour.yellow, flags=(DRAWN, ("FIT-TIGHT", 3), ("FIRE-HOSE-VALIDATE", 3)), drawn=True), plain) is plain
+    assert strip_alternate_kept(_answer(Colour.yellow, flags=(DRAWN, ("FIT-TIGHT", 3)), drawn=True), plain).facts.strip_drawn
+    red = _answer(Colour.red, fails=("fit_ft",))
+    assert strip_alternate_kept(_answer(Colour.red, fails=("fit_ft", "foundation_stair_room"), drawn=True), red) is red
+
+
+def test_the_whole_lot_screen_keeps_the_plain_answer_where_the_swap_is_worse(monkeypatch) -> None:
+    # Wiring: the whole-lot screen is run again with the strip's other
+    # readings off, and the worse swap is dropped (1N127DB04600's shape).
+    import flats.ingest.quadfit as q
+
+    alt = _answer(Colour.red, fails=("foundation_steps_cap",), flags=(DRAWN,), drawn=True)
+    plain = _answer(Colour.yellow)
+
+    def whole_once(lot, designs, **kw):
+        return [alt if q._STRIP_ALTERNATES.get() else plain]
+
+    monkeypatch.setattr(q, "_screen_lot_whole_once", whole_once)
+    got = q._screen_lot_whole(None, [None], rules=None, policy=None, relief=None)
+    assert got == [plain]
+    assert q._STRIP_ALTERNATES.get() is True
