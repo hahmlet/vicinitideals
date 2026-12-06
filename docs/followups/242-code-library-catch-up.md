@@ -22,3 +22,10 @@ Plan, when Steph says go:
    into sections in the same step, before any rule cites it, so no citations ever need to move. If a document can't be
    cut (scanned image, no section numbers, no page map), it is stored whole and listed as a known gap in item 73. The
    guard test in step 3 enforces this. Put it in the flats-encoder, flats-source-scout and credit-worker briefs.
+
+**Progress 12-06:** done -- state docs + intake guard (library-242a), Wood Village, Canby (3f2d61a35), and county-cuts 08ea66a0f
+(Gresham, Multnomah uninc, Washington uninc, Clackamas uninc; merged into flats/rel17). Left whole: Gresham pws/a5.000; Mult ch.33 +
+dcm.cross-sections; Wash 421/422; Clackamas ZDO 1001 (cutting it re-opened a dismissed footnote and unhooked parking_lot_line_buffer_ft
+for 9 zones -- page-furniture rules would let it cut later; Someday). New unread pointer surfaced: WashCo 408-9 -> 407-3 (trees in
+the right-of-way), pinned open in test_routing.py -- needs a reader. **Remaining:** Portland (~36) and the small cities (1-10 each).
+Copilot quota gone 12-06; Claude flats-section-cutter does the rest. Hand-off ../vicinitideals-worktrees/county-cuts.handoff.md.
