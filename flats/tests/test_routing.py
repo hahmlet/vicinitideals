@@ -628,6 +628,10 @@ OPEN = {
     # 12.40.100.C.1". The pod is not an ADU, so the pointer is set aside, unread.
     "or/washington/hillsboro 12.61.800 -> 12.40.100",
     "or/washington/hillsboro 12.62.400 -> 12.40.100",
+    # 2026-12-06 (pdx-cut): cutting Portland 33.480 makes its pointer countable. 33.480.040
+    # says that when no development is proposed, tree removal is subject to Title 11, Trees.
+    # Title 11 is not stored; left OPEN, unread; listed for the coordinator.
+    "or/multnomah/portland 33.480.040 -> 11",
 }
 
 #: The redirects the corpus can show somebody followed. Small, and worth
@@ -644,6 +648,10 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # 2026-12-06 (pdx-cut): cutting Portland 33.595 makes its pointer countable. 33.595.210 sends a
+    # FAR transfer to a receiving site outside the plan district to the base zone limits at
+    # 33.120.210; a value cited inside 33.120.210 already lands in the target, so it is followed.
+    "or/multnomah/portland 33.595.210 -> 33.120.210",
     # 2026-12-06 (rel17 fourth pack, rulings-1205-b): Milwaukie's townhouse porch
     # (19.505.5.C.5, front_porch_within_ft on unit_lots) quotes 19.505.5, so the
     # 19.607.1 and 19.303.2 pointers to it now land inside a quoted section.
