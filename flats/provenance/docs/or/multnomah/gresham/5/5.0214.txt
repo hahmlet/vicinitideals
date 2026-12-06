@@ -1,0 +1,44 @@
+5.0214                              HGRO MAPPING PROTOCOLS
+
+The boundaries of the Hillside and Geologic Risk Overlay (HGRO) and Highly Sloped Subarea (HSS) are based on a GIS-supported application of the following mapping protocols.
+All buffer measurements are based on horizontal distance rather than a slope distance.
+A.                        The HGRO includes all lands with the following attributes:
+1.                             The boundaries of the Hillside and Geologic Risk Overlay (HGRO) and Highly Sloped Subarea                       (HSS) are
+based on a GIS-supported application of the following mapping protocols.
+All buffer                 measurements are based on horizontal distance rather than a slope distance.
+2.                              Deep Landslide Hazards –           All lands identified in IMS-57 as having high or moderate susceptibility to deep landslide hazards.
+3.                              Shallow Landslide Hazards –           Prioritized concentrations of lands identified an IMS-57 raster dataset as having high susceptibility to shallow landslide hazards.
+Prioritized concentrations were determined using further mapping protocols as follows:
+a.                             Edit the hazard raster to remove the following lands:
+i.                                         Lands with prioritized hazard areas that represent temporary slope features that are not longer present, such as stockpiles that have been removed.
+ii.                             Areas of hazard inaccurately identified due to underlying LiDAR-derived Bare-Earth Digital
+Elevation Model (DEM) (created as part of the 2014 Oregon LiDAR Consortium Metro 2014
+Project) data quality issues, such as uncommonly low spots or “pits” caused by atmospheric interference.
+Acceptable quality levels are established by the 2014 Oregon LiDAR Consortium
+Metro 2014 Project.
+
+[5.0200]                                       -17
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+iii.                  Existing stormwater ponds unless in, or within 100 feet of, the HSS.
+iv.                   Concentrations of hazards on lands with an average slope less than 15 percent, except within
+200 feet of a mapped stream.
+Average slope is calculated across a 120-foot radius circle for each slope raster cell (using Focal Statistics).
+b.                           Perform raster analysis to prioritize resultant hazard data where at least one          -third of surrounding cells within a 45-foot radius circle were also designated as high risk (using Focal Statistics).
+c.                                 Remove lands with prioritized hazard areas less than 6,000 square feet in area when located more than 200 feet away from a mapped stream.
+d.                           Buffer resultant prioritized concentrations by 30 feet.
+4.                              Butte tops –            All lands 700 feet above sea level or higher.
+5.                             Gaps – Resultant gaps of less than 55,000 square feet after combining the above lands.
+6.                             Excluded areas –           The following lands were excluded:
+a.                             Lands regulated by DOGAMI for surface mining.
+b.                           Lands north of NE           Glisan Street
+B.                          Highly Sloped Subarea (HSS) includes all lands within the Hillside and Geologic Risk Overlay with the following attributes:
+1.                              Lands with concentrations of slopes of 35 percent or greater.
+Concentrations are identified using raster analysis of the LiDAR-derived Bare-Earth DEM created as part of the Oregon LiDAR Consortium Metro
+2014 Project. The DEM is processed into percent slope rise and then slope is averaged for each cell across the surrounding cells within a 45-foot radius circle.
+Cells with an average surrounding slope of
+35                                                   percent or greater are included.
+Prior to analysis, the DEM is edited to remove the following lands:
+a.                             Lands that represent temporary slope features that are no longer present.
+b.                           Areas with underlying DEM data quality issues.
+2.                             Lands within 5 feet of areas identified in accordance with Subsection (1).
+

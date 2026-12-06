@@ -471,7 +471,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/gresham/9.0900.projections.txt#L12-L13"
+      cite: "or/multnomah/gresham/9/9.0901.txt#L4-L6"
       quote:
         - "Projections into Required Yards. The following objects and structures may project into the required yard:"
         - "Paved terraces, decks, and stairs may project into required front, side or rear yards"

@@ -136,7 +136,7 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   READ AND NOT ENCODED: 9.0901(B), Projections above the Maximum Building Height. Reached from one
   sentence in the rear roof height limit: "Solar energy collection equipment may project beyond
   maximum rear roof height no greater than 18 inches. See Section 9.0901(B)." Section 9.0900 was
-  fetched and read on 2026-11-27 for FOLLOWUPS 214 (9.0900.projections.txt#L34-L35). (B) is a list
+  fetched and read on 2026-11-27 for FOLLOWUPS 214 (9.0901.txt#L23-L25). (B) is a list
   of what may stand above a height limit, so it can only let a building be taller, never shorter;
   not encoding it screens the pod against the stricter number. 9.0901(A), the projections into
   required yards, is encoded for the pod''s precast steps in flats/config/step_projections.yaml
@@ -1655,7 +1655,7 @@ readings:
       insurance notice for non-residential buildings. None of this changes where the building can
       sit on the lot, and Steph's ruling 2026-10-06-fema-fringe-stays-yellow ("we aren't
       customizing for flood zones") decides the flood fringe
-      (or/multnomah/gresham/5.0100.floodplain.txt#L115-L119,L152-L154).
+      (or/multnomah/gresham/5/5.0120.txt#L1-L4,L25-L26).
     fingerprint: f004c6f9effa0314
   "a5.000.public-facilities.txt#":
     queue: condition
@@ -2204,29 +2204,29 @@ readings:
       gresham_hgro, gresham_hgro_site) and the HSS is carved (gresham_hillside), so none of these
       figures adds a test.
     fingerprint: c3bc1e40cfa77240
-  "5.0200.hillside-geologic-risk.txt#5.0204":
+  "5.0204.txt#5.0204":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-mult (2026-12-04): HGRO prohibitions. L102 bans stockpiling woody debris within 30
       ft of a stream; that is a site activity, not the pod's placement
-      (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L99-L102).
-    fingerprint: 8f4ebdbbdea2d118
-  "5.0200.hillside-geologic-risk.txt#5.0208":
+      (or/multnomah/gresham/5/5.0204.txt#L6-L9).
+    fingerprint: fa0acab7963d7cc3
+  "5.0208.txt#5.0208":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-mult (2026-12-04): HGRO tree replacement Table 5.0208-1. L333 is the column header
       saying where tree diameter is measured; it is mitigation counting, not placement
-      (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L331-L336).
-    fingerprint: be74c0c93cffda61
+      (or/multnomah/gresham/5/5.0208.txt#L38-L46).
+    fingerprint: 8c959560beeb674a
   "5.0200.hillside-geologic-risk.txt#5.0209":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-mult (2026-12-04): HGRO general standards. L448 sets when erosion perimeter
       protection is needed (over 500 sq ft of disturbance), a construction practice
-      (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L443-L448).
+      (or/multnomah/gresham/5/5.0209.txt#L10-L16).
     fingerprint: a9f94a8836473ddb
   "5.0200.hillside-geologic-risk.txt#5.0211":
     queue: chapter
@@ -2234,7 +2234,7 @@ readings:
     note: >-
       oldcards-mult (2026-12-04): HSS land divisions: a Planned Development may put only 30
       percent of HSS into permanent disturbance. The pod divides no land, and the HSS is carved
-      (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L556,L570-L575).
+      (or/multnomah/gresham/5/5.0211.txt#L7-L8,L18-L24).
     fingerprint: 9e3748b60848842b
   "5.0200.hillside-geologic-risk.txt#5.0212":
     queue: chapter
@@ -2242,7 +2242,7 @@ readings:
     note: >-
       oldcards-mult (2026-12-04): HGRO Alternate Review for public facilities. L638 lets block
       spacing be adjusted 50 percent, a street-network loosening
-      (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L631-L638).
+      (or/multnomah/gresham/5/5.0212.txt#L15-L21).
     fingerprint: f6467b89db2de53a
   "5.0200.hillside-geologic-risk.txt#5.0214":
     queue: chapter
@@ -2250,7 +2250,7 @@ readings:
     note: >-
       oldcards-mult (2026-12-04): HGRO mapping protocols: how the city drew the overlay. The city
       HGRO layer is what the screen carves and flags, so these figures are already reflected in
-      the map (or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L698-L702).
+      the map (or/multnomah/gresham/5/5.0214.txt#L1-L4).
     fingerprint: a9389c27ec6058f7
   "5.0500.open-space-overlay.txt#5":
     queue: chapter
@@ -2276,7 +2276,7 @@ readings:
       oldcards-mult (2026-12-04): NRO exemptions: an exemption form when large trees come down
       within 50 ft of an RA, and hand removal of invasives on under 200 sq ft. Paperwork and
       loosenings, not placement
-      (or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L204-L218).
+      (or/multnomah/gresham/5/5.0705.txt#L21-L35).
     fingerprint: ce891254769e1469
   "5.0700.natural-resource-overlay.txt#5.0710":
     queue: chapter
@@ -2285,7 +2285,7 @@ readings:
       oldcards-mult (2026-12-04): NRO mitigation (5.0711(D)): planting density and fire defensible
       zones that decide where mitigation planting earns credit. This applies only when the RA is
       disturbed, which the carve prevents
-      (or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L943-L981).
+      (or/multnomah/gresham/5/5.0711.txt#L25-L59).
     fingerprint: f25e0c117a248482
   "5.0700.natural-resource-overlay.txt#5.0712":
     queue: chapter
@@ -2294,7 +2294,7 @@ readings:
       oldcards-mult (2026-12-04): Linear utility standards in the RA (5.0710(B)) and the
       mitigation guarantee for land divisions (5.0711). Utilities and subdivisions, not the pod on
       an existing lot
-      (or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L647-L660,L830-L837).
+      (or/multnomah/gresham/5/5.0710.txt#L24-L33,L161-L165).
     fingerprint: d98b9924eb56b9df
   "5.0700.natural-resource-overlay.txt#5.0714":
     queue: chapter
@@ -2303,7 +2303,7 @@ readings:
       oldcards-mult (2026-12-04): Table 5.0714-1 stream/wetland buffer widths are baked into the
       city's mapped NRO Resource Area polygon that quadfit carves (overlays.yaml#L222-L227,
       "buffers pre-baked"); the rest is map-correction procedure
-      (or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L1241-L1243).
+      (or/multnomah/gresham/5/5.0714.txt#L4-L9).
     fingerprint: f2010fd8ccd8f5a2
   "7.0410.txt#7.0410":
     queue: condition
@@ -2457,7 +2457,7 @@ readings:
     note: >-
       oldcards-mult (2026-12-04): Gresham 9.0901 lists what may project into required yards or
       above the height limit; every figure is an allowance, never a tightening, so nothing binds
-      the pod (9.0900.projections.txt#L12, #L34).
+      the pod (9.0901.txt#L4-L5, #L23-L24).
     fingerprint: 18ec821dd23bb985
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
@@ -2665,7 +2665,7 @@ crossrefs:
       Clear Vision Areas, declared here as pws.6.03-6.04 and encoded. The rest are street design
       inside the right-of-way: lighting, crosswalk pavers, street cross-sections, green streets and
       intersection spacing (4/4.1242.txt#L15-L30, 4/4.1141.txt#L1-L7, 4/4.1102.txt#L40-L41,
-      9.0700.future-street-plans.txt#L66), and the definition (3/3.0103.txt#L814-L816). The
+      9.0710.txt#L5), and the definition (3/3.0103.txt#L814-L816). The
       street cross-sections are not left behind: lane pws-gw holds the whole manual (pws.txt) and
       encodes the right-of-way the lot gives up, A5.409 per Table A5.501, in the layer defaults
       (row_to_centerline_every_street_width_by_class; rulings.yaml 2026-10-14-road-dedication).
@@ -2865,11 +2865,11 @@ code:
   # but the Floodplain Overlay itself is the FEMA special flood hazard area
   # alone: 5.0101 applies "to all areas within the Floodplain Overlay
   # District" and adopts the 2009 and 2019 Flood Insurance Studies and Rate
-  # Maps (5.0100.floodplain.txt#L26-L39). A whole-folder grep of the stored
+  # Maps (5.0101.txt#L3-L12). A whole-folder grep of the stored
   # Gresham code for "Flood Area", "Flood Management Area" and "1996" finds
   # the two terms only in the definitions, their index lines (3/3.0102.txt,
   # 3/3.0103.txt#L411,L418) and one NRO wetland-function criterion
-  # (5.0700.natural-resource-overlay.txt#L1349), which applies only where
+  # (5.0715.txt#L19), which applies only where
   # the NRO Resource Area is disturbed, and the carve prevents that. No
   # standard reaches 1996-only land, so nothing is owed beyond the FEMA
   # screen. A layer does exist if one is ever needed: Metro's Title 3 layer
@@ -5159,7 +5159,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -5197,7 +5197,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9767,7 +9767,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9856,7 +9856,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10183,7 +10183,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10221,7 +10221,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10451,7 +10451,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10489,7 +10489,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10703,7 +10703,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -10741,7 +10741,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question

@@ -1,0 +1,133 @@
+5.0711                              MITIGATION REQUIREMENTS
+
+In order to achieve the goal of reestablishing the ecological values and functions provided by the Resource
+Area, tree replacement and vegetation planting are required when development extends into an RA.
+The City of Gresham mitigation requirements can be met by demonstrating compliance with the standards of this section.
+Applicants who cannot or choose not to comply with the standards of this section may apply for
+Alternative Review in accordance with Section 5.0712.
+A.                        Exemptions. Removal of trees listed on the City of Gresham Invasive Plant List or Dangerous trees are exempt from the mitigation standards of this section.
+Dangerous Trees shall be replaced at a ratio of one tree planted on site for each tree removed.
+B.                          Jurisdictional Wetlands.
+Wetland mitigation shall be conducted per the functional and area replacement standards established by the Army Corps of Engineers and the Oregon Department of State Lands.
+The
+NRO shall not impose additional mitigation requirements for wetlands that exceed the mitigation ratios or functions required by federal and state law.
+Impacts to protected water features shall be mitigated within the sub-watershed (6th Field Hydrologic Unit Code) where the property is located, and all mitigation shall be done using native plants.
+Impacts to any RA that are not within the boundaries of the jurisdictional wetland shall be mitigated pursuant to Subsections C or D, as applicable.
+C.                            Mitigation Standards for Single Detached Dwellings or Middle Housing on existing legal lots of record.
+Mitigation for single detached dwellings, middle housing, and related accessory structures and accessory dwellings on existing legal lots of record shall                                                be conducted off-site by the City of Gresham.
+Applicants are
+required to pay for off-                              site mitigation  -in-lieu of providing onsite mitigation otherwise required by the
+NRO. The payment shall be based on a rate set by Council resolution.
+Payment is not required in the following situations:
+1.                             Mitigation has been or will be completed for a jurisdictional wetland in accordance with Subsection (B) and no other mitigation is required.
+2.                             Mitigation was completed in conjunction with the land division that created the lot in accordance with
+Section 5.0710(H).
+D.                       Mitigation Standards for All Other Uses and Activities.
+1.                             Mitigation shall occur at a 2:1 ratio of mitigation area to proposed disturbance area.
+The target plant density within mitigation areas is specified below.
+
+[5.07                    00]                                       -22
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+PLANT TYPE                                                      TARGET PLANT DENSITY WITHIN MITIGATION AREA
+Trees                                                      436 Trees per Acre
+Shrubs                                                     2,178 Shrubs per Acre
+Ground Cover                                               90% Coverage Within 3 Years, 100% Cover Within 5 Years
+
+The total number of trees and shrubs required within a mitigation shall be calculated as follows:
+
+PLANT TYPE                                          FORMULA FOR CALCULATING REQUIRED MITIGATION PLANTING
+Total Number of Trees                                      Mitigation Area (sf) x 0.01 (trees/sf)
+Total Number of Shrubs                                     Mitigation Area (sf) x 0.05 (shrubs/sf)
+Ground Cover                                               Seed or Install Native Ground Cover Plants (Grasses or Forbs) to Achieve
+Target Plant Density
+NOTE: The number of trees to be planted may be reduced based on the existing canopy coverage of trees within the mitigation area (Adjusted total number of trees = (Mitigation Area (sf) –       Existing Canopy Coverage (sf)) x 0.01 trees/sf)).
+Canopy coverage must be determined by an arborist.
+The number of shrubs to be planted may be reduced based on the total area of continuous shrub coverage within the mitigation area (Adjusted total number of shrubs = (Mitigation Area (sf) –               Continuous Shrub Coverage (sf)) x 0.05 shrubs/sf)).
+Continuous shrub coverage must be identified by a qualified natural resource specialist and surveyed by a professional land surveyor, with dominant species identified.
+
+2.                             All vegetation shall be planted on the Applicant’s site within the RA or in an area contiguous to the RA;
+provided, however, that if the vegetation is planted outside the RA, then the Applicant shall               preserve
+the contiguous area by executing a deed restriction, such as a restrictive covenant.
+Location   of mitigation areas shall be prioritized as specified below.
+PRIORITY                                                                                            LOCATION
+Riparian Priority 1                                        Within the HVRA, outside the Fire Defensible Spaces Zones 1 and 2
+Riparian Priority 2                                        Within the RA, outside of Fire Defensible Spaces Zones 1 and 2
+Riparian Priority 3                                        Within the HVRA or RA, within Fire Defensible Spaces Zone 2
+NOTE:
+Fire Defensible Spaces Zone 1 –         Within 10 feet of a habitable structure
+Fire Defensible Spaces Zone 2 –         Within 30 feet of a habitable structure
+No mitigation credit will be given for plantings proposed within a Fire Defensible Spaces Zone 1 (within 10 feet of a habitable structure)
+
+3.                             All mitigation plantings shall be native species appropriate for site soil types, hydrologic conditions, aspect and existing vegetation coverage, topography, geologic hazard status, and fire safety.
+a.                             Plantings shall consist of no more than 1 in 10 mitigation trees and no more than 1 in 10 mitigation shrubs designated as belonging to one of the following groups.
+Numeric limitations apply per group, rather than across all groups.
+i.                                         ‘Suspected Climate Stressed’ on the Gresham Native Plant List.
+
+[5.07                    00]-                                       23
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+ii.                             ‘Very High Forest Pest Risk’ on the Gresham Native Plant List
+b.                           If 20 or more mitigation trees are planted, no more than 1/3 shall be of the same species.
+c.                                 If fewer than 100 shrubs are planted at least three           shrub species are required to be used.
+For more
+than 100 shrubs at least six          shrub species are required to be used.
+4.                             All plants that are on the Gresham Invasive Plant List must be removed from the mitigation area prior to mitigation plant installation.
+Invasive control methods prior to planting and after planting shall be noted in the mitigation plan.
+5.                             A mitigation maintenance plan shall be included and shall be sufficient to ensure the success of the planting.
+Compliance with the plan shall be a condition of development approval.
+6.                             The Applicant is responsible for monitoring the mitigation site for five years and submitting an annual monitoring report to the City during that monitoring period demonstrating that the following minimum success thresholds for mitigation plant survival and invasive species eradication on the site are being met.
+If survival of trees or shrubs drops below 80 percent of the initial required planting quantities within the first five years, replacement plants must be added to maintain 80 percent                 or greater survival of plantings.
+Prior to re-planting, the cause of plant mortality must be determined and documented with a description of how the problem will be corrected.
+
+PLANT TYPE                                                                                     SUCCESS THRESHOLDS
+Mitigation Trees                                             350 Trees per Acre (0.008 Trees per Square Foot)
+Mitigation Shrubs                                            1,750 Shrubs per Acre (0.04 Shrubs per Square Foot)
+Mitigation Ground Cover                                      90% Cover After 3 Years; 100% Cover After 5 Years
+Invasive Plants                                              Invasive Plant Coverage May Not Exceed 20% or 25 Square Feet of
+Contiguous Area Within the Mitigation Area
+
+a.                             Plant survival shall be demonstrated as follows:
+i.                                         For mitigation sites that are less than or equal to 0.25 acres in size:
+•                                            Complete census of installed tree and shrub plantings
+•                                            Visual estimate to provide cover and species diversity of herbaceous plants.
+•                                            Visual estimate of invasive plant coverage
+ii.                             For mitigation sites that are greater than 0.25 acres in size:
+•                                            Vegetation sampling to provide annual estimates of cover, species diversity, and density of woody vegetation.
+Depending on the Mitigation Plan, sampling may need to be conducted within distinct planting zones (i.e., within Fire Defensible Spaces, within riparian forest, within utility corridor, etc.).
+Annual monitoring shall include the following:
+○                                        Use of permanent plots and visual estimates to sample tree, shrub, herbaceous, and invasive species coverage.
+○                                        Sampling shall be conducted during the same stage of the growing season each year, which shall be a period when plants are easily identifiable.
+○                                        A minimum of five sample plots for mitigation areas two acres or less.
+An additional two sample plots for each acre of mitigation area thereafter.
+
+[5.07                    00]-                                       24
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+○                                        Sample plots should cover at least 700 square feet.
+•                                            Additional vegetation monitoring details can be found in DSL’s Routine Monitoring
+Guidance for Vegetation.
+b.                           At a minimum, the annual monitoring report must contain the following:
+•                                            Photos from fixed locations
+•                                            Sampling data sheets
+•                                            Summarized sampling results
+•                                            Monitoring plan showing the location of sample plots and photo points.
+7.                             Financial guarantee, in the form of an instrument approved by the City, shall be submitted to the City before building permits are issued, or when no building permit is required before development within the RA commences.
+It shall be in an amount adequate to cover 110          percent                 of the cost of performing the mitigation.
+The City will release the guarantee at the end of the five-year monitoring period, or before, if it determines that the trees and shrubs have been successfully established.
+8.                             No Certificate of Occupancy will be issued until mitigation has been installed.
+E.                              Requests to provide Payment-in-Lieu of Mitigation.
+An Applicant may request approval to provide payment-in-lieu of mitigation for all or a portion of the required mitigation.
+The payment-in-lieu amount is set by Council resolution and shall be used for natural resource projects within the city at large.
+1.                             Type II review of a request to provide payment-                  in-lieu of mitigation is required for projects involving
+Design Review (Types B, C, D, and E only), land division, or vegetation removal or disturbance areas within the RA in excess of 10,000 square feet.
+a.                             Application requirements.
+In addition to the application requirements in Section 5.0707, applicants shall submit an Impact Evaluation and Alternatives Analysis prepared in accordance with Section 5.0712(A)(1).
+b.                           Approval criteria.
+The Applicant has demonstrated that it is not practicable to complete all or a portion of the mitigation on-site due to insufficient land area suitable for mitigation.
+Land area may be considered unsuitable for mitigation if it is developed or contaminated or has similar constraints, or if it has existing high quality resources that would not benefit from mitigation.
+2.                             For projects which do not meet the thresholds in Subsection (1), applicants may request that the City accept payment-in-lieu of mitigation through a Type I review provided there are no impacts to the
+HVRA.
+3.                             If the Applicant chooses, the Applicant may offer to convey land to the City, for natural resource purposes, to meet some or all of the payment-                 in-lieu.
+Determination of the land’s ecological value and
+whether or not to accept the offer of conveyance is at                   the city’s sole discretion.
+
+PROCESS
+

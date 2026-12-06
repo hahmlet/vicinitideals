@@ -1,0 +1,86 @@
+5.0207                             HGRO APPLICATION REQUIREMENTS
+
+Applications must include the items required for the applicable procedure type in accordance with Article 11         , other applicable sections of the code, Gresham Environmental Technical Guidance Manual, and the HGRO application submittal requirements as specified in Table 5.0207         -1.
+Applications for Alternative Review must also include the submittal requirements specified in Section 5.0212.
+Table 5.0207-1 :                               HGRO Submittal Requirements
+PROPOSED DEVELOPMENT ACTIVITY                                                                      SUBMITTAL REQUIREMENTS IN 5.0207
+Tree removal (non-exempt) (other than tree                                             •       Tree Removal/Protection/Revegetation Plan and
+removal pursuant to a programmatic permit                                                      Documentation (Subsection (A)) submitted in accordance with Section
+5.0208(D))
+Tree removal pursuant to a programmatic                                                •       Tree Removal/Protection/Revegetation Plan and
+permit in accordance with Section 5.0208(D)                                                    Documentation (Subsection (A))
+•                                              Certification and Documentation (Subsection (C)) if storage of woody debris exceeds dimensions
+•                                            Additional Plans and Narrative Subsection (D)
+All other non-exempt development activities                                            •       Tree Removal/Protection/Revegetation Plan and
+(e.g., design review, special use review,                                                      Documentation (Subsection (A))
+building permits, land divisions, etc.)                                                •                                              Construction Management and Preliminary Grading Plan
+(Subsection (B))
+•                                              Certification and Documentation (Subsection (C))
+•                                            Additional Plans and Narrative (Subsection (D))
+Verification or establishment of a                                                     •       Disturbance Area Boundary Verification (Subsection (E)) disturbance area boundary on a developed lot with no concurrent land use application
+
+A.                        Tree Removal, Protection, and Revegetation Plan.
+A Tree Removal, Protection, and Revegetation Plan that includes, at a minimum, the following:
+1.                             Evidence regarding the credentials of the qualified professional (e.g., certified arborist, geotechnical professional, or landscape architect) who made assessments or prepared the plan.
+2.                             If Applicant is requesting tree removal on the basis that the tree(s) is on the City of Gresham Invasive
+Plant List, the identity of the species including in -focus, high resolution photographs supporting identification of species such as habitat, trunk, crown, flowers, fruits, branches, twigs, and leaves.
+3.                             If Applicant is requesting tree removal on the basis that the tree(s) meets the definition of dangerous tree, an International Society of Arboriculture (ISA) basic tree risk assessment prepared by a qualified arborist is required.
+4.                             If tree replacement is required but cannot be achieved onsite (per Section 5.0208(C)(6)              ), a statement that the Applicant proposes to make a payment-in-lieu and documentation supporting this request.
+5.                             A tree removal / revegetation map identifying the following:
+
+[5.0200]-5
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+a.                             The boundary of the entire project site and the boundary of the HGRO (and HSS, if applicable) on the site,
+b.                           The location on the site where tree removal is proposed ,
+c.                                 The species, size, and location of individual trees over 6 inches DBH that are proposed for removal  ,
+d.                           All trees 6 inches DBH or greater (numbered) within 50 feet of trees to be removed  ,
+e.                             The methods used to protect all other trees over 6 inches DBH on the site,                           and
+f.                                      The species, size and location of mitigation trees (if proposed).
+B.                          Construction Management and Preliminary Grading Plan.
+In addition to any other plan required by Section
+9.0500, the application shall include a construction management and preliminary grading plan that includes, at a minimum, the following:
+1.                              Location of site access and egress that construction equipment will use.
+2.                             Equipment and material staging and stockpile areas.
+3.                             Erosion and sediment control measures in accordance with the City of Gresham “Erosion Prevention and Sediment Control Manual” appendix of the Gresham Stormwater Management Manual.
+4.                             Critical Root Zone of all trees to be preserved within the Disturbance Area and within 50 feet of the
+Disturbance Area (measured in horizontal distance from the edge of Disturbance Area) and location and type of tree protection (per Gresham Environmental Technical Guidance Manual).
+5.                             Location and square footage of all disturbance areas to be cut, filled or cleared, including but not limited to roads, sidewalks, utilities, yards and landscaping, building envelopes or pads (buildable areas), driveways, and other accessways.
+The total square footage shall also be summed and expressed as a percentage of the total area of the parcel.
+Grading area limitations are described in
+Sections 5.0209, 5.0210   and 5.0211.
+C.                            Certification. A certification form (provided by the City) must be prepared or                           reviewed and stamped by a
+Certified Engineering Geologist or Geotechnical Engineer and submitted along with any documentation and plans relied on in issuing the certification.
+The purpose of the Certification is to ensure that development in or adjacent to hillside areas is evaluated by a Certified Engineering Geologist or
+Geotechnical Engineer to ensure it is designed in a manner that provides for public health, safety, and welfare.
+1.                             Where certification is required for a permit, a permit shall only be issued if a Certified Engineering
+Geologist or Geotechnical Engineer affirms and certifies the following based on their professional opinion.
+A permit shall not be granted if a Certified Engineering Geologist or Geotechnical Engineer does not affirm and certify the following based on their professional opinion:
+a.                             Potential landslide hazards identified for this site and nearby and the DOGAMI Interpretive Map
+Series 57 (IMS-57) Landslide hazard and risk study of central and western Multnomah County,
+Oregon, by William J. Burns, Nancy C. Calhoun, Jon J. Franczyk, Kassandra O. Lindsey, and Lina Ma,
+2018 (Report and Data) have been reviewed;
+b.                           The proposed development activity was reviewed according to industry standards for geologic engineering in Oregon;
+
+[5.0200]                                       -6
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+c.                                 Either:
+i.                                         That the proposed development activity will not be negatively impacted by, or cause negative impacts to onsite and offsite engineering geological conditions, processes, and hazards, including but not limited to, existing or post development soil stability or any of the following site features: springs or seeps, depth of soil to bedrock, variations in soil types, or a combination of these conditions; or
+ii.                             If proposed development activity will be negatively impacted by or             cause negative impacts to onsite and offsite engineering geological conditions, processes, and hazards, including but not limited to, any of the features listed in Subsection (C)(1)(c)(i) above, the plans incorporated the methods for safely mitigating the impact(s).
+d.                           Where applicable, attest to the following certification requirements stated in Subsections
+5.0208(D), 5.0209(A), 5.0209(D), 5.0211(B), 5.0212(B), or 5.0212(C)          .
+2.                             Certification that is submitted pursuant to Subsection (1) shall include the Applicant’s statement that they will develop the site in accordance with the Certified Engineering Geologist’s or Geotechnical
+Engineer’s certification and that they will schedule and perform the recommended geotechnical engineer or certified engineering geologist site inspections.
+3.                             In determining if the Certification satisfies the permit requirements, the City shall review the
+Certification only to determine whether a Certified Engineering Geologist or Geotechnical Engineer has affirmed and certified that the proposal meets the above listed requirements.
+The City shall not substitute its judgement or discretion for the professional judgement of the Certified Engineering
+Geologist or Geotechnical Engineer.
+D.                       Additional Plans and Narrative.
+Additional plans and narrative necessary as determined by the City to demonstrate compliance with the applicable standards of the HGRO.
+E.                              Disturbance Area Boundary Verification.
+Owners of individual legal lots created and developed with a single detached dwelling or middle housing prior to January 15, 2021 who wish to establish or verify an approved permanent disturbance area boundary on that lot may submit a Disturbance Area Boundary
+Verification request form (provided by the City).
+The form shall be accompanied by aerial photography or other evidence that predates January 15, 2021 which identifies the location of all areas meeting the definition of permanent disturbance area.
+The date of the evidence must be verifiable by the City.
+
+S    TA    N    D   A    R    D    S
+

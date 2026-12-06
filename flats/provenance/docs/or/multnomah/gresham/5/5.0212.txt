@@ -1,0 +1,59 @@
+5.0212                             ALTERNATE REVIEW
+
+Applicants who cannot or choose not to comply with the standards of Section 5.0209, 5.0210, or 5.0211, may apply for Alternative Review in accordance with this Section.
+A.                        Application Requirements.
+In addition to the items described in Section 5.0208                                    (further clarified in the
+Gresham Environmental Technical Guidance Manual), the Applicant shall also provide information described in Subsections (1) through (3) and any additional information needed to demonstrate compliance with the approval criteria in Subsection B. For utility projects undertaken by public utilities across property that is not owned by the utility, the utility is not required to map or provide any information about the property except for the area within 100 feet of the location of the proposed disturbance area of the utility’s project.
+1.                             Impact Evaluation and Alternatives Analysis. An impact evaluation and alternatives analysis is required to determine compliance with the approval criteria and to evaluate development alternatives for a particular property.
+At a minimum, the analysis should evaluate three alternatives: 1) no project, 2) the applicant’s preferred alternative, and 3) a second practicable alternative that proposes less development within HGRO and HSS.
+The impact evaluation shall include all the following items:
+a.                               Identification of on- and off-site engineering geological conditions, processes, and hazards.
+b.                           An explanation of proposed unavoidable impacts to on and offsite engineering geological conditions, processes, and hazards.
+c.                                 Evaluation of alternative locations, design modifications, or alternative methods of development to determine which option best reduces the impacts on the HGRO provided on the property.
+2.                             The Impact Evaluation and Alternatives Analysis shall be prepared and signed by a Geotechnical
+Engineer and/or Certified Engineering Geologist and shall meet the current standard of practice.
+B.                          Public Facilities and Utilities.
+1.                             When the applicant demonstrates through the alternatives analysis that either (a) and/or (b) below will reduce the amount of HGRO which will be disturbed.
+The City may approve an alternate that:
+
+[5.0200]                                       -15
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+a.                             Adjusts the “minimum block spacing and maximum block perimeter standards for local queuing and transitional street types in Section A5.501                        by up to 50 percent.
+b.                           Adjust the standard street cross section within the HSS to omit the median, parking lane, and landscape strip, or combination thereof.
+2.                             The City may approve public facilities not meeting the standards of Section 5.0211(E)           , if it determines that the street location is necessary to provide street connectivity or for emergency vehicle access.
+Public facilities (including streets) and utilities may be constructed if the following is certified according to Section 5.0207(C) by a Certified Engineering Geologist or Geotechnical Engineer:
+a.                             That these facilities can be constructed given the geologic and topographic conditions of the area of development,             and
+b.                           That these facilities can be constructed in a manner that does not increase the risk of earth movement or erosion.
+C.                            All other development.
+The City may approve an application which does not comply with the clear and objective standards of this code if the applicant shows through the Impact Evaluation and Alternatives
+Analysis that the following conditions are met:
+1.                             The applicant shows that the development has less detrimental impact to the slope than development meeting the standards would.
+If there is HSS on a property then the Applicant shall first avoid the intrusion of development into the HSS, to the extent prac ticable.
+2.                             A Certified Engineering Geologist or Geotechnical Engineer certifies according to Section 5.0207(C) that the proposed alternative (including consideration of any proposed mitigation) will                                 not increase the risk of earth movement or landslide hazard; and the proposed construction and design techniques will minimize cuts, fills and potential adverse impacts to existing vegetation and have no adverse impacts to existing drainage ways, water quality and slope stability.
+D.                       Additional disturbance on flat land.
+When a land division is proposed which includes a contiguous area of
+HGRO at least an acre in size located on a DOGAMI mapped landslide deposit and which is comprised of slope less than 15 percent, such area can be exempted from of 5.0210(B)(3).
+Such an                                    application is not
+required to submit the Impact Evaluation and Alternatives Analysis of              Section 5.0212(A) however, it shall be accompanied by:
+1.                             A slope analysis showing the area with slopes of less than 15 percent.
+Areas shall be identified using raster analysis of the LiDAR-derived Bare-Earth DEM created as part of the Oregon LiDAR Consortium
+Metro 2014 Project.
+The DEM is processed to reflect percent slope rise and then slope is averaged for each cell across a 45-foot radius circle.
+Cells with an average surrounding slope of 15 percent or less are included.
+2.                             A soils and geology report of sufficient detail to describe the geologic conditions of the parcel and immediate vicinity and evaluate the potential geologic hazards associated with the site and prepared by Geotechnical Engineer and/or Certified Engineering Geologist.
+The report must meet current standard of practice and contain:
+•                                            A review of the geologic history and history of prior excavation and fills
+•                                            Field reconnaissance of the site and its vicinity
+
+[5.0200]                                       -16
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+•                                            Scope of work done, investigative methods, sampling methods, logs of borings or test pits, elevations of borings or test pits for reference of materials and samples to finished grade or footing elevations, and the identification of the elevations
+•                                            Location of all samples taken, surface and subsurface
+•                                            Groundwater conditions and potential future natural and artificial seepage effects
+•                                              (USCM) Unified Soil Classifications of Materials
+•                                            Material competency and strength of the existing soils
+•                                            Pertinent engineering geologic attributes (clayey, weak, loose, alignments, fissility, planar boundaries, pervious or water-bearing parts, susceptibility to mass wasting, erosion, piping or compressibility)
+•                                            Bearing capacity and/or shear strength of sample areas
+•                                            Consolidation or settlement potential
+•                                            Expansion potential
+

@@ -506,7 +506,15 @@ or/multnomah/gresham:
           4.0400.corridor, 4.1100.downtown, 4.1200.civic-neighborhood, 4.1300.gresham-butte,
           4.1400.pleasant-valley, 4.1500.springwater, 7.0400.middle-housing-design,
           7.0500.rockwood-design, 9.0200.clear-vision, 9.0600.height-transition,
-          9.0800.parking, 10.1100.shoreline-height, 10.1700.affordable]
+          9.0800.parking, 10.1100.shoreline-height, 10.1700.affordable,
+          5.0100.floodplain, 5.0200.hillside-geologic-risk, 5.0300.historic-cultural-landmarks,
+          5.0500.open-space-overlay, 5.0600.gresham-butte-scenic-view,
+          5.0700.natural-resource-overlay, 9.0300.easements, 9.0500.grading-drainage,
+          9.0700.future-street-plans, 9.0900.projections]
+  # Left whole (no heading the rule takes): pws (the Public Works Standards print
+  # their sections as "6.03 DRIVEWAYS") and a5.000 (an appendix of tables). Added
+  # 2026-12-06 (county-cuts): ten Article 5 and Article 9 chapters, each opening
+  # "SECTION 5.0100 / TITLE" over its contents list like the 18 above.
   # 4.0100 was left whole until FOLLOWUPS 123: note 6 of Table 4.0131 wraps
   # onto a line that starts "10 feet in between major structures", which the
   # cut section text read as a note 10 of its own. The census now reads a
