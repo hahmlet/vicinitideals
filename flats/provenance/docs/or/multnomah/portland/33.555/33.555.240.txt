@@ -1,0 +1,9 @@
+33.555.240 Maximum Floor Area Ratio in Subdistricts A through D.
+The regulations of this section apply to sites in Subdistricts A, B, C, and D.
+A. Purpose. The floor area ratios (FARs) regulate the amount, or intensity, of use allowed in each subdistrict.
+The FARs provide a means to match the potential amount of uses with the desired character of the area.
+FARs also work with the height and building coverage standards to control the overall bulk of development.
+B. Calculations. In Subdistricts A, B, C, and D, FAR is calculated as the amount of floor area in relation to the amount of area in each subdistrict, expressed in square feet.
+C. Standards. The maximum FAR allowed in Subdistricts A, B, and D is 3:1.
+The maximum FAR allowed in Subdistrict C is 2:1.
+Adjustments to these maximums are prohibited.

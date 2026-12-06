@@ -1,0 +1,4 @@
+33.410.030 Applying the Buffer Zone
+The Buffer zone is to be applied primarily along the edge of a nonresidential zone abutting or located across a street from a residential zone.
+For industrial and employment zones, the street can be any classification of street, as classified by the Transportation Element of the Comprehensive
+Plan. For commercial zones, the street should be a Local Service Traffic Street.

@@ -36,7 +36,7 @@ dead_end_ft:
   or/multnomah/portland:
     value: 300
     cite: "Portland City Code 31.30.010.B"
-    quote: "or/multnomah/portland/31.30.txt#L7"
+    quote: "or/multnomah/portland/31.30/31.30.010.txt#L11"
   or/clackamas/canby:
     value: 300
     cite: "Canby Fire District, Conditions of Construction rev 10.28 (OFC 503.2.5, D103.4)"

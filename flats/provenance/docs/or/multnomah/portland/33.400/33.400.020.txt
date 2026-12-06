@@ -1,0 +1,3 @@
+33.400.020 Map Symbol
+The Aircraft Landing zone is shown on the Official Zoning Maps with a letter "h" map symbol
+(for height).

@@ -1,0 +1,70 @@
+33.595.210 Floor Area Ratio
+A. Purpose. Floor area ratios (FARs) work with the height, setback, and building coverage standards to control the overall bulk of development.
+The maximum FARs allowed in the West
+Portland Multicultural plan district:
+• Encourage a transit-supportive level of development along SW Barbur Boulevard;
+• Promote the creation of community meeting and event spaces;
+• Limit the scale of development in areas with existing apartment buildings to encourage the retention of existing multi-family housing;
+• Encourage the preservation of existing multi-family units as affordable housing; and
+• Encourage the preservation of large trees and natural areas.
+B. Maximum floor area ratio.
+Maximum floor area ratios are shown on Map 595-4.
+C. Minimum floor area ratio in Subdistricts A and B. Generally, there is no minimum required floor area ratio in the West Portland Multicultural plan district except in Subdistricts A and B, shown on map 595-1, where the minimum required floor area ratio is 1.5 to 1.
+The minimum required floor area ratio does not apply within single-dwelling residential or RM1 zones.
+Title 33, Planning and Zoning  Chapter 33.595
+11/1/26  West Portland Multicultural Plan District
+595-5
+
+D. Transfer of FAR.
+FAR may be transferred as follows.
+Until January 31, 2032, FAR may be transferred from one site to another within the plan district and from sites located inside the plan district to sites located outside the plan district, but may not be transferred from sites located outside the plan district to sites located inside the plan district.
+After January 31, 2032,
+FAR may only be transferred from one site to another within the plan district.
+Transferring floor area is only allowed in the situations stated below.
+Use of the base zone transfer provisions is prohibited.
+1. Sending site.
+FAR may be transferred from:
+a. A site in the West Portland Multicultural plan district where trees that are at least 12 inches in diameter are preserved.
+The maximum amount of floor area that may be transferred for each preserved tree is indicated in Table 595-1, however the maximum amount of FAR that can be transferred may not exceed the total amount of unused FAR on the site.
+This transfer provision does not apply to dead, dying or dangerous, or nuisance trees.
+To qualify for this transfer, a report is required from the City Forester or a certified arborist documenting that the trees to be preserved are not nuisance trees and are not dead, dying or dangerous; or
+b. A site in Subdistrict D where all existing dwelling units are affordable to those earning no more than 60 percent of the area median family income.
+The maximum amount of floor area that may be transferred is the unused FAR on the site up to the maximum FAR allowed on the site, plus an additional FAR of 1 to 1.
+In order to qualify for this transfer, the applicant must provide a letter from the Portland Housing
+Bureau certifying that this affordability standard and any administrative requirements have been met.
+The letter must be submitted before a building permit can be issued for the development, but is not required in order to apply for a land use review.
+2. Receiving site.
+FAR may be transferred to sites zoned multi-dwelling or commercial/mixed use.
+Until January 31, 2032, receiving sites located outside the plan district must be eligible to receive FAR as described in the sites base zone FAR transfer receiving site standards.
+See 33.120.210.D.2 or 33.130.205.C.2.
+Receiving sites located inside the West
+Portland Multicultural plan district must meet the following regulations:
+a. Receiving sites located in subdistricts A or B must have no residential uses or must comply with the inclusionary housing standards of 33.245.040 and 33.245.050;
+b. Transferring to a site located in Subdistrict D is prohibited;
+c. Transferring to a site located in Subdistrict C is prohibited unless the sending site is located in Subdistrict D and all existing dwelling units on the sending site are being preserved as affordable housing per the requirements of Subparagraph D.1.b.
+3. Maximum increase in FAR.
+Receiving sites located outside the plan district are subject to base zone FAR transfer limitations.
+See 33.120.210.D.3 or 33.130. 205.C.3.
+Within the
+West Portland Multicultural Plan District, an increase in FAR on the receiving site of more than 1 to 1 is prohibited, except that there is no maximum increase in FAR on a receiving site in a commercial/mixed use zone when:
+a. FAR is transferred from a site in Subdistrict D; and
+b. All existing dwelling units on the sending site are being preserved as affordable housing per the requirements of Subparagraph D.1.b.
+Chapter 33.595  Title 33, Planning and Zoning
+West Portland Multicultural Plan District  11/1/26
+595-6
+
+4. Covenants. The property owner must execute a covenant with the City that meets the requirements of Section 33.700.060 and is attached to, and recorded with, the deeds of both the site transferring and the site receiving the density.
+The covenant must reflect the respective increase and decrease of potential FAR.
+In addition, the covenant for the site where trees will be preserved must:
+a. Require that all trees be preserved for at least 50 years; and
+b. Require that any tree covered by the covenant that is dead, dying or dangerous be removed and replaced within a 12-month period.
+The trees must be determined to be dead, dying, or dangerous by the City Forester or a certified arborist.
+If a tree covered by the covenant is removed in violation of the requirements of this Section, or is dead, dying, or dangerous as the result of a violation, Tree Review is required.
+Table 595-1
+Transferable Floor Area for Tree Preservation in Multi-Dwelling Zones
+Diameter of Tree Preserved
+Transferable Floor Area for Each Tree (by zone)
+RM1 RM2 RM3 RM4 & RX
+12 to 19 inches 1,000 sq. ft.  1,500 sq. ft. 2,000 sq. ft. 4,000 sq. ft.
+20 to 35 inches 2,000 sq. ft. 3,000 sq. ft. 4,000 sq. ft. 8,000 sq. ft.
+36 inches or greater  4,000 sq. ft. 6,000 sq. ft. 8,000 sq. ft. 16,000 sq. ft.

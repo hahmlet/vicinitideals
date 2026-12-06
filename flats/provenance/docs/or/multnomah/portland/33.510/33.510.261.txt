@@ -1,0 +1,265 @@
+33.510.261 Parking Built After July 9, 2018
+A. Purpose. The parking and access regulations implement the Central City 2035 Plan and the
+Transportation System Plan by managing the supply of off-street parking to improve mobility, promote the use of alternative modes, support existing and new economic development, maintain air quality, and enhance the urban form of the Central City.
+B. Description of types of parking.
+In the Central City plan district, there are three types of parking.
+While a proposal may include several types of parking (for example, a garage may include both some Growth Parking and some Preservation Parking), each type of parking is an exclusive category.
+The same spaces can be more than one type of parking, such as both
+Growth Parking and Visitor Parking, if the regulations for both types are met.
+1. Growth Parking. Growth Parking.
+Growth Parking is created in conjunction with additions of net building area.
+Net building area is added either as part of new development or by adding floor area to existing development.
+In the case of new development, the land use or building permit for the parking must be requested by the time the foundation of the new building is complete.
+If the parking is requested after the foundation is complete, it will be Preservation Parking.
+In the case of additions of net building area to existing development, the land use or building permit for the parking must be requested by the time the building permit for the new net building area is issued.
+If it is requested after the building permit for the new net building area is issued, it will be Preservation Parking.
+The ratios for Growth Parking are based on the needs of both employees and those who come to the building for other reasons, such as customers and clients.
+2. Preservation Parking. Preservation Parking is created to serve existing buildings.
+The ratios for Preservation Parking are based on the needs of both employees and those who come to the building for other reasons, such as customers and clients.
+3. Visitor Parking. Visitor Parking is created to serve shoppers, tourists, and other such visitors who make occasional trips to the area.
+It is not associated with a particular development.
+Title 33, Planning and Zoning Chapter 33.510
+11/1/26 Central City Plan District
+
+510-61
+C. Organization of parking regulations.
+This subsection describes the organization of parking regulations that follow, and provides a framework for understanding.
+See the sections that follow for the specific regulations described below.
+Generally, Growth Parking and Preservation Parking are allocated based on net building area of buildings or dwelling units.
+Visitor Parking may be located where demand is shown.
+Each type of parking is regulated differently.
+For some types of parking, there are no limits on who may park there, even though the parking may have been created in conjunction with a particular development.
+Map 510-10 shows the Central City plan district parking sectors.
+There are maximums for parking in all of the parking sectors.
+In some cases, Central City Parking Review may be required, while other proposals may need adjustments.
+D. Where these regulations apply.
+The regulations of Sections 33.510.261 apply to parking built after July 9, 2018.
+Where there is more than one type of parking included in a proposal, each type of parking must meet the regulations in the appropriate subsection.
+E. Sites split by parking sector boundaries.
+If the site is split by parking sector boundaries, and the maximum ratio in the two sectors differ, the maximum ratio is based on the regulations that apply to the site of the use the parking will be serving.
+F. Growth Parking.
+The regulations of this subsection apply to Growth Parking.
+Adjustments to the regulations of this subsection are prohibited.
+1. When Growth Parking is allowed.
+Growth Parking is allowed when net building area is added to a site either as part of new development or an alteration to existing development.
+2. Maximum allowed parking.
+Growth Parking is limited to the maximum ratios in Table
+510-2. Where there is more than one use on a site, the amount of parking allowed is calculated based on the net building area of each use.
+3. Operation. Growth Parking may be operated as either accessory or commercial parking at all times.
+
+Chapter 33.510 Title 33, Planning and Zoning
+Central City Plan District 11/1/26
+510-62
+
+Table 510-2
+Maximum Parking Ratios [1]
+G. Preservation Parking.
+The regulations of this subsection apply to Preservation Parking.
+Adjustments to this subsection are prohibited.
+1. When Preservation Parking is allowed.
+Preservation Parking is allowed when approved through Central City Parking Review.
+Existing buildings with Residential or hotel uses that have 0.5 or fewer parking stalls per unit or room are eligible to apply for
+Preservation Parking. In the South Waterfront subdistrict, existing buildings with
+Uses
+
+Parking Sectors
+
+1
+North Pearl
+2
+North/
+Northeast
+3
+Goose
+Hollow
+4
+Core
+5
+Central
+Eastside
+6
+South
+Waterfront
+Household Living
+
+1.2 per dwelling unit
+1.2 per dwelling unit
+1.2 per dwelling unit
+1.2 per dwelling unit
+1.2 per dwelling unit
+1.2 per dwelling unit
+Group Living
+
+1 per 4 bedrooms
+1 per 4 bedrooms
+1 per 4 bedrooms
+1 per 4 bedrooms
+1 per 4 bedrooms
+1 per 4 bedrooms
+Office, Retail Sales And
+Service, Schools,
+Colleges, Daycare 1.5 1.35 1.5 1.0 2.0 2.0
+Grocery Store 2.0 2.0 2.0 2.0 2.0 2.0
+Anchor Retail [2] 1.5 1.5 1.5 1.5 1.5 1.5
+Hotel/motel and meeting or conference rooms
+1 per hotel/motel room, plus 1 per 1,000 square feet of meeting/conference rooms.
+Manufacturing and
+Production, Warehouse and Freight Movement,
+Wholesale Sales,
+Industrial Service 1.0
+
+2.0 1.0 1.0 2.0 1.0
+Medical Center 1.5 1.35 1.5 1.5 2.0 2.0
+Major Event
+Entertainment,
+Commercial Outdoor
+Recreation, Parks And
+Open Areas
+Parking requires Central City Parking Review and must meet the Visitor parking approval criteria in 33.808.100.
+Community Service,
+Religious Institutions,
+Theaters, and all other uses .5 .5 .5 .5 .5 .5
+[1] Unless stated otherwise in the table, maximum ratios are per 1,000 square feet of net building area.
+[2] Anchor retail is a single structure with more than 50,000 square feet of net building area in Retail Sales and Service uses.
+
+Title 33, Planning and Zoning Chapter 33.510
+11/1/26 Central City Plan District
+
+510-63
+Medical Center or College uses are eligible to apply for Preservation parking.
+Other existing buildings that have fewer than 0.7 parking stalls per 1,000 square feet of net building area are eligible to apply for Preservation Parking.
+2. Location of Preservation Parking. Preservation Parking must be built within the same parking sector as the building the parking will serve.
+Parking sectors are shown on
+Map 510-10.
+3. Maximum allowed parking.
+The maximum ratio for Preservation Parking is the same as for Growth Parking, except for hotels and motels where the maximum ratio is one half the ratio allowed for new hotels.
+See Table 510-2.
+Where there is more than one use on a site, the amount of parking allowed is calculated based on the net building area of each use.
+4. Required covenants.
+Preservation Parking requires the following covenants:
+a. Common ownership.
+If the parking is based on the net building area of buildings under the same ownership as the parking, the following must be met:
+(1) The owner must specify which buildings the parking is based on;
+(2) The owner must execute a covenant with the City that ensures that the parking will be primarily for those buildings for at least 10 years.
+The covenant must meet the requirements of 33.700.060, Covenants with the
+City, and must be recorded and attached to the deed for the property.
+b. Different ownership.
+Where the parking structure is under different ownership than the buildings the parking will serve, the following must be met:
+(1) Covenant:
+• There must be signed and recorded covenants between the owner of the parking and the owners of buildings for which the parking will be provided.
+The covenants must specify which buildings the parking is based on, and ensure that the parking will be primarily for those buildings for at least 10 years from the date the garage begins operation.
+The covenant must meet the requirements of 33.700.060,
+Covenants with the City, and must be recorded and attached to the deed for the property; and
+• A copy of the covenant must be provided to Portland Permitting &
+Development as part of the application for a building permit.
+Written documentation must be provided that shows that the changes comply with the regulations of this Chapter.
+(2) Changes to existing covenants.
+Changes to a covenant between the owner of the parking and owners of buildings for which the parking is provided are allowed only if the regulations of this Chapter are still met.
+The length of the covenant cannot be reduced to cover fewer than 10-years from the date the garage began operation.
+The applicant must notify Portland Permitting &
+Development in writing of any changes to existing covenants.
+Chapter 33.510 Title 33, Planning and Zoning
+Central City Plan District 11/1/26
+510-64
+(3) New covenants.
+A new covenant between the owner of the parking and the owners of buildings for which the parking will be provided is allowed only if the regulations of this Chapter are still met.
+The length of the covenant cannot be reduced to cover fewer than 10-years from the date the garage began operation.
+The applicant must notify the Director of the Bureau of
+Transportation in writing of any new covenants.
+5. Operation. Preservation Parking may be operated as either accessory or commercial parking at all times.
+H. Visitor Parking.
+The regulations of this subsection apply to Visitor Parking.
+Adjustments to this subsection are prohibited.
+1. When Visitor Parking is allowed.
+Visitor Parking is allowed when approved through
+Central City Parking Review.
+2. Maximum allowed parking.
+There are no maximum parking ratios for Visitor Parking.
+The appropriate number of parking spaces allowed is determined based on a demand analysis, traffic analysis, and other considerations specified in the approval criteria for
+Central City Parking Review.
+3. Operation. Visitor Parking is operated as commercial parking, except as follows:
+a. “Early Bird” discounts are prohibited on weekdays, and
+b. The sale of monthly permits that allow parking between 7:00 AM and 6:00 PM on weekdays is prohibited.
+I. All parking built after July 9, 2018.
+The regulations of this subsection apply to all new parking regardless of type.
+1. The applicant is required to report the number of constructed parking spaces to the
+Director of the Bureau of Transportation within 30 days of parking operations beginning.
+2. Carpool parking.
+The carpool regulations of this Paragraph do not apply to Residential uses or hotels.
+a. Five spaces or five percent of the total number of parking spaces on the site, whichever is less, must be reserved for carpool use before 9:00 AM on weekdays.
+More spaces may be reserved, but they are not required;
+b. The carpool spaces must be those closest to the building entrance or elevator, but not closer than the spaces for disabled parking;
+c. At least twenty percent of the carpool spaces must include electrical conduit adjacent to the spaces that will allow for installation of at least a Level 2 electric vehicle charger; and
+d. Signs must be posted indicating that the spaces are reserved for carpool use before 9:00 AM on weekdays.
+3. Surface parking and structured parking with no gross building area above it are prohibited except as follows:
+Title 33, Planning and Zoning Chapter 33.510
+11/1/26 Central City Plan District
+
+510-65
+a. Parking on top of a structure is allowed.
+b. Up to 100 parking spaces may be on a surface parking lot or in structured parking with no gross building area above it if the parking is for a public school use;
+c. In the Central Eastside and Lower Albina subdistricts up to 20 of the maximum allowed number of parking spaces for a site may be on a surface parking lot if the following are met.
+Adjustments to these standards are prohibited:
+(1) The parking is accessory to a Manufacturing and Production, Wholesale
+Sales, Industrial Service, or Warehouse and Freight Movement use;
+(2) The parking is located in the IH or IG1 zones; and
+(3) The surface parking lot is located directly adjacent to the building in which the use exists.
+In this case, the parking on the surface parking lot must operate as accessory parking only and is prohibited from operating as commercial parking.
+d. In the South Waterfront subdistrict, surface parking that is operated by the City of Portland on a site that will be developed as a park in the future is allowed.
+The property owner must execute a covenant with the City reflecting that the future development and use of the site will be a park, and the covenant must be attached to and recorded with the deed of the site.
+The covenant must meet the requirements of 33.700.060.
+4. Parking structures.
+Where parking occupies more than 50 percent of the gross building area of a structure the following must be met.
+Adjustments to the following standards are prohibited.
+a. The structure may not be on any block bounded by both Fifth and Sixth Avenues between NW Irving and SW Jackson Streets.
+b. The structure must be at least 100 feet from Fifth and Sixth Avenues between
+NW Glisan and SW Jackson Streets.
+c. The structure may not be on any block bounded by both SW Morrison and SW
+Yamhill Streets between SW First and SW Eighteenth Avenues.
+d. If the site is within a historic district, the building coverage of the portion of the parking structure within the district may not be larger than 20,000 square feet.
+e. Street-facing facades.
+(1) Street-facing facades in Parking Sector 6.
+Within Parking Sector 6, 50 percent of facades that face and are within 50 feet of streets, accessways, or the South Waterfront Greenway Area must be designed to accommodate
+Retail Sales And Service or Office uses at the time of construction.
+The area designed to accommodate Retail Sales And Service or Office uses must meet the standards of Section 33.510.225, Ground Floor Active Uses.
+(2) Street facing facades in all other Parking Sectors.
+In all other parking sectors,
+50 percent of the street-facing facade must be designed to accommodate
+Chapter 33.510 Title 33, Planning and Zoning
+Central City Plan District 11/1/26
+510-66
+Retail Sales And Service or Office uses.
+Areas designed to accommodate these uses must be developed at the time of construction.
+The area designed to accommodate Retail Sales And Service or Office uses must meet the standards of Section 33.510.225, Ground Floor Active Uses.
+See Map
+510-10 for parking sectors.
+5. Operation reports.
+The applicant must provide operation reports to the Director of the
+Bureau of Transportation upon request.
+The operation reports must be based on a sample of four days during every 12-month period, and must include the following information:
+a. The number of parking spaces and the amount of net building area on the site.
+b. A description of how the parking spaces were used in the following categories.
+Percentage of parking used for:
+(1) Short-term (less than 4 hours);
+(2) Long-term daily (four or more hours);
+(3) Average number of monthly permits issued (other than carpool);
+(4) Number of signed monthly Carpool stalls in the facility; and
+(5) Number of spaces that include electrical conduit adjacent to the spaces that will allow for the installation of at least a Level 2 electric vehicle charger, and the number of spaces that currently provide at least a Level 2 electric vehicle charger.
+c. Rate schedule for:
+(1) Hourly parking;
+(2) Daily Maximum Rate;
+(3) Evening Parking;
+(4) Weekend Parking;
+(5) Monthly parking;
+(6) Carpool parking; and
+(7) Electric vehicle parking if different from above rates
+d. The hours of operation on weekdays, Saturday, Sunday, and whether the facility is open during special events in the area.
+6. Changes from one type of parking to another.
+a. Changes from one type of parking to another are processed as if they were new parking.
+For example, changing Growth Parking to Preservation Parking requires a Central City Parking Review.
+Title 33, Planning and Zoning Chapter 33.510
+11/1/26 Central City Plan District
+
+510-67
+b. Visitor Parking must operate as Visitor Parking for at least 10 years before it may be changed to Preservation Parking.
+Changing Visitor Parking that has been operating for less than 10 years is prohibited.

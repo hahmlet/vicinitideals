@@ -5531,7 +5531,7 @@ zones:
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.500.040 (plan district regulations control over the base zone) -- Johnson Creek Basin (33.537), Northwest Hills (33.563) and Pleasant Valley plan districts over the Portland-administered pockets, not read for these lots
-        quote: "or/multnomah/portland/33.500.txt#L33-L37"
+        quote: "or/multnomah/portland/33.500/33.500.040.txt#L1-L3"
     max_height_ft:
       # Table 110-4, "Maximum Height": 30 ft. in RF, R20, R10, R7 and R5, and
       # 35 ft. in R2.5. The header row is quoted with the standard's row
@@ -5926,7 +5926,7 @@ zones:
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.500.040 (plan district regulations control over the base zone) -- Johnson Creek Basin (33.537), Northwest Hills (33.563) and Pleasant Valley plan districts over the Portland-administered pockets, not read for these lots
-        quote: "or/multnomah/portland/33.500.txt#L33-L37"
+        quote: "or/multnomah/portland/33.500/33.500.040.txt#L1-L3"
     max_height_ft:
       # Table 110-4, "Maximum Height": 30 ft. in RF, R20, R10, R7 and R5, and
       # 35 ft. in R2.5. The header row is quoted with the standard's row
@@ -6586,7 +6586,7 @@ zones:
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.500.040 (plan district regulations control over the base zone) -- Johnson Creek Basin (33.537), Northwest Hills (33.563) and Pleasant Valley plan districts over the Portland-administered pockets, not read for these lots
-        quote: "or/multnomah/portland/33.500.txt#L33-L37"
+        quote: "or/multnomah/portland/33.500/33.500.040.txt#L1-L3"
     max_height_ft:
       # Table 110-4, "Maximum Height": 30 ft. in RF, R20, R10, R7 and R5, and
       # 35 ft. in R2.5. The header row is quoted with the standard's row
@@ -7004,7 +7004,7 @@ zones:
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.500.040 (plan district regulations control over the base zone) -- Johnson Creek Basin (33.537), Northwest Hills (33.563) and Pleasant Valley plan districts over the Portland-administered pockets, not read for these lots
-        quote: "or/multnomah/portland/33.500.txt#L33-L37"
+        quote: "or/multnomah/portland/33.500/33.500.040.txt#L1-L3"
     max_height_ft:
       # Table 110-4, "Maximum Height": 30 ft. in RF, R20, R10, R7 and R5, and
       # 35 ft. in R2.5. The header row is quoted with the standard's row
@@ -7942,7 +7942,7 @@ drawn_areas:
       drawn: every polygon, every district. Matched 2026-11-09 against bridge
       run 122's pocket lots: Johnson Creek Basin (JC), Northwest Hills (NH) and
       Pleasant Valley (PV) reach them.
-    quote: "or/multnomah/portland/33.500.txt#L33-L37"
+    quote: "or/multnomah/portland/33.500/33.500.040.txt#L1-L3"
     cite: PCC 33.500.040, plan district regulations control over the base zone, overlay zones and other regulations of Title 33
     note: >-
       Under the 2002 Portland/Multnomah County planning IGA the county adopted

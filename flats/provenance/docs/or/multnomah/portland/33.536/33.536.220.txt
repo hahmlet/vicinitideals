@@ -1,0 +1,5 @@
+33.536.220 Maximum Building Height
+The maximum building heights are shown on Map 536-2 except as specified in Subsection
+33.536.230.C. Except as follows, adjustments to these heights shown on Map 536-2 are prohibited.
+Until January 2, 2032, adjustments to increase maximum building height may be requested for new buildings when at least 75 percent of the total floor area is in a residential use.
+In this case, adjustments to increase maximum building heights by more than 20 percent of the height limit shown on Map 536-2, or 10 feet, whichever is greater, are prohibited.
