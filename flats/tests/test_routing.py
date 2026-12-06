@@ -238,8 +238,10 @@ def rows() -> list[Routing]:
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
     # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
-    # trees in the right-of-way to 407-3 (stored, not yet read for a value). Left OPEN, unread;
-    # listed for the coordinator.
+    # trees in the right-of-way to 407-3. Read 12-06 (coordinator): 407-3 is procedure only --
+    # applicability/exemptions (407-3.1-3.2), submission and tagging (407-3.3-3.4), and removal
+    # standards that bar clear-cutting commercial timber (407-3.5 B). No dimension, setback or
+    # bar for the pod (407/407-3.txt#L1-L60); street trees are a permit step, not a fit.
     "or/washington/_unincorporated 408-9 -> 407-3",
     # 2026-12-05 (rel17 coverage pack): two pointers out of sources the pack's lanes now quote.
     # Each was read:
