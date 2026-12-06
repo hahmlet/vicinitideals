@@ -1,0 +1,75 @@
+709.10 Water Quality Resource Area Development Permits
+
+A Water Quality Resource Area (WQRA) Development Permit shall be approved if the applicant provides evidence substantiating compliance with the following criteria.
+However, if the proposed development is in a Habitat Conservation Area (HCA) regulated pursuant to Section 706, it shall comply with either Subsection 706.10 or 709.10, except that if the subject parcel contains an HCA and a WQRA and is the subject of a land use application for a partition or subdivision, the partition or subdivision shall comply with the requirements of Subsections 706.10 and 709.10, and if the provisions conflict, the most restrictive standard shall apply.
+
+1 No practicable alternative locations exist for the requested development that will not disturb the WQRA;
+
+2 No reasonably practicable alternative design or method of development exists that would have a lesser impact on the WQRA than the one proposed.
+If no such reasonably practicable alternative design or method of development exists, the development shall be conditioned to:
+
+1 Limit its disturbance and impact on the WQRA to the minimum extent necessary to achieve the proposed development; and
+
+2 Ensure that impacts to the functions and values of the water quality resource area will be mitigated or impacted areas restored to the extent practicable.
+
+3 The WQRA shall be restored and maintained as required by Table 709-2.
+
+4 To the greatest extent practicable, existing native vegetation shall be retained and protected;
+
+5 Walkways and bike paths shall be subject to the following standards:
+
+1 Where it is not practicable to maintain a setback of greater than 30 feet from a protected water resource, a maximum of 10 percent of the total area of a gravel, earthen, tree bark product or equivalent walkway or bike path may be within 30 feet of the protected water resource.
+
+2 For any paved walkway or bike path, the width of the water quality resource area on the subject property shall be increased by a distance equal to the width of the paved path.
+Where it is not practicable to maintain a setback of greater than 30 feet from a protected water resource, a maximum of 10 percent of the total area of the walkway or bike path may be within 30 feet of the protected water resource.
+
+3 A walkway or bike path approved under Subsection 709.10(E)(1) or (2) shall not exceed 10 feet in width, shall not be constructed closer than 10 feet from the boundary of the protected water resource, and shall be constructed so as to minimize disturbance to existing vegetation.
+
+6 Stormwater pretreatment facilities shall be subject to the following standards:
+
+1 A stormwater pretreatment facility may encroach a maximum of 25 feet into the outside boundary of the WQRA of a primary protected water resource.
+
+2 A stormwater pretreatment facility may encroach a maximum of five feet into the outside boundary of the WQRA of a secondary protected water resource.
+
+3 The area of encroachment shall be replaced by adding an equal area to the WQRA on the subject property.
+
+4 All stormwater shall be collected on-site and passed through a treatment facility, such as a detention/composting facility or filter as approved by the surface water management regulatory authority, prior to being discharged into the WQRA.
+
+Table 709-2: Water Quality Resource Area Mitigation Requirements
+
+Existing Condition of Water Quality Resource Area
+Mitigation Requirements
+Good Existing Corridor:
+Combination of trees, shrubs and groundcover are 80 percent present, and there is more than 50 percent tree canopy coverage in the vegetated corridor.
+If area is disturbed during construction:
+Restore and mitigate according to approved plan using native vegetation.
+Remove debris.
+Prior to construction, a qualified professional shall prepare and submit a plan for mitigating water quality impacts related to the development, including: sediments, temperature nutrients, sediment control, temperature control, or any other condition that may have caused the protected water resource to be listed on DEQ's 303(d) list.
+Re-vegetation must occur during the next planting season following site disturbance.
+Seeding may be required prior to establishing plants for site stabilization.
+Annual replacement of plants that do not survive is required until vegetation representative of natural conditions is established on the site.
+If area is undisturbed during construction:
+Remove debris.
+Marginal Existing Corridor:
+Combination of trees, shrubs and groundcover are 80 percent present, and there is 25 to 50 percent tree canopy coverage in the vegetated corridor.
+If area is disturbed during construction:
+Restore and mitigate according to approved mitigation plan using native vegetation that would reasonably represent the vegetative composition that would naturally occur on the site.
+Remove debris.
+Re-vegetate during the next planting season following site disturbance.
+Seeding may be required prior to establishing plants for site stabilization.
+Annual replacement of plants that do not survive is required until vegetation representative of natural conditions is established on the site.
+If area is undisturbed during construction:
+Remove debris.
+Degraded Existing Corridor:
+Less vegetation and canopy coverage than marginal vegetated corridors, and/or greater than 10-percent surface coverage of any non-native vegetation.
+If area is disturbed during construction:
+Restore and mitigate according to approved mitigation plan using native vegetation that would reasonably represent the vegetative composition that would naturally occur on the site.
+Remove debris.
+Re-vegetate during the next planting season following site disturbance.
+Seeding may be required prior to establishing plants for site stabilization.
+Annual replacement of plants that do not survive is required until vegetation representative of natural conditions is established on the site.
+If area is undisturbed during construction:
+Vegetate bare areas with native vegetation.
+Remove non-native vegetation and re-vegetate with native vegetation.
+Remove debris.
+

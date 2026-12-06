@@ -587,7 +587,7 @@ or/clackamas/_unincorporated:
   # web page's menu above it); the three Roadway Standards sheets (320 parking
   # and maneuvering, drawings P100 and P200) are PDF text printed with
   # letter-spaced words, numbered "320.1" not "320.01", and have no page map.
-  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200']
+  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200', 'roadway.295', 'zdo.1001']
 
 or/multnomah/_unincorporated:
   # Multnomah County Code chapters 38 and 39 (county print, 4-29 style page

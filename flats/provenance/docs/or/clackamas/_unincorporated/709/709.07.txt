@@ -1,0 +1,85 @@
+709.07 Submittal Requirements
+
+Construction Management Plans and applications filed pursuant to Section 709 shall comply with the following submittal requirements:
+
+1 A Construction Management Plan shall include:
+
+1 A site plan of the subject property, drawn to scale and identifying the following:
+
+1 Location and type of existing and proposed development, including but not limited to, building footprints, roads, driveways, parking areas, utilities, onsite sewage disposal systems, wells, landscaping, and filling or grading in an amount greater than 10 cubic yards, with each element labeled as existing or proposed;
+
+2 Location and width of existing adjacent roads and road rights-of-way;
+
+3 Location of the Water Quality Resource Area (WQRA) as identified pursuant to Subsection 709.09;
+
+4 Drip lines outside the WQRA of trees that are inside the WQRA;
+
+5 Distance between the WQRA boundary and proposed development outside the WQRA;
+
+6 The site ingress and egress proposed to be used by construction vehicles;
+
+7 Proposed equipment and material staging and stockpile areas; and
+
+8 Proposed orange construction fencing required pursuant to Subsection 709.08(B);
+
+2 An Erosion Prevention and Sediment Control (EPSC) plan, which may be included on the site plan if acceptable to the EPSC regulatory authority; and
+
+3 If a modification or waiver of the construction fencing requirement of Subsection 709.08(B) is proposed, a narrative demonstrating compliance with Subsection 709.08(B)(1) or (2).
+
+2 An application for WQRA Boundary Verification shall include:
+
+1 The submittal requirements identified in Subsection 1307.07(C);
+
+2 A site plan that complies with the following requirements:
+
+1 The site plan shall be drawn at a scale of no less than one inch equaling 20 feet.
+
+2 The site plan shall show the location of the proposed development and the lot lines of the property on which development is proposed.
+
+3 The site plan shall show the location of the protected water resource.
+If the protected water resource is a wetland, the delineation shall be made by a qualified wetlands specialist pursuant to the Division of State Lands' recommended wetlands delineation process.
+For all other protected water resources, the location shall be established by a registered professional engineer or surveyor licensed by the State of Oregon.
+
+4 The site plan shall show the location of the WQRA, including slope and drainage information sufficient to classify the protected water resource under Table 709-1.
+
+3 An application for a WQRA Development Permit shall include:
+
+1 The submittal requirements identified in Subsection 1307.07(C);
+
+2 The following information in a report stamped by a registered professional engineer or surveyor licensed by the State of Oregon
+
+1 A topographic map of the site at contour intervals of five feet or less showing a delineation of the WQRA;
+
+2 The location of all existing natural features including, but not limited to, all trees of a caliper greater than six inches diameter at a height of four feet, natural or historic drainages on the site, springs, seeps, outcroppings of rocks and boulders within the WQRA;
+
+3 Location of wetlands that qualify as primary protected water resources.
+Where such wetlands are identified, a delineation shall be made by a qualified wetlands specialist pursuant to the Division of State Lands' recommended wetlands delineation process;
+
+4 An inventory and location of existing debris, nuisance vegetation, and any noxious or hazardous materials;
+
+5 An assessment of the existing condition of the WQRA in accordance with Table 709-2;
+
+6 An inventory of vegetation, including percentage ground and canopy coverage;
+
+7 An Impact Evaluation and Alternatives Analysis that addresses the requirements of Subsections 709.10(A) and (B); and
+
+8 A mitigation plan containing the following information:
+
+1 A description of adverse impacts that will be caused as a result of development;
+
+2 An explanation of how adverse impacts to resource areas will be avoided, minimized, and/or mitigated in accordance with, but not necessarily limited to, Table 709-2;
+
+3 A list of all responsible parties including, but not necessarily limited to, the owner, applicant, contractor or other persons responsible for work on the subject property;
+
+4 A map showing where the specific mitigation activities will occur; and
+
+5 An implementation schedule, including a timeline for construction, mitigation, mitigation maintenance, monitoring, and reporting and a contingency plan.
+All in-stream work in fish-bearing streams shall be done in accordance with the Oregon Department of Fish and Wildlife in-stream timing schedule; and
+
+4 Data from sources other than a field-verified delineation of the protected water resource may be used to satisfy the submittal requirements only if the protected water resource is not located on the subject property and access to the water resource is denied for the purposes of supplying the required delineation.
+In order to use alternate data, an applicant shall submit the following:
+
+1 A copy of a letter addressed to the owner of the property on which the protected water resource exists requesting access to the property for the purpose of completing a delineation of the protected water resource; and
+
+2 A copy of a return receipt from the US Postal Service verifying that the letter was mailed certified and was received or refused.
+

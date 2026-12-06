@@ -1,0 +1,55 @@
+709.02 Area of Application
+
+1 Section 709 applies in the Water Quality Resource Area District (WQRAD).
+The WQRAD applies to all parcels containing a Water Quality Resource Area (WQRA), provided that such parcels are inside the Metropolitan Service District Boundary or the Portland Metropolitan Urban Growth Boundary and outside the boundaries of both Clackamas County Service District No. 1 and Surface Water Management Agency of Clackamas County.
+WQRAs are protected water resources and adjacent vegetated corridors as established by Section 709.
+Protected water resources are classified as primary or secondary.
+
+2 A wetland shall be a primary protected water resource if the wetland meets any one of the following criteria and is not a constructed wetland:
+
+1 The wetland is fed by surface flows, sheet flows, or precipitation, has evidence of flooding during the growing season, has 60 percent or greater vegetative cover, and is over one-half acre in size;
+
+2 The wetland qualifies as having "intact water quality function" under the 1996 Oregon Freshwater Wetland Assessment Methodology;
+
+3 The wetland is in the Flood Management District, has evidence of flooding during the growing season, is five acres or more in size, and has a restricted outlet or no outlet;
+
+4 The wetland qualifies as having "intact hydrologic control function" under the 1996 Oregon Freshwater Wetland Assessment Methodology; or
+
+5 The wetland or a portion of it is within a horizontal distance of less than one-fourth mile from a water body that meets the Oregon Department of Environmental Quality's definition of a "water quality limited water body."
+
+3 Rivers, perennial streams, intermittent streams draining more than 100 acres, natural lakes, and springs that feed streams and wetlands and have year-round flow are primary protected water resources.
+
+4 Intermittent streams draining 100 acres or less are secondary protected water resources.
+
+5 The width of the vegetated corridor included within a WQRA is specified in Table 709-1.
+However, if an improved, public road right-of-way runs parallel to and—based on Table 709-1—would be included within a WQRA, the WQRA shall not extend beyond the improved, public road right-of-way.
+
+Table 709-1: Width of WQRA Vegetated Corridor
+
+Protected Water Resource Type       Slope Adjacent to Protected Water Resource[1]  Starting Point for Measurements from Water Resource            Width of Vegetated Corridor[2]
+Primary Protected Water Resource    < 25 percent                                   •Edge of bankfull stage •Delineated edge of protected wetland  50 feet
+Primary Protected Water Resource    ≥ 25 percent for 150 feet or more              •Edge of bankfull stage •Delineated edge of protected wetland  200 feet[3]
+Primary Protected Water Resource    ≥ 25 percent for less than 150 feet            •Edge of bankfull stage •Delineated edge of protected wetland  Distance from starting point of measurement to break in 25 percent slope plus 50 feet [3,4]
+Secondary Protected Water Resource  < 25 percent                                   •Edge of bankfull stage                                        15 feet
+Secondary Protected Water Resource  ≥ 25 percent                                   •Edge of bankfull stage                                        50 feet [3]
+
+[1] At least three slope measurements along the water resource, at no more than 100-foot increments, shall be made for each property for which development is proposed.
+Depending on the slope measurements, the width of the vegetated corridor may vary.
+Slope shall be measured in 25-foot increments away from the water resource until slope is less than 25 percent or a point 150 feet from the starting point of measurement is reached, whichever occurs first.
+The 25-foot increments shall be measured horizontally.
+Where the protected water resource is confined by a ravine or gully, the top of ravine is the break in the greater-than-25-percent slope.
+
+[2] The width of the vegetated corridor shall be measured horizontally.
+
+[3] Vegetated corridors in excess of 50 feet for primary protected resources, or in excess of 15 feet for secondary protected resources, apply on steep slopes only in the uphill direction from the protected water resource.
+
+[4] A maximum reduction of 25 feet may be permitted in the width of the vegetated corridor beyond the slope break if a geotechnical report demonstrates that the slope is stable.
+
+1 The text of Section 709 shall determine the boundaries of a WQRA.
+
+1 Certain protected water resources are identified on maps adopted by reference in Chapter 3 of the Comprehensive Plan (hereinafter referred to as the WQRA Map).
+The WQRA Map shall be a reference for identifying areas likely to be regulated by Section 709, but the WQRA Map is not intended to provide field-verified locations of the protected resources or delineate the edge of the vegetated corridors.
+
+2 In addition, there may be WQRAs not shown on the WQRA Map.
+If credible evidence (e.g. aerial photographs, topographic maps, expert studies) indicates that the subject property may contain a WQRA that is not identified on the WQRA map, the provisions of Section 709 shall apply.
+

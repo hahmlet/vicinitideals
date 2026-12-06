@@ -200,20 +200,20 @@ notes: 'Table 315-2 (R-2.5 through R-30) read against the adopted ZDO on 2026-08
 
   MASS MOVEMENT HAZARD AREAS, ZDO 1003.02, held the same day (zdo.1003 stored and read whole).
   "No development or grading shall be allowed in areas of land movement, slump or earth flow, or
-  mud or debris flow, unless approved in a Type II application" (zdo.1003.txt#L13), and "The
+  mud or debris flow, unless approved in a Type II application" (1003.02.txt#L3-L4), and "The
   principal source of information for determining mass movement hazards is the State Department
-  of Geology and Mineral Industries (DOGAMI) Bulletin 99 and accompanying maps" (zdo.1003.txt#L47).
+  of Geology and Mineral Industries (DOGAMI) Bulletin 99 and accompanying maps" (1003.02.txt#L40-L41).
   quadfit reads the state''s landslide deposits and scarp flanks (overlays.yaml
   clackamas_landslide, clackamas_landslide_scarp and their _core carves). Steph ruled both halves
   2026-11-18 (rulings.yaml 2026-11-18-clackamas-landslide-under-building-red): a lot is RED when
   the building would sit on the mapped ground and cannot be fitted clear of it, and a lot holding
   slide ground whose building fits clear stays YELLOW, its permit being one where conditions "may
-  be attached by the County" (zdo.1003.txt#L19).
+  be attached by the County" (1003.02.txt#L10-L11).
 
   OPEN SPACE, ZDO 1011 and 1103, held the same day (both stored and read whole). Section 1103
   "applies to development that affects an open space resource described in Section 1011, Open
-  Space and Parks, and shown generally on Comprehensive Plan Map IV-6" (zdo.1103.txt#L3), and
-  "High-priority open space shall be preserved outright" (zdo.1011.txt#L67). The county publishes
+  Space and Parks, and shown generally on Comprehensive Plan Map IV-6" (1103.01.txt#L3), and
+  "High-priority open space shall be preserved outright" (1011.02.txt#L6). The county publishes
   no layer of that map, so it is traced (flats/config/areas, zdo-map-4-06-open-space.geojson,
   which says how it was placed and that its drawn line is 14 ft wide on the ground). The text
   leaves open which mapped ground is the high-priority kind, and Table 1001-1 does not tick
@@ -614,30 +614,30 @@ readings:
       the ZDO 1005.02(E) question over 31,451 lots, and a card that closes here should not be
       mistaken for that chapter being finished.
     fingerprint: b52241822f35253a
-  "zdo.1009.txt#1009.06":
+  "1009.06.txt#1009.06":
     queue: nofield
     outcome: other_building
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L258,260 (not the pod): waiver note for districts with no front setback;
       loosens.
-    fingerprint: a98dd0378ffa6aab
-  "zdo.1009.txt#1009.10":
+    fingerprint: 13222f1266b67570
+  "1009.10.txt#1009.10":
     queue: nofield
     outcome: other_building
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L330,332 (not the pod): waiver note for districts with no front setback;
       loosens.
-    fingerprint: e030dd5d0db1124f
-  "zdo.703.txt#703.10":
+    fingerprint: 7fa7de52916455b0
+  "703.10.txt#703.10":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L355,485 (not the pod): floodplain crawlspace / critical facilities;
       flood is screened as an overlay.
-    fingerprint: 3496752fd97bd6b7
+    fingerprint: c7786553a5176d47
   "zdo.202.definitions.txt#202":
     queue: nofield
     outcome: other_building
@@ -796,7 +796,7 @@ readings:
       on a dwelling and cannot reach the pod, whose height in permitted zones is held as
       max_height_ft 35/45 or exempt.
     fingerprint: f946cc6123d6f4cf
-  "zdo.1009.txt#1009.04":
+  "1009.04.txt#1009.04":
     queue: nofield
     outcome: design
     note: >-
@@ -809,7 +809,7 @@ readings:
       residential pod among residential uses is not the dissimilar case. This is landscaping and
       screening treatment, not a fitment dimension. The yaml's lot-line strip
       (parking_lot_line_buffer_ft, 1009.03(B)) is a separate rule.
-    fingerprint: a22378e1c87dcafa
+    fingerprint: 5e1c8523e0dcf638
   "511.04.txt#511.04":
     queue: missed
     outcome: not_here
@@ -834,7 +834,7 @@ readings:
       which suffices. None takes ground the pod's footprint cannot give; each is a facade feature
       chosen at design. Nothing here can change the pod's answer.
     fingerprint: 766803d7c005c6e1
-  "zdo.703.txt#703.05":
+  "703.05.txt#703.05":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -845,8 +845,8 @@ readings:
       District rules and describes a vehicle, not the pod. The floodplain itself is held
       elsewhere: 845.01 prohibits middle housing in the FMD, applied by the Clackamas
       flood-ban-red ruling and the FMD overlay. Nothing on this card binds the pod.
-    fingerprint: 7cb94ae9a6b75303
-  "zdo.706.txt#706.10":
+    fingerprint: d2579bccab12c579
+  "706.10.txt#706.10":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -859,8 +859,8 @@ readings:
       resource_overlays.py flags clackamas_hca as a permit (YELLOW) and carves the Clackamas
       habitat cap so the pod is placed off it. A lot 100 ft or more from every HCA is released
       (yaml L1381-L1390). No unheld standard here.
-    fingerprint: 3a08d816be99c800
-  "zdo.709.txt#709.07":
+    fingerprint: 448b7fd25d7977ff
+  "709.07.txt#709.07":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -870,7 +870,7 @@ readings:
       application drawing is prepared and takes nothing from the lot. The WQRA itself is held
       elsewhere: clackamas_wqra is flagged as a permit overlay (resource_overlays.py; yaml
       L1391-L1405). This line states no standard that could bind the pod.
-    fingerprint: a51e57e6096f986d
+    fingerprint: 3d9498f042b2b259
   "903.04.txt#903.04":
     queue: chapter
     outcome: nothing_here
@@ -1047,15 +1047,15 @@ readings:
       parallel rows bind nothing more (or/clackamas/_unincorporated/roadway.p200.txt#L20-L62;
       _unincorporated.yaml#L2347-L2377).
     fingerprint: 1eff0e4dba089743
-  "zdo.703.txt#703.11":
+  "703.11.txt#703.11":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): ZDO 703.11(A)(1)(b) flood-vent openings for dwellings in AE zones; a
       construction detail inside the Floodplain Management District, where a fourplex is banned
       and the building must fit clear (ruling 2026-11-18-clackamas-flood-ban-red)
-      (or/clackamas/_unincorporated/zdo.703.txt#L489-L495).
-    fingerprint: e1e0d311d90bfb50
+      (or/clackamas/_unincorporated/703/703.11.txt#L3-L12).
+    fingerprint: 2155d7670253ef20
   "zdo.706.txt#706.04":
     queue: chapter
     outcome: nothing_here
@@ -1063,25 +1063,25 @@ readings:
       new-cards (2026-12-04): ZDO 706.04 exemptions from the Habitat Conservation Area rules:
       temporary soil-pit clearing up to 200 sq ft and public trails under 500 sq ft; loosenings
       for activities that are not the pod
-      (or/clackamas/_unincorporated/zdo.706.txt#L100,L128,L150-L154).
+      (or/clackamas/_unincorporated/706/706.04.txt#L1,L32-L35,L57-L61).
     fingerprint: be4d217f7018223d
-  "zdo.706.txt#706.09":
+  "706.09.txt#706.09":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): ZDO 706.09 HCA Map Verification, Table 706-1 riparian class by
       distance and cover; an applicant's method to correct the HCA map, which otherwise governs;
       HCA lots are flagged and released only 100 ft clear
-      (or/clackamas/_unincorporated/zdo.706.txt#L434-L497; _unincorporated.yaml#L1619-L1628).
-    fingerprint: 414aa1369f123174
-  "zdo.709.txt#709.02":
+      (or/clackamas/_unincorporated/706/706.09.txt#L1-L77; _unincorporated.yaml#L1619-L1628).
+    fingerprint: 05555e7c6f9f319c
+  "709.02.txt#709.02":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): ZDO 709.02 Table 709-1 WQRA vegetated corridor widths; the
       secondary-resource 15 and 50 ft rows sit inside the widest 200 ft corridor the screen
       already flags (YELLOW) around every stream, wetland and lake
-      (or/clackamas/_unincorporated/zdo.709.txt#L25-L34; _unincorporated.yaml#L1629-L1661).
+      (or/clackamas/_unincorporated/709/709.02.txt#L24-L34; _unincorporated.yaml#L1629-L1661).
     fingerprint: 4cc24afb6d7c0658
   "1005.04.txt#1005.04":
     queue: missed
@@ -1190,111 +1190,111 @@ readings:
       already holds the stricter 100 ft (driveway_spacing.yaml from_intersections), so this
       loosening adds nothing (or/clackamas/_unincorporated/roadway.220.txt#L52-L53).
     fingerprint: 3fea6f3d60544c0c
-  "zdo.1002.txt#1002.01":
+  "1002.01.txt#1002.01":
     queue: missed
     outcome: duplicate
     note: >-
       oldcards-clack (2026-12-04): ZDO 1002.01 hillsides: coverage and grading limited to 30
       percent of ground sloped 20 percent or more; the yaml rules it met by the slope rule, which
       removes ground over 15 percent before placing the pod and its court (slope.yaml
-      steep_over_pct 15) (or/clackamas/_unincorporated/zdo.1002.txt#L3,L7).
-    fingerprint: c0712e4eb93c7b63
-  "zdo.1002.txt#1002.06":
+      steep_over_pct 15) (or/clackamas/_unincorporated/1002/1002.01.txt#L3,L7-L9).
+    fingerprint: f5fae4c8aeadbb08
+  "1002.06.txt#1002.06":
     queue: nofield
     outcome: design
     note: >-
       oldcards-clack (2026-12-04): ZDO 1002.06 Mount Hood Resource Protection Open Space:
       development within 100 ft of wetlands there "shall be designed to" preserve wetland
       functions; a rural Mt Hood map area the yaml marks rural, and a design criterion, not a
-      dimension (or/clackamas/_unincorporated/zdo.1002.txt#L177-L181).
-    fingerprint: 72165a6873d23156
-  "zdo.1007.txt#1007.01":
+      dimension (or/clackamas/_unincorporated/1002/1002.06.txt#L1-L5).
+    fingerprint: 59778fcebaff670f
+  "1007.01.txt#1007.01":
     queue: missed
     outcome: not_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 1007.01(C)(2): sites on Map 5-6 (buildable sites over 5
       acres) must submit a conceptual street map, closed-end streets 200 ft max; this governs new
       streets, and the pod builds none on an existing lot (ruling
-      2026-10-02-existing-lot-dedicates-nothing) (or/clackamas/_unincorporated/zdo.1007.txt#L11).
-    fingerprint: 9335012132a90bb6
-  "zdo.1007.txt#1007.02":
+      2026-10-02-existing-lot-dedicates-nothing) (or/clackamas/_unincorporated/1007/1007.01.txt#L12-L16).
+    fingerprint: cb543bc279e518c4
+  "1007.02.txt#1007.02":
     queue: nofield
     outcome: other_stage
     note: >-
       oldcards-clack (2026-12-04): ZDO 1007.02 street design factors list, including local access
       streets under 200 ft that are not extendible; it concerns designing new roads, a subdivision
-      stage the pod never reaches (or/clackamas/_unincorporated/zdo.1007.txt#L97).
-    fingerprint: 535c91bac0034714
-  "zdo.1007.txt#1007.04":
+      stage the pod never reaches (or/clackamas/_unincorporated/1007/1007.02.txt#L60).
+    fingerprint: e2d602c35c91ff3d
+  "1007.04.txt#1007.04":
     queue: condition
     outcome: never
     note: >-
       oldcards-clack (2026-12-04): ZDO 1007.04 sidewalks, pathways and accessways: a quadplex must
       build frontage sidewalk (L149), but it sits in the right-of-way whose dedication depth is
       already held (yaml row_to_centerline_*); widths, new-road and accessway fence lines never
-      change the fit (or/clackamas/_unincorporated/zdo.1007.txt#L149,L188-L191).
-    fingerprint: 652dd799d740bd7b
-  "zdo.1007.txt#1007.06":
+      change the fit (or/clackamas/_unincorporated/1007/1007.04.txt#L15,L55-L58).
+    fingerprint: df4319a85d241b24
+  "1007.06.txt#1007.06":
     queue: condition
     outcome: never
     note: >-
       oldcards-clack (2026-12-04): ZDO 1007.06 street trees on road frontage within the UGB for
       townhouses of three or more and multifamily (quadplex not named); trees are planted in the
       street frontage, not on the pod's ground, so the fit never changes
-      (or/clackamas/_unincorporated/zdo.1007.txt#L263).
-    fingerprint: 2b12885bdceff3be
-  "zdo.1009.txt#1009.02":
+      (or/clackamas/_unincorporated/1007/1007.06.txt#L3-L4).
+    fingerprint: c15cba7b95542a27
+  "1009.02.txt#1009.02":
     queue: condition
     outcome: never
     note: >-
       oldcards-clack (2026-12-04): ZDO 1009.02 / Table 1009-1 minimum landscaped area: the HR row
       is a rural district this layer never reaches (yaml L7221), and the 25 percent private-space
       cap only limits a credit the screen never takes (yaml SHD note L5336-5339)
-      (or/clackamas/_unincorporated/zdo.1009.txt#L56,L78).
-    fingerprint: 637ab3f0e7bcacbf
-  "zdo.1009.txt#1009.03":
+      (or/clackamas/_unincorporated/1009/1009.02.txt#L20,L45).
+    fingerprint: 75de0d4f218f85f2
+  "1009.03.txt#1009.03":
     queue: condition
     outcome: never
     note: >-
       oldcards-clack (2026-12-04): ZDO 1009.03 parking-lot landscaping: interior landscaping,
       swales and climate actions apply to lots over 15 spaces or over half an acre of parking, and
       the 10 ft strip is GI only; the pod parks 4 and its 5 ft strip is held (yaml L2429)
-      (or/clackamas/_unincorporated/zdo.1009.txt#L114,L170,L184).
-    fingerprint: e12f6b848e634087
-  "zdo.1009.txt#1009.07":
+      (or/clackamas/_unincorporated/1009/1009.03.txt#L5,L66,L81-L82).
+    fingerprint: e4ce8bd8cea61ab4
+  "1009.07.txt#1009.07":
     queue: missed
     outcome: not_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 1009.07 fences and walls: front setbacks for fences in BP,
       LI and GI; fences are not the pod and all three districts refuse the quadplex (yaml BP/LI/GI
-      quadplex_allowed false) (or/clackamas/_unincorporated/zdo.1009.txt#L266,L268).
-    fingerprint: 779db4daf24176e0
-  "zdo.1011.txt#1011.01":
+      quadplex_allowed false) (or/clackamas/_unincorporated/1009/1009.07.txt#L5,L7).
+    fingerprint: f1eb30619cd7ae89
+  "1011.01.txt#1011.01":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 1011.01 says where open-space rules apply (mapped Open
       Space with hillsides, steep land) and ranks them; a lot touching mapped open space is RED
       outright by ruling 2026-11-18-clackamas-open-space-red
-      (or/clackamas/_unincorporated/zdo.1011.txt#L3,L37,L51).
+      (or/clackamas/_unincorporated/1011/1011.01.txt#L3,L37,L51).
     fingerprint: 7dda7a4d54da6812
-  "zdo.1011.txt#1011.02":
+  "1011.02.txt#1011.02":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 1011.02(D) lets open space count toward Table 1009-1
       landscaping (60 percent commercial, 80 percent residential), a credit only; mapped open
       space itself is RED by ruling 2026-11-18-clackamas-open-space-red
-      (or/clackamas/_unincorporated/zdo.1011.txt#L91).
-    fingerprint: 0956547ceca44e09
-  "zdo.703.txt#703.12":
+      (or/clackamas/_unincorporated/1011/1011.02.txt#L32-L33).
+    fingerprint: 963c406094c08b22
+  "703.12.txt#703.12":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 703.12 floodplain exception for small non-residential
       structures (garages, sheds up to 400 sq ft) from elevation rules; the pod is a dwelling, not
-      one of these (or/clackamas/_unincorporated/zdo.703.txt#L535).
-    fingerprint: 09e6e401a78b7e6c
+      one of these (or/clackamas/_unincorporated/703/703.12.txt#L3-L5).
+    fingerprint: f92de0be03537439
   "zdo.705.txt#705.04":
     queue: chapter
     outcome: nothing_here
@@ -1302,23 +1302,23 @@ readings:
       oldcards-clack (2026-12-04): ZDO 705.04 Willamette Greenway permit criteria, 35 ft dwelling
       height and dock/boathouse sizes; greenway lots are held YELLOW within 100 ft by ruling
       2026-11-28-clackamas-greenway-yellow-within-100ft, and the pod is 20 ft tall
-      (or/clackamas/_unincorporated/zdo.705.txt#L49,L55,L71).
+      (or/clackamas/_unincorporated/705/705.04.txt#L3-L4,L10-L11,L30).
     fingerprint: 8b3e8dd43548f784
-  "zdo.825.txt#825.01":
+  "825.01.txt#825.01":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): ZDO 825.01 standards for manufactured dwelling parks (perimeter
       setbacks 25/10/20 ft); the pod is not a manufactured dwelling park
-      (or/clackamas/_unincorporated/zdo.825.txt#L3,L7-L11).
-    fingerprint: 9d808e5cc492bab6
+      (or/clackamas/_unincorporated/825/825.01.txt#L3,L7-L13).
+    fingerprint: 853dab7302d6319e
 crossrefs:
   # --- FOLLOWUPS 105 (2026-11-30): Metro Code 3.08.110(E), fetched and read ----
   "3.08.110":
     outcome: other_path
     note: >-
       "Intersection spacing and access control shall be based on Subsection 3.08.110(E) of the
-      Metro Code" (zdo.1007.txt#L9). Fetched: or/metro/metro-code.3.08.txt, cut 2026-12-05. 3.08.110(E) reaches
+      Metro Code" (1007.01.txt#L10). Fetched: or/metro/metro-code.3.08.txt, cut 2026-12-05. 3.08.110(E) reaches
       only "proposed residential or mixed-use development of five or more acres [that] involves
       construction of a new street" (or/metro/3.08/3.08.110.txt#L65-L66); its 530 ft connection spacing, 330 ft
       accessways and 200 ft / 25-dwelling cul-de-sac cap (or/metro/3.08/3.08.110.txt#L70, #L76, #L85)
@@ -1349,7 +1349,7 @@ crossrefs:
     outcome: other_building
     note: >-
       "Chapter 906, Oregon Laws 2007" -- the tenant payment when a manufactured dwelling park
-      closes (zdo.825.txt#L21, #L26). Session law on park closures; money, not ground, and not
+      closes (825.02.txt#L10-L11, #L16). Session law on park closures; money, not ground, and not
       this building (as ZDO 825 itself, round 5).
   "837":
     outcome: other_building
@@ -1812,7 +1812,7 @@ code:
 # a park (one acre, perimeter setbacks); 825.02 bars redevelopment until the
 # County Administrator approves a tenant relocation plan, and adds a payment per
 # terminated space ($11,000 / $16,000 / $20,500 by width, CPI-adjusted, less the
-# state payment), zdo.825.txt#L13-L28. Money and a ministerial approval, never
+# state payment), 825.02.txt#L1-L19. Money and a ministerial approval, never
 # ground: `fee_in_lieu` in shape, and it reaches only a lot that is a park today.
 - id: zdo.825
   url: https://www.clackamas.us/planning/zdo825
@@ -2056,7 +2056,7 @@ code:
 #   707  Historic Landmarks and Districts. 707.06(C)(4) sends a new structure
 #        on a Landmark site or in a District to a Type II review on
 #        compatibility of "scale, style, height, and architectural detail,
-#        materials, and colors" (zdo.707.txt#L302-L306): RED, held by the
+#        materials, and colors" (707.06.txt#L94-L99): RED, held by the
 #        clackamas_historic_landmark drawn area below. The Barlow Road
 #        Historic Corridor (707.03) is a 40 ft strip "as shown on the
 #        Clackamas County assessor maps" (#L121), whose Highest and Secondary
@@ -2069,7 +2069,7 @@ code:
 #   705  Willamette River Greenway. "All intensification, change of use, or
 #        development shall require a Willamette River Greenway (WRG) permit",
 #        Type II, on criteria that weigh "the maximum possible landscaped
-#        area" (zdo.705.txt#L49,L55). The section names no map; the boundary
+#        area" (705.04.txt#L3-L4,L10-L11). The section names no map; the boundary
 #        is the Comprehensive Plan's (a county-scale sketch) and the County
 #        zoning layer carries no greenway code. Steph 2026-11-28: "Yellow
 #        within 100 ft" of the state's 1976 greenway line (ruling
@@ -2080,7 +2080,7 @@ code:
 #   706  Habitat Conservation Area District (read 2026-11-29, FOLLOWUPS 58).
 #        The district is "all parcels containing a Habitat Conservation Area
 #        (HCA)" and "any area that is less than 100 feet outside the boundary
-#        of an HCA" (zdo.706.txt#L7); the construction management plan, map
+#        of an HCA" (706.02.txt#L3-L7); the construction management plan, map
 #        verification and HCA development permit are owed in it (706.06,
 #        #L174-L186); the setbacks inside it are zero (706.11, #L807-L809). A lot
 #        s5o flags clackamas_hca (any Title 13 polygon, "NO HCA" included)
@@ -2088,7 +2088,7 @@ code:
 #        from every one is released (flats.ingest.quadfit.
 #        clackamas_hca_released, areas file zdo-706-hca-near-flagged-lots).
 #   709  Water Quality Resource Area District (read 2026-11-29). The district
-#        is every parcel containing a WQRA (zdo.709.txt#L7); the corridor's
+#        is every parcel containing a WQRA (709.02.txt#L3-L6); the corridor's
 #        width is the text's (Table 709-1, #L25-L27), and "the WQRA Map shall
 #        be a reference" (#L46), so no held map can say a lot is clear of it.
 #        The flag stays a closer look. 709.02 leaves out parcels inside
@@ -2122,7 +2122,7 @@ code:
 #        primary. YELLOW only; never a carve.
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
-#        zdo.1002.txt#L7) is met by the screen's own slope rule, which takes
+#        1002.01.txt#L7-L9) is met by the screen's own slope rule, which takes
 #        ground over 15 percent off before the pod is placed (slope.yaml).
 #        1002.02 is crossrefs "1002.02"; 1002.03 "shall not preclude
 #        development"; 1002.04 is outside the UGB; 1002.05-.07 are rural;
@@ -2136,23 +2136,23 @@ code:
 #        sunnyside_village_resource_protection): a VR-4/5 or VR-5/7 lot
 #        inside one is held open on the cap (qualified_by on the zone's
 #        quadplex_allowed), a lot the edge cuts is unanswered.
-#   1004 Historic and Cultural Resources. Refers to 707 (zdo.1004.txt#L7);
+#   1004 Historic and Cultural Resources. Refers to 707 (1004.02.txt#L3);
 #        beyond it, protection of a resource "on or near the site" by
 #        restrictions that "may include" setbacks and buffers, and the County
 #        "may attach additional conditions" (#L9,L17). On a Landmark site 707
 #        already makes the lot RED; "near" is not measured.
 #   1006 Utilities, Street Lights, Water Supply, Sewage Disposal, Surface
 #        Water. Service and feasibility statements; easements "as deemed
-#        necessary" (zdo.1006.txt#L9). No dimension of the pod.
+#        necessary" (1006.01.txt#L10-L11). No dimension of the pod.
 #   1007 Roads and Connectivity. Right-of-way dedications and improvements
 #        "consistent with ... the Clackamas County Roadway Standards"
-#        (zdo.1007.txt#L5) and sidewalks on a quadplex lot's street frontage
+#        (1007.01.txt#L6) and sidewalks on a quadplex lot's street frontage
 #        (#L149,L155). The dedication depth is encoded in `defaults:`
 #        (FOLLOWUPS 229) from the Roadway Standards' cross sections and the
 #        Comprehensive Plan's; the chain is declared below.
 # Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 clack-uninc),
 # what the rest of 1003 and 1005.07 and the 700 series do to the pod:
-#   1003.03 flood hazard areas (zdo.1003.txt#L49-L55): "no more than
+#   1003.03 flood hazard areas (1003.03.txt#L1-L7): "no more than
 #        necessary" clearing and siting to "minimize alteration of terrain",
 #        judgement, on land the FEMA flood ban already makes RED. Ruled out.
 #   1003.04 soil hazard areas (#L57-L61): "siting and design safeguards" for
@@ -2395,7 +2395,7 @@ defaults:
   # ROAD DEDICATION (FOLLOWUPS 229, read 2026-11-29). ZDO 1007.01(B)
   # requires right-of-way dedication of every new development, quadplexes
   # by name, consistent with Comprehensive Plan Chapters 5 and 10 and the
-  # Roadway Standards (zdo.1007.txt#L5); the Plan controls a conflict
+  # Roadway Standards (1007.01.txt#L6); the Plan controls a conflict
   # (#L3). The Standards size it by functional class in Standard Drawings
   # C110 to C140 (roadway.160.txt#L19-L23) and take half the street along
   # the frontage, "to meet the adopted cross section width"
@@ -2485,7 +2485,7 @@ defaults:
     cite: Clackamas ZDO 1007.01(B), right-of-way dedications required of all new developments including quadplexes, consistent with Chapters 5 and 10 of the Comprehensive Plan and the Clackamas County Roadway Standards (functional classes, Roadway Standards 160.4)
     url: https://www.clackamas.us/planning/zdo1007
     retrieved: '2026-11-28'
-    quote: "or/clackamas/_unincorporated/zdo.1007.txt#L5"
+    quote: "or/clackamas/_unincorporated/1007/1007.01.txt#L6"
   row_to_centerline_stated_as_width:
     value: true
     cite: Clackamas County Roadway Standards 225.5(b), dedication along the site frontage to meet the adopted cross section width, and Table 2-3, "Std R/W = Dedicate half street right-of-way" (the drawings print the whole width)
@@ -2749,7 +2749,7 @@ defaults:
     cite: Clackamas ZDO 1009.03(B)(1), landscaping strip with a minimum width of five feet adjacent to the perimeter of the surface parking area, abutting lots
     url: https://www.clackamas.us/planning/zdo1009
     retrieved: '2026-11-05'
-    quote: "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164"
+    quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
@@ -3171,8 +3171,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -3279,8 +3279,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -3387,8 +3387,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -3679,8 +3679,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     min_lot_sqft:
       # Section 845.01, and the only minimum lot size that reaches this pod.
       # Table 315-2's own row prints a pair -- "5,000/4,000 square feet" in
@@ -3798,7 +3798,7 @@ zones:
       qualified_by:
         fact: sunnyside_village_resource_protection
         cite: Clackamas ZDO 1002.09, Resource Protection Areas in the VR 4/5 and VR 5/7 Districts shown on the Sunnyside Village Land Use Plan Map, Type I review and a maximum disturbed area of 5,000 square feet containing all buildings and yard areas
-        quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L207"
+        quote: "or/clackamas/_unincorporated/1002/1002.09.txt#L1-L7"
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. Table 315-3, Building Design Standards, in
       # every column: "Hipped, gambrel, or gabled roofs are required. Flat
@@ -3953,7 +3953,7 @@ zones:
       qualified_by:
         fact: sunnyside_village_resource_protection
         cite: Clackamas ZDO 1002.09, Resource Protection Areas in the VR 4/5 and VR 5/7 Districts shown on the Sunnyside Village Land Use Plan Map, Type I review and a maximum disturbed area of 5,000 square feet containing all buildings and yard areas
-        quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L207"
+        quote: "or/clackamas/_unincorporated/1002/1002.09.txt#L1-L7"
     min_roof_pitch_in_12:
       # FOLLOWUPS 109 chunk 3. Table 315-3, Building Design Standards, in
       # every column: "Hipped, gambrel, or gabled roofs are required. Flat
@@ -4528,7 +4528,7 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "HDR, MR-1, MR-2, MRR, PMD, VA, VTH", "25 percent"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
   MR1:
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
@@ -4619,8 +4619,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -4837,7 +4837,7 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "HDR, MR-1, MR-2, MRR, PMD, VA, VTH", "25 percent except 20 percent for townhouses in the MR-1 and MR-2 Districts"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
     # 1009.08(A): "An outdoor recreational area shall be provided in
     # developments of duplexes, triplexes, quadplexes, or multifamily
     # dwellings in the MR-1, MR-2, and HDR Districts", 200 square feet a
@@ -4852,7 +4852,7 @@ zones:
       cite: Clackamas ZDO 1009.08(A)(1), outdoor recreational area in the MR-1, MR-2 and HDR Districts, 300 square feet per dwelling unit with three or more bedrooms
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274"
+      quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   MR2:
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
@@ -5101,13 +5101,13 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "HDR, MR-1, MR-2, MRR, PMD, VA, VTH", "25 percent except 20 percent for townhouses in the MR-1 and MR-2 Districts"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
     open_space_min_sqft:
       per_dwelling: 300
       cite: Clackamas ZDO 1009.08(A)(1), outdoor recreational area in the MR-1, MR-2 and HDR Districts, 300 square feet per dwelling unit with three or more bedrooms
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274"
+      quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   VA:
     # Sunnyside Village (FOLLOWUPS 229): 10.M.5 builds every public street in
     # the village to Figures 10-SV-1 to 10-SV-5 (comp.10.sunnyside-village-
@@ -5318,7 +5318,7 @@ zones:
       cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166"
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
     # Table 1009-1 (see PMD). 1009.08(A) does not name VA, so no
     # recreation area here.
     min_landscaped_pct:
@@ -5326,7 +5326,7 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "HDR, MR-1, MR-2, MRR, PMD, VA, VTH", "25 percent"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
   HDR:
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
@@ -5417,8 +5417,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -5583,13 +5583,13 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "HDR, MR-1, MR-2, MRR, PMD, VA, VTH", "25 percent"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
     open_space_min_sqft:
       per_dwelling: 300
       cite: Clackamas ZDO 1009.08(A)(1), outdoor recreational area in the MR-1, MR-2 and HDR Districts, 300 square feet per dwelling unit with three or more bedrooms
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274"
+      quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   SHD:
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
@@ -5698,7 +5698,7 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "SHD", "40 percent"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L58"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L22"
     # 1009.08(A)'s outdoor recreational area names MR-1, MR-2, HDR and SCMU
     # only; SHD and RCHDR owe 1009.08(B) instead -- at least one recreational
     # facility (a pool, an exercise room, a 400 square foot greenhouse, 3,000
@@ -5711,7 +5711,7 @@ zones:
       cite: Clackamas ZDO 1009.08(A), outdoor recreational area required in the MR-1, MR-2 and HDR Districts and in SCMU; SHD and RCHDR are under 1009.08(B) instead
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L286"
+      quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L19"
   RCHDR:
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
@@ -5859,14 +5859,14 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "OA, OC, RCHDR", "20 percent"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L54"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L18"
     # Not 1009.08(A)'s district (see SHD); 1009.08(B) is open, not encoded.
     open_space_min_sqft:
       exempt: true
       cite: Clackamas ZDO 1009.08(A), outdoor recreational area required in the MR-1, MR-2 and HDR Districts and in SCMU; SHD and RCHDR are under 1009.08(B) instead
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L286"
+      quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L19"
   # ------------------------------------------------------------------
   # The rural half of the county, read 2026-09-08 from ZDO Section 316.
   #
@@ -6199,7 +6199,7 @@ zones:
       cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166"
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
   # === The September 2026 map's thirty codes, ruled 2026-09-20 =============
   #
   # Steph's rule: every code the county map carries is read once, its reason
@@ -6319,7 +6319,7 @@ zones:
       cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166"
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
   RC:
     cite_default:
       cite: Clackamas ZDO 513.02 (Section 513 applies to RTC and RC), 513.03
@@ -6664,7 +6664,7 @@ zones:
       cite: Clackamas ZDO 1009.02(A) and Table 1009-1, row "SCMU", "15 percent for developments of triplexes, quadplexes, or multifamily dwellings"
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
-      quote: "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L52"
+      quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L16"
   PMU1:
     cite_default:
       cite: Clackamas ZDO 510.05 and Tables 510-1, 510-2 and 510-3 (Planned Mixed Use District, site PMU1)
@@ -7124,8 +7124,8 @@ zones:
         - value: false
           when: [clackamas_historic_landmark]
           cite: Clackamas ZDO 707.06(C)(4) (new construction on a Historic Landmark site or within a Historic District or Corridor, Type II, compatibility criteria) and 707.02 (the overlay on the County zoning map)
-          quote: "or/clackamas/_unincorporated/zdo.707.txt#L302-L306"
-          via: "or/clackamas/_unincorporated/zdo.707.txt#L29,L31,L65"
+          quote: "or/clackamas/_unincorporated/707/707.06.txt#L94-L99"
+          via: "or/clackamas/_unincorporated/707/707.02.txt#L3,L5-L6,L40"
     review_discretion:
       # Steph 2026-10-14: a review whose criteria weigh judgement words beside
       # its measurable standards is YELLOW. 1005's measurable checklist
@@ -7594,7 +7594,7 @@ drawn_areas:
       registered to the county road centrelines (taxlot lines land a median
       1.0 ft from the county's). The county publishes no layer. Drawn
       provenance in the file's source block.
-    quote: "or/clackamas/_unincorporated/zdo.1002.txt#L203-L205"
+    quote: "or/clackamas/_unincorporated/1002/1002.09.txt#L1-L3"
     cite: Clackamas ZDO 1002.09; Comprehensive Plan Map 10-SV-1, Sunnyside Village Plan, Land Use Plan Map
     note: >-
       Eight polygons, 51.6 acres, along the creeks through the village. Of the

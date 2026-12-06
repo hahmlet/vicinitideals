@@ -1,0 +1,41 @@
+703.12 EXCEPTION
+
+A. Approval Criteria: Certain non-residential structures — such as detached garages and storage sheds solely used for parking and limited storage that are no greater than 400 square feet in area and do not exceed one story, pole barns used for storage of farm machinery and equipment, small garden sheds, and structures used in conjunction with agricultural activities — may be granted an exception from the elevation and floodproofing standards of Subsection 703.11, subject to the following criteria.
+(For more detailed information, refer to FEMA Technical Bulletin 7-93, Wet Floodproofing Requirements.)
+Additionally, the following structures may qualify for the exception: residential accessory structures up to 200 square feet, which may not require a building permit pursuant to Oregon Residential Specialty Code R105.2; residential accessory structures greater than 200 and up to 400 square feet if the lot size and setbacks qualify pursuant to Oregon Residential Specialty Code R105.2; and commercial accessory structures that are up to 120 square feet, which may not require a building permit pursuant to Oregon Structural Specialty Code 105.2.
+
+1. The exception is reviewed pursuant to Subsection 703.13, and compliance with the approval criteria of Subsection 703.13(A) is demonstrated.
+
+2. The structure will be wet floodproofed.
+
+3. The structure will not be temperature controlled.
+
+4. The structure will not cause significant flood risk.
+
+5. The structure will not be used for human habitation, and will be utilized for storage or parking.
+
+6. The structure will be located, designed, and constructed to have low flood damage potential.
+
+7. The structure will be constructed and placed on the building site so as to offer the minimum resistance to the flow of flood waters.
+
+8. The structure will not be used to store toxic material, oil or gasoline, or any priority persistent pollutant identified by the Oregon Department of Environmental Quality, unless confined in a tank installed in compliance with Section 703 or stored at least one foot above the base flood elevation.
+
+9. The structure will be anchored to prevent flotation, collapse, or lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy, during conditions of the base flood.
+
+10. The structure will be constructed with electrical and other service facilities located and installed so as to prevent water from entering or accumulating within the components during conditions of the base flood.
+
+11. The structure will be constructed to equalize hydrostatic flood forces on exterior walls by allowing for the automatic entry and exit of floodwater.
+Designs for complying with this requirement must be certified by a licensed professional engineer or architect or comply with Subsections 703.11(A)(1)(a) through (c).
+
+12. The structure will be constructed with flood-resistant materials that meet the requirements of the County Building Codes Division, up to:
+
+a. A minimum of one foot above the BFE in AE zones, as indicated on the FIRM or determined pursuant to Subsection 703.08(B);
+
+b. A level to be determined pursuant to Subsection 703.11(C)(1) in unnumbered A zones, as indicated on the FIRM or determined pursuant to Subsection 703.08(B); or
+
+c. The depth number specified on the Flood Insurance Rate Map — or a minimum of two feet above the highest adjacent grade if no depth number is specified — in areas of shallow flooding.
+
+13. If the structure will be located in the floodway, the structure will comply with Subsection 703.07.
+
+B. Insurance Consequences: If an exception is granted for a structure that is accessory to a dwelling and the structure will exceed a value greater than 10 percent of the value of the dwelling, the applicant shall be given written notice that substantial increases in insurance rates may result.
+
