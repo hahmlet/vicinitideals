@@ -9989,8 +9989,12 @@ def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bo
     (:func:`flats.score.paper.strip_reaches_lane`) the lane and the drive
     run to the street (:func:`_front_drives`), each at least the strip's
     width off every lot line that is not a street -- rear and side lines,
-    alleys included. False wherever the drawing or the lot's lines are not
-    there to measure: never a pass on a guess."""
+    alleys included. The drive is not measured against the line it enters
+    by (a street, an alley or a private road, as :func:`_front_drives`
+    takes them): the strip runs along its sides, and every code reaches the
+    lot through it at the entrance (Washington County 407-6.6 gives the
+    entryway the same 5 ft along it). False wherever the drawing or the
+    lot's lines are not there to measure: never a pass on a guess."""
     import shapely
 
     strip = lot_line_buffer_ft(rules)
@@ -10010,17 +10014,34 @@ def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bo
     if court is None and s.design.parking.parks:
         return False
     paved = [court] if court is not None else []
+    drives: tuple[Any, ...] = ()
     if strip_reaches_lane(rules):
         lane = poly(plan.get("lane"))
         if lane is not None:
             paved.append(lane)
-        paved.extend(_front_drives(s, lot, plan))
+        drives = _front_drives(s, lot, plan)
     lines = [
         shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
         for e in lot.edges.edges
         if e.cls not in (EdgeClass.front, EdgeClass.street_side) and e.street_rank is None
     ]
-    return all(g.distance(line) + 1e-6 >= strip for g in paved for line in lines)
+    if not all(g.distance(line) + 1e-6 >= strip for g in paved for line in lines):
+        return False
+    if not drives:
+        return True
+    # The lines a drive comes in from, as _front_drives finds them; each lot
+    # line loses what lies along one (within a foot), so the drive's mouth
+    # is not read as hugging a boundary. The rest of every line still counts.
+    edges = getattr(s, "street_edges", None) or lot.edges
+    entry = [
+        shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in edges.edges
+        if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ] + [shapely.LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lot.access]
+    mouth = shapely.unary_union(entry).buffer(1.0) if entry else None
+    sides = [line.difference(mouth) if mouth is not None else line for line in lines]
+    sides = [line for line in sides if not line.is_empty]
+    return all(g.distance(line) + 1e-6 >= strip for g in drives for line in sides)
 
 
 #: The standards a layout of stalls each beside its own unit and assigned to
@@ -10099,7 +10120,10 @@ def assigned_adjacent(s: Screened) -> bool:
     spread one to a unit's stretch, every stall has open paving beside it
     (a 20 ft stretch less a 9 ft stall). The drawn court keeps whatever fix
     the fit took; the band is only asked to stand on ground the drawing
-    holds."""
+    holds. Where the stair-room pass keeps room for the steps
+    (:meth:`flats.designs.model.Design.reserving` raises the walk to it), the
+    walk may be as deep as those steps run out: the unit's own steps stand
+    between it and its stall, no building does."""
     design = s.design
     parking = design.parking
     across = court_across(design, s.rules)
@@ -10120,6 +10144,7 @@ def assigned_adjacent(s: Screened) -> bool:
         stall_depth_ft=depth,
         aisle_ft=aisle,
         gap_ft=gap,
+        steps_ft=design.stairs.court_ft if design.stairs is not None else 0.0,
     )
 
 

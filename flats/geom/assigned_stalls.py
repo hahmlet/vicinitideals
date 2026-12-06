@@ -22,7 +22,11 @@ building between the stall and its unit. Added, a COORDINATOR CALL (lane
 rulings-1205-strip, 2026-12-06), not code and not a Steph ruling: the stall
 stands within its own unit's stretch of wall, facing it across no more than
 :data:`ADJACENT_GAP_FT` -- the walk the screen already keeps between every
-wall and the first stall (``Parking.building_gap_ft``). A stall further off
+wall and the first stall (``Parking.building_gap_ft``) -- or, where the
+screen's stair-room pass keeps room for the unit's precast steps
+(:class:`flats.designs.model.StairRoom` ``court_ft``), no further than those
+steps run out: the unit's own steps are not a building, so they do not
+separate the stall from it in the definition's sense. A stall further off
 than that, or beside a neighbour's stretch of wall, is not adjacent here.
 
 **Measured on the drawing.** :func:`stalls_adjacent` reads the plan the
@@ -109,17 +113,19 @@ def stalls_adjacent(
     stall_depth_ft: float,
     aisle_ft: float,
     gap_ft: float,
+    steps_ft: float = 0.0,
 ) -> bool:
     """Whether the drawn plan can park ``stalls`` cars each beside its own
     unit (Hillsboro 12.50.360.A.2), every stall facing its unit's stretch of
-    a long face across at most :data:`ADJACENT_GAP_FT`, with the aisle behind
+    a long face across at most :data:`ADJACENT_GAP_FT` (or the ``steps_ft``
+    the unit's own steps are kept, where deeper), with the aisle behind
     the whole row, on ground the drawing already holds. False wherever the
     drawing does not say: never a pass on a guess."""
     if not drawing or not drawing.get("fits"):
         return False
     if units <= 0 or stalls <= 0 or stall_ft <= 0 or stall_depth_ft <= 0 or aisle_ft < 0:
         return False
-    if gap_ft > ADJACENT_GAP_FT + 1e-9:
+    if gap_ft > max(ADJACENT_GAP_FT, steps_ft) + 1e-9:
         return False
     building = _poly(drawing.get("building"))
     court = _poly(drawing.get("court"))

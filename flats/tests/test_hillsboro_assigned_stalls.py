@@ -86,6 +86,17 @@ def test_a_wider_walk_than_the_coordinator_call_is_not_adjacent() -> None:
     assert not stalls_adjacent(behind(), **{**FIGS, "gap_ft": ADJACENT_GAP_FT + 1.0})
 
 
+def test_the_units_own_steps_may_stand_between_stall_and_wall() -> None:
+    # The stair-room pass keeps 7 ft behind the rear wall for the steps
+    # (Design.reserving): the stall faces its unit across its own steps,
+    # which are not a building; wider than the steps is still too far.
+    deep = behind(court_deep=51.0)
+    deep["court"] = rect(0.0, 27.0, 92.0, 76.0)
+    assert not stalls_adjacent(deep, **{**FIGS, "gap_ft": 7.0})
+    assert stalls_adjacent(deep, **{**FIGS, "gap_ft": 7.0}, steps_ft=7.0)
+    assert not stalls_adjacent(deep, **{**FIGS, "gap_ft": 8.0}, steps_ft=7.0)
+
+
 def test_more_stalls_than_a_units_stretch_holds_are_not_adjacent() -> None:
     # Three stalls a unit at 9 ft is 27 ft, past a 20 ft unit's wall.
     assert not stalls_adjacent(behind(), **{**FIGS, "stalls": 12})
@@ -235,3 +246,28 @@ def test_the_strip_drawn_flag_is_a_note_below_the_yellow_line() -> None:
     types = yaml.safe_load((ROOT / "flats/config/flags.yaml").read_text(encoding="utf-8"))["types"]
     line = yaml.safe_load((ROOT / "flats/config/colour.yaml").read_text(encoding="utf-8"))["yellow_at_severity"]
     assert types["PARKING-STRIP-DRAWN"]["severity"] < line
+
+
+def test_a_drive_is_not_read_against_the_line_it_enters_by(monkeypatch) -> None:
+    # A drive from the lane east to a private road along the east line
+    # (lot.access): its mouth meets that line, which is no strip boundary for
+    # it; with no private road there, the same drive hugs a side line.
+    import flats.ingest.quadfit as q
+
+    drive = _box(95.0, 30.0, 100.0, 42.0)
+    monkeypatch.setattr(q, "_front_drives", lambda s, lot, plan: (drive,))
+    lot = _lot_100x150()
+    assert not strip_drawn_clear(_plan(), lot, STRIP5)
+    lot.access = ((100.0, 0.0, 100.0, 150.0),)
+    assert strip_drawn_clear(_plan(), lot, STRIP5)
+
+
+def test_a_drive_along_a_side_line_past_its_entrance_still_fails(monkeypatch) -> None:
+    import flats.ingest.quadfit as q
+
+    # In by a 20 ft private-road stretch, then running 40 ft beside the line.
+    drive = _box(97.0, 30.0, 100.0, 90.0)
+    monkeypatch.setattr(q, "_front_drives", lambda s, lot, plan: (drive,))
+    lot = _lot_100x150()
+    lot.access = ((100.0, 30.0, 100.0, 50.0),)
+    assert not strip_drawn_clear(_plan(), lot, STRIP5)
