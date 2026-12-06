@@ -871,9 +871,24 @@ def misses(
             named_streets(HOLLYWOOD), street_lines, other_lines, parts, "an Enhanced Pedestrian Street"
         )
         if any(line_on(ln, sandy_blvd()) != OFF for ln in street_lines):
+            from flats.geom.pdx_plan_parking import beside_between
+
             for name, part in parts:
-                if part is not None and not part.is_empty and court_between(building, part, street_lines):
+                if part is None or part.is_empty:
+                    continue
+                if court_between(building, part, street_lines):
                     out.append(f"the {name} stands between the building and a street on a Sandy Boulevard site")
+                elif beside_between(building, part, street_lines):
+                    # 33.536.300.C (33.536.txt#L462-L466) uses Gateway's words,
+                    # "Vehicle areas ... between the building and" the street:
+                    # read as Steph read Gateway (2026-12-05-gateway-side-drive-
+                    # is-between), by analogy and toward caution -- COORDINATOR
+                    # CALL 2026-12-05-hollywood-side-between-coordinator-call;
+                    # a hold, never a fail.
+                    out.append(
+                        f"the {name} stands beside the building between it and a street on a Sandy "
+                        "Boulevard site (2026-12-05-hollywood-side-between-coordinator-call)"
+                    )
     elif district == SANDY:
         reads = [(ln, line_on(ln, sandy_blvd())) for ln in street_lines]
         if any(c == MAYBE for _, c in reads):

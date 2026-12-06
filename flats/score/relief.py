@@ -138,6 +138,12 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # South districts admit only in a PUD (12.65.520.G, 12.68.520.E):
         # Steph 2026-11-28, "Red" (flats.score.court_ban).
         "parking_court",
+        # A court that is a parking lot, on Washington County's Local Street
+        # Connectivity Lands, owes the on-site street CDC 408-6.2 asks; its
+        # ways out (408-6.2 G, 408-6.4, the Type III alternate design of
+        # 408-7) are the Review Authority's or a Hearings Officer's findings,
+        # discretionary: Steph 2026-12-05, RED.
+        "parking_lot_street",
     }
 )
 

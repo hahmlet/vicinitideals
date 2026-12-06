@@ -6714,7 +6714,18 @@
     street; the 20 run-142 Gateway greens resting on the other reading lose
     GREEN. Scoped to Gateway; East Corridor and Hollywood wording is for the
     encoding lane to read and report. To be built by lane rulings-1205-simple.
+    Built by lane rulings-1205-a: a court, lane or drive nearer a street
+    than the building's far face (past the 3 ft sliver) is between; on a lot
+    with one street frontage, no alley and no private road the lot is RED
+    (PDX_PLAN_VEHICLE_AREA: every placement is barred, C.1.a-b need two or
+    more frontages, C.1.c serves parking inside the building); elsewhere the
+    miss stays MEASURE-PDX-PLAN-PARKING (YELLOW). East Corridor and
+    Hollywood: see the two coordinator calls below.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
 
 - id: 2026-12-05-private-road-right-assumed
   kind: ruling
@@ -6731,8 +6742,18 @@
     The about 190 ACCESS-STREET-UNCONFIRMED lots of lane access-street-400
     whose only holder is the right of use are not held for it; the right is
     assumed and noted for the title report. Pavement is never assumed. To be
-    built by lane rulings-1205-simple.
+    built by lane rulings-1205-simple. Built by lane rulings-1205-a: where the
+    only way in is a doubtful private road or drive (the lot's own, a
+    neighbour's, or past another lot) and the city counts private drives as
+    streets, the hold is released and the lot carries the note
+    ACCESS-ROAD-RIGHT-ASSUMED (severity 1, never holds a green). Where the
+    city does not count private drives as streets (Canby, Tualatin, Gresham,
+    Cornelius) or says nothing (Fairview) the hold stays.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
 
 - id: 2026-12-05-odd-shapes-screen-decides
   kind: ruling
@@ -6824,8 +6845,72 @@
     parking lot under it, the street connection is owed and the lot fails
     (RED, not YELLOW); if not, the 257
     FACT-WASHINGTON-LOCAL-STREET-CONNECTIVITY holds release. To be read and
-    built by lane rulings-1205-simple.
+    built by lane rulings-1205-simple. Read by lane rulings-1205-a: the CDC
+    defines no "parking lot" (CDC 106 has none; 106-1.3 sends undefined
+    words to Webster's Third), and its own uses make the court one: 413-3
+    "All off-street parking lots" sizes it, 413-4.10 "All parking lots shall
+    be landscaped", and the county calls a drive serving "four or less
+    residential units" a "parking lot driveway"
+    (or/washington/_unincorporated/cdc.390.north-bethany.txt#L3560-L3567). CDC 408-2.1 C
+    excepts only B(4)-(5), not Middle Housing (B(7)), from the parking-lot
+    clause (cdc.408.neighborhood-circulation.txt#L63-L66), and 408-6.2 owes on-site streets
+    (#L342-L344). So a lot inside the connectivity lands is RED
+    (parking_lot_street); a lot the lands' line cuts stays held.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/score/court_ban.py
+    - flats/score/screen.py
+    - flats/score/relief.py
+    - flats/rules/fields.py
+- id: 2026-12-05-east-corridor-side-court-between-coordinator-call
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor bars "parking and loading areas" "between a primary
+    structure and any street" (PCC 33.521.290.C.1, 33.521.txt#L303-L304), the
+    same words Steph read for Gateway. Is a court beside the building, or a
+    lane past its side, between there too?
+  ruling: >-
+    COORDINATOR CALL by analogy to 2026-12-05-gateway-side-drive-is-between,
+    toward caution; not Steph's words. A court beside the building, nearer a
+    street than the building's far face, is between. A lane is a driveway
+    (33.910 Parking Area excludes driveways) and C.3.b allows a driveway
+    between a building and a street where it is a straight line connection
+    no more than 20 ft longer or 120 percent of the straight distance from
+    the property line to the parking, whichever is less
+    (33.521.txt#L332-L336); a lane past the side not read so is between.
+  effect: >-
+    Such an East Corridor lot is held MEASURE-PDX-PLAN-PARKING (YELLOW, never
+    RED; a GREEN goes YELLOW). A straight side lane to a court behind stays
+    clear.
+  source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+- id: 2026-12-05-hollywood-side-between-coordinator-call
+  kind: ruling
+  date: 2026-12-05
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Hollywood says "Vehicle areas are prohibited between the building and
+    Sandy Boulevard. Vehicle areas are not allowed between the building and
+    other transit street frontages" (PCC 33.536.300.C, 33.536.txt#L462-L466),
+    Gateway's words. Is a vehicle area beside the building between there too?
+  ruling: >-
+    COORDINATOR CALL by analogy to 2026-12-05-gateway-side-drive-is-between,
+    toward caution; not Steph's words. On a Sandy Boulevard site a court,
+    lane or drive nearer a street than the building's far face is between.
+  effect: >-
+    Such a lot is held MEASURE-PDX-PLAN-RULE (YELLOW, never RED; a GREEN goes
+    YELLOW).
+  source: worker call 2026-12-05 (lane rulings-1205-a), for the coordinator to confirm
+  encoded_in:
+    - flats/geom/pdx_plan_rules.py
 
 - id: 2026-12-05-private-drive-is-a-corner
   kind: ruling

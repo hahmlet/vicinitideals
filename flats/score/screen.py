@@ -73,7 +73,14 @@ from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
 from flats.score.configure import Configuration
-from flats.score.court_ban import PARKING_COURT, PARKING_COURT_FIELD, parking_court_check
+from flats.score.court_ban import (
+    PARKING_COURT,
+    PARKING_COURT_FIELD,
+    PARKING_LOT_STREET,
+    PARKING_LOT_STREET_FIELD,
+    parking_court_check,
+    parking_lot_street_check,
+)
 from flats.score.flags import LOT as _THIS_LOT, Bind, Colour, Flag, colour as _colour, fact_code
 from flats.score.flags import make as make_flag
 from flats.score.flags import registry as _registry
@@ -446,6 +453,12 @@ CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
+#: Gateway (PCC 33.526.340.C.1): a drawn vehicle area stands between the
+#: building and the lot's only street, in front or past the building's side
+#: (Steph 2026-12-05, rulings.yaml ``2026-12-05-gateway-side-drive-is-between``),
+#: on a lot with no alley and no private road, so no placement clears it: the
+#: standard fails (:func:`flats.geom.pdx_plan_parking.barred`).
+PDX_PLAN_VEHICLE_AREA = "PDX_PLAN_VEHICLE_AREA"
 #: The pod is taken here only through a review whose decider may add
 #: conditions, or whose criteria weigh judgement words beside the measurable
 #: standards (:func:`review_with_conditions`). Steph 2026-10-14: "If it's
@@ -680,6 +693,14 @@ COURT_WIDTH_UNMEASURED = "COURT_WIDTH_UNMEASURED"
 #: is too big, and the corner, the lane and the side-street driveway it
 #: grants are not there. A person has to look at the lot (FOLLOWUPS 4).
 STREET_UNCONFIRMED = "STREET_UNCONFIRMED"
+#: The lot's only street line is a mapped private road that runs over a
+#: neighbour's land or across the lot itself, and the right to use it is
+#: taken as existing (Steph 2026-12-05, rulings.yaml
+#: ``2026-12-05-private-road-right-assumed``: "Assume the right exists", as
+#: lots are taken as legal). A note for the title report, below the yellow
+#: line: it holds nothing. The road's surface is not known and is not
+#: assumed paved.
+ROAD_RIGHT_ASSUMED = "ROAD_RIGHT_ASSUMED"
 #: Every street the lot fronts is one where the code spaces a new driveway
 #: from other driveways (a collector or arterial; no map holds driveways), or
 #: is measured short of the code's distance from a street intersection at
@@ -980,6 +1001,7 @@ CHECK_FIELD: dict[str, str] = {
     "parking_stalls": "parking_min_per_unit",
     "parking_cap": "parking_max_per_unit",
     PARKING_COURT: PARKING_COURT_FIELD,
+    PARKING_LOT_STREET: PARKING_LOT_STREET_FIELD,
     "covered_parking": "parking_covered_required",
     "open_space_pct": "open_space_min_pct",
     "open_space_sqft": "open_space_min_sqft",
@@ -1521,6 +1543,11 @@ class LotFacts:
     #: :func:`flats.ingest.quadfit.street_unconfirmed`). False where nothing
     #: read the road types, which is every caller but the bridge.
     street_unconfirmed: bool = False
+    #: The lot's only street line is a private road over a neighbour's land
+    #: or across the lot, read as the street with the right to use it
+    #: assumed (:data:`ROAD_RIGHT_ASSUMED`,
+    #: :func:`flats.ingest.quadfit.lot_from_row`). False everywhere else.
+    road_right_assumed: bool = False
     #: The plan was screened without the code's planted strip between
     #: parking and the lot lines (:data:`PARKING_STRIP_UNCONFIRMED`). False
     #: everywhere but the bridge's second reading of a lot the strip held.
@@ -3171,6 +3198,11 @@ def _checks(
     court_ban = parking_court_check(rules, design, policy, where)
     if court_ban is not None:
         out.append(court_ban)
+    # A court that is a parking lot owing a street connection
+    # (Washington County CDC 408-2.1 C; Steph 2026-12-05).
+    lot_street = parking_lot_street_check(rules, design, policy, where)
+    if lot_street is not None:
+        out.append(lot_street)
 
     # What the lot has left over for the open space and landscaping a code
     # asks of it: the lot less the building AND less the pavement its parking
@@ -6473,6 +6505,17 @@ def _account(
         flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, source=lot.geometry_why)
     if lot.street_unconfirmed:
         flag("ACCESS-STREET-UNCONFIRMED", STREET_UNCONFIRMED)
+    if lot.road_right_assumed:
+        flag(
+            "ACCESS-ROAD-RIGHT-ASSUMED",
+            ROAD_RIGHT_ASSUMED,
+            source=(
+                "the only street line is a private road over a neighbour's land or across the lot; "
+                "the right to use it is assumed (Steph 2026-12-05, "
+                "2026-12-05-private-road-right-assumed) and is for the title report to confirm; "
+                "the road's surface is not known and not assumed paved"
+            ),
+        )
     if any(
         c.check == DRIVEWAY_NEAR_INTERSECTION_100FT and c.verdict is Verdict.fails
         for c in checks
@@ -6963,6 +7006,7 @@ __all__ = [
     "setback_doubts",
     "front_yard_averaging",
     "DRIVEWAY_LOT_LINE",
+    "PDX_PLAN_VEHICLE_AREA",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
@@ -6990,6 +7034,7 @@ __all__ = [
     "STREET_RANK_UNKNOWN",
     "THROUGH_ACCESS_BACK_STREET",
     "STREET_UNCONFIRMED",
+    "ROAD_RIGHT_ASSUMED",
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "HOUSING_AUTHORITY_LAND",

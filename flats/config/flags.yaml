@@ -198,6 +198,23 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_UNCONFIRMED]
+  ACCESS-ROAD-RIGHT-ASSUMED:
+    description: "The lot's only street line is a mapped private road that runs over a neighbour's land or across the lot itself. The right to use it is assumed, as lots are taken as legal (Steph 2026-12-05: \"Assume the right exists\"; rulings.yaml 2026-12-05-private-road-right-assumed), and the road is read as the lot's street where the city counts a private road as one. The road's surface is not known and is not assumed paved"
+    kind: categorical
+    risk: unlikely
+    # A note for the title report on every colour, never holds a green:
+    # below the yellow line (Steph's ruling releases the hold it replaces).
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "The title report at acquisition: the recorded easement or right of way over the private road"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ROAD_RIGHT_ASSUMED]
   ACCESS-DRIVEWAY-SPACING:
     description: "Every street the lot fronts spaces a new driveway from intersections or other driveways farther than the lot allows"
     kind: categorical
@@ -768,7 +785,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-PDX-PLAN-PARKING:
-    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it"
+    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it. Since 2026-12-05 a drive, lane or court beside the building, nearer the street than the building's far face, is between too in Gateway (Steph, rulings.yaml 2026-12-05-gateway-side-drive-is-between; a Gateway lot with one street, no alley and no private road is RED, PDX_PLAN_VEHICLE_AREA, and only lots with another way in keep this hold) and, by analogy, for an East Corridor court and a bent East Corridor lane (coordinator call 2026-12-05-east-corridor-side-court-between-coordinator-call)"
     kind: categorical
     risk: possible
     severity: 5
@@ -4197,7 +4214,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "Each plan's Local Street Connectivity map is traced (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135). CDC 408-2.1 B(7) exempts Middle Housing from the review standards, but 408-2.1 C applies them to the construction of a new parking lot with no Middle Housing exception, 408-2.1 E to five-acre lands added to the UGB after 2000-08-24, and Bull Mountain prints them in its own words (holds-misc, 2026-12-05): a ruling on whether the pod's four-stall court is a 'parking lot' there releases the lots of the six other plans inside the pre-2000 UGB; a lot the lands cut needs the line placed"
+    path: "Each plan's Local Street Connectivity map is traced (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135). CDC 408-2.1 B(7) exempts Middle Housing from the review standards, but 408-2.1 C applies them to the construction of a new parking lot with no Middle Housing exception, 408-2.1 E to five-acre lands added to the UGB after 2000-08-24, and Bull Mountain prints them in its own words (holds-misc, 2026-12-05): answered 2026-12-05 (Steph, 2026-12-05-washco-parking-lot-definition): the CDC's own uses make the court a parking lot, so a lot inside the lands is RED on check parking_lot_street and this flag rides along; a lot the lands cut needs the line placed"
     priority: later
     status: pending
     approved_by: null

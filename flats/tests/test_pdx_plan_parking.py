@@ -102,9 +102,13 @@ FAR_RAIL = LineString([(-5000, 5000), (5000, 5000)])
 
 
 def test_a_court_behind_and_a_lane_beside_the_building_far_from_rail_are_clear() -> None:
+    """East Corridor only since Steph 2026-12-05: in Gateway a lane past the
+    building's side is between it and the street
+    (``2026-12-05-gateway-side-drive-is-between``); East Corridor's C.3.b
+    takes a straight lane (flats/tests/test_rulings_1205_a.py)."""
     parts = [("court", COURT_BEHIND), ("lane", LANE_BESIDE)]
-    for district in pp.READ:
-        assert pp.misses(district, LOT, BUILDING, parts, FRONT, rail=FAR_RAIL) == []
+    assert pp.misses(pp.EAST_CORRIDOR, LOT, BUILDING, parts, FRONT, rail=FAR_RAIL) == []
+    assert pp.misses(pp.GATEWAY, LOT, BUILDING, [("court", COURT_BEHIND)], FRONT, rail=FAR_RAIL) == []
 
 
 def test_a_court_or_lane_in_front_of_the_building_is_between_it_and_the_street() -> None:
@@ -126,11 +130,13 @@ def test_a_court_behind_a_through_lots_far_street_is_between() -> None:
 def test_gateway_holds_a_vehicle_area_within_250_ft_of_a_max_centreline() -> None:
     # The rail runs east-west 300 ft south of the lot: the lane and court
     # (y >= 0) are 300 ft or more away, clear; at 240 ft the lane is held.
+    # The street line is not asked here (the beside-the-building reading,
+    # Steph 2026-12-05, is tested in test_rulings_1205_a.py).
     clear = LineString([(-500, -300), (500, -300)])
     parts = [("court", COURT_BEHIND), ("lane", LANE_BESIDE)]
-    assert pp.misses(pp.GATEWAY, LOT, BUILDING, parts, FRONT, rail=clear) == []
+    assert pp.misses(pp.GATEWAY, LOT, BUILDING, parts, (), rail=clear) == []
     near = LineString([(-500, -240), (500, -240)])
-    got = pp.misses(pp.GATEWAY, LOT, BUILDING, parts, FRONT, rail=near)
+    got = pp.misses(pp.GATEWAY, LOT, BUILDING, parts, (), rail=near)
     assert got == [
         "the lane is 240 ft from a MAX centreline, within 250 ft (100 ft from the street edge, read from the centreline)"
     ]
@@ -190,6 +196,7 @@ def _rail_at(s, gap: float):
 
 def test_a_green_whose_court_is_near_the_rail_is_held(ended, monkeypatch) -> None:
     lot, s = ended
+    monkeypatch.setattr(pp, "barred", lambda *a, **k: [])
     monkeypatch.setattr(quadfit, "_front_drives", lambda *a: ())
     monkeypatch.setattr(pp, "max_lines", lambda file=pp.MAX_LINES: _rail_at(s, 20.0))
     got = plan_parking_checked(s, lot)
@@ -207,6 +214,7 @@ def test_a_clear_plan_and_a_lot_not_read_are_untouched(ended, monkeypatch) -> No
     monkeypatch.setattr(quadfit, "_front_drives", lambda *a: ())
     monkeypatch.setattr(pp, "max_lines", lambda file=pp.MAX_LINES: FAR_RAIL)
     monkeypatch.setattr(pp, "misses", lambda *a, **k: [])
+    monkeypatch.setattr(pp, "barred", lambda *a, **k: [])
     assert plan_parking_checked(s, lot) is s
     assert plan_parking_checked(s, dataclasses.replace(lot, plan_parking="")) is s
 
@@ -214,6 +222,7 @@ def test_a_clear_plan_and_a_lot_not_read_are_untouched(ended, monkeypatch) -> No
 def test_a_yellow_or_red_miss_keeps_its_colour_and_carries_the_flag(ended, monkeypatch) -> None:
     lot, s = ended
     monkeypatch.setattr(pp, "misses", lambda *a, **k: ["the court stands between the building and a street"])
+    monkeypatch.setattr(pp, "barred", lambda *a, **k: [])
     for triage in (Triage.yellow, Triage.red):
         held = dataclasses.replace(
             s,
