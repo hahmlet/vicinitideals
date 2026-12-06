@@ -9937,7 +9937,9 @@ def strip_waived(
 
     Not where the zone states ``parking_lot_line_buffer_binds``: there the
     OAR cannot reach (no new detached house, or zoned primarily commercial),
-    so the strip stands and the miss is the answer (2026-12-05).
+    or Steph ruled the strip designed into the plan (Washington County
+    unincorporated, Hillsboro, Tualatin, Gladstone), so the strip stands and
+    the miss is the answer (2026-12-05).
     """
     strip = lot_line_buffer_ft(s.rules)
     binds = s.signed.binds

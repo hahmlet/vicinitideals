@@ -293,4 +293,6 @@ def test_four_refusals_against_ten_values(tualatin: Layer) -> None:
     # 18 -> 19 on 2026-11-12 (rel8, flats/roof-rereads): roof_design_elements_min.
     # 19 -> 20 on 2026-11-30 (rel16 pack): front_lot_line_through, shortest (TDC 31.060;
     # flats/street-class-41 d5809346), a through-lot field, not a parking one.
-    assert len(tualatin.defaults) == 20
+    # 20 -> 21 on 2026-12-05 (flats/rulings-1205-strip): parking_lot_line_buffer_binds, the
+    # 73C.210(3) strip designed in (Steph, 2026-12-05-planted-strip-designed-in-tualatin).
+    assert len(tualatin.defaults) == 21
