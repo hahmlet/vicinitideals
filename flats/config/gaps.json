@@ -1,5 +1,5 @@
 {
-  "digest": "9316529197c32eca7c1a5a03b8e54e178c5abaab15dea701474dbcaed17ef05f",
+  "digest": "1005d01c2ded2c4f1cc2be110e29f3300d0e5ea254a9a01e48946de0e583dc8c",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -16,14 +16,14 @@
       "gaps": []
     },
     "or/clackamas/canby": {
-      "section_unread": 10,
+      "section_unread": 0,
       "misattributed": [
         {
           "zone": "C-1",
           "field": "lot_of_record_condition",
           "claimed": "16.22",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -31,7 +31,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -39,7 +39,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.24",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -47,7 +47,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.24",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -55,7 +55,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.18",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -63,7 +63,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.18",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -71,7 +71,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.20",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -79,7 +79,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.20",
           "found": "16.08.080",
-          "quote": "or/clackamas/canby/cmc.16.08.080.txt#L7",
+          "quote": "or/clackamas/canby/16.08/16.08.080.txt#L7-L8",
           "kind": "heading_other_file"
         }
       ],
@@ -759,7 +759,7 @@
       "gaps": []
     },
     "or/clackamas/wilsonville": {
-      "section_unread": 0,
+      "section_unread": 2,
       "misattributed": [],
       "label": "Wilsonville",
       "counts": {},
@@ -1814,7 +1814,7 @@
       "gaps": []
     },
     "or/washington/_unincorporated": {
-      "section_unread": 28,
+      "section_unread": 29,
       "misattributed": [
         {
           "zone": "(defaults)",
