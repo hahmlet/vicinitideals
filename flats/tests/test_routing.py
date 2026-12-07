@@ -632,7 +632,8 @@ OPEN = {
     "or/washington/hillsboro 12.62.400 -> 12.40.100",
     # 2026-12-06 (pdx-cut): cutting Portland 33.480 makes its pointer countable. 33.480.040
     # says that when no development is proposed, tree removal is subject to Title 11, Trees.
-    # Title 11 is not stored; left OPEN, unread; listed for the coordinator.
+    # Read 12-06 (coordinator): the pointer reaches only removal with NO development proposed;
+    # the pod is development, so the pointer is set aside (Title 11 is not stored; nothing to read).
     "or/multnomah/portland 33.480.040 -> 11",
 }
 
