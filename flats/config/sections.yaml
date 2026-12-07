@@ -276,13 +276,15 @@ or/multnomah/fairview:
   # ecode360 print: "§ 19.70.040. Dimensional standards." on its own line,
   # printed once (no contents list); a definitions section opens with a
   # quote ("§ 19.13.010. "A" definitions.").
-  heading: '^§ (?P<n>19\.\d+\.\d+)\.\s+["A-Z]'
+  heading: '^§ (?P<n>(?:18|19)\.\d+\.\d+)\.\s+["A-Z]'
   # Each print opens with the viewer's buttons and the title, article and
   # chapter lines ("Close / Print / Resize: / City of Fairview, OR / ...").
   front: ['19.105', '19.106', '19.108', '19.110', '19.115', '19.120', '19.125',
           19.13.definitions, '19.130', '19.135', '19.140', '19.145', '19.150', '19.155',
           '19.162', '19.163', '19.164', '19.165', 19.25.ah, '19.30', '19.65', '19.70',
-          '19.80', '19.85']
+          '19.80', '19.85', 18.historic-preservation]
+  # Title 18 (Historic Preservation) was stored after the last cut and cut 2026-12-06
+  # (city-cuts); the heading now also takes its 18.xx.xxx sections.
 
 or/washington/tigard:
   # ecode360 print, as Fairview: "§ 18.110.020. Use Categories." on its own

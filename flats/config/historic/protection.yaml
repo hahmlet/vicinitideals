@@ -543,12 +543,12 @@ state:
       why: >-
         Fairview's board may only approve or postpone a historic property's demolition,
         for 120 days at most
-      cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L552
+      cite: flats/provenance/docs/or/multnomah/fairview/18.20/18.20.250.txt#L6-L10
       quote: "The board shall approve the application unless the board finds that a postponement will likely result in preservation of the historic property or retention of the historic property at its current site. A postponement shall be for a maximum of 120 days"
       also:
-        - cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L599
+        - cite: flats/provenance/docs/or/multnomah/fairview/18.20/18.20.290.txt#L3
           quote: "If a historic landmark is demolished or removed, the landmark site is automatically removed from landmark status unless:"
-        - cite: flats/provenance/docs/or/multnomah/fairview/18.historic-preservation.txt#L601
+        - cite: flats/provenance/docs/or/multnomah/fairview/18.20/18.20.290.txt#L5
           quote: "The landmark was part of a district or ensemble designated as an historic landmark; or"
     gladstone:
       # holds-reading-hist (2026-12-05): GMC 2.48 stored. The landmarks the Council
