@@ -7416,3 +7416,28 @@
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
+
+- id: 2026-12-07-wilsonville-old-town-porch-red
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: wilsonville
+    zones: [OTR]
+  question: >-
+    Wilsonville's Old Town Residential Design Standards Book makes every
+    project take one of three styles, and all three require at least one
+    porch, 6 ft by 6 ft or larger, on a street-facing facade of each lot.
+    The pod has no porch. RED, as in Oregon City, Tigard, Milwaukie and Sandy?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. RED, by analogy
+    with Steph's four porch rulings (2026-11-28-oregon-city-south-end-porch-red,
+    2026-11-30-tigard-rowhouse-porch-red, 2026-12-05-milwaukie-townhouse-porch-red,
+    2026-12-05-sandy-townhouse-porch-red) and 2026-11-08-no-porch-end-door.
+  effect: >-
+    OTR holds front_porch_min_depth_ft 6 (as printed), and the screen's porch
+    depth check fails against the pod's none. Moves no lot today: OTR is
+    already RED on the book's 4 in 12 minimum roof pitch. FOLLOWUPS 240,
+    lane cards-240-work. Not live until released.
+  source: coordinator call 2026-12-07 (lane cards-240-work), on the cards-clack hand-off
+  encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]

@@ -210,6 +210,10 @@ readings:
     queue: chapter
     outcome: read_it
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): The codified text is superseded; its L5 50
+      percent frontage is now HELD from the ordinance (GMU building_frontage_min_pct 50, 0 floor).
+      L159's 10 ft screening buffer stays open with the ordinance card.
+
       FOLLOWUPS 240 wash (2026-11-30), whole card read. L76, L219, L223 (not the pod):
       enhanced-setback planting option, trail-buffer exception, 20+ unit vertical mixed-use open
       space. L5 (missed): 50% building frontage, 0 ft max front setback on Baseline/Davis/N
@@ -241,6 +245,13 @@ readings:
     queue: condition
     outcome: applies
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT 065 (A)'s 50 percent share on the four
+      major streets as GMU building_frontage_min_pct 50 with a 0 floor (streets not traced). Still
+      open: the zero maximum front setback (conflicts with the 5 ft residential minimum), the 10 ft
+      screening buffer against outdoor storage, utility yards and industrial zoning (L301-L303: no
+      field names a neighbour's use, and abuts_nonresidential_zone would also catch commercial
+      land) and the 30 ft trail buffer. GMU is never GREEN (inside_mapped_use_area).
+
       FOLLOWUPS 240 wash (2026-11-30), whole card read. L74, L178-L182 (not the pod): conditional
       and affordable height/density bonuses. L125, L146-L148, L198, L247, L272, L276, L350, L352
       (not the pod): redevelopment, map legend, exceptions, commercial windows and seating, 20+
@@ -253,6 +264,11 @@ readings:
     queue: missed
     outcome: encode
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT (A)'s full-width frontage as CMU
+      building_frontage_min_pct 100 with a 0 floor (Adair and Baseline not traced; held out of
+      GREEN, never failed). Still open: the zero maximum front setback, which waits for CMU's
+      dimensions (card 18.60.050).
+
       FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1-L215). L5, (A): on Adair and
       Baseline, buildings fill the full width of the frontage with a 0 ft maximum front setback
       (exceptions L9-L21: one driveway, a 12 ft accessway, 40 percent set back up to 20 ft, a 20
@@ -2198,6 +2214,24 @@ zones:
       cite: Cornelius CMC 18.60.050 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback; 18.195 Street side yard, to the nearest point of the building, on every street side lot line
       quote: "or/washington/cornelius/18.60/18.60.050.txt#L15,L21"
       via: "or/washington/cornelius/18.195/18.195.190.txt#L67,L70"
+    # BUILDING FRONTAGE ON ADAIR AND BASELINE (FOLLOWUPS 240, cards-240-work
+    # 2026-12-07; card 18.60.060.txt#18.60.060). 18.60.060 (A): "For lots with
+    # frontage on Adair or Baseline Street, buildings shall occupy the full
+    # width of the parcel's frontage ... with a maximum front setback of zero
+    # feet" (L5), less one driveway, a 12 ft accessway, 40 percent set back up
+    # to 20 ft and a 20 ft corner chamfer (L9-L21, not taken). Neither street
+    # is traced on a Cornelius lot, so 100 is held for GREEN on every street
+    # and the floor is 0 (any other CMU street owes no share): a lot short of
+    # full width is held out of GREEN, never failed. The zero maximum front
+    # setback waits for CMU's dimensions; until then the zone reads UNKNOWN.
+    building_frontage_min_pct:
+      value: 100
+      cite: Cornelius CMC 18.60.060 (A), buildings occupy the full width of the parcel's frontage on Adair or Baseline Street; the two streets are not traced, so held on every street
+      quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
+    building_frontage_min_pct_least:
+      value: 0
+      cite: Cornelius CMC 18.60.060 (A) names Adair and Baseline only; a CMU frontage on any other street owes no building share
+      quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
     notes: >-
       OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): ground-floor dwellings are a conditional use (18.60.030(B), Chapter 18.105) state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
       DRAFT. Refuses: dwellings above the ground floor; ground-floor
@@ -2268,7 +2302,9 @@ zones:
   #   or primary access road" (L611-L613), for all uses now.
   #
   # OWED, with the reason:
-  # - BUILDING FRONTAGE ON MAJOR STREETS. 065 (A), "for all use types": on
+  # - BUILDING FRONTAGE ON MAJOR STREETS (the 50 percent share is HELD since
+  #   2026-12-07, building_frontage_min_pct 50 with a 0 floor; the zero
+  #   maximum front setback below is still owed). 065 (A), "for all use types": on
   #   Baseline Street, Davis Street, N 19th/20th Avenue or N 26th Avenue,
   #   "buildings shall occupy 50 percent of the width of the parcel's
   #   frontage on these major streets with a maximum front setback of zero
@@ -2378,6 +2414,27 @@ zones:
       value: true
       cite: Cornelius CMC 18.75.070 (A), no parking areas between the front of a building and a public street or primary access road (Ord. 2026-06)
       quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L599,L611-L613"
+    # BUILDING FRONTAGE ON MAJOR STREETS (FOLLOWUPS 240, cards-240-work
+    # 2026-12-07; the "OWED" item above). 065 (A), "for all use types": on
+    # Baseline Street, Davis Street, N 19th/20th Avenue or N 26th Avenue,
+    # "buildings shall occupy 50 percent of the width of the parcel's
+    # frontage on these major streets" (L190-L192). No layer names those four
+    # streets on a Cornelius lot, so 50 is held for GREEN on every street and
+    # the floor is 0 -- the share every other GMU street owes: a lot short of
+    # 50 is held out of GREEN, never failed on it. That over-holds a GMU lot
+    # on none of the four streets; the townhouse path is never GREEN here
+    # anyway (inside_mapped_use_area). The zero maximum front setback in the
+    # same sentence still conflicts with the residential 5 ft minimum
+    # (L159-L160) and is not encoded; the 40 percent / 20 ft enhanced-setback
+    # relief (L194-L196) is not taken.
+    building_frontage_min_pct:
+      value: 50
+      cite: Cornelius CMC 18.75.065 (A), buildings occupy 50 percent of the parcel's frontage on Baseline, Davis, N 19th/20th or N 26th (Ord. 2026-06); the four streets are not traced, so held on every street
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L192"
+    building_frontage_min_pct_least:
+      value: 0
+      cite: Cornelius CMC 18.75.065 (A) names four major streets only; a GMU frontage on any other street owes no building share (Ord. 2026-06)
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L191"
     # THE STREET SIDE YARD (FOLLOWUPS 223 open part, 2026-12-05; the "STREET
     # SIDE YARD" owed above, read as ground rather than a depth). 055 (B)(1)
     # and (2): no vehicular parking, storage or access "within the front yard

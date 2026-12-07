@@ -1243,6 +1243,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 2026-11-30 (rulings-1130b): Tigard's rowhouse porch, 48 sq ft (TDC 18.280.040.I) in
     # RES-A to RES-E, MUC and MUR; the pod has none, RED in FLATS. quadfit has no porch column.
     "front_porch_min_sqft": 7,
+    # 2026-12-07 (cards-240-work, coordinator call 2026-12-07-wilsonville-old-town-porch-red):
+    # Wilsonville OTR's 6 ft by 6 ft street porch; the pod has none, RED in FLATS.
+    "front_porch_min_depth_ft": 1,
     # 2026-11-30 (rulings-1130b): Wilsonville 4.182 front-yard averaging, a flag in FLATS only
     # (R, OTR, PDR1-PDR6, RN, V); the neighbours' front yards are not measured.
     "front_yard_averaging": 10,
@@ -1385,8 +1388,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: blocks, Washington County NMU and CCMU; quadfit draws no building.
     # fg4-fixes 2026-11-10: Clackamas ZDO 1005.02(E)'s share joins PMD, MR1, MR2,
     # VA, HDR and the eight zones that take HDR's standards: +13 on the three keys.
-    "building_frontage_min_pct": 43,
-    "building_frontage_min_pct_least": 5,
+    # cards-240-work 2026-12-07: Milwaukie DMU (19.508.4, 90 / floor 50), Cornelius
+    # GMU (Ord. 2026-06, 50 / floor 0) and CMU (18.60.060, 100 / floor 0): +3 on both.
+    # Tigard MUC's Bridgeport share is only_when the plan district and is not counted.
+    "building_frontage_min_pct": 46,
+    "building_frontage_min_pct_least": 8,
     # bvt-street-type 2026-11-29: Beaverton Downtown's S1 share row by row,
     # by the street type traced off Figure 70.15.15.1 (four blocks).
     "building_frontage_min_pct_by_street_type": 4,

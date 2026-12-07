@@ -65,6 +65,11 @@ readings:
     queue: chapter
     outcome: read_it
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L85's 26 ft road is held as
+      fire_roads.yaml narrow_row clear_ft_by_layer or/clackamas/canby 26 (rulings.yaml
+      2026-11-30-canby-fire-road-26; cards-clack-2 453ba938c). Open only because the reading ledger
+      does not read fire_roads.yaml.
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Canby Fire
       District guide. L117 (turnaround past 300 ft) is held: fire_roads.yaml dead_end_ft
       or/clackamas/canby 300, ruling 2026-11-10-canby-fire-dead-end-300. L169-L172 are gate widths

@@ -51,6 +51,12 @@ readings:
     queue: condition
     outcome: cant_tell
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L327's 25 ft Nature Park buffer
+      (S9) is held on every CM zone's side and rear yards by qualified_by
+      abuts_cooper_mountain_nature_park, whose cite names 60.05.60.2.S9 (rulings.yaml
+      2026-12-05-cooper-mountain-layers-held; wash-gaps-2 bf1ed7bf6). Open only because the
+      condition queue has no closed outcome for a held condition.
+
       FOLLOWUPS 240 wash (2026-11-30), whole card read. L327 (missed): 25 ft Cooper Mountain
       Nature Park buffer, yaml NOT ENCODED, boundary unmeasured. Held: L308 (CM-RM tract
       qualifier), L382 and L852 (50 percent frontage), L398 and L876 (3/6 ft driveway, ruling
