@@ -2485,6 +2485,23 @@ definitions:
     cite: "Gresham Development Code 3.0100, Lot, Corner Lot"
 
 crossrefs:
+  "7.0000":
+    outcome: procedure
+    note: >-
+      Article 7 Design Review as a whole, named as the review a development is "subject to"
+      (or/multnomah/gresham/7/7.0502.txt#L2; also 10/10.1711.txt#L14, 4/4.1102.txt#L2,
+      4/4.1202.txt#L2). As the 7.0001 ruling: a requirement to be reviewed states no dimension, and
+      the standards the review applies to this building are the held 7.04xx and 7.05xx sections.
+      Read 2026-12-07.
+  "7.0501-7.0512":
+    outcome: read
+    note: >-
+      Held whole. The range reads as unresolved only because Gresham numbers with gaps: the Rockwood
+      chapter's contents list only 7.0501, 7.0502, 7.0510, 7.0511 and 7.0512
+      (or/multnomah/gresham/7.0500.rockwood-design.txt#L6-L12), all five held and cut. 7.0502(B)
+      takes single detached dwellings, duplexes, triplexes and quadplexes out of the range
+      (7/7.0502.txt#L11-L12), so on one lot the pod is outside it; on unit lots 7.0512(B)(7) S10 is
+      encoded as townhouse_offset_every_units (7/7.0512.txt#L1816,L1831-L1835). Read 2026-12-07.
   # Lane pws-gw (2026-11-29): the row the road-dedication defaults made binding.
   "6.30":
     outcome: procedure

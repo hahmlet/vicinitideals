@@ -446,6 +446,24 @@ readings:
       or/washington/king-city/16.136/16.136.030.txt#L1-L2; king-city.yaml#L1170-L1181
     fingerprint: 86b855a0dcf27153
 crossrefs:
+  "16.124.110":
+    outcome: read
+    note: >-
+      Held and encoded. KCMC 16.124.110 Buffering/screening requirements is printed in the right-
+      hand column of the two-column Municode page, so its heading stands mid-line
+      (or/washington/king-city/kcc.16.124.landscaping.txt#L178) and the cut carried sections 090-110
+      inside the right column of 16.124.060-080 (16.124/16.124.080.txt#L4, the running heads at
+      #L17,L55, and the self-reference "comply with the standards of Sections 16.124.110" at #L83).
+      parking_lot_line_buffer_ft quotes its subsection C (16.124/16.124.080.txt#L19-L24). The column
+      defect in the cut is a known gap for the code library (FOLLOWUPS 73), not an unread rule. Read
+      2026-12-07.
+  "16.114.24":
+    outcome: misread
+    note: >-
+      A figure caption, "Figure 16.114.24 Alley" (or/washington/king-
+      city/16.114/16.114.120.txt#L317), not a section. The alley's numbers are the table row that
+      names the figure, "Figure 16.114-24 20.0-34.5 feet ... 14-20 feet" (#L252-L254), held in the
+      same file; the image adds no figure the row does not print. Read 2026-12-07.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":
     outcome: other_path

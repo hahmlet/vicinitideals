@@ -7416,3 +7416,61 @@
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
+- id: 2026-12-07-troutdale-alley-access
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: troutdale
+  question: >-
+    Troutdale 8.120.C.5.c.i and Fairview 19.30.040(F)(3)(a) print the state
+    model code's sentence: a lot with more than one frontage "abutting an
+    improved alley (defined as an alley that meets the jurisdiction's
+    standards for width and pavement)" takes its access from the alley.
+    Neither city's alley standard is held and no alley's paving is
+    measured. Does a lot that abuts an alley take its access from it?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling, by analogy: Steph ruled the
+    identical Wilsonville sentence the strict way on both questions -- the
+    alley is the second frontage, and a lot on an unpaved alley is sent to
+    the alley anyway (2026-09-13-wilsonville-alley-readings) -- and
+    unincorporated Clackamas the same ("use the alley anyway",
+    2026-11-29-clackamas-unpaved-alley). A Troutdale or Fairview lot that
+    abuts an alley takes its access from the alley, whatever its surface.
+  effect: >-
+    parking_alley_access_required true in both cities' defaults, false on
+    unit_lots (the townhouse paths, Troutdale 8.130.C.4.c and Fairview
+    19.30.050(D)(3), only exempt all-alley projects); footprints.yaml
+    alley_access_required true on both rows. An alley lot's court is fed
+    from the alley and loses the street lane beside the building: a lot
+    whose street lane the code forbade can go GREEN to YELLOW or RED where
+    the alley plan misses, and a lot that missed only on the lane can GAIN
+    GREEN. Gains are judgement GREENs, read one by one at the move read.
+  source: FLATS crossref-6 worker 2026-12-07 (FOLLOWUPS 105 round 6), coordinator call, not a Steph ruling
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/troutdale.yaml
+    - flats/config/jurisdictions/or/multnomah/fairview.yaml
+    - Lot Analysis/quadfit/config/footprints.yaml
+- id: 2026-12-07-fairview-alley-access
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: fairview
+  question: >-
+    Fairview 19.30.040(F)(3)(a) prints the same model-code sentence as
+    Troutdale 8.120.C.5.c.i (2026-12-07-troutdale-alley-access); its
+    alley standard is the Fairview TSP (19.165), not held. Does a lot that
+    abuts an alley take its access from it?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling, by analogy with
+    2026-09-13-wilsonville-alley-readings and
+    2026-11-29-clackamas-unpaved-alley, as Troutdale: yes, whatever its
+    surface. Fairview's own definitions make an alley "a narrow street", so
+    an alley lot has two frontages as printed.
+  effect: >-
+    As 2026-12-07-troutdale-alley-access, for Fairview.
+  source: FLATS crossref-6 worker 2026-12-07 (FOLLOWUPS 105 round 6), coordinator call, not a Steph ruling
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/fairview.yaml
+    - Lot Analysis/quadfit/config/footprints.yaml

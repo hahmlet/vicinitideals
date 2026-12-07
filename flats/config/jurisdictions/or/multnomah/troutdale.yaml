@@ -979,6 +979,16 @@ readings:
       4,000 sf.
     fingerprint: 98b49cecae8f267c
 crossrefs:
+  "the jurisdiction's standards (unnamed)":
+    outcome: narrows_only
+    note: >-
+      The improved alley of 8.120.C.5.c.i is "an alley that meets the jurisdiction's standards for
+      width and pavement" (or/multnomah/troutdale/8/8.120.txt#L72). Troutdale prints no alley
+      standard and none is held, but it only narrows which alleys the sentence reaches: by
+      coordinator call (rulings.yaml 2026-12-07-troutdale-alley-access, by analogy with Steph's
+      Wilsonville and Clackamas alley rulings) every alley lot is sent to its alley whatever its
+      surface, so knowing the standard could only free some alley lots to use the street. Read
+      2026-12-07.
 
   # --- the conditional use chapter, which is not the pod''s path -----------
   "6.300":
@@ -1416,21 +1426,62 @@ defaults:
   # so unlike West Linn a pod here may shrink its opening to whatever the
   # lane needs.
   #
-  # NOT ENCODED: 8.120.C.5.b and .c, which decide how many approaches and
-  # where. Separated approaches "must meet the jurisdiction's driveway
-  # spacing standards applicable to local streets"; a lot with more than one
-  # frontage "must access the street with the lowest transportation
-  # classification", takes access from an improved alley if it abuts one, and
-  # on collectors or arterials meets a different standard again. Street
-  # classification, alley presence and frontage count are none of them
-  # measured for any parcel in this corpus -- the same three site facts that
-  # refused West Linn 48.025(B)(3)(a) and Gresham's alley branch.
+  # 8.120.C.5.b and .c decide how many approaches and where. Separated
+  # approaches "must meet the jurisdiction's driveway spacing standards
+  # applicable to local streets" (NOT ENCODED: the pod takes one approach);
+  # a lot with more than one frontage "must access the street with the
+  # lowest transportation classification" (`corner_access_street`, below),
+  # takes access from an improved alley if it abuts one
+  # (`parking_alley_access_required`, below, 2026-12-07), and on collectors
+  # or arterials meets a different standard again. (This note said until
+  # 2026-12-07 that alley presence was not measured; quadfit s4 measures
+  # `abuts_alley` since 2026-09-13.)
   driveway_approach_max_width_ft:
     value: 32
     cite: TDC 8.120.C.5.a, total width of all driveway approaches per frontage
     url: https://api.municode.com/PublicationPdfDownload/1813
     retrieved: '2026-08-29'
     quote: "or/multnomah/troutdale/8/8.120.txt#L1,L65-L66"
+  # ALLEY ACCESS (FOLLOWUPS 105 round 6, 2026-12-07). 8.120.C.5.c.i: "For
+  # lots or parcels abutting an improved alley (defined as an alley that
+  # meets the jurisdiction's standards for width and pavement), access must
+  # be taken from the alley" (8/8.120.txt#L70,L72-L73). It is the state
+  # model code's sentence, word for word what Wilsonville 4.113(.14)(D)(4)(c)(i)
+  # prints, and it sits under c., "lots or parcels with more than one
+  # frontage". Troutdale's Frontage is land "abutting a public or private
+  # street" and an Alley "a service roadway providing a secondary means of
+  # access" (1.020.definitions.txt#L111-L112,L423-L424), so read narrowly a
+  # lot with one street and an alley has one frontage and the sentence would
+  # not reach it. The "jurisdiction's standards for width and pavement" are
+  # not held (Troutdale prints no alley section; the crossref ruling on "the
+  # jurisdiction's standards (unnamed)" below) and no alley's paving is
+  # measured.
+  #
+  # COORDINATOR CALL by analogy (rulings.yaml
+  # 2026-12-07-troutdale-alley-access): Steph ruled the identical Wilsonville
+  # sentence "the strict way" on both questions -- the alley is the second
+  # frontage, and a lot on an unpaved alley is sent to the alley anyway
+  # (2026-09-13-wilsonville-alley-readings) -- and unincorporated Clackamas
+  # the same (2026-11-29-clackamas-unpaved-alley). So a Troutdale lot that
+  # abuts an alley takes its access from the alley. Read on a lot only under
+  # `abuts_alley`; the site plan's mirror is `alley_access_required` on the
+  # troutdale row of footprints.yaml.
+  #
+  # The townhouse path (8.130) carries no alley-only sentence: 8.130.C.4.c
+  # only EXEMPTS a townhouse project whose units all take exclusive access
+  # from a rear alley from the driveway rules of b. (8/8.130.txt#L92). So
+  # false on `unit_lots`.
+  parking_alley_access_required:
+    value: true
+    cite: TDC 8.120.C.5.c.i, for lots or parcels abutting an improved alley access must be taken from the alley
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-04'
+    quote: "or/multnomah/troutdale/8/8.120.txt#L1,L70,L72-L73"
+    variants:
+      - value: false
+        when: [unit_lots]
+        cite: TDC 8.130.C.4.c, townhouse driveways; states no alley-only access and only exempts projects whose units all take exclusive access from a rear alley
+        quote: "or/multnomah/troutdale/8/8.130.txt#L92"
   # WHERE THE PARKING MAY SIT. 8.120.C.4.b bans garages and off-street
   # parking between a building and a public street, then excepts a parking
   # area "separated from the street property line by a dwelling" or one whose

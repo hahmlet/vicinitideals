@@ -1086,6 +1086,12 @@ readings:
       and 75.020(6) optional cross-access drives.
     fingerprint: bf3f32ad3525c15b
 crossrefs:
+  "75.140":
+    outcome: misread
+    note: >-
+      An editor's note on the repealed former chapter: "Ord. No. 1451-25 ... repealed ch. 75, §§
+      75.010-75.140 and enacted a new ch. 75 as set out herein"
+      (or/clackamas/tualatin/75/75.020.txt#L10-L11). The new chapter 75 is held. Read 2026-12-07.
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
     outcome: read

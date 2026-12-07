@@ -271,8 +271,8 @@ or/clackamas/gladstone:
   # chapter lines ("Close / Print / Resize: / City of Gladstone, OR / ...").
   front: [17.06.definitions, 17.10.r-7.2, 17.12.r-5, 17.14.mr, 17.16.c-1, 17.18.c-2,
           17.20.c-3, 17.22.op, 17.24.li, 17.25.hcad, 17.26.os, 17.27.wq, 17.28.greenway,
-          17.29.flood, 17.48.parking, 17.50.circulation, 17.76.exceptions, 17.80.design-review,
-          2.48.historic-preservation]
+          17.29.flood, 17.42.general-provisions, 17.48.parking, 17.50.circulation,
+          17.76.exceptions, 17.80.design-review, 2.48.historic-preservation]
   # The water quality chapter prints its Table 1 notes one to a line and four
   # times over ("1 Vegetated corridors ... feature." / "2 Where the protected
   # ..."). Readable text joins a whole line that ran to the margin onto the
@@ -704,7 +704,7 @@ or/washington/_unincorporated:
   # table), which is not the start of 430-97.
   furniture: '^\d{3}-\d{1,2}\s+I or II'
   front: [cdc.302.r-5, cdc.303.r-6, cdc.304.r-9, cdc.305.r-15, cdc.306.r-24, cdc.307.r-25plus,
-          cdc.377.sid]
+          cdc.377.sid, cdc.405.open-space]
   # Left whole: 106 is the definitions chapter, one numbered entry per term
   # ("106-5 Accessory Building or Structure ."), so every term would be a
   # section of a line or two; 430-84 prints one heading over its subsections

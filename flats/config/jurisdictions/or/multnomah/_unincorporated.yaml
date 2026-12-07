@@ -2496,6 +2496,13 @@ definitions:
     # GREEN. No pocket zone carries a corner_lot variant.
 
 crossrefs:
+  "Table A":
+    outcome: misread
+    note: >-
+      Not a document to fetch: "Table A. Maximum Permitted Shade Point (In Feet)" is printed in the
+      same section, 39.4801(A), under the sentence that points at it
+      (or/multnomah/_unincorporated/39/39.4801.txt#L4-L7), and its rows are what setback_north_ft
+      already quotes (#L13,L24,L28-L31). Read 2026-12-07 (FOLLOWUPS 105 round 6).
   # --- mult-ch39-xref (2026-12-03): one layer below the six targets fetched that day ---
   # Every row here is cited only from the newly held 39.1160, 39.7000-39.7035 or Part 9 text,
   # and each stands beside no encoded value. Ruled from the citing sentence, which names the
