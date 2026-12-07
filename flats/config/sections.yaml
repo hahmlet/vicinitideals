@@ -351,9 +351,14 @@ or/clackamas/milwaukie:
   # lines; 12.16 opens on its prior-ordinance note.
   front: [12.16.access-management, 12.24.clear-vision, 19.100.introductory-provisions,
           19.200.definitions, 19.300.base-zones, 19.400.overlays, 19.500.supplementary,
-          19.600.parking, 16.32.tree-code, 18.flood-hazard, 19.700.public-facility-improvements]
+          19.600.parking, 16.32.tree-code, 18.flood-hazard]
   # 16.32, 18, 19.700 and 19.905 were stored after the last cut; cut 2026-12-06 (city-cuts).
   # The two PWS Chapter 5 extracts print no section numbers and stay whole.
+  lead:
+    # 19.700 opens on the chapter's own text (scope, the PWS, Title 12 and
+    # Chapters 13.28, 13.30 and 15.36, the most-restrictive rule) above
+    # "§ 19.701"; it is a section of its own, not a cover.
+    19.700.public-facility-improvements: "19.700"
 
 or/clackamas/happy-valley:
   # ecode360 print: "§ 16.22.010. Future urbanization zone." on its own line,

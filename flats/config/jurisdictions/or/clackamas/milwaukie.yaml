@@ -1339,15 +1339,15 @@ crossrefs:
   "13.28":
     outcome: procedure
     note: >-
-      Capital Improvements: 19.700 coordinates with it (19.700.public-facility-improvements.txt#L17)
+      Capital Improvements: 19.700 coordinates with it (19.700.txt#L23)
       and pays for oversizing the City Engineer asks through "a reimbursement district or a system
-      development charge (SDC) credit in accordance with Chapter 13.28" (#L1050). Money owed or
+      development charge (SDC) credit in accordance with Chapter 13.28" (19.709.4.txt#L4). Money owed or
       credited, no ground and no dimension.
   "13.30":
     outcome: procedure
     note: >-
-      Reimbursement Districts: coordination (19.700.public-facility-improvements.txt#L17) and a way to
-      be repaid for "off-site Public facility improvements fronting other properties" (#L1038). Money
+      Reimbursement Districts: coordination (19.700.txt#L23) and a way to
+      be repaid for "off-site Public facility improvements fronting other properties" (19.709.2.txt#L33). Money
       between owners, no ground on this lot.
   "13.32":
     outcome: fee_in_lieu
@@ -1360,7 +1360,7 @@ crossrefs:
   "15.36":
     outcome: procedure
     note: >-
-      "Chapter 15.36 Public Works Standards" (19.700.public-facility-improvements.txt#L17) is the
+      "Chapter 15.36 Public Works Standards" (19.700.txt#L23) is the
       chapter adopting the PWS; the PWS sections 19.700 sends a lot to are held and read
       (pws.5-transportation.txt, pws.5-transportation-curb-access.txt). Adoption, no figure of its own.
   "12.04":
