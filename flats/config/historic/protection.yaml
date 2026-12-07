@@ -87,12 +87,12 @@ lists:
       Commission, which must find that no prudent and feasible alternative exists, that
       the landmark is deteriorated beyond repair, or that the value to the community of
       the proposed use outweighs keeping it
-    cite: flats/provenance/docs/or/multnomah/troutdale/6.500.historic-landmarks.txt#L195-L204
+    cite: flats/provenance/docs/or/multnomah/troutdale/6/6.515.txt#L100-L106
     quote: "In order to approve a Demolition or Relocation of a Historic Landmark, the Historic Landmarks Commission shall make findings of fact"
     also:
-      - cite: flats/provenance/docs/or/multnomah/troutdale/6.500.historic-landmarks.txt#L195-L196
+      - cite: flats/provenance/docs/or/multnomah/troutdale/6/6.515.txt#L100-L101
         quote: "The Type III procedure, as described in Section 2.060 of this Code, shall apply to a Demolition or Relocation of a Historic Landmark application."
-      - cite: flats/provenance/docs/or/multnomah/troutdale/4.200-4.230.historic-landmark-protection.txt#L13-L15
+      - cite: flats/provenance/docs/or/multnomah/troutdale/4/4.220.txt#L3-L4
         quote: "The historic landmark protection standards of this Chapter apply to designated historic landmarks"
     not_buildings:
       # Table A's trees and cemeteries. Row 4, the Althaus House and its walnut
@@ -460,7 +460,7 @@ state:
     troutdale:
       own_list: true
       national_register: true
-      cite: flats/provenance/docs/or/multnomah/troutdale/6.500.historic-landmarks.txt#L15-L17
+      cite: flats/provenance/docs/or/multnomah/troutdale/6/6.510.txt#L3-L4
       quote: "historic resources listed on the National Register of Historic Places whether or not that resource is designated a historic landmark by the City"
     canby:
       # cov-clack-c (2026-12-05): the city's page of six sites is held as canby.csv.

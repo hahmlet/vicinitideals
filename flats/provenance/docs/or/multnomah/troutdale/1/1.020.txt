@@ -23,7 +23,7 @@ Accessory structures include detached garages, detached carports, storage sheds,
 
 Accessory Use. A non-residential use of a structure serving purposes incidental to the principal use.
 
-Accessway. Paved pathways which provide direct and continuous pedestrian and/or bicycle pas-sage through blocks.
+Accessway. Paved pathways which provide direct and continuous pedestrian and/or bicycle passage through blocks.
 Accessways are designed to provide continuous pedestrian/bicycle routes by connecting a public street to another street or residential area, neighborhood activity center, industrial or commercial center, transit facility, park, school, open space, or trail system.
 
 Adjacent. Adjacent means next to, adjoining, or separated by right of way; for example, an industrial district across the street or highway from a commercial district shall be considered as adjacent.

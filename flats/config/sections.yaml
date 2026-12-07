@@ -164,7 +164,11 @@ or/multnomah/troutdale:
   heading: '^(?P<n>\d{1,2}\.\d{3})\s{2,}(?:[A-Z]|\d+(?:st|nd|rd|th)\s)'
   furniture: '^\d{1,2}\.\d{3}\s+TROUTDALE DEVELOPMENT CODE'
   # Every chapter opens with its title in capitals ("ZONING DISTRICTS").
-  front: [1.020.definitions, 3.zoning-districts, 8.development-standards, 9.parking]
+  front: [1.020.definitions, 3.zoning-districts, 8.development-standards, 9.parking,
+          14.flood-management, 7.land-divisions, 4.200-4.230.historic-landmark-protection]
+  # 4.zoning-district-overlays stays whole: cutting it shows five footnotes the whole
+  # print hides (4.316 slope/VECO notes), which is a decision for the coordinator.
+  uncut: [4.zoning-district-overlays]
   # The footer "Supp. No. 13      TDC3-1" (or a bare "TDC3-6.1"), measured
   # 2026-10-24 on every page start of the 4 chapters.
   page_furniture: '^\s*(?:Supp\. No\. \d+\s+)?TDC\d+-\d+(?:\.\d+)?\s*$'

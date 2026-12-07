@@ -483,7 +483,7 @@ jurisdictions:
       yards:
         front: {into: "five (5) feet"}
         rear: {into: "five (5) feet"}
-      cite: "or/multnomah/troutdale/5.020.yard-exceptions.txt#L7-L8,L18-L19"
+      cite: "or/multnomah/troutdale/5/5.020.txt#L6-L7,L13"
       quote:
         - "Except for accessory structures, the following may project into required yards, as listed below:"
         - "Unroofed landings and stairs may project into required front and rear yard setbacks no more than five (5) feet."
