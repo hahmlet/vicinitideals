@@ -209,12 +209,15 @@ or/washington/sherwood:
   front: [sdc.16.04.districts, sdc.16.106.transportation, sdc.16.162.old-town,
           sdc.16.22.commercial, sdc.16.31.industrial, sdc.16.36.institutional-public,
           sdc.16.40.pud, sdc.16.50.accessory-structures, sdc.16.58.vision-clearance,
-          sdc.16.68.infill, sdc.16.94.parking, sdc.16.96.circulation]
+          sdc.16.68.infill, sdc.16.94.parking, sdc.16.96.circulation,
+          sdc.16.142.wetland-habitat, sdc.16.164.landmarks]
   # 16.12.030's heading is never printed over its text (its page opens on the
   # standards table), and the 16.14 extract ends before 16.14.040, which its
   # contents list names: where a section starts is a reading in one, and a
   # listed section is missing in the other.
-  uncut: [sdc.16.12.residential, sdc.16.14.residential-design]
+  # sdc.16.60.yards: the furniture rule above (16.60.nnn lines of the next chapter's contents list)
+  # also matches its own headings, so no section can be cut; it stays whole.
+  uncut: [sdc.16.12.residential, sdc.16.14.residential-design, sdc.16.60.yards]
   # The bare running header ("16.12.010") and the Municode footer in its
   # print and scan forms: "294Supp. No. 22", "Supp No 20 274", "267
   # (Sherwood Supp. No. 6, 4-07)", "(Sheiwood Supp. No 6, 4-07) 470-88",

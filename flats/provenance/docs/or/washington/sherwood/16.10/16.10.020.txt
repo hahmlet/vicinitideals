@@ -474,7 +474,7 @@ Warehouse: A structure or part of a structure used for storing and securing good
 Water Dependent: Means a structure for commerce or industry which cannot exist in any other location and is dependent on the water by reason of the intrinsic nature of its operations.
 Wetlands: Those land areas that are inundated or saturated by surface or ground water at a frequency and duration sufficient to support, and that under normal circumstances do support, a prevalence of vegetation typically adapted for life in saturated soil conditions.
 Wetlands generally include swamps, marshes, bogs and similar areas.
-Wetlands are generally identified in the City's 1992 Local W etland inventory, and the Metro 2004 Natural Resources Inventory, or in the absence of such identification, are based on the Federal Manual for Identifying and Delineating Jurisdictional Wetlands (1989).
+Wetlands are generally identified in the City's 1992 Local Wetland inventory, and the Metro 2004 Natural Resources Inventory, or in the absence of such identification, are based on the Federal Manual for Identifying and Delineating Jurisdictional Wetlands (1989).
 Wholesale Trade: The sale of goods and products to an intermediary generally for resale.
 Window area: The aggregate area of the glass within each window, including any interior grids, mullions, or transoms.
 Wireless Communication Facility: An unmanned facility for the transmission or reception of radio frequency (RF) signals usually consisting of an equipment shelter, cabinet or other enclosed structure containing electronic equipment, a support structure, antennas or other transmission and reception devices.

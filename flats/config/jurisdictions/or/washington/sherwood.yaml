@@ -115,7 +115,7 @@ readings:
     note: >-
       new-cards (2026-12-04): Sherwood 16.142.030 exceptions trade habitat protection for smaller
       lots and setbacks cut up to 30 percent (not below 5 ft); only loosens the zone standards the
-      screen already holds (or/washington/sherwood/sdc.16.142.wetland-habitat.txt#L177-L204).
+      screen already holds (or/washington/sherwood/16.142/16.142.030.txt#L1-L15).
     fingerprint: 6daf6c8d089d17a2
   "sdc.16.164.landmarks.txt#16.168.010":
     queue: chapter
@@ -123,7 +123,7 @@ readings:
     note: >-
       new-cards (2026-12-04): Sherwood 16.168.010 is the landmark alteration application; the 100
       ft figure is the owner mailing list radius, a notice procedure
-      (or/washington/sherwood/sdc.16.164.landmarks.txt#L153-L171).
+      (or/washington/sherwood/16.168/16.168.010.txt#L1-L14).
     fingerprint: b53eb3897ab59dd6
   "sdc.16.164.landmarks.txt#16.170.020":
     queue: chapter
@@ -131,7 +131,7 @@ readings:
     note: >-
       new-cards (2026-12-04): Sherwood 16.170.020 landmark incentives; the 50 percent caps a
       property tax rebate for historic alteration costs, money not placement
-      (or/washington/sherwood/sdc.16.164.landmarks.txt#L339-L361).
+      (or/washington/sherwood/16.170/16.170.020.txt#L1-L10).
     fingerprint: b01983ef5aaf6e9a
   "16.31.030.txt#16.31.030":
     queue: missed

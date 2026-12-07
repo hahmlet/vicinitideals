@@ -58,7 +58,7 @@ OCNC1RC GC
 N N N C
 • Public recreational facilities including parks, trails, playfields and sports and racquet courts on publicly owned property or under power line easements
 C N C C
-• Religious institutions, private fraternal organi-zations, lodges and secondary uses
+• Religious institutions, private fraternal organizations, lodges and secondary uses
 C N P P
 • Public and private schools providing education at the elementary school level or higher
 C C C C
