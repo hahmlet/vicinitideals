@@ -3307,7 +3307,7 @@ freeways:
     that provides ingress to or egress from property by means of vehicles or
     other means or that provides travel between places by means of vehicles",
     and it "includes ... Ways described as streets, highways, throughways or
-    alleys" (ORS 368.001(6), or/ors.368.001.txt L13-L15). The Vehicle Code's
+    alleys" (ORS 368.001(6), or/368/368.001.txt L13-L15). The Vehicle Code's
     "Highway" is "every public way, road, street, thoroughfare and place ...
     open, used or intended for use of the general public for vehicles"
     (ORS 801.305(1), or/ors.801.305.txt L1); ORS 801 defines no "street". A
@@ -3329,7 +3329,7 @@ freeways:
     The code was not read on freeways: no street/quote/says is declared, and a
     freeway line here is screened both ways and held, as on a silent layer.
   connectors_street: true
-  connectors_quote: "or/ors.368.001.txt#L13"
+  connectors_quote: "or/368/368.001.txt#L13"
   connectors_says: "means the entire right of way of any public or private way that provides ingress to or egress from property by means of vehicles or other means or that provides travel between places by means of vehicles"
 
 defaults:
