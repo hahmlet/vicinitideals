@@ -413,7 +413,7 @@ def test_more_than_one_frontage_takes_the_lowest_class_street(zone: str) -> None
     assert got(("unit_lots",)).value == "side"
     through = got(("unit_lots", "through_lot"))
     assert through.value == "lowest_class"
-    assert "7.land-divisions.txt#L199" in through.prov.quote
+    assert "7/7.050.txt#L27-L28" in through.prov.quote
 
 
 def test_established_building_lines_raise_the_averaging_flag() -> None:
@@ -426,4 +426,4 @@ def test_established_building_lines_raise_the_averaging_flag() -> None:
     for zone in ("LDR-1", "MDR", "MU-1"):
         got = rules.resolve(TROUTDALE, zone).values["front_yard_averaging"]
         assert got.value is True, zone
-        assert got.prov.quote == "or/multnomah/troutdale/5.020.yard-exceptions.txt#L2-L6"
+        assert got.prov.quote == "or/multnomah/troutdale/5/5.020.txt#L2-L5"
