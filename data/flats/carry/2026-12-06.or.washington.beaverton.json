@@ -1,0 +1,142 @@
+[
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "b4b7be81653a13b007c6a8471481a92336446e43e5c7622102cdb3035a0324da",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "6fff5d3ac3cc3c9d2ea6f44fee4521c85db08cfd5f0af14dab1ae8da4be8ddc5",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "4b3839868fabe2cd06c1f19b45bd786b6ec8c8f17d8fdc723b3930317b24ae37",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "03a649446f298c629216469e5c46cec3d7feef88d693e25e254d678310c806c4",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "MR"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "65a60127c82babe8f83517486470699cb1bb4dac88cfa39fe17cfd2389694988",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "3770229794a481b08d8c087ba2cd0557d70b3517245568918dbf140c0dd1cdcb",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMA"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "1eaac64f558412e6356717d3a2eaf300536016406866c42c8d1abd77dcaec4b9",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "724c7868895aa6b59ba3400cf3e595132ac5f98b3944da9955c2d7b1d7b7ef70",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMA"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "5e9c20c042f8aded316666d55bd4eed015fe0a8fec3e73eb2c94d027b7f04f8e",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "0a5f5ddcc4cb4cdd67db1c9a765fee3f463817ea749d6f8b37eb27869853a1cf",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMB"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "cab17acecc4f054dbe02397fbfa4a02fddf083aeda78595f9f469fc76cac07f4",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "66b31ef277d759b9edc31419482369fe69abe21209022335fa87d34ca58f7eac",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMB"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "763a23afa3002449c02e3df586340e5755d646bed124647242f29cc889d15f41",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "30ab9b71f5dadb6848cfb33585b4b2504c471d0308a3fc7e8fee329708315017",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMC"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "a348cac571f29c208efed1c8458d08d42a4ea51b62b0a68234053625cc9bfb15",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "ef16baed37daa6235f34b34591b8fa3fae27a3241db86f434cfd5f3ee216afb4",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "RMC"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "9e563b17b1dd8f25f396910bdcef29959d2ca57196310dd0df4e46fe585b7922",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "b2e108b721380dfb9f45433fed0931527edfdbe2947b089bdbc19c2dfa1477f7",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "CM-RM"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "a8d7d055603c7b6c1cf61338469d87f9c5eb870c5fafbb3a250a7674c5de5880",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "ccd7fa99c54fd2b383ceaa45682eac7285e8a444f744e9ccb258b4a0c04b5085",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "CM-RM"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "77589b1111da48c040954438079b1a0576149ffc186f8209a1cb6a058e1cc1e9",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "09afa4b0949806d5d92a0634d3057f1b57be6d829063fb7e43006e3b6c9a8809",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "CM-MR"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "7a33b2497acfd95c4bd4ae7cc5ca62e8e9601933e5231042f8c5a821c1c40e29",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "aaeda15b683959b0c262f5abf6a55e29b6262cdbe27faa44e22ac49b1cf483ed",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "CM-MR"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "4a0de514aef27055dc5fc20a813832913919a922670bb1774c73449b549d8bbf",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "6c60180dabc1c79184c689a1ebd09e692f49aa268a1f6f36427c160f8b384311",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "NS"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/washington/beaverton",
+  "new_fingerprint": "aa3fdf1e195870eb288ef00a65bbcf2c3edae5525cf4f97387c6e2960b59f2bd",
+  "new_quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+  "old_fingerprint": "27e8cea433e58a3375cac39a246301909aa134b771ce1b3754ff0cc21acdab16",
+  "old_quote": "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20",
+  "when_key": "",
+  "zone": "NS"
+ }
+]

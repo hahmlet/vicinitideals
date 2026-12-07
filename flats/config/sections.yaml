@@ -412,6 +412,8 @@ or/washington/beaverton:
   # except for the ..." (Chapter 70, a third printing).
   furniture: '^(?:40\.97\.|60\.20\.20\.\s+In Cooper|70\.20\.10\.\s+Building Design guidelines)'
   front: [bdc.10.general-provisions, bdc.70.downtown]
+  # The two EDM driveway extracts print no numbered section headings; they stay whole.
+  uncut: [edm.210.21.driveways, edm.sd.211.residential-driveway]
   # 20.10, 20.20, 60.30 and 70 were left whole until FOLLOWUPS 123: each holds
   # a value whose one citation names two of its sections, which stays on the
   # proof copy, and a proof-copy citation was joined to no footnote. The join

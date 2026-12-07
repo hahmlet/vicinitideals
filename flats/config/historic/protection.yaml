@@ -193,14 +193,14 @@ lists:
       but a landmark is what the City Council designates, and this list is the city's
       1984-86 historic resource inventory, ranked Important, Significant or Unrankable:
       nothing held shows which entries the Council designated
-    cite: flats/provenance/docs/or/washington/beaverton/bdc.40.35.historic-review.txt#L14-L15
+    cite: flats/provenance/docs/or/washington/beaverton/40.35/40.35.10.txt#L3
     quote: "The scope of Historic Review shall be limited to the exterior alteration, modification, demolition, and moving of a designated historic landmark"
-    demolition: flats/provenance/docs/or/washington/beaverton/bdc.40.35.historic-review.txt#L134-L135
+    demolition: flats/provenance/docs/or/washington/beaverton/40.35/40.35.15.txt#L89-L92
     demolition_quote: "The Type 3 procedure, as described in Section 50.45. of this Code, shall apply to an application for Demolition of a Landmark. The decision making authority is the Planning Commission."
     applies: flats/provenance/docs/or/washington/beaverton/bdc.90.definitions.txt#L1336-L1338
     applies_quote: "as shall be designated by the Beaverton City Council"
     also:
-      - cite: flats/provenance/docs/or/washington/beaverton/bdc.40.35.historic-review.txt#L143-L144
+      - cite: flats/provenance/docs/or/washington/beaverton/40.35/40.35.15.txt#L98
         quote: "The economic, social, environmental, and energy consequences of allowing the demolition outweigh the preservation of the historic landmark."
 
   milwaukie:
@@ -594,7 +594,7 @@ state:
         Beaverton's Planning Commission hears a designated landmark's demolition as a
         Type 3 case, but the city's list held is its inventory, and which entries the
         Council designated is not held
-      cite: flats/provenance/docs/or/washington/beaverton/bdc.40.35.historic-review.txt#L134-L135
+      cite: flats/provenance/docs/or/washington/beaverton/40.35/40.35.15.txt#L89-L92
       quote: "The decision making authority is the Planning Commission."
       also:
         - cite: flats/provenance/docs/or/washington/beaverton/70.15/70.15.10.txt#L224

@@ -138,7 +138,7 @@ readings:
       series be used or divided if each comes within 10% of area and width; a merger/division
       relief, and the adjoining-ownership condition is already held as lot_of_record_condition
       (beaverton.yaml#L1043-L1051;
-      or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L9-L17).
+      or/washington/beaverton/30/30.15.txt#L8-L10).
     fingerprint: a8bc4841a3815a1c
   "bdc.60.60.trees-and-vegetation.txt#60.60":
     queue: chapter
@@ -146,7 +146,7 @@ readings:
     note: >-
       new-cards (2026-12-04): The four lines are the fictional "SITE SAMPLE" mitigation table
       illustrating 60.60 DBH arithmetic, not a standard
-      (bdc.60.60.trees-and-vegetation.txt#L211-L222); the real 75% grove limit is held as
+      (60.60.25.txt#L69-L80); the real 75% grove limit is held as
       beaverton_significant_grove under ruling 2026-11-01-trees-ignored-entered-per-lot
       (beaverton.yaml#L5716-L5746).
     fingerprint: c930712f6dff7f1a
@@ -480,22 +480,22 @@ readings:
       use map (grep "70.15.25|use map" in flats/config: none); only the different design map
       Figure 70.20.10.6.2 is traced.
     fingerprint: bcaf297de75b99ab
-  "bdc.40.90.tree-plan.txt#40.90.10":
+  "40.90.10.txt#40.90.10":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-hbt (2026-12-04): BDC 40.90.10 lists actions that need no Tree Plan; the carded
       lines are sidewalk pruning clearance and trail specs inside groves and SNRAs, exemptions
       that set no standard for the building
-      (or/washington/beaverton/bdc.40.90.tree-plan.txt#L19,L34,L52-L57).
-    fingerprint: 5f6dda0b70eb5303
+      (or/washington/beaverton/40.90/40.90.10.txt#L3-L4,L17,L35-L40).
+    fingerprint: c647dbe70669eb27
   "bdc.60.37.resource-overlay.txt#60.37.15":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-hbt (2026-12-04): Table 60.37.15.1 mapping protocol that draws the Resource Overlay
       boundary; the overlay is Cooper Mountain only and recorded unencoded because its layer
-      touches no green (beaverton.yaml#L569-L580; bdc.60.37.resource-overlay.txt#L92-L113).
+      touches no green (beaverton.yaml#L569-L580; 60.37.15.txt#L24-L40).
     fingerprint: 87ea1788c7c2324f
   "bdc.60.37.resource-overlay.txt#60.37.15.1":
     queue: chapter
@@ -503,7 +503,7 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): Detailed Boundary Correction report contents (contour map
       intervals) for a Type 3 map amendment; a procedure, not a site standard
-      (bdc.60.37.resource-overlay.txt#L205-L215).
+      (60.37.15.txt#L94-L99).
     fingerprint: 3cc3bb62eade7b27
   "bdc.60.37.resource-overlay.txt#60.37.25":
     queue: chapter
@@ -511,7 +511,7 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): Exemptions from the Resource Overlay; the card line exempts small
       restoration work, a loosening that never fails the pod
-      (bdc.60.37.resource-overlay.txt#L252-L279).
+      (60.37.25.txt#L1-L19).
     fingerprint: 30106658b877afa6
   "bdc.60.37.resource-overlay.txt#60.37.30":
     queue: chapter
@@ -527,7 +527,7 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): Exemption list item L lets pruning within 10 ft of buildings
       proceed; a loosening, not a standard on the building
-      (bdc.60.37.resource-overlay.txt#L255,L293).
+      (60.37.25.txt#L4-L5,L26).
     fingerprint: f7c7f7f8ee1e284f
   "bdc.60.37.resource-overlay.txt#60.61":
     queue: chapter
@@ -535,7 +535,7 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): 60.37.40.2 disturbance cap for commercial and multi-dwellings of
       seven or more; the pod falls under 40.1 middle housing instead
-      (bdc.60.37.resource-overlay.txt#L390-L393,L408-L413).
+      (60.37.40.txt#L4-L6,L17-L19).
     fingerprint: c4734a59bbd7897c
   "bdc.60.60.trees-and-vegetation.txt#60.60.25":
     queue: chapter
@@ -544,7 +544,7 @@ readings:
       oldcards-hbt (2026-12-04): BDC 60.60.25 mitigation for removing trees in Significant Groves
       and SNRAs: planting spacing, mitigation tree sizes and a fictional worked example; any
       shortfall may be paid as an in-lieu fee, so nothing sets a placement standard
-      (or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L120-L123,L190-L193,L208-L209).
+      (or/washington/beaverton/60.60/60.60.25.txt#L3-L5,L48-L51,L66-L67).
     fingerprint: 524179b1a082124e
   "edm.210.21.driveways.txt#210.21":
     queue: chapter
@@ -963,7 +963,7 @@ code:
 # end to end with their cross-references. What each does to the pod on an
 # existing lot, and why none of it moves a lot:
 #   60.10 Floodplain. Development in the floodway is prohibited except as
-#   listed (bdc.60.10.floodplain.txt#L82-L96): carved by `fema_floodway`. In
+#   listed (60.10.15.txt#L1-L15): carved by `fema_floodway`. In
 #   the floodway fringe a detached or duplex dwelling is prohibited on a lot
 #   under five acres, and "All other residential uses ... are allowed only as
 #   Conditional Uses" (#L114-L130), a Type 3 review with judgement findings:
@@ -971,9 +971,9 @@ code:
 #   2026-10-06-fema-fringe-stays-yellow). The city floodplain layers touch
 #   no green (overlay inventory, run 128).
 #   60.37 Resource Overlay. Cooper Mountain only, Figure 60.37.10.1
-#   (bdc.60.37.resource-overlay.txt#L27-L31). Structures inside the overlay
-#   are prohibited unless exempt or approved (#L240-L247); anything more than
-#   25 ft from it is exempt (#L260-L261). Middle housing on an existing lot
+#   (60.37.10.txt#L1-L5). Structures inside the overlay
+#   are prohibited unless exempt or approved (60.37/60.37.20.txt#L4-L9); anything more than
+#   25 ft from it is exempt (60.37/60.37.25.txt#L8-L9). Middle housing on an existing lot
 #   may encroach only by the deficit below 6,000 sq ft of contiguous land
 #   outside it, with at most 4,000 sq ft of permanent disturbance and
 #   mitigation (#L390-L407); the Resource Overlay - Development application
@@ -1541,10 +1541,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1677,10 +1677,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 17
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1877,10 +1877,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 10
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -2086,10 +2086,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 7
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -2321,10 +2321,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 10
       cite: "Beaverton BDC Table 20.22.15, E. Minimum Residential Density"
@@ -2539,10 +2539,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.22.15, E. Minimum Residential Density"
@@ -3046,10 +3046,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.10.15, A. Minimum Density"
@@ -6533,7 +6533,7 @@ drawn_areas:
       Grove (a)", "(b)", "(c)"), queried in EPSG:2913 on 2026-11-18 and saved
       unchanged but for 0.01 ft precision: 212 polygons, about 778 acres,
       each with its grove code.
-    quote: "or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L54-L62"
+    quote: "or/washington/beaverton/60.60/60.60.15.txt#L12-L18"
     cite: BDC 60.60.15.2.C; 40.90.15.2.A.2-3 and C.4; 40.90.15.3.A.1-2; Chapter 90, Significant Grove
     note: >-
       A Significant Grove is a grove "mapped on the City's Inventory of
@@ -6543,7 +6543,7 @@ drawn_areas:
       grove a project keeps 25 percent of the surveyed trees' DBH (15 percent
       in a Multiple Use zone) or goes to a Tree Plan Three public hearing
       (60.60.15.2.C.1, L54-L62); removing up to 75 (85) percent is Tree Plan
-      Two before the Director (bdc.40.90.tree-plan.txt#L116-L131), approved
+      Two before the Director (40.90.15.txt#L45-L58), approved
       where removal "is necessary to accommodate physical development where
       no reasonable alternative exists" (L143-L144), and more is Tree Plan
       Three, Type 3 (L181-L192). Those are judgement criteria and the
