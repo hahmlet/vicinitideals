@@ -853,13 +853,13 @@ zones:
       # homes the lot holds, and the code does not say the lift reaches that. Held
       # at YELLOW (MEASURE-LOT-OF-RECORD), not GREEN.
       value: lot_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     lot_of_record_floor_sqft:
       value: 5000
       quote: "or/clackamas/estacada/16.32/16.32.040.txt#L7"
     lot_of_record_condition:
       value: per_dwelling_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.32.040, the C-2 standards print no minimum lot width
@@ -944,13 +944,13 @@ zones:
       # homes the lot holds, and the code does not say the lift reaches that. Held
       # at YELLOW (MEASURE-LOT-OF-RECORD), not GREEN.
       value: lot_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     lot_of_record_floor_sqft:
       value: 4000
       quote: "or/clackamas/estacada/16.37/16.37.060.txt#L7"
     lot_of_record_condition:
       value: per_dwelling_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     min_density_du_per_acre:
       # EMC 16.60.070 binds "residential subdivisions" (four or more lots,
       # 16.08) and new multi-family (five or more units on one lot). The
@@ -1068,10 +1068,10 @@ zones:
       # at YELLOW (MEASURE-LOT-OF-RECORD), not GREEN.
       # 16.24.040 prints no single-family minimum, so no floor can be read.
       value: lot_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     lot_of_record_condition:
       value: per_dwelling_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.24.040, the R-3 standards print no minimum lot width
@@ -1190,13 +1190,13 @@ zones:
       # house, duplex or commonwall dwelling. Held at YELLOW
       # (MEASURE-LOT-OF-RECORD), not GREEN.
       value: lot_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     lot_of_record_floor_sqft:
       value: 5000
       quote: "or/clackamas/estacada/16.20/16.20.040.txt#L9"
     lot_of_record_condition:
       value: per_dwelling_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.20.040, the R-2 standards print no minimum lot width (only a flag lot's 25 ft frontage, flats/config/flag_lot.yaml)
@@ -1298,13 +1298,13 @@ zones:
       # homes the lot holds, and the code does not say the lift reaches that. Held
       # at YELLOW (MEASURE-LOT-OF-RECORD), not GREEN.
       value: lot_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     lot_of_record_floor_sqft:
       value: 5000
       quote: "or/clackamas/estacada/16.25/16.25.050.txt#L7"
     lot_of_record_condition:
       value: per_dwelling_area
-      quote: "or/clackamas/estacada/emc.16.84.040.txt#L3,L5"
+      quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.25.050, the NCR standards print no minimum lot width

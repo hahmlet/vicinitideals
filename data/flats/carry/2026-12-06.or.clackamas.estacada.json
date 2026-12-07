@@ -1,0 +1,102 @@
+[
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "33738db915ea495020fad6a05f70a256a9e86963c979799cd5e1db257bd1a48f",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "e1dae50fde5dcbab84cf28ebe74152167d2fa6f31b18d6a7cf4fade8e9e12c45",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "C-2"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "bada5eccbbc48229f002e03ac1d7fcc880cdd254f620cff9c7e657092b8699d7",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "5137c639ecf9220ca4825005df965f7bfe56ff2a68d360512c0d3c0afb7feb83",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "C-2"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "3035a736a2b594f071beead7915d006a341d4ef54bd93928da86b60804e169ce",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "299edfae8fe8c3502360816385bc13aacb8df26e298669784b37d7e522b676b0",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "CMU"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "86a7daf6c522f6321f2be9bff49f0590f8336027359d908c5164fe5680bd4806",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "3c35edd687eef366e6fb6519f89415a5411ecb7b69d0590a2e8448b67f7c8054",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "CMU"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "3b564e581154821b02d40cad0d5c8e989d8d51a8cfdb2155a4831ef33db0e0c5",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "9dc293f2542d2ef9f81273e4372e722f604d98ffb45412a3a386932f3c4b0ee8",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "R-3"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "68295af45c49aec9d9109af7579ce287aa42115e1a939a5d46c9034a5d3ac729",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "39b3179b90a7e8d50d11985f45e86aedd639035e2888915b36ab4c584fc732c9",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "R-3"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "31c8d581ae9b95a155e8e3623460bb3467df2a01069b3c62286171f2a314b4b7",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "5872da92a2d1fb93aac551fc9db961e51b76d504a6656ecbd0addecc257bd02d",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "R-2"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "7aa5992cfaf40321ed755707f331acce7f21bdfe0b74d8b7efb6b07f2c9b92ca",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "d292efae57c66082b77ce2f7a772dd9428084bed7cc1470ccc130468c42624db",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "R-2"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "8b72f1ddc1e4be3f7f838b02cc77aeb663aba4f9febb8a015ce62f0022b4cc47",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "8f7ba6d50792892c451536f8ab41d36c74cdffc56a60bd91ff795b5eee85d39f",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "NCR"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/estacada",
+  "new_fingerprint": "6ccb7493fea29258ed4638ec1cdde035ec1420c67e38d1b3ca1131a24a589fdd",
+  "new_quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
+  "old_fingerprint": "61bb60d2a44cd336d209d7b232ae6d37a1fb13dd0e974816aa93d5747a41f8e8",
+  "old_quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+  "when_key": "",
+  "zone": "NCR"
+ }
+]
