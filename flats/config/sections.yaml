@@ -321,7 +321,7 @@ or/washington/cornelius:
   # ecode360 print: "§ 18.20.030. Permitted uses." on its own line, printed
   # once. The repealed chapters (18.40, 18.50, 18.80, 18.85) print no section
   # heading and stay whole.
-  heading: '^§ (?P<n>1[678]\.\d+\.\d+)\.\s+["A-Z(]'
+  heading: '^(?:§ |(?=18\.110\.\d{3} ))(?P<n>1[678]\.\d+\.\d+)(?:\.|(?<=^18\.110\.\d{3}))\s+["A-Z(]'
   # Each print opens with the viewer's buttons and the title, division and
   # chapter lines; the flood chapter opens on its prior-legislation note.
   front: [cmc.16.annexation, cmc.17.subdivisions, cmc.18.05.general, cmc.18.10.procedure,
@@ -330,7 +330,10 @@ or/washington/cornelius:
           cmc.18.160.solar-balance-point, cmc.18.165.solar-access-permit,
           cmc.18.195.definitions, cmc.18.20.r-7, cmc.18.25.r-10, cmc.18.30.mhp,
           cmc.18.35.a-2, cmc.18.45.c-2, cmc.18.54.li, cmc.18.55.m-1, cmc.18.60.cmu,
-          cmc.18.65.cc, cmc.18.70.cr, cmc.18.75.gmu, cmc.18.90.fp, cmc.18.95.nro]
+          cmc.18.65.cc, cmc.18.70.cr, cmc.18.75.gmu, cmc.18.90.fp, cmc.18.95.nro, cmc.18.110.pud]
+  # ord.2026-06.18.75 (amending ordinance) prints its section numbers garbled ("18.75.045 65",
+  # "18.75.0550"), pws.2 and tsp.2020 are not coded text: they stay whole.
+  uncut: [ord.2026-06.18.75, pws.2.streets, tsp.2020.functional-class]
   # "Chapter 16.20. SHELTER SITING" at the foot of 16.10's last section, and
   # each print's own chapter line above its first. Measured 2026-10-24: one
   # past a print's first section.

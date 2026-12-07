@@ -131,14 +131,13 @@ or/washington/beaverton/bdc.90.definitions.txt: whole
 or/washington/beaverton/edm.210.21.driveways.txt: whole
 or/washington/beaverton/edm.sd.211.residential-driveway.txt: whole
 or/washington/beaverton/wc.beaverton-upaa.txt: whole
-or/washington/cornelius/cmc.18.110.pud.txt: backlog-242
 or/washington/cornelius/cmc.18.40.c-1.txt: whole
 or/washington/cornelius/cmc.18.50.ce.txt: whole
 or/washington/cornelius/cmc.18.80.msc.txt: whole
 or/washington/cornelius/cmc.18.85.msdo.txt: whole
-or/washington/cornelius/ord.2026-06.18.75.txt: backlog-242
-or/washington/cornelius/pws.2.streets.txt: backlog-242
-or/washington/cornelius/tsp.2020.functional-class.txt: backlog-242
+or/washington/cornelius/ord.2026-06.18.75.txt: whole
+or/washington/cornelius/pws.2.streets.txt: whole
+or/washington/cornelius/tsp.2020.functional-class.txt: whole
 or/washington/durham/ddc.1.purpose.txt: whole
 or/washington/hillsboro/dcs.230.6.driveways.txt: whole
 or/washington/king-city/kcc.16.212.neighborhood-circulation.txt: whole

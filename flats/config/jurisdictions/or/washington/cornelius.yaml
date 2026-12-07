@@ -679,7 +679,7 @@ crossrefs:
   #     as cmc.18.110.pud (2026-11-29) for the one place it decides a lot:
   #     inside the Natural Resources Overlay new development is only a PUD
   #     conditional use (18.95.040 (F)), and a PUD "shall not be less than one
-  #     acre in area" (18.110.020 (B), cmc.18.110.pud.txt L31) -- read into
+  #     acre in area" (18.110.020 (B), 18.110.020.txt L8) -- read into
   #     drawn_areas natural_resources_overlay.
   "18.135.020":
     outcome: other_path
@@ -2514,7 +2514,7 @@ drawn_areas:
       property" is prohibited except as 18.95.040 allows (18.95.050 (A)),
       and 18.95.040 (F) allows it only as a planned unit development
       conditional use, which takes one acre (18.110.020 (B),
-      cmc.18.110.pud.txt L31); its setbacks come from Table A of the 2003
+      18.110.020.txt L8); its setbacks come from Table A of the 2003
       natural resource protection plan (18.95.010 (E)), which is not in the
       2002 inventory (Appendix L, read in full and its image pages read by
       OCR) and was not found published, so it is unread. This area answers
