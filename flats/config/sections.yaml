@@ -79,10 +79,13 @@ or/washington/durham:
   # third number; a reference wrapped to the margin ("3.1 in the form of",
   # "5.2 of this Chapter", "105.245 (Sale") has one space and no capital.
   heading: '^(?P<n>\d{1,2}\.\d{1,2})\s{2,}[A-Z]'
+  # Chapter 1 prints its headings indented with a stop ("    1.1.   Purpose."), not at the
+  # margin like the others, so it is not cut: it stays whole.
+  uncut: [ddc.1.purpose]
   # Every chapter opens with its title in capitals ("ZONING DISTRICTS").
   front: [ddc.2.zoning-districts, ddc.3.site-design, ddc.4.applications, ddc.5.trees,
           ddc.7.supplemental, ddc.8.land-divisions, ddc.9.procedures, ddc.10.adjustments,
-          ddc.12.definitions]
+          ddc.12.definitions, ddc.6.signs, ddc.11.enforcement]
   # The footer "12 | P a g e" and the header "DURHAM DEVELOPMENT CODE Rev.
   # 11.13.2025", measured 2026-10-24 on every page start of the 9 chapters.
   page_furniture: '^\s*(?:\d+ \| P a g e|DURHAM DEVELOPMENT CODE Rev\. \d+\.\d+\.\d+)\s*$'
