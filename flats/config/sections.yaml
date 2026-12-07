@@ -116,11 +116,15 @@ or/washington/king-city:
   front: [kcc.16.102.nmu, kcc.16.104-16.112.commercial-civic, kcc.16.114.kingston-terrace,
           kcc.16.132.parking, kcc.16.136.circulation, kcc.16.144.vision-clearance,
           kcc.16.146.density, kcc.16.80.general, kcc.16.82.unlisted,
-          kcc.16.84.single-use-residential, kcc.16.88-16.100.residential-zones]
+          kcc.16.84.single-use-residential, kcc.16.88-16.100.residential-zones,
+          kcc.16.120.manufactured-homes, kcc.16.124.landscaping, kcc.16.128.tree-removal,
+          kcc.16.140.floodplain-drainage]
+  # kcc.16.212 prints its two columns out of order (16.212.020 before 16.212.010);
+  # which text belongs to which section there is a reading, so it stays whole.
   # 16.24.040 "Solar access figures" is in the contents list but its heading
   # is never printed over its text -- only scanned figure pages under a bare
   # running number follow 16.24.030 -- so where it starts is a reading.
-  uncut: [kcc.16.24.definitions]
+  uncut: [kcc.16.24.definitions, kcc.16.212.neighborhood-circulation]
   # The bare running header ("16.114.010") and the Municode footer
   # ("174.78(King City Supp. No. 14, 12-23)", "174-19 (King City Supp.
   # No.2, 3-04)", "174-20").

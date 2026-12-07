@@ -120,7 +120,7 @@ readings:
       (held): 25% slope avoidance, stricter in slope.yaml 15% RED (ruling
       2026-10-04-slope-grade-bands). L241, L250: mitigation and adjustment. New word-number lines
       L85, L87, L149, L150, L151 as triaged in missed_reading_2026_11_30.
-    fingerprint: 8ada1aa13ae14841
+    fingerprint: b3b548f89f5af230
   "16.114.110.txt#16.114.110":
     queue: nofield
     outcome: other_stage
@@ -241,7 +241,7 @@ readings:
       reads F as not reaching the stalls of a fourplex (L482-L484). New word-number lines L220,
       L222 as triaged in missed_reading_2026_11_30.
     fingerprint: 525a77d55d5700c9
-  "kcc.16.124.landscaping.txt#16.124.120":
+  "16.124.120.txt#16.124.120":
     queue: nofield
     outcome: other_building
     note: >-
@@ -250,7 +250,7 @@ readings:
       16.124.140 A, for parking in the limited commercial zone at one tree per ten stalls, which
       the 4-6 stalls of the pod never reach. New word-number lines L287, L292 as triaged in
       missed_reading_2026_11_30.
-    fingerprint: 2ffc44f92f87f364
+    fingerprint: 5bbad78e523b0fb2
   "kcc.16.124.landscaping.txt#16.124.140":
     queue: nofield
     outcome: design
@@ -331,7 +331,7 @@ readings:
       (floodplain, slopes over 20 percent, etc.) onto buildable ground; a density credit, not a
       limit on where the pod sits (or/washington/king-city/16.146/16.146.040.txt#L2,L6,L19).
     fingerprint: ea4837e6ff86d955
-  "kcc.16.124.landscaping.txt#16.124.050":
+  "16.124.050.txt#16.124.050":
     queue: nofield
     outcome: design
     note: >-
@@ -339,7 +339,7 @@ readings:
       from lights, curbs and driveways) are planting specifications in the right-of-way strip; the
       pod can meet them and they take no lot ground
       (or/washington/king-city/kcc.16.124.landscaping.txt#L117-L136).
-    fingerprint: 8fd98bad2e8b98fe
+    fingerprint: 987486f8d77f2149
   "kcc.16.124.landscaping.txt#16.124.060":
     queue: nofield
     outcome: design
@@ -929,22 +929,22 @@ defaults:
     cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
-    quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
     variants:
       - value: 5
         when: [abuts_lower_density_zone]
         cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
       - value: 10
         when: [abuts_commercial_zone]
         cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
       # Both: one strip off every line, the larger (one variant naming both,
       # so the two rows are not an equal tie).
       - value: 10
         when: [abuts_lower_density_zone, abuts_commercial_zone]
         cite: King City KCMC 16.124.110 C.2 and C.3, five feet beside a single-family zone and ten beside a commercial zone; the ten held off every non-street line
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: King City KCMC 16.24, a setback runs from the wall or foundation of a building; no chapter bars parking from an interior side yard
@@ -1143,7 +1143,7 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C buffers a commercial or multi-family property abutting a lesser zone; 16.84.010, Multi-dwelling N in R-9
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L208"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L35"
       via: "or/washington/king-city/16.84/16.84.010.txt#L4,L14"
     min_lot_sqft:
       value: 1500
@@ -2211,39 +2211,39 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
         - value: 5
           when: [abuts_lower_density_zone]
           cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
         - value: 10
           when: [abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
         # Two or three facts true: one variant naming each set, so no two
         # rows are an equal tie (Value.under refuses ties as ambiguous). A
         # single-family neighbour is residential too, so C.1's ten governs.
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
         - value: 10
           when: [abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -2376,39 +2376,39 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
         - value: 5
           when: [abuts_lower_density_zone]
           cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
         - value: 10
           when: [abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
         # Two or three facts true: one variant naming each set, so no two
         # rows are an equal tie (Value.under refuses ties as ambiguous). A
         # single-family neighbour is residential too, so C.1's ten governs.
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
         - value: 10
           when: [abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling

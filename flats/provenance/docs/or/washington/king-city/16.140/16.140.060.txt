@@ -1,0 +1,57 @@
+16.140.060 Development standards for floodplain and drainage hazard area applications.
+The applicant for a proposed floodplain or drainage hazard area development shall demonstrate compliance with the following applicable standards of this chapter.
+A. Subdivision Proposals.
+1. All subdivision proposals shall be consistent with the need to minimize flood damage;
+2. All subdivision proposals shall have public utilities and facilities such as sewer, gas, electrical, and water systems located and constructed to minimize or eliminate flood damage;
+3. All subdivision proposals shall have adequate drainage provided to reduce exposure to flood damage; and
+4. Where base flood elevation data has not been provided or is not available from another authoritative source, it shall be generated for subdivision proposals and other proposed developments which contain at least fifty lots or five acres
+(whichever is less).
+B. Development proposed to encroach into a regulatory floodway adopted and designated pursuant to FEMA regulations shall demonstrate through hydrologic and hydraulic analysis, performed in accordance with standard engineering practice by a registered civil engineer, that the cumulative effect of the proposal, when combined with all other existing and anticipated development within the basin based upon full development of the basin as envisioned in the relevant comprehensive plans for the city and Washington
+County, will not result in any increase in flood levels during the occurrence of the base (regional) flood discharge.
+Notwithstanding this provision, development that would result in such an increase may be approved if the city, at the sole expense of the applicant, first obtains FEMA approval in accordance with 44 CFR Ch. 1, Part 65 (October
+1, 1990 edition, or its successor).
+No increase to the floodplain elevation shall be permitted unless the area in which the rise will occur contains no structures and the owner of such property signs a written acceptance of any increase in the floodplain elevation.
+These properties are not required to be part of the application for the proposed development.
+C. Until a regulatory floodway is designated, no new construction, substantial improvements or other development (including fill) shall be permitted within Zones A1-30 and AE on the FIRM, unless it is demonstrated that the cumulative effect of the proposed development when combined with all other existing and anticipated development, will not increase the water surface elevation of the base flood more than one foot at any point.
+D. Development proposed on a drainage hazard area site shall demonstrate through hydrologic and hydraulic analysis, performed in accordance with standard engineering practice by a registered civil engineer, that the cumulative effect of the proposal, when combined with all other existing and anticipated development within the basin based upon full development of the basin as envisioned in the relevant comprehensive plans for the city and Washington County, will not result in any increase to the drainage hazard area elevation at any point in the vicinity .
+Notwithstanding this provision, an increase may be approved if the area in which the rise will occur contains no structures and the owner of such property signs a written acceptance of any increase in the drainage hazard area elevation.
+E. Encroachments into a floodway shall be designed so as to minimize the risk that the encroachment will catch substantial debris or otherwise significantly impede floodwater flows.
+Designs may include, but are not limited to, adequate sizing of openings, secured breakaway bridges, diverters or spacing of supports.
+F . The proposal will not increase the existing velocity of flood flows so as to exceed the erosive velocity limits of soils in the flood area.
+Energy dissipation devices or other measures to control the mean velocity so as not to cause erosion of the flood area may be used to meet this standard.
+"Open Channel Hydraulics" by V .T .
+Chow,
+McGraw-Hill Book Company, Inc., 1988, is pre-
+16.140.060
+174.113 (King City Supp. No. 8, 8-20)
+
+sumed to be the best available reference for maximum permissible velocity .
+"Hydraulic Engineering Circular No. 14," Hydraulic Design of Energy
+Dissipaters for Culverts and Channels, published by the Federal Highway Administration, September 1983, is presumed to be the best available reference for the design of energy dissipators.
+G. All cut and fill shall be structurally sound and designed to minimize erosion.
+All fill below the flood surface elevation shall be accompanied by an equal amount of cut or storage within the boundary of the development site unless:
+1. The proposed cut and fill is found to be in compliance with the King City storm drainage master plan and/or Clean Water Services requirements; or
+2. Off-site excavation will be utilized to balance a fill, provided:
+a. The off-site excavation area will be part of the application for the development proposing to place the fill,
+b. The off-site excavation area will be located in the same drainage basin as the proposed fill area,
+c. The off-site excavation area will be located within points of constriction on the drainage system, if any, and as close to the fill site as practicable.
+The applicant's registered civil engineer shall conduct a storage routing analysis to determine the location of the fill,
+d. The off-site excavation area will be constructed as part of the development placing the fill,
+e. Any use or future development of the excavated area shall comply with the standards of this chapter and Clean Water Services requirements,
+f. Ownership of the excavated area shall be by one of the following mechanisms:
+i. Dedication of the area to an appropriate public agency when a public agency is willing to accept the dedication,
+ii. Ownership of the area by the applicant of the proposed development,
+iii. Dedication of the development rights of the area to an appropriate public agency with ownership remaining with the property owner.
+Maintenance of the area shall be the responsibility of the applicant or property owner, and
+iv. Deed or easement-restricted private ownership which prevents any use or future development of the area as specified by subsection (F)(2)(e) of this section.
+Maintenance of the area as condi-tioned by the city shall be the responsibility of the applicant or property owner.
+H. There is adequate storm drainage behind a dike such as a lift pump or flap gate to drain the floodplain or drainage hazard area behind the dike.
+I. That the environmental impact of the disturbance or alteration of riparian wildlife and vegetation has been minimized to the extent practicable as required by Clean Water Services.
+Enhancement of riparian habitats through planting or other such improvements may be required to mitigate adverse effects.
+Significant features such as natural ponds, large trees, and endangered vegetation within the flood or drainage hazard area shall be protected when practicable.
+J . Drainage systems shall be designed and constructed according to the standards of Clean
+Water Services (CWS).
+K. Proposed partitions and subdivisions shall minimize flooding by complying with the applicable standards of the Clean Water Services construction standards.
+L. Public utilities and facilities in proposed partitions and subdivisions shall be located and constructed in a manner that will minimize flood damage.
+(Ord. No. O-2016-03, § 1(Exh. A), 9-21-2016; Ord.
+No. O-2018-05, § 1(Exh. A), 10-17-2018)
