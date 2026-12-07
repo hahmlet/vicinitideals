@@ -1074,7 +1074,7 @@ readings:
     outcome: other_stage
     note: >-
       oldcards-clack (2026-12-04): TDC 75.030 Table 75-1 access spacing reaches every new private
-      driveway (75.access-management.txt#L134-L136); all three rows are held in
+      driveway (75.030.txt#L6-L7); all three rows are held in
       flats/config/driveway_spacing.yaml frontage, which the reading ledger does not read.
     fingerprint: 6097e283fb403f08
   "75.access-management.txt#75.140":
@@ -1702,7 +1702,7 @@ defaults:
     cite: TDC 75.020(1), lots that front on more than one street must locate motor vehicle access on the street with the lower functional classification; 36.400(1)(b), vehicular access on double frontage lots oriented towards the lowest classification street
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-11-09'
-    quote: "or/clackamas/tualatin/75.access-management.txt#L12-L15"
+    quote: "or/clackamas/tualatin/75/75.020.txt#L3-L5"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
   # lets the site plan know whether it may try each street as the front: only
   # `shortest` takes the choice away; `owner`, `entrance` and `both` leave it
@@ -1907,10 +1907,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # Table 40.220, MINIMUM LOT WIDTH, the quadplex row. The relief printed
       # under it -- "May be reduced to 30 feet if on a cul-de-sac" -- is
@@ -2083,10 +2083,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # Table 41.220, MINIMUM AVERAGE LOT WIDTH, "Duplex, Triplex, Quadplex,
       # and Cottage Clusters". RL holds the same row from Table 40.220 and this
@@ -2236,10 +2236,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     # Table 58-7 sends only the townhouse LOT SIZE to RH. The width stays
     # Table 50-2's, which no townhouse lot meets: the townhouse form fails
     # here on width, measured.
@@ -2586,10 +2586,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # 58.800(1): "Where no standard is listed, the standards of the base
       # zone apply" -- and Table 58-7 lists one: a 40 ft Minimum Lot Width
@@ -2771,10 +2771,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # An AVERAGE width, held as the width the way RML holds its own.
       value: 75
@@ -2916,10 +2916,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       value: 75
       cite: TDC 43.300 Table 43-3, Minimum Average Lot Width, All Other Permitted Uses
@@ -3051,10 +3051,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       value: 75
       cite: TDC 44.300 Table 44-3, Minimum Average Lot Width, All Other Permitted Uses

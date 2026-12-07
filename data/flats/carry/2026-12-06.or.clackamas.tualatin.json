@@ -1,0 +1,152 @@
+[
+ {
+  "field": "corner_access_street",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "657059380fcf93005d5be5b40b7f5a4e4c9ed1ff019b7039572a8284ddf2613b",
+  "new_quote": "or/clackamas/tualatin/75/75.020.txt#L3-L5",
+  "old_fingerprint": "d88f8398cad0a462c7eaccb166acbb6f81356dc9a95cb056c5f222c494dc7039",
+  "old_quote": "or/clackamas/tualatin/75.access-management.txt#L12-L15",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "916ae24a41d72666bc47f13794dd87d8a98959ae05ddfe9965efb02e2bcc9575",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "1f74e37f2559eb50d48034beea9ef58e885d8d6d7bab0a7e2dd0f978b0d6351c",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RL"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "5597cea5e3cada9c62269cf88c353cb6f4c7395cb6a9e3eb21ba637330655016",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "575700081b358f2a26f98c04987f84e3618c2a2d7fdce3f1baec6c82815d2dbd",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RL"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "2457a83d4472a2b47f2492d4ab1fb5dd3e1dab2d31bbdc0f128247517d0854bc",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "02e4b62deca4f32b39e5cc37652be69c8c83fc46b8d4a57778cb481288eaadde",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RML"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "4a9bcb221cd68ec265f755e2b6f617b22f39859cc64682002e009ae362973313",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "92c9e89383742c1c7ad137a2840adc05237e4beeb01dad0b95a62dc624304899",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RML"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "e4fcea19db3774d24bd7e2a5a46cd80e155f6f641bca57033d7b33bbbd0d978a",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "da9bdbbcdb5975ab3c7670d6cd3ce7644110c8b19197425be86eebdec43c7a48",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "CO"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "2668dd6aaaa4acc5a415480a492665c460b906626b1663fe390d79141918a044",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "ea6373c7a2d6dd978ae814caa63b74ed0e5a81f014784cd454f42077cb7e72e9",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "CO"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "7e0efb30aa1d8e990ea674be1d625b6133129bd69926ba96543ed5d2a2e2de72",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "b3f73e55a61f2f56068464d4029e75b8eaf7bfe8f895c94365f8bcc057a6f604",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "CC"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "727c83e2b082f1ccb0aefaab72f3e90e6b9d9df79a450d41de3131abf76513c7",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "831792b7c020a15bc59f0422957b283b10c058680217af00eb9430e949208a9f",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "CC"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "64a0486446b646c9867f498147e9bcf41b296f56355610b0d11aaa6bbc9ab747",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "e941c3a21df3b986408128542a8c3e089dcbbe165164e35805f80e768958d527",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RMH"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "64328561daaef03cf1efdb5313e078dbcb2ec1f2738e86f3010fd1370df84148",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "cb9ef583cee12ad4777c593680484da22cb9b9342789978787044cc4163a116b",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RMH"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "24a34efd2659ed7e1b69a5814f962d500b957ad186c2b9868a2b55e3ac019f5d",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "63651c5fbad387f1f9acaaaf22dbfcd08ec8f3e3fbe9860d5f9a9ef56c5a9daa",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RH"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "62a627f4ef2ab77c3cac72cc5b7bd84baad4a2be45c97b16e45232bae07dcec2",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "540d410d8e5457c58ee85983662816cc33a1ba7d29da0c5b88e08491bfcde66c",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RH"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "495137284c98f44f6a27906b1817d61231dd829f5e9bdd08245bc8aecdf5e652",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "e25ca917fb9598ed8419d09ce2c2945640164eaeb24697bf3654b9d6b14d3f8d",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RH/HR"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/tualatin",
+  "new_fingerprint": "7637aeae699b90785b9ae73df8ee5989a62d6149a0228b4abc216768a4850770",
+  "new_quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+  "old_fingerprint": "0b2b31e37d18a231984ed104b96744954223c8ed46ec0b73bcd4501d79c90599",
+  "old_quote": "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8",
+  "when_key": "",
+  "zone": "RH/HR"
+ }
+]

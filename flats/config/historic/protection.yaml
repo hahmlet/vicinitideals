@@ -227,16 +227,16 @@ lists:
       is no longer historically or architecturally significant, or the benefits of the
       new use outweigh its value to the community, weighed on the public welfare and the
       owner's economic return; then a 120-day delay and a 90-day sale listing follow
-    cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L261-L267
+    cite: flats/provenance/docs/or/clackamas/tualatin/68/68.110.txt#L26-L29
     quote: "(b) A Landmark Demolition Permit must be granted if the applicant demonstrates at least one"
     also:
-      - cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L236-L237
+      - cite: flats/provenance/docs/or/clackamas/tualatin/68/68.110.txt#L6-L7
         quote: "A Permit for Demolition of a Landmark is a Type II procedure under TDC"
-      - cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L25-L26
+      - cite: flats/provenance/docs/or/clackamas/tualatin/68/68.010.txt#L3
         quote: "(2) A designated landmark, or part thereof, must not be demolished, relocated or altered, or new"
     # 68.100(6) keeps an objecting owner off the list; 68.125(5)(b) takes a
     # listing off only for the owner at designation who objected or could not.
-    owner_consent: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L220-L222
+    owner_consent: flats/provenance/docs/or/clackamas/tualatin/68/68.100.txt#L38-L39
     owner_quote: "the City must not include the property"
     not_buildings:
       # Row 10 is a cemetery.
@@ -244,7 +244,7 @@ lists:
       why: >-
         the landmark is a cemetery, not a building: the ruling speaks of buildings, and
         whether the pod can stand clear of it is not measured
-      cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L121
+      cite: flats/provenance/docs/or/clackamas/tualatin/68/68.040.txt#L18
       quote: "Winona Cemetery (1900) 9900 SW Tualatin Road (2S123BA, 2700)"
 
   hillsboro:
@@ -625,5 +625,5 @@ state:
     tualatin:
       own_list: true
       national_register: true
-      cite: flats/provenance/docs/or/clackamas/tualatin/68.historic-preservation.txt#L137-L138
+      cite: flats/provenance/docs/or/clackamas/tualatin/68/68.050.txt#L2
       quote: "National Register Resources must be protected regardless of whether the resources are also"

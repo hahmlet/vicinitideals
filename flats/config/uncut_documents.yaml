@@ -53,13 +53,10 @@ or/clackamas/sandy/tmp.2020.transit-street.txt: whole
 or/clackamas/sandy/tsp.2023.access-spacing.txt: whole
 or/clackamas/sandy/tsp.2023.cross-sections.txt: whole
 or/clackamas/sandy/tsp.2023.functional-class.txt: whole
-or/clackamas/tualatin/31.definitions-a.txt: backlog-242
-or/clackamas/tualatin/31.definitions-lla.txt: backlog-242
-or/clackamas/tualatin/31.lot-lines.txt: backlog-242
-or/clackamas/tualatin/68.historic-preservation.txt: backlog-242
-or/clackamas/tualatin/75.access-management.txt: backlog-242
+or/clackamas/tualatin/31.definitions-a.txt: whole
+or/clackamas/tualatin/31.definitions-lla.txt: whole
+or/clackamas/tualatin/31.lot-lines.txt: whole
 or/clackamas/tualatin/appendix-b.figures.txt: whole
-or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt: backlog-242
 or/clackamas/west-linn/27.flood-management.txt: backlog-242
 or/clackamas/west-linn/28.river-protection.txt: backlog-242
 or/clackamas/west-linn/32.water-resource-areas.txt: backlog-242

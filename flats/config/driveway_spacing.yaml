@@ -265,17 +265,17 @@ jurisdictions:
       collector:
         figure_ft: 200
         cite: TDC 75.030 Table 75-1, Collector minimum access spacing 200 feet unrestricted; access points include private driveways
-        quote: or/clackamas/tualatin/75.access-management.txt#L134-L157
+        quote: or/clackamas/tualatin/75/75.030.txt#L6-L26
       arterial:
         figure_ft: 400
         cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted
-        quote: or/clackamas/tualatin/75.access-management.txt#L156
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+        quote: or/clackamas/tualatin/75/75.030.txt#L25
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L6-L7
       primary_arterial:
         figure_ft: 800
         cite: TDC 75.030 Table 75-1, Primary Arterial minimum access spacing 800 feet unrestricted
-        quote: or/clackamas/tualatin/75.access-management.txt#L155
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+        quote: or/clackamas/tualatin/75/75.030.txt#L24
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L6-L7
     from_intersections:
       # "an Arterial" is read to take in a Primary Arterial, the busier
       # class of the same name (the stricter side).
@@ -284,17 +284,17 @@ jurisdictions:
         figure_ft: 200
         basis: centreline
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L175
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L137-L138
+        quote: or/clackamas/tualatin/75/75.030.txt#L35-L42
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L8
       - driveway_on: [connector, neighborhood_route]
         cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
+        quote: or/clackamas/tualatin/75/75.030.txt#L35-L39
     street_end:
       cite: TDC 75.040 (a), intersection and driveway spacing is measured from centerline of the first access to centerline of the second access
-      quote: or/clackamas/tualatin/75.access-management.txt#L137-L138
+      quote: or/clackamas/tualatin/75/75.030.txt#L8
       words: "spacing is measured from centerline of the first access"
 
   or/washington/cornelius:

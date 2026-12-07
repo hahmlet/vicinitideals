@@ -158,7 +158,7 @@ Setback. The minimum horizontal distance between the public street right-of-way 
 Shared Roadway. A type of bikeway where bicyclists and motor vehicles share the same roadway.
 Sidewalk. A pedestrian walkway with permanent surfacing located in a street right-of-way, generally constructed as part of a street improvement and parallel to the street improvement.
 A sidewalk is not an accessway.
-Sight Distance. The distance along which a person can see approaching objects, such as automo-biles or pedestrians at a street intersection or from a driveway along a street.
+Sight Distance. The distance along which a person can see approaching objects, such as automobiles or pedestrians at a street intersection or from a driveway along a street.
 Single-Family Dwelling. See Residential Structure Types.
 Site. For purposes of a decision following the limited land use process, a site refers to the property upon which a development is proposed.
 Sketch Map. A plan map provided to the City Manager as part of a development application for purposes of property line adjustment.

@@ -48,7 +48,12 @@ or/clackamas/tualatin:
   # The rest of Chapter 31 and Chapter 68 (FOLLOWUPS 232, docs-b1-232) are
   # stored as slices of their own and left whole rather than recut, so no
   # section file collides with the 31/ cut of 31.definitions.
-  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla, 68.historic-preservation]
+  # 68.historic-preservation was cut 2026-12-06 (city-cuts), with its title block above the
+  # first section left out under front; 75.access-management and tdc.35.040 were stored
+  # later and cut with it. The three Chapter 31 slices stay whole: 31.definitions-a holds
+  # 31.010-31.060, and 31.060 already has a section file from 31.definitions.
+  front: [68.historic-preservation]
+  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla]
   # The Municode footer "TDC40:4Supp. No. 12" (chapter:page, then the
   # supplement), the running header "TDC 40.220 TUALATIN DEVELOPMENT CODE",
   # and the chapter-title header the extraction glues to its number, "TDC
