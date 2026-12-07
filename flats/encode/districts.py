@@ -286,7 +286,10 @@ def declared(layer: str) -> dict[str, Designation]:
             # HCAD applies to all parcels containing a Habitat Conservation
             # Area (HCA)." was one printed line before Gladstone was cut.
             above = lines[number - 2] if readable and number > 1 else ""
-            if _ZONEY.search(line) or (stripped and _ZONEY.search(above)):
+            below = lines[number] if readable and number < len(lines) else ""
+            if _ZONEY.search(line) or (
+                stripped and (_ZONEY.search(above) or _ZONEY.search(below))
+            ):
                 for match in _PAREN.finditer(line):
                     inner = match.group(1).strip()
                     parts = _SPLIT.split(inner) if len(inner) > 9 else [inner]

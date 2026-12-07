@@ -350,7 +350,10 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks(qualified_row
         # (zdo.709.txt#L36, #L38) were pinned here too until the same day, when
         # FOLLOWUPS 236 held the table's 200 ft on the federal stream flags and
         # both were read (clack-709-nhd): dismissed, neither widens past 200 ft.
-        + [("zdo.706.txt", n) for n in (543, 545, 554, 573, 575)]
+        # zdo.706.txt L543, L545, L554, L573, L575 until 2026-12-06, when the county
+        # cut put Table 706-3 to 706-5 in 706/706.10.txt; the same five notes, each
+        # opening the same words, split a sentence to a line (rel17 suite fix).
+        + [("706.10.txt", n) for n in (18, 21, 30, 50, 53)]
     )
     rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and

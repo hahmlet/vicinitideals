@@ -1,5 +1,5 @@
 {
-  "digest": "1005d01c2ded2c4f1cc2be110e29f3300d0e5ea254a9a01e48946de0e583dc8c",
+  "digest": "178cc7c070fd01c34b408b9589bd991a680ddce80876537fac7590f61e2745a5",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -95,7 +95,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.32",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -103,7 +103,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.32",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -111,7 +111,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.37",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -119,7 +119,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.37",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -127,7 +127,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.25",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -135,7 +135,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.25",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -143,7 +143,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.20",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -151,7 +151,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.20",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -159,7 +159,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.24",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         },
         {
@@ -167,7 +167,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.24",
           "found": "16.84.040",
-          "quote": "or/clackamas/estacada/emc.16.84.040.txt#L3,L5",
+          "quote": "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6",
           "kind": "heading_other_file"
         }
       ],
@@ -207,7 +207,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -215,7 +215,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -223,7 +223,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.040",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -231,7 +231,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.040",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -239,7 +239,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -247,7 +247,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -255,7 +255,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -263,7 +263,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -271,7 +271,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -279,7 +279,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -287,7 +287,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -295,7 +295,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.020 16.22.020",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -303,7 +303,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.040 16.22.040",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -311,7 +311,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.040 16.22.040",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -319,7 +319,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -327,7 +327,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -335,7 +335,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -343,7 +343,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.030 16.22.030",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -351,7 +351,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -359,7 +359,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -367,7 +367,7 @@
           "field": "lot_of_record_condition",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -375,7 +375,7 @@
           "field": "lot_of_record_relief",
           "claimed": "16.22.050 16.22.050 16.22.050",
           "found": "16.72.040",
-          "quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+          "quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
           "kind": "heading_other_file"
         }
       ],
@@ -672,8 +672,121 @@
       "gaps": []
     },
     "or/clackamas/tualatin": {
-      "section_unread": 19,
-      "misattributed": [],
+      "section_unread": 4,
+      "misattributed": [
+        {
+          "zone": "CC",
+          "field": "lot_of_record_condition",
+          "claimed": "53.300 58.800",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CC",
+          "field": "lot_of_record_relief",
+          "claimed": "53.300 58.800",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CO",
+          "field": "lot_of_record_condition",
+          "claimed": "50.200",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CO",
+          "field": "lot_of_record_relief",
+          "claimed": "50.200",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RH",
+          "field": "lot_of_record_condition",
+          "claimed": "43.220 43.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RH",
+          "field": "lot_of_record_relief",
+          "claimed": "43.220 43.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RH/HR",
+          "field": "lot_of_record_condition",
+          "claimed": "44.220 44.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RH/HR",
+          "field": "lot_of_record_relief",
+          "claimed": "44.220 44.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RL",
+          "field": "lot_of_record_condition",
+          "claimed": "40.300 40.220",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RL",
+          "field": "lot_of_record_relief",
+          "claimed": "40.300 40.220",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RMH",
+          "field": "lot_of_record_condition",
+          "claimed": "42.220 42.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RMH",
+          "field": "lot_of_record_relief",
+          "claimed": "42.220 42.300",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RML",
+          "field": "lot_of_record_condition",
+          "claimed": "41.300 41.220",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "RML",
+          "field": "lot_of_record_relief",
+          "claimed": "41.300 41.220",
+          "found": "35.040",
+          "quote": "or/clackamas/tualatin/35/35.040.txt#L2,L4",
+          "kind": "unlocated"
+        }
+      ],
       "label": "Tualatin",
       "counts": {},
       "gaps": []
@@ -797,7 +910,7 @@
           "field": "lot_of_record_condition",
           "claimed": "39.4870 39.4872 39.4876",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
           "kind": "heading_other_file"
         },
         {
@@ -805,7 +918,7 @@
           "field": "lot_of_record_floor_sqft",
           "claimed": "39.4870 39.4872 39.4876",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
           "kind": "heading_other_file"
         },
         {
@@ -813,7 +926,7 @@
           "field": "lot_of_record_relief",
           "claimed": "39.4870 39.4872 39.4876",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
           "kind": "heading_other_file"
         },
         {
@@ -829,7 +942,7 @@
           "field": "lot_of_record_condition",
           "claimed": "39.4820 39.4826 39.4828 39.4830",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
           "kind": "heading_other_file"
         },
         {
@@ -837,7 +950,7 @@
           "field": "lot_of_record_floor_sqft",
           "claimed": "39.4820 39.4826 39.4828 39.4830",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
           "kind": "heading_other_file"
         },
         {
@@ -845,7 +958,7 @@
           "field": "lot_of_record_relief",
           "claimed": "39.4820 39.4826 39.4828 39.4830",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
           "kind": "heading_other_file"
         },
         {
@@ -853,7 +966,7 @@
           "field": "lot_of_record_condition",
           "claimed": "39.4848 39.4856 39.4862",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
           "kind": "heading_other_file"
         },
         {
@@ -861,7 +974,7 @@
           "field": "lot_of_record_floor_sqft",
           "claimed": "39.4848 39.4856 39.4862",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
           "kind": "heading_other_file"
         },
         {
@@ -869,7 +982,7 @@
           "field": "lot_of_record_relief",
           "claimed": "39.4848 39.4856 39.4862",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
           "kind": "heading_other_file"
         },
         {
@@ -877,7 +990,7 @@
           "field": "lot_of_record_condition",
           "claimed": "39.4970 39.4975 39.4990",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
           "kind": "heading_other_file"
         },
         {
@@ -885,7 +998,7 @@
           "field": "lot_of_record_floor_sqft",
           "claimed": "39.4970 39.4975 39.4990",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
           "kind": "heading_other_file"
         },
         {
@@ -893,7 +1006,7 @@
           "field": "lot_of_record_relief",
           "claimed": "39.4970 39.4975 39.4990",
           "found": "39.3140",
-          "quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+          "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
           "kind": "heading_other_file"
         },
         {
@@ -1662,7 +1775,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.120 3.130",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1758,7 +1871,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.120 3.130 3.130 8.120",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1766,7 +1879,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.120 3.130 3.130 8.120",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1774,7 +1887,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.120 3.130 3.130 8.120",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1782,7 +1895,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.220 3.230 3.235",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1790,7 +1903,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.220 3.230 3.235",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         },
         {
@@ -1798,7 +1911,7 @@
           "field": "lot_of_record_relief",
           "claimed": "3.220 3.230 3.230 3.235",
           "found": "5.350",
-          "quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+          "quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
           "kind": "heading_other_file"
         }
       ],
@@ -1814,8 +1927,16 @@
       "gaps": []
     },
     "or/washington/_unincorporated": {
-      "section_unread": 29,
+      "section_unread": 17,
       "misattributed": [
+        {
+          "zone": "(defaults)",
+          "field": "parking_lot_line_buffer_binds",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7,L11",
+          "kind": "heading_other_file"
+        },
         {
           "zone": "(defaults)",
           "field": "row_to_centerline_class_by",
@@ -1849,6 +1970,30 @@
           "kind": "header_or_xref"
         },
         {
+          "zone": "CCMU",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "NMU",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-15",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "R-15",
           "field": "row_to_centerline_arterial_ft",
           "claimed": "2.14",
@@ -1882,6 +2027,14 @@
         },
         {
           "zone": "R-24",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-24",
           "field": "row_to_centerline_arterial_ft",
           "claimed": "2.14",
           "found": "306-2",
@@ -1910,6 +2063,22 @@
           "claimed": "2.14",
           "found": "306-2",
           "quote": "or/washington/_unincorporated/306/306-2.txt#L49-L55",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-24 NB",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-25+",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
           "kind": "heading_other_file"
         },
         {
@@ -1946,6 +2115,14 @@
         },
         {
           "zone": "R-5",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-5",
           "field": "row_to_centerline_arterial_ft",
           "claimed": "2.14",
           "found": "302-2",
@@ -1978,6 +2155,14 @@
         },
         {
           "zone": "R-6",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-6",
           "field": "row_to_centerline_arterial_ft",
           "claimed": "2.14",
           "found": "303-2",
@@ -2010,6 +2195,14 @@
         },
         {
           "zone": "R-9",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-9",
           "field": "row_to_centerline_arterial_ft",
           "claimed": "2.14",
           "found": "304-2",
@@ -2038,6 +2231,22 @@
           "claimed": "2.14",
           "found": "304-2",
           "quote": "or/washington/_unincorporated/304/304-2.txt#L50-L56",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-9 NB",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TO:R9-12",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
           "kind": "heading_other_file"
         }
       ],
@@ -2046,7 +2255,7 @@
       "gaps": []
     },
     "or/washington/beaverton": {
-      "section_unread": 44,
+      "section_unread": 30,
       "misattributed": [
         {
           "zone": "CC",
@@ -2055,6 +2264,38 @@
           "found": "20.10.15",
           "quote": "or/washington/beaverton/bdc.20.10.commercial.txt#L38,L41-L49,L186,L188,L195-L198",
           "kind": "header_or_xref"
+        },
+        {
+          "zone": "CM-MR",
+          "field": "lot_of_record_condition",
+          "claimed": "20.22 20.22.15 20.22.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CM-MR",
+          "field": "lot_of_record_relief",
+          "claimed": "20.22 20.22.15 20.22.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CM-RM",
+          "field": "lot_of_record_condition",
+          "claimed": "20.22 20.22.15 20.22.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "unlocated"
+        },
+        {
+          "zone": "CM-RM",
+          "field": "lot_of_record_relief",
+          "claimed": "20.22 20.22.15 20.22.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "unlocated"
         },
         {
           "zone": "CS",
@@ -2073,11 +2314,91 @@
           "kind": "header_or_xref"
         },
         {
+          "zone": "MR",
+          "field": "lot_of_record_condition",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MR",
+          "field": "lot_of_record_relief",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "NS",
+          "field": "lot_of_record_condition",
+          "claimed": "20.10 20.10.15 20.10.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "NS",
+          "field": "lot_of_record_relief",
+          "claimed": "20.10 20.10.15 20.10.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "RC-E",
           "field": "max_far",
           "claimed": "20.20.16",
           "found": "20.20.15",
           "quote": "or/washington/beaverton/bdc.20.20.multiple-use.txt#L90,L98-L101,L113-L127,L465,L468,L470",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMA",
+          "field": "lot_of_record_condition",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMA",
+          "field": "lot_of_record_relief",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMB",
+          "field": "lot_of_record_condition",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMB",
+          "field": "lot_of_record_relief",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMC",
+          "field": "lot_of_record_condition",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RMC",
+          "field": "lot_of_record_relief",
+          "claimed": "20.05 20.05.15 20.05.20",
+          "found": "30.15",
+          "quote": "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13",
           "kind": "header_or_xref"
         },
         {
@@ -2189,7 +2510,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.22.100 12.22.120 12.22.150",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2197,7 +2518,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.22.200 12.22.220 12.22.250",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2205,7 +2526,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.22.300 12.22.320 12.22.350",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2213,7 +2534,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.200 12.24.220 12.24.260",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2221,7 +2542,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.100 12.24.120 12.24.160",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2229,7 +2550,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.300 12.24.320 12.24.360",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2237,7 +2558,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.100 12.21.120 12.21.150",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2245,7 +2566,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.500 12.21.520 12.21.550",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2253,7 +2574,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.400 12.21.420 12.21.450",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2261,7 +2582,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.300 12.21.320 12.21.350",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2269,7 +2590,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.200 12.21.220 12.21.250",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2277,7 +2598,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.23.500 12.23.520 12.23.560",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2285,7 +2606,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.23.400 12.23.420 12.23.460",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2293,7 +2614,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.800 12.21.820 12.21.850",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2301,7 +2622,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.22.500 12.22.520 12.22.560",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2309,7 +2630,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.21.600 12.21.620 12.21.650",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2317,7 +2638,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.22.400 12.22.420 12.22.460",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2325,7 +2646,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.400 12.24.420 12.24.460",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2333,7 +2654,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.600 12.24.620 12.24.660",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2341,7 +2662,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.500 12.24.520 12.24.560",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         },
         {
@@ -2349,7 +2670,7 @@
           "field": "lot_of_record_relief",
           "claimed": "12.24.1000 12.24.1020 12.24.1060",
           "found": "12.30.300",
-          "quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+          "quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
           "kind": "heading_other_file"
         }
       ],
@@ -2365,7 +2686,7 @@
           "field": "parking_lot_line_buffer_ft",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
           "kind": "heading_same_file"
         },
         {
@@ -2373,7 +2694,7 @@
           "field": "parking_lot_line_buffer_ft",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
           "kind": "heading_same_file"
         },
         {
@@ -2381,7 +2702,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
           "kind": "heading_same_file"
         },
         {
@@ -2389,7 +2710,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2397,7 +2718,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_residential_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
           "kind": "heading_same_file"
         },
         {
@@ -2405,7 +2726,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2413,7 +2734,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
           "kind": "heading_same_file"
         },
         {
@@ -2421,7 +2742,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2429,7 +2750,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2437,7 +2758,7 @@
           "field": "parking_lot_line_buffer_ft",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
           "kind": "heading_same_file"
         },
         {
@@ -2445,7 +2766,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
           "kind": "heading_same_file"
         },
         {
@@ -2453,7 +2774,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2461,7 +2782,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_residential_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
           "kind": "heading_same_file"
         },
         {
@@ -2469,7 +2790,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2477,7 +2798,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
           "kind": "heading_same_file"
         },
         {
@@ -2485,7 +2806,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2493,7 +2814,7 @@
           "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone]",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2501,7 +2822,7 @@
           "field": "parking_lot_line_buffer_ft",
           "claimed": "16.124.110 16.84.010",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L208",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L35",
           "kind": "heading_same_file"
         }
       ],

@@ -85,6 +85,18 @@ MUST_CITE = frozenset(
 
 RULINGS: dict[str, dict[str, str]] = {
     "or/clackamas/_unincorporated": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "RSCA": (
+            "overlay: the River and Stream Conservation Area, ZDO Section 704, "
+            "named with the Willamette River Greenway in 406.08 "
+            "(406/406.08.txt#L40)."
+        ),
+        "WRG": (
+            "overlay: the Willamette River Greenway, ZDO Section 705, named in "
+            "406.08 (406/406.08.txt#L40); a greenway overlay, not a base zone."
+        ),
         # Table 315-1's column heads are in the store at zdo.315.txt L44-L54:
         # R-5 - R-30 | VR-4/5 & VR-5/7 | R-2.5 | VTH | PMD | MR-1 | MR-2 |
         # HDR | VA | SHD | RCHDR. The Quadplexes row at L296-L306 reads
@@ -556,6 +568,21 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/clackamas/tualatin": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "NRPO-GR": (
+            "overlay: the Riverbank Greenway part of the Natural Resource "
+            "Protection Overlay District, TDC 72.030(2) (72/72.030.txt#L5)."
+        ),
+        "NRPO-OG": (
+            "overlay: the Other Greenways part of the Natural Resource "
+            "Protection Overlay District, TDC 72.030(4) (72/72.030.txt#L21)."
+        ),
+        "SDC": (
+            "not-a-zone: a Parks Systems Development Charge, a fee (TDC 72.100, "
+            "72/72.100.txt#L1)."
+        ),
         # The six chapters fetched 2026-09-20 (42, 50, 54, 56, 60, 61) each
         # run to the NEXT chapter's first section, so the next chapter's
         # heading sits at the tail of the slice and the harvest prints it.
@@ -618,6 +645,13 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/clackamas/wilsonville": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "FAA": (
+            "not-a-zone: the Federal Aviation Administration, named for beacon "
+            "lighting in 4.800 (4.800.txt#L39)."
+        ),
         "PDR-7": (
             "encode: WC 4.113(.01)C divides Planned Development Residential "
             "into PDR-1 through PDR-7 and we hold PDR-1 through PDR-6; the "
@@ -692,6 +726,30 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/multnomah/_unincorporated": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "FHBM": (
+            "not-a-zone: FEMA's Flood Hazard Boundary Map, where an area 'may "
+            "be designated as Zone A' (39/39.5005.txt#L8-L9)."
+        ),
+        "PAM": (
+            "overlay: Protected Aggregate and Mineral Resources, 'the special "
+            "overlay district designation' applied only to protected Goal 5 "
+            "sites (39/39.5415.txt#L31-L32)."
+        ),
+        "S-1 2022": (
+            "not-a-zone: the code supplement stamp printed under a page footer "
+            "(39/39.5190.txt#L7)."
+        ),
+        "S-1 2023": (
+            "not-a-zone: the code supplement stamp printed under a page footer "
+            "(39/39.4743.txt#L25, 39/39.4925.txt#L7)."
+        ),
+        "WRG": (
+            "overlay: the Willamette River Greenway Overlay, listed with the "
+            "SEC and Flood Hazard overlays in 39.9045 (39/39.9045.txt#L14-L15)."
+        ),
         # Three designations surfaced 2026-10-31 when FOLLOWUPS 73 batch 7 cut
         # the county code into section files.
         "AA": (
@@ -743,6 +801,13 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/multnomah/troutdale": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "SFHA": (
+            "not-a-zone: Special Flood Hazard Area, the FEMA map area defined "
+            "in 1.040 (1.040.txt#L291)."
+        ),
         # 2026-10-24, surfaced when the TDC was cut into readable sections.
         "FHBM": (
             "not-a-zone: FEMA's Flood Hazard Boundary Map, named in the "
@@ -797,6 +862,33 @@ RULINGS: dict[str, dict[str, str]] = {
         "19.105 definition.",
     },
     "or/multnomah/gresham": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "HGRO": (
+            "overlay: the Hillside and Geologic Risk Overlay, GDC 5.0200 (named "
+            "at 5/5.0702.txt#L9); carved and flagged as gresham_hgro."
+        ),
+        "PL-PV": (
+            "aliased: Public Land - Pleasant Valley (4/4.1403.txt#L11), encoded "
+            "under the parcel layer's spelling PUB-PV."
+        ),
+        "S1": (
+            "not-a-zone: a design-standard label in a figure caption, 'Figure "
+            "4.1252(A)(3)(S1)' (4/4.1252.txt#L452)."
+        ),
+        "S3": (
+            "not-a-zone: a design-standard label in figure captions, 'Figure "
+            "4.1252(A)(2)(S3)' (4/4.1252.txt#L345)."
+        ),
+        "S6": (
+            "not-a-zone: a design-standard label, '(A)(1)(S6) standard' "
+            "(4/4.1152.txt#L152)."
+        ),
+        "S7": (
+            "not-a-zone: a design-standard label, '(A)(1)(S7) standard' "
+            "(4/4.1252.txt#L219)."
+        ),
         "TC-PV": (
             "encode: the Pleasant Valley Town Center sub-district, GRC 4.1420 "
             "-- it 'permits a wide range of housing types, including "
@@ -875,6 +967,18 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/multnomah/portland": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "FAA": (
+            "not-a-zone: the Federal Aviation Administration, whose airspace "
+            "rules the Aircraft Landing overlay supplements (33.400.025, "
+            "33.400.025.txt#L2)."
+        ),
+        "ROW": (
+            "not-a-zone: right-of-way, in an environmental review criterion "
+            "(33.440.350.txt#L39)."
+        ),
         # 2026-11-28 (pdx-flood-left): PCC 24.50 stored whole.
         "FIA": (
             "not-a-zone: the Federal Insurance Administration, defined at "
@@ -905,6 +1009,18 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/washington/_unincorporated": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "ESEE": (
+            "not-a-zone: the Goal 5 economic, social, environmental and energy "
+            "analysis that 373-4 names for the Historic and Cultural Resource "
+            "Overlay (373-4.txt#L8, L12)."
+        ),
+        "RTP": (
+            "not-a-zone: Metro's Regional Transportation Plan, cited by the "
+            "Convenient Access to Transit Overlay District (380-1.txt#L3)."
+        ),
         # Twelve tokens surfaced 2026-10-31 when FOLLOWUPS 73 batch 8 cut the
         # CDC into section files (the whole-chapter print ran them into longer
         # lines). Provisional, none is a district; for the coordinator to
@@ -1042,6 +1158,22 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/washington/hillsboro": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "CDC": (
+            "not-a-zone: the Community Development Code itself, in the TPR "
+            "analysis list of 12.70.230 (12.70.230.txt#L8)."
+        ),
+        "OS": (
+            "not-a-zone: the Open Space comprehensive plan designation of the "
+            "WHVS plan district; 'All base zones are considered implementing "
+            "zones for the OS designation' (12.68.020.txt#L13-L14)."
+        ),
+        "RSIA": (
+            "not-a-zone: Metro's Title 4 Regionally Significant Industrial "
+            "Area, cited in 12.25.750 (12.25.750.txt#L3)."
+        ),
         # Every zone the Community Development Code prints a Housing Types
         # Permitted table for is encoded (2026-09-29, draft, a cloud
         # session), and the map's ANX, CO, SID I-P and SC-BP are zone
@@ -1116,6 +1248,13 @@ RULINGS: dict[str, dict[str, str]] = {
         "SNRP": "not-a-zone: a Significant Natural Resources Permit (12.01.500), an approval.",
     },
     "or/washington/beaverton": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "VT": (
+            "not-a-zone: Visible Transmittance, a glazing value "
+            "(70.20.10.txt#L380)."
+        ),
         # Every district Chapter 20 and Chapter 70 print standards for is
         # encoded (2026-09-29, draft, a cloud session), and the map's WAcnty
         # and ROW are zone rulings in the layer. What the harvest still
@@ -1184,6 +1323,17 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/washington/sherwood": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "ESEE": (
+            "not-a-zone: the economic, social, environmental and energy impacts "
+            "16.166.040(B) asks of a landmark designation (16.166.040.txt#L11)."
+        ),
+        "CLOMR": (
+            "not-a-zone: FEMA's Conditional Letter of Map Revision, defined in "
+            "16.10.020 (16.10.020.txt#L60)."
+        ),
         # Every district the city's map prints and the code sets standards
         # for is encoded (2026-09-29, draft, a cloud session); the map's
         # Old Town, OS, UGA and unannexed codes are zone rulings in the
@@ -1240,6 +1390,13 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/washington/cornelius": {
+        # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
+        # the reader's next-sentence rule, which gives back the paragraph a cut
+        # split.
+        "TDR": (
+            "not-a-zone: transfer of development rights, applied for as a "
+            "conditional use permit (18.95.060.txt#L12)."
+        ),
         # 2026-10-01, a worktree draft. Every live district with a use list
         # is a zone block (R-7, R-10, MHP, A-2, C-2, LI, M-1, CMU, CC, CR,
         # GMU, NRO). What the harvest still prints is four repealed chapters
