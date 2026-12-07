@@ -112,13 +112,13 @@ lists:
       demolishing a structure in a Historic Resource Overlay zone needs approval under
       18.755, which can only be had on its criteria; but this list is the city's Historic
       Sites map, and nothing held shows that each building on it carries the overlay zone
-    cite: flats/provenance/docs/or/washington/tigard/tdc.18.755.historic-resources.txt#L81
+    cite: flats/provenance/docs/or/washington/tigard/18.755/18.755.030.txt#L10-L11
     quote: "Demolition of a structure located within a Historic Resource Overlay zone without approval under the provisions of this chapter is prohibited."
     # Joy Theater: the city prints 11959 SW Pacific Highway, the state 11959 SW Hwy 99.
     state_points:
       "411": shpo-48616
     also:
-      - cite: flats/provenance/docs/or/washington/tigard/tdc.18.755.historic-resources.txt#L209
+      - cite: flats/provenance/docs/or/washington/tigard/18.755/18.755.040.txt#L108-L110
         quote: "An application for demolition of structures in a Historic Resource Overlay zone is processed through a Type II procedure"
 
   washington-county:

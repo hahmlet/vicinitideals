@@ -1,0 +1,147 @@
+§ 18.510.110. Significant Habitat Areas Map Verification Procedures.
+
+A.
+
+Applicants who concur that the significant habitat areas map is accurate must submit the following information to serve as the basis for verifying the boundaries of inventoried habitat areas:
+
+1.
+
+Submission requirements.
+
+a.
+
+A detailed property description;
+
+b.
+
+A scale map of the property showing the locations of significant habitat areas, any existing built area, wetlands or water bodies, Clean Water Services' vegetated corridor, the areas of special flood hazard, the 1996 flood inundation line, and contour lines (two-foot intervals for slope less than 15% and 10-foot intervals for slopes 15% or greater); and
+
+c.
+
+A current aerial photograph of the property.
+
+2.
+
+The approval authority's decision will be based on consideration of submitted information, site visit information, and other factual information.
+Should the applicant disagree with the determination on the location of significant habitat areas on the property, the precise boundaries must be verified by the applicant in compliance with the detailed delineation methodology outlined in Subsection 18.510.110.B.
+
+B.
+
+Applicants who believe that the map is inaccurate must submit a detailed delineation conducted by a qualified professional in compliance with the following methodology to verify the precise boundaries of the inventoried habitat areas by means of a Type II procedure.
+
+1.
+
+Verifying boundaries of inventoried riparian habitat.
+Locating habitat and determining its riparian habitat class is a 4-step process:
+
+a.
+
+Locate the water feature that is the basis for identifying riparian habitat.
+
+i.
+
+Locate the top of bank of all streams, rivers, and open water within 200 feet of the property.
+
+ii.
+
+Locate the areas of special flood hazard or 1996 flood inundation line, whichever is greater, within 100 feet of the property.
+
+iii.
+
+Locate all wetlands within 150 feet of the property.
+Identified wetlands on the property must be further delineated consistent with methods currently accepted by the Oregon Division of State Lands and the U.S. Army Corps of Engineers.
+
+b.
+
+Identify the vegetative cover status of all areas on the property that are within 200 feet of the top of bank of streams, rivers, and open water, are wetlands or are within 150 feet of wetlands, and are flood areas and within 100 feet of flood areas.
+
+i.
+
+Vegetative cover status must be as identified on the metro vegetative cover map.
+
+ii.
+
+The vegetative cover status of a property may be adjusted only if (a) the property was developed prior to the time the regional program was approved; or (b) an error was made at the time the vegetative cover status was determined.
+To assert the latter type of error, applicants must submit an analysis of the vegetative cover on their property using summer 2002 aerial photographs and the following definition of vegetative cover types in Table 18.510.1.
+
+Table 18.510.1
+Definitions of Vegetative Cover Types
+Table 18.510.1
+Definitions of Vegetative Cover Types
+Type
+Definition
+Low structure vegetation or open soils
+Areas that are part of a contiguous area 1 acre or larger of grass, meadow, croplands, or areas of open soils located within 300 feet of a surface stream (low structure vegetation areas may include areas of shrub vegetation less than 1 acre in size if they are contiguous with areas of grass, meadow, croplands, orchards, Christmas tree farms, holly farms, or areas of open soils located within 300 feet of a surface stream and together form an area of 1 acre in size or larger).
+Woody vegetation
+Areas that are part of a contiguous area 1 acre or larger of shrub or open or scattered forest canopy (less than 60 percent crown closure) located within 300 feet of a surface stream.
+Forest canopy
+Areas that are part of a contiguous grove of trees 1 acre or larger in area with approximately 60 percent or greater crown closure, irrespective of whether the entire grove is within 200 feet of the relevant water feature.
+
+c.
+
+Determine whether the degree that the land slope upward from all streams, rivers, and open water within 200 feet of the property is greater than or less than 25 percent (using the vegetated corridor measurement methodology as provided in Clean Water Services Design and Construction Standards; and
+
+d.
+
+Identify the riparian habitat classes applicable to all areas on the property using Table 18.510.2 and Table 18.510.3.
+
+Table 18.510.2 Method for Locating Boundaries of Class I and II Riparian Areas  Table 18.510.2 Method for Locating Boundaries of Class I and II Riparian Areas  Table 18.510.2 Method for Locating Boundaries of Class I and II Riparian Areas  Table 18.510.2 Method for Locating Boundaries of Class I and II Riparian Areas  Table 18.510.2 Method for Locating Boundaries of Class I and II Riparian Areas
+Distance in feet from water feature                                             Development/Vegetation Status[1]                                                Development/Vegetation Status[1]                                                Development/Vegetation Status[1]                                                Development/Vegetation Status[1]
+Distance in feet from water feature                                             Developed areas not providing vegetative cover                                  Low structure vegetation or open soils                                          Woody vegetation (shrub and scattered forest canopy)                            Forest canopy (closed to open forest canopy)
+Surface streams                                                                 Surface streams                                                                 Surface streams                                                                 Surface streams                                                                 Surface streams
+0-50                                                                            Class II                                                                        Class I                                                                         Class I                                                                         Class I
+50-100                                                                                                                                                          Class II [2]                                                                    Class I                                                                         Class I
+100-150                                                                                                                                                         Class II [2] if slope > 25 percent                                              Class II [2] if slope > 25 percent                                              Class II [2]
+150-200                                                                                                                                                         Class II [2] if slope > 25 percent                                              Class II [2] if slope > 25 percent                                              Class II [2] if slope > 25 percent
+Wetlands (Wetland feature itself is a Class I Riparian Area)                    Wetlands (Wetland feature itself is a Class I Riparian Area)                    Wetlands (Wetland feature itself is a Class I Riparian Area)                    Wetlands (Wetland feature itself is a Class I Riparian Area)                    Wetlands (Wetland feature itself is a Class I Riparian Area)
+0-100                                                                                                                                                           Class II [2]                                                                    Class I                                                                         Class I
+100-150                                                                                                                                                                                                                                                                                                                         Class II [2]
+Flood Areas (Undeveloped portion of flood area is a Class I Riparian Area)      Flood Areas (Undeveloped portion of flood area is a Class I Riparian Area)      Flood Areas (Undeveloped portion of flood area is a Class I Riparian Area)      Flood Areas (Undeveloped portion of flood area is a Class I Riparian Area)      Flood Areas (Undeveloped portion of flood area is a Class I Riparian Area)
+0-100                                                                                                                                                                                                                                           Class II [2]                                                                    Class II [2]
+
+Notes:
+Notes:
+[1]
+The vegetative cover type assigned to any particular area was based on 2 factors: the type of vegetation observed in aerial photographs and the size of the overall contiguous area of vegetative cover to which a particular piece of vegetation belonged.
+As an example of how the categories were assigned, in order to qualify as a "forest canopy" the forested area had to be part of a larger patch of forest land at least 1 acre in size.
+[2]
+Areas that have been identified as habitats of concern, as designated on the Metro Habitats of Concern Map, will be treated as Class I riparian habitat areas in all cases, subject to the provision of additional information that establishes that they do not meet the criteria used to identity habitats of concern as described in Metro's Technical Report for Fish and Wildlife.
+Examples of habitats of concern include: Oregon white oak woodlands, bottomland hardwood forests, wetlands, native grasslands, riverine islands or deltas, and important wildlife migration corridors.
+
+Table 18.510.3 Tualatin Basin "Limit" Decision [1]  Table 18.510.3 Tualatin Basin "Limit" Decision [1]  Table 18.510.3 Tualatin Basin "Limit" Decision [1]  Table 18.510.3 Tualatin Basin "Limit" Decision [1]  Table 18.510.3 Tualatin Basin "Limit" Decision [1]
+Resource Category                                   Conflicting Use Category                            Conflicting Use Category                            Conflicting Use Category                            Conflicting Use Category
+Resource Category                                   High Intensity Urban                                Other Urban                                         Future Urban (2002 and 2004 additions)              Non-Urban (outside UGB)
+Class I & II Riparian inside vegetated corridor     Moderately Limit                                    Strictly Limit                                      Strictly Limit                                      N/A
+Class I & II Riparian outside vegetated corridor    Moderately Limit                                    Moderately Limit                                    Moderately Limit                                    Moderately Limit
+All other Resource Areas                            Lightly Limit                                       Lightly Limit                                       Lightly Limit                                       Lightly Limit
+Inner Impact Area                                   Lightly Limit                                       Lightly Limit                                       Lightly Limit                                       Lightly Limit
+Outer Impact Area                                   Lightly Limit                                       Lightly Limit                                       Lightly Limit                                       Lightly Limit
+
+Notes:  Notes:
+[1]     Vegetated corridor standards are applied consistently throughout the District; in HIU areas they supersede the "limit" decision.
+
+2.
+
+Verifying boundaries of inventoried upland habitat was identified based on the existence of contiguous patches of forest canopy, with limited canopy openings.
+The "forest canopy" designation is made based on analysis of aerial photographs as part of determining the vegetative cover status of land within the region.
+Upland habitat is as identified on the Significant Habitat Areas Map unless corrected as provided in this subsection.
+
+a.
+
+The only allowed corrections to the vegetative cover status of a property area as follows:
+
+i.
+
+To correct errors made when the vegetative status of an area was determined based on analysis of the aerial photographs used to inventory the habitat.
+The perimeter of an area delineated as "forest canopy" on the Metro Vegetative Cover Map may be adjusted to more precisely indicate the dripline of the trees within the canopied area provided that no areas providing greater than 60 percent canopy crown closure are de-classified from the "forest canopy" designation.
+To assert such errors, applicants must submit an analysis of the vegetative habitat cover on their property using the aerial photographs that were used to inventory the habitat and the definitions of the different vegetative cover types provided in Table 18.510.1; and
+
+ii.
+
+To remove tree orchards and Christmas tree farms from inventoried habitat; provided, however, that Christmas tree farms where the trees were planted prior to 1975 and have not been harvested for sale as Christmas trees may not be removed from the habitat inventory.
+
+b.
+
+If the vegetative cover status of any area identified as upland habitat is corrected in compliance with Subparagraph 18.510.110.B.2.a to change the status of an area originally identified as "forest canopy," then such area will not be considered upland habitat unless it remains part of a forest canopy opening less than 1 acre in area completely surrounded by an area of contiguous forest canopy.
+
+(Ord. 17-22 §2; Ord. 18-21 §2; Ord. 18-23 §2; Ord. 23-09, 12/12/2023)

@@ -311,7 +311,8 @@ or/washington/tigard:
           tdc.18.60.use-categories, tdc.18.620.bridgeport, tdc.18.640.river-terrace,
           tdc.18.650.downtown, tdc.18.660.triangle, tdc.18.670.wsrc, tdc.18.720.annexations,
           tdc.18.805.lot-standards, tdc.18.840.sublot-plats,
-          tdc.18.910.improvement-standards, tdc.18.920.access, tdc.18.930.vision-clearance]
+          tdc.18.910.improvement-standards, tdc.18.920.access, tdc.18.930.vision-clearance,
+          tdc.18.420.landscaping, tdc.18.510.sensitive-lands, tdc.18.755.historic-resources]
 
 or/washington/cornelius:
   # ecode360 print: "§ 18.20.030. Permitted uses." on its own line, printed

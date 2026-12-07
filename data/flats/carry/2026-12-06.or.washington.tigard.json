@@ -1,0 +1,32 @@
+[
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/tigard",
+  "new_fingerprint": "91e6c36624743d8714668ff672bb1d913f7d37ed1c451c99000a89e0cb250f32",
+  "new_quote": "or/washington/tigard/18.420/18.420.050.txt#L51-L52,L65-L68",
+  "old_fingerprint": "609b143828afb7ca64ce2c364e0ecca98e53dbf92ed22302bf5cd6a913f58421",
+  "old_quote": "or/washington/tigard/tdc.18.420.landscaping.txt#L238-L239,L252-L255",
+  "when_key": "",
+  "zone": "RES-A"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/tigard",
+  "new_fingerprint": "d70d030832956b201673eb9f3c23a0e67320be060f5e81d30ee2abbfcd115c2f",
+  "new_quote": "or/washington/tigard/18.420/18.420.050.txt#L51-L52,L65-L68",
+  "old_fingerprint": "1d16cf7b9c696c577844919711c6be6e9932c741a594f0689d53334fada5355f",
+  "old_quote": "or/washington/tigard/tdc.18.420.landscaping.txt#L238-L239,L252-L255",
+  "when_key": "",
+  "zone": "RES-B"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/tigard",
+  "new_fingerprint": "ee58ca66a3d1675178bfa30616a9b9192fdab3479da1b2dd24c6c051756e3518",
+  "new_quote": "or/washington/tigard/18.420/18.420.050.txt#L51-L52,L65-L68",
+  "old_fingerprint": "d7059eae8f21a4a834099d6075c11e975637e3557ab054912d5175896c275d93",
+  "old_quote": "or/washington/tigard/tdc.18.420.landscaping.txt#L238-L239,L252-L255",
+  "when_key": "",
+  "zone": "RES-C"
+ }
+]
