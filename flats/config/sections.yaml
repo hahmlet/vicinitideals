@@ -240,7 +240,11 @@ or/clackamas/west-linn:
   # or density title).
   front: [02.definitions, 05.density, 08.r-40, 09.r-20, 10.r-15, 11.r-10, 12.r-7, 13.r-5,
           14.r-4.5, 15.r-3, 16.r-2.1, 18.nc, 19.gc, 21.obc, 22.ci, 23.gi,
-          25.willamette-historic, 41.steep-lots, 43.sidewall, 46.parking, 48.access, 59.mu]
+          25.willamette-historic, 41.steep-lots, 43.sidewall, 46.parking, 48.access, 59.mu,
+          27.flood-management, 28.river-protection, 32.water-resource-areas, 38.yards,
+          42.clear-vision, 54.landscaping]
+  # The last six were stored after the last cut and cut 2026-12-06 (city-cuts). The city's
+  # historic-landmarks page, the PWDS and the TSP extracts have no section headings.
 
 or/clackamas/gladstone:
   # eCode360 print (since 2026-11, FOLLOWUPS 218; codepublishing now serves a

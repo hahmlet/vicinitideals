@@ -275,7 +275,7 @@ areas:
   west_linn_wetlands_site: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L73,L81,L321"], status: verified}
   tualatin_nrpo_site: {quote: ["or/clackamas/tualatin/72/72.040.txt#L22", "or/clackamas/tualatin/72/72.060.txt#L16-L20"], status: verified}
   tualatin_stream_buffer_site: {quote: ["or/clackamas/tualatin/72/72.040.txt#L22"], status: verified}
-  fema_sfha: {quote: ["or/multnomah/gresham/5/5.0120.txt#L1,L25-L26", "or/multnomah/_unincorporated/39.flood-hazard.txt#L646-L648,L831-L836", "or/multnomah/portland/24.50.txt#L245-L251", "or/clackamas/west-linn/27.flood-management.txt#L309", "or/multnomah/troutdale/14.flood-management.txt#L286-L289,L928-L930"], status: verified}
+  fema_sfha: {quote: ["or/multnomah/gresham/5/5.0120.txt#L1,L25-L26", "or/multnomah/_unincorporated/39.flood-hazard.txt#L646-L648,L831-L836", "or/multnomah/portland/24.50.txt#L245-L251", "or/clackamas/west-linn/27/27.070.txt#L89", "or/multnomah/troutdale/14.flood-management.txt#L286-L289,L928-L930"], status: verified}
   pdx_flood_1996: {quote: ["or/multnomah/portland/24.50.txt#L149,L175,L249-L251,L363-L365"], status: verified}
   multco_flood_1996: {quote: ["or/multnomah/_unincorporated/39.flood-hazard.txt#L21-L28,L505-L508,L527-L532,L646-L648"], status: verified}
   multco_sec: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L29,L62-L68,L636-L646"], status: verified}

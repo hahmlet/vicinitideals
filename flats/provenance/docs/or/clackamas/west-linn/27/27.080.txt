@@ -1,0 +1,145 @@
+27.080 SPECIFIC STANDARDS FOR RIVERINE FLOOD ZONES
+
+These specific standards shall apply to all new construction and substantial improvements in addition to the general standards contained in CDC 27.070.
+
+A. Flood Openings.
+
+1. All new construction and substantial improvements with fully enclosed areas below the lowest floor (excluding basements) are subject to the following requirements:
+
+2. Enclosed areas below the base flood elevation, including crawl spaces, shall:
+
+a. Be designed to automatically equalize hydrostatic flood forces on walls by allowing for the entry and exit of floodwaters;
+
+b. Be used solely for parking, storage, or building access;
+
+c. Be certified by a registered professional engineer or architect or meet or exceed all of the following minimum criteria:
+
+1) A minimum of two openings,
+
+2) The total net area of nonengineered openings shall be not less than one square inch for each square foot of enclosed area, where the enclosed area is measured on the exterior of the enclosure walls,
+
+3) The bottom of all openings shall be no higher than one foot above grade,
+
+4) Openings may be equipped with screens, louvers, valves, or other coverings or devices provided that they shall allow the automatic flow of floodwater into and out of the enclosed areas and shall be accounted for in the determination of the net open area,
+
+5) All additional higher standards for flood openings in the State of Oregon Residential Specialty Codes Section R322.2.2 shall be complied with when applicable.
+
+B. Garages.
+
+1. Attached garages may be constructed with the garage floor slab below the base flood elevation (BFE) in riverine flood zones, if the following requirements are met:
+
+a. If located within a floodway the proposed garage must comply with the requirements of CDC 27.090.
+
+b. The floors are at or above grade on not less than one side;
+
+c. The garage is used solely for parking, building access, and/or storage;
+
+d. The garage is constructed with flood openings in compliance with subsection (A) of this section to equalize hydrostatic flood forces on exterior walls by allowing for the automatic entry and exit of floodwater;
+
+e. The portions of the garage constructed below the BFE are constructed with materials resistant to flood damage;
+
+f. The garage is constructed in compliance with the standards in CDC 27.070; and
+
+g. The garage is constructed with electrical and other service facilities located and installed so as to prevent water from entering or accumulating within the components during conditions of the base flood.
+
+2. Detached garages must be constructed in compliance with the standards for appurtenant structures in subsection (C)(6) of this section or nonresidential structures in subsection (C)(3) of this section depending on the square footage of the garage.
+
+C. For Riverine Special Flood Hazard Areas With Base Flood Elevations.
+In addition to the general standards listed in CDC 27.070 the following specific standards shall apply in riverine (noncoastal) special flood hazard areas with base flood elevations (BFE): zones A1-30, AH, and AE.
+
+1. Before Regulatory Floodway. In areas where a regulatory floodway has not been designated, no new construction, substantial improvement, or other development (including fill) shall be permitted within zones A1-30 and AE on the community’s flood insurance rate map (FIRM), unless it is demonstrated that the cumulative effect of the proposed development, when combined with all other existing and anticipated development, will not increase the water surface elevation of the base flood more than one foot at any point within the community.
+
+2. Residential Construction.
+
+a. New construction, conversion to, and substantial improvement of any residential structure shall have the lowest floor, including basement, elevated at or above one foot above the base flood elevation.
+
+b. Enclosed areas below the lowest floor shall comply with the flood opening requirements in subsection (A) of this section.
+
+3. Nonresidential Construction.
+
+a. New construction, conversion to, and substantial improvement of any commercial, industrial, or other nonresidential structure shall:
+
+1) Have the lowest floor, including basement, elevated at or above one foot above the base flood elevation (BFE) or, together with attendant utility and sanitary facilities:
+
+(A) Be floodproofed so that below the base flood level the structure is watertight with walls substantially impermeable to the passage of water;
+
+(B) Have structural components capable of resisting hydrostatic and hydrodynamic loads and effects of buoyancy;
+
+(C) Be certified by a registered professional engineer or architect that the design and methods of construction are in accordance with accepted standards of practice for meeting provisions of this section based on their development and/or review of the structural design, specifications and plans.
+Such certifications shall be provided to the Floodplain Administrator as set forth in CDC 27.060(B)(2).
+
+b. Nonresidential structures that are elevated, not floodproofed, shall comply with the standards for enclosed areas below the lowest floor in subsection (A) of this section.
+
+c. Applicants floodproofing nonresidential buildings shall be notified that flood insurance premiums will be based on rates that are one foot below the floodproofed level (e.g., a building floodproofed to the base flood level will be rated as one foot below).
+
+4. Manufactured Dwellings.
+
+a. Manufactured dwellings to be placed (new or replacement) or substantially improved that are supported on solid foundation walls shall be constructed with flood openings that comply with subsection (A) of this section.
+
+b. The bottom of the longitudinal chassis frame beam shall be at or above base flood elevation.
+
+c. Manufactured dwellings to be placed (new or replacement) or substantially improved shall be anchored to prevent flotation, collapse, and lateral movement during the base flood.
+Anchoring methods may include, but are not limited to, use of over-the-top or frame ties to ground anchors (reference FEMA’s “Manufactured Home Installation in Flood Hazard Areas” guidebook for additional techniques).
+
+d. Electrical crossover connections shall be a minimum of 12 inches above base flood elevation (BFE).
+
+5. Recreational Vehicles. Recreational vehicles placed on sites are required to:
+
+a. Be on the site for fewer than 180 consecutive days; and
+
+b. Be fully licensed and ready for highway use, on its wheels or jacking system, is attached to the site only by quick disconnect type utilities and security devices, and has no permanently attached additions; or
+
+c. Meet the requirements of subsection (C)(4) of this section, including the anchoring and elevation requirements for manufactured dwellings.
+
+6. Appurtenant (Accessory) Structures. Relief from elevation or floodproofing requirements for residential and nonresidential structures in riverine (noncoastal) flood zones may be granted for appurtenant structures that meet the following requirements:
+
+a. Appurtenant structures located partially or entirely within the floodway must comply with requirements for development within a floodway found in CDC 27.090.
+
+b. Appurtenant structures must only be used for parking, access, and/or storage and shall not be used for human habitation.
+
+c. In compliance with State of Oregon Specialty Codes, appurtenant structures on properties that are zoned residential are limited to one-story structures less than 200 square feet, or 400 square feet if the property is greater than two acres in area and the proposed appurtenant structure will be located a minimum of 20 feet from all property lines.
+Appurtenant structures on properties that are zoned as nonresidential are limited in size to 120 square feet.
+
+d. The portions of the appurtenant structure located below the base flood elevation must be built using flood resistant materials.
+
+e. The appurtenant structure must be adequately anchored to prevent flotation, collapse, and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy, during conditions of the base flood.
+
+f. The appurtenant structure must be designed and constructed to equalize hydrostatic flood forces on exterior walls and comply with the requirements for flood openings in subsection (A) of this section.
+
+g. Appurtenant structures shall be located and constructed to have low damage potential.
+
+h. Appurtenant structures shall not be used to store toxic material, oil, or gasoline, or any priority persistent pollutant identified by the Oregon Department of Environmental Quality unless confined in a tank installed in compliance with CDC 27.070(E).
+
+i. Appurtenant structures shall be constructed with electrical, mechanical, and other service facilities located and installed so as to prevent water from entering or accumulating within the components during conditions of the base flood.
+
+7. Below-Grade Crawl Spaces.
+
+a. The building must be designed and adequately anchored to resist flotation, collapse, and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+Hydrostatic loads and the effects of buoyancy can usually be addressed through the required flood openings stated in subsection (A) of this section.
+Because of hydrodynamic loads, crawlspace construction is not allowed in areas with flood velocities greater than five feet per second unless the design is reviewed by a qualified design professional, such as a registered architect or professional engineer.
+Other types of foundations are recommended for these areas.
+
+b. The crawlspace is an enclosed area below the base flood elevation (BFE) and, as such, must have openings that equalize hydrostatic pressures by allowing the automatic entry and exit of floodwaters.
+The bottom of each flood vent opening can be no more than one foot above the lowest adjacent exterior grade.
+
+c. Portions of the building below the BFE must be constructed with materials resistant to flood damage.
+This includes not only the foundation walls of the crawlspace used to elevate the building, but also any joists, insulation, or other materials that extend below the BFE.
+The recommended construction practice is to elevate the bottom of joists and all insulation above BFE.
+
+d. Any building utility systems within the crawlspace must be elevated above BFE or designed so that floodwaters cannot enter or accumulate within the system components during flood conditions.
+Ductwork, in particular, must either be placed above the BFE or sealed from floodwaters.
+
+e. The interior grade of a crawlspace below the BFE must not be more than two feet below the lowest adjacent exterior grade.
+
+f. The height of the below-grade crawlspace, measured from the interior grade of the crawlspace to the top of the crawlspace foundation wall, must not exceed four feet at any point.
+The height limitation is the maximum allowable unsupported wall height according to the engineering analyses and building code requirements for flood hazard areas.
+
+g. There must be an adequate drainage system that removes floodwaters from the interior area of the crawlspace.
+The enclosed area should be drained within a reasonable time after a flood event.
+The type of drainage system will vary because of the site gradient and other drainage characteristics, such as soil types.
+Possible options include natural drainage through porous, well-drained soils and drainage systems such as perforated pipes, drainage tiles or gravel or crushed stone drainage by gravity or mechanical means.
+
+h. The velocity of floodwaters at the site shall not exceed five feet per second for any crawlspace.
+For velocities in excess of five feet per second, other foundation types should be used.
+(Ord. 1732 § 3 (Exh. B), 2022.)
+

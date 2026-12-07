@@ -1,0 +1,101 @@
+27.070 GENERAL STANDARDS
+
+In all special flood hazard areas, the following standards shall be adhered to:
+
+A. Alteration of Watercourses.
+
+1. Require that the flood carrying capacity within the altered or relocated portion of said watercourse is maintained.
+Require that maintenance is provided within the altered or relocated portion of said watercourse to ensure that the flood carrying capacity is not diminished.
+Require compliance with CDC 27.060(B)(3)(b) and (c).
+
+B. Anchoring.
+
+1. All new construction and substantial improvements shall be anchored to prevent flotation, collapse, or lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+
+2. All manufactured dwellings shall be anchored per CDC 27.080(C)(4).
+
+C. Construction Materials and Methods.
+
+1. All new construction and substantial improvements shall be constructed with materials and utility equipment resistant to flood damage.
+
+2. All new construction and substantial improvements shall be constructed using methods and practices that minimize flood damage.
+
+D. Utilities and Equipment.
+
+1. Water Supply, Sanitary Sewer and On-Site Waste Disposal Systems.
+
+a. All new and replacement water supply systems shall be designed to minimize or eliminate infiltration of flood waters into the system.
+
+b. New and replacement sanitary sewage systems shall be designed to minimize or eliminate infiltration of flood waters into the systems and discharge from the systems into flood waters.
+
+c. On-site waste disposal systems shall be located to avoid impairment to them or contamination from them during flooding consistent with the Oregon Department of Environmental Quality.
+
+2. Electrical, Mechanical, Plumbing, and Other Equipment.
+
+a. Electrical, heating, ventilating, air conditioning, plumbing, duct systems, and other equipment and service facilities shall be elevated at or above one foot above the base flood level or shall be designed and installed to prevent water from entering or accumulating within the components and to resist hydrostatic and hydrodynamic loads and stresses, including the effects of buoyancy, during conditions of flooding.
+In addition, electrical, heating, ventilating, air conditioning, plumbing, duct systems, and other equipment and service facilities, if replaced as part of a substantial improvement, shall meet all the requirements of this section.
+
+E. Tanks.
+
+1. Underground tanks shall be anchored to prevent flotation, collapse and lateral movement under conditions of the base flood.
+
+2. Above-ground tanks shall be installed at or above one foot above the base flood level or shall be anchored to prevent flotation, collapse, and lateral movement under conditions of the base flood.
+
+F. Subdivision Proposals and Other Proposed Developments.
+
+1. All new subdivision proposals and other proposed new developments (including proposals for manufactured dwelling parks and subdivisions) greater than 50 lots or five acres, whichever is the lesser, shall include within such proposals base flood elevation data.
+
+2. Where base flood elevation data has not been provided or is not available from another authoritative source, it shall be generated for any land division proposal.
+
+3. All new subdivision proposals and other proposed new developments (including proposals for manufactured dwelling parks and subdivisions) shall:
+
+a. Be consistent with the need to minimize flood damage.
+
+b. Have public utilities and facilities such as sewer, gas, electrical, and water systems located and constructed to minimize or eliminate flood damage.
+
+c. Have adequate drainage provided to reduce exposure to flood hazards.
+
+G. Use of Other Base Flood Elevation Data.
+
+1. When base flood elevation data has not been provided in accordance with CDC 27.020, the local floodplain administrator shall obtain, review, and reasonably utilize any base flood elevation data available from a federal, State, or other source, in order to administer this section and CDC 27.080, 27.090, and 27.100.
+All new subdivision proposals and other proposed new developments (including proposals for manufactured dwelling parks and subdivisions) must meet the requirements of subsection (F) of this section.
+
+2. Base flood elevations shall be determined for development proposals that are five acres or more in size or are 50 lots or more, whichever is lesser, in any A zone that does not have an established base flood elevation.
+Development proposals located within a riverine unnumbered A zone shall be reasonably safe from flooding; the test of reasonableness includes use of historical data, high water marks, FEMA provided base level engineering data, and photographs of past flooding.
+When no base flood elevation data is available, the elevation requirement for development proposals within a riverine unnumbered A zone is a minimum of two feet above the highest adjacent grade, to be reasonably safe from flooding.
+Failure to elevate at least two feet above grade in these zones may result in higher insurance rates.
+
+H. Structures Located in Multiple or Partial Flood Zones.
+In coordination with the State of Oregon Specialty Codes:
+
+1. When a structure is located in multiple flood zones on the community’s flood insurance rate maps (FIRM) the provisions for the more restrictive flood zone shall apply.
+
+2. When a structure is partially located in a special flood hazard area, the entire structure shall meet the requirements for new construction and substantial improvements.
+
+I. Balanced Cut and Fill.
+
+1. Development, excavation, and fill shall be performed in a manner to maintain or increase flood storage and conveyance capacity and not increase design flood elevations.
+
+2. No net fill increase in any floodplain is allowed.
+All fill placed in a floodplain shall be balanced with an equal amount of soil material removal.
+Excavation areas shall not exceed fill areas by more than 50 percent of the square footage.
+Any excavation below the ordinary high water line shall not count toward compensating for fill.
+
+3. Excavation to balance a fill shall be located on the same lot or parcel as the fill unless it is not reasonable or practicable to do so.
+In such cases, the excavation shall be located in the same drainage basin and as close as possible to the fill site, so long as the proposed excavation and fill will not increase flood impacts for surrounding properties as determined through hydrologic and hydraulic analysis.
+
+J. Minimum Finished Floor Elevation.
+
+1. Minimum finished floor elevations must be at least one foot above the design flood height or highest flood of record, whichever is higher, for new habitable structures in the flood area.
+
+K. Other Requirements.
+
+1. New culverts, stream crossings, and transportation projects shall be designed as balanced cut and fill projects or designed not to significantly raise the design flood elevation.
+Such projects shall be designed to minimize the area of fill in flood management areas and to minimize erosive velocities.
+Stream crossings shall be as close to perpendicular to the stream as practicable.
+Bridges shall be used instead of culverts wherever practicable.
+
+2. Excavation and fill required for the construction of detention facilities or structures, and other facilities, such as levees, specifically shall be designed to reduce or mitigate flood impacts and improve water quality.
+Levees shall not be used to create vacant buildable land.
+(Ord. 1732 § 3 (Exh. B), 2022.)
+

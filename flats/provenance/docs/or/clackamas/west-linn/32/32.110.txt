@@ -1,0 +1,94 @@
+32.110 HARDSHIP PROVISIONS
+
+The purpose of this section is to ensure that compliance with this chapter does not deprive an owner of reasonable use of land.
+To avoid such instances, the requirements of this chapter may be reduced.
+The decision-making authority may impose such conditions as are deemed necessary to limit any adverse impacts that may result from granting relief.
+The burden shall be on the applicant to demonstrate that the standards of this chapter, including Table 32-2, Required Width of WRA, will deny the applicant “reasonable use” of their property.
+
+A. The right to obtain a hardship allowance is based on the existence of a lot of record recorded with the County Assessor’s Office on, or before, January 1, 2006.
+The lot of record may have been, subsequent to that date, modified from its original platted configuration but must meet the minimum lot size and dimensional standards of the base zone.
+
+B. For lots described in subsection A of this section that are located completely or partially inside the WRA, development is permitted, consistent with this section.
+The maximum disturbed area (MDA) of the WRA shall be determined on a per lot basis.
+The MDA shall be the greater of:
+
+1. Five thousand square feet of the WRA; or
+
+2. Thirty percent of the total area of the WRA.
+
+C. The MDA shall be located as follows:
+
+1. In areas where the development will result in the least square footage encroachment into the WRA.
+
+2. The applicant shall demonstrate, through site and building design, that the proposed development is the maximum practical distance from the water resource based on the functional needs of the proposed use.
+
+3. The minimum distance from a water resource shall be 15 feet.
+
+4. Access driveways shall be the minimum permitted width; select an alignment that is least impactful upon the WRA; and shall share use of the driveway, where possible.
+
+D. The MDA shall include:
+
+1. The footprints of all structures, including accessory structures, decks and paved water impermeable surfaces including sidewalks, driveways, parking pads, paths, patios and parking lots, etc.
+Only 75 percent of water permeable surfaces at grade shall be included in the MDA.
+
+2. All graded, disturbed or modified areas that are not subsequently restored to their original grade and replanted with native ground cover per an approved plan.
+
+E. The MDA shall not include:
+
+1. Temporarily disturbed areas (TDAs) adjacent to an approved structure or development area for the purpose of grading, material storage, construction activity, trenched or buried utilities and other temporary activities so long as these areas are subsequently restored to the original grades and soil permeability, and re-vegetated with native plants per CDC 32.100, such that they are at least equal in functional value to the area prior to the initiation of the permitted activity;
+
+2. Bay windows and similar cantilevered elements (including decks, etc.) of the principal or secondary structure so long as they do not extend more than five feet towards the WRA from the vertical plane of the house, and have no vertical supports from grade;
+
+3. PDAs that are not built upon as part of the development proposal will not count in the MDA (e.g., use of an existing access driveway).
+(Conversely, PDAs that are built upon as part of the development proposal will count in the MDA.);
+
+4. The installation of public streets and public utilities that are specifically required to meet either the transportation system plan or a utility master plan so long as all trenched public utilities are subsequently restored to the original grades and soil permeability, and revegetated with native plants per CDC 32.100, such that they are at least equal in functional value to the area prior to the initiation of the permitted activity.
+All areas displaced by streets shall be mitigated for.
+
+Table 32-5 MDA Calculation Summary
+Type of Development                                                                             Square footage included in MDA calculation?
+All structures                                                                                  YES
+Non-water permeable paved surfaces including driveways, parking lots, patios, and paths         YES
+Approved water permeable paved surfaces including driveways, parking lots, patios, and paths    YES but at 75% of total water permeable surface square footage
+TDAs/graded areas that are restored and re-vegetated with native vegetation                     NO
+TDAs/all utility trenches and buried utilities restored or re-vegetated with native vegetation  NO
+PDAs that are built upon or developed as part of the application                                YES
+PDAs that are not built upon or developed as part of the application                            NO
+Storm water detention or treatment pond                                                         YES
+Rain garden or bioswale with the native plantings as part of re-vegetation plan                 NO
+Storm water outfall, energy dissipaters (at, or above, grade)                                   YES
+Non-native landscaping                                                                          YES
+Sharing an existing driveway                                                                    NO
+Development of lands that are not within the WRA                                                NO
+
+Figure 32-7
+
+F. Development allowed under subsection A of this section may use the following provisions:
+
+1. Setbacks required by the underlying zoning district may be reduced up to 50 percent where necessary to avoid construction within the WRA, as long as the development would otherwise meet the standards of this chapter.
+However, front loading garages shall be set back a minimum of 18 feet, while side loading garages shall be set back a minimum of three feet.
+
+2. Landscaping requirements may be reduced for hardship properties but only if all or part of the WRA is dedicated pursuant to CDC 32.060(C) or if a restrictive deed covenant is established.
+These reductions shall be permitted outright and, to the extent that the practices are inconsistent with other provisions or standards of the West Linn CDC, this section is given precedence so that no variance is required.
+The allowable reductions include:
+
+a. Elimination of landscaping for the parking lot interior.
+
+b. Elimination of the overall landscape requirement (e.g., 20 percent for commercial uses).
+
+c. Elimination of landscaping between parking lots and perimeter non-residential properties.
+
+d. Landscaping between parking lots and the adjacent right-of-way may be reduced to eight feet.
+This eight-foot-wide landscaped strip may be used for vegetated storm water detention or treatment.
+
+G. Where a property owner owns multiple platted lots of record where each lot could be built upon under the hardship provisions, the property owner may either use the MDA for each lot on an individual lot by lot basis or may transfer 100 percent of the cumulative MDA of all the lots to those lots that are further away from, or less impactful upon, the WRA.
+Lot line adjustments may also be used to facilitate the density transfer.
+See Figure 32-8.
+
+Figure 32-8
+
+H. Mitigation and re-vegetation of disturbed WRAs shall be completed per CDC 32.090 and 32.100 respectively.
+
+I. Any further modification of the standards of this chapter or the underlying zone shall require approval of a variance pursuant to Chapter 75 CDC.
+(Ord. 1623 § 1, 2014; Ord. 1754 § 1 (Exh. A), 2024)
+

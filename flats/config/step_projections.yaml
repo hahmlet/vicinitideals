@@ -732,7 +732,7 @@ jurisdictions:
         front: {from_line: "five feet"}
         rear: {from_line: "five feet"}
         side: {from_line: "three feet"}
-      cite: "or/clackamas/west-linn/38.yards.txt#L55,L63"
+      cite: "or/clackamas/west-linn/38/38.060.txt#L13-L16,L24"
       quote:
         - "Uncovered open porches, decks, or balconies, not more than 30 inches in height above grade and not covered by a roof or canopy, may extend or project into a required front or rear yard until the projection reaches a utility easement or comes within five feet of the property line, whichever provides a greater distance from the property line."
         - "The uncovered deck, porch or balcony may go into side yard setback leaving at least three feet to the property line."
@@ -744,7 +744,7 @@ jurisdictions:
       yards:
         front: {into: "five feet"}
         rear: {into: "five feet"}
-      cite: "or/clackamas/west-linn/38.yards.txt#L65"
+      cite: "or/clackamas/west-linn/38/38.060.txt#L26-L32"
       quote:
         - "Front and rear porches, covered porches, unroofed landings and stairs (over 30 inches in height) may encroach into the front or rear yard setback up to five feet."
         - "These provisions do not apply in the Willamette Historic District."

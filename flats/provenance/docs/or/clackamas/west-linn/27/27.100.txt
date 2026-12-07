@@ -1,0 +1,36 @@
+27.100 STANDARDS FOR SHALLOW FLOODING AREAS
+
+Shallow flooding areas appear on FIRMs as AO zones with depth designations or as AH zones with base flood elevations.
+For AO zones the base flood depths range from one to three feet above ground where a clearly defined channel does not exist, or where the path of flooding is unpredictable and where velocity flow may be evident.
+Such flooding is usually characterized as sheet flow.
+For both AO and AH zones, adequate drainage paths are required around structures on slopes to guide floodwaters around and away from proposed structures.
+
+A. Standards for AH Zones.
+Development within AH zones must comply with the standards in CDC 27.070, 27.080, 27.090, and this section.
+
+B. Standards for AO Zones.
+In AO zones, the following provisions apply in addition to the requirements in CDC 27.070 and this section.
+
+1. New construction, conversion to, and substantial improvement of residential structures and manufactured dwellings within AO zones shall have the lowest floor, including basement, elevated above the highest grade adjacent to the building, at minimum to or above the depth number specified on the flood insurance rate maps (FIRM) or at least two feet if no depth number is specified.
+For manufactured dwellings the lowest floor is considered to be the bottom of the longitudinal chassis frame beam.
+
+2. New construction, conversion to, and substantial improvements of nonresidential structures within AO zones shall either:
+
+a. Have the lowest floor (including basement) elevated above the highest adjacent grade of the building site, at minimum to or above the depth number specified on the flood insurance rate maps (FIRMS) or at least two feet if no depth number is specified; or
+
+b. Together with attendant utility and sanitary facilities, be completely floodproofed to or above the depth number specified on the FIRM or a minimum of two feet above the highest adjacent grade if no depth number is specified, so that any space below that level is watertight with walls substantially impermeable to the passage of water and with structural components having the capability of resisting hydrostatic and hydrodynamic loads and the effects of buoyancy.
+If this method is used, compliance shall be certified by a registered professional engineer or architect as stated in CDC 27.080(C)(3)(a)(1)(C).
+
+3. Recreational vehicles placed on sites within AO zones on the community’s flood insurance rate maps (FIRM) shall either:
+
+a. Be on the site for fewer than 180 consecutive days; and
+
+b. Be fully licensed and ready for highway use, on its wheels or jacking system, is attached to the site only by quick disconnect type utilities and security devices, and has no permanently attached additions; or
+
+c. Meet the elevation requirements of subsection (B)(1) of this section, and the anchoring and other requirements for manufactured dwellings of CDC 27.080(C)(4).
+
+4. In AO zones, new and substantially improved appurtenant structures must comply with the standards in CDC 27.080(C)(6).
+
+5. In AO zones, enclosed areas beneath elevated structures shall comply with the requirements in CDC 27.080(A).
+(Ord. 1732 § 3 (Exh. B), 2022.)
+
