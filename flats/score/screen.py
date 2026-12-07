@@ -451,7 +451,9 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: the lot, clear of the building: neither the lane run on straight nor any
 #: route the lot leaves (:func:`flats.fit.front_drive.reaches_street`,
 #: :func:`flats.ingest.quadfit.drive_street_checked`; drive-to-side-line,
-#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it.
+#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it. No
+#: longer raised since Steph 2026-12-07: the miss is the failing check
+#: :data:`DRIVE_NO_STREET_CHECK` (RED); kept so a stored reason still reads.
 CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
@@ -472,6 +474,14 @@ CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
+#: No drive as wide as the plan's lane runs from the drawn parking to a street,
+#: alley or private road line over the lot, clear of the building, with the
+#: building placed as the fit placed it (:func:`flats.fit.front_drive.
+#: reaches_street`, :func:`flats.ingest.quadfit.drive_street_checked`): the
+#: parking has no way in, and the lot fails. Steph 2026-12-07 (rulings.yaml
+#: ``2026-12-07-no-drive-as-placed-red``) made the 2026-12-06 hold
+#: (:data:`CLOSER_LOOK_DRIVE_NO_STREET`) this failing check.
+DRIVE_NO_STREET_CHECK = "DRIVE_NO_STREET"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -7192,6 +7202,7 @@ __all__ = [
     "front_yard_averaging",
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
+    "DRIVE_NO_STREET_CHECK",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",

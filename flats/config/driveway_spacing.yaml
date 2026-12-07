@@ -619,8 +619,10 @@ jurisdictions:
     # types it a minor residential street AND OpenStreetMap calls it
     # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
     # "yes, when both agree"); any disagreement leaves it unread. A line the
-    # map DOES draw with a class left unnamed above stays unread: this
-    # reads only a street with no map line beside the lot at all.
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
     unlisted_quiet:
       rank: 0
       ruling: 2026-10-09-quiet-street-both-agree
@@ -686,8 +688,10 @@ jurisdictions:
     # types it a minor residential street AND OpenStreetMap calls it
     # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
     # "yes, when both agree"); any disagreement leaves it unread. A line the
-    # map DOES draw with a class left unnamed above stays unread: this
-    # reads only a street with no map line beside the lot at all.
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
     unlisted_quiet:
       rank: 0
       ruling: 2026-10-09-quiet-street-both-agree
@@ -751,8 +755,10 @@ jurisdictions:
     # types it a minor residential street AND OpenStreetMap calls it
     # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
     # "yes, when both agree"); any disagreement leaves it unread. A line the
-    # map DOES draw with a class left unnamed above stays unread: this
-    # reads only a street with no map line beside the lot at all.
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
     unlisted_quiet:
       rank: 0
       ruling: 2026-10-09-quiet-street-both-agree

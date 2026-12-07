@@ -164,13 +164,13 @@ def test_the_drive_takes_the_width_it_is_given_where_no_lane_is_drawn() -> None:
     assert _street_contact(got, east) >= 20.0 - 0.6
 
 
-# --- the lot held where nothing reaches a street: ACCESS-DRIVE-NO-STREET -----
+# --- the lot failed where nothing reaches a street: DRIVE_NO_STREET (RED) ----
 
 import dataclasses  # noqa: E402
 import json  # noqa: E402
 
-from flats.ingest.quadfit import DRIVE_NO_STREET, drive_street_checked, lot_from_row, screen_lot  # noqa: E402
-from flats.score.screen import CLOSER_LOOK_DRIVE_NO_STREET, Triage  # noqa: E402
+from flats.ingest.quadfit import DRIVE_NO_STREET_RULING, drive_street_checked, lot_from_row, screen_lot  # noqa: E402
+from flats.score.screen import CLOSER_LOOK_DRIVE_NO_STREET, DRIVE_NO_STREET_CHECK, Triage  # noqa: E402
 from flats.tests.test_quadfit_bridge import X0, Y0, corpus, pod, policies, row  # noqa: E402,F401
 
 
@@ -223,15 +223,36 @@ def _flag_lot(corpus, policies, pole_ft: float):  # noqa: F811
     return lot, s
 
 
-def test_a_green_whose_parking_no_drive_reaches_is_held_yellow(corpus, policies) -> None:  # noqa: F811
+def test_a_green_whose_parking_no_drive_reaches_fails_red(corpus, policies) -> None:  # noqa: F811
+    """Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): no
+    drive fits as the building is placed -> RED, not the 2026-12-06 hold."""
     lot, s = _flag_lot(corpus, policies, 10.0)
     got = drive_street_checked(s, lot)
     for x in (got.screening, got.signed):
-        assert x.triage is Triage.yellow
-        assert CLOSER_LOOK_DRIVE_NO_STREET in x.reasons
-        (flag,) = [f for f in x.flags if f.code == DRIVE_NO_STREET]
-        assert "no drive" in flag.source
-    # Never toward GREEN, never RED: a YELLOW or RED is left as it is.
+        assert x.triage is Triage.red
+        assert DRIVE_NO_STREET_CHECK in x.reasons
+        assert CLOSER_LOOK_DRIVE_NO_STREET not in x.reasons
+        (bind,) = [b for b in x.binds if b.check == DRIVE_NO_STREET_CHECK]
+        # The plan's lane is 12 ft; nothing reaches the street.
+        assert bind.threshold == pytest.approx(12.0) and bind.observed == 0.0
+        assert "no drive 12 ft wide" in bind.source and DRIVE_NO_STREET_RULING in bind.source
+    # Asked again, nothing is added twice.
+    again = drive_street_checked(got, lot)
+    assert again.signed.reasons.count(DRIVE_NO_STREET_CHECK) == 1
+    assert sum(b.check == DRIVE_NO_STREET_CHECK for b in again.signed.binds) == 1
+
+
+def test_one_green_reading_fails_both(corpus, policies) -> None:  # noqa: F811
+    """A failing check fails the lot on both readings: a YELLOW screening
+    beside a GREEN signed reading goes RED with it."""
+    lot, s = _flag_lot(corpus, policies, 10.0)
+    mixed = dataclasses.replace(s, screening=dataclasses.replace(s.screening, triage=Triage.yellow))
+    got = drive_street_checked(mixed, lot)
+    assert got.screening.triage is Triage.red and got.signed.triage is Triage.red
+
+
+def test_a_yellow_or_red_lot_is_left_as_it_is(corpus, policies) -> None:  # noqa: F811
+    lot, s = _flag_lot(corpus, policies, 10.0)
     for colour in (Triage.yellow, Triage.red):
         held = dataclasses.replace(
             s,
@@ -239,6 +260,22 @@ def test_a_green_whose_parking_no_drive_reaches_is_held_yellow(corpus, policies)
             signed=dataclasses.replace(s.signed, triage=colour),
         )
         assert drive_street_checked(held, lot) is held
+
+
+def test_no_street_line_known_asks_nothing(corpus, policies) -> None:  # noqa: F811
+    """Where no street line is known the reach is None, never a fail."""
+    lot, s = _flag_lot(corpus, policies, 10.0)
+    assert reaches_street(s.drawing, lot.lot_geom, angle_deg=0.0, lines=(), streets=()) is None
+
+
+def test_the_fail_is_said_in_words_and_cited() -> None:
+    from app.api.routers.ui_flats import _REASON_WORDS
+    from flats import rulings
+    from flats.score import cites
+
+    assert DRIVE_NO_STREET_RULING in cites.register().binds[DRIVE_NO_STREET_CHECK].ruling
+    assert DRIVE_NO_STREET_RULING in {e.id for e in rulings.load()}
+    assert "no way in" in _REASON_WORDS[DRIVE_NO_STREET_CHECK]
 
 
 def test_a_green_whose_parking_a_drive_reaches_is_left_green(corpus, policies) -> None:  # noqa: F811

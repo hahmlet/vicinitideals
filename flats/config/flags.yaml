@@ -1608,7 +1608,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
   ACCESS-DRIVE-NO-STREET:
-    description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06)"
+    description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06). No longer raised since Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): the miss is the failing check DRIVE_NO_STREET, RED"
     kind: categorical
     risk: possible
     severity: 4
@@ -4366,7 +4366,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-WASHINGTON-408-ACCESSWAY:
-    description: "Whether CDC 408-5.4 may owe an accessway (15 ft right-of-way, 10 ft paved) across the lot to an abutting parcel along a line over 100 ft, or a TSP trail to the lot line, or 408-2.1 E reaches a lot of five acres or more: nothing places the strip and its waiver is the Review Authority's, so the lot is held YELLOW, never RED"
+    description: "Whether CDC 408-5.4 owes a trail the county's TSP maps across or beside the lot (a trail line within 30 ft, or a Regional Trail Refinement Area), or 408-2.1 E reaches a lot of five acres or more: nothing places the trail's ground, so the lot is held YELLOW, never RED. An accessway to an abutting parcel that no map shows holds nothing (Steph 2026-12-07, ignore unless mapped)"
     kind: categorical
     risk: possible
     severity: 5
@@ -4374,7 +4374,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson lists the lots it may reach, with the reason; a held lot needs the accessway's place and width drawn into the fit (or the abutting parcel shown developed, industrial, or residential under 1 acre), then the fit run again"
+    path: "flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson lists the lots it may reach, with the mapped reason; a held lot needs the trail's place and width drawn into the fit (or the lot shown off the trail's alignment, or for five acres, inside the UGB before 2000-08-24 or developed), then the fit run again"
     priority: later
     status: pending
     approved_by: null

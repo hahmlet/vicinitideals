@@ -12,8 +12,11 @@ ran and no flag held it. 408-2.1 C brings the pod's court, a parking lot
   where not;
 * 408-6 reaches a Pedestrian/Bicycle District as it reaches the connectivity
   lands (coordinator call, RED inside);
-* 408-5.4's accessways and trails, and 408-2.1 E's five-acre lands, are held
-  YELLOW on ``washington_408_accessway``, never RED.
+* 408-5.4's mapped trails, and 408-2.1 E's five-acre lands, are held
+  YELLOW on ``washington_408_accessway``, never RED. An accessway no map
+  places (408-5.4 B to an abutting parcel) holds nothing: Steph 2026-12-07,
+  "ignore unless mapped" (rulings.yaml
+  2026-12-07-washco-walkway-ignore-unless-mapped).
 """
 
 from __future__ import annotations
@@ -232,14 +235,50 @@ def test_the_district_and_accessway_files_load_and_count() -> None:
     assert {f["properties"]["Type"] for f in ped["features"]} == {"Pedestrian/Bicycle District"}
     acc = json.loads((loader.AREAS_ROOT / layer.drawn_areas[ACCESS].file).read_text(encoding="utf-8"))
     feats = acc["features"]
-    assert len(feats) == acc["source"]["counts"]["lots"] == 7460
-    # Five taxlot numbers are each shared by two county polygons (the county's
+    # 2026-12-07: 7,460 -> 1,874, the 5,586 held only for an accessway to an
+    # abutting parcel released (Steph, ignore unless mapped).
+    assert len(feats) == acc["source"]["counts"]["lots"] == 1874
+    assert acc["source"]["counts"]["dropped_2026_12_07"] == 5586
+    # Four taxlot numbers are each shared by two county polygons (the county's
     # own duplicates); both pieces are held.
-    assert len({f["properties"]["taxlot"] for f in feats}) == 7455
-    assert sum(acc["source"]["counts"]["by_zone"].values()) == 7460
+    assert len({f["properties"]["taxlot"] for f in feats}) == 1870
+    assert sum(acc["source"]["counts"]["by_zone"].values()) == 1874
     for f in feats:
         p = f["properties"]
         assert p["zone"] in (*BASE_ZONES, *NB_ZONES) and p["answer"] == "inside" and p["why"]
+
+
+def test_only_a_mapped_reason_holds_a_lot() -> None:
+    """Steph 2026-12-07: the walkway to a neighbouring parcel holds a lot only
+    where a map shows one. Every held lot names a TSP trail line within 30 ft,
+    a Regional Trail Refinement Area, or five acres (408-2.1 E, its own rule);
+    no lot is held for an accessway to an abutting parcel, and no reason list
+    is cut short."""
+    from flats.rules import loader
+
+    layer = load_rules()[WASHCO]
+    acc = json.loads((loader.AREAS_ROOT / layer.drawn_areas[ACCESS].file).read_text(encoding="utf-8"))
+    assert "accessway" not in acc["source"]["inputs"]
+    for f in acc["features"]:
+        parts = [x.strip() for x in f["properties"]["why"].split(";")]
+        assert not any(x.startswith("accessway") or (x.startswith("and ") and x.endswith(" more")) for x in parts), parts
+        assert any(
+            x.startswith("trail: TSP") or x.startswith("trail: Regional Trail Refinement Areas")
+            or x.startswith("408-2.1 E")
+            for x in parts
+        ), parts
+        for x in parts:
+            if x.startswith("trail: TSP"):
+                assert float(x.rsplit("within ", 1)[1].split(" ft")[0]) <= 30.0
+
+
+def test_the_accessway_words_name_the_ruling() -> None:
+    from flats.rules.conditions import CONDITIONS
+
+    cond = CONDITIONS[ACCESS]
+    assert "ignore unless mapped" in cond.describe
+    held = load_rules()[WASHCO].zones["R-5"].values["min_lot_sqft"]
+    assert "ignore unless mapped" in held.qualified_cite
 
 
 def test_a_lot_in_a_district_reads_inside_and_a_far_lot_clear() -> None:

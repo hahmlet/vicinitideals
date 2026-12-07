@@ -7416,3 +7416,147 @@
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
+
+# ---------------------------------------------------------------------------
+# 2026-12-07 (FOLLOWUPS 245 q29, q16, q27, q14; lane rulings-1207)
+# ---------------------------------------------------------------------------
+
+- id: 2026-12-07-washco-walkway-ignore-unless-mapped
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County CDC 408-5.4 B may owe a 15 ft walkway (accessway)
+    across the lot to each big undeveloped or underdeveloped neighbouring
+    parcel along a shared line over 100 ft
+    (cdc.408.neighborhood-circulation.txt#L271-L282); nothing says where it
+    goes and the Review Authority may waive it. Lane wash-408-5 held about
+    7,460 lots YELLOW for it and for the county's mapped trails. Fail, or
+    closer look?
+  ruling: >-
+    Steph 2026-12-07 chose "Ignore unless mapped": the walkway does not hold
+    a lot unless a map shows one crossing or required on that lot.
+  effect: >-
+    flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson
+    keeps only the lots a map reaches: a TSP trail line within 30 ft (408-5.4
+    B(2), C, G; 408-5.3 stub trails, #L263-L265,L283-L288,L304-L308; the 408-9.15
+    greenway width as the reach), a Regional Trail Refinement Area touching
+    the lot, and 408-2.1 E's lots of five acres or more (a separate rule:
+    408-6 on lands added to the UGB after 2000-08-24, date not read). 1,874
+    lots stay held; 5,586 held only for an accessway to an abutting parcel
+    are released (washington_408_accessway False; min_lot_sqft reads its
+    plain 7,000 sq ft). The trail layers (TSP_Layers 11 and 14) were fetched
+    again 2026-12-07 so every kept lot lists its mapped reasons in full.
+    Nothing else changes: parking_lot_street (connectivity lands, Ped/Bike
+    Districts, stub streets) reads as before. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q29)
+  encoded_in:
+    - flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/rules/conditions.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-07-washco-other-unmapped-accessways-worker-call
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    408-5.4 also names accessways no map places: C (connect with existing
+    or approved accessways abutting the site), D (to nearby pedestrian
+    oriented uses), E (from cul-de-sacs and dead-end streets to the nearest
+    street) and F (stubs into developed property, the Review Authority's
+    "may") (cdc.408.neighborhood-circulation.txt#L287-L303). None was read
+    before; with B released, does an unread one hold the released lots?
+  ruling: >-
+    WORKER CALL by analogy to 2026-12-07-washco-walkway-ignore-unless-mapped,
+    not Steph's words; for the coordinator to confirm. They are the same
+    unplaced walkway strip Steph ruled ignored unless a map shows one, so
+    they hold nothing either; a TSP trail (the mapped one C and F name)
+    still holds.
+  effect: >-
+    No lot held for 408-5.4 C to F unless the TSP trail layers reach it
+    (washington_408_accessway). Lane rulings-1207.
+  source: worker call 2026-12-07 (lane rulings-1207), for the coordinator to confirm
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+
+- id: 2026-12-07-fire-dead-end-held-again
+  kind: ruling
+  date: 2026-12-07
+  scope: {}
+  question: >-
+    Where a street dead-ends longer than the fire code's dead-end length
+    (about 801 lots held YELLOW), may the screen treat a fire truck as able
+    to drive it anyway (more greens), or keep these lots held for a
+    fire-marshal look?
+  ruling: >-
+    Steph 2026-12-07 chose "Keep held" (no change).
+  effect: >-
+    Re-confirms 2026-12-05-fire-dead-end-held and 2026-11-10-fire-long-dead-end-yellow:
+    the FIRE-DEAD-END hold stands (YELLOW, never GREEN). Nothing is built.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q16)
+
+- id: 2026-12-07-no-drive-as-placed-red
+  kind: ruling
+  date: 2026-12-07
+  scope: {}
+  question: >-
+    With the building placed where the fit put it, no driveway as wide as
+    the lane can get from a street, alley or private road to the drawn
+    parking without crossing a neighbour's lot or the building (lane
+    drive-to-side-line d1311bbbb; about 426 plans in run 142, 8 of them
+    green). Built as a closer look (YELLOW, another placement might work).
+    Yellow or red?
+  ruling: >-
+    Steph 2026-12-07 chose "Red" (not yellow).
+  effect: >-
+    flats.ingest.quadfit.drive_street_checked fails the lot on check
+    DRIVE_NO_STREET (RED on both readings, a bind naming the drive width
+    and this ruling) where the 2026-12-06 hold ACCESS-DRIVE-NO-STREET /
+    CLOSER_LOOK_DRIVE_NO_STREET fired: a GREEN (either reading) with a
+    fitting drawing, street lines known, and no straight or routed drive
+    reaching a street (flats.fit.front_drive.reaches_street False). Toward
+    RED only; a lot already YELLOW or RED on both readings is left as it
+    is, and no street line known (None) asks nothing. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q27)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/config/reason_cites.yaml
+    - app/api/routers/ui_flats.py
+
+- id: 2026-12-07-untyped-street-both-agree
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+  question: >-
+    Some city street maps draw a street but give it no type: West Linn's
+    CITYCLASS 10 (no legend entry), Oregon City's "Unclassified - In Area,
+    but not a valid street", Milwaukie's blank, Proposed Local and Proposed
+    Neighborhood Routes (lane leftovers-194-229-201 0ce048539). Count them
+    quiet when Metro and OpenStreetMap agree they are residential, or keep
+    them unknown?
+  ruling: >-
+    Steph 2026-12-07 chose "Trust if both agree".
+  effect: >-
+    On the driveway-spacing reading of the Oregon City, West Linn and
+    Milwaukie maps (the reading that already ranks a street the map omits,
+    unlisted_quiet under 2026-10-09-quiet-street-both-agree), a lot line
+    whose only map lines abreast carry one of those values is read as a
+    street the map omits: Local where Metro types it minor residential AND
+    OpenStreetMap calls it residential; any disagreement, a missing Metro
+    street, no OpenStreetMap road, or a typed line beside it leaves it
+    unread (YELLOW where a spacing rule needs it). The other unnamed values
+    (WL 11 Alley, 20 Misc; OC County, Unclassified - Out of Area) stay
+    unread, and the
+    corner lowest-class and dedication readings of the same maps are
+    unchanged. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q14)
+  encoded_in:
+    - flats/geom/street_class.py
+    - flats/config/driveway_spacing.yaml

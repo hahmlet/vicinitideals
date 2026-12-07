@@ -1656,18 +1656,17 @@ _C: tuple[ConditionDef, ...] = (
         "site_fact",
         "Building the pod's court (a parking lot, 408-2.1 C) on land no "
         "Local Street Connectivity map shows may owe a pedestrian and bicycle "
-        "way across the lot under Washington County CDC 408-5.4: an "
-        "accessway to each abutting undeveloped or underdeveloped parcel "
-        "whose shared line exceeds 100 ft (408-5.4 B; not to industrial land "
-        "or residential land under 1 acre, B(1)), and a trail where the "
-        "county's Transportation System Plan draws one (408-5.4 B(2), C, G; "
-        "408-5.3's stub trails). An accessway is a 15 or 20 ft right-of-way "
-        "with 10 ft paved (408-9.3) that nothing places, and its waiver for "
-        "a building set back 50 ft or less is the Review Authority's "
-        "(408-5.4 B), so a lot it may reach is held. Answered from the "
-        "county's taxlots and land use districts and TSP trail layers "
-        "(drawn_areas washington_408_accessway): True on the lots the file "
-        "holds, False elsewhere.",
+        "way across the lot under Washington County CDC 408-5.4 where a map "
+        "puts one there: a trail the county's Transportation System Plan "
+        "draws across or beside the lot, or a Regional Trail Refinement Area "
+        "it touches (408-5.4 B(2), C, G; 408-5.3's stub trails); and "
+        "408-2.1 E may bring 408-6 to a lot of five acres or more. Nothing "
+        "places the trail's ground, so such a lot is held. An accessway to "
+        "an abutting parcel that no map shows (408-5.4 B) holds nothing: "
+        "Steph 2026-12-07, ignore unless mapped. Answered from the county's "
+        "taxlots and TSP trail layers (drawn_areas "
+        "washington_408_accessway): True on the lots the file holds, False "
+        "elsewhere.",
         evidence="Washington County Open_Data_AGOL MapServer layers 1 (Tax Lots) and 2 (Land Use Districts) and TSP_Layers layers 11 (Trails) and 14 (Regional Trail Refinement Areas), fetched 2026-12-06 (drawn_areas washington_408_accessway)",
         assume=None,
     ),

@@ -317,7 +317,6 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
-    CLOSER_LOOK_DRIVE_NO_STREET,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
@@ -334,6 +333,7 @@ from flats.score.screen import (
     CLOSER_LOOK_ROW_WIDTH_RANGE,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
+    DRIVE_NO_STREET_CHECK,
     DRIVEWAY_LOT_LINE,
     PDX_PLAN_VEHICLE_AREA,
     EDGE_SAG_READ,
@@ -7036,11 +7036,14 @@ def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
 
 
 DRIVE_NO_STREET = "ACCESS-DRIVE-NO-STREET"
+#: Steph 2026-12-07 (FOLLOWUPS 245 q27): parking no drive reaches, with the
+#: building placed as the fit placed it, is RED, not a closer look.
+DRIVE_NO_STREET_RULING = "2026-12-07-no-drive-as-placed-red"
 
 
 def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
-    """``s`` held out of GREEN where no drive reaches the drawn parking from
-    a street (drive-to-side-line, 2026-12-06).
+    """``s`` failed where no drive reaches the drawn parking from a street
+    (drive-to-side-line, 2026-12-06; RED since Steph 2026-12-07).
 
     The drive is drawn as :func:`_front_drives` draws it: the lane run on
     straight where its whole width meets a street line (a street, an alley
@@ -7049,41 +7052,50 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     asks (:func:`flats.fit.front_drive.reaches_street`). Where neither
     reaches one -- a flag lot's pole narrower than the drive, a lane boxed
     in a corner by a skewed side line -- the parking as drawn has no way in,
-    and a GREEN (on either reading) is YELLOW with ACCESS-DRIVE-NO-STREET,
-    never RED: another placement, a shared drive or a narrower lane may
-    still answer it. Only a GREEN with a fitting drawing and street lines
-    known is asked (a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's); a
-    YELLOW or RED is left as it is. Never moves a lot toward GREEN."""
-    from flats.fit.front_drive import reaches_street
+    and the lot fails :data:`flats.score.screen.DRIVE_NO_STREET_CHECK`: RED on
+    both readings (Steph 2026-12-07, rulings.yaml
+    ``2026-12-07-no-drive-as-placed-red``; it was the YELLOW hold
+    ACCESS-DRIVE-NO-STREET from 2026-12-06). Asked, as the hold was, only of
+    a GREEN (on either reading) with a fitting drawing and street lines
+    known: a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's, and
+    ``reaches_street`` answers None (nothing asked) where no street line is
+    known. A YELLOW or RED on both readings is left as it is. Never moves a
+    lot toward GREEN."""
+    from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street
 
     if Triage.green not in (s.screening.triage, s.signed.triage):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
         return s
-    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+    lines = _drive_lines(s, lot)
+    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
     if got is not False:
         return s
-    flag = flag_plan.Flag(
-        DRIVE_NO_STREET,
-        flag_plan.LOT,
-        CLOSER_LOOK_DRIVE_NO_STREET,
+    building = _poly(plan.get("building"))
+    drawn = _width(_poly(plan.get("lane")), building) if building is not None else None
+    wide = round(drawn or lines["width_ft"] or DRIVE_FT, 1)
+    bind = flag_plan.Bind(
+        DRIVE_NO_STREET_CHECK,
+        0.0,
+        wide,
+        -wide,
         source=(
-            "no drive as wide as the plan's lane runs from the drawn parking to a street, "
-            "alley or private road line over the lot, clear of the building"
+            f"no drive {wide:g} ft wide (the plan's lane, else the drive the code asks) runs from the "
+            "drawn parking to a street, alley or private road line over the lot, clear of the building "
+            "and the neighbours' lines, with the building placed as the fit placed it: the parking has no "
+            f"way in (Steph, rulings.yaml {DRIVE_NO_STREET_RULING})"
         ),
     )
 
-    def ask(x: Screening) -> Screening:
-        if x.triage is not Triage.green:
+    def red(x: Screening) -> Screening:
+        if x.triage is Triage.red and any(b.check == DRIVE_NO_STREET_CHECK for b in x.binds):
             return x
-        reasons = (
-            x.reasons if CLOSER_LOOK_DRIVE_NO_STREET in x.reasons else (*x.reasons, CLOSER_LOOK_DRIVE_NO_STREET)
-        )
-        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
-        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+        reasons = x.reasons if DRIVE_NO_STREET_CHECK in x.reasons else (*x.reasons, DRIVE_NO_STREET_CHECK)
+        binds = x.binds if any(b.check == DRIVE_NO_STREET_CHECK for b in x.binds) else (*x.binds, bind)
+        return dataclasses.replace(x, triage=Triage.red, binds=binds, reasons=reasons)
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
