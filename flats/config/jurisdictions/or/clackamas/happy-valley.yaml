@@ -603,7 +603,7 @@ readings:
       facade choices is a design detail; ruling 2026-10-14-unchecked-design-details leaves these
       to design without changing the colour.
     fingerprint: d468b13d0828f304
-  "16.35.flood-management.txt#16.35.040":
+  "16.35.040.txt#16.35.040":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -613,7 +613,7 @@ readings:
       within the regulated floodplain, which the yaml note on 16.35 says is screened already by
       the fema_floodway carve and fema_sfha flag in every jurisdiction, and it sets no setback,
       height, coverage or parking figure for the pod. Nothing binding here is unheld.
-    fingerprint: d8a707ae11ef6e63
+    fingerprint: 9bc81409c3ee1e2a
   "16.44.070.txt#16.44.070":
     queue: nofield
     outcome: other_building
@@ -653,32 +653,32 @@ readings:
       slopes of 25 percent and greater; a procedure, the overlay is a flag
       (or/clackamas/happy-valley/16.32/16.32.070.txt#L5-L10).
     fingerprint: 9a23926721ca8741
-  "16.33.historic-properties.txt#16.33.050":
+  "16.33.050.txt#16.33.050":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Happy Valley 16.33.050(D) guidelines for altering a designated
       historic building (vertical additions within 250 ft compatibility); the pod is new, not an
-      alteration (or/clackamas/happy-valley/16.33.historic-properties.txt#L113-L137).
-    fingerprint: 1ee2b1af18e4c535
-  "16.36.pleasant-valley-center.txt#16.36.040":
+      alteration (or/clackamas/happy-valley/16.33/16.33.050.txt#L18-L43).
+    fingerprint: 83d0f987c52f0348
+  "16.36.040.txt#16.36.040":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Pleasant Valley center master plan must map rights-of-way to Table
       16.36.040-1; a master-plan requirement ruled GREEN with flag HAPPY-VALLEY-CENTER-PLAN
       (2026-11-30-happy-valley-center-overlays-green-flag)
-      (or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L99,L111).
-    fingerprint: 2ce641b5f816189a
-  "16.37.carver-riverfront.txt#16.37.040":
+      (or/clackamas/happy-valley/16.36/16.36.040.txt#L17,L30).
+    fingerprint: 0784622a448bc7b5
+  "16.37.040.txt#16.37.040":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Carver Riverfront center master plan must map rights-of-way to Table
       16.37.040-1; master-plan requirement ruled GREEN with flag
       (2026-11-30-happy-valley-center-overlays-green-flag)
-      (or/clackamas/happy-valley/16.37.carver-riverfront.txt#L111,L119).
-    fingerprint: 2276695c092aa005
+      (or/clackamas/happy-valley/16.37/16.37.040.txt#L17,L25).
+    fingerprint: 742db6ccb228a5a3
   "16.63.020.txt#16.63.020":
     queue: nofield
     outcome: other_stage
@@ -687,7 +687,7 @@ readings:
       or partition makes large lots; a land-division step the pod on an existing lot never takes
       (or/clackamas/happy-valley/16.63/16.63.020.txt#L54).
     fingerprint: ef4a7f9b738b8007
-  "16.65.master-plans.txt#16.65.060":
+  "16.65.060.txt#16.65.060":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -695,15 +695,15 @@ readings:
       space applies only to master plans (rezones of 20+ acres, RC-MU, MCC 20+ ac, center
       overlays, all refused or flagged)
       (or/clackamas/happy-valley/16.65.master-plans.txt#L53-L77,L229).
-    fingerprint: c86c9953eea80554
-  "16.65.master-plans.txt#16.65.090":
+    fingerprint: d8f8fd5830ef052d
+  "16.65.090.txt#16.65.090":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Happy Valley 16.65.090 thresholds for minor changes between
       preliminary and final master plan; procedure inside a master plan the pod does not file
-      (or/clackamas/happy-valley/16.65.master-plans.txt#L345).
-    fingerprint: 356da1cfc6b0186a
+      (or/clackamas/happy-valley/16.65/16.65.090.txt#L3-L5).
+    fingerprint: 598a34fb3ee8588a
   "tsp.functional-class.txt#":
     queue: chapter
     outcome: read_it
@@ -818,8 +818,8 @@ crossrefs:
     outcome: procedure
     note: >-
       "Following master plan approval, detailed development plans are subject to design review
-      and other applicable review processes of Article 16.6" (16.36.pleasant-valley-center.txt#L83,
-      16.37.carver-riverfront.txt#L95). Review processes after a master plan; no standard in the
+      and other applicable review processes of Article 16.6" (16.36.030.txt#L18,
+      16.37.030.txt#L23). Review processes after a master plan; no standard in the
       citing sentence.
 
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows -------------------
@@ -1797,10 +1797,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 100
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L178"
@@ -2030,10 +2030,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 80
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L178"
@@ -2261,10 +2261,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 70
       quote: "or/clackamas/happy-valley/16.22/16.22.020.txt#L178"
@@ -2482,10 +2482,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 60
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L173"
@@ -2704,10 +2704,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 50
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L173"
@@ -2926,10 +2926,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 50
       quote: "or/clackamas/happy-valley/16.22/16.22.030.txt#L173"
@@ -3184,10 +3184,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       value: 40
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L152"
@@ -3377,10 +3377,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     quadplex_allowed:
       value: true
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L37"
@@ -3493,10 +3493,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       # The cell reads "None". A stated absence is an answered standard,
       # not a missing one.
@@ -3665,10 +3665,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       # The cell reads "None". A stated absence is an answered standard,
       # not a missing one.
@@ -3863,10 +3863,10 @@ zones:
       # area, width or depth (not frontage). The date is parcel history we do not
       # hold. YELLOW, not GREEN.
       value: lot_area_width_depth
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/happy-valley/16.72.nonconforming.txt#L123"
+      quote: "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8"
     min_lot_width_ft:
       # The cell reads "None". A stated absence is an answered standard,
       # not a missing one.
@@ -4133,7 +4133,7 @@ zones:
   # code prints as its own row wherever it means it (16.22.050's attached
   # districts) and leaves out where it does not. 16.21.020 closes the lists:
   # "The use of land is limited to the uses allowed by the applicable land
-  # use district and/or overlay zone." (16.21.district-administration.txt#L23,
+  # use district and/or overlay zone." (16.21.020.txt#L3-L4,
   # held since 2026-11-29.) Where a commercial table does admit
   # housing it is upstairs -- "residential uses on upper floors of mixed use
   # buildings" -- or freestanding only when a nonresidential use occupies
@@ -4530,7 +4530,7 @@ drawn_areas:
       3.5 acres by the OR 224 bridge the figure takes. Drawn provenance in
       the file's source block.
     quote: "or/clackamas/happy-valley/16.36.pleasant-valley-center.txt#L53,L71"
-    cite: HVMC 16.36.020(A), 16.36.030(A); 16.37.020(A), 16.37.030(A)-(B) (or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83); 16.65.060(C) (16.65.master-plans.txt#L229)
+    cite: HVMC 16.36.020(A), 16.36.030(A); 16.37.020(A), 16.37.030(A)-(B) (or/clackamas/happy-valley/16.37.carver-riverfront.txt#L61,L79,L83); 16.65.060(C) (16.65.060.txt#L17-L23)
     note: >-
       Inside either overlay development needs a master plan that meets
       Chapter 16.65 and the overlay's alignment section (PVNC always, CR at

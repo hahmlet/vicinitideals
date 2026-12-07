@@ -333,7 +333,12 @@ or/clackamas/happy-valley:
   front: [16.12.definitions, 16.22.residential, 16.23.commercial, 16.24.institutional,
           16.25.industrial, 16.31.rock-creek-pmu, 16.32.steep-slopes,
           16.34.natural-resources, 16.41.access, 16.42.landscaping, 16.43.parking,
-          16.44.special-standards, 16.63.land-divisions, 16.67.plan-amendments]
+          16.44.special-standards, 16.63.land-divisions, 16.67.plan-amendments,
+          16.21.district-administration, 16.33.historic-properties, 16.35.flood-management,
+          16.36.pleasant-valley-center, 16.37.carver-riverfront, 16.65.master-plans,
+          16.72.nonconforming]
+  # 16.21, 16.33, 16.35, 16.36, 16.37, 16.65 and 16.72 were stored after the last cut;
+  # cut 2026-12-06 (city-cuts). The TSP functional-class extract has no sections and stays whole.
 
 or/clackamas/sandy:
   # Municode web print: "Sec. 17.12.10. - Type I—Administrative review." on

@@ -1,0 +1,222 @@
+[
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "6e948a725263c71d795bdef14ab360ef1f7568063d82b150383e487c1be50a5e",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "6c5dbbbba6127d6ed613004e09a12778c9cc39dae97ae062cc7215873f46bc7c",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R40"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "8a7ae87ac384c5c83330aa8ffed9cf424c51feace1e07d914bc346a0f7bc1b1a",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "1ead4a08998378559343f78dcc60e6974a81639c453b710e318014a3415f25fe",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R40"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "0277c628b3b858bede342b61e1ef1af6fe452edd477ce390b44ed4c76f7c808a",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "41711f4d5bea799a00782766af12625adbac8e4d65d87b0c4fd45fc0cf29858f",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "b9184dd8eefe8904570af2db7f8693f8eae20d9ca2d43e54b1f726b608cc4a1e",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "ea17bcf988ebe8e7a1fdc1cbd1d73d2338d644fd87dcfdd5f1ffb7ba38315c86",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "cc801a392c7485e5a7f07f445d41300859c732f3e5a62a24769689238631027a",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "cbc756f2c07ed345b080a12fc711316b56ca0503cf457791711f336dcf7d7a7b",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R15"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "2ed27419843cc60d043da54f6f0023b7d317e0cf75cf870de9f683e206dd3e4e",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "56e53214115323e7c425f95188099491d15202376fbaa4ab83e42bfdd6a3de17",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R15"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "d21003edcf7bbe04f0545ad7d012b31060696178f17163fcb0507c36d8415730",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "c91c0e31093e359df9b5abf6cfbe9b8f6dd863d7ae3b85cae0d66675732b5086",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "32df64902f2d534bd6b352a63eb21e69583423965fa4243a9efa9060484e168a",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "1a633e551c309a1f8722b681606161bce624d95f8350f6303fc5543547b9e200",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "a08fe16d6f590cc4e0d17f1519ac15c0f8a38f685bbfaa1cd775d8d352e625d1",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "9a05df62f5e21a7ff084885850604b5262633228636f70ab643db86f034f3690",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R8.5"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "ad3119d32a11cf2c012a5cb3eae7b98c48c2caf3a1058031916e37d4b3078428",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "a1e4b32c2541958e3b2e694f1c7d6a5358674106e86015cd563b250cefe282e2",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R8.5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "dd8003aa6c7ac88cf3b7337077e5538046e38d83b21965d965a413d75b7e5c84",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "0feae29dc66b592c7165cd9c97bf16e69d37da987213ff7eb193afff191fe539",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "b5aaef477b4c40985423516ffaf317960a9d7e97e0f99780ca0611787aab6c36",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "556c64522c558a779538d2fb3154aeac45e679a82a4e3066cef6920eb8e66bd9",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "164a38d8705d72ad3580f8aa5258da8b91876f1bc07ec8cd5c23892ef7e86f9f",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "96cacca334bee4a4486e2e4a242b5008c0f92f6696bf944d58480521dd823edb",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "7ae583f3c731a17869f6e76852fa96e69b66a867e2770479a35955b3ce8f6555",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "35cf3f450278ad2dcfdafba2de605fa5674a6838e1a53777798861f0af3b18c1",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "a4a78a49af342cbb62a0eab140e04e59da522e521a5c71f22df67eefa572bd4e",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "7154d3c1120fcee003c8362f94564598a63387aaf446e01558f876e1eb9b37f1",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "MURS"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "f8f0b17c5c932afa9aa7191e75d9da2790ebcb125783988b54fa701962c69d8b",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "69af9eeaf9304c3c56f4511af1f4b909e1d371e726fb5d23a809c77e1da4bfb6",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "MURS"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "783bcccea0624330ae5edb3077765c625fd9465956446dc38389a1b840772afa",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "dcb35446ca21da64ffa8a96efd983f86de7e9ae9134e408318f6550c166a2f17",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "SFA"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "6f830a3609d3478f97084f34f40099b09449841ccf69f3851a352b937107ffa7",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "286e4480e3e67b790d64af583ce007304cdae3345be837e6083917aa4ca0fe10",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "SFA"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "44e165e12cd9694f641504b705b9a743f5bd24d232231ae758c13becf7fb828c",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "362c0dfab04f09c7a58f3ab2f24166dee201f1fcf36ed963cd3ff04c219eece5",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "MURA"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "95d75d74fde13804eae9bd3932b8c6d632e62eb41bf0d6124483e0264618de08",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "80a2c1913b9659996f52e2cbd00fc9684eaccb7bf1a6d2ef303db159e77f672a",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "MURA"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "0911d9586fa7199ea632a7ba382e61751dcf153db93243fc9b4659f6107f71ab",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "d29145fc82122e5e65b0fa3e7af83f03ce9eac2b63fa60cf457da4b6f29c4f13",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "VTH"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/clackamas/happy-valley",
+  "new_fingerprint": "e24a941ff4b3d748a14825369e5a8bdc94cccd4874950e1ecd01e51a6ad70bfc",
+  "new_quote": "or/clackamas/happy-valley/16.72/16.72.040.txt#L7-L8",
+  "old_fingerprint": "26d8aeb94041e3e00af344f6a471de47027bf2cb26591057ccebdc02f35ea1c0",
+  "old_quote": "or/clackamas/happy-valley/16.72.nonconforming.txt#L123",
+  "when_key": "",
+  "zone": "VTH"
+ }
+]
