@@ -601,16 +601,16 @@ readings:
       new-cards (2026-12-04): Gladstone 17.50.040 street standards for streets within a
       development: alleys in commercial districts and private-street approval; one line left
       unsure on the six-unit cap
-      (or/clackamas/gladstone/17.50.circulation.txt#L207-L211,L283,L287).
+      (or/clackamas/gladstone/17.50/17.50.040.txt#L1-L5,L96-L97,L101-L104).
     fingerprint: 0f15d6a132b2e1d0
-  "17.76.exceptions.txt#17.76.040":
+  "17.76.040.txt#17.76.040":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Gladstone 17.76.040 setback exceptions that "may be authorized":
       front-yard averaging and a 10 ft front on private streets; every one loosens
-      (or/clackamas/gladstone/17.76.exceptions.txt#L121-L137; yaml gladstone.yaml#L645-L655).
-    fingerprint: 0929973dc0ebc2cf
+      (or/clackamas/gladstone/17.76/17.76.040.txt#L5-L25; yaml gladstone.yaml#L645-L655).
+    fingerprint: 6ba3d27aac542685
   "pwds.5.streets.txt#5.0021":
     queue: chapter
     outcome: nothing_here
@@ -826,10 +826,10 @@ definitions:
 # "Except as provided in ... Chapter 17.76 (Exceptions)" (17.14/17.14.050.txt#L5). Read in full,
 # every subsection relaxes: projections and height exceptions, front-yard averaging, a 10 ft front on
 # a private street or flag access, the owner naming the front of a through lot, setback exceptions
-# that "may be authorized" (17.76.exceptions.txt#L121-L157). 17.76.040(5) says a flag lot's line
-# designation "may be modified to allow flexibility" (L139-L149), a discretionary relief; the screen
+# that "may be authorized" (17.76.040.txt#L5-L48). 17.76.040(5) says a flag lot's line
+# designation "may be modified to allow flexibility" (17.76.040.txt#L27-L37), a discretionary relief; the screen
 # measures 17.06.290's line, the stricter default. The one rule that could bind, 17.76.030 (an
-# undersized lot of record held to one single-household dwelling, L113), only bites a lot admitted by
+# undersized lot of record held to one single-household dwelling, 17.76.030.txt#L5-L6), only bites a lot admitted by
 # lot-of-record relief, and no Gladstone zone resolves lot_of_record_relief, so such a lot is already
 # held to the zone minimum. Reading it can admit lots, never reject one the screen admits.
 crossrefs:
@@ -963,7 +963,7 @@ crossrefs:
   # 2026-12-05, when lane holds-reading fetched Chapter 17.80 whole to cite
   # 17.80.021(1)(a): "Single-household dwellings, middle housing, and their
   # allowed accessory uses" are excepted from design review
-  # (17.80.design-review.txt#L63-L73). What they said still holds: design
+  # (17.80.021.txt#L1-L11). What they said still holds: design
   # review is a process, and the 17.80.090 minor exception to a parking ratio
   # is a thing an applicant asks for, which a screen does not grant itself.
   "17.52.060":
@@ -1569,7 +1569,7 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22"
-    via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
+    via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
   row_to_centerline_every_street_width_by_class:
     value:
       - ["Arterial", 46]
@@ -1579,13 +1579,13 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L10-L12,L22-L24"
-    via: "or/clackamas/gladstone/17.50.circulation.txt#L219"
+    via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13"
   row_to_centerline_class_by:
     value: gladstone
     cite: "GMC 17.50.040(1)(a), right-of-way widths per Table 16 'consistent with a street's functional classification'; Ord. 1545 brings middle housing to Chapter 17.50's frontage requirements. The TSP's class map (Figure 9) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads Local (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
     url: https://ecode360.com/print/GL4459?guid=51434135
     retrieved: '2026-11-30'
-    quote: "or/clackamas/gladstone/17.50.circulation.txt#L207,L219,L263"
+    quote: "or/clackamas/gladstone/17.50/17.50.040.txt#L1,L13,L70"
 zones:
   R7.2:
     max_density_du_per_acre:
@@ -2261,7 +2261,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
-      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       # 17.18.060(5)(a): "Attached residential dwellings, townhouses, and
       # cottage cluster uses shall comply with the minimum lot area
@@ -2452,7 +2452,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
-      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       zone: MR
       cite: GMC 17.20.040(3), dwellings are a conditional use "subject to GMC Sections 17.14.050(1) through (5)", the Multi-Household district's dimensional standards
@@ -2547,7 +2547,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
-      via: "or/clackamas/gladstone/17.50.circulation.txt#L219,L263"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       zone: R7.2
       cite: GMC 17.16.040(6), dwellings are a conditional use "subject to GMC Sections 17.10.050(1) through (4)", the R-7.2 district's dimensional standards

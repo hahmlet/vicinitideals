@@ -243,12 +243,13 @@ or/clackamas/gladstone:
   # own line, printed once (no contents list). A repealed section is listed
   # under the chapter title as "Prior history:" / "17.06.025" / its history
   # note, with no section sign, so it is not a heading.
-  heading: '^§ (?P<n>17\.\d+\.\d+)\.\s+["A-Z]'
+  heading: '^§ (?P<n>(?:17\.\d+|2\.48)\.\d+)\.\s+["A-Z]'
   # Each print opens with the viewer's buttons and the title, division and
   # chapter lines ("Close / Print / Resize: / City of Gladstone, OR / ...").
   front: [17.06.definitions, 17.10.r-7.2, 17.12.r-5, 17.14.mr, 17.16.c-1, 17.18.c-2,
           17.20.c-3, 17.22.op, 17.24.li, 17.25.hcad, 17.26.os, 17.27.wq, 17.28.greenway,
-          17.29.flood, 17.48.parking]
+          17.29.flood, 17.48.parking, 17.50.circulation, 17.76.exceptions, 17.80.design-review,
+          2.48.historic-preservation]
   # The water quality chapter prints its Table 1 notes one to a line and four
   # times over ("1 Vegetated corridors ... feature." / "2 Where the protected
   # ..."). Readable text joins a whole line that ran to the margin onto the
@@ -259,7 +260,8 @@ or/clackamas/gladstone:
   # line, so the reason may be gone; cutting it is left for its own change.)
   # 17.21.dco and 17.76.exceptions were stored after the last cut and never
   # cut; they stay whole, as they were (FOLLOWUPS 218).
-  uncut: [17.27.wq, 17.21.dco, 17.76.exceptions]
+  uncut: [17.27.wq, 17.21.dco]
+  # 17.76.exceptions, 17.50, 17.80 and 2.48 were cut 2026-12-06 (city-cuts); 17.21.dco stays whole.
 
 or/multnomah/fairview:
   # ecode360 print: "§ 19.70.040. Dimensional standards." on its own line,

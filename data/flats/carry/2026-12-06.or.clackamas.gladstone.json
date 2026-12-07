@@ -1,0 +1,12 @@
+[
+ {
+  "field": "row_to_centerline_class_by",
+  "layer": "or/clackamas/gladstone",
+  "new_fingerprint": "973eb731776fd7f9b12a40a221f5d21f21483ae6b96cfb373654cbf781a629e6",
+  "new_quote": "or/clackamas/gladstone/17.50/17.50.040.txt#L1,L13,L70",
+  "old_fingerprint": "0d4cd61cf305954849857a3cf8dcceb2e0259bf66804da963b65f48f23080921",
+  "old_quote": "or/clackamas/gladstone/17.50.circulation.txt#L207,L219,L263",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]
