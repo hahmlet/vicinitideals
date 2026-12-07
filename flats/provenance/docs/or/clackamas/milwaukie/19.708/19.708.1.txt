@@ -1,0 +1,170 @@
+§ 19.708.1. General Street Requirements and Standards.
+
+A.
+
+Access Management
+
+All development subject to Chapter 19.700 shall comply with access management standards contained in Chapter 12.16.
+
+B.
+
+Clear Vision
+
+All development subject to Chapter 19.700 shall comply with clear vision standards contained in Chapter 12.24.
+
+C.
+
+Development in Downtown Zones
+
+Street design standards and right-of-way dedication for the downtown zones are subject to the requirements of the Milwaukie Public Works Standards, which implement the streetscape design of the Milwaukie Downtown and Riverfront Plan: Public Area Requirements (PAR).
+Unless specifically stated otherwise, the standards in Section 19.708 do not apply to development located in the downtown zones or on street sections shown in the PAR per Subsection 19.304.6.
+
+D.
+
+Development in Non-Downtown Zones
+
+Development in a non-downtown zone that has frontage on a street section shown in the PAR is subject to the requirements of the Milwaukie Public Works Standards, which implements the street design standards and right-of-way dedication requirements contained in the PAR for that street frontage.
+The following general provisions apply only to street frontages that are not shown in the PAR and for Development that is not in any of the downtown zones listed in Subsection 19.708.1.C above:
+
+1.
+
+Streets must be designed and improved in accordance with the standards of this chapter and the Public Works Standards.
+ODOT facilities must be designed consistent with State and federal standards.
+County facilities must be designed consistent with County standards.
+
+2.
+
+Streets must be designed according to their modal functional classifications in the TSP.
+
+3.
+
+Street right-of-way must be dedicated to the public for street purposes in accordance with the Public Works Standards.
+Right-of-way must be dedicated at the corners of street Intersections to accommodate the required turning radii and transportation facilities in accordance with Section 19.708 and the Public Works Standards.
+Additional dedication may be required at intersections for improvements identified by the TSP or a required transportation impact study.
+
+4.
+
+The City will not approve any development permits for a proposed development unless it has frontage or approved access to a public street.
+
+5.
+
+Off-site street improvements will only be required to ensure adequate access to the proposed development and to mitigate for off-site impacts of the proposed development.
+
+6.
+
+The following provisions apply to all new public streets and extensions to existing public streets.
+
+a.
+
+All new streets must be dedicated and improved in accordance with this chapter and the Public Works Standards.
+
+b.
+
+Dedication and construction of a half-street is generally not acceptable.
+However, a half-street may be approved where it is essential to allow reasonable development of a property and when the review authority finds that it will be possible for the property adjoining the half-street to dedicate and improve the remainder of the street when it develops.
+The minimum paved roadway width for a half-street must be the minimum width necessary to accommodate 2 travel lanes pursuant to the Public Works Standards.
+
+7.
+
+Traffic calming may be required for existing or new streets.
+Traffic calming devices shall be designed in accordance with the Public Works Standards or with the approval of the City Engineer.
+
+8.
+
+Railroad Crossings
+
+Where anticipated development impacts trigger a need to install or improve a railroad crossing, the cost for such improvements may be a condition of development approval.
+
+9.
+
+Street Signs
+
+The City shall install all street signs, relative to traffic control and street names, as specified by the City Engineer.
+The applicant shall reimburse the City for the cost of all such signs installed by the City.
+
+10.
+
+Streetlights
+
+The location of streetlights shall be noted on approved development plans.
+Streetlights shall be installed in accordance with the Public Works Standards or with the approval of the City Engineer.
+
+E.
+
+Street Layout and Connectivity
+
+1.
+
+The length, width, and shape of blocks shall take lot size standards, access and circulation needs, traffic safety, and topographic limitations into consideration.
+
+2.
+
+The street network shall be generally rectilinear but may vary due to topography or other natural conditions.
+
+3.
+
+Streets shall be extended to the boundary lines of the developing property where necessary to give access to or allow for future development of adjoining properties.
+
+a.
+
+Temporary turnarounds shall be constructed for street stubs in excess of 150 ft in length.
+Drainage facilities shall be constructed to properly manage stormwater runoff from temporary turnarounds.
+
+b.
+
+Street stubs to adjoining properties shall not be considered turnarounds, unless required and designed as turnarounds, since they are intended to continue as through streets when adjoining properties develop.
+
+c.
+
+Reserve strips may be required in order to ensure the eventual continuation or completion of a street.
+
+4.
+
+Permanent turnarounds shall only be provided when no opportunity exists for creating a through street connection.
+The lack of present ownership or control over abutting property shall not be grounds for construction of a turnaround.
+For proposed land division sites that are 3 acres or larger, a street ending in a turnaround shall have a maximum length of 200 ft, as measured from the cross street right-of-way to the farthest point of right-of-Way containing the turnaround.
+For proposed land division sites that are less than 3 acres, a street ending in a turnaround shall have a maximum length of 400 ft, measured from the cross street right-of-way to the farthest point of right-of-way containing the turnaround.
+Turnarounds shall be designed in accordance with the requirements of the Public Works Standards.
+The requirements of this subsection may be adjusted by the City Engineer to avoid alignments that encourage nonlocal through traffic.
+
+5.
+
+A street with a permanent turnaround may serve no more than 20 lots.
+
+F.
+
+Intersection Design and Spacing
+
+1.
+
+Connecting street intersections shall be located to provide for traffic flow, safety, and turning movements, as conditions warrant.
+
+2.
+
+Street and intersection alignments for local streets shall facilitate local circulation but avoid alignments that encourage nonlocal through traffic.
+
+3.
+
+Streets should generally be aligned to intersect at right angles (90 degrees).
+Angles of less than 75 degrees will not be permitted unless the City Engineer has approved a special intersection design.
+
+4.
+
+New streets shall intersect at existing street intersections so that centerlines are not offset.
+Where existing streets adjacent to a proposed development do not align properly, conditions shall be imposed on the development to provide for proper alignment.
+
+5.
+
+Minimum and maximum block perimeter standards are provided in Table 19.708.1.
+
+6.
+
+Minimum and maximum intersection spacing standards are provided in Table 19.708.1.
+
+Table 19.708.1 Street/Intersection Spacing  Table 19.708.1 Street/Intersection Spacing     Table 19.708.1 Street/Intersection Spacing     Table 19.708.1 Street/Intersection Spacing
+Street Classification                       Minimum Distance Between Street intersections  Maximum Distance Between Street Intersections  Maximum Block Perimeter
+Arterial                                    530'                                           1,000'                                         2600'
+Collector                                   300'                                           600'                                           1800'
+Neighborhood Route                          150'                                           530'                                           1650'
+Local                                       100'                                           530'                                           1650'
+

@@ -1,0 +1,75 @@
+§ 18.24.020. PERVIOUS SURFACES.
+
+Development proposals must not reduce pervious surface in the regulatory floodplain.
+New impervious surface must be mitigated through at least one of the following options:
+
+A.
+
+Demonstrate no net increase in impervious surface area within the regulatory floodplain.
+
+B.
+
+Use green infrastructure (including LID as an option) to achieve no net loss of pervious surface by infiltrating stormwater in an amount equal to or greater than the infiltration lost by the placement of new impervious surface, as documented by a qualified professional.
+
+C.
+
+If the methods identified in Subsections 18.24.020.A or B are not feasible (as documented by a qualified professional), stormwater retention is required to ensure no increase in peak volume or flow and to maximize infiltration (water quantity) unless the outfall discharges into the ocean.
+Treatment is also required to minimize pollutant loading (water quality) for post-construction stormwater runoff from any net increase in impervious area.
+
+1.
+
+Retention facilities must meet all of the following requirements:
+
+a.
+
+Limit discharge to match the pre-development peak discharge rate (i.e., the discharge rate of the site based on its natural groundcover and grade before any development occurred) for the ten-year peak flow, using a continuous simulation for flows between 50% of the two-year event and the ten-year flow event (annual series).
+
+b.
+
+Treat stormwater to remove sediment and pollutants from impervious surfaces such that at least 80% of the suspended solids are removed from the stormwater prior to discharging to the receiving water body.
+
+c.
+
+Be designed to not entrap fish.
+
+d.
+
+Be certified by a qualified professional.
+
+2.
+
+Detention facilities must meet all of the following requirements:
+
+a.
+
+Drain to the source of flooding.
+
+b.
+
+Be designed by a qualified professional.
+
+3.
+
+For multi-parcel facilities, including subdivisions, stormwater treatment practices must have an enforceable operation and maintenance agreement to ensure the system functions as designed.
+This agreement must include:
+
+a.
+
+Access to stormwater treatment facilities at the site by the City for the purpose of inspection and repair.
+
+b.
+
+A legally binding document specifying the parties responsible for the proper maintenance of the stormwater treatment facilities.
+The agreement must be recorded and must bind subsequent purchasers and sellers even if they were not party to the original agreement.
+
+c.
+
+For stormwater controls that include vegetation and/or soil permeability, the operation and maintenance manual must include maintenance of these elements to maintain the functionality of the feature.
+
+d.
+
+The responsible party for the operation and maintenance of the stormwater facility must have the operation and maintenance manual on site and available at all times.
+Records of the maintenance and repairs must be retained and made available for inspection by the City for five years.
+
+(Ord. 2248, 2/5/2025)
+

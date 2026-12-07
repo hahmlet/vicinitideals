@@ -1,0 +1,9 @@
+§ 19.708.2. Street Design Standards.
+
+All transportation improvements must comply with the street design elements and dimensional standards established in the City of Milwaukie Public Works Standards.
+These standards provide dimensional ranges rather than fixed measurements to ensure flexibility in crafting cross-sections that are context-sensitive to existing physical conditions and surrounding land-use patterns.
+The City Engineer will determine the required cross-section for a specific street segment based on its modal classifications as defined in Chapter 5 of the TSP.
+The default requirement is the "Full-Width Cross-Section," calculated as the sum of the maximum dimensions for all individual street elements (e.g., sidewalks, planter strips, and travel lanes).
+Where the City Engineer determines a full-width cross-section is not feasible or appropriate due to site-specific constraints, the City Engineer may modify the requirements using the context-sensitive guidelines provided in the Public Works Standards.
+All technical specifications, including design speed, curvature, and curb radii, are governed by the Public Works Standards.
+

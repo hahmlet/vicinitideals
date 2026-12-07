@@ -32,7 +32,7 @@ jurisdictions:
   or/clackamas/milwaukie:
     dedication:
       cite: Milwaukie MMC 19.708.1.D.3, right-of-way dedicated at the corners of street intersections to accommodate the required turning radii, per the Public Works Standards
-      quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L697"
+      quote: "or/clackamas/milwaukie/19.708/19.708.1.txt#L41-L43"
     curb_radius_ft:
       value: 25
       cite: Milwaukie PWS 5.0051 Curb Return Radius, all other intersections a minimum curb radius of 25 ft

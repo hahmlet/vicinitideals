@@ -21,8 +21,8 @@ notes: Ported from quadfit rules.yaml. Every value is `draft` — quadfit's veri
   dwelling row of Table 19.303.2 cites it, and the ORS 197A.400 ruling (Steph 2026-10-15) already opens
   those rows to the clear and objective standards. The section holds none of its own that bind a
   4-unit attached townhome. The approval criteria are judgements, "suitable", "reasonably compatible"
-  and "mitigated to the extent practicable" (19.905.conditional-uses.txt#L45-L69). Criterion 5 points
-  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (L61).
+  and "mitigated to the extent practicable" (19.905.4.txt#L9-L33). Criterion 5 points
+  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (19.905.4.txt#L25).
   Those standards (19.905.9, L287-L401) start "A conditional use shall comply with the standards of the
   base zone" (L289). Extra yards "may be imposed as a condition of approval" (L295). The City "may limit
   or prohibit vehicle access ... to a residential street" (L301). For multifamily dwellings the
@@ -788,14 +788,14 @@ readings:
       large a secondary use may be inside an industrial district. A different zone and a different
       building, and a maximum in any case.
     fingerprint: 7986e09682f5f655
-  "18.flood-hazard.txt#18.24.030":
+  "18.24.030.txt#18.24.030":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L1301 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
-    fingerprint: 744a347276bdf6d3
+    fingerprint: b5cc6620cf469505
   "19.508.4.txt#19.508.4":
     queue: condition
     outcome: applies
@@ -824,7 +824,7 @@ readings:
       The 45/35 ft heights the card matched are building heights and have nothing to do with a
       fence. Nothing binds the pod.
     fingerprint: db98e047feb4ecd2
-  "16.32.tree-code.txt#16.32.042":
+  "16.32.042.txt#16.32.042":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -835,41 +835,41 @@ readings:
       serves can be met by planting or by fee in lieu (16.32.042 E, L839-L843), so it cannot keep
       the pod off a lot, and a planted tree's crown is not a siting constraint on the building.
       Nothing binds.
-    fingerprint: 18bd70dee4d9e549
-  "16.32.tree-code.txt#16.32.005":
+    fingerprint: 506a068d900f60fa
+  "16.32.005.txt#16.32.005":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Purpose clause of Milwaukie's Tree Code. A 2040 citywide canopy goal
       is an aim, not a lot standard, and trees are ignored by ruling
-      2026-11-01-trees-ignored-entered-per-lot. or/clackamas/milwaukie/16.32.tree-code.txt#L25
-    fingerprint: d4afa8243c9b72ac
-  "18.flood-hazard.txt#18.20.090":
+      2026-11-01-trees-ignored-entered-per-lot. or/clackamas/milwaukie/16.32/16.32.005.txt#L10
+    fingerprint: 3010a23a6bc8005a
+  "18.20.090.txt#18.20.090":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Flood openings in enclosed areas below the lowest floor of a
       building in the flood area. This is a construction detail, not a siting rule, and the flood
       fringe stays YELLOW by ruling 2026-10-06-fema-fringe-stays-yellow.
-      or/clackamas/milwaukie/18.flood-hazard.txt#L974-L1001
-    fingerprint: 00ff290a736b175d
-  "18.flood-hazard.txt#18.20.130":
+      or/clackamas/milwaukie/18.20/18.20.090.txt#L2-L29
+    fingerprint: 0a3569bbd2437c57
+  "18.20.130.txt#18.20.130":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Flood rules for manufactured dwellings (HUD-code homes on chassis).
       The pod is not a manufactured dwelling, and flood is YELLOW by ruling
-      2026-10-06-fema-fringe-stays-yellow. or/clackamas/milwaukie/18.flood-hazard.txt#L1113-L1129
-    fingerprint: c1c37d020162bb31
-  "18.flood-hazard.txt#18.24.040":
+      2026-10-06-fema-fringe-stays-yellow. or/clackamas/milwaukie/18.20/18.20.130.txt#L1-L18
+    fingerprint: d77cff65dc35bbbf
+  "18.24.040.txt#18.24.040":
     queue: chapter
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Table of mitigation multipliers for floodplain no-net-loss. It sets
       how much off-site mitigation an approved flood-area project owes, not where a building may
       stand; ruling 2026-10-06-fema-fringe-stays-yellow.
-      or/clackamas/milwaukie/18.flood-hazard.txt#L1376-L1379
-    fingerprint: 387750418ce8ac89
+      or/clackamas/milwaukie/18.24/18.24.040.txt#L81-L84
+    fingerprint: 91717c56c59fd6e6
   "19.402.11.txt#19.402.11":
     queue: nofield
     outcome: other_stage
@@ -948,7 +948,7 @@ readings:
       institutional and commercial development with 20 or more spaces (19.610.1), so they never
       reach a 4-unit residential building. or/clackamas/milwaukie/19.610/19.610.1.txt#L3
     fingerprint: 652c0311ca1232d6
-  "19.700.public-facility-improvements.txt#19.708.1":
+  "19.708.1.txt#19.708.1":
     queue: nofield
     outcome: other_stage
     note: >-
@@ -956,8 +956,8 @@ readings:
       streets laid out in a land division. The pod builds no street on an existing lot
       (2026-10-02-existing-lot-dedicates-nothing). The dedication width this section does reach is
       held as row_to_centerline_every_street_width_ft.
-      or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L798-L810
-    fingerprint: bc60c78f900fb9bf
+      or/clackamas/milwaukie/19.708/19.708.1.txt#L157-L169
+    fingerprint: 22563e96ad739c3d
   "pws.5-transportation-curb-access.txt#":
     queue: chapter
     outcome: nothing_here
@@ -968,30 +968,30 @@ readings:
       in milwaukie.yaml. The rest is right-of-way build-out (a cost) or trees, ignored by ruling
       2026-11-01-trees-ignored-entered-per-lot. milwaukie.yaml#L1313-L1340
     fingerprint: 81bd703dc8c1862d
-  "16.32.tree-code.txt#16.32.044":
+  "16.32.044.txt#16.32.044":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): Tree-removal permit criteria; the 10 ft figure lets a tree near
       a dwelling be removed, a permission, not a siting standard for the pod.
-      16.32.tree-code.txt#L1521
-    fingerprint: 27fe6984b8e02afa
+      16.32.044.txt#L126
+    fingerprint: 2c4c3f89dd0f3634
   "18.flood-hazard.txt#18.08.010":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): Definitions in the flood hazard title; the 400 sq ft figure is
       part of the definition of a recreational vehicle, which the pod is not.
-      18.flood-hazard.txt#L340-L352
+      18.08.010.txt#L226-L237
     fingerprint: 70c79a4c2850abf3
-  "18.flood-hazard.txt#18.20.080":
+  "18.20.080.txt#18.20.080":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-clack (2026-12-04): Critical facilities in the floodplain (schools, hospitals,
       emergency services, hazmat); the 3 ft elevation applies only to those, never to a four-unit
       dwelling. 18.flood-hazard.txt#L125,L967
-    fingerprint: 89e3e39b532e15ab
+    fingerprint: 27b02a1882dd4396
   "19.201.txt#19.201":
     queue: missed
     outcome: not_here
@@ -1125,15 +1125,15 @@ readings:
       siting; 19.609.1 exempts "plex developments" and "townhouses" from all of Section 19.609, so
       neither pod path is reached (or/clackamas/milwaukie/19.609/19.609.1.txt#L4).
     fingerprint: 8325d35cf2cd5231
-  "19.700.public-facility-improvements.txt#19.703.3":
+  "19.703.3.txt#19.703.3":
     queue: nofield
     outcome: other_stage
     note: >-
       oldcards-clack (2026-12-04): MMC 19.703.3.C.5 safety and functionality frontage improvements
       (paved street width along the frontage); public street work in the right-of-way, read and
       left unencoded as a cost not ground (milwaukie.yaml#L1496-L1500;
-      19.700.public-facility-improvements.txt#L271-L283).
-    fingerprint: a61c7ebc1e957f65
+      19.703.3.txt#L41-L53).
+    fingerprint: a39a197105daed3d
   "pws.5-transportation.txt#":
     queue: nofield
     outcome: other_stage
@@ -1330,12 +1330,12 @@ crossrefs:
     note: >-
       "Chapter 19.1000 contains the City's land use review procedures" (19.106/19.106.1.txt#L5;
       19.107/19.107.3.txt#L4); 19.700 names it for who decides mitigation and for notice
-      (19.700.public-facility-improvements.txt#L535, #L625). Process only.
+      (19.704.4.txt#L10-L12, 19.707.1.txt#L3). Process only.
   "19.1009":
     outcome: procedure
     note: >-
       "Appeal of a land use decision is subject to the provisions of Chapter 19.1009"
-      (19.700.public-facility-improvements.txt#L343). An appeal, no standard.
+      (19.703.5.txt#L14-L15). An appeal, no standard.
   "13.28":
     outcome: procedure
     note: >-
@@ -1354,8 +1354,8 @@ crossrefs:
     note: >-
       Fee in Lieu of Construction: improvements are built "except as allowed by Chapter 13.32 Fee in
       Lieu of Construction" and "the applicant may request to pay a fee in lieu of constructing the
-      required transportation facility improvements" (19.700.public-facility-improvements.txt#L247,
-      #L329). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
+      required transportation facility improvements" (19.703.3.txt#L15,
+      19.703.4.txt#L37-L39). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
       waives.
   "15.36":
     outcome: procedure
@@ -1367,19 +1367,19 @@ crossrefs:
     outcome: procedure
     note: >-
       "Abutting property owners are responsible for maintaining sidewalks and landscape strips in
-      accordance with Chapter 12.04" (19.700.public-facility-improvements.txt#L850). Upkeep of the
+      accordance with Chapter 12.04" (19.708.3.txt#L38). Upkeep of the
       right-of-way, after the fact.
   "12.08":
     outcome: procedure
     note: >-
       "Utility improvements are subject to the requirements of Chapter 12.08" in a sentence on the
       City Engineer monitoring project completion, inspection, bond release and enforcement
-      (19.700.public-facility-improvements.txt#L1054). Permits for work in the right-of-way.
+      (19.709.5.txt#L3-L5). Permits for work in the right-of-way.
   "3.08":
     outcome: other_path
     note: >-
       "Formation of a local improvement district in accordance with Chapter 3.08 for off-site public
-      facility improvements fronting other properties" (19.700.public-facility-improvements.txt#L1042):
+      facility improvements fronting other properties" (19.709.2.txt#L37):
       one way to finance work off the lot, a branch the screen does not take.
   "5.0191":
     outcome: design
@@ -1700,11 +1700,11 @@ defaults:
     cite: Milwaukie MMC 19.708.1.D.2, streets designed according to their modal functional classifications in the TSP (TSP roadway, freight, transit and bicycle classification maps)
     url: https://ecode360.com/print/MI4969?guid=43863213
     retrieved: '2026-11-28'
-    quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
+    quote: "or/clackamas/milwaukie/19.708/19.708.1.txt#L17-L43"
   # COUNTY FACILITIES (FOLLOWUPS 229 leftover, 2026-12-05; coordinator call
   # 2026-12-05-milwaukie-county-facilities). 19.708.1.D.1: "County
   # facilities must be designed consistent with County standards"
-  # (19.700.public-facility-improvements.txt#L689). The county's standards
+  # (19.708.1.txt#L31-L33). The county's standards
   # are the ones the unincorporated layer holds (_unincorporated.yaml
   # row_to_centerline_*: local 54, collector 105, minor arterial 122, major
   # arterial 106, Comprehensive Plan Figures 5-1a to 5-1c bounding Roadway
@@ -1725,13 +1725,13 @@ defaults:
     url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
     retrieved: '2026-11-29'
     drawn: true
-    via: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L689"
+    via: "or/clackamas/milwaukie/19.708/19.708.1.txt#L31-L33"
     read_by: flats-encoder leftovers-194-229-201 (Opus)
     read_on: '2026-12-05'
   # THE REST OF 19.700 AND PWS SECTION 5 (mil-wl-read, read whole 2026-11-29).
   # ENCODED elsewhere: the corner a curb return dedicates (19.708.1.D.3 "at
   # the corners of street Intersections to accommodate the required turning
-  # radii", 19.700.public-facility-improvements.txt#L697; PWS 5.0051, 25 or
+  # radii", 19.708.1.txt#L41-L43; PWS 5.0051, 25 or
   # 35 ft, pws.5-transportation-curb-access.txt#L43-L49) is
   # flats/config/corner_radius.yaml, cut from the corner the strip above
   # leaves, so the two are never counted twice; the straight strip itself is

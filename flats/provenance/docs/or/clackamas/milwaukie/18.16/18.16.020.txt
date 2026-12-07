@@ -1,0 +1,167 @@
+§ 18.16.020. DUTIES AND RESPONSIBILITIES OF THE FLOODPLAIN ADMINISTRATOR.
+
+Duties of the Floodplain Administrator, or their designee, include, but are not limited to:
+
+A.
+
+Permit Review
+
+The Floodplain Administrator will review all development permits for the following purposes:
+
+1.
+
+To determine that the permit requirements of this title have been satisfied.
+
+2.
+
+To determine that all other required local, State, and federal permits have been obtained and approved.
+
+3.
+
+To determine whether the proposed development is located in a floodway.
+
+a.
+
+If located in the floodway, assure that the floodway provisions of this title in Subsection 18.20.010.B (Floodways) are met; and
+
+b.
+
+Determine whether the proposed development is located in an area where DFE or BFE data is available either through the FIS or from another authoritative source.
+If DFE or BFE data is not available, then ensure compliance with the provisions of Section 18.20.060 (Use of Other Design Flood Data); and
+
+c.
+
+Provide to building officials the BFE, DFE, and FPE applicable to any building requiring a development permit.
+
+4.
+
+To determine whether the proposed development qualifies as a substantial improvement as defined in Chapter 18.08 (Definitions).
+
+5.
+
+To determine whether the proposed development activity is a watercourse alteration.
+If a watercourse alteration is proposed, ensure compliance with the provisions in Section 18.20.010 (Alteration of Watercourses).
+
+6.
+
+To determine whether the proposed development activity includes the placement of fill or excavation.
+If fill or excavation is proposed, ensure compliance with the provisions in Section 18.20.020 (Compensatory Storage).
+
+7.
+
+To determine whether the proposed development activity complies with the no net loss standards in Chapter 18.24 (No Net Loss).
+
+B.
+
+Information to Be Obtained and Maintained
+
+The following information will be obtained and maintained and will be made available for public inspection as needed, utilizing forms developed by FEMA where applicable:
+
+1.
+
+Obtain, record, and maintain the actual elevation (in relation to mean sea level) of the lowest floor (including basements) and all attendant utilities of all new or substantially improved structures located in the regulatory floodplain where DFE or BFE data is provided through the FIS, FIRM, or obtained in accordance with Subsection 18.20.060 (Use of Other Design Flood Data).
+
+2.
+
+Obtain and record the elevation (in relation to mean sea level) of the natural grade of the building site for a structure prior to the start of construction and the placement of any fill and ensure that the requirements of Subsections 18.20.010.B (Floodways) and 18.16.020.A (Permit Review) are adhered to.
+
+3.
+
+Upon placement of the lowest floor of a structure (including basement) but prior to further vertical construction, obtain documentation, prepared and sealed by a professional licensed surveyor or engineer, certifying the elevation (in relation to mean sea level) of the lowest floor (including basement).
+
+4.
+
+Where DFE or BFE data are utilized, obtain as-built certification of the elevation (in relation to mean sea level) of the lowest floor (including basement) prepared and sealed by a professional licensed surveyor or engineer, prior to the final inspection.
+
+5.
+
+Maintain all Elevation Certificates (ECs) submitted to the City.
+
+6.
+
+Obtain, record, and maintain the elevation (in relation to mean sea level) to which the structure and all attendant utilities were floodproofed for all new or substantially improved floodproofed structures where allowed under this title and where DFE or BFE data is provided through the FIS, FIRM, or obtained in accordance with Section 18.20.060 (Use of Other Design Flood Data).
+
+7.
+
+Maintain all floodproofing certificates required under this title.
+
+8.
+
+Record and maintain all variance actions, including justification for their issuance.
+
+9.
+
+Obtain and maintain all hydrologic and hydraulic analyses performed as required under Subsection 18.20.010.B (Floodways).
+
+10.
+
+Record and maintain all substantial improvement and substantial damage calculations and determinations as required under Subsection 18.16.020.D (SI/SD).
+
+11.
+
+Maintain for public inspection all records pertaining to the provisions of this title.
+
+12.
+
+Obtain, record, and maintain a non-conversion agreement for any areas constructed below FPE subject to inspection at least once a year.
+
+13.
+
+Maintain documentation of how the no net loss standards established in Chapter 18.24 (Standards for Protection of Regulatory Floodplain Functions) have been met.
+
+C.
+
+Requirement to Notify Other Entities and Submit New Technical Data
+
+1.
+
+Community Boundary Alterations
+
+The Floodplain Administrator will notify the Federal Insurance Administrator (FIA) in writing whenever the boundaries of the community have been modified by annexation or the community has otherwise assumed authority or no longer has authority to adopt and enforce floodplain management regulations for a particular area, to ensure that all Flood Hazard Boundary Maps (FHBMs) and FIRMs accurately represent the community's boundaries.
+The notification must include a copy of a map of the community suitable for reproduction, clearly delineating the new corporate limits or new area for which the community has assumed or relinquished floodplain management regulatory authority.
+
+2.
+
+Watercourse Alterations
+
+Notify adjacent communities, the Department of Land Conservation and Development, and other appropriate state and federal agencies, prior to any alteration or relocation of a watercourse, and submit evidence of this notification to the Federal Insurance Administration.
+This notification will be provided by the applicant to the Federal Insurance Administration as a Letter of Map Revision (LOMR) along with either:
+
+a.
+
+A proposed maintenance plan to assure the flood carrying capacity within the altered or relocated portion of the watercourse is maintained; or
+
+b.
+
+Certification by a registered professional engineer that the project has been designed to retain its flood carrying capacity without periodic maintenance.
+
+The applicant will be required to submit a Conditional Letter of Map Revision (CLOMR) when required under Subsection C (Requirement to Notify Other Entities and Submit New Technical Data) 4.2.3.3.
+Ensure compliance with all applicable requirements in Subsection 18.16.020.C (Requirement to Notify Other Entities and Submit New Technical Data) and Subsection 18.20.010 (Alteration of Watercourses).
+
+3.
+
+Requirement to Submit New Technical Data
+
+A community's flood elevations may increase or decrease resulting from physical changes affecting flooding conditions.
+As soon as practicable, but not later than six months after the date this information becomes available, the City must notify the FIA of the changes by submitting technical or scientific data in accordance with Section 44 of the Code of Federal Regulations (CFR), Sub-Section 65.3.
+The City may require the applicant to submit this data and review fees required for compliance with this section through the applicable FEMA Letter of Map Change (LOMC) process.
+
+The Floodplain Administrator will require a CLOMR prior to the issuance of a floodplain development permit for proposed floodway encroachments that increase the DFE.
+
+An applicant must notify FEMA within six months of project completion when an applicant has obtained a CLOMR from FEMA.
+This notification to FEMA must be provided as a LOMR.
+
+The applicant will be responsible for preparing all technical data to support CLOMR/LOMR applications and paying any processing or application fees associated with the CLOMR/LOMR.
+
+The Floodplain Administrator will be under no obligation to sign the Community Acknowledgement Form, which is part of the CLOMR/LOMR application, until the applicant demonstrates that the project will or has met the requirements of this code and all applicable State and federal laws.
+
+D.
+
+Substantial Improvement and Substantial Damage Assessments and Determinations
+
+Conduct Substantial Improvement (SI) (as defined in Chapter 18.08) reviews for all structural development proposal applications and maintain a record of SI calculations within permit files in accordance with Subsection 18.16.020.B (Information to be Obtained and Maintained).
+Conduct Substantial Damage (SD) (as defined in Chapter 18.08) assessments when structures are damaged due to a natural hazard event or other causes.
+Make SD determinations whenever structures within the regulatory floodplain (as established in Subsection 18.12.020) are damaged to the extent that the cost of restoring the structure to its before damaged condition would equal or exceed 50% of the market value of the structure before the damage occurred.
+
+(Ord. 2199 § 2, 2021; Ord. 2248, 2/5/2025)
+
