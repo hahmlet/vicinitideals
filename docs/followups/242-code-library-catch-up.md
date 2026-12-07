@@ -27,5 +27,5 @@ Plan, when Steph says go:
 (Gresham, Multnomah uninc, Washington uninc, Clackamas uninc; merged into flats/rel17). Left whole: Gresham pws/a5.000; Mult ch.33 +
 dcm.cross-sections; Wash 421/422; Clackamas ZDO 1001 (cutting it re-opened a dismissed footnote and unhooked parking_lot_line_buffer_ft
 for 9 zones -- page-furniture rules would let it cut later; Someday). New unread pointer surfaced: WashCo 408-9 -> 407-3 (trees in
-the right-of-way), READ 12-06 (130a563bf): procedure only, nothing for the pod. **Remaining:** Portland (~36; lane pdx-cut running 12-06) and the small cities (1-10 each).
+the right-of-way), READ 12-06 (130a563bf): procedure only, nothing for the pod. Portland pdx-cut 04671a952 DONE (30 of 36; 33.405/33.475/33.521/33.595/TRN-10.40/TSP whole -- 33.475 re-opens a dismissed note, 33.521/33.595 would unhook 8 min_far note links: cross-file note links need a code change, Someday). 33.480.040 -> Title 11 set aside (no-development branch). **Remaining:** the small cities (1-10 each).
 Copilot quota gone 12-06; Claude flats-section-cutter does the rest. Hand-off ../vicinitideals-worktrees/county-cuts.handoff.md.
