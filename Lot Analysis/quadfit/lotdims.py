@@ -1603,13 +1603,35 @@ def mean_width_ft(rg, fy, row=None) -> float | None:
     return round(sum(widths) / len(widths), 2)
 
 
-def front_line_width_ft(rg, fy, row=None) -> float | None:
+def front_line_width_ft(rg, fy, row=None, rise: float = 0.0,
+                        span: float | None = None) -> float | None:
     """West Linn's first row: the width at the front lot line itself.
 
     Read half a foot inside the lot, because the line ON the front lot line is
-    the lot's own boundary and cuts it in a point or a sliver."""
+    the lot's own boundary and cuts it in a point or a sliver.
+
+    A front lot line that is not straight -- a curve surveyed as chords, a
+    cul-de-sac bulb, a bend -- stands above its own mean line by ``rise``
+    (the frame's). Half a foot above the mean the reading line then crosses
+    the front lot line itself, and the lot there is the gaps between the
+    curve and the side lot lines: a West Linn bulb lot with a 50 ft curved
+    front read 13 ft wide, and three more lots on curves 17 ft, against the
+    35 ft row (reds-recheck, FOLLOWUPS 194). "The horizontal distance between
+    side lot lines" (CDC 02.030) at a curved front lot line is taken half a
+    foot behind the whole of that line instead, where the reading line runs
+    from side lot line to side lot line, and never wider than the front lot
+    line runs across the lot (``span``, the frame's ``fx1 - fx0``: the
+    distance between the points where the side lot lines meet it). Behind a
+    bulb the side lot lines have spread apart, so the cap is what answers
+    there; on a lot narrowing behind its front the line itself does.
+    A straight front (``rise`` no more than the half foot) reads as before.
+    """
     _, _, _, maxy = rg.bounds
-    w = (row or (lambda y: _row(rg, y)))(min(fy + 0.5, (fy + maxy) / 2.0))
+    read = row or (lambda y: _row(rg, y))
+    if rise > _INSIDE_TOL_FT and span is not None:
+        w = read(min(fy + rise + _INSIDE_TOL_FT, (fy + maxy) / 2.0))
+        return None if w is None else round(min(w, float(span)), 2)
+    w = read(min(fy + 0.5, (fy + maxy) / 2.0))
     return None if w is None else round(w, 2)
 
 
@@ -2020,7 +2042,7 @@ def orientations(
             if measure == "setback_rectangle":
                 return setback_rectangle_width_ft(f.rg, f.fy, front_setback_ft)
             if measure == "front_line":
-                return front_line_width_ft(f.rg, f.fy, row)
+                return front_line_width_ft(f.rg, f.fy, row, f.rise, f.fx1 - f.fx0)
             if measure == "setback_lines_mean":
                 return setback_lines_mean_width_ft(
                     f.rg, f.fy, front_setback_ft, rear_setback_ft, row
