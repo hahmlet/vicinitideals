@@ -108,7 +108,10 @@ def test_each_row_takes_the_strict_limb_and_names_its_placeholders(layers) -> No
     # 25 -> 23 on 2026-11-08 (FOLLOWUPS 147, f4ac56b0): Washington County TO:R24-40
     # and TO:R40-80 read their front yard, Table B(2)'s printed "None" frontage
     # minimum (375-10.txt#L342), so it is exempt (0) rather than a placeholder.
-    assert placeholders == 23, "the six Washington rows and the clear-objective rows with an unread yard"
+    # 23 -> 20 on 2026-12-06 (rel17; 7eb12884c, flats(240)): Estacada R-2 holds its
+    # front, rear and side yards as printed in EMC 16.20.040 (15/15/5), so its
+    # three placeholders are read values now.
+    assert placeholders == 20, "the six Washington rows and the clear-objective rows with an unread yard"
 
 
 #: Rows placed by hand outside the ported region that mirror an adopted
