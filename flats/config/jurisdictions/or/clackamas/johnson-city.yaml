@@ -18,7 +18,7 @@ code:
 # law: ORS 197A.420's middle-housing mandate stops at cities of 1,000 or
 # fewer outside Tillamook County, and no local allowance exists to override.
 - id: ors.197a.420
-  url: https://oregon.public.law/statutes/ors_197a.420
+  url: https://oregon.public.law/statutes/ors_197a.420  # HOLD 2026-12-07 (FOLLOWUPS 218): this URL now serves ORS 197A.420 as amended by 2025 c.476 (HB 2138; cities conform by 2027-01-01), definitions renumbered and the mandate's reach rewritten; the 2026-12-05 outside-UGB and small-city rulings and unscreened.yaml cite the held words -- do not --refresh in a drift pass, re-citing them is a reading of its own
   title: ORS 197A.420 Duplexes; middle housing (mandate + small-city exemption)
   # Statute prose: few dimensioned standards per line. Read 2026-08-13.
   allow_thin: true
