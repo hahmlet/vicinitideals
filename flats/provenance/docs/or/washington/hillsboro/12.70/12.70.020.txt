@@ -1,0 +1,220 @@
+12.70.020  Summary of Review Procedures.
+A. General. All land use applications shall be decided by using 1 of the following procedure types.
+The procedure type for each application governs the decision-making process for that application.
+Review procedures for applications that are not land use decisions or limited land use decisions under ORS 197.015, or permits under ORS 215.402 or 227.160 are listed in
+Section 12.70.025.
+B. Description of Procedure Types for Land Use Application.
+There are 4 types of decision-making procedures:
+1. Type I. Type I procedures apply to "ministerial" permits and applications.
+Decisions on ministerial permits are made by City staff, based on approval criteria that do not require exercise of policy or legal judgment.
+A decision to approve or deny a ministerial permit must be made unless the application is withdrawn.
+Type I procedures require right to appeal only to the applicant.
+2. Type II. Type II procedures apply to "administrative" permits and applications.
+Decisions on administrative applications are made by City staff, based on clear and objective approval criteria that require only limited discretion in applying approval criteria.
+A decision to approve or deny an administrative application must be made unless the application is withdrawn.
+Type II procedures require public notice and an opportunity for appeal, but do not require a public hearing.
+3. Type III. Type III procedures apply to "quasi-judicial" applications.
+Decisions on quasi-judicial applications are made by an elected or appointed Review Authority, and require substantial exercise of discretion and judgment in applying approval criteria.
+A decision to approve or deny a quasi-judicial application must be made unless the application is withdrawn.
+Type III procedures require public notice and one or more public hearings.
+4. Type IV. Type IV procedures apply to "legislative" matters.
+Legislative decisions are made by an elected or appointed Review Authority and involve the adoption or amendment of
+12.70.020PROCEDURES
+CDC12.70:3Supp. No. 1 policy by ordinance.
+Legislative decisions may also apply to applications involving a large geographic area containing many properties.
+No final decision to approve or deny a legislative matter is required.
+Type IV procedures require general public notice and one or more public hearings.
+C. Determination of Proper Procedure Type.
+Unless already specified in Table 12.70.020-1, the
+Director shall determine whether a permit or application is processed as Type I, II, III or IV based on the descriptions in subsection B, above.
+Questions regarding the appropriate procedure shall be resolved in favor of the procedure type providing the widest notice and opportunity to participate.
+D. Consolidated Reviews.
+1. At the request of the applicant, multiple Type II or III applications for a single proposal may be consolidated and processed concurrently under the highest numbered procedure required for any part of the application, or processed individually under the procedures identified by this Code.
+For example, a proposal requiring both Development Review
+(Type II) and a Planned Unit Development (Type III) application would be processed under Type III procedures if consolidated at the applicant's request.
+2. If the individual applications would be assigned to different Review Authorities, the consolidated applications will be assigned to the highest Review Authority using the following hierarchy from lowest to highest:
+a. Director or designee;
+b. Historic Landmarks Advisory Committee;
+c. Planning and Zoning Hearings Board;
+d. Planning Commission.
+3. When proposals are consolidated at the applicant's request, the following processes shall be applied:
+a. Separate responses to the applicable criteria shall be submitted for each application;
+b. The public notice shall identify each application to be decided; and
+c. Separate findings and decisions shall be made on each application.
+4. If the consolidated proposals include an application for a Comprehensive Plan Map amendment, the final decision on the Plan Map amendment shall precede any decision on a proposed Zone Change and all other decisions on a proposed development.
+Similarly, the final decision on a Zone Change shall precede a decision on a proposed
+Development Review or any other action.
+E. Summary Table.
+Table 12.70.020-1 summarizes land use applications and permits by procedure type, decision authority and appeal authority.
+12.70.020 HILLSBORO COMMUNITY DEVELOPMENT CODE
+CDC12.70:4Supp. No. 1
+F. Application Elevation.
+Notwithstanding Table 12.70.020-1 or the Director's determination, an applicant may choose to elevate a Type I or II application to a higher numbered procedure type, provided the applicant pays the appropriate fee for the selected procedure type and the
+Director determines that statutory timelines for reaching a final decision can be met.
+Table 12.70.020-1:
+Land Use Applications and Permits, Procedures, and Review Authorities
+Permit/Application Procedure
+Type
+1
+Neighborhood
+Meeting
+Required
+Review Authority
+2
+Primary
+Code
+Sections Decision
+3  Appeal
+Adjustment, Minor
+Same as primary application
+PD/PC PC/CC 12.80.154
+Adjustment, Major III Same as original application PC CC 12.80.156
+Annexation III CC (D) LUBA Metro Ch.
+3.09
+CDC Text Amendment IV PC (R)
+CC (D) LUBA 12.80.140
+Comprehensive Plan 12.80.160
+• Map Amendment III
+'
+PC (R)
+CC (D) LUBA 12.80.162
+• Minor Text Amendment IV PC (R)
+CC (D) LUBA 12.80.164
+• Major Amendment IV PC (R)
+CC (D) LUBA 12.80.166
+Conditional Use III
+'
+PZHB CC 12.80.020
+Cultural Resources 12.80.030
+• Nomination to or Removal from the Inventory III
+HLAC (R)
+PC (R)
+CC (D)
+LUBA
+12.80.030
+12.27.330
+12.27.340
+• Minor Alteration II PD PC 12.80.030
+12.27.360
+• Major Alteration,
+Demolition, or Relocation III HLAC (R)
+PC (D) CC 12.80.030
+12.27.370
+Development Review
+• Type II II PD PC 12.80.040
+• Type III III
+'
+PC CC 12.80.040
+12.70.020PROCEDURES
+CDC12.70:5Supp. No. 1
+Table 12.70.020-1:
+Land Use Applications and Permits, Procedures, and Review Authorities
+Permit/Application Procedure
+Type
+1
+Neighborhood
+Meeting
+Required
+Review Authority
+2
+Primary
+Code
+Sections Decision
+3  Appeal
+Director's Interpretation
+• For reasonable accommodation I PD PC 12.80.050
+• Site specific II PD CC 12.80.050
+• Not site specific I PD CC 12.80.050
+Extension of Approval
+• First and second II PD PC 12.70.150
+• Multi-phase project
+II/III Same as original application
+PD/PC PD/CC 12.70.150
+Fence Permit I CDD PC 12.80.060
+12.50.250
+Floodplain Activity I I CDD PC 12.80.070
+12.27.130
+Floodplain Activity II II CDD PC 12.80.070
+Home Occupation Permit I CDD PC 12.80.080
+Lot Consolidation I CDD PC 12.80.094
+Modification, Minor II CDD PC 12.80.100
+Modification, Major
+II/III Same as original application
+Same as original application CDD/PC PC/CC 12.80.100
+Non-conforming Use or
+Structure Expansion III
+'
+PZHB CC 12.80.110
+Pre-existing Structure or Use Expansion (Amberglen Plan District):
+•  < 10% existing gfa I CDD PC 12.64.020
+•  > 10% but <20% existing gfa II CDD PC 12.64.020
+•  > 20% existing gfa III
+'
+PZHB CC 12.64.020
+Partition (preliminary plat) II CDD PC 12.80.096
+Partition (final plat) I CDD PC 12.80.096
+Planned Unit Development III
+'
+PC (R)
+CC (D) LUBA 12.80.120
+Planned Unit Development Implementation
+12.70.020 HILLSBORO COMMUNITY DEVELOPMENT CODE
+CDC12.70:6Supp. No. 1
+Table 12.70.020-1:
+Land Use Applications and Permits, Procedures, and Review Authorities
+Permit/Application Procedure
+Type
+1
+Neighborhood
+Meeting
+Required
+Review Authority
+2
+Primary
+Code
+Sections Decision
+3  Appeal
+By Development Review II CDD PC 12.80.122
+By Final Plat I CDD PC 12.80.122
+Property Line Adjustment I CDD PC 12.80.092
+Significant Natural
+Resources Permit, III III
+'
+PC CC 12.80.130
+12.27.220
+Significant Natural
+Resources Permit, II II CDD PC 12.80.130
+12.27.220
+Significant Natural
+Resources Permit, I I CDD PC 12.80.130
+12.27.220
+Subdivision (Preliminary Plat) II CDD PC 12.80.098
+Variance
+• In mixed-use or light rail zones III
+'
+PC CC 12.80.152
+• In standard zones III ' PZHB CC 12.80.152
+Zone Change
+• Owner Initiated III PZHB (R)
+CC (D) LUBA 12.80.168
+• Annexation-related III PC (R)
+CC (D) LUBA 12.80.168
+• City Initiated III PC (R)
+CC (D) LUBA 12.80.168
+• City-initiated in conjunction with a CDC
+Text Amendment
+IV PC (R)
+CC (D) LUBA 12.80.140
+Non-Temporary Emergency
+Shelter Review I CDD CC 12.80.180
+1 Type I — Ministerial; Type II — Administrative; Type III — Quasi Judicial; Type IV — Legislative
+2 CDD — Director; HLAC — Historic Landmarks Advisory Committee; PZHB — Planning & Zoning Hearings Board; PC —
+Planning Commission; CC — City Council; LUBA — Oregon Land Use Board of Appeals
+3 (R) — Recommendation; (D) — Decision
+12.70.020PROCEDURES
+CDC12.70:7Supp. No. 1
+G. Application of Days in Procedures.
+Timelines in this subchapter are expressed in 24-hour calendar days, unless the deadline for an action fall on a weekend or legal holiday, in which case the deadline will be considered to be the (calendar) day after the weekend or holiday.
+(Ord. 6465 § 2, 2024; Ord. 6401 § 1, 2022; Ord. 6322 § 1, 2019; Ord. 6294 § 1, 2019; Ord. 6250 § 1,
+2017; Ord. 6149 § 1, 2015; Ord. 6120 § 1, 2015; Ord. No. 6500, § 1(Exh. A), 6-17-2025; Ord. No.
+6508, § 1 (Exh. A), 11-4-2025)

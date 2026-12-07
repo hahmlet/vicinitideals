@@ -442,7 +442,10 @@ or/washington/hillsboro:
           cdc.12.50.100-270.lot-and-site, cdc.12.60-61.downtown, cdc.12.62.orenco,
           cdc.12.63.hawthorn-farm, cdc.12.64.amberglen, cdc.12.65.south-hillsboro,
           cdc.12.66.north-hillsboro-industrial, cdc.12.67.witch-hazel-village,
-          cdc.12.68.witch-hazel-village-south, cdc.12.80.applications]
+          cdc.12.68.witch-hazel-village-south, cdc.12.80.applications,
+          cdc.12.70.procedures]
+  # dcs.230.6.driveways prints no numbered section headings; it stays whole.
+  uncut: [dcs.230.6.driveways]
   # The Municode footer "CDC12.21:5", "CDC12.01:22.1Supp. No. 1", and the
   # running header -- the section on the page, then the code's name or the
   # subchapter's title, glued or spaced ("12.21.030 HILLSBORO COMMUNITY
