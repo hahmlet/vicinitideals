@@ -149,16 +149,6 @@ readings:
       identified in the table or up to 1,000 square feet", which raises a ceiling rather than
       setting one.
     fingerprint: 85d69401b7dd2de1
-  "16.22.residential.txt#16.22.030":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The purpose paragraphs for R-8.5 and R-7, which describe what each district is meant to do
-      -- respond to continuing urbanization, allow more urban density through small lots and a
-      variation in dwelling types -- and name a lot size only inside the district's own title. A
-      paragraph arguing for a number is not the number; the dimensional standards for both
-      districts are in the tables further down the same file and are already encoded.
-    fingerprint: 54c79a368022210f
   "16.22.040.txt#16.22.040":
     queue: missed
     outcome: not_here
@@ -197,20 +187,6 @@ readings:
       pod): landscaping, screening, gates, carpool share; not the building. The earlier reading
       stands for the rest.
     fingerprint: ebcdc496d2985b7e
-  "16.22.residential.txt#16.22.010":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Table 16.22.010-2 is the development standards table for FU-10, Happy Valley's future-urban
-      holding district: one dwelling per ten acres, a ten-acre minimum average lot size, a hundred
-      feet of width, two hundred of depth, twenty percent coverage, thirty-two foot front and rear
-      yards, twelve-foot sides, and forty-five feet of height. This is not a missed standard, it
-      is an unencoded district -- FU-10 is not in this file's zone list and the coverage ledger
-      already carries it as zone_missing at thirteen lots, the smallest residential gap in the
-      city. Land held at one unit per ten acres for future urbanisation is not land a four-unit
-      pod is placed on today, so the thirteen lots are correctly outside the screen rather than
-      wrongly missing from it.
-    fingerprint: ee5c60adfe9ea6f9
   "16.22.060.txt#16.22.060":
     queue: missed
     outcome: not_here
@@ -266,50 +242,6 @@ readings:
       setback, which is the one genuinely binding number in the same table, is already encoded
       from L998,L1001.
     fingerprint: f1346893ad89344f
-  "16.12.definitions.txt#16.12.030":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Happy Valley's definitions, ten measuring lines, and they split into vocabulary this layer
-      already relies on and buildings this is not. THE VOCABULARY: a quadplex is "a building
-      containing four dwelling units on a single lot" whose units "must comply with the definition
-      of an attached structure", with triplex and duplex defined the same way one paragraph apart,
-      and a townhouse defined as a dwelling "located on its own lot ... which shares one or more
-      common or abutting walls". Those four sentences are the ground under this layer's
-      quadplex_allowed values and under the split-plat question that keeps recurring -- Happy
-      Valley, unlike Gresham, does not say a divided quadplex stays a quadplex, it distinguishes
-      the two by whether each unit has its own lot. Worth knowing and not a standard. THE OTHER
-      BUILDINGS: a height exemption for "roofs of buildings, provided they are 30 feet or more in
-      height above the street grade" together with church steeples, which is a relaxation attached
-      to a structure the pod does not have; and five lines of wireless facility rules -- support
-      towers under 50 feet, extensions of more than ten percent, antennas protruding more than 20
-      feet from a tower. One line is a definition of open space as "an outdoor or semi-outdoor
-      area designed to provide a more pleasant and healthful environment for the occupants of a
-      dwelling unit", which describes a thing rather than requiring an amount of it. A definitions
-      chapter is worth the reading in this corpus because a definition here has turned out to be a
-      citywide standard before, so it was worked rather than scoped, and this one is clean.
-    fingerprint: b57115defc9a3be2
-  "16.32.steep-slopes.txt#16.32.050":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      "The maximum impervious surface coverage from development shall be 3,500 square feet" is the
-      kind of sentence that should stop a reader, because 3,500 square feet is smaller than this
-      pod plus its parking court and it is stated as a flat cap with no percentage in it. It does
-      not reach us, and the reason is where it sits rather than what it says. This is 16.32.050,
-      Permitted Uses, and specifically the list of uses permitted WITHIN UNBUILDABLE SLOPE AREAS
-      -- land the Steep Slopes Development Overlay has already declared undevelopable. Item 5 is
-      the narrow route back in for a house: the applicant must show the lot holds prior planning
-      approval from Happy Valley or from Clackamas County before annexation, that there is
-      INSUFFICIENT BUILDABLE LAND ON THE SAME LOT for the proposed construction, that erosion,
-      water quality and re-vegetation standards are met, and that siting minimises excavation --
-      and then the impervious cap is one of the conditions attached to that relief, alongside a
-      three-foot limit on cuts and fills. So it is a ceiling on a concession, not a standard on a
-      lot. This screen never asks for the concession: it places a pod on buildable land or it does
-      not place one. The overlay itself is the Happy Valley slope mask this project already holds
-      as an unmeasured site fact, and it carves land out rather than shrinking what may be built
-      on what is left.
-    fingerprint: 3b6a5df40afbcaf8
   "16.32.040.txt#16.32.040":
     queue: chapter
     outcome: nothing_here
@@ -399,25 +331,6 @@ readings:
       numbers written in words; the new lines read: L24,25,124,213,222 (not the pod): landscaping,
       screening, gates, carpool share; not the building. The earlier reading stands for the rest.
     fingerprint: 1584441c15528dfe
-  "16.42.landscaping.txt#16.42.050":
-    queue: nofield
-    outcome: design
-    note: >-
-      The Optimal Tree Protection Zone -- one foot of radius for every inch of trunk diameter
-      measured four and a half feet above the uphill side of the tree. An arborist's circle drawn
-      around an existing tree during construction. It is measured outward from a trunk rather than
-      inward from a lot line, and whether any given lot has such a tree is not a fact this system
-      holds.
-    fingerprint: 90d7de4bc42e88ca
-  "16.42.landscaping.txt#16.42.060":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Where landscaping is used for required screening, it shall be at least six feet in height
-      and at least 80% opaque" within two years. A specification for the hedge, and a choice at
-      that -- landscaping is one way to screen and a fence or wall is another. Six feet of shrub
-      takes no ground the buffer strip has not already been given.
-    fingerprint: 8a6f6760d5d7137d
   "16.43.040.txt#16.43.040":
     queue: nofield
     outcome: design
@@ -429,18 +342,6 @@ readings:
       numbers written in words; the new lines read: L47,49 (not the pod): landscaping, screening,
       gates, carpool share; not the building. The earlier reading stands for the rest.
     fingerprint: 8486ded8753b22f8
-  "16.63.land-divisions.txt#16.63.020":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "No density is allowed within constrained land except for the reduced rate within the Steep
-      Slopes Development Overlay Zone and the Natural Resources Overlay Zone." Density against
-      constrained land, which is two things this file does not decide: a unit count per acre,
-      measured at land division rather than at building placement, and the extent of two overlays
-      that the natural-resource screening layer holds for this county. Happy Valley's slope
-      overlay is also the one already on this project's unmeasured-site-facts list under its own
-      mask.
-    fingerprint: dcf661a44e375c1c
   "16.63.130.txt#16.63.130":
     queue: missed
     outcome: not_here

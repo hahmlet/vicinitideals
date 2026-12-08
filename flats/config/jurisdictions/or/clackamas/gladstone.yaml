@@ -230,39 +230,6 @@ readings:
       copy: the words are unchanged and only the list labels and typography print differently, so
       this ruling stands.
     fingerprint: b59fdcb92be70d96
-  "17.06.definitions.txt#17.06.358":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      "Net acre" -- 43,560 square feet less road rights-of-way and other public dedications, and
-      less environmentally constrained areas: open water, the FM district, the WQ District, Goal 5
-      natural resource areas, slopes over 25 percent, and wetlands needing a Section 404 permit.
-      This is one of the denominators this project catalogues, and it is already read and quoted
-      in this layer's notes -- it is the sentence that names all four of Gladstone's environmental
-      overlays in one breath and the reason they were screened on 2026-09-03. It closes here
-      because of what it is a denominator FOR: net acre is the base for maximum DENSITY, units per
-      acre, and density is not what this screen tests. The screen asks whether one pod fits one
-      lot, so it measures lot area, setbacks, coverage and the court -- never a unit count against
-      an acre. Worth the reminder that seven cities in this corpus define a net acre seven
-      different ways, so this definition may never be borrowed sideways to another jurisdiction's
-      number.
-    fingerprint: c377bf0e3af20964
-  "17.25.hcad.txt#17.25.040":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Exemptions from the Habitat Conservation Area District -- temporary clearing of up to 200
-      square feet per lot of record for site investigations and test pits, and utility facilities
-      adding less than 500 square feet of new impervious surface. Doors out of the overlay, so
-      they loosen, and the overlay itself was read in full on 2026-09-03 when all four of
-      Gladstone's environmental districts were screened for the first time. The decision lives
-      beside the screening layers rather than in this file, and one part of it is worth restating
-      here because it runs against instinct: 17.25.110 hands ground BACK -- "for parcels that
-      contain a Habitat Conservation Area, the minimum front, rear, and side yard setbacks shall
-      be zero" -- and it is deliberately unencoded, because the only HCA boundary anyone publishes
-      for Gladstone is Metro's regional inventory standing in for the HCA Map the Comprehensive
-      Plan adopts, and a grade C proxy may take ground away but may not hand it back.
-    fingerprint: 5f6381a29aad18cc
   "17.25.090.txt#17.25.090":
     queue: chapter
     outcome: nothing_here
@@ -594,15 +561,6 @@ readings:
       one-foot city-owned strip); a definition, no dimension on a lot
       (or/clackamas/gladstone/17.06/17.06.365.txt#L5).
     fingerprint: 99f2bfd0d02d7637
-  "17.50.circulation.txt#17.50.040":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      new-cards (2026-12-04): Gladstone 17.50.040 street standards for streets within a
-      development: alleys in commercial districts and private-street approval; one line left
-      unsure on the six-unit cap
-      (or/clackamas/gladstone/17.50/17.50.040.txt#L1-L5,L96-L97,L101-L104).
-    fingerprint: 0f15d6a132b2e1d0
   "17.76.040.txt#17.76.040":
     queue: chapter
     outcome: nothing_here

@@ -38,15 +38,6 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 readings:
-  "cmc.16.08.110.txt#16.08.110":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L7,9,11,15,19,25 (not the pod): names another use, structure or element
-      (accessory, fence, sign, landscaping, cottage, commercial and the like).
-    fingerprint: e1ae5866f81a382c
-
   "16.08.030.txt#16.08.030":
     queue: chapter
     outcome: nothing_here
@@ -81,19 +72,6 @@ readings:
       fire_roads.yaml narrow_row clear_ft holds 20. That is stricter and not held. It is district
       practice, like the 300 ft that Steph accepted, so a ruling is needed (see misses).
     fingerprint: 7cabca31a34b715e
-  "cmc.16.20.030.txt#16.20.030":
-    queue: missed
-    outcome: not_here
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: R-2
-      development standards. L23 (D)(5)(a) is the landscaping, fence and tree planting inside the
-      15-ft buffer next to R-1/R-1.5. That is landscaping detail. The buffer width itself is held:
-      canby.yaml R-2 setback_side_ft and setback_rear_ft variants 15 when
-      abuts_lower_density_zone, with the 1:1 step-back. L45 (E)(4) caps building length at 120 ft;
-      the pod is 80 ft, so it never binds (the yaml's NOT ENCODED block says the same). L61 (G)(4)
-      asks recreation space only of multi-family developments over ten units; the pod is four. No
-      line binds the pod.
-    fingerprint: 674e45353f8aed77
   "16.76.010.txt#16.76.010":
     queue: chapter
     outcome: nothing_here
@@ -106,32 +84,6 @@ readings:
       a PUD, so none of this reaches it. The base density is held separately (R-1.5 max 13). No
       binding standard here.
     fingerprint: 59c0aae897bf411a
-  "cmc.16.16.030.txt#16.16.030":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.030 is
-      the R-1 development standards. The pod is not permitted in R-1: canby.yaml R-1
-      quadplex_allowed false (16.16.010 lists single-family, duplex and cottage cluster, and
-      townhouses only inside a PUD). L7 is the single-family lot area (7,000-10,000), L13 R-1
-      density 6/acre, L19 lot averaging in a land division, L41 the 7 ft interior yard, L49 the 35
-      ft height, and L79 townhouse groups of six in a PUD. All of them govern a zone where the pod
-      is refused at the use gate, so none binds it. The earlier lane triaged the rest of the card
-      the same way (R-1: quadplex not permitted).
-    fingerprint: ae405770ddd4cfb1
-  "cmc.16.18.030.txt#16.18.030":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L23 is
-      16.18.030 (B)(1)(a), R-1.5 lot-area exceptions. The Planning Commission may allow lots
-      outside the 5,000-6,500 range in a subdivision or partition if the average of all lots and
-      open-space tracts created stays within 5,000-6,500 sq ft. That is a land-division averaging
-      rule about creating new lots. The pod goes on an existing GIS tax lot, which is a legal lot
-      of record. The lot area the pod is tested against is held separately: R-1.5 min_lot_sqft
-      5,000 (L7), 3,000 on unit lots (L11). So this line belongs to another stage (land division),
-      not to the pod's fit.
-    fingerprint: 32ca2ae2f7ea4c03
   "16.28.030.txt#16.28.030":
     queue: chapter
     outcome: nothing_here
@@ -243,14 +195,6 @@ readings:
       around half its edge); it only says what counts as a porch for the porch yard relief, no
       standard on the pod (or/clackamas/canby/16.04/16.04.512.txt#L3-L4).
     fingerprint: 04665374ad1cf79b
-  "cmc.16.10.030.txt#16.10.030":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-clack (2026-12-04): General parking rules: mixed uses add up, dwellings park on the
-      same or adjacent lot, shared parking between parcels may cut the count; all loosenings or
-      met by the pod's own court (or/clackamas/canby/16.10/16.10.030.txt#L7-L25).
-    fingerprint: 51ad328d1c7b3184
   "16.10.050.txt#16.10.050":
     queue: nofield
     outcome: other_building
@@ -259,26 +203,6 @@ readings:
       assembly, bowling, retail, shopping centres, clubs, day care and "all others", not the pod,
       whose residential rate (2 a unit) is held (or/clackamas/canby/16.10/16.10.050.txt#L13-L26).
     fingerprint: 037ad786f886a8a2
-  "cmc.16.10.070.txt#16":
-    queue: missed
-    outcome: encode
-    note: >-
-      oldcards-clack (2026-12-04): Table 16.10.070 stall and aisle sizes plus access rule (B)(4);
-      the angled rows do not reach a 90-degree court and the 90-degree bay is held, but the 50 ft
-      vehicle-access-to-entrance rule is held nowhere (or/clackamas/canby/16.10/16.10.070.txt#L130).
-      clack-gaps-1204 (2026-12-04): now held, vehicle_access_to_entrance_max_ft 50 in defaults,
-      measured on the drawn plan.
-    fingerprint: 788d72f0992254d1
-  "cmc.16.10.070.txt#16.10.070":
-    queue: nofield
-    outcome: need_a_field
-    note: >-
-      oldcards-clack (2026-12-04): 16.10.070 parking-table and access figures; parallel row,
-      other-size access widths, garage width are not the pod and street spacing is held, but the
-      50 ft driveway-from-intersection on a public alley is not
-      (or/clackamas/canby/16.10/16.10.070.txt#L294). clack-gaps-1204 (2026-12-04): now held,
-      alley_driveway_intersection_min_ft 50 only_when abuts_alley, YELLOW with a flag.
-    fingerprint: d04fa2e8a32dac34
   "16.10.100.txt#16.10.100":
     queue: chapter
     outcome: nothing_here
@@ -311,14 +235,6 @@ readings:
       not by-right, loosening) keeps 7 ft beside standard housing, the same 7 ft side yard R-2
       already holds (or/clackamas/canby/16.20/16.20.020.txt#L10-L13).
     fingerprint: 5fe1dabea38e8e93
-  "cmc.16.21.050.txt#16.21.050":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-clack (2026-12-04): Infill-home standards (35% coverage, matching front yard, 28
-      ft) reach only single-family, manufactured, two-family, duplex and triplex homes in
-      R-1/R-1.5, never a fourplex or townhouse (or/clackamas/canby/16.04/16.04.255.txt#L3-L5).
-    fingerprint: 222116a6fc3b997b
   "16.21.070.txt#16.21.070":
     queue: chapter
     outcome: nothing_here
@@ -448,6 +364,107 @@ readings:
       an existing lot of record (2026-10-21-existing-taxlots-are-lots-of-record) and creates no
       lots.
     fingerprint: 6bf17ebe52b83b71
+  "16.08.110.txt#16.08.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.08.110 is Canby's fence code. Every card line sets fence heights by yard, zone,
+      corner or pathway: "Fences not more than six feet in height may be constructed in any
+      interior yard" (flats/provenance/docs/or/clackamas/canby/16.08/16.08.110.txt#L10). The pod
+      builds no fence. L7 only repeats the vision-clearance obstruction band "As defined in
+      Chapter 16.04" to bar fences from the triangle (#L5-L7). The triangle itself is held in
+      canby.yaml from 16.04.670, with ruling 2026-11-09-sight-triangle-corner-check. [Re-read
+      2026-12-08 on the section file or/clackamas/canby/16.08/16.08.110.txt, after the
+      code-library cut detached the ruling made on cmc.16.08.110.txt#16.08.110
+      (chapter/nothing_here).]
+    fingerprint: 557f94d427124301
+  "16.10.030.txt#16.10.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.10.030 holds general parking rules. The card line lets other required parking sit on
+      a separate parcel "not greater than five hundred (500) feet from the entrance"
+      (flats/provenance/docs/or/clackamas/canby/16.10/16.10.030.txt#L12). Dwelling parking must be
+      on the same or an adjacent lot (#L10), and the pod parks on its own court. The line is an
+      off-site option, so it can only loosen. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.10/16.10.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.10.030.txt#16.10.030 (chapter/nothing_here).]
+    fingerprint: 2aab50f407df0dfe
+  "16.10.070.txt#16.10.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      CMC 16.10.070 covers parking lot geometry and access. The old need_a_field was for the
+      public-alley 50 ft driveway spacing (L294). That is now held as
+      alley_driveway_intersection_min_ft 50 only_when abuts_alley, and the line is no longer on
+      the card. Nothing left here needs a field. L89-L110 are the parallel and angled stall rows.
+      The pod's 90-degree row (8'6" x 18', 24' aisle, #L112-L116) is held, and L117's 42 ft bay is
+      that stall plus that aisle. L168 and L176 are access widths for 20-49 and 50-499 dwelling
+      units, and L217 is industrial (#L161-L176,#L215-L217). L274 is "28' maximum width for 3-car
+      garage" (flats/provenance/docs/or/clackamas/canby/16.10/16.10.070.txt#L274). L282-L292 are
+      the street spacing rows held in flats/config/driveway_spacing.yaml (Canby 330/100/50). The
+      10 ft between driveways needs a second driveway, and (b) limits driveways to "one per
+      property" (#L235). [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.10/16.10.070.txt, after the code-library cut detached the ruling made
+      on cmc.16.10.070.txt#16.10.070 (nofield/need_a_field).]
+    fingerprint: 8a720ea21667d7c8
+  "16.16.030.txt#16.16.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.16.030 sets the development standards "of the R-l zone"
+      (flats/provenance/docs/or/clackamas/canby/16.16/16.16.030.txt#L3). R-1 does not permit the
+      pod. 16.16.010 lists single-family, duplex and cottage cluster only
+      (16.16/16.16.010.txt#L3-L7), and canby.yaml holds R-1 quadplex_allowed false. Ruling
+      2026-10-08-canby-no-state-fourplex-backstop means no state rule forces a fourplex here. The
+      R-1 density, lot averaging, frontage, yard, height, accessory and projection lines all
+      govern a zone where the use gate refuses the pod. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.16/16.16.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.16.030.txt#16.16.030 (chapter/nothing_here).]
+    fingerprint: 7e9a70adc3d190a0
+  "16.18.030.txt#16.18.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      CMC 16.18.030 holds R-1.5 standards. L28, L31 and L38 are the lot-area exception, granted
+      only "as part of a subdivision or partition application"
+      (flats/provenance/docs/or/clackamas/canby/16.18/16.18.030.txt#L26). That is a land-division
+      stage, and the pod goes on an existing lot of record
+      (2026-10-21-existing-taxlots-are-lots-of-record). The R-1.5 lot minima and the 13/acre
+      density cap are held separately. L72-L80 are detached accessory structures and accessory
+      dwellings, which are other buildings. L100-L101 cap overhangs and chimneys, an eave-depth
+      detail under 2026-10-14-unchecked-design-details. Nothing here is owed. [Re-read 2026-12-08
+      on the section file or/clackamas/canby/16.18/16.18.030.txt, after the code-library cut
+      detached the ruling made on cmc.16.18.030.txt#16.18.030 (nofield/other_stage).]
+    fingerprint: b029ae45f978be8b
+  "16.20.030.txt#16.20.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      CMC 16.20.030 holds R-2 standards. L34 is the planting and fence inside the 15 ft buffer
+      next to R-1/R-1.5 (flats/provenance/docs/or/clackamas/canby/16.20/16.20.030.txt#L30-L34).
+      The buffer width is held as a side/rear variant, and the planting is landscaping detail.
+      L50-L55 are detached accessory structures. L59, "Maximum building length shall be 120 feet"
+      (#L59), cannot bind an 80 ft building. L79-L80 are overhang and chimney projections. L84
+      applies only to "Multi-family developments exceeding ten units" (#L84). L91 separates groups
+      of six townhouses, and the pod is one group of four. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.20/16.20.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.20.030.txt#16.20.030 (missed/not_here).]
+    fingerprint: 443ca54bf28745af
+  "16.21.050.txt#16.21.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.21.050 applies "to all new infill homes as defined by 16.04.255"
+      (flats/provenance/docs/or/clackamas/canby/16.21/16.21.050.txt#L5). Infill homes are "single
+      family dwellings, manufactured homes, two-family dwellings, duplexes and triplexes" in R-1
+      or R-1.5 (16.04/16.04.255.txt#L3). Canby's single-family dwelling is "a detached building
+      containing one dwelling unit" (16.04/16.04.190.txt#L3). A fourplex or townhouse row is not
+      on that list, so the 35% coverage, matching front yard, 28 ft height and step-up never reach
+      the pod. [Re-read 2026-12-08 on the section file or/clackamas/canby/16.21/16.21.050.txt,
+      after the code-library cut detached the ruling made on cmc.16.21.050.txt#16.21.050
+      (chapter/nothing_here).]
+    fingerprint: ad1d8d6a61064e40
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section

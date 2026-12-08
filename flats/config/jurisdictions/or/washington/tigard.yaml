@@ -146,23 +146,24 @@ readings:
       triaged in missed_reading_2026_11_30.
     fingerprint: 997986c0ca27d962
   "18.620.070.txt#18.620.070":
-    queue: condition
-    outcome: cant_tell
+    queue: nofield
+    outcome: need_a_field
     note: >-
-      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT C.1 (L20) as MUC building_frontage_min_pct
-      50 with a 0 floor, only_when tigard_bridgeport_village (street class not keyed, so held out
-      of GREEN below 50, never failed). B's small-form carve-out does not reach the pod (18.30.020
-      L273: quads and rowhouses are not small form). Still open: C.5 (L50) side parking at most 50
-      percent of street frontage, which turns on the same street class.
-
-      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1-L111). L20, C.1: in the
-      Bridgeport Village plan district (MUC) buildings must occupy at least 50 percent of ARTERIAL
-      and COLLECTOR frontages; L50, C.5: side parking at most 50 percent of street frontage. Both
-      turn on the street's class, which Tigard's layer does not key yet, so the condition is
-      unmeasured. No false GREEN: the one Bridgeport lot is already stopped by the 25 du/acre
-      minimum density (cards-wash). L30-L43 front-setback design and walkways, L62-L108 building
-      design (residential buildings go to 18.620.080, L58): design standards.
-    fingerprint: 78a419ed2ace8291
+      18.620.070 is the Bridgeport Village plan district design standards; B's carve-out reaches
+      only "other than small form residential development"
+      (or/washington/tigard/18.620/18.620.070.txt#L10), and rowhouses are not small form
+      (tigard.yaml#L2790-L2796 via 18.30.020). C.1 is now built (building_frontage_min_pct 50,
+      tigard.yaml#L2803-L2813). Still owed is C.5, a lot-level parking placement limit no field
+      holds: "If located on the side, parking is limited to 50% of the street frontage" (#L50);
+      only parking_front_prohibited (18.620.080.G) is held (tigard.yaml#L2781-L2789). Work stays
+      owed, as the old cant_tell said, so the nofield equivalent is need_a_field. The other card
+      lines are design: L30 front-setback landscaping/arcade treatment (#L29-L35), and L76 the
+      one-foot facade off-set, which binds only nonresidential buildings, residential-only going
+      to 18.620.080 (#L57-L58, #L76). No false GREEN today: the one Bridgeport lot is held by the
+      25 du/acre floor (tigard.yaml#L2750-L2753) and the porch (rulings
+      2026-11-30-tigard-plan-district-porch-red). [Re-read 2026-12-08: the card's words had
+      changed since the ruling (condition/cant_tell).]
+    fingerprint: 7dedab3fb131a44d
   "18.650.030.txt#18.650.030":
     queue: missed
     outcome: not_here
@@ -519,14 +520,6 @@ readings:
       read in clear_vision.driveway, its apex inside the held 30 ft edge triangles
       (tigard.yaml#L2966-L2978), or/washington/tigard/18.930/18.930.040.txt#L22
     fingerprint: 8935c3bd1c49e4a5
-  "tdc.18.420.landscaping.txt#18.420.030":
-    queue: missed
-    outcome: not_here
-    note: >-
-      oldcards-hbt (2026-12-04): Landscaping general provisions; groundcover, shrub and
-      large-shrub heights and spacing define plant classes for required landscaping, not a
-      dimension on the pod or lot, or/washington/tigard/18.420/18.420.030.txt#L25-L36
-    fingerprint: 61283f6f37fdfd28
   "18.420.050.txt#18.420.050":
     queue: missed
     outcome: not_here
@@ -545,6 +538,21 @@ readings:
       2026-11-01-trees-ignored-entered-per-lot),
       or/washington/tigard/18.420/18.420.060.txt#L30-L41
     fingerprint: 6b4328ef87a20846
+  "18.420.030.txt#18.420.030":
+    queue: nofield
+    outcome: design
+    note: >-
+      18.420.030 is Tigard's landscaping general provisions. The card lines define plant classes
+      for required landscaping: "Plants that are more than 18 inches in height but less than six
+      feet in height at maturity are considered small or medium shrubs"
+      (or/washington/tigard/18.420/18.420.030.txt#L30) and plants over six feet "are considered
+      large shrubs" (#L35), with container sizes and spacing (#L31, #L36). These are plant
+      heights, not building height, and set no lot or pod dimension; they are landscaping design
+      specifications the screen does not model. Same substance as the old missed/not_here (nothing
+      owed, not a pod or lot dimension); in the nofield queue that is design. [Re-read 2026-12-08
+      on the section file or/washington/tigard/18.420/18.420.030.txt, after the code-library cut
+      detached the ruling made on tdc.18.420.landscaping.txt#18.420.030 (missed/not_here).]
+    fingerprint: e2e898c08dc0e00d
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter

@@ -13,67 +13,6 @@ notes: >-
   clear and objective standards to housing development, which is what makes this
   screen tractable at all.
 readings:
-  "oar.660-046-0220.txt#660-046-0220":
-    queue: condition
-    outcome: never
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Re-ruled on
-      the full card. The prior note's reading stands; only its outcome changes. L61 (height) is a
-      floor under a city's maximum: not below 25 ft or two stories, and parity with detached
-      houses. It limits what a Large City may impose, so it can only raise a ceiling, never bind
-      the pod. L76 is the triplex tier; the quadplex tiers are held as the preempts: cap in
-      _state.yaml. L118 (20 ft frontage cap), L166 (cottage setbacks) and L169 (900 sf cottage
-      footprint) are caps for townhouses and cottage clusters. The prior 'applies' concerned the
-      model having no floor shape, not a miss, and leaving a relief unencoded is conservative. One
-      fact the prior count missed: Gresham LDR-5/LDR-7/LDR-PV/TLDR/TR carry a 22 ft flag-lot
-      height (4.0136.A.3.a) that this floor could lift. That is a possible gain, not a false
-      GREEN. Earlier reading (applies), kept for the record: The state siting rule for Large
-      Cities. OAR 660-046-0020(8) makes its reach depend on jurisdiction status; the old hierarchy
-      applied this value by default to every city. Estacada is now marked outside that class,
-      while every other jurisdiction keeps prior behavior. Of the five statements on this card,
-      three are other building types and two are answered by arithmetic rather than by reading.
-      Line 76 is the TRIPLEX parking tier, three spaces at 5,000 square feet; the quadplex tier is
-      four lines further down and is already encoded here in full, one space under 3,000, two to
-      5,000, three to 7,000 and four above, with preempts: cap so a city asking more is clipped
-      and a city asking none keeps none. That also settles a question left open on 2026-09-08:
-      Troutdale's four spaces for a quadplex on a lot of 7,000 square feet or more is not a
-      conflict with the state ceiling, it IS the state ceiling. Lines 118, 166 and 169 are the
-      townhouse and cottage-cluster halves of the rule -- a 20-foot cap on a minimum street
-      frontage standard, cottage cluster perimeter setbacks, a 900 square foot footprint per
-      cottage -- and all three are caps on what a city MAY require, so each can only widen the set
-      of lots that pass. Line 61 is the one that governs this building: a Large City may not apply
-      a lower maximum height to a quadplex than to a detached house in the same zone, and in no
-      case a maximum below 25 feet or two stories. Checked rather than assumed: of the 144 zones
-      in this corpus carrying a height, the lowest is exactly 25 and it is Lake Oswego's R-W, in
-      the one city switched off. The pod stands 26 feet. So the floor cannot lift any lot to where
-      the pod fits, and the parity limb is the same arithmetic from the other side. It is recorded
-      as NOT ENCODED in the state layer with that count in it, and the card is ruled applies
-      rather than closed for a reason that is about the model and not about the reading: preempts:
-      cap states the strictest a local layer may be, and on a maximum strictest means lowest, so
-      writing 25 as a cap would clip every ceiling in Oregon down to 25 instead of lifting the
-      short ones up to it. There is no third preemption shape for a floor under a maximum. Adding
-      one to express a rule that moves nothing today is a change with no evidence behind it; the
-      day a zone is encoded below 26 feet, this sentence is what rescues it and the shape is owed
-      then. The card stays open holding that.
-    fingerprint: 5af42ba0700195e4
-  "oar.660-046-0020.txt#660-046-0020":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      One line of the state's middle housing definitions, and it is the wrong building: "Cottage
-      Cluster means a grouping of no fewer than four detached dwelling units per acre with a
-      footprint of less than 900 square feet each that includes a common courtyard." Detached
-      units around a courtyard, capped at 900 square feet of footprint apiece. This project places
-      one attached four-unit structure, which OAR 660-046-0010 defines separately as a quadplex,
-      and the state layer already carries the quadplex limbs of this rule -- the parking cap at
-      660-046-0220(2)(e)(B) is encoded here as a preempts:cap. A definition of a housing type we
-      do not build states nothing about the one we do. Worth one further sentence, because
-      660-046-0020 is the APPLICABILITY rule and this project has been caught by its scope before:
-      subsection (8) reaches unincorporated county land only where it is "provided with sufficient
-      urban services" inside an urban service district boundary, a line no parcel record carries,
-      and that limitation is already written into the unincorporated Multnomah parking note.
-      Nothing on this card changes it.
-    fingerprint: c0ba9aa075b8d890
   "oar.660-047.draft-v5.txt#":
     queue: chapter
     outcome: nothing_here
@@ -185,15 +124,6 @@ readings:
       layer is built to it where it reaches (rulings.yaml 2026-09-29-post-2027-world);
       or/hb.2138.2025.txt#L131-L152,L304-L313,L855-L859,L1619-L1644,L1716-L1727,L1803-L1845,L2071-L2083
     fingerprint: d84169faf47449b7
-  "ors.197a.140-146.txt#":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): ORS 197A.140 expedited land division eligibility; the 80 percent of
-      maximum net density test decides whether a land division may use the fast path, and the pod
-      is placed on the lot as it stands with no division; or/197A/197A.142.txt#L21-L25;
-      _state.yaml#L230-L241
-    fingerprint: 47a05dcefb7f384c
   "tvfr.2025.residential-guide.txt#2025":
     queue: chapter
     outcome: nothing_here
@@ -216,6 +146,50 @@ readings:
       the 2023 text; or/orsc.2021.significant-changes.txt#L18-L20,L33-L45;
       _state.yaml#L153-L161,L564-L573; rulings.yaml 2026-11-29-door-wall-no-window-gap
     fingerprint: 5034753d74fd8b17
+  "660-046-0020.txt#660-046-0020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      This is the state middle-housing definitions rule. The card line defines a cottage cluster:
+      "a grouping of no fewer than four detached dwelling units ... with a footprint of less than
+      900 square feet each" (flats/provenance/docs/or/660/660-046-0020.txt#L11). The pod is one
+      attached four-unit building, which the same rule defines separately as a "Quadplex" meaning
+      "four attached dwelling units on a Lot or Parcel" (#L85). Defining a building type we do not
+      build sets no number for ours. The Large City scope limb at #L56-L58 is a jurisdiction
+      question that is already carried elsewhere. It is not a lot standard on this card. [Re-read
+      2026-12-08 on the section file or/660/660-046-0020.txt, after the code-library cut detached
+      the ruling made on oar.660-046-0020.txt#660-046-0020 (chapter/nothing_here).]
+    fingerprint: e95182fc4a92962f
+  "660-046-0220.txt#660-046-0220":
+    queue: condition
+    outcome: never
+    note: >-
+      OAR 660-046-0220 sets the most a Large City may impose on middle housing. Every card line
+      either caps what a city may require or concerns another housing type. L41 is a floor under a
+      city's height maximum: "a maximum height may not be less than 25 feet or two stories"
+      (flats/provenance/docs/or/660/660-046-0220.txt#L41). It can only lift a ceiling, and the pod
+      is tested at 20 ft (ruling 2026-11-12-pod-height-19ft-1in-no-parapet). L56 is the triplex
+      parking tier, and the quadplex tiers at #L59-L71 are held. L100, L108, L112-L113 are
+      townhouse caps and floors (frontage "must not exceed 20 feet", setbacks no greater than for
+      detached houses). L153-L162 are cottage-cluster density, setbacks and footprint. None of
+      these can bind the pod. [Re-read 2026-12-08 on the section file or/660/660-046-0220.txt,
+      after the code-library cut detached the ruling made on oar.660-046-0220.txt#660-046-0220
+      (condition/never).]
+    fingerprint: cfcf78297d9e363a
+  "197A.142.txt#197A.142":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      ORS 197A.142 sets who may use the expedited land division route. The card line is the
+      density test in subsection (1)(e): the division "Creates enough lots or parcels to allow
+      building residential units at 80 percent or more of the maximum net density"
+      (or/197A/197A.142.txt#L21-L23). The section begins "a local government shall approve a
+      partition or subdivision ... as an expedited land division" (or/197A/197A.142.txt#L1). It is
+      a test for dividing land. The pod goes on the lot as it stands, with no division, so this
+      line cannot reach it. [Re-read 2026-12-08 on the section file or/197A/197A.142.txt: the
+      code-library cut spread the lines of ors.197a.140-146.txt# (chapter/nothing_here) over
+      several section files, and this is one.]
+    fingerprint: f4aeb0dd663b3f3f
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large

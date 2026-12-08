@@ -100,39 +100,6 @@ readings:
       residential types (L393-L394). New word-number lines L311 as triaged in
       missed_reading_2026_11_30.
     fingerprint: 0cfe1a162e5dbf11
-  "sdc.16.142.wetland-habitat.txt#16.142.020":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): Sherwood 16.142.020 C is the Metro habitat map verification method
-      (distances to locate water features, cover types, Table 8-1 classes) plus a 16.142.030
-      parking credit; procedure and loosening, the habitat itself is carved and flagged by quadfit
-      layers (flats/config/jurisdictions/or/washington/sherwood.yaml#L350-L356).
-    fingerprint: 1dc7ada9a58bab33
-  "sdc.16.142.wetland-habitat.txt#16.142.030":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): Sherwood 16.142.030 exceptions trade habitat protection for smaller
-      lots and setbacks cut up to 30 percent (not below 5 ft); only loosens the zone standards the
-      screen already holds (or/washington/sherwood/16.142/16.142.030.txt#L1-L15).
-    fingerprint: 6daf6c8d089d17a2
-  "sdc.16.164.landmarks.txt#16.168.010":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): Sherwood 16.168.010 is the landmark alteration application; the 100
-      ft figure is the owner mailing list radius, a notice procedure
-      (or/washington/sherwood/16.168/16.168.010.txt#L1-L14).
-    fingerprint: b53eb3897ab59dd6
-  "sdc.16.164.landmarks.txt#16.170.020":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): Sherwood 16.170.020 landmark incentives; the 50 percent caps a
-      property tax rebate for historic alteration costs, money not placement
-      (or/washington/sherwood/16.170/16.170.020.txt#L1-L10).
-    fingerprint: b01983ef5aaf6e9a
   "16.31.030.txt#16.31.030":
     queue: missed
     outcome: not_here
@@ -570,6 +537,65 @@ readings:
       and rear 20 ft; or/washington/sherwood/sdc.16.60.yards.txt#L28-L29;
       flats/config/jurisdictions/or/washington/sherwood.yaml#L803-L804,L1154-L1157
     fingerprint: 639d3f1461e396ab
+  "16.142.020.txt#16.142.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      16.142.020 C is the method for mapping Metro regionally significant habitat on a site:
+      "Locate the top of bank of all streams, rivers, and open water within 200 feet of the
+      property" (or/washington/sherwood/16.142/16.142.020.txt#L34), flood areas within 100 ft and
+      wetlands within 150 ft (#L35-L36), the vegetative cover definitions (#L45-L47), the 25
+      percent slope test (#L48) and Table 8-1 classes (#L50-L89). These distances find and
+      classify resources for the plans an applicant files; they are not setbacks on the pod. The
+      actual setback from wetlands and natural areas is whatever Clean Water Services R&O 00-7
+      sets (#L4-L6, #L24), which quadfit's CWS corridor and washington_habitat layers already
+      carve and flag (flats/config/jurisdictions/or/washington/sherwood.yaml#L820-L826).
+      Procedure, nothing to encode. [Re-read 2026-12-08 on the section file
+      or/washington/sherwood/16.142/16.142.020.txt, after the code-library cut detached the ruling
+      made on sdc.16.142.wetland-habitat.txt#16.142.020 (chapter/nothing_here).]
+    fingerprint: 03cf022753c6fd2f
+  "16.142.030.txt#16.142.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      16.142.030 lets an applicant trade extra habitat protection for flexibility: lots "may be
+      reduced up to ten percent (10%) below the minimum lot size"
+      (or/washington/sherwood/16.142/16.142.030.txt#L8), setbacks "may be reduced up to thirty
+      percent (30%)" (#L9-L10), density exclusions (#L18) and a 10-25 percent parking reduction
+      (#L20), all only through a land use application or Type 1 interpretation (#L4-L6). Every
+      line loosens a standard the screen already holds; the 5 ft line, "In no case shall the
+      setback be reduced to less than five feet unless otherwise provided for by the underlying
+      zone" (#L15), is only a floor on the optional reduction and cannot tighten the base setback.
+      Nothing owed. [Re-read 2026-12-08 on the section file
+      or/washington/sherwood/16.142/16.142.030.txt, after the code-library cut detached the ruling
+      made on sdc.16.142.wetland-habitat.txt#16.142.030 (chapter/nothing_here).]
+    fingerprint: 64f501f1a1d3383d
+  "16.168.010.txt#16.168.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      16.168.010 is the landmark alteration application, hearing and exemptions procedure. The
+      only measured line is an application item: "A list of owners of property (fee title) within
+      one hundred (100') feet of the subject property"
+      (or/washington/sherwood/16.168/16.168.010.txt#L13), a notice mailing radius. It sets no
+      distance, size or condition on where a building may sit, so nothing reaches the pod.
+      [Re-read 2026-12-08 on the section file or/washington/sherwood/16.168/16.168.010.txt, after
+      the code-library cut detached the ruling made on sdc.16.164.landmarks.txt#16.168.010
+      (chapter/nothing_here).]
+    fingerprint: 4a46b529b827a303
+  "16.170.020.txt#16.170.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      16.170.020 lists incentives for designated landmarks (tax rebates, fee waivers, building
+      code latitude). The card's figure is a money cap: "In no event shall the total rebates paid
+      by the City to the applicant exceed 50 percent of the total cost of the labor and materials"
+      (or/washington/sherwood/16.170/16.170.020.txt#L8). It concerns tax rebates for historic
+      alterations, not placement, size or parking of a new building. Nothing to read further.
+      [Re-read 2026-12-08 on the section file or/washington/sherwood/16.170/16.170.020.txt, after
+      the code-library cut detached the ruling made on sdc.16.164.landmarks.txt#16.170.020
+      (chapter/nothing_here).]
+    fingerprint: 8198403bc695f47e
 crossrefs:
   # --- FOLLOWUPS 105 round 7 (2026-11-30) ---
   "16.60.050":

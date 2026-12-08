@@ -71,13 +71,6 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L2 (not the pod): planned unit development density.
     fingerprint: 0770b9625c3a85d1
-  "kcc.16.124.landscaping.txt#16.124.130":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L303 (not the pod): definition or landscaping text.
-    fingerprint: e6722c1c7d178d16
   "16.102.040.txt#16.102.040":
     queue: condition
     outcome: never
@@ -230,17 +223,6 @@ readings:
       Terrace, for clusters). New word-number lines L8, L11, L12, L14, L55, L59, L69 as triaged in
       missed_reading_2026_11_30.
     fingerprint: 7a446ef39e6559d5
-  "kcc.16.124.landscaping.txt#16.124.110":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L213, L225 (inside held strip): tree
-      heights and spacing within the 16.124.110 buffer the yaml holds as
-      parking_lot_line_buffer_ft. L250-L252 (not the pod): the 10 ft buffers of Table 16.124.F-1
-      around parking that serves multi, mixed-use, commercial or institutional uses; the yaml
-      reads F as not reaching the stalls of a fourplex (L482-L484). New word-number lines L220,
-      L222 as triaged in missed_reading_2026_11_30.
-    fingerprint: 525a77d55d5700c9
   "16.124.120.txt#16.124.120":
     queue: nofield
     outcome: other_building
@@ -251,16 +233,6 @@ readings:
       the 4-6 stalls of the pod never reach. New word-number lines L287, L292 as triaged in
       missed_reading_2026_11_30.
     fingerprint: 5bbad78e523b0fb2
-  "kcc.16.124.landscaping.txt#16.124.140":
-    queue: nofield
-    outcome: design
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L316-L345 (design): 16.124.140 B
-      tree-canopy credit and the 30 percent canopy over parking, plus 16.124.150 reseeding rates
-      in the right column. Canopy hangs over the stalls and claims no ground the court or building
-      needs, as the Tualatin 30 percent canopy rule was read (tualatin.yaml L1260-L1265). New
-      word-number lines L338 as triaged in missed_reading_2026_11_30.
-    fingerprint: 2b1782002bfa9491
   "kcc.16.24.definitions.txt#16.140":
     queue: nofield
     outcome: not_a_statement
@@ -340,15 +312,6 @@ readings:
       pod can meet them and they take no lot ground
       (or/washington/king-city/kcc.16.124.landscaping.txt#L117-L136).
     fingerprint: 987486f8d77f2149
-  "kcc.16.124.landscaping.txt#16.124.060":
-    queue: nofield
-    outcome: design
-    note: >-
-      new-cards (2026-12-04): Two-column page mixing 16.124.040 plant-material specs and
-      16.124.060 street tree spacing, pruning and tree-pit sizes; landscaping specifications only,
-      no lot dimension that could fail the pod
-      (or/washington/king-city/kcc.16.124.landscaping.txt#L98-L158).
-    fingerprint: 5f8680ca98aa6104
   "kcc.16.24.definitions.txt#16":
     queue: nofield
     outcome: not_a_statement
@@ -445,6 +408,54 @@ readings:
       or/washington/king-city/16.136/16.136.040.txt#L1-L18;
       or/washington/king-city/16.136/16.136.030.txt#L1-L2; king-city.yaml#L1170-L1181
     fingerprint: 86b855a0dcf27153
+  "16.124.060.txt#16.124.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      The two-column page mixes 16.124.060 street-tree location and 16.124.090 exemptions. Trees
+      are "not be planted within two feet" of hard surfaces, tree-well cuts are "at least four by
+      four feet", and pruning gives "eight feet of clearance above sidewalks"
+      (or/washington/king-city/16.124/16.124.060.txt#L10, L19, L23). These are planting and
+      maintenance specifications, mostly in the street. No lot dimension could fail the pod.
+      [Re-read 2026-12-08 on the section file or/washington/king-city/16.124/16.124.060.txt, after
+      the code-library cut detached the ruling made on kcc.16.124.landscaping.txt#16.124.060
+      (nofield/design).]
+    fingerprint: 90e19484a92d3db4
+  "16.124.130.txt#16.124.130":
+    queue: nofield
+    outcome: design
+    note: >-
+      16.124.130 sets how fence, wall and landscaping heights are measured and caps a
+      berm-plus-fence at "the six-foot height limitation for screening"
+      (or/washington/king-city/16.124/16.124.130.txt#L3-L8). The other card lines are two-column
+      bleed from 16.124.140 B (tree canopy over parking areas, e.g. "minimum effective tree canopy
+      coverage of thirty (30) percent over all parking areas", #L33-L36, credited at 75 percent,
+      #L17-L21), the LC-zone island tree "minimum mature height of twenty feet" (#L1), and
+      16.124.150 revegetation seeding rates (#L38-L43). None is a dimension of the pod, its lot or
+      its stalls: they are fence and landscaping/canopy planting standards, which the screen does
+      not model and which trees in a setback strip can meet. Same substance as the old
+      "landscaping text, not the pod" (nothing owed); the nofield word for it is design, since the
+      lines are real requirements rather than non-statements. The half-acre threshold B.3 names is
+      printed nowhere in the stored King City text (grep of king-city/ for "16.124.140" and "tree
+      canopy"), which does not change the answer. [Re-read 2026-12-08 on the section file
+      or/washington/king-city/16.124/16.124.130.txt, after the code-library cut detached the
+      ruling made on kcc.16.124.landscaping.txt#16.124.130 (nofield/not_a_statement).]
+    fingerprint: 05ee43c4e5c4a545
+  "16.124.080.txt#16.124.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      The section file prints 16.124.080 with 16.124.110 buffering in the next column. L40-L52
+      give the tree and screen heights inside a required buffer, e.g. trees "not less than ten
+      feet high for decid[uous]" (16.124/16.124.080.txt#L38-L52). Those are planting specs; the
+      buffer width itself is held as parking_lot_line_buffer_ft (king-city.yaml#L962-L982).
+      L79-L81 are Table 16.124.F-1 rows for parking that serves "dwelling, multi, mixed-use,
+      commercial, and institutional development" next to fourplexes (#L59-L69). A fourplex is in
+      the protected class, not the parking class, as king-city.yaml#L945-L947 reads it. Nothing
+      owed. [Re-read 2026-12-08 on the section file or/washington/king-city/16.124/16.124.080.txt:
+      the code-library cut spread the lines of kcc.16.124.landscaping.txt#16.124.110
+      (nofield/other_building) over several section files, and this is one.]
+    fingerprint: 71691df968ffba7b
 crossrefs:
   "16.124.110":
     outcome: read

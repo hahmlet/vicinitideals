@@ -358,17 +358,16 @@ readings:
     queue: nofield
     outcome: design
     note: >-
-      Parking-lot landscaping internals: a five-foot perimeter with deciduous trees at 30 feet on
-      centre, shrubs or ground cover reaching 90 percent coverage in three years, plantings 30
-      inches tall at maturity, and 25 square feet of landscape island per space. Both numbers that
-      could take ground are already recorded refusals in this layer with their reasoning -- the
-      five-foot perimeter and the island area -- and what the section decides is what grows in and
-      around a court whose size the stalls and aisle already fix. Its own exception also closes
-      the interesting case: none of it applies where parking areas on separate lots adjoin and
-      connect. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers
-      written in words; the new lines read: L26 (not the pod): driveway landscaping for lots with
-      12 or more spaces. The earlier reading stands for the rest.
-    fingerprint: 5a6c2cf74ebde95d
+      TDC 73C.210 is parking-lot landscaping, for "All development where new parking is provided"
+      (flats/provenance/docs/or/clackamas/tualatin/73C/73C.210.txt#L2). The parts that take ground
+      are held in tualatin.yaml. The 5 ft perimeter is held as parking_lot_line_buffer_ft 5,
+      designed in under 2026-12-05-planted-strip-designed-in-tualatin. The islands are held as
+      parking_island_sqft_per_space 25, charged along the row. For 4 stalls that is 100 sf, about
+      5.6 ft at 18 ft depth, which covers L21's 5 ft island width. L4's clear zone and L22's 90%
+      plant coverage are planting specifications. L26-L29 apply only "For lots with 12 or more
+      parking spaces" and to commercial or industrial development (#L25-L29). [Re-read 2026-12-08:
+      the card's words had changed since the ruling (nofield/design).]
+    fingerprint: d2346ca98eec11ec
   "40.300.txt#40.300":
     queue: missed
     outcome: not_here
@@ -607,13 +606,6 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L2 (not the pod): projection allowance; loosens.
     fingerprint: 8e6fcecbda6a3731
-  "75.access-management.txt#75":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L120 (not the pod): clear zone vertical band.
-    fingerprint: 2b6b49a90d4f2243
   "31.definitions-a.txt#31":
     queue: chapter
     outcome: nothing_here
@@ -1061,30 +1053,36 @@ readings:
       rules for overhead doors over 64 sq ft and mechanical equipment (65/65.310.txt#L7-L18); pod
       has no garage and BCE refuses it (65/65.200.txt#L10).
     fingerprint: 874defd614c54d7f
-  "75.access-management.txt#75.020":
+  "75.020.txt#75.020":
     queue: nofield
     outcome: other_building
     note: >-
-      oldcards-clack (2026-12-04): TDC 75.020 driveway rules: 40 ft spacing needs two driveways on
-      one property (L17-L19); vision-clearance legs are held in tualatin.yaml clear_vision;
-      L166-L174 are Table 75-1 (75.030) rows held in driveway_spacing.yaml.
-    fingerprint: 559ea7bb079db7a8
-  "75.access-management.txt#75.030":
+      TDC 75.020 covers driveway approaches. The 200/100 ft intersection distances at L27-L28 sit
+      under "Except for single-family dwellings, duplexes, townhouses, triplexes, quadplexes, and
+      cottage clusters" (flats/provenance/docs/or/clackamas/tualatin/75/75.020.txt#L25), so they
+      govern other uses. The pod's spacing comes from Table 75-1 in driveway_spacing.yaml. L7
+      needs "two adjacent driveways on a single property" (#L7), and the pod has one. L41 is a
+      commercial cross-access service drive. L61-L66 are the vision-clearance legs and obstruction
+      band, held in tualatin.yaml clear_vision (10/25 ft, vehicles true). [Re-read 2026-12-08 on
+      the section file or/clackamas/tualatin/75/75.020.txt, after the code-library cut detached
+      the ruling made on 75.access-management.txt#75.020 (nofield/other_building).]
+    fingerprint: cd123a4f2a037ff5
+  "75.030.txt#75.030":
     queue: nofield
     outcome: other_stage
     note: >-
-      oldcards-clack (2026-12-04): TDC 75.030 Table 75-1 access spacing reaches every new private
-      driveway (75.030.txt#L6-L7); all three rows are held in
-      flats/config/driveway_spacing.yaml frontage, which the reading ledger does not read.
-    fingerprint: 6097e283fb403f08
-  "75.access-management.txt#75.140":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      oldcards-clack (2026-12-04): Misfiled card: no 75.140 in the doc (grep finds it only in the
-      repeal note, L21); lines are 75.020(4), which exempts quadplexes and townhouses (L34-L36),
-      and 75.020(6) optional cross-access drives.
-    fingerprint: bf3f32ad3525c15b
+      TDC 75.030 Table 75-1 holds every "New access points ... include public streets, private
+      streets, and private driveways" to its spacing
+      (flats/provenance/docs/or/clackamas/tualatin/75/75.030.txt#L6-L7). So it reaches the pod.
+      All rows on the card are already held in flats/config/driveway_spacing.yaml
+      (or/clackamas/tualatin), quoted to this file. These are Primary Arterial 800, Arterial 400,
+      Collector 200, and the 200/100 ft from-intersection rows for Connector, Neighborhood Route
+      and Local (#L24-L42). Nothing is owed. The lines only look uncited because the reading
+      ledger does not read that file. The label is a loose fit, but the substance matches the old
+      note. [Re-read 2026-12-08 on the section file or/clackamas/tualatin/75/75.030.txt, after the
+      code-library cut detached the ruling made on 75.access-management.txt#75.030
+      (nofield/other_stage).]
+    fingerprint: 3fc4e76c8c8e0f5e
 crossrefs:
   "75.140":
     outcome: misread
