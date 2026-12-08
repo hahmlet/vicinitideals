@@ -3781,6 +3781,15 @@ defaults:
 # Concern 18 (L43-L49), and its landslide provisions work from Community
 # Plan maps. Nothing marks which lots are in the subarea or in ASC 18; the
 # base zone's standards are screened there as everywhere else. Overlay work.
+# reread-gaps (2026-12-08): the subarea's two greenway design elements are
+# held. The Community Plan owes a public greenway, a 30 ft right-of-way with
+# a 10 ft paved surface every 330 ft of street frontage, on the properties
+# north of NW Old Laidlaw Road between Ward Creek's tributaries (design
+# element 7, community-plan.cedar-hills-cedar-mill.txt#L2330-L2345) and on
+# those holding a segment of the community trail Map 15 draws (design
+# element 8, #L2355-L2365). Map 15's Planning Area and trail were traced
+# and the 48 lots in reach added to washington-plan-rule-unmeasured-lots
+# (drawn_areas washington_plan_rule_unmeasured), so none of them is GREEN.
 #
 # Prohibition grep (rulebook step 10), 2026-09-29: all 34 stored chapters
 # searched for "prohibit", "not permitted", "not allowed". Beyond the
@@ -8492,11 +8501,12 @@ drawn_areas:
       Sunset West and Bethany (retrieved 2026-10-31, FOLLOWUPS 135), with
       the county's taxlots, zoning and street centrelines; and the Metzger -
       Progress Map 5.1 and East Hillsboro Map 2 (retrieved 2026-10-31,
-      FOLLOWUPS 109 chunk 8). The file holds, whole, the 547 residential lots
+      FOLLOWUPS 109 chunk 8), and Map 15, Bonny Slope West Design Elements
+      (reread-gaps, 2026-12-08). The file holds, whole, the residential lots
       on which a plan rule binds the pod and nothing measures it. Drawn
       provenance in the file's source block.
     quote: "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1218-L1223"
-    cite: Raleigh Hills - Garden Home Community Plan ASCs C, L, M, S, T, U and pedestrian connectivity areas; Bull Mountain Community Plan ASC 1, Southern Lowlands design element 3 and the Baker Lane / Sunrise Lane pedestrian area; Aloha - Reedville - Cooper Mountain ASC 10, Winterborne Park and pedestrian areas 1 to 4; Cedar Hills - Cedar Mill ASCs 6 and 8, Willow Creek design element 3 and pedestrian areas 1 and 2; Sunset West ASC 3 and the 176th Avenue pedestrian area; Bethany pedestrian area 1; Metzger - Progress ASC 1 and 2 access bars and the unnamed outlines; East Hillsboro's Reedville and Tualatin Valley Highway Corridor subareas (CDC 300-1)
+    cite: Raleigh Hills - Garden Home Community Plan ASCs C, L, M, S, T, U and pedestrian connectivity areas; Bull Mountain Community Plan ASC 1, Southern Lowlands design element 3 and the Baker Lane / Sunrise Lane pedestrian area; Aloha - Reedville - Cooper Mountain ASC 10, Winterborne Park and pedestrian areas 1 to 4; Cedar Hills - Cedar Mill ASCs 6 and 8, Willow Creek design element 3, pedestrian areas 1 and 2 and Bonny Slope West design elements 7 and 8 (greenways); Sunset West ASC 3 and the 176th Avenue pedestrian area; Bethany pedestrian area 1; Metzger - Progress ASC 1 and 2 access bars and the unnamed outlines; East Hillsboro's Reedville and Tualatin Valley Highway Corridor subareas (CDC 300-1)
     note: >-
       Inside means the lot is one the file holds, each for the rule its
       'why' names: an access cap or bar on the street it fronts (the screen

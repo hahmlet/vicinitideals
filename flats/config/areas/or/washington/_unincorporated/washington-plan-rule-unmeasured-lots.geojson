@@ -8,18 +8,18 @@
   }
  },
  "source": {
-  "map": "Raleigh Hills - Garden Home Community Plan maps (https://washingtoncountyor.gov/lut/planning/documents/raleigh-hills-garden-home-community-plan-maps-08-2026/download, retrieved 2026-10-30, sha256 68b540cffc579ea27c1fe1493571175b093d7022fbb4f6065adb1e6777cdf50d): page 9, Map 5.1 Areas of Special Concern, and page 11, Map 8.1 Pedestrian Connectivity. Bull Mountain Community Plan maps (https://washingtoncountyor.gov/lut/planning/documents/bull-mountain-community-plan-maps/download, retrieved 2026-10-30, sha256 35470f9e0026fbc4bff869b42a23777c4f75b92face5fb8360a625e8a72d9746): page 9, Map 5.1 Areas of Special Concern, and page 11, Map 8.1 Pedestrian Connectivity. Chunk 6 re-read (FOLLOWUPS 135, 2026-10-31): Aloha - Reedville - Cooper Mountain maps (https://washingtoncountyor.gov/lut/planning/documents/aloha-reedville-cooper-mountain-community-plan-maps-08-2026/download, sha256 cd13b9157d7fecaf44c97f43b48061244dc7fa2be0c8e8a7e2a48733836fc9cd), Areas of Special Concern pages 16 and 18 (residual 0.07 and 1.06 ft) and Pedestrian Connectivity pages 24 and 25 (residual 0.89 and 1.09 ft); Cedar Hills - Cedar Mill maps (https://washingtoncountyor.gov/lut/planning/documents/cedar-hills-cedar-mill-community-plan-maps-08-2026/download, sha256 1f95859bba209d22f380fc7c9202af7c26ff861ebf26c74bbc6d0786a01a076a), Areas of Special Concern pages 14 and 15 (0.06, 0.07 ft), Pedestrian Connectivity pages 19 and 20 (0.06, 0.07 ft) and the Willow Creek Subarea outline of the subarea map (0.87 ft); Sunset West maps (https://washingtoncountyor.gov/lut/planning/documents/sunset-west-community-plan-maps-10-2025/download, sha256 7c9fce8d3427580802514dc4f204f094dc22ac0d24243c8ee3b4f2be86f14fe5), Areas of Special Concern pages 13 and 14 (0.06, 0.89 ft), Pedestrian Connectivity pages 19 and 20 (0.06, 0.89 ft); Bethany Chapter 1 text and maps (https://washingtoncountyor.gov/lut/planning/documents/chapter-1-bethany-community-plan-text-and-maps-09-2026/download, sha256 6ff194eff86183d736865722d72e9be2852fee105266f5d30810d1165ae91851), Pedestrian Connectivity page 44 (0.9 ft). All retrieved 2026-10-31. Chunk 8 (FOLLOWUPS 109, 2026-10-31): Metzger - Progress maps (https://washingtoncountyor.gov/lut/planning/documents/metzger-progress-community-plan-maps-2-2025/download, sha256 0a13827d53181208286528c330159355aaf461599571a833b8db4aaeecdb3e4d), Map 5.1 Areas of Special Concern, page 5 (residual 0.08 ft); East Hillsboro maps (https://washingtoncountyor.gov/lut/planning/documents/east-hillsboro-community-plan-maps-11-2024/download, sha256 4b6e5c75fda52dcf856ad741b52a87c0b522be7c54fd6437345437aa3a8c21d8), Map 2 Subareas, page 2, read against the text's subarea bounds. Retrieved 2026-10-31.",
-  "quote": "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1218-L1223; or/washington/_unincorporated/community-plan.bull-mountain.txt#L773,L778-L779; or/washington/_unincorporated/community-plan.aloha-reedville-cooper-mountain.txt#L1449-L1454; or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2563-L2569; or/washington/_unincorporated/community-plan.bethany.txt#L1419-L1424; or/washington/_unincorporated/community-plan.metzger-progress.txt#L696-L703; or/washington/_unincorporated/community-plan.metzger-progress.txt#L718-L725; or/washington/_unincorporated/community-plan.east-hillsboro.txt#L821-L824,L854,L863-L866,L883",
+  "map": "Raleigh Hills - Garden Home Community Plan maps (https://washingtoncountyor.gov/lut/planning/documents/raleigh-hills-garden-home-community-plan-maps-08-2026/download, retrieved 2026-10-30, sha256 68b540cffc579ea27c1fe1493571175b093d7022fbb4f6065adb1e6777cdf50d): page 9, Map 5.1 Areas of Special Concern, and page 11, Map 8.1 Pedestrian Connectivity. Bull Mountain Community Plan maps (https://washingtoncountyor.gov/lut/planning/documents/bull-mountain-community-plan-maps/download, retrieved 2026-10-30, sha256 35470f9e0026fbc4bff869b42a23777c4f75b92face5fb8360a625e8a72d9746): page 9, Map 5.1 Areas of Special Concern, and page 11, Map 8.1 Pedestrian Connectivity. Chunk 6 re-read (FOLLOWUPS 135, 2026-10-31): Aloha - Reedville - Cooper Mountain maps (https://washingtoncountyor.gov/lut/planning/documents/aloha-reedville-cooper-mountain-community-plan-maps-08-2026/download, sha256 cd13b9157d7fecaf44c97f43b48061244dc7fa2be0c8e8a7e2a48733836fc9cd), Areas of Special Concern pages 16 and 18 (residual 0.07 and 1.06 ft) and Pedestrian Connectivity pages 24 and 25 (residual 0.89 and 1.09 ft); Cedar Hills - Cedar Mill maps (https://washingtoncountyor.gov/lut/planning/documents/cedar-hills-cedar-mill-community-plan-maps-08-2026/download, sha256 1f95859bba209d22f380fc7c9202af7c26ff861ebf26c74bbc6d0786a01a076a), Areas of Special Concern pages 14 and 15 (0.06, 0.07 ft), Pedestrian Connectivity pages 19 and 20 (0.06, 0.07 ft) and the Willow Creek Subarea outline of the subarea map (0.87 ft); Sunset West maps (https://washingtoncountyor.gov/lut/planning/documents/sunset-west-community-plan-maps-10-2025/download, sha256 7c9fce8d3427580802514dc4f204f094dc22ac0d24243c8ee3b4f2be86f14fe5), Areas of Special Concern pages 13 and 14 (0.06, 0.89 ft), Pedestrian Connectivity pages 19 and 20 (0.06, 0.89 ft); Bethany Chapter 1 text and maps (https://washingtoncountyor.gov/lut/planning/documents/chapter-1-bethany-community-plan-text-and-maps-09-2026/download, sha256 6ff194eff86183d736865722d72e9be2852fee105266f5d30810d1165ae91851), Pedestrian Connectivity page 44 (0.9 ft). All retrieved 2026-10-31. Chunk 8 (FOLLOWUPS 109, 2026-10-31): Metzger - Progress maps (https://washingtoncountyor.gov/lut/planning/documents/metzger-progress-community-plan-maps-2-2025/download, sha256 0a13827d53181208286528c330159355aaf461599571a833b8db4aaeecdb3e4d), Map 5.1 Areas of Special Concern, page 5 (residual 0.08 ft); East Hillsboro maps (https://washingtoncountyor.gov/lut/planning/documents/east-hillsboro-community-plan-maps-11-2024/download, sha256 4b6e5c75fda52dcf856ad741b52a87c0b522be7c54fd6437345437aa3a8c21d8), Map 2 Subareas, page 2, read against the text's subarea bounds. Retrieved 2026-10-31. reread-gaps (2026-12-08): the same Cedar Hills - Cedar Mill maps file (sha256 1f95859bba209d22f380fc7c9202af7c26ff861ebf26c74bbc6d0786a01a076a, fetched again 2026-12-08), page 27, Map 15 Bonny Slope West Subarea Design Elements.",
+  "quote": "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1218-L1223; or/washington/_unincorporated/community-plan.bull-mountain.txt#L773,L778-L779; or/washington/_unincorporated/community-plan.aloha-reedville-cooper-mountain.txt#L1449-L1454; or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2563-L2569; or/washington/_unincorporated/community-plan.bethany.txt#L1419-L1424; or/washington/_unincorporated/community-plan.metzger-progress.txt#L696-L703; or/washington/_unincorporated/community-plan.metzger-progress.txt#L718-L725; or/washington/_unincorporated/community-plan.east-hillsboro.txt#L821-L824,L854,L863-L866,L883; or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2226-L2232,L2330-L2345,L2355-L2365",
   "inputs": {
-   "taxlots": "Washington County taxlots FeatureServer (gispub.co.washington.or.us/server/rest/services/Washington_County_Taxlots/FeatureServer/0), each plan's boundary envelope (Base_Layers layer 39), fetched 2026-10-30: Raleigh Hills 10569 lots (sha256 6bcbdf6572c06f58...), Bull Mountain 18647 (bea1585ef3757bf2...); chunk 6 re-read, fetched 2026-10-31: Aloha - Reedville - Cooper Mountain 47729 lots (sha256 939f9ebba9f6ea7a...), Cedar Hills - Cedar Mill 22734 lots (sha256 d5827da364bd7ed6...), Sunset West 28441 lots (sha256 f8b1a885d5f23e3c...), Bethany 14306 lots (sha256 41e25cf39e7d539b...); chunk 8, fetched 2026-10-31: Metzger - Progress 4776 lots, West Tigard 17351 lots, East Hillsboro 31090 lots, Sherwood 7453 lots",
+   "taxlots": "Washington County taxlots FeatureServer (gispub.co.washington.or.us/server/rest/services/Washington_County_Taxlots/FeatureServer/0), each plan's boundary envelope (Base_Layers layer 39), fetched 2026-10-30: Raleigh Hills 10569 lots (sha256 6bcbdf6572c06f58...), Bull Mountain 18647 (bea1585ef3757bf2...); chunk 6 re-read, fetched 2026-10-31: Aloha - Reedville - Cooper Mountain 47729 lots (sha256 939f9ebba9f6ea7a...), Cedar Hills - Cedar Mill 22734 lots (sha256 d5827da364bd7ed6...), Sunset West 28441 lots (sha256 f8b1a885d5f23e3c...), Bethany 14306 lots (sha256 41e25cf39e7d539b...); chunk 8, fetched 2026-10-31: Metzger - Progress 4776 lots, West Tigard 17351 lots, East Hillsboro 31090 lots, Sherwood 7453 lots; reread-gaps, fetched 2026-12-08: the Bonny Slope West Planning Area envelope padded 300 ft, 723 lots",
    "zoning": "Washington County Land Use Districts (LUT_PDS/Planning_Layers/MapServer/0), same envelopes, fetched 2026-10-30; a lot takes the district covering most of it; the chunk 6 envelopes fetched 2026-10-31; the chunk 8 envelopes fetched 2026-10-31",
    "unincorporated": "Washington County Unincorporated Area (LUT_PDS/Base_Layers/MapServer/27); a lot counts when at least half of it is unincorporated land inside the plan boundary",
    "streets": "Washington County street centrelines (LUT_PDS/Base_Layers/MapServer/1, FDPRE FNAME FTYPE), fetched 2026-10-30; the chunk 6 envelopes fetched 2026-10-31; the chunk 8 envelopes fetched 2026-10-31"
   },
-  "traced_by": "Claude (districts-c7 worker, FOLLOWUPS 109 chunk 7); Claude (districts-c6b worker, FOLLOWUPS 135, chunk 6 re-read); Claude (districts-c8 worker, FOLLOWUPS 109 chunk 8, FOLLOWUPS 137)",
-  "traced_on": "2026-10-30, 2026-10-31",
+  "traced_by": "Claude (districts-c7 worker, FOLLOWUPS 109 chunk 7); Claude (districts-c6b worker, FOLLOWUPS 135, chunk 6 re-read); Claude (districts-c8 worker, FOLLOWUPS 109 chunk 8, FOLLOWUPS 137); Claude (reread-gaps worker, Bonny Slope West)",
+  "traced_on": "2026-10-30, 2026-10-31, 2026-12-08",
   "drawn": true,
-  "how": "Both Map 5.1 sheets are ArcGIS Pro GeoPDFs: the Areas_of_Special_Concern frame carries a /VP viewport with its corner coordinates (NAD83 HARN geographic, projected to EPSG:2913); a page-to-ground affine was fitted to them (residual 0.57 ft Raleigh Hills, 0.09 ft Bull Mountain) and the pink-filled ASC outlines (RGB 1, 0.745, 0.745) were read out of the page as vector paths. Each outline took the red Arial-Bold letter or numeral within 50 ft of it; Raleigh Hills prints no letter near some outlines, and an outline more than 600 ft from every letter is 'unlabelled'. A lot is in an ASC when at least 90 percent of it lies inside the outline, and the lots an outline cuts (more than 10 percent inside) are carried too, whole. This file holds, whole, the residential lots (R-5 to R-25+) on which a plan rule binds a pod that the screen cannot measure: Raleigh Hills ASC S and T lots whose boundary runs at least 15 ft within 40 ft of the Mayo Street or Florence Lane centreline or 60 ft of Taylors Ferry Road's (the access-point caps bind only those streets); every ASC M lot (one access point on Raab Road for the whole ASC; ASC I's bar on permanent highway access reaches no residential lot); the residential lots inside the commercial-strip ASCs (E, H, K, L and the unlettered outlines within 600 ft of those letters) that abut Canyon Road, Beaverton - Hillsdale Highway, Scholls Ferry Road or Oleson Road (Type 1 landscape buffer, CDC 411 not stored); the ASC U lot (Case #74-96C conditions); every lot of an unlettered outline more than 600 ft from any letter (two outlines: at Walker Road and Highway 217, ASC C by the text, and one lot west of SW 103rd Avenue); the lots Map 8.1 shades in its one drawn pedestrian connectivity area (magenta fill RGB 1, 0.451, 0.875, read as vector paths; more than 10 percent of the lot) and, for area 3, which no map draws, every lot meeting a 40 ft buffer of the straight line between the nearest points of the Dogwood Lane and Raleighwood Way centrelines and of Dogwood Lane and Sharon Lane (a judgement trace: the plan places the trail in words only; area 1's Laurel Street already meets Laurelwood Avenue and Maple Drive's gap crosses no lot); Bull Mountain ASC 1, every lot inside or cut (the easterly portion is not drawn, so the traffic-study bar is held on all of it, with the three-access-point cap); the residential lot fronting Pacific Highway (within 60 ft, 15 ft of boundary); and the two parcels Bull Mountain's Map 8.1 shades for the Baker Lane / Sunrise Lane area. Bull Mountain's Map 8.1 is a raster: page 11 was rendered at 432 dpi, magenta pixels (R>220, 70<G<160, B>180) inside the main frame were placed by the frame's affine (4.6 ft a pixel), and a lot is shaded when they cover more than 10 percent of it (the two cover 0.88 and 0.84). Chunk 6 re-read (2026-10-31). The Pedestrian Connectivity sheets of Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West and Bethany are rasters on the same template: each frame's /VP viewport gave its affine, the page was rendered at 432 dpi, each area's own fill (within 10 of its RGB, closed by 3 pixels) was placed on a 5 ft ground grid, and a residential lot (R-5 to R-24) is held, whole, when its shaded share of the area 6 ft in from its lines is more than 10 percent. Aloha's map numbers its areas 3 and 4 the other way round from the text; each lot names the text's area by place. Aloha areas 1 and 2 hold only section 1S117 (stray same-colour pixels elsewhere fall on no area the text names); area 5 shades only NMU and CCMU lots, which a review already holds. Sunset West's text defines pedestrian connectivity areas but lists none; its map shades the 176th Avenue parcels the Bethany plan names as its area 2 and whose facilities 'shall be constructed as part of the development of the affected properties', so they are held on both texts. The Areas of Special Concern sheets are vector GeoPDFs read as Raleigh Hills' were (pink outline, nearest red label within 50 ft, a lot more than 10 percent inside carried whole). Held: Aloha ASC 10, every lot (its tax lot 5800 buffer and Hargis Road bar sit on land since divided, so no current lot can be told apart); Aloha's Tax Lot 1400 on Map 1S2 24AC (Winterborne Park access improved with its development); Cedar Hills ASC 6 (six lots, shared Barnes Road access) and ASC 8's residential lots (access only from Miller Road, shared); Sunset West ASC 3's one residential lot, which fronts Cornell Road (60 ft of the centreline); and the Cedar Hills Willow Creek Subarea lots (its outline read as vector fill RGB 0.537, 0.267, 0.396; at least half the lot inside) whose boundary runs at least 15 ft within 40 ft of the NW Saltzman, NW Thompson or NW 143rd centreline and of another street's, since direct access onto those three 'shall be prohibited unless no alternatives exist'. A lot fronting only one of the three has no alternative and is not held. Chunk 8 (2026-10-31). Metzger - Progress Map 5.1 is a vector GeoPDF read as Raleigh Hills' was (pink fill, nearest red label within 50 ft, a lot more than 10 percent inside carried whole). Held: ASC 1's lots fronting SW Oleson Road (direct access limited to SW 89th Avenue) and ASC 2's lots fronting SW Hall Boulevard (access from Cedarcrest Street - SW 91st Avenue, not Hall), each fronting meaning at least 15 ft of lot line within 60 ft of the centreline; the TO:R18-24 lots of two outlines east of ASC 2 that carry no number and match no ASC the text describes (the text puts ASC 18 on the TO:R9-12 parcels, which the third outline there holds); and the R-5 lots of the outline numbered 12, an ASC the text never names. East Hillsboro: the R-5 to R-24 lots between Baseline Road and the Tualatin Valley Highway west of 219th Avenue (Cornelius Pass Road), which are the Reedville and Tualatin Valley Highway Corridor subareas by the text's bounds (#L821-L824, L863-L866), whose design elements 5 and 3 make development proposals 'address the city of Hillsboro's development standards' (#L854, L883); those standards are not held. The plan's other residential lots are former Urban Intermediate Area pockets in no subarea, which carry only the general design elements. FOLLOWUPS 138 (2026-10-31): the 17 East Hillsboro R-5 lots moved to east-hillsboro-city-standards.geojson, where Hillsboro's Low Density Residential standards are laid over the county's; the one R-15 lot stays here, its Hillsboro zone not settled (FOLLOWUPS 138, 2026-10-31: the three R-24 lots moved there too, the city's Comprehensive Plan map designating them RH, which MR-2 implements; the R-15 lot is RM on that map, which MR-1 implements only in part, 12.22.020 A).",
+  "how": "Both Map 5.1 sheets are ArcGIS Pro GeoPDFs: the Areas_of_Special_Concern frame carries a /VP viewport with its corner coordinates (NAD83 HARN geographic, projected to EPSG:2913); a page-to-ground affine was fitted to them (residual 0.57 ft Raleigh Hills, 0.09 ft Bull Mountain) and the pink-filled ASC outlines (RGB 1, 0.745, 0.745) were read out of the page as vector paths. Each outline took the red Arial-Bold letter or numeral within 50 ft of it; Raleigh Hills prints no letter near some outlines, and an outline more than 600 ft from every letter is 'unlabelled'. A lot is in an ASC when at least 90 percent of it lies inside the outline, and the lots an outline cuts (more than 10 percent inside) are carried too, whole. This file holds, whole, the residential lots (R-5 to R-25+) on which a plan rule binds a pod that the screen cannot measure: Raleigh Hills ASC S and T lots whose boundary runs at least 15 ft within 40 ft of the Mayo Street or Florence Lane centreline or 60 ft of Taylors Ferry Road's (the access-point caps bind only those streets); every ASC M lot (one access point on Raab Road for the whole ASC; ASC I's bar on permanent highway access reaches no residential lot); the residential lots inside the commercial-strip ASCs (E, H, K, L and the unlettered outlines within 600 ft of those letters) that abut Canyon Road, Beaverton - Hillsdale Highway, Scholls Ferry Road or Oleson Road (Type 1 landscape buffer, CDC 411 not stored); the ASC U lot (Case #74-96C conditions); every lot of an unlettered outline more than 600 ft from any letter (two outlines: at Walker Road and Highway 217, ASC C by the text, and one lot west of SW 103rd Avenue); the lots Map 8.1 shades in its one drawn pedestrian connectivity area (magenta fill RGB 1, 0.451, 0.875, read as vector paths; more than 10 percent of the lot) and, for area 3, which no map draws, every lot meeting a 40 ft buffer of the straight line between the nearest points of the Dogwood Lane and Raleighwood Way centrelines and of Dogwood Lane and Sharon Lane (a judgement trace: the plan places the trail in words only; area 1's Laurel Street already meets Laurelwood Avenue and Maple Drive's gap crosses no lot); Bull Mountain ASC 1, every lot inside or cut (the easterly portion is not drawn, so the traffic-study bar is held on all of it, with the three-access-point cap); the residential lot fronting Pacific Highway (within 60 ft, 15 ft of boundary); and the two parcels Bull Mountain's Map 8.1 shades for the Baker Lane / Sunrise Lane area. Bull Mountain's Map 8.1 is a raster: page 11 was rendered at 432 dpi, magenta pixels (R>220, 70<G<160, B>180) inside the main frame were placed by the frame's affine (4.6 ft a pixel), and a lot is shaded when they cover more than 10 percent of it (the two cover 0.88 and 0.84). Chunk 6 re-read (2026-10-31). The Pedestrian Connectivity sheets of Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West and Bethany are rasters on the same template: each frame's /VP viewport gave its affine, the page was rendered at 432 dpi, each area's own fill (within 10 of its RGB, closed by 3 pixels) was placed on a 5 ft ground grid, and a residential lot (R-5 to R-24) is held, whole, when its shaded share of the area 6 ft in from its lines is more than 10 percent. Aloha's map numbers its areas 3 and 4 the other way round from the text; each lot names the text's area by place. Aloha areas 1 and 2 hold only section 1S117 (stray same-colour pixels elsewhere fall on no area the text names); area 5 shades only NMU and CCMU lots, which a review already holds. Sunset West's text defines pedestrian connectivity areas but lists none; its map shades the 176th Avenue parcels the Bethany plan names as its area 2 and whose facilities 'shall be constructed as part of the development of the affected properties', so they are held on both texts. The Areas of Special Concern sheets are vector GeoPDFs read as Raleigh Hills' were (pink outline, nearest red label within 50 ft, a lot more than 10 percent inside carried whole). Held: Aloha ASC 10, every lot (its tax lot 5800 buffer and Hargis Road bar sit on land since divided, so no current lot can be told apart); Aloha's Tax Lot 1400 on Map 1S2 24AC (Winterborne Park access improved with its development); Cedar Hills ASC 6 (six lots, shared Barnes Road access) and ASC 8's residential lots (access only from Miller Road, shared); Sunset West ASC 3's one residential lot, which fronts Cornell Road (60 ft of the centreline); and the Cedar Hills Willow Creek Subarea lots (its outline read as vector fill RGB 0.537, 0.267, 0.396; at least half the lot inside) whose boundary runs at least 15 ft within 40 ft of the NW Saltzman, NW Thompson or NW 143rd centreline and of another street's, since direct access onto those three 'shall be prohibited unless no alternatives exist'. A lot fronting only one of the three has no alternative and is not held. Chunk 8 (2026-10-31). Metzger - Progress Map 5.1 is a vector GeoPDF read as Raleigh Hills' was (pink fill, nearest red label within 50 ft, a lot more than 10 percent inside carried whole). Held: ASC 1's lots fronting SW Oleson Road (direct access limited to SW 89th Avenue) and ASC 2's lots fronting SW Hall Boulevard (access from Cedarcrest Street - SW 91st Avenue, not Hall), each fronting meaning at least 15 ft of lot line within 60 ft of the centreline; the TO:R18-24 lots of two outlines east of ASC 2 that carry no number and match no ASC the text describes (the text puts ASC 18 on the TO:R9-12 parcels, which the third outline there holds); and the R-5 lots of the outline numbered 12, an ASC the text never names. East Hillsboro: the R-5 to R-24 lots between Baseline Road and the Tualatin Valley Highway west of 219th Avenue (Cornelius Pass Road), which are the Reedville and Tualatin Valley Highway Corridor subareas by the text's bounds (#L821-L824, L863-L866), whose design elements 5 and 3 make development proposals 'address the city of Hillsboro's development standards' (#L854, L883); those standards are not held. The plan's other residential lots are former Urban Intermediate Area pockets in no subarea, which carry only the general design elements. FOLLOWUPS 138 (2026-10-31): the 17 East Hillsboro R-5 lots moved to east-hillsboro-city-standards.geojson, where Hillsboro's Low Density Residential standards are laid over the county's; the one R-15 lot stays here, its Hillsboro zone not settled (FOLLOWUPS 138, 2026-10-31: the three R-24 lots moved there too, the city's Comprehensive Plan map designating them RH, which MR-2 implements; the R-15 lot is RM on that map, which MR-1 implements only in part, 12.22.020 A). reread-gaps (2026-12-08), Bonny Slope West design elements 7 and 8 (Cedar Hills - Cedar Mill plan, #L2330-L2345, #L2355-L2365; CDC 391 sends the subarea to the plan). Map 15 is a vector GeoPDF on the same template: its Bonny_Slope_Landslide_Design_Elements viewport gave the affine (residual 0.31 ft). The Bonny Slope West Planning Area is its grey fill (RGB 0.882, 0.882, 0.882; 160 acres) and the Community Trail its black 3 pt line (two paths, 4,967 ft), the legend's swatches. Of the 505 lots more than 10 percent inside the Planning Area (R-6 and R-9), a lot is held, whole, when the trail line passes within 50 ft of it (the 3 pt line is about 42 ft wide at 1 inch to 1,000 ft): design element 8 owes the greenway on a property holding a trail segment, and the map does not show which reaches run 'generally parallel with the main stem of Ward Creek', so every reach is held. Design element 7's properties 'adjacent to the north side of the NW Old Laidlaw Road ROW that are between the two tributaries' are held as every lot with at least 15 ft of line within 60 ft of the NW OLD LAIDLAW RD centreline (county street centrelines) and lying north of it, the tributaries not traced (a judgement trace, wider than the text). 48 lots, 35 of them already held by washington-408-accessway-lots.geojson for a county trail line.",
   "counts": {
    "Aloha - Reedville - Cooper Mountain|R-15": 24,
    "Aloha - Reedville - Cooper Mountain|R-24": 3,
@@ -32,7 +32,7 @@
    "Cedar Hills - Cedar Mill|R-15": 40,
    "Cedar Hills - Cedar Mill|R-24": 4,
    "Cedar Hills - Cedar Mill|R-5": 9,
-   "Cedar Hills - Cedar Mill|R-6": 48,
+   "Cedar Hills - Cedar Mill|R-6": 96,
    "Cedar Hills - Cedar Mill|R-9": 2,
    "East Hillsboro|R-15": 1,
    "Metzger - Progress|R-5": 13,
@@ -34958,6 +34958,4144 @@
       [
        7586307.34,
        679581.09
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C000900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613024.82,
+       697057.44
+      ],
+      [
+       7613012.94,
+       696714.16
+      ],
+      [
+       7613011.98,
+       696686.29
+      ],
+      [
+       7613011.39,
+       696669.3
+      ],
+      [
+       7613010.8,
+       696652.31
+      ],
+      [
+       7613007.69,
+       696562.36
+      ],
+      [
+       7613007.45,
+       696555.36
+      ],
+      [
+       7612615.13,
+       696571.71
+      ],
+      [
+       7612614.61,
+       696566.71
+      ],
+      [
+       7612509.62,
+       696570.93
+      ],
+      [
+       7612486.3,
+       696573.15
+      ],
+      [
+       7612463.36,
+       696577.91
+      ],
+      [
+       7612441.07,
+       696585.15
+      ],
+      [
+       7612419.71,
+       696594.78
+      ],
+      [
+       7612409.24,
+       696600.45
+      ],
+      [
+       7612407.74,
+       696601.33
+      ],
+      [
+       7612240.78,
+       696698.07
+      ],
+      [
+       7612243.29,
+       696709.66
+      ],
+      [
+       7612243.74,
+       696710.26
+      ],
+      [
+       7612255.48,
+       696725.92
+      ],
+      [
+       7612257.49,
+       696726.53
+      ],
+      [
+       7612271.06,
+       696730.64
+      ],
+      [
+       7612272.44,
+       696730.63
+      ],
+      [
+       7612322.12,
+       696730.26
+      ],
+      [
+       7612344.46,
+       696746.43
+      ],
+      [
+       7612373.82,
+       696763.62
+      ],
+      [
+       7612417.55,
+       696768.91
+      ],
+      [
+       7612447.14,
+       696775.23
+      ],
+      [
+       7612484.22,
+       696792.04
+      ],
+      [
+       7612516.0,
+       696804.73
+      ],
+      [
+       7612547.48,
+       696814.83
+      ],
+      [
+       7612577.38,
+       696816.4
+      ],
+      [
+       7612616.88,
+       696802.89
+      ],
+      [
+       7612740.14,
+       696811.29
+      ],
+      [
+       7612795.26,
+       696830.1
+      ],
+      [
+       7612816.67,
+       696848.6
+      ],
+      [
+       7612831.86,
+       696868.14
+      ],
+      [
+       7612895.9,
+       696943.4
+      ],
+      [
+       7612915.04,
+       696986.18
+      ],
+      [
+       7612943.23,
+       697014.95
+      ],
+      [
+       7612983.22,
+       697044.23
+      ],
+      [
+       7613014.66,
+       697054.13
+      ],
+      [
+       7613024.94,
+       697061.08
+      ],
+      [
+       7613024.82,
+       697057.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C001700",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612217.34,
+       696628.75
+      ],
+      [
+       7612259.62,
+       696403.12
+      ],
+      [
+       7611619.45,
+       696426.5
+      ],
+      [
+       7611620.45,
+       696456.24
+      ],
+      [
+       7611620.48,
+       696457.01
+      ],
+      [
+       7611629.31,
+       696712.59
+      ],
+      [
+       7611629.34,
+       696712.59
+      ],
+      [
+       7612146.57,
+       696688.15
+      ],
+      [
+       7612157.98,
+       696686.89
+      ],
+      [
+       7612169.06,
+       696683.88
+      ],
+      [
+       7612176.55,
+       696680.97
+      ],
+      [
+       7612183.03,
+       696677.32
+      ],
+      [
+       7612189.52,
+       696673.05
+      ],
+      [
+       7612200.48,
+       696662.63
+      ],
+      [
+       7612206.74,
+       696654.57
+      ],
+      [
+       7612211.74,
+       696645.68
+      ],
+      [
+       7612215.37,
+       696636.14
+      ],
+      [
+       7612217.34,
+       696628.75
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C002000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612513.93,
+       696520.73
+      ],
+      [
+       7612513.44,
+       696507.94
+      ],
+      [
+       7612509.73,
+       696411.01
+      ],
+      [
+       7612508.27,
+       696373.04
+      ],
+      [
+       7612505.6,
+       696303.09
+      ],
+      [
+       7612503.58,
+       696250.45
+      ],
+      [
+       7612495.75,
+       696046.06
+      ],
+      [
+       7612486.67,
+       695808.64
+      ],
+      [
+       7612473.18,
+       695812.88
+      ],
+      [
+       7612466.19,
+       695815.34
+      ],
+      [
+       7612459.2,
+       695818.5
+      ],
+      [
+       7612449.98,
+       695824.58
+      ],
+      [
+       7612441.66,
+       695831.86
+      ],
+      [
+       7612434.39,
+       695840.19
+      ],
+      [
+       7612428.32,
+       695849.43
+      ],
+      [
+       7612424.08,
+       695859.66
+      ],
+      [
+       7612420.9,
+       695870.27
+      ],
+      [
+       7612384.6,
+       696050.48
+      ],
+      [
+       7612293.36,
+       696504.4
+      ],
+      [
+       7612292.87,
+       696507.65
+      ],
+      [
+       7612293.9,
+       696514.14
+      ],
+      [
+       7612296.92,
+       696520.01
+      ],
+      [
+       7612299.07,
+       696522.49
+      ],
+      [
+       7612301.58,
+       696524.6
+      ],
+      [
+       7612304.41,
+       696526.27
+      ],
+      [
+       7612307.47,
+       696527.47
+      ],
+      [
+       7612310.68,
+       696528.16
+      ],
+      [
+       7612313.96,
+       696528.32
+      ],
+      [
+       7612507.43,
+       696520.94
+      ],
+      [
+       7612513.93,
+       696520.73
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C003300",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613657.6,
+       695899.0
+      ],
+      [
+       7613655.8,
+       695851.19
+      ],
+      [
+       7613655.0,
+       695830.03
+      ],
+      [
+       7613651.51,
+       695737.84
+      ],
+      [
+       7613646.78,
+       695612.93
+      ],
+      [
+       7613640.77,
+       695454.01
+      ],
+      [
+       7613346.23,
+       695543.07
+      ],
+      [
+       7613391.59,
+       695760.88
+      ],
+      [
+       7613410.62,
+       695781.55
+      ],
+      [
+       7613413.76,
+       695833.97
+      ],
+      [
+       7613427.92,
+       695881.92
+      ],
+      [
+       7613451.9,
+       695874.84
+      ],
+      [
+       7613456.37,
+       695890.21
+      ],
+      [
+       7613442.39,
+       695894.3
+      ],
+      [
+       7613442.28,
+       695894.33
+      ],
+      [
+       7613475.87,
+       695936.62
+      ],
+      [
+       7613516.7,
+       696006.63
+      ],
+      [
+       7613603.42,
+       696002.06
+      ],
+      [
+       7613661.42,
+       695999.77
+      ],
+      [
+       7613657.6,
+       695899.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C003500",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612969.2,
+       695567.33
+      ],
+      [
+       7612954.0,
+       695120.14
+      ],
+      [
+       7612918.5,
+       695121.4
+      ],
+      [
+       7612907.94,
+       695121.77
+      ],
+      [
+       7612767.52,
+       695126.67
+      ],
+      [
+       7612782.7,
+       695573.87
+      ],
+      [
+       7612969.18,
+       695567.34
+      ],
+      [
+       7612969.2,
+       695567.33
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122C003600",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612782.7,
+       695573.87
+      ],
+      [
+       7612767.52,
+       695126.67
+      ],
+      [
+       7612743.53,
+       695127.5
+      ],
+      [
+       7612673.53,
+       695129.91
+      ],
+      [
+       7612675.58,
+       695190.57
+      ],
+      [
+       7612678.86,
+       695277.75
+      ],
+      [
+       7612680.14,
+       695311.73
+      ],
+      [
+       7612683.67,
+       695405.34
+      ],
+      [
+       7612690.14,
+       695577.11
+      ],
+      [
+       7612782.7,
+       695573.87
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CA07000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612503.58,
+       696250.45
+      ],
+      [
+       7612588.97,
+       696198.85
+      ],
+      [
+       7612615.46,
+       696204.14
+      ],
+      [
+       7612620.27,
+       696184.77
+      ],
+      [
+       7612626.88,
+       696165.93
+      ],
+      [
+       7612635.21,
+       696147.79
+      ],
+      [
+       7612645.19,
+       696130.5
+      ],
+      [
+       7612656.74,
+       696114.22
+      ],
+      [
+       7612623.97,
+       696088.59
+      ],
+      [
+       7612623.37,
+       696072.6
+      ],
+      [
+       7612599.47,
+       696009.59
+      ],
+      [
+       7612593.23,
+       695986.4
+      ],
+      [
+       7612668.21,
+       695925.78
+      ],
+      [
+       7612717.29,
+       695909.93
+      ],
+      [
+       7612891.08,
+       695837.01
+      ],
+      [
+       7612921.25,
+       695817.93
+      ],
+      [
+       7612942.44,
+       695817.91
+      ],
+      [
+       7612973.22,
+       695813.95
+      ],
+      [
+       7612988.34,
+       695810.2
+      ],
+      [
+       7612995.42,
+       695785.83
+      ],
+      [
+       7613133.16,
+       695721.64
+      ],
+      [
+       7613172.79,
+       695705.79
+      ],
+      [
+       7613210.72,
+       695702.52
+      ],
+      [
+       7613309.28,
+       695665.2
+      ],
+      [
+       7613320.23,
+       695665.62
+      ],
+      [
+       7613318.25,
+       695680.48
+      ],
+      [
+       7613391.59,
+       695760.88
+      ],
+      [
+       7613346.23,
+       695543.07
+      ],
+      [
+       7613307.19,
+       695554.77
+      ],
+      [
+       7613220.29,
+       695581.61
+      ],
+      [
+       7612954.61,
+       695663.89
+      ],
+      [
+       7612486.67,
+       695808.64
+      ],
+      [
+       7612495.75,
+       696046.06
+      ],
+      [
+       7612503.58,
+       696250.45
+      ]
+     ],
+     [
+      [
+       7612552.33,
+       696048.92
+      ],
+      [
+       7612568.66,
+       696012.74
+      ],
+      [
+       7612592.36,
+       696023.44
+      ],
+      [
+       7612578.61,
+       696053.89
+      ],
+      [
+       7612582.63,
+       696134.36
+      ],
+      [
+       7612545.11,
+       696172.95
+      ],
+      [
+       7612526.47,
+       696154.83
+      ],
+      [
+       7612556.1,
+       696124.35
+      ],
+      [
+       7612552.33,
+       696048.92
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CA09300",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613845.39,
+       695667.59
+      ],
+      [
+       7613848.46,
+       695661.45
+      ],
+      [
+       7613852.24,
+       695655.71
+      ],
+      [
+       7613856.67,
+       695650.47
+      ],
+      [
+       7613836.32,
+       695631.13
+      ],
+      [
+       7613835.07,
+       695598.89
+      ],
+      [
+       7613807.45,
+       695527.82
+      ],
+      [
+       7613829.71,
+       695504.72
+      ],
+      [
+       7613824.46,
+       695478.78
+      ],
+      [
+       7613906.86,
+       695477.76
+      ],
+      [
+       7614052.92,
+       695522.73
+      ],
+      [
+       7614146.49,
+       695416.39
+      ],
+      [
+       7613894.63,
+       695395.74
+      ],
+      [
+       7613868.21,
+       695394.85
+      ],
+      [
+       7613841.83,
+       695396.5
+      ],
+      [
+       7613815.73,
+       695400.68
+      ],
+      [
+       7613790.15,
+       695407.34
+      ],
+      [
+       7613689.34,
+       695438.83
+      ],
+      [
+       7613640.77,
+       695454.01
+      ],
+      [
+       7613646.78,
+       695612.93
+      ],
+      [
+       7613685.49,
+       695611.43
+      ],
+      [
+       7613723.05,
+       695651.01
+      ],
+      [
+       7613723.82,
+       695671.0
+      ],
+      [
+       7613750.81,
+       695669.95
+      ],
+      [
+       7613773.8,
+       695663.06
+      ],
+      [
+       7613829.76,
+       695660.9
+      ],
+      [
+       7613845.39,
+       695667.59
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB00900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7611814.25,
+       696088.52
+      ],
+      [
+       7611817.0,
+       696189.58
+      ],
+      [
+       7611866.97,
+       696187.84
+      ],
+      [
+       7611864.38,
+       696092.42
+      ],
+      [
+       7611841.51,
+       696089.96
+      ],
+      [
+       7611818.55,
+       696088.65
+      ],
+      [
+       7611814.25,
+       696088.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7611916.94,
+       696186.1
+      ],
+      [
+       7611914.5,
+       696096.16
+      ],
+      [
+       7611893.51,
+       696095.8
+      ],
+      [
+       7611872.63,
+       696093.59
+      ],
+      [
+       7611864.38,
+       696092.42
+      ],
+      [
+       7611866.97,
+       696187.84
+      ],
+      [
+       7611916.94,
+       696186.1
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7611983.95,
+       696181.87
+      ],
+      [
+       7611962.32,
+       696089.94
+      ],
+      [
+       7611946.25,
+       696093.14
+      ],
+      [
+       7611930.0,
+       696095.22
+      ],
+      [
+       7611914.5,
+       696096.16
+      ],
+      [
+       7611916.94,
+       696186.1
+      ],
+      [
+       7611948.8,
+       696184.99
+      ],
+      [
+       7611972.32,
+       696184.17
+      ],
+      [
+       7611983.95,
+       696181.87
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01200",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612049.46,
+       696163.69
+      ],
+      [
+       7612007.88,
+       696074.18
+      ],
+      [
+       7611988.64,
+       696082.11
+      ],
+      [
+       7611975.59,
+       696086.41
+      ],
+      [
+       7611962.32,
+       696089.94
+      ],
+      [
+       7611983.95,
+       696181.87
+      ],
+      [
+       7612029.06,
+       696172.94
+      ],
+      [
+       7612049.46,
+       696163.69
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01300",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612105.48,
+       696138.31
+      ],
+      [
+       7612049.76,
+       696049.19
+      ],
+      [
+       7612029.46,
+       696062.76
+      ],
+      [
+       7612007.88,
+       696074.18
+      ],
+      [
+       7612049.46,
+       696163.69
+      ],
+      [
+       7612105.48,
+       696138.31
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01400",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612156.04,
+       696098.61
+      ],
+      [
+       7612086.37,
+       696018.28
+      ],
+      [
+       7612063.29,
+       696038.29
+      ],
+      [
+       7612049.76,
+       696049.19
+      ],
+      [
+       7612105.48,
+       696138.31
+      ],
+      [
+       7612156.04,
+       696098.61
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01500",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612196.67,
+       696050.22
+      ],
+      [
+       7612124.74,
+       695984.89
+      ],
+      [
+       7612120.48,
+       695988.69
+      ],
+      [
+       7612086.37,
+       696018.28
+      ],
+      [
+       7612156.04,
+       696098.61
+      ],
+      [
+       7612196.67,
+       696050.22
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB01600",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612221.84,
+       696005.53
+      ],
+      [
+       7612157.12,
+       695946.75
+      ],
+      [
+       7612147.4,
+       695960.34
+      ],
+      [
+       7612136.58,
+       695973.08
+      ],
+      [
+       7612124.74,
+       695984.89
+      ],
+      [
+       7612196.67,
+       696050.22
+      ],
+      [
+       7612221.84,
+       696005.53
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB02500",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612156.12,
+       695833.9
+      ],
+      [
+       7612156.04,
+       695830.39
+      ],
+      [
+       7612155.51,
+       695814.88
+      ],
+      [
+       7612154.46,
+       695783.93
+      ],
+      [
+       7612057.52,
+       695787.22
+      ],
+      [
+       7612059.21,
+       695837.19
+      ],
+      [
+       7612156.12,
+       695833.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB02600",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612259.62,
+       696403.12
+      ],
+      [
+       7612373.46,
+       695858.88
+      ],
+      [
+       7612372.36,
+       695857.96
+      ],
+      [
+       7612292.59,
+       695791.15
+      ],
+      [
+       7612273.72,
+       695805.96
+      ],
+      [
+       7612267.58,
+       695811.1
+      ],
+      [
+       7612255.22,
+       695823.69
+      ],
+      [
+       7612244.69,
+       695837.85
+      ],
+      [
+       7612236.16,
+       695853.3
+      ],
+      [
+       7612229.81,
+       695869.76
+      ],
+      [
+       7612225.75,
+       695886.93
+      ],
+      [
+       7612224.05,
+       695904.49
+      ],
+      [
+       7612223.95,
+       695907.85
+      ],
+      [
+       7612213.29,
+       695909.51
+      ],
+      [
+       7612195.9,
+       695942.95
+      ],
+      [
+       7612179.58,
+       695945.46
+      ],
+      [
+       7612163.28,
+       695936.72
+      ],
+      [
+       7612157.12,
+       695946.75
+      ],
+      [
+       7612221.84,
+       696005.53
+      ],
+      [
+       7612196.67,
+       696050.22
+      ],
+      [
+       7612156.04,
+       696098.61
+      ],
+      [
+       7612105.48,
+       696138.31
+      ],
+      [
+       7612049.46,
+       696163.69
+      ],
+      [
+       7612029.06,
+       696172.94
+      ],
+      [
+       7611983.95,
+       696181.87
+      ],
+      [
+       7611972.32,
+       696184.17
+      ],
+      [
+       7611948.8,
+       696184.99
+      ],
+      [
+       7611916.94,
+       696186.1
+      ],
+      [
+       7611866.97,
+       696187.84
+      ],
+      [
+       7611817.0,
+       696189.58
+      ],
+      [
+       7611767.04,
+       696191.32
+      ],
+      [
+       7611717.07,
+       696193.06
+      ],
+      [
+       7611715.61,
+       696139.48
+      ],
+      [
+       7611609.83,
+       696143.07
+      ],
+      [
+       7611609.9,
+       696145.05
+      ],
+      [
+       7611619.45,
+       696426.5
+      ],
+      [
+       7612259.62,
+       696403.12
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB02700",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612153.8,
+       695864.0
+      ],
+      [
+       7611959.97,
+       695870.57
+      ],
+      [
+       7611954.95,
+       695874.41
+      ],
+      [
+       7611949.37,
+       695877.38
+      ],
+      [
+       7611943.4,
+       695879.41
+      ],
+      [
+       7611937.17,
+       695880.45
+      ],
+      [
+       7611930.85,
+       695880.48
+      ],
+      [
+       7611924.61,
+       695879.48
+      ],
+      [
+       7611918.62,
+       695877.49
+      ],
+      [
+       7611913.03,
+       695874.56
+      ],
+      [
+       7611910.13,
+       695873.01
+      ],
+      [
+       7611907.03,
+       695871.92
+      ],
+      [
+       7611903.8,
+       695871.3
+      ],
+      [
+       7611900.52,
+       695871.16
+      ],
+      [
+       7611874.28,
+       695872.05
+      ],
+      [
+       7611877.33,
+       695961.9
+      ],
+      [
+       7611880.68,
+       696060.4
+      ],
+      [
+       7611901.17,
+       696062.14
+      ],
+      [
+       7611921.72,
+       696061.79
+      ],
+      [
+       7611942.44,
+       696059.31
+      ],
+      [
+       7611962.79,
+       696054.72
+      ],
+      [
+       7611982.56,
+       696048.06
+      ],
+      [
+       7612003.34,
+       696038.47
+      ],
+      [
+       7612022.9,
+       696026.6
+      ],
+      [
+       7612041.01,
+       696012.61
+      ],
+      [
+       7612042.96,
+       696010.92
+      ],
+      [
+       7612098.2,
+       695963.01
+      ],
+      [
+       7612112.03,
+       695949.55
+      ],
+      [
+       7612124.22,
+       695934.6
+      ],
+      [
+       7612134.62,
+       695918.34
+      ],
+      [
+       7612143.09,
+       695901.0
+      ],
+      [
+       7612149.51,
+       695882.81
+      ],
+      [
+       7612153.8,
+       695864.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB02800",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612153.8,
+       695864.0
+      ],
+      [
+       7612155.64,
+       695849.0
+      ],
+      [
+       7612156.12,
+       695833.9
+      ],
+      [
+       7612059.21,
+       695837.19
+      ],
+      [
+       7611972.84,
+       695840.12
+      ],
+      [
+       7611972.64,
+       695845.8
+      ],
+      [
+       7611971.62,
+       695851.4
+      ],
+      [
+       7611969.79,
+       695856.78
+      ],
+      [
+       7611967.2,
+       695861.84
+      ],
+      [
+       7611963.9,
+       695866.47
+      ],
+      [
+       7611959.97,
+       695870.57
+      ],
+      [
+       7612153.8,
+       695864.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB02900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612292.59,
+       695791.15
+      ],
+      [
+       7612281.81,
+       695782.12
+      ],
+      [
+       7612275.28,
+       695776.65
+      ],
+      [
+       7612188.33,
+       695779.6
+      ],
+      [
+       7612189.49,
+       695813.73
+      ],
+      [
+       7612190.02,
+       695829.24
+      ],
+      [
+       7612189.53,
+       695851.63
+      ],
+      [
+       7612189.53,
+       695851.66
+      ],
+      [
+       7612186.57,
+       695873.86
+      ],
+      [
+       7612186.56,
+       695873.89
+      ],
+      [
+       7612181.16,
+       695895.63
+      ],
+      [
+       7612181.15,
+       695895.65
+      ],
+      [
+       7612173.36,
+       695916.67
+      ],
+      [
+       7612173.36,
+       695916.68
+      ],
+      [
+       7612163.28,
+       695936.72
+      ],
+      [
+       7612179.58,
+       695945.46
+      ],
+      [
+       7612195.9,
+       695942.95
+      ],
+      [
+       7612213.29,
+       695909.51
+      ],
+      [
+       7612223.95,
+       695907.85
+      ],
+      [
+       7612224.05,
+       695904.49
+      ],
+      [
+       7612225.75,
+       695886.93
+      ],
+      [
+       7612229.81,
+       695869.76
+      ],
+      [
+       7612236.16,
+       695853.3
+      ],
+      [
+       7612244.69,
+       695837.85
+      ],
+      [
+       7612255.22,
+       695823.69
+      ],
+      [
+       7612267.58,
+       695811.1
+      ],
+      [
+       7612273.72,
+       695805.96
+      ],
+      [
+       7612292.59,
+       695791.15
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CB05100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 7, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property on the north side of NW OLD LAIDLAW RD (at least 15 ft of lot line within 60 ft of the centreline)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2330-L2345"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612199.97,
+       696745.23
+      ],
+      [
+       7612265.48,
+       696765.0
+      ],
+      [
+       7612302.95,
+       696764.93
+      ],
+      [
+       7612310.84,
+       696764.91
+      ],
+      [
+       7612324.91,
+       696775.08
+      ],
+      [
+       7612362.02,
+       696796.76
+      ],
+      [
+       7612389.45,
+       696800.05
+      ],
+      [
+       7612435.76,
+       696807.86
+      ],
+      [
+       7612490.09,
+       696832.42
+      ],
+      [
+       7612513.95,
+       696840.05
+      ],
+      [
+       7612520.35,
+       696842.1
+      ],
+      [
+       7612578.64,
+       696835.26
+      ],
+      [
+       7612624.97,
+       696852.5
+      ],
+      [
+       7612677.97,
+       696854.93
+      ],
+      [
+       7612709.83,
+       696846.39
+      ],
+      [
+       7612777.3,
+       696859.29
+      ],
+      [
+       7612794.59,
+       696888.11
+      ],
+      [
+       7612824.96,
+       696913.31
+      ],
+      [
+       7612879.41,
+       696977.08
+      ],
+      [
+       7612880.52,
+       697000.29
+      ],
+      [
+       7612920.96,
+       697039.91
+      ],
+      [
+       7612976.67,
+       697079.46
+      ],
+      [
+       7612984.72,
+       697079.24
+      ],
+      [
+       7613025.53,
+       697078.11
+      ],
+      [
+       7613024.97,
+       697061.1
+      ],
+      [
+       7613024.95,
+       697061.09
+      ],
+      [
+       7613024.94,
+       697061.08
+      ],
+      [
+       7613014.66,
+       697054.13
+      ],
+      [
+       7612983.22,
+       697044.23
+      ],
+      [
+       7612943.23,
+       697014.95
+      ],
+      [
+       7612915.04,
+       696986.18
+      ],
+      [
+       7612895.9,
+       696943.4
+      ],
+      [
+       7612831.86,
+       696868.14
+      ],
+      [
+       7612816.67,
+       696848.6
+      ],
+      [
+       7612795.26,
+       696830.1
+      ],
+      [
+       7612740.14,
+       696811.29
+      ],
+      [
+       7612616.88,
+       696802.89
+      ],
+      [
+       7612577.38,
+       696816.4
+      ],
+      [
+       7612547.48,
+       696814.83
+      ],
+      [
+       7612516.0,
+       696804.73
+      ],
+      [
+       7612484.22,
+       696792.04
+      ],
+      [
+       7612447.14,
+       696775.23
+      ],
+      [
+       7612417.55,
+       696768.91
+      ],
+      [
+       7612373.82,
+       696763.62
+      ],
+      [
+       7612344.46,
+       696746.43
+      ],
+      [
+       7612322.12,
+       696730.26
+      ],
+      [
+       7612272.44,
+       696730.63
+      ],
+      [
+       7612271.06,
+       696730.64
+      ],
+      [
+       7612257.49,
+       696726.53
+      ],
+      [
+       7612255.48,
+       696725.92
+      ],
+      [
+       7612243.74,
+       696710.26
+      ],
+      [
+       7612200.19,
+       696736.02
+      ],
+      [
+       7612199.97,
+       696745.23
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC12800",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612268.5,
+       695576.77
+      ],
+      [
+       7612307.74,
+       695574.55
+      ],
+      [
+       7612289.56,
+       695478.59
+      ],
+      [
+       7612265.58,
+       695482.16
+      ],
+      [
+       7612241.4,
+       695483.9
+      ],
+      [
+       7612240.2,
+       695483.94
+      ],
+      [
+       7612243.36,
+       695577.54
+      ],
+      [
+       7612243.36,
+       695577.62
+      ],
+      [
+       7612268.5,
+       695576.77
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC12900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612369.15,
+       695557.57
+      ],
+      [
+       7612336.71,
+       695465.93
+      ],
+      [
+       7612313.38,
+       695473.16
+      ],
+      [
+       7612289.56,
+       695478.59
+      ],
+      [
+       7612307.74,
+       695574.55
+      ],
+      [
+       7612369.15,
+       695557.57
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC13000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612427.38,
+       695531.85
+      ],
+      [
+       7612386.24,
+       695455.14
+      ],
+      [
+       7612381.49,
+       695446.28
+      ],
+      [
+       7612361.94,
+       695455.81
+      ],
+      [
+       7612359.41,
+       695456.94
+      ],
+      [
+       7612336.71,
+       695465.93
+      ],
+      [
+       7612369.15,
+       695557.57
+      ],
+      [
+       7612427.38,
+       695531.85
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC15300",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612884.17,
+       694956.45
+      ],
+      [
+       7612819.99,
+       694958.52
+      ],
+      [
+       7612823.6,
+       695070.46
+      ],
+      [
+       7612865.8,
+       695069.1
+      ],
+      [
+       7612869.61,
+       695068.64
+      ],
+      [
+       7612869.62,
+       695068.64
+      ],
+      [
+       7612873.27,
+       695067.53
+      ],
+      [
+       7612873.29,
+       695067.52
+      ],
+      [
+       7612876.7,
+       695065.8
+      ],
+      [
+       7612876.71,
+       695065.79
+      ],
+      [
+       7612879.73,
+       695063.45
+      ],
+      [
+       7612882.34,
+       695060.66
+      ],
+      [
+       7612884.48,
+       695057.49
+      ],
+      [
+       7612884.49,
+       695057.48
+      ],
+      [
+       7612885.99,
+       695053.97
+      ],
+      [
+       7612886.0,
+       695053.95
+      ],
+      [
+       7612886.86,
+       695050.23
+      ],
+      [
+       7612886.86,
+       695050.22
+      ],
+      [
+       7612887.08,
+       695046.41
+      ],
+      [
+       7612884.17,
+       694956.45
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC15400",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612884.17,
+       694956.45
+      ],
+      [
+       7612881.27,
+       694866.5
+      ],
+      [
+       7612880.81,
+       694862.69
+      ],
+      [
+       7612880.81,
+       694862.68
+      ],
+      [
+       7612879.7,
+       694859.02
+      ],
+      [
+       7612879.69,
+       694859.01
+      ],
+      [
+       7612877.97,
+       694855.6
+      ],
+      [
+       7612877.96,
+       694855.59
+      ],
+      [
+       7612875.62,
+       694852.57
+      ],
+      [
+       7612872.83,
+       694849.96
+      ],
+      [
+       7612869.66,
+       694847.81
+      ],
+      [
+       7612869.65,
+       694847.81
+      ],
+      [
+       7612866.14,
+       694846.31
+      ],
+      [
+       7612866.12,
+       694846.3
+      ],
+      [
+       7612862.4,
+       694845.43
+      ],
+      [
+       7612862.39,
+       694845.43
+      ],
+      [
+       7612858.57,
+       694845.22
+      ],
+      [
+       7612816.38,
+       694846.58
+      ],
+      [
+       7612819.99,
+       694958.52
+      ],
+      [
+       7612884.17,
+       694956.45
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC21700",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612275.28,
+       695776.65
+      ],
+      [
+       7612273.59,
+       695726.68
+      ],
+      [
+       7612186.64,
+       695729.63
+      ],
+      [
+       7612188.33,
+       695779.6
+      ],
+      [
+       7612275.28,
+       695776.65
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC21800",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612273.59,
+       695726.68
+      ],
+      [
+       7612271.89,
+       695676.71
+      ],
+      [
+       7612184.94,
+       695679.66
+      ],
+      [
+       7612186.64,
+       695729.63
+      ],
+      [
+       7612273.59,
+       695726.68
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC21900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612271.89,
+       695676.71
+      ],
+      [
+       7612270.2,
+       695626.74
+      ],
+      [
+       7612183.25,
+       695629.69
+      ],
+      [
+       7612184.94,
+       695679.66
+      ],
+      [
+       7612271.89,
+       695676.71
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC22000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612270.2,
+       695626.74
+      ],
+      [
+       7612268.5,
+       695576.77
+      ],
+      [
+       7612243.36,
+       695577.62
+      ],
+      [
+       7612181.55,
+       695579.72
+      ],
+      [
+       7612181.93,
+       695590.88
+      ],
+      [
+       7612183.25,
+       695629.69
+      ],
+      [
+       7612270.2,
+       695626.74
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC22900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612376.19,
+       695848.2
+      ],
+      [
+       7612377.95,
+       695842.84
+      ],
+      [
+       7612380.0,
+       695837.44
+      ],
+      [
+       7612380.01,
+       695837.42
+      ],
+      [
+       7612384.53,
+       695827.55
+      ],
+      [
+       7612384.54,
+       695827.53
+      ],
+      [
+       7612389.06,
+       695819.44
+      ],
+      [
+       7612389.08,
+       695819.41
+      ],
+      [
+       7612393.08,
+       695813.26
+      ],
+      [
+       7612393.09,
+       695813.24
+      ],
+      [
+       7612399.99,
+       695804.2
+      ],
+      [
+       7612400.01,
+       695804.19
+      ],
+      [
+       7612403.46,
+       695800.24
+      ],
+      [
+       7612403.47,
+       695800.22
+      ],
+      [
+       7612412.11,
+       695791.63
+      ],
+      [
+       7612412.15,
+       695791.6
+      ],
+      [
+       7612415.47,
+       695788.71
+      ],
+      [
+       7612415.49,
+       695788.7
+      ],
+      [
+       7612423.42,
+       695782.57
+      ],
+      [
+       7612423.44,
+       695782.56
+      ],
+      [
+       7612428.92,
+       695778.88
+      ],
+      [
+       7612428.93,
+       695778.87
+      ],
+      [
+       7612440.72,
+       695772.27
+      ],
+      [
+       7612440.75,
+       695772.26
+      ],
+      [
+       7612443.55,
+       695770.92
+      ],
+      [
+       7612459.1,
+       695764.99
+      ],
+      [
+       7612970.75,
+       695607.84
+      ],
+      [
+       7612970.7,
+       695606.57
+      ],
+      [
+       7612970.18,
+       695593.02
+      ],
+      [
+       7612970.13,
+       695591.63
+      ],
+      [
+       7612969.2,
+       695567.33
+      ],
+      [
+       7612969.18,
+       695567.34
+      ],
+      [
+       7612782.7,
+       695573.87
+      ],
+      [
+       7612690.14,
+       695577.11
+      ],
+      [
+       7612683.67,
+       695405.34
+      ],
+      [
+       7612683.12,
+       695405.39
+      ],
+      [
+       7612682.67,
+       695405.42
+      ],
+      [
+       7612634.37,
+       695409.2
+      ],
+      [
+       7612586.04,
+       695421.88
+      ],
+      [
+       7612541.51,
+       695444.58
+      ],
+      [
+       7612481.25,
+       695497.92
+      ],
+      [
+       7612427.38,
+       695531.85
+      ],
+      [
+       7612369.15,
+       695557.57
+      ],
+      [
+       7612307.74,
+       695574.55
+      ],
+      [
+       7612268.5,
+       695576.77
+      ],
+      [
+       7612270.2,
+       695626.74
+      ],
+      [
+       7612271.89,
+       695676.71
+      ],
+      [
+       7612273.59,
+       695726.68
+      ],
+      [
+       7612275.28,
+       695776.65
+      ],
+      [
+       7612281.81,
+       695782.12
+      ],
+      [
+       7612292.59,
+       695791.15
+      ],
+      [
+       7612372.36,
+       695857.96
+      ],
+      [
+       7612373.46,
+       695858.88
+      ],
+      [
+       7612376.19,
+       695848.2
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CC23000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7612541.51,
+       695444.58
+      ],
+      [
+       7612491.29,
+       695365.5
+      ],
+      [
+       7612488.94,
+       695367.0
+      ],
+      [
+       7612464.7,
+       695384.21
+      ],
+      [
+       7612462.03,
+       695386.3
+      ],
+      [
+       7612443.99,
+       695402.39
+      ],
+      [
+       7612442.94,
+       695403.32
+      ],
+      [
+       7612430.21,
+       695414.08
+      ],
+      [
+       7612430.17,
+       695414.11
+      ],
+      [
+       7612416.85,
+       695424.22
+      ],
+      [
+       7612399.57,
+       695435.8
+      ],
+      [
+       7612399.53,
+       695435.83
+      ],
+      [
+       7612381.49,
+       695446.28
+      ],
+      [
+       7612386.24,
+       695455.14
+      ],
+      [
+       7612427.38,
+       695531.85
+      ],
+      [
+       7612481.25,
+       695497.92
+      ],
+      [
+       7612541.51,
+       695444.58
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD00100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7614197.24,
+       694972.93
+      ],
+      [
+       7614194.05,
+       694872.82
+      ],
+      [
+       7614027.96,
+       694878.03
+      ],
+      [
+       7613973.07,
+       694879.74
+      ],
+      [
+       7613986.91,
+       695353.82
+      ],
+      [
+       7614136.02,
+       695363.64
+      ],
+      [
+       7614159.73,
+       695365.21
+      ],
+      [
+       7614148.33,
+       695007.87
+      ],
+      [
+       7614197.24,
+       694972.93
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD00400",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613950.94,
+       695351.75
+      ],
+      [
+       7613986.91,
+       695353.82
+      ],
+      [
+       7613973.07,
+       694879.74
+      ],
+      [
+       7613778.09,
+       694885.81
+      ],
+      [
+       7613748.1,
+       694886.74
+      ],
+      [
+       7613750.95,
+       694975.79
+      ],
+      [
+       7613718.05,
+       695004.05
+      ],
+      [
+       7613666.62,
+       695020.25
+      ],
+      [
+       7613595.17,
+       695034.34
+      ],
+      [
+       7613505.42,
+       695041.73
+      ],
+      [
+       7613505.93,
+       695043.38
+      ],
+      [
+       7613506.72,
+       695044.92
+      ],
+      [
+       7613507.77,
+       695046.3
+      ],
+      [
+       7613509.03,
+       695047.47
+      ],
+      [
+       7613510.48,
+       695048.42
+      ],
+      [
+       7613512.07,
+       695049.1
+      ],
+      [
+       7613513.76,
+       695049.49
+      ],
+      [
+       7613515.48,
+       695049.59
+      ],
+      [
+       7613519.78,
+       695054.69
+      ],
+      [
+       7613523.27,
+       695060.36
+      ],
+      [
+       7613597.75,
+       695054.14
+      ],
+      [
+       7613671.19,
+       695039.67
+      ],
+      [
+       7613727.62,
+       695021.88
+      ],
+      [
+       7613751.54,
+       695001.48
+      ],
+      [
+       7613752.67,
+       695032.54
+      ],
+      [
+       7613753.86,
+       695082.53
+      ],
+      [
+       7613761.96,
+       695366.13
+      ],
+      [
+       7613774.94,
+       695362.2
+      ],
+      [
+       7613798.89,
+       695355.85
+      ],
+      [
+       7613823.25,
+       695351.3
+      ],
+      [
+       7613847.87,
+       695348.58
+      ],
+      [
+       7613872.63,
+       695347.7
+      ],
+      [
+       7613897.39,
+       695348.67
+      ],
+      [
+       7613950.94,
+       695351.75
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD00500",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613677.2,
+       695392.02
+      ],
+      [
+       7613761.96,
+       695366.13
+      ],
+      [
+       7613753.86,
+       695082.53
+      ],
+      [
+       7613750.86,
+       695082.79
+      ],
+      [
+       7613750.26,
+       695057.73
+      ],
+      [
+       7613749.67,
+       695032.74
+      ],
+      [
+       7613752.67,
+       695032.54
+      ],
+      [
+       7613751.54,
+       695001.48
+      ],
+      [
+       7613727.62,
+       695021.88
+      ],
+      [
+       7613671.19,
+       695039.67
+      ],
+      [
+       7613597.75,
+       695054.14
+      ],
+      [
+       7613523.27,
+       695060.36
+      ],
+      [
+       7613525.32,
+       695066.99
+      ],
+      [
+       7613526.32,
+       695073.85
+      ],
+      [
+       7613526.17,
+       695081.61
+      ],
+      [
+       7613524.68,
+       695089.23
+      ],
+      [
+       7613521.91,
+       695096.47
+      ],
+      [
+       7613517.94,
+       695103.14
+      ],
+      [
+       7613513.33,
+       695108.62
+      ],
+      [
+       7613507.9,
+       695113.3
+      ],
+      [
+       7613501.81,
+       695117.06
+      ],
+      [
+       7613495.19,
+       695119.81
+      ],
+      [
+       7613488.22,
+       695121.47
+      ],
+      [
+       7613481.07,
+       695122.0
+      ],
+      [
+       7613473.94,
+       695121.4
+      ],
+      [
+       7613466.98,
+       695119.66
+      ],
+      [
+       7613460.4,
+       695116.85
+      ],
+      [
+       7613470.1,
+       695404.78
+      ],
+      [
+       7613346.84,
+       695409.01
+      ],
+      [
+       7613349.64,
+       695492.08
+      ],
+      [
+       7613677.2,
+       695392.02
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD00600",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613753.86,
+       695082.53
+      ],
+      [
+       7613752.67,
+       695032.54
+      ],
+      [
+       7613749.67,
+       695032.74
+      ],
+      [
+       7613750.26,
+       695057.73
+      ],
+      [
+       7613750.86,
+       695082.79
+      ],
+      [
+       7613753.86,
+       695082.53
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD01600",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613445.36,
+       694697.79
+      ],
+      [
+       7613441.32,
+       694556.99
+      ],
+      [
+       7613318.19,
+       694560.65
+      ],
+      [
+       7613322.94,
+       694701.42
+      ],
+      [
+       7613445.36,
+       694697.79
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD01700",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613460.4,
+       695116.85
+      ],
+      [
+       7613454.26,
+       695112.96
+      ],
+      [
+       7613448.83,
+       695108.14
+      ],
+      [
+       7613444.24,
+       695102.51
+      ],
+      [
+       7613440.63,
+       695096.21
+      ],
+      [
+       7613438.07,
+       695089.41
+      ],
+      [
+       7613436.64,
+       695082.29
+      ],
+      [
+       7613436.37,
+       695075.03
+      ],
+      [
+       7613437.28,
+       695067.82
+      ],
+      [
+       7613439.33,
+       695060.85
+      ],
+      [
+       7613442.48,
+       695054.31
+      ],
+      [
+       7613446.64,
+       695048.35
+      ],
+      [
+       7613451.7,
+       695043.14
+      ],
+      [
+       7613452.74,
+       695042.11
+      ],
+      [
+       7613453.61,
+       695040.93
+      ],
+      [
+       7613454.3,
+       695039.65
+      ],
+      [
+       7613454.8,
+       695038.27
+      ],
+      [
+       7613455.09,
+       695036.84
+      ],
+      [
+       7613455.17,
+       695035.38
+      ],
+      [
+       7613445.36,
+       694697.79
+      ],
+      [
+       7613322.94,
+       694701.42
+      ],
+      [
+       7613325.79,
+       694785.88
+      ],
+      [
+       7613346.84,
+       695409.01
+      ],
+      [
+       7613470.1,
+       695404.78
+      ],
+      [
+       7613460.4,
+       695116.85
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD01800",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613346.84,
+       695409.01
+      ],
+      [
+       7613325.79,
+       694785.88
+      ],
+      [
+       7613268.64,
+       694787.81
+      ],
+      [
+       7613252.26,
+       694730.75
+      ],
+      [
+       7613215.11,
+       694710.92
+      ],
+      [
+       7613141.1,
+       694690.0
+      ],
+      [
+       7613132.23,
+       694433.39
+      ],
+      [
+       7613117.25,
+       694433.93
+      ],
+      [
+       7613127.12,
+       694719.8
+      ],
+      [
+       7613132.42,
+       694873.24
+      ],
+      [
+       7613137.3,
+       695014.33
+      ],
+      [
+       7613155.84,
+       695551.05
+      ],
+      [
+       7613349.64,
+       695492.08
+      ],
+      [
+       7613346.84,
+       695409.01
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD01900",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613155.84,
+       695551.05
+      ],
+      [
+       7613137.3,
+       695014.33
+      ],
+      [
+       7612915.62,
+       695021.44
+      ],
+      [
+       7612918.5,
+       695121.4
+      ],
+      [
+       7612954.0,
+       695120.14
+      ],
+      [
+       7612969.2,
+       695567.33
+      ],
+      [
+       7612970.13,
+       695591.63
+      ],
+      [
+       7612970.18,
+       695593.02
+      ],
+      [
+       7612970.7,
+       695606.57
+      ],
+      [
+       7612970.75,
+       695607.84
+      ],
+      [
+       7613155.84,
+       695551.05
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD02000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613137.3,
+       695014.33
+      ],
+      [
+       7613132.42,
+       694873.24
+      ],
+      [
+       7613025.06,
+       694876.98
+      ],
+      [
+       7612916.57,
+       694880.72
+      ],
+      [
+       7612911.57,
+       694880.92
+      ],
+      [
+       7612915.62,
+       695021.44
+      ],
+      [
+       7613137.3,
+       695014.33
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD02100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613132.42,
+       694873.24
+      ],
+      [
+       7613127.12,
+       694719.8
+      ],
+      [
+       7613020.46,
+       694723.69
+      ],
+      [
+       7612912.48,
+       694727.61
+      ],
+      [
+       7612915.01,
+       694822.42
+      ],
+      [
+       7612916.57,
+       694880.72
+      ],
+      [
+       7613025.06,
+       694876.98
+      ],
+      [
+       7613132.42,
+       694873.24
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD02200",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613127.12,
+       694719.8
+      ],
+      [
+       7613117.25,
+       694433.93
+      ],
+      [
+       7612898.78,
+       694441.7
+      ],
+      [
+       7612907.48,
+       694727.81
+      ],
+      [
+       7612912.48,
+       694727.61
+      ],
+      [
+       7613020.46,
+       694723.69
+      ],
+      [
+       7613127.12,
+       694719.8
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122CD02300",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7613318.19,
+       694560.65
+      ],
+      [
+       7613315.59,
+       694483.88
+      ],
+      [
+       7613159.46,
+       694489.45
+      ],
+      [
+       7613157.62,
+       694432.48
+      ],
+      [
+       7613155.56,
+       694368.4
+      ],
+      [
+       7613115.14,
+       694368.63
+      ],
+      [
+       7613117.25,
+       694433.93
+      ],
+      [
+       7613132.23,
+       694433.39
+      ],
+      [
+       7613141.1,
+       694690.0
+      ],
+      [
+       7613215.11,
+       694710.92
+      ],
+      [
+       7613252.26,
+       694730.75
+      ],
+      [
+       7613268.64,
+       694787.81
+      ],
+      [
+       7613325.79,
+       694785.88
+      ],
+      [
+       7613322.94,
+       694701.42
+      ],
+      [
+       7613318.19,
+       694560.65
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122DC01000",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7614209.46,
+       695355.76
+      ],
+      [
+       7614209.41,
+       695354.2
+      ],
+      [
+       7614399.58,
+       695137.4
+      ],
+      [
+       7614392.42,
+       694966.81
+      ],
+      [
+       7614356.42,
+       694967.95
+      ],
+      [
+       7614197.24,
+       694972.93
+      ],
+      [
+       7614148.33,
+       695007.87
+      ],
+      [
+       7614159.73,
+       695365.21
+      ],
+      [
+       7614166.49,
+       695365.69
+      ],
+      [
+       7614177.67,
+       695365.65
+      ],
+      [
+       7614188.72,
+       695363.96
+      ],
+      [
+       7614199.39,
+       695360.64
+      ],
+      [
+       7614209.46,
+       695355.76
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122DC01100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7614356.42,
+       694967.95
+      ],
+      [
+       7614397.87,
+       694826.97
+      ],
+      [
+       7614432.87,
+       694826.77
+      ],
+      [
+       7614435.3,
+       694819.16
+      ],
+      [
+       7614422.14,
+       694808.8
+      ],
+      [
+       7614410.3,
+       694796.97
+      ],
+      [
+       7614399.92,
+       694783.83
+      ],
+      [
+       7614391.15,
+       694769.56
+      ],
+      [
+       7614357.42,
+       694710.38
+      ],
+      [
+       7614188.94,
+       694714.66
+      ],
+      [
+       7614190.67,
+       694774.65
+      ],
+      [
+       7614194.05,
+       694872.82
+      ],
+      [
+       7614197.24,
+       694972.93
+      ],
+      [
+       7614356.42,
+       694967.95
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "taxlot": "1N122DC02100",
+    "zone": "R-6",
+    "plan": "Cedar Hills - Cedar Mill",
+    "answer": "inside",
+    "drawn_share_of_lot": 1,
+    "why": "Bonny Slope West design element 8, a public greenway (30 ft right-of-way, 10 ft paved) owed on a property holding a segment of the community trail Map 15 draws (the trail line within 50 ft of the lot)",
+    "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L2355-L2365"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       7614635.79,
+       694933.36
+      ],
+      [
+       7614601.1,
+       694884.62
+      ],
+      [
+       7614565.91,
+       694836.01
+      ],
+      [
+       7614549.53,
+       694840.93
+      ],
+      [
+       7614532.68,
+       694843.85
+      ],
+      [
+       7614515.6,
+       694844.73
+      ],
+      [
+       7614498.54,
+       694843.57
+      ],
+      [
+       7614481.74,
+       694840.36
+      ],
+      [
+       7614465.45,
+       694835.18
+      ],
+      [
+       7614449.89,
+       694828.07
+      ],
+      [
+       7614435.3,
+       694819.16
+      ],
+      [
+       7614432.87,
+       694826.77
+      ],
+      [
+       7614397.87,
+       694826.97
+      ],
+      [
+       7614356.42,
+       694967.95
+      ],
+      [
+       7614392.42,
+       694966.81
+      ],
+      [
+       7614399.58,
+       695137.4
+      ],
+      [
+       7614399.86,
+       695144.12
+      ],
+      [
+       7614524.56,
+       695002.86
+      ],
+      [
+       7614533.52,
+       694993.13
+      ],
+      [
+       7614543.48,
+       694983.97
+      ],
+      [
+       7614559.88,
+       694970.47
+      ],
+      [
+       7614577.46,
+       694958.56
+      ],
+      [
+       7614596.09,
+       694948.34
+      ],
+      [
+       7614615.59,
+       694939.92
+      ],
+      [
+       7614635.79,
+       694933.36
       ]
      ]
     ]
