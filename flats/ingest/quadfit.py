@@ -2218,6 +2218,12 @@ def setbacks_for(
     side_larger = None if larger is None or larger <= side else larger
     alley_side = number("setback_alley_side_ft")
     street_side = number("setback_street_side_ft")
+    # The smaller street side yard where the drive uses another street (Canby
+    # 16.18.030.D.1), only on :func:`street_side_drive_checked`'s second
+    # screen, which keeps its answer only where the drawn drive does.
+    no_drive = number("setback_street_side_no_drive_ft") if _STREET_SIDE_NO_DRIVE.get() else None
+    if no_drive is not None and street_side is not None and no_drive < street_side:
+        street_side = no_drive
     # The street line off a mapped corridor (Portland Map 130-1): the zone's
     # one number for a street lot line off the stretch. Passed only where the
     # zone states no street-side setback -- then it stands in for the front
@@ -8621,17 +8627,14 @@ def screen_lot(
     And where the lot's code prints a street's right-of-way as a range, a
     plan RED at the widest is all of that once more at the narrowest
     (:func:`road_range_checked`)."""
-    got = _screen_lot_whole(
-        lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
-    )
-    return road_range_checked(
-        lot, designs, got,
-        again=lambda some: _screen_lot_whole(
+    def whole(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_whole(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
-        ),
-    )
+        )
+
+    got = road_range_checked(lot, designs, whole(designs), again=whole)
+    return street_side_drive_checked(lot, designs, got, again=whole)
 
 
 def _screen_lot_whole(
@@ -8817,6 +8820,111 @@ def range_held(s: Screened, wide: Screened, strips: tuple[float, float]) -> Scre
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+#: Whether :func:`setbacks_for` takes ``setback_street_side_no_drive_ft`` on
+#: the street side: on only for :func:`street_side_drive_checked`'s second screen.
+_STREET_SIDE_NO_DRIVE: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "street_side_no_drive", default=False
+)
+STREET_SIDE_NO_DRIVE_RULING = "2026-12-07-canby-street-side-15-drive-elsewhere"
+
+
+@contextlib.contextmanager
+def street_side_no_drive() -> Iterator[None]:
+    """Screen with the street side yard of a drive on another street."""
+    token = _STREET_SIDE_NO_DRIVE.set(True)
+    try:
+        yield
+    finally:
+        _STREET_SIDE_NO_DRIVE.reset(token)
+
+
+def _no_drive_yard_smaller(s: Screened) -> bool:
+    """Whether ``s``'s zone states a smaller street side yard where the drive
+    uses another street (``setback_street_side_no_drive_ft``)."""
+    rules = getattr(s, "rules", None)
+    if rules is None:
+        return False
+    small, large = rules.get("setback_street_side_no_drive_ft"), rules.get("setback_street_side_ft")
+    numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (small, large))
+    return numbers and float(small) < float(large)
+
+
+def _triage_rank(t: Triage) -> int:
+    return {Triage.red: 0, Triage.yellow: 1, Triage.green: 2}.get(t, 0)
+
+
+def _better_on_both(a: Screened, b: Screened) -> bool:
+    """``a`` no worse than ``b`` on either reading and better on one."""
+    pairs = ((a.screening, b.screening), (a.signed, b.signed))
+    ranks = [(_triage_rank(x.triage), _triage_rank(y.triage)) for x, y in pairs]
+    return all(p >= q for p, q in ranks) and any(p > q for p, q in ranks)
+
+
+def drive_off_street_side(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s``'s drawn drive reaches its parking from a street line that
+    is not one of the lot's street side lines -- the front, an alley or a
+    private road (:func:`flats.fit.front_drive.reaches_street`, read with
+    those lines alone). False where nothing is drawn, no such line is known,
+    or the drive reaches only from the street side."""
+    from flats.fit.front_drive import reaches_street
+
+    plan = s.drawing
+    if not plan or not plan.get("fits") or s.fit is None or lot.lot_geom is None:
+        return False
+    edges = getattr(s, "street_edges", None) or lot.edges
+    if edges is None:
+        return False
+    others = tuple(
+        (e.x1, e.y1, e.x2, e.y2) for e in edges.edges if e.alley or e.cls is EdgeClass.front
+    ) + tuple(lot.access)
+    if not others:
+        return False
+    lines = _drive_lines(s, lot)
+    got = reaches_street(
+        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lines=lines["lines"], streets=others,
+        width_ft=lines["width_ft"],
+    )
+    return got is True
+
+
+def street_side_drive_checked(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    got: list[Screened],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` with each plan that is not GREEN on both readings screened once
+    more, the whole way, with the street side yard the code states where the
+    drive uses another street (``setback_street_side_no_drive_ft``; Canby
+    16.16-16.20 D.1, "twenty feet on side with driveway; fifteen feet for all
+    other street sides"; Steph 2026-12-07, rulings.yaml
+    ``2026-12-07-canby-street-side-15-drive-elsewhere``).
+
+    The first screen holds the driveway side's larger yard on the street
+    side, since which street the drive uses is the drawn plan's. The second
+    answer is kept only where it is better on one reading and worse on
+    neither AND its drawn drive reaches the parking from a street line that
+    is not a street side line (:func:`drive_off_street_side`); otherwise the
+    first stands. A corner lot only (a street side line). Only ever toward
+    GREEN, and only on a plan whose drive is drawn off the other street."""
+    if lot.edges is None or not lot.edges.of_class(EdgeClass.street_side):
+        return got
+    todo = [
+        i for i, s in enumerate(got)
+        if _no_drive_yard_smaller(s) and not (s.screening.triage is s.signed.triage is Triage.green)
+    ]
+    if not todo:
+        return got
+    with street_side_no_drive():
+        alt = again([designs[i] for i in todo])
+    out = list(got)
+    for i, a in zip(todo, alt):
+        if _better_on_both(a, got[i]) and drive_off_street_side(a, lot):
+            out[i] = a
+    return out
 
 
 def road_range_checked(

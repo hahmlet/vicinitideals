@@ -2790,11 +2790,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -3205,11 +3206,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -3401,11 +3403,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -3590,11 +3593,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -3788,11 +3792,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -3990,11 +3995,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -4210,11 +4216,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -4430,11 +4437,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -4659,11 +4667,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -4889,11 +4898,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
@@ -5117,11 +5127,12 @@ zones:
       # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
       # test, an unflagged route may be too) and the city's TSP classes
       # (street_class_beaverton). Held only where the order picks one street
-      # on what was read; an unread street, two frequent streets or two routes
-      # of unknown frequency leave every street owing 60 for GREEN, as before.
-      # Two streets tied at the top class with no transit: the owner chooses,
-      # so either street filled is enough (Steph 2026-12-07,
-      # rulings.yaml 2026-12-07-beaverton-tie-owner-chooses).
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
       value: transit_then_class
       cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"

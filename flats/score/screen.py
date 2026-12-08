@@ -6261,10 +6261,15 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     :attr:`LotFacts.street_line_ranks`:
 
     * any street unread: None;
-    * streets a flagged frequent route runs along (``F``): the primary where
-      there is one and no other street carries a route of unknown frequency
-      (``T``, which may run four times an hour at the peak and so be
-      frequent too); two frequent streets: None (the code breaks no tie);
+    * streets a flagged frequent route runs along (``F``): every one of them,
+      so any one filled is enough. Two or more frequent streets are a tie the
+      code breaks for nobody, and the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-frequent-tie-owner-chooses``). A street carrying
+      a route of unknown frequency (``T``, which may run four times an hour
+      at the peak) does not unsettle that: frequent, it ties with the ``F``
+      streets and the owner may still pick one of them; not, the ``F`` street
+      is the primary. The ``T`` street itself is never picked beside an
+      ``F`` street;
     * no ``F``: one ``T`` street is the primary (frequent or not, it ranks
       above a street with no transit); two: None;
     * no transit on any street: the highest-classed street at or below
@@ -6290,7 +6295,9 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     frequent = [a for a, t in enumerate(got) if t == "F"]
     other = [a for a, t in enumerate(got) if t == "T"]
     if frequent:
-        return (frequent[0],) if len(frequent) == 1 and not other else None
+        # A tie of frequent streets: the owner chooses (Steph 2026-12-07); an
+        # unknown-frequency street beside them leaves any F street a pick.
+        return tuple(frequent)
     if other:
         return (other[0],) if len(other) == 1 else None
     ranks = lot.street_line_ranks

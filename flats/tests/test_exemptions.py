@@ -293,7 +293,11 @@ pytestmark = pytest.mark.unit
 # and sends the reader through `via` to the city text that spares the house the strip. The state
 # sentence states no exemption in words, so the rows sit on the open list for review, which is
 # where a two-part reading belongs (coordinator call 2026-12-05-oar-strip-same-as-house).
-EXPECTED = {"stated": 491, "numeric": 292, "marker": 0, "dash": 2, "silent": 22}
+# 292 -> 293 numeric on 2026-12-07 (flats/rulings-1207, Steph 2026-12-07
+# 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
+# on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
+# only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
+EXPECTED = {"stated": 491, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

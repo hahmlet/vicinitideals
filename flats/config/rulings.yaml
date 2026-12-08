@@ -7902,3 +7902,137 @@
     - flats/config/historic/protection.yaml
     - flats/config/flags.yaml
     - app/api/routers/ui_flats.py
+
+# --- Steph 2026-12-07, fifth batch (lane rulings-1207) ---
+
+- id: 2026-12-07-beaverton-frequent-tie-owner-chooses
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton BDC 60.05.15.6.A.1 (or/washington/beaverton/60.05/60.05.15.txt#L93-L98):
+    a lot on two streets that both carry frequent bus service. The code
+    breaks no tie at step a. Owner chooses (as
+    2026-12-07-beaverton-tie-owner-chooses), or keep it yellow?
+  ruling: >-
+    Steph 2026-12-07: the owner chooses here too; the screen takes whichever
+    frequent street the building meets best.
+  effect: >-
+    flats.score.screen._transit_primary returns every frequent street.
+    Consequence built with it (no new reading): beside a street whose route's
+    frequency is unknown, a frequent street is a valid pick whichever way that
+    route runs (frequent: a tie the owner chooses; not: the frequent street
+    is primary), so the frequent streets are returned; the unknown-frequency
+    street itself is never picked. Two unknown-frequency streets stay
+    unsettled. Beaverton transit_then_class zones: YELLOW -> GREEN where the
+    building fills a frequent street; nothing turns RED.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
+- id: 2026-12-07-canby-street-side-15-drive-elsewhere
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby 16.18.030 (D)(1) and 16.20.030 (D)(1): "Street yard: twenty feet on
+    side with driveway; fifteen feet for all other street sides"
+    (or/clackamas/canby/16.18/16.18.030.txt#L49,
+    or/clackamas/canby/16.20/16.20.030.txt#L17). Held at 20 on both streets of
+    a corner because no fact says which street the drive uses
+    (smallcity-reads). Should a corner lot's second street get 15 ft when the
+    driveway is on the other street?
+  ruling: >-
+    Steph 2026-12-07: yes, as the code words it: 15 ft on a street side
+    without the driveway; 20 ft only where the drive is on that side.
+  effect: >-
+    New field setback_street_side_no_drive_ft (15) in R-1.5 (and C-R, which
+    takes R-1.5's standards) and R-2. flats.ingest.quadfit
+    street_side_drive_checked screens a corner lot that is not GREEN on both
+    readings once more with 15 on the street side and keeps that answer only
+    where it is better and the drawn drive reaches its parking from the front,
+    an alley or a private road, not the street side. Corner lots YELLOW/RED ->
+    better; nothing turns worse.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+    - flats/config/jurisdictions/or/clackamas/canby.yaml
+
+- id: 2026-12-07-canby-townhouse-density-cap-off
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: canby
+    zones: [R-1.5]
+  question: >-
+    Canby 16.18.030 (A)(3) prints a maximum of 13 units per acre "for two,
+    three, and four family dwellings" (or/clackamas/canby/16.18/16.18.030.txt#L16);
+    the townhouse lot carries a 3,000 sq ft floor (#L10,L12). Built: the cap
+    held on the townhouse path too, the stricter. Should it limit four
+    townhomes on their own lots?
+  ruling: >-
+    Steph 2026-12-07: don't apply it to four townhomes on their own lots
+    (treated under the state's middle-housing rules).
+  effect: >-
+    canby.yaml R-1.5 max_density_du_per_acre gains an exempt variant when
+    unit_lots. Note on the basis: the held state text does NOT bar a
+    townhouse density maximum. OAR 660-046-0220 (Large Cities) lets a city
+    apply one at four times the detached maximum or 25 units an acre,
+    whichever is less (or/660/660-046-0220.txt#L105), and bars density
+    maximums only for triplexes, quadplexes (#L35) and cottage clusters
+    (#L152); Canby is not a Large City and the Medium City rule is not held.
+    The exemption rests on this ruling and on (A)(3) naming only two-, three-
+    and four-family dwellings. R-1.5 townhouse-path lots of about 12,000 to
+    13,400 sq ft: YELLOW/RED -> GREEN where nothing else holds them.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/canby.yaml
+
+- id: 2026-12-07-small-creek-drainage-trust-federal
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: milwaukie
+  question: >-
+    Milwaukie and Troutdale protect a seasonal creek only where at least 50
+    acres drain into it (milwaukie 19/19.201.txt#L526-L535; troutdale
+    1/1.040.txt#L252-L263). The federal NHDPlus HR drainage figure is drawn
+    from the lie of the land and misses storm pipes. Trust the federal figure
+    as is (lane lakes-drainage 74fc5321c), or keep a closer look until a
+    margin is cleared?
+  ruling: >-
+    Steph 2026-12-07: trust the federal drainage figure as is. Confirms the
+    lane's build.
+  effect: >-
+    Nothing changes on this branch: lakes-drainage's title3_offmap_nhd_drained
+    stands (about 230 lots lose a closer look there).
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+
+- id: 2026-12-07-small-creek-drainage-trust-federal-troutdale
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: troutdale
+  question: >-
+    Milwaukie and Troutdale protect a seasonal creek only where at least 50
+    acres drain into it (milwaukie 19/19.201.txt#L526-L535; troutdale
+    1/1.040.txt#L252-L263). The federal NHDPlus HR drainage figure is drawn
+    from the lie of the land and misses storm pipes. Trust the federal figure
+    as is (lane lakes-drainage 74fc5321c), or keep a closer look until a
+    margin is cleared?
+  ruling: >-
+    Steph 2026-12-07: trust the federal drainage figure as is. Confirms the
+    lane's build.
+  effect: >-
+    Nothing changes on this branch: lakes-drainage's title3_offmap_nhd_drained
+    stands (about 230 lots lose a closer look there).
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
