@@ -1505,7 +1505,7 @@ zones:
       quote: "or/washington/cornelius/18.20/18.20.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -1676,7 +1676,7 @@ zones:
       quote: "or/washington/cornelius/18.25/18.25.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 10000
@@ -1861,7 +1861,7 @@ zones:
       quote: "or/washington/cornelius/18.35/18.35.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -2020,7 +2020,7 @@ zones:
       quote: "or/washington/cornelius/cmc.18.70.cr.txt#L23,L31,L264"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -2559,14 +2559,15 @@ drawn_areas:
       corneliusor.gov/.../zoning_cornelius_11x17_20220802.pdf), whose
       'Natural Resource Overlay' layer is 22 vector outlines, registered to
       Metro RLIS's city limits (median residual 0.3 ft); plus the ground
-      annexed since that map which touches a mapped resource. Drawn
+      annexed since that map which touches a mapped resource, and the tax
+      lots the 2002 inventory names that the map leaves outside. Drawn
       provenance in the file's source block.
     quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
-    cite: Cornelius CMC 18.95.010 (A), (E) and (F), 18.95.040 (F), 18.95.050 (A); 18.110.020 (B)
+    cite: Cornelius CMC 18.95.010 (B), (E) and (F), 18.95.040 (F), 18.95.050 (A); 18.110.020 (B)
     note: >-
       The overlay "is applicable to the resource sites and abutting
       properties identified in the natural resources inventory and map"
-      and to annexed land holding Goal 5 resources (18.95.010 (A)); inside
+      and to annexed land holding Goal 5 resources (18.95.010 (B)); inside
       it, "New development on significant natural resource sites and
       property" is prohibited except as 18.95.040 allows (18.95.050 (A)),
       and 18.95.040 (F) allows it only as a planned unit development
@@ -2588,6 +2589,21 @@ drawn_areas:
       touching wetland and Title 3 ground), held under 18.95.010 (F)
       because whether those parcels held Goal 5 resources at annexation is
       the city's finding, not read.
+      The third feature is not on the map either (smallcity-reads,
+      2026-12-07): the overlay applies to the "abutting properties
+      identified in the natural resources inventory" (18.95.010 (B)), and
+      the 2002 inventory (Appendix L, Ord. 836) names its properties by
+      map and tax lot on each wetland cover sheet and riparian form.
+      Read from the page images, every named lot in R-7, R-10, A-2 or CR
+      still carrying its number lies 94% or more inside the 2022 map but
+      seven: tax lots 900, 1200, 1300, 1400 and 2200 of map 1S3-04DA
+      (riparian reach LTR-1, PDF p. 180-183, the S Ivy St lots on the
+      Tualatin floodplain) and 4900 and 5400 of map 1S3-04AD (the
+      fish-bearing stream passage, PDF p. 26). They are held as the lots
+      themselves: text and map disagree, and a lot the code names is
+      not read as outside. The inventory states no setback, density or
+      other standard (whole-document grep, recorded in the trace's
+      source block), so it is cited by page and not stored.
 lot_zones:
   1N335CD01200:
     zone: R-10

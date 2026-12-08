@@ -22,7 +22,13 @@
   "how": "No pixels: the overlay's own vector outlines (optional-content layer 'Natural Resource Overlay', filled with a pattern) read from the page content stream and carried to EPSG:2913 by the registration; unioned, simplified to 0.5 ft. The map draws the overlay on whole parcels, so a current taxlot lies 90% or more inside or 10% or less (none of R-7 or A-2 between); the overlap on lots outside is a few square feet of taxlot-fabric noise. Feature 2 is NOT on the map: it is the ground inside today's city limits but outside the 2022 map's city boundary (grown 5 ft) that touches one of the resource layers above -- held because CMC 18.95.010(F) puts the overlay on the whole of a newly annexed parcel that holds Goal 5 resources, and whether these do is the city's finding at annexation, not read. Two other pieces annexed since (0.71 and 1.31 acres) lie more than 400 ft from any of those layers and are not held.",
   "acres": {
    "traced": 168.92,
-   "annexed_held": 9.2
+   "annexed_held": 9.2,
+   "inventory_held": 1.9
+  },
+  "inventory": {
+   "document": "City of Cornelius Comprehensive Plan Appendix L, Natural Resources Inventory and Map: Ordinance No. 836 (2002-12-02) with the 2002 inventory, and Part II, Ordinance No. 2014-13 (2014-06-16, the North Holladay Industrial Park wetlands). 339 pages, scanned, with an old text layer; held at data/flats/books/overlays/cornelius/maps/Appendix-L-Cornelius-Natural-Resources-Inventory-2002.pdf, sha256 dc143d19dd388141fab1f99bb931078bb0a2cff54f6b813514053abff6db3412. Not stored as a provenance document: it holds no development standard (whole-document grep of the text layer 2026-12-07: setback 0, parking 0, density 0, dwelling 0, lot area 0, prohibit 0; its 10 'buffer' lines are OFWAM wetland-function criteria), so its pages are cited here.",
+   "says": "PDF p. 13 (printed page 8, Wetland Findings, Location): each wetland 'has been mapped showing it's approximate location in relation to the water resource, abutting and adjacent properties (Appendix C). Specific property identification information is included using Map and Tax Lot Numbers.'",
+   "read": "Every LOCATION block read from the rendered page image, not the text layer, whose two-column OCR misaligns maps and tax lots: wetland cover sheets PDF p. 40, 46, 52, 60, 69, 79, 87, 95, 103, 112, 113; riparian forms p. 134-188 (first page of each reach); the fish-bearing stream passage p. 26. Each named map/tax lot was matched to Metro RLIS Taxlots (Public) (services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Taxlots_(Public)/FeatureServer/3, fetched 2026-12-07) by TLID. Of the named lots still carrying their 2002 number, every one in R-7, R-10, A-2 or CR lies 94% or more inside the 2022 map (JD-1's 13 R-7 lots on N 31st Ave (1N334DD01000-02400), CC-1's 1N334CA00201, 1N334CA17300, 1N334CB00200, 1N334DA00600, TR-1/TR-2's tracts and 1S304DA01500, 01900, 02100) except the seven in this feature, which lie 0-0.4% inside; it holds them as the lots themselves. Numbers the county has since retired (1N333DA 301; 1N334DC 105, 107; 1N334D 105, 107; 1N334DA 100, 200, 400, 401, 900, 901; 1N334DB 100; 1S304D 1100, 1400, 1500; 1S304CB 205, 206; 1S304AD 600, 800) cannot be followed to today's lots without the parcel history; their ground is not checked here."
   }
  },
  "features": [
@@ -9270,6 +9276,218 @@
        [
         7546349.6,
         689074.7
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Held: tax lots the 2002 natural resources inventory names by map and tax lot that the 2022 map leaves outside (CMC 18.95.010(B))",
+    "tlids": {
+     "1S304DA00900": "LTR-1 (PDF p. 180-183): Map 1S3-04DA, Tax lot 900",
+     "1S304DA01200": "LTR-1 (PDF p. 180-183): Map 1S3-04DA, Tax lot 1200",
+     "1S304DA01300": "LTR-1 (PDF p. 180-183): Map 1S3-04DA, Tax lot 1300",
+     "1S304DA01400": "LTR-1 (PDF p. 180-183): Map 1S3-04DA, Tax lot 1400",
+     "1S304DA02200": "LTR-1 (PDF p. 180-183): Map 1S3-04DA, Tax lot 2200; also the p. 26 stream passage",
+     "1S304AD04900": "the p. 26 stream passage (printed page 21): Tax Lot 4900, 'Map # 1S4AD' (1S3-04AD)",
+     "1S304AD05400": "the p. 26 stream passage (printed page 21): Tax Lot 5400, 'Map # 1S4AD' (1S3-04AD)"
+    }
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        7547710.56,
+        683305.99
+       ],
+       [
+        7547715.54,
+        683314.23
+       ],
+       [
+        7547717.6,
+        683320.31
+       ],
+       [
+        7547718.58,
+        683326.66
+       ],
+       [
+        7547717.97,
+        683336.27
+       ],
+       [
+        7547716.19,
+        683342.44
+       ],
+       [
+        7547713.38,
+        683348.22
+       ],
+       [
+        7547702.66,
+        683362.17
+       ],
+       [
+        7547700.64,
+        683367.81
+       ],
+       [
+        7547700.09,
+        683373.78
+       ],
+       [
+        7547828.46,
+        683369.74
+       ],
+       [
+        7547818.12,
+        683430.18
+       ],
+       [
+        7547790.91,
+        683489.61
+       ],
+       [
+        7547808.59,
+        683484.47
+       ],
+       [
+        7547817.68,
+        683482.95
+       ],
+       [
+        7547836.08,
+        683482.09
+       ],
+       [
+        7547854.39,
+        683484.13
+       ],
+       [
+        7547950.52,
+        683502.7
+       ],
+       [
+        7547961.07,
+        683507.49
+       ],
+       [
+        7547965.46,
+        683510.89
+       ],
+       [
+        7547970.99,
+        683517.13
+       ],
+       [
+        7548146.25,
+        683442.31
+       ],
+       [
+        7548068.77,
+        683314.1
+       ],
+       [
+        7547949.75,
+        683289.37
+       ],
+       [
+        7547879.02,
+        683258.22
+       ],
+       [
+        7547710.56,
+        683305.99
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        7547232.34,
+        683822.73
+       ],
+       [
+        7547235.11,
+        683903.69
+       ],
+       [
+        7547192.8,
+        683928.11
+       ],
+       [
+        7547199.02,
+        683939.89
+       ],
+       [
+        7547201.38,
+        683948.47
+       ],
+       [
+        7547202.21,
+        683957.32
+       ],
+       [
+        7547300.07,
+        683900.83
+       ],
+       [
+        7547297.32,
+        683820.73
+       ],
+       [
+        7547232.34,
+        683822.73
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        7546791.27,
+        684024.12
+       ],
+       [
+        7546786.69,
+        684025.23
+       ],
+       [
+        7546781.28,
+        684028.39
+       ],
+       [
+        7546777.19,
+        684033.13
+       ],
+       [
+        7546774.86,
+        684038.95
+       ],
+       [
+        7546774.43,
+        684043.64
+       ],
+       [
+        7546776.2,
+        684095.78
+       ],
+       [
+        7546881.47,
+        684092.54
+       ],
+       [
+        7546879.25,
+        684021.35
+       ],
+       [
+        7546791.27,
+        684024.12
        ]
       ]
      ]
