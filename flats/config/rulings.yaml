@@ -7525,6 +7525,43 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
+- id: 2026-12-08-metro-plan-is-not-0090
+  kind: ruling
+  date: 2026-12-08
+  scope: {}
+  question: >-
+    Does a Metro-area city that protects streams through Metro's regional
+    functional plan (Title 3 / Title 13) count as having "adopted land use
+    regulations pursuant to OAR 660-023-0090" (or/660/660-046-0010.txt#L38-L39),
+    so the state's 100 ft riparian hold lifts there? And does Canby's Molalla
+    River rule count?
+  ruling: >-
+    COORDINATOR CALL, settled from the text; Steph may overrule. NO: the hold
+    of 2026-12-08-state-riparian-hold stands. OAR 660-023-0080(3) has a Metro
+    local government apply the acknowledged functional plan "for regional
+    resources rather than the requirements of this division"
+    (or/660/660-023-0080.txt#L19), and a regional resource is only a site
+    "identified as a regional resource on a map adopted by Metro ordinance"
+    (or/660/660-023-0080.txt#L11). So the substitution reaches only streams on
+    Metro's map, not every riparian corridor, and nothing in 0080 or 0090
+    (or/660/660-023-0090.txt) says regulations adopted under the Metro plan are
+    regulations "pursuant to OAR 660-023-0090", which is the test the state
+    middle-housing rule asks. Neither Title 13's acknowledgement nor any
+    place's compliance with it is held text. Canby lies outside Metro, so 0080
+    does not reach it, and its Molalla rule never claims 0090 status: the hold
+    stays there too. (Against that: Canby's 75 ft from the top of each bank and
+    its ban on grading and structures track 0090(5)(a) and (8)(a) word for word,
+    or/660/660-023-0090.txt#L66 and #L108 against
+    or/clackamas/canby/cmc.16.130.030.txt#L5 and cmc.16.130.040.txt#L3, but
+    only for the Molalla; 16.130.020(11)(c) gives minor streams no setback.)
+  effect: >-
+    No change to the seven state_riparian_* rows. A narrower lift (only streams
+    on Metro's regional resource map, only where a place's Title 13 compliance
+    is on record) would need Metro Code 3.07, the map and the acknowledgement
+    order stored first; listed in the FOLLOWUPS 249 notes.
+  source: coordinator call 2026-12-08 (lane state-gaps, FOLLOWUPS 249 finding 2, Q1 and Q2)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
 - id: 2026-12-08-residential-use-unsure-is-not
   kind: ruling
   date: 2026-12-08
