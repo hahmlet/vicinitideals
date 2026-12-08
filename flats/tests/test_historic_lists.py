@@ -338,6 +338,11 @@ def test_a_county_record_lands_on_the_lot_its_note_names() -> None:
 def test_a_fuzzy_match_on_a_protected_list_is_never_red() -> None:
     for x in hl.load_lists():
         if x.method in hl.UNSURE_MATCH:
+            # 2026-12-07 (rulings-1207): a Fairview entry is kept unprotected to
+            # carry the delay flag; still never red.
+            if x.flag == hl.DELAY_FLAG:
+                assert x.standing == hl.NO_PROTECTION, x.said()
+                continue
             assert x.standing == hl.DOUBTFUL, x.said()
 
 
@@ -833,14 +838,46 @@ def test_a_register_held_whole_answers_and_the_national_register_still_binds(pla
     assert _read(_state_row("nr-individual", place, "point-only")).standing == hl.DOUBTFUL
 
 
-def test_fairviews_review_only_postpones_so_a_survey_adds_nothing() -> None:
+def test_fairviews_review_only_postpones_so_a_survey_holds_nothing_but_carries_the_delay() -> None:
     """FMC 18 (stored): the board shall approve a demolition unless a postponement of
-    at most 120 days would save the building. A surveyed entry raises nothing; the
-    National Register still binds by the state rule."""
-    assert _read(_state_row("surveyed-eligible", "fairview")) is None
-    assert _read(_state_row("nr-district-noncontributing", "fairview")) is None
+    at most 120 days would save the building. A surveyed entry holds nothing; Steph
+    2026-12-07 (2026-12-07-fairview-demolition-delay-green-flag): GREEN with a flag,
+    so a placed entry is kept unprotected to carry it. The National Register still
+    binds by the state rule."""
+    for kind in ("surveyed-eligible", "nr-district-noncontributing"):
+        got = _read(_state_row(kind, "fairview"))
+        assert got.standing == hl.NO_PROTECTION and got.flag == hl.DELAY_FLAG
+        assert "120 days" in got.why and "18.20.250" in got.cite
+    # An entry that names no lot is not kept (nothing to flag).
+    assert _read(_state_row("surveyed-eligible", "fairview", "none")) is None
     assert _read(_state_row("nr-individual", "fairview")).standing == hl.PROTECTED
-    assert hl.load_state_policy()["places"]["fairview"]["reading"] == hl.NO_PROTECTION
+    assert _read(_state_row("nr-individual", "fairview")).flag == ""
+    policy = hl.load_state_policy()["places"]["fairview"]
+    assert policy["reading"] == hl.NO_PROTECTION and policy["delay_flag"] is True
+    # Only Fairview carries it.
+    assert [p for p, v in hl.load_state_policy()["places"].items() if (v or {}).get("delay_flag")] == ["fairview"]
+
+
+def test_the_fairview_delay_flag_rides_a_green_and_moves_no_colour() -> None:
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+
+    reg = flag_plan.registry()
+    assert reg[hl.DELAY_FLAG].severity < flag_plan.colour_rules().yellow_at_severity
+    held = [x for x in hl.load_lists() if x.flag == hl.DELAY_FLAG]
+    assert held and {x.place for x in held} == {"fairview"}
+    assert all(x.standing == hl.NO_PROTECTION and x.tlids for x in held)
+    tlid = next(t for x in held for t in x.tlids if all(y.flag == hl.DELAY_FLAG for y in hl.listings_on(t)))
+    s = _screened("1S3E10BC  -99999", zone="R-5", jurisdiction="gresham")
+    got = hl.checked(s, tlid)
+    for x, was in ((got.screening, s.screening), (got.signed, s.signed)):
+        assert x.triage is was.triage and x.reasons == was.reasons and x.binds == was.binds
+        flag = next(f for f in x.flags if f.code == hl.DELAY_FLAG)
+        assert flag.source.startswith("Fairview may delay a demolition up to 4 months")
+        assert hl.DELAY_RULING in flag.source
+    assert got.signed.colour is s.signed.colour
+    assert s.signed.colour is not Colour.red
+    assert hl.checked(got, tlid) == got
 
 
 def test_gladstones_code_protects_but_holds_no_list() -> None:

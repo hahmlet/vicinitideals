@@ -120,6 +120,8 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
         "pdx_wp_max_far_half",
         "pdx_kenton_min_far",
         "pdx_south_shore",
+        # rulings-1207 (2026-12-07), test_pdx_plan_rules_hollywood.
+        "pdx_hollywood_min_far",
     }
     for fact in FACTS:
         assert by_fact[fact].file == FILES[fact]
@@ -130,7 +132,7 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
 
 # Figures printed in chapter text, so quoted: Northwest 220.B and West Portland 33.595.210
 # (pdx-plan-measures-3, 2026-12-05).
-TEXT_MIN_FAR = (*NW_MIN_FAR, "pdx_wp_min_far")
+TEXT_MIN_FAR = (*NW_MIN_FAR, "pdx_wp_min_far", "pdx_hollywood_min_far")
 
 
 def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None:

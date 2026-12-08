@@ -53,6 +53,8 @@ OFF_PLAN_DISTRICTS = dict.fromkeys(
         "pdx_wp_max_far_half",
         "pdx_wp_min_far",
         "pdx_wp_subdistrict_c",
+        # rulings-1207 (2026-12-07): Hollywood Subdistrict A's 1:1 minimum FAR.
+        "pdx_hollywood_min_far",
     ),
     False,
 )

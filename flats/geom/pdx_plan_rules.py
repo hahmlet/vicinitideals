@@ -25,11 +25,14 @@ street or the streetcar, lots on one with two or more street faces or over
   main street or the streetcar (``#L310-L321``): surface parking only where
   separated from that frontage "by buildings that meet the ground floor active
   use standard of Subsection D", whose first standard is 12 ft from floor to
-  the structure above (``#L301``). The pod's ground storey is 9 ft 2 in, so
-  its building never separates: every such site is a miss (held, never RED:
-  that the residential exemption from D until 2029 (``#L302-L303``) does not
-  make the pod's building one that "meets" D is the reading taken, the tight
-  one).
+  the structure above (``#L303-L304``). The pod's ground storey is 9 ft 2 in,
+  but D exempts development that includes a residential use until January 1,
+  2029 (``#L301-L302``), and an excused building counts as meeting D (Steph
+  2026-12-07, rulings.yaml 2026-12-07-northwest-excused-building-counts-flag):
+  before that day the court and lane must stand behind the building from
+  every main-street line (:func:`nw_parking_misses`, a miss held, never RED),
+  and the lot carries a flag naming the sunset; from that day every such site
+  is a miss again.
 * 240.F, no motor vehicle access from a main street or the streetcar unless
   the site has no other street frontage (``#L322-L324``): :func:`access_misses`.
 * 210 heights (Map 562-4): every Northwest height is 45 ft or more, or the
@@ -49,10 +52,17 @@ hold. Multi-dwelling zones are exempt (``#L149-L151``). 300.B, no motor
 vehicle access from Interstate Avenue unless the site has no other street
 frontage (``#L197-L198``): :func:`access_misses`.
 
-**Hollywood (33.536).** Subdistrict A keeps the hold: 210.B prohibits
-"Single-Dwelling residential development" there (``33.536.txt#L106-L108``),
-a term 33.910 does not define, and four attached homes on their own lots may
-be it (the townhouse form); with it the 1 to 1 minimum FAR (240.C). Elsewhere:
+**Hollywood (33.536).** 210.B prohibits "Single-Dwelling residential
+development" in Subdistrict A (``33.536.txt#L106-L108``), a term 33.910 does
+not define; Steph 2026-12-07 (rulings.yaml
+2026-12-07-hollywood-subdistrict-a-fourplex-green-flag): the pod is read as a
+fourplex under the middle-housing rules, so the prohibition does not bind it,
+and a Subdistrict A lot carries a flag to confirm with the city
+(:func:`in_hollywood_a`). The other Subdistrict A rule the hold carried, the
+1 to 1 minimum FAR (240.C, ``33.536/33.536.240.txt#L5-L7``), is read in the
+zone file as a ``min_far`` variant on the drawn area ``hollywood_min_far``,
+in CM2 and CM3 only (:data:`HOLLYWOOD_A_READ`); a Subdistrict A lot in any
+other zone (the OS, RM4 and CM1 slivers) keeps the hold. Everywhere:
 280.C.2, no motor vehicle access from an Enhanced Pedestrian Street (Map
 536-3, ``enhanced-pedestrian-streets.geojson``) unless the site has no other
 street frontage (``#L409-L411``); 300.C, on a site with frontage on Sandy
@@ -187,6 +197,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import date
 from functools import lru_cache
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -261,7 +272,7 @@ NAMES = {
 }
 #: Each district's held words for what is measured here.
 QUOTES = {
-    NORTHWEST: "or/multnomah/portland/33.562.txt#L301,L310-L324",
+    NORTHWEST: "or/multnomah/portland/33.562.txt#L301-L304,L310-L324",
     NORTH_INTERSTATE: "or/multnomah/portland/33.561.txt#L197-L198",
     MACADAM: "or/multnomah/portland/33.550.txt#L87-L117",
     HOLLYWOOD: "or/multnomah/portland/33.536.txt#L409-L411,L462-L466",
@@ -323,8 +334,23 @@ SANDY_LINE_DEG = 2.0
 
 #: Northwest 240.E reaches sites larger than this (``33.562.txt#L312-L313``).
 NW_SITE_SQFT = 10_000.0
-#: Northwest 240.D.1's floor to structure above (``33.562.txt#L301``).
+#: Northwest 240.D.1's floor to structure above (``33.562.txt#L303-L304``).
 NW_ACTIVE_FLOOR_FT = 12.0
+#: Northwest 240.D: "Development that includes a residential use is exempt
+#: from this standard until January 1, 2029" (``33.562.txt#L301-L302``). Before
+#: it the pod's building counts as meeting D (Steph 2026-12-07, rulings.yaml
+#: :data:`NW_EXCUSED_RULING`). The same day as
+#: :data:`flats.geom.pdx_overlays.ACTIVE_USE_FROM`, whose run-key label already
+#: splits the screen's cache there.
+NW_EXEMPT_UNTIL = date(2029, 1, 1)
+NW_EXCUSED_RULING = "2026-12-07-northwest-excused-building-counts-flag"
+#: Hollywood Subdistrict A: a lot more than this share inside is in it
+#: (:func:`in_hollywood_a`).
+HOLLYWOOD_A_SHARE = 0.1
+#: The zones whose Subdistrict A lots :func:`answers` releases: those whose
+#: zone file reads 240.C's 1 to 1 minimum FAR on ``hollywood_min_far``.
+HOLLYWOOD_A_READ: frozenset[str] = frozenset({"CM2", "CM3"})
+HOLLYWOOD_FOURPLEX_RULING = "2026-12-07-hollywood-subdistrict-a-fourplex-green-flag"
 #: North Interstate: a lot this near a Map 561-4 centreline may front it.
 NI_LINE_NEAR_FT = ON_FT
 #: Multi-dwelling zones, exempt from 33.561.270 (``33.561.txt#L149-L151``).
@@ -555,6 +581,13 @@ def kenton_frontages() -> tuple[Any, ...]:
     return tuple(_shape(f["geometry"]) for f in _features(KENTON_FRONTAGES))
 
 
+def in_hollywood_a(lot_geom: Any) -> bool:
+    """Whether more than :data:`HOLLYWOOD_A_SHARE` of the lot lies in
+    Hollywood Subdistrict A (``plan-subdistricts.geojson``)."""
+    a = subdistrict(HOLLYWOOD, "SUBDISTRICT A")
+    return a is not None and lot_geom.intersection(a).area > HOLLYWOOD_A_SHARE * lot_geom.area
+
+
 def district_of(lot_geom: Any, districts: Mapping[str, Any] | None = None) -> str:
     """The district of :data:`READ` that holds at least
     :data:`~flats.geom.drawn.INSIDE_SHARE` of ``lot_geom``, or ""."""
@@ -588,11 +621,14 @@ def answers(district: str, lot_geom: Any, zone: str) -> tuple[bool, str]:
             )
         return True, ""
     if district == HOLLYWOOD:
-        a = subdistrict(HOLLYWOOD, "SUBDISTRICT A")
-        if a is not None and lot_geom.intersection(a).area > 0.1 * lot_geom.area:
+        # 210.B's prohibition does not bind the pod (Steph 2026-12-07,
+        # HOLLYWOOD_FOURPLEX_RULING); 240.C's minimum FAR is read only in
+        # the zones of HOLLYWOOD_A_READ.
+        if in_hollywood_a(lot_geom) and zone.upper() not in HOLLYWOOD_A_READ:
             return False, (
-                "Hollywood Subdistrict A prohibits single-dwelling residential development, a term "
-                "33.910 does not define (33.536.210.B, or/multnomah/portland/33.536.txt#L106-L108)"
+                "Hollywood Subdistrict A sets a 1 to 1 minimum floor area ratio (33.536.240.C, "
+                "or/multnomah/portland/33.536/33.536.240.txt#L5-L7), read in the zone file only "
+                "for CM2 and CM3"
             )
         return True, ""
     if district in (SANDY, HAYDEN_ISLAND, LOMBARD, POWELL, GLENDOVEER):
@@ -841,6 +877,7 @@ def misses(
     edges: Any = None,
     drawing: Mapping[str, Any] | None = None,
     r_lines: Sequence[tuple[float, float, float, float]] | None = None,
+    on: date | None = None,
 ) -> list[str]:
     """What keeps the drawn plan from being read clear of ``district``'s
     measured rules; empty where it is clear. ``parts`` are the named vehicle
@@ -849,20 +886,25 @@ def misses(
     private roads. ``zone``, ``edges`` (the lot's
     :class:`~flats.fit.frontage.LotEdges`) and ``drawing`` serve West
     Portland's corridor share; ``r_lines`` are the lot's non-street lines an
-    R zone may abut (Powell; None: every non-street line may)."""
+    R zone may abut (Powell; None: every non-street line may); ``on`` the
+    day whose law the screen applies (Northwest's 2029 sunset;
+    :func:`flats.rules.loader.law_on` when None)."""
     from flats.fit.draw import court_between
 
     court = next((p for n, p in parts if n == "court"), None)
     out: list[str] = []
     if district == NORTHWEST:
         named = named_streets(NORTHWEST)
-        fronts = [ln for ln in street_lines if line_on(ln, named) != OFF]
-        if fronts and lot_geom.area > NW_SITE_SQFT:
+        fronts = nw_parking_fronts(lot_geom, street_lines)
+        if fronts and not nw_excused(on):
             out.append(
                 "the site is over 10,000 sq ft with frontage on a main street or the streetcar, where "
                 "surface parking must be separated from it by buildings meeting 33.562.240.D "
-                f"({NW_ACTIVE_FLOOR_FT:g} ft floor to structure), which the pod's 9 ft 2 in storey does not"
+                f"({NW_ACTIVE_FLOOR_FT:g} ft floor to structure), which the pod's 9 ft 2 in storey does not, "
+                "and the exemption for residential development ended on January 1, 2029"
             )
+        elif fronts:
+            out += nw_parking_misses(building, parts, fronts)
         out += access_misses(named, street_lines, other_lines, parts, "a main street or the streetcar")
     elif district == NORTH_INTERSTATE:
         out += access_misses(named_streets(NORTH_INTERSTATE), street_lines, other_lines, parts, "Interstate Avenue")
@@ -912,6 +954,58 @@ def misses(
         out += powell_misses(lot_geom, building, parts, street_lines, r_lines)
     elif district == KENTON:
         out += kenton_misses(parts, street_lines)
+    return out
+
+
+def nw_excused(on: date | None = None) -> bool:
+    """Whether, on ``on`` (:func:`flats.rules.loader.law_on` when None),
+    Northwest 240.D still exempts development that includes a residential
+    use, so the pod's building counts as meeting it (:data:`NW_EXEMPT_UNTIL`,
+    :data:`NW_EXCUSED_RULING`)."""
+    if on is None:
+        from flats.rules.loader import law_on
+
+        on = law_on()
+    return on < NW_EXEMPT_UNTIL
+
+
+def nw_parking_fronts(
+    lot_geom: Any, street_lines: Sequence[tuple[float, float, float, float]]
+) -> list[tuple[float, float, float, float]]:
+    """The street lines 240.E keeps surface parking from: every line on (or
+    maybe on) a Map 562-7 main street or the streetcar, on a site over
+    :data:`NW_SITE_SQFT`; empty where 240.E does not reach the site."""
+    if lot_geom.area <= NW_SITE_SQFT:
+        return []
+    named = named_streets(NORTHWEST)
+    return [ln for ln in street_lines if line_on(ln, named) != OFF]
+
+
+def nw_parking_misses(
+    building: Any,
+    parts: Sequence[tuple[str, Any]],
+    fronts: Sequence[tuple[float, float, float, float]],
+) -> list[str]:
+    """Northwest 240.E.1 with the pod's building counted as meeting D (Steph
+    2026-12-07, :data:`NW_EXCUSED_RULING`): the surface parking -- the court
+    and the lane -- must be separated from every main-street or streetcar
+    line in ``fronts`` by the building, so neither may stand between the
+    building and such a line, in front of it or beside it toward the line
+    (:func:`flats.fit.draw.court_between`,
+    :func:`flats.geom.pdx_plan_parking.beside_between`, as Gateway is read).
+    The drive is access, 240.F's (:func:`access_misses`)."""
+    from flats.fit.draw import court_between
+    from flats.geom.pdx_plan_parking import beside_between
+
+    out: list[str] = []
+    for name, part in parts:
+        if name not in ("court", "lane") or part is None or part.is_empty:
+            continue
+        if court_between(building, part, fronts) or beside_between(building, part, fronts):
+            out.append(
+                f"the {name} is not separated from the main street or streetcar frontage by the "
+                "building (33.562.240.E.1, or/multnomah/portland/33.562.txt#L314-L316)"
+            )
     return out
 
 
@@ -1127,7 +1221,11 @@ __all__ = [
     "barred",
     "FACT",
     "HELD",
+    "HOLLYWOOD_A_READ",
+    "HOLLYWOOD_FOURPLEX_RULING",
     "NAMES",
+    "NW_EXCUSED_RULING",
+    "NW_EXEMPT_UNTIL",
     "QUOTES",
     "READ",
     "SERVES",
@@ -1135,10 +1233,14 @@ __all__ = [
     "answers",
     "district_of",
     "far_misses",
+    "in_hollywood_a",
     "line_on",
     "kenton_misses",
     "lombard_misses",
     "misses",
+    "nw_excused",
+    "nw_parking_fronts",
+    "nw_parking_misses",
     "powell_misses",
     "sandy_misses",
     "wp_misses",

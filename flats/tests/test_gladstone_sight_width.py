@@ -5,7 +5,9 @@ GMC 17.54.020(1): 80 ft right-of-way -> 20 ft along each lot line, 60 -> 30,
 gmc-17.54-clear-vision.txt#L30-L39). The width is the lesser of twice the
 half-width to the centre line and the gap across the street to the first
 private lot (flats/geom/row_width.py; rulings.yaml
-2026-12-05-gladstone-sight-row-width). Unmeasured keeps 40.
+2026-12-05-gladstone-sight-row-width). Each street sizes its own side, an
+unmeasured street's side keeps 40 (Steph 2026-12-07, rulings.yaml
+2026-12-07-gladstone-sight-each-street-own-side).
 """
 
 from __future__ import annotations
@@ -159,25 +161,42 @@ def _leg(area: float) -> float:
 
 
 @pytest.mark.parametrize(
-    ("south", "west", "leg"),
+    ("south", "west", "legs"),
     [
-        ((40.0, 80.0), (41.0, 80.0), 20.0),  # both 80: 20 ft
-        ((40.0, 80.0), (30.0, 60.0), 30.0),  # 80 and 60: the narrower street's 30
-        ((30.0, 60.0), (30.0, 61.0), 30.0),
-        ((29.9, 60.0), (30.0, 60.0), 40.0),  # 59.8 is under 60
-        ((40.0, 80.0), (None, 80.0), 40.0),  # a street unmeasured: 40
-        ((40.0, 80.0), (40.0, None), 40.0),
-        ((40.0, 50.0), (40.0, 80.0), 40.0),  # a false-wide half-width: the gap governs
+        ((40.0, 80.0), (41.0, 80.0), (20.0, 20.0)),  # both 80: 20 ft
+        # Each street sizes its own side (Steph 2026-12-07): the 80 ft street
+        # 20 ft along its line, the 60 ft street 30 along its.
+        ((40.0, 80.0), (30.0, 60.0), (20.0, 30.0)),
+        ((30.0, 60.0), (30.0, 61.0), (30.0, 30.0)),
+        ((29.9, 60.0), (30.0, 60.0), (40.0, 30.0)),  # 59.8 is under 60
+        # A street unmeasured keeps 40 on its own side only.
+        ((40.0, 80.0), (None, 80.0), (20.0, 40.0)),
+        ((40.0, 80.0), (40.0, None), (20.0, 40.0)),
+        ((None, 80.0), (40.0, None), (40.0, 40.0)),  # neither: 40 both
+        ((40.0, 50.0), (40.0, 80.0), (40.0, 20.0)),  # a false-wide half-width: the gap governs
     ],
 )
-def test_the_corner_takes_the_narrower_streets_leg_and_unmeasured_keeps_40(south, west, leg) -> None:
+def test_each_street_sizes_its_own_side_and_unmeasured_keeps_40(south, west, legs) -> None:
     from flats.score.screen import SIGHT_CORNER_UNSETTLED
 
     lot, edges = _square({"south": south, "west": west})
     got = sight.corner_areas(lot, edges, gladstone_rule())
-    assert _leg(got.high.area) == pytest.approx(leg)
+    # The south street's leg runs along x, the west street's along y.
+    minx, miny, maxx, maxy = got.high.bounds
+    assert (maxx - minx, maxy - miny) == (pytest.approx(legs[0]), pytest.approx(legs[1]))
+    assert got.high.area == pytest.approx(legs[0] * legs[1] / 2)
     # Unsettled still: never RED on it, a fit inside the area is YELLOW.
     assert got.low.is_empty and got.reason == SIGHT_CORNER_UNSETTLED
+
+
+def test_the_register_holds_the_ruling_and_retires_the_narrower_street_call() -> None:
+    from flats import rulings
+
+    by_id = {r.id: r for r in rulings.load()}
+    assert by_id["2026-12-05-gladstone-sight-row-width"].superseded_by == (
+        "2026-12-07-gladstone-sight-each-street-own-side"
+    )
+    assert "Steph 2026-12-07" in by_id["2026-12-07-gladstone-sight-each-street-own-side"].source
 
 
 def test_a_rule_without_the_table_ignores_measured_widths() -> None:

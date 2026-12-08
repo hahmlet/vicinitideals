@@ -6727,6 +6727,61 @@ def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
 
 PLAN_PARKING = "MEASURE-PDX-PLAN-PARKING"
 PLAN_RULE = "MEASURE-PDX-PLAN-RULE"
+#: Northwest 33.562.240.E: the pod's building counted as meeting D only until
+#: the residential exemption ends on 2029-01-01 (Steph 2026-12-07). Severity 2
+#: in the registry: below the yellow line, so a GREEN stays GREEN beside it.
+NW_ACTIVE_USE_2029 = "PDX-NW-ACTIVE-USE-2029"
+NW_ACTIVE_USE_2029_REASON = "PDX_NW_ACTIVE_USE_2029"
+#: Hollywood Subdistrict A's single-dwelling prohibition read as not binding
+#: the pod, a fourplex under the middle-housing rules (Steph 2026-12-07).
+#: Severity 2: below the yellow line.
+HOLLYWOOD_FOURPLEX = "PDX-HOLLYWOOD-FOURPLEX"
+HOLLYWOOD_FOURPLEX_REASON = "PDX_HOLLYWOOD_FOURPLEX"
+
+
+def _with_flag(s: Screened, flag: flag_plan.Flag) -> Screened:
+    """``s`` with ``flag`` beside both readings' colours (once): the triage
+    and the reasons are not touched, so only a flag below the yellow line
+    belongs here."""
+
+    def add(x: Screening) -> Screening:
+        if any(f.code == flag.code for f in x.flags):
+            return x
+        return dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
+
+
+def hollywood_fourplex_flagged(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` with PDX-HOLLYWOOD-FOURPLEX on a lot more than a tenth in
+    Hollywood Subdistrict A (:func:`flats.geom.pdx_plan_rules.in_hollywood_a`),
+    where 33.536.210.B prohibits "Single-Dwelling residential development",
+    a phrase 33.910 never defines. Steph 2026-12-07 (rulings.yaml
+    ``2026-12-07-hollywood-subdistrict-a-fourplex-green-flag``): the pod is
+    read as a fourplex under the middle-housing rules, so the prohibition
+    does not bind it, and the lot carries this flag below the yellow line.
+    The colour is not touched; whether the lot was released from the
+    plan-district hold is :func:`flats.geom.pdx_plan_rules.answers`'."""
+    if lot.plan_parking != pdx_plan_rules.HOLLYWOOD or lot.lot_geom is None:
+        return s
+    if not pdx_plan_rules.in_hollywood_a(lot.lot_geom):
+        return s
+    return _with_flag(
+        s,
+        flag_plan.Flag(
+            HOLLYWOOD_FOURPLEX,
+            flag_plan.LOT,
+            HOLLYWOOD_FOURPLEX_REASON,
+            source=(
+                "Hollywood 33.536.210.B prohibits single-dwelling residential development in "
+                "Subdistrict A (or/multnomah/portland/33.536/33.536.210.txt#L5-L6), a phrase 33.910 "
+                "never defines; a fourplex on a site divided through a middle housing land division "
+                "remains a fourplex (33.910/33.910.030.txt#L807-L809), and an attached house excludes "
+                "units on lots so created (#L781): the pod is treated as a fourplex -- confirm with the "
+                f"city (Steph, rulings.yaml {pdx_plan_rules.HOLLYWOOD_FOURPLEX_RULING})"
+            ),
+        ),
+    )
 
 
 def _r_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...] | None:
@@ -6842,7 +6897,32 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 edges=s.lot.edges,
                 drawing=plan,
                 r_lines=_r_lines(lot),
+                on=_WORKER.get("law_on"),
             )
+            if (
+                district == pdx_plan_rules.NORTHWEST
+                and pdx_plan_rules.nw_parking_fronts(lot.lot_geom, tuple(lines))
+                and pdx_plan_rules.nw_excused(_WORKER.get("law_on"))
+                and not pdx_plan_rules.nw_parking_misses(
+                    building, parts, pdx_plan_rules.nw_parking_fronts(lot.lot_geom, tuple(lines))
+                )
+            ):
+                s = _with_flag(
+                    s,
+                    flag_plan.Flag(
+                        NW_ACTIVE_USE_2029,
+                        flag_plan.LOT,
+                        NW_ACTIVE_USE_2029_REASON,
+                        source=(
+                            "Northwest 33.562.240.E.1: surface parking must be separated from the main "
+                            "street or streetcar frontage by buildings meeting the ground floor active use "
+                            "standard (12 ft floor to structure), and the pod's building counts only because "
+                            "development with a residential use is exempt from it until January 1, 2029 "
+                            "(or/multnomah/portland/33.562.txt#L301-L304,L314-L316; Steph, rulings.yaml "
+                            f"{pdx_plan_rules.NW_EXCUSED_RULING}); the parking is drawn behind the building"
+                        ),
+                    ),
+                )
     if barred:
         if district in pdx_plan_parking.NAMES:
             name_of, quote_of = pdx_plan_parking.NAMES[district], pdx_plan_parking.QUOTES[district]
@@ -9955,6 +10035,8 @@ def _screen_lot_once(
         won = springwater_checked(won, lot)
         # Gateway and East Corridor vehicle areas (33.526.340.C, 33.521.290.C).
         won = plan_parking_checked(won, lot)
+        # Hollywood Subdistrict A: the pod read as a fourplex (Steph 2026-12-07).
+        won = hollywood_fourplex_flagged(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).

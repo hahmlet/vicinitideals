@@ -7798,3 +7798,107 @@
     Nothing changes: transit-streets-unclassified.geojson (every SAM bus
     route, held as maybe) and transit-streets.geojson stand.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q7)
+
+# --- Steph 2026-12-07, fourth batch (FOLLOWUPS 245 q2, q15, q17, q21; lane rulings-1207) ---
+
+- id: 2026-12-07-gresham-trails-ignore-unless-traced
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham A5.508 (a5.000.public-facilities.txt#L931-L933,L947-L949) and the
+    Public Works Standards path/trail easement (pws.txt#L3926-L3929) ask a
+    trail easement where the Paths and Trails map crosses a development
+    (lane new-cards b0bef5337). Should a lot a mapped trail crosses stay
+    YELLOW until the trails map is traced?
+  ruling: >-
+    Steph 2026-12-07: ignore unless traced, like
+    2026-12-07-washco-walkway-ignore-unless-mapped. A lot is held only where
+    a traced trail actually reaches the building, parking or drive
+    footprint. FLATS holds no Gresham trail geometry (no Paths and Trails
+    tracing, no trail layer in the Gresham areas folder), so nothing holds.
+  effect: >-
+    Nothing changes: no Gresham trail hold was ever encoded (the new-cards
+    cards are read and inert; no condition, fact or flag reads A5.508 or the
+    PWS easement), so no lot moves. If a Gresham trails tracing is added
+    later, a lot is held only where a traced trail reaches the drawn
+    building, parking or drive.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q2)
+
+- id: 2026-12-07-hillsboro-apartment-zones-open-space-nothing
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Four Hillsboro apartment zones print no open-space row for a fourplex
+    (lane cov-wash 5be85b48a). Charge nothing (as built, a reading of the
+    code), or the cautious ~800 sq ft?
+  ruling: >-
+    Steph 2026-12-07: charge nothing. Confirms the lane's build.
+  effect: >-
+    Nothing changes; no lot moves.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q15)
+
+- id: 2026-12-07-beaverton-tie-owner-chooses
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton BDC 60.05.15.6.A.1 orders the Primary Frontage by frequent
+    transit, other transit, then the highest class but a freeway or
+    principal arterial (or/washington/beaverton/60.05/60.05.15.txt#L93-L98).
+    A commercial lot on two streets of the same class, neither with a bus:
+    the code does not say which street owes the 60 percent build-along
+    (lane holds-traces e04a3325c built it YELLOW unless the building covers
+    60 percent of both). Let the owner choose, or keep it yellow?
+  ruling: >-
+    Steph 2026-12-07: the owner chooses. The screen takes whichever tied
+    street the building meets best. Scope: the class tie with no transit on
+    any street (step c); two frequent streets or two routes of unknown
+    frequency are not this question and keep every street owing the share.
+  effect: >-
+    flats.score.screen._transit_primary returns every street tied at the top
+    class (at or below Arterial, every class read, no transit), so either
+    one filled is enough, as highest_class already does. Beaverton
+    commercial and mixed zones with building_frontage_corner
+    transit_then_class: YELLOW -> GREEN where the building fills one of the
+    tied streets and the other street's share; nothing turns RED.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q17)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
+- id: 2026-12-07-fairview-demolition-delay-green-flag
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: fairview
+  question: >-
+    Fairview's board may only approve or postpone a historic property's
+    demolition, 120 days at most
+    (or/multnomah/fairview/18.20/18.20.250.txt#L6-L10). Built (holds-reading-hist
+    2026-12-05): a state survey entry there protects nothing, so the lot can
+    go GREEN. Keep that, or the cautious YELLOW?
+  ruling: >-
+    Steph 2026-12-07: GREEN with a flag. The entry stays unprotected; the lot
+    carries a flag in plain words: "Fairview may delay a demolition up to 4
+    months". A National Register building keeps the state rule's standing
+    (RED), unchanged.
+  effect: >-
+    flats.geom.historic_lists keeps a placed state survey entry in Fairview
+    (places.fairview.delay_flag) as unprotected with HISTORIC-DEMOLITION-DELAY
+    (severity 2, below the yellow line). No colour moves; about 100 Fairview
+    lots gain the flag.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q21)
+  encoded_in:
+    - flats/geom/historic_lists.py
+    - flats/config/historic/protection.yaml
+    - flats/config/flags.yaml
+    - app/api/routers/ui_flats.py

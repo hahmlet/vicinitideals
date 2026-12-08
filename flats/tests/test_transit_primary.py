@@ -103,7 +103,6 @@ def test_the_rank_ceiling_is_beavertons_principal_arterial() -> None:
         (("F", "T"), (3, 3)),  # the unflagged route may run four an hour at the peak
         (("F", "F"), (3, 0)),  # two frequent streets: the code breaks no tie
         (("T", "T"), (3, 0)),  # two routes of unknown frequency
-        (("N", "N"), (2, 2)),  # one class: the code names nobody to pick
         (("N", "N"), (2, None)),  # a class unread
         (("F", None), (3, 0)),  # a street's transit unread
         ((), (3, 0)),
@@ -117,6 +116,28 @@ def test_what_the_order_does_not_settle_leaves_every_street(transit, ranks) -> N
     assert check(got, BUILDING_SHARE) is None
     assert got.colour is not Colour.green
     assert "MEASURE-FRONTAGE-STREET" in codes(got)
+
+
+def test_a_tie_at_the_top_class_lets_the_owner_choose() -> None:
+    """Steph 2026-12-07 (rulings.yaml 2026-12-07-beaverton-tie-owner-chooses):
+    two streets of the same class, neither with a bus -- the owner chooses, so
+    the share is met on whichever street the building fills best."""
+    from flats import rulings
+
+    by_id = {r.id: r for r in rulings.load()}
+    assert by_id["2026-12-07-beaverton-tie-owner-chooses"].source.startswith("Steph 2026-12-07")
+    assert _transit_primary(_lot(("N", "N"), ranks=(2, 2)), (0, 1)) == (0, 1)
+    # The building fills the second street, 35 on the first: a pass.
+    lot = _lot(("N", "N"), ranks=(2, 2), drawn=(36.0, 90.0))
+    got = run(lot, rules(**BVT))
+    assert check(got, BUILDING_SHARE).verdict is Verdict.passes
+    assert "MEASURE-FRONTAGE-STREET" not in codes(got)
+    # Neither street at 60: no pass on either choice.
+    short = run(_lot(("N", "N"), ranks=(2, 2), drawn=(40.0, 36.0)), rules(**BVT))
+    assert check(short, BUILDING_SHARE) is None or check(short, BUILDING_SHARE).verdict is not Verdict.passes
+    assert short.colour is not Colour.green
+    # A tie below a higher-classed street is no tie: the higher one is the primary.
+    assert _transit_primary(_lot(("N", "N", "N"), ranks=(2, 2, 3), lines=(85.0, 70.0, 60.0)), (0, 1, 2)) == (2,)
 
 
 def test_a_through_lot_is_ordered_too() -> None:

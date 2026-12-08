@@ -539,7 +539,11 @@ state:
       # (the city publishes no landmark list; searched city site, ecode360, web).
       # So an entry the state only surveyed protects nothing here even if the city
       # listed it. A National Register building keeps the state rule's standing.
+      # Steph 2026-12-07 (rulings.yaml 2026-12-07-fairview-demolition-delay-green-flag):
+      # GREEN with a flag -- such an entry stays unprotected and carries
+      # HISTORIC-DEMOLITION-DELAY (flats/geom/historic_lists.py DELAY_FLAG).
       reading: none
+      delay_flag: true
       why: >-
         Fairview's board may only approve or postpone a historic property's demolition,
         for 120 days at most

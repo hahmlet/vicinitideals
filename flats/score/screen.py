@@ -6268,10 +6268,13 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     * no ``F``: one ``T`` street is the primary (frequent or not, it ranks
       above a street with no transit); two: None;
     * no transit on any street: the highest-classed street at or below
-      :data:`TRANSIT_CLASS_TOP_RANK`, where it is the only one of its class
-      and every street's class was read; otherwise None -- a tie the code
-      leaves to nobody, or only freeways and principal arterials, which
-      sends the pick to a Primary Accessway this screen does not map.
+      :data:`TRANSIT_CLASS_TOP_RANK`, where every street's class was read.
+      Two or more streets tied at that class: every one of them, so either
+      one filled is enough -- the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-tie-owner-chooses``; the share check takes
+      whichever street the building meets best, as ``highest_class`` does).
+      None where only freeways and principal arterials remain, which sends
+      the pick to a Primary Accessway this screen does not map.
 
     Any lot with two or more streets, corner or through: "the site's Primary
     Frontage" and 6.A.2's secondary frontage are asked of every parcel that
@@ -6300,8 +6303,8 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     if not eligible:
         return None
     top = max(r for r, _ in eligible)
-    tops = [a for r, a in eligible if r == top]
-    return (tops[0],) if len(tops) == 1 else None
+    # A tie at the top class: the owner chooses (Steph 2026-12-07).
+    return tuple(a for r, a in eligible if r == top)
 
 
 def _pods_to_fill(

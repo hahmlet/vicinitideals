@@ -2255,6 +2255,17 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_hollywood_min_far",
+        "site_fact",
+        "The lot is in Hollywood Subdistrict A, where the minimum floor area "
+        "ratio is 1 to 1, parking floor area not counted (PCC 33.536.240.C).",
+        evidence=(
+            "the Subdistrict A outline (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_wp_subdistrict_c",
         "site_fact",
         "The lot is in West Portland Multicultural Subdistrict C, where RM1, RM2 "
@@ -2836,6 +2847,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "pdx_kenton_building_line",
     "pdx_kenton_min_far",
     "pdx_lombard_subdistrict_a",
+    "pdx_hollywood_min_far",
     "pdx_min_site_frontage_area",
     "pdx_ni_building_line",
     "pdx_nw_min_far_cm2",
