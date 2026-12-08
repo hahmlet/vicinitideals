@@ -197,8 +197,11 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     201): notes read under inline "Notes: [1]" / "Reference Key:" headings and
     encoded -- Portland Table 120-3 note [1] (33.120.206), Canby 16.10.070 notes
     (1) and (2) (driveway_spacing.yaml), Washington County 392 one.
+    132 -> 134 on 2026-12-08 (rel18 pack round 3; flats/washco-mixed-use): Washington
+    County 392-7 note (1) (Required Outdoor Area) and 392-8 note (3) (interior
+    yards) flipped from dismissed to encoded once the lane held the fields.
     """
-    assert len(rows) == 132
+    assert len(rows) == 134
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:

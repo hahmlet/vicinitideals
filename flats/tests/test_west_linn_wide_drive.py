@@ -79,9 +79,10 @@ def test_the_loader_wants_the_pair(drive_rule) -> None:
 
 
 def test_the_chapter_42_note_cites_section_files_and_the_wide_drive() -> None:
-    """FOLLOWUPS 222: the Chapter 42 note had gone stale twice -- once as NOT
-    ENCODED, then without the 2026-12-04 wide-drive legs. It now cites the
-    section files, and each cited line holds the words the note leans on."""
+    """FOLLOWUPS 222: the Chapter 42 note had gone stale twice -- once still
+    calling the clear-vision rule left out after it was built, then without the
+    2026-12-04 wide-drive legs. It now cites the section files, and each cited
+    line holds the words the note leans on."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]

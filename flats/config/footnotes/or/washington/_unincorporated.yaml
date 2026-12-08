@@ -93,16 +93,19 @@ notes:
   # and the with-commercial row, which the layer does not take.
   - quote: "or/washington/_unincorporated/392/392-7.txt#L23"
     digest: "c3fed194cf45"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      NMU and CCMU open_space_min_sqft per_dwelling 250 and
+      private_open_space_min_dimension_ft 10, quoting 307-7.txt#L149-L151 via
+      392-7.txt#L22-L24
     reason: >-
       The held range is "allowed when the development provides Required
       Outdoor Area that complies with the requirements of Section 307-7.5":
       250 contiguous square feet on each lot, excluding driveways, no
-      dimension under 10 ft (307-7.txt#L149-L151). A real requirement, NOT
-      ENCODED (the NMU block comment says so). It cannot buy a GREEN: NMU and
-      CCMU owe side and rear yards that are not stated, so every lot there is
-      held. Encode it as open_space_min_sqft 250 with
-      open_space_min_dimension_ft 10 when those yards are encoded
+      dimension under 10 ft (307-7.txt#L149-L151; 307-7.5 is the old number
+      of today's 307-7.2 E). Was dismissed as not encoded until the side and
+      rear yards were; encoded by lane washco-mixed-use (2026-12-08), read
+      as 250 sq ft for each dwelling, as the NMU block comment explains
 
   - quote: "or/washington/_unincorporated/392/392-7.txt#L25"
     digest: "bebdff91d0ae"
@@ -146,15 +149,22 @@ notes:
 
   - quote: "or/washington/_unincorporated/392/392-8.txt#L37"
     digest: "f66647c9993e"
-    state: dismissed
+    state: encoded
+    encoded_as: >-
+      NMU and CCMU setback_side_ft and setback_rear_ft: 0 when
+      abuts_nonresidential_zone (every non-street line); NMU side 10 and rear
+      12 when abuts_residential_zone, 15 when abuts_lower_density_zone too;
+      CCMU 15 when abuts_residential_zone, 25 when abuts_lower_density_zone
+      too; otherwise the 411-6 buffer (NMU 10, CCMU 5)
     reason: >-
       "No minimum interior yard setbacks are required except where abutting a
       residential district", where the yard is the abutting district's, plus
-      Section 411 (L29-L30, L37-L39). Read: the layer holds setback_side_ft and
-      setback_rear_ft as owed in NMU and CCMU, not zero, because zero needs a
-      negation a variant cannot state and the other figure is another zone's;
-      the 411 buffers are worked out in the NMU block comment. Being owed,
-      they hold every lot in both districts
+      Section 411 (L29-L30, L37-L39). Was held as owed and unstated until lane
+      washco-mixed-use (2026-12-08) placed the neighbouring districts
+      (abuts_residential_zone, abuts_lower_density_zone,
+      abuts_nonresidential_zone from 411-5) and worked the yards out of
+      392-8 note (3) and the 411-5 matrix; a line against an unplaced
+      district leaves the fact unstated and the lot held
 
   - quote: "or/washington/_unincorporated/392/392-8.txt#L40"
     digest: "7ff330cc1879"

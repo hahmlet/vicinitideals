@@ -758,6 +758,9 @@ or/clackamas/canby,unfielded,,or/clackamas/canby/cfd.conditions-of-construction.
 or/clackamas/canby,unfielded,,or/clackamas/canby/cfd.conditions-of-construction.txt,260,,1,exceed 6% slopes in any direction for lengths up to 60 feet. (D105.5)
 or/clackamas/canby,unfielded,,or/clackamas/canby/cfd.conditions-of-construction.txt,268,,1,than 60 feet to provide the 10-foot safety buffer.
 or/clackamas/canby,unfielded,,or/clackamas/canby/cfd.conditions-of-construction.txt,272,,1,is less than 30 feet or if provided with an approved fire sprinkler system per 903.3.1.3.
+or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.40.txt,56,16.40.020,1,constructed with a base floor elevation which is at least one foot above the base flood
+or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.40.txt,79,16.40.030,1,"base floor elevations at least one foot above base flood levels, and may impose"
+or/clackamas/canby,unfielded,,or/clackamas/canby/cmc.16.40.txt,107,16.40.050,1,minimum of one foot above the base flood elevation; and
 or/clackamas/canby,unread,max_units,or/clackamas/canby/16.04/16.04.195.txt,4,16.04.195,1,"There shall be no more than six attached townhouse dwelling units in a row, and the combined single-family units shall not exceed 120 feet in length."
 or/clackamas/canby,unread,max_height_ft,or/clackamas/canby/16.04/16.04.512.txt,3,16.04.512,1,"Covered porches must not be enclosed by walls that are more than 42 inches in height, for 50 percent or more of their perimeter."
 or/clackamas/canby,unread,min_lot_sqft,or/clackamas/canby/16.08/16.08.030.txt,4,16.08.030,1,"Where a zone boundary divides a lot into two or more zones, the entire lot shall be considered to be in the zone containing the greater lot area, provided the boundary adjustment is a distance of less"
@@ -10225,7 +10228,6 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,71,306-7,2,(iv) A private perpetual reciprocal maintenance easement is provided that runs the length of the primary dwellings on both adjoining lots for a minimum combined width of 6 feet.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,73,306-7,1,"(e) Twelve-foot rear yard, except as provided in (b) above."
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,84,306-7,1,"(c) Eight-foot street side yard, except as necessary to comply with"
-or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,92,306-7,1,"(e) Twelve-foot rear yard, except as provided in (b) above or as necessary to comply with (f) or (g) below;"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,103,306-7,1,"(i) Seven-foot - two stories, or 10-foot when adjacent to lower density district;"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,104,306-7,1,(iii) Ten-foot - three stories;
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/306/306-7.txt,119,306-7,1,(iv) Fifteen-foot - four stories;
@@ -11529,8 +11531,6 @@ or/washington/_unincorporated,unread,min_lot_width_ft,or/washington/_unincorpora
 or/washington/_unincorporated,unread,min_average_lot_width_ft,or/washington/_unincorporated/307/307-7.txt,145,307-7,1,(i) Average lot width - 23 feet;
 or/washington/_unincorporated,unread,min_lot_width_ft,or/washington/_unincorporated/307/307-7.txt,147,307-7,1,"(iii) Lot width at the street - 23 feet, except as may be allowed through Section 430-46 (flag lot); and"
 or/washington/_unincorporated,unread,min_lot_width_ft,or/washington/_unincorporated/307/307-7.txt,148,307-7,1,(iv) Lot width at the street on a cul-de-sac or hammerhead street terminus - 20 feet.
-or/washington/_unincorporated,unread,open_space_min_pct,or/washington/_unincorporated/307/307-7.txt,150,307-7,1,"A minimum contiguous outdoor area of 250 square feet shall be provided on each lot, excluding driveways, of which no dimension shall be less than"
-or/washington/_unincorporated,unread,open_space_min_pct,or/washington/_unincorporated/307/307-7.txt,151,307-7,1,10 feet. A recorded outdoor area use easement provided on an adjoining lot may also be used to satisfy the requirements of this Section provided that the same required outdoor area is not allocated fo
 or/washington/_unincorporated,unread,open_space_min_pct,or/washington/_unincorporated/307/307-7.txt,153,307-7,1,(1) The required outdoor area may be reduced to 140 square feet when the following standards are met:
 or/washington/_unincorporated,unread,open_space_min_pct,or/washington/_unincorporated/307/307-7.txt,154,307-7,1,(a) The outdoor area shall consist of 140 contiguous square feet of which no dimension shall be less than 10 feet;
 or/washington/_unincorporated,unread,max_units,or/washington/_unincorporated/307/307-7.txt,160,307-7,1,"(a) The dwelling unit has a porch, deck or patio on its front elevation with clear dimensions of at least eight feet wide and five feet deep, which is covered by a roof supported by structurally integ"

@@ -635,7 +635,10 @@ def test_nothing_in_the_screen_is_unquoted(audit_scan) -> None:
     # (10 ft, the Landscape minimum), no longer a placeholder.
     # 25 -> 22 on 2026-12-05 (rel17 coverage pack): Estacada R-2's three yards are read
     # (flats/glad-sight-240, EMC 16.20.040) and port_from_flats.py re-ported the row.
-    assert len(placeholders) == 22
+    # 22 -> 18 on 2026-12-08 (rel18 round 3, lane washco-mixed-use): Washington County
+    # NMU and CCMU's interior side and rear yards are read (CDC 392-8 note (3)) and
+    # port_from_flats.py re-ported the rows -- four placeholders gone.
+    assert len(placeholders) == 18
     assert agree > 460, agree
 
 
@@ -1470,7 +1473,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 5 -> 8 on 2026-12-05 (flats/read-223-220, FOLLOWUPS 223; rel17 coverage pack): Cornelius
     #: CMU and GMU (18.60.050(B), Ord. 2026-06 055(B)) and Fairview TCC (19.65.100(A)(2)) keep
     #: the court behind every street's building line; Sherwood is not in the mirror's pairs.
-    "parking_behind_building_lines": 8,
+    #: 8 -> 9 on 2026-12-08 (rel18 round 3, lane estacada-30): Estacada NCR keeps parking
+    #: behind the Eagle Creek Rd building line (rulings.yaml
+    #: 2026-12-07-estacada-ncr-eagle-creek-parking-strict).
+    "parking_behind_building_lines": 9,
     #: New on 2026-11-30: flats/cards-clack-2 -- Oregon City MUC-2's maximum
     #: corner side yard, 20 ft (OCMC 17.29.060.G.3). FLATS measures the drawn
     #: building's nearest point to the side street; quadfit has no maximum
