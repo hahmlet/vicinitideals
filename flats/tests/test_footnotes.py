@@ -805,3 +805,97 @@ def test_a_wider_jump_out_of_a_finished_sentence_still_ends_the_list():
 
     assert [b.mark for b in census(text, doc="d.txt").bodies][:3] == ["5", "6", "10"]
     assert "7" not in [b.mark for b in census(text, doc="d.txt").bodies]
+
+
+# --- FOLLOWUPS 201 footnote-scope hunt, 2026-12-07 ---------------------------
+
+
+def test_a_notes_heading_may_carry_note_1_on_its_own_line():
+    """Portland Table 120-3 prints "Notes: [1] See 33.120.220.B.2 ...", the
+    heading and the first note on one line. Read as a heading it had no note
+    under it, so the RM side and rear setbacks sat under no note at all."""
+    text = "\n".join(
+        [
+            "- Side and rear     5 ft. [1]     5 ft. [1]     0 ft.",
+            "building setback.",
+            "Notes: [1] See 33.120.220.B.2 for Eastern Pattern Area special rear building setback.",
+        ]
+    )
+
+    seen = census(text, doc="d.txt")
+
+    assert [(b.line, b.mark) for b in seen.bodies] == [(3, "1")]
+    assert seen.bodies[0].text.startswith("See 33.120.220.B.2")
+    assert seen.reconciled
+
+
+def test_washington_county_s_reference_key_is_a_notes_heading():
+    """Washington County heads its notes "Reference Key:"."""
+    text = "\n".join(
+        [
+            "Building Height, Maximum 65 feet (1) 100 feet",
+            "Setbacks from interior side and rear lot lines",
+            "Zero feet (2) Zero feet (2)",
+            "Reference Key:",
+            "(1) Roof structures may exceed the 65-foot limit to 80 feet.",
+            "(2) No minimum interior yard setbacks are required except where abutting a residential district.",
+        ]
+    )
+
+    seen = census(text, doc="d.txt")
+
+    assert [b.mark for b in seen.bodies] == ["1", "2"]
+    assert seen.blocks and seen.blocks[0].head == 4
+
+
+def test_a_notes_heading_followed_by_prose_is_still_not_inline():
+    """The inline shape needs a marker straight after the colon; a heading
+    that runs into a sentence is the prose case and stays refused."""
+    text = "\n".join(["Notes: these standards apply in all zones.", "More prose."])
+
+    assert census(text, doc="d.txt").bodies == ()
+
+
+def test_the_next_lettered_subsection_ends_the_notes():
+    """Canby 16.10.070 prints its notes straight above "g. Driveway spacing
+    shall be ..." with nothing between, and note (2) read on through the next
+    table. A lowercase letter whose predecessor opened no line of the block is
+    the section's next subsection."""
+    text = "\n".join(
+        [
+            "Local: 12/24 (2) 12/36",
+            "Notes: (1) Special conditions may warrant access.",
+            "",
+            "(2) 28' maximum width for 3-car garage.",
+            "",
+            "g. Driveway spacing shall be as shown in the following table.",
+            "Arterial (2) 330' (1)",
+        ]
+    )
+
+    seen = census(text, doc="d.txt")
+
+    assert [b.text for b in seen.bodies] == [
+        "Special conditions may warrant access.",
+        "28' maximum width for 3-car garage.",
+    ]
+
+
+def test_a_note_s_own_lettered_list_is_not_the_next_subsection():
+    """Beaverton's note 3 lists "a." then "b." under itself; the "b." follows
+    an "a." inside the block and stays the note's."""
+    text = "\n".join(
+        [
+            "Footnotes:",
+            "1. First.",
+            "2. Uses may be open between these hours.",
+            "a. Shelters may operate at any time.",
+            "b. See footnote 8 for restrictions.",
+            "3. Third.",
+        ]
+    )
+
+    seen = census(text, doc="d.txt")
+
+    assert [b.mark for b in seen.bodies] == ["1", "2", "3"]
+    assert "b. See footnote 8" in seen.bodies[1].text

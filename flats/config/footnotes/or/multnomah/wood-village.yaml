@@ -342,3 +342,15 @@ notes:
       Lane, the Universal Street standards may be substituted along it. A
       choice between two street cross-sections; it states no lot or building
       standard.
+
+  # Table 350-3's own note, printed inline ("Notes: [1] See Figure 350-1")
+  # and captured from the FOLLOWUPS 201 footnote-scope hunt (2026-12-07).
+  - quote: "or/multnomah/wood-village/350/350.065.txt#L72"
+    digest: "e3e3323de93b"
+    state: dismissed
+    reason: >-
+      "See Figure 350-1", and the figure is the drawing whose letters A to E
+      label the table's own columns (angle, width, curb length, aisle, stall
+      depth; 350.065.txt#L54). It names where each printed figure is
+      measured and adds no number of its own; the body runs on into the
+      figure's caption because the figure is an image

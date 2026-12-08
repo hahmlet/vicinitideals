@@ -96,3 +96,15 @@ notes:
     state: dismissed
     reason: >-
       access spacing for public road approaches (175 ft or mid-block) is a street-network standard applied when a road is approved, not a lot dimension; Sandy's 17.98 driveway and parking numbers are encoded separately and the spacing between approaches is not measured by this screen
+
+  # The C-2 table's footnote, printed inline ("Footnote: [1] ...") and
+  # captured from the FOLLOWUPS 201 footnote-scope hunt (2026-12-07).
+  - quote: "or/clackamas/sandy/17.44/17.44.30.txt#L21"
+    digest: "79aac9134b7e"
+    state: dismissed
+    reason: >-
+      "Unless abutting a more restrictive zoning district, or as required
+      under Section 17.90.120 Design Standards for C-2." It hangs on the C-2
+      setback rows (17.44.30.txt#L9), and no value reads them: C-2 allows
+      multi-family only above a commercial business, so quadplex_allowed is
+      false there and the pod is refused before any yard is asked

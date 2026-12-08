@@ -75,9 +75,31 @@ _TABLE_ID = r"[\w.-]+(?:\s*\([\s\w.-]*\))*"
 #: Gresham puts in front, "Table 4.0130 Notes:". Beaverton heads every
 #: Chapter 20 and 70 notes block "Footnotes:", and the tables above them say
 #: "Superscript Refers to Footnotes"; the word is the same heading.
+#:
+#: Washington County's mixed-use chapter heads its notes "Reference Key:"
+#: and says so above every table: "Numerals enclosed in parentheses, such as
+#: (1), refer to applicable regulations or clarifications as indicated in the
+#: Reference Key." Unread, the four notes under 392-8 -- the interior-yard
+#: rule among them -- governed nothing (FOLLOWUPS 201 footnote-scope hunt,
+#: 2026-12-07).
+_NOTES_WORD = r"(?:(?:foot)?notes?|reference\s+key)"
 NOTES_HEAD = re.compile(
-    rf"^(?:table\s+{_TABLE_ID}\s+)?(?:table\s+)?(?:foot)?notes?\s*[:.]?"
-    rf"(?:\s+(?:table\s+{_TABLE_ID}\s+)?(?:table\s+)?(?:foot)?notes?\s*[:.]?)*$",
+    rf"^(?:table\s+{_TABLE_ID}\s+)?(?:table\s+)?{_NOTES_WORD}\s*[:.]?"
+    rf"(?:\s+(?:table\s+{_TABLE_ID}\s+)?(?:table\s+)?{_NOTES_WORD}\s*[:.]?)*$",
+    re.I,
+)
+
+#: The heading and its first note on one line: "Notes: [1] See 33.120.220.B.2
+#: for Eastern Pattern Area special rear building setback." Portland's Table
+#: 120-3, Canby's driveway tables and Wood Village's Table 350-3 print their
+#: notes this way, and a heading the line does not end on was no heading at
+#: all -- so the [1] on Portland's multi-dwelling side and rear setbacks was
+#: answered by nothing (FOLLOWUPS 201 footnote-scope hunt, 2026-12-07). The
+#: first note must be bracketed or parenthesised: "Notes: NR No Requirement"
+#: is a legend, and a bare numeral after the colon is too often a figure.
+INLINE_HEAD = re.compile(
+    rf"^(?P<head>(?:table\s+{_TABLE_ID}\s+)?{_NOTES_WORD}\s*:\s*)"
+    r"(?P<rest>(?:\[\d{1,2}\]|\(\d{1,2}\))\s*\S.*)$",
     re.I,
 )
 
@@ -302,6 +324,18 @@ ENDS_BLOCK = re.compile(
     r"|\d{1,3}\.\d{2,4}(?:\.\d{1,4})?\s+[A-Z])",
     re.I,
 )
+
+#: The next lettered subsection of the section a notes block sits inside.
+#: Canby 16.10.070 prints its notes straight above "g. Driveway spacing shall
+#: be as shown in the following table." and "h. Curb cuts shall be...", with
+#: no table heading, section number or amendment line between, so note (2) read
+#: on through the whole next table and note (3) through subsections h to k. A
+#: lowercase letter only ends the block where it cannot be a note's own
+#: sub-list: no line of the block so far opens with the letter before it, so
+#: Beaverton's "b." under a note's "a." stays the note's. i, v and x are left
+#: alone because they are roman sub-items ("i.", "ii.") far more often.
+#: FOLLOWUPS 201 footnote-scope hunt, 2026-12-07.
+NEXT_SUBSECTION = re.compile(r"^(?P<n>(?![ivx])[b-z])\.\s+[A-Z][a-z]")
 
 #: The marker kinds that carry no weight of their own. A lone permission code
 #: and a bare capital letter are both shapes prose can wear by accident, so
@@ -1005,6 +1039,27 @@ def _blocks(lines: Sequence[str]) -> list[Block]:
     while i < len(lines):
         stripped = lines[i].strip()
         headed = bool(stripped) and NOTES_HEAD.match(stripped) is not None
+        inline = None if headed else INLINE_HEAD.match(stripped)
+        if inline is not None:
+            # Read the first note where it is printed: the heading is blanked
+            # to spaces, so the note keeps its column and its line number.
+            raw = lines[i]
+            cut = raw.index(stripped) + inline.start("rest")
+            view = list(lines)
+            view[i] = " " * cut + raw[cut:]
+            bodies, end = _bodies(view, i)
+            if bodies:
+                found.append(
+                    Block(
+                        head=i + 1,
+                        end=end,
+                        region=(previous_end, i),
+                        bodies=tuple(bodies),
+                    )
+                )
+                previous_end = end
+                i = max(end, i + 1)
+                continue
         bracketed = (
             BRACKET_NOTE.match(stripped) is not None
             or GLUED_BRACKET_NOTE.match(stripped) is not None
@@ -1599,6 +1654,15 @@ def _bodies(lines: Sequence[str], start: int) -> tuple[list[Body], int]:
             i += 1
             continue
         if ENDS_BLOCK.match(stripped) or (bodies and NOTES_HEAD.match(stripped)):
+            break
+        if (
+            bodies
+            and (sub := NEXT_SUBSECTION.match(stripped)) is not None
+            and not any(
+                raw.lstrip().startswith(f"{chr(ord(sub.group('n')) - 1)}.")
+                for raw in lines[start:i]
+            )
+        ):
             break
         opening = (
             STACKED_NOTE.match(stripped)

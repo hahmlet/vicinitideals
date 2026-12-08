@@ -1630,7 +1630,7 @@ notes:
 
   # --- 4.1200, Civic Neighborhood ---
   - quote: "or/multnomah/gresham/4/4.1252.txt#L1663"
-    digest: "8ebc619be08d"
+    digest: "2e6170b5c83e"
     state: dismissed
     reason: >-
       the only footnote the census finds in Section 4.1200, and it is a
@@ -1638,6 +1638,9 @@ notes:
       standard; Table 4.1220(A) reads NP for a quadplex in all three Civic
       Neighborhood columns, so no design standard of that chapter is
       reached
+      -- the digest moved when the census learned where a notes block ends at the
+      next lettered subsection (FOLLOWUPS 201 footnote-scope hunt, 2026-12-07);
+      the same note, now ending four lines sooner
 
   # --- 4.1300, Gresham Butte ------------------------------------------
   - quote: "or/multnomah/gresham/4/4.1311.txt#L10"

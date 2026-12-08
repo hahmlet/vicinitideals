@@ -1589,7 +1589,7 @@ notes:
   # Two notes. The first sits under Table 480-1, the table the scenic corridor
   # setback is read from; the second under Table 480-2, tree replacement.
   - quote: "or/multnomah/portland/33.480/33.480.040.txt#L61"
-    digest: "f8c311e8beed"
+    digest: "027273d766f6"
     state: encoded
     encoded_as: >-
       setback_scenic_corridor_ft 20
@@ -1611,6 +1611,9 @@ notes:
       corridor, which nothing measures and which is one of the reasons the
       pdx_scenic flag keeps the lot in review; d, blank facades, exempts
       residential structures in its own words
+      -- the digest moved when the census learned where a notes block ends at the
+      next lettered subsection (FOLLOWUPS 201 footnote-scope hunt, 2026-12-07);
+      the body no longer runs on into b. Side building setbacks
 
   - quote: "or/multnomah/portland/33.480/33.480.040.txt#L148"
     digest: "08c1fc88f5e2"
@@ -1802,12 +1805,15 @@ notes:
       note [4] under Table 475-8, plant sizes for hazardous-substance remediation
       (33.475.500). Not a house; planting is out of the screen
   - quote: "or/multnomah/portland/33.475.txt#L1893"
-    digest: "c379b4f6206f"
+    digest: "b20131aefcc2"
     state: dismissed
     reason: >-
       note [5] under Table 475-8, mitigation planting and Table 475-9 tree
       replacement for remediation (33.475.500). Not a house; trees are entered per
       lot (ruling 2026-11-01-trees-ignored-entered-per-lot)
+      -- the digest moved when the census learned where a notes block ends at the
+      next lettered subsection (FOLLOWUPS 201 footnote-scope hunt, 2026-12-07);
+      the body no longer runs on into c. Tree replacement
   - quote: "or/multnomah/portland/33.508/33.508.220.txt#L130"
     digest: "cf73fbd0e013"
     state: dismissed
@@ -1836,3 +1842,22 @@ notes:
       note [4] under Table 508-1: Quick Vehicle Service is not divisible. A
       non-residential allocation; the district is EG2 and IG2 land, RED on the
       base zone
+
+  # --- 33.120 Table 120-3, multi-dwelling development standards ----------
+  #
+  # Printed inline ("Notes: [1] See ...") and invisible to the census until
+  # the FOLLOWUPS 201 footnote-scope hunt (2026-12-07) taught it that shape.
+  # The marker sits on the side-and-rear setback cells of RM1 to RM4 only
+  # (33.120.206.txt#L52-L53); RX and RMP carry none.
+  - quote: "or/multnomah/portland/33.120/33.120.206.txt#L72"
+    digest: "4feab0c90b46"
+    state: encoded
+    encoded_as: >-
+      RM1, RM2, RM3 and RM4 setback_rear_ft variants when
+      pdx_eastern_pattern_area (25 percent of lot depth past 100 ft deep, 5 ft
+      on a corner lot), quoting 33.120.220.B.2 (33.120.220.txt#L25-L31)
+    reason: >-
+      "See 33.120.220.B.2 for Eastern Pattern Area special rear building
+      setback." A pointer, and its target was read when the zones were
+      encoded: the four zones the marker sits on are the four that carry the
+      Eastern Pattern rear variant.
