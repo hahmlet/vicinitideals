@@ -448,6 +448,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [VEHICLE_FAR_FROM_DOORS]
+  PARKING-COURT-IN-DRIVE-THROAT:
+    description: "The drawn parking court opens stalls off the driveway within the stretch from the street the code keeps clear of parking (Wilsonville PWS 201.2.23(m): 50 ft), or no drawing showed where the stalls stand"
+    kind: categorical
+    risk: likely
+    severity: 5
+    absorbs: parking
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Draw the plan with the court at the drive's end, beyond the clear stretch; Steph 2026-12-08: no parking slots for the length of a driveway up to 50 ft, slots right away once the driveway ends"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [COURT_IN_DRIVE_THROAT]
   PARKING-ALLEY-COURT-OFF-STRETCH:
     description: "The court backs out into a rear alley that runs only part of the rear line, and the drawn court stands off the stretch the alley covers"
     kind: categorical

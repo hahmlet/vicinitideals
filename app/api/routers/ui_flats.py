@@ -3029,6 +3029,7 @@ _REASON_WORDS = {
     "VEHICLE_FAR_FROM_DOORS": "the city wants the driveway or parking brought within a set distance of the front doors (Canby: 50 ft), and as drawn some of the doors may be further than that",
     "CLOSER_LOOK_ALLEY_DRIVEWAY": "closer look: the lot is on an alley the parking may use, and the city keeps a driveway on an alley a set distance from the street corner (Canby: 50 ft), which no map shows",
     "CLOSER_LOOK_PLAN_DENSITY": "closer look: as four townhouses, the homes may sit in an existing planned development whose approved density caps how many townhouses the lot may hold (Wilsonville), and no map shows those plans",
+    "COURT_IN_DRIVE_THROAT": "the parking spaces as drawn open off the driveway within the first stretch from the street that the city wants kept clear of parking (Wilsonville: the first 50 feet of the driveway); a layout with the parking court at the driveway's end may still work",
     "ALLEY_COURT_OFF_STRETCH": "the cars would back out into an alley that runs along only part of the rear line, but the parking court as drawn does not stand behind that part",
     "SIGHT_CORNER_CURB": "the building clears the corner's clear-vision triangle only if the street's curb stands back from the lot line; check where the curb is",
     "SIGHT_CORNER_UNSETTLED": "the building stands where the city's corner clear-vision triangle might reach, and the city's rule for it is not yet read, so it was taken at its largest",

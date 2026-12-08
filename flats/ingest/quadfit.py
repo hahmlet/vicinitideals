@@ -4244,6 +4244,78 @@ def court_off_stretch(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     return not court_on_stretch(Polygon(ring), Polygon(court), stretch)
 
 
+#: The field holding a code's stall-free drive throat, in feet from the
+#: street line (Wilsonville PWS 201.2.23(m)1; Steph 2026-12-08).
+DRIVE_CLEAR = "parking_drive_clear_ft"
+#: How far along the drive the court may meet it and still stand at the
+#: drive's END rather than beside it: the court is read against the lane
+#: grown 1 ft, so an end-on court meets about 1 ft of it; past this it runs
+#: alongside the drive, and its stalls open off the drive itself.
+DRIVE_FLANK_FT = 3.0
+#: A court this near a street line with no lane drawn meets the street
+#: itself: a drive of no length, its stalls at the right-of-way line.
+DRIVE_TOUCH_FT = 1.5
+
+
+def court_in_drive_throat(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
+    """Whether ``drawing`` (``s``'s own where omitted) opens a stall off the
+    drive within ``parking_drive_clear_ft`` of the street the drive leaves
+    by (Wilsonville PWS 201.2.23(m): a clear drive aisle "containing no
+    parking spaces" within 50 ft of the back of sidewalk or right-of-way
+    boundary, pws.201.2.23.txt#L87-L91).
+
+    Read as Steph ruled 2026-12-08 (rulings.yaml
+    ``2026-12-08-wilsonville-drive-throat-no-stalls``): "for the length of
+    a driveway, up to 50 feet, no parking slots; once the driveway ends, you
+    can have parking slots right away". So a court standing at the drawn
+    lane's far end is clear however near the street; one that runs
+    alongside the lane (more than :data:`DRIVE_FLANK_FT` of the lane's
+    length, measured away from the street) within the band is held, and so
+    is a court that meets a street line (:data:`DRIVE_TOUCH_FT`) with no
+    lane drawn: a drive of no length. The band is measured from the street
+    lot line the lane lies nearest, moved in by any dedication held on that
+    line (the right-of-way boundary after it). False where the field is not
+    held. A plan that needs the reading and shows no fitting drawing with a
+    court is held: nothing showed where the stalls stand."""
+    from shapely.geometry import LineString, Point, Polygon
+
+    clear = s.rules.get(DRIVE_CLEAR)
+    if not isinstance(clear, (int, float)) or clear <= 0:
+        return False
+    drawing = s.drawing if drawing is None else drawing
+    if not drawing or not drawing.get("fits"):
+        return True
+    court_ring, lane_ring = drawing.get("court"), drawing.get("lane")
+    if not (court_ring and len(court_ring) >= 4):
+        return True
+    court = Polygon(court_ring)
+    edges = s.lot.edges.edges if s.lot.edges is not None else ()
+    street = [
+        (e, LineString([(e.x1, e.y1), (e.x2, e.y2)]))
+        for e in edges
+        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+    ]
+    street += [
+        (None, LineString([(a[0], a[1]), (a[2], a[3])]))
+        for a in _street_lines(s.lot)
+        if not any((e.x1, e.y1, e.x2, e.y2) == tuple(a) for e, _ in street)
+    ]
+    if not street:
+        return False
+    if not (lane_ring and len(lane_ring) >= 4):
+        return any(court.distance(line) < DRIVE_TOUCH_FT for _, line in street)
+    lane = Polygon(lane_ring)
+    edge, line = min(street, key=lambda pair: lane.distance(pair[1]))
+    band = float(clear) + (float(edge.dedication_ft) if edge is not None else 0.0)
+    contact = court.buffer(1.0).intersection(lane).intersection(line.buffer(band))
+    if contact.is_empty:
+        return False
+    hull = contact.convex_hull
+    coords = list(getattr(getattr(hull, "exterior", None), "coords", None) or hull.coords)
+    near = [Point(c).distance(line) for c in coords]
+    return max(near) - min(near) > DRIVE_FLANK_FT
+
+
 def transit_from_row(row: Mapping[str, Any]) -> tuple[tuple[str, float], ...]:
     """The lot's distances to transit, where the row carries them.
 
@@ -5694,6 +5766,32 @@ def alley_court_checked(
     if held == s.facts.alley_court_off_stretch:
         return s
     facts = dataclasses.replace(s.facts, alley_court_off_stretch=held)
+    result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
+    shadow = _if_signed(
+        s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
+    )
+    return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+
+
+def drive_throat_checked(
+    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Screened:
+    """``s`` answered on whether the court it finally drew opens a stall
+    off the drive within the code's stall-free throat
+    (:func:`court_in_drive_throat`; Wilsonville PWS 201.2.23(m), Steph
+    2026-12-08). Held out of GREEN (``court_in_drive_throat``,
+    COURT_IN_DRIVE_THROAT), and a hold set earlier lifts where the court
+    shown is clear. The fit is not undone -- the court at the drive's end,
+    or the plan at another angle, may yet stand -- so the hold is a closer
+    look, not a red. A plan RED both ways is not read."""
+    if s.facts is None:
+        return s
+    if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
+        return s
+    held = court_in_drive_throat(s)
+    if held == s.facts.court_in_drive_throat:
+        return s
+    facts = dataclasses.replace(s.facts, court_in_drive_throat=held)
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
     shadow = _if_signed(
         s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
@@ -10154,6 +10252,7 @@ def _screen_lot_once(
         won = rear_court_checked(won, policy=policy, relief=relief)
         won = court_yard_checked(won, policy=policy, relief=relief)
         won = alley_court_checked(won, policy=policy, relief=relief)
+        won = drive_throat_checked(won, policy=policy, relief=relief)
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)

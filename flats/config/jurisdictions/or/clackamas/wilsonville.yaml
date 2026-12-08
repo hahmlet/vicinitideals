@@ -2178,6 +2178,29 @@ defaults:
     retrieved: '2026-12-05'
     quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L84-L85"
     via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
+  # DRIVE THROAT (Steph 2026-12-08, rulings.yaml
+  # 2026-12-08-wilsonville-drive-throat-no-stalls). PWS 201.2.23(m): "A
+  # clear drive aisle, containing no parking spaces or intersecting drive
+  # aisles, shall be provided at all parking lot access driveways ... 1.
+  # Within 50 feet of the back of sidewalk or right-of-way boundary,
+  # whichever is greater, for access driveways with less than 100 Average
+  # Daily Trips (ADT)" (pws.201.2.23.txt#L87-L91); four homes make well
+  # under 100 trips a day, so (2)'s 100 ft is not reached. Steph: "for the
+  # length of a driveway, up to 50 feet, no parking slots; once the driveway
+  # ends, you can have parking slots right away." Measured on the drawn
+  # plan (flats.ingest.quadfit.court_in_drive_throat): a court alongside
+  # the drawn lane within 50 ft of the street line, or one meeting the
+  # street with no lane, is held out of GREEN (COURT_IN_DRIVE_THROAT). The
+  # City Engineer's cut to 20 ft (L98) is discretion and not taken. The band
+  # runs from the lot line (moved in by any held dedication); a sidewalk in
+  # an easement on the lot is not mapped.
+  parking_drive_clear_ft:
+    value: 50
+    cite: Wilsonville PWS 201.2.23(m)1, a clear drive aisle containing no parking spaces within 50 feet of the back of sidewalk or right-of-way boundary, whichever is greater, for access driveways with less than 100 ADT; read per Steph 2026-12-08 (no stall along the driveway for its first 50 ft; a court at its end is clear)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L87-L91"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
   driveway_min_width_one_way_ft:
     value: 12
     cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 12 feet for one-way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)

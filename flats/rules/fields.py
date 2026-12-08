@@ -1879,6 +1879,19 @@ _F: tuple[FieldDef, ...] = (
         choices=("every", "EAGLE CREEK RD"),
     ),
     FieldDef(
+        "parking_drive_clear_ft",
+        "length_ft",
+        "How far from the street line the drive to the parking court must "
+        "run with no parking space opening off it: Wilsonville PWS "
+        "201.2.23(m)1, a clear drive aisle \"containing no parking spaces\" "
+        "within 50 feet of the back of sidewalk or right-of-way boundary "
+        "for an access driveway under 100 trips a day. Read as Steph ruled "
+        "2026-12-08: no stall along the driveway for its first 50 ft; a "
+        "court at the driveway's end is clear however near the street "
+        "(flats.ingest.quadfit.court_in_drive_throat). Absent: no such rule.",
+        False,
+    ),
+    FieldDef(
         "parking_front_share_allowed",
         "bool",
         "True where the code PERMITS a parking court between the building "
@@ -3176,6 +3189,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_front_prohibited",
         "parking_behind_building_lines",
         "parking_behind_building_lines_street",
+        "parking_drive_clear_ft",
         "parking_front_share_allowed",
         "parking_alley_access_required",
         "parking_alley_backout_ft",
