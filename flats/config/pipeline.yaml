@@ -1545,7 +1545,7 @@ datasets:
     provides: overlay
     geometry: polyline
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
-    fields: [gnis_name, ftype, fcode]
+    fields: [gnis_name, ftype, fcode, permanent_identifier]
     where: "ftype IN (460, 558, 334)"
     bbox_4326: [-122.685, 45.335, -122.365, 45.565]
     serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale, or/multnomah/fairview, or/multnomah/wood-village]
@@ -1558,7 +1558,55 @@ datasets:
       box already holds every Wood Village lot (-122.434..-122.408,
       45.524..45.549 on s1_lots), so it is unchanged. The river-area layer is
       not served there: it holds no river area within the box's Wood Village
-      corner (queried 2026-12-07).
+      corner (queried 2026-12-07). permanent_identifier added 2026-12-07
+      (lakes-drainage): Milwaukie and Troutdale leave out the lines
+      overlay_title3_offmap_nhd_small names (overlays.yaml
+      title3_offmap_nhd_drained).
+
+  # Milwaukie 19.201, Troutdale 1.040 and Wood Village 430.130 protect an
+  # intermittent stream only downstream of the point where 50 acres drain to
+  # it (lakes-drainage, 2026-12-07). NHD's lines carry no drainage area;
+  # NHDPlus HR's network flowlines carry it at each line's downstream end
+  # (totdasqkm, sq km; 50 acres = 0.2023), so no point on a line named here
+  # drains 50 acres. Read only as permanent identifiers to leave out of
+  # overlay_title3_offmap_nhd in those three cities (overlays.yaml
+  # drop_matching). Counted 2026-12-07: 1,405 of the box's 4,361 lines.
+  overlay_title3_offmap_nhd_small:
+    kind: arcgis
+    label: USGS NHDPlus HR intermittent and ephemeral streams draining under 50 acres (Milwaukie, Troutdale, Wood Village)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer/3
+    fields: [permanent_identifier, fcode, totdasqkm]
+    where: "ftype = 460 AND fcode IN (46003, 46007) AND totdasqkm < 0.2023"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/milwaukie, or/multnomah/troutdale, or/multnomah/wood-village]
+    notes: >-
+      lakes-drainage. Intermittent (46003) and ephemeral (46007) StreamRiver
+      lines only; perennial (46006), unclassified (46000), artificial paths
+      and connectors are never named, so they stay flagged. A line NHD holds
+      and NHDPlus does not (47 in the box, mostly on the Sandy delta) stays
+      flagged too.
+
+  # Natural lakes, primary protected water features in the same codes
+  # (lakes-drainage, 2026-12-07): Gladstone 17.27 (17.27.wq.txt#L79), Happy
+  # Valley 16.34.020.A, Milwaukie 19.201, Troutdale 1.040, Wood Village 430.130 note
+  # 1; Fairview 19.106.060 protects Fairview Lake by name. LakePond only:
+  # reservoirs (436) are constructed, which "natural" does not reach (as
+  # overlay_clackamas_wqra_nhd_lake). Counted 2026-12-07: 394 polygons.
+  overlay_title3_offmap_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes and ponds (Gladstone, Happy Valley, Milwaukie, Troutdale, Wood Village, Fairview)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 390"
+    bbox_4326: [-122.685, 45.335, -122.365, 45.565]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/multnomah/troutdale, or/multnomah/wood-village, or/multnomah/fairview]
+    notes: >-
+      lakes-drainage. West Linn is not served: its water resource is "any
+      stream or wetland identified on the West Linn WRA map" (CDC 02), no
+      lake.
 
   overlay_title3_offmap_nhd_area:
     kind: arcgis
@@ -1610,6 +1658,26 @@ datasets:
     notes: >-
       cws-buffers. The Tualatin River and any other river too wide for a line,
       so the 200 ft is measured from the bank at map scale.
+
+  # CWS 1.03.65 a.3 makes natural lakes, ponds and in-stream impoundments
+  # Sensitive Areas (lakes-drainage, 2026-12-07). DSL's NWI as served holds
+  # pond types but not lakes (overlay_dsl_nwi_wetlands). LakePond and Reservoir both:
+  # 1.03.65 b.3 leaves out only an off-stream reservoir, and NHD does not
+  # say which reservoirs sit on a stream. The box is the CWS one widened to
+  # Tualatin's lots (-122.816..-122.723, 45.333..45.403), padded about
+  # 400 m. Counted 2026-12-07: 633 lakes and ponds, 47 reservoirs.
+  overlay_cws_offmap_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes, ponds and reservoirs (Clean Water Services cities)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE IN (390, 436)"
+    bbox_4326: [-123.077, 45.327, -122.717, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/_unincorporated, or/clackamas/tualatin]
+    notes: >-
+      lakes-drainage. Buffered 200 ft (overlays.yaml cws_offmap_nhd_lake),
+      3.02.2(a)'s reach and Table 3-1's widest.
 
   overlay_hillsboro_snro:
     kind: arcgis

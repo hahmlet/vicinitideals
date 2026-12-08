@@ -602,6 +602,53 @@ PERMITS: tuple[Permit, ...] = (
             ("title3_offmap_lwi", "a wetland on the state's local wetland inventory"),
         )
     ),
+    # Milwaukie and Troutdale protect an intermittent stream only where 50
+    # acres or more drain to it (lakes-drainage, 2026-12-07): the federal
+    # stream map less the intermittent and ephemeral lines draining under 50
+    # acres on NHDPlus HR.
+    Permit(
+        "title3_offmap_nhd_drained",
+        "within 200 ft of a stream on the federal stream map that runs year-round, is "
+        "unclassified, or drains 50 acres or more (the city's water quality area reaches up to "
+        "200 ft from such a stream on steep ground, and its own map does not show every one: a "
+        "boundary verification decides it)",
+        "Milwaukie 19.402.15 ('the NR Map is a general indicator'), Table 19.402.15, 19.201 "
+        "(protected streams: those carrying year-round flow, or downstream of the point where 50 "
+        "acres drain to them); Troutdale 4.311 ('Title 3 and Title 13 maps are used as reference "
+        "only'), 4.316, 1.040 (the same definitions): a corridor of 15 to 200 ft by the stream's "
+        "class and the slope beside it, the slope not measured here",
+    ),
+    # Natural lakes are primary protected water features in the same codes
+    # (lakes-drainage, 2026-12-07); none of them held a lake layer.
+    Permit(
+        "title3_offmap_nhd_lake",
+        "within 200 ft of a lake on the federal map (the city protects natural lakes, its water "
+        "quality area reaches up to 200 ft from one on steep ground, and its own map does not "
+        "show every one: a boundary verification decides it)",
+        "Gladstone 17.27 (natural lakes are primary protected water features; 'the map is "
+        "reference only'), Table 1; Happy Valley 16.34.020.A (the zone applies 'within 200 feet "
+        "of a Protected Water Feature', natural lakes included); Milwaukie 19.201 and 19.402.15 "
+        "('the NR Map is a general indicator'); Troutdale 1.040 and 4.311 ('used as reference "
+        "only'), 4.316: a corridor of 50 to 200 ft by the slope beside the lake, not measured "
+        "here",
+    ),
+    Permit(
+        "wood_village_wqr_nhd_lake",
+        "within 300 ft of a lake on the federal map (Wood Village protects natural lakes, its "
+        "corridor reaches up to 200 ft on steep ground and its rules 100 ft beyond that, and its "
+        "own map is only a general indicator)",
+        "WVDC 430.130 Table 1 note 1 (natural lakes are primary protected water features; up to "
+        "200 ft), 430.140.D(1) ('The WQ Map is a general indicator'), 430.140.A (the section "
+        "reaches 100 ft beyond the corridor)",
+    ),
+    Permit(
+        "fairview_lake_nhd",
+        "within 50 ft of Fairview Lake on the federal map (Fairview's lake buffer, which its "
+        "natural resource map shows only as a general indicator)",
+        "FMC 19.106.060 (a protected riparian buffer of 50 ft from the top of Fairview Lake's "
+        "bank; alteration in it needs a permit) and 19.106.080.A (the map 'is a general "
+        "indicator of protected resources')",
+    ),
     Permit(
         "fairview_nrl_nhd",
         "within 80 ft of a stream on the federal stream map (Fairview's natural resource map "
@@ -633,6 +680,7 @@ PERMITS: tuple[Permit, ...] = (
             ("cws_offmap_nhd_area", "a river's area on the federal stream map"),
             ("cws_offmap_nwi", "a wetland on the National Wetlands Inventory"),
             ("cws_offmap_lwi", "a wetland on the state's local wetland inventory"),
+            ("cws_offmap_nhd_lake", "a lake, pond or reservoir on the federal map"),
         )
     ),
     # The federal stream map (USGS NHD, 1:24,000) where a city has no stream

@@ -233,6 +233,44 @@ def test_keep_where_and_within_read_only_the_named_part(tmp_path, monkeypatch):
     assert s5o_overlays._load_layer_geoms("overlay_line", within="overlay_absent") is None
 
 
+def test_drop_matching_leaves_out_the_named_lines_and_only_them(tmp_path, monkeypatch):
+    """Milwaukie and Troutdale protect an intermittent stream only where 50
+    acres drain to it (lakes-drainage, 2026-12-07): the small lines NHDPlus
+    names are taken out of the NHD layer by permanent identifier. A line the
+    drop layer does not name stays, and an absent drop layer drops nothing."""
+    import s5o_overlays
+
+    monkeypatch.setattr(s5o_overlays, "RAW_DIR", tmp_path)
+    line = {"type": "LineString", "coordinates": [[0, 5], [100, 5]]}
+    _write_layer(tmp_path / "overlay_nhd.geojson", [
+        ({"permanent_identifier": "a"}, line),
+        ({"permanent_identifier": "b"}, line),
+        ({"permanent_identifier": None}, line),
+        ({}, line),
+    ])
+    _write_layer(tmp_path / "overlay_small.geojson", [
+        ({"permanent_identifier": "b"}, line),
+        ({"permanent_identifier": "z"}, line),  # not on the NHD layer
+        ({"permanent_identifier": None}, line),  # names nothing
+    ])
+    kept = s5o_overlays._load_layer_geoms(
+        "overlay_nhd", drop_matching=("overlay_small", "permanent_identifier"))
+    assert len(kept) == 3  # a, and the two lines with no identifier
+    gone = s5o_overlays._load_layer_geoms(
+        "overlay_nhd", drop_matching=("overlay_absent", "permanent_identifier"))
+    assert len(gone) == 4
+
+
+def test_drop_matching_is_parsed_and_read_once_per_reading():
+    from common import OverlaySpec
+
+    spec = OverlaySpec(key="k", name="n", action="flag", source="nhd",
+                       drop_matching={"layer": "small", "field": "permanent_identifier"})
+    assert spec.layer == "nhd"
+    assert (spec.drop_matching.layer, spec.drop_matching.field) == ("small", "permanent_identifier")
+    assert OverlaySpec(key="k", name="n", action="flag").drop_matching is None
+
+
 def test_within_several_layers_inset_keeps_only_the_resource_area(tmp_path, monkeypatch):
     """Portland 33.430.050: the transition area is the first 25 ft in from the
     combined outer edge of abutting p and c zones; the rest is resource area.

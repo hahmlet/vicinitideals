@@ -1465,6 +1465,13 @@ class OverlayCoverage(BaseModel):
     note: str = ""
 
 
+class DropMatching(BaseModel):
+    """A second raw layer naming the features an overlay leaves out."""
+
+    layer: str  # raw layer key, without the overlay_ prefix
+    field: str  # the property both layers carry
+
+
 class OverlaySpec(BaseModel):
     key: str  # matches data/quadfit/raw/overlay_<key>.geojson
     name: str
@@ -1504,6 +1511,14 @@ class OverlaySpec(BaseModel):
     # for a stream corridor must not take them. Title 13 likewise publishes
     # "NO HCA" polygons beside HIGH, MODERATE and LOW.
     keep_where: dict[str, list[str | int | float]] = Field(default_factory=dict)
+    # Drop a feature whose `field` value is held by any feature of a second
+    # raw layer. Milwaukie, Troutdale and Wood Village protect an intermittent
+    # stream only where 50 acres or more drain to it (lakes-drainage,
+    # 2026-12-07); the federal stream map's lines carry no drainage area, so
+    # the small ones are fetched from NHDPlus HR, which does, and taken out by
+    # their shared permanent identifier. A line the second layer does not
+    # name stays, so a missing or stale second layer only ever flags more.
+    drop_matching: DropMatching | None = None
     # Keep only the part of each feature inside a second raw layer. West Linn
     # draws its streams and, separately, which of them are riparian corridors;
     # Table 32-2 gives a corridor stream 100 ft and any other stream 65, so the
