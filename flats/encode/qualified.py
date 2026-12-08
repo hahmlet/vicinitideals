@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 from flats.encode.dispositions import DispositionError, Note, notes
-from flats.encode.footnotes import Census, survey
+from flats.encode.footnotes import Census, census, survey
 from flats.provenance import sections
 from flats.provenance.store import ProvenanceError, ProvenanceStore, parse_quote
 from flats.rules.caps import LEDGER as CAPS
@@ -157,6 +157,48 @@ def _governing(
     )
 
 
+_WHOLE: dict[tuple[Path, str, str], Census] = {}
+
+
+def _reach(
+    doc: str, lines: Sequence[int], per_doc: dict[str, list[Note]], store: ProvenanceStore
+) -> list[Note]:
+    """The notes a section's lines were under when the chapter was one document.
+
+    Only for a chapter its jurisdiction lists in ``note_reach``
+    (:class:`flats.provenance.sections.Rule`). The lines are walked back to the
+    proof copy, the proof copy is read as it was before it was cut, and each
+    block whose region holds one of them gives its notes, which are then found
+    again in whichever section file now holds their words.
+    """
+    part = store.part_of(doc)
+    if part is None:
+        return []
+    rule = sections.rules().get(part.layer)
+    stem = part.proof.rsplit("/", 1)[-1].removesuffix(".txt")
+    if rule is None or stem not in rule.note_reach:
+        return []
+    proof, ranges = sections.in_proof(store, doc, [(n, n) for n in lines])
+    wanted = {n for low, high in ranges for n in range(low, high + 1)}
+    key = (store.root, proof, store.load(proof).sha256)
+    if key not in _WHOLE:
+        _WHOLE[key] = census(store.load(proof).text, layer=part.layer, doc=proof)
+    taken: set[int] = set()
+    for block in _WHOLE[key].blocks:
+        low, high = block.region
+        if any(low <= n - 1 < high for n in wanted):
+            taken |= {body.line for body in block.bodies}
+    where = sections.addresses(store, proof)
+    out: list[Note] = []
+    for line in sorted(taken):
+        at = where.get(line)
+        if at is None:
+            continue
+        path, local = at
+        out.extend(n for n in per_doc.get(path, []) if n.line in local and n not in out)
+    return out
+
+
 def over(
     doc: str,
     lines: Sequence[int],
@@ -176,7 +218,10 @@ def over(
     """
     census = censuses.get(doc)
     if census is not None:
-        return _governing(census, lines, per_doc)
+        found = _governing(census, lines, per_doc)
+        store = store or ProvenanceStore()
+        more = [n for n in _reach(doc, lines, per_doc, store) if n not in found]
+        return (*found, *more)
     store = store or ProvenanceStore()
     out: list[Note] = []
     for path, local in sections.in_sections(store, doc, lines).items():

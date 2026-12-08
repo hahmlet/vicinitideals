@@ -245,40 +245,30 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT 065 (A)'s 50 percent share on the four
-      major streets as GMU building_frontage_min_pct 50 with a 0 floor (streets not traced). Still
-      open: the zero maximum front setback (conflicts with the 5 ft residential minimum), the 10 ft
-      screening buffer against outdoor storage, utility yards and industrial zoning (L301-L303: no
-      field names a neighbour's use, and abuts_nonresidential_zone would also catch commercial
-      land) and the 30 ft trail buffer. GMU is never GREEN (inside_mapped_use_area).
-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L74, L178-L182 (not the pod): conditional
-      and affordable height/density bonuses. L125, L146-L148, L198, L247, L272, L276, L350, L352
-      (not the pod): redevelopment, map legend, exceptions, commercial windows and seating, 20+
-      unit open space. L452, L497-L517, L579 (not the pod): struck old 18.75.065. L184 (held): GMU
-      min_landscaped_pct 10. L303 (missed): 10-ft screening buffer against outdoor storage,
-      utility yards and industrial zoning, GMU. New word-number lines L192,304,308,519,570,589,604
-      as triaged in missed_reading_2026_11_30.
-    fingerprint: 50722b6e797e050d
+      Ordinance 2026-06's GMU text still has unheld conditions that reach the townhouse path. One
+      is the screening buffer: "Screen shall consist of a 10-foot landscaped buffer" against
+      outdoor storage, utility yards and "abutting properties zoned for industrial use"
+      (or/washington/cornelius/ord.2026-06.18.75.txt#L300-L303). No field names a neighbour's use.
+      The zero maximum front setback is also unheld (cornelius.yaml L2426-L2429). The rest is
+      bonuses, struck text, commercial design or 20+ unit open space. GMU stays off GREEN behind
+      inside_mapped_use_area (cornelius.yaml L2256-L2257), so there is no false GREEN today, but
+      the conditions apply and remain owed. [Re-read 2026-12-08: the card's words had changed
+      since the ruling (condition/applies).]
+    fingerprint: 01fc72830d51a74a
   "18.60.060.txt#18.60.060":
-    queue: missed
-    outcome: encode
+    queue: nofield
+    outcome: design
     note: >-
-      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT (A)'s full-width frontage as CMU
-      building_frontage_min_pct 100 with a 0 floor (Adair and Baseline not traced; held out of
-      GREEN, never failed). Still open: the zero maximum front setback, which waits for CMU's
-      dimensions (card 18.60.050).
-
-      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1-L215). L5, (A): on Adair and
-      Baseline, buildings fill the full width of the frontage with a 0 ft maximum front setback
-      (exceptions L9-L21: one driveway, a 12 ft accessway, 40 percent set back up to 20 ft, a 20
-      ft chamfer). It binds and is not held. Not a false GREEN today: CMU opens only through a
-      conditional_use variant with no dimensional standards, so its lots read UNKNOWN. Encode it
-      with CMU's dimensions (missed_reading_2026_11_30 triage). Not binding: L62/L70 weather
-      protection, L110 enhanced-setback planting, L122-L144 window and facade design, L173 outdoor
-      seating, L205 screening walls: design standards (rulings.yaml
-      2026-10-14-unchecked-design-details).
-    fingerprint: 784752dc247b93df
+      The card now holds only design lines from CMC 18.60.060. Weather protection "along at least
+      50 percent of the building frontage" (or/washington/cornelius/18.60/18.60.060.txt#L70).
+      Enhanced-setback shrubs "less than five feet" (#L110). Outdoor seating "up to 25 percent of
+      the gross site area" (#L173). Screening of trash, storage or parking "a minimum six feet in
+      height" (#L205). These are design standards (ruling 2026-10-14-unchecked-design-details).
+      The (A) full-width frontage is held (cornelius.yaml L2218-L2234). Its zero maximum front
+      setback (#L5) is not on this card; it is carried by card 18.60.050, and CMU lots read
+      UNKNOWN until then. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 3f45e969fe1dfc17
   "18.90.070.txt#18.90.070":
     queue: chapter
     outcome: nothing_here

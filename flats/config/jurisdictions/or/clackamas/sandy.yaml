@@ -714,16 +714,20 @@ readings:
       is a drawing scale, a procedure only 17.78/17.78.60.txt#L4,L27
     fingerprint: 0cfd0e0835630ade
   "17.82.20.txt#17.82.20":
-    queue: chapter
-    outcome: read_it
+    queue: nofield
+    outcome: not_a_statement
     note: >-
-      oldcards-clack (2026-12-04): Sandy transit-street building orientation (chapter applies to
-      residential development adjacent to collectors, arterials, transit streets); the 45 degree
-      angle is held, and since clack-gaps-1204 (2026-12-04) the 25 ft entrance distance too, as
-      a maximum front setback held, since sandy-transit (2026-12-04), only on the streets the
-      traced TSP Figure 13 and the bus routes may make transit streets 17.82/17.82.10.txt#L4-L5,
-      17.82/17.82.20.txt#L14
-    fingerprint: d3fea10a0d66cea5
+      SDC 17.82.20 governs transit-street building orientation. L10 is one limb of the section's
+      definition of "oriented toward": an entrance shall "Face the street/feature or be at an
+      angle of up to 45 degrees"
+      (flats/provenance/docs/or/clackamas/sandy/17.82/17.82.20.txt#L6,#L10). The rule that uses
+      the definition is B (#L18), and its figures are held in sandy.yaml. entrance_angle_max_deg
+      45 cites 17.82.20 A among others. setback_front_max_ft 25 is held on traced transit streets
+      (#L14). While entrance_faces_street reads unclear, a fit turned past 45 degrees is held out
+      of GREEN. The old read_it ordered work that has been built. The line itself states no
+      standard beyond what is held, so nothing is owed. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (chapter/read_it).]
+    fingerprint: 10f1c6e6ee0e168d
   "17.84.50.txt#17.84.50":
     queue: nofield
     outcome: other_stage

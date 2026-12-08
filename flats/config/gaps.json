@@ -1,5 +1,5 @@
 {
-  "digest": "5f60f7e3aa24efceece51d7b8a657cc7f185b9d0f86230a7d3ab57a411a3af3e",
+  "digest": "0d680e175e93d672dc9e4dbe5f86aa85a406d99d22cb57c3fffe27c3d114d22c",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -1623,7 +1623,7 @@
           "field": "min_far",
           "claimed": "33.130 33.130.100 33.130.200 33.130.215 33.130.220 33.130.225 33.130.250",
           "found": "33.521.220",
-          "quote": "or/multnomah/portland/33.521.txt#L126-L127",
+          "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -1631,7 +1631,7 @@
           "field": "min_far",
           "claimed": "33.130 33.130.100 33.130.200 33.130.215 33.130.220 33.130.225 33.130.250",
           "found": "33.521.220",
-          "quote": "or/multnomah/portland/33.521.txt#L126-L127",
+          "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -1687,7 +1687,7 @@
           "field": "min_far",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.521.220",
-          "quote": "or/multnomah/portland/33.521.txt#L126-L127",
+          "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -1695,7 +1695,7 @@
           "field": "parking_rear_yard_max_pct [pdx_wp_subdistrict_c]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L441-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L7-L9",
           "kind": "heading_other_file"
         },
         {
@@ -1703,7 +1703,7 @@
           "field": "setback_rear_ft [lot_depth_ft:>100++pdx_wp_subdistrict_c+unless:corner_lot]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L437-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L3-L9",
           "kind": "heading_other_file"
         },
         {
@@ -1711,7 +1711,7 @@
           "field": "min_far",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.521.220",
-          "quote": "or/multnomah/portland/33.521.txt#L126-L127",
+          "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -1719,7 +1719,7 @@
           "field": "parking_rear_yard_max_pct [pdx_wp_subdistrict_c]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L441-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L7-L9",
           "kind": "heading_other_file"
         },
         {
@@ -1727,7 +1727,7 @@
           "field": "setback_rear_ft [lot_depth_ft:>100++pdx_wp_subdistrict_c+unless:corner_lot]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L437-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L3-L9",
           "kind": "heading_other_file"
         },
         {
@@ -1735,7 +1735,7 @@
           "field": "min_far",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.521.220",
-          "quote": "or/multnomah/portland/33.521.txt#L126-L127",
+          "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
           "kind": "heading_other_file"
         },
         {
@@ -1743,7 +1743,7 @@
           "field": "parking_rear_yard_max_pct [pdx_wp_subdistrict_c]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L441-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L7-L9",
           "kind": "heading_other_file"
         },
         {
@@ -1751,7 +1751,7 @@
           "field": "setback_rear_ft [lot_depth_ft:>100++pdx_wp_subdistrict_c+unless:corner_lot]",
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
-          "quote": "or/multnomah/portland/33.595.txt#L437-L442",
+          "quote": "or/multnomah/portland/33.595/33.595.270.txt#L3-L9",
           "kind": "heading_other_file"
         },
         {

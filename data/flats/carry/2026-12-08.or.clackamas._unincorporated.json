@@ -1,0 +1,92 @@
+[
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "83b250f009684c84a1ef3ccd78c4f7a059a8da08b797c7f6d893c22104a918f7",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "c9fa1382d67f13617272926f8832e5f24106052192c650f58a5a3db8d301313c",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "7b315e7bd88c424eed051ef87f155ccc90dd744a4eebbf9be98ab7074b945809",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "24978361f0bb4d6a93552078f3559721415ae76660f3f04ce4f60db1098d1e6f",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "da94bb7538a9315e04a3c884af7e07d0ecb8958ee877967eb79d4b3a508f6702",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "99c81538f7a5d183adb49784e50a201aa50973988b79ceec85caf5ff4af4c0f6",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R8.5"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "4148ce90d7c25a9e7d2b1382271db799479c922327be33c202987424b737f40d",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "b9b3a2ed009ac471278f6ce9061a88d6d5e22a36f74624105e1d68770106bc23",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "49b6330ff4bc7dae04256608bbba4e17b5db74a9df29988ceb95f79589aa5b79",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "a8ac4ebf5ba153a51c9bc90547e1e57bdd7cd573a1773e5b2ec700a8bf999c6e",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R15"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "3f6c71ff526ae6d838f3a3995a236784361158f5036fe8d01140b127df04be15",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "bd86426c966cac58c777f9e1458a3eb73f47896645b82c9aec10c1bc11114530",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "415307585df4d993585ea9c348681dcf4cc0e8a9a1e868ee4f2e02766a4822d5",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "d58e5e62071879a8529bffa870a06c4e0ce1385c53c71b60afb8787f1c2b98b3",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "R30"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "9831ae587704016b7f97e63c954c4f6fbb10c5912f213e2f16ed6a0e790424af",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "a242a2d677ac5ae7bce2e9ec4376c9474f81b85e7b6f102e7bd23111a68d5370",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "VR57"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "c9457f4d704abfc1c7b0385d6bd72e6cfcff9e49bc543d90ed5398b99b03b21f",
+  "new_quote": "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72",
+  "old_fingerprint": "ae116a77eee32dc762a60921985cfa095d68993ac3bfadd8565edac0dacd58b8",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105",
+  "when_key": "",
+  "zone": "VR45"
+ }
+]

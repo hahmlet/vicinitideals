@@ -133,6 +133,17 @@ class Rule:
     #: readable text otherwise trims, so the header still stands over its
     #: columns. Letters are untouched; only the margin is kept.
     indent: bool = False
+    #: Chapters whose footnotes keep the reach they had whole. A notes block's
+    #: region runs from the end of the block before it, so in a chapter printed
+    #: as one document a value cited in section 220 is under the notes that
+    #: close the chapter at section 300 (Portland's 33.521 and 33.595: the
+    #: region of "relaxes landscaping of exterior display areas" takes in the
+    #: minimum FAR). Cut into sections the region stops at the section's own
+    #: file, and the value loses the note -- the under-scoped direction. A
+    #: chapter listed here is read on its proof copy as well, and a section's
+    #: value takes every note its proof lines were under there
+    #: (:func:`flats.encode.qualified.over`).
+    note_reach: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,6 +200,7 @@ def _read_rules(path: Path) -> dict[str, Rule]:
             lead_in=re.compile(body["lead_in"]) if body.get("lead_in") else None,
             back=re.compile(body["back"]) if body.get("back") else None,
             indent=bool(body.get("indent", False)),
+            note_reach=frozenset(body.get("note_reach") or ()),
         )
     return out
 

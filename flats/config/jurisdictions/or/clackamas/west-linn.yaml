@@ -108,42 +108,6 @@ ingest:
   zone_field: DESIGNATION
   strip_lowercase_suffix: false
 readings:
-  "10.r-15.txt#10.070":
-    queue: missed
-    outcome: not_here
-    note: >-
-      RE-RULED 2026-09-10, and the card asks a different question than it did. The average lot
-      width is encoded, so what is left of 10.070 is two lines and neither moves a number. The
-      first is the cottage-cluster setback sentence -- ten feet all round for a cottage cluster
-      project -- and a cottage cluster is detached cottages around a common courtyard, not four
-      attached units. The second is the Type I and II lands carve-out from the floor area ratio,
-      which this file already holds: max_far carries a measured_on naming developable net area,
-      cited to CDC 02.030 and CDC 05.025, so the standard is encoded and only this chapter's
-      restatement of it is unquoted. The queue is still `missed` and the fingerprint moved, which
-      is the mechanism working -- the ruling below was written about text that is no longer what
-      the card holds, so it came back to be re-ruled rather than quietly staying closed. WHAT THE
-      CARD ASKED BEFORE, AND HOW IT WAS DISCHARGED. R-15 states lot width twice: "Minimum lot
-      width at front lot line 45 ft" and, three rows under it, "Average minimum lot width 80 ft".
-      This file held the smaller, and the layer note above called the second a subdivision average
-      and therefore not encodable. IT IS NOT A SUBDIVISION AVERAGE, AND THE CITY'S OWN GLOSSARY IS
-      WHAT SAYS SO. CDC 02.030, at 02.030.txt#L911-L912: "Lot width. The horizontal distance
-      between side lot lines, measured at right angles to the lot depth. Average lot width is
-      measured at the midpoints of opposite lot lines." One lot, one line, and the same
-      measurement Oregon City states in OCMC 17.04.700 -- which the screen already takes, as
-      `side_midpoints` in Lot Analysis/quadfit/lotdims.py. So the two rows are two standards on
-      one axis and they wanted two fields rather than one raised number: writing 80 into
-      min_lot_width_ft would refuse a lot forty-five feet wide at the street and ninety feet wide
-      across the middle, which meets both standards the city wrote, and leaving it at 45 never
-      asks the second question at all. min_average_lot_width_ft is registered and optional, and
-      all eight West Linn chapters that print the row now carry it -- R-40 150, R-20 100, R-15 80,
-      R-10 50, and R-7, R-5, R-4.5 and R-2.1 at 35. R-3 prints only the front-line row and holds
-      nothing, which is the corpus's own proof that silence here is ordinary and the field must
-      not be required. Both width rows in every chapter carry "Does not apply to townhouses or
-      cottage clusters", and CDC 02.030 defines a townhouse as a unit "located on an individual
-      lot or parcel", so both rows bind the single-lot quadplex and neither binds the split plat;
-      neither is encoded with a unit_lots variant, which is the treatment min_lot_width_ft has
-      carried since the port and is the stricter reading on that path.
-    fingerprint: e130db1ba22edd38
   "11.070.txt#11.070":
     queue: missed
     outcome: not_here
@@ -216,15 +180,6 @@ readings:
       setbacks between structures on individual lots within one. R-4.5 states 35 ft for both lot
       width rows, so this zone has no front-line-versus-average gap.
     fingerprint: 47a6d0c72a6e5c8c
-  "15.r-3.txt#15.070":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The cottage-cluster setback sentence, which governs a housing type this screen does not
-      place. R-3 is also the one West Linn residential zone that prints no "Average minimum lot
-      width" row at all -- only the 35 ft at the front lot line -- so the second width standard
-      found in R-15 and R-10 has nothing to hide in here.
-    fingerprint: 72b872c4c0aec2e2
   "16.070.txt#16.070":
     queue: missed
     outcome: not_here
@@ -309,21 +264,6 @@ readings:
       because the height line is still unquoted and that is a decision worth being able to find
       again.
     fingerprint: c58f75d6cf49ccd1
-  "02.definitions.txt#02.030":
-    queue: condition
-    outcome: never
-    note: >-
-      West Linn's definitions chapter, and eight statements that define words rather than state
-      standards. The cottage cluster definition (at least four detached units per acre, each under
-      a stated footprint) describes a housing type this screen does not place. The flag lot
-      definition names a lot that does not meet the minimum street frontage, which is a shape the
-      parcel data can hold but not a rule the pod must meet -- whatever standard applies to a flag
-      lot lives in the development code, not in the glossary entry. The FAR definition explains
-      the arithmetic of a ratio this layer already encodes and does not change its value, and the
-      sentence beside it -- basements exempt from FAR where less than 50 percent is exposed above
-      grade -- subtracts from counted floor area, so it can only lower a ratio and never raise it.
-      A definition that makes a standard looser is still a definition.
-    fingerprint: c74f285bb0e1a663
   "41.020.txt#41.020":
     queue: chapter
     outcome: nothing_here
@@ -354,70 +294,6 @@ readings:
       exceptions whose main section was ruled today on the same reasoning: an exception is a
       permission, and this one is a permission granted to somebody else.
     fingerprint: c1bf676f8560495b
-  "46.parking.txt#46.150":
-    queue: nofield
-    outcome: design
-    note: >-
-      West Linn's parking-lot construction standards, six statements and all of them about how the
-      surface is finished rather than how much of it there is. Paving for single-family attached
-      and detached spaces; a full cut-off IESNA light fixture at no more than 90 degrees; a five
-      percent maximum grade with no drainage across a walkway; parking broken into groups of
-      twelve or fewer by defined landscaped areas; a bicycle space no more than 50 feet from the
-      entrance and visible from it; and 40 percent tree canopy over any new surface parking
-      exceeding HALF AN ACRE, which a four-stall court is two orders of magnitude short of. Two
-      lines want naming rather than a shrug. The 50-percent-of-frontage cap on parking lots is
-      written for "commercial, office, industrial, and public" lots and says so in its first
-      clause, so it is not the residential frontage cap this city states elsewhere. And the
-      accessible-space table -- 501 to 999 spaces at two percent, over 1,000 at twenty plus one
-      per hundred -- is the top of a ladder whose bottom this project has already settled: a
-      four-unit two-storey pod with no elevator owes no accessible stall under OSSC 1108.7.2, and
-      all fourteen cities in this corpus defer the count to the building code.
-    fingerprint: 8cf073a87d58ac9f
-  "14.r-4.5.txt#14.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Senior citizen and handicapped housing facilities in R-4.5, and it is a conditional use with
-      its own bundle: residents 60 and older, congregate dining, 10 square feet of storage per
-      unit, at least 25 percent of the property in landscaping, no more than 25 percent of units
-      for nursing care, and -- the reason the card looks alarming -- "a maximum number of units 50
-      percent above the allowed density for the property." That is a density BONUS for a use this
-      pod is not, granted in exchange for age restriction and congregate services. The last line
-      of the same subsection also disposes of the setback question outright: "minimum front, rear
-      and side yard setbacks shall be the same as the underlying district", so nothing here
-      tightens what R-4.5 already asks. Identical text runs in R-3 and R-2.1 and is ruled the same
-      way on both cards.
-    fingerprint: 0d53f062062b20c0
-  "15.r-3.txt#15.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The R-3 copy of the senior citizen and handicapped housing facility conditional use -- same
-      50 percent density bonus, same 60-year age restriction, same congregate dining, same 10
-      square feet of in-unit storage, same 25 percent landscaping and 25 percent nursing-care cap,
-      and the same sentence holding setbacks to the underlying district. A different building, and
-      a bonus rather than a limit.
-    fingerprint: 8c992e893f108924
-  "16.r-2.1.txt#16.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The R-2.1 copy of the same senior and handicapped housing conditional use. Third of three
-      identical sections, ruled identically. The one thing worth carrying away from all three is
-      what they do NOT do: none of them touches the yard dimensions of the base district.
-    fingerprint: 74b81117c105117a
-  "15.r-3.txt#15":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      One cell -- "20 ft" -- and the row label two lines above it is "Garage". A garage setback in
-      R-3's dimensional table, and the standing ruling on this project is that the pod has no
-      garage, which is also why the orphan check found garage setbacks to be the only rows on the
-      neighbours' side of the ledger with nothing behind them. The line below it, "Except for
-      steeply sloped lots where the provisions of CDC 41.010 shall apply", is the slope exception
-      that runs down the whole column and is held by the hillside chapter rather than by a yard
-      field.
-    fingerprint: 14244271cc0bd6c9
   "46.110.txt#46.110":
     queue: nofield
     outcome: other_building
@@ -545,29 +421,6 @@ readings:
       boathouses; L397 and L399 cap utility corridor widths at 10 and 15 ft. None sets a figure
       that binds the pod beyond the held overlay.
     fingerprint: b99e12dced0943e4
-  "54.landscaping.txt#54.020":
-    queue: condition
-    outcome: never
-    note: >-
-      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the binding lines left the card
-      when they were encoded (L41 min_landscaped_pct 25; L61/L69 parking_street_setback_ft 15,
-      cards-clack-2). What is left, L47 (one shade tree per eight spaces) and L65 (shrubs under 3
-      ft 6 in), is planting detail that never decides a fit. Earlier ruling: cards-clack
-      (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 54.020(B) sets
-      landscaping by use. L41, (B)(1): residential uses (non-single-family) must landscape at
-      least 25 percent of gross site area including parking. The yaml reads the one-lot pod as
-      non-single-family (it already applies the 5 ft lot-line strip of (B)(3)(h) unless unit_lots)
-      and its own comment says the 25 percent of (B)(1) is NOT ENCODED; with a 2,000 sq ft
-      footprint plus court and drive, a small lot can fall below 25 percent unpaved, so it can
-      bind: possible miss. L47 (one shade tree per 8 spaces) is planting detail. L69, (i), widens
-      the street strip to 15 ft where parking covers over half an arterial frontage; with the 10
-      ft street strip of (h) at L61 it is not held either: second possible miss. Ruling
-      2026-11-09-west-linn-pod-single-family covers clear vision only, so the coordinator should
-      confirm scope. Encoded on this branch: L41's 25 percent as min_landscaped_pct in defaults
-      (unless unit_lots). Left open for L61/L69, the 10 ft (15 ft arterial) strip between a
-      parking area and the street, which reaches the site plan only through quadfit's
-      footprints.yaml.
-    fingerprint: 2f1f9a6bfcc4978b
   "46.150.txt#46.150":
     queue: condition
     outcome: never
@@ -743,23 +596,6 @@ readings:
       WRA; a relief the screen does not take, since it carves the full WRA width
       (or/clackamas/west-linn/32/32.110.txt#L3-L25).
     fingerprint: 19d51135f2b4929f
-  "42.clear-vision.txt#42.040":
-    queue: chapter
-    outcome: read_it
-    note: >-
-      oldcards-clack (2026-12-04): 42.040 sets a 30 ft-leg triangle at street corners (held) and
-      where a street meets an accessway 24 ft or wider; the pod's held two-way drive is 24 ft, and
-      since clack-gaps-1204 the screen draws that drive triangle too (clear_vision.driveway
-      wide_from_ft) (or/clackamas/west-linn/42/42.040.txt#L3,L5).
-    fingerprint: 93dd9cc46d72cbf3
-  "42.clear-vision.txt#42.050":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-clack (2026-12-04): 42.050 driveway clear-vision triangle for accessways under 24
-      ft; held in west-linn.yaml clear_vision.driveway (base 30 ft, apex at front setback, ruling
-      2026-11-09-west-linn-pod-single-family) (or/clackamas/west-linn/42/42.050.txt#L3).
-    fingerprint: 852de5f5654caeb9
   "54.070.txt#54.070":
     queue: nofield
     outcome: not_a_statement
@@ -798,6 +634,47 @@ readings:
       width. CDC 85.200(A), named in 38.030 A, is not stored. This is FOLLOWUPS 222's open West
       Linn 38.030 gap.
     fingerprint: e74a70426c0f0a3b
+  "42.040.txt#42.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CDC 42.040 sets the 30 ft clear-vision triangle at street intersections and at "street and
+      accessway intersections (accessways having 24 feet or more in width)"
+      (flats/provenance/docs/or/clackamas/west-linn/42/42.040.txt#L3). The card lines are the
+      heading and figure caption (#L1,#L5). Both limbs are now held in west-linn.yaml
+      clear_vision: corner legs_ft 30 and driveway wide_from_ft 24 with wide_legs_ft 30, applied
+      to the pod's 24 ft two-way drive (clack-gaps-1204). The old read_it ordered that work, and
+      it is done. [Re-read 2026-12-08 on the section file or/clackamas/west-linn/42/42.040.txt,
+      after the code-library cut detached the ruling made on 42.clear-vision.txt#42.040
+      (chapter/read_it).]
+    fingerprint: 19882a9447e728ed
+  "42.050.txt#42.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CDC 42.050 sets the clear-vision triangle for accessways under 24 ft: a base "30 feet along
+      the street right-of-way line ... at the front setback line of a single-family and two-family
+      residence" (flats/provenance/docs/or/clackamas/west-linn/42/42.050.txt#L3). It is held in
+      west-linn.yaml clear_vision.driveway (base 30 ft, apex at front setback) under ruling
+      2026-11-09-west-linn-pod-single-family. That apex is kept beside 42.040's wider triangle for
+      the pod's 24 ft drive. The heading and caption (#L1,#L5) state nothing more. [Re-read
+      2026-12-08 on the section file or/clackamas/west-linn/42/42.050.txt, after the code-library
+      cut detached the ruling made on 42.clear-vision.txt#42.050 (chapter/nothing_here).]
+    fingerprint: dcec14c414bf0d17
+  "54.020.txt#54.020":
+    queue: nofield
+    outcome: design
+    note: >-
+      West Linn 54.020 Approval Criteria, landscaping by type and amount. The one card line,
+      "Shrubs, not to reach a height greater than three feet, six inches"
+      (west-linn/54/54.020.txt#L61), sets planting inside the parking perimeter strip of
+      (B)(3)(h). The binding parts of that subsection, the 10 ft street strip and 5 ft lot-line
+      strip (#L55-L56), the 15 ft arterial strip (#L66) and the 25 percent landscaping (#L27), are
+      not on the card. A shrub height cap is a planting design detail that never decides whether
+      the pod fits. Nothing owed, as before (old condition/never becomes nofield/design). [Re-read
+      2026-12-08 on the section file or/clackamas/west-linn/54/54.020.txt, after the code-library
+      cut detached the ruling made on 54.landscaping.txt#54.020 (condition/never).]
+    fingerprint: bea93de9958426b7
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater

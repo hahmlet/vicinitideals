@@ -351,28 +351,6 @@ readings:
       frontage road); a relief procedure in public facility review, not a standard on the
       building. New word-number line L16 as triaged in missed_reading_2026_11_30.
     fingerprint: 4d0b49629bf0d4f5
-  "cdc.379.mineral-aggregate-overlay.txt#379":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L69-L331 (not the pod): aggregate quality,
-      exploratory excavation thresholds, extraction and processing setbacks from District A and
-      noise-sensitive uses, processing height, signs, fencing, notice. A dwelling in District B is
-      held as a Type II noise review (yaml 379 note). New word-number lines L249, L250 as triaged
-      in missed_reading_2026_11_30.
-    fingerprint: 15fccc394e1ec544
-  "cdc.407.landscape-design.txt#407":
-    queue: missed
-    outcome: not_here
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L68-L450 (not the pod): addition example,
-      reductions, islands and canopy only on larger lots, tree removal, plant sizes, occupancy
-      security. Whole-card read finds 407-1.3 table L33: All other residential development 25% of
-      buildable land landscaped, reaching the non-Middle-Housing paths; encoded by cards-wash as
-      min_landscaped_pct 25 in R-9 NB and R-24 NB, the TO townhouse path left to the hand-off. No
-      line on this card binds the pod. New word-number lines L114 as triaged in
-      missed_reading_2026_11_30.
-    fingerprint: 4112a6227f0caec0
   "cdc.422.significant-natural-resources.txt#422":
     queue: chapter
     outcome: nothing_here
@@ -490,17 +468,6 @@ readings:
       to (ruling 2026-10-14-unchecked-design-details)
       (or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L193).
     fingerprint: fa2c6694392278af
-  "cdc.409.private-streets.txt#409":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): Private street improvement tables, sidewalks and rural driveways;
-      the pod builds no street, its drive is a parking aisle, middle housing on a private street
-      needs only fire/drainage/easement evidence, the alley 16 ft is held, and 409-5 is outside
-      the UGB; or/washington/_unincorporated/409/409-2.txt#L9-L27, or/washington/_unincorporated/cdc.409.private-streets.txt#L84-L341;
-      _unincorporated.yaml#L1889-L1936, #L2005-L2016; rulings.yaml 2026-09-30-private-roads;
-      rulings.yaml 2026-11-28-private-drive-is-the-street-for-doors
-    fingerprint: 7d1b3358f495755c
   "501-8.txt#501-8":
     queue: missed
     outcome: encode
@@ -542,63 +509,6 @@ readings:
       or/washington/_unincorporated/501/501-10.txt#L18-L89;
       or/washington/_unincorporated/501/501-8.txt#L333-L335
     fingerprint: 65b1824692c013fa
-  "cdc.379.mineral-aggregate-overlay.txt#":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): District B within 1,000 ft of District A aggregate sites takes a
-      Type II review that may add conditions; held as GREEN with CLEAR-OBJECTIVE flag as before;
-      or/washington/_unincorporated/379/379-3.txt#L8;
-      _unincorporated.yaml#L1475-L1486; rulings.yaml 2026-10-15-clear-objective-green-flag
-    fingerprint: bdd0efe80d5af4c7
-  "cdc.380.convenient-access-transit.txt#":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): Transit access standards apply only to new retail, office and
-      institutional buildings near major transit stops; the pod is residential;
-      or/washington/_unincorporated/cdc.380.convenient-access-transit.txt#L24-L87;
-      or/washington/_unincorporated/380/380-3.txt#L6;
-      _unincorporated.yaml#L1487-L1489
-    fingerprint: e02da219431039a8
-  "cdc.407.landscape-design.txt#":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      old-cards (2026-12-04): Landscape percentages for commercial, industrial and institutional
-      development and additions; middle housing has no minimum;
-      or/washington/_unincorporated/407/407-1.txt#L19-L20, #L31-L41
-    fingerprint: 521e2dafd2787f7c
-  "cdc.409.private-streets.txt#":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): Applicability trigger for private streets longer than 100 ft; the
-      pod builds no street and middle housing on a private street needs only
-      fire/drainage/easement evidence;
-      or/washington/_unincorporated/409/409-2.txt#L4, #L15-L20;
-      _unincorporated.yaml#L1889-L1916; rulings.yaml 2026-09-30-private-roads
-    fingerprint: 26a007f9fc967cf9
-  "cdc.410.grading-drainage.txt#":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): Grading plan map scale and contour intervals; application contents,
-      not a standard; slope is held by bands;
-      or/washington/_unincorporated/410/410-1.txt#L25-L34;
-      _unincorporated.yaml#L1490-L1493; rulings.yaml 2026-10-04-slope-grade-bands
-    fingerprint: 8b1e23ad1579122b
-  "cdc.410.grading-drainage.txt#410":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      old-cards (2026-12-04): Grading plan contents, erosion triggers, ditch depth on private
-      streets, engineer certification, seeding, cut/fill rounding and landslide geotech reports;
-      procedure, not lot standards; slope and landslide held by rulings;
-      or/washington/_unincorporated/cdc.410.grading-drainage.txt#L67-L416;
-      _unincorporated.yaml#L1490-L1493; rulings.yaml 2026-10-04-slope-grade-bands; rulings.yaml
-      2026-11-28-washington-landslide-yellow-note
-    fingerprint: b31e05c4894e7d33
   "cdc.421.floodplain-drainage-hazard.txt#421":
     queue: chapter
     outcome: nothing_here
@@ -611,33 +521,26 @@ readings:
       2026-11-29-washington-drainage-hazard-yellow-note
     fingerprint: 929cf9021c47354e
   "community-plan.cedar-hills-cedar-mill.txt#":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: need_a_field
     note: >-
-      RE-RULED cedar-mill-roads (2026-12-04): the open lines, ASC 12's 98 ft right-of-way on
-      Murray (Sherry-Cornell), Barnes (Saltzman to the Johnson Creek wetland) and Cornell
-      (Dale-143rd), are encoded as row_to_centerline_named_width_ft 98 (half 49) on those
-      stretches only (drawn_areas cedar_mill_asc12_road, traced on Metro's centrelines; Steph
-      2026-12-04 "Cedar Mill: 98'", as Springville) and left the card. The same subsections' 5 ft utility
-      easement "where buildings do not front within 5 feet of the back of sidewalk" never places
-      the building (within 5 ft no easement is due; beyond it the building already stands off it)
-      (L888-L889, L899-L900, L979-L980). Every other line was read and does not bind, as below.
-      Earlier ruling, old-cards (2026-12-04): Cedar Hills - Cedar Mill plan read around every flagged line; the
-      yaml holds this plan's design elements in its community-plan comment block
-      (_unincorporated.yaml L2130-L2295: ASC 6, 8, Willow Creek DE 3, ASC 2/7/8 review) but not
-      ASC 12's road widths. Missed: ASC 12 sets ROW 98 ft 'for land development actions' on Murray
-      Road (Sherry-Cornell), Barnes Road (Saltzman to ~2,000 ft SE) and Cornell Road (Dale-143rd),
-      i.e. row_to_centerline_named_ft 49 on those segments, stricter than
-      row_to_centerline_arterial_ft 45, for R-5, R-6, R-9, R-15, R-24, R-25+ and
-      TO:R9-12/12-18/18-24 lots fronting them (CDC 300-1 makes ASCs bind all development;
-      Springville 53 ft precedent, pending Steph; which lots front the segments needs the street
-      geometry). Held: 90/86 ft ROW (45 held) and the 4 ft ROW setbacks (front yards 10-15 ft).
-      The rest is frontage works, refused zones (TO:RC, OC, CBD, NC), master plans, Bonny Slope
-      greenways, map tables.
-      or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L873-L874,
-      L887-L889, L898-L899, L976-L980, L1010-L1016; cdc.300.introduction.txt#L7-L14;
-      _unincorporated.yaml L2353-L2356; rulings.yaml 2026-11-30-north-bethany-springville-53ft
-    fingerprint: 4dc734adfbe00431
+      Most of the card does not bind. ASC 12 rights-of-way of 90/86 ft and the 4 ft setbacks from
+      ultimate ROW
+      (or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L873-L874, L919,
+      L936-L937, L1862-L1864) are held. The 98 ft stretches are encoded. The 5 ft easement "where
+      buildings do not front within 5 feet" (#L1055, L1146) never places a building. ASC
+      13a/14/15, Peterkort, NC access and the acreage table (#L1179-L1250, L1793-L1832, L2050,
+      L2578-L2599) are refused zones, master plans or maps. Bonny Slope West DE 7 and 8 are not
+      settled. They say "Public greenway(s) are required on the properties adjacent to the north
+      side of the NW Old Laidlaw Road ROW... upon urban residential development" (#L2330-L2332),
+      with "a minimum 30-foot ROW" every 330 ft of frontage (#L2341-L2343, L2363-L2365). That is
+      on-lot ground taken on named residential properties. Nothing holds it: the Section 391
+      overlay is NOT ENCODED (_unincorporated.yaml L3774-L3783). I am unsure whether
+      408-2.1.B(7)'s Middle Housing exemption (cdc.408.neighborhood-circulation.txt#L24-L27, L63)
+      frees the plan's own requirement, or only the 408-9 design standards it borrows, so this
+      stays open. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (chapter/nothing_here).]
+    fingerprint: 568589b883116138
   "community-plan.bethany.txt#":
     queue: chapter
     outcome: nothing_here
@@ -1882,6 +1785,288 @@ readings:
 # creation: every existing taxlot is a lot of record (ruling 2026-10-21-lots-are-legal) and no pod
 # declares plat: unit_lots, so it binds the day one does. The flag-lot shape reading itself is
 # flats/config/flag_lot.yaml (washington _unincorporated).
+  "379-13.txt#379-13":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      379-13 sets District A standards for a mineral and aggregate extraction site plan
+      (or/washington/_unincorporated/379/379-13.txt#L1-L2). It covers extraction and processing
+      setbacks from District A and noise-sensitive uses (#L8-L16), caretaker-dwelling and storage
+      setbacks (#L20-L23), a 35 ft structure height (#L27), signs, screening, fencing and blasting
+      hours (#L29-L58). District A "may be applied only in" rural and industrial districts
+      (379/379-2.txt#L4-L5), and the only dwelling it allows is a caretaker's. None of this is the
+      pod on a residential lot. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/379/379-13.txt: the code-library cut spread the lines of
+      cdc.379.mineral-aggregate-overlay.txt#379 (chapter/nothing_here) over several section files,
+      and this is one.]
+    fingerprint: 740189f1c2afaa16
+  "379-3.txt#379-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      379-3.2 applies District B to land "within 1,000 feet of all District A sites", or to all
+      urban land within half a mile of one near the UGB
+      (or/washington/_unincorporated/379/379-3.txt#L8-L9). There, noise-sensitive uses go to Type
+      II (379/379-10.txt#L3-L4). The District B standards are setbacks and noise measures the
+      Review Authority "may" impose, plus a waiver of remonstrance (379/379-14.txt#L5-L12). That
+      is a review that may add conditions, so the lot is GREEN with a flag (ruling
+      2026-10-15-clear-objective-green-flag). Correction to the old note: the flag is not actually
+      raised, because "no District A or B map is held ... the flag is missing, the colour is not
+      wrong" (_unincorporated.yaml#L2832-L2833). This is a flag-only gap and owes no colour work.
+      [Re-read 2026-12-08 on the section file or/washington/_unincorporated/379/379-3.txt: the
+      code-library cut spread the lines of cdc.379.mineral-aggregate-overlay.txt#
+      (chapter/nothing_here) over several section files, and this is one.]
+    fingerprint: d501426773e0c04b
+  "379-4.txt#379-4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      379-4.2.B sets aggregate quality for designating a District A site: abrasion "Loss of not
+      more than 30% by weight", air degradation 30 percent, and sulphate soundness 12 percent
+      (or/washington/_unincorporated/379/379-4.txt#L11-L20). These are material-test criteria for
+      a plan amendment that creates a quarry overlay. They have nothing to do with placing a
+      building on a lot. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/379/379-4.txt: the code-library cut spread the lines of
+      cdc.379.mineral-aggregate-overlay.txt#379 (chapter/nothing_here) over several section files,
+      and this is one.]
+    fingerprint: 91a55628a2ff3e20
+  "379-5.txt#379-5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      379-5 lists mining-related activities exempt from Section 379. Access-road quarrying,
+      on-site surface mining and exploratory excavations over 6,000 sq ft remain "subject to the
+      provisions of Section 410, Grading and Drainage"
+      (or/washington/_unincorporated/379/379-5.txt#L8-L10,L16,L22). These are excavation
+      thresholds for mining activity, not for the pod. Section 410 grading for ordinary
+      development is read separately as permit paperwork (_unincorporated.yaml#L2838-L2840).
+      [Re-read 2026-12-08 on the section file or/washington/_unincorporated/379/379-5.txt: the
+      code-library cut spread the lines of cdc.379.mineral-aggregate-overlay.txt#379
+      (chapter/nothing_here) over several section files, and this is one.]
+    fingerprint: 78ec4ebd945182a8
+  "380-3.txt#380-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      380-3 says the transit overlay "generally applies to properties within 300 feet" of the
+      intersection nearest a major transit stop (or/washington/_unincorporated/380/380-3.txt#L5).
+      It applies only to "all retail, office and institutional buildings" in those areas that
+      generate 14 or more ADT (#L6). The pod is a residential building, so the overlay never
+      reaches it (_unincorporated.yaml#L2834-L2836). [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/380/380-3.txt: the code-library cut spread the lines of
+      cdc.380.convenient-access-transit.txt# (chapter/nothing_here) over several section files,
+      and this is one.]
+    fingerprint: c94f22c9c9b90e34
+  "380-4.txt#380-4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      380-4 sets the development standards of the transit overlay: buildings "within 20 feet of
+      the bus stop" or street, with entrances facing it
+      (or/washington/_unincorporated/380/380-4.txt#L4-L6), or a pedestrian plaza of at least 150
+      sq ft, or 300 sq ft at 1,000 ADT (#L25,L31). These bind only the retail, office and
+      institutional buildings that 380-3.2 names (380/380-3.txt#L6). The pod is not one of them.
+      [Re-read 2026-12-08 on the section file or/washington/_unincorporated/380/380-4.txt: the
+      code-library cut spread the lines of cdc.380.convenient-access-transit.txt#
+      (chapter/nothing_here) over several section files, and this is one.]
+    fingerprint: 31fc84fa74fd1b1f
+  "407-1.txt#407-1":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      407-1 sets minimum landscape areas. The card lines are not the residential row. L31-L41
+      belong to 407-1.4, "Commercial, Industrial and Institutional Districts... For new
+      development... 15% of the land area" (407/407-1.txt#L28-L31), and to its addition steps. L49
+      is that subsection's worked example. L63 and L69 are reductions the screen does not take,
+      which keeps it on the safe side. L79-L80 apply only to "parking areas for ten or more
+      vehicles" (407-1.txt#L78), and the pod has 4 stalls. The residential table that does reach
+      the pod, "Middle Housing... No minimum" and "All other residential development 25%"
+      (#L19-L24), is not on this card. It is already held as min_landscaped_pct 25 on the North
+      Bethany attached path (_unincorporated.yaml#L6066-L6081). Nothing owed here. [Re-read
+      2026-12-08 on the section file or/washington/_unincorporated/407/407-1.txt: the code-library
+      cut spread the lines of cdc.407.landscape-design.txt#407, cdc.407.landscape-design.txt#
+      (missed/not_here) over several section files, and this is one.]
+    fingerprint: 43183d3cfbca827b
+  "407-2.txt#407-2":
+    queue: nofield
+    outcome: design
+    note: >-
+      407-2 sets which materials may count as required landscaping. L9 caps non-plant materials at
+      "25% of the total area of landscaping" (407/407-2.txt#L9), and L15 bars plants that "Cast a
+      shadow... greater than... a hypothetical wall 7 feet high" on an existing solar collector
+      (#L15-L16). Both govern what is planted inside the landscape area. Neither changes how much
+      area there is or where the pod and its court sit. These are design rules, with nothing to
+      encode. [Re-read 2026-12-08 on the section file or/washington/_unincorporated/407/407-2.txt:
+      the code-library cut spread the lines of cdc.407.landscape-design.txt#407 (missed/not_here)
+      over several section files, and this is one.]
+    fingerprint: ad2062855c4bd2ed
+  "407-3.txt#407-3":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      407-3 covers the tree-removal application. L23 sets what the site plan shows, "trees 6
+      inches or greater in diameter at 4 feet above grade" (407/407-3.txt#L22-L23). L37 and L40
+      cover tagging and staking a "harvest area... within 25 feet of a rear or side property line"
+      (#L35-L40). L50 defines clear-cutting for commercial timber harvest (#L47-L50). These are
+      permit contents and forestry rules, not a lot or building dimension. Trees are not screened
+      at all under ruling 2026-11-01-trees-ignored-entered-per-lot (rulings.yaml#L1062-L1068).
+      [Re-read 2026-12-08 on the section file or/washington/_unincorporated/407/407-3.txt: the
+      code-library cut spread the lines of cdc.407.landscape-design.txt#407 (missed/not_here) over
+      several section files, and this is one.]
+    fingerprint: 676f5919b37ba3d4
+  "407-4.txt#407-4":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      407-4 sets what a landscape plan must contain. L15 makes the plan show "The location of all
+      trees 6 inches or larger in diameter... within 50 feet of the area of the site proposed for
+      grading" (407/407-4.txt#L14-L15). This is about what gets submitted with the application. It
+      sets no number for the lot, the pod or its parking, so it belongs to the permit stage. Trees
+      are not screened under ruling 2026-11-01-trees-ignored-entered-per-lot. [Re-read 2026-12-08
+      on the section file or/washington/_unincorporated/407/407-4.txt: the code-library cut spread
+      the lines of cdc.407.landscape-design.txt#407 (missed/not_here) over several section files,
+      and this is one.]
+    fingerprint: e0fdda32ce083d0a
+  "407-6.txt#407-6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      407-6 covers parking-area landscaping. L9's 5 ft minimum for landscape "islands" applies
+      only "within parking areas" (407/407-6.txt#L9). Islands are owed only for "parking areas for
+      ten or more vehicles" (407-1.txt#L78), and the pod parks 4. L29's 40% tree canopy applies
+      only to "Developments that propose surface parking areas that cumulatively provide more than
+      0.5-acre" (#L17), far beyond a 4-stall court. The part of this section that does reach the
+      pod is the 407-6.4 5-foot strip (#L7). It is not on this card and is already held, e.g.
+      _unincorporated.yaml#L3366-L3379. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/407/407-6.txt: the code-library cut spread the lines of
+      cdc.407.landscape-design.txt#407 (missed/not_here) over several section files, and this is
+      one.]
+    fingerprint: 36bb38fe43ac433a
+  "407-7.txt#407-7":
+    queue: nofield
+    outcome: design
+    note: >-
+      407-7 requires street trees for new structures including Middle Housing inside the UGB
+      (407/407-7.txt#L2-L4). The card line sets the spacing at "an average of one tree per 35 feet
+      of lineal road frontage" (#L7-L8). The trees go "no more than five feet from the designated
+      right-of-way" (#L12). This is planting along the frontage, which the pod can adapt to. It
+      sets no lot, setback or building number. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/407/407-7.txt: the code-library cut spread the lines of
+      cdc.407.landscape-design.txt#407 (missed/not_here) over several section files, and this is
+      one.]
+    fingerprint: 6ef134a0e8f4d7a6
+  "407-8.txt#407-8":
+    queue: missed
+    outcome: not_here
+    note: >-
+      407-8 covers how landscaping is installed and maintained. L6 and L15 give tree sizes at
+      planting, "minimum height of 8 feet" for deciduous trees and "minimum of 6 feet in height"
+      for evergreens (407/407-8.txt#L5-L6,L15). These are plant heights, not the building height
+      the ledger guessed. L24 and L26 let occupancy permits go ahead before landscaping is
+      finished, against "security equal to 110% of the cost" (#L24,L26). None of this is a number
+      the screen holds. Nothing to add. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/407/407-8.txt: the code-library cut spread the lines of
+      cdc.407.landscape-design.txt#407 (missed/not_here) over several section files, and this is
+      one.]
+    fingerprint: 47fc86badbfe9f6c
+  "409-2.txt#409-2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      L4 is one trigger in 409-2.1 A. Private-street standards apply to "the development of
+      private streets" for homes on separate lots when a private street "Exceeds 100 feet in
+      length" (409/409-2.txt#L2-L4). The pod builds no private street; its drive is a parking
+      aisle. Where middle housing "fronts a private street", only fire-access confirmation,
+      drainage and easement evidence are asked (#L15-L20). Ruling 2026-09-30-private-roads already
+      treats a private road as a way in for parking (rulings.yaml#L291-L302). Procedure and
+      applicability, with nothing to encode. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/409/409-2.txt: the code-library cut spread the lines of
+      cdc.409.private-streets.txt# (chapter/nothing_here) over several section files, and this is
+      one.]
+    fingerprint: e589264df3e23a80
+  "409-3.txt#409-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      409-3.3 is the set of pavement-width tables for private streets that a development builds,
+      "All streets proposed to be of private ownership inside the UGB" (409/409-3.txt#L16). The
+      card lines are the residential rows, the commercial/ADT rows, the 5 ft sidewalk and the
+      turnaround past 150 ft (#L150). The pod builds no street; its drive is a parking aisle. The
+      one row that reaches the pod, the 16 ft improved alley (#L46), is already held as
+      alley_improved_required (_unincorporated.yaml#L3380-L3393). Fire reach is held by the
+      fire-access rulings. Nothing new to encode. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/409/409-3.txt: the code-library cut spread the lines of
+      cdc.409.private-streets.txt#409 (chapter/nothing_here) over several section files, and this
+      is one.]
+    fingerprint: 5ae8bbe88d8f410d
+  "409-5.txt#409-5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      409-5 covers private streets and driveways outside an urban growth boundary: the Fire Code
+      site plan for driveways over 150 ft and turnouts for roads over 400 ft
+      (409/409-5.txt#L1,L5-L7). 409-2.2 says "The requirements of Section 409-5 shall only apply
+      to private streets outside an urban growth boundary" (409/409-2.txt#L27). Every lot outside
+      the UGB is RED under ruling 2026-12-05-outside-ugb-red (rulings.yaml#L1079-L1096), so this
+      section never reaches a lot that could be GREEN. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/409/409-5.txt: the code-library cut spread the lines of
+      cdc.409.private-streets.txt#409 (chapter/nothing_here) over several section files, and this
+      is one.]
+    fingerprint: 210841de99d40ae2
+  "410-1.txt#410-1":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      410-1.2 lists what a grading plan contains: map scales (#L24-L25), contour intervals by
+      slope (#L28-L34), and showing 50 ft around the work (#L41,L46) (410/410-1.txt#L19-L46). L85
+      is the trigger for an erosion control plan, and L101 is a ditch-depth rule for roadside
+      ditches on private streets (#L98-L101). All of this is application content or roadway
+      construction, not a lot standard. Ground steepness is screened by ruling
+      2026-10-04-slope-grade-bands (rulings.yaml#L504-L516). [Re-read 2026-12-08 on the section
+      file or/washington/_unincorporated/410/410-1.txt: the code-library cut spread the lines of
+      cdc.410.grading-drainage.txt#, cdc.410.grading-drainage.txt#410 (chapter/nothing_here) over
+      several section files, and this is one.]
+    fingerprint: 6f09984241ca4362
+  "410-2.txt#410-2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      410-2.1 says when a grading permit must be engineer-certified. L5 is one trigger, grading
+      that "Is located on slopes of 20% or greater" (410/410-2.txt#L3-L5). It changes who prepares
+      the plans, not what may be built. A pad over 15% is already RED under ruling
+      2026-10-04-slope-grade-bands (rulings.yaml#L504-L514), so a 20% slope never reaches a GREEN
+      lot. Procedure only. [Re-read 2026-12-08 on the section file
+      or/washington/_unincorporated/410/410-2.txt: the code-library cut spread the lines of
+      cdc.410.grading-drainage.txt#410 (chapter/nothing_here) over several section files, and this
+      is one.]
+    fingerprint: c15944cefeb89bad
+  "410-3.txt#410-3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      410-3 lists the grading permit approval criteria. L25 sets the lawn seeding rate, "not less
+      than four pounds to each 1,000 square feet" (410/410-3.txt#L25). L31 requires the tops of
+      cut slopes to be "rounded off to a minimum radius of 5 feet" (#L31). Both are construction
+      details carried out during grading. Neither sets a lot, building or parking dimension.
+      [Re-read 2026-12-08 on the section file or/washington/_unincorporated/410/410-3.txt: the
+      code-library cut spread the lines of cdc.410.grading-drainage.txt#410 (chapter/nothing_here)
+      over several section files, and this is one.]
+    fingerprint: 007aae31fc4f0a74
+  "410-4.txt#410-4":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      410-4 asks for engineering geology and geotechnical reports on landslide-susceptible land,
+      including land "within 250 feet of a lot or parcel" in a High or Moderate zone or with
+      "slopes of 25% or greater" (410/410-4.txt#L25-L30,L59-L69). L38 and L41 set the size of the
+      study area. These are report requirements. Ruling
+      2026-11-28-washington-landslide-yellow-note decides the lot effect: SLIDO-mapped slides go
+      YELLOW, and "lots on susceptible ground with no mapped slide stay as screened"
+      (rulings.yaml#L4660-L4667). Nothing further to encode. [Re-read 2026-12-08 on the section
+      file or/washington/_unincorporated/410/410-4.txt: the code-library cut spread the lines of
+      cdc.410.grading-drainage.txt#410 (chapter/nothing_here) over several section files, and this
+      is one.]
+    fingerprint: 68b14ae5990388fc
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).

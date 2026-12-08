@@ -17,14 +17,6 @@ ingest:
   juris_city_codes:
   - BEAVERTON
 readings:
-  "bdc.60.10.floodplain.txt#60.10.30":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L156 (not the pod): definition text (flood, telecom support structures).
-    fingerprint: 31049f723338d261
-
   "60.05.25.txt#60.05.25":
     queue: condition
     outcome: never
@@ -136,35 +128,19 @@ readings:
       shelters and sidewalk furniture in the right of way; the pod is neither, so nothing here
       reaches it (or/washington/beaverton/60.55/60.55.40.txt#L6-L13).
     fingerprint: de43fbd3bb393205
-  "bdc.30.15.nonconforming-lots.txt#30.15":
+  "edm.sd.211.residential-driveway.txt#":
     queue: nofield
     outcome: other_stage
     note: >-
-      new-cards (2026-12-04): BDC 30.15.2 merges lots of record in single ownership and lets a
-      series be used or divided if each comes within 10% of area and width; a merger/division
-      relief, and the adjoining-ownership condition is already held as lot_of_record_condition
-      (beaverton.yaml#L1043-L1051;
-      or/washington/beaverton/30/30.15.txt#L8-L10).
-    fingerprint: a8bc4841a3815a1c
-  "bdc.60.60.trees-and-vegetation.txt#60.60":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): The four lines are the fictional "SITE SAMPLE" mitigation table
-      illustrating 60.60 DBH arithmetic, not a standard
-      (60.60.25.txt#L69-L80); the real 75% grove limit is held as
-      beaverton_significant_grove under ruling 2026-11-01-trees-ignored-entered-per-lot
-      (beaverton.yaml#L5716-L5746).
-    fingerprint: c930712f6dff7f1a
-  "edm.sd.211.residential-driveway.txt#":
-    queue: nofield
-    outcome: need_a_field
-    note: >-
-      new-cards (2026-12-04): Beaverton EDM Standard Drawing 211 (residential driveway apron).
-      Most figures are right-of-way apron construction, but EDM 210.21.G.1 makes the drawing's
-      private driveway MAX grade binding and no field holds a drive grade
-      (edm.210.21.driveways.txt#L45-L52; edm.sd.211.residential-driveway.txt#L41-L44).
-    fingerprint: 610d9ae1d6bfb9f5
+      The field the old ruling asked for now exists. Drawing 211's private-driveway "MAX 15%" /
+      "MAX 12%" (or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44) is held as
+      driveway_max_grade_pct 12 (beaverton.yaml L1406-L1424), and "30' MAX / 12' MIN" (#L60) is
+      held too. The remaining carded figures are construction of the apron inside the
+      right-of-way: the "1:12 (8.33%)" apron slope (#L30), 4'-0" min and "2% SIDEWALK" cross-slope
+      (#L46-L47), and the 3', 6' and 5'-0" apron and wing dimensions (#L62, L68, L84). These are
+      public-works details at the permit stage. [Re-read 2026-12-08: the card's words had changed
+      since the ruling (nofield/need_a_field).]
+    fingerprint: ea1ea8b3ad39c7d4
   "20.05.15.txt#20.05.15":
     queue: missed
     outcome: not_here
@@ -257,13 +233,20 @@ readings:
     fingerprint: 6a75788b5e1c69fa
   "20.22.15.txt#20.22.15":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      oldcards-hbt (2026-12-04): BDC Table 20.22.15 Cooper Mountain (CM-CS/HDR/MR/RM) standards;
-      L61, the 25 ft side/rear yard abutting Cooper Mountain Nature Park, binds and is listed NOT
-      ENCODED in beaverton.yaml (#L1799-L1800, also the 60.05.60 card); the rest are other uses,
-      garages, wireless or loosenings (or/washington/beaverton/20.22/20.22.15.txt#L58-L61).
-    fingerprint: 3ac860a841ebcb9f
+      The number the old ruling ordered encoded is now held. Table 20.22.15 G.6 sets "Minimum Side
+      or Rear Yards Abutting Cooper Mountain Nature Park property" at 25 ft in every CM column
+      (or/washington/beaverton/20.22/20.22.15.txt#L58-L61, note 25 at #L195). It is held as
+      qualified_by abuts_cooper_mountain_nature_park on each CM zone's side and rear yards, with
+      drawn_areas cooper_mountain_nature_park (beaverton.yaml L2303-L2309, L2402-L2414,
+      L6477-L6499). The remaining card lines do not bind. Lot areas (#L31-L37) are held, or apply
+      only to land divisions (note 1, #L157). Garage lines (#L66-L69, #L176) fall under ruling
+      2026-09-08-pod-has-no-garage. Building spacing (#L72, #L179) is for accessory structures.
+      WCF heights (#L118-L123) and the FAR rebuild allowance (#L186) are other buildings or
+      loosenings. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 1ff834357578730f
   "20.22.30.txt#20.22.30":
     queue: nofield
     outcome: need_a_field
@@ -295,17 +278,18 @@ readings:
     fingerprint: ecfd82cf71b13400
   "20.22.45.txt#20.22.45":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      oldcards-hbt (2026-12-04): Cooper Mountain Parks Overlay. On a property with Parks Overlay,
-      required open space goes inside the overlay first, in a tract, kept contiguous with the
-      neighbours' overlay open space (4.A-4.D). CM-RM is already held out of GREEN by
-      cooper_mountain_open_space_tract (beaverton.yaml L2023). CM-MR, CM-HDR and CM-CS carry no
-      such qualifier, and the Parks Overlay is not mapped. L17/L20/L48 do not bind;
-      or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42. ENCODED coverage wave 1
-      (cov-wash 2026-12-05): qualified_by cooper_mountain_parks_overlay on the CM-MR, CM-HDR
-      and CM-CS open space.
-    fingerprint: b757736f7d6fd047
+      The Parks Overlay rule the old ruling ordered encoded is now held. "If a property includes
+      Parks Overlay, required open space shall first be placed inside the Parks Overlay" and "set
+      aside in a tract" (or/washington/beaverton/20.22/20.22.45.txt#L28, L42). It is held as
+      drawn_areas cooper_mountain_parks_overlay on CM-MR, CM-HDR and CM-CS, and as
+      cooper_mountain_open_space_tract on CM-RM (beaverton.yaml L6449-L6476). The carded lines are
+      criteria for an alternative park location chosen through a discretionary partition or
+      subdivision (#L13-L20) and a 150 percent credit for dedication (#L48). Both are loosenings
+      or land-division paths that never fail the pod. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (missed/encode).]
+    fingerprint: c5ddbbe53007d5d1
   "20.25.05.txt#20.25.05":
     queue: missed
     outcome: not_here
@@ -495,63 +479,6 @@ readings:
       that set no standard for the building
       (or/washington/beaverton/40.90/40.90.10.txt#L3-L4,L17,L35-L40).
     fingerprint: c647dbe70669eb27
-  "bdc.60.37.resource-overlay.txt#60.37.15":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Table 60.37.15.1 mapping protocol that draws the Resource Overlay
-      boundary; the overlay is Cooper Mountain only and recorded unencoded because its layer
-      touches no green (beaverton.yaml#L569-L580; 60.37.15.txt#L24-L40).
-    fingerprint: 87ea1788c7c2324f
-  "bdc.60.37.resource-overlay.txt#60.37.15.1":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Detailed Boundary Correction report contents (contour map
-      intervals) for a Type 3 map amendment; a procedure, not a site standard
-      (60.37.15.txt#L94-L99).
-    fingerprint: 3cc3bb62eade7b27
-  "bdc.60.37.resource-overlay.txt#60.37.25":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Exemptions from the Resource Overlay; the card line exempts small
-      restoration work, a loosening that never fails the pod
-      (60.37.25.txt#L1-L19).
-    fingerprint: 30106658b877afa6
-  "bdc.60.37.resource-overlay.txt#60.37.30":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Land-division protected tract/easement rule and mitigation
-      monitoring plot size; the pod divides nothing and the monitoring is post-approval procedure
-      (bdc.60.37.resource-overlay.txt#L300-L312,L582-L590).
-    fingerprint: 95ea86a075a5f785
-  "bdc.60.37.resource-overlay.txt#60.37.45.1":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Exemption list item L lets pruning within 10 ft of buildings
-      proceed; a loosening, not a standard on the building
-      (60.37.25.txt#L4-L5,L26).
-    fingerprint: f7c7f7f8ee1e284f
-  "bdc.60.37.resource-overlay.txt#60.61":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): 60.37.40.2 disturbance cap for commercial and multi-dwellings of
-      seven or more; the pod falls under 40.1 middle housing instead
-      (60.37.40.txt#L4-L6,L17-L19).
-    fingerprint: c4734a59bbd7897c
-  "bdc.60.60.trees-and-vegetation.txt#60.60.25":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): BDC 60.60.25 mitigation for removing trees in Significant Groves
-      and SNRAs: planting spacing, mitigation tree sizes and a fictional worked example; any
-      shortfall may be paid as an in-lieu fee, so nothing sets a placement standard
-      (or/washington/beaverton/60.60/60.60.25.txt#L3-L5,L48-L51,L66-L67).
-    fingerprint: 524179b1a082124e
   "edm.210.21.driveways.txt#210.21":
     queue: chapter
     outcome: nothing_here
@@ -569,6 +496,102 @@ readings:
       line; intergovernmental procedure, and ruling 2026-09-29-beaverton-upaa-not-a-hold says the
       BDC governs (or/washington/beaverton/wc.beaverton-upaa.txt#L139-L142,L302-L309,L361).
     fingerprint: c7af4f570b18e1fd
+  "30.15.txt#30.15":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 30.15.2 merges substandard lots in single ownership. It says "No division of the parcel
+      shall be made which leaves any lot remaining with the width or area... below" the
+      requirements, with a 10% relief for a series of lots
+      (or/washington/beaverton/30/30.15.txt#L8-L10). This is a merger and division rule. The
+      adjoining-ownership condition and the area-deficiency limit (#L11-L12) are already held as
+      lot_of_record_condition adjoining_ownership and lot_of_record_relief lot_width in every
+      residential zone (beaverton.yaml L1585-L1592). Ruling 2026-10-21-lots-are-legal treats each
+      taxlot as a lot of record. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/30/30.15.txt, after the code-library cut detached the ruling made on
+      bdc.30.15.nonconforming-lots.txt#30.15 (nofield/other_stage).]
+    fingerprint: 16f23a123fecb04b
+  "60.10.30.txt#60.10.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      BDC 60.10.30 governs critical facilities in the floodway fringe. The carded line asks that
+      "Critical facilities... shall have the lowest floor elevated three feet above the base flood
+      elevation" (or/washington/beaverton/60.10/60.10.30.txt#L5). A critical facility is not the
+      pod, a four-unit residential building, and flood areas are screened separately. Nothing in
+      the section reaches the pod. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.10/60.10.30.txt, after the code-library cut detached the ruling
+      made on bdc.60.10.floodplain.txt#60.10.30 (chapter/nothing_here).]
+    fingerprint: bde7378d63494cd5
+  "60.37.15.txt#60.37.15":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 60.37.15 is the protocol that draws the Cooper Mountain Resource Overlay boundary, plus
+      the Type 1 / Type 3 boundary-correction applications. Table 60.37.15.1 includes "300 feet
+      from centerline, regardless of vegetation" for priority streams
+      (or/washington/beaverton/60.37/60.37.15.txt#L39). A correction report needs "2-foot
+      contours" (#L99). These are mapping method and application submittals, not lot standards.
+      The overlay itself is held by drawn_areas cooper_mountain_resource_overlay (within 25 ft
+      held out of GREEN, beaverton.yaml L6500-L6522). The old note's "recorded unencoded" is now
+      stale, but nothing is owed. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.15.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.15 (chapter/nothing_here).]
+    fingerprint: 76c57e9caa676838
+  "60.37.25.txt#60.37.25":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      BDC 60.37.25 lists exemptions from the Resource Overlay rules. The carded lines exempt
+      restoration work "that do not include clearing or grading of more than 500 square feet or 50
+      cubic yards" (or/washington/beaverton/60.37/60.37.25.txt#L18-L19) and "Pruning trees and
+      shrubs within 10 feet of buildings" (#L26). They loosen; they impose no standard on the pod.
+      Exemption 1.B (work more than 25 ft from the overlay, #L8-L9) is the 25 ft reach the drawn
+      area already uses. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.25.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.25 (chapter/nothing_here).]
+    fingerprint: 2c7d4999c4fc38d0
+  "60.37.30.txt#60.37.30":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 60.37.30 covers land divisions and property line adjustments of property containing the
+      Resource Overlay. Below 22,000 sq ft a tract is not required, "However, the applicant shall
+      place at least 80 percent of the Resource Overlay in protected easements"
+      (or/washington/beaverton/60.37/60.37.30.txt#L9-L10). This applies at the plat stage of a
+      division the pod's existing lot does not make. A lot within 25 ft of the overlay is already
+      held out of GREEN (beaverton.yaml L6500-L6522). The shared-driveway rule (#L21) is met by
+      the pod's shared court. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.30.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.30 (chapter/nothing_here).]
+    fingerprint: 3036ec7eecba4399
+  "60.60.25.txt#60.60.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      BDC 60.60.25 sets mitigation for removing Significant Trees, Groves or SNRAs: mitigation
+      trees "spaced a minimum of ten (10) feet apart"
+      (or/washington/beaverton/60.60/60.60.25.txt#L5), replacement tree sizes (#L31-L32), and a
+      worked example that is "fictional" (#L56-L80). Any shortfall "shall be provided as a fee
+      in-lieu payment" (#L49). Nothing sets where the building or parking may stand. [Re-read
+      2026-12-08 on the section file or/washington/beaverton/60.60/60.60.25.txt, after the
+      code-library cut detached the ruling made on bdc.60.60.trees-and-vegetation.txt#60.60.25
+      (chapter/nothing_here).]
+    fingerprint: 97331a5f0656a50b
+  "60.37.40.txt#60.37.40":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      60.37.40 sets Resource Overlay standards by development type. L19's cap, "disturbance
+      area... limited to 50 percent of the total area of Resource Overlay on the lot"
+      (60.37/60.37.40.txt#L19), belongs to subsection 2, "Commercial development and
+      multi-dwellings of seven or more units" (#L17-L18). The pod is middle housing and falls
+      under subsection 1 (#L4-L6), which has its own 4,000 sq ft rule (#L8). That rule is not on
+      this card. Nothing owed here. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.40.txt: the code-library cut spread the lines of
+      bdc.60.37.resource-overlay.txt#60.61 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 61af2d25751a08d4
 crossrefs:
   "70.20.05.3.1":
     outcome: read

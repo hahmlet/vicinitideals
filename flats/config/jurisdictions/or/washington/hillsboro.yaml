@@ -390,15 +390,6 @@ readings:
       floodplain is named as an impact to weigh in a rezoning, a procedure the pod never uses;
       or/washington/hillsboro/12.80/12.80.168.txt#L22-L31
     fingerprint: 8042388ed198e04d
-  "cdc.12.70.procedures.txt#12.27.130":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      new-cards (2026-12-04): Hillsboro procedures table rows for expansion of pre-existing
-      AmberGlen structures (<10, 10-20, >20 percent of existing GFA set the review type);
-      procedure for expansions, the pod is new construction;
-      or/washington/hillsboro/12.70/12.70.020.txt#L148-L153
-    fingerprint: afffee975d149613
   "12.01.200.txt#12.01.200":
     queue: nofield
     outcome: not_a_statement
@@ -436,10 +427,15 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      oldcards-hbt (2026-12-04): SCR-LD standards table; the 5 ft maximum side setback "along
-      Street or Alley" is not held (yaml says no field), and it can fail corner and alley-side
-      lots (12.21.650.txt#L58-L62).
-    fingerprint: a5eff1bfcd16ebc1
+      Table 12.21.650-1 caps the SCR-LD side setback "along Street or Alley" at 5 ft
+      (or/washington/hillsboro/12.21/12.21.650.txt#L54-L62). The street half is now held as
+      setback_street_side_max_ft 5, but hillsboro.yaml says "NOT ENCODED: the alley half", so an
+      SCR-LD lot with a side alley is still the open case (hillsboro.yaml L3930-L3937). The
+      condition still applies and is partly owed. The carded lines themselves do not bind: the
+      detached-dwelling maximum lot size (#L15), and the rear garage-door setback (#L52), which
+      falls under ruling 2026-09-08-pod-has-no-garage. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (condition/applies).]
+    fingerprint: 43ddcffe5854bb3d
   "12.21.750.txt#12.21.750":
     queue: condition
     outcome: never
@@ -554,10 +550,16 @@ readings:
     queue: missed
     outcome: encode
     note: >-
-      oldcards-hbt (2026-12-04): SCC-SC standards table; L44 is a loosening, but L55 is a
-      residential MAXIMUM side setback of 5 ft (L61 rear the same) that yaml marks NOT ENCODED "no
-      field" though setback_side_max_ft exists; 12.23/12.23.460.txt#L49-L61
-    fingerprint: 09e859c3f0710529
+      Table 12.23.460-1 (SCC-SC) sets residential maximum setbacks. The side maximum, "Residential
+      5 feet (none on alleys)" (or/washington/hillsboro/12.23/12.23.460.txt#L49-L55), is now held
+      as setback_side_max_ft 5 (hillsboro.yaml L5878-L5888). The rear maximum, also "Residential 5
+      feet (none on alleys)" (#L56-L61), is still NOT ENCODED for want of a maximum-rear field
+      (hillsboro.yaml L5873-L5874). With a 15 ft front maximum it can fail a deep lot. The carded
+      L44, an extra 10 ft front yard by Development Review, is a loosening. Every SCC-SC lot is
+      already YELLOW on review_discretion, so there is no false GREEN today, but the rear maximum
+      is owed. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 5eca8de2b1cbf019
   "12.23.550.txt#12.23.550":
     queue: nofield
     outcome: other_building
@@ -1149,16 +1151,16 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      oldcards-hbt (2026-12-04): Hillsboro usable open space. The R, MR-1 and SCR middle-housing
-      zone tables say "Variable See Section 12.50.210" (12.21/12.21.150.txt#L53), and F.1 puts
-      quadplexes and townhouses there on the single-detached row: 3% of net acreage under 3 acres.
-      hillsboro.yaml holds open space only in MU-N, MU-C and MU-VTC (#L1078-L1085, #L4129, #L4291,
-      #L4563), so the 3% is not held. Neither is the townhouse 5% in MR-2, MR-3, SCR-HD and MU-N,
-      which are review-gated YELLOW. The D exemption is never credited;
-      or/washington/hillsboro/12.50/12.50.210.txt#L22,L40-L42,L50-L51. ENCODED coverage wave 1
-      (cov-wash 2026-12-05): open_space_min_pct 3 (banded) in the ten middle housing zones,
-      and the townhouse row (unit_lots) in MR-2, MR-3, SCR-HD and MU-N.
-    fingerprint: 7397fc66f8342041
+      12.50.210 F.1 puts middle housing in the middle housing zones on the single-detached
+      open-space row: "exempt if compliant with Section 12.50.210.D; otherwise 3%"
+      (or/washington/hillsboro/12.50/12.50.210.txt#L22, L40-L42). The townhouse row is 5%
+      (#L50-L51). Both are now held as banded open_space_min_pct across the zones (hillsboro.yaml
+      L2982-L3012 and repeats), so the condition applies and is held. The remaining carded lines
+      are the D exemption, which is never credited (#L11-L13), the exclusions (#L15),
+      multi-dwelling and non-residential rows (#L63-L78), and natural and private open-space
+      credit rules and their dimensions (#L84-L124). These are loosenings or other building types.
+      [Re-read 2026-12-08: the card's words had changed since the ruling (condition/applies).]
+    fingerprint: 2f21067d90529160
   "12.50.220.txt#12.50.220":
     queue: missed
     outcome: not_here
@@ -1235,14 +1237,16 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      oldcards-hbt (2026-12-04): Hillsboro parking design. A.1.b and F.1 reach the pod's shared
-      court (a common parking area serving 3+ units), the reading hillsboro.yaml already uses for
-      the 4 ft perimeter strip (#L804-L819). F.4.a.i also requires a planted island at least 5 ft
-      wide (95 sq ft single-loaded) at the end of each parking row, capped at 10% of lot area.
-      parking_row_end_island_ft is not held in hillsboro.yaml (grep: 0 hits), so a court that fits
-      with under about 10 ft of width slack can screen GREEN in non-gated zones;
-      or/washington/hillsboro/12.50/12.50.360.txt#L7-L8,L71,L99-L102,L107
-    fingerprint: df76e2ac5924883f
+      12.50.360 reaches the pod's shared court as a common parking area "for the shared use of
+      more than 2 dwelling units" (or/washington/hillsboro/12.50/12.50.360.txt#L7-L8, L71). The
+      end-of-row island the old ruling found unheld, "at least 5 feet wide" (#L102), is now held
+      as parking_row_end_island_ft 5 (hillsboro.yaml L2431-L2445). The remaining carded lines do
+      not bind. Compact and universal stalls are alternatives (#L26, #L29). Wheel stops are
+      satisfied inside the stall (#L37). Plant coverage is design (#L74). The 5-6 ft fence is for
+      non-residential lots (#L97). The 10% cap is a loosening (#L107). Canopy rules start over ½
+      acre (#L113-L116), and EV rules cover commercial or 5+ units (#L129-L130). [Re-read
+      2026-12-08: the card's words had changed since the ruling (condition/applies).]
+    fingerprint: f4e1b72ea3e658d4
   "12.50.410.txt#12.50.410":
     queue: chapter
     outcome: nothing_here
@@ -1914,50 +1918,6 @@ readings:
       retail cap. The pod uses no PUD; it is screened by right on an existing lot
       (2026-10-02-no-variances); 12.80.120.txt#L18-L20
     fingerprint: 02195e3124b70d9c
-  "cdc.12.70.procedures.txt#12.70":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Hillsboro procedures chapter. The lines are the 100-day decision
-      deadline for affordable buildings of 5 or more units and the contents of a traffic impact
-      analysis (driveways within 600 ft). This is procedure and study content, not a lot or
-      building standard; cdc.12.70.procedures.txt#L1087-L1106,L1978
-    fingerprint: c5ffa15b3880c21b
-  "cdc.12.70.procedures.txt#12.70.040":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Hillsboro Type III procedure, notice of public hearing mailed to
-      owners within 500 ft (the card key says 12.70.040 but the line sits in 12.70.050); pure
-      procedure, no standard. or/washington/hillsboro/12.70/12.70.050.txt#L27-L34
-    fingerprint: f807ab26bd8d0bee
-  "cdc.12.70.procedures.txt#12.70.050-1":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Table 12.70.050-1, extra notice parties for Type III
-      applications; a zone change within 1020 ft of Portland-Hillsboro Airport notifies the Port;
-      procedure for zone changes, not the pod.
-      or/washington/hillsboro/12.70/12.70.050.txt#L38-L46
-    fingerprint: b2a8d2d619b44529
-  "cdc.12.70.procedures.txt#12.70.110":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Hillsboro procedures 12.70.040/12.70.110. The lines are the
-      mailed notice to owners within 200 ft for Type II applications, and the expedited-review
-      affordability covenant. Notice and submittal procedure; nothing about the lot or building;
-      cdc.12.70.procedures.txt#L454-L463,L1039-L1045
-    fingerprint: c97ae2840eb8bf43
-  "cdc.12.70.procedures.txt#12.70.210":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      oldcards-hbt (2026-12-04): Hillsboro traffic impact analysis study area (12.70.220.D):
-      intersections out to 600 ft, and road links where site traffic is 10% or more of background
-      traffic. These say what a traffic study must cover, not a standard the lot or building must
-      meet; 12.70.220.txt#L16-L21
-    fingerprint: 8a961736ac7ea056
   "dcs.230.6.driveways.txt#230.6":
     queue: chapter
     outcome: read_it
@@ -1966,6 +1926,69 @@ readings:
       intersection figures are held in driveway_spacing.yaml, but the 2 ft curb between driveways
       on neighbouring lots is held nowhere (dcs.230.6.driveways.txt#L6-L7).
     fingerprint: f712f957b1e60c62
+  "12.70.040.txt#12.70.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      The carded line is 12.70.040 F.1.c, Type II mailed notice to "Property owners of record
+      within 200 feet of the perimeter property line"
+      (or/washington/hillsboro/12.70/12.70.040.txt#L33-L36). The old note's 500 ft Type III line
+      sits in 12.70.050. The 200 ft notice radius is the same kind of thing: procedure, with no
+      standard on the lot or the building. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.040.txt, after the code-library cut detached the ruling
+      made on cdc.12.70.procedures.txt#12.70.040 (chapter/nothing_here).]
+    fingerprint: acd46f5585fedd9d
+  "12.70.110.txt#12.70.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.110 covers submittal and completeness. The carded lines are the expedited 100-day
+      review, open to "a multiple dwelling structure containing 5 or more dwelling units" with at
+      least 50% affordable at 80% MFI under a 30-year covenant
+      (or/washington/hillsboro/12.70/12.70.110.txt#L37, L59-L64). This is a review-timeline option
+      for a building type the pod is not; nothing about the lot or building. [Re-read 2026-12-08
+      on the section file or/washington/hillsboro/12.70/12.70.110.txt, after the code-library cut
+      detached the ruling made on cdc.12.70.procedures.txt#12.70.110 (chapter/nothing_here).]
+    fingerprint: 4ca2839819fdfa8d
+  "12.70.020.txt#12.70.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      These lines are rows of Table 12.70.020-1. They set the review type for "Pre-existing
+      Structure or Use Expansion (Amberglen Plan District)" by percent of existing floor area,
+      from under 10% (Type I) to over 20% (Type III) (12.70/12.70.020.txt#L148-L153). This is
+      procedure for expanding an existing building. The pod is new construction. [Re-read
+      2026-12-08 on the section file or/washington/hillsboro/12.70/12.70.020.txt: the code-library
+      cut spread the lines of cdc.12.70.procedures.txt#12.27.130 (chapter/nothing_here) over
+      several section files, and this is one.]
+    fingerprint: aaf9062ce0ac0669
+  "12.70.050.txt#12.70.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.050 is the Type III hearing procedure. L34 sends notice to owners "within 500 feet of
+      the perimeter property line" (12.70/12.70.050.txt#L34). L44 adds the Port as a notice party
+      for "A proposed zone change on property within 1020 feet of the Portland-Hillsboro Airport"
+      (#L44-L47). Notice rules for quasi-judicial applications set no lot or building standard.
+      The pod is screened by right. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.050.txt: the code-library cut spread the lines of
+      cdc.12.70.procedures.txt#12.70.050-1 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 4a8def3c947f7f75
+  "12.70.220.txt#12.70.220":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.220 sets out the Traffic Impact Analysis. It is required when a development will
+      "generate an average more than 50 peak hour vehicle trips" (12.70/12.70.220.txt#L6). The
+      card lines set the study area (intersections out to 600 ft, links at 10% of background
+      traffic, #L19-L21) and the driveways the report inventories (#L42). Four homes generate a
+      few peak trips, far under 50. In any case, these are the contents of a study, not a lot
+      standard. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.220.txt: the code-library cut spread the lines of
+      cdc.12.70.procedures.txt#12.70, cdc.12.70.procedures.txt#12.70.210 (chapter/nothing_here)
+      over several section files, and this is one.]
+    fingerprint: 55f2db455a0a1101
 crossrefs:
   "Public Works Standards":
     outcome: read

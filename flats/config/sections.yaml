@@ -624,11 +624,16 @@ or/multnomah/portland:
   # 33.140 were held for FOLLOWUPS 123 too and are cut now that a citation
   # left on the proof copy is followed into its sections' notes.
   # Also left whole (pdx-cut 2026-12-06): 33.405 prints no section heading (its stored
-  # pages are the introduction only), and 33.475, whose cut turned a dismissed note
-  # (Table 475 planting note 4, "Plant size. Trees must be a minimum 1/2-inch caliper
-  # ...", 33.475.500) back to unread -- the section break ends its text.
+  # pages are the introduction only). 33.475, 33.521 and 33.595 were left whole for their
+  # footnotes and are cut now (note-links 2026-12-08): the cut joins "four- inch" and the
+  # ruling on 33.475 note 4 follows its new digest, and a value's note links are followed
+  # across the sections of one chapter.
   uncut: ['33.218', '33.415', '33.418', '33.420', '33.445', '33.526', '33.700', '33.825', '33.846',
-          '33.150', '33.405', '33.475', '33.521', '33.595']
+          '33.150', '33.405']
+  # Chapters whose footnotes keep their whole-document reach (see Rule.note_reach): the
+  # notes that close 33.521 and 33.595 sit over the values cited in their earlier sections,
+  # and 33.475's Table 475-8 notes over its planting sections.
+  note_reach: ['33.475', '33.521', '33.595']
   # The footer "110-12" in its spacings ("110-      2", "120-"), in the
   # lines just above a page start. Measured 2026-10-29 on every page start of
   # the 11 page-mapped chapters; a figure caption there ("Figure 110-8") is
@@ -652,7 +657,7 @@ or/clackamas/_unincorporated:
   # web page's menu above it); the three Roadway Standards sheets (320 parking
   # and maneuvering, drawings P100 and P200) are PDF text printed with
   # letter-spaced words, numbered "320.1" not "320.01", and have no page map.
-  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200', 'roadway.295', 'zdo.1001']
+  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200', 'roadway.295']
 
 or/multnomah/_unincorporated:
   # Multnomah County Code chapters 38 and 39 (county print, 4-29 style page
