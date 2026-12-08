@@ -829,6 +829,10 @@ readings:
     queue: nofield
     outcome: need_a_field
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L20 is held in
+      flats/config/driveway_lot_line.yaml (or/clackamas/oregon-city, 5 ft from side lines;
+      cards-clack 16308bf7a). Open only because the reading ledger does not read that file.
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.12.035
       Driveways, read whole (L1-L73). L9/L11/L13/L18: corner distances 175/175/100/25 ft; the
       table excludes quadplexes but 16.12.035.B (L22) returns them to the corner distance, held in

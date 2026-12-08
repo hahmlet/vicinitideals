@@ -1150,6 +1150,12 @@ readings:
     queue: condition
     outcome: applies
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT the street porch: OTR
+      front_porch_min_depth_ft 6, RED, coordinator call by analogy with Steph's four porch rulings
+      (rulings.yaml 2026-12-07-wilsonville-old-town-porch-red). Still open, no field: the 60
+      percent facade-width cap on lots over 75 ft wide (L518-L519). OTR is RED on roof pitch either
+      way.
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Old Town
       Residential Design Standards Book (OTR). Held: height 25 for quadplexes (L331;
       L262/L290-L292/L329 style caps are looser or excepted), setbacks 15/5/15 and street side 15
@@ -2759,6 +2765,25 @@ zones:
       value: 4
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Example Middle Housing Styles and Style Guidelines roof pitches"
       quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L371-L373,L414,L418,L422"
+    # THE STREET PORCH (FOLLOWUPS 240, cards-240-work 2026-12-07; card
+    # old-town-residential-design-standards.txt#, outcome applies). Step 2
+    # makes every project fit one of "the three architectural styles" (L209),
+    # and all three print "On each lot, at least one porch must be provided on
+    # a street-facing facade", 6 ft wide by 6 ft deep or larger (Western
+    # Farmhouse L276-L277, Craftsman L307-L308, L310, New Ranch L339-L342).
+    # The pod has no porch (rulings.yaml 2026-11-08-no-porch-end-door), so it
+    # fails here, RED -- a COORDINATOR CALL by analogy with Steph's four porch
+    # rulings (2026-11-28 Oregon City, 2026-11-30 Tigard, 2026-12-05
+    # Milwaukie and Sandy), rulings.yaml
+    # 2026-12-07-wilsonville-old-town-porch-red. Stored as printed: the 6 ft
+    # depth. Moves nothing today: OTR is RED on the roof pitch above.
+    # Not encoded, no field: L518-L519, on a lot over 75 ft wide at the front
+    # lot line a single street-facing facade may not exceed 60 percent of the
+    # lot width (the pod's 80 ft face needs a lot about 133 ft wide).
+    front_porch_min_depth_ft:
+      value: 6
+      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Step 2 (one of three styles) and each style's porch: on each lot at least one porch on a street-facing facade, 6 ft wide by 6 ft deep or larger"
+      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L209,L276-L277,L307-L308,L310,L339-L342"
     max_height_ft:
       value: 25
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Using Design Standards, Step 2.2.d"

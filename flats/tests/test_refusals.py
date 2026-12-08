@@ -517,7 +517,12 @@ pytestmark = pytest.mark.unit
 # rel17 third pack (2026-12-05): 317 -> 318 comments, holds-misc c36e6608d -- Washington County
 # CDC 408 fetched and read, its four crossref rulings (408-6, 408-8.2, 408-9, 408-9.8) moved to
 # a READ AND NOT ENCODED comment.
-EXPECTED ={"notes": 161, "comments": 318, "tests": 18}
+# 161 -> 162 notes, 318 -> 320 comments, 18 -> 20 tests on 2026-12-07 (flats/cards-240-work,
+# FOLLOWUPS 240): Lake Oswego's 50.04.001.1 card note records the floor-area formula as not
+# encoded (layer off and RED), and test_lake_oswego_zones says so twice where it guards it;
+# Wilsonville OTR's comment refuses the 60 percent facade rule (no field) and Cornelius GMU's
+# refuses the 40 percent / 20 ft enhanced-setback relief.
+EXPECTED ={"notes": 162, "comments": 320, "tests": 20}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

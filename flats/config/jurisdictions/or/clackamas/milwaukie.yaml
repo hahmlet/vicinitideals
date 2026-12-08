@@ -800,6 +800,11 @@ readings:
     queue: condition
     outcome: applies
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): BUILT the frontage occupancy: DMU
+      building_frontage_min_pct 90 (Main Street) with building_frontage_min_pct_least 50
+      (tertiary), block faces not typed, so a lot between is held out of GREEN. Still open: the 75%
+      build-to line on Figure 19.508.4.A.2.b's faces (an image no layer carries).
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: DMU design
       elements. In DMU the pod is permitted only as townhouses on unit lots, and townhouses take
       only elements A, E and M, plus 19.505.5 (19.508.2.A.2, 19.508.2.txt#L17-L33). So the B, C,
@@ -3253,6 +3258,31 @@ zones:
       cite: MMC 19.508.4.A.2.b(2), maximum setback on block faces without a build-to line
       url: https://ecode360.com/print/MI4969?guid=43861924
       quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L73-L74"
+    # FOLLOWUPS 240 (cards-240-work, 2026-12-07; card 19.508.4.txt#19.508.4,
+    # outcome applies): 19.508.2.A.2.a sends townhouses -- the only form the
+    # pod takes here -- to 19.508.4.A Site Frontage, whose Table
+    # 19.508.4.A.2.a.(1) sets the share by block face: Main Street 90%,
+    # the five named secondary streets 75%, all others 50%, with Figure
+    # 19.508.4.A.2.a.(1) controlling over the names. Nothing here types a
+    # Milwaukie block face, so the highest share is held for GREEN and the
+    # lowest is the floor below which the pod fails anywhere: a lot between is
+    # held out of GREEN, never failed. Occupancy is building frontage over SITE
+    # frontage (A.2.a.(2)), the default basis. The 75% build-to line of
+    # A.2.b(1) on Figure 19.508.4.A.2.b's faces stays unencoded (an image no
+    # layer carries); the variant above needs inside_mapped_use_area, so
+    # nothing here is GREEN today either way.
+    building_frontage_min_pct:
+      value: 90
+      cite: MMC Table 19.508.4.A.2.a.(1), minimum frontage occupancy, Main Street 90% (the highest block-face share; block faces not traced)
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L26,L30-L33,L42"
+      via: "or/clackamas/milwaukie/19.508/19.508.2.txt#L17,L21"
+    building_frontage_min_pct_least:
+      value: 50
+      cite: MMC Table 19.508.4.A.2.a.(1), minimum frontage occupancy, Tertiary Streets (all others) 50% (the lowest block-face share)
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L26,L30,L32,L35,L42"
+      via: "or/clackamas/milwaukie/19.508/19.508.2.txt#L17,L21"
     setback_side_ft:
       value: 0
       quote: "or/clackamas/milwaukie/19.304/19.304.4.txt#L89-L91"
@@ -3307,9 +3337,10 @@ zones:
       Encoded 2026-10-08. By right ONLY on unit lots and ONLY where the lot is
       outside the Main Street townhouse bar and the south-of-Scott ground-floor
       bar (Figure 19.304-2, not traced), so the answer is never GREEN today.
-      UNENCODED: (1) frontage occupancy of 50/75/90% by block face and the
-      75% build-to rule on Main and the secondary streets
-      (19.508.4.A.2.a-b, figures not stored) -- no field; (2) the Figure
+      UNENCODED: (1) the 75% build-to rule on Main and the secondary streets
+      (19.508.4.A.2.b, figure not stored) -- no field (the 50/75/90% frontage
+      occupancy of 19.508.4.A.2.a is held since 2026-12-07 as
+      building_frontage_min_pct 90 with a 50 floor); (2) the Figure
       19.304-4 base height (held at 45, the low end of 45-55); (3) the
       Type I downtown design review itself, 19.907 not stored (see the block
       comment); (4) 19.505.5.E.1, which asks for two abutting lots meeting

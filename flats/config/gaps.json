@@ -1,5 +1,5 @@
 {
-  "digest": "178cc7c070fd01c34b408b9589bd991a680ddce80876537fac7590f61e2745a5",
+  "digest": "5ac38fff0ff9c594a9c5c4bb9e33a085fa47a8f4cd6f481675244966724130c3",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -2456,6 +2456,22 @@
           "found": "660-046-0220",
           "quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
           "kind": "heading_other_file"
+        },
+        {
+          "zone": "GMU",
+          "field": "building_frontage_min_pct",
+          "claimed": "18.75.065",
+          "found": "18.75.0550",
+          "quote": "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L192",
+          "kind": "heading_same_file"
+        },
+        {
+          "zone": "GMU",
+          "field": "building_frontage_min_pct_least",
+          "claimed": "18.75.065",
+          "found": "18.75.0550",
+          "quote": "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L191",
+          "kind": "heading_same_file"
         },
         {
           "zone": "GMU",
