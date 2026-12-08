@@ -119,18 +119,20 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   streets or a street and a railroad, restricting sight obstructions in the right of way and on private
   property; 9.0202 requires the same on both sides of every driveway and service drive. Both then say
   the same thing: "The dimensions of the clear vision area and exceptions are described in the Public
-  Works Standards (6.04)."
+  Works Standards (6.04)." (or/multnomah/gresham/9/9.0201.txt#L3-L5; 9/9.0202.txt#L3-L4)
 
 
-  THE MANUAL WAS FETCHED 2026-09-01 and the numbers are now in the store, so this refusal is no longer
-  about a missing document. Public Works Standards 6.04 gives a table, and the row it gives is ours by
+  THE MANUAL WAS FETCHED 2026-09-01 and the numbers are in the store, so the section no longer
+  waits on a missing document (pws.6.03-6.04.txt#L67-L119, encoded in the `clear_vision:` block at the
+  foot of this file). Public Works Standards 6.04 gives a table, and the row it gives is ours by
   name: "Driveways for Detached and Middle Housing Sites 20", against 25 for multifamily and commercial
   driveways and 40 at a street intersection. It is a triangle, measured from the back of the street
   curb, and 6.04 excludes two different things from it. Sight obstructions between 3 and 10 feet of
   height -- which reaches a STRUCTURE, so on a corner lot a 40-foot triangle is subtracted from the
   building envelope. And, in its own sentence, "No driveway or off-street parking area shall be located
   in the Clear Vision Area", which on EVERY lot puts a pair of 20-foot triangles either side of the curb
-  cut where no stall may sit.
+  cut where no stall may sit. (Table 6.04 rows, pws.6.03-6.04.txt#L110-L118; back of curb, #L84-L86 and
+  #L97-L99; the 3 to 10 ft band and the driveway and parking bar, #L70-L74.)
 
 
   READ AND NOT ENCODED: 9.0901(B), Projections above the Maximum Building Height. Reached from one

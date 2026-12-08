@@ -187,3 +187,22 @@ def test_the_width_limb_of_the_corner_rule_could_never_have_bound(
     as a real constraint rather than a recorded one.
     """
     assert gresham.defaults["driveway_approach_max_width_ft"].value <= 24
+
+
+def test_the_clear_vision_notes_cite_the_sections_and_no_longer_refuse() -> None:
+    """FOLLOWUPS 222: 9.0200 is encoded in ``clear_vision:``; the notes said a
+    refusal still stood. They now cite 9.0201/9.0202 and the 6.04 rows."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "config/jurisdictions/or/multnomah/gresham.yaml").read_text(encoding="utf-8")
+    assert "this refusal is no longer" not in text
+    assert "9/9.0201.txt#L3-L5" in text and "9/9.0202.txt#L3-L4" in text
+
+    def line(name: str, n: int) -> str:
+        path = root / "provenance/docs" / GRESHAM / name
+        return path.read_text(encoding="utf-8").splitlines()[n - 1]
+
+    assert "Public Works Standards (6.04)" in line("9/9.0201.txt", 5)
+    assert "Public Works Standards (6.04)" in line("9/9.0202.txt", 4)
+    assert line("pws.6.03-6.04.txt", 118).strip() == "Housing Sites 20"

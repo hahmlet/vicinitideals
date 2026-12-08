@@ -76,3 +76,23 @@ def test_the_loader_wants_the_pair(drive_rule) -> None:
 
     with pytest.raises(ValueError):
         SightRule(status="read", kind="apex", base_ft=30.0, depth_from="front_setback", wide_from_ft=24.0)
+
+
+def test_the_chapter_42_note_cites_section_files_and_the_wide_drive() -> None:
+    """FOLLOWUPS 222: the Chapter 42 note had gone stale twice -- once as NOT
+    ENCODED, then without the 2026-12-04 wide-drive legs. It now cites the
+    section files, and each cited line holds the words the note leans on."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "config/jurisdictions/or/clackamas/west-linn.yaml").read_text(encoding="utf-8")
+    assert "42/42.040.txt#L3" in text and "42/42.050.txt#L3" in text
+    assert "2026-12-04, the 42.040 legs of 30 ft each side of a drive 24 ft or wider" in text
+
+    def line(name: str, n: int) -> str:
+        path = root / "provenance/docs/or/clackamas/west-linn/42" / name
+        return path.read_text(encoding="utf-8").splitlines()[n - 1]
+
+    assert "three feet in height" in line("42.020.txt", 5)
+    assert "24 feet or more in width" in line("42.040.txt", 3)
+    assert "front setback line of a single-family" in line("42.050.txt", 3)
