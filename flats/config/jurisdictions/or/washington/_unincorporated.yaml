@@ -3801,6 +3801,80 @@ defaults:
 # (300-3.txt#L3-L14), which is the "buildable area" the
 # Type I Middle Housing test in each R district measures. The corridors
 # themselves are overlay data and local work.
+
+# Which districts across a lot line are which, for the interior yards of the
+# two Pedestrian-Oriented Mixed-Use Districts (washco-mixed-use, 2026-12-08).
+# Only NMU and CCMU read these facts; no other zone of this layer turns on
+# them. 392-8 note (3): "No minimum interior yard setbacks are required
+# except where abutting a residential district. Where abutting a residential
+# district, the side and/or rear yard shall be no less than that required by
+# the abutting district. Additional setbacks may be required as specified in
+# Section 411." Section 411 is "inclusive of the setback requirements in the
+# commercial, mixed-use and industrial districts" (411-1.1), so each yard is
+# the larger of the abutting district's yard and the 411 buffer, whose type
+# the 411-5 matrix gives by the neighbour's district. See the NMU block.
+neighbours:
+  abuts_residential_zone:
+    true_for: [R-5, R-6, R-9, R-15, R-24, R-25+, TO:R9-12, TO:R12-18, TO:R18-24, TO:R24-40, TO:R40-80]
+    false_for: [NC, OC, NMU, CBD, GC, CCMU, TO:BUS, TO:RC, IND, TO:EMP]
+    quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37-L39"
+    cite: >-
+      Washington County CDC 392-8 note (3) (interior yards "except where
+      abutting a residential district"); 411-5 (the Screening and Buffering
+      Matrix's district columns, 411/411-5.txt#L2-L22); 375-10 (H) (no
+      minimum interior yard in a transit oriented district,
+      375/375-10.txt#L359)
+    note: >-
+      True: the six urban residential districts (302 R-5 to 307 R-25+) and
+      the five transit oriented residential districts, "transit oriented
+      residential districts" in the code's own words (431-6,
+      cdc.431.transit-design.txt#L683-L684). False: every other district the
+      411-5 matrix names -- NC/OC, NMU, CBD/GC, TO:BUS, TO:RC, CCMU, IND and
+      TO:EMP -- none of them residential. On neither list, so a line against
+      one leaves the lot unstated: the North Bethany districts, INST and
+      INST NB, FD-10 and FD-20, SID, and the rural districts (AF-5, AF-10,
+      AF-20, EFU, EFC, RR-5, R-COM, R-IND, MA-E). 411-5 names none of them
+      and its footnote 1 sends the UGB, a city line and the Institutional
+      District to the Review Authority (411/411-5.txt#L66-L69); a neighbour
+      across a city line is unresolved by the reader anyway. The fact is true
+      of a lot when ANY non-street line has a residential district across
+      it, and then every side and rear yard takes the residential figure:
+      coarse in the direction that never relaxes a yard.
+  abuts_lower_density_zone:
+    true_for: [R-5, R-6, R-9, R-15, TO:R9-12]
+    false_for: [R-24, R-25+, TO:R12-18, TO:R18-24, TO:R24-40, TO:R40-80, NC, OC, NMU, CBD, GC, CCMU, TO:BUS, TO:RC, IND, TO:EMP]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L4-L9,L51-L60"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, the NMU
+      row (4 4 3 0 0 3) and the CCMU row (5 4 4 0 0 1), developed columns
+    note: >-
+      Read only with abuts_residential_zone, to split the residential
+      neighbours by the buffer the matrix gives them. Beside the three
+      columns R-5/R-6, R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18 the NMU
+      row prints buffer types 4, 4, 3 and the CCMU row 5, 4, 4. True here is
+      the two lower-density columns, R-5 to R-15 and TO:R9-12, where NMU owes
+      type 4 (15 ft) and CCMU type 5 (25 ft) or 4; false is R-24, R-25+ and
+      the denser transit oriented districts, where NMU owes type 3 (10 ft) or
+      none and CCMU type 4 (15 ft) or less, and every non-residential
+      district. CCMU beside R-9 or R-15 owes type 4, not 5: taking 25 ft there
+      is the stricter reading, and no CCMU lot of run 142 touches either.
+  abuts_nonresidential_zone:
+    true_for: [NC, OC, NMU, CBD, GC, CCMU, TO:BUS, TO:RC]
+    false_for: [R-5, R-6, R-9, R-15, R-24, R-25+, TO:R9-12, TO:R12-18, TO:R18-24, TO:R24-40, TO:R40-80, IND, TO:EMP]
+    quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37"
+    cite: >-
+      Washington County CDC 392-8, "Zero feet (3)" interior yards, and 411-5,
+      the NMU and CCMU rows' zero buffer beside NC/OC/TO:R18-24/NMU and
+      CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU (411/411-5.txt#L10-L17,L54,L60)
+    note: >-
+      True only where EVERY non-street line has one of these across it: the
+      non-residential districts beside which 392-8 asks no interior yard and
+      the 411-5 NMU and CCMU rows print buffer 0. That is the one case the
+      interior yards are zero. IND and TO:EMP are non-residential but owe a
+      buffer (NMU type 3, CCMU type 1), and TO:R18-24 and TO:R24-40 sit in a
+      zero-buffer column but are residential, so all four are on the false
+      side with the residential districts. Every unplaced district (see
+      abuts_residential_zone) leaves the fact unstated.
 zones:
   R-5:
     cite_default:
@@ -7318,52 +7392,112 @@ zones:
   # NMU owe the same share, so the state's middle-housing design limits do
   # not lift it.
   #
-  # NOT ENCODED: the 392-9 development standards (entrances, 25 percent
-  # ground-floor transparency for residential, weather protection, a 2-foot
-  # plane change every 30 feet of facade, multiple frontages, prominent
-  # corners; cdc.392.mixed-use.txt#L337-L581). They are design standards on
-  # a factory pod's facade, which may not meet them. A doubt in the handoff.
+  # NOT ENCODED: the 392-9 development standards (transparency, weather
+  # protection, the 2-foot plane change every 30 feet of facade, roofline
+  # articulation, prominent corners, the corner plaza or building of
+  # 392-9.5 A(3); 392/392-9.txt#L5-L149). Measurable design details the
+  # screen does not check, which do not hold a lot off GREEN (rulings.yaml
+  # 2026-10-14-unchecked-design-details). The entrance (392-9.1), the
+  # frontage share on every street (392-9.5) and the parking location and
+  # street screening (392-9.7) are encoded below. The through-lot street
+  # edge of 392-9.5 B(2)(b) (a wall and an 8-foot planted strip along the
+  # frontage that does not meet the frontage share, #L115-L119) reaches only
+  # a through lot built to one frontage, which `building_frontage_through_one`
+  # already keeps out of GREEN.
   #
   # NOT ENCODED: the higher density ranges of 392-7 (2) to (4), which need a
-  # public plaza and extra open space (392-7.txt#L13-L21,
-  # L25-L39). The (1) range is held below.
+  # public plaza and extra open space (392-7.txt#L13-L21,L25-L39). The (1)
+  # range is held below.
   #
-  # NOT ENCODED: the Required Outdoor Area on which even the (1) range
-  # depends. It is allowed "when the development provides Required Outdoor
-  # Area that complies with the requirements of Section 307-7.5" (L23-L24):
-  # 250 contiguous square feet a dwelling, no dimension under 10 feet
-  # (307-7.txt#L149-L151). No field holds a per-dwelling outdoor
-  # area. (The two line pairs above were cited against the chapter file,
-  # cdc.392.mixed-use.txt, under 392-7's name; re-pointed to 392-7.txt in
-  # the FOLLOWUPS 201 footnote-scope hunt, 2026-12-07. The note's ruling is
-  # in flats/config/footnotes/or/washington/_unincorporated.yaml.)
+  # REQUIRED OUTDOOR AREA (encoded washco-mixed-use, 2026-12-08). The (1)
+  # range is allowed "when the development provides Required Outdoor Area
+  # that complies with the requirements of Section 307-7.5"
+  # (392-7.txt#L23-L24), and so does every other range, so it is owed by any
+  # dwelling here. No section numbered 307-7.5 is printed now: Section 307's
+  # only Required Outdoor Area is 307-7.2 E, whose own (2)(b) still calls it
+  # "Section 307-7.5 E" (307-7.txt#L149,L161), the old number of the same
+  # text. "A minimum contiguous outdoor area of 250 square feet shall be
+  # provided on each lot, excluding driveways, of which no dimension shall
+  # be less than 10 feet", and an easement area may not be "allocated for
+  # use by more than one dwelling" (#L150-L151): read as 250 square feet for
+  # EACH dwelling, its own piece at least 10 feet across -- on the townhouse
+  # form each unit lot is "each lot", and on the one-lot form four dwellings
+  # cannot share one 250 sq ft area. Held as King City holds the same
+  # sentence (KCMC 16.84.050): `open_space_min_sqft` per dwelling and
+  # `private_open_space_min_dimension_ft`. The reductions of E(1) (140 sq
+  # ft, which needs an acre of common open space on the site) and E(2) (a
+  # covered front porch 8 by 5 feet) are not taken: the first is not the
+  # pod's site and the second changes the product (rulings.yaml
+  # 2026-11-08-no-porch-end-door). The footnote's ruling is in
+  # flats/config/footnotes/or/washington/_unincorporated.yaml.
   #
-  # Interior side and rear yards are owed in both districts, not held at
-  # zero. 392-8 prints "Zero feet (3)", and (3) reads "No minimum interior
-  # yard setbacks are required except where abutting a residential
-  # district. Where abutting a residential district, the side and/or rear
-  # yard shall be no less than that required by the abutting district"
-  # (392-8.txt#L29-L30,L37-L39). Zero needs "does not abut
-  # a residential district", a negation `when:` cannot say, and the abutting
-  # district's yard is a number from another zone.
-  #
-  # SECTION 411 (read FOLLOWUPS 105 round 4, 2026-11-09). When these yards are
-  # encoded they must also carry the 411 buffer: the pod here is Attached
-  # Dwelling Units, not Middle Housing (411-1.3 B exempts only that), and 411
-  # is "inclusive of the setback requirements in the ... mixed-use ...
-  # districts" (411-1.txt#L2), so the yard is the
-  # larger of the two. The 411-5 matrix (#L104-L130, developed neighbour) and
-  # the 411-6 minimum additional setbacks (#1 and #2 5 ft, #3 10, #4 15, #5
-  # 25, #6 40; #L149-L205) give, beside a developed R-5/R-6, R-9/R-15/TO:R9-12,
-  # R-24/R-25+/TO:R12-18, NC/OC/NMU, CBD/CCMU and IND/TO:R40-80 district:
+  # INTERIOR SIDE AND REAR YARDS (encoded washco-mixed-use, 2026-12-08).
+  # 392-8 prints "Zero feet (3)", and (3) reads "No minimum interior yard
+  # setbacks are required except where abutting a residential district.
+  # Where abutting a residential district, the side and/or rear yard shall
+  # be no less than that required by the abutting district. Additional
+  # setbacks may be required as specified in Section 411"
+  # (392-8.txt#L29-L30,L37-L39). Section 411 reaches the pod here, which is
+  # Attached Dwelling Units, not Middle Housing (411-1.3 B exempts only
+  # that), and is "inclusive of the setback requirements in the ...
+  # mixed-use ... districts" (411-1.txt#L2), so each yard is the larger of
+  # the abutting district's yard and the 411 buffer. The 411-5 matrix
+  # (411-5.txt#L2-L67) and the smallest additional setback each 411-6 type
+  # offers (#1 and #2 5 ft, #3 10, #4 15, #5 25, #6 40; 411-6.txt#L15-L54)
+  # give, beside a developed R-5/R-6, R-9/R-15/TO:R9-12,
+  # R-24/R-25+/TO:R12-18, NC/OC/TO:R18-24/NMU,
+  # CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU and IND/TO:EMP/TO:R40-80 district:
   #   NMU (row 4 4 3 0 0 3): 15, 15, 10, 0, 0, 10 ft.
   #   CCMU (row 5 4 4 0 0 1): 25, 15, 15, 0, 0, 5 ft.
-  # Beside vacant land the first developer gives the smaller vacant column
-  # (411-3.2 A); none across a street (411-3.2 C); the buffer is void of
-  # parking (411-4); beside the UGB, a city line, the Institutional District
-  # or any district the matrix does not name (the NB districts), the Review
-  # Authority sets it (footnote 1, #L132-L133). 418-2's future right-of-way
-  # also reaches both districts, on TSP widths not held.
+  # The abutting districts' own yards for the pod (35 feet or less):
+  # R-5, R-6 and R-9 5 ft side and 15 rear (302-7.txt#L65-L66 and the
+  # same rows of 303-7 and 304-7); R-15, R-24 and R-25+ 5 side and 12 rear,
+  # with "a 10-foot minimum" for "a different Primary Land Use District
+  # adjacent to this district" (306-7.txt#L86,L92,L95-L96) and 10 on every
+  # yard of a multi-dwelling site beside one (#L109-L110); the transit
+  # oriented districts none but the 411 buffer (375-10.txt#L359). So:
+  #   NMU  beside R-5 to R-15 or TO:R9-12: 15 side, 15 rear (411 type 4);
+  #        beside only R-24, R-25+ or a denser TO:R: 10 side (411 type 3,
+  #        the R-24 10-foot rule), 12 rear (the R-24/R-25+ rear yard);
+  #        beside only non-residential districts with no buffer: 0;
+  #        otherwise (IND or TO:EMP across a line): 10 (411 type 3).
+  #   CCMU beside R-5 to R-15 or TO:R9-12: 25 (411 type 5; 15 beside R-9
+  #        or R-15, held at 25, see `neighbours`); beside only R-24, R-25+ or
+  #        a denser TO:R: 15 (type 4); non-residential, no buffer: 0;
+  #        otherwise (IND or TO:EMP): 5 (type 1).
+  # The facts are the layer's `neighbours` block, true when ANY line has
+  # such a district across it, and the figure then governs every side and
+  # rear yard (coarse, never relaxing). The DEVELOPED column is taken: the
+  # vacant one is smaller and binds only the first to build (411-3.2 A-B).
+  # A line against a district the matrix does not name (the North Bethany
+  # districts, INST, FD, the rural districts) or across a city line or the
+  # UGB, where the Review Authority sets the buffer (411-5 footnote 1,
+  # 411-5.txt#L66-L69), leaves the facts unstated and the lot held, unless
+  # another line already makes it residential; then the residential figure
+  # is used and that one line's discretionary buffer rides on the Type II
+  # review that holds every lot here YELLOW (`review_discretion`). None
+  # across a street (411-3.2 C), as the facts read only non-street lines.
+  # 411-4 keeps the buffer "void of ... parking" (411-4.txt#L2,L4), so no
+  # parking stands in these yards (`parking_required_yard_prohibited`).
+  #
+  # 408 NEIGHBORHOOD CIRCULATION (washco-mixed-use, 2026-12-08). The pod
+  # here is Type II development, which 408-2.1 B reaches (408-2.txt#L4),
+  # and its court a parking lot (408-2.1 C; rulings.yaml
+  # 2026-12-05-washco-parking-lot-definition), so the R districts'
+  # `parking_lot_street_required` reaches NMU and CCMU too: a stub street
+  # abutting the site (408-5.3, measured for every lot) or a
+  # Pedestrian/Bicycle District (408-6, the county's polygons; NMU and CCMU
+  # added to that drawn area) owes an on-site street, RED. The Local Street
+  # Connectivity maps and the 408-5.4 accessway file were traced only for
+  # the R districts' lots, so for an NMU or CCMU lot both facts go unasked
+  # and the lot is held on them, never relaxed.
+  #
+  # NOT ENCODED: 418-2's future right-of-way, which reaches both districts
+  # (418-2 exempts only detached dwellings, duplexes and Middle Housing,
+  # 418-2.txt#L8-L9) and widens a street yard to half the TSP's maximum
+  # right-of-way; the TSP's Functional Classification Design Parameters
+  # Table is not held. Every lot here is YELLOW at best on
+  # `review_discretion`, so it buys no GREEN; listed in the lane hand-off.
   NMU:
     entrance_faces_street:
       value: required
@@ -7388,6 +7522,10 @@ zones:
       value: 6000
       cite: Washington County CDC 392-8, Lot Area Minimum
       quote: "or/washington/_unincorporated/392/392-8.txt#L7-L10"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 B and C with 408-5.4 B, C and G and 408-5.3, Type II development and its court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owe an accessway to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, and the TSP trail drawn across or beside the lot; the accessway file was computed only for the R districts, so a lot here is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
     min_average_lot_width_ft:
       value: 85
       cite: Washington County CDC 392-8, Lot Width Minimum Average
@@ -7464,7 +7602,102 @@ zones:
       cite: Washington County CDC 392-9.7 C(2)(a), 5-foot setback between surface parking and right-of-way
       quote: "or/washington/_unincorporated/392/392-9.txt#L158,L163-L164"
       via: "or/washington/_unincorporated/392/392-3.txt#L2-L4"
-    # setback_side_ft and setback_rear_ft owed; see the block comment above.
+    setback_side_ft:
+      # Interior side yard: see the NMU block comment (INTERIOR SIDE AND
+      # REAR YARDS). Any one line decides the figure for every side yard.
+      value: 10
+      cite: "Washington County CDC 392-8 note (3) and 411-1.1 (the buffer inclusive of the mixed-use setback), 411-6.3 type #3, the NMU row beside a developed IND/TO:EMP/TO:R40-80 district"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L27-L30"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L20,L53-L54"
+      variants:
+        - value: 0
+          when: [abuts_nonresidential_zone]
+          cite: "Washington County CDC 392-8, interior side and rear setbacks zero feet, note (3) no minimum except where abutting a residential district; 411-5, the NMU row owes no buffer beside NC/OC/TO:R18-24/NMU or CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37"
+          via: "or/washington/_unincorporated/411/411-5.txt#L10-L17,L53-L54"
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: "Washington County CDC 392-8 note (3), no less than the abutting district's yard: R-24 306-7.2 B(2)(g), a 10-foot minimum for a different district adjacent (R-25+ the same); and 411-6.3 type #3, the NMU row beside R-24/R-25+/TO:R12-18, also 10"
+          quote: "or/washington/_unincorporated/306/306-7.txt#L95-L96"
+          via: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37-L39"
+        - value: 15
+          when: [abuts_residential_zone, abuts_lower_density_zone]
+          cite: "Washington County CDC 411-6.4 type #4, the NMU row beside R-5/R-6 and R-9/R-15/TO:R9-12 (their own side yards 5 ft)"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L7,L53-L54"
+    setback_rear_ft:
+      # Interior rear yard: see the NMU block comment (INTERIOR SIDE AND
+      # REAR YARDS). Any one line decides the figure for every rear yard.
+      value: 10
+      cite: "Washington County CDC 392-8 note (3) and 411-1.1 (the buffer inclusive of the mixed-use setback), 411-6.3 type #3, the NMU row beside a developed IND/TO:EMP/TO:R40-80 district"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L27-L30"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L20,L53-L54"
+      variants:
+        - value: 0
+          when: [abuts_nonresidential_zone]
+          cite: "Washington County CDC 392-8, interior side and rear setbacks zero feet, note (3) no minimum except where abutting a residential district; 411-5, the NMU row owes no buffer beside NC/OC/TO:R18-24/NMU or CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37"
+          via: "or/washington/_unincorporated/411/411-5.txt#L10-L17,L53-L54"
+        - value: 12
+          when: [abuts_residential_zone]
+          cite: "Washington County CDC 392-8 note (3), no less than the abutting district's rear yard: R-24 and R-25+ 12 feet (306-7.2 B(2)(e)), above the 10 of 411-6.3 type #3 and of the R-24 10-foot rule"
+          quote: "or/washington/_unincorporated/306/306-7.txt#L92"
+          via: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37-L39"
+        - value: 15
+          when: [abuts_residential_zone, abuts_lower_density_zone]
+          cite: "Washington County CDC 411-6.4 type #4, the NMU row beside R-5/R-6 and R-9/R-15/TO:R9-12, and R-5/R-6/R-9's own 15-foot rear yard"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L7,L53-L54"
+    parking_required_yard_prohibited:
+      value: true
+      cite: Washington County CDC 411-4, all areas for screening and buffering shall remain void of buildings, parking and service areas (the interior yards here are the 411 buffer, 411-1.1)
+      quote: "or/washington/_unincorporated/411/411-4.txt#L1-L2"
+      via: "or/washington/_unincorporated/411/411-1.txt#L2"
+    open_space_min_sqft:
+      # Required Outdoor Area, read per dwelling: see the NMU block
+      # comment (REQUIRED OUTDOOR AREA). Held as King City holds the
+      # same sentence (KCMC 16.84.050).
+      per_dwelling: 250
+      cite: "Washington County CDC 392-7 note (1), the NMU density range allowed when the development provides Required Outdoor Area under Section 307-7.5 (printed now as 307-7.2 E): a minimum contiguous outdoor area of 250 square feet on each lot, excluding driveways, not allocated for use by more than one dwelling"
+      quote: "or/washington/_unincorporated/307/307-7.txt#L149-L151"
+      via: "or/washington/_unincorporated/392/392-7.txt#L22-L24"
+    private_open_space_min_dimension_ft:
+      value: 10
+      cite: Washington County CDC 307-7.2 E (Section 307-7.5 in 392-7 note (1)), Required Outdoor Area, no dimension less than 10 feet
+      quote: "or/washington/_unincorporated/307/307-7.txt#L149-L151"
+      via: "or/washington/_unincorporated/392/392-7.txt#L22-L24"
+    min_landscaped_pct:
+      # 392-4 and 392-9 bring Article IV in (392/392-9.txt#L2-L4); 407-1.3
+      # binds "residential districts" and 407-1.4 "Commercial, Industrial
+      # and Institutional Districts", and neither names a mixed-use
+      # district. The pod is residential development, not Middle Housing
+      # (quadplex_allowed above): "All other residential development",
+      # 25%, is held, the stricter reading (as R-9 NB and R-24 NB hold it).
+      # The lane hand-off asks Steph whether 15% is meant.
+      value: 25
+      cite: Washington County CDC 407-1.3, minimum percent of the buildable land area required for landscaping, all other residential development 25% (407-1.4, 15% in commercial districts, not taken; mixed-use is named in neither)
+      quote: "or/washington/_unincorporated/407/407-1.txt#L7-L9,L14-L16,L21-L24"
+      via: "or/washington/_unincorporated/407/407-1.txt#L28-L31"
+    parking_lot_street_required:
+      # As in the R districts (R-5 carries the full reading): 408-2.1 B
+      # reaches Type II development and C the court, a parking lot (Steph
+      # 2026-12-05). See the NMU block comment (408 NEIGHBORHOOD
+      # CIRCULATION): the connectivity lands are not traced for this zone,
+      # so a lot here is held on them.
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
+      value: true
+      cite: Washington County CDC 408-2.1 B and C, the review standards apply to all Type II development and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
+      quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     building_frontage_min_pct:
       # 392-8 Street Frontage Occupancy, within the 20-foot maximum setback
       # (`setback_front_max_ft`). Note (2) lifts it only on a lot that
@@ -7501,8 +7734,10 @@ zones:
     notes: >-
       DRAFT. Neighborhood mixed use: attached dwellings Type II, 6,000 sq ft,
       85 ft average width, 65 ft, 10 ft front and street side (20 ft max),
-      20 to 25 units per acre. Interior yards owed; the building fills half
-      of every street frontage it owes (392-8); facade design standards not
+      20 to 25 units per acre. Interior yards 0 beside commercial districts,
+      10 to 15 beside residential ones (392-8 note (3) and 411); 250 sq ft
+      outdoor area for each home, 25% landscaped; the building fills half of
+      every street frontage it owes (392-8); facade design standards not
       held.
   CCMU:
     entrance_faces_street:
@@ -7528,6 +7763,10 @@ zones:
       value: 6000
       cite: Washington County CDC 392-8, Lot Area Minimum
       quote: "or/washington/_unincorporated/392/392-8.txt#L7-L10"
+      qualified_by:
+        fact: washington_408_accessway
+        cite: Washington County CDC 408-2.1 B and C with 408-5.4 B, C and G and 408-5.3, Type II development and its court (a parking lot, Steph 2026-12-05) off the Local Street Connectivity maps owe an accessway to each abutting undeveloped or underdeveloped parcel whose shared line exceeds 100 ft, and the TSP trail drawn across or beside the lot; the accessway file was computed only for the R districts, so a lot here is held (drawn_areas washington_408_accessway)
+        quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L266-L286,L304-L308,L495-L500"
     min_average_lot_width_ft:
       value: 85
       cite: Washington County CDC 392-8, Lot Width Minimum Average
@@ -7601,7 +7840,102 @@ zones:
       cite: Washington County CDC 392-9.7 C(2)(a), 5-foot setback between surface parking and right-of-way
       quote: "or/washington/_unincorporated/392/392-9.txt#L158,L163-L164"
       via: "or/washington/_unincorporated/392/392-3.txt#L2-L4"
-    # setback_side_ft and setback_rear_ft owed; see the NMU block comment.
+    setback_side_ft:
+      # Interior side yard: see the NMU block comment (INTERIOR SIDE AND
+      # REAR YARDS). Any one line decides the figure for every side yard.
+      value: 5
+      cite: "Washington County CDC 392-8 note (3) and 411-1.1 (the buffer inclusive of the mixed-use setback), 411-6.1 type #1, the CCMU row beside a developed IND/TO:EMP/TO:R40-80 district"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L20,L59-L60"
+      variants:
+        - value: 0
+          when: [abuts_nonresidential_zone]
+          cite: "Washington County CDC 392-8, interior side and rear setbacks zero feet, note (3) no minimum except where abutting a residential district; 411-5, the CCMU row owes no buffer beside NC/OC/TO:R18-24/NMU or CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37"
+          via: "or/washington/_unincorporated/411/411-5.txt#L10-L17,L59-L60"
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: "Washington County CDC 411-6.4 type #4, the CCMU row beside R-24/R-25+/TO:R12-18 (their own yards 5 side, 12 rear, or 10)"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L8-L9,L59-L60"
+        - value: 25
+          when: [abuts_residential_zone, abuts_lower_density_zone]
+          cite: "Washington County CDC 411-6.5 type #5, the CCMU row beside R-5/R-6 (type #4, 15 ft, beside R-9/R-15/TO:R9-12, which the condition does not part from R-5/R-6: held at 25, the larger)"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L7,L59-L60"
+    setback_rear_ft:
+      # Interior rear yard: see the NMU block comment (INTERIOR SIDE AND
+      # REAR YARDS). Any one line decides the figure for every rear yard.
+      value: 5
+      cite: "Washington County CDC 392-8 note (3) and 411-1.1 (the buffer inclusive of the mixed-use setback), 411-6.1 type #1, the CCMU row beside a developed IND/TO:EMP/TO:R40-80 district"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L20,L59-L60"
+      variants:
+        - value: 0
+          when: [abuts_nonresidential_zone]
+          cite: "Washington County CDC 392-8, interior side and rear setbacks zero feet, note (3) no minimum except where abutting a residential district; 411-5, the CCMU row owes no buffer beside NC/OC/TO:R18-24/NMU or CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/392/392-8.txt#L29-L30,L37"
+          via: "or/washington/_unincorporated/411/411-5.txt#L10-L17,L59-L60"
+        - value: 15
+          when: [abuts_residential_zone]
+          cite: "Washington County CDC 411-6.4 type #4, the CCMU row beside R-24/R-25+/TO:R12-18 (their own yards 5 side, 12 rear, or 10)"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L8-L9,L59-L60"
+        - value: 25
+          when: [abuts_residential_zone, abuts_lower_density_zone]
+          cite: "Washington County CDC 411-6.5 type #5, the CCMU row beside R-5/R-6 (type #4, 15 ft, beside R-9/R-15/TO:R9-12, which the condition does not part from R-5/R-6: held at 25, the larger)"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L7,L59-L60"
+    parking_required_yard_prohibited:
+      value: true
+      cite: Washington County CDC 411-4, all areas for screening and buffering shall remain void of buildings, parking and service areas (the interior yards here are the 411 buffer, 411-1.1)
+      quote: "or/washington/_unincorporated/411/411-4.txt#L1-L2"
+      via: "or/washington/_unincorporated/411/411-1.txt#L2"
+    open_space_min_sqft:
+      # Required Outdoor Area, read per dwelling: see the NMU block
+      # comment (REQUIRED OUTDOOR AREA). Held as King City holds the
+      # same sentence (KCMC 16.84.050).
+      per_dwelling: 250
+      cite: "Washington County CDC 392-7 note (1), the CCMU density range allowed when the development provides Required Outdoor Area under Section 307-7.5 (printed now as 307-7.2 E): a minimum contiguous outdoor area of 250 square feet on each lot, excluding driveways, not allocated for use by more than one dwelling"
+      quote: "or/washington/_unincorporated/307/307-7.txt#L149-L151"
+      via: "or/washington/_unincorporated/392/392-7.txt#L22-L24"
+    private_open_space_min_dimension_ft:
+      value: 10
+      cite: Washington County CDC 307-7.2 E (Section 307-7.5 in 392-7 note (1)), Required Outdoor Area, no dimension less than 10 feet
+      quote: "or/washington/_unincorporated/307/307-7.txt#L149-L151"
+      via: "or/washington/_unincorporated/392/392-7.txt#L22-L24"
+    min_landscaped_pct:
+      # 392-4 and 392-9 bring Article IV in (392/392-9.txt#L2-L4); 407-1.3
+      # binds "residential districts" and 407-1.4 "Commercial, Industrial
+      # and Institutional Districts", and neither names a mixed-use
+      # district. The pod is residential development, not Middle Housing
+      # (quadplex_allowed above): "All other residential development",
+      # 25%, is held, the stricter reading (as R-9 NB and R-24 NB hold it).
+      # The lane hand-off asks Steph whether 15% is meant.
+      value: 25
+      cite: Washington County CDC 407-1.3, minimum percent of the buildable land area required for landscaping, all other residential development 25% (407-1.4, 15% in commercial districts, not taken; mixed-use is named in neither)
+      quote: "or/washington/_unincorporated/407/407-1.txt#L7-L9,L14-L16,L21-L24"
+      via: "or/washington/_unincorporated/407/407-1.txt#L28-L31"
+    parking_lot_street_required:
+      # As in the R districts (R-5 carries the full reading): 408-2.1 B
+      # reaches Type II development and C the court, a parking lot (Steph
+      # 2026-12-05). See the NMU block comment (408 NEIGHBORHOOD
+      # CIRCULATION): the connectivity lands are not traced for this zone,
+      # so a lot here is held on them.
+      only_when: [washington_local_street_connectivity, washington_pedestrian_bicycle_district, abuts_stub_street]
+      value: true
+      cite: Washington County CDC 408-2.1 B and C, the review standards apply to all Type II development and to construction of new parking lots, and 408-6.2, on Local Street Connectivity Lands on-site streets shall be provided (Steph 2026-12-05, RED if owed)
+      quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L23-L25,L63-L66,L342-L344"
+      variants:
+        - value: true
+          when: [washington_pedestrian_bicycle_district]
+          cite: Washington County CDC 408-6, the review standards for lands designated on a Local Street Connectivity map apply alike to lands designated a Pedestrian/Bicycle District on the TSP Pedestrian System map, and 408-6.2, on-site streets shall be provided (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands, by Steph 2026-12-05, RED if owed)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L323-L328,L342-L344"
+        - value: true
+          when: [abuts_stub_street]
+          cite: Washington County CDC 408-5.3, on-site streets and/or trails shall connect to all existing or approved stub streets which abut the development site (408-6.2 E on the mapped lands), with 418-2.3, structures may not preclude extension of the stub street into or through the site (Steph 2026-12-05, a street connection owed is RED)
+          quote: "or/washington/_unincorporated/cdc.408.neighborhood-circulation.txt#L63-L66,L263-L265,L372-L373"
+          via: "or/washington/_unincorporated/cdc.418-419.setbacks-height.txt#L47-L49"
     building_frontage_min_pct:
       # 392-8 Street Frontage Occupancy, within the 20-foot maximum setback
       # (`setback_front_max_ft`). Note (2) lifts it only on a lot that
@@ -7638,8 +7972,10 @@ zones:
     notes: >-
       DRAFT. Community-center mixed use: attached dwellings Type II, 6,000
       sq ft, 85 ft average width, 100 ft, 10 ft front and street side (20 ft
-      max), 20 to 40 units per acre. Interior yards owed; the building fills
-      half of every street frontage it owes (392-8); facade design
+      max), 20 to 40 units per acre. Interior yards 0 beside commercial
+      districts, 15 to 25 beside residential ones (392-8 note (3) and 411);
+      250 sq ft outdoor area for each home, 25% landscaped; the building
+      fills half of every street frontage it owes (392-8); facade design
       standards not held.
   # --- Commercial, industrial and institutional districts -----------------
   CBD:
@@ -8421,7 +8757,7 @@ drawn_areas:
   # sentence as the connectivity maps; the county publishes those districts.
   washington_pedestrian_bicycle_district:
     condition: washington_pedestrian_bicycle_district
-    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB, NMU, CCMU]
     file: or/washington/_unincorporated/washington-pedestrian-bicycle-districts.geojson
     source: >-
       Washington County TSP Pedestrian System map, Pedestrian/Bicycle

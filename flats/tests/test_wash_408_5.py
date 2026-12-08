@@ -229,7 +229,11 @@ def test_the_district_and_accessway_files_load_and_count() -> None:
     for name in (PED, ACCESS):
         area = layer.drawn_areas[name]
         assert area.condition == name
-        assert set(area.zones) == {*BASE_ZONES, *NB_ZONES}
+        # The county's district polygons answer for any lot; NMU and CCMU
+        # joined them in lane washco-mixed-use (2026-12-08). The accessway
+        # file was computed for the R districts only.
+        mixed = {"NMU", "CCMU"} if name == PED else set()
+        assert set(area.zones) == {*BASE_ZONES, *NB_ZONES} | mixed
     ped = json.loads((loader.AREAS_ROOT / layer.drawn_areas[PED].file).read_text(encoding="utf-8"))
     assert ped["source"]["drawn"] is False and ped["source"]["counts"]["features"] == 13
     assert {f["properties"]["Type"] for f in ped["features"]} == {"Pedestrian/Bicycle District"}
