@@ -7453,3 +7453,54 @@
   encoded_in:
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-07-private-drive-corner-20-ft
+  kind: ruling
+  date: 2026-12-07
+  scope: {}
+  question: >-
+    A private driveway or private road meeting the street beside a lot counts
+    as a street corner for the driveway-distance-from-a-corner rule
+    (2026-12-05-private-drive-is-a-corner), but its width is unknown, so the
+    screen took it as an 80 ft public street and about 450 Portland lots
+    stayed "needs review". Assume a typical private driveway width instead?
+  ruling: >-
+    Steph 2026-12-07 (question tool): assume 20 ft.
+  effect: >-
+    driveway_spacing.PRIVATE_CROSS_HALF_FT (10 ft each side of the centre
+    line) / private_cross: where every line meeting the frontage street at a
+    junction is a Metro RLIS 1700 or 1800 line and neither the row's named
+    width nor the taxlot fabric measures it, the cross street is 20 ft wide
+    in place of the 40 ft-each-side default; then no wider than the lot's own
+    corner allows, as before. Every entry. Offline on run 142's 4,571
+    green/yellow lots holding the flag: unread to clear on Portland 181,
+    Hillsboro 5, Canby 2, Gresham 1, Oregon City 1 (lane drive-unread-big3).
+  source: Steph 2026-12-07 (question tool, via coordinator)
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-07-t-intersection-across-held
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    PBOT TRN-10.40 D.1 keeps a driveway from "the corner of a lot where two
+    streets intersect" (trn-10.40.txt#L44). A lot across the street from
+    where a side street ends in a T has no such corner of its own. Does the
+    rule reach it (about 575 Portland frontages held unread)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Keep them held:
+    the city's own T exception ("At a "T" intersection of two Local Service
+    Traffic streets where separation from the property corner is
+    unachievable, a driveway may be sited at the top of the "T" aligned with
+    the opposing street", trn-10.40.txt#L50) relieves the lot at the top of
+    the T, which it would not need if the rule did not reach it.
+  effect: >-
+    No change: a street meeting from across the frontage street stays a
+    junction the driveway is spaced from, relieved only where t_top_half
+    measures the T window (lane drive-unread-big3).
+  source: coordinator call 2026-12-07 (lane drive-unread-big3; not a Steph ruling)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml

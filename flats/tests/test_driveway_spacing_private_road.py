@@ -135,3 +135,79 @@ def test_two_unread_public_frontages_stay_unread() -> None:
     answer, why = _read(PORTLAND, [(SOUTH_ST, PUBLIC), (EAST_ST, PUBLIC)], east_front=True)
     assert answer == ds.UNREAD, why
     assert "lowest-classified frontage not read" in why
+
+
+# --- a private drive meeting the street: 20 ft wide where unmeasured -------
+#
+# Steph 2026-12-07 (rulings.yaml 2026-12-07-private-drive-corner-20-ft): a
+# private road or drive meeting the frontage street is a corner
+# (2026-12-05-private-drive-is-a-corner) and, its width unknown, is taken as
+# 20 ft wide (10 ft each side of its centreline) in place of the 40 ft
+# public-street default. A width the row names wins.
+
+
+def _drive_scene(drive_type: int, *, name: str = "", with_ends: bool = True, half_widths=None):
+    from flats.geom.durham_apron import StreetNetwork
+    from flats.geom.street_class import CLASS_MAPS
+
+    # A Local Service street along y = Y0 - 20; a drive meeting it from the
+    # far side, its centreline square to the lot's corner (station 0). The
+    # frontage is 70 ft: 25 ft + 10 ft + a 20 ft apron + a 5 ft inset fits
+    # (60 ft); 25 ft + 40 ft + 25 ft does not (90 ft).
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + 700, Y0 - 20)))
+    drive = LineString(((X0, Y0 - 20), (X0, Y0 - 220)))
+    network = StreetNetwork.build([front, drive], ["SE MAIN ST", name])
+    spec = CLASS_MAPS["street_class_portland"]
+    cmap = build(
+        [PORTLAND], [front], [""], ["SE MAIN ST"], [front, drive], ["SE MAIN ST", name],
+        [PUBLIC, drive_type], [spec.rank["LS"]], 0, key="street_class_portland",
+    )
+    ends = ds.StreetEnds.build(network, [PUBLIC, drive_type], [False, False]) if with_ends else None
+    edges = json.dumps(
+        [
+            [X0, Y0, X0 + 70, Y0, "F"],
+            [X0 + 70, Y0, X0 + 70, Y0 + 150, "S"],
+            [X0 + 70, Y0 + 150, X0, Y0 + 150, "R"],
+            [X0, Y0 + 150, X0, Y0, "S"],
+        ]
+    )
+    return ds.read_lot(
+        edges, [0.0], network, cmap, ds.rules_for(PORTLAND), half_widths, ends=ends
+    )
+
+
+@pytest.mark.parametrize("kind", [1700, 1800])
+def test_a_private_drive_corner_is_taken_as_20_ft_wide(kind: int) -> None:
+    answer, why = _drive_scene(kind)
+    assert answer == ds.CLEAR, why
+
+
+def test_a_public_street_meeting_there_keeps_the_40_ft_default() -> None:
+    answer, why = _drive_scene(PUBLIC)
+    assert answer == ds.UNREAD, why
+
+
+def test_without_street_types_the_default_stands() -> None:
+    answer, why = _drive_scene(1800, with_ends=False)
+    assert answer == ds.UNREAD, why
+
+
+def test_a_measured_width_wins_over_the_20_ft() -> None:
+    from flats.geom.street_class import street_key
+
+    answer, why = _drive_scene(1700, name="NE PRIVATE LN", half_widths={street_key("NE PRIVATE LN"): 30.0})
+    assert answer == ds.UNREAD, why
+
+
+def test_private_cross_needs_every_line_private() -> None:
+    from flats.geom.durham_apron import StreetNetwork
+
+    a = LineString(((0, 0), (0, 100)))
+    b = LineString(((0, 0), (100, 0)))
+    network = StreetNetwork.build([a, b], ["", ""])
+    ends = ds.StreetEnds.build(network, [1800, PUBLIC], [False, False])
+    assert ds.private_cross((0,), ends)
+    assert not ds.private_cross((0, 1), ends)
+    assert not ds.private_cross((1,), ends)
+    assert not ds.private_cross((0,), None)
+    assert ds.PRIVATE_CROSS_HALF_FT == 10.0

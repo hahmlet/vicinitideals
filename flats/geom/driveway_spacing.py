@@ -64,6 +64,13 @@ street beside a lot is still a corner there (rulings.yaml
 ``2026-12-05-private-drive-is-a-corner``). Elsewhere such a frontage stays
 unread, as any the map does not class.
 
+A private road or drive MEETING the frontage street is a corner
+(``2026-12-05-private-drive-is-a-corner``); where neither the row nor the
+taxlot fabric measures its width, it is taken as 20 ft wide
+(:data:`PRIVATE_CROSS_HALF_FT`; Steph 2026-12-07,
+``2026-12-07-private-drive-corner-20-ft``), in every entry, in place of the
+40 ft public-street default.
+
 **Rules the screen cannot weigh** (FOLLOWUPS 178). A class under an entry's
 ``unread`` holds every frontage on it unread: its code states a rule nothing
 measures there (Gresham's arterial queue length, PWS 6.03; Fairview's
@@ -267,6 +274,12 @@ CROSS_ROW_MIN_READ = 2
 #: centreline set off the middle. The cross street then keeps the width the
 #: row holds. Not a code figure.
 CROSS_ROW_MIN_HALF_FT = 20.0
+#: A private road or drive (RLIS 1700 / 1800) meeting the frontage street
+#: whose width nothing measures is taken as 20 ft wide (10 ft each side of
+#: its centreline), where the 40 ft public-street default stood. Steph
+#: 2026-12-07 (rulings.yaml 2026-12-07-private-drive-corner-20-ft): "assume
+#: 20 ft". A width the row names or the taxlot fabric reads wins.
+PRIVATE_CROSS_HALF_FT = 10.0
 
 #: A frontage line no street centreline runs beside (a cul-de-sac bulb's
 #: chords, the lot line a stub street ends on) is read as at a public
@@ -1691,7 +1704,7 @@ def read_lot(
             got, said = end_answer(chain, at_end[i], network, ends, cmap, rules, half_widths, industrial)  # type: ignore[arg-type]
         else:
             got, said = _chain_reading(
-                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric
+                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends
             )
         if rules.county_roads is not None:
             got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
@@ -1724,6 +1737,22 @@ def read_lot(
     return UNREAD, text
 
 
+def private_cross(others: Sequence[int], ends: StreetEnds | None) -> bool:
+    """Whether every line meeting the frontage street at a junction is a
+    private road or drive (RLIS 1700 / 1800,
+    :data:`flats.geom.dedication.PRIVATE_TYPES`), by ``ends``' types. No
+    types, an unknown type or any other street: False."""
+    from flats.geom.dedication import PRIVATE_TYPES
+
+    if ends is None or not ends.types or not others:
+        return False
+    for k in others:
+        t = ends.types[k] if 0 <= k < len(ends.types) else None
+        if t is None or int(t) not in PRIVATE_TYPES:
+            return False
+    return True
+
+
 def _chain_reading(
     chain: Sequence[Edge],
     cls: str,
@@ -1735,13 +1764,16 @@ def _chain_reading(
     signals: SignalPoints | None,
     widths: Any | None,
     fabric: Fabric | None = None,
+    ends: StreetEnds | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one frontage chain whose street reads ``cls``.
 
     Each cross street's half right-of-way is the row's measured one where it
     holds the street's name, else the taxlot fabric's reading
-    (:func:`fabric_half_width`), else the 40 ft default; then no more than
-    the lot's own corner allows (:func:`lot_half_width`)."""
+    (:func:`fabric_half_width`), else :data:`PRIVATE_CROSS_HALF_FT` where
+    every line meeting there is a private road or drive (``ends``' RLIS
+    types; Steph 2026-12-07), else the 40 ft default; then no more than the
+    lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
     if cls in rules.unread:
@@ -1779,6 +1811,8 @@ def _chain_reading(
             measured = fabric_half_width(network, j.others, j.point, fabric)
             if measured is not None:
                 half = measured
+            elif private_cross(j.others, ends):
+                half = min(half, PRIVATE_CROSS_HALF_FT)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
@@ -1942,6 +1976,8 @@ class StreetEnds:
     junctions: tuple[tuple[float, float], ...]
     junction_lines: tuple[tuple[int, ...], ...]
     junction_tree: Any
+    #: Each network line's RLIS TYPE (None where unknown), as built.
+    types: tuple[float | int | None, ...] = ()
 
     @classmethod
     def build(
@@ -2006,6 +2042,7 @@ class StreetEnds:
             tuple(ends), tuple(end_line), end_tree,
             {k: tuple(v) for k, v in touching.items()},
             tuple(junctions), tuple(junction_lines), junction_tree,
+            tuple(None if t is None or t != t else t for t in types),
         )
 
 
