@@ -2834,7 +2834,7 @@ types:
     resolution: measurement
     scope: shared
     key: [jurisdiction, fact]
-    path: "Street centrelines: distance to Eagle Creek Rd and Hinman Rd; the major-collector half needs the city's classification map"
+    path: "Street centrelines: distance to Eagle Creek Rd and Hinman Rd, and to the Major Collector and Arterial lines of Estacada's traced 2024 TSP Figure 12 (2026-12-07)"
     priority: later
     status: pending
     approved_by: null

@@ -869,10 +869,11 @@ def observed_facts(
       nothing measured, Gresham's Minor Access Street maximum is tried at
       both answers by :func:`_bounded`.
     * ``near_named_street_200ft`` -- True where the taxlot lies within 200 ft of
-      Eagle Creek Rd or Hinman Rd (``named_street_ft``, measured by
-      :func:`iter_rows`), False beyond; Estacada's NCR fourplex path. The code's
-      "major collector" half is not held, so a lot near an unlisted collector
-      is False (RED, never a false GREEN). The code asks for the DWELLING
+      Eagle Creek Rd or Hinman Rd, or (Estacada lots) a street the traced 2024
+      TSP Figure 12 classes Major Collector or Arterial (``named_street_ft``,
+      measured by :func:`iter_rows`), False beyond; Estacada's NCR fourplex
+      path. A Minor Collector or a planned line is not an origin (RED, never a
+      false GREEN). The code asks for the DWELLING
       within 200 ft, so in NCR the lot ground beyond the band is also taken
       off the placement area (``reach_off_wkb``).
     * ``along_portland_avenue`` -- on Gladstone's lots only, True where the

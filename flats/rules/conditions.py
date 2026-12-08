@@ -392,10 +392,11 @@ _C: tuple[ConditionDef, ...] = (
         "or commonwall row outright only \"within 200 feet of Eagle Creek "
         "Rd, Hinman Rd, or a street with a major collector classification "
         "or higher\". Measured to the centrelines of the two named streets "
-        "(flats.geom.named_street); the collector half is not held, so a "
-        "lot near an unlisted collector is answered False and screens RED. "
-        "The code tests the dwelling, so the placement area is also cut to the band.",
-        evidence="quadfit s1 street centrelines named Eagle Creek Rd or Hinman Rd: the taxlot's distance to the nearest, at most flats.geom.named_street.REACH_FT",
+        "and, on Estacada's lots, of every street the 2024 TSP Figure 12 "
+        "(traced) classes Major Collector or Arterial, planned lines left out "
+        "(flats.geom.named_street). A Minor Collector (Currin Creek Dr) is not "
+        "an origin. The code tests the dwelling, so the placement area is also cut to the band.",
+        evidence="quadfit s1 street centrelines named Eagle Creek Rd or Hinman Rd, plus the Major Collector and Arterial lines of flats/config/areas/or/clackamas/estacada/street-class.geojson (Estacada lots): the taxlot's distance to the nearest, at most flats.geom.named_street.REACH_FT",
         assume=None,
     ),
     ConditionDef(

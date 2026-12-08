@@ -16,13 +16,23 @@ the lot to the check; the ground of the lot beyond the band
 (:func:`beyond_reach`) is taken off its placement area in the zones listed in
 :data:`BAND_ZONES`, so no building, court or lane is drawn out there.
 
-**What the fact is not.** It is the *named* half of the sentence only. The
-code's other half -- any street classed a major collector or higher -- needs
-the city's functional-class map, which FLATS does not hold for Estacada (the
-Transportation System Plan map is not in the corpus). A lot near an unlisted
-collector is answered False here and screens RED: the conservative way to be
-wrong, never a false GREEN. Add the collector's name to :data:`STREETS` when
-the TSP names one.
+**The other half: major collectors and higher** (HUMAN_TODO 30 item 5,
+2026-12-07). The code's second origin is "a street with a major collector
+classification or higher classification". Since 2026-11-29 FLATS holds the
+city's functional-class map, the 2024 TSP Figure 12 (Ord. 2023-007), traced
+onto Metro's centrelines (:data:`COLLECTOR_MAP`; flats/geom/driveway_spacing.py
+``street_class_estacada``). Its classes are Arterial, Major Collector, Minor
+Collector and Local (or/clackamas/estacada/tsp.functional-class.txt#L202-L205, the figure's legend),
+so "major collector or higher" is :data:`COLLECTOR_CLASSES`: OR 224, OR 211
+and the Major Collectors (Eagle Creek Rd, Duus Rd, Coupland Rd, Lawrence Rd,
+River Mill Rd, Broadway, Main, 6th Ave, Wade St, 2nd Ave). Currin Creek Dr is
+a Minor Collector and Hinman Rd a local street on the figure: neither is an
+origin by class (Hinman is one by name). Taken strictly, so a wrong line can
+only shut a lot out, never let one in: a line the figure draws only as a
+planned (dashed) collector is not an origin, nor is a Private or Undrawn line.
+The collector lines are origins only on the lots of
+:data:`COLLECTOR_JURISDICTIONS`; everywhere else the fact is the named half
+alone, as before (nothing outside Estacada reads it).
 
 **Matching** is on RLIS's own two columns, ``name`` (STREETNAME, no prefix)
 and ``ftype``. Eagle Creek Road is ``EAGLE CREEK`` / ``RD`` and Hinman Road
@@ -64,6 +74,17 @@ STREETS: tuple[tuple[str, str], ...] = (
     ("EAGLE CREEK", "RD"),
     ("HINMAN", "RD"),
 )
+
+#: Estacada's traced 2024 TSP Figure 12 (under flats/config/areas), the map
+#: that classes the streets (see the module docstring).
+COLLECTOR_MAP = "or/clackamas/estacada/street-class.geojson"
+
+#: The figure's classes that are "a major collector classification or higher
+#: classification" (EMC 16.25.020 (G)(7)); a planned (dashed) line is left out.
+COLLECTOR_CLASSES: frozenset[str] = frozenset({"Major Collector", "Arterial"})
+
+#: The s4 jurisdictions whose lots measure to :data:`COLLECTOR_MAP` as well.
+COLLECTOR_JURISDICTIONS: frozenset[str] = frozenset({"estacada"})
 
 #: The (jurisdiction, zone) pairs whose dwelling must stand inside the band.
 BAND_ZONES: frozenset[tuple[str, str]] = frozenset({("estacada", "NCR")})
@@ -126,6 +147,41 @@ def street_distances(lot_geoms: Sequence[Any], lines: Sequence[Any]) -> list[flo
     return out
 
 
+def collector_lines(path: Path | None = None) -> list[Any]:
+    """The centrelines :data:`COLLECTOR_MAP` classes a major collector or
+    higher (:data:`COLLECTOR_CLASSES`), planned lines left out. An absent
+    map gives none: the named streets alone, the conservative answer."""
+    import json
+
+    from shapely.geometry import shape
+
+    if path is None:
+        from flats.rules.loader import AREAS_ROOT
+
+        path = AREAS_ROOT / COLLECTOR_MAP
+    if not path.exists():
+        return []
+    out = []
+    for feat in json.loads(path.read_text(encoding="utf-8")).get("features", []):
+        props = feat.get("properties") or {}
+        if props.get("tsp_class") not in COLLECTOR_CLASSES:
+            continue
+        if "planned" in str(props.get("drawn_as") or "").lower():
+            continue
+        geom = shape(feat["geometry"])
+        if not geom.is_empty:
+            out.append(geom)
+    return out
+
+
+def _origins(jurisdiction: object, named: Sequence[Any], collectors: Sequence[Any]) -> list[Any]:
+    """The lines a lot of ``jurisdiction`` measures to: the named streets,
+    plus the classed collectors on :data:`COLLECTOR_JURISDICTIONS` lots."""
+    if str(jurisdiction) in COLLECTOR_JURISDICTIONS:
+        return [*named, *collectors]
+    return list(named)
+
+
 def observed_named_street(distance_ft: float | None) -> dict[str, bool]:
     """The fact for one lot, as ``configure`` takes it: True at or inside
     :data:`REACH_FT`, False beyond, nothing where it was never measured."""
@@ -184,7 +240,18 @@ def named_street_column(frame: Any, streets: Path) -> list[float | None]:
     lines = _lines_in(streets)
     if lines is None:
         return [None] * len(frame)
-    return street_distances(_lot_geoms(frame), lines)
+    lots = _lot_geoms(frame)
+    out = street_distances(lots, lines)
+    if "jurisdiction" not in frame.columns:
+        return out
+    hit = [i for i, j in enumerate(frame["jurisdiction"]) if str(j) in COLLECTOR_JURISDICTIONS]
+    collectors = collector_lines() if hit else []
+    if not collectors:
+        return out
+    for i, d in zip(hit, street_distances([lots[i] for i in hit], collectors)):
+        if d is not None and (out[i] is None or d < out[i]):
+            out[i] = d
+    return out
 
 
 def avenue_column(frame: Any, streets: Path) -> list[float | None]:
@@ -223,11 +290,14 @@ def beyond_reach_column(frame: Any, streets: Path) -> list[bytes | None]:
     ]
     if not hit:
         return out
-    lines = _lines_in(streets) or []
+    named = _lines_in(streets)
+    lines = named or []
+    collectors = collector_lines() if named is not None else []
     lots = _lot_geoms(frame)
     for i in hit:
         if lots[i] is not None:
-            out[i] = shapely.to_wkb(beyond_reach(lots[i], lines))
+            origins = _origins(frame["jurisdiction"].iloc[i], lines, collectors)
+            out[i] = shapely.to_wkb(beyond_reach(lots[i], origins))
     return out
 
 
@@ -237,12 +307,16 @@ __all__ = [
     "AVENUE_REACH_FT",
     "AVENUE_STREETS",
     "BAND_ZONES",
+    "COLLECTOR_CLASSES",
+    "COLLECTOR_JURISDICTIONS",
+    "COLLECTOR_MAP",
     "NAMED_STREET_FACT",
     "REACH_FT",
     "STREETS",
     "avenue_column",
     "beyond_reach",
     "beyond_reach_column",
+    "collector_lines",
     "named_street_column",
     "named_street_lines",
     "observed_avenue",

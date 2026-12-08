@@ -134,3 +134,93 @@ def test_only_the_band_zones_carry_the_ground_beyond_reach(tmp_path: Path) -> No
     nameless = tmp_path / "bare.parquet"
     pd.DataFrame({"wkb": [shapely.to_wkb(EAGLE)]}).to_parquet(nameless, index=False)
     assert shapely.from_wkb(beyond_reach_column(frame, nameless)[0]).equals(shapely.from_wkb(big))
+
+
+# --- the major-collector half (HUMAN_TODO 30 item 5, 2026-12-07) -------------
+
+
+def _classed(name: str, cls: str):
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.geom.named_street import COLLECTOR_MAP
+    from flats.rules.loader import AREAS_ROOT
+
+    feats = json.loads((AREAS_ROOT / COLLECTOR_MAP).read_text(encoding="utf-8"))["features"]
+    return [
+        shape(f["geometry"])
+        for f in feats
+        if f["properties"]["STREETNAME"] == name and f["properties"]["tsp_class"] == cls
+    ]
+
+
+def test_the_collector_origins_are_the_figures_major_collectors_and_arterials() -> None:
+    from flats.geom.named_street import COLLECTOR_CLASSES, collector_lines
+
+    assert COLLECTOR_CLASSES == {"Major Collector", "Arterial"}
+    got = collector_lines()
+    assert got, "the traced 2024 TSP Figure 12 is held"
+    duus = _classed("DUUS", "Major Collector")
+    hwy = _classed("HWY 224", "Arterial")
+    assert duus and hwy
+    assert all(any(g.equals(d) for g in got) for d in duus + hwy)
+    # Currin Creek Dr is a Minor Collector: not "major collector or higher".
+    for currin in _classed("CURRIN CREEK", "Minor Collector"):
+        assert not any(g.equals(currin) for g in got)
+
+
+def test_a_planned_collector_is_not_an_origin(tmp_path: Path) -> None:
+    import json
+
+    from flats.geom.named_street import collector_lines
+
+    line = {"type": "LineString", "coordinates": [[0, 0], [100, 0]]}
+    fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": line, "properties": {"tsp_class": "Major Collector", "drawn_as": "Major Collector (planned)"}},
+            {"type": "Feature", "geometry": line, "properties": {"tsp_class": "Minor Collector", "drawn_as": "Minor Collector"}},
+            {"type": "Feature", "geometry": line, "properties": {"tsp_class": "Private", "drawn_as": "Local"}},
+            {"type": "Feature", "geometry": line, "properties": {"tsp_class": "Arterial", "drawn_as": "Arterial"}},
+        ],
+    }
+    path = tmp_path / "classes.geojson"
+    path.write_text(json.dumps(fc), encoding="utf-8")
+    assert len(collector_lines(path)) == 1
+    assert collector_lines(tmp_path / "absent.geojson") == []
+
+
+def test_an_estacada_lot_by_a_major_collector_is_within_reach(tmp_path: Path) -> None:
+    """A small lot on SE Duus Rd (a Major Collector on Figure 12) is within
+    reach in Estacada; the same lot filed under another city measures only to
+    the named streets (Eagle Creek Rd here, far off)."""
+    duus = _classed("DUUS", "Major Collector")[0]
+    mid = duus.interpolate(0.5, normalized=True)
+    near = shapely.to_wkb(shapely.buffer(shapely.Point(mid.x, mid.y), 5))
+    streets = tmp_path / "s1_streets.parquet"
+    pd.DataFrame(
+        {"name": ["EAGLE CREEK"], "ftype": ["RD"], "wkb": [shapely.to_wkb(EAGLE)]}
+    ).to_parquet(streets, index=False)
+    frame = pd.DataFrame(
+        {"jurisdiction": ["estacada", "canby"], "zone": ["NCR", "NCR"], "lot_wkb": [near, near]}
+    )
+    got = named_street_column(frame, streets)
+    assert got[0] is not None and got[0] <= 5.0
+    assert got[1] is not None and got[1] > REACH_FT
+    assert observed_named_street(got[0]) == {NAMED_STREET_FACT: True}
+    off = beyond_reach_column(frame, streets)
+    assert shapely.from_wkb(off[0]).is_empty
+    assert off[1] is None
+
+
+def test_ncr_holds_the_eagle_creek_parking_ban_the_stricter_way() -> None:
+    from flats.provenance.store import ProvenanceStore
+    from flats.encode.load import load_trusted
+
+    got = load_trusted(strict=False).rules.resolve("or/clackamas/estacada", "NCR")
+    assert got.get("parking_front_prohibited") is True
+    assert got.get("parking_behind_building_lines") is True
+    text = " ".join(ProvenanceStore().quote(got.values["parking_behind_building_lines"].prov.quote).split())
+    assert "parking areas fronting Eagle Creek Rd" in text
+    assert "only by landscaping and/or fencing" in text

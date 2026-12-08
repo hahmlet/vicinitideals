@@ -788,7 +788,9 @@ defaults:
 #   in the runway protection zone, limited in approach surfaces (1 to 4 units
 #   an acre, L3534 and note 8 at L3563) and barred in the transitional
 #   surface (note 12, L3577). No published map draws the zones (HUMAN_TODO
-#   30). HELD since overlays-204 (FOLLOWUPS 204, 2026-11-30):
+#   30; searched again 2026-12-07: ODAV, Clackamas County GIS, the 2024 TSP
+#   Section 6, the ordinance packets -- none; FAA lists the field as OR88,
+#   private use). HELD since overlays-204 (FOLLOWUPS 204, 2026-11-30):
 #   drawn_areas.airport_safety_overlay builds the runway protection zone,
 #   approach surface, a bound on the transitional surface and the 5,000 ft
 #   direct impact area from 16.08.010's definitions on the FAA's runway
@@ -796,9 +798,14 @@ defaults:
 #   qualified_by on quadplex_allowed in every zone that opens; a lot inside
 #   or cut is YELLOW, never GREEN.
 # - Public-utility-easement width on a side line (greater than 5 ft when an
-#   easement exists there, L848): the width is on the plat, not on any county
-#   map, and flats/config/easements.yaml takes only street yards on Steph's
-#   rulings. HUMAN_TODO 30 asks for the number.
+#   easement exists there, L848; the zones' "(3) If a public utility easement
+#   (PUE) exists on the side property line", e.g. 16.25/16.25.050.txt#L36),
+#   and the 16.116.010 (9) strip of at least 10 ft a land division "may" put
+#   on side or rear lines "if determined to be necessary"
+#   (16.116/16.116.010.txt#L126-L128): the width is on the plat, not on any
+#   county map. Side and rear lines take no easement yard, as for Beaverton
+#   and Oregon City (coordinator call 2026-12-07-estacada-side-pue-no-yard,
+#   extending Steph's 2026-10-01 / 2026-10-05 rulings; HUMAN_TODO 30 item 2).
 #
 # NOT ENCODED, read 2026-11-29 (FOLLOWUPS 232, rank18 item 14):
 # - The high-sill side setback. C-2, R-3, CMU, NCR and the other residential
@@ -820,8 +827,12 @@ defaults:
 # NOT ENCODED, read 2026-10-07:
 # - The 20 ft garage-door front setback (C-2, R-3, CMU, NCR): the pod carries
 #   no garage.
-# - NCR: the Currin Creek 70 ft buffer (L894) and the ban on parking that
-#   fronts Eagle Creek Rd (L872).
+# - NCR: the Currin Creek 70 ft buffer (L894) is not carved: it is a flag at
+#   95 ft from the federal stream line (quadfit overlays.yaml
+#   estacada_currin_creek, coordinator call 2026-12-05). The ban on parking
+#   that fronts Eagle Creek Rd (L872) is ENCODED since 2026-12-07 (NCR
+#   parking_front_prohibited / parking_behind_building_lines, the stricter
+#   way).
 # - Planning-staff and conditional-use procedure (16.88, 16.132): the
 #   outright uses carry no hearing; the pod is treated as outright where the
 #   use table lists it.
@@ -1267,9 +1278,15 @@ zones:
     # A triplex, fourplex or three-plus-unit commonwall row is outright only
     # within 200 feet of Eagle Creek Rd, Hinman Rd or a major collector or
     # higher street. Steph, 2026-10-08: measure that distance with the named
-    # streets as the origin. `near_named_street_200ft` is that measurement;
-    # the major-collector half has no classification map, so it is not
-    # measured and such a lot screens RED (the safe way to be wrong). The
+    # streets as the origin. `near_named_street_200ft` is that measurement.
+    # The major-collector half: since 2026-12-07 (HUMAN_TODO 30 item 5) the
+    # same fact also measures to every line the traced 2024 TSP Figure 12
+    # (Ord. 2023-007; areas/or/clackamas/estacada/street-class.geojson) classes
+    # Major Collector or Arterial, planned (dashed) lines left out
+    # (flats/geom/named_street.py COLLECTOR_CLASSES; legend
+    # tsp.functional-class.txt#L202-L205). Currin Creek Dr is a Minor
+    # Collector and not an origin; Hinman Rd is local on the figure and an
+    # origin by name only. The
     # code asks for the DWELLING in the band, so the bridge also takes the lot
     # ground beyond 200 ft off the NCR placement area (reach_off_wkb).
     quadplex_allowed:
@@ -1287,7 +1304,7 @@ zones:
       variants:
         - value: true
           when: [near_named_street_200ft]
-          cite: Estacada EMC 16.25.020, within 200 feet of Eagle Creek Road or Hinman Road (measured from the street centreline)
+          cite: Estacada EMC 16.25.020, within 200 feet of Eagle Creek Road, Hinman Road or a street the 2024 TSP Figure 12 classes Major Collector or Arterial (measured from the street centreline; Figure 12 traced, or/clackamas/estacada/tsp.functional-class.txt#L202-L205)
           quote: "or/clackamas/estacada/16.25/16.25.020.txt#L17"
     min_lot_sqft:
       per_dwelling: 2500
@@ -1345,6 +1362,30 @@ zones:
       cite: Estacada EMC 16.25.050 (4)(1), the front setback
       url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
       quote: "or/clackamas/estacada/16.25/16.25.050.txt#L25"
+    # EAGLE CREEK RD PARKING (HUMAN_TODO 30 item 3, 2026-12-07, estacada-30).
+    # 16.25.050 (6)(2) prohibits "Motor vehicle parking areas fronting Eagle
+    # Creek Rd, and motor vehicle parking areas separated from Eagle Creek Rd
+    # only by landscaping and/or fencing" (L60): something more than planting
+    # or a fence -- the building -- must stand between the court and the
+    # road. Held the stricter way, as Fairview TCC and Cornelius GMU are
+    # (FOLLOWUPS 223): the court stays behind the building line of EVERY
+    # street line, a corner's side street and a through lot's far end
+    # included. The code names Eagle Creek Rd only, so on another street of
+    # the same lot this is stricter than the code; every lot this zone
+    # admits lies within 200 ft of Eagle Creek Rd, Hinman Rd or a major
+    # collector, and a drawing that breaks it is held out of GREEN
+    # (COURT_FRONT_YARD), never RED on this alone. It can only take a lot
+    # out of GREEN, never put one in. Open to Steph (HUMAN_TODO 30 item 3):
+    # whether the building between the road and the court is enough, and
+    # whether other streets may be released.
+    parking_front_prohibited:
+      value: true
+      cite: Estacada EMC 16.25.050 (6)(2), motor vehicle parking areas fronting Eagle Creek Rd, or separated from it only by landscaping and/or fencing, are prohibited; held on every street line (stricter than the code off Eagle Creek Rd)
+      quote: "or/clackamas/estacada/16.25/16.25.050.txt#L60"
+    parking_behind_building_lines:
+      value: true
+      cite: Estacada EMC 16.25.050 (6)(2), parking may not be separated from Eagle Creek Rd only by landscaping and/or fencing, read as the court kept behind the building line of every street line (stricter than the code off Eagle Creek Rd)
+      quote: "or/clackamas/estacada/16.25/16.25.050.txt#L60"
     setback_street_side_ft:
       value: 15
       cite: Estacada EMC 16.08.010, all sides of a lot adjacent to a street are frontage and the front setback of fifteen feet applies (16.25.050 (4)(1))
@@ -1358,13 +1399,19 @@ zones:
       cite: Estacada EMC 16.25.050 (4)(2), minimum side setbacks shall be five feet
       quote: "or/clackamas/estacada/16.25/16.25.050.txt#L27"
     notes: >-
-      DRAFT. Admitted only within 200 feet of Eagle Creek Rd or Hinman Rd
-      (measured), and the building is placed only inside that band. A lot near some other major collector, which the screen
-      has no map of, comes out RED. 2,500 square feet a dwelling; front,
+      DRAFT. Admitted only within 200 feet of Eagle Creek Rd, Hinman Rd or a
+      Major Collector or Arterial on the traced 2024 TSP Figure 12
+      (measured), and the building is placed only inside that band. A lot
+      near only a Minor Collector (Currin Creek Dr) or a local street comes
+      out RED. 2,500 square feet a dwelling; front,
       street side and rear 15; side 5; 35 ft; no coverage limit. No setback
       is required from Eagle Creek Rd; the screen charges the front setback
-      there (conservative). Doubts: Currin Creek 70 ft buffer (L894) not
-      carved; parking may not front Eagle Creek Rd (L872) not drawn.
+      there (conservative). Currin Creek's 70 ft no-build strip is flagged
+      at 95 ft from the federal stream line (quadfit overlays.yaml
+      estacada_currin_creek), not carved. Parking may not front Eagle Creek
+      Rd (16.25.050 (6)(2)): held the stricter way since 2026-12-07, the
+      court behind every street's building line (HUMAN_TODO 30 item 3 open
+      to Steph).
   D:
     entrance_faces_street:
       value: required_named
