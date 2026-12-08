@@ -1401,23 +1401,6 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
-        "estacada_airport_overlay",
-        "site_fact",
-        "The lot lies in or within 25 ft of Valley View Airport's Airport "
-        "Safety and Compatibility overlay as Estacada's code defines it (EMC "
-        "16.54; 16.08.010: the direct impact area within 5,000 ft of the "
-        "runway, the runway protection zone, the approach and transitional "
-        "surfaces). Housing there is barred (runway protection zone, "
-        "transitional surface), capped at 1 to 4 units an acre (approach), "
-        "or limited by a rule the code does not state (direct impact area), "
-        "and no published map draws the surfaces.",
-        evidence=(
-            "the surfaces built from 16.08.010's definitions on the FAA's "
-            "Valley View runway polygon -- held as Estacada's drawn_areas"
-        ),
-        assume=None,
-    ),
-    ConditionDef(
         "gladstone_parking_exception_area",
         "site_fact",
         "The lot lies inside the Gladstone Town Center or within a quarter "
@@ -2818,7 +2801,6 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "cooper_mountain_parks_overlay",
     "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
-    "estacada_airport_overlay",
     "fairview_outside_storefront_district",
     "fuller_road_station_community",
     "gladstone_parking_exception_area",

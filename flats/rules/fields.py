@@ -1864,6 +1864,21 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_behind_building_lines_street",
+        "enum",
+        "Which street lines `parking_behind_building_lines` holds the court "
+        "behind, where the code names one street. `every` (and absent): every "
+        "front and street-side line. A street name (as "
+        ":func:`flats.geom.street_class.street_key` spells it): only the "
+        "street lines read as lying on that street "
+        "(:attr:`flats.geom.edges.Edge.street_name`), and every line whose "
+        "name is unread, so an unread line is held as if it were the named "
+        "street. Estacada NCR 16.25.050 (6)(2) names Eagle Creek Rd only "
+        "(Steph 2026-12-08: the Eagle Creek side only; a building between the "
+        "road and the parking is enough; the other streets are unrestricted).",
+        choices=("every", "EAGLE CREEK RD"),
+    ),
+    FieldDef(
         "parking_front_share_allowed",
         "bool",
         "True where the code PERMITS a parking court between the building "
@@ -3160,6 +3175,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "driveway_street_setback_barred",
         "parking_front_prohibited",
         "parking_behind_building_lines",
+        "parking_behind_building_lines_street",
         "parking_front_share_allowed",
         "parking_alley_access_required",
         "parking_alley_backout_ft",

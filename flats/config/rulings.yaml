@@ -8373,3 +8373,103 @@
     RED on this alone. Reaches only the ~14 NCR lots the 200 ft band admits.
   source: coordinator call 2026-12-07 (lane estacada-30, HUMAN_TODO 30 item 3)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+  superseded_by: 2026-12-08-estacada-ncr-eagle-creek-side-only
+
+# ---------------------------------------------------------------------------
+# 2026-12-08 (lane reread-gaps; question tool)
+# ---------------------------------------------------------------------------
+
+- id: 2026-12-08-wilsonville-drive-throat-no-stalls
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Wilsonville's Public Works Standards 201.2.23(m) want a clear drive
+    aisle, "containing no parking spaces or intersecting drive aisles",
+    within 50 ft of the back of sidewalk or right-of-way boundary at every
+    parking lot access driveway under 100 trips a day
+    (wilsonville/pws.201.2.23.txt#L87-L91). Does it reach the pod's
+    four-stall court, and how?
+  ruling: >-
+    Steph 2026-12-08 (question tool), verbatim: "for the length of a
+    driveway, up to 50 feet, no parking slots; once the driveway ends, you
+    can have parking slots right away". No stall may open off the drive
+    itself within its first 50 ft from the street; stalls in the court
+    beyond the drive's end are fine, however near the street.
+  effect: >-
+    Wilsonville holds parking_drive_clear_ft 50 (pws.201.2.23.txt#L90-L91).
+    On the drawn plan, a court that runs beside the drawn drive lane within
+    50 ft of the street line it crosses, or a court that meets a street line
+    with no drive drawn between, is held out of GREEN
+    (COURT_IN_DRIVE_THROAT, flats.ingest.quadfit.court_in_drive_throat);
+    never RED on this alone, since another layout may clear it. A court at
+    the drive's end is clear.
+  source: Steph 2026-12-08 (chat, question tool; lane reread-detached item 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-08-estacada-ncr-eagle-creek-side-only
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: estacada
+    zones: [NCR]
+  question: >-
+    16.25.050 (6)(2) prohibits parking areas fronting Eagle Creek Rd or
+    separated from it only by landscaping and/or fencing
+    (16.25/16.25.050.txt#L60). Is a building between the road and the
+    parking enough, and may the lot's other streets be let off (HUMAN_TODO
+    30 item 3)?
+  ruling: >-
+    Steph 2026-12-08 (question tool): Eagle Creek side only. Parking may not
+    face Eagle Creek Rd; a building between the road and the parking is
+    enough; other streets are unrestricted.
+  effect: >-
+    NCR keeps parking_behind_building_lines with
+    parking_behind_building_lines_street EAGLE CREEK RD: the court stands
+    behind the building line of the lot's Eagle Creek Rd street lines only
+    (a line whose street name is unread is held as Eagle Creek Rd; every
+    Estacada street line is now named, a lot's only one included,
+    flats.ingest.quadfit.ONE_STREET_NAMED_LAYERS). parking_front_prohibited
+    is dropped from NCR; other streets keep only the 2026-11-08 front-yard
+    rule. Toward GREEN on the NCR lots whose court stood ahead of another
+    street's building line (about 14 lots admitted by the 200 ft band).
+  source: Steph 2026-12-08 (chat, question tool; HUMAN_TODO 30 item 3)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/estacada.yaml
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+
+- id: 2026-12-08-estacada-airport-private-use-released
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada's Airport Safety and Compatibility overlay (EMC 16.54) exists
+    to support "Estacada's public-use airport(s)"
+    (16.54/16.54.010.txt#L3); the FAA now lists Valley View (OR88) as
+    privately owned, private use, permission required. Keep the lots near
+    it held, or treat the airport rules as not applying (HUMAN_TODO 30
+    item 1, estacada-30 question 2)?
+  ruling: >-
+    Steph 2026-12-08 (question tool): the federal listing is now private use
+    by permission; release the airport-protection holds.
+  effect: >-
+    The overlay hold built in overlays-204 is removed: no Estacada zone's
+    quadplex_allowed is qualified by estacada_airport_overlay, the drawn
+    area and its file (asc-airport-overlay-hold.geojson), the condition and
+    FACT-ESTACADA-AIRPORT-OVERLAY are gone. Evidence held:
+    or/clackamas/estacada/faa.nasr.apt.or88.txt#L15-L16 (FAA NASR APT_BASE,
+    cycle effective 2026-11-26: OWNERSHIP_TYPE_CODE PR, FACILITY_USE_CODE
+    PR). Toward GREEN on Estacada lots whose only hold was the overlay.
+  source: Steph 2026-12-08 (chat, question tool; estacada-30 hand-off question 2)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/estacada.yaml
+    - flats/rules/conditions.py
+    - flats/config/flags.yaml

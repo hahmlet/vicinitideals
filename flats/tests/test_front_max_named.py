@@ -459,3 +459,17 @@ def test_the_slide_on_the_real_tigard_lot_the_raster_left_past_the_line() -> Non
     moved = Polygon(slid["building"])
     assert keep.buffer(0.1).covers(moved)
     assert moved.distance(line) == pytest.approx(20.0, abs=0.2)
+
+
+def test_estacada_names_a_lot_s_only_street_line(monkeypatch, tmp_path) -> None:
+    """Estacada NCR holds the court behind Eagle Creek Rd only (Steph
+    2026-12-08): a single street line is named there, so a lot on another
+    street is released; elsewhere a single line stays unread."""
+    lines = centrelines("1S135DC02000")
+    monkeypatch.setattr(street_names, "load", lambda sources: lines)
+    edges = json.dumps([[0, 0, 50, 0, "F"], [50, 0, 50, 90, "S"]])
+    there = {"edges_json": edges, "jurisdiction": "estacada"}
+    elsewhere = {"edges_json": edges, "jurisdiction": "tigard"}
+    assert quadfit.with_street_names([there, elsewhere], tmp_path) == 1
+    assert "street_names_json" in there
+    assert "street_names_json" not in elsewhere

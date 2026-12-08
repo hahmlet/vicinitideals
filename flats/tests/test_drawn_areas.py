@@ -69,9 +69,6 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "cooper_mountain_resource_overlay",
         # East Hillsboro's Reedville and TV Highway R-5 lots, Hillsboro's standards laid over (FOLLOWUPS 138).
         "east_hillsboro_city_standards",
-        # Valley View Airport's safety and compatibility overlay, EMC 16.54,
-        # built from 16.08.010's definitions (FOLLOWUPS 204, 2026-11-30).
-        "estacada_airport_overlay",
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),
         # the complement of its shading (FOLLOWUPS 52, 2026-11-08).
         "fairview_outside_storefront_district",

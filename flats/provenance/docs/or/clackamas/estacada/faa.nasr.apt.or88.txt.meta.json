@@ -1,0 +1,6 @@
+{
+  "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_APT_CSV.zip",
+  "retrieved": "2026-11-29",
+  "sha256": "fc9fc48fb4f8856afe80dcc741808f142573afbed4d5c08f81af0d4e9daa19ae",
+  "extractor": "nasr-apt-base-row/1"
+}

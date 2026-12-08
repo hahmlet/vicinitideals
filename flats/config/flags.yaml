@@ -3142,21 +3142,6 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
-  FACT-ESTACADA-AIRPORT-OVERLAY:
-    description: "In or within 25 ft of Valley View Airport's Airport Safety and Compatibility overlay (Estacada EMC 16.54), drawn here from the code's own surface definitions because no published map draws them: housing is barred in the runway protection zone and transitional surface, capped at 1 to 4 units an acre in the approach surface, and limited by an unstated rule in the direct impact area"
-    kind: categorical
-    risk: possible
-    severity: 5
-    absorbs: null
-    resolution: measurement
-    scope: shared
-    key: [jurisdiction, fact]
-    path: "Get the surfaces from the city or the airport's FAA 5010 record (HUMAN_TODO 30) and read the lot against Table 1 of 16.54.050 and its notes 1, 7, 8 and 12: which surface it stands in, and what limit the direct impact area's L puts on housing"
-    priority: later
-    status: pending
-    approved_by: null
-    approved_on: null
-    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-GLADSTONE-PARKING-EXCEPTION-AREA:
     description: "Whether the lot lies inside the Gladstone Town Center or within a quarter mile of it, where no off-street parking is required (GMC 17.48.010(1))"
     kind: categorical

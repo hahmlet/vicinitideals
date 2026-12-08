@@ -3677,6 +3677,10 @@ PARKING_FRONT_BAN = "parking_front_prohibited"
 #: The field whose ``True`` keeps parking behind the BUILDING LINE of every
 #: street line (Portland 33.266.120.C.1.a(1), FOLLOWUPS 223).
 PARKING_BEHIND_LINES = "parking_behind_building_lines"
+#: The field naming the one street :data:`PARKING_BEHIND_LINES` holds the
+#: court behind, where the code names one (Estacada NCR, Eagle Creek Rd);
+#: absent or ``every`` is every street line.
+PARKING_BEHIND_STREET = "parking_behind_building_lines_street"
 
 
 
@@ -3759,6 +3763,8 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
         s.rules.exempted
     ):
         return ()
+    named = s.rules.get(PARKING_BEHIND_STREET)
+    only = None if named in (None, "every") else str(named)
     lines: list[tuple[float, float, float, float]] = []
     every = (EdgeClass.front, EdgeClass.street_side)
     for edges in (s.lot.edges, getattr(s, "street_edges", None)):
@@ -3766,8 +3772,14 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
             continue
         for e in edges.edges:
             line = (e.x1, e.y1, e.x2, e.y2)
-            if e.cls in every and not e.alley and line not in lines:
-                lines.append(line)
+            if e.cls not in every or e.alley or line in lines:
+                continue
+            # A code naming one street (Steph 2026-12-08, Estacada NCR: the
+            # Eagle Creek side only) releases a line read as lying on another
+            # street; a line whose name is unread is held as the named one.
+            if only is not None and e.street_name is not None and e.street_name != only:
+                continue
+            lines.append(line)
     return tuple(lines)
 
 
@@ -4691,13 +4703,23 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
     return answered
 
 
+#: The places whose code holds the parking court behind ONE named street
+#: (``parking_behind_building_lines_street``; Estacada NCR 16.25.050 (6)(2),
+#: Eagle Creek Rd, Steph 2026-12-08): every street line there is named, a
+#: lot's only one included.
+ONE_STREET_NAMED_LAYERS: frozenset[str] = frozenset({"or/clackamas/estacada"})
+
+
 def with_street_names(rows: list[dict[str, Any]], sources: Path | None) -> int:
     """Read the named street each street line lies on, in place
     (``street_names_json``, :mod:`flats.geom.street_names`), and say on how many
     lots. Only where more than one line could be two streets: a single street
     line has nothing to be told apart from. Without the snapshot's centrelines
     no name is read, and the maximum front setback reads the lot by its turns
-    (:func:`_named_stretches`)."""
+    (:func:`_named_stretches`). In a place whose code holds parking behind
+    one NAMED street (:data:`ONE_STREET_NAMED_LAYERS`), a lot with a single
+    street line is read too: its line is released only where its name is
+    read as another street (:func:`court_behind_lines`)."""
     if sources is None:
         return 0
     streets = street_names.load(sources)
@@ -4706,7 +4728,8 @@ def with_street_names(rows: list[dict[str, Any]], sources: Path | None) -> int:
     read = 0
     for row in rows:
         edges = json.loads(row.get("edges_json") or "[]")
-        if sum(1 for e in edges if len(e) >= 5 and e[4] == STREET_CLASS) < 2:
+        floor = 1 if _layer_id(row) in ONE_STREET_NAMED_LAYERS else 2
+        if sum(1 for e in edges if len(e) >= 5 and e[4] == STREET_CLASS) < floor:
             continue
         row["street_names_json"] = json.dumps(street_names.read(edges, streets))
         read += 1
