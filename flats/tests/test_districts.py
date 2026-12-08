@@ -1754,3 +1754,12 @@ def test_the_districts_still_owed_are_the_ones_we_think() -> None:
     assert len(owed["encode"]) == 9, sorted(owed["encode"])
     assert len(owed["fetch"]) == 3, sorted(owed["fetch"])
     assert len(owed["column"]) == 10, sorted(owed["column"])
+
+
+def test_a_lettered_subsection_range_is_not_a_district() -> None:
+    """rel18 round 4 (2026-12-08): ZDO 1001.03's table prints "1015.02(B-D)" beside
+    district names (or/clackamas/_unincorporated/1001/1001.03.txt#L44,L50,L72). A letter
+    range hung on a section number is that section's subsections, not a designation."""
+    from flats.encode.districts import declared
+
+    assert "B-D" not in declared("or/clackamas/_unincorporated")

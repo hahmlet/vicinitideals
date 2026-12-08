@@ -176,7 +176,11 @@ readings:
       sending 201.2.23 to every lot, stalls in a rear court roughly 40-58 ft behind the street
       line could sit inside the 50 ft throat. Possible false GREEN, so this stays open rather than
       nothing_here. [Re-read 2026-12-08: the card's words had changed since the ruling
-      (chapter/nothing_here).]
+      (chapter/nothing_here).] [rel18 round 4, 2026-12-08: the field now exists -- lane
+      reread-gaps holds parking_drive_clear_ft 50 in the defaults (Steph's ruling
+      2026-12-08-wilsonville-drive-throat-no-stalls); stalls flanking the lane inside the 50 ft
+      throat hold the lot YELLOW. The nofield queue has no "built" answer, so the card stays at
+      need_a_field until a reviewer closes it.]
     fingerprint: dbaca7df7fb869c9
   "4.136.txt#4.136":
     queue: nofield

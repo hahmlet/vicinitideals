@@ -1492,7 +1492,15 @@ UNEXPRESSIBLE: dict[str, int] = {
     "driveway_walkway_ft": 5,
     #: flats/cards-wash -- Washington County TO:R24-40, TO:R40-80, TO:BUS, parking 5 ft
     #: off the building (CDC 431-6.1 B(2)).
-    "parking_building_buffer_ft": 3,
+    #: 3 -> 17 on 2026-12-08 (rel18 round 4, lane reread-gaps): Clackamas ZDO
+    #: 1005.02(D)(5)(e), a 7 ft walkway bordering the stalls, in the 14 zones Table 1001-1
+    #: sends to Section 1005 (PMD, MR1, MR2, VA, HDR, SHD, RCHDR, SCMU, RTL, CC, C3, OC,
+    #: RCC, RCO).
+    "parking_building_buffer_ft": 17,
+    #: New on 2026-12-08 (rel18 round 4, lane reread-gaps): Estacada NCR keeps the court
+    #: behind the building line of Eagle Creek Rd only (Steph 2026-12-08); quadfit has
+    #: no column naming the street.
+    "parking_behind_building_lines_street": 1,
     #: flats/cards-wash (coordinator call 2026-11-30-beaverton-downtown-unmeasured-yellow)
     #: -- Beaverton RC-BC, RC-OT, RC-MU, RC-DT row-end parking islands (BDC 70.20.05 S10).
     "parking_row_end_island_ft": 4,

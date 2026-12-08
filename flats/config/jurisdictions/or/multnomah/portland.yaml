@@ -2864,7 +2864,7 @@ readings:
     fingerprint: 0ffd6b6e620968fe
   "33.521.300.txt#33.521.300":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
       122nd Avenue subdistrict. Most lines go with exterior display and storage, which is
       accessory to Retail Sales And Service (33.521/33.521.300.txt#L11-L13). That covers the 20
@@ -2882,7 +2882,11 @@ readings:
       every street of a corner lot is held. Encode, or confirm the zone mix and close it as a
       duplicate. [Re-read 2026-12-08 on the section file
       or/multnomah/portland/33.521/33.521.300.txt, after the code-library cut detached the ruling
-      made on 33.521.txt#33.521.300 (nofield/other_building).]
+      made on 33.521.txt#33.521.300 (nofield/other_building).] [rel18 round 4, 2026-12-08: L99
+      is now held -- lane reread-gaps traced the 122nd Avenue subdistrict from the city's plan
+      district layer (drawn area ec_122nd_avenue_subdistrict, condition pdx_ec_122nd_avenue) and
+      sets the 20 ft street maximum on every street in CM2, CM3 and RM3; a lot the outline cuts is
+      held. Closed as a duplicate of that rule.]
     fingerprint: 6971c10fb853e0c8
   "33.530.050.txt#33.530.050":
     queue: condition

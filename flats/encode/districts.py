@@ -73,6 +73,12 @@ DOCS = Path(__file__).resolve().parents[1] / "provenance" / "docs"
 #: not mistaken for a designation list.
 _PAREN = re.compile(r"\(([^()]{1,160})\)")
 
+#: A parenthesised letter range hung straight on a section number -- "1015.02(B-D)",
+#: ZDO 1001.03's table (or/clackamas/_unincorporated/1001/1001.03.txt#L44) -- is
+#: the subsections of that section, not a district. Ranges only: a single letter
+#: after a number is left to the rulings it already has.
+_SUBSECTION_RANGE = re.compile(r"^[A-Z]\s*[-–]\s*[A-Z]$")
+
 #: One designation as Oregon codes spell them: R-8.5, LR 7.5, C/I, MUC-2, VR-5/7,
 #: RCHDR. Capitals and digits only -- a lowercase letter means it is a word.
 _ONE = re.compile(r"^[A-Z][A-Z0-9]?[A-Z0-9\-./ ]{0,7}$")
@@ -292,6 +298,9 @@ def declared(layer: str) -> dict[str, Designation]:
             ):
                 for match in _PAREN.finditer(line):
                     inner = match.group(1).strip()
+                    start = match.start()
+                    if start and line[start - 1].isdigit() and _SUBSECTION_RANGE.match(inner):
+                        continue
                     parts = _SPLIT.split(inner) if len(inner) > 9 else [inner]
                     for part in parts:
                         token = part.strip().rstrip(".")

@@ -1,5 +1,5 @@
 {
-  "digest": "0d680e175e93d672dc9e4dbe5f86aa85a406d99d22cb57c3fffe27c3d114d22c",
+  "digest": "12fad2015d3b161e61f61a14155e152d9e309c7cee59ca7c469397bf1a44a7c7",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -1627,11 +1627,27 @@
           "kind": "heading_other_file"
         },
         {
+          "zone": "CM2",
+          "field": "setback_front_max_streets [pdx_ec_122nd_avenue]",
+          "claimed": "33.130 33.130.100 33.130.200 33.130.215 33.130.220 33.130.225 33.130.250",
+          "found": "33.521.300",
+          "quote": "or/multnomah/portland/33.521.txt#L347-L348,L477-L478",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "CM3",
           "field": "min_far",
           "claimed": "33.130 33.130.100 33.130.200 33.130.215 33.130.220 33.130.225 33.130.250",
           "found": "33.521.220",
           "quote": "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "CM3",
+          "field": "setback_front_max_streets [pdx_ec_122nd_avenue]",
+          "claimed": "33.130 33.130.100 33.130.200 33.130.215 33.130.220 33.130.225 33.130.250",
+          "found": "33.521.300",
+          "quote": "or/multnomah/portland/33.521.txt#L347-L348,L477-L478",
           "kind": "heading_other_file"
         },
         {
@@ -1744,6 +1760,14 @@
           "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
           "found": "33.595.270",
           "quote": "or/multnomah/portland/33.595/33.595.270.txt#L7-L9",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "RM3",
+          "field": "setback_front_max_streets [pdx_ec_122nd_avenue]",
+          "claimed": "33.120 33.120.200 33.120.205 33.120.206 33.120.210 33.120.215 33.120.220 33.120.225 33.120.235",
+          "found": "33.521.300",
+          "quote": "or/multnomah/portland/33.521.txt#L347-L348,L477-L478",
           "kind": "heading_other_file"
         },
         {
