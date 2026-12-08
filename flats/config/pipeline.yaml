@@ -1497,12 +1497,44 @@ datasets:
     fields: [gnis_name, ftype, fcode]
     where: "ftype IN (460, 558, 334)"
     bbox_4326: [-122.815, 45.278, -122.368, 45.475]
-    serves: [or/clackamas/_unincorporated]
+    serves: [or/clackamas/_unincorporated, or/clackamas/oregon-city, or/clackamas/wilsonville, or/clackamas/tualatin]
     notes: >-
-      FOLLOWUPS 236. Buffered 225 ft: 200 ft, the widest Table 709-1
+      Also read at 125 ft for the state riparian setback in Oregon City,
+      Wilsonville and Tualatin (overlays.yaml state_riparian_clackamas, lane
+      state-gaps 2026-12-08). FOLLOWUPS 236. Buffered 225 ft: 200 ft, the widest Table 709-1
       corridor, since neither the stream's class (primary or secondary) nor
       the slope beside it is measured here, plus a 25 ft coordinator margin
       for the half channel between the line and the bankfull edge.
+
+  overlay_state_riparian_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Portland, Gresham, Fairview, Wood Village, Multnomah pockets)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.845, 45.42, -122.36, 45.655]
+    serves: [or/multnomah/portland, or/multnomah/gresham, or/multnomah/fairview, or/multnomah/wood-village, or/multnomah/_unincorporated]
+    notes: >-
+      Lane state-gaps 2026-12-08 (FOLLOWUPS 249 finding 2). OAR
+      660-046-0010(3)(a)(A)(iii) asks a 100 ft setback along a riparian
+      corridor where a city has no OAR 660-023-0090 programme; buffered 125
+      ft (overlays.yaml state_riparian_nhd), the 25 ft for the half channel.
+      The box is the five places' land inside the UGB, padded about 400 m.
+
+  overlay_state_riparian_nhd_area:
+    kind: arcgis
+    label: USGS NHD high-resolution river areas (Portland, Gresham, Fairview, Wood Village, Multnomah pockets)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE = 460"
+    bbox_4326: [-122.845, 45.42, -122.36, 45.655]
+    serves: [or/multnomah/portland, or/multnomah/gresham, or/multnomah/fairview, or/multnomah/wood-village, or/multnomah/_unincorporated]
+    notes: >-
+      Lane state-gaps 2026-12-08. The Willamette, Columbia and Sandy as area
+      polygons, so the 100 ft is measured from the bank at map scale.
 
   overlay_clackamas_wqra_nhd_area:
     kind: arcgis
@@ -1512,9 +1544,11 @@ datasets:
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE = 460"
     bbox_4326: [-122.815, 45.278, -122.368, 45.475]
-    serves: [or/clackamas/_unincorporated]
+    serves: [or/clackamas/_unincorporated, or/clackamas/oregon-city, or/clackamas/wilsonville, or/clackamas/tualatin]
     notes: >-
-      FOLLOWUPS 236. The Willamette and Clackamas as their area polygons, so
+      Also read at 100 ft for the state riparian setback in Oregon City,
+      Wilsonville and Tualatin (state_riparian_clackamas_area, lane
+      state-gaps 2026-12-08). FOLLOWUPS 236. The Willamette and Clackamas as their area polygons, so
       the 200 ft is measured from the bank at map scale, not mid-channel.
 
   overlay_clackamas_wqra_nhd_lake:

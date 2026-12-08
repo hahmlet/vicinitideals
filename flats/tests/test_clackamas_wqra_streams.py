@@ -116,7 +116,13 @@ def test_each_layer_is_the_federal_map_over_the_urban_county(key, layer, geometr
     ds = load_pipeline().datasets[f"overlay_{key}"]
     assert ds.url.endswith(layer) and ds.geometry.value == geometry
     assert ds.bbox_4326 == BOX
-    assert list(ds.serves) == ["or/clackamas/_unincorporated"]
+    # 2026-12-08 (lane state-gaps): also read for the state riparian setback
+    # in Oregon City, Wilsonville and Tualatin (overlays.yaml state_riparian_clackamas*).
+    shared = key in ("clackamas_wqra_nhd", "clackamas_wqra_nhd_area")
+    assert list(ds.serves) == ["or/clackamas/_unincorporated"] + (
+        ["or/clackamas/oregon-city", "or/clackamas/wilsonville", "or/clackamas/tualatin"]
+        if shared else []
+    )
 
 
 def test_the_box_holds_the_county_s_whole_ugb_not_today_s_greens() -> None:

@@ -2053,6 +2053,100 @@ overlays:
   # NROD map (a wetland is added only where it is "within or partially within
   # the mapped NROD boundary"), and Gresham's map is drawn by protocol from
   # NWI, LWI and a lidar stream model, finer than any fallback held here.
+  # OAR 660-046-0010(3)(a)(A)(iii) (lane state-gaps 2026-12-08, FOLLOWUPS 249
+  # finding 2): "If a Medium or Large City has not adopted land use
+  # regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must
+  # apply a 100-foot setback to Middle Housing developed along a riparian
+  # corridor." Held text in Hillsboro, Tigard and Washington County cites 0090
+  # or its safe harbour, so they are left out. Here the places whose stored
+  # code shows no 0090 programme, or reaches riparian ground only through
+  # Metro Title 13 or Goal 5 by name (whether that counts is asked of Steph),
+  # and which carry no stream flag of 100 ft or more already. Unsure means a
+  # closer look, never a pass. Flowlines are buffered 125 ft: the 100 plus a
+  # 25 ft margin for the half channel between the centreline and the bank,
+  # the clackamas_wqra_nhd precedent. River areas are buffered 100 ft from
+  # their edge, the bank at map scale.
+  - key: state_riparian_nhd
+    name: "State riparian setback -- within 100 ft of a stream on the federal map, no 0090 riparian programme held (OAR 660-046-0010(3)(a)(A)(iii))"
+    action: flag
+    buffer_ft: 125
+    jurisdictions: [portland, gresham, fairview, wood_village, multnomah_unincorporated]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'If a Medium or Large City has not adopted land use regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      portland: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      gresham: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      fairview: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      wood_village: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      multnomah_unincorporated: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_nhd_area
+    name: "State riparian setback -- within 100 ft of a river's area on the federal map (OAR 660-046-0010(3)(a)(A)(iii))"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [portland, gresham, fairview, wood_village, multnomah_unincorporated]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      portland: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      gresham: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      fairview: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      wood_village: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      multnomah_unincorporated: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_clackamas
+    source: clackamas_wqra_nhd
+    name: "State riparian setback -- within 100 ft of a stream on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Oregon City, Wilsonville, Tualatin)"
+    action: flag
+    buffer_ft: 125
+    jurisdictions: [oregon_city, wilsonville, tualatin]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'If a Medium or Large City has not adopted land use regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      oregon_city: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      wilsonville: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+      tualatin: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_clackamas_area
+    source: clackamas_wqra_nhd_area
+    name: "State riparian setback -- within 100 ft of a river's area on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Oregon City, Wilsonville, Tualatin)"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [oregon_city, wilsonville, tualatin]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      oregon_city: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      wilsonville: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      tualatin: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_canby
+    source: nhd_flowline_canby
+    name: "State riparian setback -- within 100 ft of a stream on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Canby, a Medium City)"
+    action: flag
+    buffer_ft: 125
+    jurisdictions: [canby]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'If a Medium or Large City has not adopted land use regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      canby: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_sandy
+    source: nhd_flowline_sandy
+    name: "State riparian setback -- within 100 ft of a stream on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Sandy, a Medium City)"
+    action: flag
+    buffer_ft: 125
+    jurisdictions: [sandy]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'If a Medium or Large City has not adopted land use regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      sandy: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+  - key: state_riparian_medium_area
+    source: nhd_river_area
+    name: "State riparian setback -- within 100 ft of a river's area on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Canby and Sandy)"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [canby, sandy]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39"
+    confidence: verified
+    coverage:
+      canby: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+      sandy: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
   - key: title3_offmap_nhd
     name: "Water quality area off the city's map -- within 200 ft of a stream on the federal map (Gladstone 17.27, Happy Valley 16.34, Milwaukie 19.402, West Linn 32, Troutdale 4.300)"
     action: flag

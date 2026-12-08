@@ -304,6 +304,13 @@ areas:
   cws_offmap_nhd_area: {quote: ["or/cws.dc-standards.ch1.txt#L302-L307,L669-L678", "or/cws.dc-standards.ch3.txt#L200-L202,L253-L283"], status: verified}
   cws_offmap_nwi: {quote: ["or/cws.dc-standards.ch1.txt#L302-L312,L669-L678", "or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L266"], status: verified}
   cws_offmap_lwi: {quote: ["or/cws.dc-standards.ch1.txt#L302-L312,L669-L678", "or/cws.dc-standards.ch3.txt#L200-L202,L253-L266"], status: verified}
+  state_riparian_nhd: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_nhd_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_clackamas: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_clackamas_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_canby: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
   nhd_flowline_canby: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3", "or/clackamas/canby/cmc.16.130.020.txt#L39"], status: verified}
   canby_molalla_river_area: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3"], status: verified}
   canby_wetland_reach: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}
