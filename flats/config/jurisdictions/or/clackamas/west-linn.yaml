@@ -820,19 +820,19 @@ definitions:
 
 # READ AND NOT ENCODED (FOLLOWUPS 105 round 4, Chapters 42 and 28 fetched 2026-11-09 under Steph's
 # standing download OK; both were `fetch` crossref rulings until they came into the store).
-# - Chapter 42, Clear Vision Areas (42.clear-vision.txt). 42.020 keeps every structure over 3 ft out
-#   of the triangle (#L17-L19). 42.040: at a street corner, and where a street meets an accessway 24
-#   ft or wider, legs of 30 ft along the right-of-way or property lines from their intersection
-#   (#L27). 42.050: where a street meets an accessway under 24 ft wide, a base of 30 ft along the
-#   right-of-way each way from the accessway centreline and an apex "30 feet back from the property
-#   line on all other types of uses" -- every use but a single- or two-family house, so the pod
-#   (#L33). That second triangle sits beside the pod's own driveway: the building must stand where
-#   its depth behind the street line plus its offset from the drive centreline is at least 30 ft.
+# - Chapter 42, Clear Vision Areas (section files 42/42.020.txt to 42/42.050.txt). 42.020 keeps every
+#   structure over 3 ft out of the triangle (42/42.020.txt#L3-L5). 42.040: at a street corner, and
+#   where a street meets an accessway 24 ft or wider, legs of 30 ft along the right-of-way or property
+#   lines from their intersection (42/42.040.txt#L3). 42.050: where a street meets an accessway under
+#   24 ft wide, a base of 30 ft along the right-of-way each way from the accessway centreline and an
+#   apex "at the front setback line of a single-family and two-family residence, and 30 feet back from
+#   the property line on all other types of uses" (42/42.050.txt#L3).
 #   SINCE ENCODED (FOLLOWUPS 161, flats/geom/sight_triangle.py): the `clear_vision:` block at the
-#   foot of this file holds both triangles -- the 42.040 corner (legs 30 ft from the lot lines) and
-#   the 42.050 drive (base 30 ft each way, apex at the front setback line). The drive's apex takes
-#   the single-family reading, not the "30 feet back" one above, under ruling
-#   2026-11-09-west-linn-pod-single-family; see that block's notes.
+#   foot of this file holds them -- the 42.040 corner (legs 30 ft from the lot lines); the 42.050
+#   drive (base 30 ft each way, apex at the front setback line, the single-family reading under
+#   ruling 2026-11-09-west-linn-pod-single-family, not the "30 feet back" one); and, since
+#   2026-12-04, the 42.040 legs of 30 ft each side of a drive 24 ft or wider, which the pod's
+#   two-way drive is (48.030(E)(1)), kept beside the apex. See that block's notes.
 # - Chapter 28, Willamette and Tualatin River Protection (28.river-protection.txt). An overlay on
 #   the city's zoning map: the Willamette Greenway, 200 ft from the Tualatin's low water mark and its
 #   100-year floodplain (28.030.A, #L67-L75), none of it held. Where a lot is inside it and holds a
