@@ -537,7 +537,9 @@ readings:
       buildings at a major transit stop within a 200-foot radius -- an unmeasured site fact. NOT
       the reason this is open: (E)(1)'s increase to 20 feet for pedestrian amenities, which is a
       relaxation bought with amenities and declined by the conservative default, and the walkway
-      standards at (D), which dimension a path rather than a lot.
+      standards at (D), which dimension a path rather than a lot. (reread-gaps 2026-12-08: all
+      but one. (D)(5)(e)'s 7 ft walkway bordering the stalls sets the wall-to-stall standoff and is
+      held as parking_building_buffer_ft 7 on every zone Table 1001-1 sends to Section 1005.)
     fingerprint: cb2991397e49d3b0
   "zdo.1005.txt#1005.09":
     queue: chapter
@@ -4243,6 +4245,25 @@ zones:
   # roughly 200 square feet of court, which is the difference between a pod
   # that fits and one that does not on a small lot.
   PMD:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08). ZDO 1005.02(D) asks for an on-site
+      # walkway connecting each building to its parking (#L11, #L19), and
+      # "Walkways bordering parking spaces shall be at least seven feet wide
+      # or a minimum of five feet wide when concrete bumpers, bollards,
+      # curbing, landscaping, or other similar improvements are provided"
+      # (#L36). Table 1001-1 ticks Section 1005 (Site and Building Design) for
+      # multifamily, commercial and "Middle housing in all other zoning
+      # districts" -- every zone but R-5 to R-30 and the VR districts
+      # (zdo.1001.txt#L64, L93-L95, L109, L117-L125). The walk from the
+      # entrances runs in the standoff between the wall and the stall heads,
+      # so it borders the stalls: held at the printed 7 ft, the 5 ft with
+      # bumpers being a relief bought with a fixture and declined by the
+      # conservative default (as 1005.02(E)(1) is). A 7 ft standoff in place
+      # of the design's 5 ft.
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -4530,6 +4551,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
   MR1:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -4854,6 +4882,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   MR2:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -5109,6 +5144,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   VA:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     # Sunnyside Village (FOLLOWUPS 229): 10.M.5 builds every public street in
     # the village to Figures 10-SV-1 to 10-SV-5 (comp.10.sunnyside-village-
     # roads.txt#L22-L23), so a village street the county map calls local or
@@ -5328,6 +5370,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19"
   HDR:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -5591,6 +5640,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7"
   SHD:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     flat_roof_outdoor_use_max_stories:
       # Roof sweep, Clackamas (clackamas-roof lane, 2026-11-11, FOLLOWUPS
       # 181(a)). ZDO 1005.03(F) lists "Additional building design requirements
@@ -5713,6 +5769,13 @@ zones:
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L19"
   RCHDR:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -6434,6 +6497,13 @@ zones:
       resources". A caretaker's dwelling is the one residence the district
       admits and it is accessory to a park.
   SCMU:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     # Fuller Road Station Community (FOLLOWUPS 229): its local connecting
     # streets are Figure 10-CRC-10's Type "D", whose widest option prints an
     # 82' right-of-way (comp.10.crc10.txt#L22-L28,L35). The district lies in
@@ -6785,6 +6855,13 @@ zones:
       column as PMU2 (PMU 2, 3, 4 and 5). Only the minimum lot size, 3 acres,
       differs.
   RTL:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take.
@@ -6889,6 +6966,13 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   CC:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -7016,6 +7100,13 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   C3:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -7148,6 +7239,13 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   OC:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -7264,6 +7362,13 @@ zones:
       standards (like: HDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   RCC:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     parking_lot_line_buffer_binds:
       # The ZDO 1009.03(B)(1) strip stands here (read 2026-12-05, lane
       # holds-reading). OAR 660-046-0220(2)(e)(E) could strike it only on land
@@ -7383,6 +7488,13 @@ zones:
       standards (like: RCHDR): 1005.02(L)'s bearing separations, the
       15 ft front, 845.01's 7,000 sq ft. Note 13 keeps no Table 510-2 standard, so the minimum lot size that table prints for this district does not reach the building -- and Table 510-2 note 2 limits it to land divisions in any case (510.05.txt#L1511-L1512).
   RCO:
+    parking_building_buffer_ft:
+      # reread-gaps (2026-12-08): ZDO 1005.02(D)(5)(e)'s walkway bordering
+      # the stalls, 7 ft as printed (see PMD).
+      value: 7
+      cite: Clackamas ZDO 1005.02(D)(5)(e), walkways bordering parking spaces at least seven feet wide (Table 1001-1 applies Section 1005)
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L11,L19,L36"
+      via: "or/clackamas/_unincorporated/zdo.1001.txt#L93-L95,L109,L117-L125"
     # Road dedication (FOLLOWUPS 229): a commercial district's local street is
     # C110's URBAN COMMERCIAL row, 60 ft (roadway.c110.txt#L46), not the
     # 54 ft URBAN row the residential districts take.
