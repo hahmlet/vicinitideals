@@ -6023,6 +6023,18 @@ defaults:
     url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
     retrieved: '2026-09-01'
     quote: "or/multnomah/portland/33.266/33.266.130.txt#L24-L25,L122-L131"
+  # RICAP 11 MP4 (exhibit amended/ricap11.txt#L4214-L4219,L4231-L4239), read
+  # 2026-12-07 (FOLLOWUPS 86): the 33.910 Driveway definition now says a
+  # driveway "does not include parking, maneuvering, or circulation areas in
+  # parking areas, such as aisles" (33.910/33.910.030.txt#L190-L198, the
+  # 11/1/26 reprint). So the ground behind the stalls is aisle, never the
+  # 9 ft driveway of 33.266.120.D.2. Already the reading here: the court's
+  # aisle is the 20 ft above, and the 9 ft narrow lane
+  # (`driveway_lane_narrow_ft`, below) narrows only the drive to the court,
+  # never the aisle (flats/score/paper.py narrow_lane_rules). Nothing to
+  # encode; MP4's pointer to 33.266.130's aisle widths does not reach the
+  # one-lot pod (33.266.130.txt#L25), and the 20 ft adopted above is what
+  # Table 266-4 prints for the unit-lot form that it does reach.
   # (or/multnomah/portland/33.266.txt#L272,L330-L344,L362,L398-L399,L530-L539)
   # DRIVEWAY AND PARKING PLACEMENT, read 2026-08-27. All of it is Section
   # 33.266.120, and 33.266.120.B is why it is in `defaults` rather than in the
@@ -6217,6 +6229,21 @@ defaults:
   # the same ruling quadfit's s6s has drawn since that day (`alley_is_aisle`,
   # `alley_backout_ft: 20` on the Portland footprints row, pinned by
   # test_parking_geometry).
+  #
+  # RICAP 11 MP5 (Ordinance 192213, in force 2026-11-01; exhibit
+  # amended/ricap11.txt#L2463-L2470,L2490-L2493), read 2026-12-07 (FOLLOWUPS
+  # 86): F.1.b(1)'s back-out exception now reads "Individual parking areas
+  # with one or two spaces whose only access is on a local service street"
+  # (33.266/33.266.130.txt#L97-L98, the 11/1/26 reprint), so two small pads
+  # on one site may each back onto the street. NOT ENCODED, ruled out: (a)
+  # 33.266.130 does not reach the one-lot pod at all
+  # (33.266.130.txt#L25 excludes "residential vehicle areas subject to the
+  # standards of 33.266.120"); (b) it only loosens -- it lets a layout the
+  # screen never draws (two 2-stall back-out pads instead of one rear court)
+  # skip the forward-motion rule, so leaving it out cannot make a lot GREEN;
+  # (c) the pod parks in one court of at least 4 stalls (ruling "4 is enough
+  # to sell", 2026-09-18), never an area of one or two. A pad design would be
+  # a new layout, not a reading.
   parking_alley_backout_ft:
     value: 20
     cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex by Steph's ruling 2026-09-13
@@ -8061,6 +8088,13 @@ zones:
         # Declined: the outdoor common area exemption (B.2.b(2), 10 percent
         # of the site in areas 30 ft in all directions, a site plan nothing
         # here draws) and cottage clusters (B.2.b(3), not this building).
+        # RICAP 11 TA9 (exhibit amended/ricap11.txt#L1200-L1213,L1249-L1251), read
+        # 2026-12-07 (FOLLOWUPS 86): B.2.b(2) now counts "outdoor common area
+        # on a roof" (33.120/33.120.220.txt#L32). Still declined, for every
+        # twin of this rule below: the pod's roof is 80 x 25 ft, so no roof
+        # area on it measures "at least 30 feet in all directions", and the
+        # ground route stays a site plan nothing here draws. It only widens
+        # an exemption, so leaving it out cannot make a lot GREEN.
         # Outranks the alley exemption on purpose: the larger yard is the
         # safe reading where a general exception meets the Eastern rule.
         - pct_of_lot_depth: 25
