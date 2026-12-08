@@ -15,8 +15,11 @@
 # it. Another provider's main is not: a city serves inside its limits, so its
 # main 300 ft from an unincorporated lot outside every district does not make
 # sewer legally available (OAR 340-071-0160(4)(f)(B),
-# or/oar.340-071-0160.txt#L60: the owner must be "willing or obligated to
-# provide sewer service"). Steph's own example was the Lake Oswego edge. Only
+# or/oar.340-071-0160.txt#L65: legally available only if "accessible by a
+# right-of-way or existing easement" and "the governing municipality
+# determines" it available "by local ordinance"; re-cited 2026-12-07 from the
+# text before DEQ's amendment, "willing or obligated to provide sewer
+# service", FOLLOWUPS 218). Steph's own example was the Lake Oswego edge. Only
 # another provider's main in the lot's own street (`front_ft`) holds the lot
 # back from RED: in a measured place it is YELLOW with SEWER-STREET-MAIN
 # (Steph 2026-11-11, rulings.yaml 2026-11-11-sewer-pipe-in-street-yellow:
@@ -26,14 +29,16 @@
 # Every key named here must be in the bridge's --sources snapshot, or the
 # bridge refuses to run (flats.geom.sewer.missing).
 
-#: OAR 340-071-0160(4)(f)(A): a sewerage system is available, and an onsite
-#: (septic) permit is denied, where for "a group of two to five single family
-#: dwellings" the nearest connection point is "not further than 200 feet
-#: multiplied by the number of dwellings". The pod is four dwellings: 800 ft.
+#: OAR 340-071-0160(4)(f)(A)(iii): a sewerage system is available, and an
+#: onsite (septic) permit is denied, where "For any permit, a proposed
+#: subdivision or group of two to five single-family dwellings" the nearest
+#: connection point is "not further than 200 feet multiplied by the number of
+#: dwellings". The pod is four dwellings: 800 ft. (DEQ's amended rule, stored
+#: 2026-12-07: the figure is unchanged; it was (ii) at L56 before.)
 #: Stored as printed (200 ft per dwelling); the loader multiplies.
 reach_ft_per_dwelling: 200
 dwellings: 4
-reach_quote: "or/oar.340-071-0160.txt#L56"
+reach_quote: "or/oar.340-071-0160.txt#L61"
 # No city, district or county code read for this lane prints a connection
 # distance of its own (Portland PCC 17.33.030(A) requires connection and
 # states none; CWS, WES and Gresham rules were not read). The state's figure

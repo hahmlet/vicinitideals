@@ -222,7 +222,7 @@ code:
 # City may require for a quadplex at 1/2/3/4 total spaces by lot size — the
 # preempting ceiling encoded below, banded the way the rule bands it.
 - id: oar.660-046-0220
-  url: https://oregon.public.law/rules/oar_660-046-0220
+  url: https://oregon.public.law/rules/oar_660-046-0220  # HOLD 2026-12-07 (FOLLOWUPS 218): this URL now serves the amended Division 46 (LCDD 11-2026, operative 2027-01-01); the held copy is the rule in force until then -- do not --refresh in a drift pass, the cut-over is its own reading lane (FOLLOWUPS 21)
   title: OAR 660-046-0220 Middle Housing Siting Standards in Large Cities
 # The Applicability rule for Division 46, and the one that says where none of
 # this reaches. -0010(2) lists what the division does not apply to, and (a) is
@@ -234,7 +234,7 @@ code:
 # Applicability is prose about scope rather than a table of dimensions, so it
 # reads thin to the plausibility guard the same way -0020 does.
 - id: oar.660-046-0010
-  url: https://oregon.public.law/rules/oar_660-046-0010
+  url: https://oregon.public.law/rules/oar_660-046-0010  # HOLD 2026-12-07 (FOLLOWUPS 218): this URL now serves the amended Division 46 (LCDD 11-2026, operative 2027-01-01); the held copy is the rule in force until then -- do not --refresh in a drift pass, the cut-over is its own reading lane (FOLLOWUPS 21)
   title: OAR 660-046-0010 Purpose and Applicability
   allow_thin: true
 # The middle housing land division statute, from the Legislature's own ORS
@@ -260,7 +260,7 @@ code:
 # Definitions pages read as thin to the plausibility guard: prose about words,
 # almost nothing dimensioned. Read 2026-08-19 before storing.
 - id: oar.660-046-0020
-  url: https://oregon.public.law/rules/oar_660-046-0020
+  url: https://oregon.public.law/rules/oar_660-046-0020  # HOLD 2026-12-07 (FOLLOWUPS 218): this URL now serves the amended Division 46 (LCDD 11-2026, operative 2027-01-01); the held copy is the rule in force until then -- do not --refresh in a drift pass, the cut-over is its own reading lane (FOLLOWUPS 21)
   title: OAR 660-046-0020 Definitions
   allow_thin: true
 - id: ors.92.031

@@ -4658,6 +4658,14 @@ zones:
       # MIDDLE HOUSING", and 4.001(182) puts the quadplex inside middle
       # housing. So the one residential use Town Center permits is the one
       # this product is not.
+      # RE-READ 2026-12-07 (FOLLOWUPS 218(b), Supp. No. 7): Ord. 903 added a
+      # second term, 4.001(192) "Multi-family housing" (three or more units,
+      # naming townhouses; 4/4.001.txt#L344-L345), which would take the pod
+      # in. 4.132 does not use it: its use is "Multiple-family Dwelling
+      # Units" (4/4.132.txt#L28), the term 4.001(97) defines, and a search
+      # of 4/4.132.txt finds no "Multi-family housing" (its one other
+      # mention, "multifamily buildings" at L440, is an entry-orientation
+      # design standard, not a use). The value stands.
       value: false
       quote: "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8368,L8370"
     notes: 'THE OTHER HALF OF THE UNENCODED-ZONE GAP, read 2026-09-01 with the Village Zone. TC is 59
