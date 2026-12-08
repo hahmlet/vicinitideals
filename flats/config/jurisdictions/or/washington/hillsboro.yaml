@@ -1967,6 +1967,17 @@ readings:
       on neighbouring lots is held nowhere (dcs.230.6.driveways.txt#L6-L7).
     fingerprint: f712f957b1e60c62
 crossrefs:
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      The Public Works Design and Construction Standards, 31 mentions. The part that reaches the
+      lot, driveways, is held as dcs.230.6.driveways. The rest is right-of-way construction:
+      sidewalks and street trees (or/washington/hillsboro/12.62/12.62.300.txt#L104,L108), street
+      lights (#L165), cross-sections (12.64/12.64.640.txt#L6), private and fire-access pavement
+      sections (12.64/12.64.610.txt#L13-L17; 12.64.640.txt#L113), and alley improvements a developer
+      pays for (12.50/12.50.360.txt#L19; 12.61/12.61.300.txt#L25) -- cost, not ground. Vision
+      clearance in the right-of-way (12.50/12.50.260.txt#L14) is the corpus-wide unmodelled vision
+      triangle, FOLLOWUPS 161. Read 2026-12-07.
   # 2026-11-30 (mcc-linebreak): two rows the rel16 pack listed, both state law read as CDC numbers.
   "141":
     outcome: misread

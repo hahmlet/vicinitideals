@@ -2943,6 +2943,32 @@ code:
   start: "392-1 Intent and Purpose"
   end: "ARTICLE IV"
   extraction: plain
+# Fetched 2026-12-07 (FOLLOWUPS 105 round 6, standing download OK of
+# 2026-11-09): 407-1 says land "required as open space under Sections 405 ...
+# shall not be used to calculate or satisfy minimum landscape requirements"
+# (407/407-1.txt#L5). Municode's API refused every request on 2026-12-07
+# (HTTP 403, a bot block, not bypassed); the stored text is the cached
+# official book of 2026-10-20 (data/flats/books/3a6be7e1266dc607.pdf, the
+# same URL), hence `retrieved: 2026-10-20` in its meta.
+# READ 2026-12-07, NOT ENCODED (listed for the coordinator): 405-1 keeps as
+# open space hazard areas (410), severe erosion, water bodies, floodplain,
+# drainage hazard and riparian areas, and land a Community Plan designates,
+# North Bethany's Density Restricted Lands among them (405/405-1.txt#L1-L9).
+# The mapped kinds are
+# already YELLOW through the overlay flags (CWS corridor, habitat, wetlands,
+# landslide, drainage hazard, FEMA flood). Residual: only R-9 NB and R-24 NB
+# carry min_landscaped_pct 25, and their unmapped Density Restricted Lands
+# (steep Natural Features Buffer, SNR open space) could be counted as
+# landscaping. Narrow; no layer held.
+- id: "cdc.405.open-space"
+  url: https://api.municode.com/PublicationPdfDownload/3090
+  title: "CDC Section 405 - Open Space"
+  start: "405 OPEN SPACE"
+  nth: 2
+  end: "406 BUILDING, SITING AND ARCHITECTURAL DESIGN"
+  extraction: plain
+  # The CDC writes "405-1.1", which fetch._SECTION_NO does not count.
+  allow_thin: true
 # Declared 2026-11-09 (FOLLOWUPS 166 drift sweep): 407 and 411 were stored
 # 2026-11-05 (FOLLOWUPS 146) with no `code:` entry, so the corpus watch never
 # re-fetched them although 407-6.4 is cited. These markers reproduce the

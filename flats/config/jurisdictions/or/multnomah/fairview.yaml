@@ -1209,6 +1209,14 @@ readings:
       (fairview/19.85/19.85.070.txt#L60-L80; fairview.yaml#L1649-L1651).
     fingerprint: 7915cf3553ce7ab2
 crossrefs:
+  "the jurisdiction's standards (unnamed)":
+    outcome: narrows_only
+    note: >-
+      The improved alley of 19.30.040(F)(3)(a) is "an alley that meets the jurisdiction's standards
+      for width and pavement" (or/multnomah/fairview/19.30/19.30.040.txt#L147); 19.165 sends alleys
+      to the Fairview transportation system plan (19.165.txt#L387), not held. It only narrows which
+      alleys the sentence reaches: by coordinator call (rulings.yaml 2026-12-07-fairview-alley-
+      access) every alley lot is sent to its alley whatever its surface. Read 2026-12-07.
   "19.170":
     outcome: other_path
     note: >-
@@ -1613,16 +1621,53 @@ defaults:
   # NOT ENCODED, from the rest of (F): (F)(3)(c) allows a quadplex fronting
   # only local streets to take two approaches totalling 32 feet on one
   # frontage, or one 16-foot approach per frontage -- a second-frontage
-  # allowance no lot record here can be tested against; and (F)(3)(a) requires
+  # allowance no lot record here can be tested against. (F)(3)(a) requires
   # access from an improved alley where one abuts, otherwise from the street
-  # of lowest classification, which is street class and alley presence, two
-  # site facts nothing measures.
+  # of lowest classification: the alley half is
+  # `parking_alley_access_required`, below (2026-12-07; quadfit s4 measures
+  # `abuts_alley` since 2026-09-13), the street half `corner_access_street`.
   driveway_approach_max_width_ft:
     value: 24
     cite: FMC 19.162.020(L)(1), maximum driveway width; FMC 19.30.040(F)(1) caps all approaches on a frontage at 32 ft
     url: https://ecode360.com/50511157
     retrieved: '2026-08-27'
     quote: "or/multnomah/fairview/19.162/19.162.020.txt#L199-L211"
+  # ALLEY ACCESS (FOLLOWUPS 105 round 6, 2026-12-07). 19.30.040(F)(3)(a):
+  # "For lots or parcels abutting an improved alley (defined as an alley that
+  # meets the jurisdiction's standards for width and pavement), access must
+  # be taken from the alley" (19.30/19.30.040.txt#L1,L126-L128,L142-L147). It
+  # sits under (F)(3), "lots or parcels with more than one frontage", and in
+  # Fairview an Alley "means a narrow street (10-foot to 20-foot
+  # right-of-way)" and Frontage a line "abutting a public or private street"
+  # (19.13.definitions.txt#L50-L51,L319-L320): a lot with a street and an
+  # alley has two frontages, so the sentence reaches it as printed. Which
+  # alleys are "improved" is not known: 19.165 sends alleys to "the standards
+  # in the Fairview transportation system plan" (19.165.txt#L387), not held,
+  # and no alley's paving is measured.
+  #
+  # COORDINATOR CALL by analogy (rulings.yaml
+  # 2026-12-07-troutdale-alley-access): Steph ruled the identical Wilsonville
+  # sentence the strict way, a lot on an unpaved alley sent to the alley
+  # anyway (2026-09-13-wilsonville-alley-readings), and unincorporated
+  # Clackamas the same (2026-11-29-clackamas-unpaved-alley). Read on a lot
+  # only under `abuts_alley`; the site plan's mirror is
+  # `alley_access_required` on the fairview row of footprints.yaml.
+  #
+  # The townhouse path carries no alley-only sentence: 19.30.050(D)(3) only
+  # EXEMPTS a project whose units all take exclusive access from a rear alley
+  # from the driveway rules of (D)(2) (19.30/19.30.050.txt#L141). So false on
+  # `unit_lots`.
+  parking_alley_access_required:
+    value: true
+    cite: FMC 19.30.040(F)(3)(a), for lots or parcels abutting an improved alley access must be taken from the alley
+    url: https://ecode360.com/50511157
+    retrieved: '2026-08-27'
+    quote: "or/multnomah/fairview/19.30/19.30.040.txt#L1,L142,L147"
+    variants:
+      - value: false
+        when: [unit_lots]
+        cite: FMC 19.30.050(D)(3), townhouse driveways; states no alley-only access and only exempts projects whose units all take exclusive access from a rear alley
+        quote: "or/multnomah/fairview/19.30/19.30.050.txt#L141"
   # 19.30.040(E)(2). Garages and off-street parking areas may not sit between
   # a building and a public street other than an alley, "except in compliance
   # with" three subsections, of which (2) is the one a pod with no garage can

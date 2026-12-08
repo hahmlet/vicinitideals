@@ -1776,6 +1776,12 @@ readings:
       right-of-way, not a dwelling (17.zoning.txt#L19290-L19349).
     fingerprint: a2b80be11d48edfc
 crossrefs:
+  "402.16.7":
+    outcome: misread
+    note: >-
+      A page footer, "402.16.7 Oregon City Supp. No. 44" (or/clackamas/oregon-
+      city/17.zoning.txt#L7818): the Municode page number of the printed code, not a section. Read
+      2026-12-07.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).
   "12.08":

@@ -564,6 +564,45 @@ readings:
       BDC governs (or/washington/beaverton/wc.beaverton-upaa.txt#L139-L142,L302-L309,L361).
     fingerprint: c7af4f570b18e1fd
 crossrefs:
+  "70.20.05.3.1":
+    outcome: read
+    note: >-
+      Figure 70.20.05.3.1 Future Connections, to which Table 70.20.05.3.A S1-S5 send streets and
+      public paths (or/washington/beaverton/70.20/70.20.05.txt#L45-L46). Traced: a lot on or cut by
+      its connections is held YELLOW on qualified_by beaverton_downtown_connections_unmeasured
+      (downtown-connections-unmeasured.geojson; coordinator call rulings.yaml 2026-11-30-beaverton-
+      downtown-unmeasured-yellow). Read 2026-12-07.
+  "70.20.05.4.2":
+    outcome: read
+    note: >-
+      Figure 70.20.05.4.2 Pedestrian Enhancement Locations, the eight intersections Table
+      70.20.05.4.A S4 names in its own text (or/washington/beaverton/70.20/70.20.05.txt#L180-L197).
+      Traced: a lot near one is held YELLOW on qualified_by beaverton_downtown_corner_enhancement
+      (downtown-corner-enhancement.geojson; rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-
+      yellow). Read 2026-12-07.
+  "20.22.45.1":
+    outcome: read
+    note: >-
+      Figure 20.22.45.1: Cooper Mountain Parks Overlay park sizes
+      (or/washington/beaverton/20.22/20.22.45.txt#L27). The overlay is traced (drawn_areas
+      cooper_mountain_parks_overlay) and a lot that includes or touches it is held on qualified_by
+      cooper_mountain_parks_overlay (20.22.45.4). The park sizes size the parks, not the lot. Read
+      2026-12-07.
+  "60.37.10.1":
+    outcome: read
+    note: >-
+      Figure 60.37.10.1: Resource Overlay Boundary
+      (or/washington/beaverton/60.37/60.37.10.txt#L4,L28). Traced as drawn_areas
+      cooper_mountain_resource_overlay; a Cooper Mountain lot within 25 ft of it is held on
+      qualified_by cooper_mountain_resource_overlay (60.37.25.1.B). Read 2026-12-07.
+  "13":
+    outcome: read
+    note: >-
+      Two different 13s. "Metro Title 13" (60.37/60.37.10.txt#L7; bdc.90.definitions.txt#L1173) is
+      implemented in Beaverton by the Resource Overlay, 60.37, held and traced (see 60.37.10.1).
+      "Section 13, Chapter 639, Oregon Laws 2019" (10/10.18.txt#L10-L12) is HB 2001's rule that a
+      recorded instrument cannot bar middle housing; it can only widen what the zone allows, never
+      narrow it. Neither states a dimension the screen lacks. Read 2026-12-07.
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
     outcome: misread

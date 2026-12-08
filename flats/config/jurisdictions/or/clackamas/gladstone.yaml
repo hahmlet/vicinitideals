@@ -1047,6 +1047,21 @@ code:
     # eCode360 now answers a plain client with a challenge; the fetch used a
     # browser-impersonating client and stored the print view whole.
     allow_thin: true
+  # Fetched 2026-12-07 (FOLLOWUPS 105 round 6, standing download OK of
+  # 2026-11-09): 17.50.040 sends street design to "improvement specifications
+  # adopted pursuant to GMC Section 17.42.030" (17.50/17.50.040.txt#L5).
+  # READ 2026-12-07, NOT ENCODED (procedure): 17.42.030 says only that a
+  # developer's improvements conform to this title, GMC 12.02 (street
+  # excavation) and "any supplemental design and construction specifications
+  # adopted by the city" -- the Public Works Design Standards, held as
+  # pwds.5.streets -- and then sets plan approval, notice and inspection
+  # (17.42/17.42.030.txt#L5-L30). It states no dimension; the right-of-way
+  # widths 17.50.040(1) prints after the pointer are its own. 17.42.010 is a
+  # purpose and 17.42.020 bars goods and parking on the right-of-way.
+  - id: "17.42.general-provisions"
+    url: https://ecode360.com/print/GL4459?guid=51433906
+    title: "Chapter 17.42 - General Provisions (Development Standards)"
+    allow_thin: true
   # ---- The four environmental districts, read 2026-09-03 ----
   #
   # Gladstone superimposes four overlay districts on its base zoning, each its
