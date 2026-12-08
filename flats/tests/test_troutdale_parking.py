@@ -361,7 +361,10 @@ def test_the_refused_ledger_carries_every_standard_this_model_cannot_hold(
         "banded on a differen",       # 8.120.B.3.a's zone-minimum measure
         "compact spaces",             # 9.115(A)(2)
         "not less than the full",     # 9.080(A)'s approach coupling
-        "8.120.C.5.b and .c",         # spacing, classification, alley
+        # 2026-12-07 (rel18 pack; crossref-6 rewrote the note): 8.120.C.5.c's
+        # classification and alley halves are now encoded, so the refusal
+        # that remains is 8.120.C.5.b's approach spacing, opening on this.
+        "the pod takes one approach",  # 8.120.C.5.b spacing
         "9.095(A)",                   # the neighbour's setback
         "CFEC waiver",                # 9.005 and 9.035
         "on-street credit",           # 9.040 and 8.120.B.3.b
