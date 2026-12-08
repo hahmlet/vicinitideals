@@ -389,7 +389,8 @@ def test_the_trace_is_the_2022_map_and_the_held_annexations() -> None:
     assert "zoning_cornelius_11x17_20220802" in data["source"]["map"]
     assert data["source"]["acres"]["traced"] == pytest.approx(168.9, abs=0.1)
     assert data["source"]["acres"]["annexed_held"] == pytest.approx(9.2, abs=0.1)
-    assert len(data["features"]) == 2
+    assert data["source"]["acres"]["inventory_held"] == pytest.approx(1.9, abs=0.1)
+    assert len(data["features"]) == 3
 
 
 def test_a_lot_inside_the_overlay_is_inside_and_one_far_off_is_not() -> None:
@@ -440,3 +441,62 @@ def test_a_lot_inside_the_overlay_is_held_not_green(zone: str) -> None:
         assert held_open(signed, config, lot) == (("inside_mapped_use_area",) if inside else ())
     assert got[False].triage is Triage.green
     assert got[True].triage is Triage.unknown
+
+
+# --- the inventory's named lots (smallcity-reads, 2026-12-07) --------------------
+
+#: The tax lots the 2002 natural resources inventory (Appendix L, Ord. 836) names
+#: by map and tax lot that the 2022 map leaves outside, read from the page images:
+#: riparian reach LTR-1 (PDF p. 180-183) and the fish-bearing stream passage (p. 26).
+INVENTORY_HELD = {
+    "1S304DA00900",
+    "1S304DA01200",
+    "1S304DA01300",
+    "1S304DA01400",
+    "1S304DA02200",
+    "1S304AD04900",
+    "1S304AD05400",
+}
+
+
+def test_the_overlay_reaches_the_properties_the_inventory_names() -> None:
+    # 18.95.010 (B), not (A): the overlay "is applicable to the resource sites and
+    # abutting properties identified in the natural resources inventory and map".
+    assert "abutting properties identified in the natural resources inventory and map" in _text(
+        "or/washington/cornelius/18.95/18.95.010.txt#L11"
+    )
+    import json
+
+    from flats.geom.drawn import AREAS_ROOT
+
+    data = json.loads((AREAS_ROOT / NRO_TRACE).read_text(encoding="utf-8"))
+    third = data["features"][2]
+    assert "inventory" in third["properties"]["name"]
+    assert set(third["properties"]["tlids"]) == INVENTORY_HELD
+    inventory = data["source"]["inventory"]
+    assert "dc143d19dd388141fab1f99bb931078bb0a2cff54f6b813514053abff6db3412" in inventory["document"]
+    # Cited by page, not stored: it holds no standard of its own.
+    assert "holds no development standard" in inventory["document"]
+    assert "rendered page image" in inventory["read"]
+
+
+def test_a_lot_the_inventory_names_is_inside_the_overlay() -> None:
+    import json
+
+    import shapely
+    from shapely.geometry import shape
+
+    from flats.geom.drawn import AREAS_ROOT, observed_drawn
+    from flats.ingest.quadfit import observed_facts
+    from flats.tests.test_quadfit_bridge import row
+
+    data = json.loads((AREAS_ROOT / NRO_TRACE).read_text(encoding="utf-8"))
+    held = shape(data["features"][2]["geometry"])
+    on_the_map = shape(data["features"][0]["geometry"])
+    layers = load_trusted(strict=False).rules.layers
+    for piece in held.geoms:
+        # Off the 2022 map, yet inside the overlay the screen reads.
+        assert observed_drawn(piece, on_the_map) is False
+        got = observed_facts(row(jurisdiction="cornelius", zone="A2", lot_wkb=shapely.to_wkb(piece)), layers)
+        assert got.get("inside_mapped_use_area") is True
+
