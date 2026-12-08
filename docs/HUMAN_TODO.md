@@ -2545,6 +2545,17 @@ only if it does not face Broadway, Main Street or OR 224, sits north of OR 224,
 and has 16 homes an acre; the agent can encode that with the street-distance
 tool if you want it (the area is small).
 
+## 31. A 5-minute favour: save Tigard's downtown sub-area map
+
+Tigard's downtown rules depend on which of four sub-areas a lot is in, and the only copy of that map is a picture at
+the end of Chapter 18.650 in Tigard's code ("Map 18.650.B, Tigard Downtown Plan District Sub-Areas"). The code site
+blocks automatic downloads, so the agent can't fetch it.
+
+**What to do:** open Tigard's code, Chapter 18.650, save Map 18.650.B (PDF or image) into the Files for Agent folder.
+
+**What it changes:** the downtown lots stop all waiting as yellow -- some go red (ground floor not tall enough), the
+rest can go green. Until then they stay yellow, the safe default. (Found 2026-12-07, lane leftovers-1207.)
+
 ## Queued for the agent — no action needed from you, listed so nothing is invisible
 
 - **The lot ledger could not see Clackamas County, and it nearly hid item 15's
