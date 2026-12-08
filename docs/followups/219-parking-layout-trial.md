@@ -21,3 +21,6 @@ unmeasured pass.
 ## Status 2026-11-27
 Steph: "No, continue on your path" -- not now; current lanes first. Parked; re-offer only when the
 current lanes (213-218) are shipped.
+
+## 2026-12-07: Steph GO on the trial (question tool)
+Lane parking-trial-219 (off flats/rel18 5e13e3116; prototype behind an OFF switch); hand-off ../vicinitideals-worktrees/parking-trial-219.handoff.md.
