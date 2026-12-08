@@ -224,6 +224,12 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_pdx_scenic": {
         "url": f"{_PDX}/BPS_Zoning_Code_Layers/MapServer/137",
         "fields": ["OVRLY", "ZONE", "PLDIST"]},
+    # PCC 33.440 Greenway overlay letters off the zoning map (reread-gaps,
+    # 2026-12-08); g and r as whole tokens, so 33.475's g* and r* stay out.
+    "overlay_pdx_greenway": {
+        "url": f"{_PDX}/Zoning/MapServer/0",
+        "fields": ["ZONE", "OVRLY"],
+        "where": "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"},
     # Gresham natural resource / hazard overlays
     "overlay_gresham_wetlands": {
         "url": f"{_GRE}/Environmental/MapServer/15",
@@ -318,6 +324,14 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # The rivers too wide for a line (the Willamette, Molalla and Pudding at
     # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
     # type 460 (StreamRiver). One box over the three cities, 31 polygons.
+    # PCC 24.50.050.I's unidentified watercourses (reread-gaps, 2026-12-08):
+    # the Portland box; canals and ditches (336) too, since 24.50.030 SS makes
+    # a watercourse "either natural or artificial" (pipeline.yaml says why).
+    "overlay_pdx_watercourse_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334, 336)", "gtype": "polyline",
+        "bbox": (-122.84, 45.42, -122.46, 45.66)},
     "overlay_nhd_river_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],

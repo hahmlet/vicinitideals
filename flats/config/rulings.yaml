@@ -8473,3 +8473,38 @@
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/rules/conditions.py
     - flats/config/flags.yaml
+
+- id: 2026-12-08-pdx-unmapped-watercourse-50ft
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    PCC 24.50.050.I makes a watercourse no flood study maps, "generally
+    draining one acre or more", a flood hazard area whose floodway "may not
+    be less than 15 feet" wide (24.50/24.50.050.txt#L48-L51), set case by
+    case by the Sewage System Administrator (#L52-L55); 24.50.060.D bars
+    building in a floodway without an engineer's no-rise analysis
+    (24.50/24.50.060.txt#L59-L60, L63). No map of these streams exists. How
+    is a Portland lot beside one screened?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The fringe
+    ruling (2026-10-06-fema-fringe-stays-yellow: a flood hazard area is a
+    closer look, never a carve or a RED) extends by analogy to these
+    unmapped flood zones, the same chapter's flood hazard areas: a lot
+    within 50 ft of a stream line on the federal map (NHD HR, canals and
+    ditches included, pipes left out) is YELLOW. 50 ft is half the 15 ft
+    minimum floodway (7.5 ft) plus the 40 ft that 1:24,000 mapping may sit
+    off the ground, rounded up.
+  effect: >-
+    RESOURCE-PERMIT pdx_watercourse_nhd (quadfit overlays.yaml
+    pdx_watercourse_nhd, action flag, buffer_ft 50, off a new s0 layer,
+    overlay_pdx_watercourse_nhd). G -> Y on Portland lots near a
+    federal stream line that nothing else already holds. A stream on no
+    federal line stays unmeasured.
+  source: coordinator call 2026-12-08 (lane reread-gaps; reread-detached's 24.50 work order)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/reason_cites.yaml

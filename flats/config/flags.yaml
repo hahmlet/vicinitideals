@@ -4232,6 +4232,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-PDX-EC-122ND-AVENUE:
+    description: "Whether a lot lies in East Corridor's 122nd Avenue Subdistrict (PCC 33.521, Map 521-1), where CM2, CM3 and RM3 take the 20 ft front maximum on every street"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Read the lot against the subdistrict outline (ec-122nd-avenue-subdistrict.geojson): a lot the outline cuts is unanswered"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-WP-SUBDISTRICT-C:
     description: "Whether a lot lies in West Portland Multicultural Subdistrict C (PCC 33.595.270.B), where RM1-RM3 sites take a rear setback of 25 percent of the site depth"
     kind: categorical

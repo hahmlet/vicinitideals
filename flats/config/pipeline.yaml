@@ -542,6 +542,23 @@ datasets:
     fields: [OVRLY, ZONE, PLDIST]
     serves: [or/multnomah/portland]
 
+  # PCC 33.440, the Greenway overlay zones (reread-gaps, 2026-12-08): River
+  # Natural n, River Recreational r, River General g, River Industrial i and
+  # River Water Quality q, as the letters on the zoning map (33.440.030.B.1
+  # says they are "designated on the Official Zoning Maps"). The starred g*
+  # and r* are 33.475's River overlays, not these, so g and r are matched as
+  # whole comma-separated tokens; n, q and i have no starred twin. 77
+  # polygons on 2026-12-08. quadfit flags every lot they touch (overlays.yaml
+  # pdx_greenway).
+  overlay_pdx_greenway:
+    kind: arcgis
+    label: Portland Greenway overlay zones (n, r, g, i, q)
+    provides: overlay
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Zoning/MapServer/0
+    fields: [ZONE, OVRLY]
+    where: "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"
+    serves: [or/multnomah/portland]
+
   # --- mapped corridors (flats/geom/corridor.py) ----------------------------
 
   scenic_corridors_pdx:
@@ -1461,6 +1478,27 @@ datasets:
       FOLLOWUPS 207 item 2 (2026-11-29). Currin Creek buffered 70 ft for EMC
       16.16.040 M.1 (overlays.yaml estacada_currin_creek); every other stream
       where it crosses or touches the lot (nhd_flowline_estacada).
+
+  # PCC 24.50.050.I (reread-gaps, 2026-12-08): a watercourse no flood study
+  # maps, "generally draining one acre or more", is a flood hazard area with
+  # a floodway at least 15 ft wide (24.50/24.50.050.txt#L48-L51). Portland
+  # held no stream line outside its environmental zones, so a lot beside an
+  # unmapped stream screened flood-free. Streams (460), artificial paths
+  # (558), connectors (334) and canals and ditches (336, because 24.50.030 SS
+  # makes a watercourse "either natural or artificial"); conduits (420) and
+  # pipelines (428) are no open channel. The box is the city's extent padded
+  # about 500 m; 4,819 lines on 2026-12-08 (quadfit overlays.yaml
+  # pdx_watercourse_nhd, Portland lots only).
+  overlay_pdx_watercourse_nhd:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Portland)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334, 336)"
+    bbox_4326: [-122.84, 45.42, -122.46, 45.66]
+    serves: [or/multnomah/portland]
 
   overlay_nhd_river_area:
     kind: arcgis

@@ -2513,6 +2513,56 @@ overlays:
     coverage:
       portland: {grade: B, note: "Portland Maps Hazard layer 30 (180 polygons, no edition date on the service)"}
 
+  # PCC 24.50.050.I (reread-gaps, 2026-12-08; reread-detached's open work
+  # order on the 24.50 card): "Unidentified Watercourse Flood Zones. These
+  # watercourses, generally draining one acre or more, are not identified in
+  # a Federal Insurance Study", and "The width of the floodway may not be
+  # less than 15 feet" (24.50/24.50.050.txt#L48-L51), set by the Sewage
+  # System Administrator (#L52-L55). 24.50.060 applies "In all flood hazard
+  # areas" (24.50/24.50.060.txt#L5) and D bars building in a floodway without
+  # an engineer's no-rise analysis (#L59-L60, L63). No map of these exists:
+  # the federal stream map (NHD HR) is the nearest held line. Held at 50 ft
+  # from it, a FLAG (coordinator call 2026-12-08-pdx-unmapped-watercourse-50ft):
+  # half the 15 ft minimum floodway (7.5 ft) plus the 40 ft that 1:24,000
+  # mapping may sit off the ground. Like the fringe (ruling
+  # 2026-10-06-fema-fringe-stays-yellow) never a carve or a RED, since the
+  # floodway's real width is set case by case and is not measured here. A
+  # stream on no federal line stays unmeasured, and the lot says nothing.
+  - key: pdx_watercourse_nhd
+    name: "Portland unidentified watercourse flood zone -- within 50 ft of a stream on the federal map (PCC 24.50.050 I)"
+    action: flag
+    # 7.5 ft (half the 15 ft minimum floodway, 24.50.050.I) + 40 ft (1:24,000
+    # line accuracy), rounded up: coordinator call 2026-12-08.
+    buffer_ft: 50
+    jurisdictions: [portland]
+    citation: "PCC 24.50.050 I: 'Unidentified Watercourse Flood Zones. These watercourses, generally draining one acre or more, are not identified in a Federal Insurance Study ... The width of the floodway may not be less than 15 feet'; 24.50.030 SS: a watercourse is 'a channel in which a flow of water occurs, either continuously or intermittently ... either natural or artificial'; 24.50.060 D: 'Encroachments into the floodway ... are prohibited unless it is demonstrated by technical analysis from a registered engineer that the development will result in no increase in the base flood elevation'. flats/provenance/docs/or/multnomah/portland/24.50/24.50.050.txt#L48-L55; flats/provenance/docs/or/multnomah/portland/24.50/24.50.030.txt#L127-L128; flats/provenance/docs/or/multnomah/portland/24.50/24.50.060.txt#L5,L59-L60,L63"
+    confidence: verified
+    coverage:
+      portland: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334, 336; conduits 420 and pipelines 428 left out, no open channel) buffered 50 ft: half the 15 ft minimum floodway plus 40 ft line accuracy. OVER-reaches where the city has mapped the stream already (FEMA, the 1996 area, the environmental zones) and where a line drains under an acre; UNDER-reaches a floodway set wider than 15 ft and any watercourse no federal line shows. A flag only. reread-gaps 2026-12-08"}
+
+  # PCC 33.440, the Greenway overlay zones (reread-gaps, 2026-12-08). The
+  # chapter applies "to all land and fills and structures in water within
+  # the North reach and industrially zoned sites within the Central reach",
+  # designated on the zoning map with n, r, g, i or q (33.440.txt#L82-L87);
+  # 33.440.310.A puts "New development" under greenway review (#L358-L359),
+  # whose criteria start "The Willamette Greenway design guidelines must be
+  # met" (#L544-L545) and weigh "significant detrimental" impacts (#L566,
+  # #L569) -- judgement. Under ruling 2026-10-14-review-tiers that is RED in
+  # Portland (no central-city map is held, so clear_objective_housing is
+  # false there). Held as a FLAG (YELLOW) here, like multco_willamette_greenway
+  # across the city line: RED would need a variant on all twenty Portland
+  # zones that open the fourplex, and no lot not already RED carries a
+  # greenway letter (portland.yaml card 33.440.txt#33.440.210). A closer
+  # look, never a pass; the hand-off asks the coordinator about RED.
+  - key: pdx_greenway
+    name: "Portland Greenway overlay zone (n, r, g, i or q) -- greenway review for new development (PCC 33.440)"
+    action: flag
+    jurisdictions: [portland]
+    citation: "PCC 33.440.030.B.1: 'The regulations of this chapter apply to all land and fills and structures in water within the North reach and industrially zoned sites within the Central reach of the Willamette Greenway ... designated on the Official Zoning Maps with River Natural, River Recreational, River General, River Industrial, or River Water Quality overlay zones'; 33.440.310.A: 'New development' is subject to greenway review; 33.440.350.A: 'The Willamette Greenway design guidelines must be met for all greenway reviews'. flats/provenance/docs/or/multnomah/portland/33.440.txt#L82-L87,L358-L359,L544-L545"
+    confidence: verified
+    coverage:
+      portland: {grade: A, note: "Portland Maps Public/Zoning layer 0, the polygons whose OVRLY letters hold n, q, i, or g or r as a whole token (77 on 2026-12-08); 33.475's g* and r* are not these. Touch-only"}
+
   # ---------------- Unincorporated Multnomah: the county's own Part 5 maps ----
   # FOLLOWUPS 232, read 2026-11-29. MCC Part 5 is stored whole, article by
   # article, under flats/provenance/docs/or/multnomah/_unincorporated/
