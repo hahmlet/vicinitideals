@@ -82,17 +82,27 @@ def test_the_widest_corridor_is_the_one_held(ref, widest) -> None:
     assert widest in _quote(ref)
 
 
+#: Milwaukie and Troutdale read the stream lines less the small intermittent
+#: ones (title3_offmap_nhd_drained, lakes-drainage 2026-12-07).
+DRAINED = ["milwaukie", "troutdale"]
+
+
 @pytest.mark.parametrize("key", KEYS)
 def test_each_fallback_is_a_200_ft_flag_in_the_five_cities(specs, key) -> None:
     spec = specs[key]
     assert spec["action"] == "flag" and spec["buffer_ft"] == 200
-    assert spec["jurisdictions"] == CITIES
-    assert set(spec["coverage"]) == set(CITIES)
+    cities = [c for c in CITIES if c not in DRAINED] if key == "title3_offmap_nhd" else CITIES
+    assert spec["jurisdictions"] == cities
+    assert set(spec["coverage"]) == set(cities)
     assert f"{key}_core" not in specs  # never carved
     # Read against the held text 2026-12-05 (reason_cites.yaml areas).
     assert spec["confidence"] == "verified"
     for doc in (GL, HV, MIL, WL, TR):
         assert f"flats/provenance/docs/{doc}#" in spec["citation"]
+    if key == "title3_offmap_nhd":
+        drained = specs["title3_offmap_nhd_drained"]
+        assert drained["source"] == key and drained["jurisdictions"] == DRAINED
+        assert sorted(cities + DRAINED) == sorted(CITIES)  # every city keeps a stream flag
     assert specs["title3_offmap_nwi"]["source"] == "dsl_nwi_wetlands"
     assert specs["title3_offmap_lwi"]["source"] == "dsl_lwi_wetlands"
 
@@ -124,7 +134,7 @@ def test_each_layer_is_the_federal_map_over_the_six_cities(key, layer, geometry)
     assert tuple(held["bbox"]) == BOX and held["where"] == ds.where
 
 
-@pytest.mark.parametrize("key", (*KEYS, "fairview_nrl_nhd"))
+@pytest.mark.parametrize("key", (*KEYS, "fairview_nrl_nhd", "title3_offmap_nhd_drained"))
 def test_a_lot_near_an_unmapped_water_feature_is_a_closer_look(key) -> None:
     area = BY_KEY[key]
     assert area.column in S5O_COLUMNS and not area.red_ruling

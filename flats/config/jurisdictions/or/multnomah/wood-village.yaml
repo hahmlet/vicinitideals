@@ -1002,6 +1002,50 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/420.050
     title: "WVDC 420.050 - Poor Soil Map of the City of Wood Village Comprehensive Plan"
     allow_thin: true
+  # Section 430, Water Quality Resource Area Protection, read 2026-12-07
+  # (streams-207). 430.140.D(1): "The WQ Map is a general indicator of the
+  # location of vegetated corridors. The specific location of vegetated
+  # corridors shall be determined in the field"; Table 1 (430.130.C) runs the
+  # corridor 15 to 200 ft; 430.140.A/H reach 100 ft beyond it. Quadfit holds
+  # the federal stream map at 300 ft (wood_village_wqr_nhd) and the regional
+  # Title 3/13 paperwork flags at 100 ft (wood_village_wqr, _hca). The city
+  # site answers plain requests 403; fetch needs browser impersonation. The
+  # thin sections are prose, read before storing.
+  - id: "430.100"
+    url: https://woodvillage.municipal.codes/WVDC/430.100
+    title: "WVDC 430.100 - Intent (Water Quality Resource Area Protection)"
+    allow_thin: true
+  - id: "430.110"
+    url: https://woodvillage.municipal.codes/WVDC/430.110
+    title: "WVDC 430.110 - Coordination with Other Regulations"
+    allow_thin: true
+  - id: "430.120"
+    url: https://woodvillage.municipal.codes/WVDC/430.120
+    title: "WVDC 430.120 - Map Administration"
+    allow_thin: true
+  - id: "430.130"
+    url: https://woodvillage.municipal.codes/WVDC/430.130
+    title: "WVDC 430.130 - Water Quality Resource Areas (Table 1)"
+  - id: "430.140"
+    url: https://woodvillage.municipal.codes/WVDC/430.140
+    title: "WVDC 430.140 - Applicability"
+  - id: "430.150"
+    url: https://woodvillage.municipal.codes/WVDC/430.150
+    title: "WVDC 430.150 - Exempt Activities"
+  - id: "430.160"
+    url: https://woodvillage.municipal.codes/WVDC/430.160
+    title: "WVDC 430.160 - Limited Exemptions Within an HCA"
+  - id: "430.170"
+    url: https://woodvillage.municipal.codes/WVDC/430.170
+    title: "WVDC 430.170 - Prohibited Activities"
+    allow_thin: true
+  - id: "430.180"
+    url: https://woodvillage.municipal.codes/WVDC/430.180
+    title: "WVDC 430.180 - Activities Requiring City Review"
+  - id: "430.190"
+    url: https://woodvillage.municipal.codes/WVDC/430.190
+    title: "WVDC 430.190 - Construction Management Plans"
+    allow_thin: true
 crossrefs:
   "450":
     outcome: later

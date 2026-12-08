@@ -117,22 +117,41 @@ class _Clip:
         return shapely.intersection(geom, shapely.union_all(near))
 
 
+def _dropped_values(key: str, field: str) -> set:
+    """The `field` values a drop layer names (`OverlaySpec.drop_matching`).
+
+    An absent drop layer names nothing: the overlay then reads every feature
+    of its own layer, which can only flag more lots, never fewer.
+    """
+    path = RAW_DIR / f"{key}.geojson"
+    if not path.exists():
+        print(f"  WARNING {key}: drop layer absent, nothing dropped")
+        return set()
+    return {(f.get("properties") or {}).get(field) for f in load_geojson_features(path)} - {None}
+
+
 def _load_layer_geoms(key: str, fill_holes: bool = False,
                       holes_only: bool = False, keep_where=None,
                       within: str | tuple[str, ...] | None = None,
-                      within_inset_ft: float = 0.0):
+                      within_inset_ft: float = 0.0,
+                      drop_matching: tuple[str, str] | None = None):
     """Valid shapely geometries for one raw layer, or None if file absent.
 
     `within` names one or more further raw layers and keeps only the part of
     each feature inside their union, shrunk by `within_inset_ft`
     (`OverlaySpec.within`); a missing further layer is a missing layer, never
-    the whole first one.
+    the whole first one. `drop_matching` is (raw layer, field): a feature
+    whose field value that layer holds is left out.
     """
     import shapely
 
     path = RAW_DIR / f"{key}.geojson"
     if not path.exists():
         return None
+    drop_field, dropped = None, set()
+    if drop_matching:
+        drop_layer, drop_field = drop_matching
+        dropped = _dropped_values(drop_layer, drop_field)
     clip = None
     if within:
         area = []
@@ -151,6 +170,8 @@ def _load_layer_geoms(key: str, fill_holes: bool = False,
         if not g:
             continue
         if keep_where and not _kept(f.get("properties"), keep_where):
+            continue
+        if dropped and (f.get("properties") or {}).get(drop_field) in dropped:
             continue
         try:
             geom = shapely.make_valid(shapely.geometry.shape(g))
@@ -502,13 +523,17 @@ def main() -> None:
     for spec in cfg.overlays:
         reading = (spec.layer, spec.fill_holes, spec.holes_only,
                    spec.within_layers, spec.within_inset_ft,
-                   tuple(sorted((k, tuple(v)) for k, v in spec.keep_where.items())))
+                   tuple(sorted((k, tuple(v)) for k, v in spec.keep_where.items())),
+                   (spec.drop_matching.layer, spec.drop_matching.field)
+                   if spec.drop_matching else None)
         if reading not in read:
             read[reading] = _load_layer_geoms(
                 f"overlay_{spec.layer}", spec.fill_holes,
                 holes_only=spec.holes_only, keep_where=spec.keep_where,
                 within=tuple(f"overlay_{w}" for w in spec.within_layers),
-                within_inset_ft=spec.within_inset_ft)
+                within_inset_ft=spec.within_inset_ft,
+                drop_matching=(f"overlay_{spec.drop_matching.layer}", spec.drop_matching.field)
+                if spec.drop_matching else None)
         geoms = read[reading]
         if geoms is None:
             missing.append(spec.key)
