@@ -41,6 +41,7 @@ OFF_PLAN_DISTRICTS = dict.fromkeys(
         "pdx_gateway_min_far",
         "pdx_east_corridor_min_far_half",
         "pdx_east_corridor_min_far_one",
+        "pdx_ec_122nd_avenue",
         "pdx_hayden_island",
         "pdx_lombard_subdistrict_a",
         "pdx_kenton_building_line",

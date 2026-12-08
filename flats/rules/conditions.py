@@ -2142,6 +2142,19 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_ec_122nd_avenue",
+        "site_fact",
+        "The lot is in the East Corridor plan district's 122nd Avenue "
+        "subdistrict (PCC 33.521.300, Map 521-1). On a site whose floor area "
+        "is all in Residential uses the maximum setback from a street lot "
+        "line is 20 ft (33.521.300.C), on every street.",
+        evidence=(
+            "the 122nd Avenue subdistrict outline as Portland Maps publishes it "
+            "(BPS Zoning Code Layers layer 1) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_gateway_min_far",
         "site_fact",
         "The lot is in a Gateway plan district area that Map 526-3 labels "
@@ -2820,6 +2833,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "oregon_city_thimble_creek",
     "pdx_east_corridor_min_far_half",
     "pdx_east_corridor_min_far_one",
+    "pdx_ec_122nd_avenue",
     "pdx_eastern_pattern_area",
     "pdx_gateway_min_far",
     "pdx_glendoveer_lr75",

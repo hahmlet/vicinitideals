@@ -8877,6 +8877,13 @@ zones:
       # only lift a hold, and flag lots are held on their own facts.
       value: transit_or_district
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
+      variants:
+        # East Corridor 122nd Avenue subdistrict (33.521.300.C, reread-gaps
+        # 2026-12-08): on an all-residential site the 20 ft maximum holds on
+        # every street lot line, inside a Pedestrian District or not.
+        - value: every
+          when: [pdx_ec_122nd_avenue]
+          quote: "or/multnomah/portland/33.521.txt#L347-L348,L477-L478"
     setback_front_ft:
       value: 10
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L50-L51"
@@ -10599,6 +10606,17 @@ zones:
       # question between (FOLLOWUPS 147).
       value: corner_every
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L76-L78,L84-L87"
+      variants:
+        # East Corridor 122nd Avenue subdistrict (33.521.300.C, reread-gaps
+        # 2026-12-08): on an all-residential site "the maximum setback from a
+        # street lot line is 20 feet" -- every street line. The base 10 ft
+        # (this zone's maximum on the streets 33.130.215.C.2.c picks) is held
+        # on every street there: the same on a corner, stricter than the
+        # code by up to 10 ft on a through lot's other street (the code's
+        # 20), never laxer.
+        - value: every
+          when: [pdx_ec_122nd_avenue]
+          quote: "or/multnomah/portland/33.521.txt#L347-L348,L477-L478"
     setback_front_max_ft:
       # A maximum, not a minimum: the building has to be within 10 ft of the
       # street lot line. This is the standard in the chapter most likely to
@@ -11070,6 +11088,17 @@ zones:
       # question between (FOLLOWUPS 147).
       value: corner_every
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L76-L78,L84-L87"
+      variants:
+        # East Corridor 122nd Avenue subdistrict (33.521.300.C, reread-gaps
+        # 2026-12-08): on an all-residential site "the maximum setback from a
+        # street lot line is 20 feet" -- every street line. The base 10 ft
+        # (this zone's maximum on the streets 33.130.215.C.2.c picks) is held
+        # on every street there: the same on a corner, stricter than the
+        # code by up to 10 ft on a through lot's other street (the code's
+        # 20), never laxer.
+        - value: every
+          when: [pdx_ec_122nd_avenue]
+          quote: "or/multnomah/portland/33.521.txt#L347-L348,L477-L478"
     setback_front_max_ft:
       # A maximum, not a minimum: the building has to be within 10 ft of the
       # street lot line. This is the standard in the chapter most likely to
@@ -12852,6 +12881,25 @@ drawn_areas:
     note: >-
       Every zone that carries the min_far variants is listed (and CI1, which
       RICAP 11 builds to RM1's standards), because a zone whose lever fact went unobserved would be held YELLOW everywhere; a lot nine tenths inside takes the figure, one the line cuts is unanswered and YELLOW.
+  ec_122nd_avenue_subdistrict:
+    condition: pdx_ec_122nd_avenue
+    zones: [CM2, CM3, RM3]
+    file: or/multnomah/portland/ec-122nd-avenue-subdistrict.geojson
+    source: >-
+      The East Corridor 122nd Avenue subdistrict outline of
+      plan-subdistricts.geojson (Portland Maps BPS_Zoning_Code_Layers layer
+      1, fetched 2026-10-22), copied unchanged. Provenance in the file's
+      source block.
+    quote: "or/multnomah/portland/33.521.txt#L347-L348,L477-L478"
+    cite: PCC 33.521.300.A, C
+    note: >-
+      33.521.300.C: on an all-residential site in the subdistrict the maximum
+      setback from every street lot line is 20 ft. CM2, CM3 and RM3 are the
+      zones with land inside (the city's zoning layer read against the
+      outline 2026-12-08: CM3 81.5%, CM2 16.7%, RM3 1.7%, the rest edge
+      slivers), and each turns setback_front_max_streets to every there. A
+      lot nine tenths inside takes it; one the line cuts is unanswered and
+      held. reread-gaps 2026-12-08 (reread-detached item 2).
   east_corridor_min_far_one:
     condition: pdx_east_corridor_min_far_one
     zones: [R7, R5, R2.5, RM1, RM2, RM3, RX, CM1, CM2, CM3, CX, EX, CI1, CI2, IR]

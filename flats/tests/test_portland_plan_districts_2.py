@@ -122,6 +122,8 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
         "pdx_south_shore",
         # rulings-1207 (2026-12-07), test_pdx_plan_rules_hollywood.
         "pdx_hollywood_min_far",
+        # reread-gaps (2026-12-08), test_pdx_122nd_avenue.
+        "pdx_ec_122nd_avenue",
     }
     for fact in FACTS:
         assert by_fact[fact].file == FILES[fact]
