@@ -354,3 +354,56 @@ notes:
       depth; 350.065.txt#L54). It names where each printed figure is
       measured and adds no number of its own; the body runs on into the
       figure's caption because the figure is an image
+
+  # --- 430.130, Table 1: Protected Water Features ---------------------------
+  #
+  # Stored 2026-12-07 by streams-207 (FOLLOWUPS 207) and ruled 2026-12-08 in
+  # the rel18 pack (round 2), where the merged census first listed them. No
+  # zone value quotes Table 1: the Water Quality Resource Area is screened as
+  # overlay flags only -- wood_village_wqr / _hca (Metro's map, 100 ft for
+  # 430.140.A-B), wood_village_wqr_nhd (every federal stream line, 300 ft =
+  # the table's widest corridor, 430.130.txt#L69, plus 430.140's 100 ft) and
+  # wood_village_wqr_nhd_lake (lakes-drainage, 300 ft) -- each a YELLOW
+  # closer look, never a pass. A note can therefore only narrow a flag the
+  # screen already lays at its widest, and none states a lot or building
+  # standard. Note 4 is printed on its own line (L80) but the census reads it
+  # inside note 3's body; ruled with it.
+  - quote: "or/multnomah/wood-village/430.130.txt#L74"
+    digest: "e2cebaa81f01"
+    state: dismissed
+    reason: >-
+      Defines Primary Protected Water Features: perennial streams, streams
+      draining more than 100 acres, Title 3 wetlands, natural lakes and
+      springs. A feature class, not a dimension; the screen flags every
+      federal stream line and lake at the widest corridor whatever its class,
+      so the class can only narrow a closer look.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L76"
+    digest: "b86ce4fafec9"
+    state: dismissed
+    reason: >-
+      Defines Secondary Protected Water Features as intermittent streams
+      draining 50-100 acres. A feature class, not a dimension; Wood Village is
+      deliberately left out of lakes-drainage's drainage-area drop (every
+      line kept, Lot Analysis/quadfit/config/overlays.yaml), so nothing the
+      note would release is released.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L78"
+    digest: "6b20eaacad19"
+    state: dismissed
+    reason: >-
+      Notes 3 and 4: how the corridor is measured on a ravine (top of ravine
+      at the break in the 25 percent slope) and a reduction of up to 25 ft
+      beyond the break on a geotechnical report. Both shape the corridor's
+      width on site; the screen holds no corridor width, only a 300 ft flag
+      that is never reduced, so neither can move a lot.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L82"
+    digest: "ab5f2c97f3fa"
+    state: dismissed
+    reason: >-
+      Corridors wider than 50 ft (primary) or 15 ft (secondary) apply on steep
+      slopes only uphill of the feature, with Metro's alternative slope
+      method in a parenthesis. A relief that narrows the corridor downhill;
+      the flag is laid round the feature at its widest on every side, so the
+      note can only narrow it.

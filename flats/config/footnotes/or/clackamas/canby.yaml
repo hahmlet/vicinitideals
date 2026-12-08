@@ -33,9 +33,9 @@ notes:
     state: encoded
     encoded_as: >-
       driveway_spacing.yaml or/clackamas/canby, whose comment reads this note
-      ("no closer than 60% of parcel frontage" and the deviation are the
-      city's call the flag names); alley_driveway_intersection_min_ft 50
-      only_when abuts_alley, held YELLOW and never passed on the 50 alone
+      (the share-of-frontage distance and the deviation are the city's call
+      the flag names); alley_driveway_intersection_min_ft 50, held only on an
+      alley lot, YELLOW and never passed on the 50 alone
     reason: >-
       "Minimum distance or no closer than 60% of parcel frontage unless this
       prohibits access to the site, in which case City Administrator or

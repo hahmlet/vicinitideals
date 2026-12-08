@@ -257,7 +257,10 @@ def test_every_portland_use_table_limitation_is_ruled_and_none_blocks(qualified_
     # 2026-11-28 (FOLLOWUPS 222, flats/pdx-overlay-chapters): 171 with 27 more,
     # all dismissed: 33.440 Table 440-1 (2), 33.475 Tables 475-1, -3, -4, -5
     # and -8 (21), 33.508 Table 508-1 (4).
-    assert len(ruled) == 171
+    # 2026-12-08 (rel18 pack round 2; flats/footnote-scope, FOLLOWUPS 201): 172 with
+    # Table 120-3 note [1] (33.120.206, RM1-RM4 Eastern Pattern), now read under its
+    # inline "Notes: [1]" heading and encoded.
+    assert len(ruled) == 172
     assert [row for row in ruled if row.state == "unread"] == []
     assert not [row for row in qualified_rows() if row.blocking]
 

@@ -1246,6 +1246,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 2026-12-07 (cards-240-work, coordinator call 2026-12-07-wilsonville-old-town-porch-red):
     # Wilsonville OTR's 6 ft by 6 ft street porch; the pod has none, RED in FLATS.
     "front_porch_min_depth_ft": 1,
+    # 2026-12-07 (rulings-1207 batch 5, Steph 2026-12-07-canby-street-side-15-drive-elsewhere;
+    # rel18 pack round 2): Canby's 15 ft street side where the drive uses the other street
+    # (R-1.5, C-R by like, R-2). FLATS screens it again off the drawn drive
+    # (street_side_drive_checked); quadfit has no drive-aware street-side column.
+    "setback_street_side_no_drive_ft": 3,
     # 2026-11-30 (rulings-1130b): Wilsonville 4.182 front-yard averaging, a flag in FLATS only
     # (R, OTR, PDR1-PDR6, RN, V); the neighbours' front yards are not measured.
     "front_yard_averaging": 10,
