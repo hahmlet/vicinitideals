@@ -1,6 +1,14 @@
 {
   "readable": "readable/4",
   "documents": {
+    "zdo.1001.txt": {
+      "sha256": "becff80f1301bf120aacf66c0b37377f528881199806cded1b9faa8cbe9726d1",
+      "sections": [
+        ["1001.01", 1, 16, "1001/1001.01.txt", "841fecfa8a3e2d39b2da244cecf230c223261733202330305beade72ac9e6b6d", []],
+        ["1001.02", 17, 28, "1001/1001.02.txt", "37ed40ab28c0b84cb8474209525da63a81b4381474c6c2df90c165544d0ff02e", []],
+        ["1001.03", 29, 138, "1001/1001.03.txt", "e4d73fcd8d3ad1f050d1a138002ce7da42c03c5ff2cffdb5608e04985354e61c", []]
+      ]
+    },
     "zdo.1002.txt": {
       "sha256": "9b7bffe10ee490590189bccf6b025c03a92ee2d48d3da649282e34e4f2b49c08",
       "sections": [

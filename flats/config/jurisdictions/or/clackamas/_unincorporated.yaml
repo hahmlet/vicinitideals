@@ -217,7 +217,7 @@ notes: 'Table 315-2 (R-2.5 through R-30) read against the adopted ZDO on 2026-08
   no layer of that map, so it is traced (flats/config/areas, zdo-map-4-06-open-space.geojson,
   which says how it was placed and that its drawn line is 14 ft wide on the ground). The text
   leaves open which mapped ground is the high-priority kind, and Table 1001-1 does not tick
-  Section 1011 for middle housing in the R and VR districts at all (zdo.1001.txt#L99-L107).
+  Section 1011 for middle housing in the R and VR districts at all (1001.03.txt#L66-L74).
   Steph ruled both 2026-11-18 (rulings.yaml 2026-11-18-clackamas-open-space-red): "if its free
   of mapped open space, it''s available to be green. If it''s touching open space, it''s a red.
   We aren''t fighting on developing open space." So, in every zone: a lot the traced open space
@@ -2728,7 +2728,7 @@ defaults:
   # the conservative answer (coordinator, 2026-11-05). VA, OA and VCS print 10
   # below; VO has no key in this layer.
   # NOT IN R-5 TO R-30 OR THE VR DISTRICTS (2026-11-10, fg4-fixes): Table 1001-1
-  # leaves the 1009 column blank for middle housing there (zdo.1001.txt#L94,L99-L105),
+  # leaves the 1009 column blank for middle housing there (1001.03.txt#L61,L66-L72),
   # so those nine districts hold the strip exempt; every other district keeps it.
   # NOT ENCODED: the strip's street half and 1009.06's five feet at a front lot
   # line (FOLLOWUPS 146 round 4 hand-off).
@@ -3047,7 +3047,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3057,7 +3057,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3140,7 +3140,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3150,7 +3150,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3248,7 +3248,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3258,7 +3258,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3356,7 +3356,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3366,7 +3366,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3464,7 +3464,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3474,7 +3474,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3556,7 +3556,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3566,7 +3566,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3648,7 +3648,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3658,7 +3658,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3774,7 +3774,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3784,7 +3784,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, second column: "VR-4/5 & VR-5/7" reads
       # P7,8, the same as the low-density zones. One table, one row, both
@@ -3929,7 +3929,7 @@ zones:
     # and VR-5/7 Districts" ticks 1002.01/1002.094, 1003, 1004, 1006, 1007.04,
     # 1010 and the listed 1015 subsections for quadplexes, duplexes, triplexes
     # and townhouses; the Landscaping (1009) and Site and Building Design
-    # (1005) columns are blank (zdo.1001.txt#L94,L99-L105, the cells read by
+    # (1005) columns are blank (1001.03.txt#L61,L66-L72, the cells read by
     # column position), where "all other zoning districts" tick both
     # (#L109,L117-L120). 1001.03: Section 1000 applies "as identified in Table
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
@@ -3939,7 +3939,7 @@ zones:
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
-      quote: "or/clackamas/_unincorporated/zdo.1001.txt#L31-L32,L94,L99-L105"
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, second column: "VR-4/5 & VR-5/7" reads
       # P7,8, the same as the low-density zones. One table, one row, both
@@ -4253,7 +4253,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -4510,7 +4510,7 @@ zones:
       zones give the identical sentence in Table 315-2.
     # TABLE 1009-1, MINIMUM LANDSCAPED AREA (FOLLOWUPS 222). Table 1001-1
     # ticks 1009 Landscaping for quadplexes in "all other zoning districts"
-    # (zdo.1001.txt#L31-L32,L109,L117-L120), and 1009.02(A) makes the table
+    # (1001.03.txt#L3-L4,L76,L84-L87), and 1009.02(A) makes the table
     # "the minimum percentage of the area of the subject property that shall
     # be landscaped". The screen holds it against the lot less the building
     # and its pavement (screen.py `leftover`). Credits NOT taken, so the
@@ -4552,7 +4552,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -4876,7 +4876,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -5350,7 +5350,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -5601,7 +5601,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -5735,7 +5735,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 315-1, 315.04.txt#L263-L274: P with no [9]), so the 845 exception does not take it out. Steph
@@ -6456,7 +6456,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -6804,7 +6804,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -6931,7 +6931,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -7047,7 +7047,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -7179,7 +7179,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -7295,7 +7295,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph
@@ -7402,7 +7402,7 @@ zones:
       # where mechanical equipment is mounted or where they are used for roof
       # gardens or other outdoor activities." The pod is two stories with a
       # flat roof. Section 1005 reaches it here: Table 1001-1 checks 1005 for
-      # "Middle housing in all other zoning districts" (zdo.1001.txt#L109,L119-L127)
+      # "Middle housing in all other zoning districts" (1001.03.txt#L76,L86-L90)
       # and not for R-5..R-30 / VR (#L99-L106), and the quadplex row of this
       # district's use table carries no note sending it to Section 845
       # (Table 510-1, 510.05.txt#L249-L264, notes [13], [15], [16] at #L1243-L1249: none names Section 845), so the 845 exception does not take it out. Steph

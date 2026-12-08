@@ -622,7 +622,13 @@ FURNITURE = re.compile(
     # Milwaukie's ordinance numbers -- "45-90", "10-301", printed alone on a
     # line -- which are evidence, not furniture. The other two lines of
     # Portland's frame are `_page_frame`.
-    r"|^\d{2,3}-\s{2,}\d{1,3}$",
+    r"|^\d{2,3}-\s{2,}\d{1,3}$"
+    # Clackamas's ZDO prints "Last Amended 9/9/2024" under every page's number
+    # ("1001-3"). Whole, the reader steps over it only because the same line
+    # repeats a page above (`above`); a section cut out of the chapter has no
+    # page above it, and the date landed in the last note's words, which changes
+    # the digest a ruling is bound to. Anchored whole.
+    r"|^Last Amended \d{1,2}/\d{1,2}/\d{4}$",
     re.I,
 )
 

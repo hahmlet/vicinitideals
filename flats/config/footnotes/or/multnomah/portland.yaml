@@ -1542,13 +1542,13 @@ notes:
   # FOLLOWUPS 109 Portland plan districts part 2 batch A (2026-11-03): the
   # notes in the chapters moved from pending to docs.
 
-  - quote: "or/multnomah/portland/33.521.txt#L431"
+  - quote: "or/multnomah/portland/33.521/33.521.300.txt#L63"
     digest: "2c8743e94b62"
     state: dismissed
     reason: >-
       relaxes East Corridor's landscaping of exterior display areas, a use the pod does not have
 
-  - quote: "or/multnomah/portland/33.521.txt#L433"
+  - quote: "or/multnomah/portland/33.521/33.521.300.txt#L64"
     digest: "f8650dd564bb"
     state: dismissed
     reason: >-
@@ -1566,7 +1566,7 @@ notes:
     reason: >-
       points at Chapter 33.930 for how a wall plane is measured; Macadam's wall-plane setbacks are not measured here and every Macadam lot sits in the plan_district_unmeasured hold
 
-  - quote: "or/multnomah/portland/33.595.txt#L364"
+  - quote: "or/multnomah/portland/33.595/33.595.230.txt#L45"
     digest: "1edb11f8489b"
     state: dismissed
     reason: >-
@@ -1647,7 +1647,7 @@ notes:
       note [2] under Table 440-1, steep-slope corridors past 50 ft apply uphill
       only. Same table and reach as note [1]: greenway review is discretionary and
       no lot outside RED carries a greenway letter (2026-11-28 splice)
-  - quote: "or/multnomah/portland/33.475.txt#L489"
+  - quote: "or/multnomah/portland/33.475/33.475.220.txt#L121"
     digest: "f8d88120586e"
     state: dismissed
     reason: >-
@@ -1658,7 +1658,7 @@ notes:
       2026-11-01-trees-ignored-entered-per-lot). The e overlay is carved whole
       (quadfit overlays.yaml pdx_river_e), and the g* and r* river setback touches
       YELLOW lots only (2026-11-28 splice)
-  - quote: "or/multnomah/portland/33.475.txt#L1418"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L219"
     digest: "f8d88120586e"
     state: dismissed
     reason: >-
@@ -1669,28 +1669,28 @@ notes:
       2026-11-01-trees-ignored-entered-per-lot). The e overlay is carved whole
       (quadfit overlays.yaml pdx_river_e), and the g* and r* river setback touches
       YELLOW lots only (2026-11-28 splice)
-  - quote: "or/multnomah/portland/33.475.txt#L1419"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L220"
     digest: "14ada3c7df8f"
     state: dismissed
     reason: >-
       note [7] under Table 475-3, plant diversity over 600 sq ft. A River
       Environmental planting rule; the e overlay is carved whole (quadfit
       overlays.yaml pdx_river_e), and planting is out of the screen
-  - quote: "or/multnomah/portland/33.475.txt#L1422"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L222"
     digest: "49eb103dc24a"
     state: dismissed
     reason: >-
       note [8] under Table 475-3, plant sizes. A River Environmental planting
       rule; the e overlay is carved whole (quadfit overlays.yaml pdx_river_e), and
       planting is out of the screen
-  - quote: "or/multnomah/portland/33.475.txt#L1426"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L226"
     digest: "99fea42d0f07"
     state: dismissed
     reason: >-
       note [9] under Table 475-3, 33.248.090 mitigation planting and its proof. A
       River Environmental planting rule; the e overlay is carved whole (quadfit
       overlays.yaml pdx_river_e), and planting is out of the screen
-  - quote: "or/multnomah/portland/33.475.txt#L1494"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L280"
     digest: "023be733225c"
     state: dismissed
     reason: >-
@@ -1698,7 +1698,7 @@ notes:
       site outside the e overlay from the figure. This is the sentence the
       pdx_river_e carve cites (33.475.440.O.1); the carve takes the whole overlay,
       which over-carves the allowance and never under-carves it
-  - quote: "or/multnomah/portland/33.475.txt#L1496"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L281"
     digest: "daf248d755de"
     state: dismissed
     reason: >-
@@ -1707,14 +1707,14 @@ notes:
       of bank. It places disturbance inside the e overlay; the e overlay is carved
       whole (quadfit overlays.yaml pdx_river_e), so the pod never uses the ground
       these lines govern
-  - quote: "or/multnomah/portland/33.475.txt#L1501"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L284"
     digest: "015c676d27f8"
     state: dismissed
     reason: >-
       note [3] under Table 475-4, vegetation removal as Subsection K allows.
       Inside the e overlay; the e overlay is carved whole (quadfit overlays.yaml
       pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1502"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L285"
     digest: "4b82246b7b94"
     state: dismissed
     reason: >-
@@ -1722,7 +1722,7 @@ notes:
       be reduced, and side setbacks with them, to keep disturbance out of the
       overlay. A loosening the screen does not take (conservative); the e overlay
       is carved whole (quadfit overlays.yaml pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1587"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L343"
     digest: "498e40a265f2"
     state: dismissed
     reason: >-
@@ -1730,14 +1730,14 @@ notes:
       overlay: disturbance includes utility construction. A land division table;
       the screen places one building on an existing lot, and the e overlay is
       carved whole (quadfit overlays.yaml pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1588"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L344"
     digest: "648d4a9abfe3"
     state: dismissed
     reason: >-
       note [6] under Table 475-5: environmental resource tracts in a land
       division. Not an existing lot; the e overlay is carved whole (quadfit
       overlays.yaml pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1592"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L347"
     digest: "6e00c8981f35"
     state: dismissed
     reason: >-
@@ -1745,40 +1745,40 @@ notes:
       facilities within 50 ft of a wetland or water body in a land division. Not
       an existing lot; the e overlay is carved whole (quadfit overlays.yaml
       pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1594"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L348"
     digest: "45937ae78d42"
     state: dismissed
     reason: >-
       note [8] under Table 475-5: new right-of-way widths within Table 475-6. A
       land division standard; the screen makes no right-of-way
-  - quote: "or/multnomah/portland/33.475.txt#L1596"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L350"
     digest: "77e60f53b652"
     state: dismissed
     reason: >-
       note [9] under Table 475-5: utility construction per Subsection B. A land
       division standard; the e overlay is carved whole (quadfit overlays.yaml
       pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1600"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L351"
     digest: "15efdc045602"
     state: dismissed
     reason: >-
       note [10] under Table 475-5: stormwater outfalls per Subsection C. A land
       division standard; the e overlay is carved whole (quadfit overlays.yaml
       pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1601"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L352"
     digest: "6967d3897709"
     state: dismissed
     reason: >-
       note [11] under Table 475-5: vegetation removal per Subsection K. A land
       division standard; the e overlay is carved whole (quadfit overlays.yaml
       pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1602"
+  - quote: "or/multnomah/portland/33.475/33.475.440.txt#L353"
     digest: "18a62f4552af"
     state: dismissed
     reason: >-
       note [12] under Table 475-5: mitigation per Subsection L. A land division
       standard; the e overlay is carved whole (quadfit overlays.yaml pdx_river_e)
-  - quote: "or/multnomah/portland/33.475.txt#L1884"
+  - quote: "or/multnomah/portland/33.475/33.475.500.txt#L65"
     digest: "f8d88120586e"
     state: dismissed
     reason: >-
@@ -1789,19 +1789,19 @@ notes:
       2026-11-01-trees-ignored-entered-per-lot). The e overlay is carved whole
       (quadfit overlays.yaml pdx_river_e), and the g* and r* river setback touches
       YELLOW lots only (2026-11-28 splice)
-  - quote: "or/multnomah/portland/33.475.txt#L1885"
+  - quote: "or/multnomah/portland/33.475/33.475.500.txt#L66-L67"
     digest: "231bf1dbd8d8"
     state: dismissed
     reason: >-
       note [3] under Table 475-8, plant diversity for hazardous-substance
       remediation (33.475.500). Not a house; planting is out of the screen
-  - quote: "or/multnomah/portland/33.475.txt#L1888"
-    digest: "771e581c46fe"
+  - quote: "or/multnomah/portland/33.475/33.475.500.txt#L68-L69"
+    digest: "f5707f926ce1"
     state: dismissed
     reason: >-
       note [4] under Table 475-8, plant sizes for hazardous-substance remediation
       (33.475.500). Not a house; planting is out of the screen
-  - quote: "or/multnomah/portland/33.475.txt#L1893"
+  - quote: "or/multnomah/portland/33.475/33.475.500.txt#L73"
     digest: "c379b4f6206f"
     state: dismissed
     reason: >-

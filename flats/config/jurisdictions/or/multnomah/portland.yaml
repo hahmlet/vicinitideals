@@ -3117,7 +3117,7 @@ readings:
       L1160-L1244, L1776-L1817). L1492-L1499 are the e overlay disturbance cap and its setbacks,
       held by the pdx_river_e carve of the whole overlay (Lot
       Analysis/quadfit/config/overlays.yaml#L211-L216). L251 only loosens the 50 ft river setback
-      (33.475.txt#L209-L210), which the precedent left unencoded as touching YELLOW lots only
+      (33.475.210.txt#L9-L13), which the precedent left unencoded as touching YELLOW lots only
       (portland.yaml#L2618-L2622). Lighting is a design detail (ruling
       2026-10-14-unchecked-design-details).
     fingerprint: 1568ba1364e0237c
@@ -3138,9 +3138,9 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): These lines sit in 33.475.440.O and Q (the key's 33.205.040 is
       only the ADU setback named at L1514). L1516 loosens the front setback to let parking in;
-      L1525-L1527 govern alterations to existing over-cap development (33.475.txt#L1519-L1527).
+      L1525-L1527 govern alterations to existing over-cap development (33.475.440.txt#L298-L301).
       L1544-L1610 are land division and Planned Development standards and tables
-      (33.475.txt#L1536-L1537), another stage. Nothing here binds a new pod on an existing lot.
+      (33.475.440.txt#L306-L307), another stage. Nothing here binds a new pod on an existing lot.
     fingerprint: fb8b0ab8f2aea3b5
   "33.410.txt#33.410":
     queue: chapter
@@ -3201,8 +3201,8 @@ readings:
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): L1987 is in 33.475.500, the rules for removing or remediating
-      hazardous substances (33.475.txt#L1776-L1781). They apply only to the part of a site where a
-      cleanup approved under state or federal law takes place (33.475.txt#L108-L114). The key's
+      hazardous substances (33.475.500.txt#L1-L5). They apply only to the part of a site where a
+      cleanup approved under state or federal law takes place (33.475.030.txt#L19-L22). The key's
       33.248.090 is the mitigation planting section it cites. Nothing here reaches the pod.
     fingerprint: 6aaeff6de5430ebf
   "33.475.txt#33.475.050":
@@ -3211,17 +3211,17 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): 33.475.050 lists the supplemental site plans a River overlay
       permit must include: scale, property lines, north arrow, existing and proposed conditions
-      (33.475.txt#L121-L177). It is a filing list with no placement standard.
+      (33.475.050.txt#L1-L39). It is a filing list with no placement standard.
     fingerprint: 8cce3ac40e0e7279
   "33.475.txt#33.475.200":
     queue: chapter
     outcome: read_it
     note: >-
       oldcards-pdx (2026-12-04): 33.475.200: the g* overlay has no use limits
-      (33.475.txt#L189-L190). In the River Recreational overlay (r*), though, primary uses are
-      limited to river-dependent or river-related recreation (33.475.txt#L191-L192). That bars
+      (33.475.200.txt#L2-L3). In the River Recreational overlay (r*), though, primary uses are
+      limited to river-dependent or river-related recreation (33.475.200.txt#L4-L6). That bars
       Household Living outright on r* land, and 33.475.200-260 apply to every r* site
-      (33.475.txt#L103-L105). The listed L194 is only an accessory-retail allowance. Grep of
+      (33.475.030.txt#L12-L15). The listed L194 is only an accessory-retail allowance. Grep of
       flats/config, flats/rules and quadfit overlays.yaml finds no r* use gate. The precedent
       counted one r* lot, YELLOW, for the river setback only (portland.yaml#L2618-L2622).
     fingerprint: 63f88b8f8bf71baf
@@ -3230,24 +3230,24 @@ readings:
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.220 requires native planting on unbuilt land within and
-      riverward of the 50 ft river setback in g* and r* (33.475.txt#L283-L302). L306-L309 define
+      riverward of the 50 ft river setback in g* and r* (33.475.220.txt#L2-L15). L306-L309 define
       the three planting subareas, and L335-L338 are a rip-rap exception that loosens. Planting
-      does not place the pod. The setback itself (33.475.txt#L209-L210) was left unencoded by the
+      does not place the pod. The setback itself (33.475.210.txt#L9-L13) was left unencoded by the
       precedent as touching YELLOW lots only (portland.yaml#L2618-L2622).
     fingerprint: d1568f82fc1e9947
-  "33.475.txt#33.475.225":
+  "33.475.225.txt#33.475.225":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.225 limits new floating residential boat docks to 200 sq
-      ft, kept out of shallow water habitat (33.475.txt#L559-L564). The pod builds no dock.
-    fingerprint: 4cbbb874215b98e6
+      ft, kept out of shallow water habitat (33.475.225.txt#L7-L14). The pod builds no dock.
+    fingerprint: b52edbb844acc82f
   "33.475.txt#33.475.230":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.230 sets shielding, colour temperature and placement rules
-      for exterior lights in the River General overlay (33.475.txt#L573-L600). Lighting is a
+      for exterior lights in the River General overlay (33.475.230.txt#L7-L28). Lighting is a
       design detail the pod can adapt to (ruling 2026-10-14-unchecked-design-details), and no
       light has to be placed near the river.
     fingerprint: 5af4a8635a82ba4b
@@ -3256,7 +3256,7 @@ readings:
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.235 asks bird-safe treatment on 90 percent of glazing for
-      new buildings in the South Reach (33.475.txt#L607-L630). The exemption list stops at
+      new buildings in the South Reach (33.475.235.txt#L5-L20). The exemption list stops at
       triplexes (L615-L618), so a fourplex with 30 percent glazing is reached. The rule picks a
       glass treatment, not a size or position: a design detail that does not hold off GREEN
       (ruling 2026-10-14-unchecked-design-details).
@@ -3274,22 +3274,22 @@ readings:
       not held (grep 'archaeolog' and '475-4' in flats/config and quadfit overlays.yaml: only
       Columbia South Shore's rule, portland.yaml#L1843).
     fingerprint: 23ab90bb71e7f7e0
-  "33.475.txt#33.475.250":
+  "33.475.250.txt#33.475.250":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.250 governs nonconforming development inside the river
       setback: continuation, change, and limited expansion of existing houses, seawalls and pump
-      stations (33.475.txt#L863-L901). L888 lets an existing seawall thicken by 1 ft. The pod is
+      stations (33.475.250.txt#L1-L26). L888 lets an existing seawall thicken by 1 ft. The pod is
       new and lands on an existing lot, so nothing here reaches it.
-    fingerprint: 1cd0e9d39f3153bd
+    fingerprint: 344a01ffe90ae855
   "33.475.txt#33.475.405":
     queue: chapter
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): 33.475.405 lists what is exempt from the River Environmental
       overlay rules: dock repairs, dredging, debris removal, security cameras and more
-      (33.475.txt#L926-L1047). An exemption only loosens. A new pod is development, not on the
+      (33.475.405.txt#L1-L83). An exemption only loosens. A new pod is development, not on the
       list (L919), and the e overlay is carved whole (Lot
       Analysis/quadfit/config/overlays.yaml#L211-L216).
     fingerprint: 4716f4ea51eb6f21
@@ -3299,7 +3299,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): These lines are 33.475.440.A-C: standards for rail corridors,
       utility lines and stormwater outfalls inside the River Environmental overlay
-      (33.475.txt#L1100-L1143). The pod builds none of these. A service line through e is not
+      (33.475.440.txt#L5-L36). The pod builds none of these. A service line through e is not
       modelled, but the e overlay is carved whole (Lot
       Analysis/quadfit/config/overlays.yaml#L211-L216). Its building, court and lane must also
       clear it (flags.yaml#L1253; ruling 2026-11-18-river-e-clear-stays-green).
@@ -3310,7 +3310,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): 33.475.450 sets how a past River Environmental violation is
       corrected, choosing among remove-and-repair, retain-and-mitigate and River Review
-      (33.475.txt#L1637-L1682). The listed lines are its triggers about bank, buffer and wetland
+      (33.475.450.txt#L1-L34). The listed lines are its triggers about bank, buffer and wetland
       distances. It is an enforcement remedy, not a standard for a new pod.
     fingerprint: 520632fc749356fa
   "33.475.txt#33.730.140":
@@ -3318,7 +3318,7 @@ readings:
     outcome: nothing_here
     note: >-
       oldcards-pdx (2026-12-04): L1694 and L1700 are Option One of 33.475.450, remove-and-repair
-      planting after a violation (33.475.txt#L1683-L1700). The key's 33.730.140 is the
+      planting after a violation (33.475.450.txt#L35-L48). The key's 33.730.140 is the
       land-use-condition process named at L1676. It is a remedy, not a standard for new
       development.
     fingerprint: a91458d7fc4809bb
@@ -4225,8 +4225,8 @@ readings:
     outcome: never
     note: >-
       oldcards-pdx (2026-12-04): East Corridor height steps at the edges of Pedestrian Districts,
-      on sites mapped 75 ft or more (33.521.txt#L93-L97). Within 25 ft of R7 to R2.5 land the
-      limit is that zone's height, and from 25 to 50 ft it is 50 ft (33.521.txt#L98-L110). R7 and
+      on sites mapped 75 ft or more (33.521.210.txt#L11-L15). Within 25 ft of R7 to R2.5 land the
+      limit is that zone's height, and from 25 to 50 ft it is 50 ft (33.521.210.txt#L16-L24). R7 and
       R5 allow 30 ft and R2.5 35 ft (33.110.txt#L445), so the lowest step is 30 ft. The pod is 20
       ft, so nothing binds.
     fingerprint: d39b0eeda0d5a60b
@@ -4268,12 +4268,12 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): Lines from across the East Corridor chapter. L271 and L278 are
-      building design for sites with any nonresidential floor area (33.521.txt#L260-L261), and
+      building design for sites with any nonresidential floor area (33.521.260.txt#L4), and
       mostly-residential buildings are exempt from the windows rule (L278-L279). L448-L451 apply
-      only to 122nd Avenue sites with exterior display or storage (33.521.txt#L379). L486-L526
+      only to 122nd Avenue sites with exterior display or storage (33.521.300.txt#L25). L486-L526
       limit retail, office, vehicle repair and fuel sales, which are other uses. L478 binds: on an
       all-residential site in the 122nd Avenue subdistrict the maximum street setback is 20 ft
-      (33.521.txt#L477-L478). That limit is already held. The subdistrict is mostly CM2 and CM3,
+      (33.521.300.txt#L98-L99). That limit is already held. The subdistrict is mostly CM2 and CM3,
       which carry a 10 ft maximum (portland.yaml#L7028-L7035, L7426). Its RM3 land is in the
       122nd/Hazelwood Pedestrian District, where RM3 holds 20 ft on every street
       (portland.yaml#L5325-L5343).
@@ -4284,16 +4284,16 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): Extra prohibited uses in Pedestrian Districts and within 100 ft
       of light rail: Vehicle Repair, Quick Vehicle Servicing, Commercial Parking and Self-Service
-      Storage (33.521.txt#L58-L65). Household Living is not on the list, so the pod is untouched.
+      Storage (33.521.110.txt#L1-L7). Household Living is not on the list, so the pod is untouched.
     fingerprint: 791e4111427671b7
   "33.521.txt#33.521.240":
     queue: nofield
     outcome: design
     note: >-
       oldcards-pdx (2026-12-04): East Corridor pedestrian standards. Houses, attached houses and
-      duplexes are exempt, so a fourplex is not (33.521.txt#L196-L198). L214 is the paved choice
+      duplexes are exempt, so a fourplex is not (33.521.240.txt#L5-L6). L214 is the paved choice
       for the strip between building and street, with one bench, tree or planter per 100 sq ft.
-      The other choice is L1 landscaping (33.521.txt#L204-L214). How that strip is finished is a
+      The other choice is L1 landscaping (33.521.240.txt#L11-L16). How that strip is finished is a
       design detail (ruling 2026-10-14-unchecked-design-details).
     fingerprint: 0e4267e3f49a18e9
   "33.521.txt#33.521.250":
@@ -4302,10 +4302,10 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): East Corridor entrances and the 122nd Avenue display and storage
       table. The entrance rules reach only entrances to nonresidential tenant spaces and doors
-      into lobbies or shared halls (33.521.txt#L234-L239). Each of the pod's four homes has its
+      into lobbies or shared halls (33.521.250.txt#L11-L14). Each of the pod's four homes has its
       own front door. L384 is the main entrance on sites with exterior display or storage
-      (33.521.txt#L379-L385). L396-L425 are Table 521-1 setbacks and landscaping for exterior
-      display and storage areas (33.521.txt#L386-L428), which the pod has none of. The notes under
+      (33.521.300.txt#L25-L31). L396-L425 are Table 521-1 setbacks and landscaping for exterior
+      display and storage areas (33.521.300.txt#L32-L60), which the pod has none of. The notes under
       that table were already dismissed (footnotes portland.yaml#L1545-L1555).
     fingerprint: 15bcdeb946dfc4e1
   "33.521.txt#33.521.260":
@@ -4313,25 +4313,25 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): East Corridor building design. It applies only to sites in RM2,
-      RM3, RM4 and C zones where some floor area is in nonresidential uses (33.521.txt#L260-L261).
+      RM3, RM4 and C zones where some floor area is in nonresidential uses (33.521.260.txt#L4).
       L265 puts the facade within 12 ft of the street. The pod is all residential, so the section
       never reaches it.
     fingerprint: 197c78fef827fd72
-  "33.521.txt#33.521.270":
+  "33.521.270.txt#33.521.270":
     queue: nofield
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): Exterior display and storage are banned in Pedestrian Districts
-      and within 100 ft of light rail, except plants and produce (33.521.txt#L280-L282). The pod
+      and within 100 ft of light rail, except plants and produce (33.521.270.txt#L1-L3). The pod
       has no exterior display or storage.
-    fingerprint: 994ae680354b2f33
+    fingerprint: f1103fc90038a7bd
   "33.521.txt#33.521.290":
     queue: nofield
     outcome: need_a_field
     note: >-
       oldcards-pdx (2026-12-04): East Corridor parking location. L314 bans parking within 100 ft
       of light rail on sites with light-rail frontage, unless buildings separate the parking from
-      the line (33.521.txt#L313-L317). A driveway may come off the light-rail street only if it is
+      the line (33.521.290.txt#L19-L20). A driveway may come off the light-rail street only if it is
       the lot's only frontage (L326-L331). The hold covers lots near E Burnside with two or more
       street faces, through lots, and lots within 100 ft of Burnside inside the minimum-FAR areas.
       It does not cover single-frontage Burnside lots outside those areas
@@ -4346,10 +4346,10 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): The 122nd Avenue subdistrict rules for exterior display and
-      storage, which go with a Retail Sales And Service use (33.521.txt#L360-L365). L363 caps
+      storage, which go with a Retail Sales And Service use (33.521.300.txt#L10-L14). L363 caps
       exterior storage at 20 percent of the site, and L375 asks 15 percent landscaping on display
       sites. L382 is the 24 ft wall rule, which binds only 'sites with exterior display or
-      storage' (33.521.txt#L379-L382). The pod has none of these.
+      storage' (33.521.300.txt#L25-L28). The pod has none of these.
     fingerprint: efd4cca705ceeecb
   "33.526.txt#33.526.120":
     queue: nofield
@@ -4445,7 +4445,7 @@ readings:
     outcome: not_here
     note: >-
       oldcards-pdx (2026-12-04): West Portland minimum density: RM1 1 unit per 2,000 sq ft
-      (33.595.txt#L154) and, in Subdistricts A and B commercial zones, 1 unit per 500 sq ft
+      (33.595.200.txt#L4) and, in Subdistricts A and B commercial zones, 1 unit per 500 sq ft
       (L157-L159). For four homes this bites on RM1 lots over 8,000 sq ft. Missing a minimum
       density is a flag, never a bind, and big-lot density cards are not re-asked (rulings
       2026-10-02-minimum-density-a-flag, 2026-10-21-big-lot-density-one-pod). Every Subdistrict A
@@ -4470,7 +4470,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): Subdistrict C inclusionary housing bonus for sites of 15,000 sq
       ft or more: extra floor area and 10 ft of extra height for projects that qualify
-      (33.595.txt#L289-L299). It is an elective bonus that only raises ceilings, and inclusionary
+      (33.595.220.txt#L38-L43). It is an elective bonus that only raises ceilings, and inclusionary
       housing is only the price of a bonus the pod never takes (portland.yaml#L1995-L2001,
       L308-L318). Nothing here lowers a limit.
     fingerprint: 36af3af1c9e15144
@@ -4479,7 +4479,7 @@ readings:
     outcome: never
     note: >-
       oldcards-pdx (2026-12-04): Bonus height in Subdistricts A and B commercial zones
-      (33.595.txt#L310-L365). L346-L349 are one way to qualify for a height bonus (25 percent
+      (33.595.230.txt#L4-L46). L346-L349 are one way to qualify for a height bonus (25 percent
       outdoor area), usable only with two other bonuses (L343-L345). Table 595-3 base heights
       start at 35 ft (CM1, L357), above the 20 ft pod, and the other figures are bonus maxima.
       Nothing lowers a limit below the pod.
@@ -4489,7 +4489,7 @@ readings:
     outcome: not_here
     note: >-
       oldcards-pdx (2026-12-04): Two pieces. L243-L245 are Table 595-1, floor area a site may
-      transfer away for each preserved tree (33.595.txt#L186-L194, L238-L245); a transfer is
+      transfer away for each preserved tree (33.595.210.txt#L25-L30,L63-L70); a transfer is
       elective and only adds floor area elsewhere. L329-L331 cap adjustments to bonus height
       (L328-L332). Neither sets a limit the pod must meet.
     fingerprint: 90d0b586a21981fb
@@ -4506,7 +4506,7 @@ readings:
     outcome: never
     note: >-
       oldcards-pdx (2026-12-04): 33.595.230.C grants 10 ft of extra height for each bonus a
-      project uses in Subdistricts A and B commercial zones (33.595.txt#L310-L325). It only raises
+      project uses in Subdistricts A and B commercial zones (33.595.230.txt#L4-L17). It only raises
       a ceiling and is earned by elective commitments. It never binds the pod.
     fingerprint: 2316010c2c2c8d06
   "33.595.txt#33.595.290":
@@ -4514,7 +4514,7 @@ readings:
     outcome: not_here
     note: >-
       oldcards-pdx (2026-12-04): Street-facing retaining walls in setbacks: walls limited to 4 ft
-      and stepped 3 ft apart with landscaping (33.595.txt#L554-L575). The 4 ft is a wall height,
+      and stepped 3 ft apart with landscaping (33.595.290.txt#L5-L18). The 4 ft is a wall height,
       not a building height, and the 3 ft is a gap between walls. The yaml ruled the same rule in
       33.110.280 not_here: the screen grades no site and builds no wall (portland.yaml#L81-L89).
     fingerprint: 5068751d14cafca6
@@ -4523,7 +4523,7 @@ readings:
     outcome: design
     note: >-
       oldcards-pdx (2026-12-04): Design standards for new development in RM1 and RM2
-      (33.595.txt#L468-L469). L472 asks for walkways from the street to unit entrances, L480 is
+      (33.595.275.txt#L3-L4). L472 asks for walkways from the street to unit entrances, L480 is
       one of five entrance features, L489 is window size, L491-L493 are windows and access facing
       a required outdoor common area. All are design details the pod can adapt to (ruling
       2026-10-14-unchecked-design-details).
@@ -4557,7 +4557,7 @@ readings:
     outcome: design
     note: >-
       oldcards-pdx (2026-12-04): Trees between the building and Barbur Boulevard on CM2 and CM3
-      commercial corridor sites when the building sits 10 ft or more back (33.595.txt#L393-L405).
+      commercial corridor sites when the building sits 10 ft or more back (33.595.250.txt#L4-L13).
       A row of trees is landscaping the pod can adapt to (ruling
       2026-10-14-unchecked-design-details). Those CM2 and CM3 corridor lots are held YELLOW in any
       case (portland.yaml#L9144-L9145).
@@ -4567,7 +4567,7 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): Urban green features in Subdistricts A and B apply only when more
-      than 10,000 sq ft of floor area is added (33.595.txt#L513-L514). The pod adds about 4,032 sq
+      than 10,000 sq ft of floor area is added (33.595.280.txt#L3-L4). The pod adds about 4,032 sq
       ft (portland.yaml#L9157-L9158). It never triggers.
     fingerprint: 092fcc6e7d59a41e
   "33.536.txt#33.536.120":
@@ -4674,14 +4674,14 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): Size limits on Retail Sales And Service uses in Subdistrict B and
-      the Employment Focus Area (33.595.txt#L101-L114). The pod is homes, not retail.
+      the Employment Focus Area (33.595.110.txt#L3-L9). The pod is homes, not retail.
     fingerprint: 927fc06329e9a9a3
   "33.595.txt#33.595.210":
     queue: nofield
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): FAR transfer from a Subdistrict D site where all existing homes
-      are affordable at 60 percent of median income (33.595.txt#L195-L203). It concerns a sending
+      are affordable at 60 percent of median income (33.595.210.txt#L31-L35). It concerns a sending
       site with existing affordable homes and an elective transfer. A market-rate pod neither
       sends nor needs it (ruling 2026-10-19-page-check-market-rate).
     fingerprint: b129d66e737a68d5
@@ -4691,7 +4691,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): Required affordable commercial space applies only when more than
       10,000 sq ft of net building area is added and at least 10,000 sq ft is commercial
-      (33.595.txt#L377-L381). The pod is about 4,000 sq ft of homes. It never triggers.
+      (33.595.240.txt#L10-L13). The pod is about 4,000 sq ft of homes. It never triggers.
     fingerprint: 0b6818262e2d98fb
   "33.595.txt#33.595.270":
     queue: nofield
@@ -4699,7 +4699,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): Freeway setback in Subdistricts A and B: on properties of 15,000
       sq ft or more reaching past 100 ft from the I-5 right-of-way, 20 ft from a line abutting
-      I-5, planted to L3 with large evergreens (33.595.txt#L450-L462). The 20 ft setback can bind
+      I-5, planted to L3 with large evergreens (33.595.270.txt#L14-L28). The 20 ft setback can bind
       the pod, but every lot at least one tenth inside Subdistrict A or B is already held YELLOW
       on plan_district_unmeasured (portland.yaml#L9141-L9143; geojson method 'WP every Subdistrict
       A and B lot'). The planting is design. Already held, so no new field is needed; the label is
@@ -8083,13 +8083,13 @@ zones:
           when: [pdx_wp_subdistrict_c]
           unless: [corner_lot]
           band: {measure: lot_depth_ft, more_than: 100}
-          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L3-L9"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
         - value: 5
           when: [pdx_wp_subdistrict_c, corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
-          via: "or/multnomah/portland/33.595.txt#L443-L447"
+          via: "or/multnomah/portland/33.595/33.595.270.txt#L10-L12"
       qualified_by:
         fact: pdx_johnson_creek_unmeasured
         cite: PCC 33.537.130, 33.537.140.E and 33.537.160 (Johnson Creek Basin plan district, which controls over the base zone, 33.500.040) -- along a lot line abutting the Springwater Corridor a 20 ft landscaped buffer (10 ft in C zones) with no building, parking or paving in it, and no vehicle area within 20 ft of that line; in the South subdistrict a land division's density is cut by the slope class of its land; and where any of a site is in the Flood Risk Area a land division is prohibited (the whole site) or must put that part in a tract. Nothing measures which line abuts the corridor, the slope classes or the Flood Risk Area's share of the site; held on the lots drawn_areas johnson_creek_unmeasured traces (the corridor reach), and on the townhouse form also on those johnson_creek_land_division traces, since 140.E and 160 govern land divisions and planned developments only (33.537.010, density "is limited by applying special regulations to new land division proposals"), so they reach the pod as four unit lots and not as one building on the one lot (FOLLOWUPS 58, 2026-11-08)
@@ -8128,7 +8128,7 @@ zones:
         # of this setback can be vehicle area", the Subdistrict C rear setback.
         - value: 50
           when: [pdx_wp_subdistrict_c]
-          quote: "or/multnomah/portland/33.595.txt#L441-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L7-L9"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -8166,7 +8166,7 @@ zones:
           url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
           retrieved: '2026-11-09'
           # A drawn figure has no text to quote; the text that sends the
-          # reader to the map is or/multnomah/portland/33.595.txt#L170.
+          # reader to the map is or/multnomah/portland/33.595/33.595.210.txt#L10-L11.
           quote: null
           drawn: true
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
@@ -8201,7 +8201,7 @@ zones:
       # exemption. A miss is YELLOW with the FAR-MIN flag (SOFT_FLOOR_CHECKS,
       # coordinator 2026-10-29): a bigger building could meet it.
       exempt: true
-      quote: "or/multnomah/portland/33.521.txt#L126-L127"
+      quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
       variants:
         - value: 0.25
           when: [pdx_gateway_min_far]
@@ -8480,13 +8480,13 @@ zones:
           when: [pdx_wp_subdistrict_c]
           unless: [corner_lot]
           band: {measure: lot_depth_ft, more_than: 100}
-          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L3-L9"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
         - value: 5
           when: [pdx_wp_subdistrict_c, corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
-          via: "or/multnomah/portland/33.595.txt#L443-L447"
+          via: "or/multnomah/portland/33.595/33.595.270.txt#L10-L12"
       qualified_by:
         fact: pdx_johnson_creek_unmeasured
         cite: PCC 33.537.130, 33.537.140.E and 33.537.160 (Johnson Creek Basin plan district, which controls over the base zone, 33.500.040) -- along a lot line abutting the Springwater Corridor a 20 ft landscaped buffer (10 ft in C zones) with no building, parking or paving in it, and no vehicle area within 20 ft of that line; in the South subdistrict a land division's density is cut by the slope class of its land; and where any of a site is in the Flood Risk Area a land division is prohibited (the whole site) or must put that part in a tract. Nothing measures which line abuts the corridor, the slope classes or the Flood Risk Area's share of the site; held on the lots drawn_areas johnson_creek_unmeasured traces (the corridor reach), and on the townhouse form also on those johnson_creek_land_division traces, since 140.E and 160 govern land divisions and planned developments only (33.537.010, density "is limited by applying special regulations to new land division proposals"), so they reach the pod as four unit lots and not as one building on the one lot (FOLLOWUPS 58, 2026-11-08)
@@ -8525,7 +8525,7 @@ zones:
         # of this setback can be vehicle area", the Subdistrict C rear setback.
         - value: 50
           when: [pdx_wp_subdistrict_c]
-          quote: "or/multnomah/portland/33.595.txt#L441-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L7-L9"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -8580,7 +8580,7 @@ zones:
           url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
           retrieved: '2026-11-09'
           # A drawn figure has no text to quote; the text that sends the
-          # reader to the map is or/multnomah/portland/33.595.txt#L170.
+          # reader to the map is or/multnomah/portland/33.595/33.595.210.txt#L10-L11.
           quote: null
           drawn: true
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
@@ -8621,7 +8621,7 @@ zones:
       # exemption. A miss is YELLOW with the FAR-MIN flag (SOFT_FLOOR_CHECKS,
       # coordinator 2026-10-29): a bigger building could meet it.
       exempt: true
-      quote: "or/multnomah/portland/33.521.txt#L126-L127"
+      quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
       variants:
         - value: 0.25
           when: [pdx_gateway_min_far]
@@ -8665,7 +8665,7 @@ zones:
           cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
           url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
           retrieved: '2026-11-09'
-          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          quote: "or/multnomah/portland/33.595/33.595.210.txt#L12-L13"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
   RM3:
@@ -8921,13 +8921,13 @@ zones:
           when: [pdx_wp_subdistrict_c]
           unless: [corner_lot]
           band: {measure: lot_depth_ft, more_than: 100}
-          quote: "or/multnomah/portland/33.595.txt#L437-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L3-L9"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
         - value: 5
           when: [pdx_wp_subdistrict_c, corner_lot]
           quote: "or/multnomah/portland/33.120/33.120.206.txt#L52-L53"
-          via: "or/multnomah/portland/33.595.txt#L443-L447"
+          via: "or/multnomah/portland/33.595/33.595.270.txt#L10-L12"
     parking_rear_yard_max_pct:
       # 33.120.220.B.2.a: "No more than 50 percent of the Eastern Pattern Area
       # rear setback can be vehicle area." Only where that setback applies:
@@ -8948,7 +8948,7 @@ zones:
         # of this setback can be vehicle area", the Subdistrict C rear setback.
         - value: 50
           when: [pdx_wp_subdistrict_c]
-          quote: "or/multnomah/portland/33.595.txt#L441-L442"
+          quote: "or/multnomah/portland/33.595/33.595.270.txt#L7-L9"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
@@ -9025,7 +9025,7 @@ zones:
       # exemption. A miss is YELLOW with the FAR-MIN flag (SOFT_FLOOR_CHECKS,
       # coordinator 2026-10-29): a bigger building could meet it.
       exempt: true
-      quote: "or/multnomah/portland/33.521.txt#L126-L127"
+      quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
       variants:
         - value: 0.25
           when: [pdx_gateway_min_far]
@@ -10741,7 +10741,7 @@ zones:
       # exemption. A miss is YELLOW with the FAR-MIN flag (SOFT_FLOOR_CHECKS,
       # coordinator 2026-10-29): a bigger building could meet it.
       exempt: true
-      quote: "or/multnomah/portland/33.521.txt#L126-L127"
+      quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
       variants:
         - value: 0.25
           when: [pdx_gateway_min_far]
@@ -10798,7 +10798,7 @@ zones:
           cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
           url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
           retrieved: '2026-11-09'
-          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          quote: "or/multnomah/portland/33.595/33.595.210.txt#L12-L13"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
         # PCC 33.538.220.B (Kenton plan district): minimum FARs are shown on
@@ -11196,7 +11196,7 @@ zones:
       # exemption. A miss is YELLOW with the FAR-MIN flag (SOFT_FLOOR_CHECKS,
       # coordinator 2026-10-29): a bigger building could meet it.
       exempt: true
-      quote: "or/multnomah/portland/33.521.txt#L126-L127"
+      quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
       variants:
         - value: 0.25
           when: [pdx_gateway_min_far]
@@ -11254,7 +11254,7 @@ zones:
           cite: PCC 33.595.210.C, West Portland minimum floor area ratio in Subdistricts A and B
           url: https://www.portland.gov/sites/default/files/code/595-west-port-multi-pd_1.pdf
           retrieved: '2026-11-09'
-          quote: "or/multnomah/portland/33.595.txt#L171-L174"
+          quote: "or/multnomah/portland/33.595/33.595.210.txt#L12-L13"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
   CE:
@@ -12781,7 +12781,7 @@ drawn_areas:
       layer 50, Floor Area Ratio, fetched 2026-11-04), copied unchanged and
       matched to the 11/1/26 sheet by georeferencing. Drawn provenance in the
       file's source block.
-    quote: "or/multnomah/portland/33.521.txt#L126-L127"
+    quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
     cite: PCC 33.521.220.C, Map 521-3
     note: >-
       Every zone that carries the min_far variants is listed (and CI1, which
@@ -12795,7 +12795,7 @@ drawn_areas:
       layer 50, Floor Area Ratio, fetched 2026-11-04), copied unchanged and
       matched to the 11/1/26 sheet by georeferencing. Drawn provenance in the
       file's source block.
-    quote: "or/multnomah/portland/33.521.txt#L126-L127"
+    quote: "or/multnomah/portland/33.521/33.521.220.txt#L7-L8"
     cite: PCC 33.521.220.C, Map 521-3
     note: >-
       Every zone that carries the min_far variants is listed (and CI1, which
@@ -12886,7 +12886,7 @@ drawn_areas:
       plan-subdistricts.geojson (Portland Maps BPS_Zoning_Code_Layers,
       fetched 2026-10-22), copied unchanged. Drawn provenance in the file's
       source block.
-    quote: "or/multnomah/portland/33.595.txt#L171-L174"
+    quote: "or/multnomah/portland/33.595/33.595.210.txt#L12-L13"
     cite: PCC 33.595.210.C
     note: >-
       pdx-plan-measures-3 (2026-12-05). 210.C reaches every site in the two
@@ -12909,7 +12909,7 @@ drawn_areas:
       West Portland Multicultural Subdistrict C of plan-subdistricts.geojson
       (Portland Maps BPS_Zoning_Code_Layers, fetched 2026-10-22), copied
       unchanged. Drawn provenance in the file's source block.
-    quote: "or/multnomah/portland/33.595.txt#L437-L447"
+    quote: "or/multnomah/portland/33.595/33.595.270.txt#L3-L12"
     cite: PCC 33.595.270.B
     note: >-
       pdx-plan-measures-3 (2026-12-05). The rear setback of 25 percent of the
@@ -12928,7 +12928,7 @@ drawn_areas:
       Portland Maps BPS_Zoning_Code_Layers layer 50 (plan district floor
       area ratios), the West Portland Map 595-4 features FAR "0.5:1",
       fetched 2026-12-05. Drawn provenance in the file's source block.
-    quote: "or/multnomah/portland/33.595.txt#L170"
+    quote: "or/multnomah/portland/33.595/33.595.210.txt#L10-L11"
     cite: PCC 33.595.210.B, Map 595-4
     note: >-
       pdx-plan-measures-3 (2026-12-05). The 0.5 to 1 maximum FAR binds the
@@ -13081,7 +13081,7 @@ drawn_areas:
       within 100 ft of a MAX centreline, the sites "with frontage on a light
       rail alignment" where parking and loading may not stand within 100 ft
       of the alignment unless buildings separate them (33.521.290.C.2,
-      or/multnomah/portland/33.521.txt#L313-L317; the screen does not say
+      or/multnomah/portland/33.521/33.521.290.txt#L19-L20; the screen does not say
       whether the pod parks behind its building), 124 lots of which 6 were
       green; and every Lombard Subdistrict B lot not already held, because
       the facades must stand within 10 ft of the street lot lines and no
