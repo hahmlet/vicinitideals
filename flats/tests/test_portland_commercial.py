@@ -159,21 +159,23 @@ def test_only_two_zones_carry_a_density_floor(portland: Layer) -> None:
     assert floors == {"CM2": 1450, "CM3": 1000}
 
 
-def test_the_one_density_ceiling_is_encoded_and_then_preempted(portland: Layer) -> None:
+def test_the_one_density_ceiling_is_encoded_and_stands(portland: Layer) -> None:
     """Note [1] applies to exactly the building this screen places -- a site
     with no Retail Sales And Service or Office use -- and caps Household
     Living at one unit per 2,500 sq ft. It is encoded because the city wrote
-    it, and it does not survive resolution, because OAR 660-046-0220(2)(b)
-    bars a Large City from applying a density maximum to a quadplex.
+    it.
 
-    Both halves matter. A ceiling that vanishes should vanish visibly, with
-    the city's sentence and the state's sentence both on the record, rather
-    than never having been read."""
+    It used to be struck by OAR 660-046-0220(2)(b), which bars a Large City
+    from applying a density maximum to a quadplex. But CR is one of the
+    commercial/mixed use zones (33.130), not "Zoned for Residential Use", and
+    OAR 660-046-0010(2)(a) lets the city off the division there, so the
+    ceiling stands (lane state-gaps, 2026-12-08)."""
     encoded = portland.zones["CR"].values["max_density_du_per_acre"]
     assert encoded.sqft_per_unit == 2500
+    assert portland.zones["CR"].residential_use is False
 
     resolved = RuleSet(load_rules()).resolve(PORTLAND, "CR").values
-    assert "max_density_du_per_acre" not in resolved
+    assert resolved["max_density_du_per_acre"].value == encoded.value
 
 
 def test_the_main_entrance_is_bound_and_the_building_is_not(portland: Layer) -> None:

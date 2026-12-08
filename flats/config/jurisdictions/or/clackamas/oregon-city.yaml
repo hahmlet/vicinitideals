@@ -3468,6 +3468,12 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4347"
   R-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house: 17.12.020 lists duplexes to
+    # multi-family and only ADUs "for existing single-family detached" homes
+    # (or/clackamas/oregon-city/17.zoning.txt#L4499-L4507; rulings.yaml 2026-12-05-oar-strip-same-as-house),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     window_spacing_ft:
       # FOLLOWUPS 187. The concept plan areas only: 17.21 and 17.22 reach every
       # new quadplex and townhouse in Park Place and the South End (17.21.020,
@@ -4162,6 +4168,10 @@ zones:
   #     than fixed because fixing it needs the adopted ordinance text, and it
   #     is the thing to read first at signing.
   MUC-1:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.29.", "17.16."]
     parking_lot_line_buffer_binds:
       # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
@@ -4335,6 +4345,10 @@ zones:
       17.4 IS encoded there -- the difference between the two districts is one
       clause somebody did not carry across.
   MUC-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.29.", "17.16."]
     parking_lot_line_buffer_binds:
       # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
@@ -4522,6 +4536,10 @@ zones:
       side yard is encoded since 2026-11-30 as setback_street_side_max_ft
       (until then there was no field for it).
   MUD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7675 "The mixed-use downtown (MUD) district is designed to apply within the traditional downtown core". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.34.", "17.16."]
     parking_lot_line_buffer_binds:
       # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
@@ -4729,6 +4747,10 @@ zones:
       so it is written down instead, and a batch view offering unit lots in
       MUD would be offering something the code forbids.
   C:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7482 "Uses in the general commercial district are designed to serve the city and the surrounding area". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.32.", "17.16."]
     parking_lot_line_buffer_binds:
       # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
@@ -4856,6 +4878,10 @@ zones:
       an interpretation; the paragraphs it would need are simply not in
       17.32.050 the way they are in 17.29.050 and 17.34.060.
   WFDD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7995 "The Willamette Falls Downtown (WFD) District applies to the historic Willamette Falls site". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.35.", "17.16."]
     cite_default:
       cite: OCMC 17.35.020 (permitted uses) and 17.35.060 (Willamette Falls Downtown

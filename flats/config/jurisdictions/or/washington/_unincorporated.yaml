@@ -6289,6 +6289,11 @@ zones:
       DRAFT. North Bethany R-15: the Middle Housing uses and density of
       390-10, the dimensions of R-15 (305-7) by 390-10.6.
   R-24 NB:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/_unincorporated/390/390-11.txt#L4,L13:
+    # "high density townhouse and multi-dwelling residential; only Expansion or replacement of an existing dwelling"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     row_to_centerline_named_ft:
       # Coordinator call 2026-11-30 (rulings.yaml
       # 2026-11-30-north-bethany-springville-53ft, not a Steph ruling): the
@@ -7209,6 +7214,10 @@ zones:
       not listed (false); townhouses on their own lots Type II, 80 ft,
       40 to 80 units per acre. Other yards owed.
   TO:BUS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/_unincorporated/cdc.375.transit-oriented.txt#L24 "Transit Oriented Business District (TO:BUS)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Washington County CDC 375 (Transit Oriented Districts), Table A, Table B(2) and 375-7 (15)
       url: https://api.municode.com/PublicationPdfDownload/3090
@@ -7499,6 +7508,10 @@ zones:
   # Table is not held. Every lot here is YELLOW at best on
   # `review_discretion`, so it buys no GREEN; listed in the lane hand-off.
   NMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/_unincorporated/cdc.392.mixed-use.txt#L27 "Neighborhood Mixed-Use District (NMU)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Washington County CDC 392 mixed-use: Buildings must have at least one primary entrance door facing a public sidewalk (FOLLOWUPS 153)"
@@ -7740,6 +7753,10 @@ zones:
       every street frontage it owes (392-8); facade design standards not
       held.
   CCMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/_unincorporated/cdc.392.mixed-use.txt#L26 "Community Core Mixed-Use District (CCMU)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Washington County CDC 392 mixed-use: Buildings must have at least one primary entrance door facing a public sidewalk (FOLLOWUPS 153)"

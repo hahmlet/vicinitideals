@@ -9806,6 +9806,10 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L30-L32"
     notes: 'Manufactured Dwelling Park. Table 120-2 is the whole answer here: fourplex is the one "No" in the row, so the pod is barred whatever the lot looks like. The dimensional standards are encoded anyway, so the zone reads as decided rather than as unread and a future product that is not a fourplex already has them. No FAR: 33.120.210.B states floor area ratio is not applicable in RMP. RMP is also the one multi-dwelling zone carrying a MAXIMUM density -- 1 unit per 1,500 sq ft, #L519-L521. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: Table 120-4 prints NA for RMP (33.120/33.120.206.txt#L58-L61), so none is held (FOLLOWUPS 205 item 1 encoded RM1-RX 2026-11-27). (2) Minimum site frontage of 90 ft (#L491-L495) applies only to sites on Map 120-2 that are more than 160 ft deep.'
   CR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L89 "Commercial Residential (CR) zone (one of the commercial/mixed use zones, L82)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -10100,6 +10104,10 @@ zones:
     notes: 'Commercial/mixed use. Household Living is a plain Y in Table 130-1 and 33.130.200 states there is no required minimum lot size for development, so the two standards that most often decide a small lot do not exist here. What binds instead is the shape: a maximum front setback of 10 ft puts the building at the street, and side and rear setbacks turn on the zoning of the lot next door rather than on anything in this parcel''s record. NOT ENCODED, on purpose. (1) The step-down heights in Table 130-2 (#L628-L635) drop the ceiling to 35 or 45 ft near lower-scale residential zones. Both clear a 26 ft pod, so encoding a fact nobody measures would cost a lookup and move no verdict. (2) The 5/10 ft street setback across a local service street from an RF-RM2 or RMP zone (33.130.215.B.1.b) does not reach this zone: "The setbacks do not apply in the CR or CM1 zones" (#L838). (3) Bonus FAR and bonus height (Table 130-3) are earned, not given. (4) The garage standards in 33.130.250.D are stated relative to the dwelling''s own street-facing wall rather than to a lot line, so they are a massing rule this field set cannot hold. (5) Maximum building length of 200 ft (33.130.222.B) is far above anything a four-unit pod reaches. CR is also the only one of the six carrying a density ceiling, and it does not survive resolution: OAR 660-046-0220(2)(b) bars a Large City from applying a density maximum to a quadplex, and the state layer exempts the field outright. The number is encoded anyway because the city wrote it and a future building that is not a quadplex is held to it -- and because a ceiling that vanishes should vanish visibly, with both sentences on the record, rather than never having been read.'
 
   CM1:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L104 "Commercial/Mixed Use 1 (CM1) zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -10413,6 +10421,10 @@ zones:
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
   CM2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L114 "Commercial/Mixed Use 2 (CM2) zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -10867,6 +10879,10 @@ zones:
           read_by: flats-encoder rulings-1207 (Opus)
           read_on: '2026-12-07'
   CM3:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L123 "Commercial/Mixed Use 3 (CM3) zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -11324,6 +11340,10 @@ zones:
           read_by: flats-encoder rulings-1207 (Opus)
           read_on: '2026-12-07'
   CE:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L135 "The Commercial Employment (CE) zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -11676,6 +11696,10 @@ zones:
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     notes: 'Commercial/mixed use. Household Living is a plain Y in Table 130-1 and 33.130.200 states there is no required minimum lot size for development, so the two standards that most often decide a small lot do not exist here. What binds instead is the shape: a maximum front setback of 10 ft puts the building at the street, and side and rear setbacks turn on the zoning of the lot next door rather than on anything in this parcel''s record. NOT ENCODED, on purpose. (1) The step-down heights in Table 130-2 (#L628-L635) drop the ceiling to 35 or 45 ft near lower-scale residential zones. Both clear a 26 ft pod, so encoding a fact nobody measures would cost a lookup and move no verdict. (2) The 5/10 ft street setback across a local service street from an RF-RM2 or RMP zone (33.130.215.B.1.b) is held per line on its tight side: the 5 ft row (a building entirely in residential use) is the street number on every street line, and the plain none row (setback_street_across_nonresidential_ft) goes back only to a line off the corridor whose five rays across the street all found a Portland zone off the RF-RM2/RMP list. Held back, because each relaxes and needs data this screen lacks: the street''s Transportation System Plan class (only a Local Service Traffic Street triggers the rule, 33.910; RLIS TYPE is Metro''s regional class, not the TSP''s) and the exception on or within 100 ft of a transit street. The same paragraph bars vehicle access through that setback unless the facing street is the site''s only frontage (33.130.215.txt#L23,L28); the screen does not say which street line the driveway crosses, so driveway_street_setback_barred holds a lot with two or more streets not all read clear across (FOLLOWUPS 222). A per-line check is also encoded in flats/config/access_setback.yaml (FOLLOWUPS 222, credit-pdx-130215): on a lot with more than one street, a drawn lane within 5 ft of a street line not read clear across the street adds ACCESS-STREET-SETBACK (YELLOW, never RED, since the unread street class and transit exception could each lift the bar); the lot is taken as the site. (3) Bonus FAR and bonus height (Table 130-3) are earned, not given. (4) The garage standards in 33.130.250.D are stated relative to the dwelling''s own street-facing wall rather than to a lot line, so they are a massing rule this field set cannot hold. (5) Maximum building length of 200 ft (33.130.222.B) is far above anything a four-unit pod reaches.'
   CX:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.130.txt#L152 "Central Commercial (CX) zone is intended to provide for commercial and mixed use development". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -12003,6 +12027,10 @@ zones:
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
   EX:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.140.txt#L89 "This zone implements the Central Employment map designation of the Comprehensive Plan.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.140.265 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
@@ -12250,6 +12278,10 @@ zones:
       quote: "or/multnomah/portland/33.100/33.100.040.txt#L9,L11"
     notes: 'Open Space. Table 100-1 gives Household Living a bare N in the zone''s single column -- prohibited, with no bracketed limitation and no conditional-use path. Parks, cemeteries and golf courses are what this zone is for. The 2,717 lots carrying it were reading as unknown for want of a chapter nobody had fetched.'
   CI1:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.150.txt#L69 "Campus Institutional 1 (CI1) zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     # Codified 2026-11-09 (pdx-drift, FOLLOWUPS 165): Title 33 is reprinted
     # with RICAP 11 (Ordinance 192213, adopted 2026-08-06, in force
     # 2026-11-01), so the `amended: ricap11` entry that carried the change
@@ -12304,6 +12336,10 @@ zones:
 
       Not read, because a home on RM1 standards is not under them: Table 150-2, its notes, and Maps 150-1 to 150-5.'
   CI2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.150.txt#L75 "Campus Institutional 2 (CI2) zone is intended for large medical centers, colleges and universities". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: PCC 33.150 — Table 150-1 (33.150.100 Primary Uses), 33.150.202 Lot Size, Table 150-2 (Summary of Development Standards in Campus Institutional Zones), 33.150.215 Setbacks, 33.150.220 Building Coverage, 33.150.240 Landscaped Areas
       url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf
@@ -12458,6 +12494,11 @@ zones:
           read_by: flats-encoder pd2c (Opus)
           read_on: '2026-11-04'
   IR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/portland/33.150.txt#L83 "multi-use zone that provides for the establishment and growth of large institutional campuses". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: PCC 33.150 — Table 150-1 (33.150.100 Primary Uses), 33.150.202 Lot Size, Table 150-2 (Summary of Development Standards in Campus Institutional Zones), 33.150.215 Setbacks, 33.150.220 Building Coverage, 33.150.240 Landscaped Areas
       url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf

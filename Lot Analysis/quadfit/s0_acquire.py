@@ -383,6 +383,22 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # OAR 660-046-0010(3)(a)(A)(iii)'s 100 ft state riparian setback (lane
+    # state-gaps 2026-12-08; overlays.yaml state_riparian_nhd, _nhd_area).
+    # One box over Portland, the Multnomah pockets, Gresham, Fairview and Wood
+    # Village inside the UGB (-122.84..-122.37, 45.43..45.65), padded ~400 m.
+    # Oregon City, Wilsonville and Tualatin borrow clackamas_wqra_nhd; Canby
+    # and Sandy borrow their own city boxes above.
+    "overlay_state_riparian_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.845, 45.42, -122.36, 45.655)},
+    "overlay_state_riparian_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.845, 45.42, -122.36, 45.655)},
     # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30;
     # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
     # Washington County run; here so a standalone s0 builds the same tree.

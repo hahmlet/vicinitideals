@@ -8373,3 +8373,89 @@
     RED on this alone. Reaches only the ~14 NCR lots the 200 ft band admits.
   source: coordinator call 2026-12-07 (lane estacada-30, HUMAN_TODO 30 item 3)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+- id: 2026-12-08-state-riparian-hold
+  kind: ruling
+  date: 2026-12-08
+  scope: {}
+  question: >-
+    OAR 660-046-0010(3)(a)(A)(iii) says a Medium or Large City that "has not
+    adopted land use regulations pursuant to OAR 660-023-0090 (Riparian
+    Corridors)" must apply a 100-foot setback to middle housing along a
+    riparian corridor. Where held text does not show a 0090 programme (Metro
+    Title 13 or Goal 5 by name only, or nothing), does the 100 ft apply?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Treat it as
+    unsure and hold for a closer look, never a pass: a lot within 100 ft of a
+    stream (125 ft of the federal map's centreline) or of a river's area
+    is YELLOW in Portland, Gresham, Fairview, Wood Village, Multnomah County
+    pockets, Oregon City, Wilsonville, Tualatin, Canby and Sandy. Hillsboro,
+    Tigard and Washington County cite 0090 or its safe harbour in held text
+    and are left out; the other Metro places already carry a stream flag of
+    100 ft or more.
+  effect: >-
+    Seven flag rows state_riparian_* in Lot Analysis/quadfit/config/overlays.yaml
+    (reason CLOSER_LOOK_RESOURCE). Needs an s0 fetch of overlay_state_riparian_nhd
+    and _area. Not live until released.
+  source: coordinator call 2026-12-08 (lane state-gaps, FOLLOWUPS 249 finding 2)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+- id: 2026-12-08-metro-plan-is-not-0090
+  kind: ruling
+  date: 2026-12-08
+  scope: {}
+  question: >-
+    Does a Metro-area city that protects streams through Metro's regional
+    functional plan (Title 3 / Title 13) count as having "adopted land use
+    regulations pursuant to OAR 660-023-0090" (or/660/660-046-0010.txt#L38-L39),
+    so the state's 100 ft riparian hold lifts there? And does Canby's Molalla
+    River rule count?
+  ruling: >-
+    COORDINATOR CALL, settled from the text; Steph may overrule. NO: the hold
+    of 2026-12-08-state-riparian-hold stands. OAR 660-023-0080(3) has a Metro
+    local government apply the acknowledged functional plan "for regional
+    resources rather than the requirements of this division"
+    (or/660/660-023-0080.txt#L19), and a regional resource is only a site
+    "identified as a regional resource on a map adopted by Metro ordinance"
+    (or/660/660-023-0080.txt#L11). So the substitution reaches only streams on
+    Metro's map, not every riparian corridor, and nothing in 0080 or 0090
+    (or/660/660-023-0090.txt) says regulations adopted under the Metro plan are
+    regulations "pursuant to OAR 660-023-0090", which is the test the state
+    middle-housing rule asks. Neither Title 13's acknowledgement nor any
+    place's compliance with it is held text. Canby lies outside Metro, so 0080
+    does not reach it, and its Molalla rule never claims 0090 status: the hold
+    stays there too. (Against that: Canby's 75 ft from the top of each bank and
+    its ban on grading and structures track 0090(5)(a) and (8)(a) word for word,
+    or/660/660-023-0090.txt#L66 and #L108 against
+    or/clackamas/canby/cmc.16.130.030.txt#L5 and cmc.16.130.040.txt#L3, but
+    only for the Molalla; 16.130.020(11)(c) gives minor streams no setback.)
+  effect: >-
+    No change to the seven state_riparian_* rows. A narrower lift (only streams
+    on Metro's regional resource map, only where a place's Title 13 compliance
+    is on record) would need Metro Code 3.07, the map and the acknowledgement
+    order stored first; listed in the FOLLOWUPS 249 notes.
+  source: coordinator call 2026-12-08 (lane state-gaps, FOLLOWUPS 249 finding 2, Q1 and Q2)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+- id: 2026-12-08-residential-use-unsure-is-not
+  kind: ruling
+  date: 2026-12-08
+  scope: {}
+  question: >-
+    OAR 660-046-0010(2) lets a city off the middle-housing division for land
+    "not zoned for residential use" and residential zones that allow no
+    detached house. Where a zone's text leaves it unclear (a residential
+    sub-district inside a corridor, centre or mixed-use plan designation; a
+    house allowed only on lots platted before a date or for a caretaker), do
+    the state's reliefs reach it?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No: unclear is
+    marked `residential_use: false`, which only takes state relief away. The
+    zones so marked on an unsure reading are West Linn MU, Gresham OFR, CNRM
+    and CMF, Portland IR, Beaverton CM-HDR, TC-HDR and SC-HDR, Hillsboro UC-MU,
+    UC-RM and UC-RP, and King City KTBB.
+  effect: >-
+    The city's own density, parking, approach and lot standards stand in
+    those zones. Lane state-gaps, FOLLOWUPS 249 finding 3. Not live until released.
+  source: coordinator call 2026-12-08 (lane state-gaps)
+  encoded_in: [flats/config/jurisdictions/or/_state.yaml]

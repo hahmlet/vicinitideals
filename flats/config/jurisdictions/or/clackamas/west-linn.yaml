@@ -3452,6 +3452,11 @@ zones:
       and the shortest reading.
 
   MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/west-linn/59.mu.txt#L29 "transitional area between commercial and residential zones ... with limited commercial". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: unclear
       cite: "West Linn CDC 59 MU sends all uses to Chapter 55 design review, which is not stored (FOLLOWUPS 153)"

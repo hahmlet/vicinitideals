@@ -2655,6 +2655,11 @@ zones:
       district under 10.25, so none of the Commercial and Multiple Use parking
       or frontage rules; 15% open space (60.05.25.2.A).
   CM-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.22.cooper-mountain.txt#L22 "intended to be primarily a residential district (plan designation not shown residential)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.22 (CM-HDR Cooper Mountain High Density Residential), Tables 20.22.15 and 20.22.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2867,6 +2872,10 @@ zones:
       2.0. A Multiple Use district: parking out of the Primary Frontage and 20
       ft off the right-of-way, 35% vehicle frontage, 15% open space.
   CM-CS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.22.cooper-mountain.txt#L18 "intended to require a minimum amount of commercial uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.22 (CM-CS Cooper Mountain Community Service), Tables 20.22.15 and 20.22.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3057,6 +3066,10 @@ zones:
   # answers for any residential zone, which is the stricter reading.
   # ------------------------------------------------------------------
   NS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L17 "minimal areas of service and convenience uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (NS Neighborhood Service), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3285,6 +3298,10 @@ zones:
       zone); 40 ft; FAR 3.0. Parking out of the Primary Frontage and 20 ft off
       the right-of-way, 35% vehicle frontage, 15% open space.
   CS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L20 "a variety of business types". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (CS Community Service), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3479,6 +3496,10 @@ zones:
       zone); no height limit (60 by a residential lot line); FAR 4.0. Parking
       and open space as NS.
   CC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L25 "multiple use employment and service centers". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (CC Corridor Commercial), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3670,6 +3691,10 @@ zones:
       du/net acre; front 0 (max 16), side 0, rear 0; no height limit (60 by a
       residential lot line); FAR 4.0. Parking and open space as NS.
   GC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L27 "businesses requiring extensive land intensive outdoor storage and/or display". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (GC General Commercial), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3878,6 +3903,10 @@ zones:
   # one housing type of a site up to 15 acres, which the pod is.
   # ------------------------------------------------------------------
   RC-E:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L27 "support existing and future businesses and accommodate automobile oriented uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (RC-E Regional Center - East), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4099,6 +4128,10 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   TC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L40 "The TC-MU District primarily permits office, retail, and service uses.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (TC-MU Town Center - Multiple Use), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4320,6 +4353,11 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   TC-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L44 "high-density residential neighborhoods (in a Town Center, a Multiple Use district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (TC-HDR Town Center - High Density Residential), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4541,6 +4579,10 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   SC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L48 "Primary Permitted uses include office, retail, and service uses.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-MU Station Community - Multiple Use), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4772,6 +4814,11 @@ zones:
       Primary Frontage and 20 ft off the right-of-way, 35% vehicle frontage,
       15% open space.
   SC-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L53 "high density residential neighborhoods (in a Station Community, a Multiple Use district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-HDR Station Community - High Density Residential), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -5003,6 +5050,10 @@ zones:
       Primary Frontage and 20 ft off the right-of-way, 35% vehicle frontage,
       15% open space.
   SC-S:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L62 "A variety of residential and commercial densities and intensities are required.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-S Station Community - Sunset), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -5255,6 +5306,10 @@ zones:
   # measured standard the pod fails stays RED (Steph 2026-10-14).
   # ------------------------------------------------------------------
   RC-BC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L215 "pedestrian-oriented, high-density, mixed-use district around rail stations". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -5513,6 +5568,10 @@ zones:
       neither residential nor RC-DT). Surface parking out of the primary
       frontage and 6 ft off the street; 48 sq ft of open space a unit.
   RC-OT:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L283 "a mix of housing, jobs, and services". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -5764,6 +5823,10 @@ zones:
       street side 6, side and rear 10 (0 as RC-BC). Parking and open space
       as RC-BC.
   RC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L349 "a high-density neighborhood with a mix of uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -6014,6 +6077,10 @@ zones:
       front 6 (max 16), street side 6, side 10 and rear 20 (0 as RC-BC).
       Parking and open space as RC-BC.
   RC-DT:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.10.general-provisions.txt#L210 "Regional Center - Downtown Transition RC-DT (a Multiple Use district, L204)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"

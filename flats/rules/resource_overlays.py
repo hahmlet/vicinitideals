@@ -755,6 +755,27 @@ PERMITS: tuple[Permit, ...] = (
         "SDC 17.60.30 A.1 (80 ft from the top of bank of a fish-bearing stream), inside the "
         "FSH overlay district (17.60.10 A)",
     ),
+    # OAR 660-046-0010(3)(a)(A)(iii): a city with no OAR 660-023-0090 riparian
+    # programme "must apply a 100-foot setback to Middle Housing developed
+    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look.
+    *(
+        Permit(
+            key,
+            f"within 100 ft of {what} on the federal stream map (the state's riparian "
+            "setback where no riparian corridor programme is held)",
+            "OAR 660-046-0010(3)(a)(A)(iii) (100 ft along a riparian corridor where the city "
+            "has adopted no OAR 660-023-0090 regulations); the bank is not measured",
+        )
+        for key, what in (
+            ("state_riparian_nhd", "a stream"),
+            ("state_riparian_nhd_area", "a river's area"),
+            ("state_riparian_clackamas", "a stream"),
+            ("state_riparian_clackamas_area", "a river's area"),
+            ("state_riparian_canby", "a stream"),
+            ("state_riparian_sandy", "a stream"),
+            ("state_riparian_medium_area", "a river's area"),
+        )
+    ),
     Permit(
         "estacada_currin_creek",
         "within 95 ft of Currin Creek's line on the federal stream map, its 70 ft from the "

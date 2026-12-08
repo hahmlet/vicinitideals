@@ -165,6 +165,7 @@ def _parse_values(
     # and the file's order is what a reviewer reads.
     for key, node in sorted(raw.items(), key=lambda kv: _borrows(kv[1])):
         large_city_only = False
+        residential_use_only = False
         try:
             field(key)
         except KeyError as exc:
@@ -217,6 +218,7 @@ def _parse_values(
                 _parse_measured_on(raw_measured_on, f"{where}.{key}", problems)
             )
             large_city_only = body.pop("large_city_only", False)
+            residential_use_only = bool(body.pop("residential_use_only", False))
             net_area = _parse_net_area(raw_measured_on, f"{where}.{key}", problems)
             qualified, qualified_cite, qualified_quote = _parse_qualified_by(
                 body.pop("qualified_by", None), f"{where}.{key}", problems
@@ -826,6 +828,7 @@ def _parse_values(
                 reviewed=body.get("reviewed"),
                 preempts=Preempt.read(body.get("preempts")),
                 large_city_only=large_city_only,
+                residential_use_only=residential_use_only,
                 variants=variants,
             )
             if not (built.prov.quote or "").strip() and not built.prov.drawn:
@@ -3041,7 +3044,16 @@ def _parse_zone(
         clauses=tuple(zraw.get("clauses") or ()),
         section=_parse_sections(zraw.get("section")),
         like=_parse_like(zraw.get("like"), zone_cite, where, problems),
+        residential_use=_parse_residential_use(zraw.get("residential_use"), where, problems),
     )
+
+
+def _parse_residential_use(raw: Any, where: str, problems: list[str]) -> bool | None:
+    """A zone's ``residential_use:`` -- True, False, or absent (unclassified)."""
+    if raw is None or isinstance(raw, bool):
+        return raw
+    problems.append(f"{where}.residential_use: expected true or false, got {raw!r}")
+    return None
 
 
 #: The keys of one ``amended:`` entry besides its provenance.
