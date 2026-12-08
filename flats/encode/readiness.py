@@ -987,7 +987,35 @@ def states_as_percent(text: str, field: str, value) -> bool:
 #: has met (Happy Valley 16.44.120.B.4.b.iii, approaches "limited to half the
 #: parcel frontage width"), and a word list longer than the evidence would
 #: pass quotes nobody has read.
-_SHARE_WORDS = {50.0: re.compile(r"\b(?:one[-\s])?half\b", re.I)}
+_SHARE_WORDS = {
+    50.0: re.compile(r"\b(?:one[-\s])?half\b", re.I),
+    # 2026-12-07 (rel18 pack; FOLLOWUPS 240 cards-240-work): Cornelius CMC
+    # 18.60.060 (A), "buildings shall occupy the full width of the parcel's
+    # frontage" -- 100 percent, printed nowhere as 100. Scoped to "full width".
+    100.0: re.compile(r"\bfull\s+width\b", re.I),
+}
+
+#: A street-scoped building-share rule names the streets it binds and says
+#: nothing of the rest, and `building_frontage_min_pct_least` holds that
+#: silence as 0 (the floor: a lot short of the named-street share is held out
+#: of GREEN, never failed). The zero is read off the sentence's own scope, so
+#: the line must carry the scoping phrase: Cornelius CMC 18.60.060 (A) and
+#: 18.75.065 (A) "For lots with frontage on ... Street", Tigard CDC
+#: 18.620.070.C.1 "of arterial and collector street frontages" (2026-12-07,
+#: cards-240-work). Only this field, only zero.
+_NAMED_STREET_SCOPE = re.compile(
+    r"\bfor\s+lots\s+with\s+frontage\s+on\b|\bof\s+[a-z ]{0,40}?\bstreet\s+frontages\b",
+    re.I,
+)
+
+
+def states_a_named_street_floor(text: str, field: str, value) -> bool:
+    """Whether a 0 `_least` share is the silence of a rule scoped to named streets."""
+    if field != "building_frontage_min_pct_least" or isinstance(value, bool):
+        return False
+    if not isinstance(value, (int, float)) or value != 0:
+        return False
+    return bool(_NAMED_STREET_SCOPE.search(" ".join(text.split())))
 
 
 #: A district that refuses a flat roof without printing a pitch. "Hipped,
@@ -1184,7 +1212,7 @@ def readiness_for(
             cited, name, number
         ) or states_a_roof_rule(cited, name, number) or states_an_entrance_angle(
             cited, name, number
-        )
+        ) or states_a_named_street_floor(cited, name, number)
         if not states or cites_a_different_unit(cited, name, number):
             misquoted.append((zone_code, name))
 

@@ -899,6 +899,33 @@ def test_a_percent_written_as_half_states_fifty() -> None:
     assert not states_as_share_word("behalf of the owner", "driveway_max_frontage_pct", 50)
 
 
+def test_full_width_states_a_hundred_percent_share() -> None:
+    """Cornelius CMC 18.60.060 (A): buildings "occupy the full width of the
+    parcel's frontage" -- 100 percent (2026-12-07, cards-240-work)."""
+    from flats.encode.readiness import states_as_share_word
+
+    line = "buildings shall occupy the full width of the parcel's frontage on Adair or Baseline Street"
+    assert states_as_share_word(line, "building_frontage_min_pct", 100)
+    assert not states_as_share_word(line, "building_frontage_min_pct", 90)
+    assert not states_as_share_word("the full depth of the lot", "building_frontage_min_pct", 100)
+
+
+def test_a_zero_floor_reads_off_a_rule_scoped_to_named_streets() -> None:
+    """The `_least` floor of a street-scoped building share is the code's
+    silence on every other street, held as 0 (2026-12-07, cards-240-work)."""
+    from flats.encode.readiness import states_a_named_street_floor
+
+    cornelius = "For lots with frontage on Adair or Baseline Street, buildings shall occupy"
+    tigard = "Buildings must occupy a minimum of 50% of arterial and collector street frontages."
+    field = "building_frontage_min_pct_least"
+    assert states_a_named_street_floor(cornelius, field, 0)
+    assert states_a_named_street_floor(tigard, field, 0)
+    # Only zero, only this field, and only a scoped sentence.
+    assert not states_a_named_street_floor(cornelius, field, 50)
+    assert not states_a_named_street_floor(cornelius, "building_frontage_min_pct", 0)
+    assert not states_a_named_street_floor("Buildings shall occupy the frontage.", field, 0)
+
+
 def test_no_value_anywhere_in_the_corpus_is_misquoted() -> None:
     """A ratchet, in the shape the footnote gate already uses.
 
