@@ -1110,7 +1110,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # LR7 take 39.8045(C)(1)'s 15 % landscaping through design review.
     # 80 -> 82 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Washington County
     # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
-    "min_landscaped_pct": 82,
+    # 82 -> 84 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and
+    # CCMU, 25 percent (CDC 407-1.3).
+    "min_landscaped_pct": 84,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1251,7 +1253,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     "front_yard_averaging": 10,
     # 1 -> 6 on 2026-11-09 (pagecheck-findings): Gresham DCC, DTM, DMU, DEM and DCL
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
-    "parking_required_yard_prohibited": 6,
+    # 6 -> 8 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
+    # the 411-4 buffer void of parking.
+    "parking_required_yard_prohibited": 8,
     #: FOLLOWUPS 68 (2026-11-01): Portland RM1-RM4 and RX owe 33.120.206's
     #: 90 ft on ONE street, on Map 120-2 only; this pipeline sums frontage.
     # 5 -> 6 on 2026-11-09 (rel6: ci1-quadfit x pdx-map-120): CI1 is `like: RM1`
@@ -1424,7 +1428,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,
     #: 16.84.040's garage and maximum-front rows, note 3's 24 ft average width and the
     #: coverage of buildings and paving -- counted on the keys above.
-    "private_open_space_min_dimension_ft": 5,
+    # 5 -> 7 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
+    # 307-7.2 E's 250 sq ft outdoor area, no dimension under 10 ft.
+    "private_open_space_min_dimension_ft": 7,
     #: FOLLOWUPS 109 chunk 5 (2026-10-29): Estacada D and Canby C-1 measured at last
     #: (ported from a variant). Canby's Downtown Overlay brings the floor-area minimum
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they
