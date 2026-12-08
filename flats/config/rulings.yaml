@@ -1372,8 +1372,10 @@
     a major collector; where is the 200 ft measured from?
   ruling: Measure that distance with the named streets as the origin.
   effect: >-
-    near_named_street_200ft is measured from the named streets; the
-    major-collector half is unmeasured, so such a lot screens RED.
+    near_named_street_200ft is measured from the named streets. Until
+    2026-12-07 the major-collector half was unmeasured, so such a lot screened
+    RED; since then it measures to the Major Collector and Arterial lines of
+    the traced 2024 TSP Figure 12 too (2026-12-07-estacada-ncr-collectors-tsp).
   source: Steph 2026-10-08 (flats/config/jurisdictions/or/clackamas/estacada.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
 
@@ -7498,3 +7500,80 @@
     lane cards-240-work. Not live until released.
   source: coordinator call 2026-12-07 (lane cards-240-work), on the cards-clack hand-off
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
+- id: 2026-12-07-estacada-ncr-collectors-tsp
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: estacada
+    zones: [NCR]
+  question: >-
+    NCR's fourplex is outright within 200 ft of Eagle Creek Rd, Hinman Rd "or
+    a street with a major collector classification or higher classification"
+    (16.25/16.25.020.txt#L17). Which streets are those, now that the 2024 TSP
+    Figure 12 is traced (FOLLOWUPS 235)? HUMAN_TODO 30 item 5 asked about
+    Currin Rd.
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The figure's
+    own classes answer it (legend tsp.functional-class.txt#L202-L205): the
+    lines it draws Major Collector or Arterial are origins, read strictly --
+    a planned (dashed) line, a Private and an Undrawn line are not. Currin
+    Creek Dr is a Minor Collector on the figure and is not an origin; Hinman
+    Rd is local on the figure and stays an origin by name.
+  effect: >-
+    near_named_street_200ft also measures to those lines on Estacada lots
+    (flats/geom/named_street.py collector_lines). About one NCR lot newly
+    admitted (34E17 00900, 20 ft from SE Duus Rd); lots near Currin Creek Dr
+    alone stay RED, now on the code's word rather than a missing map.
+  source: coordinator call 2026-12-07 (lane estacada-30, HUMAN_TODO 30 item 5)
+  encoded_in: [flats/geom/named_street.py, flats/config/jurisdictions/or/clackamas/estacada.yaml]
+- id: 2026-12-07-estacada-side-pue-no-yard
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada widens the side setback to a public utility easement's width
+    where one exists on the side line (e.g. 16.25/16.25.050.txt#L36), and a
+    land division "may" require a strip of at least 10 ft on side or rear
+    lines "if determined to be necessary" (16.116/16.116.010.txt#L126-L128).
+    No map shows where. Charge a side or rear easement yard (HUMAN_TODO 30
+    item 2)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No: Steph's
+    Beaverton and Oregon City rulings (2026-10-01-beaverton-utility-easement,
+    2026-10-05-oregon-city-utility-easement) answered the same unmapped
+    easement with "just the side on a street"; side and rear lines take no
+    easement yard. Estacada's text puts the easement on side and rear lines
+    only, and its street yards are 15 ft in the residential zones, so no
+    street floor is added either.
+  effect: >-
+    No change to any lot: the side yards were already charged at the code's
+    5 ft without an easement (estacada.yaml R-2 comment). Estacada takes no
+    entry in flats/config/easements.yaml.
+  source: coordinator call 2026-12-07 (lane estacada-30, HUMAN_TODO 30 item 2)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+- id: 2026-12-07-estacada-ncr-eagle-creek-parking-strict
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: estacada
+    zones: [NCR]
+  question: >-
+    16.25.050 (6)(2) prohibits parking areas fronting Eagle Creek Rd or
+    separated from it only by landscaping and/or fencing
+    (16.25/16.25.050.txt#L60). Until Steph answers HUMAN_TODO 30 item 3, how
+    is it screened?
+  ruling: >-
+    COORDINATOR CALL, the conservative side pending Steph. Held the stricter
+    way, as Fairview TCC and Cornelius GMU (FOLLOWUPS 223): the court stays
+    behind the building line of every street line of the lot, not Eagle
+    Creek Rd only.
+  effect: >-
+    NCR holds parking_front_prohibited and parking_behind_building_lines; a
+    drawing that breaks them is held out of GREEN (COURT_FRONT_YARD), never
+    RED on this alone. Reaches only the ~14 NCR lots the 200 ft band admits.
+  source: coordinator call 2026-12-07 (lane estacada-30, HUMAN_TODO 30 item 3)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
