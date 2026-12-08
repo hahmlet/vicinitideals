@@ -1679,6 +1679,82 @@ def test_the_front_line_and_the_setback_lines_mean_on_the_wedge():
     ) is None
 
 
+#: West Linn 21E24DD00307 (R-10), as the rel16 s4 drew it: a 50 ft front lot
+#: line on a street curve, surveyed as four 12.5 ft chords. Run 142 read its
+#: width at the front lot line as 13.14 ft (one gap between the curve and a
+#: side lot line) and the lot RED on the 35 ft row (reds-recheck).
+CURVED_FRONT_EDGES = [
+    [7656277.56, 630808.58, 7656243.25, 630708.37, "R"],
+    [7656243.25, 630708.37, 7656120.03, 630711.77, "S"],
+    [7656120.03, 630711.77, 7656085.14, 630810.13, "S"],
+    [7656085.14, 630810.13, 7656096.29, 630815.75, "F"],
+    [7656096.29, 630815.75, 7656105.7, 630823.94, "F"],
+    [7656105.7, 630823.94, 7656112.79, 630834.22, "F"],
+    [7656112.79, 630834.22, 7656117.11, 630845.93, "F"],
+    [7656117.11, 630845.93, 7656277.56, 630808.58, "S"],
+]
+
+
+def _bulb_lot(chords: int = 4):
+    """A lot wrapped round a 50 ft cul-de-sac bulb: its front lot line is the
+    arc from 60 to 120 degrees (a 50 ft chord), its side lot lines run out
+    radially to 200 ft from the centre, so the lot widens behind its front."""
+    arc = [
+        (50.0 * math.cos(math.radians(60 + 60 * k / chords)),
+         50.0 * math.sin(math.radians(60 + 60 * k / chords)))
+        for k in range(chords + 1)
+    ]
+    far = [(200.0 * math.cos(math.radians(a)), 200.0 * math.sin(math.radians(a))) for a in (120, 60)]
+    ring = arc + far
+    kinds = ["F"] * chords + ["S", "R", "S"]
+    edges = [
+        [*ring[i], *ring[(i + 1) % len(ring)], kinds[i]] for i in range(len(ring))
+    ]
+    return Polygon(ring), edges
+
+
+def test_the_front_line_on_a_curved_front_is_read_behind_the_curve():
+    """A curved front lot line stands above its own mean line, so the line
+    half a foot above the mean crosses the curve and reads a gap beside it.
+    The width at a curved front lot line is read behind the whole curve,
+    from side lot line to side lot line, and never wider than the front runs
+    across the lot (the distance between the side lot lines where they meet
+    it): the bulb lot reads its 50 ft chord, not the wider lot behind."""
+    geom, edges = _bulb_lot()
+    o = dimensions(geom, edges, [0.0], "A", width_measure="front_line", front_rule="narrowest")
+    assert o is not None
+    assert o.width_ft == pytest.approx(50.0, abs=0.05)
+
+    real = Polygon([(e[0], e[1]) for e in CURVED_FRONT_EDGES])
+    got = dimensions(
+        real, CURVED_FRONT_EDGES, [62.56, 33.88], "B", width_measure="side_midpoints",
+        front_rule="narrowest", extra_width_measures=("front_line",),
+    )
+    assert got is not None and got.front_ft == pytest.approx(49.93, abs=0.01)
+    front_line = dict(got.extra)["front_line"]
+    # The chord between the side lot lines' ends on the curve is 48.0 ft.
+    assert front_line == pytest.approx(48.0, abs=0.1)
+    assert front_line >= 35.0
+
+
+def test_the_front_line_on_a_straight_front_is_unchanged():
+    """A straight front stands on its mean line (no rise): read half a foot
+    in, as before -- the wedge's 30.2 and the narrow wedge's 25.3 hold."""
+    from lotdims import front_line_width_ft
+
+    at_front = dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="front_line")
+    assert at_front is not None and at_front.width_ft == 30.2
+    # Passing a rise of half a foot or less, or no span, keeps the old line.
+    from shapely.geometry import box
+
+    rect = box(0, 0, 40, 100)
+    assert front_line_width_ft(rect, 0.0) == 40.0
+    assert front_line_width_ft(rect, 0.0, rise=0.5, span=10.0) == 40.0
+    assert front_line_width_ft(rect, 0.0, rise=2.0) == 40.0
+    # Over the half foot, with a span, the span caps it.
+    assert front_line_width_ft(rect, 0.0, rise=2.0, span=30.0) == 30.0
+
+
 def test_a_second_width_is_taken_facing_the_same_front():
     """Wilsonville: the building line in the city's own column, the 4.001
     mean as the second width, both from the one front."""
