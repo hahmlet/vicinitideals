@@ -111,12 +111,18 @@ def test_ci1_reads_as_rm1_and_allows_the_use_from_the_reprinted_chapter(written)
     assert "subject to the development standards that apply in the RM1 zone" in quoted(like.prov.quote)
     # Every standard but the use is RM1's, with RM1's own citation and levers:
     # 33.150.200 imports the RM1 standards whole and 33.266.100.B the parking.
+    # rel18 round 4 (2026-12-08, lane state-gaps): CI1 is marked not residential, so the
+    # state layer's middle-housing reliefs (driveway_units_per_approach,
+    # land_division_parent_standards) stop there while RM1 keeps them. Only state-layer
+    # values may differ.
+    state_only = {n for n, v in rm1.values.items() if v.layer == "or"} - set(ci1.values)
+    assert state_only <= {"driveway_units_per_approach", "land_division_parent_standards"}, state_only
     for name, value in rm1.values.items():
-        if name == "quadplex_allowed":
+        if name == "quadplex_allowed" or name in state_only:
             continue
         mine = ci1.values[name]
         assert (mine.value, mine.levers, mine.prov.quote) == (value.value, value.levers, value.prov.quote), name
-    assert set(ci1.values) == set(rm1.values)
+    assert set(ci1.values) == set(rm1.values) - state_only
     assert ci1.exempted == rm1.exempted
     assert ci1.values["min_lot_sqft"].value == 4000  # RM1's, not 33.150.202's "no minimum"
     assert ci1.values["parking_max_per_unit"].value == 1.35

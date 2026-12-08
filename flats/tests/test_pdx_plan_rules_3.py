@@ -212,7 +212,12 @@ def _variants(zone, field):
 def test_the_zone_file_carries_the_new_variants(portland) -> None:
     for name in ("CM2", "CM3", "RM2"):
         v = _variants(portland.zones[name], "min_far")[("pdx_wp_min_far",)]
-        assert float(v.value) == 1.5 and "33.595.txt#L171-L174" in v.prov.quote
+        # rel18 round 4 (2026-12-08): note-links re-pointed the quote to the cut section
+        # file; the same sentence (33.595/33.595.210.txt#L12-L13).
+        assert float(v.value) == 1.5 and v.prov.quote in (
+            "or/multnomah/portland/33.595.txt#L171-L174",
+            "or/multnomah/portland/33.595/33.595.210.txt#L12-L13",
+        )
     assert "pdx_wp_min_far" not in {c for w in _variants(portland.zones["RM1"], "min_far") for c in w}
     kn = _variants(portland.zones["CM2"], "min_far")[("pdx_kenton_min_far",)]
     assert float(kn.value) == 1.0 and kn.prov.drawn

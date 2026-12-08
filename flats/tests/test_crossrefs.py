@@ -856,6 +856,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # street classes EMC 16.116.010 spaces driveways by: a plan, numbered
         # by figure, not a codified chapter (estacada-tsp, 2026-11-29).
         "or/clackamas/estacada/tsp.functional-class.txt",
+        # The FAA NASR airport record for Estacada's Valley View field (OR88): a
+        # federal data listing, numbered by field, not a codified chapter; it is the
+        # evidence that the airport is private-use (reread-gaps, rel18 round 4, 2026-12-08).
+        "or/clackamas/estacada/faa.nasr.apt.or88.txt",
         # PBOT administrative rule TRN-10.40, the driveway rule PCC 17.28.110.G
         # names: a bureau's rule, numbered by its own letters, not a codified
         # chapter (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).

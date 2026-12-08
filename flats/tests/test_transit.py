@@ -329,10 +329,11 @@ def test_hillsboro_station_densities_follow_the_distance(rules: RuleSet) -> None
     far = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(2_000))
     assert near.values["min_density_du_per_acre"].value == 30
     assert far.values["min_density_du_per_acre"].value == 24
-    # The ceiling is the state's to remove for a quadplex (OAR
-    # 660-046-0220(2)(b)), near a station or not.
-    assert "max_density_du_per_acre" in near.exempted
-    assert "max_density_du_per_acre" in far.exempted
+    # The ceiling was the state's to remove for a quadplex (OAR 660-046-0220(2)(b)).
+    # rel18 round 4 (2026-12-08, lane state-gaps): SCC-SC allows no new detached house,
+    # so it is marked not residential (660-046-0010(2)(b)) and the state's removal stops.
+    assert "max_density_du_per_acre" not in near.exempted
+    assert "max_density_du_per_acre" not in far.exempted
 
     assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_land(300)).values["min_density_du_per_acre"].value == 15
     assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_land(2_000)).values["min_density_du_per_acre"].value == 9

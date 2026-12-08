@@ -65,12 +65,17 @@ def test_a_zone_without_the_field_keeps_its_street_side(corpus) -> None:  # noqa
 
 
 def test_the_townhouse_path_is_not_capped_at_13_an_acre(corpus) -> None:  # noqa: F811
-    """The plex path was already free of it (the state layer, OAR 660-046-0220(2)(b),
-    ``unless: [unit_lots]``); the townhouse path now is too, by the ruling."""
-    for conditions in (("multi_story",), ("multi_story", "unit_lots")):
-        got = corpus.resolve(CANBY, "R-1.5", conditions)
-        assert got.get("max_density_du_per_acre") is None
-        assert "max_density_du_per_acre" in got.exempted
+    """The townhouse path is free of it, by the ruling.
+
+    rel18 round 4 (2026-12-08, lane state-gaps): the plex path used to be freed by the
+    state layer (OAR 660-046-0220(2)(b)), but that is a Large Cities rule and Canby is
+    not one, so the plex path is capped at 13 again; the ruling's own exempt variant
+    (``when: [unit_lots]``) still frees the townhouse path."""
+    plex = corpus.resolve(CANBY, "R-1.5", ("multi_story",))
+    assert plex.get("max_density_du_per_acre") == 13
+    townhouse = corpus.resolve(CANBY, "R-1.5", ("multi_story", "unit_lots"))
+    assert townhouse.get("max_density_du_per_acre") is None
+    assert "max_density_du_per_acre" in townhouse.exempted
 
 
 # --- the second screen ---------------------------------------------------------

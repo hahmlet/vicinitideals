@@ -384,8 +384,15 @@ def test_the_bridge_moves_the_pod_off_the_side_line_where_the_lot_allows(corpus)
     from flats.score.screen import CLOSER_LOOK_LOT_LINE_BUFFER
 
     assert s.signed.colour is Colour.green or (
-        s.signed.colour is Colour.yellow and set(s.signed.reasons) == {CLOSER_LOOK_LOT_LINE_BUFFER}
+        s.signed.colour is Colour.yellow
+        and set(s.signed.reasons) <= {CLOSER_LOOK_LOT_LINE_BUFFER, "FACT_UNOBSERVED"}
     ), s.signed.reasons
+    # rel18 round 4 (2026-12-08, lane state-gaps): Gresham SC is marked not residential
+    # (OAR 660-046-0010(2)(b)), so the state's density relief stops and the local density
+    # asks for net developable area, which nothing measures. That is the only unobserved
+    # fact; the wall openings still pass.
+    unobserved = {f.code for f in s.signed.flags if f.by == "FACT_UNOBSERVED"}
+    assert unobserved <= {"FACT-NET-DEVELOPABLE-AREA"}, unobserved
 
 
 def test_the_bridge_reads_red_where_no_placement_clears_3_ft(corpus) -> None:
