@@ -326,11 +326,17 @@ def test_a_public_local_street_the_map_leaves_out_is_local_service() -> None:
     assert answer == ds.CLEAR, why
 
 
-def test_a_private_road_the_map_leaves_out_stays_unread() -> None:
-    # RLIS 1700 private road, 1800 private drive: not read as a TSP street.
+def test_a_private_road_the_map_leaves_out_is_not_a_tsp_street() -> None:
+    # RLIS 1700 private road, 1800 private drive: not read as a TSP street
+    # (never the map's unlisted class). Since 2026-12-07 (lane
+    # drive-unread-big3, rulings.yaml 2026-12-07-private-road-frontage-no-
+    # public-cut) such a Portland frontage is clear as a private road: PCC
+    # 17.28.110 B permits only a driveway in the public right-of-way. It was
+    # unread before.
     for private in (1700, 1800):
         answer, why = _undrawn_front(100.0, private)
-        assert answer == ds.UNREAD and "not read" in why, why
+        assert answer == ds.CLEAR and "private road or drive" in why, why
+        assert "local_service" not in why, why
 
 
 def test_elsewhere_an_undrawn_street_still_needs_openstreetmap() -> None:

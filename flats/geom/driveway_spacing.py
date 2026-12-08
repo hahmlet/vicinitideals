@@ -52,6 +52,25 @@ wherever it may be industrial: any of its lines (by name) within
 ``reach_ft`` of an industrial district on the city's zoning map
 (:class:`IndustrialReach`; coordinator 2026-11-10, never a false GREEN).
 
+**Private roads.** Where an entry holds ``private_roads``, its code reaches
+only a driveway cut into the public right-of-way (Portland: TRN-10.40 is the
+permit rule of PCC 17.28.110 B). A frontage on a Metro private road or drive
+(RLIS 1700 / 1800 at every sample point, and no TSP line on it;
+:func:`chain_private`) is clear: the pod's driveway there is off private
+land. D.6's lowest class is chosen among the public frontages only, and the
+private frontage stays open beside them. A private road meeting a public
+street beside a lot is still a corner there (rulings.yaml
+``2026-12-07-private-road-frontage-no-public-cut``, coordinator call;
+``2026-12-05-private-drive-is-a-corner``). Elsewhere such a frontage stays
+unread, as any the map does not class.
+
+A private road or drive MEETING the frontage street is a corner
+(``2026-12-05-private-drive-is-a-corner``); where neither the row nor the
+taxlot fabric measures its width, it is taken as 20 ft wide
+(:data:`PRIVATE_CROSS_HALF_FT`; Steph 2026-12-07,
+``2026-12-07-private-drive-corner-20-ft``), in every entry, in place of the
+40 ft public-street default.
+
 **Rules the screen cannot weigh** (FOLLOWUPS 178). A class under an entry's
 ``unread`` holds every frontage on it unread: its code states a rule nothing
 measures there (Gresham's arterial queue length, PWS 6.03; Fairview's
@@ -255,6 +274,12 @@ CROSS_ROW_MIN_READ = 2
 #: centreline set off the middle. The cross street then keeps the width the
 #: row holds. Not a code figure.
 CROSS_ROW_MIN_HALF_FT = 20.0
+#: A private road or drive (RLIS 1700 / 1800) meeting the frontage street
+#: whose width nothing measures is taken as 20 ft wide (10 ft each side of
+#: its centreline), where the 40 ft public-street default stood. Steph
+#: 2026-12-07 (rulings.yaml 2026-12-07-private-drive-corner-20-ft): "assume
+#: 20 ft". A width the row names or the taxlot fabric reads wins.
+PRIVATE_CROSS_HALF_FT = 10.0
 
 #: A frontage line no street centreline runs beside (a cul-de-sac bulb's
 #: chords, the lot line a stub street ends on) is read as at a public
@@ -526,6 +551,22 @@ class StreetEnd:
 
 
 @dataclass(frozen=True)
+class PrivateRoads:
+    """Where the entry's code reaches only a driveway in the public
+    right-of-way (``private_roads``; Portland PCC 17.28.110 B): a frontage on
+    a private road or drive (Metro's RLIS 1700 / 1800, and no TSP line on
+    it) is reached by none of its spacing, since the pod's driveway there
+    needs no permit to cut into a public street (drive-unread-big3,
+    2026-12-07). ``words`` the quote prints, as :class:`StreetEnd`."""
+
+    cite: str
+    quote: str
+    words: str
+    quote_also: str = ""
+    words_also: str = ""
+
+
+@dataclass(frozen=True)
 class ZoneRelief:
     """Intersection rules a zone's own code puts in place of the entry's."""
 
@@ -590,6 +631,10 @@ class SpacingRules:
     street_end: StreetEnd | None = None
     #: Zones whose own code bars more street classes (Beaverton 60.55.35.3.E).
     zone_bar: ZoneBar | None = None
+    #: The code reaches only a driveway in the public right-of-way: a
+    #: frontage on a private road or drive is clear of it (Portland). None:
+    #: such a frontage is unread, as any the map does not class.
+    private_roads: PrivateRoads | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -649,6 +694,10 @@ class SpacingRules:
             out.append((self.street_end.quote, None, self.street_end.cite))
             if self.street_end.quote_also:
                 out.append((self.street_end.quote_also, None, self.street_end.cite))
+        if self.private_roads is not None:
+            out.append((self.private_roads.quote, None, self.private_roads.cite))
+            if self.private_roads.quote_also:
+                out.append((self.private_roads.quote_also, None, self.private_roads.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             for r in self.zone_relief.intersections:
@@ -835,6 +884,15 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
             raise ValueError(f"{layer}: street_end quote_also and words_also go together")
         if county is not None:
             raise ValueError(f"{layer}: street_end and county_roads both")
+    private = None
+    if raw.get("private_roads"):
+        pr = raw["private_roads"]
+        private = PrivateRoads(
+            str(pr["cite"]), str(pr["quote"]), str(pr["words"]),
+            str(pr.get("quote_also") or ""), str(pr.get("words_also") or ""),
+        )
+        if bool(private.quote_also) != bool(private.words_also):
+            raise ValueError(f"{layer}: private_roads quote_also and words_also go together")
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -856,6 +914,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         county_roads=county,
         street_end=end,
         zone_bar=bar,
+        private_roads=private,
     )
 
 
@@ -1210,6 +1269,36 @@ def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRule
     if not ranks:
         return None
     return rules.class_of_rank(max(ranks), spec)
+
+
+def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
+    """Whether one frontage chain is on a private road or drive: at every
+    sample point of every line of it at least :data:`MIN_READ_EDGE_FT` long
+    (a rounded corner's chord aside, as :func:`chain_class` reads), the
+    street the line abuts is a Metro private road or driveway (RLIS 1700 /
+    1800, :data:`flats.geom.dedication.PRIVATE_TYPES`) on which the TSP map
+    draws no line. Any point beside a public street, beside none, or beside
+    a line the map draws, and the chain is not read as private."""
+    if cmap is None or cmap.by_name or not cmap.types:
+        return False
+    from flats.geom.dedication import PRIVATE_TYPES
+    from flats.geom.street_class import _beside, _samples
+
+    corner = corner_pieces(chain)
+    read = False
+    for k, e in enumerate(chain):
+        if e.length_ft < MIN_READ_EDGE_FT or k in corner:
+            continue
+        got = _samples((e.x1, e.y1, e.x2, e.y2))
+        if got is None:
+            return False
+        points, own = got
+        for p in points:
+            s, lines = _beside(p, own, cmap)
+            if s is None or lines or cmap.types[s] not in PRIVATE_TYPES:
+                return False
+        read = True
+    return read
 
 
 def cross_class(
@@ -1574,6 +1663,14 @@ def read_lot(
             ):
                 classes[i] = None
                 maybe_industrial.add(i)
+    # A frontage on a private road or drive, where the code reaches only a
+    # driveway cut into a public street (Portland PCC 17.28.110 B).
+    private: set[int] = set()
+    if rules.private_roads is not None and None in classes:
+        private = {
+            i for i, (chain, cls) in enumerate(zip(chains, classes))
+            if cls is None and i not in maybe_industrial and chain_private(chain, cmap)
+        }
     at_end: dict[int, EndReading] = {}
     if (
         ends is not None and fabric is not None and network is not None and cmap is not None
@@ -1581,7 +1678,7 @@ def read_lot(
     ):
         lot = _lot_ring(edges_json)
         for i, (chain, cls) in enumerate(zip(chains, classes)):
-            if cls is not None or i in maybe_industrial:
+            if cls is not None or i in maybe_industrial or i in private:
                 continue
             got_end = end_reading(chain, lot, network, ends, fabric, cmap, rules, industrial)
             if got_end is not None:
@@ -1599,25 +1696,36 @@ def read_lot(
     why: list[str] = []
     county_rules = rules_for(rules.county_roads.rules_of) if rules.county_roads is not None else None
     for i, (chain, cls) in enumerate(zip(chains, classes)):
-        if cls is None:
+        if i in private:
+            got, said = CLEAR, "private road or drive: no driveway cut into a public street"
+        elif cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
         elif i in at_end:
             got, said = end_answer(chain, at_end[i], network, ends, cmap, rules, half_widths, industrial)  # type: ignore[arg-type]
         else:
             got, said = _chain_reading(
-                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric
+                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends
             )
         if rules.county_roads is not None:
             got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
         answers.append(got)
         why.append(said)
     text = "; ".join(why)
-    if rules.lowest_only is not None and len(chains) >= 2:
-        allowed = lowest_frontages(classes, rules.lowest_only)
-        if allowed is None:
+    public = [i for i in range(len(chains)) if i not in private]
+    if rules.lowest_only is not None and len(public) >= 2:
+        # The lowest-classified street is chosen among the public frontages
+        # (a private road has no TSP class); a private road's frontage needs
+        # no driveway permit and stays open beside them.
+        allowed = lowest_frontages([classes[i] for i in public], rules.lowest_only)
+        if allowed is None and not private:
             return UNREAD, text + "; lowest-classified frontage not read"
-        answers = [answers[i] for i in allowed]
-        text += f"; driveway only on the lowest-classified frontage ({rules.lowest_only.cite})"
+        keep = sorted(private) if allowed is None else sorted({public[k] for k in allowed} | private)
+        answers = [answers[i] for i in keep]
+        text += (
+            "; lowest-classified public frontage not read"
+            if allowed is None
+            else f"; driveway only on the lowest-classified frontage ({rules.lowest_only.cite})"
+        )
     if CLEAR in answers and rules.corner_hold is not None and len(bearings) >= 2:
         # Two street directions: a corner (or a bend that may be one). The
         # code's controlled-intersection rule is not measured; held by ruling.
@@ -1627,6 +1735,22 @@ def read_lot(
     if all(a == BLOCKED for a in answers):
         return BLOCKED, text
     return UNREAD, text
+
+
+def private_cross(others: Sequence[int], ends: StreetEnds | None) -> bool:
+    """Whether every line meeting the frontage street at a junction is a
+    private road or drive (RLIS 1700 / 1800,
+    :data:`flats.geom.dedication.PRIVATE_TYPES`), by ``ends``' types. No
+    types, an unknown type or any other street: False."""
+    from flats.geom.dedication import PRIVATE_TYPES
+
+    if ends is None or not ends.types or not others:
+        return False
+    for k in others:
+        t = ends.types[k] if 0 <= k < len(ends.types) else None
+        if t is None or int(t) not in PRIVATE_TYPES:
+            return False
+    return True
 
 
 def _chain_reading(
@@ -1640,13 +1764,16 @@ def _chain_reading(
     signals: SignalPoints | None,
     widths: Any | None,
     fabric: Fabric | None = None,
+    ends: StreetEnds | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one frontage chain whose street reads ``cls``.
 
     Each cross street's half right-of-way is the row's measured one where it
     holds the street's name, else the taxlot fabric's reading
-    (:func:`fabric_half_width`), else the 40 ft default; then no more than
-    the lot's own corner allows (:func:`lot_half_width`)."""
+    (:func:`fabric_half_width`), else :data:`PRIVATE_CROSS_HALF_FT` where
+    every line meeting there is a private road or drive (``ends``' RLIS
+    types; Steph 2026-12-07), else the 40 ft default; then no more than the
+    lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
     if cls in rules.unread:
@@ -1684,6 +1811,8 @@ def _chain_reading(
             measured = fabric_half_width(network, j.others, j.point, fabric)
             if measured is not None:
                 half = measured
+            elif private_cross(j.others, ends):
+                half = min(half, PRIVATE_CROSS_HALF_FT)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
@@ -1847,6 +1976,8 @@ class StreetEnds:
     junctions: tuple[tuple[float, float], ...]
     junction_lines: tuple[tuple[int, ...], ...]
     junction_tree: Any
+    #: Each network line's RLIS TYPE (None where unknown), as built.
+    types: tuple[float | int | None, ...] = ()
 
     @classmethod
     def build(
@@ -1911,6 +2042,7 @@ class StreetEnds:
             tuple(ends), tuple(end_line), end_tree,
             {k: tuple(v) for k, v in touching.items()},
             tuple(junctions), tuple(junction_lines), junction_tree,
+            tuple(None if t is None or t != t else t for t in types),
         )
 
 
