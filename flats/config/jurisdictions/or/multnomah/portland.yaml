@@ -10816,6 +10816,22 @@ zones:
           drawn: true
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
+        # PCC 33.536.240.C (Hollywood plan district, which controls over the
+        # base zone, 33.500.040): a minimum FAR of 1 to 1 in Subdistrict A,
+        # parking floor area not counted. Read since Steph 2026-12-07 made
+        # 210.B's single-dwelling prohibition not bind the pod (rulings.yaml
+        # 2026-12-07-hollywood-subdistrict-a-fourplex-green-flag), which had
+        # held these lots. Drawn area hollywood_min_far; the more-pods ruling
+        # decides YELLOW or RED (2026-11-04-min-floor-area-more-pods); a lot
+        # the outline cuts is unanswered and YELLOW.
+        - value: 1.0
+          when: [pdx_hollywood_min_far]
+          cite: PCC 33.536.240.C, Hollywood minimum floor area ratio in Subdistrict A
+          url: https://www.portland.gov/sites/default/files/code/536-hollywood-pd_0.pdf
+          retrieved: '2026-12-07'
+          quote: "or/multnomah/portland/33.536/33.536.240.txt#L5-L7"
+          read_by: flats-encoder rulings-1207 (Opus)
+          read_on: '2026-12-07'
   CM3:
     entrance_faces_street:
       value: required
@@ -11257,6 +11273,22 @@ zones:
           quote: "or/multnomah/portland/33.595.txt#L171-L174"
           read_by: flats-encoder pdx-plan-measures-3 (Opus)
           read_on: '2026-12-05'
+        # PCC 33.536.240.C (Hollywood plan district, which controls over the
+        # base zone, 33.500.040): a minimum FAR of 1 to 1 in Subdistrict A,
+        # parking floor area not counted. Read since Steph 2026-12-07 made
+        # 210.B's single-dwelling prohibition not bind the pod (rulings.yaml
+        # 2026-12-07-hollywood-subdistrict-a-fourplex-green-flag), which had
+        # held these lots. Drawn area hollywood_min_far; the more-pods ruling
+        # decides YELLOW or RED (2026-11-04-min-floor-area-more-pods); a lot
+        # the outline cuts is unanswered and YELLOW.
+        - value: 1.0
+          when: [pdx_hollywood_min_far]
+          cite: PCC 33.536.240.C, Hollywood minimum floor area ratio in Subdistrict A
+          url: https://www.portland.gov/sites/default/files/code/536-hollywood-pd_0.pdf
+          retrieved: '2026-12-07'
+          quote: "or/multnomah/portland/33.536/33.536.240.txt#L5-L7"
+          read_by: flats-encoder rulings-1207 (Opus)
+          read_on: '2026-12-07'
   CE:
     entrance_faces_street:
       value: required
@@ -12895,6 +12927,25 @@ drawn_areas:
       1.5 (YELLOW where more pods could meet it, RED where clearly not:
       rulings.yaml 2026-11-04-min-floor-area-more-pods); a lot the outline
       cuts is unanswered and YELLOW.
+  hollywood_min_far:
+    condition: pdx_hollywood_min_far
+    zones: [CM2, CM3]
+    file: or/multnomah/portland/hollywood-min-far.geojson
+    source: >-
+      Hollywood Subdistrict A of plan-subdistricts.geojson (Portland Maps
+      BPS_Zoning_Code_Layers, fetched 2026-10-22), copied unchanged. Drawn
+      provenance in the file's source block.
+    quote: "or/multnomah/portland/33.536/33.536.240.txt#L5-L7"
+    cite: PCC 33.536.240.C
+    note: >-
+      rulings-1207 (2026-12-07). 240.C reaches new development in
+      Subdistrict A; only CM2 and CM3 are listed, the zones whose Subdistrict
+      A lots flats.geom.pdx_plan_rules.answers releases since Steph's
+      2026-12-07 ruling (2026-12-07-hollywood-subdistrict-a-fourplex-green-flag);
+      the OS, RM4 and CM1 slivers keep plan_district_unmeasured. A lot nine
+      tenths inside takes min_far 1.0 (YELLOW where more pods could meet it,
+      RED where clearly not: 2026-11-04-min-floor-area-more-pods); a lot the
+      outline cuts is unanswered and YELLOW.
   west_portland_subdistrict_c:
     condition: pdx_wp_subdistrict_c
     # rel17 second pack 2026-12-05: CI1 added. A home in CI1 takes RM1's

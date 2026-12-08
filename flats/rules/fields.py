@@ -220,6 +220,7 @@ _LABELS: dict[str, str] = {
     "setback_alley_side_ft": "alley-side setback",
     "setback_street_off_corridor_ft": "street setback off a mapped corridor",
     "setback_street_across_nonresidential_ft": "street setback facing no residential zone",
+    "setback_street_side_no_drive_ft": "corner side yard (street side) setback where the drive uses another street",
     "setback_scenic_corridor_ft": "scenic corridor setback",
     "row_to_centerline_local_ft": "right-of-way to centerline, local street",
     "row_to_centerline_neighborhood_route_ft": "right-of-way to centerline, neighborhood route",
@@ -379,6 +380,21 @@ _F: tuple[FieldDef, ...] = (
         "line. The envelope applies it to a street edge flagged both "
         "off_corridor and across_clear and to no other; absent, every street "
         "line keeps the across-the-street number.",
+        False,
+    ),
+    FieldDef(
+        "setback_street_side_no_drive_ft",
+        "length_ft",
+        "Minimum street-side yard on a corner lot where the driveway uses "
+        "another street (Canby 16.18.030.D.1: \"twenty feet on side with "
+        "driveway; fifteen feet for all other street sides\"). Held apart "
+        "from setback_street_side_ft, which keeps the driveway side's larger "
+        "number because which street the drive uses is a fact of the drawn "
+        "plan, not the lot. The screen tries a lot that is not GREEN once "
+        "more with this number on the street side and keeps that answer only "
+        "where the drawn drive reaches its parking from another street "
+        "(flats.ingest.quadfit.street_side_drive_checked; Steph 2026-12-07); "
+        "absent, the street side keeps setback_street_side_ft.",
         False,
     ),
     FieldDef(
@@ -2950,6 +2966,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # CX, 33.130.215.B.1.b), and a zone silent about it keeps the
         # across-the-street number on every street line.
         "setback_street_across_nonresidential_ft",
+        # The street side yard where the drive uses another street: one code
+        # states it (Canby 16.16-16.20 D.1), and a zone silent about it keeps
+        # its one street-side number whichever street the drive uses.
+        "setback_street_side_no_drive_ft",
         # The setback on a street line that abuts a mapped scenic corridor:
         # one code in the corpus states it (Portland 33.480.040.B.2.a), and a
         # code silent about it has no scenic corridor setback.

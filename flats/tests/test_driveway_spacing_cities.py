@@ -492,7 +492,9 @@ def test_gresham_load_maps_ranks_the_omitted_street_on_the_spacing_reading_only(
 def _omitted(layer: str, key: str, osm: str, metro_type: int, *, unlisted: int | None = 0,
              drawn: list[tuple[str | None, int | None]] = ()):
     """A lot 400 ft from any corner on a street the city's layer does not
-    draw (``drawn`` empty), or draws with the given class values."""
+    draw (``drawn`` empty), or draws with the given class values (each line
+    untyped where its value is one the map's spec draws with no type)."""
+    from flats.geom.street_class import class_untyped
     from shapely.geometry import LineString
 
     from flats.geom.durham_apron import StreetNetwork
@@ -510,6 +512,7 @@ def _omitted(layer: str, key: str, osm: str, metro_type: int, *, unlisted: int |
         [layer], lines, ["" for _ in drawn], ["SE NEW ST" for _ in drawn], [front], ["SE NEW ST"],
         [metro_type], [rank for _, rank in drawn],
         unlisted=unlisted, osm=[front], osm_classes=[osm], key=key,
+        untyped=[class_untyped(value, ds.spec_of(key)) for value, _ in drawn],
     )
     network = StreetNetwork.build([front], ["SE NEW ST"])
     return json.dumps(edges), [0.0], network, cmap
@@ -548,14 +551,72 @@ def test_an_omitted_street_stays_unread_where_metro_and_osm_disagree(layer, key,
     assert answer == ds.UNREAD and "street class not read" in why
 
 
+#: The value each map draws a street with and no type (Steph 2026-12-07,
+#: rulings.yaml 2026-12-07-untyped-street-both-agree).
+UNTYPED = {
+    "street_class_oregon_city": ["Unclassified - In Area, but not a valid street"],
+    "street_class_west_linn": ["10"],
+    "street_class_milwaukie": [None, "", "Proposed Local", "Proposed Neighborhood Routes"],
+}
+
+
 @pytest.mark.parametrize("layer,key", OMITTING)
-def test_a_line_the_map_draws_without_a_class_stays_unread(layer, key) -> None:
+def test_a_line_the_map_draws_without_a_type_reads_quiet_where_metro_and_osm_agree(layer, key) -> None:
     """West Linn's CITYCLASS 10 (no legend entry), Oregon City's
     "Unclassified - In Area, but not a valid street", Milwaukie's blank or
-    Proposed Local: the map draws the street and ranks nothing; the quiet
-    reading is for a street with no line at all."""
+    Proposed values: the map draws the street with no type, and it is read as
+    a street the map leaves out (Steph 2026-12-07, "trust if both agree")."""
     r = _rules(layer)
-    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, drawn=[(None, None)])
+    for value in UNTYPED[key]:
+        edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, drawn=[(value, None)])
+        answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+        assert answer == ds.CLEAR, (value, why)
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+@pytest.mark.parametrize("osm,metro", [("tertiary", 1500), ("residential", 1400), ("", 1500)])
+def test_an_untyped_line_stays_unread_where_metro_and_osm_disagree_or_one_is_silent(layer, key, osm, metro) -> None:
+    r = _rules(layer)
+    for value in UNTYPED[key]:
+        edges, bearings, network, cmap = _omitted(layer, key, osm, metro, drawn=[(value, None)])
+        answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+        assert answer == ds.UNREAD and "street class not read" in why, (value, why)
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+def test_an_untyped_line_stays_unread_where_the_reading_ranks_no_omitted_street(layer, key) -> None:
+    """The corner and dedication readings of the same map rank nothing the
+    map omits (no ``unlisted``): an untyped line stays unread there."""
+    r = _rules(layer)
+    value = UNTYPED[key][-1]
+    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, unlisted=None, drawn=[(value, None)])
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer == ds.UNREAD and "street class not read" in why
+
+
+@pytest.mark.parametrize("layer,key", OMITTING)
+def test_an_untyped_line_beside_a_typed_one_keeps_the_map_as_drawn(layer, key) -> None:
+    """A typed line on the same street beside the untyped one: the lines
+    disagree, so the street stays unread as before (never read quiet over a
+    busier class the map draws)."""
+    r = _rules(layer)
+    busy = max(ds.spec_of(key).rank.values())
+    edges, bearings, network, cmap = _omitted(
+        layer, key, "residential", 1500, drawn=[(UNTYPED[key][-1], None), ("busy", busy)]
+    )
+    answer, why = ds.read_lot(edges, bearings, network, cmap, r)
+    assert answer != ds.CLEAR, why
+
+
+@pytest.mark.parametrize(
+    "layer,key,value",
+    [(WEST_LINN, "street_class_west_linn", "11"), (WEST_LINN, "street_class_west_linn", "20"),
+     (OREGON_CITY, "street_class_oregon_city", "County"),
+     (OREGON_CITY, "street_class_oregon_city", "Unclassified - Out of Area")],
+)
+def test_the_other_unnamed_values_stay_unread(layer, key, value) -> None:
+    r = _rules(layer)
+    edges, bearings, network, cmap = _omitted(layer, key, "residential", 1500, drawn=[(value, None)])
     answer, why = ds.read_lot(edges, bearings, network, cmap, r)
     assert answer == ds.UNREAD and "street class not read" in why
 

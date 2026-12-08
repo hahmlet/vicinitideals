@@ -2036,6 +2036,10 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 # The paper fit has no lines to read across; it keeps 5 on the
                 # front, the conservative direction.
                 "setback_street_across_nonresidential_ft (street lines facing no residential zone; the paper fit has no edges)",
+                # Canby's smaller street side yard where the drive uses the
+                # other street: read off the drawn plan's drive, which the
+                # paper fit has none of; it keeps the larger, conservative.
+                "setback_street_side_no_drive_ft (the drawn drive's street; the paper fit has no plan)",
                 # Clackamas ZDO 1005.02(L): separations owed by the way each
                 # lot line faces -- north, east and west -- and the street
                 # credit toward the north one. The paper fit has no lines to

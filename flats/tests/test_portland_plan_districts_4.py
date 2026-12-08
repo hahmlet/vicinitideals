@@ -143,6 +143,9 @@ def test_the_figures_are_drawn_read_and_unquoted(portland, zone: str) -> None:
         nw |= {("pdx_wp_min_far",)}
     if zone == "CM2":
         nw |= {("pdx_kenton_min_far",)}
+    # Hollywood Subdistrict A's 1:1 (CM2, CM3), rulings-1207 2026-12-07.
+    if zone in ("CM2", "CM3"):
+        nw |= {("pdx_hollywood_min_far",)}
     assert set(by_fact) == {(f,) for f in MIN_FAR} | nw
     for fact in MIN_FAR:
         var = by_fact[(fact,)]

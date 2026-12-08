@@ -317,7 +317,6 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
-    CLOSER_LOOK_DRIVE_NO_STREET,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
@@ -334,6 +333,7 @@ from flats.score.screen import (
     CLOSER_LOOK_ROW_WIDTH_RANGE,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
+    DRIVE_NO_STREET_CHECK,
     DRIVEWAY_LOT_LINE,
     PDX_PLAN_VEHICLE_AREA,
     EDGE_SAG_READ,
@@ -2218,6 +2218,12 @@ def setbacks_for(
     side_larger = None if larger is None or larger <= side else larger
     alley_side = number("setback_alley_side_ft")
     street_side = number("setback_street_side_ft")
+    # The smaller street side yard where the drive uses another street (Canby
+    # 16.18.030.D.1), only on :func:`street_side_drive_checked`'s second
+    # screen, which keeps its answer only where the drawn drive does.
+    no_drive = number("setback_street_side_no_drive_ft") if _STREET_SIDE_NO_DRIVE.get() else None
+    if no_drive is not None and street_side is not None and no_drive < street_side:
+        street_side = no_drive
     # The street line off a mapped corridor (Portland Map 130-1): the zone's
     # one number for a street lot line off the stretch. Passed only where the
     # zone states no street-side setback -- then it stands in for the front
@@ -6727,6 +6733,61 @@ def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
 
 PLAN_PARKING = "MEASURE-PDX-PLAN-PARKING"
 PLAN_RULE = "MEASURE-PDX-PLAN-RULE"
+#: Northwest 33.562.240.E: the pod's building counted as meeting D only until
+#: the residential exemption ends on 2029-01-01 (Steph 2026-12-07). Severity 2
+#: in the registry: below the yellow line, so a GREEN stays GREEN beside it.
+NW_ACTIVE_USE_2029 = "PDX-NW-ACTIVE-USE-2029"
+NW_ACTIVE_USE_2029_REASON = "PDX_NW_ACTIVE_USE_2029"
+#: Hollywood Subdistrict A's single-dwelling prohibition read as not binding
+#: the pod, a fourplex under the middle-housing rules (Steph 2026-12-07).
+#: Severity 2: below the yellow line.
+HOLLYWOOD_FOURPLEX = "PDX-HOLLYWOOD-FOURPLEX"
+HOLLYWOOD_FOURPLEX_REASON = "PDX_HOLLYWOOD_FOURPLEX"
+
+
+def _with_flag(s: Screened, flag: flag_plan.Flag) -> Screened:
+    """``s`` with ``flag`` beside both readings' colours (once): the triage
+    and the reasons are not touched, so only a flag below the yellow line
+    belongs here."""
+
+    def add(x: Screening) -> Screening:
+        if any(f.code == flag.code for f in x.flags):
+            return x
+        return dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
+
+
+def hollywood_fourplex_flagged(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` with PDX-HOLLYWOOD-FOURPLEX on a lot more than a tenth in
+    Hollywood Subdistrict A (:func:`flats.geom.pdx_plan_rules.in_hollywood_a`),
+    where 33.536.210.B prohibits "Single-Dwelling residential development",
+    a phrase 33.910 never defines. Steph 2026-12-07 (rulings.yaml
+    ``2026-12-07-hollywood-subdistrict-a-fourplex-green-flag``): the pod is
+    read as a fourplex under the middle-housing rules, so the prohibition
+    does not bind it, and the lot carries this flag below the yellow line.
+    The colour is not touched; whether the lot was released from the
+    plan-district hold is :func:`flats.geom.pdx_plan_rules.answers`'."""
+    if lot.plan_parking != pdx_plan_rules.HOLLYWOOD or lot.lot_geom is None:
+        return s
+    if not pdx_plan_rules.in_hollywood_a(lot.lot_geom):
+        return s
+    return _with_flag(
+        s,
+        flag_plan.Flag(
+            HOLLYWOOD_FOURPLEX,
+            flag_plan.LOT,
+            HOLLYWOOD_FOURPLEX_REASON,
+            source=(
+                "Hollywood 33.536.210.B prohibits single-dwelling residential development in "
+                "Subdistrict A (or/multnomah/portland/33.536/33.536.210.txt#L5-L6), a phrase 33.910 "
+                "never defines; a fourplex on a site divided through a middle housing land division "
+                "remains a fourplex (33.910/33.910.030.txt#L807-L809), and an attached house excludes "
+                "units on lots so created (#L781): the pod is treated as a fourplex -- confirm with the "
+                f"city (Steph, rulings.yaml {pdx_plan_rules.HOLLYWOOD_FOURPLEX_RULING})"
+            ),
+        ),
+    )
 
 
 def _r_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...] | None:
@@ -6842,7 +6903,32 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 edges=s.lot.edges,
                 drawing=plan,
                 r_lines=_r_lines(lot),
+                on=_WORKER.get("law_on"),
             )
+            if (
+                district == pdx_plan_rules.NORTHWEST
+                and pdx_plan_rules.nw_parking_fronts(lot.lot_geom, tuple(lines))
+                and pdx_plan_rules.nw_excused(_WORKER.get("law_on"))
+                and not pdx_plan_rules.nw_parking_misses(
+                    building, parts, pdx_plan_rules.nw_parking_fronts(lot.lot_geom, tuple(lines))
+                )
+            ):
+                s = _with_flag(
+                    s,
+                    flag_plan.Flag(
+                        NW_ACTIVE_USE_2029,
+                        flag_plan.LOT,
+                        NW_ACTIVE_USE_2029_REASON,
+                        source=(
+                            "Northwest 33.562.240.E.1: surface parking must be separated from the main "
+                            "street or streetcar frontage by buildings meeting the ground floor active use "
+                            "standard (12 ft floor to structure), and the pod's building counts only because "
+                            "development with a residential use is exempt from it until January 1, 2029 "
+                            "(or/multnomah/portland/33.562.txt#L301-L304,L314-L316; Steph, rulings.yaml "
+                            f"{pdx_plan_rules.NW_EXCUSED_RULING}); the parking is drawn behind the building"
+                        ),
+                    ),
+                )
     if barred:
         if district in pdx_plan_parking.NAMES:
             name_of, quote_of = pdx_plan_parking.NAMES[district], pdx_plan_parking.QUOTES[district]
@@ -7036,11 +7122,14 @@ def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
 
 
 DRIVE_NO_STREET = "ACCESS-DRIVE-NO-STREET"
+#: Steph 2026-12-07 (FOLLOWUPS 245 q27): parking no drive reaches, with the
+#: building placed as the fit placed it, is RED, not a closer look.
+DRIVE_NO_STREET_RULING = "2026-12-07-no-drive-as-placed-red"
 
 
 def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
-    """``s`` held out of GREEN where no drive reaches the drawn parking from
-    a street (drive-to-side-line, 2026-12-06).
+    """``s`` failed where no drive reaches the drawn parking from a street
+    (drive-to-side-line, 2026-12-06; RED since Steph 2026-12-07).
 
     The drive is drawn as :func:`_front_drives` draws it: the lane run on
     straight where its whole width meets a street line (a street, an alley
@@ -7049,41 +7138,50 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     asks (:func:`flats.fit.front_drive.reaches_street`). Where neither
     reaches one -- a flag lot's pole narrower than the drive, a lane boxed
     in a corner by a skewed side line -- the parking as drawn has no way in,
-    and a GREEN (on either reading) is YELLOW with ACCESS-DRIVE-NO-STREET,
-    never RED: another placement, a shared drive or a narrower lane may
-    still answer it. Only a GREEN with a fitting drawing and street lines
-    known is asked (a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's); a
-    YELLOW or RED is left as it is. Never moves a lot toward GREEN."""
-    from flats.fit.front_drive import reaches_street
+    and the lot fails :data:`flats.score.screen.DRIVE_NO_STREET_CHECK`: RED on
+    both readings (Steph 2026-12-07, rulings.yaml
+    ``2026-12-07-no-drive-as-placed-red``; it was the YELLOW hold
+    ACCESS-DRIVE-NO-STREET from 2026-12-06). Asked, as the hold was, only of
+    a GREEN (on either reading) with a fitting drawing and street lines
+    known: a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's, and
+    ``reaches_street`` answers None (nothing asked) where no street line is
+    known. A YELLOW or RED on both readings is left as it is. Never moves a
+    lot toward GREEN."""
+    from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street
 
     if Triage.green not in (s.screening.triage, s.signed.triage):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
         return s
-    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+    lines = _drive_lines(s, lot)
+    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
     if got is not False:
         return s
-    flag = flag_plan.Flag(
-        DRIVE_NO_STREET,
-        flag_plan.LOT,
-        CLOSER_LOOK_DRIVE_NO_STREET,
+    building = _poly(plan.get("building"))
+    drawn = _width(_poly(plan.get("lane")), building) if building is not None else None
+    wide = round(drawn or lines["width_ft"] or DRIVE_FT, 1)
+    bind = flag_plan.Bind(
+        DRIVE_NO_STREET_CHECK,
+        0.0,
+        wide,
+        -wide,
         source=(
-            "no drive as wide as the plan's lane runs from the drawn parking to a street, "
-            "alley or private road line over the lot, clear of the building"
+            f"no drive {wide:g} ft wide (the plan's lane, else the drive the code asks) runs from the "
+            "drawn parking to a street, alley or private road line over the lot, clear of the building "
+            "and the neighbours' lines, with the building placed as the fit placed it: the parking has no "
+            f"way in (Steph, rulings.yaml {DRIVE_NO_STREET_RULING})"
         ),
     )
 
-    def ask(x: Screening) -> Screening:
-        if x.triage is not Triage.green:
+    def red(x: Screening) -> Screening:
+        if x.triage is Triage.red and any(b.check == DRIVE_NO_STREET_CHECK for b in x.binds):
             return x
-        reasons = (
-            x.reasons if CLOSER_LOOK_DRIVE_NO_STREET in x.reasons else (*x.reasons, CLOSER_LOOK_DRIVE_NO_STREET)
-        )
-        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
-        return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
+        reasons = x.reasons if DRIVE_NO_STREET_CHECK in x.reasons else (*x.reasons, DRIVE_NO_STREET_CHECK)
+        binds = x.binds if any(b.check == DRIVE_NO_STREET_CHECK for b in x.binds) else (*x.binds, bind)
+        return dataclasses.replace(x, triage=Triage.red, binds=binds, reasons=reasons)
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
@@ -8529,17 +8627,14 @@ def screen_lot(
     And where the lot's code prints a street's right-of-way as a range, a
     plan RED at the widest is all of that once more at the narrowest
     (:func:`road_range_checked`)."""
-    got = _screen_lot_whole(
-        lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-        roads=roads, terrain=terrain,
-    )
-    return road_range_checked(
-        lot, designs, got,
-        again=lambda some: _screen_lot_whole(
+    def whole(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_whole(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
-        ),
-    )
+        )
+
+    got = road_range_checked(lot, designs, whole(designs), again=whole)
+    return street_side_drive_checked(lot, designs, got, again=whole)
 
 
 def _screen_lot_whole(
@@ -8725,6 +8820,111 @@ def range_held(s: Screened, wide: Screened, strips: tuple[float, float]) -> Scre
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+#: Whether :func:`setbacks_for` takes ``setback_street_side_no_drive_ft`` on
+#: the street side: on only for :func:`street_side_drive_checked`'s second screen.
+_STREET_SIDE_NO_DRIVE: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "street_side_no_drive", default=False
+)
+STREET_SIDE_NO_DRIVE_RULING = "2026-12-07-canby-street-side-15-drive-elsewhere"
+
+
+@contextlib.contextmanager
+def street_side_no_drive() -> Iterator[None]:
+    """Screen with the street side yard of a drive on another street."""
+    token = _STREET_SIDE_NO_DRIVE.set(True)
+    try:
+        yield
+    finally:
+        _STREET_SIDE_NO_DRIVE.reset(token)
+
+
+def _no_drive_yard_smaller(s: Screened) -> bool:
+    """Whether ``s``'s zone states a smaller street side yard where the drive
+    uses another street (``setback_street_side_no_drive_ft``)."""
+    rules = getattr(s, "rules", None)
+    if rules is None:
+        return False
+    small, large = rules.get("setback_street_side_no_drive_ft"), rules.get("setback_street_side_ft")
+    numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (small, large))
+    return numbers and float(small) < float(large)
+
+
+def _triage_rank(t: Triage) -> int:
+    return {Triage.red: 0, Triage.yellow: 1, Triage.green: 2}.get(t, 0)
+
+
+def _better_on_both(a: Screened, b: Screened) -> bool:
+    """``a`` no worse than ``b`` on either reading and better on one."""
+    pairs = ((a.screening, b.screening), (a.signed, b.signed))
+    ranks = [(_triage_rank(x.triage), _triage_rank(y.triage)) for x, y in pairs]
+    return all(p >= q for p, q in ranks) and any(p > q for p, q in ranks)
+
+
+def drive_off_street_side(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s``'s drawn drive reaches its parking from a street line that
+    is not one of the lot's street side lines -- the front, an alley or a
+    private road (:func:`flats.fit.front_drive.reaches_street`, read with
+    those lines alone). False where nothing is drawn, no such line is known,
+    or the drive reaches only from the street side."""
+    from flats.fit.front_drive import reaches_street
+
+    plan = s.drawing
+    if not plan or not plan.get("fits") or s.fit is None or lot.lot_geom is None:
+        return False
+    edges = getattr(s, "street_edges", None) or lot.edges
+    if edges is None:
+        return False
+    others = tuple(
+        (e.x1, e.y1, e.x2, e.y2) for e in edges.edges if e.alley or e.cls is EdgeClass.front
+    ) + tuple(lot.access)
+    if not others:
+        return False
+    lines = _drive_lines(s, lot)
+    got = reaches_street(
+        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lines=lines["lines"], streets=others,
+        width_ft=lines["width_ft"],
+    )
+    return got is True
+
+
+def street_side_drive_checked(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    got: list[Screened],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` with each plan that is not GREEN on both readings screened once
+    more, the whole way, with the street side yard the code states where the
+    drive uses another street (``setback_street_side_no_drive_ft``; Canby
+    16.16-16.20 D.1, "twenty feet on side with driveway; fifteen feet for all
+    other street sides"; Steph 2026-12-07, rulings.yaml
+    ``2026-12-07-canby-street-side-15-drive-elsewhere``).
+
+    The first screen holds the driveway side's larger yard on the street
+    side, since which street the drive uses is the drawn plan's. The second
+    answer is kept only where it is better on one reading and worse on
+    neither AND its drawn drive reaches the parking from a street line that
+    is not a street side line (:func:`drive_off_street_side`); otherwise the
+    first stands. A corner lot only (a street side line). Only ever toward
+    GREEN, and only on a plan whose drive is drawn off the other street."""
+    if lot.edges is None or not lot.edges.of_class(EdgeClass.street_side):
+        return got
+    todo = [
+        i for i, s in enumerate(got)
+        if _no_drive_yard_smaller(s) and not (s.screening.triage is s.signed.triage is Triage.green)
+    ]
+    if not todo:
+        return got
+    with street_side_no_drive():
+        alt = again([designs[i] for i in todo])
+    out = list(got)
+    for i, a in zip(todo, alt):
+        if _better_on_both(a, got[i]) and drive_off_street_side(a, lot):
+            out[i] = a
+    return out
 
 
 def road_range_checked(
@@ -9943,6 +10143,8 @@ def _screen_lot_once(
         won = springwater_checked(won, lot)
         # Gateway and East Corridor vehicle areas (33.526.340.C, 33.521.290.C).
         won = plan_parking_checked(won, lot)
+        # Hollywood Subdistrict A: the pod read as a fourplex (Steph 2026-12-07).
+        won = hollywood_fourplex_flagged(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).

@@ -173,3 +173,19 @@ cites:
     cite: "PCC 33.526.240.C"
     quote: "or/multnomah/portland/33.526.txt#L338-L339"
     text: "The requirements of this section apply to sites 5 acres or more in area."
+  design_corner:
+    cite: "PCC 33.420 Table 420-2 C1"
+    quote: "or/multnomah/portland/33.420.txt#L325"
+    text: "X C1 Corner Features on a Building"
+  design_corner_entrance:
+    cite: "PCC 33.420 Table 420-2 C1"
+    quote: "or/multnomah/portland/33.420.txt#L337-L341"
+    text: "At least one main entrance to a lobby or"
+  design_corner_plaza:
+    cite: "PCC 33.420 Table 420-2 C1"
+    quote: "or/multnomah/portland/33.420.txt#L356-L357"
+    text: "At least one main entrance to a lobby or commercial tenant space must face the plaza."
+  design_standards_unmet:
+    cite: "PCC 33.420.050"
+    quote: "or/multnomah/portland/33.420.txt#L232-L233"
+    text: "Proposals that do not meet the design standards stated in Subsection C — or where the applicant prefers more flexibility — must go through the design review process."

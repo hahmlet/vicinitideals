@@ -134,7 +134,8 @@ RED (:data:`DESIGN_REVIEW_CHECK`). Elsewhere the design standards are the
 clear and objective track (residential floor area has no size limit, Table
 420-1 note [1]) and the lot keeps its colour with
 :data:`DESIGN_STANDARDS_FLAG` below the yellow line (Steph 2026-10-14: an
-unchecked measurable design detail does not block green). The Central City
+unchecked measurable design detail does not block green), except standard
+C1, corner features (:func:`corner_feature`; Steph 2026-12-07, RED). The Central City
 plan district is read as Map 415-1's Central City pattern area: on the
 city's own maps that area is the plan district plus one 0.5-million-sf
 neighbour (CCSA), to within 4 sf -- a little wider, never narrower.
@@ -244,6 +245,7 @@ MAIN_STREET_SETBACK_REASON = "PDX_MAIN_STREET_SETBACK"
 MAIN_STREET_ACTIVE_USE_REASON = "PDX_MAIN_STREET_ACTIVE_USE"
 COMMUNITY_DESIGN_REASON = "PDX_COMMUNITY_DESIGN_STANDARDS"
 DESIGN_STANDARDS_REASON = "PDX_DESIGN_STANDARDS"
+DESIGN_CORNER_REASON = "PDX_DESIGN_CORNER"
 REASONS: tuple[str, ...] = (
     MIN_FAR_REASON,
     PROTECTED_RESOURCE_REASON,
@@ -255,6 +257,7 @@ REASONS: tuple[str, ...] = (
     MAIN_STREET_ACTIVE_USE_REASON,
     COMMUNITY_DESIGN_REASON,
     DESIGN_STANDARDS_REASON,
+    DESIGN_CORNER_REASON,
 )
 #: The binds' check names.
 MIN_FAR_CHECK = "pdx_min_far"
@@ -262,8 +265,14 @@ PROTECTED_RESOURCE_CHECK = "pdx_protected_resource"
 HISTORIC_REVIEW_CHECK = "pdx_historic_review"
 DESIGN_REVIEW_CHECK = "pdx_design_review"
 ACTIVE_USE_CHECK = "pdx_active_use"
+DESIGN_CORNER_CHECK = "pdx_design_corner"
 CHECKS: tuple[str, ...] = (
-    MIN_FAR_CHECK, PROTECTED_RESOURCE_CHECK, HISTORIC_REVIEW_CHECK, DESIGN_REVIEW_CHECK, ACTIVE_USE_CHECK
+    MIN_FAR_CHECK,
+    PROTECTED_RESOURCE_CHECK,
+    HISTORIC_REVIEW_CHECK,
+    DESIGN_REVIEW_CHECK,
+    ACTIVE_USE_CHECK,
+    DESIGN_CORNER_CHECK,
 )
 _BIND_REASON: Mapping[str, str] = {
     MIN_FAR_CHECK: MIN_FAR_REASON,
@@ -271,6 +280,7 @@ _BIND_REASON: Mapping[str, str] = {
     HISTORIC_REVIEW_CHECK: HISTORIC_REVIEW_REASON,
     DESIGN_REVIEW_CHECK: DESIGN_REVIEW_REASON,
     ACTIVE_USE_CHECK: MAIN_STREET_ACTIVE_USE_REASON,
+    DESIGN_CORNER_CHECK: DESIGN_CORNER_REASON,
 }
 #: The flag types (``flats/config/flags.yaml``), each with its reason.
 MAIN_STREET_TRANSIT_FLAG = "PDX-MAIN-STREET-TRANSIT"
@@ -279,6 +289,7 @@ MAIN_STREET_SETBACK_FLAG = "PDX-MAIN-STREET-SETBACK"
 MAIN_STREET_ACTIVE_USE_FLAG = "PDX-MAIN-STREET-ACTIVE-USE"
 COMMUNITY_DESIGN_FLAG = "PDX-COMMUNITY-DESIGN-STANDARDS"
 DESIGN_STANDARDS_FLAG = "PDX-DESIGN-STANDARDS"
+DESIGN_CORNER_FLAG = "PDX-DESIGN-CORNER"
 FLAGS: Mapping[str, str] = {
     MAIN_STREET_TRANSIT_FLAG: MAIN_STREET_TRANSIT_REASON,
     MAIN_STREET_VEHICLE_FLAG: MAIN_STREET_VEHICLE_REASON,
@@ -286,7 +297,25 @@ FLAGS: Mapping[str, str] = {
     MAIN_STREET_ACTIVE_USE_FLAG: MAIN_STREET_ACTIVE_USE_REASON,
     COMMUNITY_DESIGN_FLAG: COMMUNITY_DESIGN_REASON,
     DESIGN_STANDARDS_FLAG: DESIGN_STANDARDS_REASON,
+    DESIGN_CORNER_FLAG: DESIGN_CORNER_REASON,
 }
+
+#: Table 420-2 C1, corner features (Steph 2026-12-07, rulings.yaml
+#: :data:`DESIGN_CORNER_RULING`): the City's adopted centers layer, standing
+#: for the code's "neighborhood or town center" (33.910 defines none).
+CENTERS_FILE = "or/multnomah/portland/centers.geojson"
+#: The layer's TYPE values read as the centers C1 names.
+CENTER_TYPES: frozenset[str] = frozenset({"Neighborhood Center", "Town Center"})
+#: Types the code may mean, held as maybe (Hayden Island). "Regional Center"
+#: (the Central City, Gateway) is neither, and not read.
+CENTER_MAYBE_TYPES: frozenset[str] = frozenset({"Neighborhood Status"})
+#: The zones in which the design overlay is read as surely on the lot
+#: (33.120.030.E, 33.130.030.F); EX is only taken as carrying it.
+DESIGN_SURE_ZONES: frozenset[str] = frozenset({"RX", "CX"})
+#: Zones whose street setback 33.130.215.B.1 may require (a civic corridor, a
+#: residential zone across a local street), read per line off the edges.
+STREET_SETBACK_PER_LINE_ZONES: frozenset[str] = frozenset({"CX"})
+DESIGN_CORNER_RULING = "2026-12-07-pdx-design-corner-red"
 
 #: Where the code says so, each with the stored lines that say it
 #: (``flats/provenance/docs``; ``flats/tests/test_pdx_overlays.py`` holds the
@@ -892,6 +921,118 @@ def facade_share(lot: Any, edges: Any, building: Any | None, max_ft: float) -> f
     return worst
 
 
+def _centers() -> tuple[tuple[Any, str, str], ...]:
+    """Every center of :data:`CENTERS_FILE` as ``(shape, name, type)``,
+    EPSG:2913, loaded once."""
+    global _CENTERS
+    if _CENTERS is None:
+        from shapely.geometry import shape
+
+        from flats.rules.loader import AREAS_ROOT
+
+        raw = json.loads((AREAS_ROOT / CENTERS_FILE).read_text(encoding="utf-8"))
+        _CENTERS = tuple(
+            (shape(f["geometry"]).buffer(0), str(f["properties"]["NAME"]), str(f["properties"]["TYPE"]))
+            for f in raw["features"]
+        )
+    return _CENTERS
+
+
+_CENTERS: tuple[tuple[Any, str, str], ...] | None = None
+
+
+def corner_feature(
+    reading: Reading | None,
+    zone: str | None,
+    height_ft: float | None,
+    lot: Any,
+    edges: Any,
+    centers: Sequence[tuple[Any, str, str]] | None = None,
+) -> tuple[str, str] | None:
+    """Table 420-2 C1, Corner Features on a Building, on the design
+    standards track (:func:`_design_track`): required of new development on
+    a corner lot in a neighborhood or town center where the zoning requires
+    no minimum building setback from a street lot line
+    (``33.420.txt#L325-L331``), and both of its options need a main entrance
+    to a lobby or commercial tenant space (``#L337-L341``, ``#L356-L357``),
+    which four townhouses do not have; a proposal that misses a standard goes
+    to design review (``#L232-L233``). Steph 2026-12-07: RED.
+
+    ``("red", why)`` where the lot is a corner lot, nine tenths inside a
+    center of :data:`CENTER_TYPES`, in a zone surely under the overlay
+    (:data:`DESIGN_SURE_ZONES`) and with no street setback (CX: every street
+    line off every civic corridor stretch and clear of a residential zone
+    across the street); ``("hold", why)`` where any of these is not settled
+    (a lot a center's outline cuts, a center of :data:`CENTER_MAYBE_TYPES`,
+    EX, a CX line not read clear, a corner not read); None where C1 does not
+    reach the lot (off the standards track, not a corner, outside every
+    center). ``centers`` defaults to :func:`_centers`."""
+    from flats.geom import sight_triangle
+    from flats.geom.drawn import INSIDE_SHARE, OUTSIDE_SHARE
+    from flats.geom.edges import EdgeClass, Tier
+
+    if reading is None or lot is None or lot.is_empty or lot.area <= 0:
+        return None
+    design = _design_track(reading, zone, height_ft)
+    if design is None or design[0] != "standards":
+        return None
+    z = (zone or "").strip().upper()
+    hits: list[tuple[str, str, float]] = []
+    for shape_, name, kind in centers if centers is not None else _centers():
+        if kind not in CENTER_TYPES and kind not in CENTER_MAYBE_TYPES:
+            continue
+        # The drawn areas' rule (flats.geom.drawn.observed_drawn): a tenth or
+        # less inside is outside, nine tenths or more inside is in.
+        share = lot.intersection(shape_).area / lot.area
+        if share > OUTSIDE_SHARE:
+            hits.append((name, kind, share))
+    if not hits:
+        return None
+    found = sight_triangle.corners(lot, edges) if edges is not None else ()
+    if not found and (edges is None or edges.tier is Tier.corner):
+        corner_read = None  # not read: a corner tier with no corner found, or no edges
+    else:
+        corner_read = bool(found)
+    if corner_read is False:
+        return None
+    rule = (
+        f"{CITES['design_corner'][0]}: a corner lot in a neighborhood or town center where the zoning "
+        f"requires no minimum street setback must have a main entrance to a lobby or commercial tenant "
+        f"space at the corner or on a corner plaza ({CITES['design_corner_entrance'][1]}, "
+        f"{CITES['design_corner_plaza'][1]}), which the four townhouses do not have; a proposal that "
+        f"misses a standard goes to design review ({CITES['design_standards_unmet'][1]})"
+    )
+    doubts: list[str] = []
+    inside = [(n, k) for n, k, s in hits if k in CENTER_TYPES and s >= INSIDE_SHARE]
+    if not inside:
+        n, k, s = max(hits, key=lambda h: h[2])
+        doubts.append(
+            f"the lot is {s:.0%} inside {n} ({k}, the City's adopted centers layer), not read as in a "
+            "neighborhood or town center or out of one"
+        )
+    if corner_read is None:
+        doubts.append("whether the lot is a corner lot is not read")
+    if z not in DESIGN_SURE_ZONES:
+        doubts.append(f"the design overlay is taken, not read, on {z or 'the zone'}")
+    if z in STREET_SETBACK_PER_LINE_ZONES:
+        lines = [
+            e for e in (edges.edges if edges is not None else ())
+            if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+        ]
+        if not lines or not all(e.off_corridor and e.across_clear for e in lines):
+            doubts.append(
+                "a street line may take 33.130.215.B.1's civic corridor or across-the-street setback, "
+                "where C1 does not reach"
+            )
+    where = ", ".join(f"{n} ({k})" for n, k in inside) or "a center"
+    if doubts:
+        return "hold", f"{rule}; held: {'; '.join(doubts)}"
+    return "red", (
+        f"{rule}; the lot is a corner lot in {where} with no street setback in {z} "
+        f"(Steph, rulings.yaml {DESIGN_CORNER_RULING}: RED)"
+    )
+
+
 def flags_for(
     reading: Reading | None,
     *,
@@ -1128,6 +1269,14 @@ def checked(s: Any, reading: Reading | None, on: date | None = None) -> Any:
     shop = active_use_bind(reading, frontage, on)
     if shop is not None:
         binds = (*binds, shop)
+    corner = corner_feature(
+        reading, zone, design.height_ft, getattr(s.lot, "lot_geom", None), getattr(s.lot, "edges", None)
+    )
+    corner_flag = None
+    if corner is not None and corner[0] == "red":
+        binds = (*binds, flag_plan.Bind(DESIGN_CORNER_CHECK, None, None, None, source=corner[1]))
+    elif corner is not None:
+        corner_flag = flag_plan.Flag(DESIGN_CORNER_FLAG, flag_plan.LOT, DESIGN_CORNER_REASON, source=corner[1])
     min_far_bind = next((b for b in binds if b.check == MIN_FAR_CHECK), None)
     min_far_flag = None
     if min_far_bind is not None and not _min_far_cannot_fit(
@@ -1170,6 +1319,8 @@ def checked(s: Any, reading: Reading | None, on: date | None = None) -> Any:
     )
     if min_far_flag is not None:
         flags = (*flags, min_far_flag)
+    if corner_flag is not None:
+        flags = (*flags, corner_flag)
     if not binds and not flags:
         return s
     from flats.score.screen import Triage
@@ -1244,6 +1395,9 @@ __all__ = [
     "CHECKS",
     "CITES",
     "COMMUNITY_DESIGN_FLAG",
+    "DESIGN_CORNER_CHECK",
+    "DESIGN_CORNER_FLAG",
+    "DESIGN_CORNER_REASON",
     "DESIGN_REVIEW_CHECK",
     "DESIGN_STANDARDS_FLAG",
     "FLAGS",
@@ -1263,6 +1417,7 @@ __all__ = [
     "binds_for",
     "building_of",
     "checked",
+    "corner_feature",
     "credited",
     "decode",
     "district_kind",

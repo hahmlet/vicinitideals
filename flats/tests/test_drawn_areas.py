@@ -122,6 +122,8 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # pdx-plan-measures-3 (2026-12-05), test_pdx_plan_rules_3.
         "pdx_kenton_min_far",
         "pdx_lombard_subdistrict_a",
+        # Hollywood Subdistrict A's 1:1 minimum FAR (rulings-1207, 2026-12-07).
+        "pdx_hollywood_min_far",
         "pdx_min_site_frontage_area",
         # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
         "pdx_ni_building_line",

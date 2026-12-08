@@ -115,7 +115,14 @@ LISTED_CHECK = "historic_listed"
 LISTED_REASON = "HISTORIC_LISTED"
 UNSETTLED_REASON = "HISTORIC_LISTING_UNSETTLED"
 UNSETTLED_FLAG = "HISTORIC-LISTING-UNSETTLED"
-REASONS: tuple[str, ...] = (LISTED_REASON, UNSETTLED_REASON)
+#: A state entry in a place whose code may only postpone a demolition
+#: (``places.<place>.delay_flag``, Fairview FMC 18.20.250: 120 days at most):
+#: unprotected, so it raises no hold, but the lot carries this flag below the
+#: yellow line (Steph 2026-12-07, ``2026-12-07-fairview-demolition-delay-green-flag``).
+DELAY_FLAG = "HISTORIC-DEMOLITION-DELAY"
+DELAY_REASON = "HISTORIC_DEMOLITION_DELAY"
+DELAY_RULING = "2026-12-07-fairview-demolition-delay-green-flag"
+REASONS: tuple[str, ...] = (LISTED_REASON, UNSETTLED_REASON, DELAY_REASON)
 
 REPORT_NAME = "historic_lists.csv"
 
@@ -145,6 +152,9 @@ class Listing:
     #: A state list's row: the jurisdiction it landed in and its class.
     place: str = ""
     listing_class: str = ""
+    #: A flag the listing raises though it protects nothing (:data:`DELAY_FLAG`),
+    #: or "".
+    flag: str = ""
 
     def said(self) -> str:
         label = self.name or "A listed resource"
@@ -226,11 +236,29 @@ def _state_listing(
         raise ValueError(f"{row['class']}: standing must be protected or doubtful: {standing!r}")
     if place.get("map") or (place.get("own_list") and standing == DOUBTFUL):
         return None
+    tlids = split_tlids(row["tlid"])
     if place.get("reading") == NO_PROTECTION and standing == DOUBTFUL:
         # The place's code cannot hold a landmark's demolition back, so an entry
         # the state only surveyed protects nothing there even if the city listed it.
-        return None
-    tlids = split_tlids(row["tlid"])
+        # Where the code may still postpone it (``delay_flag``), a placed entry is
+        # kept, unprotected, to carry DELAY_FLAG.
+        if not (place.get("delay_flag") and tlids and method != "none"):
+            return None
+        return Listing(
+            list_name=source,
+            listing_id=row["listing_id_or_row"],
+            name=row["name"],
+            address=row["address_listed"],
+            tlids=tlids,
+            method=method,
+            note=row["match_note"],
+            standing=NO_PROTECTION,
+            why=" ".join(place["why"].split()),
+            cite=place["cite"],
+            place=place_name,
+            listing_class=row["class"],
+            flag=DELAY_FLAG,
+        )
     if bool(tlids) == (method == "none"):
         raise ValueError(f"{source}: {row['listing_id_or_row']} says {method!r} with taxlots {tlids}")
     why, cite = " ".join(read["why"].split()), read["cite"]
@@ -384,8 +412,9 @@ def binds_for(listings: Iterable[Listing]) -> tuple[flag_plan.Bind, ...]:
 
 
 def flags_for(listings: Iterable[Listing]) -> tuple[flag_plan.Flag, ...]:
-    """A flag per doubtful listing on the lot."""
-    return tuple(
+    """A flag per doubtful listing on the lot, and the delay flag (below the
+    yellow line, :data:`DELAY_FLAG`) per unprotected listing that carries it."""
+    unsettled = tuple(
         flag_plan.Flag(
             UNSETTLED_FLAG,
             flag_plan.LOT,
@@ -395,6 +424,20 @@ def flags_for(listings: Iterable[Listing]) -> tuple[flag_plan.Flag, ...]:
         for x in listings
         if x.standing == DOUBTFUL
     )
+    delayed = tuple(
+        flag_plan.Flag(
+            DELAY_FLAG,
+            flag_plan.LOT,
+            DELAY_REASON,
+            source=(
+                f"Fairview may delay a demolition up to 4 months -- {x.cite}: {x.why} -- {x.said()} "
+                f"(Steph 2026-12-07, {DELAY_RULING}: unprotected, GREEN with this flag)"
+            ),
+        )
+        for x in listings
+        if x.standing == NO_PROTECTION and x.flag == DELAY_FLAG
+    )
+    return unsettled + delayed
 
 
 def checked(s: Any, tlid: object) -> Any:
@@ -807,6 +850,9 @@ def write_rows(path: Path, rows: Iterable[Mapping[str, str]]) -> None:
 
 __all__ = [
     "COLUMNS",
+    "DELAY_FLAG",
+    "DELAY_REASON",
+    "DELAY_RULING",
     "DOUBTFUL",
     "LEFT_OUT",
     "LOT_CRS",

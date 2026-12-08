@@ -451,7 +451,9 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: the lot, clear of the building: neither the lane run on straight nor any
 #: route the lot leaves (:func:`flats.fit.front_drive.reaches_street`,
 #: :func:`flats.ingest.quadfit.drive_street_checked`; drive-to-side-line,
-#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it.
+#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it. No
+#: longer raised since Steph 2026-12-07: the miss is the failing check
+#: :data:`DRIVE_NO_STREET_CHECK` (RED); kept so a stored reason still reads.
 CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
@@ -472,6 +474,14 @@ CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
+#: No drive as wide as the plan's lane runs from the drawn parking to a street,
+#: alley or private road line over the lot, clear of the building, with the
+#: building placed as the fit placed it (:func:`flats.fit.front_drive.
+#: reaches_street`, :func:`flats.ingest.quadfit.drive_street_checked`): the
+#: parking has no way in, and the lot fails. Steph 2026-12-07 (rulings.yaml
+#: ``2026-12-07-no-drive-as-placed-red``) made the 2026-12-06 hold
+#: (:data:`CLOSER_LOOK_DRIVE_NO_STREET`) this failing check.
+DRIVE_NO_STREET_CHECK = "DRIVE_NO_STREET"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -6251,17 +6261,25 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     :attr:`LotFacts.street_line_ranks`:
 
     * any street unread: None;
-    * streets a flagged frequent route runs along (``F``): the primary where
-      there is one and no other street carries a route of unknown frequency
-      (``T``, which may run four times an hour at the peak and so be
-      frequent too); two frequent streets: None (the code breaks no tie);
+    * streets a flagged frequent route runs along (``F``): every one of them,
+      so any one filled is enough. Two or more frequent streets are a tie the
+      code breaks for nobody, and the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-frequent-tie-owner-chooses``). A street carrying
+      a route of unknown frequency (``T``, which may run four times an hour
+      at the peak) does not unsettle that: frequent, it ties with the ``F``
+      streets and the owner may still pick one of them; not, the ``F`` street
+      is the primary. The ``T`` street itself is never picked beside an
+      ``F`` street;
     * no ``F``: one ``T`` street is the primary (frequent or not, it ranks
       above a street with no transit); two: None;
     * no transit on any street: the highest-classed street at or below
-      :data:`TRANSIT_CLASS_TOP_RANK`, where it is the only one of its class
-      and every street's class was read; otherwise None -- a tie the code
-      leaves to nobody, or only freeways and principal arterials, which
-      sends the pick to a Primary Accessway this screen does not map.
+      :data:`TRANSIT_CLASS_TOP_RANK`, where every street's class was read.
+      Two or more streets tied at that class: every one of them, so either
+      one filled is enough -- the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-tie-owner-chooses``; the share check takes
+      whichever street the building meets best, as ``highest_class`` does).
+      None where only freeways and principal arterials remain, which sends
+      the pick to a Primary Accessway this screen does not map.
 
     Any lot with two or more streets, corner or through: "the site's Primary
     Frontage" and 6.A.2's secondary frontage are asked of every parcel that
@@ -6277,7 +6295,9 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     frequent = [a for a, t in enumerate(got) if t == "F"]
     other = [a for a, t in enumerate(got) if t == "T"]
     if frequent:
-        return (frequent[0],) if len(frequent) == 1 and not other else None
+        # A tie of frequent streets: the owner chooses (Steph 2026-12-07); an
+        # unknown-frequency street beside them leaves any F street a pick.
+        return tuple(frequent)
     if other:
         return (other[0],) if len(other) == 1 else None
     ranks = lot.street_line_ranks
@@ -6290,8 +6310,8 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     if not eligible:
         return None
     top = max(r for r, _ in eligible)
-    tops = [a for r, a in eligible if r == top]
-    return (tops[0],) if len(tops) == 1 else None
+    # A tie at the top class: the owner chooses (Steph 2026-12-07).
+    return tuple(a for r, a in eligible if r == top)
 
 
 def _pods_to_fill(
@@ -7192,6 +7212,7 @@ __all__ = [
     "front_yard_averaging",
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
+    "DRIVE_NO_STREET_CHECK",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",

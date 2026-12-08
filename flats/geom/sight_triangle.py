@@ -289,7 +289,10 @@ def _shapes(c: Corner, rule: Any, legs: Sequence[float], d: float) -> list[Polyg
     if rule.kind == "asymmetric":
         p, q = legs
         return [triangle(c, p, q, d), triangle(c, q, p, d)]
-    return [triangle(c, legs[0], legs[0], d)]
+    # A triangle figure is one leg for both lines, or -- a corner sized by
+    # each street's right-of-way width (:func:`_corner_figures`) -- a leg per
+    # street, street a's first.
+    return [triangle(c, legs[0], legs[-1], d)]
 
 
 def _figures(rule: Any, zone: str | None) -> list[tuple[float, ...]]:
@@ -307,16 +310,18 @@ def _corner_figures(
     """The figures at this corner: one, where the rule turns on the streets'
     class and both streets are ranked (the largest at a corner either of
     whose streets ranks ``class_rank_min`` or above, the smallest where both
-    rank below), or on the right-of-way width and both streets are measured
-    (the leg the narrower width earns, ``row_width_legs_ft``); every option
-    otherwise."""
+    rank below), or on the right-of-way width and a street is measured (a
+    leg per street, ``row_width_legs_ft``: each street's own leg on its own
+    lot line, the largest figure on an unmeasured street's -- Steph
+    2026-12-07, rulings.yaml 2026-12-07-gladstone-sight-each-street-own-side);
+    every option otherwise."""
     table = getattr(rule, "row_width_legs_ft", ())
-    if table and rule.kind == "triangle" and all(w is not None for w in c.widths):
+    if table and rule.kind == "triangle" and any(w is not None for w in c.widths):
         from flats.geom.row_width import leg_ft
 
-        leg = leg_ft(min(w for w in c.widths if w is not None), table)
-        if leg is not None:
-            return [(leg,)]
+        top = max(max(f) for f in figures)
+        legs = [leg_ft(w, table) for w in c.widths]
+        return [tuple(top if leg is None else leg for leg in legs)]
     cmin = getattr(rule, "class_rank_min", None)
     if cmin is None or len(figures) < 2 or any(r is None for r in c.ranks):
         return figures

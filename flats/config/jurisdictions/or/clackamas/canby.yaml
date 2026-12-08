@@ -2977,8 +2977,21 @@ zones:
           - "public park and open space areas"
     max_density_du_per_acre:
       value: 13
-      cite: Canby CMC 16.18.030 (A)(3), maximum of 13 units per acre for two, three and four family dwellings (held on the townhouse path too, the stricter)
+      cite: Canby CMC 16.18.030 (A)(3), maximum of 13 units per acre for two, three and four family dwellings
       quote: "or/clackamas/canby/16.18/16.18.030.txt#L16-L20"
+      variants:
+        # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-townhouse-density-cap-off):
+        # the cap does not limit four townhomes on their own lots. (A)(3)
+        # prints it "for two, three, and four family dwellings" only; the
+        # townhouse lot carries the 3,000 sq ft floor of (A)(2)(a) instead.
+        # The held state rule (OAR 660-046-0220, Large Cities) does NOT bar a
+        # townhouse density maximum (#L105: four times the detached maximum
+        # or 25 units an acre, whichever is less), and Canby is not a Large
+        # City; this rests on the ruling and the code's wording.
+        - exempt: true
+          when: [unit_lots]
+          cite: Canby CMC 16.18.030 (A)(3), the maximum density is printed for two, three and four family dwellings only; (A)(2)(a), townhouse dwelling units take a 3,000 square foot minimum lot size
+          quote: "or/clackamas/canby/16.18/16.18.030.txt#L10,L12,L16"
     max_height_ft:
       value: 35
       cite: Canby CMC 16.18.030 (E)(1), principal building thirty-five feet
@@ -3007,6 +3020,13 @@ zones:
     setback_street_side_ft:
       value: 20
       cite: Canby CMC 16.18.030 (D)(1), street yard twenty feet on the side with the driveway (fifteen on other street sides; the larger is held)
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
+    setback_street_side_no_drive_ft:
+      # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-street-side-15-drive-elsewhere):
+      # the corner's second street takes 15 where the drawn drive uses the
+      # other street; 20 only where the drive is on that side.
+      value: 15
+      cite: Canby CMC 16.18.030 (D)(1), street yard fifteen feet for all other street sides (the side without the driveway)
       quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
     setback_rear_ft:
       value: 20
@@ -3100,6 +3120,11 @@ zones:
       value: 20
       cite: Canby CMC 16.20.030 (D)(1), street yard twenty feet on the side with the driveway (fifteen on other street sides; the larger is held)
       quote: "or/clackamas/canby/16.20/16.20.030.txt#L17-L19"
+    setback_street_side_no_drive_ft:
+      # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-street-side-15-drive-elsewhere).
+      value: 15
+      cite: Canby CMC 16.20.030 (D)(1), street yard fifteen feet for all other street sides (the side without the driveway)
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L17"
     # Beside an R-1 or R-1.5 lot (D)(5): a 15-foot buffer; (E)(3): the
     # building's height may not exceed one foot for each foot of distance
     # from that property line, so the yard is the building's height, never

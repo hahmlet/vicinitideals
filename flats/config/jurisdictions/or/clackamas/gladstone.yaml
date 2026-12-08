@@ -2703,12 +2703,13 @@ clear_vision:
     cite: GMC 17.54.020
     # GMC 17.54.020(1)'s table as printed (L30-L39): Right-of-Way "80'" ->
     # Measurement Each Lot Line "20'", "60'" -> "30'", "50' or less" -> "40'".
-    # A corner whose two streets both read a measured width takes the leg the
-    # NARROWER earns (flats/geom/row_width.py; FOLLOWUPS 239); a printed width
-    # is a floor (79.5 is under 80), a width between rows takes the next
-    # narrower row's leg, over 80 takes 20, and a corner with either street
-    # unmeasured keeps 40. Coordinator call 2026-12-05,
-    # rulings.yaml 2026-12-05-gladstone-sight-row-width.
+    # Each street sizes its own side: the leg along a street's lot line is
+    # the one that street's measured width earns (flats/geom/row_width.py;
+    # FOLLOWUPS 239), and an unmeasured street's side keeps 40. A printed
+    # width is a floor (79.5 is under 80), a width between rows takes the
+    # next narrower row's leg, over 80 takes 20. Steph 2026-12-07, rulings.yaml
+    # 2026-12-07-gladstone-sight-each-street-own-side (replacing the
+    # coordinator's narrower-street-on-both, 2026-12-05-gladstone-sight-row-width).
     row_width_legs_ft:
     - [80, 20]
     - [60, 30]
@@ -2719,8 +2720,9 @@ clear_vision:
       (2)(a) excepts only ''permanent buildings existing on the date'' (L41, L48), so a new one is caught
       (read 2026-11-13). Since FOLLOWUPS 239 (2026-12-05) the right-of-way width is measured: the lesser
       of twice the lot line''s distance to the mapped centre line and the gap across the street to the
-      first private lot of the county fabric, per street, and the corner takes the narrower street''s leg
-      (row_width_legs_ft). A corner with a street not measured keeps the 40 ft leg. The rule stays
+      first private lot of the county fabric, per street, and each street sizes its own side (row_width_legs_ft;
+      Steph 2026-12-07, rulings.yaml 2026-12-07-gladstone-sight-each-street-own-side). A street not
+      measured keeps the 40 ft leg on its own side. The rule stays
       unsettled: the measured triangle is the largest the area may be, so a lot clear of it is GREEN, a
       lot inside it YELLOW, and no lot is RED on it (rulings.yaml 2026-11-09-sight-triangle-corner-check):
       the measure reads the street at its narrowest, never a figure the city is sure to keep.'

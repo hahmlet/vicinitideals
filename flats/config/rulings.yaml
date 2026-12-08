@@ -5795,6 +5795,7 @@
     - flats/geom/sight_triangle.py
     - flats/ingest/quadfit.py
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+  superseded_by: 2026-12-07-gladstone-sight-each-street-own-side
 
 - id: 2026-12-05-gresham-minor-access-by-measure
   kind: ruling
@@ -7416,6 +7417,625 @@
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
+
+# ---------------------------------------------------------------------------
+# 2026-12-07 (FOLLOWUPS 245 q29, q16, q27, q14; lane rulings-1207)
+# ---------------------------------------------------------------------------
+
+- id: 2026-12-07-washco-walkway-ignore-unless-mapped
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County CDC 408-5.4 B may owe a 15 ft walkway (accessway)
+    across the lot to each big undeveloped or underdeveloped neighbouring
+    parcel along a shared line over 100 ft
+    (cdc.408.neighborhood-circulation.txt#L271-L282); nothing says where it
+    goes and the Review Authority may waive it. Lane wash-408-5 held about
+    7,460 lots YELLOW for it and for the county's mapped trails. Fail, or
+    closer look?
+  ruling: >-
+    Steph 2026-12-07 chose "Ignore unless mapped": the walkway does not hold
+    a lot unless a map shows one crossing or required on that lot.
+  effect: >-
+    flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson
+    keeps only the lots a map reaches: a TSP trail line within 30 ft (408-5.4
+    B(2), C, G; 408-5.3 stub trails, #L263-L265,L283-L288,L304-L308; the 408-9.15
+    greenway width as the reach), a Regional Trail Refinement Area touching
+    the lot, and 408-2.1 E's lots of five acres or more (a separate rule:
+    408-6 on lands added to the UGB after 2000-08-24, date not read). 1,874
+    lots stay held; 5,586 held only for an accessway to an abutting parcel
+    are released (washington_408_accessway False; min_lot_sqft reads its
+    plain 7,000 sq ft). The trail layers (TSP_Layers 11 and 14) were fetched
+    again 2026-12-07 so every kept lot lists its mapped reasons in full.
+    Nothing else changes: parking_lot_street (connectivity lands, Ped/Bike
+    Districts, stub streets) reads as before. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q29)
+  encoded_in:
+    - flats/config/areas/or/washington/_unincorporated/washington-408-accessway-lots.geojson
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/rules/conditions.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-07-washco-other-unmapped-accessways-coordinator-call
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    408-5.4 also names accessways no map places: C (connect with existing
+    or approved accessways abutting the site), D (to nearby pedestrian
+    oriented uses), E (from cul-de-sacs and dead-end streets to the nearest
+    street) and F (stubs into developed property, the Review Authority's
+    "may") (cdc.408.neighborhood-circulation.txt#L287-L303). None was read
+    before; with B released, does an unread one hold the released lots?
+  ruling: >-
+    COORDINATOR CALL 2026-12-07 by analogy to
+    2026-12-07-washco-walkway-ignore-unless-mapped, not Steph's words; Steph
+    may overrule. They are the same
+    unplaced walkway strip Steph ruled ignored unless a map shows one, so
+    they hold nothing either; a TSP trail (the mapped one C and F name)
+    still holds.
+  effect: >-
+    No lot held for 408-5.4 C to F unless the TSP trail layers reach it
+    (washington_408_accessway). Lane rulings-1207.
+  source: coordinator call 2026-12-07 (lane rulings-1207; the coordinator accepted the lane's reading by analogy with Steph's q29)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+
+- id: 2026-12-07-fire-dead-end-held-again
+  kind: ruling
+  date: 2026-12-07
+  scope: {}
+  question: >-
+    Where a street dead-ends longer than the fire code's dead-end length
+    (about 801 lots held YELLOW), may the screen treat a fire truck as able
+    to drive it anyway (more greens), or keep these lots held for a
+    fire-marshal look?
+  ruling: >-
+    Steph 2026-12-07 chose "Keep held" (no change).
+  effect: >-
+    Re-confirms 2026-12-05-fire-dead-end-held and 2026-11-10-fire-long-dead-end-yellow:
+    the FIRE-DEAD-END hold stands (YELLOW, never GREEN). Nothing is built.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q16)
+
+- id: 2026-12-07-no-drive-as-placed-red
+  kind: ruling
+  date: 2026-12-07
+  scope: {}
+  question: >-
+    With the building placed where the fit put it, no driveway as wide as
+    the lane can get from a street, alley or private road to the drawn
+    parking without crossing a neighbour's lot or the building (lane
+    drive-to-side-line d1311bbbb; about 426 plans in run 142, 8 of them
+    green). Built as a closer look (YELLOW, another placement might work).
+    Yellow or red?
+  ruling: >-
+    Steph 2026-12-07 chose "Red" (not yellow).
+  effect: >-
+    flats.ingest.quadfit.drive_street_checked fails the lot on check
+    DRIVE_NO_STREET (RED on both readings, a bind naming the drive width
+    and this ruling) where the 2026-12-06 hold ACCESS-DRIVE-NO-STREET /
+    CLOSER_LOOK_DRIVE_NO_STREET fired: a GREEN (either reading) with a
+    fitting drawing, street lines known, and no straight or routed drive
+    reaching a street (flats.fit.front_drive.reaches_street False). Toward
+    RED only; a lot already YELLOW or RED on both readings is left as it
+    is, and no street line known (None) asks nothing. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q27)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/config/reason_cites.yaml
+    - app/api/routers/ui_flats.py
+
+- id: 2026-12-07-untyped-street-both-agree
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+  question: >-
+    Some city street maps draw a street but give it no type: West Linn's
+    CITYCLASS 10 (no legend entry), Oregon City's "Unclassified - In Area,
+    but not a valid street", Milwaukie's blank, Proposed Local and Proposed
+    Neighborhood Routes (lane leftovers-194-229-201 0ce048539). Count them
+    quiet when Metro and OpenStreetMap agree they are residential, or keep
+    them unknown?
+  ruling: >-
+    Steph 2026-12-07 chose "Trust if both agree".
+  effect: >-
+    On the driveway-spacing reading of the Oregon City, West Linn and
+    Milwaukie maps (the reading that already ranks a street the map omits,
+    unlisted_quiet under 2026-10-09-quiet-street-both-agree), a lot line
+    whose only map lines abreast carry one of those values is read as a
+    street the map omits: Local where Metro types it minor residential AND
+    OpenStreetMap calls it residential; any disagreement, a missing Metro
+    street, no OpenStreetMap road, or a typed line beside it leaves it
+    unread (YELLOW where a spacing rule needs it). The other unnamed values
+    (WL 11 Alley, 20 Misc; OC County, Unclassified - Out of Area) stay
+    unread, and the
+    corner lowest-class and dedication readings of the same maps are
+    unchanged. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q14)
+  encoded_in:
+    - flats/geom/street_class.py
+    - flats/config/driveway_spacing.yaml
+
+# --- Steph 2026-12-07, second batch (question tool; FOLLOWUPS 245 q19, q12, q18, q3) ---
+
+- id: 2026-12-07-hollywood-subdistrict-a-fourplex-green-flag
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Hollywood plan district 33.536.210.B: "Single-Dwelling residential
+    development is prohibited in Subdistrict A"
+    (or/multnomah/portland/33.536/33.536.210.txt#L5-L6), a phrase 33.910
+    never defines. About 75 lots were held YELLOW on it
+    (pdx_plan_district_unmeasured). Is the four-home pod barred there?
+  ruling: >-
+    Steph 2026-12-07 chose "GREEN + flag". The basis: 33.910 never defines
+    the phrase; under 33.910.030 a fourplex "on a site that is divided
+    through a middle housing land division remains a fourplex"
+    (or/multnomah/portland/33.910/33.910.030.txt#L807-L809), and "Attached
+    House" excludes units on lots created through a middle housing land
+    division (#L781); the section's purpose is transit-supportive levels of
+    residential development (33.536.210.txt#L2). So the prohibition does not
+    bind the pod, and the lot carries a flag: Hollywood bans single-dwelling
+    development; the pod is treated as a fourplex under middle-housing rules
+    -- confirm with the city.
+  effect: >-
+    flats.geom.pdx_plan_rules.answers no longer holds a Hollywood lot for
+    Subdistrict A in CM2 and CM3, the zones in which 33.536.240.C's 1 to 1
+    minimum floor area ratio (33.536/33.536.240.txt#L5-L7), the one other
+    Subdistrict A rule the hold carried, is read as a min_far variant on the
+    drawn area pdx_hollywood_min_far (a lot the outline cuts is unanswered,
+    YELLOW; a miss is decided by 2026-11-04-min-floor-area-more-pods). Other
+    zones there (OS, RM4, CM1 slivers) keep the hold. A lot more than a tenth
+    in Subdistrict A carries PDX-HOLLYWOOD-FOURPLEX below the yellow line
+    (flats.ingest.quadfit.hollywood_fourplex_flagged). Toward GREEN only on
+    lots small enough for one pod to meet 1:1. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q19)
+  encoded_in:
+    - flats/geom/pdx_plan_rules.py
+    - flats/ingest/quadfit.py
+    - flats/config/jurisdictions/or/multnomah/portland.yaml
+    - flats/config/areas/or/multnomah/portland/hollywood-min-far.geojson
+    - flats/rules/conditions.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-07-gresham-bulb-held
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham says a minor access street may not end in a round cul-de-sac
+    bulb (lane gresham-minor-access 573ea60f5, built under
+    2026-12-05-gresham-minor-access-by-measure). May the screen treat any
+    dead end ending in a bulb as NOT a minor access street, however short
+    (more greens), or keep bulbs held, since an older street could break the
+    rule?
+  ruling: >-
+    Steph 2026-12-07 chose "Keep held" (no change).
+  effect: >-
+    Nothing is built: a dead end ending in a bulb stays held as it is today.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q12)
+
+- id: 2026-12-07-northwest-excused-building-counts-flag
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Northwest plan district 33.562.240.E.1: on a site over 10,000 sq ft
+    with frontage on a main street or the streetcar, surface parking is
+    allowed only when separated from that frontage "by buildings that meet
+    the ground floor active use standard of Subsection D"
+    (or/multnomah/portland/33.562.txt#L312-L316), whose first standard is
+    12 ft floor to structure (#L303-L304), and D exempts development that
+    includes a residential use until January 1, 2029 (#L301-L302). The pod's
+    storey is 9 ft 2 in. Built (pdx-plan-measures-2 42750ce0e) as never
+    separating: every such site held. Does an excused building count?
+  ruling: >-
+    Steph 2026-12-07 chose "Counts, but flag it": a building excused from D
+    counts as meeting it, so the parking may sit behind it, and the lot
+    carries a flag naming the 2029 sunset.
+  effect: >-
+    flats.geom.pdx_plan_rules.misses asks, on such a site, only that the
+    court and lane stand behind the building from every main-street or
+    streetcar line (not between it and the line, nor beside it toward the
+    line: flats.fit.draw.court_between and
+    flats.geom.pdx_plan_parking.beside_between); a miss stays
+    MEASURE-PDX-PLAN-RULE (YELLOW). Where the parking is behind, the lot
+    carries PDX-NW-ACTIVE-USE-2029 below the yellow line. Toward GREEN.
+    Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q18)
+  encoded_in:
+    - flats/geom/pdx_plan_rules.py
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-07-pdx-design-corner-red
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland's design overlay Table 420-2 standard C1, "Corner Features on a
+    Building", is required (X) for new development on a corner lot in a
+    neighborhood or town center where the zoning requires no minimum
+    building setback from a street lot line
+    (or/multnomah/portland/33.420.txt#L325-L331), and both of its options
+    need a main entrance to a lobby or commercial tenant space (#L337-L341,
+    #L356-L357). Four townhouses have neither, and a proposal that does not
+    meet the standards goes to design review (#L232-L233). The pod reaches
+    the standards only in RX, EX and CX (33.420.045.A.2.d, #L85) outside the
+    Central City. Design detail (GREEN), or a fail?
+  ruling: >-
+    Steph 2026-12-07 chose "RED", as his porch rulings.
+  effect: >-
+    flats.geom.pdx_overlays.corner_feature, on the design standards track
+    (RX, EX, CX outside the Central City, below 75 ft, not in a historic or
+    conservation district): a corner lot (two street lines meeting at a
+    corner) more than nine tenths inside a Neighborhood or Town Center of
+    the City's adopted centers layer (centers.geojson, BPS Adopted Centers
+    Boundaries) is RED on check pdx_design_corner in RX, and in CX where
+    every street line reads no minimum setback (off every civic corridor
+    stretch and facing no RF-RM2 or RMP zone across the street); a lot the
+    outline cuts, a center of another type the code may mean (Hayden
+    Island's "Neighborhood Status"), a CX lot whose setback is not ruled out,
+    an EX lot (the d overlay taken, not read), or a lot whose corner is not
+    read is held YELLOW on PDX-DESIGN-CORNER. Outside every center nothing
+    changes. Toward RED only. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q3)
+  encoded_in:
+    - flats/geom/pdx_overlays.py
+    - flats/config/pdx_overlay_cites.yaml
+    - flats/config/areas/or/multnomah/portland/centers.geojson
+    - flats/config/flags.yaml
+    - app/api/routers/ui_flats.py
+
+# --- Steph 2026-12-07, third batch (question tool; FOLLOWUPS 245 q28, q13, q11, q7) ---
+
+- id: 2026-12-07-washco-townhomes-not-single-family
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County CDC 408-5's street-connection rule treats
+    single-family and Duplex development apart from other development. Is a
+    row of four townhomes "single-family" there (lane wash-408-5 0241c7288
+    read it as Middle Housing, 408-2.1 B(7), listed apart from B(1)'s Single
+    Detached Dwelling Unit or Duplex)?
+  ruling: >-
+    Steph 2026-12-07: a row of four townhomes is NOT "single-family" in the
+    county street-connection rule. Confirms the lane's reading.
+  effect: >-
+    Nothing changes: the reading wash-408-5 encoded in
+    flats/config/jurisdictions/or/washington/_unincorporated.yaml stands.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q28)
+
+- id: 2026-12-07-gresham-widening-sidewalk-overlap
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham takes a strip to widen the street and also asks for a sidewalk
+    strip. Built as overlapping, not added together
+    (2026-12-05-gresham-sidewalk-in-strip, lane behind-ground-392
+    6b89c0a61; about 44 lots red to yellow, none green). OK?
+  ruling: >-
+    Steph 2026-12-07: they overlap. Confirms the coordinator call
+    2026-12-05-gresham-sidewalk-in-strip.
+  effect: >-
+    Nothing changes: flats/ingest/quadfit.py sidewalk_in_strip stands.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q13)
+
+- id: 2026-12-07-gladstone-sight-each-street-own-side
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Gladstone GMC 17.54.020(1) sizes the corner clear-vision area by the
+    street's right-of-way width ("80'" -> 20 ft along each lot line, "60'"
+    -> 30 ft, "50' or less" -> 40 ft;
+    data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L30-L39).
+    At a corner of a wide and a narrow street, built (glad-sight-240
+    24ec5e316) as the narrower street's bigger leg on both lot lines. Which
+    street sizes which side?
+  ruling: >-
+    Steph 2026-12-07: each street sizes its own side. The leg along the lot
+    line on a street is the one that street's width earns. The width is
+    measured as 2026-12-05-gladstone-sight-row-width set (the lesser of
+    twice the half-width to the centre line and the gap across the street
+    to the first private lot; a printed width is a floor, a width between
+    rows takes the next narrower row's leg, over 80 takes 20, under 50 takes
+    40). Guard: a street whose width is unmeasured keeps the conservative
+    40 ft leg on its own side. The rule stays unsettled
+    (2026-11-09-sight-triangle-corner-check): never RED on it.
+  effect: >-
+    flats.geom.sight_triangle draws a Gladstone corner as a triangle with a
+    leg per street (row_width_legs_ft), each street's own leg, 40 ft on an
+    unmeasured street's side. Only shrinks the area on the wider street's
+    side: corner lots move YELLOW -> GREEN where the smaller triangle clears
+    the building (up to about 30); nothing turns RED. Lane rulings-1207.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q11)
+  encoded_in:
+    - flats/geom/sight_triangle.py
+    - flats/rules/model.py
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-07-sandy-transit-keep-bus-streets
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: sandy
+  question: >-
+    Sandy's 25 ft entrance rule reaches a "transit street": a designated
+    collector or arterial, or a street meeting the 2020 Transit Master
+    Plan's definition, which the plan never prints (lane sandy-transit
+    47cf39ea7). Keep the streets a bus runs on today held (safer, more
+    YELLOW), or collectors and arterials only?
+  ruling: >-
+    Steph 2026-12-07: keep bus streets held, with the collectors and
+    arterials. Confirms the lane's build.
+  effect: >-
+    Nothing changes: transit-streets-unclassified.geojson (every SAM bus
+    route, held as maybe) and transit-streets.geojson stand.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q7)
+
+# --- Steph 2026-12-07, fourth batch (FOLLOWUPS 245 q2, q15, q17, q21; lane rulings-1207) ---
+
+- id: 2026-12-07-gresham-trails-ignore-unless-traced
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham A5.508 (a5.000.public-facilities.txt#L931-L933,L947-L949) and the
+    Public Works Standards path/trail easement (pws.txt#L3926-L3929) ask a
+    trail easement where the Paths and Trails map crosses a development
+    (lane new-cards b0bef5337). Should a lot a mapped trail crosses stay
+    YELLOW until the trails map is traced?
+  ruling: >-
+    Steph 2026-12-07: ignore unless traced, like
+    2026-12-07-washco-walkway-ignore-unless-mapped. A lot is held only where
+    a traced trail actually reaches the building, parking or drive
+    footprint. FLATS holds no Gresham trail geometry (no Paths and Trails
+    tracing, no trail layer in the Gresham areas folder), so nothing holds.
+  effect: >-
+    Nothing changes: no Gresham trail hold was ever encoded (the new-cards
+    cards are read and inert; no condition, fact or flag reads A5.508 or the
+    PWS easement), so no lot moves. If a Gresham trails tracing is added
+    later, a lot is held only where a traced trail reaches the drawn
+    building, parking or drive.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q2)
+
+- id: 2026-12-07-hillsboro-apartment-zones-open-space-nothing
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Four Hillsboro apartment zones print no open-space row for a fourplex
+    (lane cov-wash 5be85b48a). Charge nothing (as built, a reading of the
+    code), or the cautious ~800 sq ft?
+  ruling: >-
+    Steph 2026-12-07: charge nothing. Confirms the lane's build.
+  effect: >-
+    Nothing changes; no lot moves.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q15)
+
+- id: 2026-12-07-beaverton-tie-owner-chooses
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton BDC 60.05.15.6.A.1 orders the Primary Frontage by frequent
+    transit, other transit, then the highest class but a freeway or
+    principal arterial (or/washington/beaverton/60.05/60.05.15.txt#L93-L98).
+    A commercial lot on two streets of the same class, neither with a bus:
+    the code does not say which street owes the 60 percent build-along
+    (lane holds-traces e04a3325c built it YELLOW unless the building covers
+    60 percent of both). Let the owner choose, or keep it yellow?
+  ruling: >-
+    Steph 2026-12-07: the owner chooses. The screen takes whichever tied
+    street the building meets best. Scope: the class tie with no transit on
+    any street (step c); two frequent streets or two routes of unknown
+    frequency are not this question and keep every street owing the share.
+  effect: >-
+    flats.score.screen._transit_primary returns every street tied at the top
+    class (at or below Arterial, every class read, no transit), so either
+    one filled is enough, as highest_class already does. Beaverton
+    commercial and mixed zones with building_frontage_corner
+    transit_then_class: YELLOW -> GREEN where the building fills one of the
+    tied streets and the other street's share; nothing turns RED.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q17)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
+- id: 2026-12-07-fairview-demolition-delay-green-flag
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: fairview
+  question: >-
+    Fairview's board may only approve or postpone a historic property's
+    demolition, 120 days at most
+    (or/multnomah/fairview/18.20/18.20.250.txt#L6-L10). Built (holds-reading-hist
+    2026-12-05): a state survey entry there protects nothing, so the lot can
+    go GREEN. Keep that, or the cautious YELLOW?
+  ruling: >-
+    Steph 2026-12-07: GREEN with a flag. The entry stays unprotected; the lot
+    carries a flag in plain words: "Fairview may delay a demolition up to 4
+    months". A National Register building keeps the state rule's standing
+    (RED), unchanged.
+  effect: >-
+    flats.geom.historic_lists keeps a placed state survey entry in Fairview
+    (places.fairview.delay_flag) as unprotected with HISTORIC-DEMOLITION-DELAY
+    (severity 2, below the yellow line). No colour moves; about 100 Fairview
+    lots gain the flag.
+  source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q21)
+  encoded_in:
+    - flats/geom/historic_lists.py
+    - flats/config/historic/protection.yaml
+    - flats/config/flags.yaml
+    - app/api/routers/ui_flats.py
+
+# --- Steph 2026-12-07, fifth batch (lane rulings-1207) ---
+
+- id: 2026-12-07-beaverton-frequent-tie-owner-chooses
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton BDC 60.05.15.6.A.1 (or/washington/beaverton/60.05/60.05.15.txt#L93-L98):
+    a lot on two streets that both carry frequent bus service. The code
+    breaks no tie at step a. Owner chooses (as
+    2026-12-07-beaverton-tie-owner-chooses), or keep it yellow?
+  ruling: >-
+    Steph 2026-12-07: the owner chooses here too; the screen takes whichever
+    frequent street the building meets best.
+  effect: >-
+    flats.score.screen._transit_primary returns every frequent street.
+    Consequence built with it (no new reading): beside a street whose route's
+    frequency is unknown, a frequent street is a valid pick whichever way that
+    route runs (frequent: a tie the owner chooses; not: the frequent street
+    is primary), so the frequent streets are returned; the unknown-frequency
+    street itself is never picked. Two unknown-frequency streets stay
+    unsettled. Beaverton transit_then_class zones: YELLOW -> GREEN where the
+    building fills a frequent street; nothing turns RED.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
+- id: 2026-12-07-canby-street-side-15-drive-elsewhere
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby 16.18.030 (D)(1) and 16.20.030 (D)(1): "Street yard: twenty feet on
+    side with driveway; fifteen feet for all other street sides"
+    (or/clackamas/canby/16.18/16.18.030.txt#L49,
+    or/clackamas/canby/16.20/16.20.030.txt#L17). Held at 20 on both streets of
+    a corner because no fact says which street the drive uses
+    (smallcity-reads). Should a corner lot's second street get 15 ft when the
+    driveway is on the other street?
+  ruling: >-
+    Steph 2026-12-07: yes, as the code words it: 15 ft on a street side
+    without the driveway; 20 ft only where the drive is on that side.
+  effect: >-
+    New field setback_street_side_no_drive_ft (15) in R-1.5 (and C-R, which
+    takes R-1.5's standards) and R-2. flats.ingest.quadfit
+    street_side_drive_checked screens a corner lot that is not GREEN on both
+    readings once more with 15 on the street side and keeps that answer only
+    where it is better and the drawn drive reaches its parking from the front,
+    an alley or a private road, not the street side. Corner lots YELLOW/RED ->
+    better; nothing turns worse.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+    - flats/config/jurisdictions/or/clackamas/canby.yaml
+
+- id: 2026-12-07-canby-townhouse-density-cap-off
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: canby
+    zones: [R-1.5]
+  question: >-
+    Canby 16.18.030 (A)(3) prints a maximum of 13 units per acre "for two,
+    three, and four family dwellings" (or/clackamas/canby/16.18/16.18.030.txt#L16);
+    the townhouse lot carries a 3,000 sq ft floor (#L10,L12). Built: the cap
+    held on the townhouse path too, the stricter. Should it limit four
+    townhomes on their own lots?
+  ruling: >-
+    Steph 2026-12-07: don't apply it to four townhomes on their own lots
+    (treated under the state's middle-housing rules).
+  effect: >-
+    canby.yaml R-1.5 max_density_du_per_acre gains an exempt variant when
+    unit_lots. Note on the basis: the held state text does NOT bar a
+    townhouse density maximum. OAR 660-046-0220 (Large Cities) lets a city
+    apply one at four times the detached maximum or 25 units an acre,
+    whichever is less (or/660/660-046-0220.txt#L105), and bars density
+    maximums only for triplexes, quadplexes (#L35) and cottage clusters
+    (#L152); Canby is not a Large City and the Medium City rule is not held.
+    The exemption rests on this ruling and on (A)(3) naming only two-, three-
+    and four-family dwellings. R-1.5 townhouse-path lots of about 12,000 to
+    13,400 sq ft: YELLOW/RED -> GREEN where nothing else holds them.
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/canby.yaml
+
+- id: 2026-12-07-small-creek-drainage-trust-federal
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: clackamas
+    city: milwaukie
+  question: >-
+    Milwaukie and Troutdale protect a seasonal creek only where at least 50
+    acres drain into it (milwaukie 19/19.201.txt#L526-L535; troutdale
+    1/1.040.txt#L252-L263). The federal NHDPlus HR drainage figure is drawn
+    from the lie of the land and misses storm pipes. Trust the federal figure
+    as is (lane lakes-drainage 74fc5321c), or keep a closer look until a
+    margin is cleared?
+  ruling: >-
+    Steph 2026-12-07: trust the federal drainage figure as is. Confirms the
+    lane's build.
+  effect: >-
+    Nothing changes on this branch: lakes-drainage's title3_offmap_nhd_drained
+    stands (about 230 lots lose a closer look there).
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
+
+- id: 2026-12-07-small-creek-drainage-trust-federal-troutdale
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: troutdale
+  question: >-
+    Milwaukie and Troutdale protect a seasonal creek only where at least 50
+    acres drain into it (milwaukie 19/19.201.txt#L526-L535; troutdale
+    1/1.040.txt#L252-L263). The federal NHDPlus HR drainage figure is drawn
+    from the lie of the land and misses storm pipes. Trust the federal figure
+    as is (lane lakes-drainage 74fc5321c), or keep a closer look until a
+    margin is cleared?
+  ruling: >-
+    Steph 2026-12-07: trust the federal drainage figure as is. Confirms the
+    lane's build.
+  effect: >-
+    Nothing changes on this branch: lakes-drainage's title3_offmap_nhd_drained
+    stands (about 230 lots lose a closer look there).
+  source: Steph 2026-12-07 (question tool; coordinator fifth batch)
 - id: 2026-12-07-troutdale-alley-access
   kind: ruling
   date: 2026-12-07

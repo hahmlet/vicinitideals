@@ -68,10 +68,14 @@ def test_north_interstate_answers_multi_dwelling_lots_and_those_far_from_a_build
     assert not ok and "561-4" in why
 
 
-def test_hollywood_subdistrict_a_and_northwest_zero_height_keep_the_hold(monkeypatch) -> None:
+def test_hollywood_subdistrict_a_off_cm2_cm3_and_northwest_zero_height_keep_the_hold(monkeypatch) -> None:
     monkeypatch.setattr(pr, "subdistrict", lambda d, n: box(0, 0, 100, 100))
-    ok, why = pr.answers(pr.HOLLYWOOD, box(50, 50, 110, 150), "CM2")
-    assert not ok and "not define" in why
+    # Steph 2026-12-07: 210.B does not bind the pod; CM2 and CM3 read 240.C's
+    # 1:1 in the zone file, so they are answered; any other zone keeps it.
+    assert pr.answers(pr.HOLLYWOOD, box(50, 50, 110, 150), "CM2") == (True, "")
+    assert pr.answers(pr.HOLLYWOOD, box(50, 50, 110, 150), "cm3") == (True, "")
+    ok, why = pr.answers(pr.HOLLYWOOD, box(50, 50, 110, 150), "OS")
+    assert not ok and "240.C" in why and "33.536.240.txt#L5-L7" in why
     assert pr.answers(pr.HOLLYWOOD, box(500, 500, 560, 600), "CM2") == (True, "")
     monkeypatch.setattr(pr, "zero_height", lambda: box(0, 0, 100, 100))
     assert not pr.answers(pr.NORTHWEST, box(100.5, 0, 160, 100), "CM2")[0]

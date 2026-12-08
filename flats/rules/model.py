@@ -626,11 +626,12 @@ class SightRule(BaseModel):
     #: Corners whose figure turns on the street's right-of-way width
     #: (Gladstone GMC 17.54.020(1): 80 ft -> 20, 60 -> 30, 50 or less -> 40),
     #: as printed ``(right-of-way, leg)`` rows; ``row_width_quote`` points at
-    #: the table. A corner both of whose streets read a measured width
-    #: (:func:`flats.geom.row_width.full_width_ft`) takes the leg the
-    #: NARROWER width earns (:func:`flats.geom.row_width.leg_ft`); a corner
-    #: with either street unmeasured keeps every figure as an option
-    #: (FOLLOWUPS 239; rulings.yaml 2026-12-05-gladstone-sight-row-width).
+    #: the table. Each street sizes its own side: the leg along a street's
+    #: lot line is the one its measured width
+    #: (:func:`flats.geom.row_width.full_width_ft`) earns
+    #: (:func:`flats.geom.row_width.leg_ft`), and an unmeasured street's side
+    #: takes the largest figure (Steph 2026-12-07, rulings.yaml
+    #: 2026-12-07-gladstone-sight-each-street-own-side; FOLLOWUPS 239).
     row_width_legs_ft: tuple[tuple[float, float], ...] = ()
     row_width_quote: str | None = None
     #: Corners: the code leaves the area's size to the city engineer, case by
