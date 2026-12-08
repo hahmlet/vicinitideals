@@ -407,6 +407,22 @@ PERMITS: tuple[Permit, ...] = (
         "above the 1996 flood (1 ft by the Columbia); 24.50.060 F.2.a lowest floor at or above it, "
         "G.2.c 1:1 compensating excavation for fill",
     ),
+    # Portland's unmapped watercourses and its greenway letters (reread-gaps,
+    # 2026-12-08; quadfit overlays.yaml says which layer and why).
+    Permit(
+        "pdx_watercourse_nhd",
+        "within 50 ft of a stream on the federal stream map (Portland makes any watercourse "
+        "draining about an acre a flood hazard area with a floodway at least 15 ft wide, set "
+        "case by case; no city map shows it)",
+        "PCC 24.50.050 I (unidentified watercourse flood zones, floodway at least 15 ft); "
+        "24.50.060 D (no building in a floodway without an engineer's no-rise analysis)",
+    ),
+    Permit(
+        "pdx_greenway",
+        "Portland's Greenway overlay (n, r, g, i or q on the zoning map)",
+        "PCC 33.440.310.A (new development needs greenway review) and 33.440.350.A (the "
+        "Willamette Greenway design guidelines must be met)",
+    ),
     # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
     # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
     # Each asks for a county permit whose criteria nothing here measures.

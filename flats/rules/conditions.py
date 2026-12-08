@@ -1401,23 +1401,6 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
-        "estacada_airport_overlay",
-        "site_fact",
-        "The lot lies in or within 25 ft of Valley View Airport's Airport "
-        "Safety and Compatibility overlay as Estacada's code defines it (EMC "
-        "16.54; 16.08.010: the direct impact area within 5,000 ft of the "
-        "runway, the runway protection zone, the approach and transitional "
-        "surfaces). Housing there is barred (runway protection zone, "
-        "transitional surface), capped at 1 to 4 units an acre (approach), "
-        "or limited by a rule the code does not state (direct impact area), "
-        "and no published map draws the surfaces.",
-        evidence=(
-            "the surfaces built from 16.08.010's definitions on the FAA's "
-            "Valley View runway polygon -- held as Estacada's drawn_areas"
-        ),
-        assume=None,
-    ),
-    ConditionDef(
         "gladstone_parking_exception_area",
         "site_fact",
         "The lot lies inside the Gladstone Town Center or within a quarter "
@@ -2159,6 +2142,19 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_ec_122nd_avenue",
+        "site_fact",
+        "The lot is in the East Corridor plan district's 122nd Avenue "
+        "subdistrict (PCC 33.521.300, Map 521-1). On a site whose floor area "
+        "is all in Residential uses the maximum setback from a street lot "
+        "line is 20 ft (33.521.300.C), on every street.",
+        evidence=(
+            "the 122nd Avenue subdistrict outline as Portland Maps publishes it "
+            "(BPS Zoning Code Layers layer 1) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_gateway_min_far",
         "site_fact",
         "The lot is in a Gateway plan district area that Map 526-3 labels "
@@ -2818,7 +2814,6 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "cooper_mountain_parks_overlay",
     "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
-    "estacada_airport_overlay",
     "fairview_outside_storefront_district",
     "fuller_road_station_community",
     "gladstone_parking_exception_area",
@@ -2838,6 +2833,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "oregon_city_thimble_creek",
     "pdx_east_corridor_min_far_half",
     "pdx_east_corridor_min_far_one",
+    "pdx_ec_122nd_avenue",
     "pdx_eastern_pattern_area",
     "pdx_gateway_min_far",
     "pdx_glendoveer_lr75",

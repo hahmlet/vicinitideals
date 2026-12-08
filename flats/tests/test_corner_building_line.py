@@ -320,3 +320,44 @@ def test_a_corner_rear_court_that_crossed_the_side_street_building_line_now_does
     assert not court_in_front_yard(screened(clipped))
     # The lane runs on the inner flank, not between the building and the side street.
     assert clipped.lane.bounds[2] <= clipped.building.bounds[0] + 1.0
+
+
+def test_a_code_naming_one_street_releases_only_lines_read_as_another_street() -> None:
+    """Steph 2026-12-08 (rulings.yaml
+    ``2026-12-08-estacada-ncr-eagle-creek-side-only``): Estacada NCR keeps the
+    court behind the building line of Eagle Creek Rd only. A line read as
+    another street is released; a line whose name is unread is held as the
+    named street; ``every`` keeps every line."""
+    import dataclasses
+
+    def named(front: str | None, side: str | None) -> LotEdges:
+        edges = list(CORNER.edges)
+        edges[0] = dataclasses.replace(edges[0], street_name=front)
+        edges[1] = dataclasses.replace(edges[1], street_name=side)
+        return dataclasses.replace(CORNER, edges=tuple(edges))
+
+    rules = _Rules(
+        {"parking_behind_building_lines": True, "parking_behind_building_lines_street": "EAGLE CREEK RD"}
+    )
+    court = shapely.box(0, 55, 40, 90)
+
+    def lines(edges: LotEdges, r=rules):
+        s = _screened(r, court)
+        s.lot = SimpleNamespace(edges=edges, access=())
+        return court_behind_lines(s)
+
+    assert lines(named("EAGLE CREEK RD", "6TH AVE")) == (FRONT,)
+    assert lines(named("6TH AVE", "EAGLE CREEK RD")) == (SIDE,)
+    assert lines(named("6TH AVE", "WADE ST")) == ()
+    # Unread names are held as the named street.
+    assert lines(named(None, "WADE ST")) == (FRONT,)
+    assert lines(named(None, None)) == (FRONT, SIDE)
+    # ``every`` (or no street named) keeps every street line.
+    every = _Rules({"parking_behind_building_lines": True, "parking_behind_building_lines_street": "every"})
+    assert lines(named("6TH AVE", "WADE ST"), every) == (FRONT, SIDE)
+    # The court past the side street's flank breaks only an Eagle Creek side street.
+    s = _screened(rules, court)
+    s.lot = SimpleNamespace(edges=named("6TH AVE", "EAGLE CREEK RD"), access=())
+    assert court_in_front_yard(s)
+    s.lot = SimpleNamespace(edges=named("EAGLE CREEK RD", "6TH AVE"), access=())
+    assert not court_in_front_yard(s)

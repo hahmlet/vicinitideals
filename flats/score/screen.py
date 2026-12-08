@@ -893,6 +893,12 @@ PARKING_FRONT_SHARE = "parking_front_share_allowed"
 ALLEY_COURT_OFF_STRETCH = "ALLEY_COURT_OFF_STRETCH"
 #: The ruling :data:`ALLEY_COURT_OFF_STRETCH` reads.
 ALLEY_COURT_OFF_STRETCH_RULING = "2026-09-28-partial-alley"
+#: The drawn court opens a stall off the drive within the code's stall-free
+#: throat (:attr:`LotFacts.court_in_drive_throat`; Wilsonville PWS
+#: 201.2.23(m), Steph 2026-12-08).
+COURT_IN_DRIVE_THROAT = "COURT_IN_DRIVE_THROAT"
+#: The ruling :data:`COURT_IN_DRIVE_THROAT` reads.
+COURT_IN_DRIVE_THROAT_RULING = "2026-12-08-wilsonville-drive-throat-no-stalls"
 #: The court's ground was not cut from the yards: the envelope is s5o's and
 #: FLATS could not name them (:attr:`LotFacts.court_ground_unread`;
 #: FOLLOWUPS 33(c)).
@@ -2059,6 +2065,14 @@ class LotFacts:
     #: FOLLOWUPS 3(c)). False where nothing measured it. Holds the lot out of
     #: GREEN; the fit is not undone.
     alley_court_off_stretch: bool = False
+    #: The drawn court opens a stall off the drive within
+    #: ``parking_drive_clear_ft`` of the street the drive leaves by -- it runs
+    #: alongside the drawn lane there, or meets the street with no lane --
+    #: or no fitting drawing showed where the stalls stand
+    #: (:func:`flats.ingest.quadfit.drive_throat_checked`; Wilsonville PWS
+    #: 201.2.23(m), Steph 2026-12-08). False where the field is not held or
+    #: nothing measured it. Holds the lot out of GREEN; the fit is not undone.
+    court_in_drive_throat: bool = False
     #: The court's ground is the lot less the carve, not the lot less every
     #: yard but the rear: the envelope is quadfit's and FLATS could not name
     #: the yards (:attr:`flats.ingest.quadfit.Envelope.yards_read`; FOLLOWUPS
@@ -5316,6 +5330,8 @@ def screen(
         reasons.append(VEHICLE_FAR_FROM_DOORS)
     if lot.alley_court_off_stretch:
         reasons.append(ALLEY_COURT_OFF_STRETCH)
+    if lot.court_in_drive_throat:
+        reasons.append(COURT_IN_DRIVE_THROAT)
     if lot.court_ground_unread:
         reasons.append(COURT_GROUND_UNREAD)
     if "fit_across_ft" in unchecked:
@@ -6756,6 +6772,12 @@ def _account(
             ALLEY_COURT_OFF_STRETCH,
             source=ALLEY_COURT_OFF_STRETCH_RULING,
         )
+    if lot.court_in_drive_throat:
+        flag(
+            "PARKING-COURT-IN-DRIVE-THROAT",
+            COURT_IN_DRIVE_THROAT,
+            source=COURT_IN_DRIVE_THROAT_RULING,
+        )
     if lot.court_ground_unread:
         flag("PARKING-COURT-GROUND-UNREAD", COURT_GROUND_UNREAD)
     # The clear-vision areas (FOLLOWUPS 161): "check where the curb is" or
@@ -7169,6 +7191,8 @@ __all__ = [
     "SIGHT_CORNER_ENGINEER",
     "ALLEY_COURT_OFF_STRETCH",
     "ALLEY_COURT_OFF_STRETCH_RULING",
+    "COURT_IN_DRIVE_THROAT",
+    "COURT_IN_DRIVE_THROAT_RULING",
     "COURT_GROUND_UNREAD",
     "CORNER_READ_AS_BEND",
     "COURT_FRONT_YARD",

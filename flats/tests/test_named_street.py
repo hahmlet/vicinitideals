@@ -214,13 +214,16 @@ def test_an_estacada_lot_by_a_major_collector_is_within_reach(tmp_path: Path) ->
     assert off[1] is None
 
 
-def test_ncr_holds_the_eagle_creek_parking_ban_the_stricter_way() -> None:
+def test_ncr_holds_the_eagle_creek_parking_ban_on_eagle_creek_only() -> None:
+    """Steph 2026-12-08 (2026-12-08-estacada-ncr-eagle-creek-side-only): the
+    Eagle Creek side only; the 2026-12-07 every-street ban is gone."""
     from flats.provenance.store import ProvenanceStore
     from flats.encode.load import load_trusted
 
     got = load_trusted(strict=False).rules.resolve("or/clackamas/estacada", "NCR")
-    assert got.get("parking_front_prohibited") is True
+    assert got.get("parking_front_prohibited") is None
     assert got.get("parking_behind_building_lines") is True
+    assert got.get("parking_behind_building_lines_street") == "EAGLE CREEK RD"
     text = " ".join(ProvenanceStore().quote(got.values["parking_behind_building_lines"].prov.quote).split())
     assert "parking areas fronting Eagle Creek Rd" in text
     assert "only by landscaping and/or fencing" in text

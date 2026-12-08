@@ -130,6 +130,13 @@ SILENTLY_UNREAD = frozenset(
         # 12.50.360.A.2 assigned-stall exemption is read by the bridge
         # (`quadfit.stalls_assigned`), not by a flats/score module.
         "parking_assigned_stalls_exempt",
+        # 2026-12-08 (reread-gaps, Steph's rulings that day): both read by the
+        # bridge where the plan is drawn, not by a flats/score module --
+        # Estacada NCR's one named street for the building line
+        # (`quadfit.court_behind_lines`) and Wilsonville's stall-free drive
+        # throat (`quadfit.court_in_drive_throat`).
+        "parking_behind_building_lines_street",
+        "parking_drive_clear_ft",
     }
 )
 

@@ -57,6 +57,7 @@ flags:
   PARKING-COURT-FRONT-YARD: {ruling: ["2026-11-08-no-front-yard-parking-silent-codes"], measure: "the drawn court stands between the building and a front lot line in every placement tried"}
   ACCESS-VEHICLE-TO-DOORS: {doc: ["or/clackamas/canby/cmc.16.10.070.txt#L120"], fields: [vehicle_access_to_entrance_max_ft], measure: "straight-line distance from the drawn door faces to the drawn drive and court (the street is not counted), or nothing was drawn", design: "front doors along the pod's 80 ft face"}
   PARKING-ALLEY-COURT-OFF-STRETCH: {ruling: ["2026-09-28-partial-alley"], measure: "the drawn court stands off the stretch of rear line that the partial alley covers"}
+  PARKING-COURT-IN-DRIVE-THROAT: {ruling: ["2026-12-08-wilsonville-drive-throat-no-stalls"], doc: ["or/clackamas/wilsonville/pws.201.2.23.txt#L87-L91"], fields: [parking_drive_clear_ft], measure: "the drawn court runs alongside the drawn drive lane within the stall-free length of the street line the lane lies nearest (or meets the street with no lane drawn), or no fitting drawing showed the court"}
   PARKING-COURT-GROUND-UNREAD: {measure: "the envelope is quadfit's and the yards were not named, so the court's allowed ground was read as the whole lot less the carve"}
   SIGHT-CORNER-CURB: {ruling: ["2026-11-09-curb-position-middle-way", "2026-11-09-sight-triangle-corner-check"], measure: "curb position not mapped; the building is blocked with the curb at the lot line and clear with a generous offset"}
   SIGHT-CORNER-UNSETTLED: {ruling: ["2026-11-09-sight-triangle-corner-check"], measure: "the city's corner clear-vision rule is unread or unclear, so the area was drawn at its largest plausible size"}
@@ -284,6 +285,8 @@ areas:
   tualatin_stream_buffer_site: {quote: ["or/clackamas/tualatin/72/72.040.txt#L22"], status: verified}
   fema_sfha: {quote: ["or/multnomah/gresham/5/5.0120.txt#L1,L25-L26", "or/multnomah/_unincorporated/39.flood-hazard.txt#L646-L648,L831-L836", "or/multnomah/portland/24.50.txt#L245-L251", "or/clackamas/west-linn/27/27.070.txt#L89", "or/multnomah/troutdale/14.flood-management.txt#L286-L289,L928-L930"], status: verified}
   pdx_flood_1996: {quote: ["or/multnomah/portland/24.50.txt#L149,L175,L249-L251,L363-L365"], status: verified}
+  pdx_watercourse_nhd: {quote: ["or/multnomah/portland/24.50/24.50.050.txt#L48-L55", "or/multnomah/portland/24.50/24.50.030.txt#L127-L128", "or/multnomah/portland/24.50/24.50.060.txt#L5,L59-L60,L63"], ruling: ["2026-12-08-pdx-unmapped-watercourse-50ft"], status: verified}
+  pdx_greenway: {quote: ["or/multnomah/portland/33.440.txt#L82-L87,L358-L359,L544-L545"], status: verified}
   multco_flood_1996: {quote: ["or/multnomah/_unincorporated/39.flood-hazard.txt#L21-L28,L505-L508,L527-L532,L646-L648"], status: verified}
   multco_sec: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L29,L62-L68,L636-L646"], status: verified}
   multco_sec_s: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L30,L62-L69,L1219-L1224,L1850-L1880"], status: verified}

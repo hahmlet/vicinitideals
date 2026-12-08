@@ -63,15 +63,10 @@ def test_the_area_answers_ds_lever_only(corpus) -> None:
         (a.condition, a.file): set(a.zones)
         for a in corpus[ESTACADA].drawn_areas.values()
     }
-    # FOLLOWUPS 204 (overlays-204, 2026-11-30): the airport safety overlay is
-    # Estacada's second traced area, a hold on another fact (its own test
-    # file, test_estacada_airport_overlay.py); D's lever is still this one.
-    assert got == {
-        (MAPPED, AREA): {"D"},
-        ("estacada_airport_overlay", "or/clackamas/estacada/asc-airport-overlay-hold.geojson"): {
-            "C-2", "CMU", "R-3", "R-2", "NCR", "D", "C-1",
-        },
-    }
+    # The airport safety overlay hold (overlays-204) was released 2026-12-08
+    # (rulings.yaml 2026-12-08-estacada-airport-private-use-released;
+    # test_estacada_airport_released.py): D's lever is the only area.
+    assert got == {(MAPPED, AREA): {"D"}}
 
 
 def test_the_area_was_built_with_no_lot_on_a_named_street() -> None:

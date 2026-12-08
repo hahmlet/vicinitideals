@@ -541,8 +541,9 @@ def test_every_held_lot_is_whole_residential_and_names_its_rule() -> None:
     # 101 from chunk 7, 381 from the chunk 6 re-read (FOLLOWUPS 135), 65 from chunk 8,
     # less the 17 East Hillsboro R-5 lots FOLLOWUPS 138 moved to the overlay (2026-10-31),
     # and the three R-24 lots it moved there the same day (mapped RH, so MR-2).
-    assert len(feats) == 527
-    assert len({f["properties"]["taxlot"] for f in feats}) == 527
+    # reread-gaps (2026-12-08): +48 Bonny Slope West lots (design elements 7 and 8).
+    assert len(feats) == 575
+    assert len({f["properties"]["taxlot"] for f in feats}) == 575
     plans = {f["properties"]["plan"] for f in feats}
     assert plans == {"Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress", "East Hillsboro"}
     for f in feats:
@@ -552,9 +553,10 @@ def test_every_held_lot_is_whole_residential_and_names_its_rule() -> None:
         assert shape(f["geometry"]).is_valid
     whys = " ".join(f["properties"]["why"] for f in feats)
     for rule in ("ASC S", "ASC T", "ASC M", "ASC U", "ASC 1", "Pacific Highway", "pedestrian",
-                 "ASC 10", "ASC 6", "ASC 8", "ASC 3", "Winterborne", "Willow Creek"):
+                 "ASC 10", "ASC 6", "ASC 8", "ASC 3", "Winterborne", "Willow Creek",
+                 "Bonny Slope West design element 7", "Bonny Slope West design element 8"):
         assert rule in whys, rule
-    assert sum(data["source"]["counts"].values()) == 527
+    assert sum(data["source"]["counts"].values()) == 575
 
 
 def test_a_held_lot_is_inside_and_a_lot_off_the_maps_is_not() -> None:
