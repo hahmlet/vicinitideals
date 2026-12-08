@@ -2884,8 +2884,17 @@ zones:
   # (18.650.030.B.2.a, 18.650.040.B.1): clear and objective.
   #
   # Table 18.650.3 prints four subareas, Main Street (MS), 99W/Hall (99H),
-  # Scoffins/Commercial (SC) and Fanno/Burnham (FB), drawn on Map 18.650.A
-  # only. Every figure below is the strictest of the four, so a lot in any
+  # Scoffins/Commercial (SC) and Fanno/Burnham (FB), drawn on Map 18.650.B
+  # only ("The four sub-areas located on Map 18.650.B", 18.650.010.txt#L35;
+  # Table 18.650.3 notes [2] and [5], 18.650.070.txt#L33,L36; the map's
+  # title, 18.650.100.txt#L93). Map 18.650.A is the plan district's outer
+  # boundary (18.650.020.txt#L6); 18.650.050.txt#L95 names the 99W-Hall
+  # subarea "as shown on Map 18.650.A", a slip in the code's own text. Cited
+  # as 18.650.A here until 2026-12-07 (leftovers-1207). NOT TRACED: the map
+  # image is not held -- ecode360's chapter page is behind a browser check,
+  # its attachment address is not known, tigard-or.gov refuses automated
+  # reads, and the city's GIS (Tigard_Planning layer 1) draws only the
+  # Downtown outline, no subareas. Every figure below is the strictest of the four, so a lot in any
   # subarea is held to at least its own standard. The one row that can
   # refuse the pod is "First story minimum 15 ft." in MS and 99H: a
   # fifteen-foot ground floor inside a 26-foot two-storey building leaves
@@ -2930,7 +2939,7 @@ zones:
       variants:
         - value: false
           when: [inside_mapped_use_area]
-          cite: Tigard CDC Table 18.650.3, first story minimum 15 ft in the Main Street and 99W/Hall subareas (Map 18.650.A); the pod states a 12 ft ground storey, not 15
+          cite: Tigard CDC Table 18.650.3, first story minimum 15 ft in the Main Street and 99W/Hall subareas (Map 18.650.B); the pod states a 12 ft ground storey, not 15
           quote: "or/washington/tigard/18.650/18.650.070.txt#L7-L9,L23"
     min_lot_sqft:
       exempt: true
