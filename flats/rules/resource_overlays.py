@@ -135,15 +135,31 @@ PERMITS: tuple[Permit, ...] = (
     ),
     Permit(
         "wood_village_wqr",
-        "a Wood Village water quality resource area (stream or wetland corridor)",
+        "on or within 100 ft of a Wood Village water quality resource area (stream or "
+        "wetland corridor)",
         "WVDC 430.190 (a Construction Management Plan before any permit in a WQRA); "
+        "430.140.A-B (the section, and the plan, reach 100 ft beyond it); "
         "430.170.A forbids new structures inside it",
     ),
     Permit(
         "wood_village_hca",
-        "a Wood Village habitat conservation area",
-        "WVDC 430.140.A and 430.210.A(7) (the HCA marked and kept undisturbed through "
+        "on or within 100 ft of a Wood Village habitat conservation area",
+        "WVDC 430.140.A-B (the section, and a Construction Management Plan, reach 100 ft "
+        "beyond it) and 430.210.A(7) (the HCA marked and kept undisturbed through "
         "construction); 430.170.A forbids new structures inside it",
+    ),
+    # Wood Village's WQ Map is only "a general indicator" of its stream
+    # corridors (streams-207, 2026-12-07): the federal stream map is held at
+    # Table 1's widest corridor plus the section's 100 ft reach.
+    Permit(
+        "wood_village_wqr_nhd",
+        "within 300 ft of a stream on the federal stream map (Wood Village's stream corridor "
+        "reaches up to 200 ft on steep ground and its rules 100 ft beyond that, and its own "
+        "map is only a general indicator: the corridor is fixed in the field)",
+        "WVDC 430.140.D(1) ('The WQ Map is a general indicator of the location of vegetated "
+        "corridors'), 430.130 Table 1 (15 to 200 ft by the stream's class and the slope beside "
+        "it, neither measured here), 430.140.A and H (the section reaches 100 ft beyond the "
+        "corridor), 430.170.A (no new structures in it)",
     ),
     Permit(
         "dsl_lwi_wetlands",

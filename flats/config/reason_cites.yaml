@@ -237,8 +237,9 @@ areas:
   metro_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified, why: "ORS 196.800(3), (16), (18) and 196.810(1)(a), fetched 2026-12-05"}
   dsl_lwi_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified}
   dsl_nwi_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified}
-  wood_village_wqr: {quote: ["or/multnomah/wood-village/430/430.210.txt#L60,L80"], status: partial, why: "WVDC 430.170 (the city site serves it as a script page) and 430.190 are not held; 430.210.A(10) names the 430.190 plan"}
-  wood_village_hca: {quote: ["or/multnomah/wood-village/430/430.210.txt#L60,L74"], status: verified}
+  wood_village_wqr: {quote: ["or/multnomah/wood-village/430.190.txt#L60", "or/multnomah/wood-village/430.140.txt#L60,L62", "or/multnomah/wood-village/430.170.txt#L62", "or/multnomah/wood-village/430/430.210.txt#L60,L80"], status: verified, why: "430.140, 430.170 and 430.190 fetched 2026-12-07 (streams-207) with browser impersonation"}
+  wood_village_hca: {quote: ["or/multnomah/wood-village/430.140.txt#L60,L62", "or/multnomah/wood-village/430/430.210.txt#L60,L74"], status: verified}
+  wood_village_wqr_nhd: {quote: ["or/multnomah/wood-village/430.140.txt#L60,L68,L82,L84", "or/multnomah/wood-village/430.130.txt#L64,L69,L74,L76", "or/multnomah/wood-village/430.170.txt#L62"], status: verified}
   washington_cws_corridor: {quote: ["or/cws.dc-standards.ch3.txt#L153-L161,L163-L167,L200-L202,L253-L284"], status: verified}
   washington_habitat: {quote: ["or/washington/_unincorporated/cdc.422.significant-natural-resources.txt#L31-L35,L153-L159,L435", "or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L36,L54", "or/washington/beaverton/60.37/60.37.10.txt#L4-L7", "or/washington/sherwood/sdc.16.142.wetland-habitat.txt#L6-L12,L64-L68", "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L1433-L1435,L1524-L1534", "or/washington/durham/ddc.2.zoning-districts.txt#L359-L369"], status: verified}
   hillsboro_snro: {quote: ["or/washington/hillsboro/cdc.12.27.overlay-zones.txt#L838-L843,L848-L853,L867-L870"], status: verified}

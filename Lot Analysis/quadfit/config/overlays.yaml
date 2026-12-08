@@ -471,23 +471,57 @@ overlays:
   - key: wood_village_wqr
     source: metro_title3
     keep_where: {RIPARIAN: [1], WETBUF: [1]}
-    name: "Wood Village water quality resource area (paperwork)"
+    name: "Wood Village water quality resource area (paperwork) -- on or within 100 ft of it (WVDC 430.140.A-B, 430.190)"
     action: flag
+    # 2026-12-07 (streams-207): was touch-only. 430.140.A applies the section to
+    # every property that contains "or [is] within 100 ft of a WQR and/or HCA",
+    # and 430.140.B wants the Construction Management Plan there once more than
+    # 500 sq ft is disturbed, which a pod always is.
+    buffer_ft: 100
     jurisdictions: [wood_village]
-    citation: "WVDC 430.190: 'Prior to issuing any permits in a WQRA a Construction Management Plan must be submitted' (Type I); 430.200 a Natural Resource Management Plan; 430.210.A(7) the undisturbed WQR flagged or fenced through construction"
+    citation: "WVDC 430.190: 'Prior to issuing any permits in a WQRA a Construction Management Plan must be submitted' (Type I); 430.140.A: the regulations 'apply to all properties that contain, or are within 100 ft of a WQR and/or HCA'; 430.140.B: a property within 100 ft that will disturb more than 500 sq ft needs the plan; 430.170.A: no new structures within a WQR; 430.200 a Natural Resource Management Plan; 430.210.A(7) the undisturbed WQR flagged or fenced through construction. flats/provenance/docs/or/multnomah/wood-village/430.190.txt#L60; flats/provenance/docs/or/multnomah/wood-village/430.140.txt#L60,L62; flats/provenance/docs/or/multnomah/wood-village/430.170.txt#L62; flats/provenance/docs/or/multnomah/wood-village/430/430.210.txt#L60,L80"
     confidence: verified
     coverage:
-      wood_village: {grade: B, note: "as metro_title3. Touch-only: 430.140.A reaches properties 'within 100 ft of a WQR and/or HCA', and 430.140.B wants the plan there too once more than 500 sq ft is disturbed"}
+      wood_village: {grade: B, note: "as metro_title3, buffered 100 ft for 430.140.A-B's reach (streams-207, 2026-12-07; touch-only before). A stream the regional map leaves out is wood_village_wqr_nhd's"}
   - key: wood_village_hca
     source: metro_title13
     keep_where: {HCA_VALUE: [HIGH, MODERATE, LOW]}
-    name: "Wood Village habitat conservation area (paperwork)"
+    name: "Wood Village habitat conservation area (paperwork) -- on or within 100 ft of it (WVDC 430.140.A-B)"
     action: flag
+    # 2026-12-07 (streams-207): was touch-only; as wood_village_wqr.
+    buffer_ft: 100
     jurisdictions: [wood_village]
-    citation: "WVDC 430.140.A: the regulations 'apply to all properties that contain, or are within 100 ft of a WQR and/or HCA'; 430.210.A(7) the HCA to remain undeveloped flagged or fenced before construction"
+    citation: "WVDC 430.140.A: the regulations 'apply to all properties that contain, or are within 100 ft of a WQR and/or HCA'; 430.140.B: a property within 100 ft that will disturb more than 500 sq ft needs a Construction Management Plan (430.190); 430.210.A(7) the HCA to remain undeveloped flagged or fenced before construction. flats/provenance/docs/or/multnomah/wood-village/430.140.txt#L60,L62; flats/provenance/docs/or/multnomah/wood-village/430.190.txt#L60; flats/provenance/docs/or/multnomah/wood-village/430/430.210.txt#L60,L74"
     confidence: verified
     coverage:
-      wood_village: {grade: C, note: "as metro_title13; touch-only, as wood_village_wqr"}
+      wood_village: {grade: C, note: "as metro_title13, buffered 100 ft for 430.140.A-B's reach (streams-207, 2026-12-07; touch-only before). HCA locations on the WQ Map 'are assumed to be correct' (430.140.D(2)), so no off-map fallback"}
+  # Wood Village's WQ Map is "a general indicator of the location of vegetated
+  # corridors. The specific location of vegetated corridors shall be determined
+  # in the field" (WVDC 430.140.D(1), read 2026-12-07, streams-207), so the
+  # regional Title 3 polygons standing in for it (metro_title3) are not the
+  # boundary. Table 1 (430.130.C) runs the corridor 15 to 200 ft from the edge of
+  # bankful flow by the feature's class and the slope beside it, neither
+  # measured here, and 430.140.A/H carry the section's paperwork 100 ft beyond
+  # the corridor "as shown on the WQ Map or determined in accordance with Table
+  # 1". So the federal stream map is held at 200 + 100 = 300 ft, a closer look
+  # only. Piped reaches are not asked for (ftype 460, 558, 334 only): 430.140.I
+  # takes features "enclosed in pipes, culverts or similar structures" out of
+  # the section. Wetlands get no off-map fallback: a Title 3 wetland joins the
+  # map only by a hearing (430.120.D). The one NHD lake-pond within 300 ft of a
+  # Wood Village lot (0.002 sq km, -122.4245 45.5333) shows as closed tree
+  # canopy on Esri's World Imagery (viewed 2026-12-07), not open water, so it is
+  # no "natural lake" to read here; a wetland there is the statewide NWI flag's.
+  - key: wood_village_wqr_nhd
+    source: title3_offmap_nhd
+    name: "Wood Village water quality resource area off the regional map -- within 300 ft of a stream on the federal map (WVDC 430.130 Table 1, 430.140.A, D(1), H)"
+    action: flag
+    # 200 ft (Table 1's widest corridor) + 100 ft (430.140.A/H applicability).
+    buffer_ft: 300
+    jurisdictions: [wood_village]
+    citation: "WVDC 430.140.D(1): 'The WQ Map is a general indicator of the location of vegetated corridors. The specific location of vegetated corridors shall be determined in the field'; 430.130.C, Table 1: the vegetated corridor '200 feet' beside a primary protected water feature on slopes of 25% or more for 150 feet or more, 15 to 50 feet otherwise; 430.140.A: the section applies to properties 'within 100 ft of a WQR'; 430.140.H: activities more than 100 ft from a WQR 'as shown on the WQ Map or determined in accordance with Table 1' need no review; 430.140.I: piped reaches are not subject; 430.170.A: no new structures within a WQR. flats/provenance/docs/or/multnomah/wood-village/430.140.txt#L68,L60,L82,L84; flats/provenance/docs/or/multnomah/wood-village/430.130.txt#L64,L69,L74,L76; flats/provenance/docs/or/multnomah/wood-village/430.170.txt#L62"
+    confidence: verified
+    coverage:
+      wood_village: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334; pipelines 428 and conduits 420 left out per 430.140.I) buffered 300 ft: Table 1's widest corridor, 200 ft, plus the section's 100 ft reach. OVER-reaches on flat ground (50 + 100 ft) and along secondary streams (15 + 100 ft), and an intermittent stream draining under 50 acres is no protected feature at all (Table 1 notes 1-2), which NHD cannot tell; UNDER-reaches by half the channel. A flag only. streams-207 2026-12-07"}
   - key: metro_wetlands
     name: "Metro regional wetland inventory (awareness)"
     action: flag

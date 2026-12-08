@@ -1548,11 +1548,17 @@ datasets:
     fields: [gnis_name, ftype, fcode]
     where: "ftype IN (460, 558, 334)"
     bbox_4326: [-122.685, 45.335, -122.365, 45.565]
-    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale, or/multnomah/fairview]
+    serves: [or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/west-linn, or/multnomah/troutdale, or/multnomah/fairview, or/multnomah/wood-village]
     notes: >-
       offmap-hunt. Buffered 200 ft (80 ft in Fairview), the widest corridor
       each table gives, since neither the stream's class nor the slope beside
-      it is measured here.
+      it is measured here. Wood Village added 2026-12-07 (streams-207): WVDC
+      430.140.D(1) calls its WQ Map "a general indicator" of the vegetated
+      corridors; held 300 ft there (overlays.yaml wood_village_wqr_nhd). The
+      box already holds every Wood Village lot (-122.434..-122.408,
+      45.524..45.549 on s1_lots), so it is unchanged. The river-area layer is
+      not served there: it holds no river area within the box's Wood Village
+      corner (queried 2026-12-07).
 
   overlay_title3_offmap_nhd_area:
     kind: arcgis
