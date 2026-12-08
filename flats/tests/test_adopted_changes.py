@@ -306,3 +306,44 @@ def test_the_latest_amendment_in_force_wins(tmp_path: Path) -> None:
     on = {d: law_in_force({"t": layer}, d)["t"].zones["C1"] for d in (date(2026, 1, 31), date(2026, 2, 1), date(2026, 4, 1))}
     assert [z.in_force for z in on.values()] == [None, "ord1", "ord2"]
     assert json.dumps([z.values["quadplex_allowed"].value for z in on.values()]) == "[false, true, false]"
+
+
+# --- RICAP 11 MP5, MP4, TA9: read and ruled out (FOLLOWUPS 86, 2026-12-07) -----
+
+
+def test_the_three_left_over_items_are_printed_in_the_held_reprint() -> None:
+    """The rule-outs rest on in-force text: each item's new wording is in the
+    held 11/1/26 Title 33, not only in the exhibit."""
+    from flats.tests.test_frontage_caps import quoted
+
+    mp5 = quoted("or/multnomah/portland/33.266/33.266.130.txt#L97-L98")
+    assert "Individual parking areas with one or two spaces whose only access is on a local" in mp5
+    mp4 = quoted("or/multnomah/portland/33.910/33.910.030.txt#L193")
+    assert "does not include parking, maneuvering, or circulation areas in parking areas, such as aisles" in mp4
+    ta9 = quoted("or/multnomah/portland/33.120/33.120.220.txt#L32")
+    assert "including outdoor common area on a roof" in ta9 and "at least 30 feet in all directions" in ta9
+    # MP5's and MP4's 33.266.130 does not reach the one-lot pod.
+    assert "except for residential vehicle areas subject to the standards of 33.266.120" in quoted(
+        "or/multnomah/portland/33.266/33.266.130.txt#L25"
+    )
+
+
+def test_ta9_roof_route_cannot_exempt_the_pod_and_the_rule_stays_unexempted(written) -> None:
+    """TA9 counts roof common area toward B.2.b(2), but the pod's roof has no
+    area 30 ft in all directions, and the Eastern Pattern rear setback keeps
+    no common-area variant."""
+    from flats.designs.model import load_catalog
+
+    roof = load_catalog().latest("pod80x25").footprint
+    assert min(roof.width_ft, roof.depth_ft) < 30
+    text = (Path(__file__).resolve().parents[1] / "config/jurisdictions/or/multnomah/portland.yaml").read_text(encoding="utf-8")
+    assert "outdoor_common_area" not in text
+
+
+def test_mp4_the_court_aisle_is_not_the_nine_foot_driveway(written) -> None:
+    """MP4: the ground behind a stall is aisle, never driveway. Portland's
+    court aisle is the adopted 20 ft, not D.2's 9 ft driveway minimum."""
+    r = RuleSet(written).resolve(PORTLAND, "R5")
+    assert r.values["parking_aisle_two_way_ft"].value == 20
+    assert r.values["parking_aisle_one_way_ft"].value == 20
+    assert r.values["driveway_lane_narrow_ft"].value == 9

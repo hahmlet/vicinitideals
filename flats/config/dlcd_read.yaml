@@ -1304,7 +1304,12 @@
     walled over 42 in on 75% of its perimeter, and balconies may not encroach into RM common outdoor area;
     MP3 parking in front setbacks only for garage conversions; TA9 Eastern Pattern Area rear setback wording
     (33.120.220); TA31 step-down heights still apply with bonus height. Source: flats/provenance/docs/or/multnomah/portland/amended/ricap11.txt
-    (RICAP 11 As-Adopted, Aug 2026).'
+    (RICAP 11 As-Adopted, Aug 2026). Read 2026-12-07 (FOLLOWUPS 86, drive-street-ricap): MP5, MP4 and TA9
+    are all printed in the held 11/1/26 reprint and none is encoded, each ruled out in portland.yaml where
+    its rule sits: MP5 only loosens a 33.266.130 rule that does not reach the one-lot pod, for one- or
+    two-stall pads the screen never draws; MP4 is already the reading (the court aisle is the 20 ft adopted
+    aisle, the 9 ft narrow lane narrows only the drive); TA9 adds roof common area to an exemption the
+    screen declines, and the pod''s 80 x 25 ft roof has no area 30 ft in all directions.'
   followup: 86 C1 (merged on main 2026-10-15)
 - id: adopted:Washington County:002-26
   kind: adopted
