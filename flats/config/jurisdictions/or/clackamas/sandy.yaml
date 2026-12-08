@@ -1574,7 +1574,14 @@ defaults:
 #   within areas with slopes greater than 25 percent" (17.56.50.C.1.a), the
 #   slope screen already meets (ground over 15 percent is off the building and
 #   court, flats/config/slope.yaml); the rest is the studies 17.56 asks for.
-#   The city's hillside map is not published as a layer. Cultural and
+#   The city's hillside map is not published as a layer. Its DOGAMI half
+#   IS held since overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): 17.56.10
+#   applies the chapter to any parcel with slope hazards mapped by DOGAMI
+#   and 17.56.40 C asks an Engineering Geology Report of building on them,
+#   so quadfit overlays.yaml sandy_landslide / _scarp flag the lot holding a
+#   SLIDO deposit or scarp flank (YELLOW, ruling
+#   2026-12-08-sandy-landslide-yellow-note). The analysis areas 25 ft from
+#   the top or toe of a 25 percent slope (17.56.30.A) stay unmeasured. Cultural and
 #   Historic Resource (17.62): a designation is a zone change (17.62.20), the
 #   city publishes no list and its zoning layer carries no CHR code;
 #   flats/config/historic/protection.yaml reads Sandy protected and the

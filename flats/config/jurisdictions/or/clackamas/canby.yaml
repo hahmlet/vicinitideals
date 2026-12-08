@@ -2339,6 +2339,14 @@ code:
   end: "Disclaimer:"
   extraction: plain
   allow_thin: true
+# overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): the Hazard Overlay chapter, from the city's
+# December 2010 chapter PDF (amlegal refuses this PC; not bypassed). Held as a traced area,
+# flats/rules/resource_overlays.py canby_hazard_overlay.
+- id: "cmc.16.40"
+  url: https://www.canbyoregon.gov/sites/default/files/fileattachments/development_services/page/22487/16.40_hazard_overlay_zone_h.pdf
+  title: "CMC Chapter 16.40 Hazard Overlay Zone (H)"
+  start: "Chapter 16.40"
+  extraction: layout
 - id: "cmc.16.130.020"
   url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41942
   title: "CMC 16.130.020 Definitions"
@@ -2449,6 +2457,12 @@ code:
 #   map, georeferenced with the lots placed on it, shows no RO, WO or H on any green; the Metro and
 #   state wetland layers show none within 200 ft (clackamas-overlay-check, 2026-11-18). An
 #   unmapped wetland that later meets DSL's criteria is the same removal-fill risk any city carries.
+# HAZARD OVERLAY H HELD (overlay-maps-204, FOLLOWUPS 204, 2026-12-08): 16.40 fetched (cmc.16.40.txt,
+#   the city's December 2010 chapter PDF). The county's zoning layer carries Canby's H (JUR 145,
+#   ZOVER H, four polygons), held as flats/config/areas/or/clackamas/canby/hazard-overlay-16-40.geojson;
+#   a lot it reaches is YELLOW (resource_overlays.py canby_hazard_overlay, ruling
+#   2026-12-08-canby-hazard-overlay-yellow): beyond one house per lot H is a conditional use with a
+#   floor a foot above base flood, unmeasured. No run-142 GREEN lies in it.
 # ENCODED AS FLAGS 2026-11-29 (FOLLOWUPS 207 item 2; the sections are now in the store, above):
 # the Molalla's 75 ft riparian corridor (16.130.030.txt#L6), in which 16.130.040 A bars
 # structures (16.130.040.txt#L3), is flagged 75 ft from the federal map's Molalla line and

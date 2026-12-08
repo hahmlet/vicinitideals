@@ -520,6 +520,43 @@ PERMITS: tuple[Permit, ...] = (
         "CDC 410-4.1 B (an engineering geology report before the development application on "
         "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
     ),
+    # Sandy and Estacada name DOGAMI's mapping in their own codes (SDC
+    # 17.56.10; EMC 16.68.030, with a 100 ft reach): the state's SLIDO layers
+    # flag the lot for the study each asks, never carved (overlay-maps-204,
+    # FOLLOWUPS 204; rulings 2026-12-08-sandy-landslide-yellow-note and
+    # 2026-12-08-estacada-landslide-yellow-note).
+    Permit(
+        "sandy_landslide",
+        "a landslide deposit on the state's landslide map (Sandy's hillside chapter applies to a "
+        "parcel with DOGAMI-mapped slope hazards and asks an engineering geology report for "
+        "building on them)",
+        "SDC 17.56.10 (the chapter applies to any parcel with slope hazards mapped by DOGAMI); "
+        "17.56.40 Table 1 rows A and C (nothing further only where development avoids DOGAMI hazard "
+        "areas and the analysis areas; an Engineering Geology Report for development on them)",
+    ),
+    Permit(
+        "sandy_landslide_scarp",
+        "a landslide scarp on the state's landslide map (Sandy's hillside chapter applies to a "
+        "parcel with DOGAMI-mapped slope hazards and asks an engineering geology report for "
+        "building on them)",
+        "SDC 17.56.10 (the chapter applies to any parcel with slope hazards mapped by DOGAMI); "
+        "17.56.40 Table 1 row C (an Engineering Geology Report for development on DOGAMI hazard areas)",
+    ),
+    Permit(
+        "estacada_landslide",
+        "a landslide deposit on the state's landslide map lies on or within 100 ft of this lot "
+        "(Estacada asks a geotechnical analysis of landslide areas and all property within 100 ft)",
+        "EMC 16.68.030 (hazards identified in DOGAMI Bulletin 99; 4.1, a site specific geotechnical "
+        "analysis for geologically recent landslide areas including all property within 100 ft); "
+        "16.16.040 and each zone (a geotechnical analysis for a natural hazard area listed in 16.68.030)",
+    ),
+    Permit(
+        "estacada_landslide_scarp",
+        "a landslide scarp on the state's landslide map lies on or within 100 ft of this lot "
+        "(Estacada asks a geotechnical analysis of landslide areas and all property within 100 ft)",
+        "EMC 16.68.030 4.1 (a site specific geotechnical analysis for geologically recent landslide "
+        "areas including all property within 100 ft)",
+    ),
     # Washington County's drainage hazard areas, the 25-year flood ground off
     # FEMA's map, admit no pod (CDC 106-63, 421-2.4, 421-5, 421-6) and are
     # mapped only on Army Corps sheets kept at the county (421-1.2). A lot
@@ -1172,6 +1209,34 @@ TRACED: tuple[Traced, ...] = (
         "map adopted by reference)",
         jurisdiction="canby",
         file="or/clackamas/canby/significant-wetlands-50ft.geojson",
+    ),
+    # Canby's Hazard Overlay Zone (FOLLOWUPS 204, overlay-maps-204
+    # 2026-12-08). CMC 16.40.010 puts H on the properties "identified as
+    # having steep slopes or potential for flooding" (cmc.16.40.txt#L17-L21);
+    # inside it the only home permitted outright is "One single-family
+    # dwelling per lot" (#L55), and every other use the base zone allows is a
+    # conditional use on which the Planning Commission requires proof of a
+    # floor a foot above base flood and "may impose special conditions"
+    # (16.40.030 A, #L75-L80), with grading and tree-cutting plans reviewed
+    # (16.40.040, #L84-L93). The floor height is a measured standard nobody
+    # has measured for the lot, and the hazard that put H there is not
+    # measured either, so the closer look, as Sandy's FSH overlay is: YELLOW,
+    # never GREEN, never RED. The city publishes no H layer; the county's
+    # zoning layer carries it for Canby (JUR 145, ZOVER 'H', four polygons),
+    # held as served and widened by how far each sits off the tax lots.
+    Traced(
+        "canby_hazard_overlay",
+        "Canby's Hazard Overlay (steep slopes or flood-prone ground) reaches this lot, so anything "
+        "beyond one house per lot is a conditional use: the Planning Commission must see the floor "
+        "a foot above flood level and may add conditions, and grading and tree-cutting plans are "
+        "reviewed; nobody has measured the hazard or the floor height for this lot",
+        "CMC 16.40.010 (H applies to properties identified as having steep slopes or potential for "
+        "flooding); 16.40.020 A (one single-family dwelling per lot permitted outright); 16.40.030 A "
+        "(all other uses of the base zone conditional; base floor at least one foot above base "
+        "flood; special conditions may be imposed); 16.40.040 (grading and tree-cutting plans "
+        "reviewed)",
+        jurisdiction="canby",
+        file="or/clackamas/canby/hazard-overlay-16-40.geojson",
     ),
 )
 

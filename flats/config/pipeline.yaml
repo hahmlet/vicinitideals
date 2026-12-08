@@ -1810,6 +1810,8 @@ datasets:
   # reads the same two layers as a flag only (overlays.yaml
   # gladstone_landslide, gladstone_landslide_scarp): GMC 17.58.020(2)'s study
   # at building permit, ruling 2026-11-18-gladstone-landslide-yellow-note.
+  # Sandy (SDC 17.56.10) and Estacada (EMC 16.68.030, 100 ft) name DOGAMI's
+  # map themselves: overlays.yaml sandy_landslide*, estacada_landslide*.
   overlay_clackamas_landslide:
     kind: arcgis
     label: DOGAMI landslide inventory (SLIDO) deposits
@@ -1817,7 +1819,7 @@ datasets:
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/11
     fields: [UNIQUE_ID, TYPE_MOVE, MOVE_CLASS, DEEP_SHAL, CONFIDENCE, AGE, REF_ID_COD]
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
-    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
+    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
   overlay_clackamas_landslide_scarp:
     kind: arcgis
     label: DOGAMI landslide inventory (SLIDO) scarp flanks
@@ -1825,7 +1827,7 @@ datasets:
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/3
     fields: [UNIQUE_ID, REF_ID_COD]
     bbox_4326: [-123.25, 45.15, -122.20, 45.75]
-    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/washington/_unincorporated]
+    serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
 
   # CDC 421 drainage hazard areas (FOLLOWUPS 228): the county publishes no
   # map of them, so three stream maps stand in, each buffered 250 ft in

@@ -329,6 +329,12 @@ areas:
   # Areas the coverage lanes added, cited in the rel17 coverage pack (2026-12-05) from the
   # passages each area's own cite in resource_overlays.py names.
   canby_significant_wetland: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}
+  # overlay-maps-204 (FOLLOWUPS 204, 2026-12-08).
+  canby_hazard_overlay: {quote: ["or/clackamas/canby/cmc.16.40.txt#L17-L21,L55,L75-L80,L84-L93"], ruling: ["2026-12-08-canby-hazard-overlay-yellow"], status: verified}
+  sandy_landslide: {quote: ["or/clackamas/sandy/17.56/17.56.10.txt#L4", "or/clackamas/sandy/17.56/17.56.40.txt#L9-L17"], ruling: ["2026-12-08-sandy-landslide-yellow-note"], status: verified}
+  sandy_landslide_scarp: {quote: ["or/clackamas/sandy/17.56/17.56.10.txt#L4", "or/clackamas/sandy/17.56/17.56.40.txt#L15-L17"], ruling: ["2026-12-08-sandy-landslide-yellow-note"], status: verified}
+  estacada_landslide: {quote: ["or/clackamas/estacada/emc.16.68.txt#L15,L31", "or/clackamas/estacada/16.16/16.16.040.txt#L77"], ruling: ["2026-12-08-estacada-landslide-yellow-note"], status: verified}
+  estacada_landslide_scarp: {quote: ["or/clackamas/estacada/emc.16.68.txt#L31"], ruling: ["2026-12-08-estacada-landslide-yellow-note"], status: verified}
   gladstone_greenway: {quote: ["or/clackamas/gladstone/17.28/17.28.020.txt#L5", "or/clackamas/gladstone/17.28/17.28.030.txt#L5", "or/clackamas/gladstone/17.28/17.28.050.txt#L29-L30"], ruling: ["2026-12-05-gladstone-greenway-yellow-within-100ft"], status: partial, why: "the GW district is drawn on the Gladstone Plan and Zoning Map, which is not held; the area is the 1976 state greenway line grown 100 ft"}
   happy_valley_nroz_reach: {quote: ["or/clackamas/happy-valley/16.34/16.34.060.txt#L12"], status: verified}
   king_city_drainage_hazard: {quote: ["or/washington/king-city/kcc.16.140.floodplain-drainage.txt#L487-L505,L522-L545"], ruling: ["2026-11-29-washington-drainage-hazard-yellow-note", "2026-12-05-king-city-flood-area-red"], status: partial, why: "the drainage hazard areas themselves are on no map; the 250 ft band runs from FEMA's boundary"}
