@@ -3485,6 +3485,10 @@ zones:
       be reversed. Side and rear setbacks print "None" (L1005-L1008), encoded
       2026-10-15.
   GMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/milwaukie/19.300.base-zones.txt#L671 "central Milwaukie as a primary commercial center and promote a mix of uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: unclear
       cite: "Milwaukie MMC 19.300 mixed-use zones building orientation; whether a building turned end-on meets it is unsettled (FOLLOWUPS 153)"

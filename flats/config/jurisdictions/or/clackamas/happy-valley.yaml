@@ -3810,6 +3810,11 @@ zones:
       the cell; the pod stands 26 and clears either, so the two readings do not
       separate until a taller design enters the catalog.
   VTH:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/clackamas/happy-valley/16.22/16.22.050.txt#L67-L69,L78-L81:
+    # "Single-family detached dwellings (new) X X[8] X (SFA, MUR-A, VTH)"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     section:
     - '16.22.050'
     cite_default:

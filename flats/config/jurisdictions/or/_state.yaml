@@ -255,7 +255,14 @@ code:
 # Estacada as outside Metro and under 25,000. Only Estacada's status is changed
 # here; other jurisdictions retain their existing behavior. Johnson City,
 # Rivergrove and Maywood Park were noted as exceptions to the earlier
-# inside-Metro/over-1,000 assumption and remain to be reviewed.
+# inside-Metro/over-1,000 assumption; reviewed 2026-12-08 (lane state-gaps):
+# PSU's certified 2025 estimates (as the League of Oregon Cities prints them,
+# https://www.orcities.org/application/files/5617/6854/0777/LOC_Population_Alpha_2026.pdf,
+# retrieved 2026-12-08) give Johnson City 535, Rivergrove 575 and Maywood Park
+# 830, all 1,000 or fewer, so each is marked `large_city: false`. Canby
+# (19,326) and Sandy (13,044) are Medium Cities, Estacada (6,232) neither.
+# Every state value that relieves under 660-046 carries `large_city_only` and
+# `residential_use_only` (the 660-046-0010(2) boundary; see max_density_du_per_acre).
 #
 # Definitions pages read as thin to the plausibility guard: prose about words,
 # almost nothing dimensioned. Read 2026-08-19 before storing.
@@ -492,8 +499,23 @@ defaults:
   # it preempts: a city may not answer it differently. What a city MAY still do
   # is state its own townhouse lot standards for a conventional subdivision —
   # a different path to the same building, encoded per zone where it exists.
+  #
+  # Large Cities only (lane state-gaps, 2026-12-08). A "middle housing land
+  # division" is the division of a lot "on which the development of middle
+  # housing is allowed under ORS 197A.420 (2) or (3)" (92.031(1),
+  # or/92/92.031.txt#L1). (2) is the all-types mandate for Large Cities; (3)
+  # asks a Medium City for a duplex and nothing more (or/hb.2138.2025.txt#L68-L79;
+  # OAR 660-046-0010(1), 660-046-0020(11), or/660/660-046-0020.txt#L76). So four
+  # homes on four lots in Canby, Sandy or Estacada are a conventional
+  # subdivision under the city's own code, and each lot meets the city's
+  # numbers; the parent-lot reading is not theirs (rulings.yaml
+  # 2026-10-08-canby-no-state-fourplex-backstop, -sandy-). A standard the
+  # city states only for the whole lot is then unanswered on the split path
+  # (flats.score.paper.lot_standard), the conservative answer.
   land_division_parent_standards:
     value: true
+    large_city_only: true
+    residential_use_only: true
     preempts: true
     cite: "ORS 92.031(2)(b), (4)(c)"
     url: "https://www.oregonlegislature.gov/bills_laws/ors/ors092.html"
@@ -560,29 +582,51 @@ defaults:
   # Minimum density is untouched. (2)(b) is about maximums, and no part of
   # -0220 relieves a quadplex of a floor.
   #
-  # NOT ENCODED, and it is the boundary around everything in this file: OAR
-  # 660-046-0010(2) says a Large City "need not comply with this division" for
-  # (a) "Lots or Parcels that are not zoned for residential use, including but
-  # not limited to Lots or Parcels zoned primarily for commercial, industrial,
-  # agricultural, or public uses", and (b) lots zoned for residential use that
-  # do not allow a detached single-family dwelling. This layer applies its
-  # defaults to every zone below it without asking which kind it is, so the
-  # exemption reaches commercial columns the rule never entered. The rule is
-  # stored (660-046-0010.txt#L10-L11,L13-L14) so the limit is quotable;
-  # nothing enforces it.
+  # THE BOUNDARY, encoded 2026-12-08 (lane state-gaps, FOLLOWUPS 249 finding
+  # 3). OAR 660-046-0010(2) says a Large City "need not comply with this
+  # division" for (a) "Lots or Parcels that are not zoned for residential use,
+  # including but not limited to Lots or Parcels zoned primarily for
+  # commercial, industrial, agricultural, or public uses", and (b) lots zoned
+  # for residential use that do not allow a detached single-family dwelling
+  # (660-046-0010.txt#L10-L11,L13-L14). "Zoned for Residential Use" is "a
+  # zoning district in which residential dwellings are the primary use and
+  # which implements a residential comprehensive plan map designation"
+  # (or/660/660-046-0020.txt#L118). Every relief in this file that rests on
+  # the division now carries `residential_use_only`, and a zone block marked
+  # `residential_use: false` -- with the line of its own code that shows it
+  # commercial, mixed-use, institutional, or residential without a new
+  # detached house -- is skipped. Unmarked zones keep the relief.
   #
-  # Measured rather than guessed at, and RE-MEASURED on 2026-09-08 because a
-  # measured claim about the corpus goes out of date every time somebody
-  # encodes a zone. The exemption now reaches 201 zones against 88 in August.
-  # In 174 the jurisdiction stated no number of its own, so it cancels
-  # nothing. Of the 27 where a real ceiling is struck out, seven sit in zones
-  # this rule arguably never reached -- Gresham CC, MC and RTC, Fairview VA,
-  # VC and VMU, Portland RMP -- and all seven prohibit the quadplex outright,
-  # so the use gate answers RED before any density row is read. It is the same
-  # seven it was in August: every zone added since is plainly zoned for
-  # residential use. So the gap still moves no verdict. That is a fact about
-  # the corpus, not about the rule, and it is written here so the next
-  # commercial zone somebody encodes does not quietly inherit a preemption.
+  # Re-measured 2026-12-08, because the September count had gone stale: the
+  # exemption reached 474 zones and struck a real ceiling in 61 of them. 88
+  # zones are now marked. Among them, the exemption had been striking a number
+  # on the one-lot path, with the quadplex allowed, in these zones:
+  #   - Gresham SC, SC-RJ, CMU and CMF
+  #   - Portland CR
+  #   - Washington County NMU and CCMU
+  #   - Beaverton RC-DT
+  #   - Hillsboro SCC-SC and SCC-MM
+  #   - Tigard MU-CBD
+  #   - and, under (b), Oregon City R-2, Gresham MDR-24, Fairview RM and RM/TOZ,
+  #     Happy Valley VTH, Washington R-24 NB, and Hillsboro MR-2, MR-3, SCR-HD,
+  #     UC-RM and UC-RP.
+  # Gresham CNRM, DCL and RTC, Milwaukie GMU, Tualatin MUC and Troutdale MU-1
+  # are marked too, but they refuse the quadplex on that path.
+  # Oregon City's 2 units per approach and four cities' 1 stall per unit come
+  # back the same way. The exemption now reaches 397 zones and strikes a
+  # number in 33. Sixteen of those 33 prohibit the quadplex on the one-lot
+  # path, so the use gate answers first: Milwaukie NMU, Tualatin CC, RMH, RH
+  # and RH/HR, Fairview VMU, VC and VA, Gresham CC, MC and THR-SW, Portland
+  # RMP, Washington TO:R24-40, TO:R40-80 and CBD, and Hillsboro SCC-DT. The
+  # other 17 are residential zones that allow a house: West Linn R-*, Gresham
+  # HDR-PV and DRL-1, Washington R-9 NB, Durham SDR, and Tigard RES-A to
+  # RES-D. Those are the strikes the rule means to make.
+  #
+  # A zone left unmarked is unclassified, not judged residential. A commercial
+  # zone encoded later needs its `residential_use: false` before it can be
+  # trusted. `quadplex_allowed: false` is still not that answer: a
+  # residential zone that prohibits quadplexes is a city out of compliance,
+  # and overturning that is what the preemption is for.
   #
   # WHERE THIS RULE REACHES, settled 2026-09-08 and worth writing down because
   # the obvious reading is wrong. -0010(1) states the division's scope in one
@@ -597,19 +641,16 @@ defaults:
   # It came up encoding Clackamas County's Table 315-4 districts, where the
   # county prints a district land area that ZDO 1012.04(A) declines to waive
   # for a quadplex -- 3,630 square feet per unit in MR-1 and PMD, 2,420 in
-  # MR-2, 1,500 in VA. This rule forbids applying it. Those four do not appear
-  # in the 27 above, because the county states a lot area per dwelling unit
+  # MR-2, 1,500 in VA. This rule forbids applying it in PMD and VA. MR-1 and
+  # MR-2 allow no new detached house (Table 315-1, zdo.315.txt#L223), so
+  # since 2026-12-08 they sit outside the division under (b) and the county's
+  # figure would stand there; it is still unencoded, and both zones are
+  # YELLOW by the 2026-10-14 review rule, so nothing can pass on it. Those four do not appear
+  # in the counts above, because the county states a lot area per dwelling unit
   # and this model has only a units-per-acre field; converting one to the
   # other would put a number in the corpus that no Clackamas document prints,
   # so the standard is refused in writing in each zone's notes instead. If a
   # per-unit lot area field is ever added, those four zones join this count.
-  #
-  # Closing it needs something this model does not have: a per-zone answer to
-  # "is this zone residential", which is a judgement about a column of a use
-  # table rather than a number in one. `quadplex_allowed: false` is not that
-  # answer and must not be pressed into service as one -- a residential zone
-  # that prohibits quadplexes is a city out of compliance, and overturning
-  # exactly that is what the preemption is for.
   # FOLLOWUPS 28, Steph 2026-10-01: a fire truck's road must come within 150
   # ft of every part of the first-storey walls, measured along a route
   # around the building. Not zoning -- the fire code, adopted statewide and
@@ -645,8 +686,21 @@ defaults:
     retrieved: 2026-11-30
     status: draft
     quote: "or/orsc.2023.summary-of-amendments.txt#L1-L4,L34-L35,L37"
+  # Large Cities only (lane state-gaps, 2026-12-08). (2)(b) opens "If a
+  # Large City applies density maximums"; the Medium City rules ask a duplex
+  # alone, and a city under 1,000 inside Metro or under 10,000 outside it is
+  # neither (660-046-0010(1), or/660/660-046-0010.txt#L5; 660-046-0020(8),
+  # (11), or/660/660-046-0020.txt#L56,L76). Without the flag the exemption
+  # struck Canby's 13 an acre (16.18.030 (A)(3)) and Sandy's 8/14/20 off the
+  # one-lot plan in cities marked `large_city: false`, against rulings.yaml
+  # 2026-10-08-canby-/sandy-no-state-fourplex-backstop. Canby's townhouse
+  # path is a separate question with its own answer in canby.yaml (Steph
+  # 2026-12-07, 2026-12-07-canby-townhouse-density-cap-off), which rests on
+  # the city's wording and never on this entry.
   max_density_du_per_acre:
     exempt: true
+    large_city_only: true
+    residential_use_only: true
     preempts: always
     unless: [unit_lots]
     cite: "OAR 660-046-0220(2)(b)"
@@ -670,6 +724,7 @@ defaults:
     # known lands on a variant and the base never fires for it.
     spaces_total: 4
     large_city_only: true
+    residential_use_only: true
     preempts: cap
     cite: "OAR 660-046-0220(2)(e)(B)(iv)"
     url: "https://oregon.public.law/rules/oar_660-046-0220"
@@ -718,14 +773,11 @@ defaults:
   # screen read 4 for every city is harmless -- nobody else prints a ratio, and
   # four units on four per approach is the one drive the plan draws.
   #
-  # Reach: this driveway value carries no Large-City scoping of its own; it
-  # still falls on every jurisdiction beneath it. The parking cap above is
-  # separately limited to the Large City class.
+  # Reach: Large Cities only (`large_city_only`, lane state-gaps 2026-12-08).
   # Canby, Sandy and Estacada sit outside Metro under 25,000 people, so they
-  # are Medium or smaller cities and this rule is not written for them; none
-  # prints a per-unit approach ratio, so the cap resolves to 4 for them and
-  # asks nothing. Were one to print a ratio, this entry would clip it, which
-  # would be wrong for a city the division reaches differently -- scope it then.
+  # are Medium or smaller cities and 660-046-0225 is not written for them.
+  # None prints a per-unit approach ratio, so the flag moves no lot today; it
+  # is there so a ratio one of them prints later is read as printed.
   # Text read is the version LCDC adopted 2026-08-27 (operative 2027-01-01);
   # the operative 2020 Model Code says the same of driveways.
   #
@@ -740,6 +792,8 @@ defaults:
   # "differs", page check 1063, 2026-10-25).
   driveway_units_per_approach:
     value: 4
+    large_city_only: true
+    residential_use_only: true
     preempts: cap
     cite: "OAR 660-046-0225(1)(c) (design standards may not scale by the number of dwelling units); driveways are design standards, OAR 660-046-0020(4); the Large Cities Model Code (Exhibit B) states no per-unit minimum"
     url: "https://www.oregon.gov/lcd/LAR/Documents/Div46_Proposed_Rules_August_LCDC_Final.pdf"

@@ -4705,6 +4705,11 @@ zones:
       frontage 12; min 11 du/na, max density off for quadplexes; yards 15
       (20 on a corner lot) / 5 / 15; 35 ft; coverage 65%.
   MR-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.220.txt#L6,L8:
+    # "Housing Types Permitted in the MR-2 Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.200 (MR-2 Multi-Dwelling Residential), Tables 12.22.220-1 and 12.22.250-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -4975,6 +4980,11 @@ zones:
       55 x 85, frontage 25; 17 to 21.25 du/na with no quadplex exemption;
       yards 15 / 5 / 10; 3 stories or 40 ft; coverage 50%.
   MR-3:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.320.txt#L6,L8:
+    # "Housing Types Permitted in the MR-3 Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.300 (MR-3 Multi-Dwelling Residential), Tables 12.22.320-1 and 12.22.350-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -5426,6 +5436,11 @@ zones:
       frontage 22, no depth; min 18 du/na, max density off for quadplexes;
       yards 5 (max 13) / 5 / 10; 2 to 3 stories; no coverage limit.
   SCR-HD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.520.txt#L6,L8:
+    # "Housing Types Permitted in the SCR-HD Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.500 (SCR-HD Station Community Residential - High Density), Tables 12.22.520-1 and 12.22.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -5776,6 +5791,10 @@ zones:
       a residential zone); front setback and height by figure (not
       encoded); two-story minimum; no parking between building and street.
   SCC-SC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/12.23/12.23.410.txt#L3 "high intensity commercial and community service Uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.23.400 (SCC-SC Station Community Commercial - Station Commercial), Tables 12.23.420-1 and 12.23.460-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -5939,6 +5958,10 @@ zones:
       minimum setbacks, residential front maximum 15; minimum height 30 ft
       (the within-800-ft row, held everywhere, which the pod fails); 75 ft.
   SCC-MM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/12.23/12.23.510.txt#L3 "a mixture of commercial and community service uses oriented City-wide". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.23.500 (SCC-MM Station Community Commercial - Multi-Modal), Tables 12.23.520-1 and 12.23.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -6096,6 +6119,10 @@ zones:
   #   layer-wide plan-district comment.
   # ------------------------------------------------------------------
   MU-N:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L237 "The MU-N zone implements the Mixed-Use Comprehensive Plan designation". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.100 (MU-N Mixed-Use - Neighborhood), Tables 12.24.120-1 and 12.24.160-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -6463,6 +6490,10 @@ zones:
       maximum; yards 5 (max 10) / 5 / 10; minimum height 45 ft, which the
       pod fails everywhere; 70 ft; 200 sq ft of usable open space a unit.
   MU-VTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L954 "The MU-VTC zone implements the MU Comprehensive Plan designation.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.300 (MU-VTC Mixed-Use - Village Town Center), Tables 12.24.320-1 and 12.24.360-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -6916,6 +6947,11 @@ zones:
       quadplexes; front 0 (max 15), side 5, rear 10; 2 to 3 stories; no
       coverage limit.
   UC-RM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # A new detached house only in a case no lot record here shows (or/washington/hillsboro/12.24/12.24.520.txt#L5,L7-L8:
+    # "Detached dwellings permitted only on lots platted for that purpose prior to July 5, 2012."). Unmeasured, so the conservative answer: OAR 660-046-0010(2)(b)
+    # lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.500 (UC-RM Urban Center - Residential Medium Density), Tables 12.24.520-1 and 12.24.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -7069,6 +7105,11 @@ zones:
       25 to 55 ft; no coverage limit. The 75% front-facade occupancy is not
       encoded.
   UC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L2062 "implements either the MU-UR Mixed-Use - Urban Residential Plan designation, the MU-UE ... or the MU-I". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.600 (UC-MU Urban Center - Mixed-Use Urban Density), Tables 12.24.620-1 and 12.24.660-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -7614,6 +7655,11 @@ zones:
       holds, so refused for now. No lot or dimension minimums; min 30
       du/na; no minimum yards, front max 15; 25 to 85 ft.
   UC-RP:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # A new detached house only in a case no lot record here shows (or/washington/hillsboro/12.24/12.24.1020.txt#L5,L7:
+    # "Single detached dwelling L/N Permitted only for caretaker working on the property."). Unmeasured, so the conservative answer: OAR 660-046-0010(2)(b)
+    # lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.1000 (UC-RP Urban Center - Research Park), Tables 12.24.1020-1 and 12.24.1060-1
       url: https://api.municode.com/PublicationPdfDownload/4450

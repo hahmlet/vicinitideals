@@ -851,7 +851,9 @@ class Ruling(str):
 _GEOID = re.compile(r"^\d{5,7}-")
 
 #: Meta keys permitted alongside field names inside a zone block.
-ZONE_META = frozenset({"zone", "cite_default", "notes", "clauses", "like", "section", "amended"})
+ZONE_META = frozenset(
+    {"zone", "cite_default", "notes", "clauses", "like", "section", "amended", "residential_use"}
+)
 #: Meta keys permitted at the top level of a jurisdiction/layer file.
 LAYER_META = frozenset(
     {
@@ -1757,6 +1759,10 @@ class Value(BaseModel):
     #: Whether this state value is limited to jurisdictions that meet the
     #: Large City definition. Unmarked values retain the existing hierarchy.
     large_city_only: bool = False
+    #: Whether this state value reaches only zones "Zoned for Residential Use"
+    #: (OAR 660-046-0010(2)(a), 660-046-0020). Skipped in a zone marked
+    #: ``residential_use: false``; an unmarked zone keeps the hierarchy.
+    residential_use_only: bool = False
     #: The per-dwelling figure the code prints, where it prints one instead of
     #: the total. MCC 39.4862(C) states the LR-7 minimum lot size as "5,000
     #: square feet for each dwelling unit"; 20,000 appears nowhere in the
@@ -2975,6 +2981,16 @@ class Zone(BaseModel):
     clauses: tuple[str, ...] = ()
     #: Another zone whose standards this one adopts. See :class:`Incorporation`.
     like: Incorporation | None = None
+    #: False where the zone is not "Zoned for Residential Use" -- "a zoning
+    #: district in which residential dwellings are the primary use and which
+    #: implements a residential comprehensive plan map designation" (OAR
+    #: 660-046-0020, or/660/660-046-0020.txt#L118) -- so the middle-housing
+    #: reliefs that rule scopes out (660-046-0010(2)(a)) do not reach it.
+    #: Also False for a zone zoned residential that allows no new detached
+    #: house, which 660-046-0010(2)(b) lets off the division the same way.
+    #: None is unclassified and keeps the hierarchy as it was. Marking a zone
+    #: False only ever takes state relief away, never adds it.
+    residential_use: bool | None = None
     #: Code section numbers whose text states this zone's standards — "4.122",
     #: "19.115". Declared rather than inferred: most codes state standards in
     #: prose under a per-zone heading, and a paragraph is bound to a zone only

@@ -526,7 +526,12 @@ pytestmark = pytest.mark.unit
 # crossref-6's +2 summed -- crossref-6 added READ AND NOT ENCODED comments on the Gladstone
 # GMC 17.42 code entry and the Washington County CDC 405 code entry. Both lanes moved 318 -> 320
 # on their own branches; notes 162 and tests 20 are cards-240-work's alone.
-EXPECTED ={"notes": 162, "comments": 322, "tests": 20}
+# 322 -> 321 comments on 2026-12-08 (lane state-gaps, FOLLOWUPS 249): the _state.yaml
+# "NOT ENCODED ... the boundary around everything in this file" note on OAR
+# 660-046-0010(2) is gone because the boundary is now encoded (residential_use).
+# 20 -> 21 tests the same day: test_oregon_city_commercial now says Oregon City's own
+# parking minimum is not encoded in MUC-1, MUC-2, MUD, C and WFDD (FOLLOWUPS 249 notes).
+EXPECTED ={"notes": 162, "comments": 321, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

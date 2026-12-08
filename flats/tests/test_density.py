@@ -91,11 +91,12 @@ def test_fairview_states_both_ends_of_the_same_axis(rules: RuleSet) -> None:
     assert "max_density_du_per_acre" in r10.exempted, "row 4.b prints None in R-10"
     assert rm.values["min_density_du_per_acre"].value == 14
 
-    # RM's 21.8 is written down and is what the split plat is held to. On one
-    # lot the state's exemption reaches it first: OAR 660-046-0220(2)(b) bars a
-    # Large City from applying a density maximum to a quadplex, and Fairview is
-    # inside Metro and over a thousand people.
-    assert "max_density_du_per_acre" in rm.exempted
+    # RM's 21.8 is written down and holds on both paths. The state's
+    # exemption (OAR 660-046-0220(2)(b)) does not reach it: RM lists no
+    # single-unit detached dwelling (19.30.020), so 660-046-0010(2)(b) lets
+    # the city off the division (lane state-gaps, 2026-12-08).
+    assert "max_density_du_per_acre" not in rm.exempted
+    assert rm.values["max_density_du_per_acre"].value == 21.8
     split = rules.resolve(FAIRVIEW, "RM", ("unit_lots",), lot={"lot_sqft": 10000})
     assert split.values["max_density_du_per_acre"].value == 21.8
 
@@ -316,10 +317,12 @@ def test_the_one_district_that_prints_a_figure_against_the_pod_s_own_row(
     whole = rules.resolve(GRESHAM, "MDR-24", lot={"lot_sqft": 12_000})
     split = rules.resolve(GRESHAM, "MDR-24", ("unit_lots",), lot={"lot_sqft": 12_000})
 
-    # Both rows print 24.2, and both are cancelled on the whole-building path
-    # by the state's quadplex exemption; the district's own figure is what the
-    # split plat is held to, and 24.2 rather than the 25 its neighbours carry.
-    assert "max_density_du_per_acre" in whole.exempted
+    # Both rows print 24.2. MDR-24 prints NP against a detached house
+    # (4.0120), so OAR 660-046-0010(2)(b) keeps the state's quadplex exemption
+    # out (lane state-gaps, 2026-12-08) and 24.2 holds on both paths, rather
+    # than the 25 its neighbours carry.
+    assert "max_density_du_per_acre" not in whole.exempted
+    assert whole.values["max_density_du_per_acre"].value == 24.2
     assert load_rules()[GRESHAM].zones["MDR-24"].values[
         "max_density_du_per_acre"
     ].value == 24.2

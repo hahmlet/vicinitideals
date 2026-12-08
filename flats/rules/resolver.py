@@ -493,11 +493,26 @@ class RuleSet:
         # later layer did not replace) is gated on (ZoneResolution.gate_levers).
         gates: dict[str, frozenset[str]] = {}
 
+        # The requested zone's own answer to "zoned for residential use", else
+        # the nearest block it borrows from that gives one (OAR
+        # 660-046-0010(2)(a)). None is unclassified.
+        own = [b for o, b in blocks if o.layer == layer_id and b.zone == zone]
+        residential = next(
+            (
+                b.residential_use
+                for b in (*own, *(b for _, b in reversed(blocks)))
+                if b.residential_use is not None
+            ),
+            None,
+        )
+
         def apply(
             values: dict[str, Value], layer: str, origin: str, via: str | None = None
         ) -> None:
             for name, val in values.items():
                 if val.large_city_only and target.large_city is False:
+                    continue
+                if val.residential_use_only and residential is False:
                     continue
                 gate = frozenset((*val.unless, *val.only_when))
                 if val.unless and not set(val.unless).isdisjoint(held):

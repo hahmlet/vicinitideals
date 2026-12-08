@@ -2617,6 +2617,10 @@ zones:
   # 18.320 (18.640/18.640.050.txt L3).
   # ------------------------------------------------------------------
   MUC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/tigard/tdc.18.120.commercial-zones.txt#L49 "MUC: Mixed-Use Commercial zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Tigard CDC 18.120 (Commercial Zones), 18.280 (Rowhouses) and 18.670 (Washington Square Regional Center)
       url: https://ecode360.com/print/TI5024?guid=43705535
@@ -2900,6 +2904,10 @@ zones:
   # 50 (80 in the station area overlay) the state layer strikes on one lot.
   # ------------------------------------------------------------------
   MU-CBD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/tigard/tdc.18.120.commercial-zones.txt#L41 "MU-CBD: Mixed-Use Central Business District zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Tigard CDC 18.650 (Tigard Downtown Plan District)
       url: https://ecode360.com/print/TI5024?guid=43707834
@@ -3093,6 +3101,10 @@ zones:
   # own aisle is not the drive and is not narrowed by it.
   # ------------------------------------------------------------------
   TMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/tigard/tdc.18.120.commercial-zones.txt#L57 "TMU: Triangle Mixed-Use zone". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Tigard TDC 18.660.080 TMU entry orientation: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"

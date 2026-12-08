@@ -2266,6 +2266,10 @@ zones:
       off for certain (lidar) and the FM district's floodplain as a maybe; the
       other deductions are ones nothing here measures and stay assumed absent.
   C2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/gladstone/17.18.c-2.txt#L13 "C-2 - COMMUNITY COMMERCIAL DISTRICT". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way:
     # Arterial 46-88, Collector 46-90. A line whose class is unread keeps the
     # widest, 90, and is held; a read class takes the range's bottom, the same

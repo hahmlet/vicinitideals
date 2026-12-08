@@ -2619,6 +2619,11 @@ zones:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L163"
   RM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
+    # "a. Single-unit detached dwellings X(5) X(5) X(5) (R-6, R-7.5 and R-10 only; RM lists none, 19.30.010.txt#L34,L42)"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     open_space_min_pct:
       # Read blind 2026-09-08 out of a section nobody had ever quoted, and
       # ruled the same day. 19.30.090.B.1: "Inclusive of required yard
@@ -2852,6 +2857,11 @@ zones:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L165"
   RM/TOZ:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
+    # "a. Single-unit detached dwellings X(5) X(5) X(5) (R-6, R-7.5 and R-10 only)"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: FMC 19.30.030 Table A (RM + Townhouse Overlay columns)
       url: https://ecode360.com/50509420

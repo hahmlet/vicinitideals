@@ -232,7 +232,13 @@ def test_a_whvs_lot_with_a_court_is_red(corpus) -> None:
 def test_the_same_lot_outside_whvs_is_not_asked_and_stays_green(corpus) -> None:
     got = _screen(corpus, {WHVS: False})
     assert all(c.check != PARKING_COURT for c in got.checks)
-    assert got.colour is Colour.green
+    # 2026-12-08 (lane state-gaps, FOLLOWUPS 249): MR-2 allows no new detached
+    # house (12.22.220), so OAR 660-046-0010(2)(b) keeps the state density
+    # exemption out and the zone's 21.25 per net acre stands; the net area is
+    # not measured, so the lot is held YELLOW on that fact alone, not the court.
+    assert got.colour is Colour.yellow
+    assert {f.code for f in got.flags} >= {"FACT-NET-DEVELOPABLE-AREA"}
+    assert all(c.verdict is not Verdict.fails for c in got.checks)
 
 
 def test_a_lot_the_whvs_line_cuts_is_held_never_green(corpus) -> None:

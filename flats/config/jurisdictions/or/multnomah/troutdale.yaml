@@ -1774,6 +1774,10 @@ defaults:
 
 zones:
   MU-1:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/troutdale/3.zoning-districts.txt#L539 "a downtown business district that serves as the core of the Town Center". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["3.210", "3.220", "3.230", "3.235", "3.140", "8.130"]
     parking_lot_line_buffer_doubt_ft:
       value: 20
@@ -2066,6 +2070,10 @@ zones:
     notes: >-
       3.520 does not use a land use table at all. It states a closed list -- "The following uses and their accessory uses are permitted in the OS district" -- of nature preserves, passive recreation, restrooms and minor utilities, and a conditional list of active recreation, community services and major utilities. No dwelling of any kind appears on either. A closed list that omits housing is a refusal rather than a silence, and the district exists to apply to publicly owned parkland.
   MU-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/troutdale/3.zoning-districts.txt#L549 "a compatible mix of commercial uses and medium-density residential". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per
@@ -2321,6 +2329,10 @@ zones:
       accessory-structure setbacks (see 5.010) and the 20,000 sq ft maximum
       building footprint are stated and do not bind a 2,016 sq ft building.
   MU-3:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/troutdale/3.zoning-districts.txt#L560 "a compatible mix of commercial uses and medium- to high-density residential". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     max_density_du_per_acre:
       # 3.140.B.4: "Maximum density standards shall not apply to duplex,
       # triplex, quadplex, cottage cluster projects ... on a dwelling units per

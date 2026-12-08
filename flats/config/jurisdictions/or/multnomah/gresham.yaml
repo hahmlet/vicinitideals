@@ -5991,6 +5991,11 @@ zones:
           when: [unit_lots, corner_lot]
           quote: "or/multnomah/gresham/4/4.0130.txt#L47,L54"
   MDR-24:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/multnomah/gresham/4/4.0120.txt#L12,L14:
+    # "Single Detached Dwelling ... NP (the MDR-24 column)"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     section: ["4.01", "7.042"]
     cite_default:
       cite: Gresham Development Code Tables 4.0120/4.0130 n.5/4.0131; Sec 3.0103
@@ -6309,6 +6314,11 @@ zones:
           when: [unit_lots, corner_lot, abuts_alley]
           quote: "or/multnomah/gresham/4/4.0130.txt#L81-L82,L142"
   OFR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0100.residential.txt#L110 "primarily intended for business offices, professional clinics, middle housing, and multi-family housing". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.01", "7.042"]
     cite_default:
       cite: Gresham Development Code Tables 4.0120/4.0130/4.0131; 7.0420
@@ -6629,6 +6639,10 @@ zones:
       Division as still "considered a quadplex", so a P on the Townhouse row
       does not reach this building.
   CNTH:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L170 "mix of uses - retail, service, office, and residential". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -6788,6 +6802,10 @@ zones:
       (9.0600 L36-L37), and Gresham's middle housing includes townhouses.
       No parking minimum (defaults, 9.0802(A)). Transit High Density is the densest of the three; at 30 units per net acre the floor holds four units to 5,808 sq ft.
   CNTM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L165 "a diverse mix of jobs, housing, and commercial opportunities". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -6947,6 +6965,11 @@ zones:
       (9.0600 L36-L37), and Gresham's middle housing includes townhouses.
       No parking minimum (defaults, 9.0802(A)). At 24 units per net acre the floor holds four units to 7,260 sq ft.
   CNRM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L157 "This predominantly residential sub-district (of the Civic Neighborhood plan district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -7653,6 +7676,10 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'Read against Table 4.1130 on 2026-08-15. The governing row is the one headed "Single-detached, duplex, triplex, and quadplex dwellings in any district; and Townhouse and Cottage Cluster in DRL-1 and DRL-2" (L492), which names this building twice over, and its numbers hold across every street type the row prints -- so nothing here depends on which street the lot fronts. Front is the facade line (10, L495); the garage face is a separate and much deeper standard (20, L497) and is now encoded rather than left to bind invisibly. Side interior is 5 (L499) with a common-wall 0 (L504) as an `attached_wall` variant; rear is 10 without an alley (L506) and 6 with one (L507). Street side is 10 (L500). Lot area 4,000 (L511), width 35 at the building line with 16 on a townhouse unit lot (L514/L517), frontage 35 (L518). The same row states a 70 ft minimum interior-lot DEPTH (L516) and FLATS has no depth field -- the second jurisdiction where that hole has now surfaced, after the sweep found it in Fairview 19.30. Not encodable until the field exists. quadfit confidence: verified | Same as DRL-1; height 50 ft.'
   DCC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L166 "unique local businesses, small-scale storefronts". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown); 7.0420(J)
@@ -8117,6 +8144,10 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) as four townhouses on four unit lots, on the Townhouse P of Table 4.1120 and the "Townhouse in DCC, DMU, DTM, DEM, and DCL" row of Table 4.1130, read as DMU reads them: front 10, street side 10, garage 15, side 5, rear 10 (3 on an alley), the row''s long face to the street (4.1152 S6; 7.0431 does not list DCC or DTM), the Downtown Local curb-cut permission as a judgement review, and Map 4.1140''s street-type bars (gresham_downtown_barred_street). The townhouse row''s maximum front setback (10 to 20 by street type) is not encoded here, as the plex row''s is not. The one-lot plex below is unchanged. Read against Tables 4.1120 and 4.1130 on 2026-08-19. The Downtown Commercial Core is the largest unencoded district in Gresham and it screens closed, which is worth stating precisely because the reason is narrow. A quadplex is not prohibited here; it is allowed on a small legacy lot -- 7,600 sq ft or less, 70 feet of frontage or less, north of NE 8th Street -- and two of those three gates are facts nobody has measured. The lot-area gate is measured and rides on the variant as a band, so the day frontage and that street line are computed the permission opens on the right lots rather than on all of them. Every dimensional standard comes from the Table 4.1130 row headed "Single-detached, duplex, triplex, and quadplex dwellings in any district" (L492): its numbers are identical across all six street-type columns, so nothing here turns on which street the lot fronts. Height 85 and floor area ratio 3.0 are the DCC column of a table whose second column is not a district but the N Main Avenue strip -- 45 feet and 1.5 -- and note 1 sends any part of a site within 110 feet of that centre line to it. Both of those numbers still clear the 20 ft pod (26 ft when this was written), so the strip is ruled in the footnote ledger rather than encoded as a variant. The MAXIMUM front setback of this row (L508) is 20 feet on four street types and 15 on Beech; not encoded, for the same reason it is not encoded on DRL-1 and DRL-2, and the same blind spot.'
   DTM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L180 "This mixed-use sub-district provides a mid-rise, mixed-use character". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown); 7.0420(J)
@@ -8577,6 +8608,10 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) as four townhouses on four unit lots, on the Townhouse P of Table 4.1120 and the "Townhouse in DCC, DMU, DTM, DEM, and DCL" row of Table 4.1130, read as DMU reads them: front 10, street side 10, garage 15, side 5, rear 10 (3 on an alley), the row''s long face to the street (4.1152 S6; 7.0431 does not list DCC or DTM), the Downtown Local curb-cut permission as a judgement review, and Map 4.1140''s street-type bars (gresham_downtown_barred_street). The townhouse row''s maximum front setback (10 to 20 by street type) is not encoded here, as the plex row''s is not. The one-lot plex below is unchanged. Read against Tables 4.1120 and 4.1130 on 2026-08-19. Downtown Transit Mid-Rise, and the same L1 limitation as DCC without the geography: a quadplex is allowed on a lot of record 6,500 sq ft or smaller with 70 feet of street frontage or less. The lot-area half is measured and rides on the variant as a band; the frontage maximum is not, so the base false binds. Read together with the minimum lot size the same table states for this building -- 5,000 sq ft -- the permission is a window rather than a threshold: between 5,000 and 6,500 sq ft, and nothing outside it. That is the shape a screen gets wrong by taking either number alone. Height 85 and floor area ratio 3.0 from the DTM column; minimum net density 20 units per acre, which four units clear on any lot small enough to qualify. Dimensional standards from the L492 row, identical across every street type.'
   DMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L174 "a mixed-use sub-district with jobs, housing and commercial opportunities". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -8930,6 +8965,10 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. The floor of 20 units per net acre holds four units to 8,712 sq ft.
   DEM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L187 "This mixed-use area is envisioned as one that could support significant employment". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -9287,6 +9326,10 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. The floor of 17 units per net acre holds four units to 10,249 sq ft.
   DCL:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L210 "the types of businesses, services, stores, and offices". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -9645,6 +9688,11 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. DCL is the one Downtown column here with a ceiling, 60 units per net acre, which four units clear on any lot over 2,904 sq ft; the floor of 17 holds them to 10,249 sq ft.
   CMF:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L86 "applied to properties along segments of Transit Streets (a Corridor district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     facade_glass_other_pct:
       # RULED 2026-11-12 (Steph, rulings.yaml 2026-11-12-gresham-glass-each-
@@ -10054,6 +10102,10 @@ zones:
       CMF numbers. MAPPED 2026-10-20 from the street network by name (flats/config/corridors.yaml); a
       CMF lot the map cannot answer stays out of GREEN.'
   SC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L75 "intended to accommodate uses which are directly supportive of light rail transit". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -10316,6 +10368,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. A quadplex is a bare P here (L148), which makes this the loosest use permission left in Gresham -- and the lot standards are what bind: 10,000 sq ft and 100 feet of street frontage for anything residential, against a 5,000 sq ft Downtown and 4,000 in the DRL blocks. Splitting the plat escapes both, which is why note 6 and note 11 ride as unit_lots variants. The setbacks come from the Residential sub-cell of row G (L343-L347), which prints identical numbers in the RTC, SC and SC-RJ columns -- a reviewer has to read the range and count columns, and the range is what asks them to. Two readings of this table were left out on purpose. The minimum-density cell names Townhouses and multi-family and nothing else, and Gresham defines a Multi-Family Dwelling as five units or more that is expressly not middle housing (3.0103.txt L291-L296) -- so a quadplex on one lot is neither, and the floor is encoded as not applying rather than borrowed from the nearest cell that does. The lot width/depth ratio of row C, 0.5 to 1, is held since 2026-10-21 as max_lot_depth_ratio 2 (width_to_depth 0.5): a lot at most twice as deep as it is wide. The height ceiling is ten STOREYS and the chapter prints no figure in feet for this district anywhere; note 18 states 45 feet for townhouses and only for townhouses, so the storey count is what is encoded and max_height_stories exists because of this row. Row H''s maximum front setback is delegated to Section 7.0512.A.2 inside the Rockwood Design District, which the footnote ledger already holds as unmeasured.'
   SC-RJ:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L79 "(Station Center - Ruby Junction) here will also permit auto-dependent uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -10584,6 +10640,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. A quadplex is a bare P here (L148), which makes this the loosest use permission left in Gresham -- and the lot standards are what bind: 10,000 sq ft and 100 feet of street frontage for anything residential, against a 5,000 sq ft Downtown and 4,000 in the DRL blocks. Splitting the plat escapes both, which is why note 6 and note 11 ride as unit_lots variants. The setbacks come from the Residential sub-cell of row G (L343-L347), which prints identical numbers in the RTC, SC and SC-RJ columns -- a reviewer has to read the range and count columns, and the range is what asks them to. Two readings of this table were left out on purpose. The minimum-density cell names Townhouses and multi-family and nothing else, and Gresham defines a Multi-Family Dwelling as five units or more that is expressly not middle housing (3.0103.txt L291-L296) -- so a quadplex on one lot is neither, and the floor is encoded as not applying rather than borrowed from the nearest cell that does. The lot width/depth ratio of row C, 0.5 to 1, is held since 2026-10-21 as max_lot_depth_ratio 2 (width_to_depth 0.5): a lot at most twice as deep as it is wide. The height ceiling is ten STOREYS and the chapter prints no figure in feet for this district anywhere; note 18 states 45 feet for townhouses and only for townhouses, so the storey count is what is encoded and max_height_stories exists because of this row. Row H''s maximum front setback is delegated to Section 7.0512.A.2 inside the Rockwood Design District, which the footnote ledger already holds as unmeasured.'
   CMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L95 "permits small-scale commercial uses and mixed-use". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -10858,6 +10918,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. Corridor Mixed-Use, and dimensionally the twin of CMF one column to its left: the same 10,000 sq ft, the same 100 feet of frontage, the same 5 front and street-side, 0 interior side, 15 rear, the same 20 ft maximum front setback and the same 45 ft ceiling. Where it differs from SC is the density cell, which here is a bare 12 units per acre rather than a list of housing types -- so the floor does reach a quadplex, and read against the 10,000 sq ft minimum it makes the district a window: four units need at least 10,000 sq ft to satisfy the lot-size row and at most about 14,520 to satisfy the density floor. Neither number says that on its own. The ceiling of 24 units per acre is not binding on any lot that clears the floor.'
   RTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L59 "Primary uses permitted in RTC are retail, commercial, services, office uses and housing.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)

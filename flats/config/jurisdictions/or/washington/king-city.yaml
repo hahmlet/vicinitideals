@@ -2193,6 +2193,10 @@ zones:
   #   cws_offmap_lwi flags every lot within 200 ft of it, past the 100 ft
   #   reach; metro_wetlands flags the regional inventory.
   KTTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/king-city/16.80/16.80.020.txt#L20 "Kingston Terrace Town Center Mixed-Use". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: King City KCMC Chapter 16.114 (KTTC Kingston Terrace Town Center), 16.114.040 and 16.114.050
       url: https://api.municode.com/PublicationPdfDownload/3913
@@ -2376,6 +2380,11 @@ zones:
       street side 8, rear 10; no height limit; coverage 90 percent of
       buildings and paving, the pod's court and drive counted.
   KTBB:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/king-city/kcc.16.114.kingston-terrace.txt#L157 "Office Y Y N N (office and retail allowed outright in Beef Bend)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: King City KCMC Chapter 16.114 (KTBB Kingston Terrace Beef Bend Neighborhood), 16.114.040 and 16.114.050
       url: https://api.municode.com/PublicationPdfDownload/3913

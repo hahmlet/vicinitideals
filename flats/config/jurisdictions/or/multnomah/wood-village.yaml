@@ -1541,6 +1541,10 @@ zones:
     notes: >-
       Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. Light Manufacturing is the looser of the two on retail and office and is no different on housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
   TC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/wood-village/235/235.300.txt#L9 "compatibility of adjacent uses within the mixed use context (Town Center Zone)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: unclear
       cite: "Wood Village 235.450.F: a primary entrance turned more than 45 degrees from the street must stand within 20 feet of a street sidewalk, a distance the screen does not measure (FOLLOWUPS 153)"
