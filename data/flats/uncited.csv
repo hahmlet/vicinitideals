@@ -1882,7 +1882,6 @@ or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.505/19.505.5.txt,155
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.505/19.505.5.txt,192,19.505.5,1,"Balcony that is at least 3 ft deep, 5 ft wide, and accessible from an interior room."
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.505/19.505.5.txt,200,19.505.5,1,Bay window at least 2 ft deep and 5 ft wide.
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.505/19.505.6.txt,73,19.505.6,1,The nonresidential portion of the unit shall occupy at least 25% of the gross floor area.
-or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.508/19.508.4.txt,35,19.508.4,1,Tertiary Streets (All others) 50%
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.508/19.508.4.txt,194,19.508.4,1,The upper story façade must include one of the following no less than every 30 ft:
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.508/19.508.4.txt,296,19.508.4,1,Ground-floor façades 90% n/a 10%
 or/clackamas/milwaukie,unfielded,,or/clackamas/milwaukie/19.508/19.508.4.txt,297,19.508.4,1,Upper-floor façades 65% 35% 10%
@@ -4533,13 +4532,10 @@ or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residentia
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,246,,2,"This style is typically two stories, in a ‘T’"
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,256,,1,• No wider than10’
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,262,,1,• 28’ Maximum
-or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,277,,1,• 6’ wide by 6’ deep orlarger
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,291,,1,• 1.5 stories: 20’ Max.
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,292,,1,• 2 stories: 28’ Max.
-or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,310,,1,"• Minimum 6’ deep, 6’ wide"
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,329,,1,• 15’ Maximum
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,331,,1,townhouses are permitted to be 25 feet
-or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,341,,1,• Minimum 6’ wide
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,407,,1,ii. Theprimarydwellingunit onthe propertyis 1.5 or2stories tall.
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,439,,4,≥15’
 or/clackamas/wilsonville,unfielded,,or/clackamas/wilsonville/old-town-residential-design-standards.txt,442,,3,≤ 12’
@@ -10609,6 +10605,7 @@ or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/392/392-9
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/392/392-9.txt,126,392-9,1,"The treatments shall have a minimum width of 10 feet along both of the intersecting building façades, measured from the building corner to the edge of the treatment option along each façade."
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/392/392-9.txt,129,392-9,1,(2) Break in horizontal massing of at least 2 feet; this can be a projection or a recess.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/392/392-9.txt,138,392-9,1,"(5) Plaza space with a minimum area of 100 square feet, of which no dimension shall be less than 10 feet, with pedestrian amenities and a distinct landscape or hardscape design that incorporates at le"
+or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/405/405-1.txt,8,405-1,1,"Subarea of the Bethany Community Plan, with the exception of slopes greater than 25% that are located outside of the Natural Features Buffer shown on the"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/407/407-1.txt,31,407-1,1,15% of the land area.
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/407/407-1.txt,33,407-1,1,"B. For developed areas where 15% of the land area is not landscaped, where there are additions, alterations or changes, the following amounts of landscaping shall be provided until the 15% requirement"
 or/washington/_unincorporated,unfielded,,or/washington/_unincorporated/407/407-1.txt,37,407-1,1,"(a) Changes in use as defined in Section 106-33 or structural additions up to 1,999 square feet, shall be required to landscape at least 5% of the entire developed site area."
@@ -12763,7 +12760,6 @@ or/washington/cornelius,unread,setback_front_ft,or/washington/cornelius/18.60/18
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/18.60/18.60.050.txt,33,18.60.050,1,"Buildings may be a maximum of three stories, or 40 feet in height, whichever is less; except buildings with frontage on Adair or Baseline, which can be a maximum of four stories or 60 feet in height w"
 or/washington/cornelius,unread,max_units,or/washington/cornelius/18.60/18.60.050.txt,37,18.60.050,1,"Affordable housing with a 30-year affordability covenant compliant with ORS 456.270 through 456.295 as affordable to 80 percent area median income or less for each unit, or the average of the units is"
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/18.60/18.60.050.txt,41,18.60.050,1,Buildings shall be a minimum of 16 feet in height.
-or/washington/cornelius,unread,setback_front_max_ft,or/washington/cornelius/18.60/18.60.060.txt,5,18.60.060,1,"Building Frontage on Adair and Baseline. For lots with frontage on Adair or Baseline Street, buildings shall occupy the full width of the parcel's frontage on Adair or Baseline Street with a maximum f"
 or/washington/cornelius,unread,min_frontage_ft,or/washington/cornelius/18.60/18.60.060.txt,70,18.60.060,1,"Weather protection shall be provided along at least 50 percent of the building frontage for Adair and Baseline Street frontages, including weather protection provided over the main entrance."
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/18.60/18.60.060.txt,110,18.60.060,1,"A landscaped area incorporating ground cover and shrubs with a mature height of less than five feet to maintain visibility between buildings and the street, achieving 80 percent plant cover at maturit"
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/18.60/18.60.060.txt,205,18.60.060,1,"Such screening shall be a minimum six feet in height, and shall consist of a wall of brick, stone, or other substantial material; or a densely planted evergreen hedge and a decorative fence such as wr"
@@ -12818,7 +12814,6 @@ or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/ord.2026-06
 or/washington/cornelius,unread,max_units,or/washington/cornelius/ord.2026-06.18.75.txt,178,,1,"the units is affordable at 60 percent area median income or less, is entitled to 150 percent of the"
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/ord.2026-06.18.75.txt,180,,1,"(3) Building height may be increased to a maximum of four stories or 60 feet in height, whichever is"
 or/washington/cornelius,unread,max_coverage_pct,or/washington/cornelius/ord.2026-06.18.75.txt,184,,1,"(D) Lot Coverage. A minimum of 10 percent of each lot, or multiple lots if developed concurrently, shall"
-or/washington/cornelius,unread,setback_front_max_ft,or/washington/cornelius/ord.2026-06.18.75.txt,192,,1,parcel's frontage on these major streets with a maximum front setback of zero feet. The following
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/ord.2026-06.18.75.txt,303,,1,"at least six feet in height at the time of maturity, with one row of evergreen trees planted 25 feet"
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/ord.2026-06.18.75.txt,304,,1,"on center and shrubs every five feet on center, or as otherwise determined appropriate by the"
 or/washington/cornelius,unread,max_height_ft,or/washington/cornelius/ord.2026-06.18.75.txt,308,,1,"shall be a minimum six feet in height, and shall consist of a wall of brick, stone, or other"
@@ -15001,7 +14996,6 @@ or/washington/tigard,unread,min_frontage_ft,or/washington/tigard/18.420/18.420.0
 or/washington/tigard,unread,max_units,or/washington/tigard/18.510/18.510.090.txt,13,18.510.090,1,The number of units that can be transferred is limited to the number of units that would have been allowed on 25% of the unbuildable area if not for these regulations; and
 or/washington/tigard,unread,max_units,or/washington/tigard/18.510/18.510.090.txt,17,18.510.090,1,The total number of units per site does not exceed 125% of the maximum number of units per gross acre allowed.
 or/washington/tigard,unread,max_height_ft,or/washington/tigard/18.620/18.620.050.txt,12,18.620.050,1,The maximum height limit for all signs except wall signs is 10 feet.
-or/washington/tigard,unread,min_frontage_ft,or/washington/tigard/18.620/18.620.070.txt,20,18.620.070,1,Building placement. Buildings must occupy a minimum of 50% of arterial and collector street frontages.
 or/washington/tigard,unread,setback_front_ft,or/washington/tigard/18.620/18.620.070.txt,30,18.620.070,1,"For setbacks greater than zero feet, landscaping, an arcade, or a hard-surfaced expansion of the sidewalk must be provided between a structure and a public street or accessway."
 or/washington/tigard,unread,min_frontage_ft,or/washington/tigard/18.620/18.620.070.txt,50,18.620.070,1,"If located on the side, parking is limited to 50% of the street frontage."
 or/washington/tigard,unread,max_units,or/washington/tigard/18.620/18.620.080.txt,17,18.620.080,1,First-story dwelling units must include porches that are at least 48 square feet in area with no dimension less than 6 feet.

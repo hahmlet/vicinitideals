@@ -522,7 +522,11 @@ pytestmark = pytest.mark.unit
 # encoded (layer off and RED), and test_lake_oswego_zones says so twice where it guards it;
 # Wilsonville OTR's comment refuses the 60 percent facade rule (no field) and Cornelius GMU's
 # refuses the 40 percent / 20 ft enhanced-setback relief.
-EXPECTED ={"notes": 162, "comments": 320, "tests": 20}
+# 320 -> 322 comments on 2026-12-07 (rel18 pack, round 1): cards-240-work's +2 (above) and
+# crossref-6's +2 summed -- crossref-6 added READ AND NOT ENCODED comments on the Gladstone
+# GMC 17.42 code entry and the Washington County CDC 405 code entry. Both lanes moved 318 -> 320
+# on their own branches; notes 162 and tests 20 are cards-240-work's alone.
+EXPECTED ={"notes": 162, "comments": 322, "tests": 20}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
