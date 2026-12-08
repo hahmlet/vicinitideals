@@ -127,7 +127,17 @@ def test_every_gated_district_is_traced_on_the_zones_it_gates() -> None:
                 areas = [a for a in (layer.drawn_areas or {}).values() if a.condition == name]
                 if not any(zone in a.zones for a in areas):
                     loose.append((lid, zone, name))
-    assert loose == []
+    # 2026-12-08 (rel18 round 3, lane washco-mixed-use): Washington County NMU and CCMU
+    # are gated on the Local Street Connectivity map, which is traced for the R
+    # districts only; the lane left both zones out of it on purpose, so the fact is
+    # unasked and holds every lot (never a pass). No GREEN is lost: both zones are
+    # capped at YELLOW by their Type II review. Remove when the map is traced there.
+    held_on_purpose = {
+        ("or/washington/_unincorporated", "NMU", "washington_local_street_connectivity"),
+        ("or/washington/_unincorporated", "CCMU", "washington_local_street_connectivity"),
+    }
+    assert sorted(set(loose) - held_on_purpose) == []
+    assert held_on_purpose <= set(loose), "traced now: drop it from held_on_purpose"
 
 
 def test_every_gate_is_a_fact_nobody_assumes() -> None:

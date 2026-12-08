@@ -111,7 +111,9 @@ def test_each_row_takes_the_strict_limb_and_names_its_placeholders(layers) -> No
     # 23 -> 20 on 2026-12-06 (rel17; 7eb12884c, flats(240)): Estacada R-2 holds its
     # front, rear and side yards as printed in EMC 16.20.040 (15/15/5), so its
     # three placeholders are read values now.
-    assert placeholders == 20, "the six Washington rows and the clear-objective rows with an unread yard"
+    # 20 -> 16 on 2026-12-08 (rel18 round 3, washco-mixed-use): Washington County NMU
+    # and CCMU read their interior side and rear yards (CDC 392-8 note (3), 411-5/411-6).
+    assert placeholders == 16, "the six Washington rows and the clear-objective rows with an unread yard"
 
 
 #: Rows placed by hand outside the ported region that mirror an adopted

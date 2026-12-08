@@ -250,8 +250,12 @@ def test_only_cornelius_keeps_parking_out_of_its_yards() -> None:
     # Gladstone joined 2026-10-08 (FOLLOWUPS 52): C2 states the same prohibition in its own words.
     # Gresham, Sandy and Troutdale joined 2026-11-05 (FOLLOWUPS 150): GDC 7.0420(B)(5)(c),
     # SDC 17.98.50 A and TDC 9.095 A (flats/tests/test_rear_court_setback.py).
+    # Washington County joined 2026-12-08 (rel18 round 3, lane washco-mixed-use): NMU and
+    # CCMU's interior yards are the 411 buffer, which CDC 411-4 keeps "void of buildings,
+    # parking and service areas" (411/411-4.txt#L1-L2).
     assert declaring == {
         CORNELIUS,
+        "or/washington/_unincorporated",
         "or/clackamas/gladstone",
         "or/multnomah/gresham",
         "or/clackamas/sandy",
