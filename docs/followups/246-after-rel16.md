@@ -55,3 +55,5 @@
   (6 districts; 3 false greens in North Interstate); holds-reading 185ff59fd; pdx-plan-measures-3 e13ae70d7 (5 more districts;
   NOTE: Portland West Portland plan-district text held differs from today's download -- refresh/repoint before the
   full re-screen, via the drift/--refresh --repoint tooling).
+
+- **rel18 lanes (off rel17 10ec2b61d, 12-07):** reds-recheck 8779d7afc (West Linn/Fairview front-line width on curved fronts; quadfit s4, ~2 R->G ~24 R->Y), code-refresh-218 85ee3f015 (OAR 340-071-0160 refresh; no value change), crossref-6 6953cd890 (Troutdale/Fairview alley access coordinator call; test_refusals 318->320 owed at pack), cards-240-work 86de5e343 (drop its tip ledger commit, regenerate after merge), rulings-1207 (Steph 12-07 answers, 4 batches; running), footnote-scope (running), drive-unread-big3 (running). rel17 full re-screen: OOM at 00:49Z 12-08, resumed 03:43Z with fewer slots (body2.sh steps down on failure); finish est. 12-09/10 UTC.
