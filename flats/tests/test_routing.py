@@ -651,6 +651,10 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # note-links 2026-12-08: Portland 33.595 (Gateway), cut into sections, prints "See 33.120.210.D.3 or
+    # 33.130.205.C.3" in 33.595.210 (FAR transfer limits for receiving sites); the router follows it to
+    # 33.120.210, which is read.
+    "or/multnomah/portland 33.595.210 -> 33.120.210",
     # city-cuts 2026-12-06: Beaverton 30.15 (nonconforming lots), cut into sections,
     # points at 20.05.15 and surfaces this row; the target is read.
     "or/washington/beaverton 30.15 -> 20.05.15",
